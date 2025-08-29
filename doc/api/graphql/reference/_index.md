@@ -1236,25 +1236,6 @@ Returns [`Namespace`](#namespace).
 | ---- | ---- | ----------- |
 | <a id="querynamespacefullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the namespace. For example, `gitlab-org/gitlab-foss`. |
 
-### `Query.namespaceSecurityProjects`
-
-Security-filtered projects for a namespace.
-
-Returns [`ProjectConnection`](#projectconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querynamespacesecurityprojectsnamespaceid"></a>`namespaceId` | [`NamespaceID!`](#namespaceid) | Global ID of the namespace. |
-| <a id="querynamespacesecurityprojectssearch"></a>`search` | [`String`](#string) | Search projects by name. |
-| <a id="querynamespacesecurityprojectssecurityanalyzerfilters"></a>`securityAnalyzerFilters` | [`[AnalyzerFilterInput!]`](#analyzerfilterinput) | Filter projects by analyzer type and status. |
-| <a id="querynamespacesecurityprojectsvulnerabilitycountfilters"></a>`vulnerabilityCountFilters` | [`[VulnerabilityCountFilterInput!]`](#vulnerabilitycountfilterinput) | Filter projects by vulnerability counts using comparison operators. |
-
 ### `Query.note`
 
 {{< details >}}
@@ -30025,7 +30006,6 @@ GPG signature for a signed commit.
 | <a id="grouprequestaccessenabled"></a>`requestAccessEnabled` | [`Boolean`](#boolean) | Indicates if users can request access to namespace. |
 | <a id="grouprequiretwofactorauthentication"></a>`requireTwoFactorAuthentication` | [`Boolean`](#boolean) | Indicates if all users in the group are required to set up two-factor authentication. |
 | <a id="grouprootstoragestatistics"></a>`rootStorageStatistics` | [`RootStorageStatistics`](#rootstoragestatistics) | Aggregated storage statistics of the namespace. Only available for root namespaces. |
-| <a id="groupsecuritycategories"></a>`securityCategories` | [`[SecurityCategory!]`](#securitycategory) | Security categories for the group. |
 | <a id="groupsecuritypolicyproject"></a>`securityPolicyProject` | [`Project`](#project) | Security policy project assigned to the namespace. |
 | <a id="groupsharewithgrouplock"></a>`shareWithGroupLock` | [`Boolean`](#boolean) | Indicates if sharing a project with another group within the group is prevented. |
 | <a id="groupsharedrunnerssetting"></a>`sharedRunnersSetting` | [`SharedRunnersSetting`](#sharedrunnerssetting) | Shared runners availability for the namespace and its descendants. |
@@ -41972,7 +41952,7 @@ A security attribute.
 | <a id="securityattributecolor"></a>`color` | [`Color!`](#color) | Color of the security attribute. |
 | <a id="securityattributedescription"></a>`description` | [`String`](#string) | Description of the security attribute. |
 | <a id="securityattributeeditablestate"></a>`editableState` | [`SecurityCategoryEditableState!`](#securitycategoryeditablestate) | Editable state of the security attribute. |
-| <a id="securityattributeid"></a>`id` | [`SecurityAttributeID`](#securityattributeid) | Global ID of the security attribute. |
+| <a id="securityattributeid"></a>`id` | [`SecurityAttributeID!`](#securityattributeid) | Global ID of the security attribute. |
 | <a id="securityattributename"></a>`name` | [`String!`](#string) | Name of the security attribute. |
 | <a id="securityattributesecuritycategory"></a>`securityCategory` | [`SecurityCategory!`](#securitycategory) | Security category the attribute belongs to. |
 
@@ -41986,7 +41966,7 @@ A security category.
 | ---- | ---- | ----------- |
 | <a id="securitycategorydescription"></a>`description` | [`String`](#string) | Description of the security category. |
 | <a id="securitycategoryeditablestate"></a>`editableState` | [`SecurityCategoryEditableState!`](#securitycategoryeditablestate) | Editable state of the security category. |
-| <a id="securitycategoryid"></a>`id` | [`SecurityCategoryID`](#securitycategoryid) | Global ID of the security category. |
+| <a id="securitycategoryid"></a>`id` | [`SecurityCategoryID!`](#securitycategoryid) | Global ID of the security category. |
 | <a id="securitycategorymultipleselection"></a>`multipleSelection` | [`Boolean!`](#boolean) | Whether multiple attributes can be selected. |
 | <a id="securitycategoryname"></a>`name` | [`String!`](#string) | Name of the security category. |
 | <a id="securitycategorysecurityattributes"></a>`securityAttributes` | [`[SecurityAttribute!]`](#securityattribute) | Security attributes belonging to the category. |
@@ -46776,16 +46756,6 @@ Comparable security report type.
 | <a id="comparablesecurityreporttypedependency_scanning"></a>`DEPENDENCY_SCANNING` | Dependency Scanning report. |
 | <a id="comparablesecurityreporttypesast"></a>`SAST` | SAST report. |
 | <a id="comparablesecurityreporttypesecret_detection"></a>`SECRET_DETECTION` | Secret Detection report. |
-
-### `ComparisonOperator`
-
-Comparison operators for filtering.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="comparisonoperatorequal_to"></a>`EQUAL_TO` | Equal to (=). |
-| <a id="comparisonoperatorgreater_than_or_equal_to"></a>`GREATER_THAN_OR_EQUAL_TO` | Greater than or equal to (>=). |
-| <a id="comparisonoperatorless_than_or_equal_to"></a>`LESS_THAN_OR_EQUAL_TO` | Less than or equal to (<=). |
 
 ### `ComplianceFrameworkPresenceFilter`
 
@@ -53232,17 +53202,6 @@ Field that are available while modifying the custom mapping attributes for an HT
 | <a id="alertmanagementpayloadalertfieldinputpath"></a>`path` | [`[PayloadAlertFieldPathSegment!]!`](#payloadalertfieldpathsegment) | Path to value inside payload JSON. |
 | <a id="alertmanagementpayloadalertfieldinputtype"></a>`type` | [`AlertManagementPayloadAlertFieldType!`](#alertmanagementpayloadalertfieldtype) | Type of the parsed value. |
 
-### `AnalyzerFilterInput`
-
-Input type for filtering projects by analyzer type and status.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="analyzerfilterinputanalyzertype"></a>`analyzerType` | [`AnalyzerTypeEnum!`](#analyzertypeenum) | Type of analyzer to filter by. |
-| <a id="analyzerfilterinputstatus"></a>`status` | [`AnalyzerStatusEnum!`](#analyzerstatusenum) | Status of the analyzer to filter by. |
-
 ### `BoardIssueInput`
 
 #### Arguments
@@ -54117,18 +54076,6 @@ Attributes for value stream setting.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="verificationstatusinputverificationstatus"></a>`verificationStatus` | [`TestReportState!`](#testreportstate) | Verification status of the work item. |
-
-### `VulnerabilityCountFilterInput`
-
-Input type for filtering projects by vulnerability count and severity.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="vulnerabilitycountfilterinputcount"></a>`count` | [`Int!`](#int) | Number of vulnerabilities to filter by. |
-| <a id="vulnerabilitycountfilterinputoperator"></a>`operator` | [`ComparisonOperator!`](#comparisonoperator) | Comparison operator for the vulnerability count. |
-| <a id="vulnerabilitycountfilterinputseverity"></a>`severity` | [`VulnerabilitySeverity!`](#vulnerabilityseverity) | Severity level of vulnerabilities to filter by. |
 
 ### `VulnerabilityIdentifierInput`
 

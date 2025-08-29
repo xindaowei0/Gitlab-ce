@@ -313,27 +313,23 @@ is needed, you'd need to write some custom styles.
 <div class="gl-mt-5 max-lg:gl-mt-3"></div>
 <div class="gl-mt-3 sm:max-lg:gl-mt-5"></div>
 
-<!-- Good (using min-width container queries) -->
+<!-- Good (using mobile-first container queries) -->
 <div class="gl-mt-3 @md:gl-mt-5"></div>
 <div class="gl-mt-3 @sm:gl-mt-5 @lg:gl-mt-3"></div>
 
 <!-- Bad -->
-<!--
-`gl-hidden` applies `display: none` to all container sizes. This forces us to make assumptions on
-what `display` value to reset the component to on larger viewports. In this case, we _assume_ `flex`
-should be used. However, this might not match the component's internal styling and might end up
-causing visual regressions.
--->
+<!-- Changing the display mode of child components can cause visual regressions. -->
 <gl-button class="gl-hidden @lg:gl-flex">Edit</gl-button>
 
 <!-- Good -->
-<!--
-A `@max-*:gl-hidden` class only applies `display: none` in smaller containers,
-ensuring that the component can gracefully fall back to its own `display` value in larger containers.
--->
-<gl-button class="@max-lg:gl-hidden">Edit</gl-button>
-<!-- One can also define a breakpoint range in which to apply the override -->
-<gl-button class="@sm:@max-md:gl-hidden">Edit</gl-button>
+<gl-button class="my-button">Edit</gl-button>
+<style lang="scss">
+@include panel-container-width-down(lg) {
+    .my-button {
+        display: none;
+    }
+}
+</style>
 ```
 
 ### Component classes
@@ -344,12 +340,12 @@ ensuring that the component can gracefully fall back to its own `display` value 
   @apply gl-mt-5 max-lg:gl-mt-3;
 }
 
-// Good (using min-width container queries)
+// Good (using mobile-first container queries)
 .class-name {
   @apply gl-mt-3 @lg:gl-mt-5;
 }
 
-// Bad (using max-width container queries)
+// Bad (using desktop-first container queries)
 .class-name {
   display: block;
 
@@ -358,7 +354,7 @@ ensuring that the component can gracefully fall back to its own `display` value 
   }
 }
 
-// Good (using min-width container queries)
+// Good (using mobile-first container queries)
 .class-name {
   display: flex;
 
@@ -391,7 +387,6 @@ The script supports the following file types:
 - Vue
 - JavaScript
 - HAML<sup>*</sup>
-- Ruby
 - SCSS
 
 <sup>*</sup>In HAML files, the script might break the syntax because the Tailwind container queries

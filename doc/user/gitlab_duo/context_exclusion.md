@@ -1,11 +1,11 @@
 ---
-redirect_to: 'context.md#exclude-context-from-gitlab-duo'
+redirect_to: 'context.md'
 remove_date: '2025-11-27'
 ---
 
 <!-- markdownlint-disable -->
 
-This document was moved to [GitLab Duo contextual awareness](context.md#exclude-context-from-gitlab-duo).
+This document was moved to [GitLab Duo contextual awareness](context.md).
 
 <!-- This redirect file can be deleted after 2025-11-27. -->
 <!-- Redirects that point to other docs in the same project expire in three months. -->
