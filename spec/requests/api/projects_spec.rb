@@ -269,7 +269,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         let(:projects) { user_projects }
       end
 
-      it_behaves_like 'projects response without N + 1 queries', 2 do
+      it_behaves_like 'projects response without N + 1 queries', 0 do
         let(:current_user) { user }
       end
 
@@ -2777,7 +2777,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['warn_about_potentially_unwanted_characters']).to be_present
         expect(json_response).to have_key('emails_disabled')
         expect(json_response).to have_key('emails_enabled')
-        expect(json_response).to have_key('show_diff_preview_in_email')
       end
 
       it 'exposes all necessary attributes' do
@@ -4469,16 +4468,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['emails_enabled']).to eq(false)
       end
 
-      it 'updates show_diff_preview_in_email?' do
-        project_param = { show_diff_preview_in_email: false }
-
-        put api("/projects/#{project3.id}", user), params: project_param
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['show_diff_preview_in_email']).to eq(false)
-        expect(project3.reload.show_diff_preview_in_email?).to eq(false)
-      end
-
       it 'updates build_git_strategy' do
         project_param = { build_git_strategy: 'clone' }
 
@@ -5215,7 +5204,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'remains archived' do
@@ -5260,19 +5249,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
-
-    context 'when archive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::ArchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::ArchiveService::ArchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to archive project.')
-      end
-    end
   end
 
   describe 'POST /projects/:id/unarchive' do
@@ -5289,7 +5265,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'unarchives the project' do
@@ -5309,19 +5285,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         post api(path, user3)
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'when unarchive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::UnarchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::UnarchiveService::UnarchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to unarchive project.')
       end
     end
   end
@@ -5602,46 +5565,34 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           params.merge!(permanently_remove: true)
         end
 
-        context 'forbidden by the :disallow_immediate_deletion feature flag' do
-          let(:error_message) { '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).' }
-
-          it_behaves_like 'immediately delete project error'
-        end
-
-        context 'when the :disallow_immediate_deletion feature flag is disabled' do
+        context 'when project is already marked for deletion' do
           before do
-            stub_feature_flags(disallow_immediate_deletion: false)
+            project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
           end
 
-          context 'when project is not marked for deletion' do
-            let(:error_message) { 'Project must be marked for deletion first.' }
+          context 'with correct project full path' do
+            before do
+              params.merge!(full_path: project.full_path)
+            end
+
+            it_behaves_like 'deletes project immediately'
+          end
+
+          context 'with incorrect project full path' do
+            let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the project.' }
+
+            before do
+              params.merge!(full_path: "#{project.full_path}-wrong-path")
+            end
 
             it_behaves_like 'immediately delete project error'
           end
+        end
 
-          context 'when project is already marked for deletion' do
-            before do
-              project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
-            end
+        context 'when project is not marked for deletion' do
+          let(:error_message) { 'Project must be marked for deletion first.' }
 
-            context 'with correct project full path' do
-              before do
-                params.merge!(full_path: project.full_path)
-              end
-
-              it_behaves_like 'deletes project immediately'
-            end
-
-            context 'with incorrect project full path' do
-              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the project.' }
-
-              before do
-                params.merge!(full_path: "#{project.full_path}-wrong-path")
-              end
-
-              it_behaves_like 'immediately delete project error'
-            end
-          end
+          it_behaves_like 'immediately delete project error'
         end
       end
     end

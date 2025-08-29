@@ -225,8 +225,8 @@ might not be published in the CI/CD catalog, but could be used for testing.
 
 {{< /history >}}
 
-You can use a special format to specify the latest [semantic version](#semantic-versioning) in a range
-when referencing a CI/CD catalog component.
+When [referencing a CI/CD catalog component](#component-versions), you can use a
+special format to specify the latest [semantic version](#semantic-versioning) in a range.
 
 This approach offers significant benefits for both consumers and authors of components:
 
@@ -265,9 +265,6 @@ In this example, referencing the component with:
 - `1.1` would use the `1.1.1` version.
 - `~latest` would use the `2.1.0` version.
 
-Semantic version ranges only work with published CI/CD catalog components, not with regular project components.
-This ensures that when you use shorthand syntax like `1.2` or `~latest`, you only pull components that have been validated and published to the catalog, rather than potentially untested code from any repository.
-
 Pre-release versions are never fetched when referencing a version range. To fetch
 a pre-release version, specify the full version, for example `1.0.1-rc`.
 
@@ -287,27 +284,22 @@ While it's possible for a component to use other components in turn, make sure t
   all the time and that consumers of your component get consistent behavior.
 - Update your dependencies regularly by pinning them to newer releases. Then publish a new release of your components with updated
   dependencies.
-- Evaluate the permissions of dependencies, and use dependencies that require the least amount of permissions.
-  For example, if you need to build an image, consider using [Buildah](https://buildah.io/) instead of Docker, so that you don't
-  require a Runner with a privileged Docker daemon.
 
 ### Write a clear `README.md`
 
 Each component project should have clear and comprehensive documentation. To
 write a good `README.md` file:
 
-- Start with a summary of the capabilities that the components provide.
+- The documentation should start with a summary of the capabilities that the components in the project provide.
 - If the project contains multiple components, use a [table of contents](../../user/markdown.md#table-of-contents)
   to help users quickly jump to a specific component's details.
-- Add a `## Components` section with sub-sections like `### Component A` for each component.
+- Add a `## Components` section with sub-sections like `### Component A` for each component in the project.
 - In each component section:
-  - Describe what the component does.
+  - Add a description of what the component does.
   - Add at least one YAML example showing how to use it.
-  - Use [`spec:inputs:description`](../yaml/_index.md#specinputsdescription) to
-    document any variables or secrets the component uses.
-  - Do not duplicate input documentation in the `README`. Inputs appear automatically on the component page.
-    Instead, link to the published component.
-- Add a `## Contribute` section if contributions are welcome.
+  - If the component uses inputs, add a table showing all inputs with name, description, type, and default value.
+  - If the component uses any variables or secrets, those should be documented too.
+- A `## Contribute` section is recommended if contributions are welcome.
 
 If a component needs more instructions, add additional documentation in a Markdown file
 in the component directory and link to it from the main `README.md` file. For example:
@@ -323,7 +315,7 @@ templates/
     └── docs.md
 ```
 
-For an example, see the [AWS components README](https://gitlab.com/components/aws/-/blob/main/README.md).
+For an example of a component `README.md`, see the [Deploy to AWS with GitLab CI/CD component's `README.md`](https://gitlab.com/components/aws/-/blob/main/README.md).
 
 ### Test the component
 
@@ -365,7 +357,7 @@ ensure-job-added:
 # create the release.
 create-release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   script: echo "Creating release $CI_COMMIT_TAG"
   rules:
     - if: $CI_COMMIT_TAG
@@ -689,7 +681,7 @@ To publish a new version of the component to the catalog:
    ```yaml
    create-release:
      stage: release
-     image: registry.gitlab.com/gitlab-org/cli:latest
+     image: registry.gitlab.com/gitlab-org/release-cli:latest
      script: echo "Creating release $CI_COMMIT_TAG"
      rules:
        - if: $CI_COMMIT_TAG

@@ -157,21 +157,18 @@ RSpec.describe Gitlab::Ci::Config::Entry::Artifacts do
 
         it 'reports error' do
           expect(entry.errors)
-            .to include 'artifacts access should be one of: none, developer, maintainer, all'
+            .to include 'artifacts access should be one of: none, developer, all'
         end
       end
 
-      shared_examples 'valid artifacts access' do |access|
-        let(:config) { { paths: %w[results.txt], access: access } }
+      context 'when value is correct' do
+        let(:config) { { paths: %w[results.txt], access: 'developer' } }
 
         it 'correctly parses the configuration' do
           expect(entry).to be_valid
           expect(entry.value).to eq(config)
         end
       end
-
-      include_examples 'valid artifacts access', 'developer'
-      include_examples 'valid artifacts access', 'maintainer'
     end
 
     context 'when the `when` keyword is not a string' do

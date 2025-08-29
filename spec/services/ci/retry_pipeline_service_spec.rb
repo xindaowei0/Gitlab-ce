@@ -50,13 +50,6 @@ RSpec.describe Ci::RetryPipelineService, '#execute', feature_category: :continuo
         expect(build('rspec 3')).to be_pending
         expect(pipeline.reload).to be_running
       end
-
-      it 'preloads the job definition instances' do
-        expected_count = 3 # 1 select + 2 inserts
-
-        expect { service.execute(pipeline) }
-          .to match_query_count(expected_count).for_model(Ci::JobDefinitionInstance)
-      end
     end
 
     context 'when there are failed or canceled builds in the first stage' do
