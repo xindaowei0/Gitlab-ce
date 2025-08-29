@@ -278,6 +278,9 @@ module API
 
         use :issue_params
       end
+      route_setting :mcp, tool_name: :create_issue, params: [
+        :id, :title, :description, :assignee_ids, :milestone_id, :epic_id, :labels, :confidential
+      ]
       post ':id/issues' do
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/21140')
 
