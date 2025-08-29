@@ -13,6 +13,7 @@ module Ci
     include Ci::TrackEnvironmentUsage
     include EachBatch
     include Ci::Taggable
+    include ChronicDurationAttribute
 
     extend ::Gitlab::Utils::Override
 
@@ -152,6 +153,15 @@ module Ci
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
     serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
+
+    chronic_duration_attr_reader :timeout_human_readable, :timeout
+
+    enum :timeout_source, {
+      unknown_timeout_source: 1,
+      project_timeout_source: 2,
+      runner_timeout_source: 3,
+      job_timeout_source: 4
+    }
 
     delegate :name, to: :project, prefix: true
 
@@ -350,8 +360,8 @@ module Ci
 
       # rubocop:enable CodeReuse/ServiceClass
       #
-      after_transition pending: :running do |build|
-        build.ensure_metadata.update_timeout_state
+      after_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
+        build.update_timeout_state
       end
 
       after_transition pending: :running do |build|

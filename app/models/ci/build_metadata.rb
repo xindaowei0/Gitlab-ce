@@ -41,19 +41,7 @@ module Ci
 
     scope :with_interruptible, -> { where(interruptible: true) }
 
-    enum :timeout_source, {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
-    }
-
-    def update_timeout_state
-      timeout = ::Ci::Builds::TimeoutCalculator.new(build).applicable_timeout
-      return unless timeout
-
-      update(timeout: timeout.value, timeout_source: timeout.source)
-    end
+    enum :timeout_source, ::Ci::Build.timeout_sources
 
     def enable_debug_trace!
       self.debug_trace_enabled = true

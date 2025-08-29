@@ -77,6 +77,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to delegate_method(:merge_request_ref?).to(:pipeline) }
   it { is_expected.to delegate_method(:legacy_detached_merge_request_pipeline?).to(:pipeline) }
 
+  it_behaves_like 'having unique enum values'
+
   describe 'partition query' do
     subject { build.reload }
 
@@ -4098,24 +4100,24 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     shared_examples 'saves data on transition' do
       it 'saves timeout' do
-        expect { job.run! }.to change { job.reload.ensure_metadata.timeout }.from(nil).to(expected_timeout)
+        expect { job.run! }.to change { job.reload.timeout_value }.from(nil).to(expected_timeout)
       end
 
       it 'saves timeout_source' do
-        expect { job.run! }.to change { job.reload.ensure_metadata.timeout_source }.from('unknown_timeout_source').to(expected_timeout_source)
+        expect { job.run! }.to change { job.reload.timeout_source }.from('unknown_timeout_source').to(expected_timeout_source)
       end
 
-      context 'when Ci::BuildMetadata#update_timeout_state fails update' do
+      context 'when Ci::Build#update_timeout_state fails update' do
         before do
-          allow_any_instance_of(Ci::BuildMetadata).to receive(:update_timeout_state).and_return(false)
+          allow_any_instance_of(described_class).to receive(:update_timeout_state).and_return(false)
         end
 
         it "doesn't save timeout" do
-          expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout }
+          expect { run_job_without_exception }.not_to change { job.reload.timeout_value }
         end
 
         it "doesn't save timeout_source" do
-          expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout_source }
+          expect { run_job_without_exception }.not_to change { job.reload.timeout_source }
         end
       end
     end
