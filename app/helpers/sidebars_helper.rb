@@ -4,6 +4,10 @@ module SidebarsHelper
   include MergeRequestsHelper
   include Nav::NewDropdownHelper
 
+  def sidebar_tracking_attributes_by_object(object)
+    sidebar_attributes_for_object(object).fetch(:tracking_attrs, {})
+  end
+
   def scope_avatar_classes(object)
     %w[avatar-container rect-avatar s32].tap do |klasses|
       klass = sidebar_attributes_for_object(object).fetch(:scope_avatar_class, nil)
@@ -59,7 +63,7 @@ module SidebarsHelper
   def super_sidebar_logged_out_context(panel:, panel_type:)
     sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
 
-    return sidebar_context unless Users::ProjectStudio.new(current_user).enabled?
+    return sidebar_context unless ::Feature.enabled?(:global_topbar, current_user)
 
     sidebar_context.merge({
       sign_in_visible: header_link?(:sign_in).to_s,

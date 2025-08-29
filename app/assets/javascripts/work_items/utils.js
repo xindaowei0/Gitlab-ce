@@ -47,8 +47,6 @@ export const isMilestoneWidget = (widget) => widget.type === WIDGET_TYPE_MILESTO
 
 export const isNotesWidget = (widget) => widget.type === WIDGET_TYPE_NOTES;
 
-export const isStatusWidget = (widget) => widget.type === WIDGET_TYPE_STATUS;
-
 export const findAssigneesWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ASSIGNEES);
 
@@ -278,13 +276,6 @@ export const autocompleteDataSources = ({
         }),
         workItems: autocompleteSourcesPath({
           autocompleteType: 'issues',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-        epicsAlternative: autocompleteSourcesPath({
-          autocompleteType: 'epics',
           fullPath,
           iid,
           isGroup,

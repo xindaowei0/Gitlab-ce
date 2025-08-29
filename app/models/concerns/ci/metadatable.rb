@@ -21,6 +21,7 @@ module Ci
       accepts_nested_attributes_for :metadata
 
       delegate :interruptible, to: :metadata, prefix: false, allow_nil: true
+      delegate :id_tokens, to: :metadata, allow_nil: true
       delegate :exit_code, to: :metadata, allow_nil: true
 
       before_validation :ensure_metadata, on: :create
@@ -79,7 +80,6 @@ module Ci
         self.update!(options: nil, yaml_variables: nil)
         self.needs.all.delete_all
         self.metadata&.destroy
-        self.job_definition_instance&.destroy
         yield if block_given?
       end
     end
@@ -108,28 +108,19 @@ module Ci
       ensure_metadata.interruptible = value
     end
 
-    def id_tokens
-      read_metadata_attribute(nil, :id_tokens, :id_tokens, {}).deep_stringify_keys
-    end
-
     def id_tokens?
-      id_tokens.present?
+      metadata&.id_tokens.present?
     end
 
     def id_tokens=(value)
-      ensure_metadata.id_tokens = value if can_write_metadata?
+      ensure_metadata.id_tokens = value
     end
 
     def debug_trace_enabled?
-      return debug_trace_enabled if read_from_new_destination? && !debug_trace_enabled.nil?
+      return debug_trace_enabled unless debug_trace_enabled.nil?
       return true if degenerated?
 
-      !!metadata&.debug_trace_enabled?
-    end
-
-    def enable_debug_trace!
-      update!(debug_trace_enabled: true)
-      ensure_metadata.enable_debug_trace! if can_write_metadata?
+      metadata&.debug_trace_enabled?
     end
 
     def timeout_value
@@ -147,6 +138,8 @@ module Ci
     end
 
     def downstream_errors
+      return options[:downstream_errors] if ::Feature.disabled?(:ci_new_downstream_errors_location, project)
+
       error_job_messages.map(&:content).presence || options[:downstream_errors]
     end
     strong_memoize_attr :downstream_errors
@@ -169,11 +162,6 @@ module Ci
       Feature.enabled?(:read_from_new_ci_destinations, project)
     end
     strong_memoize_attr :read_from_new_destination?
-
-    def can_write_metadata?
-      Feature.disabled?(:stop_writing_builds_metadata, project)
-    end
-    strong_memoize_attr :can_write_metadata?
   end
 end
 

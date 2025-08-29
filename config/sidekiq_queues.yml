@@ -125,6 +125,10 @@
   - 2
 - - auto_merge
   - 3
+- - background_migration
+  - 1
+- - background_migration_ci_database
+  - 1
 - - batched_background_migrations
   - 1
 - - batched_git_ref_updates_project_cleanup
@@ -1038,8 +1042,6 @@
 - - security_unenforceable_policy_rules_notification
   - 1
 - - security_unenforceable_policy_rules_pipeline_notification
-  - 1
-- - security_vulnerability_scanning_process_sbom_scan
   - 1
 - - service_desk_email_receiver
   - 2

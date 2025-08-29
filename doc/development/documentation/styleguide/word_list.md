@@ -1938,20 +1938,6 @@ For example:
 
 Follow the same guidance for [optional task steps](_index.md#optional-steps).
 
-## organizations
-
-When referring to the **organizations** top-level entity:
-
-- Use lowercase.
-- Use the plural form of the word.
-
-Use "organization" when referring to an individual organization.
-
-For example:
-
-- Use organizations to manage users, projects, and groups.
-- Add users to your organization.
-
 ## override
 
 Use **override** to indicate temporary replacement.
@@ -2461,7 +2447,7 @@ Instead of:
 
 ## slashes
 
-Instead of **and/or**, use **or** or re-write the sentence. This rule also applies to other slashes, like **follow/unfollow**. Some exceptions (like **CI/CD**) are allowed. ([Vale](../testing/vale.md) rule: [`WordSlashWord.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/WordSlashWord.yml))
+Instead of **and/or**, use **or** or re-write the sentence. This rule also applies to other slashes, like **follow/unfollow**. Some exceptions (like **CI/CD**) are allowed.
 
 ## slave
 

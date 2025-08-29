@@ -24,8 +24,6 @@ compliance standards.
 The [Compliance Adherence Templates](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates) project
 contains a library of JSON templates. Use these templates to quickly adopt predefined compliance frameworks.
 
-<!-- Content for tables is sourced from https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates -->
-
 ## CIS CSC compliance requirements
 
 CIS CSC are the Center for Internet Security Critical Security Controls.
@@ -59,33 +57,6 @@ to create a compliance framework for this standard.
 | IAM-15 Passwords Management             | Define, implement and evaluate processes, procedures and technical measures for the secure management of passwords.                                                                                                              | <ul><li>Secret detection running</li></ul> |
 | TVM-05 External Library Vulnerabilities | Define, implement and evaluate processes, procedures and technical measures to identify updates for applications which use third party or open source libraries according to the organization's vulnerability management policy. | <ul><li>Container scanning running</li></ul> |
 | TVM-07 Vulnerability Identification     | Define, implement and evaluate processes, procedures and technical measures for the detection of vulnerabilities on organizationally managed assets at least monthly.                                                            | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li></ul> |
-
-## Cyber Essentials compliance requirements
-
-The following table lists the requirements supported by GitLab for Cyber Essentials and the controls for the requirements.
-You can use the
-[`cyber_essentials.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/cyber_essentials.json?ref_type=heads)
-to create a compliance framework for this standard.
-
-| Cyber Essentials requirement | Description                                                                                                                                                                                                                                                                                                                                                        | Supported controls |
-|:-----------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
-| A6.2 Supported software      | Is all the software on your devices supported by a supplier that produces regular fixes for any security problems? All software used by your organization must be supported by a supplier who provides regular security updates. Unsupported software must be removed from your devices. This includes frameworks and plugins such as Java, Adobe Reader and .NET. | <ul><li>Dependency scanning running</li><li>Container scanning running</li></ul> |
-| A6.3 Software licensing      | Is all software licensed in accordance with the publisher's recommendations? All software must be licensed. It is acceptable to use free and open source software as long as you comply with any licensing requirements.                                                                                                                                           | <ul><li>License compliance running</li></ul> |
-
-## DORA compliance requirements
-
-DORA is DevOps Research and Assessment.
-
-The following table lists the requirements supported by GitLab for DORA and the controls for the requirements.
-You can use the
-[`dora.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/dora.json?ref_type=heads)
-to create a compliance framework for this standard.
-
-| DORA requirement                            | Description                                                                                                                                                                                                                                                                                                                                                                                                     | Supported controls |
-|:--------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
-| Article 8 Identification                    | 2. Financial entities shall, on a continuous basis, identify all sources of ICT risk, in particular the risk exposure to and from other financial entities, and assess cyber threats and ICT vulnerabilities relevant to their ICT supported business functions, information assets and ICT assets. Financial entities shall review on a regular basis, and at least yearly, the risk scenarios impacting them. | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li></ul> |
-| Article 9 Protection and prevention         | 4. As part of the ICT risk management framework, financial entities shall implement documented policies, procedures and controls for ICT change management. These changes include software, hardware, firmware, systems or security parameters, and must be based on a risk assessment approach as part of the overall change management process.                                                               | <ul><li>Default branch protected</li><li>At least two approvals</li><li>Author approved merge request is forbidden</li><li>Committers approved merge request is forbidden</li><li>Merge requests approval rules prevent editing</li></ul> |
-| Article 25 Testing of ICT tools and systems | 1. Digital operational resilience testing programs shall include vulnerability assessments, scans, open source analyses, network security assessments, gap analyses, source code reviews, scenario-based tests, compatibility testing, performance testing, and penetration testing. Testing is required before deployment of applications and infrastructure supporting critical functions.                    | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li></ul> |
 
 ## FedRAMP compliance requirements
 
@@ -285,18 +256,6 @@ to create a compliance framework for this standard.
 | 8.28 Secure coding                                  | Secure coding principles shall be applied to software development.                                                                                                                                           | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li><li>Secret detection running</li></ul> |
 | 8.29 Security testing in development and acceptance | Security testing processes shall be defined and implemented in the development lifecycle.                                                                                                                    | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li><li>Secret detection running</li></ul> |
 | 8.32 Change management                              | Changes to information processing facilities and information systems shall be subject to change management procedures.                                                                                       | <ul><li>Default branch protected</li></ul> |
-
-## NIS 2 compliance requirements
-
-The following table lists the requirements supported by GitLab for NIS 2 and the controls for the requirements.
-You can use the
-[`nis_2.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/nis_2.json?ref_type=heads)
-to create a compliance framework for this standard.
-
-| NIS 2 requirement                                                   | Description                                                                                                                                                                                                                                                                                                               | Supported controls |
-|:--------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
-| Article 11 Requirements, technical capabilities and tasks of CSIRTs | 3. The CSIRTs shall have the following tasks: a) monitoring and analysing cyber threats, vulnerabilities and incidents at national level and, upon request, providing assistance to essential and important entities concerned regarding real-time or near real-time monitoring of their network and information systems. | <ul><li>Dependency scanning running</li><li>Container scanning running</li></ul> |
-| Article 21 Cybersecurity risk-management measures                   | Implement cybersecurity measures based on all-hazards approach to protect systems from incidents, including supply chain security across direct suppliers and service providers, and security in network/information systems acquisition, development, maintenance, and vulnerability handling.                           | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li></ul> |
 
 ## NIST compliance requirements
 

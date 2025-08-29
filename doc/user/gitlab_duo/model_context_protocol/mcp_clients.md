@@ -1,6 +1,6 @@
 ---
-stage: AI-powered
-group: AI Framework
+stage: Developer Experience
+group: API
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Describes Model Context Protocol and how to use it
 title: GitLab MCP clients
@@ -211,7 +211,11 @@ the feature can use that tool:
 
 This error occurs when you specify a command using a relative path (like `node` instead of `/usr/bin/node`), and that command cannot be found in the `PATH` environment variable that was passed to the GitLab Language Server.
 
-Improvements to resolving `PATH` are tracked in [issue 1345](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1345).
+{{< alert type="note" >}}
+
+Improvements to resolving `PATH` are being planned in [issue 1345](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1345).
+
+{{< /alert >}}
 
 ### Troubleshooting MCP in VS Code
 
