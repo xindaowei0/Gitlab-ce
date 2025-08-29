@@ -1,6 +1,5 @@
 <script>
-import { computed } from 'vue';
-import { GlButton, GlFilteredSearchToken, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton, GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
 import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -38,7 +37,6 @@ import {
   PARAM_SORT,
   PARAM_STATE,
   urlSortParams,
-  RELATIVE_POSITION_ASC,
 } from '~/issues/list/constants';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
@@ -89,8 +87,6 @@ import {
   TOKEN_TYPE_CONTACT,
   TOKEN_TYPE_RELEASE,
   TOKEN_TITLE_RELEASE,
-  TOKEN_TYPE_PARENT,
-  TOKEN_TITLE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import DateToken from '~/vue_shared/components/filtered_search_bar/tokens/date_token.vue';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
@@ -105,7 +101,6 @@ import WorkItemDrawer from '../components/work_item_drawer.vue';
 import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import WorkItemListActions from '../components/work_item_list_actions.vue';
-import WorkItemByEmail from '../components/work_item_by_email.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_LIST_ROUTE,
@@ -120,7 +115,6 @@ import {
   METADATA_KEYS,
 } from '../constants';
 import getUserWorkItemsDisplaySettingsPreferences from '../graphql/get_user_preferences.query.graphql';
-import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
 
 const EmojiToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
@@ -138,8 +132,6 @@ const CrmOrganizationToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/crm_organization_token.vue');
 const CrmContactToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/crm_contact_token.vue');
-const WorkItemParentToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/work_item_parent_token.vue');
 
 const statusMap = {
   [STATUS_OPEN]: STATE_OPEN,
@@ -165,23 +157,12 @@ export default {
     WorkItemListHeading,
     WorkItemUserPreferences,
     WorkItemListActions,
-    WorkItemByEmail,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagMixin()],
-  provide() {
-    return {
-      showExportButton: computed(() => this.showImportExportButtons && this.workItems.length > 0),
-      projectImportJiraPath: this.projectImportJiraPath,
-    };
-  },
   inject: [
     'autocompleteAwardEmojisPath',
     'canBulkUpdate',
     'canBulkEditEpics',
-    'canCreateWorkItem',
     'hasBlockedIssuesFeature',
     'hasEpicsFeature',
     'hasGroupBulkEditFeature',
@@ -201,8 +182,6 @@ export default {
     'canReadCrmContact',
     'releasesPath',
     'metadataLoading',
-    'projectImportJiraPath',
-    'newWorkItemEmailAddress',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -332,7 +311,7 @@ export default {
         return data?.[this.namespace].workItemStateCounts ?? {};
       },
       skip() {
-        return isEmpty(this.pageParams);
+        return isEmpty(this.pageParams) || !this.withTabs;
       },
       result({ data }) {
         const { all } = data?.[this.namespace].workItemStateCounts ?? {};
@@ -448,16 +427,6 @@ export default {
         includeDescendants: !hasGroupFilter,
         types: this.apiFilterParams.types || singleWorkItemType || this.defaultWorkItemTypes,
         isGroup: this.isGroup,
-      };
-    },
-    csvExportQueryVariables() {
-      const singleWorkItemType = this.workItemType ? NAME_TO_ENUM_MAP[this.workItemType] : null;
-      return {
-        ...this.apiFilterParams,
-        projectPath: this.rootPageFullPath,
-        state: this.state,
-        search: this.searchQuery,
-        types: this.apiFilterParams.types || singleWorkItemType || this.defaultWorkItemTypes,
       };
     },
     searchQuery() {
@@ -698,21 +667,6 @@ export default {
         });
       }
 
-      if (this.showParentFilter) {
-        tokens.push({
-          type: TOKEN_TYPE_PARENT,
-          title: TOKEN_TITLE_PARENT,
-          icon: 'work-item-parent',
-          token: WorkItemParentToken,
-          fullPath: this.rootPageFullPath,
-          isProject: !this.isGroup,
-          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-parent`,
-          operators: OPERATORS_IS_NOT,
-          unique: true,
-          idProperty: 'id',
-        });
-      }
-
       if (this.eeSearchTokens.length) {
         tokens.push(...this.eeSearchTokens);
       }
@@ -727,15 +681,12 @@ export default {
     showPageSizeSelector() {
       return this.workItems.length > 0;
     },
-    showWorkItemByEmail() {
-      return this.canCreateWorkItem && !this.isGroup && this.newWorkItemEmailAddress;
-    },
     sortOptions() {
       return getSortOptions({
         hasBlockedIssuesFeature: this.hasBlockedIssuesFeature,
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
-        hasManualSort: !this.isEpicsList,
+        hasManualSort: false,
         hasStartDate: true,
         hasPriority: !this.isEpicsList,
         hasMilestoneDueDate: true,
@@ -798,18 +749,6 @@ export default {
     },
     hiddenMetadataKeys() {
       return this.displaySettings?.namespacePreferences?.hiddenMetadataKeys || [];
-    },
-    showImportExportButtons() {
-      return !this.isGroup && this.isSignedIn;
-    },
-    currentTabCount() {
-      return this.tabCounts[this.state] ?? 0;
-    },
-    showParentFilter() {
-      return this.glFeatures.workItemsListParentFilter;
-    },
-    isManualOrdering() {
-      return this.sortKey === RELATIVE_POSITION_ASC;
     },
   },
   watch: {
@@ -1138,90 +1077,6 @@ export default {
           return [];
         });
     },
-    handleReorder({ newIndex, oldIndex }) {
-      if (newIndex === oldIndex) return Promise.resolve();
-
-      const workItemToMove = this.workItems[oldIndex];
-
-      const remainingItems = this.workItems.filter((_, index) => index !== oldIndex);
-
-      let moveBeforeId = null;
-      let moveAfterId = null;
-
-      if (newIndex === 0) {
-        // Moving to beginning
-        moveBeforeId = null;
-        moveAfterId = remainingItems[0]?.id || null;
-      } else if (newIndex >= remainingItems.length) {
-        // Moving to end
-        moveAfterId = null;
-        moveBeforeId = remainingItems[remainingItems.length - 1]?.id || null;
-      } else {
-        // Moving between items
-        moveAfterId = remainingItems[newIndex - 1]?.id || null;
-        moveBeforeId = remainingItems[newIndex]?.id || null;
-      }
-
-      const input = { id: workItemToMove.id };
-      if (moveBeforeId) input.moveBeforeId = moveBeforeId;
-      if (moveAfterId) input.moveAfterId = moveAfterId;
-
-      return this.$apollo
-        .mutate({
-          mutation: workItemsReorderMutation,
-          variables: { input },
-          update: (cache) => {
-            this.updateWorkItemsCache(cache, oldIndex, newIndex);
-          },
-        })
-        .then(({ data }) => {
-          if (data?.workItemsReorder?.errors?.length > 0) {
-            throw new Error(data.workItemsReorder.errors.join(', '));
-          }
-          return data;
-        })
-        .catch((error) => {
-          this.error = s__('WorkItem|An error occurred while reordering work items.');
-          Sentry.captureException(error);
-          throw error;
-        });
-    },
-
-    updateWorkItemsCache(cache, oldIndex, newIndex) {
-      cache.updateQuery(
-        {
-          query: this.$apollo.queries.workItemsFull.options.query,
-          variables: this.queryVariables,
-        },
-        (existingData) => {
-          if (!existingData?.namespace?.workItems?.nodes) {
-            return existingData;
-          }
-
-          const workItems = [...existingData.namespace.workItems.nodes];
-
-          if (oldIndex >= 0 && oldIndex < workItems.length) {
-            const [movedItem] = workItems.splice(oldIndex, 1);
-            if (movedItem) {
-              workItems.splice(newIndex, 0, movedItem);
-            }
-          }
-
-          const newData = {
-            ...existingData,
-            namespace: {
-              ...existingData.namespace,
-              workItems: {
-                ...existingData.namespace.workItems,
-                nodes: workItems,
-              },
-            },
-          };
-
-          return newData;
-        },
-      );
-    },
   },
   constants: {
     METADATA_KEYS,
@@ -1259,7 +1114,6 @@ export default {
         :initial-sort-by="sortKey"
         :issuables="workItems"
         :issuables-loading="isLoading"
-        :is-manual-ordering="isManualOrdering"
         :show-bulk-edit-sidebar="showBulkEditSidebar"
         namespace="work-items"
         :full-path="rootPageFullPath"
@@ -1285,7 +1139,6 @@ export default {
         @previous-page="handlePreviousPage"
         @sort="handleSort"
         @select-issuable="handleToggle"
-        @reorder="handleReorder"
       >
         <template #user-preference>
           <work-item-user-preferences
@@ -1321,11 +1174,6 @@ export default {
               :preselected-work-item-type="preselectedWorkItemType"
               @workItemCreated="refetchItems"
             />
-            <work-item-list-actions
-              :show-import-export-buttons="showImportExportButtons"
-              :work-item-count="currentTabCount"
-              :query-variables="csvExportQueryVariables"
-            />
           </div>
         </template>
 
@@ -1357,11 +1205,7 @@ export default {
                 :preselected-work-item-type="preselectedWorkItemType"
                 @workItemCreated="refetchItems"
               />
-              <work-item-list-actions
-                :show-import-export-buttons="showImportExportButtons"
-                :work-item-count="currentTabCount"
-                :query-variables="csvExportQueryVariables"
-              />
+              <work-item-list-actions />
             </div>
           </work-item-list-heading>
         </template>
@@ -1436,12 +1280,6 @@ export default {
         </template>
       </issuable-list>
     </template>
-    <work-item-by-email
-      v-if="showWorkItemByEmail"
-      class="gl-pb-7 gl-pt-5 gl-text-center"
-      data-track-action="click_email_work_item_project_work_items_empty_list_page"
-      data-track-label="email_work_item_project_work_items_empty_list"
-    />
   </div>
 
   <div v-else>
@@ -1458,11 +1296,5 @@ export default {
         </template>
       </empty-state-without-any-issues>
     </slot>
-    <work-item-by-email
-      v-if="showWorkItemByEmail"
-      class="gl-pb-7 gl-pt-5 gl-text-center"
-      data-track-action="click_email_work_item_project_work_items_empty_list_page"
-      data-track-label="email_work_item_project_work_items_empty_list"
-    />
   </div>
 </template>

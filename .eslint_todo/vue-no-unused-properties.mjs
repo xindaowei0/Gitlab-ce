@@ -3,6 +3,8 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/batch_comments/components/draft_note.vue',
+    'app/assets/javascripts/batch_comments/components/preview_item.vue',
     'app/assets/javascripts/behaviors/components/json_table.vue',
     'app/assets/javascripts/behaviors/components/sandboxed_mermaid.vue',
     'app/assets/javascripts/behaviors/shortcuts/shortcut.vue',
@@ -30,6 +32,8 @@ export default {
     'app/assets/javascripts/diffs/components/diff_row.vue',
     'app/assets/javascripts/diffs/components/diff_view.vue',
     'app/assets/javascripts/diffs/components/image_diff_overlay.vue',
+    'app/assets/javascripts/integrations/beyond_identity/components/exclusions_list.vue',
+    'app/assets/javascripts/integrations/edit/components/integration_form_actions.vue',
     'app/assets/javascripts/jira_connect/branches/components/new_branch_form.vue',
     'app/assets/javascripts/ml/model_registry/components/model_detail.vue',
     'app/assets/javascripts/ml/model_registry/components/model_edit.vue',
@@ -101,6 +105,8 @@ export default {
     'app/assets/javascripts/sidebar/components/status/status_dropdown.vue',
     'app/assets/javascripts/sidebar/components/subscriptions/subscriptions.vue',
     'app/assets/javascripts/tags/components/delete_tag_modal.vue',
+    'app/assets/javascripts/token_access/components/outbound_token_access.vue',
+    'app/assets/javascripts/token_access/components/token_permissions.vue',
     'app/assets/javascripts/user_lists/components/user_lists.vue',
     'app/assets/javascripts/wikis/components/wiki_content.vue',
     'app/assets/javascripts/wikis/components/wiki_form.vue',

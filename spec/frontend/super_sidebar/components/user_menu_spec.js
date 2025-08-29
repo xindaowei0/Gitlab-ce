@@ -565,32 +565,6 @@ describe('UserMenu component', () => {
     });
   });
 
-  describe('Admin item', () => {
-    const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
-
-    it.each`
-      globalTopbar | isAdmin  | isRendered
-      ${false}     | ${false} | ${false}
-      ${false}     | ${true}  | ${false}
-      ${true}      | ${false} | ${false}
-      ${true}      | ${true}  | ${true}
-    `(
-      'admin link item rendered is $isRendered when global top bar feature flag is $globalTopbar and isAdmin is $isAdmin',
-      ({ globalTopbar, isAdmin, isRendered }) => {
-        createWrapper(
-          {
-            admin_mode: {
-              user_is_admin: isAdmin,
-            },
-          },
-          {},
-          { glFeatures: { globalTopbar } },
-        );
-        expect(findAdminLinkItem().exists()).toBe(isRendered);
-      },
-    );
-  });
-
   describe('Admin Mode items', () => {
     const findEnterAdminModeItem = () => wrapper.findByTestId('enter-admin-mode-item');
     const findLeaveAdminModeItem = () => wrapper.findByTestId('leave-admin-mode-item');

@@ -47,8 +47,6 @@ export const isMilestoneWidget = (widget) => widget.type === WIDGET_TYPE_MILESTO
 
 export const isNotesWidget = (widget) => widget.type === WIDGET_TYPE_NOTES;
 
-export const isStatusWidget = (widget) => widget.type === WIDGET_TYPE_STATUS;
-
 export const findAssigneesWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ASSIGNEES);
 
@@ -262,7 +260,6 @@ export const autocompleteDataSources = ({
       isGroup,
       workItemTypeId,
     }),
-    statuses: true, // Include `statuses` as a property so GLFM autocompletion is enabled
     ...fetchedPaths,
   };
 
@@ -330,10 +327,10 @@ export const newWorkItemPath = ({ fullPath, isGroup = false, workItemType, query
 };
 
 export const getDisplayReference = (workItemFullPath, workitemReference) => {
-  // The full reference is replaced by IID reference in case the project and group are same.
+  // The reference is replaced by work item fullpath in case the project and group are same.
   // e.g., gitlab-org/gitlab-test#45 will be shown as #45
-  if (workitemReference.startsWith(`${workItemFullPath}#`)) {
-    return workitemReference.replace(workItemFullPath, '');
+  if (new RegExp(`${workItemFullPath}#`, 'g').test(workitemReference)) {
+    return workitemReference.replace(new RegExp(`${workItemFullPath}`, 'g'), '');
   }
   return workitemReference;
 };

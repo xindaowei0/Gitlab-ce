@@ -7,16 +7,13 @@ export default {
   components: {
     GlBreadcrumb,
   },
-  inject: ['projectFullPath', 'projectPath', 'escapedRef', 'refType'],
+  inject: ['projectFullPath', 'projectPath', 'escapedRef', 'refType', 'path'],
   computed: {
-    currentPath() {
-      return this.$route.params.path || '';
-    },
     breadcrumbItems() {
       const items = [];
 
       const projectRootUrl = buildURLwithRefType({
-        path: this.escapedRef,
+        path: joinPaths(this.projectFullPath, '/-/commits', this.escapedRef),
         refType: this.refType,
       });
 
@@ -25,14 +22,14 @@ export default {
         to: projectRootUrl,
       });
 
-      if (this.currentPath) {
-        const parts = this.currentPath.split('/').filter(Boolean);
+      if (this.path) {
+        const parts = this.path.split('/').filter(Boolean);
 
         parts.forEach((part, index) => {
           const escapedParts = parts.slice(0, index + 1).map((p) => escapeFileUrl(p));
           const pathUpToHere = escapedParts.join('/');
           const segmentUrl = buildURLwithRefType({
-            path: joinPaths(this.escapedRef, pathUpToHere),
+            path: joinPaths(this.projectFullPath, '-/commits', this.escapedRef, pathUpToHere),
             refType: this.refType,
           });
 

@@ -16,7 +16,7 @@ update-static-analysis-cache:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache-push
-    - .caching:rules:update-master-based-caches
+    - .shared:rules:update-cache
   stage: prepare
   script:
     # Silence cop offenses for rules with "grace period".
@@ -36,8 +36,14 @@ static-analysis:
       optional: true
   parallel: 2
   script:
-    - yarn_install_script
-    - fail_on_warnings scripts/static-analysis
+    - |
+      function static_analysis() {
+        yarn_install_script
+        fail_on_warnings scripts/static-analysis
+      }
+
+      run_with_custom_exit_code static_analysis
+
 
 static-verification-with-database:
   extends:
@@ -76,23 +82,32 @@ generate-apollo-graphql-schema:
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
-  before_script:
-    - !reference [.default-before_script, before_script]
-    - yarn_install_script
 
 eslint-changed-files:
   extends:
     - .eslint-base
     - .frontend:rules:eslint-changed-files
   script:
-    - ./tooling/ci/changed_files.rb eslint
+    - |
+      function eslint_script() {
+        yarn_install_script
+        ./tooling/ci/changed_files.rb eslint
+      }
+
+      run_with_custom_exit_code eslint_script
 
 eslint:
   extends:
     - .eslint-base
     - .frontend:rules:eslint-default
   script:
-    - yarn run lint:eslint:all --format gitlab
+    - |
+      function eslint_script() {
+        yarn_install_script
+        yarn run lint:eslint:all --format gitlab
+      }
+
+      run_with_custom_exit_code eslint_script
   artifacts:
     reports:
       codequality: gl-code-quality-report.json
@@ -105,8 +120,13 @@ eslint-docs:
   variables:
     USE_BUNDLE_INSTALL: "false"
   script:
-    - yarn_install_script
-    - scripts/frontend/lint_docs_links.mjs
+    - |
+      function eslint_docs_script() {
+        yarn_install_script
+        scripts/frontend/lint_docs_links.mjs
+      }
+
+      run_with_custom_exit_code eslint_docs_script
 
 haml-lint:
   extends:
