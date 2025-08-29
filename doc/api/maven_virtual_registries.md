@@ -444,7 +444,6 @@ Example response:
 - Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
-- `metadata_cache_validity_hours` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556138) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -469,10 +468,6 @@ POST /virtual_registries/packages/maven/registries/:id/upstreams
 
 You must include both the `username` and `password` in the request, or not at all. If not set, a public (anonymous) request is used to access the upstream.
 
-You cannot add two upstreams with the same URL and credentials (`username` and `password`) to the same top-level group. Instead, you can either:
-
-- Set different credentials for each upstream with the same URL.
-- [Associate an upstream](#associate-an-upstream-with-a-registry) with multiple virtual registries.
 {{< /alert >}}
 
 Example request:
@@ -569,7 +564,6 @@ Example response:
 - Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
-- `metadata_cache_validity_hours` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556138) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -725,6 +719,12 @@ Example response:
 {{< /history >}}
 
 Removes the association between an upstream registry and a Maven virtual registry.
+
+{{< alert type="warning" >}}
+
+If this is the last association for the upstream, removal of the association deletes the upstream itself and all its cache entries.
+
+{{< /alert >}}
 
 ```plaintext
 DELETE /virtual_registries/packages/maven/registry_upstreams/:id

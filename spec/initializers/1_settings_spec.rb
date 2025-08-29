@@ -202,6 +202,7 @@ RSpec.describe '1_settings', feature_category: :shared do
         environments_auto_delete_cron_worker
         environments_auto_stop_cron_worker
         expire_build_artifacts_worker
+        flush_stale_counter_increments_cron_worker
         gitlab_export_prune_project_export_jobs_worker
         gitlab_import_import_file_cleanup_worker
         gitlab_service_ping_worker
