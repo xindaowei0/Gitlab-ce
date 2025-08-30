@@ -957,6 +957,8 @@ project:
 - project_requirement_compliance_statuses
 - analyzer_statuses
 - configured_ai_catalog_items
+- security_attributes
+- project_to_security_attributes
 award_emoji:
 - awardable
 - user
