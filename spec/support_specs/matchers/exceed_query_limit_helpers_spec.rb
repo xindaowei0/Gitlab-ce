@@ -9,10 +9,6 @@ RSpec.describe ExceedQueryLimitHelpers do
 
     TestQueries.class_eval do
       self.table_name = 'schema_migrations'
-
-      def self._returning_columns_for_insert
-        ['version']
-      end
     end
 
     TestMatcher.class_eval do
@@ -98,7 +94,7 @@ RSpec.describe ExceedQueryLimitHelpers do
         },
         "SAVEPOINT active_record_1" => { "" => [0, 1] },
         "INSERT INTO \"schema_migrations\" (\"version\")" => {
-          "VALUES ('x') RETURNING \"version\"" => [0, 1]
+          "VALUES ('x') RETURNING \"finished_at\"" => [0, 1]
         },
         "RELEASE SAVEPOINT active_record_1" => { "" => [0, 1] }
       })
@@ -133,7 +129,7 @@ RSpec.describe ExceedQueryLimitHelpers do
           "" => [0, 1]
         },
         "INSERT INTO \"schema_migrations\" (\"version\")" => {
-          "VALUES ('x') RETURNING \"version\"" => [0, 1]
+          "VALUES ('x') RETURNING \"finished_at\"" => [0, 1]
         },
         "RELEASE SAVEPOINT active_record_1" => {
           "" => [0, 1]
@@ -197,7 +193,7 @@ RSpec.describe ExceedQueryLimitHelpers do
         },
         'SAVEPOINT active_record_1' => { "" => 1 },
         'INSERT INTO "schema_migrations" ("version")' => {
-          %q[VALUES ('x') RETURNING "version"] => 1
+          %q[VALUES ('x') RETURNING "finished_at"] => 1
         },
         'RELEASE SAVEPOINT active_record_1' => { "" => 1 },
         'UPDATE "schema_migrations"' => {
