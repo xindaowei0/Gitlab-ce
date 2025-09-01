@@ -88,6 +88,9 @@ stages:
     QA_RSPEC_JSON_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/rspec-*.json
     QA_TEST_METRICS_JSON_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/test-metrics-*.json
     QA_SYSTEM_LOG_FILE_PATTERN: $CI_PROJECT_DIR/test_output/logs
+    # RUNNER_SCRIPT_TIMEOUT will trigger before overall job timeout, this ensures after_script will still be executed
+    # https://docs.gitlab.com/ci/runners/configure_runners/#set-script-and-after_script-timeouts
+    RUNNER_SCRIPT_TIMEOUT: $MAX_E2E_TEST_EXECUTION_TIME
   script:
     - source $CI_PROJECT_DIR/scripts/utils.sh
     - source $CI_PROJECT_DIR/scripts/rspec_helpers.sh
