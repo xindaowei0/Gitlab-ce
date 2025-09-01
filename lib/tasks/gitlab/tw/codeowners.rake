@@ -145,11 +145,7 @@ namespace :tw do
       rules = path.start_with?(CONTRIBUTOR_DOCS_PATH) ? CONTRIBUTOR_DOCS_CODE_OWNER_RULES : CODE_OWNER_RULES
       writer = rules.find { |rule| rule.category == category }&.writer
 
-      if writer.is_a?(String) || writer.nil?
-        writer
-      else
-        writer.call(path)
-      end
+      writer.respond_to?(:call) ? writer.call(path) : writer
     end
 
     errors = []
