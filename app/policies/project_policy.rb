@@ -649,7 +649,7 @@ class ProjectPolicy < BasePolicy
     enable :read_secure_files
     enable :update_sentry_issue
 
-    enable(*UPDATE_JOB_PERMISSIONS)
+    UPDATE_JOB_PERMISSIONS.each { |perm| enable(perm) }
   end
 
   rule { can?(:developer_access) & user_confirmed? }.policy do
@@ -855,8 +855,8 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { builds_disabled | repository_disabled }.policy do
-    prevent(*UPDATE_JOB_PERMISSIONS)
-    prevent(*CLEANUP_JOB_PERMISSIONS)
+    UPDATE_JOB_PERMISSIONS.each { |perm| prevent(perm) }
+    CLEANUP_JOB_PERMISSIONS.each { |perm| prevent(perm) }
 
     prevent :read_build
     prevent :create_build
