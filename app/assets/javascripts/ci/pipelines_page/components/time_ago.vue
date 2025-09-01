@@ -14,12 +14,6 @@ export default {
       type: Object,
       required: true,
     },
-    fontSize: {
-      type: String,
-      required: false,
-      default: 'gl-text-sm',
-      validator: (fontSize) => ['gl-text-sm', 'gl-font-md'].includes(fontSize),
-    },
   },
   computed: {
     duration() {
@@ -35,7 +29,7 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-flex gl-flex-col gl-items-end lg:gl-items-start" :class="fontSize">
+  <div class="gl-text-sm">
     <p
       v-if="duration"
       class="gl-m-0 gl-inline-flex gl-items-center gl-whitespace-nowrap gl-text-subtle"

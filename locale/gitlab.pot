@@ -7915,6 +7915,9 @@ msgstr ""
 msgid "Analytics|Configure analytics reports."
 msgstr ""
 
+msgid "Analytics|Create dashboard %{dashboardSlug}"
+msgstr ""
+
 msgid "Analytics|Created by GitLab"
 msgstr ""
 
@@ -7996,6 +7999,12 @@ msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count
 msgstr ""
 
 msgid "Analytics|Unable to update analytics settings. Please try again."
+msgstr ""
+
+msgid "Analytics|Updating dashboard %{dashboardSlug}"
+msgstr ""
+
+msgid "Analytics|Updating visualization %{visualizationName}"
 msgstr ""
 
 msgid "Analytics|Usage data is a cumulative count and is updated monthly."
@@ -38820,6 +38829,9 @@ msgstr ""
 msgid "Manage group labels"
 msgstr ""
 
+msgid "Manage labels"
+msgstr ""
+
 msgid "Manage members"
 msgstr ""
 
@@ -56796,9 +56808,6 @@ msgstr ""
 msgid "Search by Git revision"
 msgstr ""
 
-msgid "Search by ID"
-msgstr ""
-
 msgid "Search by author"
 msgstr ""
 
@@ -70650,11 +70659,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{hours} hour"
-msgid_plural "VirtualRegistry|%{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{hours} hour cache"
 msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
@@ -70717,9 +70721,6 @@ msgstr ""
 msgid "VirtualRegistry|Delete upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Description"
-msgstr ""
-
 msgid "VirtualRegistry|Description (optional)"
 msgstr ""
 
@@ -70751,9 +70752,6 @@ msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to fetch upstream summary."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to remove upstream. Try again."
@@ -70798,9 +70796,6 @@ msgstr ""
 msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
 
-msgid "VirtualRegistry|Metadata caching period"
-msgstr ""
-
 msgid "VirtualRegistry|Move upstream down"
 msgstr ""
 
@@ -70840,9 +70835,6 @@ msgstr ""
 msgid "VirtualRegistry|Removed upstream from virtual registry."
 msgstr ""
 
-msgid "VirtualRegistry|Select an upstream"
-msgstr ""
-
 msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
 msgstr ""
 
@@ -70864,12 +70856,6 @@ msgstr ""
 msgid "VirtualRegistry|Time in hours"
 msgstr ""
 
-msgid "VirtualRegistry|To view summary, select an upstream."
-msgstr ""
-
-msgid "VirtualRegistry|URL"
-msgstr ""
-
 msgid "VirtualRegistry|Updated %{date}"
 msgstr ""
 
@@ -70880,9 +70866,6 @@ msgid "VirtualRegistry|Upstream cache cleared successfully."
 msgstr ""
 
 msgid "VirtualRegistry|Upstream created successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Upstream summary"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
