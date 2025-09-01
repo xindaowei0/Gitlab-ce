@@ -2527,9 +2527,6 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete flow (Coming soon)"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
