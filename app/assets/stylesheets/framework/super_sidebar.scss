@@ -183,8 +183,11 @@ $command-palette-spacing: px-to-rem(14px);
   left: 0;
   background-color: var(--super-sidebar-bg);
   transform: translate3d(0, 0, 0);
-  width: $super-sidebar-width;
   z-index: $super-sidebar-z-index;
+
+  &:not(.super-sidebar-is-icon-only) {
+    width: $super-sidebar-width;
+  }
 
   @media (forced-colors: active) {
     border-right: 1px solid;
@@ -360,6 +363,11 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-sidebar-context-header {
   color: var(--super-sidebar-accent-color-fg);
+
+  &::before {
+  content: "\200b"; /* zero-width space to keep take height even when empty; */
+}
+
 }
 
 .super-sidebar-overlay {
@@ -967,7 +975,6 @@ html:not(.gl-dark) .super-topbar .organization-switcher-button.gl-button:not(:ho
   // Layout
   .layout-page {
     display: flex;
-    gap: .5rem;
     align-items: stretch;
     justify-content: center;
     padding-left: 0;
@@ -1014,9 +1021,14 @@ html:not(.gl-dark) .super-topbar .organization-switcher-button.gl-button:not(:ho
     }
   }
 
-  // Super sidebar
-  .page-with-super-sidebar-collapsed .super-sidebar-wrapper {
+  .super-sidebar-wrapper {
     width: 0;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    .super-sidebar-wrapper {
+      width: auto;
+    }
   }
 
   .page-with-super-sidebar-collapsed .super-sidebar {

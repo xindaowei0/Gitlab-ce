@@ -2527,6 +2527,9 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
+msgid "AICatalog|Delete flow (Coming soon)"
+msgstr ""
+
 msgid "AICatalog|Description"
 msgstr ""
 
@@ -6128,9 +6131,6 @@ msgid "Agent Information"
 msgstr ""
 
 msgid "Agent not found for provided id."
-msgstr ""
-
-msgid "Agent sessions"
 msgstr ""
 
 msgid "AiAgents|Agent Name"
@@ -28362,9 +28362,6 @@ msgstr ""
 msgid "FloC|Participate in FLoC"
 msgstr ""
 
-msgid "Flow triggers"
-msgstr ""
-
 msgid "Focus file browser"
 msgstr ""
 
@@ -42168,6 +42165,9 @@ msgstr ""
 msgid "Navigation|Deploy"
 msgstr ""
 
+msgid "Navigation|Expand sidebar"
+msgstr ""
+
 msgid "Navigation|Explore"
 msgstr ""
 
@@ -42238,6 +42238,9 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
+msgstr ""
+
+msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
@@ -68711,6 +68714,9 @@ msgid "Usage this month"
 msgstr ""
 
 msgid "Usage trends"
+msgstr ""
+
+msgid "UsageBilling|Usage Billing"
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
