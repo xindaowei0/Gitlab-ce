@@ -67,7 +67,5 @@ resend_invite_project_member_path:
   file: app/helpers/routing/projects/members_helper.rb
 scope_avatar_classes:
   file: app/helpers/sidebars_helper.rb
-commit_tags_links:
-  file: app/helpers/commits_helper.rb
 sort_title_stars:
   file: app/helpers/sorting_titles_values_helper.rb
