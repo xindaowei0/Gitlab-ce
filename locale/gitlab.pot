@@ -2527,9 +2527,6 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete flow (Coming soon)"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
@@ -6131,6 +6128,9 @@ msgid "Agent Information"
 msgstr ""
 
 msgid "Agent not found for provided id."
+msgstr ""
+
+msgid "Agent sessions"
 msgstr ""
 
 msgid "AiAgents|Agent Name"
@@ -28360,6 +28360,9 @@ msgid "FloC|Federated Learning of Cohorts (FLoC)"
 msgstr ""
 
 msgid "FloC|Participate in FLoC"
+msgstr ""
+
+msgid "Flow triggers"
 msgstr ""
 
 msgid "Focus file browser"
@@ -68710,7 +68713,25 @@ msgstr ""
 msgid "Usage trends"
 msgstr ""
 
+msgid "UsageBilling|Current month usage"
+msgstr ""
+
+msgid "UsageBilling|Increase monthly commitment"
+msgstr ""
+
+msgid "UsageBilling|Purchase a monthly commitment"
+msgstr ""
+
 msgid "UsageBilling|Usage Billing"
+msgstr ""
+
+msgid "UsageBilling|Usage by user"
+msgstr ""
+
+msgid "UsageBilling|Usage trends"
+msgstr ""
+
+msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
