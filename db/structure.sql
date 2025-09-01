@@ -13289,6 +13289,7 @@ CREATE TABLE ci_runners (
     locked boolean DEFAULT false NOT NULL,
     name text,
     token_encrypted text,
+    token text,
     description text,
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
@@ -13297,7 +13298,8 @@ CREATE TABLE ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_af25130d5a CHECK ((char_length(token) <= 128))
 )
 PARTITION BY LIST (runner_type);
 
@@ -16315,25 +16317,6 @@ CREATE SEQUENCE grafana_integrations_id_seq
 
 ALTER SEQUENCE grafana_integrations_id_seq OWNED BY grafana_integrations.id;
 
-CREATE TABLE granular_scopes (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    namespace_id bigint,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    permissions jsonb DEFAULT '[]'::jsonb NOT NULL,
-    CONSTRAINT check_permissions_is_array CHECK ((jsonb_typeof(permissions) = 'array'::text))
-);
-
-CREATE SEQUENCE granular_scopes_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE granular_scopes_id_seq OWNED BY granular_scopes.id;
-
 CREATE TABLE group_crm_settings (
     group_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -16706,6 +16689,7 @@ CREATE TABLE group_type_ci_runners (
     locked boolean DEFAULT false NOT NULL,
     name text,
     token_encrypted text,
+    token text,
     description text,
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
@@ -16714,7 +16698,8 @@ CREATE TABLE group_type_ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_af25130d5a CHECK ((char_length(token) <= 128))
 );
 
 CREATE TABLE group_wiki_repositories (
@@ -17377,6 +17362,7 @@ CREATE TABLE instance_type_ci_runners (
     locked boolean DEFAULT false NOT NULL,
     name text,
     token_encrypted text,
+    token text,
     description text,
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
@@ -17385,7 +17371,8 @@ CREATE TABLE instance_type_ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_af25130d5a CHECK ((char_length(token) <= 128))
 );
 
 CREATE TABLE integrations (
@@ -18781,6 +18768,7 @@ CREATE TABLE merge_requests (
     state_id smallint DEFAULT 1 NOT NULL,
     rebase_jid character varying,
     squash_commit_sha bytea,
+    sprint_id bigint,
     merge_ref_sha bytea,
     draft boolean DEFAULT false NOT NULL,
     prepared_at timestamp with time zone,
@@ -19524,9 +19512,7 @@ CREATE TABLE namespace_settings (
     allow_personal_snippets boolean DEFAULT true NOT NULL,
     auto_duo_code_review_enabled boolean,
     lock_auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
-    step_up_auth_required_oauth_provider text,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
-    CONSTRAINT check_d9644d516f CHECK ((char_length(step_up_auth_required_oauth_provider) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
     CONSTRAINT namespace_settings_unique_project_download_limit_allowlist_size CHECK ((cardinality(unique_project_download_limit_allowlist) <= 100))
@@ -21463,22 +21449,6 @@ CREATE SEQUENCE path_locks_id_seq
 
 ALTER SEQUENCE path_locks_id_seq OWNED BY path_locks.id;
 
-CREATE TABLE personal_access_token_granular_scopes (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    personal_access_token_id bigint NOT NULL,
-    granular_scope_id bigint NOT NULL
-);
-
-CREATE SEQUENCE personal_access_token_granular_scopes_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE personal_access_token_granular_scopes_id_seq OWNED BY personal_access_token_granular_scopes.id;
-
 CREATE TABLE personal_access_token_last_used_ips (
     id bigint NOT NULL,
     personal_access_token_id bigint NOT NULL,
@@ -22390,8 +22360,7 @@ CREATE TABLE project_ci_cd_settings (
     id_token_sub_claim_components character varying[] DEFAULT '{project_path,ref_type,ref}'::character varying[] NOT NULL,
     delete_pipelines_in_seconds integer,
     allow_composite_identities_to_run_pipelines boolean DEFAULT false NOT NULL,
-    display_pipeline_variables boolean DEFAULT false NOT NULL,
-    resource_group_default_process_mode smallint DEFAULT 0 NOT NULL
+    display_pipeline_variables boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE project_ci_cd_settings_id_seq
@@ -23233,6 +23202,7 @@ CREATE TABLE project_type_ci_runners (
     locked boolean DEFAULT false NOT NULL,
     name text,
     token_encrypted text,
+    token text,
     description text,
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
@@ -23241,7 +23211,8 @@ CREATE TABLE project_type_ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
+    CONSTRAINT check_af25130d5a CHECK ((char_length(token) <= 128))
 );
 
 CREATE TABLE project_uploads (
@@ -24454,9 +24425,7 @@ CREATE TABLE security_finding_token_statuses (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    raw_source_code_extract text,
-    CONSTRAINT raw_source_code_extract_not_longer_than_2048 CHECK ((char_length(raw_source_code_extract) <= 2048))
+    status smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE security_findings_id_seq
@@ -26298,7 +26267,6 @@ CREATE TABLE user_preferences (
     work_items_display_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     default_duo_add_on_assignment_id bigint,
     markdown_maintain_indentation boolean DEFAULT false NOT NULL,
-    project_studio_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT check_1d670edc68 CHECK ((time_display_relative IS NOT NULL)),
     CONSTRAINT check_89bf269f41 CHECK ((char_length(diffs_deletion_color) <= 7)),
     CONSTRAINT check_9b50d9f942 CHECK ((char_length(extensions_marketplace_opt_in_url) <= 512)),
@@ -29507,8 +29475,6 @@ ALTER TABLE ONLY gpg_signatures ALTER COLUMN id SET DEFAULT nextval('gpg_signatu
 
 ALTER TABLE ONLY grafana_integrations ALTER COLUMN id SET DEFAULT nextval('grafana_integrations_id_seq'::regclass);
 
-ALTER TABLE ONLY granular_scopes ALTER COLUMN id SET DEFAULT nextval('granular_scopes_id_seq'::regclass);
-
 ALTER TABLE ONLY group_crm_settings ALTER COLUMN group_id SET DEFAULT nextval('group_crm_settings_group_id_seq'::regclass);
 
 ALTER TABLE ONLY group_custom_attributes ALTER COLUMN id SET DEFAULT nextval('group_custom_attributes_id_seq'::regclass);
@@ -29908,8 +29874,6 @@ ALTER TABLE ONLY pages_domain_acme_orders ALTER COLUMN id SET DEFAULT nextval('p
 ALTER TABLE ONLY pages_domains ALTER COLUMN id SET DEFAULT nextval('pages_domains_id_seq'::regclass);
 
 ALTER TABLE ONLY path_locks ALTER COLUMN id SET DEFAULT nextval('path_locks_id_seq'::regclass);
-
-ALTER TABLE ONLY personal_access_token_granular_scopes ALTER COLUMN id SET DEFAULT nextval('personal_access_token_granular_scopes_id_seq'::regclass);
 
 ALTER TABLE ONLY personal_access_token_last_used_ips ALTER COLUMN id SET DEFAULT nextval('personal_access_token_last_used_ips_id_seq'::regclass);
 
@@ -31633,9 +31597,6 @@ ALTER TABLE epic_issues
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
 
-ALTER TABLE integrations
-    ADD CONSTRAINT check_2aae034509 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
-
 ALTER TABLE security_scans
     ADD CONSTRAINT check_2d56d882f6 CHECK ((project_id IS NOT NULL)) NOT VALID;
 
@@ -32280,9 +32241,6 @@ ALTER TABLE ONLY gpg_signatures
 
 ALTER TABLE ONLY grafana_integrations
     ADD CONSTRAINT grafana_integrations_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY granular_scopes
-    ADD CONSTRAINT granular_scopes_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY group_audit_events
     ADD CONSTRAINT group_audit_events_pkey PRIMARY KEY (id, created_at);
@@ -33078,9 +33036,6 @@ ALTER TABLE ONLY pages_domains
 
 ALTER TABLE ONLY path_locks
     ADD CONSTRAINT path_locks_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY personal_access_token_granular_scopes
-    ADD CONSTRAINT personal_access_token_granular_scopes_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY personal_access_token_last_used_ips
     ADD CONSTRAINT personal_access_token_last_used_ips_pkey PRIMARY KEY (id);
@@ -36269,10 +36224,6 @@ CREATE INDEX idx_gitlab_hosted_runner_monthly_usages_on_billing_month_year ON ci
 
 CREATE INDEX idx_gpg_keys_on_user_externally_verified ON gpg_keys USING btree (user_id) WHERE (externally_verified = true);
 
-CREATE INDEX idx_granular_scopes_on_namespace_id ON granular_scopes USING btree (namespace_id);
-
-CREATE INDEX idx_granular_scopes_on_organization_id ON granular_scopes USING btree (organization_id);
-
 CREATE INDEX idx_group_audit_events_on_author_id_created_at_id ON ONLY group_audit_events USING btree (author_id, created_at, id);
 
 CREATE INDEX idx_group_audit_events_on_group_id_author_created_at_id ON ONLY group_audit_events USING btree (group_id, author_id, created_at, id DESC);
@@ -36310,6 +36261,10 @@ CREATE INDEX idx_group_type_ci_runners_on_token_expires_at_and_id_desc ON group_
 CREATE INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ON ONLY ci_runners USING btree (token_expires_at DESC, id DESC);
 
 CREATE INDEX idx_group_type_ci_runners_on_token_expires_at_desc_and_id_desc ON group_type_ci_runners USING btree (token_expires_at DESC, id DESC);
+
+CREATE UNIQUE INDEX index_ci_runners_on_token_and_runner_type_when_token_not_null ON ONLY ci_runners USING btree (token, runner_type) WHERE (token IS NOT NULL);
+
+CREATE UNIQUE INDEX idx_group_type_ci_runners_on_token_runner_type_when_not_null ON group_type_ci_runners USING btree (token, runner_type) WHERE (token IS NOT NULL);
 
 CREATE INDEX idx_headers_instance_external_audit_event_destination_id ON instance_audit_events_streaming_headers USING btree (instance_external_audit_event_destination_id);
 
@@ -36370,6 +36325,8 @@ CREATE UNIQUE INDEX index_ci_runners_on_token_encrypted_and_runner_type ON ONLY 
 CREATE UNIQUE INDEX idx_instance_type_ci_runners_on_token_encrypted_and_runner_type ON instance_type_ci_runners USING btree (token_encrypted, runner_type);
 
 CREATE INDEX idx_instance_type_ci_runners_on_token_expires_at_desc_id_desc ON instance_type_ci_runners USING btree (token_expires_at DESC, id DESC);
+
+CREATE UNIQUE INDEX idx_instance_type_ci_runners_on_token_runner_type_when_not_null ON instance_type_ci_runners USING btree (token, runner_type) WHERE (token IS NOT NULL);
 
 CREATE INDEX idx_issues_on_project_id_and_created_at_and_id_and_state_id ON issues USING btree (project_id, created_at, id, state_id);
 
@@ -36489,12 +36446,6 @@ CREATE INDEX idx_packages_packages_on_npm_scope_and_project_id ON packages_packa
 
 CREATE INDEX idx_packages_packages_on_project_id_name_version_package_type ON packages_packages USING btree (project_id, name, version, package_type);
 
-CREATE INDEX idx_pat_granular_scopes_on_granular_scope_id ON personal_access_token_granular_scopes USING btree (granular_scope_id);
-
-CREATE INDEX idx_pat_granular_scopes_on_organization_id ON personal_access_token_granular_scopes USING btree (organization_id);
-
-CREATE INDEX idx_pat_granular_scopes_on_pat_id ON personal_access_token_granular_scopes USING btree (personal_access_token_id);
-
 CREATE INDEX idx_pat_last_used_ips_on_pat_id ON personal_access_token_last_used_ips USING btree (personal_access_token_id);
 
 CREATE INDEX idx_personal_access_tokens_on_previous_personal_access_token_id ON personal_access_tokens USING btree (previous_personal_access_token_id);
@@ -36590,6 +36541,8 @@ CREATE UNIQUE INDEX idx_project_type_ci_runners_on_token_encrypted_and_runner_ty
 CREATE INDEX idx_project_type_ci_runners_on_token_expires_at_and_id_desc ON project_type_ci_runners USING btree (token_expires_at, id DESC);
 
 CREATE INDEX idx_project_type_ci_runners_on_token_expires_at_desc_id_desc ON project_type_ci_runners USING btree (token_expires_at DESC, id DESC);
+
+CREATE UNIQUE INDEX idx_project_type_ci_runners_on_token_runner_type_when_not_null ON project_type_ci_runners USING btree (token, runner_type) WHERE (token IS NOT NULL);
 
 CREATE INDEX idx_projects_api_created_at_id_for_archived ON projects USING btree (created_at, id) WHERE ((archived = true) AND (pending_delete = false) AND (hidden = false));
 
@@ -39111,6 +39064,8 @@ CREATE INDEX index_merge_requests_on_source_branch ON merge_requests USING btree
 
 CREATE INDEX index_merge_requests_on_source_project_id_and_source_branch ON merge_requests USING btree (source_project_id, source_branch);
 
+CREATE INDEX index_merge_requests_on_sprint_id ON merge_requests USING btree (sprint_id);
+
 CREATE INDEX index_merge_requests_on_target_branch ON merge_requests USING btree (target_branch);
 
 CREATE INDEX index_merge_requests_on_target_project_id_and_created_at_and_id ON merge_requests USING btree (target_project_id, created_at, id);
@@ -39881,7 +39836,7 @@ CREATE INDEX index_personal_access_tokens_on_organization_id ON personal_access_
 
 CREATE UNIQUE INDEX index_personal_access_tokens_on_token_digest ON personal_access_tokens USING btree (token_digest);
 
-CREATE INDEX index_personal_access_tokens_on_user_id_and_id ON personal_access_tokens USING btree (user_id, id);
+CREATE INDEX index_personal_access_tokens_on_user_id ON personal_access_tokens USING btree (user_id);
 
 CREATE INDEX index_pipeline_metadata_on_name_text_pattern_pipeline_id ON ci_pipeline_metadata USING btree (name text_pattern_ops, pipeline_id);
 
@@ -40004,6 +39959,8 @@ CREATE INDEX index_project_group_links_on_project_id ON project_group_links USIN
 CREATE INDEX index_project_import_data_on_project_id ON project_import_data USING btree (project_id);
 
 CREATE INDEX index_project_incident_management_settings_on_p_id_sla_timer ON project_incident_management_settings USING btree (project_id) WHERE (sla_timer = true);
+
+CREATE INDEX index_project_members_on_id_temp ON members USING btree (id) WHERE ((source_type)::text = 'Project'::text);
 
 CREATE INDEX index_project_mirror_data_on_last_successful_update_at ON project_mirror_data USING btree (last_successful_update_at);
 
@@ -40520,8 +40477,6 @@ CREATE UNIQUE INDEX index_security_attributes_security_category_name ON security
 CREATE UNIQUE INDEX index_security_categories_namespace_name ON security_categories USING btree (namespace_id, name);
 
 CREATE UNIQUE INDEX index_security_inventory_filters_on_project_id ON security_inventory_filters USING btree (project_id);
-
-CREATE INDEX index_security_inventory_filters_on_traversal_ids ON security_inventory_filters USING btree (traversal_ids);
 
 CREATE INDEX index_security_orchestration_policy_rule_schedules_on_namespace ON security_orchestration_policy_rule_schedules USING btree (namespace_id);
 
@@ -41893,6 +41848,8 @@ CREATE INDEX tmp_idx_orphaned_approval_project_rules ON approval_project_rules U
 
 CREATE INDEX tmp_idx_redirect_routes_on_source_type_id_where_namespace_null ON redirect_routes USING btree (source_type, id) WHERE (namespace_id IS NULL);
 
+CREATE INDEX tmp_index_for_null_member_namespace_id ON members USING btree (member_namespace_id) WHERE (member_namespace_id IS NULL);
+
 CREATE INDEX tmp_index_for_project_namespace_id_migration_on_routes ON routes USING btree (id) WHERE ((namespace_id IS NULL) AND ((source_type)::text = 'Project'::text));
 
 CREATE INDEX tmp_index_null_project_id_on_notes ON notes USING btree (id) WHERE (project_id IS NULL);
@@ -42120,8 +42077,6 @@ CREATE UNIQUE INDEX virtual_reg_pkgs_mvn_registries_on_unique_group_id_and_name 
 CREATE UNIQUE INDEX virtual_registries_container_registries_on_unique_group_ids ON virtual_registries_container_registries USING btree (group_id, name);
 
 CREATE INDEX virtual_registries_container_upstreams_on_group_id ON virtual_registries_container_upstreams USING btree (group_id);
-
-CREATE INDEX virtual_registries_packages_maven_upstreams_on_name_trigram ON virtual_registries_packages_maven_upstreams USING gin (name gin_trgm_ops);
 
 CREATE INDEX vulnerability_archive_export__model_id_model_type_uploader__idx ON vulnerability_archive_export_uploads USING btree (model_id, model_type, uploader, created_at);
 
@@ -44637,6 +44592,8 @@ ALTER INDEX index_ci_runners_on_token_expires_at_and_id_desc ATTACH PARTITION id
 
 ALTER INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ATTACH PARTITION idx_group_type_ci_runners_on_token_expires_at_desc_and_id_desc;
 
+ALTER INDEX index_ci_runners_on_token_and_runner_type_when_token_not_null ATTACH PARTITION idx_group_type_ci_runners_on_token_runner_type_when_not_null;
+
 ALTER INDEX index_ci_runner_machines_on_sharding_key_id_when_not_null ATTACH PARTITION idx_inst_type_ci_runner_machines_on_sharding_key_when_not_null;
 
 ALTER INDEX index_ci_runner_machines_on_created_at_and_id_desc ATTACH PARTITION idx_instance_type_ci_runner_machines_on_created_at_and_id_desc;
@@ -44652,6 +44609,8 @@ ALTER INDEX index_ci_runners_on_sharding_key_id_when_not_null ATTACH PARTITION i
 ALTER INDEX index_ci_runners_on_token_encrypted_and_runner_type ATTACH PARTITION idx_instance_type_ci_runners_on_token_encrypted_and_runner_type;
 
 ALTER INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ATTACH PARTITION idx_instance_type_ci_runners_on_token_expires_at_desc_id_desc;
+
+ALTER INDEX index_ci_runners_on_token_and_runner_type_when_token_not_null ATTACH PARTITION idx_instance_type_ci_runners_on_token_runner_type_when_not_null;
 
 ALTER INDEX index_ci_runner_machines_on_sharding_key_id_when_not_null ATTACH PARTITION idx_proj_type_ci_runner_machines_on_sharding_key_when_not_null;
 
@@ -44674,6 +44633,8 @@ ALTER INDEX index_ci_runners_on_token_encrypted_and_runner_type ATTACH PARTITION
 ALTER INDEX index_ci_runners_on_token_expires_at_and_id_desc ATTACH PARTITION idx_project_type_ci_runners_on_token_expires_at_and_id_desc;
 
 ALTER INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ATTACH PARTITION idx_project_type_ci_runners_on_token_expires_at_desc_id_desc;
+
+ALTER INDEX index_ci_runners_on_token_and_runner_type_when_token_not_null ATTACH PARTITION idx_project_type_ci_runners_on_token_runner_type_when_not_null;
 
 ALTER INDEX index_uploads_9ba88c4165_on_checksum ATTACH PARTITION import_export_upload_uploads_checksum_idx;
 
@@ -46120,9 +46081,6 @@ ALTER TABLE ONLY resource_link_events
 ALTER TABLE ONLY ml_candidates
     ADD CONSTRAINT fk_2a0421d824 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY personal_access_token_granular_scopes
-    ADD CONSTRAINT fk_2a2bab7170 FOREIGN KEY (personal_access_token_id) REFERENCES personal_access_tokens(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY approval_group_rules
     ADD CONSTRAINT fk_2a74c6e52d FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
 
@@ -46756,9 +46714,6 @@ ALTER TABLE ONLY project_compliance_violations_issues
 ALTER TABLE ONLY snippet_statistics
     ADD CONSTRAINT fk_73a34da7d8 FOREIGN KEY (snippet_organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY granular_scopes
-    ADD CONSTRAINT fk_73a513f489 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY index_statuses
     ADD CONSTRAINT fk_74b2492545 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -46875,6 +46830,9 @@ ALTER TABLE ONLY labels
 
 ALTER TABLE ONLY bulk_import_export_uploads
     ADD CONSTRAINT fk_7e03e410b4 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_requests
+    ADD CONSTRAINT fk_7e85395a64 FOREIGN KEY (sprint_id) REFERENCES sprints(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY merge_request_metrics
     ADD CONSTRAINT fk_7f28d925f3 FOREIGN KEY (merged_by_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -48343,9 +48301,6 @@ ALTER TABLE ONLY catalog_verified_namespaces
 ALTER TABLE ONLY issuable_slas
     ADD CONSTRAINT fk_rails_1b8768cd63 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY personal_access_token_granular_scopes
-    ADD CONSTRAINT fk_rails_1b90422c3e FOREIGN KEY (granular_scope_id) REFERENCES granular_scopes(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY board_assignees
     ADD CONSTRAINT fk_rails_1c0ff59e82 FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE CASCADE;
 
@@ -48366,9 +48321,6 @@ ALTER TABLE ONLY approval_policy_merge_request_bypass_events
 
 ALTER TABLE ONLY boards_epic_board_positions
     ADD CONSTRAINT fk_rails_1ecfd9f2de FOREIGN KEY (epic_id) REFERENCES epics(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY granular_scopes
-    ADD CONSTRAINT fk_rails_1f506e10eb FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY external_status_checks
     ADD CONSTRAINT fk_rails_1f5a8aa809 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -49173,9 +49125,6 @@ ALTER TABLE ONLY audit_events_instance_streaming_event_type_filters
 
 ALTER TABLE ONLY required_code_owners_sections
     ADD CONSTRAINT fk_rails_817708cf2d FOREIGN KEY (protected_branch_id) REFERENCES protected_branches(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY personal_access_token_granular_scopes
-    ADD CONSTRAINT fk_rails_824dd5f58e FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_build_tags
     ADD CONSTRAINT fk_rails_8284d35c66 FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE;

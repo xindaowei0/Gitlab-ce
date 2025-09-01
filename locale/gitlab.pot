@@ -181,11 +181,6 @@ msgid_plural "%d artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d assigned issue"
-msgid_plural "%d assigned issues"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d author"
 msgid_plural "%d authors"
 msgstr[0] ""
@@ -528,11 +523,6 @@ msgstr[1] ""
 
 msgid "%d template found"
 msgid_plural "%d templates found"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d to-do item"
-msgid_plural "%d to-do items"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2345,9 +2335,6 @@ msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt c
 msgstr ""
 
 msgid "AI Agent was successfully deleted"
-msgstr ""
-
-msgid "AI Chat Panel"
 msgstr ""
 
 msgid "AI Gateway"
@@ -4690,6 +4677,15 @@ msgstr ""
 msgid "AdminMode|Step-up authentication failed."
 msgstr ""
 
+msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
+msgstr ""
+
+msgid "AdminProjects|Delete"
+msgstr ""
+
+msgid "AdminProjects|Delete Project %{projectName}?"
+msgstr ""
+
 msgid "AdminSelfHostedModels|A unique and descriptive name for your deployment."
 msgstr ""
 
@@ -5797,6 +5793,9 @@ msgstr ""
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr ""
 
+msgid "AdminUsers|To confirm, type %{projectName}"
+msgstr ""
+
 msgid "AdminUsers|To confirm, type %{username}."
 msgstr ""
 
@@ -6304,7 +6303,7 @@ msgstr ""
 msgid "AiPowered|Enroll in the Early Access Program"
 msgstr ""
 
-msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must not include the \"http://\" or \"https://\" protocol. For example \"example.com:50052\"."
+msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must be a complete URL, including either the \"http://\" or \"https://\" protocol. For example \"http://EXAMPLE-URL\"."
 msgstr ""
 
 msgid "AiPowered|Enter the URL for your local AI Gateway. This endpoint is used for GitLab Duo Self-Hosted requests.%{br}The URL must be a complete URL, including either the \"http://\" or \"https://\" protocol. For example \"http://EXAMPLE-URL\".%{br}For more information, see how to %{linkStart}install the GitLab AI Gateway.%{linkEnd}"
@@ -8605,7 +8604,7 @@ msgstr ""
 msgid "ApprovalSettings|Merge request approval settings have been updated."
 msgstr ""
 
-msgid "ApprovalSettings|Prevent approval by merge request creator"
+msgid "ApprovalSettings|Prevent approval by author"
 msgstr ""
 
 msgid "ApprovalSettings|Prevent approvals by users who add commits"
@@ -8756,9 +8755,6 @@ msgid "Archived (%{movedToStart}moved%{movedToEnd})"
 msgstr ""
 
 msgid "Archived in this version"
-msgstr ""
-
-msgid "Archived labels are not available for use. Unarchive a label you want to use, or delete a label you want to permanently remove."
 msgstr ""
 
 msgid "Archiving projects"
@@ -11347,9 +11343,6 @@ msgstr ""
 msgid "BranchRules|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests. %{linkStart}What is squashing?%{linkEnd}"
 msgstr ""
 
-msgid "BranchRules|Setting inherited"
-msgstr ""
-
 msgid "BranchRules|Something went wrong while creating branch rule."
 msgstr ""
 
@@ -11378,18 +11371,6 @@ msgid "BranchRules|Status checks"
 msgstr ""
 
 msgid "BranchRules|Target branch"
-msgstr ""
-
-msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
-msgstr ""
-
-msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required permissions."
-msgstr ""
-
-msgid "BranchRules|This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
-msgstr ""
-
-msgid "BranchRules|This setting is configured for the group. To make changes, go to group repository settings."
 msgstr ""
 
 msgid "BranchRules|To create a branch rule, you first need to create a protected branch."
@@ -13945,9 +13926,6 @@ msgstr ""
 msgid "Close milestone"
 msgstr ""
 
-msgid "Close panel"
-msgstr ""
-
 msgid "Close sidebar widget"
 msgstr ""
 
@@ -15398,9 +15376,6 @@ msgid "Collapse"
 msgstr ""
 
 msgid "Collapse %{section} merge requests"
-msgstr ""
-
-msgid "Collapse GitLab Duo Chat"
 msgstr ""
 
 msgid "Collapse all files"
@@ -21645,9 +21620,6 @@ msgstr ""
 msgid "DatabaseDiagnostics|Contact Support"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Current Owner"
-msgstr ""
-
 msgid "DatabaseDiagnostics|Database: %{name}"
 msgstr ""
 
@@ -21660,13 +21632,7 @@ msgstr ""
 msgid "DatabaseDiagnostics|Detect database schema inconsistencies and structural issues"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Expected Owner"
-msgstr ""
-
 msgid "DatabaseDiagnostics|Foreign keys"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Incorrect ownership"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Indexes"
@@ -21684,16 +21650,10 @@ msgstr ""
 msgid "DatabaseDiagnostics|Missing items"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Missing sequences"
-msgstr ""
-
 msgid "DatabaseDiagnostics|No diagnostics have been run yet. Click \"Run Collation Check\" to analyze your database for potential collation issues."
 msgstr ""
 
 msgid "DatabaseDiagnostics|No schema issues detected."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Ownership issues"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Run collation check"
@@ -21706,9 +21666,6 @@ msgid "DatabaseDiagnostics|Schema health check"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Select \"Run Schema Check\" to analyze your database schema for potential issues."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Sequence Name"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Sequences"
@@ -22276,7 +22233,7 @@ msgid_plural "Dependencies|%d vulnerabilities detected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Dependencies|%{link_start}Download the export%{link_end}"
+msgid "Dependencies|%{link_start}Download the export%{link_end}."
 msgstr ""
 
 msgid "Dependencies|%{locationCount} location"
@@ -22301,10 +22258,7 @@ msgstr ""
 msgid "Dependencies|Component name"
 msgstr ""
 
-msgid "Dependencies|Dependency List"
-msgstr ""
-
-msgid "Dependencies|Dependency List export"
+msgid "Dependencies|Dependency list export"
 msgstr ""
 
 msgid "Dependencies|Direct dependents"
@@ -22364,7 +22318,7 @@ msgstr ""
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the latest successful scan of each project."
 msgstr ""
 
-msgid "Dependencies|The Dependency List was successfully exported from %{exportable}."
+msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
 msgstr ""
 
 msgid "Dependencies|The dependency list was successfully exported."
@@ -24432,6 +24386,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Fetching logs..."
+msgstr ""
+
 msgid "DuoAgentsPlatform|Flow trigger created successfully."
 msgstr ""
 
@@ -24453,6 +24410,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Get issue"
 msgstr ""
 
+msgid "DuoAgentsPlatform|ID"
+msgstr ""
+
 msgid "DuoAgentsPlatform|List comments"
 msgstr ""
 
@@ -24463,6 +24423,9 @@ msgid "DuoAgentsPlatform|List files"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Manage automated flows within your project."
+msgstr ""
+
+msgid "DuoAgentsPlatform|Name"
 msgstr ""
 
 msgid "DuoAgentsPlatform|New"
@@ -24481,6 +24444,9 @@ msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
 msgid "DuoAgentsPlatform|No flow triggers yet"
+msgstr ""
+
+msgid "DuoAgentsPlatform|No logs available yet."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
@@ -24534,19 +24500,19 @@ msgstr ""
 msgid "DuoAgentsPlatform|Start an agent session"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Status"
+msgstr ""
+
 msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
 msgstr ""
 
 msgid "DuoAgentsPlatform|The flow trigger could not be updated. Try again."
 msgstr ""
 
-msgid "DuoAgentsPlatform|This session has no activity"
-msgstr ""
-
-msgid "DuoAgentsPlatform|To learn more about this session, view the %{boldStart}Details%{boldEnd} tab."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Unknown"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Updated"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Write file"
@@ -31922,9 +31888,6 @@ msgstr ""
 msgid "GroupSettings|Disable user invitations to groups and projects within %{group}"
 msgstr ""
 
-msgid "GroupSettings|Disabled"
-msgstr ""
-
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
@@ -31962,9 +31925,6 @@ msgid "GroupSettings|Export group"
 msgstr ""
 
 msgid "GroupSettings|Failed to save changes."
-msgstr ""
-
-msgid "GroupSettings|Forces users to complete step-up authentication before they can access this group."
 msgstr ""
 
 msgid "GroupSettings|Git abuse rate limit"
@@ -32072,9 +32032,6 @@ msgstr ""
 msgid "GroupSettings|Settings that apply only to enterprise users associated with this group."
 msgstr ""
 
-msgid "GroupSettings|Step-up authentication"
-msgstr ""
-
 msgid "GroupSettings|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
 msgstr ""
 
@@ -32118,9 +32075,6 @@ msgid "GroupSettings|What is Analytics Dashboards?"
 msgstr ""
 
 msgid "GroupSettings|What is Insights?"
-msgstr ""
-
-msgid "GroupSettings|What is step-up authentication?"
 msgstr ""
 
 msgid "GroupSettings|When disabled, members cannot use runner registration tokens to register runners. Members can use runner authentication tokens instead as the more secure registration method."
@@ -32841,22 +32795,7 @@ msgstr ""
 msgid "Home page URL"
 msgstr ""
 
-msgid "HomePageFeedbackWidget|Help us improve the new homepage by sharing your thoughts and suggestions."
-msgstr ""
-
-msgid "HomePageFeedbackWidget|Share your feedback"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Merge requests assigned to you"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Merge requests waiting for your review"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Merge requests with review requested"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard."
+msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the %{linkStart}dashboard%{linkEnd}."
 msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
@@ -32865,19 +32804,13 @@ msgstr ""
 msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Issues assigned to you"
+msgid "HomePageWorkItemsWidget|Assigned to you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Issues authored by you"
+msgid "HomePageWorkItemsWidget|Authored by you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Work items assigned to you"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Work items authored by you"
+msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the %{linkStart}issue list%{linkEnd}."
 msgstr ""
 
 msgid "Homepage"
@@ -32895,16 +32828,7 @@ msgstr ""
 msgid "HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "Homepage|Go to preferences"
-msgstr ""
-
 msgid "Homepage|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
-msgstr ""
-
-msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can update your user preferences."
-msgstr ""
-
-msgid "Homepage|Welcome to the new homepage"
 msgstr ""
 
 msgid "Hook execution failed. %{error}"
@@ -35703,9 +35627,6 @@ msgstr ""
 msgid "IssuesAnalytics|Total:"
 msgstr ""
 
-msgid "Issues|An error occurred while importing issues."
-msgstr ""
-
 msgid "Issues|Move selected"
 msgstr ""
 
@@ -37671,7 +37592,7 @@ msgstr ""
 msgid "Large File Storage"
 msgstr ""
 
-msgid "Large table corruption checks were skipped to avoid long-running queries. Administrators can manually check them with a higher table size limit."
+msgid "Large table corruption checks skipped. Manual checking recommended."
 msgstr ""
 
 msgid "Last %d day"
@@ -37851,9 +37772,6 @@ msgid "Learn how to %{link_start}contribute to the built-in templates%{link_end}
 msgstr ""
 
 msgid "Learn how to %{no_packages_link_start}publish and share your packages%{no_packages_link_end} with GitLab."
-msgstr ""
-
-msgid "Learn how to run the check with higher limits"
 msgstr ""
 
 msgid "Learn more"
@@ -42204,9 +42122,6 @@ msgstr ""
 msgid "Navigation|Monitor settings"
 msgstr ""
 
-msgid "Navigation|New UI"
-msgstr ""
-
 msgid "Navigation|Observability"
 msgstr ""
 
@@ -42228,12 +42143,6 @@ msgstr ""
 msgid "Navigation|Preferences"
 msgstr ""
 
-msgid "Navigation|Preview"
-msgstr ""
-
-msgid "Navigation|Preview new UI"
-msgstr ""
-
 msgid "Navigation|Primary navigation"
 msgstr ""
 
@@ -42241,9 +42150,6 @@ msgid "Navigation|Profile"
 msgstr ""
 
 msgid "Navigation|Projects you visit often will appear here."
-msgstr ""
-
-msgid "Navigation|Provide feedback"
 msgstr ""
 
 msgid "Navigation|Repository settings"
@@ -44143,9 +44049,6 @@ msgstr ""
 msgid "Observability|ClickHouse Performance"
 msgstr ""
 
-msgid "Observability|Configure your o11y service connection settings."
-msgstr ""
-
 msgid "Observability|Configure your observability service connection settings."
 msgstr ""
 
@@ -44176,7 +44079,7 @@ msgstr ""
 msgid "Observability|Email Notification"
 msgstr ""
 
-msgid "Observability|Email address for authentication with the o11y service."
+msgid "Observability|Email address for authentication with the observability service."
 msgstr ""
 
 msgid "Observability|Enable Observability"
@@ -44191,7 +44094,7 @@ msgstr ""
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
-msgid "Observability|Encryption key"
+msgid "Observability|Encryption Key"
 msgstr ""
 
 msgid "Observability|Enterprise Ready"
@@ -44210,9 +44113,6 @@ msgid "Observability|Experience the power of GitLab Observability with real-time
 msgstr ""
 
 msgid "Observability|Experimental functionality"
-msgstr ""
-
-msgid "Observability|Failed to create O11y service settings"
 msgstr ""
 
 msgid "Observability|Failed to delete observability service settings."
@@ -44239,13 +44139,7 @@ msgstr ""
 msgid "Observability|GitLab Observability is an open source, OpenTelemetry-native observability platform that unifies logs, metrics, and traces in a single application. Monitor application performance with APM dashboards, visualize distributed traces across microservices, manage centralized logs with powerful querying, and set up intelligent alerts."
 msgstr ""
 
-msgid "Observability|Group ID"
-msgstr ""
-
 msgid "Observability|Group is required"
-msgstr ""
-
-msgid "Observability|Group not found"
 msgstr ""
 
 msgid "Observability|Iframe not ready for communication"
@@ -44314,15 +44208,6 @@ msgstr ""
 msgid "Observability|O11y Service Settings"
 msgstr ""
 
-msgid "Observability|O11y service configuration"
-msgstr ""
-
-msgid "Observability|O11y service settings"
-msgstr ""
-
-msgid "Observability|O11y service settings already exist"
-msgstr ""
-
 msgid "Observability|Observability Access Requested"
 msgstr ""
 
@@ -44338,13 +44223,10 @@ msgstr ""
 msgid "Observability|Observability service settings updated successfully."
 msgstr ""
 
-msgid "Observability|Observability settings for group ID %{group_id} created successfully."
-msgstr ""
-
 msgid "Observability|OpenTelemetry Native"
 msgstr ""
 
-msgid "Observability|Password for authentication with the o11y service."
+msgid "Observability|Password for authentication with the observability service."
 msgstr ""
 
 msgid "Observability|Performance Overview"
@@ -44380,7 +44262,7 @@ msgstr ""
 msgid "Observability|See It In Action"
 msgstr ""
 
-msgid "Observability|Service name"
+msgid "Observability|Service Name"
 msgstr ""
 
 msgid "Observability|Single pane of glass for logs, metrics, and traces within GitLab"
@@ -44404,10 +44286,7 @@ msgstr ""
 msgid "Observability|Thank You for Your Request!"
 msgstr ""
 
-msgid "Observability|The ID of the group for this o11y service configuration."
-msgstr ""
-
-msgid "Observability|The Name of your o11y service instance."
+msgid "Observability|The Name of your observability service instance."
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
@@ -44428,7 +44307,7 @@ msgstr ""
 msgid "Observability|Usage by day"
 msgstr ""
 
-msgid "Observability|User email"
+msgid "Observability|User Email"
 msgstr ""
 
 msgid "Observability|User is required"
@@ -45185,12 +45064,6 @@ msgid "OperationsDashboard|The operations dashboard provides a summary of each p
 msgstr ""
 
 msgid "Opstrace endpoint for Error Tracking integration"
-msgstr ""
-
-msgid "Opt in to Project Studio"
-msgstr ""
-
-msgid "Opt out of Project Studio"
 msgstr ""
 
 msgid "Optimize repository period"
@@ -56808,9 +56681,6 @@ msgstr ""
 msgid "Search by Git revision"
 msgstr ""
 
-msgid "Search by ID"
-msgstr ""
-
 msgid "Search by author"
 msgstr ""
 
@@ -59802,9 +59672,6 @@ msgstr ""
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
 msgstr ""
 
-msgid "SecurityReports|Risk score"
-msgstr ""
-
 msgid "SecurityReports|Scan details"
 msgstr ""
 
@@ -59937,6 +59804,9 @@ msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
 msgid "SecurityReports|Validity Check"
+msgstr ""
+
+msgid "SecurityReports|Validity check"
 msgstr ""
 
 msgid "SecurityReports|Vulnerabilities over time"
@@ -61158,9 +61028,6 @@ msgid "Show all merge requests."
 msgstr ""
 
 msgid "Show all milestones"
-msgstr ""
-
-msgid "Show all reviewers"
 msgstr ""
 
 msgid "Show all test cases."
@@ -65862,9 +65729,6 @@ msgstr ""
 msgid "This issue is in a child epic of the filtered epic"
 msgstr ""
 
-msgid "This item belongs to a descendant of the filtered parent."
-msgstr ""
-
 msgid "This item is disabled"
 msgstr ""
 
@@ -70421,9 +70285,6 @@ msgstr ""
 msgid "Versions"
 msgstr ""
 
-msgid "View"
-msgstr ""
-
 msgid "View %d registry"
 msgid_plural "View %d registries"
 msgstr[0] ""
@@ -70757,9 +70618,6 @@ msgstr ""
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to remove upstream. Try again."
-msgstr ""
-
 msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
@@ -70827,15 +70685,6 @@ msgid "VirtualRegistry|Registry cache cleared successfully."
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"
-msgstr ""
-
-msgid "VirtualRegistry|Remove upstream"
-msgstr ""
-
-msgid "VirtualRegistry|Remove upstream %{name}"
-msgstr ""
-
-msgid "VirtualRegistry|Removed upstream from virtual registry."
 msgstr ""
 
 msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
@@ -70982,7 +70831,7 @@ msgstr ""
 msgid "Vulnerabilities over time"
 msgstr ""
 
-msgid "Vulnerabilities|%{link_start}Download the export%{link_end}"
+msgid "Vulnerabilities|%{link_start}Download the export%{link_end}."
 msgstr ""
 
 msgid "Vulnerabilities|All records must be instances of Vulnerability"
@@ -71000,13 +70849,7 @@ msgstr ""
 msgid "Vulnerabilities|No valid vulnerabilities to track"
 msgstr ""
 
-msgid "Vulnerabilities|Security Dashboard"
-msgstr ""
-
-msgid "Vulnerabilities|Security Dashboard export"
-msgstr ""
-
-msgid "Vulnerabilities|The %{context_label} was successfully exported from %{exportable}."
+msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
 msgstr ""
 
 msgid "Vulnerabilities|The vulnerabilities list was successfully exported."
@@ -71015,10 +70858,7 @@ msgstr ""
 msgid "Vulnerabilities|This link will expire in %{number} days."
 msgstr ""
 
-msgid "Vulnerabilities|Vulnerability Report"
-msgstr ""
-
-msgid "Vulnerabilities|Vulnerability Report export"
+msgid "Vulnerabilities|Vulnerability report export"
 msgstr ""
 
 msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
@@ -72794,9 +72634,6 @@ msgstr ""
 msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
-msgid "WorkItem|An error occurred while importing work items."
-msgstr ""
-
 msgid "WorkItem|An error occurred while making status default."
 msgstr ""
 
@@ -73151,13 +72988,7 @@ msgstr ""
 msgid "WorkItem|How do I use custom fields?"
 msgstr ""
 
-msgid "WorkItem|Import CSV"
-msgstr ""
-
 msgid "WorkItem|Import from Jira"
-msgstr ""
-
-msgid "WorkItem|Import work items"
 msgstr ""
 
 msgid "WorkItem|In progress"
@@ -73180,9 +73011,6 @@ msgstr[1] ""
 msgid "WorkItem|Issues settings"
 msgstr ""
 
-msgid "WorkItem|It must have a header row and at least two columns: the first column is the work item title and the second column is the work item description. The separator is automatically detected."
-msgstr ""
-
 msgid "WorkItem|Iteration"
 msgstr ""
 
@@ -73202,9 +73030,6 @@ msgid "WorkItem|Last updated %{timeago}"
 msgstr ""
 
 msgid "WorkItem|Lavender"
-msgstr ""
-
-msgid "WorkItem|Lifecycle created."
 msgstr ""
 
 msgid "WorkItem|Lifecycle name"
@@ -73422,13 +73247,7 @@ msgstr ""
 msgid "WorkItem|Pink"
 msgstr ""
 
-msgid "WorkItem|Please provide a name for the lifecycle."
-msgstr ""
-
 msgid "WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} for this project."
-msgstr ""
-
-msgid "WorkItem|Please select a file to import."
 msgstr ""
 
 msgid "WorkItem|Progress"
@@ -73849,9 +73668,6 @@ msgid "WorkItem|You're only seeing %{boldStart}other activity%{boldEnd} in the f
 msgstr ""
 
 msgid "WorkItem|Your data might be out of date. Refresh to see the latest information."
-msgstr ""
-
-msgid "WorkItem|Your work items will be imported in the background. Once finished, you'll get a confirmation email."
 msgstr ""
 
 msgid "WorkItem|Zoom link"

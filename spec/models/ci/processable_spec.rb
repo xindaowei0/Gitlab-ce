@@ -115,8 +115,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            queuing_entry runtime_metadata trace_metadata
            dast_site_profile dast_scanner_profile stage_id dast_site_profiles_build
            dast_scanner_profiles_build auto_canceled_by_partition_id execution_config_id execution_config
-           build_source id_value inputs error_job_messages
-           job_definition job_definition_instance job_messages temp_job_definition].freeze
+           build_source id_value inputs job_definition job_definition_instance job_messages error_job_messages].freeze
       end
 
       before_all do
@@ -167,14 +166,25 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
           expect(new_processable.needs).not_to match(processable.needs)
         end
 
-        it 'creates a new job definition instance for the new processable' do
-          expect(new_processable.job_definition)
-            .to be_present
-            .and eq(processable.job_definition)
+        context 'when processable has a job definition' do
+          let_it_be(:job_definition) { create(:ci_job_definition, project: pipeline.project) }
 
-          expect(new_processable.job_definition_instance).to be_present
-          expect(new_processable.job_definition_instance)
-            .not_to eq(processable.job_definition_instance)
+          let_it_be(:job_definition_instance) do
+            create(:ci_job_definition_instance,
+              job: processable,
+              job_definition: job_definition,
+              project: pipeline.project)
+          end
+
+          it 'creates a new job definition instance for the new processable' do
+            expect(new_processable.job_definition)
+              .to be_present
+              .and eq(processable.job_definition)
+
+            expect(new_processable.job_definition_instance).to be_present
+            expect(new_processable.job_definition_instance)
+              .not_to eq(processable.job_definition_instance)
+          end
         end
 
         context 'when the processable has protected: nil' do
@@ -308,7 +318,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       context 'when processable is degenerated' do
         before do
           processable.degenerate!
-          processable.reload
         end
 
         it { is_expected.not_to be_retryable }
@@ -381,7 +390,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       context 'when job is degenerated' do
         before do
           job.degenerate!
-          job.reload
         end
 
         it { is_expected.to be_archived }

@@ -195,9 +195,7 @@ namespace :gitlab do
     end
 
     def check_topology_service_health!
-      unless Gitlab.config.cell.enabled
-        return puts 'Skipping Topology Service health check due to the cell being disabled'
-      end
+      return unless Gitlab.config.cell.enabled
 
       if Gitlab.config.cell.database.skip_sequence_alteration
         return puts 'Skipping Topology Service health check due to cell sequences alteration being disabled'
@@ -211,13 +209,9 @@ namespace :gitlab do
     end
 
     def alter_cell_sequences_range
-      unless Gitlab.config.cell.enabled
-        return puts 'Skipping altering cell sequences range due to the cell being disabled'
-      end
+      return unless Gitlab.config.cell.enabled
 
-      if Gitlab.config.cell.database.skip_sequence_alteration
-        return puts "Skipping altering cell sequences range due to cell sequences alteration being disabled"
-      end
+      return puts "Skipping altering cell sequences range" if Gitlab.config.cell.database.skip_sequence_alteration
 
       sequence_ranges = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_ranges
 

@@ -1,15 +1,22 @@
-query getState($projectPath: ID!, $iid: String!, $initialRequest: Boolean = true) {
+query getState($projectPath: ID!, $iid: String!) {
   project(fullPath: $projectPath) {
     id
     archived
     onlyAllowMergeIfPipelineSucceeds
+    allowMergeOnSkippedPipeline
     mergeRequest(iid: $iid) {
       id
       autoMergeEnabled
-      commitCount @include(if: $initialRequest)
-      detailedMergeStatus @include(if: $initialRequest)
+      commitCount
+      conflicts
+      detailedMergeStatus
+      diffHeadSha
+      mergeAfter
       mergeError
+      mergeable
+      sourceBranchExists
       state
+      targetBranchExists
       userPermissions {
         canMerge
       }

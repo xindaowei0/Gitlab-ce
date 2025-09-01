@@ -2822,10 +2822,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         end
       end
 
-      context 'when job is degenerated' do
+      context 'when job metadata record is deleted' do
         before do
-          job.degenerate!
-          job.reload
+          job.metadata.delete
         end
 
         it 'reads from job_artifacts_metadata' do

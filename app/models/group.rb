@@ -182,8 +182,6 @@ class Group < Namespace
     :require_dpop_for_manage_api_endpoints=,
     :seat_control,
     :setup_for_company,
-    :step_up_auth_required_oauth_provider,
-    :step_up_auth_required_oauth_provider=,
     to: :namespace_settings
   )
 
@@ -1157,6 +1155,10 @@ class Group < Namespace
 
   def work_items_project_issues_list_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
+  end
+
+  def work_items_list_parent_filter_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_list_parent_filter, type: :beta)
   end
 
   def work_item_status_mvc2_feature_flag_enabled?

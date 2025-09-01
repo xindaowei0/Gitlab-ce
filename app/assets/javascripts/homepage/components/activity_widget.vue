@@ -5,31 +5,21 @@ import axios from '~/lib/utils/axios_utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { localTimeAgo } from '~/lib/utils/datetime_utility';
 import { s__ } from '~/locale';
-import { InternalEvents } from '~/tracking';
-import {
-  EVENT_USER_CLICKS_LINK_ON_ACTIVITY_FEED,
-  TRACKING_SCOPE_YOUR_ACTIVITY,
-  TRACKING_SCOPE_STARRED_PROJECTS,
-  TRACKING_SCOPE_FOLLOWED_USERS,
-} from '../tracking_constants';
-import BaseWidget from './base_widget.vue';
+import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 const MAX_EVENTS = 5;
 const FILTER_OPTIONS = [
   {
     value: null,
     text: s__('HomepageActivityWidget|Your activity'),
-    scope: TRACKING_SCOPE_YOUR_ACTIVITY,
   },
   {
     value: 'starred',
     text: s__('HomepageActivityWidget|Starred projects'),
-    scope: TRACKING_SCOPE_STARRED_PROJECTS,
   },
   {
     value: 'followed',
     text: s__('HomepageActivityWidget|Followed users'),
-    scope: TRACKING_SCOPE_FOLLOWED_USERS,
   },
 ];
 
@@ -37,12 +27,11 @@ export default {
   components: {
     GlSkeletonLoader,
     GlCollapsibleListbox,
-    BaseWidget,
+    VisibilityChangeDetector,
   },
   directives: {
     SafeHtml,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     activityPath: {
       type: String,
@@ -74,19 +63,6 @@ export default {
         return validValues.includes(savedFilter) ? savedFilter : null;
       } catch (e) {
         return null;
-      }
-    },
-
-    handleActivityClick(event) {
-      const clickedLink = event.target.closest('a');
-
-      if (clickedLink && clickedLink.href) {
-        const currentFilter = this.$options.FILTER_OPTIONS.find(
-          (option) => option.value === this.filter,
-        );
-        this.trackEvent(EVENT_USER_CLICKS_LINK_ON_ACTIVITY_FEED, {
-          label: currentFilter.scope,
-        });
       }
     },
 
@@ -142,9 +118,9 @@ export default {
 </script>
 
 <template>
-  <base-widget @visible="reload">
+  <visibility-change-detector @visible="reload">
     <div class="gl-flex gl-items-center gl-justify-between gl-gap-2">
-      <h2 class="gl-heading-4 gl-m-0">{{ __('Activity') }}</h2>
+      <h2 class="gl-heading-4 gl-mb-0 gl-mt-4">{{ __('Activity') }}</h2>
 
       <gl-collapsible-listbox v-model="filter" :items="$options.FILTER_OPTIONS" />
     </div>
@@ -161,7 +137,7 @@ export default {
       <rect width="160" height="3" rx="1" x="8" y="16" />
       <rect width="20" height="3" rx="1" x="180" y="16" />
     </gl-skeleton-loader>
-    <p v-else-if="hasError" class="gl-mb-0 gl-pt-3">
+    <p v-else-if="hasError">
       {{
         s__(
           'HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again.',
@@ -181,14 +157,13 @@ export default {
       data-testid="events-list"
       class="gl-list-none gl-p-0"
       :class="{ 'user-activity-feed': filter === null }"
-      @click="handleActivityClick"
     ></ul>
     <a :href="activityPath">{{ __('All activity') }}</a>
-  </base-widget>
+  </visibility-change-detector>
 </template>
 
 <style scoped>
-::v-deep .user-profile-activity .system-note-image {
+::v-deep .user-activity-feed .system-note-image {
   width: 22px;
   height: 22px;
   display: flex;
@@ -198,28 +173,29 @@ export default {
   background-color: var(--gl-background-color-strong);
 }
 
-::v-deep .user-profile-activity svg {
+::v-deep .user-activity-feed .system-note-image svg {
   width: 14px;
   height: 14px;
 }
 
-::v-deep .user-profile-activity:not(:last-child)::before {
+::v-deep .user-activity-feed .user-profile-activity:not(:last-child)::before {
   content: '';
   position: absolute;
   width: 2px;
   left: 10px;
   top: 20px;
+  height: calc(100% - 32px);
   background-color: var(--gl-background-color-strong);
   height: 100%;
 }
 
-::v-deep .project-activity-item:not(:last-child)::before {
+::v-deep .user-activity-feed .user-profile-activity:last-child::before {
   content: '';
   position: absolute;
   width: 2px;
-  left: 15px;
-  top: 20px;
-  height: 100%;
+  left: 10px;
+  top: 10px;
   background-color: var(--gl-background-color-strong);
+  bottom: 9px;
 }
 </style>
