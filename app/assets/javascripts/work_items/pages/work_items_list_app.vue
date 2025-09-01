@@ -1,13 +1,6 @@
 <script>
 import { computed } from 'vue';
-import {
-  GlButton,
-  GlFilteredSearchToken,
-  GlLoadingIcon,
-  GlTooltipDirective,
-  GlIcon,
-  GlSkeletonLoader,
-} from '@gitlab/ui';
+import { GlButton, GlFilteredSearchToken, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
 import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -128,7 +121,6 @@ import {
 } from '../constants';
 import getUserWorkItemsDisplaySettingsPreferences from '../graphql/get_user_preferences.query.graphql';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
-import { findHierarchyWidget } from '../utils';
 
 const EmojiToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
@@ -174,8 +166,6 @@ export default {
     WorkItemUserPreferences,
     WorkItemListActions,
     WorkItemByEmail,
-    GlIcon,
-    GlSkeletonLoader,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -364,7 +354,6 @@ export default {
       if (this.workItemsFull.length > 0 && this.workItemsSlim.length > 0 && !this.detailLoading) {
         return this.combineSlimAndFullLists(this.workItemsSlim, this.workItemsFull);
       }
-
       return this.workItemsSlim;
     },
     shouldShowList() {
@@ -709,18 +698,20 @@ export default {
         });
       }
 
-      tokens.push({
-        type: TOKEN_TYPE_PARENT,
-        title: TOKEN_TITLE_PARENT,
-        icon: 'work-item-parent',
-        token: WorkItemParentToken,
-        fullPath: this.rootPageFullPath,
-        isProject: !this.isGroup,
-        recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-parent`,
-        operators: OPERATORS_IS_NOT,
-        unique: true,
-        idProperty: 'id',
-      });
+      if (this.showParentFilter) {
+        tokens.push({
+          type: TOKEN_TYPE_PARENT,
+          title: TOKEN_TITLE_PARENT,
+          icon: 'work-item-parent',
+          token: WorkItemParentToken,
+          fullPath: this.rootPageFullPath,
+          isProject: !this.isGroup,
+          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-parent`,
+          operators: OPERATORS_IS_NOT,
+          unique: true,
+          idProperty: 'id',
+        });
+      }
 
       if (this.eeSearchTokens.length) {
         tokens.push(...this.eeSearchTokens);
@@ -814,11 +805,11 @@ export default {
     currentTabCount() {
       return this.tabCounts[this.state] ?? 0;
     },
+    showParentFilter() {
+      return this.glFeatures.workItemsListParentFilter;
+    },
     isManualOrdering() {
       return this.sortKey === RELATIVE_POSITION_ASC;
-    },
-    parentId() {
-      return this.apiFilterParams?.hierarchyFilters?.parentIds?.[0] || null;
     },
   },
   watch: {
@@ -856,7 +847,6 @@ export default {
   methods: {
     combineSlimAndFullLists(slim, full) {
       const findSlimItem = (id) => slim.find((item) => item.id === id);
-
       return full.map((fullItem) => {
         const slimVersion = findSlimItem(fullItem.id);
         const combinedWidgets = unionBy(fullItem.widgets, slimVersion?.widgets, 'type');
@@ -1196,6 +1186,7 @@ export default {
           throw error;
         });
     },
+
     updateWorkItemsCache(cache, oldIndex, newIndex) {
       cache.updateQuery(
         {
@@ -1230,13 +1221,6 @@ export default {
           return newData;
         },
       );
-    },
-    isDirectChildOfWorkItem(workItem) {
-      if (!workItem) {
-        return false;
-      }
-
-      return findHierarchyWidget(workItem)?.parent?.id !== this.parentId;
     },
   },
   constants: {
@@ -1341,7 +1325,6 @@ export default {
               :show-import-export-buttons="showImportExportButtons"
               :work-item-count="currentTabCount"
               :query-variables="csvExportQueryVariables"
-              :full-path="rootPageFullPath"
             />
           </div>
         </template>
@@ -1378,7 +1361,6 @@ export default {
                 :show-import-export-buttons="showImportExportButtons"
                 :work-item-count="currentTabCount"
                 :query-variables="csvExportQueryVariables"
-                :full-path="rootPageFullPath"
               />
             </div>
           </work-item-list-heading>
@@ -1451,24 +1433,6 @@ export default {
             name="custom-status"
             :issuable="issuable"
           ></slot>
-        </template>
-        <template v-if="parentId" #title-icons="{ issuable }">
-          <span
-            v-if="!detailLoading && isDirectChildOfWorkItem(issuable)"
-            v-gl-tooltip
-            data-testid="sub-child-work-item-indicator"
-            :title="__('This item belongs to a descendant of the filtered parent.')"
-            class="gl-ml-1 gl-inline-block"
-          >
-            <gl-icon name="file-tree" variant="subtle" />
-          </span>
-          <gl-skeleton-loader
-            v-if="detailLoading"
-            class="gl-ml-1 gl-inline-block"
-            :width="20"
-            :lines="1"
-            equal-width-lines
-          />
         </template>
       </issuable-list>
     </template>

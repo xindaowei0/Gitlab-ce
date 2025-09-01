@@ -147,13 +147,11 @@ module Ci
     end
 
     def downstream_errors
+      return options[:downstream_errors] if ::Feature.disabled?(:ci_new_downstream_errors_location, project)
+
       error_job_messages.map(&:content).presence || options[:downstream_errors]
     end
     strong_memoize_attr :downstream_errors
-
-    def scoped_user_id
-      (read_from_new_destination? && read_attribute(:scoped_user_id)) || options[:scoped_user_id]
-    end
 
     private
 
