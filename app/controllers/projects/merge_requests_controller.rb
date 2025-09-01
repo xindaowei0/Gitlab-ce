@@ -36,6 +36,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   before_action only: [:index, :show] do
     push_frontend_feature_flag(:show_merge_request_status_draft, current_user)
+    push_frontend_feature_flag(:security_policy_approval_warn_mode, project)
   end
 
   before_action only: [:show, :diffs, :rapid_diffs, :reports] do
