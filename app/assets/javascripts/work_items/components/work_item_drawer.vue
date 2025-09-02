@@ -90,7 +90,7 @@ export default {
       return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
     },
     paneledViewEnabled() {
-      return this.glFeatures.projectStudioEnabled;
+      return this.glFeatures.paneledView;
     },
   },
   watch: {
@@ -407,7 +407,7 @@ export default {
         :modal-is-group="modalIsGroup"
         :is-board="isBoard"
         is-drawer
-        class="work-item-drawer-content !gl-pt-0 @xl/panel:!gl-px-6"
+        class="work-item-drawer gl-px-4 !gl-pt-0 @xl/panel:!gl-px-6"
         @deleteWorkItem="deleteWorkItem"
         @work-item-updated="handleWorkItemUpdated"
         @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
