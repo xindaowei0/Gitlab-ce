@@ -1694,7 +1694,6 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
 - `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
-- `maintainer`: Artifacts in the job are only available for download by users with the Maintainer role or higher.
 - `none`: Artifacts in the job are not available for download by anyone.
 
 **Example of `artifacts:access`**:
@@ -2016,9 +2015,11 @@ use the new cache, instead of rebuilding the dependencies.
 
 **Additional details**:
 
-- The cache `key` is computed as a SHA from the most recent commit that changed each listed file. If no commit changed any listed files, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. Increasing the number of allowed paths is proposed in [issue 301161](https://gitlab.com/gitlab-org/gitlab/-/issues/301161).
-- Cache keys use Git commit history, not file contents. Identical files in different branches may have different cache keys and cannot share caches.
+- The cache `key` is a SHA computed from the most recent commits
+  that changed each listed file.
+  If neither file is changed in any commits, the fallback key is `default`.
+- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
+  exists to increase the number of paths or patterns allowed for a cache key.
 
 ---
 
@@ -2617,27 +2618,20 @@ Some actions can be used to reset the scheduled stop time for the environment. F
 
 - `agent` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467912) in GitLab 17.6.
 - `namespace` and `flux_resource_path` keywords [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/500164) in GitLab 17.7.
-- `namespace` and `flux_resource_path` keywords [deprecated](deprecated_keywords.md) in GitLab 18.4.
-- `dashboard:namespace` and `dashboard:flux_resource_path` keywords [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/515854) in GitLab 18.4.
 
 {{< /history >}}
 
 Use the `kubernetes` keyword to configure the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md)
-and [GitLab-managed Kubernetes resources](../../user/clusters/agent/managed_kubernetes_resources.md) for an environment.
+for an environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
 
 - `agent`: A string specifying the [GitLab agent for Kubernetes](../../user/clusters/agent/_index.md). The format is `path/to/agent/project:agent-name`. If the agent is connected to the project running the pipeline, use `$CI_PROJECT_PATH:agent-name`.
-- `dashboard:namespace`: A string representing the Kubernetes namespace where the environment is deployed. The namespace must be set together with the `agent` keyword. `namespace` is [deprecated](deprecated_keywords.md#environmentkubernetesnamespace-and-environmentkubernetesflux_resource_path).
-- `dashboard:flux_resource_path`: A string representing the full path to the Flux resource, such as a `HelmRelease`. The Flux resource must be set together with the
-  `agent` and `dashboard:namespace` keywords. `flux_resource_path` is [deprecated](deprecated_keywords.md#environmentkubernetesnamespace-and-environmentkubernetesflux_resource_path).
-- `managed_resources`: A hash with the `enabled` keyword to configure the
-  [GitLab-managed Kubernetes resources](../../user/clusters/agent/managed_kubernetes_resources.md) for the environment.
-  - `managed_resources:enabled`: A boolean value indicating whether GitLab-managed Kubernetes resources are enabled for the environment.
-- `dashboard`: A hash with the `dashboard:namespace` and `dashboard:flux_resource_path` keywords to configure the
-  [dashboard for Kubernetes](../environments/kubernetes_dashboard.md) for the environment.
+- `namespace`: A string representing the Kubernetes namespace where the environment is deployed. The namespace must be set together with the `agent` keyword.
+- `flux_resource_path`: A string representing the full path to the Flux resource, such as a HelmRelease. The Flux resource must be set together with the
+  `agent` and `namespace` keywords.
 
 **Example of `environment:kubernetes`**:
 
@@ -2649,26 +2643,8 @@ deploy:
     name: production
     kubernetes:
       agent: path/to/agent/project:agent-name
-      dashboard:
-        namespace: my-namespace
-        flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource
-```
-
-**Example of `environment:kubernetes`** when disabling managed resources:
-
-```yaml
-deploy:
-  stage: deploy
-  script: make deploy-app
-  environment:
-    name: production
-    kubernetes:
-      agent: path/to/agent/project:agent-name
-      managed_resources:
-        enabled: false
-      dashboard:
-        namespace: my-namespace
-        flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource
+      namespace: my-namespace
+      flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource
 ```
 
 This configuration:
@@ -4220,14 +4196,14 @@ deploystacks: [vultr, processing]
 
 Use `release` to create a [release](../../user/project/releases/_index.md).
 
-The release job must have access to the [`glab` CLI](https://gitlab.com/gitlab-org/cli),
+The release job must have access to the [`release-cli`](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs),
 which must be in the `$PATH`.
 
 If you use the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html),
-you can use this image from the GitLab container registry: `registry.gitlab.com/gitlab-org/cli:latest`
+you can use this image from the GitLab container registry: `registry.gitlab.com/gitlab-org/release-cli:latest`
 
 If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.html) or similar,
-[install `glab` CLI](https://gitlab.com/gitlab-org/cli#installation) on the server where the runner is registered.
+[install `release-cli`](../../user/project/releases/release_cli.md) on the server where the runner is registered.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -4247,7 +4223,7 @@ If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.h
 ```yaml
 release_job:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
     - if: $CI_COMMIT_TAG                  # Run this job when a tag is created manually
   script:
@@ -4255,7 +4231,7 @@ release_job:
   release:
     tag_name: $CI_COMMIT_TAG
     name: 'Release $CI_COMMIT_TAG'
-    description: 'Release created using the CLI.'
+    description: 'Release created using the release-cli.'
 ```
 
 This example creates a release:
@@ -4336,6 +4312,12 @@ job:
 
 #### `release:tag_message`
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363024) in GitLab 15.3. Supported by `release-cli` v0.12.0 or later.
+
+{{< /history >}}
+
 If the tag does not exist, the newly created tag is annotated with the message specified by `tag_message`.
 If omitted, a lightweight tag is created.
 
@@ -4404,7 +4386,7 @@ job:
 
 **Additional details**:
 
-- The `description` is evaluated by the shell that runs `glab`.
+- The `description` is evaluated by the shell that runs `release-cli`.
   You can use CI/CD variables to define the description, but some shells
   [use different syntax](../variables/job_scripts.md)
   to reference variables. Similarly, some shells might require special characters
@@ -4453,6 +4435,8 @@ released_at: '2021-03-15T08:00:00Z'
 #### `release:assets:links`
 
 Use `release:assets:links` to include [asset links](../../user/project/releases/release_fields.md#release-assets) in the release.
+
+Requires `release-cli` version v0.4.0 or later.
 
 **Example of `release:assets:links`**:
 
@@ -6119,6 +6103,12 @@ trigger:
 Use `trigger:include` to declare that a job is a "trigger job" which starts a
 [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines).
 
+Additionally, use:
+
+- `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
+- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+  uses [`spec:inputs`](#specinputs).
+
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
@@ -6132,31 +6122,6 @@ trigger-child-pipeline:
   trigger:
     include: path/to/child-pipeline.gitlab-ci.yml
 ```
-
-**Additional details**:
-
-Use:
-
-- `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
-- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
-  uses [`spec:inputs`](#specinputs).
-- `trigger:include:local` for a path to a child pipeline configuration file when:
-  - Combining [multiple child pipeline configuration files](../pipelines/downstream_pipelines.md#combine-multiple-child-pipeline-configuration-files).
-  - Combined with `trigger:include:inputs` to pass inputs to the child pipeline. For example:
-
-    ```yaml
-    staging-job:
-      trigger:
-        include:
-          - local: path/to/child-pipeline.yml
-            inputs:
-              environment: staging
-    ```
-
-- `trigger:include:project` to trigger a child pipeline [with a configuration file in a different project](../pipelines/downstream_pipelines.md#use-a-child-pipeline-configuration-file-in-a-different-project).
-  If the file contains additional [`include`](#include) entries, GitLab looks for the files
-  in the project running the pipeline, not the project hosting the file.
-- `trigger:include:template` to trigger a child pipeline with a CI/CD template.
 
 **Related topics**:
 

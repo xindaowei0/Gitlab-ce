@@ -93,9 +93,9 @@ The repository must contain:
 
 - A `README.md` Markdown file documenting the details of all the components in the repository.
 - A top level `templates/` directory that contains all the component configurations.
-  In this directory, you can:
-  - Use single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
-  - Create subdirectories with a `template.yml` for each component,
+  In this directory:
+  - For simple components, use single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
+  - For complex components, create subdirectories with a `template.yml` for each component,
     like `templates/secret-detection/template.yml`. Only the `template.yml` file is used by other projects
     using the component. Other files in these directories are not released with the component,
     but can be used for things like tests or building container images.
@@ -130,8 +130,8 @@ For example:
 
   ```plaintext
   ├── templates/
-  │   ├── my-component.yml
-  │   └── my-other-component/
+  │   ├── my-simple-component.yml
+  │   └── my-complex-component/
   │       ├── template.yml
   │       ├── Dockerfile
   │       └── test.sh
@@ -142,9 +142,8 @@ For example:
 
   In this example:
 
-  - The `my-component` component's configuration is defined in a single file.
-  - The `my-other-component` component's configuration contains multiple files in a directory.
-    Only the `template.yml` file can be used by other projects using the component.
+  - The `my-simple-component` component's configuration is defined in a single file.
+  - The `my-complex-component` component's configuration contains multiple files in a directory.
 
 ## Use a component
 
@@ -297,18 +296,16 @@ While it's possible for a component to use other components in turn, make sure t
 Each component project should have clear and comprehensive documentation. To
 write a good `README.md` file:
 
-- Start with a summary of the capabilities that the components provide.
+- The documentation should start with a summary of the capabilities that the components in the project provide.
 - If the project contains multiple components, use a [table of contents](../../user/markdown.md#table-of-contents)
   to help users quickly jump to a specific component's details.
-- Add a `## Components` section with sub-sections like `### Component A` for each component.
+- Add a `## Components` section with sub-sections like `### Component A` for each component in the project.
 - In each component section:
-  - Describe what the component does.
+  - Add a description of what the component does.
   - Add at least one YAML example showing how to use it.
-  - Use [`spec:inputs:description`](../yaml/_index.md#specinputsdescription) to
-    document any variables or secrets the component uses.
-  - Do not duplicate input documentation in the `README`. Inputs appear automatically on the component page.
-    Instead, link to the published component.
-- Add a `## Contribute` section if contributions are welcome.
+  - If the component uses inputs, add a table showing all inputs with name, description, type, and default value.
+  - If the component uses any variables or secrets, those should be documented too.
+- A `## Contribute` section is recommended if contributions are welcome.
 
 If a component needs more instructions, add additional documentation in a Markdown file
 in the component directory and link to it from the main `README.md` file. For example:
@@ -324,7 +321,7 @@ templates/
     └── docs.md
 ```
 
-For an example, see the [AWS components README](https://gitlab.com/components/aws/-/blob/main/README.md).
+For an example of a component `README.md`, see the [Deploy to AWS with GitLab CI/CD component's `README.md`](https://gitlab.com/components/aws/-/blob/main/README.md).
 
 ### Test the component
 
@@ -366,7 +363,7 @@ ensure-job-added:
 # create the release.
 create-release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   script: echo "Creating release $CI_COMMIT_TAG"
   rules:
     - if: $CI_COMMIT_TAG
@@ -690,7 +687,7 @@ To publish a new version of the component to the catalog:
    ```yaml
    create-release:
      stage: release
-     image: registry.gitlab.com/gitlab-org/cli:latest
+     image: registry.gitlab.com/gitlab-org/release-cli:latest
      script: echo "Creating release $CI_COMMIT_TAG"
      rules:
        - if: $CI_COMMIT_TAG

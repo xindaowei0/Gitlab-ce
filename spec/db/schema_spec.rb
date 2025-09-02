@@ -153,7 +153,7 @@ RSpec.describe 'Database schema',
       packages_nuget_symbols: %w[project_id],
       packages_package_files: %w[project_id],
       p_ci_builds: %w[erased_by_id partition_id auto_canceled_by_partition_id execution_config_id
-        upstream_pipeline_partition_id scoped_user_id],
+        upstream_pipeline_partition_id],
       p_ci_builds_metadata: %w[project_id build_id partition_id],
       p_ci_build_trace_metadata: %w[project_id],
       p_batched_git_ref_updates_deletions: %w[project_id partition_id],
@@ -263,30 +263,29 @@ RSpec.describe 'Database schema',
       # we can't use a foreign key reference because we want to preserve namespace_id  for asynchronous deletion
       p_knowledge_graph_replicas: %w[namespace_id],
       # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
-      work_item_related_link_restrictions: %w[source_type_id target_type_id],
-      sbom_vulnerability_scans: %w[project_id build_id] # referenced records are in different DB and no LFK as the table contains references to object storage
+      work_item_related_link_restrictions: %w[source_type_id target_type_id]
     }.with_indifferent_access.freeze
   end
 
   let(:ignored_tables_with_too_many_indexes) do
     {
       approval_merge_request_rules: 17,
-      ci_runners: 16,
+      ci_runners: 17,
       deployments: 18,
       epics: 19,
       events: 16,
-      group_type_ci_runners: 17,
-      instance_type_ci_runners: 17,
+      group_type_ci_runners: 18,
+      instance_type_ci_runners: 18,
       issues: 32,
-      members: 20, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200163
-      merge_requests: 29,
+      members: 21,
+      merge_requests: 30,
       namespaces: 26,
       notes: 16,
       p_ci_builds: 26,
       p_ci_pipelines: 24,
       packages_package_files: 16,
-      packages_packages: 27,
-      project_type_ci_runners: 17,
+      packages_packages: 28,
+      project_type_ci_runners: 18,
       projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
