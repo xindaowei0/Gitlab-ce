@@ -354,7 +354,7 @@ export default {
       <gl-badge
         :aria-label="countBadgeAriaLabel"
         data-testid="linked-items-count-bage"
-        variant="neutral"
+        variant="muted"
       >
         {{ linkedWorkItemsCount }}
       </gl-badge>

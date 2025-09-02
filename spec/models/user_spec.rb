@@ -156,9 +156,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:merge_request_dashboard_list_type).to(:user_preference) }
     it { is_expected.to delegate_method(:merge_request_dashboard_list_type=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts).to(:user_preference) }
-    it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
 
@@ -250,7 +247,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:award_emoji).dependent(:destroy) }
     it { is_expected.to have_many(:builds) }
     it { is_expected.to have_many(:pipelines) }
-    it { is_expected.to have_many(:pipeline_schedules) }
     it { is_expected.to have_many(:chat_names).dependent(:destroy) }
     it { is_expected.to have_many(:saved_replies).class_name('::Users::SavedReply') }
     it { is_expected.to have_many(:uploads) }
@@ -3161,46 +3157,6 @@ RSpec.describe User, feature_category: :user_profile do
           end
 
           user.deactivate
-        end
-      end
-
-      context 'when deactivating user with active pipeline_schedules' do
-        let(:notification_service) { instance_double(NotificationService) }
-        let!(:pipeline_schedules) { create_list(:ci_pipeline_schedule, 2, active: true, owner: user) }
-
-        before do
-          stub_application_setting(user_deactivation_emails_enabled: false)
-          allow(NotificationService).to receive(:new).and_return(notification_service)
-          allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-        end
-
-        it "deactivates schedules and sends notifications" do
-          expect(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-            .exactly(pipeline_schedules.count).times
-          # check that all user owned schedules are deactivated
-          expect do
-            user.deactivate
-            user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
-          end.to change {
-                   pipeline_schedules.map(&:reload).map(&:active?).uniq
-                 }.from([true]).to([false])
-        end
-
-        context 'when feature flag disabled' do
-          before do
-            stub_feature_flags(notify_pipeline_schedule_owner_unavailable: false)
-            allow(NotificationService).to receive(:new).and_return(notification_service)
-            allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-          end
-
-          it "does not send notifications" do
-            expect(notification_service).not_to receive(:pipeline_schedule_owner_unavailable)
-
-            expect do
-              user.deactivate
-              user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
-            end.not_to change { pipeline_schedules.map(&:reload).map(&:active?) }
-          end
         end
       end
     end
@@ -6283,18 +6239,6 @@ RSpec.describe User, feature_category: :user_profile do
       let(:user) { build_stubbed(:user, :admin) }
 
       it { is_expected.to be_truthy }
-    end
-  end
-
-  describe '#free_or_trial_owned_group_ids' do
-    let(:user) { build_stubbed(:user) }
-    let(:group_ids) { [1, 2, 3] }
-
-    it 'returns ids of user owned group with free or trial plan' do
-      allow(user).to receive_message_chain(:owned_groups, :free_or_trial, :ids)
-          .and_return(group_ids)
-
-      expect(user.free_or_trial_owned_group_ids).to eq(group_ids)
     end
   end
 

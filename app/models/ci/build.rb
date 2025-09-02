@@ -13,7 +13,6 @@ module Ci
     include Ci::TrackEnvironmentUsage
     include EachBatch
     include Ci::Taggable
-    include ChronicDurationAttribute
 
     extend ::Gitlab::Utils::Override
 
@@ -150,18 +149,10 @@ module Ci
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
+    delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
     serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
-
-    chronic_duration_attr_reader :timeout_human_readable, :timeout
-
-    enum :timeout_source, {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
-    }
 
     delegate :name, to: :project, prefix: true
 
@@ -322,12 +313,6 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build|
-        next if Feature.disabled?(:ci_use_new_job_update_timeout_state, build.project)
-
-        build.update_timeout_state
-      end
-
       after_transition created: :scheduled do |build|
         build.run_after_commit do
           Ci::BuildScheduleWorker.perform_at(build.scheduled_at, build.id)
@@ -367,8 +352,6 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
-        next if Feature.enabled?(:ci_use_new_job_update_timeout_state, build.project)
-
         build.ensure_metadata.update_timeout_state
       end
 
@@ -440,12 +423,6 @@ module Ci
     def self.keep_artifacts!
       update_all(artifacts_expire_at: nil)
       Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
-    end
-
-    def needs_maintainer_role_for_artifact_access?
-      return false if job_artifacts_archive.nil?
-
-      job_artifacts_archive.maintainer_access?
     end
 
     def trigger_job_status_change_subscription
@@ -835,17 +812,17 @@ module Ci
 
     def artifact_access_setting_in_config
       artifacts_public = options.dig(:artifacts, :public)
-      artifacts_access = options.dig(:artifacts, :access)&.to_s
+      artifacts_access = options.dig(:artifacts, :access)
 
-      if artifacts_public.present? && artifacts_access.present?
+      if !artifacts_public.nil? && !artifacts_access.nil?
         raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive'
       end
 
-      return :public     if artifacts_public == true || artifacts_access == 'all'
-      return :private    if artifacts_public == false || artifacts_access == 'developer'
-      return :maintainer if artifacts_access == 'maintainer'
-      return :none       if artifacts_access == 'none'
+      return :public if artifacts_public == true || artifacts_access == 'all'
+      return :private if artifacts_public == false || artifacts_access == 'developer'
+      return :none if artifacts_access == 'none'
 
+      # default behaviour
       :public
     end
 

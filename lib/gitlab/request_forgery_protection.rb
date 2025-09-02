@@ -7,7 +7,7 @@
 module Gitlab
   module RequestForgeryProtection
     class Controller < BaseActionController
-      protect_from_forgery with: :exception, prepend: true
+      # protect_from_forgery with: :exception, prepend: true
 
       def initialize
         super

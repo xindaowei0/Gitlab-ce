@@ -125,6 +125,10 @@
   - 2
 - - auto_merge
   - 3
+- - background_migration
+  - 1
+- - background_migration_ci_database
+  - 1
 - - batched_background_migrations
   - 1
 - - batched_git_ref_updates_project_cleanup
@@ -627,6 +631,8 @@
   - 1
 - - merge_requests_audit_update_status_check_response
   - 1
+- - merge_requests_capture_suggested_reviewers_accepted
+  - 1
 - - merge_requests_cleanup_ref
   - 1
 - - merge_requests_close_issue
@@ -642,6 +648,8 @@
 - - merge_requests_duo_code_review_chat
   - 1
 - - merge_requests_execute_approval_hooks
+  - 1
+- - merge_requests_fetch_suggested_reviewers
   - 1
 - - merge_requests_handle_assignees_change
   - 1
@@ -765,6 +773,8 @@
   - 1
 - - projects_delete_branch
   - 1
+- - projects_deregister_suggested_reviewers_project
+  - 1
 - - projects_finalize_project_statistics_refresh
   - 1
 - - projects_forks_sync
@@ -794,6 +804,8 @@
 - - projects_record_target_platforms
   - 1
 - - projects_refresh_build_artifacts_size_statistics
+  - 1
+- - projects_register_suggested_reviewers_project
   - 1
 - - projects_repository_destroy
   - 1
@@ -1038,8 +1050,6 @@
 - - security_unenforceable_policy_rules_notification
   - 1
 - - security_unenforceable_policy_rules_pipeline_notification
-  - 1
-- - security_vulnerability_scanning_process_sbom_scan
   - 1
 - - service_desk_email_receiver
   - 2

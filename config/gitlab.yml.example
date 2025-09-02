@@ -133,7 +133,11 @@ production: &base
     ##   3 - Neutral
     ##   4 - Blue
     ##   5 - Green
+    ##   6 - Light Indigo
+    ##   7 - Light Blue
+    ##   8 - Light Green
     ##   9 - Red
+    ##   10 - Light Red
     # default_theme: 1 # default: 1
     ## Default color mode ID
     ##   1 - Light
@@ -675,6 +679,11 @@ production: &base
     # NOTE: This will only take effect if Geo is enabled (primary node only)
     geo_prune_event_log_worker:
       cron: "*/5 * * * *"
+
+    # GitLab Geo repository sync worker
+    # NOTE: This will only take effect if Geo is enabled (secondary nodes only)
+    geo_repository_sync_worker:
+      cron: "*/1 * * * *"
 
     # GitLab Geo registry backfill worker
     # NOTE: This will only take effect if Geo is enabled (secondary nodes only)

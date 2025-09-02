@@ -2822,10 +2822,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         end
       end
 
-      context 'when job is degenerated' do
+      context 'when job metadata record is deleted' do
         before do
-          job.degenerate!
-          job.reload
+          job.metadata.delete
         end
 
         it 'reads from job_artifacts_metadata' do
@@ -3322,6 +3321,10 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         sha: '123',
         source: :push
       )
+    end
+
+    before do
+      stub_feature_flags(source_filter_pipelines: true)
     end
 
     it 'returns the newest pipeline by source' do

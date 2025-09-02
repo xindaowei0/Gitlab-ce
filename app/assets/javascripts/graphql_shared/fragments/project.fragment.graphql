@@ -33,6 +33,7 @@ fragment Project on Project {
     archiveProject
     removeProject
     viewEditPage
+    adminAllResources @gl_introduced(version: "18.3.0")
   }
   maxAccessLevel {
     integerValue
@@ -45,8 +46,6 @@ fragment Project on Project {
       ...CiIcon
     }
   }
-  markedForDeletion
-  isSelfDeletionInProgress
-  isSelfDeletionScheduled
+  markedForDeletionOn
   permanentDeletionDate
 }

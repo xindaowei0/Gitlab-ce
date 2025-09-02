@@ -4,11 +4,7 @@ import { mapActions, mapState } from 'pinia';
 import { __ } from '~/locale';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import {
-  keysFor,
-  TOGGLE_FILE_TREE_BROWSER_VISIBILITY,
-  START_SEARCH_PROJECT_FILE,
-} from '~/behaviors/shortcuts/keybindings';
+import { keysFor, START_SEARCH_PROJECT_FILE } from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK, REF_SELECTOR_CLICK } from '~/tracking/constants';
@@ -28,7 +24,6 @@ import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { useViewport } from '~/pinia/global_stores/viewport';
-import { Mousetrap } from '~/lib/mousetrap';
 
 export default {
   name: 'HeaderArea',
@@ -36,7 +31,6 @@ export default {
     compare: __('Compare'),
     findFile: __('Find file'),
   },
-  TOGGLE_FILE_TREE_BROWSER_VISIBILITY,
   components: {
     GlButton,
     FileIcon,
@@ -213,37 +207,14 @@ export default {
         !this.isNarrowScreen
       );
     },
-    toggleFileBrowserShortcutKey() {
-      return this.shortcutsEnabled ? keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY)[0] : null;
-    },
-    shortcutsEnabled() {
-      return !shouldDisableShortcuts();
-    },
   },
   mounted() {
     if (this.glFeatures.repositoryFileTreeBrowser) {
       this.initFileTreeVisibility();
-      this.bindShortcuts();
     }
   },
-  beforeDestroy() {
-    this.unbindShortcuts();
-  },
   methods: {
-    ...mapActions(useFileTreeBrowserVisibility, [
-      'initFileTreeVisibility',
-      'toggleFileTreeVisibility',
-    ]),
-    bindShortcuts() {
-      if (this.shortcutsEnabled) {
-        Mousetrap.bind(keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY), this.toggleFileTreeVisibility);
-      }
-    },
-    unbindShortcuts() {
-      if (this.shortcutsEnabled) {
-        Mousetrap.unbind(keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY));
-      }
-    },
+    ...mapActions(useFileTreeBrowserVisibility, ['initFileTreeVisibility']),
     onInput(selectedRef) {
       InternalEvents.trackEvent(REF_SELECTOR_CLICK);
       visitUrl(generateRefDestinationPath(this.projectRootPath, this.originalBranch, selectedRef));
@@ -268,17 +239,11 @@ export default {
   <section
     class="gl-items-center gl-justify-between"
     :class="{
-      [glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-flex' : '@sm/panel:gl-flex']:
-        isProjectOverview,
+      [glFeatures.repositoryFileTreeBrowser ? 'md:gl-flex' : 'sm:gl-flex']: isProjectOverview,
     }"
   >
-    <div class="tree-ref-container !gl-mb-3 gl-flex gl-flex-wrap gl-gap-3 @md/panel:!gl-mb-0">
-      <file-tree-browser-toggle
-        v-if="showFileTreeBrowserToggle"
-        ref="toggle"
-        :aria-keyshortcuts="toggleFileBrowserShortcutKey"
-        :aria-label="__('Toggle file tree browser visibility')"
-      />
+    <div class="tree-ref-container mb-2 mb-md-0 gl-flex gl-flex-wrap gl-gap-3">
+      <file-tree-browser-toggle v-if="showFileTreeBrowserToggle" />
       <ref-selector
         v-if="!isReadmeView"
         class="tree-ref-holder gl-max-w-26"
@@ -316,8 +281,8 @@ export default {
       :class="[
         'gl-flex gl-flex-col gl-items-stretch gl-justify-end',
         glFeatures.repositoryFileTreeBrowser
-          ? '@md/panel:gl-flex-row @md/panel:gl-items-center @md/panel:gl-gap-5'
-          : '@sm/panel:gl-flex-row @sm/panel:gl-items-center @sm/panel:gl-gap-5',
+          ? 'md:gl-flex-row md:gl-items-center md:gl-gap-5'
+          : 'sm:gl-flex-row sm:gl-items-center sm:gl-gap-5',
         { 'gl-my-5': !isProjectOverview },
       ]"
     >
@@ -325,7 +290,7 @@ export default {
         v-if="!isReadmeView && !isProjectOverview"
         :class="[
           'gl-mt-0 gl-inline-flex gl-flex-1 gl-items-center gl-gap-3 gl-break-words gl-text-size-h1',
-          glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-my-0' : '@sm/panel:gl-my-0',
+          glFeatures.repositoryFileTreeBrowser ? 'md:gl-my-0' : 'sm:gl-my-0',
         ]"
         data-testid="repository-heading"
       >
@@ -350,7 +315,7 @@ export default {
         v-if="!showBlobControls"
         :class="[
           'tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3',
-          glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-mb-0' : '@sm/panel:gl-mb-0',
+          glFeatures.repositoryFileTreeBrowser ? 'md:gl-mb-0' : 'sm:gl-mb-0',
         ]"
         data-testid="tree-controls-container"
       >
@@ -358,7 +323,7 @@ export default {
           v-if="!isReadmeView && showCompactCodeDropdown"
           :class="[
             'gl-hidden',
-            glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-block' : '@sm/panel:gl-block',
+            glFeatures.repositoryFileTreeBrowser ? 'md:gl-block' : 'sm:gl-block',
           ]"
           :current-path="currentPath"
           :can-collaborate="canCollaborate"
@@ -389,7 +354,7 @@ export default {
           data-testid="tree-find-file-control"
           :class="[
             'gl-w-full',
-            glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-w-auto' : '@sm/panel:gl-w-auto',
+            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
           ]"
           @click="handleFindFile"
         >
@@ -399,7 +364,7 @@ export default {
         <web-ide-link
           :class="[
             'gl-w-full sm:!gl-ml-0',
-            glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-w-auto' : '@sm/panel:gl-w-auto',
+            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
           ]"
           data-testid="js-tree-web-ide-link"
           :project-id="projectIdAsNumber"
@@ -426,15 +391,13 @@ export default {
         <div
           :class="[
             'project-code-holder gl-w-full',
-            glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-w-auto' : '@sm/panel:gl-w-auto',
+            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
           ]"
         >
           <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
             <add-to-tree
               v-if="!isReadmeView"
-              :class="
-                glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-hidden' : '@sm/panel:gl-hidden'
-              "
+              :class="glFeatures.repositoryFileTreeBrowser ? 'md:gl-hidden' : 'sm:gl-hidden'"
               :current-path="currentPath"
               :can-collaborate="canCollaborate"
               :can-edit-tree="canEditTree"
@@ -478,9 +441,7 @@ export default {
             <code-dropdown
               :class="[
                 'git-clone-holder js-git-clone-holder gl-hidden',
-                glFeatures.repositoryFileTreeBrowser
-                  ? '@md/panel:gl-inline-block'
-                  : '@sm/panel:gl-inline-block',
+                glFeatures.repositoryFileTreeBrowser ? 'md:gl-inline-block' : 'sm:gl-inline-block',
               ]"
               :ssh-url="sshUrl"
               :http-url="httpUrl"
@@ -493,16 +454,14 @@ export default {
               :class="[
                 'gl-flex gl-w-full gl-gap-3',
                 glFeatures.repositoryFileTreeBrowser
-                  ? '@md/panel:gl-inline-block @md/panel:gl-w-auto'
-                  : '@sm/panel:gl-inline-block @sm/panel:gl-w-auto',
+                  ? 'md:gl-inline-block md:gl-w-auto'
+                  : 'sm:gl-inline-block sm:gl-w-auto',
               ]"
             >
               <div
                 :class="[
                   'gl-flex gl-w-full gl-items-stretch gl-gap-3',
-                  glFeatures.repositoryFileTreeBrowser
-                    ? '@md/panel:gl-hidden'
-                    : '@sm/panel:gl-hidden',
+                  glFeatures.repositoryFileTreeBrowser ? 'md:gl-hidden' : 'sm:gl-hidden',
                 ]"
               >
                 <source-code-download-dropdown

@@ -172,17 +172,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
     end
 
-    context 'when ref is fully qualified' do
-      where(:append_sha, :ref, :expected_prefix) do
-        false | 'refs/heads/master' | 'gitlab-git-test-master'
-        false | 'refs/tags/v1.0.0'  | 'gitlab-git-test-v1.0.0'
-      end
-
-      with_them do
-        it { expect(metadata['ArchivePrefix']).to eq(expected_prefix) }
-      end
-    end
-
     context 'format varies archive path and filename' do
       where(:format, :expected_extension) do
         nil      | 'tar.gz'
@@ -2331,16 +2320,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       refs.each do |reference|
         expect(reference.name).to include(Gitlab::Git::TAG_REF_PREFIX)
-      end
-    end
-
-    context 'when pattern includes non-ASCII characters' do
-      it 'finds and returns matching reference' do
-        mutable_repository.create_branch('Äpfel', 'master')
-
-        refs = mutable_repository.list_refs(['refs/heads/Äpfel'])
-
-        expect(refs.map { |r| Gitlab::Git.ref_name(r.name) }).to match_array(['Äpfel'])
       end
     end
 

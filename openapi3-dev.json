@@ -1,0 +1,4950 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GitLab REST API",
+    "version": "4",
+    "description": "An OpenAPI definition for the GitLab REST API.\n    Few API resources or endpoints are currently included.\n    The intent is to expand this to match the entire Markdown documentation of the API:\n    <https://docs.gitlab.com/ee/api/>. Contributions are welcome.\n\n    When viewing this on gitlab.com, you can test API calls directly from the browser\n    against the `gitlab.com` instance, if you are logged in.\n    The feature uses the current [GitLab session cookie](https://docs.gitlab.com/ee/api/#session-cookie),\n    so each request is made using your account.\n\n    Instructions for using this tool can be found in [Interactive API Documentation](https://docs.gitlab.com/ee/api/openapi/openapi_interactive.html)",
+    "termsOfService": "https://about.gitlab.com/terms/",
+    "contact": {
+      "name": "GitLab Inc.",
+      "url": "https://about.gitlab.com/",
+      "email": "support@gitlab.com"
+    },
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000"
+    }
+  ],
+  "paths": {
+    "/api/v4/projects/{id}/environments": {
+      "get": {
+        "summary": "List environments",
+        "description": "List environments",
+        "operationId": "get_api_version_projects_id_environments_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "description": "Current page number",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "examples": {
+              "example": {
+                "summary": "Example",
+                "value": 1
+              }
+            }
+          },
+          {
+            "name": "per_page",
+            "required": false,
+            "description": "Number of items per page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "examples": {
+              "example": {
+                "summary": "Example",
+                "value": 20
+              }
+            }
+          },
+          {
+            "name": "name",
+            "required": false,
+            "description": "Return the environment with this name. Mutually exclusive with search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "description": "Return list of environments matching the search criteria. Mutually exclusive with name. Must be at least 3 characters.",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "states",
+            "required": false,
+            "description": "List all environments that match a specific state. Accepted values: `available`, `stopping`, or `stopped`. If no state value given, returns all environments",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "stopped",
+                "stopping",
+                "available"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment model",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "external_url": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "dateTime"
+                      },
+                      "updated_at": {
+                        "type": "dateTime"
+                      },
+                      "tier": {
+                        "type": "string"
+                      },
+                      "project": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "name_with_namespace": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "path_with_namespace": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "dateTime"
+                          },
+                          "default_branch_or_main": {
+                            "type": "string"
+                          },
+                          "topic_names": {
+                            "type": "string"
+                          },
+                          "ssh_url_to_repo": {
+                            "type": "string"
+                          },
+                          "http_url_to_repo": {
+                            "type": "string"
+                          },
+                          "web_url": {
+                            "type": "string"
+                          },
+                          "readme_url": {
+                            "type": "string"
+                          },
+                          "forks_count": {
+                            "type": "integer"
+                          },
+                          "license_url": {
+                            "type": "string"
+                          },
+                          "license": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "nickname": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "source_url": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "avatar_url": {
+                            "type": "string"
+                          },
+                          "star_count": {
+                            "type": "integer"
+                          },
+                          "last_activity_at": {
+                            "type": "dateTime"
+                          },
+                          "visibility": {
+                            "type": "string"
+                          },
+                          "namespace": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "full_path": {
+                                "type": "string"
+                              },
+                              "parent_id": {
+                                "type": "integer"
+                              },
+                              "avatar_url": {
+                                "type": "string"
+                              },
+                              "web_url": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "custom_attributes": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "repository_storage": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "last_deployment": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "iid": {
+                            "type": "integer"
+                          },
+                          "ref": {
+                            "type": "string"
+                          },
+                          "sha": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "dateTime"
+                          },
+                          "updated_at": {
+                            "type": "dateTime"
+                          },
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "username": {
+                                "type": "string"
+                              },
+                              "public_email": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "state": {
+                                "type": "string"
+                              },
+                              "access_locked?": {
+                                "type": "boolean"
+                              },
+                              "avatar_url": {
+                                "type": "string"
+                              },
+                              "avatar_path": {
+                                "type": "string"
+                              },
+                              "custom_attributes": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "web_url": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "environment": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "external_url": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "dateTime"
+                              },
+                              "updated_at": {
+                                "type": "dateTime"
+                              }
+                            }
+                          },
+                          "deployable": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "stage": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ref": {
+                                "type": "string"
+                              },
+                              "tag": {
+                                "type": "boolean"
+                              },
+                              "coverage": {
+                                "type": "number"
+                              },
+                              "allow_failure": {
+                                "type": "boolean"
+                              },
+                              "created_at": {
+                                "type": "dateTime"
+                              },
+                              "started_at": {
+                                "type": "dateTime"
+                              },
+                              "finished_at": {
+                                "type": "dateTime"
+                              },
+                              "erased_at": {
+                                "type": "dateTime"
+                              },
+                              "duration": {
+                                "type": "number"
+                              },
+                              "queued_duration": {
+                                "type": "number"
+                              },
+                              "user": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "username": {
+                                    "type": "string"
+                                  },
+                                  "public_email": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "state": {
+                                    "type": "string"
+                                  },
+                                  "access_locked?": {
+                                    "type": "boolean"
+                                  },
+                                  "avatar_url": {
+                                    "type": "string"
+                                  },
+                                  "avatar_path": {
+                                    "type": "string"
+                                  },
+                                  "custom_attributes": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "web_url": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  },
+                                  "bio": {
+                                    "type": "string"
+                                  },
+                                  "location": {
+                                    "type": "string"
+                                  },
+                                  "linkedin": {
+                                    "type": "string"
+                                  },
+                                  "twitter": {
+                                    "type": "string"
+                                  },
+                                  "discord": {
+                                    "type": "string"
+                                  },
+                                  "website_url": {
+                                    "type": "string"
+                                  },
+                                  "github": {
+                                    "type": "string"
+                                  },
+                                  "job_title": {
+                                    "type": "string"
+                                  },
+                                  "pronouns": {
+                                    "type": "string"
+                                  },
+                                  "organization": {
+                                    "type": "string"
+                                  },
+                                  "bot?": {
+                                    "type": "string"
+                                  },
+                                  "work_information": {
+                                    "type": "string"
+                                  },
+                                  "followers": {
+                                    "type": "string"
+                                  },
+                                  "following": {
+                                    "type": "string"
+                                  },
+                                  "is_followed": {
+                                    "type": "string"
+                                  },
+                                  "local_time": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "commit": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "short_id": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "dateTime"
+                                  },
+                                  "parent_ids": {
+                                    "type": "string"
+                                  },
+                                  "full_title": {
+                                    "type": "string"
+                                  },
+                                  "safe_message": {
+                                    "type": "string"
+                                  },
+                                  "author_name": {
+                                    "type": "string"
+                                  },
+                                  "author_email": {
+                                    "type": "string"
+                                  },
+                                  "authored_date": {
+                                    "type": "dateTime"
+                                  },
+                                  "committer_name": {
+                                    "type": "string"
+                                  },
+                                  "committer_email": {
+                                    "type": "string"
+                                  },
+                                  "committed_date": {
+                                    "type": "dateTime"
+                                  },
+                                  "trailers": {
+                                    "type": "hash"
+                                  },
+                                  "extended_trailers": {
+                                    "type": "hash"
+                                  },
+                                  "web_url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "pipeline": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "iid": {
+                                    "type": "integer"
+                                  },
+                                  "project_id": {
+                                    "type": "integer"
+                                  },
+                                  "sha": {
+                                    "type": "string"
+                                  },
+                                  "ref": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "source": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "dateTime"
+                                  },
+                                  "updated_at": {
+                                    "type": "dateTime"
+                                  },
+                                  "web_url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "failure_reason": {
+                                "type": "string"
+                              },
+                              "web_url": {
+                                "type": "string"
+                              },
+                              "project": {
+                                "type": "string"
+                              },
+                              "artifacts_file": {
+                                "type": "object",
+                                "properties": {
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "cached_size": {
+                                    "type": "integer"
+                                  }
+                                }
+                              },
+                              "job_artifacts": {
+                                "type": "object",
+                                "properties": {
+                                  "file_type": {
+                                    "type": "string"
+                                  },
+                                  "size": {
+                                    "type": "integer"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "file_format": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "runner": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "ip_address": {
+                                    "type": "string"
+                                  },
+                                  "active": {
+                                    "type": "boolean"
+                                  },
+                                  "paused": {
+                                    "type": "boolean"
+                                  },
+                                  "instance_type?": {
+                                    "type": "boolean"
+                                  },
+                                  "runner_type": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "online?": {
+                                    "type": "boolean"
+                                  },
+                                  "creator": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "integer"
+                                      },
+                                      "username": {
+                                        "type": "string"
+                                      },
+                                      "public_email": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "state": {
+                                        "type": "string"
+                                      },
+                                      "access_locked?": {
+                                        "type": "boolean"
+                                      },
+                                      "avatar_url": {
+                                        "type": "string"
+                                      },
+                                      "avatar_path": {
+                                        "type": "string"
+                                      },
+                                      "custom_attributes": {
+                                        "type": "object",
+                                        "properties": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "web_url": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "created_at": {
+                                    "type": "dateTime"
+                                  },
+                                  "deprecated_rest_status": {
+                                    "type": "string"
+                                  },
+                                  "job_execution_status": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "runner_manager": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "system_xid": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": "string"
+                                  },
+                                  "revision": {
+                                    "type": "string"
+                                  },
+                                  "platform": {
+                                    "type": "string"
+                                  },
+                                  "architecture": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  },
+                                  "contacted_at": {
+                                    "type": "string"
+                                  },
+                                  "ip_address": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "job_execution_status": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "artifacts_expire_at": {
+                                "type": "dateTime"
+                              },
+                              "archived?": {
+                                "type": "boolean"
+                              },
+                              "tag_list": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "auto_stop_at": {
+                        "type": "dateTime"
+                      },
+                      "cluster_agent": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "project": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "name_with_namespace": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              },
+                              "path_with_namespace": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "dateTime"
+                              }
+                            }
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "created_by_user_id": {
+                            "type": "string"
+                          },
+                          "is_receptive": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "kubernetes_namespace": {
+                        "type": "string"
+                      },
+                      "flux_resource_path": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "auto_stop_setting": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new environment",
+        "description": "Create a new environment",
+        "operationId": "post_api_version_projects_id_environments_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "name",
+            "required": true,
+            "description": "The name of the environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "external_url",
+            "required": false,
+            "description": "Place to link to for this environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": false,
+            "description": "",
+            "in": "query",
+            "schema": {
+              "type": null
+            }
+          },
+          {
+            "name": "tier",
+            "required": false,
+            "description": "The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "production",
+                "staging",
+                "testing",
+                "development",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "cluster_agent_id",
+            "required": false,
+            "description": "The ID of the Cluster Agent to associate with this environment",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kubernetes_namespace",
+            "required": false,
+            "description": "The Kubernetes namespace to associate with this environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "flux_resource_path",
+            "required": false,
+            "description": "The Flux resource path to associate with this environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "description": "The description of the environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "auto_stop_setting",
+            "required": false,
+            "description": "The auto stop setting for the environment. Allowed values are `always` and `with_action`",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "always",
+                "with_action"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment model",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "external_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "dateTime"
+                    },
+                    "updated_at": {
+                      "type": "dateTime"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "name_with_namespace": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "path_with_namespace": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "default_branch_or_main": {
+                          "type": "string"
+                        },
+                        "topic_names": {
+                          "type": "string"
+                        },
+                        "ssh_url_to_repo": {
+                          "type": "string"
+                        },
+                        "http_url_to_repo": {
+                          "type": "string"
+                        },
+                        "web_url": {
+                          "type": "string"
+                        },
+                        "readme_url": {
+                          "type": "string"
+                        },
+                        "forks_count": {
+                          "type": "integer"
+                        },
+                        "license_url": {
+                          "type": "string"
+                        },
+                        "license": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "avatar_url": {
+                          "type": "string"
+                        },
+                        "star_count": {
+                          "type": "integer"
+                        },
+                        "last_activity_at": {
+                          "type": "dateTime"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "namespace": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "full_path": {
+                              "type": "string"
+                            },
+                            "parent_id": {
+                              "type": "integer"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "custom_attributes": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "repository_storage": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "last_deployment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "iid": {
+                          "type": "integer"
+                        },
+                        "ref": {
+                          "type": "string"
+                        },
+                        "sha": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "updated_at": {
+                          "type": "dateTime"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "public_email": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "access_locked?": {
+                              "type": "boolean"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "avatar_path": {
+                              "type": "string"
+                            },
+                            "custom_attributes": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "environment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            },
+                            "external_url": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "updated_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "deployable": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "stage": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "ref": {
+                              "type": "string"
+                            },
+                            "tag": {
+                              "type": "boolean"
+                            },
+                            "coverage": {
+                              "type": "number"
+                            },
+                            "allow_failure": {
+                              "type": "boolean"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "started_at": {
+                              "type": "dateTime"
+                            },
+                            "finished_at": {
+                              "type": "dateTime"
+                            },
+                            "erased_at": {
+                              "type": "dateTime"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "queued_duration": {
+                              "type": "number"
+                            },
+                            "user": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "username": {
+                                  "type": "string"
+                                },
+                                "public_email": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "access_locked?": {
+                                  "type": "boolean"
+                                },
+                                "avatar_url": {
+                                  "type": "string"
+                                },
+                                "avatar_path": {
+                                  "type": "string"
+                                },
+                                "custom_attributes": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "bio": {
+                                  "type": "string"
+                                },
+                                "location": {
+                                  "type": "string"
+                                },
+                                "linkedin": {
+                                  "type": "string"
+                                },
+                                "twitter": {
+                                  "type": "string"
+                                },
+                                "discord": {
+                                  "type": "string"
+                                },
+                                "website_url": {
+                                  "type": "string"
+                                },
+                                "github": {
+                                  "type": "string"
+                                },
+                                "job_title": {
+                                  "type": "string"
+                                },
+                                "pronouns": {
+                                  "type": "string"
+                                },
+                                "organization": {
+                                  "type": "string"
+                                },
+                                "bot?": {
+                                  "type": "string"
+                                },
+                                "work_information": {
+                                  "type": "string"
+                                },
+                                "followers": {
+                                  "type": "string"
+                                },
+                                "following": {
+                                  "type": "string"
+                                },
+                                "is_followed": {
+                                  "type": "string"
+                                },
+                                "local_time": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "commit": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "short_id": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "parent_ids": {
+                                  "type": "string"
+                                },
+                                "full_title": {
+                                  "type": "string"
+                                },
+                                "safe_message": {
+                                  "type": "string"
+                                },
+                                "author_name": {
+                                  "type": "string"
+                                },
+                                "author_email": {
+                                  "type": "string"
+                                },
+                                "authored_date": {
+                                  "type": "dateTime"
+                                },
+                                "committer_name": {
+                                  "type": "string"
+                                },
+                                "committer_email": {
+                                  "type": "string"
+                                },
+                                "committed_date": {
+                                  "type": "dateTime"
+                                },
+                                "trailers": {
+                                  "type": "hash"
+                                },
+                                "extended_trailers": {
+                                  "type": "hash"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "pipeline": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "iid": {
+                                  "type": "integer"
+                                },
+                                "project_id": {
+                                  "type": "integer"
+                                },
+                                "sha": {
+                                  "type": "string"
+                                },
+                                "ref": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "updated_at": {
+                                  "type": "dateTime"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "failure_reason": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "string"
+                            },
+                            "artifacts_file": {
+                              "type": "object",
+                              "properties": {
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "cached_size": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "job_artifacts": {
+                              "type": "object",
+                              "properties": {
+                                "file_type": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "integer"
+                                },
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "file_format": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                },
+                                "paused": {
+                                  "type": "boolean"
+                                },
+                                "instance_type?": {
+                                  "type": "boolean"
+                                },
+                                "runner_type": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "online?": {
+                                  "type": "boolean"
+                                },
+                                "creator": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "username": {
+                                      "type": "string"
+                                    },
+                                    "public_email": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "access_locked?": {
+                                      "type": "boolean"
+                                    },
+                                    "avatar_url": {
+                                      "type": "string"
+                                    },
+                                    "avatar_path": {
+                                      "type": "string"
+                                    },
+                                    "custom_attributes": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "web_url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "deprecated_rest_status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner_manager": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "system_xid": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "type": "string"
+                                },
+                                "platform": {
+                                  "type": "string"
+                                },
+                                "architecture": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "contacted_at": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "artifacts_expire_at": {
+                              "type": "dateTime"
+                            },
+                            "archived?": {
+                              "type": "boolean"
+                            },
+                            "tag_list": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "auto_stop_at": {
+                      "type": "dateTime"
+                    },
+                    "cluster_agent": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "project": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "name_with_namespace": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "path_with_namespace": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "created_by_user_id": {
+                          "type": "string"
+                        },
+                        "is_receptive": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "kubernetes_namespace": {
+                      "type": "string"
+                    },
+                    "flux_resource_path": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "auto_stop_setting": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v4/projects/{id}/environments/{environment_id}": {
+      "put": {
+        "summary": "Update an existing environment",
+        "description": "Update an existing environment",
+        "operationId": "put_api_version_projects_id_environments_environment_id_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "environment_id",
+            "required": true,
+            "description": "The ID of the environment",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "external_url",
+            "required": false,
+            "description": "The new URL on which this deployment is viewable",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": false,
+            "description": "",
+            "in": "query",
+            "schema": {
+              "type": null
+            }
+          },
+          {
+            "name": "tier",
+            "required": false,
+            "description": "The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "production",
+                "staging",
+                "testing",
+                "development",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "cluster_agent_id",
+            "required": false,
+            "description": "The ID of the Cluster Agent to associate with this environment",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kubernetes_namespace",
+            "required": false,
+            "description": "The Kubernetes namespace to associate with this environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "flux_resource_path",
+            "required": false,
+            "description": "The Flux resource path to associate with this environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "description": "The description of the environment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "auto_stop_setting",
+            "required": false,
+            "description": "The auto stop setting for the environment. Allowed values are `always` and `with_action`",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "always",
+                "with_action"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment model",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "external_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "dateTime"
+                    },
+                    "updated_at": {
+                      "type": "dateTime"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "name_with_namespace": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "path_with_namespace": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "default_branch_or_main": {
+                          "type": "string"
+                        },
+                        "topic_names": {
+                          "type": "string"
+                        },
+                        "ssh_url_to_repo": {
+                          "type": "string"
+                        },
+                        "http_url_to_repo": {
+                          "type": "string"
+                        },
+                        "web_url": {
+                          "type": "string"
+                        },
+                        "readme_url": {
+                          "type": "string"
+                        },
+                        "forks_count": {
+                          "type": "integer"
+                        },
+                        "license_url": {
+                          "type": "string"
+                        },
+                        "license": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "avatar_url": {
+                          "type": "string"
+                        },
+                        "star_count": {
+                          "type": "integer"
+                        },
+                        "last_activity_at": {
+                          "type": "dateTime"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "namespace": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "full_path": {
+                              "type": "string"
+                            },
+                            "parent_id": {
+                              "type": "integer"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "custom_attributes": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "repository_storage": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "last_deployment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "iid": {
+                          "type": "integer"
+                        },
+                        "ref": {
+                          "type": "string"
+                        },
+                        "sha": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "updated_at": {
+                          "type": "dateTime"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "public_email": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "access_locked?": {
+                              "type": "boolean"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "avatar_path": {
+                              "type": "string"
+                            },
+                            "custom_attributes": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "environment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            },
+                            "external_url": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "updated_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "deployable": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "stage": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "ref": {
+                              "type": "string"
+                            },
+                            "tag": {
+                              "type": "boolean"
+                            },
+                            "coverage": {
+                              "type": "number"
+                            },
+                            "allow_failure": {
+                              "type": "boolean"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "started_at": {
+                              "type": "dateTime"
+                            },
+                            "finished_at": {
+                              "type": "dateTime"
+                            },
+                            "erased_at": {
+                              "type": "dateTime"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "queued_duration": {
+                              "type": "number"
+                            },
+                            "user": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "username": {
+                                  "type": "string"
+                                },
+                                "public_email": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "access_locked?": {
+                                  "type": "boolean"
+                                },
+                                "avatar_url": {
+                                  "type": "string"
+                                },
+                                "avatar_path": {
+                                  "type": "string"
+                                },
+                                "custom_attributes": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "bio": {
+                                  "type": "string"
+                                },
+                                "location": {
+                                  "type": "string"
+                                },
+                                "linkedin": {
+                                  "type": "string"
+                                },
+                                "twitter": {
+                                  "type": "string"
+                                },
+                                "discord": {
+                                  "type": "string"
+                                },
+                                "website_url": {
+                                  "type": "string"
+                                },
+                                "github": {
+                                  "type": "string"
+                                },
+                                "job_title": {
+                                  "type": "string"
+                                },
+                                "pronouns": {
+                                  "type": "string"
+                                },
+                                "organization": {
+                                  "type": "string"
+                                },
+                                "bot?": {
+                                  "type": "string"
+                                },
+                                "work_information": {
+                                  "type": "string"
+                                },
+                                "followers": {
+                                  "type": "string"
+                                },
+                                "following": {
+                                  "type": "string"
+                                },
+                                "is_followed": {
+                                  "type": "string"
+                                },
+                                "local_time": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "commit": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "short_id": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "parent_ids": {
+                                  "type": "string"
+                                },
+                                "full_title": {
+                                  "type": "string"
+                                },
+                                "safe_message": {
+                                  "type": "string"
+                                },
+                                "author_name": {
+                                  "type": "string"
+                                },
+                                "author_email": {
+                                  "type": "string"
+                                },
+                                "authored_date": {
+                                  "type": "dateTime"
+                                },
+                                "committer_name": {
+                                  "type": "string"
+                                },
+                                "committer_email": {
+                                  "type": "string"
+                                },
+                                "committed_date": {
+                                  "type": "dateTime"
+                                },
+                                "trailers": {
+                                  "type": "hash"
+                                },
+                                "extended_trailers": {
+                                  "type": "hash"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "pipeline": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "iid": {
+                                  "type": "integer"
+                                },
+                                "project_id": {
+                                  "type": "integer"
+                                },
+                                "sha": {
+                                  "type": "string"
+                                },
+                                "ref": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "updated_at": {
+                                  "type": "dateTime"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "failure_reason": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "string"
+                            },
+                            "artifacts_file": {
+                              "type": "object",
+                              "properties": {
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "cached_size": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "job_artifacts": {
+                              "type": "object",
+                              "properties": {
+                                "file_type": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "integer"
+                                },
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "file_format": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                },
+                                "paused": {
+                                  "type": "boolean"
+                                },
+                                "instance_type?": {
+                                  "type": "boolean"
+                                },
+                                "runner_type": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "online?": {
+                                  "type": "boolean"
+                                },
+                                "creator": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "username": {
+                                      "type": "string"
+                                    },
+                                    "public_email": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "access_locked?": {
+                                      "type": "boolean"
+                                    },
+                                    "avatar_url": {
+                                      "type": "string"
+                                    },
+                                    "avatar_path": {
+                                      "type": "string"
+                                    },
+                                    "custom_attributes": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "web_url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "deprecated_rest_status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner_manager": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "system_xid": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "type": "string"
+                                },
+                                "platform": {
+                                  "type": "string"
+                                },
+                                "architecture": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "contacted_at": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "artifacts_expire_at": {
+                              "type": "dateTime"
+                            },
+                            "archived?": {
+                              "type": "boolean"
+                            },
+                            "tag_list": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "auto_stop_at": {
+                      "type": "dateTime"
+                    },
+                    "cluster_agent": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "project": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "name_with_namespace": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "path_with_namespace": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "created_by_user_id": {
+                          "type": "string"
+                        },
+                        "is_receptive": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "kubernetes_namespace": {
+                      "type": "string"
+                    },
+                    "flux_resource_path": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "auto_stop_setting": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an environment",
+        "description": "Delete an environment",
+        "operationId": "delete_api_version_projects_id_environments_environment_id_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "environment_id",
+            "required": true,
+            "description": "The ID of the environment",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment model",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "external_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "dateTime"
+                    },
+                    "updated_at": {
+                      "type": "dateTime"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "name_with_namespace": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "path_with_namespace": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "default_branch_or_main": {
+                          "type": "string"
+                        },
+                        "topic_names": {
+                          "type": "string"
+                        },
+                        "ssh_url_to_repo": {
+                          "type": "string"
+                        },
+                        "http_url_to_repo": {
+                          "type": "string"
+                        },
+                        "web_url": {
+                          "type": "string"
+                        },
+                        "readme_url": {
+                          "type": "string"
+                        },
+                        "forks_count": {
+                          "type": "integer"
+                        },
+                        "license_url": {
+                          "type": "string"
+                        },
+                        "license": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "avatar_url": {
+                          "type": "string"
+                        },
+                        "star_count": {
+                          "type": "integer"
+                        },
+                        "last_activity_at": {
+                          "type": "dateTime"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "namespace": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "full_path": {
+                              "type": "string"
+                            },
+                            "parent_id": {
+                              "type": "integer"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "custom_attributes": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "repository_storage": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "last_deployment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "iid": {
+                          "type": "integer"
+                        },
+                        "ref": {
+                          "type": "string"
+                        },
+                        "sha": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "updated_at": {
+                          "type": "dateTime"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "public_email": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "access_locked?": {
+                              "type": "boolean"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "avatar_path": {
+                              "type": "string"
+                            },
+                            "custom_attributes": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "environment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            },
+                            "external_url": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "updated_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "deployable": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "stage": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "ref": {
+                              "type": "string"
+                            },
+                            "tag": {
+                              "type": "boolean"
+                            },
+                            "coverage": {
+                              "type": "number"
+                            },
+                            "allow_failure": {
+                              "type": "boolean"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "started_at": {
+                              "type": "dateTime"
+                            },
+                            "finished_at": {
+                              "type": "dateTime"
+                            },
+                            "erased_at": {
+                              "type": "dateTime"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "queued_duration": {
+                              "type": "number"
+                            },
+                            "user": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "username": {
+                                  "type": "string"
+                                },
+                                "public_email": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "access_locked?": {
+                                  "type": "boolean"
+                                },
+                                "avatar_url": {
+                                  "type": "string"
+                                },
+                                "avatar_path": {
+                                  "type": "string"
+                                },
+                                "custom_attributes": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "bio": {
+                                  "type": "string"
+                                },
+                                "location": {
+                                  "type": "string"
+                                },
+                                "linkedin": {
+                                  "type": "string"
+                                },
+                                "twitter": {
+                                  "type": "string"
+                                },
+                                "discord": {
+                                  "type": "string"
+                                },
+                                "website_url": {
+                                  "type": "string"
+                                },
+                                "github": {
+                                  "type": "string"
+                                },
+                                "job_title": {
+                                  "type": "string"
+                                },
+                                "pronouns": {
+                                  "type": "string"
+                                },
+                                "organization": {
+                                  "type": "string"
+                                },
+                                "bot?": {
+                                  "type": "string"
+                                },
+                                "work_information": {
+                                  "type": "string"
+                                },
+                                "followers": {
+                                  "type": "string"
+                                },
+                                "following": {
+                                  "type": "string"
+                                },
+                                "is_followed": {
+                                  "type": "string"
+                                },
+                                "local_time": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "commit": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "short_id": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "parent_ids": {
+                                  "type": "string"
+                                },
+                                "full_title": {
+                                  "type": "string"
+                                },
+                                "safe_message": {
+                                  "type": "string"
+                                },
+                                "author_name": {
+                                  "type": "string"
+                                },
+                                "author_email": {
+                                  "type": "string"
+                                },
+                                "authored_date": {
+                                  "type": "dateTime"
+                                },
+                                "committer_name": {
+                                  "type": "string"
+                                },
+                                "committer_email": {
+                                  "type": "string"
+                                },
+                                "committed_date": {
+                                  "type": "dateTime"
+                                },
+                                "trailers": {
+                                  "type": "hash"
+                                },
+                                "extended_trailers": {
+                                  "type": "hash"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "pipeline": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "iid": {
+                                  "type": "integer"
+                                },
+                                "project_id": {
+                                  "type": "integer"
+                                },
+                                "sha": {
+                                  "type": "string"
+                                },
+                                "ref": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "updated_at": {
+                                  "type": "dateTime"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "failure_reason": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "string"
+                            },
+                            "artifacts_file": {
+                              "type": "object",
+                              "properties": {
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "cached_size": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "job_artifacts": {
+                              "type": "object",
+                              "properties": {
+                                "file_type": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "integer"
+                                },
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "file_format": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                },
+                                "paused": {
+                                  "type": "boolean"
+                                },
+                                "instance_type?": {
+                                  "type": "boolean"
+                                },
+                                "runner_type": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "online?": {
+                                  "type": "boolean"
+                                },
+                                "creator": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "username": {
+                                      "type": "string"
+                                    },
+                                    "public_email": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "access_locked?": {
+                                      "type": "boolean"
+                                    },
+                                    "avatar_url": {
+                                      "type": "string"
+                                    },
+                                    "avatar_path": {
+                                      "type": "string"
+                                    },
+                                    "custom_attributes": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "web_url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "deprecated_rest_status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner_manager": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "system_xid": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "type": "string"
+                                },
+                                "platform": {
+                                  "type": "string"
+                                },
+                                "architecture": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "contacted_at": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "artifacts_expire_at": {
+                              "type": "dateTime"
+                            },
+                            "archived?": {
+                              "type": "boolean"
+                            },
+                            "tag_list": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "auto_stop_at": {
+                      "type": "dateTime"
+                    },
+                    "cluster_agent": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "project": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "name_with_namespace": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "path_with_namespace": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "created_by_user_id": {
+                          "type": "string"
+                        },
+                        "is_receptive": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "kubernetes_namespace": {
+                      "type": "string"
+                    },
+                    "flux_resource_path": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "auto_stop_setting": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "get": {
+        "summary": "Get a specific environment",
+        "description": "Get a specific environment",
+        "operationId": "get_api_version_projects_id_environments_environment_id_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "environment_id",
+            "required": true,
+            "description": "The ID of the environment",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment model",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "external_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "dateTime"
+                    },
+                    "updated_at": {
+                      "type": "dateTime"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "name_with_namespace": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "path_with_namespace": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "default_branch_or_main": {
+                          "type": "string"
+                        },
+                        "topic_names": {
+                          "type": "string"
+                        },
+                        "ssh_url_to_repo": {
+                          "type": "string"
+                        },
+                        "http_url_to_repo": {
+                          "type": "string"
+                        },
+                        "web_url": {
+                          "type": "string"
+                        },
+                        "readme_url": {
+                          "type": "string"
+                        },
+                        "forks_count": {
+                          "type": "integer"
+                        },
+                        "license_url": {
+                          "type": "string"
+                        },
+                        "license": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "avatar_url": {
+                          "type": "string"
+                        },
+                        "star_count": {
+                          "type": "integer"
+                        },
+                        "last_activity_at": {
+                          "type": "dateTime"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "namespace": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "full_path": {
+                              "type": "string"
+                            },
+                            "parent_id": {
+                              "type": "integer"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "custom_attributes": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "repository_storage": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "last_deployment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "iid": {
+                          "type": "integer"
+                        },
+                        "ref": {
+                          "type": "string"
+                        },
+                        "sha": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "updated_at": {
+                          "type": "dateTime"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "public_email": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "access_locked?": {
+                              "type": "boolean"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "avatar_path": {
+                              "type": "string"
+                            },
+                            "custom_attributes": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "environment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            },
+                            "external_url": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "updated_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "deployable": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "stage": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "ref": {
+                              "type": "string"
+                            },
+                            "tag": {
+                              "type": "boolean"
+                            },
+                            "coverage": {
+                              "type": "number"
+                            },
+                            "allow_failure": {
+                              "type": "boolean"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "started_at": {
+                              "type": "dateTime"
+                            },
+                            "finished_at": {
+                              "type": "dateTime"
+                            },
+                            "erased_at": {
+                              "type": "dateTime"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "queued_duration": {
+                              "type": "number"
+                            },
+                            "user": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "username": {
+                                  "type": "string"
+                                },
+                                "public_email": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "access_locked?": {
+                                  "type": "boolean"
+                                },
+                                "avatar_url": {
+                                  "type": "string"
+                                },
+                                "avatar_path": {
+                                  "type": "string"
+                                },
+                                "custom_attributes": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "bio": {
+                                  "type": "string"
+                                },
+                                "location": {
+                                  "type": "string"
+                                },
+                                "linkedin": {
+                                  "type": "string"
+                                },
+                                "twitter": {
+                                  "type": "string"
+                                },
+                                "discord": {
+                                  "type": "string"
+                                },
+                                "website_url": {
+                                  "type": "string"
+                                },
+                                "github": {
+                                  "type": "string"
+                                },
+                                "job_title": {
+                                  "type": "string"
+                                },
+                                "pronouns": {
+                                  "type": "string"
+                                },
+                                "organization": {
+                                  "type": "string"
+                                },
+                                "bot?": {
+                                  "type": "string"
+                                },
+                                "work_information": {
+                                  "type": "string"
+                                },
+                                "followers": {
+                                  "type": "string"
+                                },
+                                "following": {
+                                  "type": "string"
+                                },
+                                "is_followed": {
+                                  "type": "string"
+                                },
+                                "local_time": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "commit": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "short_id": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "parent_ids": {
+                                  "type": "string"
+                                },
+                                "full_title": {
+                                  "type": "string"
+                                },
+                                "safe_message": {
+                                  "type": "string"
+                                },
+                                "author_name": {
+                                  "type": "string"
+                                },
+                                "author_email": {
+                                  "type": "string"
+                                },
+                                "authored_date": {
+                                  "type": "dateTime"
+                                },
+                                "committer_name": {
+                                  "type": "string"
+                                },
+                                "committer_email": {
+                                  "type": "string"
+                                },
+                                "committed_date": {
+                                  "type": "dateTime"
+                                },
+                                "trailers": {
+                                  "type": "hash"
+                                },
+                                "extended_trailers": {
+                                  "type": "hash"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "pipeline": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "iid": {
+                                  "type": "integer"
+                                },
+                                "project_id": {
+                                  "type": "integer"
+                                },
+                                "sha": {
+                                  "type": "string"
+                                },
+                                "ref": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "updated_at": {
+                                  "type": "dateTime"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "failure_reason": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "string"
+                            },
+                            "artifacts_file": {
+                              "type": "object",
+                              "properties": {
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "cached_size": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "job_artifacts": {
+                              "type": "object",
+                              "properties": {
+                                "file_type": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "integer"
+                                },
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "file_format": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                },
+                                "paused": {
+                                  "type": "boolean"
+                                },
+                                "instance_type?": {
+                                  "type": "boolean"
+                                },
+                                "runner_type": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "online?": {
+                                  "type": "boolean"
+                                },
+                                "creator": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "username": {
+                                      "type": "string"
+                                    },
+                                    "public_email": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "access_locked?": {
+                                      "type": "boolean"
+                                    },
+                                    "avatar_url": {
+                                      "type": "string"
+                                    },
+                                    "avatar_path": {
+                                      "type": "string"
+                                    },
+                                    "custom_attributes": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "web_url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "deprecated_rest_status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner_manager": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "system_xid": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "type": "string"
+                                },
+                                "platform": {
+                                  "type": "string"
+                                },
+                                "architecture": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "contacted_at": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "artifacts_expire_at": {
+                              "type": "dateTime"
+                            },
+                            "archived?": {
+                              "type": "boolean"
+                            },
+                            "tag_list": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "auto_stop_at": {
+                      "type": "dateTime"
+                    },
+                    "cluster_agent": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "project": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "name_with_namespace": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "path_with_namespace": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "created_by_user_id": {
+                          "type": "string"
+                        },
+                        "is_receptive": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "kubernetes_namespace": {
+                      "type": "string"
+                    },
+                    "flux_resource_path": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "auto_stop_setting": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v4/projects/{id}/environments/review_apps": {
+      "delete": {
+        "summary": "Delete multiple stopped review apps",
+        "description": "Delete multiple stopped review apps",
+        "operationId": "delete_api_version_projects_id_environments_review_apps_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "description": "The date before which environments can be deleted. Defaults to 30 days ago. Expected in ISO 8601 format (`YYYY-MM-DDTHH:MM:SSZ`)",
+            "in": "query",
+            "schema": {
+              "type": "time",
+              "default": "#<Proc:0x000000032f813af8 /Users/maxwoolf/gdk/gitlab/lib/api/environments.rb:158 (lambda)>"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "description": "Maximum number of environments to delete. Defaults to 100",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "enum": "1..1000"
+            }
+          },
+          {
+            "name": "dry_run",
+            "required": false,
+            "description": "Defaults to true for safety reasons. It performs a dry run where no actual deletion will be performed. Set to false to actually delete the environment",
+            "in": "query",
+            "schema": {
+              "type": "grape::api::boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment basic model",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "external_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "dateTime"
+                    },
+                    "updated_at": {
+                      "type": "dateTime"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/api/v4/projects/{id}/environments/{environment_id}/stop": {
+      "post": {
+        "summary": "Stop an environment",
+        "description": "Stop an environment",
+        "operationId": "post_api_version_projects_id_environments_environment_id_stop_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "environment_id",
+            "required": true,
+            "description": "The ID of the environment",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "force",
+            "required": false,
+            "description": "Force environment to stop without executing `on_stop` actions",
+            "in": "query",
+            "schema": {
+              "type": "grape::api::boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Environment model",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "external_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "dateTime"
+                    },
+                    "updated_at": {
+                      "type": "dateTime"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "name_with_namespace": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "path_with_namespace": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "default_branch_or_main": {
+                          "type": "string"
+                        },
+                        "topic_names": {
+                          "type": "string"
+                        },
+                        "ssh_url_to_repo": {
+                          "type": "string"
+                        },
+                        "http_url_to_repo": {
+                          "type": "string"
+                        },
+                        "web_url": {
+                          "type": "string"
+                        },
+                        "readme_url": {
+                          "type": "string"
+                        },
+                        "forks_count": {
+                          "type": "integer"
+                        },
+                        "license_url": {
+                          "type": "string"
+                        },
+                        "license": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "avatar_url": {
+                          "type": "string"
+                        },
+                        "star_count": {
+                          "type": "integer"
+                        },
+                        "last_activity_at": {
+                          "type": "dateTime"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        },
+                        "namespace": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "full_path": {
+                              "type": "string"
+                            },
+                            "parent_id": {
+                              "type": "integer"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "custom_attributes": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "repository_storage": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "last_deployment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "iid": {
+                          "type": "integer"
+                        },
+                        "ref": {
+                          "type": "string"
+                        },
+                        "sha": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "dateTime"
+                        },
+                        "updated_at": {
+                          "type": "dateTime"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "public_email": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "access_locked?": {
+                              "type": "boolean"
+                            },
+                            "avatar_url": {
+                              "type": "string"
+                            },
+                            "avatar_path": {
+                              "type": "string"
+                            },
+                            "custom_attributes": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "web_url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "environment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            },
+                            "external_url": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "updated_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "deployable": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "stage": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "ref": {
+                              "type": "string"
+                            },
+                            "tag": {
+                              "type": "boolean"
+                            },
+                            "coverage": {
+                              "type": "number"
+                            },
+                            "allow_failure": {
+                              "type": "boolean"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            },
+                            "started_at": {
+                              "type": "dateTime"
+                            },
+                            "finished_at": {
+                              "type": "dateTime"
+                            },
+                            "erased_at": {
+                              "type": "dateTime"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "queued_duration": {
+                              "type": "number"
+                            },
+                            "user": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "username": {
+                                  "type": "string"
+                                },
+                                "public_email": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "access_locked?": {
+                                  "type": "boolean"
+                                },
+                                "avatar_url": {
+                                  "type": "string"
+                                },
+                                "avatar_path": {
+                                  "type": "string"
+                                },
+                                "custom_attributes": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "bio": {
+                                  "type": "string"
+                                },
+                                "location": {
+                                  "type": "string"
+                                },
+                                "linkedin": {
+                                  "type": "string"
+                                },
+                                "twitter": {
+                                  "type": "string"
+                                },
+                                "discord": {
+                                  "type": "string"
+                                },
+                                "website_url": {
+                                  "type": "string"
+                                },
+                                "github": {
+                                  "type": "string"
+                                },
+                                "job_title": {
+                                  "type": "string"
+                                },
+                                "pronouns": {
+                                  "type": "string"
+                                },
+                                "organization": {
+                                  "type": "string"
+                                },
+                                "bot?": {
+                                  "type": "string"
+                                },
+                                "work_information": {
+                                  "type": "string"
+                                },
+                                "followers": {
+                                  "type": "string"
+                                },
+                                "following": {
+                                  "type": "string"
+                                },
+                                "is_followed": {
+                                  "type": "string"
+                                },
+                                "local_time": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "commit": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "short_id": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "parent_ids": {
+                                  "type": "string"
+                                },
+                                "full_title": {
+                                  "type": "string"
+                                },
+                                "safe_message": {
+                                  "type": "string"
+                                },
+                                "author_name": {
+                                  "type": "string"
+                                },
+                                "author_email": {
+                                  "type": "string"
+                                },
+                                "authored_date": {
+                                  "type": "dateTime"
+                                },
+                                "committer_name": {
+                                  "type": "string"
+                                },
+                                "committer_email": {
+                                  "type": "string"
+                                },
+                                "committed_date": {
+                                  "type": "dateTime"
+                                },
+                                "trailers": {
+                                  "type": "hash"
+                                },
+                                "extended_trailers": {
+                                  "type": "hash"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "pipeline": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "iid": {
+                                  "type": "integer"
+                                },
+                                "project_id": {
+                                  "type": "integer"
+                                },
+                                "sha": {
+                                  "type": "string"
+                                },
+                                "ref": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "updated_at": {
+                                  "type": "dateTime"
+                                },
+                                "web_url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "failure_reason": {
+                              "type": "string"
+                            },
+                            "web_url": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "string"
+                            },
+                            "artifacts_file": {
+                              "type": "object",
+                              "properties": {
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "cached_size": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "job_artifacts": {
+                              "type": "object",
+                              "properties": {
+                                "file_type": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "integer"
+                                },
+                                "filename": {
+                                  "type": "string"
+                                },
+                                "file_format": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                },
+                                "paused": {
+                                  "type": "boolean"
+                                },
+                                "instance_type?": {
+                                  "type": "boolean"
+                                },
+                                "runner_type": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "online?": {
+                                  "type": "boolean"
+                                },
+                                "creator": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "username": {
+                                      "type": "string"
+                                    },
+                                    "public_email": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "access_locked?": {
+                                      "type": "boolean"
+                                    },
+                                    "avatar_url": {
+                                      "type": "string"
+                                    },
+                                    "avatar_path": {
+                                      "type": "string"
+                                    },
+                                    "custom_attributes": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "web_url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "created_at": {
+                                  "type": "dateTime"
+                                },
+                                "deprecated_rest_status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "runner_manager": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "system_xid": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "type": "string"
+                                },
+                                "platform": {
+                                  "type": "string"
+                                },
+                                "architecture": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                },
+                                "contacted_at": {
+                                  "type": "string"
+                                },
+                                "ip_address": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "job_execution_status": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "artifacts_expire_at": {
+                              "type": "dateTime"
+                            },
+                            "archived?": {
+                              "type": "boolean"
+                            },
+                            "tag_list": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "auto_stop_at": {
+                      "type": "dateTime"
+                    },
+                    "cluster_agent": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "project": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "name_with_namespace": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "path_with_namespace": {
+                              "type": "string"
+                            },
+                            "created_at": {
+                              "type": "dateTime"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "created_by_user_id": {
+                          "type": "string"
+                        },
+                        "is_receptive": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "kubernetes_namespace": {
+                      "type": "string"
+                    },
+                    "flux_resource_path": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "auto_stop_setting": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v4/projects/{id}/environments/stop_stale": {
+      "post": {
+        "summary": "Stop stale environments",
+        "description": "Stop stale environments",
+        "operationId": "post_api_version_projects_id_environments_stop_stale_format",
+        "tags": [
+          "projects",
+          "environments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "The ID or URL-encoded path of the project owned by the authenticated user",
+            "in": "path",
+            "schema": {
+              "type": "[string, integer]"
+            }
+          },
+          {
+            "name": "before",
+            "required": true,
+            "description": "Stop all environments that were last modified or deployed to before this date.",
+            "in": "query",
+            "schema": {
+              "type": "dateTime"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "api_key": {
+        "type": "http",
+        "name": "PRIVATE-TOKEN",
+        "in": "header",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "page": {
+        "name": "page",
+        "in": "query",
+        "description": "Page number for pagination",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "per_page": {
+        "name": "per_page",
+        "in": "query",
+        "description": "Number of items per page",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "projects",
+      "description": "Projects"
+    },
+    {
+      "name": "environments",
+      "description": "Environments"
+    }
+  ],
+  "security": [
+    {
+      "api_key": []
+    }
+  ]
+}

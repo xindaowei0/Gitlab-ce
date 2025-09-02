@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+require 'bundler/gem_tasks'
+require 'rspec/core/rake_task'
+
+# Define RSpec task
+RSpec::Core::RakeTask.new(:spec) do |spec|
+  spec.pattern = FileList['spec/**/*_spec.rb']
+  spec.rspec_opts = ['--format', 'documentation', '--color']
+end
+
+# Define default task
+task default: :spec
+
+# Additional tasks for development
+namespace :spec do
+  desc 'Run specs with coverage'
+  task :coverage do
+    ENV['COVERAGE'] = 'true'
+    Rake::Task['spec'].invoke
+  end
+
+  desc 'Run specs for entity generator only'
+  RSpec::Core::RakeTask.new(:entity) do |spec|
+    spec.pattern = FileList['spec/lib/grape_openapi_generator/entity_spec.rb']
+    spec.rspec_opts = ['--format', 'documentation', '--color']
+  end
+end
+
+desc 'Run all tests'
+task test: :spec
+
+desc 'Open console with gem loaded'
+task :console do
+  require 'irb'
+  require 'grape-entity'
+  require_relative 'lib/grape_openapi_generator'
+  require_relative 'spec/fixtures/sample_entities'
+  ARGV.clear
+  IRB.start
+end

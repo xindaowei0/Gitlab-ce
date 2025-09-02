@@ -22,38 +22,35 @@ export const availableGraphQLGroupActions = ({
     return [];
   }
 
-  const availableActions = [];
+  const baseActions = [];
 
   if (userPermissions.viewEditPage) {
-    availableActions.push(ACTION_EDIT);
+    baseActions.push(ACTION_EDIT);
   }
 
   if (userPermissions.archiveGroup) {
-    availableActions.push(archived ? ACTION_UNARCHIVE : ACTION_ARCHIVE);
+    baseActions.push(archived ? ACTION_UNARCHIVE : ACTION_ARCHIVE);
   }
 
   if (userPermissions.removeGroup && isSelfDeletionScheduled) {
-    availableActions.push(ACTION_RESTORE);
+    baseActions.push(ACTION_RESTORE);
   }
 
   if (userPermissions.canLeave) {
-    availableActions.push(ACTION_LEAVE);
+    baseActions.push(ACTION_LEAVE);
   }
 
   if (userPermissions.removeGroup) {
     // Groups that are not marked for deletion can be deleted (delayed)
     if (!markedForDeletion) {
-      availableActions.push(ACTION_DELETE);
+      baseActions.push(ACTION_DELETE);
       // Groups with self deletion scheduled can be deleted immediately
-    } else if (
-      isSelfDeletionScheduled &&
-      (userPermissions.adminAllResources || !gon?.features?.disallowImmediateDeletion)
-    ) {
-      availableActions.push(ACTION_DELETE_IMMEDIATELY);
+    } else if (isSelfDeletionScheduled) {
+      baseActions.push(ACTION_DELETE_IMMEDIATELY);
     }
   }
 
-  return availableActions;
+  return baseActions;
 };
 
 export const renderDeleteSuccessToast = (item) => {
