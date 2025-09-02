@@ -4,6 +4,13 @@ module SidebarsHelper
   include MergeRequestsHelper
   include Nav::NewDropdownHelper
 
+  def scope_avatar_classes(object)
+    %w[avatar-container rect-avatar s32].tap do |klasses|
+      klass = sidebar_attributes_for_object(object).fetch(:scope_avatar_class, nil)
+      klasses << klass if klass
+    end
+  end
+
   def organization_sidebar_context(organization, user, **args)
     Sidebars::Context.new(container: organization, current_user: user, **args)
   end
@@ -131,9 +138,7 @@ module SidebarsHelper
 
     {
       whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
-      whats_new_version_digest: whats_new_version_digest,
-      whats_new_read_articles: whats_new_read_articles,
-      whats_new_mark_as_read_path: whats_new_mark_as_read_path
+      whats_new_version_digest: whats_new_version_digest
     }
   end
 

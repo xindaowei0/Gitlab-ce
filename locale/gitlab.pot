@@ -2485,9 +2485,6 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to remove flow %{name}?"
-msgstr ""
-
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
@@ -2530,13 +2527,13 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete node"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
 msgid "AICatalog|Description is required."
+msgstr ""
+
+msgid "AICatalog|Draft node"
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2560,9 +2557,6 @@ msgstr ""
 msgid "AICatalog|Failed to execute agent."
 msgstr ""
 
-msgid "AICatalog|Failed to remove flow. %{error}"
-msgstr ""
-
 msgid "AICatalog|Flow added successfully to %{name}."
 msgstr ""
 
@@ -2582,9 +2576,6 @@ msgid "AICatalog|Flow nodes"
 msgstr ""
 
 msgid "AICatalog|Flow not found."
-msgstr ""
-
-msgid "AICatalog|Flow removed successfully from this project."
 msgstr ""
 
 msgid "AICatalog|Flow updated successfully."
@@ -2639,9 +2630,6 @@ msgid "AICatalog|Provide default instructions or context that will be included w
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
-msgstr ""
-
-msgid "AICatalog|Remove flow from this project"
 msgstr ""
 
 msgid "AICatalog|Run"
@@ -6142,6 +6130,9 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
+msgid "Agent sessions"
+msgstr ""
+
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -7924,6 +7915,9 @@ msgstr ""
 msgid "Analytics|Configure analytics reports."
 msgstr ""
 
+msgid "Analytics|Create dashboard %{dashboardSlug}"
+msgstr ""
+
 msgid "Analytics|Created by GitLab"
 msgstr ""
 
@@ -8005,6 +7999,12 @@ msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count
 msgstr ""
 
 msgid "Analytics|Unable to update analytics settings. Please try again."
+msgstr ""
+
+msgid "Analytics|Updating dashboard %{dashboardSlug}"
+msgstr ""
+
+msgid "Analytics|Updating visualization %{visualizationName}"
 msgstr ""
 
 msgid "Analytics|Usage data is a cumulative count and is updated monthly."
@@ -28371,6 +28371,9 @@ msgstr ""
 msgid "FloC|Participate in FLoC"
 msgstr ""
 
+msgid "Flow triggers"
+msgstr ""
+
 msgid "Focus file browser"
 msgstr ""
 
@@ -31482,9 +31485,6 @@ msgid "GroupActivityMetrics|Merge requests created"
 msgstr ""
 
 msgid "GroupActivityMetrics|Recent activity"
-msgstr ""
-
-msgid "GroupActivityMetrics|Subscription"
 msgstr ""
 
 msgid "GroupImport|Failed to import group: %{error}"
@@ -36785,9 +36785,6 @@ msgstr ""
 msgid "JobToken|Learn more about available %{linkStart}API endpoints%{linkEnd}."
 msgstr ""
 
-msgid "JobToken|Merge requests"
-msgstr ""
-
 msgid "JobToken|Packages"
 msgstr ""
 
@@ -36801,9 +36798,6 @@ msgid "JobToken|Read and write"
 msgstr ""
 
 msgid "JobToken|Releases"
-msgstr ""
-
-msgid "JobToken|Repositories"
 msgstr ""
 
 msgid "JobToken|Secure files"
@@ -38833,6 +38827,9 @@ msgid "Manage git repositories with fine-grained access controls that keep your 
 msgstr ""
 
 msgid "Manage group labels"
+msgstr ""
+
+msgid "Manage labels"
 msgstr ""
 
 msgid "Manage members"
@@ -42183,9 +42180,6 @@ msgstr ""
 msgid "Navigation|Deploy"
 msgstr ""
 
-msgid "Navigation|Expand sidebar"
-msgstr ""
-
 msgid "Navigation|Explore"
 msgstr ""
 
@@ -42256,9 +42250,6 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
-msgstr ""
-
-msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
@@ -56817,9 +56808,6 @@ msgstr ""
 msgid "Search by Git revision"
 msgstr ""
 
-msgid "Search by ID"
-msgstr ""
-
 msgid "Search by author"
 msgstr ""
 
@@ -68734,9 +68722,6 @@ msgstr ""
 msgid "Usage trends"
 msgstr ""
 
-msgid "UsageBilling|Usage Billing"
-msgstr ""
-
 msgid "UsageQuotas|(of %{totalStorageSize})"
 msgstr ""
 
@@ -70674,11 +70659,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{hours} hour"
-msgid_plural "VirtualRegistry|%{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{hours} hour cache"
 msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
@@ -70741,9 +70721,6 @@ msgstr ""
 msgid "VirtualRegistry|Delete upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Description"
-msgstr ""
-
 msgid "VirtualRegistry|Description (optional)"
 msgstr ""
 
@@ -70775,9 +70752,6 @@ msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to fetch upstream summary."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to remove upstream. Try again."
@@ -70822,9 +70796,6 @@ msgstr ""
 msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
 
-msgid "VirtualRegistry|Metadata caching period"
-msgstr ""
-
 msgid "VirtualRegistry|Move upstream down"
 msgstr ""
 
@@ -70864,9 +70835,6 @@ msgstr ""
 msgid "VirtualRegistry|Removed upstream from virtual registry."
 msgstr ""
 
-msgid "VirtualRegistry|Select an upstream"
-msgstr ""
-
 msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
 msgstr ""
 
@@ -70888,12 +70856,6 @@ msgstr ""
 msgid "VirtualRegistry|Time in hours"
 msgstr ""
 
-msgid "VirtualRegistry|To view summary, select an upstream."
-msgstr ""
-
-msgid "VirtualRegistry|URL"
-msgstr ""
-
 msgid "VirtualRegistry|Updated %{date}"
 msgstr ""
 
@@ -70904,9 +70866,6 @@ msgid "VirtualRegistry|Upstream cache cleared successfully."
 msgstr ""
 
 msgid "VirtualRegistry|Upstream created successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Upstream summary"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
@@ -75555,9 +75514,6 @@ msgid "Your search has timed out"
 msgstr ""
 
 msgid "Your sign-in page is %{url}."
-msgstr ""
-
-msgid "Your subgroups and projects couldn't be loaded. Refresh the page to try again."
 msgstr ""
 
 msgid "Your subscription expired!"

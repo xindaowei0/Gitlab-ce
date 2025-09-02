@@ -215,8 +215,7 @@ module Gitlab
       /^note$/,
       /^text$/,
       /^title$/,
-      /^hook$/,
-      /^message$/
+      /^hook$/
     ]
     config.filter_parameters += %i[
       certificate

@@ -43,6 +43,8 @@ group_dropdown_label:
   file: app/helpers/issuables_helper.rb
 text_color_for_bg:
   file: app/helpers/labels_helper.rb
+manage_labels_title:
+  file: app/helpers/labels_helper.rb
 request_access_group_members_path:
   file: app/helpers/routing/groups/members_helper.rb
 approve_access_request_group_member_path:
@@ -63,6 +65,8 @@ approve_access_request_project_member_path:
   file: app/helpers/routing/projects/members_helper.rb
 resend_invite_project_member_path:
   file: app/helpers/routing/projects/members_helper.rb
+scope_avatar_classes:
+  file: app/helpers/sidebars_helper.rb
 commit_tags_links:
   file: app/helpers/commits_helper.rb
 sort_title_stars:

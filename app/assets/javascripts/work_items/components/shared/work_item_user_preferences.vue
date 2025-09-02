@@ -29,7 +29,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [InternalEvents.mixin()],
-  inject: ['isGroup', 'isSignedIn', 'isGroupIssuesList'],
+  inject: ['isGroup', 'isSignedIn'],
   i18n: {
     displayOptions: s__('WorkItems|Display options'),
     yourPreferences: s__('WorkItems|Your preferences'),
@@ -70,10 +70,9 @@ export default {
     },
     applicableMetadataPreferences() {
       return WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS.filter((item) => {
-        if (item.key === METADATA_KEYS.STATUS) {
-          return !this.isEpicsList;
-        }
-        return !this.isGroup || item.isPresentInGroup || this.isGroupIssuesList;
+        return item.key === METADATA_KEYS.STATUS
+          ? !this.isEpicsList
+          : !this.isGroup || item.isPresentInGroup;
       });
     },
   },
