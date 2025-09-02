@@ -15,7 +15,6 @@ module Auth
       :build_destroy_container_image
     ].freeze
     PROTECTED_TAG_ACTIONS = %w[push delete].freeze
-    ALLOWED_REGISTRY_SCOPE_NAMES = %w[catalog statistics].freeze
 
     def execute(authentication_abilities:)
       @authentication_abilities = authentication_abilities
@@ -79,10 +78,6 @@ module Auth
         project: project,
         use_key_as_project_path: true
       )
-    end
-
-    def self.statistics_token
-      access_token({ 'statistics' => ['*'] }, 'registry')
     end
 
     def self.access_token(names_and_actions, type = 'repository', use_key_as_project_path: false, project: nil)
@@ -166,7 +161,7 @@ module Auth
       return patterns if user.can_admin_all_resources?
 
       user_access_level = project.team.max_member_access(user.id)
-      applicable_rules = rules.for_actions_and_access(actions_to_check, user_access_level)
+      applicable_rules = rules.for_actions_and_access(actions_to_check, user_access_level, include_immutable: false)
 
       applicable_rules.each do |rule|
         if actions_to_check.include?('push') && rule.push_restricted?(user_access_level)
@@ -237,7 +232,7 @@ module Auth
 
     def process_registry_access(type, name, actions)
       return unless current_user&.admin?
-      return unless ALLOWED_REGISTRY_SCOPE_NAMES.include?(name)
+      return unless name == 'catalog'
       return unless actions == ['*']
 
       { type: type, name: name, actions: ['*'] }

@@ -12,8 +12,8 @@ module Ci
       end
 
       rule { has_outdated_deployment }.policy do
-        prevent(*ProjectPolicy::UPDATE_JOB_PERMISSIONS)
-        prevent(*ProjectPolicy::CLEANUP_JOB_PERMISSIONS)
+        prevent :cancel_build
+        prevent :update_build
       end
     end
   end

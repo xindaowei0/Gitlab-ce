@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Internal analytics
@@ -75,7 +75,7 @@ To track user interactions in the browser, Do-Not-Track (DNT) needs to be disabl
 Tableau is a data visualization platform and allows building dashboards and GUI based discovery of events and metrics.
 This method of discovery is most suited for users who are familiar with business intelligence tooling, basic verifications
 and for creating persisted, shareable dashboards and visualizations.
-Access to Tableau requires an [access request](https://handbook.gitlab.com/handbook/security/corporate/end-user-services/access-requests).
+Access to Tableau requires an [access request](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/tableau/#tableau-online-access).
 
 #### Checking events
 
@@ -135,7 +135,7 @@ For a list of other metrics tables refer to the [Data Models Cheat Sheet](https:
 ### Product Analytics
 
 Internal Analytics is dogfooding the GitLab [Product Analytics](https://www.youtube.com/watch?v=i8Mze9lRZiY?) functionality, which allows you to visualize events as well.
-The [Analytics Dashboards documentation](../../user/analytics/analytics_dashboards.md#create-a-dashboard-by-configuration) explains how to build custom visualizations and dashboards.
+The [Analytics Dashboards documentation](../../user/analytics/analytics_dashboards.md#create-a-dashboard-by-configuration-deprecated) explains how to build custom visualizations and dashboards.
 The custom dashboards accessible [within the GitLab project](https://gitlab.com/gitlab-org/gitlab/-/analytics/dashboards) are defined in a [separate repository](https://gitlab.com/gitlab-org/analytics-section/gitlab-com-dashboards).
 It is possible to build dashboards based on events instrumented via the Internal events system. Only events emitted by the .com installation will be counted in those visualizations.
 
@@ -162,7 +162,7 @@ However, at this stage the data is in a raw format that is difficult to query. F
 
 The propagation process takes multiple hours to complete. The following diagram illustrates the availability of events:
 
-![A timeline of event collection and propagation on GitLab.com](img/event_collection_propagation_v17_5.png)
+![A timeline of event collection and propagation on GitLab.com](https://lucid.app/publicSegments/view/17761ac4-85cf-42c2-8f6c-f36192224e6c/image.png)
 
 [Source](https://lucid.app/lucidchart/fec2d72c-89d9-45a0-b40c-1d81ca13f671/edit?page=OCha14OI0mRw)
 
@@ -173,7 +173,7 @@ For GitLab.com this process is started on Monday morning and computes metrics fo
 
 The following diagram illustrates the process:
 
-![A timeline of Service Ping Computation on GitLab.com](img/service_ping_computation_v17_5.png)
+![A timeline of Service Ping Computation on GitLab.com](https://lucid.app/publicSegments/view/4459bc54-2cb0-4376-b247-ebfe1957b56d/image.png)
 
 [Source](https://lucid.app/lucidchart/fec2d72c-89d9-45a0-b40c-1d81ca13f671/edit?page=0_0)
 

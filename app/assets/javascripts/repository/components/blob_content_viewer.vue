@@ -1,13 +1,11 @@
 <script>
 import { GlLoadingIcon, GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { computed } from 'vue';
 import { logError } from '~/lib/logger';
 import { captureException } from '~/sentry/sentry_browser_wrapper';
 import BlobContent from '~/blob/components/blob_content.vue';
 import BlobHeader from 'ee_else_ce/blob/components/blob_header.vue';
-import BlameHeader from '~/blob/components/blame_header.vue';
-import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER, BLAME_VIEWER } from '~/blob/components/constants';
+import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { isLoggedIn, handleLocationHash } from '~/lib/utils/common_utils';
@@ -38,7 +36,6 @@ const trackingMixin = InternalEvents.mixin();
 export default {
   components: {
     BlobHeader,
-    BlameHeader,
     BlobContent,
     GlLoadingIcon,
     GlButton,
@@ -101,14 +98,13 @@ export default {
         if (this.isTooLarge) {
           this.trackEvent(EVENT_FILE_SIZE_LIMIT_EXCEEDED, {
             label: this.blobInfo.language,
-            property: String(this.blobInfo.size),
+            property: this.blobInfo.size,
           });
         }
 
         if (this.isUnsupportedLanguage(this.blobInfo.language) && this.isTooLarge) return;
         this.initHighlightWorker(this.blobInfo, this.isUsingLfs);
-        if (this.isBlameAvailable) this.switchViewer(BLAME_VIEWER);
-        else this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER); // By default, if present, use the rich viewer to render
+        this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER); // By default, if present, use the rich viewer to render
       },
       error(error) {
         logError(`Unexpected error while fetching blobInfo query`, error);
@@ -122,7 +118,7 @@ export default {
     },
   },
   provide() {
-    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
+    return { blobHash: uniqueId() };
   },
   props: {
     path: {
@@ -266,9 +262,6 @@ export default {
         this.blobInfo.simpleViewer?.fileType === EMPTY_FILE
       );
     },
-    isBlameAvailable() {
-      return this.glFeatures.inlineBlame && !this.isBinaryFileType && this.showBlame;
-    },
   },
   watch: {
     // Watch the URL 'plain' query value to know if the viewer needs changing.
@@ -278,11 +271,6 @@ export default {
         const useSimpleViewer = plainValue === '1' || !this.hasRichViewer;
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
       },
-    },
-    $route({ query }) {
-      if (!this.glFeatures.inlineBlame) return;
-      if (query?.blame === '1') this.setShowBlame(true);
-      else this.setShowBlame(false); // Always hide blame panel by default
     },
   },
   methods: {
@@ -345,7 +333,6 @@ export default {
       }
     },
     handleViewerChanged(newViewer) {
-      this.setShowBlame(false);
       this.switchViewer(newViewer);
       const plain = newViewer === SIMPLE_BLOB_VIEWER ? '1' : '0';
       if (this.$route?.query?.plain === plain) return;
@@ -382,16 +369,13 @@ export default {
       if (this.$route?.query?.plain === '0') {
         // If the user is not viewing plain code and clicks the blame button, we always want to show blame info
         // For instance, when viewing the rendered version of a Markdown file
-        this.setShowBlame(true);
+        this.showBlame = true;
       } else {
-        this.setShowBlame(!this.showBlame);
+        this.showBlame = !this.showBlame;
       }
-    },
-    setShowBlame(showBlame) {
-      this.showBlame = showBlame;
-      const blame = showBlame === true ? '1' : '0';
-      const routerBlameState = this.$route?.query?.blame;
-      if (routerBlameState === blame || (!showBlame && !routerBlameState)) return; // If blame state is the same as requested, ignore
+
+      const blame = this.showBlame === true ? '1' : '0';
+      if (this.$route?.query?.blame === blame) return;
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, blame } });
     },
   },
@@ -407,7 +391,7 @@ export default {
         :blob="blobInfo"
         :hide-viewer-switcher="shouldHideViewerSwitcher"
         :is-binary="isBinaryFileType"
-        :active-viewer-type="activeViewerType"
+        :active-viewer-type="viewer.type"
         :has-render-error="hasRenderError"
         :show-path="false"
         :override-copy="true"
@@ -417,14 +401,12 @@ export default {
         :project-path="projectPath"
         :project-id="projectId"
         :is-using-lfs="isUsingLfs"
-        :current-ref="currentRef"
         @viewer-changed="handleViewerChanged"
         @copy="onCopy"
         @edit="editBlob"
         @error="displayError"
         @blame="handleToggleBlame"
       />
-      <blame-header v-if="isBlameAvailable" />
       <blob-content
         v-if="!blobViewer"
         class="js-syntax-highlight"

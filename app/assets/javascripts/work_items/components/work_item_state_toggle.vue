@@ -99,7 +99,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -324,7 +324,6 @@ export default {
       ref="blockedByIssuesModal"
       modal-id="blocked-by-issues-modal"
       data-testid="blocked-by-issues-modal"
-      modal-class="gl-@container"
       :action-cancel="modalActionCancel"
       :action-primary="modalActionPrimary"
       :title="blockedByModalTitle"
@@ -342,7 +341,6 @@ export default {
       ref="openChildrenWarningModal"
       modal-id="open-children-warning-modal"
       data-testid="open-children-warning-modal"
-      modal-class="gl-@container"
       :action-cancel="modalActionCancel"
       :action-primary="modalActionPrimary"
       :title="openChildrenModalTitle"

@@ -2,7 +2,6 @@
 - :add_ci_connection
 - :aggregate_failures
 - :allow_forgery_protection
-- :allow_rich_text_editor_for_new_users
 - :allow_unrouted_sidekiq_calls
 - :allowed_to_be_slow
 - :api
@@ -147,7 +146,6 @@
 - :timecop
 - :travel_to
 - :type
-- :ui_for_organizations_disabled
 - :unless
 - :unlimited_max_formatted_output_length
 - :unlock_pipelines
@@ -163,10 +161,8 @@
 - :with_cloud_connector
 - :with_current_organization
 - :with_license
-- :with_organization_url_helpers
 - :with_sidekiq_context
 - :without_license
 - :yaml_processor_feature_flag_corectness
 - :zoekt
-- :zoekt_cache_disabled
 - :zoekt_settings_enabled

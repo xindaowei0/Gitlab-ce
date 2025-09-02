@@ -22,7 +22,6 @@ RSpec.describe MergeRequestDiffFile, feature_category: :code_review_workflow do
 
     it 'sets project_id when missing' do
       mrdf = merge_request.merge_request_diff.merge_request_diff_files.first
-      mrdf.update_column(:project_id, nil)
 
       expect(mrdf.project_id).to be_nil
 
@@ -33,24 +32,6 @@ RSpec.describe MergeRequestDiffFile, feature_category: :code_review_workflow do
       mrdf._run_validation_callbacks
 
       expect(mrdf.project_id).to eq(merge_request.project_id)
-    end
-  end
-
-  describe '#new_path' do
-    context 'file[:new_path] exists' do
-      it 'returns [:new_path]' do
-        expect(file.new_path).to eq(file[:new_path])
-      end
-    end
-
-    context 'file[:new_path] is nil' do
-      before do
-        file.new_path = nil
-      end
-
-      it 'returns old_path' do
-        expect(file.new_path).to eq(file.old_path)
-      end
     end
   end
 

@@ -112,7 +112,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       let_it_be(:subgroup) { create(:group, :private, parent: group) }
       let(:ancestor_notice_regex) do
-        /This group will be deleted on .* because its parent group is scheduled for deletion\./
+        /The parent group of this group is pending deletion, so this group will also be deleted on .*./
       end
 
       subject(:get_show) { get :show, params: { id: subgroup.to_param } }
@@ -565,7 +565,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'success' do
         it 'marks the group for delayed deletion' do
-          expect { subject }.to change { group.reload.self_deletion_scheduled? }.from(false).to(true)
+          expect { subject }.to change { group.reload.marked_for_deletion? }.from(false).to(true)
         end
 
         it 'does not immediately delete the group' do
@@ -578,7 +578,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           it 'redirects to group path' do
             subject
 
-            expect(response).to redirect_to(group_path(group.reload))
+            expect(response).to redirect_to(group_path(group))
           end
         end
 
@@ -590,7 +590,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
             expect(json_response['message'])
             .to eq(
-              "'#{group.reload.name}' has been scheduled for deletion and will be deleted on " \
+              "'#{group.name}' has been scheduled for deletion and will be deleted on " \
                 "#{permanent_deletion_date_formatted(group)}.")
           end
         end
@@ -598,11 +598,11 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'failure' do
         before do
-          allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: 'error'))
+          allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: 'error' })
         end
 
         it 'does not mark the group for deletion' do
-          expect { subject }.not_to change { group.reload.self_deletion_scheduled? }.from(false)
+          expect { subject }.not_to change { group.reload.marked_for_deletion? }.from(false)
         end
 
         context 'for a html request' do
@@ -633,19 +633,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
         context 'when permanently_remove param is set' do
           let(:params) { { permanently_remove: true } }
 
-          describe 'forbidden by the :disallow_immediate_deletion feature flag' do
-            it 'returns error' do
-              Sidekiq::Testing.fake! do
-                expect { subject }.not_to change { GroupDestroyWorker.jobs.size }
-              end
-
-              expect(response).to have_gitlab_http_status(:not_found)
-            end
-          end
-
-          context 'when current user is an admin' do
-            let_it_be(:user) { admin_with_admin_mode }
-
+          context 'for a html request' do
             it 'deletes the group immediately and redirects to root path' do
               expect(GroupDestroyWorker).to receive(:perform_async)
 
@@ -656,32 +644,15 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
             end
           end
 
-          context 'when the :disallow_immediate_deletion feature flag is disabled' do
-            before do
-              stub_feature_flags(disallow_immediate_deletion: false)
-            end
+          context 'for a json request' do
+            let(:format) { :json }
 
-            context 'for a html request' do
-              it 'deletes the group immediately and redirects to root path' do
-                expect(GroupDestroyWorker).to receive(:perform_async)
+            it 'deletes the group immediately and returns json with message' do
+              expect(GroupDestroyWorker).to receive(:perform_async)
 
-                subject
+              subject
 
-                expect(response).to redirect_to(root_path)
-                expect(flash[:toast]).to include "Group '#{group.name}' is being deleted."
-              end
-            end
-
-            context 'for a json request' do
-              let(:format) { :json }
-
-              it 'deletes the group immediately and returns json with message' do
-                expect(GroupDestroyWorker).to receive(:perform_async)
-
-                subject
-
-                expect(json_response['message']).to eq("Group '#{group.name}' is being deleted.")
-              end
+              expect(json_response['message']).to eq("Group '#{group.name}' is being deleted.")
             end
           end
         end
@@ -739,7 +710,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'when the restore succeeds' do
         it 'restores the group' do
-          expect { subject }.to change { group.reload.self_deletion_scheduled? }.from(true).to(false)
+          expect { subject }.to change { group.reload.marked_for_deletion? }.from(true).to(false)
         end
 
         it 'renders success notice upon restoring' do
@@ -752,11 +723,11 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'when the restore fails' do
         before do
-          allow(::Groups::RestoreService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: 'error'))
+          allow(::Groups::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: 'error' })
         end
 
         it 'does not restore the group' do
-          expect { subject }.not_to change { group.reload.self_deletion_scheduled? }.from(true)
+          expect { subject }.not_to change { group.reload.marked_for_deletion? }.from(true)
         end
 
         it 'redirects to group edit page' do

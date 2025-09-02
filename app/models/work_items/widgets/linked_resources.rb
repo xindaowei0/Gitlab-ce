@@ -3,9 +3,7 @@
 module WorkItems
   module Widgets
     class LinkedResources < Base
-      def zoom_meetings
-        work_item.zoom_meetings.added_to_issue
-      end
+      delegate :zoom_meetings, to: :work_item
     end
   end
 end

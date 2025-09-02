@@ -145,8 +145,6 @@ namespace :gitlab do
     end
 
     def configure_pg_databases
-      check_topology_service_health!
-
       databases_with_tasks = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env)
 
       databases_loaded = []
@@ -194,30 +192,10 @@ namespace :gitlab do
       load_database
     end
 
-    def check_topology_service_health!
-      unless Gitlab.config.cell.enabled
-        return puts 'Skipping Topology Service health check due to the cell being disabled'
-      end
-
-      if Gitlab.config.cell.database.skip_sequence_alteration
-        return puts 'Skipping Topology Service health check due to cell sequences alteration being disabled'
-      end
-
-      unless Gitlab::TopologyServiceClient::HealthService.new.service_healthy?
-        raise 'Error: Topology Service is `UNAVAILABLE`. Exiting DB configuration.'
-      end
-
-      puts 'Topology Service is HEALTHY.'
-    end
-
     def alter_cell_sequences_range
-      unless Gitlab.config.cell.enabled
-        return puts 'Skipping altering cell sequences range due to the cell being disabled'
-      end
+      return unless Gitlab.config.cell.enabled
 
-      if Gitlab.config.cell.database.skip_sequence_alteration
-        return puts "Skipping altering cell sequences range due to cell sequences alteration being disabled"
-      end
+      return puts "Skipping altering cell sequences range" if Gitlab.config.cell.database.skip_sequence_alteration
 
       sequence_ranges = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_ranges
 
@@ -269,19 +247,13 @@ namespace :gitlab do
     end
 
     # Inform Rake that custom tasks should be run every time rake db:schema:dump is run
-    Rake::Task['db:schema:dump'].enhance(['gitlab:db:create_dynamic_partitions']) do
+    Rake::Task['db:schema:dump'].enhance do
       Rake::Task['gitlab:db:clean_structure_sql'].invoke
     end
 
     ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
       # Inform Rake that custom tasks should be run every time rake db:schema:dump is run
-      prerequisites = if name == 'geo'
-                        []
-                      else
-                        ['gitlab:db:create_dynamic_partitions']
-                      end
-
-      Rake::Task["db:schema:dump:#{name}"].enhance(prerequisites) do
+      Rake::Task["db:schema:dump:#{name}"].enhance do
         Rake::Task['gitlab:db:clean_structure_sql'].invoke
       end
     end
@@ -523,6 +495,13 @@ namespace :gitlab do
         end
       end
 
+      desc 'Sample traditional background migrations with instrumentation'
+      task :sample_background_migrations, [:duration_s] => [:environment] do |_t, args|
+        duration = args[:duration_s]&.to_i&.seconds || 30.minutes # Default of 30 minutes
+
+        Gitlab::Database::Migrations::Runner.background_migrations.run_jobs(for_duration: duration)
+      end
+
       namespace :sample_batched_background_migrations do
         all_databases.each do |db|
           desc "Sample batched background migrations on #{db} with instrumentation"
@@ -616,20 +595,6 @@ namespace :gitlab do
           puts inconsistency.display
         end
         logger.info "This task is a diagnostic tool to be used under the guidance of GitLab Support. You should not use the task for routine checks as database inconsistencies might be expected."
-      end
-    end
-
-    desc 'GitLab | DB | Check for PostgreSQL collation mismatches and list affected indexes'
-    task collation_checker: :environment do
-      Gitlab::Database::CollationChecker.run(logger: Logger.new($stdout))
-    end
-
-    namespace :collation_checker do
-      each_database(databases) do |database_name|
-        desc "GitLab | DB | Check for PostgreSQL collation mismatches on the #{database_name} database"
-        task database_name => :environment do
-          Gitlab::Database::CollationChecker.run(database_name: database_name, logger: Logger.new($stdout))
-        end
       end
     end
 

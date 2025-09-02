@@ -705,7 +705,6 @@ Gitlab/AvoidFeatureGet:
 
 Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
-  SafeAutoCorrect: false
 
 RSpec/WebMockEnable:
   Enabled: true
@@ -753,7 +752,7 @@ RSpec/FactoriesInMigrationSpecs:
 RSpec/FeatureCategory:
   Enabled: true
   Exclude:
-    - 'qa/spec/**/*.rb'
+    - 'qa/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:
@@ -1033,11 +1032,6 @@ Cop/PutGroupRoutesUnderScope:
     - 'config/routes/group.rb'
     - 'ee/config/routes/group.rb'
 
-Mcp/UseApiService:
-  Enabled: true
-  Include:
-    - 'app/services/mcp/tools/*'
-
 Migration/ComplexIndexesRequireName:
   Exclude:
     - !ruby/regexp /\Adb\/(post_)?migrate\/201.*\.rb\z/
@@ -1066,6 +1060,13 @@ Migration/AsyncPostMigrateOnly:
   Include:
     - db/**/*.rb
   EnforcedSince: 20240115115029
+
+Migration/PreventEnablingLockRetriesForTransactionalMigrations:
+  Enabled: true
+  Include:
+    - '{,ee/,jh/}db/**/*.rb'
+  Exclude:
+    - '{,ee/,jh/}db/click_house/**/*.rb'
 
 Gitlab/RailsLogger:
   Exclude:
@@ -1285,9 +1286,12 @@ RSpec/FactoryBot/LocalStaticAssignment:
 Rails/TransactionExitStatement:
   Enabled: true
 
-Search/AvoidCheckingFinishedOnInvalidMigrations:
+Search/AvoidCheckingFinishedOnDeprecatedMigrations:
   Include:
-    - 'ee/**/*.rb'
+    - 'ee/app/models/**/*.rb'
+    - 'ee/lib/elastic/**/*.rb'
+    - 'ee/lib/gitlab/elastic/**/*.rb'
+    - 'ee/spec/support/helpers/elasticsearch_helpers.rb'
 
 # See https://gitlab.com/gitlab-org/gitlab/-/issues/407233
 Cop/ExperimentsTestCoverage:
@@ -1380,7 +1384,6 @@ Cop/ActiveRecordDependent:
 
 Gitlab/Rails/AttrEncrypted:
   Enabled: true
-  SafeAutoCorrect: false
   Include:
   - '{,ee/,jh/}app/models/**/*.rb'
   - 'db/migrate/*.rb'
@@ -1413,20 +1416,3 @@ Database/AvoidScopeTo:
   Enabled: true
   Include:
     - 'lib/gitlab/background_migration/**/*.rb'
-
-RSpec/RedundantMetatagType:
-  Include:
-    - '{,ee/,jh/}spec/**/*_spec.rb'
-
-RSpec/Dialect:
-  # This cop rule produces too many false positives.
-  # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173889#note_2232088196
-  Enabled: false
-
-Gitlab/UseParamKeyForConvertingClassName:
-  Enabled: true
-
-Gitlab/NoHelpersInPresenters:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}app/presenters/**/*.rb'

@@ -228,7 +228,7 @@ export default {
       v-if="isLoading"
       :label="s__('Pipelines|Loading pipelines')"
       size="lg"
-      class="gl-mt-5"
+      class="prepend-top-20"
     />
 
     <gl-empty-state

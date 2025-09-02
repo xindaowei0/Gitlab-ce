@@ -12,6 +12,7 @@ import {
   WIDGET_TYPE_START_AND_DUE_DATE,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
+import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import WorkItemSidebarWidget from './shared/work_item_sidebar_widget.vue';
 
 const nullObjectDate = new Date(0);
@@ -31,6 +32,10 @@ export default {
   props: {
     workItem: {
       type: Object,
+      required: true,
+    },
+    fullPath: {
+      type: String,
       required: true,
     },
     workItemType: {
@@ -170,12 +175,19 @@ export default {
       this.rollupType = ROLLUP_TYPE_FIXED;
 
       if (this.workItemId === newWorkItemId(this.workItemType)) {
-        this.$emit('updateWidgetDraft', {
-          rolledUpDates: {
-            isFixed: true,
-            dueDate: this.localDueDate ? toISODateFormat(this.localDueDate) : null,
-            startDate: this.localStartDate ? toISODateFormat(this.localStartDate) : null,
-            rollUp: this.shouldRollUp,
+        this.$apollo.mutate({
+          mutation: updateNewWorkItemMutation,
+          variables: {
+            input: {
+              workItemType: this.workItemType,
+              fullPath: this.fullPath,
+              rolledUpDates: {
+                isFixed: true,
+                dueDate: this.localDueDate ? toISODateFormat(this.localDueDate) : null,
+                startDate: this.localStartDate ? toISODateFormat(this.localStartDate) : null,
+                rollUp: this.shouldRollUp,
+              },
+            },
           },
         });
 
@@ -242,14 +254,12 @@ export default {
       </p>
     </template>
     <template #editing-content="{ stopEditing }">
-      <div
-        class="gl-flex gl-flex-wrap gl-gap-x-5 gl-gap-y-3 gl-pt-2 @sm/panel:gl-flex-row @md/panel:gl-flex-col"
-      >
+      <div class="gl-flex gl-flex-wrap gl-gap-x-5 gl-gap-y-3 gl-pt-2 sm:gl-flex-row md:gl-flex-col">
         <gl-form-group
           class="gl-m-0 gl-flex gl-items-center gl-gap-3"
           :label="s__('WorkItem|Start')"
           :label-for="$options.startDateInputId"
-          label-class="!gl-font-normal !gl-pb-0 gl-min-w-7 @sm/panel:gl-min-w-fit @md/panel:gl-min-w-7 gl-break-words"
+          label-class="!gl-font-normal !gl-pb-0 gl-min-w-7 sm:gl-min-w-fit md:gl-min-w-7 gl-break-words"
         >
           <gl-datepicker
             v-model="localStartDate"
@@ -269,7 +279,7 @@ export default {
           class="gl-m-0 gl-flex gl-flex-wrap gl-items-center gl-gap-3"
           :label="s__('WorkItem|Due')"
           :label-for="$options.dueDateInputId"
-          label-class="!gl-font-normal !gl-pb-0 gl-min-w-7 @sm/panel:gl-min-w-fit @md/panel:gl-min-w-7 gl-break-words"
+          label-class="!gl-font-normal !gl-pb-0 gl-min-w-7 sm:gl-min-w-fit md:gl-min-w-7 gl-break-words"
         >
           <gl-datepicker
             v-model="localDueDate"

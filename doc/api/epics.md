@@ -16,7 +16,7 @@ title: Epics API (deprecated)
 
 The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
 and is planned for removal in v5 of the API.
-From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
+In GitLab 17.4 or later, if [the new look for epics](../user/group/epics/epic_work_items.md) is enabled, use the
 Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
 This change is a breaking change.
 
@@ -27,12 +27,6 @@ Every API call to epic must be authenticated.
 If a user is not a member of a private group, a `GET` request on that group results in a `404` status code.
 
 If epics feature is not available a `403` status code is returned.
-
-## Legacy Epic IDs and WorkItem IDs
-
-The legacy Epic ID is not the same as the WorkItem ID. Only the `iid` matches. However, to retrieve the corresponding WorkItem ID for an epic, we expose `work_item_id` as part of the response.
-
-This ID can be used for the WorkItem GraphQL API, e.g. the `work_item_id` would be the Global ID `gid://gitlab/WorkItem/123` on the WorkItem GraphQL API.
 
 ## Epic issues API
 
@@ -103,9 +97,7 @@ GET /groups/:id/epics?state=opened
 | `not` | Hash | no | Return epics that do not match the parameters supplied. Accepts: `author_id`, `author_username` and `labels`. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics"
 ```
 
 Example response:
@@ -114,7 +106,6 @@ Example response:
 [
   {
   "id": 29,
-  "work_item_id": 1032,
   "iid": 4,
   "group_id": 7,
   "parent_id": 23,
@@ -165,7 +156,6 @@ Example response:
   },
   {
   "id": 50,
-  "work_item_id": 1035,
   "iid": 35,
   "group_id": 17,
   "parent_id": 19,
@@ -232,9 +222,7 @@ GET /groups/:id/epics/:epic_iid
 | `epic_iid`          | integer/string   | yes        | The internal ID of the epic.  |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5"
 ```
 
 Example response:
@@ -242,7 +230,6 @@ Example response:
 ```json
 {
   "id": 30,
-  "work_item_id": 1099,
   "iid": 5,
   "group_id": 7,
   "parent_id": null,
@@ -327,9 +314,7 @@ POST /groups/:id/epics
 | `parent_id`         | integer/string   | no         | The ID of a parent epic |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics?title=Epic&description=Epic%20description&parent_id=29"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics?title=Epic&description=Epic%20description&parent_id=29"
 ```
 
 Example response:
@@ -337,7 +322,6 @@ Example response:
 ```json
 {
   "id": 33,
-  "work_item_id": 1020,
   "iid": 6,
   "group_id": 7,
   "parent_id": 29,
@@ -418,9 +402,7 @@ PUT /groups/:id/epics/:epic_iid
 | `color`             | string           | no         | The color of the epic. Behind a feature flag named `epic_highlight_color` (disabled by default) |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5?title=New%20Title&parent_id=29"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5?title=New%20Title&parent_id=29"
 ```
 
 Example response:
@@ -428,7 +410,6 @@ Example response:
 ```json
 {
   "id": 33,
-  "work_item_id": 1019,
   "iid": 6,
   "group_id": 7,
   "parent_id": 29,
@@ -495,9 +476,7 @@ DELETE /groups/:id/epics/:epic_iid
 | `epic_iid`          | integer/string   | yes        | The internal ID of the epic.  |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5"
 ```
 
 ## Create a to-do item
@@ -516,9 +495,7 @@ POST /groups/:id/epics/:epic_iid/todo
 | `epic_iid` | integer | yes          | The internal ID of a group's epic |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5/todo"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5/todo"
 ```
 
 Example response:

@@ -12,6 +12,20 @@ FactoryBot.define do
     scheduling_type { 'stage' }
     pending
 
+    options do
+      {
+        image: 'image:1.0',
+        services: ['postgres'],
+        script: ['ls -a']
+      }
+    end
+
+    yaml_variables do
+      [
+        { key: 'DB_NAME', value: 'postgres', public: true }
+      ]
+    end
+
     project { pipeline.project }
 
     ref { pipeline.ref }
@@ -20,38 +34,10 @@ FactoryBot.define do
 
     execution_config { nil }
 
-    transient do
-      options do
-        {
-          image: 'image:1.0',
-          services: ['postgres'],
-          script: ['ls -a']
-        }
-      end
-
-      yaml_variables do
-        [
-          { key: 'DB_NAME', value: 'postgres', public: true }
-        ]
-      end
-
-      id_tokens { nil }
-    end
-
     after(:build) do |build, evaluator|
       if evaluator.runner_manager
         build.runner = evaluator.runner_manager.runner
         create(:ci_runner_machine_build, build: build, runner_manager: evaluator.runner_manager)
-      end
-
-      if evaluator.id_tokens
-        # TODO: Remove this when FF `stop_writing_builds_metadata` is removed.
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/552065
-        build.metadata.write_attribute(:id_tokens, evaluator.id_tokens)
-        next unless build.job_definition
-
-        updated_config = build.job_definition.config.merge(id_tokens: evaluator.id_tokens)
-        build.job_definition.write_attribute(:config, updated_config)
       end
     end
 
@@ -376,8 +362,8 @@ FactoryBot.define do
 
     trait :artifacts do
       after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :mocked_checksum, :archive, :public, job: build, expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :mocked_checksum, :metadata, :public, job: build, expire_at: build.artifacts_expire_at)
+        create(:ci_job_artifact, :archive, :public, job: build, expire_at: build.artifacts_expire_at)
+        create(:ci_job_artifact, :metadata, :public, job: build, expire_at: build.artifacts_expire_at)
         build.reload
       end
     end
@@ -386,14 +372,6 @@ FactoryBot.define do
       after(:create) do |build, evaluator|
         create(:ci_job_artifact, :archive, :private, job: build, expire_at: build.artifacts_expire_at)
         create(:ci_job_artifact, :metadata, :private, job: build, expire_at: build.artifacts_expire_at)
-        build.reload
-      end
-    end
-
-    trait :artifacts_with_maintainer_access do
-      after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :archive, :maintainer, job: build, expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :metadata, :maintainer, job: build, expire_at: build.artifacts_expire_at)
         build.reload
       end
     end
@@ -409,7 +387,6 @@ FactoryBot.define do
     trait :report_results do
       after(:build) do |build|
         build.report_results << build(:ci_build_report_result)
-        build.job_artifacts << build(:ci_job_artifact, :junit, job: build)
       end
     end
 
@@ -495,7 +472,7 @@ FactoryBot.define do
       artifacts_expire_at { 1.minute.ago }
     end
 
-    trait :with_archive_artifact do
+    trait :with_artifacts_paths do
       options do
         {
           artifacts: {
@@ -506,10 +483,6 @@ FactoryBot.define do
             expire_in: '7d'
           }
         }
-      end
-
-      after(:build) do |build|
-        build.job_artifacts << build(:ci_job_artifact, :archive, job: build)
       end
     end
 
@@ -625,14 +598,6 @@ FactoryBot.define do
       end
     end
 
-    trait :sbom_dependency_scanning do
-      options do
-        {
-          artifacts: { reports: { cyclonedx: 'gl-sbom-report.cdx.json' } }
-        }
-      end
-    end
-
     trait :container_scanning do
       options do
         {
@@ -690,14 +655,6 @@ FactoryBot.define do
       options do
         {
           artifacts: { access: 'developer' }
-        }
-      end
-    end
-
-    trait :with_maintainer_access_artifacts do
-      options do
-        {
-          artifacts: { access: 'maintainer' }
         }
       end
     end
