@@ -2464,6 +2464,9 @@ msgstr ""
 msgid "AICatalog|Agent executed successfully."
 msgstr ""
 
+msgid "AICatalog|Agent not found or you do not have permission to view it."
+msgstr ""
+
 msgid "AICatalog|Agent not found."
 msgstr ""
 
@@ -2483,9 +2486,6 @@ msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
@@ -2530,13 +2530,16 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete node"
+msgid "AICatalog|Delete flow (Coming soon)"
 msgstr ""
 
 msgid "AICatalog|Description"
 msgstr ""
 
 msgid "AICatalog|Description is required."
+msgstr ""
+
+msgid "AICatalog|Draft node"
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2560,9 +2563,6 @@ msgstr ""
 msgid "AICatalog|Failed to execute agent."
 msgstr ""
 
-msgid "AICatalog|Failed to remove flow. %{error}"
-msgstr ""
-
 msgid "AICatalog|Flow added successfully to %{name}."
 msgstr ""
 
@@ -2581,10 +2581,10 @@ msgstr ""
 msgid "AICatalog|Flow nodes"
 msgstr ""
 
-msgid "AICatalog|Flow not found."
+msgid "AICatalog|Flow not found or you do not have permission to view it."
 msgstr ""
 
-msgid "AICatalog|Flow removed successfully from this project."
+msgid "AICatalog|Flow not found."
 msgstr ""
 
 msgid "AICatalog|Flow updated successfully."
@@ -2639,9 +2639,6 @@ msgid "AICatalog|Provide default instructions or context that will be included w
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
-msgstr ""
-
-msgid "AICatalog|Remove flow from this project"
 msgstr ""
 
 msgid "AICatalog|Run"
@@ -31484,9 +31481,6 @@ msgstr ""
 msgid "GroupActivityMetrics|Recent activity"
 msgstr ""
 
-msgid "GroupActivityMetrics|Subscription"
-msgstr ""
-
 msgid "GroupImport|Failed to import group: %{error}"
 msgstr ""
 
@@ -36783,9 +36777,6 @@ msgid "JobToken|Jobs"
 msgstr ""
 
 msgid "JobToken|Learn more about available %{linkStart}API endpoints%{linkEnd}."
-msgstr ""
-
-msgid "JobToken|Merge requests"
 msgstr ""
 
 msgid "JobToken|Packages"
