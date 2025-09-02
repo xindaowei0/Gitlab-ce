@@ -3,10 +3,36 @@
 require 'spec_helper'
 
 RSpec.describe Import::UrlController, feature_category: :importers do
-  let_it_be(:user) { create(:user) }
+  let_it_be(:user) { create(:user, :with_namespace) }
 
   before do
     login_as(user)
+  end
+
+  describe 'GET #new' do
+    context 'when import_by_url_new_page feature flag is enabled' do
+      before do
+        stub_feature_flags(import_by_url_new_page: true)
+      end
+
+      it 'renders the new template' do
+        get new_import_url_path
+
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+    end
+
+    context 'when import_by_url_new_page feature flag is disabled' do
+      before do
+        stub_feature_flags(import_by_url_new_page: false)
+      end
+
+      it 'returns 404' do
+        get new_import_url_path
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+    end
   end
 
   describe 'POST #validate' do
@@ -15,7 +41,7 @@ RSpec.describe Import::UrlController, feature_category: :importers do
         allow(validate_endpoint_service).to receive(:execute).and_return(ServiceResponse.success)
       end
 
-      post import_url_validate_path, params: { url: 'https://fake.repo' }
+      post validate_import_url_path, params: { url: 'https://fake.repo' }
 
       expect(json_response).to eq({ 'success' => true })
     end
@@ -25,7 +51,7 @@ RSpec.describe Import::UrlController, feature_category: :importers do
         expect(validate_endpoint_service).to receive(:execute).and_return(ServiceResponse.error(message: 'foobar'))
       end
 
-      post import_url_validate_path, params: { url: 'https://fake.repo' }
+      post validate_import_url_path, params: { url: 'https://fake.repo' }
 
       expect(json_response).to eq({ 'success' => false, 'message' => 'foobar' })
     end
@@ -36,7 +62,7 @@ RSpec.describe Import::UrlController, feature_category: :importers do
       end
 
       it 'redirects to sign-in page' do
-        post import_url_validate_path
+        post validate_import_url_path
 
         expect(response).to redirect_to(new_user_session_path)
       end
