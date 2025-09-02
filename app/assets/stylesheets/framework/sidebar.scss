@@ -27,8 +27,6 @@
 
   &:not(.is-merge-request) {
     @include media-breakpoint-up(sm) {
-      @apply gl-border-l;
-
       &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) .content-wrapper {
         padding-right: $right-sidebar-collapsed-width;
       }
@@ -826,4 +824,3 @@
     font-size: 13px;
   }
 }
-

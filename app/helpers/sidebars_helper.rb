@@ -59,7 +59,7 @@ module SidebarsHelper
   def super_sidebar_logged_out_context(panel:, panel_type:)
     sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
 
-    return sidebar_context unless Users::ProjectStudio.new(current_user).enabled?
+    return sidebar_context unless ::Feature.enabled?(:global_topbar, current_user)
 
     sidebar_context.merge({
       sign_in_visible: header_link?(:sign_in).to_s,
@@ -138,9 +138,7 @@ module SidebarsHelper
 
     {
       whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
-      whats_new_version_digest: whats_new_version_digest,
-      whats_new_read_articles: whats_new_read_articles,
-      whats_new_mark_as_read_path: whats_new_mark_as_read_path
+      whats_new_version_digest: whats_new_version_digest
     }
   end
 

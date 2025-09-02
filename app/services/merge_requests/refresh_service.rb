@@ -29,10 +29,15 @@ module MergeRequests
 
       reload_merge_requests
 
+      if Feature.disabled?(:split_refresh_worker_notification, @current_user)
+        merge_requests_for_source_branch.each do |mr|
+          outdate_suggestions(mr)
+          mark_pending_todos_done(mr)
+        end
+      end
+
       merge_requests_for_source_branch.each do |mr|
-        outdate_suggestions(mr)
         abort_auto_merges(mr)
-        mark_pending_todos_done(mr)
       end
 
       abort_ff_merge_requests_with_auto_merges
@@ -40,18 +45,47 @@ module MergeRequests
 
       merge_requests_for_source_branch.each do |mr|
         # Leave a system note if a branch was deleted/added
-        if branch_added_or_removed?
+        if Feature.disabled?(:split_refresh_worker_notification, @current_user) && branch_added_or_removed?
           comment_mr_branch_presence_changed(mr)
         end
 
-        notify_about_push(mr)
+        # Add comment about pushing new commits to merge requests and send notification emails
+        if Feature.disabled?(:split_refresh_worker_notification, @current_user)
+          notify_about_push(mr)
+        end
+
         mark_mr_as_draft_from_commits(mr)
 
         execute_mr_web_hooks(mr)
 
-        # Run at the end of the loop to avoid any potential contention on the MR object
-        refresh_pipelines_on_merge_requests(mr) unless @push.branch_removed?
-        merge_request_activity_counter.track_mr_including_ci_config(user: mr.author, merge_request: mr)
+        if Feature.disabled?(:split_refresh_worker_pipeline, @current_user) && !@push.branch_removed?
+          # Run at the end of the loop to avoid any potential contention on the MR object
+          refresh_pipelines_on_merge_requests(mr)
+        end
+
+        if Feature.disabled?(:split_refresh_worker_notification, @current_user)
+          merge_request_activity_counter.track_mr_including_ci_config(user: mr.author, merge_request: mr)
+        end
+      end
+
+      if Feature.enabled?(:split_refresh_worker_pipeline, @current_user)
+        MergeRequests::Refresh::NotificationWorker.perform_async(
+          @project.id,
+          @current_user.id,
+          @push.oldrev,
+          @push.newrev,
+          @push.ref
+        )
+      end
+
+      if Feature.enabled?(:split_refresh_worker_notification, @current_user)
+        MergeRequests::Refresh::NotificationWorker.perform_async(
+          @project.id,
+          @current_user.id,
+          @push.oldrev,
+          @push.newrev,
+          @push.ref
+        )
       end
 
       true

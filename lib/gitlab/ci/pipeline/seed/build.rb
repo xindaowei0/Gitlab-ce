@@ -176,13 +176,7 @@ module Gitlab
 
             return {} unless user_identity&.composite? && user_identity.linked?
 
-            attrs = { scoped_user_id: user_identity.scoped_user.id }
-
-            if Feature.enabled?(:stop_writing_builds_metadata, @pipeline.project)
-              attrs
-            else
-              attrs.merge(options: attrs)
-            end
+            { options: { scoped_user_id: user_identity.scoped_user.id } }
           end
 
           def rules_attributes

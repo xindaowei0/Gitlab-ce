@@ -663,6 +663,8 @@
   - 1
 - - merge_requests_resolve_todos
   - 1
+- - merge_requests_refresh_notification
+  - 2
 - - merge_requests_resolve_todos_after_approval
   - 1
 - - merge_requests_stream_approval_audit_event

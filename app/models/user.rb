@@ -427,6 +427,9 @@ class User < ApplicationRecord
   # User's Project preference
   enum :project_view, { readme: 0, activity: 1, files: 2, wiki: 3 }
 
+  # User's role
+  enum :role, { software_developer: 0, development_team_lead: 1, devops_engineer: 2, systems_administrator: 3, security_analyst: 4, data_analyst: 5, product_manager: 6, product_designer: 7, other: 8 }, suffix: true
+
   delegate :notes_filter_for,
     :set_notes_filter,
     :first_day_of_week, :first_day_of_week=,
@@ -458,11 +461,9 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
-    :project_studio_enabled, :project_studio_enabled=,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
-    :merge_request_dashboard_show_drafts, :merge_request_dashboard_show_drafts=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -2753,10 +2754,7 @@ class User < ApplicationRecord
     abuse_report = AbuseReport.find_by(attrs)
 
     if abuse_report.nil?
-      # rubocop: disable CodeReuse/ServiceClass -- TODO: this is legacy code
-      response = AntiAbuse::AbuseReport::CreateService.new(attrs.merge(message: msg)).execute
-      # rubocop: enable CodeReuse/ServiceClass
-      abuse_report = response.payload
+      abuse_report = AbuseReport.create!(attrs.merge(message: msg))
     else
       abuse_report.update(message: "#{abuse_report.message}\n\n#{msg}")
     end

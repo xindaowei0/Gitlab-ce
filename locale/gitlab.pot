@@ -2347,9 +2347,6 @@ msgstr ""
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
-msgid "AI Chat Panel"
-msgstr ""
-
 msgid "AI Gateway"
 msgstr ""
 
@@ -2527,16 +2524,13 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete flow (Coming soon)"
-msgstr ""
-
-msgid "AICatalog|Delete node"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
 msgid "AICatalog|Description is required."
+msgstr ""
+
+msgid "AICatalog|Draft node"
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -4693,6 +4687,15 @@ msgstr ""
 msgid "AdminMode|Step-up authentication failed."
 msgstr ""
 
+msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
+msgstr ""
+
+msgid "AdminProjects|Delete"
+msgstr ""
+
+msgid "AdminProjects|Delete Project %{projectName}?"
+msgstr ""
+
 msgid "AdminSelfHostedModels|A unique and descriptive name for your deployment."
 msgstr ""
 
@@ -5800,6 +5803,9 @@ msgstr ""
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr ""
 
+msgid "AdminUsers|To confirm, type %{projectName}"
+msgstr ""
+
 msgid "AdminUsers|To confirm, type %{username}."
 msgstr ""
 
@@ -6131,6 +6137,9 @@ msgid "Agent Information"
 msgstr ""
 
 msgid "Agent not found for provided id."
+msgstr ""
+
+msgid "Agent sessions"
 msgstr ""
 
 msgid "AiAgents|Agent Name"
@@ -7915,6 +7924,9 @@ msgstr ""
 msgid "Analytics|Configure analytics reports."
 msgstr ""
 
+msgid "Analytics|Create dashboard %{dashboardSlug}"
+msgstr ""
+
 msgid "Analytics|Created by GitLab"
 msgstr ""
 
@@ -7996,6 +8008,12 @@ msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count
 msgstr ""
 
 msgid "Analytics|Unable to update analytics settings. Please try again."
+msgstr ""
+
+msgid "Analytics|Updating dashboard %{dashboardSlug}"
+msgstr ""
+
+msgid "Analytics|Updating visualization %{visualizationName}"
 msgstr ""
 
 msgid "Analytics|Usage data is a cumulative count and is updated monthly."
@@ -13936,9 +13954,6 @@ msgstr ""
 msgid "Close milestone"
 msgstr ""
 
-msgid "Close panel"
-msgstr ""
-
 msgid "Close sidebar widget"
 msgstr ""
 
@@ -15389,9 +15404,6 @@ msgid "Collapse"
 msgstr ""
 
 msgid "Collapse %{section} merge requests"
-msgstr ""
-
-msgid "Collapse GitLab Duo Chat"
 msgstr ""
 
 msgid "Collapse all files"
@@ -21636,9 +21648,6 @@ msgstr ""
 msgid "DatabaseDiagnostics|Contact Support"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Current Owner"
-msgstr ""
-
 msgid "DatabaseDiagnostics|Database: %{name}"
 msgstr ""
 
@@ -21651,13 +21660,7 @@ msgstr ""
 msgid "DatabaseDiagnostics|Detect database schema inconsistencies and structural issues"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Expected Owner"
-msgstr ""
-
 msgid "DatabaseDiagnostics|Foreign keys"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Incorrect ownership"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Indexes"
@@ -21675,16 +21678,10 @@ msgstr ""
 msgid "DatabaseDiagnostics|Missing items"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Missing sequences"
-msgstr ""
-
 msgid "DatabaseDiagnostics|No diagnostics have been run yet. Click \"Run Collation Check\" to analyze your database for potential collation issues."
 msgstr ""
 
 msgid "DatabaseDiagnostics|No schema issues detected."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Ownership issues"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Run collation check"
@@ -21697,9 +21694,6 @@ msgid "DatabaseDiagnostics|Schema health check"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Select \"Run Schema Check\" to analyze your database schema for potential issues."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Sequence Name"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Sequences"
@@ -24423,6 +24417,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Fetching logs..."
+msgstr ""
+
 msgid "DuoAgentsPlatform|Flow trigger created successfully."
 msgstr ""
 
@@ -24444,6 +24441,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Get issue"
 msgstr ""
 
+msgid "DuoAgentsPlatform|ID"
+msgstr ""
+
 msgid "DuoAgentsPlatform|List comments"
 msgstr ""
 
@@ -24454,6 +24454,9 @@ msgid "DuoAgentsPlatform|List files"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Manage automated flows within your project."
+msgstr ""
+
+msgid "DuoAgentsPlatform|Name"
 msgstr ""
 
 msgid "DuoAgentsPlatform|New"
@@ -24472,6 +24475,9 @@ msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
 msgid "DuoAgentsPlatform|No flow triggers yet"
+msgstr ""
+
+msgid "DuoAgentsPlatform|No logs available yet."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
@@ -24525,19 +24531,19 @@ msgstr ""
 msgid "DuoAgentsPlatform|Start an agent session"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Status"
+msgstr ""
+
 msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
 msgstr ""
 
 msgid "DuoAgentsPlatform|The flow trigger could not be updated. Try again."
 msgstr ""
 
-msgid "DuoAgentsPlatform|This session has no activity"
-msgstr ""
-
-msgid "DuoAgentsPlatform|To learn more about this session, view the %{boldStart}Details%{boldEnd} tab."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Unknown"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Updated"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Write file"
@@ -28362,6 +28368,9 @@ msgstr ""
 msgid "FloC|Participate in FLoC"
 msgstr ""
 
+msgid "Flow triggers"
+msgstr ""
+
 msgid "Focus file browser"
 msgstr ""
 
@@ -31475,9 +31484,6 @@ msgstr ""
 msgid "GroupActivityMetrics|Recent activity"
 msgstr ""
 
-msgid "GroupActivityMetrics|Subscription"
-msgstr ""
-
 msgid "GroupImport|Failed to import group: %{error}"
 msgstr ""
 
@@ -32832,22 +32838,7 @@ msgstr ""
 msgid "Home page URL"
 msgstr ""
 
-msgid "HomePageFeedbackWidget|Help us improve the new homepage by sharing your thoughts and suggestions."
-msgstr ""
-
-msgid "HomePageFeedbackWidget|Share your feedback"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Merge requests assigned to you"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Merge requests waiting for your review"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Merge requests with review requested"
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard."
+msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the %{linkStart}dashboard%{linkEnd}."
 msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
@@ -32856,19 +32847,13 @@ msgstr ""
 msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Issues assigned to you"
+msgid "HomePageWorkItemsWidget|Assigned to you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Issues authored by you"
+msgid "HomePageWorkItemsWidget|Authored by you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Work items assigned to you"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Work items authored by you"
+msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the %{linkStart}issue list%{linkEnd}."
 msgstr ""
 
 msgid "Homepage"
@@ -32886,16 +32871,7 @@ msgstr ""
 msgid "HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "Homepage|Go to preferences"
-msgstr ""
-
 msgid "Homepage|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
-msgstr ""
-
-msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can update your user preferences."
-msgstr ""
-
-msgid "Homepage|Welcome to the new homepage"
 msgstr ""
 
 msgid "Hook execution failed. %{error}"
@@ -35694,9 +35670,6 @@ msgstr ""
 msgid "IssuesAnalytics|Total:"
 msgstr ""
 
-msgid "Issues|An error occurred while importing issues."
-msgstr ""
-
 msgid "Issues|Move selected"
 msgstr ""
 
@@ -36776,9 +36749,6 @@ msgstr ""
 msgid "JobToken|Learn more about available %{linkStart}API endpoints%{linkEnd}."
 msgstr ""
 
-msgid "JobToken|Merge requests"
-msgstr ""
-
 msgid "JobToken|Packages"
 msgstr ""
 
@@ -37665,7 +37635,7 @@ msgstr ""
 msgid "Large File Storage"
 msgstr ""
 
-msgid "Large table corruption checks were skipped to avoid long-running queries. Administrators can manually check them with a higher table size limit."
+msgid "Large table corruption checks skipped. Manual checking recommended."
 msgstr ""
 
 msgid "Last %d day"
@@ -37845,9 +37815,6 @@ msgid "Learn how to %{link_start}contribute to the built-in templates%{link_end}
 msgstr ""
 
 msgid "Learn how to %{no_packages_link_start}publish and share your packages%{no_packages_link_end} with GitLab."
-msgstr ""
-
-msgid "Learn how to run the check with higher limits"
 msgstr ""
 
 msgid "Learn more"
@@ -38821,6 +38788,9 @@ msgid "Manage git repositories with fine-grained access controls that keep your 
 msgstr ""
 
 msgid "Manage group labels"
+msgstr ""
+
+msgid "Manage labels"
 msgstr ""
 
 msgid "Manage members"
@@ -42195,9 +42165,6 @@ msgstr ""
 msgid "Navigation|Monitor settings"
 msgstr ""
 
-msgid "Navigation|New UI"
-msgstr ""
-
 msgid "Navigation|Observability"
 msgstr ""
 
@@ -42219,12 +42186,6 @@ msgstr ""
 msgid "Navigation|Preferences"
 msgstr ""
 
-msgid "Navigation|Preview"
-msgstr ""
-
-msgid "Navigation|Preview new UI"
-msgstr ""
-
 msgid "Navigation|Primary navigation"
 msgstr ""
 
@@ -42232,9 +42193,6 @@ msgid "Navigation|Profile"
 msgstr ""
 
 msgid "Navigation|Projects you visit often will appear here."
-msgstr ""
-
-msgid "Navigation|Provide feedback"
 msgstr ""
 
 msgid "Navigation|Repository settings"
@@ -45176,12 +45134,6 @@ msgid "OperationsDashboard|The operations dashboard provides a summary of each p
 msgstr ""
 
 msgid "Opstrace endpoint for Error Tracking integration"
-msgstr ""
-
-msgid "Opt in to Project Studio"
-msgstr ""
-
-msgid "Opt out of Project Studio"
 msgstr ""
 
 msgid "Optimize repository period"
@@ -56799,9 +56751,6 @@ msgstr ""
 msgid "Search by Git revision"
 msgstr ""
 
-msgid "Search by ID"
-msgstr ""
-
 msgid "Search by author"
 msgstr ""
 
@@ -65853,9 +65802,6 @@ msgstr ""
 msgid "This issue is in a child epic of the filtered epic"
 msgstr ""
 
-msgid "This item belongs to a descendant of the filtered parent."
-msgstr ""
-
 msgid "This item is disabled"
 msgstr ""
 
@@ -68716,9 +68662,6 @@ msgstr ""
 msgid "Usage trends"
 msgstr ""
 
-msgid "UsageBilling|Usage Billing"
-msgstr ""
-
 msgid "UsageQuotas|(of %{totalStorageSize})"
 msgstr ""
 
@@ -70656,11 +70599,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{hours} hour"
-msgid_plural "VirtualRegistry|%{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{hours} hour cache"
 msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
@@ -70723,9 +70661,6 @@ msgstr ""
 msgid "VirtualRegistry|Delete upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Description"
-msgstr ""
-
 msgid "VirtualRegistry|Description (optional)"
 msgstr ""
 
@@ -70757,9 +70692,6 @@ msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to fetch upstream summary."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to remove upstream. Try again."
@@ -70804,9 +70736,6 @@ msgstr ""
 msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
 
-msgid "VirtualRegistry|Metadata caching period"
-msgstr ""
-
 msgid "VirtualRegistry|Move upstream down"
 msgstr ""
 
@@ -70846,9 +70775,6 @@ msgstr ""
 msgid "VirtualRegistry|Removed upstream from virtual registry."
 msgstr ""
 
-msgid "VirtualRegistry|Select an upstream"
-msgstr ""
-
 msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
 msgstr ""
 
@@ -70870,12 +70796,6 @@ msgstr ""
 msgid "VirtualRegistry|Time in hours"
 msgstr ""
 
-msgid "VirtualRegistry|To view summary, select an upstream."
-msgstr ""
-
-msgid "VirtualRegistry|URL"
-msgstr ""
-
 msgid "VirtualRegistry|Updated %{date}"
 msgstr ""
 
@@ -70886,9 +70806,6 @@ msgid "VirtualRegistry|Upstream cache cleared successfully."
 msgstr ""
 
 msgid "VirtualRegistry|Upstream created successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Upstream summary"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
@@ -72814,9 +72731,6 @@ msgstr ""
 msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
-msgid "WorkItem|An error occurred while importing work items."
-msgstr ""
-
 msgid "WorkItem|An error occurred while making status default."
 msgstr ""
 
@@ -73171,13 +73085,7 @@ msgstr ""
 msgid "WorkItem|How do I use custom fields?"
 msgstr ""
 
-msgid "WorkItem|Import CSV"
-msgstr ""
-
 msgid "WorkItem|Import from Jira"
-msgstr ""
-
-msgid "WorkItem|Import work items"
 msgstr ""
 
 msgid "WorkItem|In progress"
@@ -73198,9 +73106,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "WorkItem|Issues settings"
-msgstr ""
-
-msgid "WorkItem|It must have a header row and at least two columns: the first column is the work item title and the second column is the work item description. The separator is automatically detected."
 msgstr ""
 
 msgid "WorkItem|Iteration"
@@ -73446,9 +73351,6 @@ msgid "WorkItem|Please provide a name for the lifecycle."
 msgstr ""
 
 msgid "WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} for this project."
-msgstr ""
-
-msgid "WorkItem|Please select a file to import."
 msgstr ""
 
 msgid "WorkItem|Progress"
@@ -73869,9 +73771,6 @@ msgid "WorkItem|You're only seeing %{boldStart}other activity%{boldEnd} in the f
 msgstr ""
 
 msgid "WorkItem|Your data might be out of date. Refresh to see the latest information."
-msgstr ""
-
-msgid "WorkItem|Your work items will be imported in the background. Once finished, you'll get a confirmation email."
 msgstr ""
 
 msgid "WorkItem|Zoom link"
