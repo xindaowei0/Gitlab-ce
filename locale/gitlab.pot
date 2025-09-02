@@ -42183,6 +42183,9 @@ msgstr ""
 msgid "Navigation|Deploy"
 msgstr ""
 
+msgid "Navigation|Expand sidebar"
+msgstr ""
+
 msgid "Navigation|Explore"
 msgstr ""
 
@@ -42253,6 +42256,9 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
+msgstr ""
+
+msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
@@ -68172,6 +68178,9 @@ msgid "Unable to remove a reviewer at the moment, try again later"
 msgstr ""
 
 msgid "Unable to save iteration. Please try again"
+msgstr ""
+
+msgid "Unable to save this compliance framework. %{errors}. Please try again"
 msgstr ""
 
 msgid "Unable to save your changes. Please try again."
