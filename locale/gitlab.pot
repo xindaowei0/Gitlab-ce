@@ -24267,6 +24267,9 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
+msgid "Duo Agent Platform Service URL %{host} is not reachable.."
+msgstr ""
+
 msgid "Duo Agent Platform|Duo Agent Platform Settings have been saved"
 msgstr ""
 
@@ -42183,6 +42186,9 @@ msgstr ""
 msgid "Navigation|Deploy"
 msgstr ""
 
+msgid "Navigation|Expand sidebar"
+msgstr ""
+
 msgid "Navigation|Explore"
 msgstr ""
 
@@ -42253,6 +42259,9 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
+msgstr ""
+
+msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
