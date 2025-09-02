@@ -15,7 +15,6 @@ module Ci
         after_transition any => [:success] do |job|
           job.run_after_commit do
             Environments::StopJobSuccessWorker.perform_async(id)
-            Environments::RecalculateAutoStopWorker.perform_async(id)
           end
         end
 
@@ -38,7 +37,7 @@ module Ci
         project.ci_forward_deployment_enabled? &&
         (!project.ci_forward_deployment_rollback_allowed? || incomplete?) &&
         deployment&.persisted? &&
-        deployment.older_than_last_successful_deployment?
+        deployment&.older_than_last_successful_deployment?
     end
     strong_memoize_attr :has_outdated_deployment?
 
@@ -63,25 +62,6 @@ module Ci
       end
     end
 
-    def link_to_environment(environment)
-      job_environment = build_job_environment(
-        environment: environment,
-        expanded_environment_name: environment.name,
-        project: project,
-        pipeline: pipeline,
-        options: environment_options_for_permanent_storage
-      )
-
-      if persisted? && !job_environment.save
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-          ActiveRecord::RecordInvalid.new(job_environment),
-          job_id: id
-        )
-      end
-
-      job_environment
-    end
-
     def persisted_environment
       return unless has_environment_keyword?
 
@@ -101,16 +81,6 @@ module Ci
       persisted_environment.respond_to?(:__sync) ? persisted_environment.__sync : persisted_environment
     end
 
-    def environment_options_for_permanent_storage
-      return {} unless options && options[:environment]
-
-      environment_options = options[:environment].slice(:action, :deployment_tier)
-      kubernetes_options = options.dig(:environment, :kubernetes)&.slice(:namespace)
-
-      environment_options[:kubernetes] = kubernetes_options if kubernetes_options.present?
-      environment_options
-    end
-
     def expanded_environment_name
       return unless has_environment_keyword?
 
@@ -128,8 +98,7 @@ module Ci
     def expanded_kubernetes_namespace
       return unless has_environment_keyword?
 
-      namespace = options.dig(:environment, :kubernetes, :dashboard, :namespace) ||
-        options.dig(:environment, :kubernetes, :namespace)
+      namespace = options.dig(:environment, :kubernetes, :namespace)
 
       return unless namespace.present?
 
@@ -138,36 +107,12 @@ module Ci
       end
     end
 
-    def environment_auto_stop_in
-      options.dig(:environment, :auto_stop_in) if options
-    end
-
-    def expanded_auto_stop_in
-      return unless environment_auto_stop_in
-
-      ExpandVariables.expand(environment_auto_stop_in, -> { variables.sort_and_expand_all })
-    end
-    strong_memoize_attr :expanded_auto_stop_in
-
     def has_environment_keyword?
       environment.present?
     end
 
     def deployment_job?
       has_environment_keyword? && environment_action == 'start'
-    end
-    alias_method :starts_environment?, :deployment_job?
-
-    def accesses_environment?
-      has_environment_keyword? && environment_action == 'access'
-    end
-
-    def prepares_environment?
-      has_environment_keyword? && environment_action == 'prepare'
-    end
-
-    def verifies_environment?
-      has_environment_keyword? && environment_action == 'verify'
     end
 
     def stops_environment?

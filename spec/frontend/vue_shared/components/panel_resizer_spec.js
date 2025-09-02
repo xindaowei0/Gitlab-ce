@@ -37,8 +37,8 @@ describe('Panel Resizer component', () => {
 
     expect(wrapper.element.tagName).toEqual('DIV');
     expect(wrapper.classes().sort()).toStrictEqual([
-      '!gl-absolute',
       'drag-handle',
+      'position-absolute',
       'position-bottom-0',
       'position-left-0',
       'position-top-0',
@@ -57,8 +57,8 @@ describe('Panel Resizer component', () => {
 
     expect(wrapper.element.tagName).toEqual('DIV');
     expect(wrapper.classes().sort()).toStrictEqual([
-      '!gl-absolute',
       'drag-handle',
+      'position-absolute',
       'position-bottom-0',
       'position-right-0',
       'position-top-0',
@@ -82,30 +82,5 @@ describe('Panel Resizer component', () => {
       'update:size': [[100]],
       'resize-end': [[100]],
     });
-  });
-
-  it('renders custom css class', () => {
-    wrapper = mount(PanelResizer, {
-      propsData: {
-        startSize: 100,
-        side: 'left',
-        customClass: 'custom-class',
-      },
-    });
-
-    expect(wrapper.classes()).toContain('custom-class');
-  });
-
-  it('emits reset event', () => {
-    wrapper = mount(PanelResizer, {
-      propsData: {
-        startSize: 100,
-        side: 'left',
-      },
-    });
-
-    wrapper.trigger('dblclick');
-
-    expect(wrapper.emitted('reset-size')).toHaveLength(1);
   });
 });

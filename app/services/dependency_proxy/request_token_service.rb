@@ -2,17 +2,12 @@
 
 module DependencyProxy
   class RequestTokenService < DependencyProxy::BaseService
-    def initialize(image:, dependency_proxy_setting:)
+    def initialize(image)
       @image = image
-      @dependency_proxy_setting = dependency_proxy_setting
     end
 
     def execute
-      response = Gitlab::HTTP.get(
-        auth_url,
-        headers: @dependency_proxy_setting&.authorization_header || {},
-        follow_redirects: true
-      )
+      response = Gitlab::HTTP.get(auth_url)
 
       if response.success?
         success(token: Gitlab::Json.parse(response.body)['token'])

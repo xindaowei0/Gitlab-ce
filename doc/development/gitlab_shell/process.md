@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Processes for GitLab Shell
 ---
+
+# Processes for GitLab Shell
 
 ## Releasing a new version
 
@@ -13,25 +14,23 @@ application is stored in
 
 For each version, there is a raw version and a tag version:
 
-- The raw version is the version number. For instance, `15.2.8`.
-- The tag version is the raw version prefixed with `v`. For instance, `v15.2.8`.
+- The **raw version** is the version number. For instance, `15.2.8`.
+- The **tag version** is the raw version prefixed with `v`. For instance, `v15.2.8`.
 
 To release a new version of GitLab Shell and have that version available to the
 Rails application:
 
 1. Create a merge request to update the [`CHANGELOG`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/CHANGELOG.md) with the
-   tag version and the [`VERSION`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/VERSION) file with the raw version.
+   **tag version** and the [`VERSION`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/VERSION) file with the **raw version**.
 1. Ask a maintainer to review and merge the merge request. If you're already a
    maintainer, second maintainer review is not required.
-1. Add a new Git tag with the tag version.
-1. Update `GITLAB_SHELL_VERSION` in the Rails application to the raw version.
+1. Add a new Git tag with the **tag version**.
+1. Update `GITLAB_SHELL_VERSION` in the Rails application to the **raw
+   version**.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    This can be done as a separate merge request, or in a merge request
    that uses the latest GitLab Shell changes.
-
-   {{< /alert >}}
 
 ## Security releases
 

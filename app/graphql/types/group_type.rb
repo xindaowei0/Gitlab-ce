@@ -4,12 +4,6 @@ module Types
   class GroupType < NamespaceType
     graphql_name 'Group'
 
-    include ::Namespaces::DeletableHelper
-
-    implements ::Types::Namespaces::GroupInterface
-
-    connection_type_class Types::CountableConnectionType
-
     authorize :read_group
 
     expose_permissions Types::PermissionTypes::Group
@@ -46,7 +40,7 @@ module Types
     field :share_with_group_lock,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if sharing a project with another group within the group is prevented.'
+      description: 'Indicates if sharing a project with another group within this group is prevented.'
 
     field :project_creation_level,
       type: GraphQL::Types::String,
@@ -63,7 +57,7 @@ module Types
     field :require_two_factor_authentication,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if all users in the group are required to set up two-factor authentication.'
+      description: 'Indicates if all users in this group are required to set up two-factor authentication.'
 
     field :two_factor_grace_period,
       type: GraphQL::Types::Int,
@@ -73,7 +67,7 @@ module Types
     field :auto_devops_enabled,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates whether Auto DevOps is enabled for all projects within the group.'
+      description: 'Indicates whether Auto DevOps is enabled for all projects within this group.'
 
     field :emails_disabled,
       type: GraphQL::Types::Boolean,
@@ -87,7 +81,7 @@ module Types
 
     field :max_access_level, Types::AccessLevelType,
       null: false,
-      description: 'Maximum access level of the current user in the group.'
+      description: 'The maximum access level of the current user in the group.'
 
     field :mentions_disabled,
       type: GraphQL::Types::Boolean,
@@ -145,7 +139,7 @@ module Types
     field :label,
       Types::LabelType,
       null: true,
-      description: 'Label available on the group.' do
+      description: 'Label available on this group.' do
       argument :title,
         type: GraphQL::Types::String,
         required: true,
@@ -241,35 +235,20 @@ module Types
       complexity: 5,
       resolver: Resolvers::NestedGroupsResolver
 
-    field :shared_groups, Types::GroupType.connection_type,
-      null: true,
-      description: 'List of shared groups this group was invited to.',
-      resolver: Resolvers::Namespaces::SharedGroupsResolver
-
     field :descendant_groups_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct descendant groups of the group.'
-
-    field :shared_projects, Types::ProjectType.connection_type,
-      null: true,
-      description: 'List of shared projects this group was invited to.',
-      resolver: Resolvers::Projects::SharedProjectsResolver
+      description: 'Count of direct descendant groups of this group.'
 
     field :group_members_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct members of the group.'
+      description: 'Count of direct members of this group.'
 
     field :projects_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct projects in the group.'
-
-    field :pipeline_analytics, Types::Ci::AnalyticsType,
-      null: true,
-      description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
+      description: 'Count of direct projects in this group.'
 
     field :ci_variables,
       Types::Ci::GroupVariableType.connection_type,
@@ -329,13 +308,15 @@ module Types
     field :work_item, Types::WorkItemType,
       resolver: Resolvers::Namespaces::WorkItemResolver,
       experiment: { milestone: '16.4' },
-      description: 'Find a work item by IID directly associated with the group.'
+      description: 'Find a work item by IID directly associated with the group. Returns `null` if the ' \
+        '`namespace_level_work_items` feature flag is disabled.'
 
     field :work_item_state_counts,
       Types::WorkItemStateCountsType,
       null: true,
       experiment: { milestone: '16.7' },
-      description: 'Counts of work items by state for the namespace.',
+      description: 'Counts of work items by state for the namespace. Returns `null` if the ' \
+        '`namespace_level_work_items` feature flag is disabled.',
       resolver: Resolvers::Namespaces::WorkItemStateCountsResolver
 
     field :autocomplete_users,
@@ -353,61 +334,13 @@ module Types
       GraphQL::Types::Boolean,
       null: true,
       method: :math_rendering_limits_enabled?,
-      description: 'Indicates if math rendering limits are used for the group.'
+      description: 'Indicates if math rendering limits are used for this group.'
 
     field :is_linked_to_subscription,
       GraphQL::Types::Boolean,
       null: true,
       method: :linked_to_subscription?,
       description: 'Indicates if group is linked to a subscription.'
-
-    field :cluster_agents,
-      ::Types::Clusters::AgentType.connection_type,
-      extras: [:lookahead],
-      null: true,
-      description: 'Cluster agents associated with projects in the group and its subgroups.',
-      resolver: ::Resolvers::Clusters::AgentsResolver
-
-    field :archived, GraphQL::Types::Boolean,
-      description: 'Indicates the archived status of the group.',
-      experiment: { milestone: '18.3' },
-      method: :self_or_ancestors_archived?
-
-    field :marked_for_deletion, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if group or any ancestor is scheduled to be deleted.',
-      method: :scheduled_for_deletion_in_hierarchy_chain?,
-      experiment: { milestone: '18.2' }
-
-    field :marked_for_deletion_on, ::Types::TimeType,
-      null: true,
-      description: 'Date when group was scheduled to be deleted.',
-      experiment: { milestone: '16.11' }
-
-    field :permanent_deletion_date, GraphQL::Types::String,
-      null: true,
-      description: "For groups pending deletion, returns the group's scheduled deletion date. " \
-        'For groups not pending deletion, returns a theoretical date based on current settings ' \
-        'if marked for deletion today.',
-      experiment: { milestone: '16.11' }
-
-    field :is_self_deletion_in_progress, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if group deletion is in progress.',
-      method: :self_deletion_in_progress?,
-      experiment: { milestone: '18.2' }
-
-    field :is_self_deletion_scheduled, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if group deletion is scheduled.',
-      method: :self_deletion_scheduled?,
-      experiment: { milestone: '18.2' }
-
-    field :project_statistics, Types::Namespaces::ProjectStatisticsType,
-      method: :itself,
-      null: true,
-      description: 'Statistics of the projects in the group. Only available from [Query.groups](#querygroups).',
-      experiment: { milestone: '18.2' }
 
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|
@@ -502,14 +435,6 @@ module Types
         group.organization,
         id: group.to_param
       )
-    end
-
-    def marked_for_deletion_on
-      group.marked_for_deletion_on
-    end
-
-    def permanent_deletion_date
-      permanent_deletion_date_formatted(group) || permanent_deletion_date_formatted
     end
 
     private

@@ -14,8 +14,6 @@ RSpec.describe Packages::Generic::Package, type: :model, feature_category: :pack
       it { is_expected.not_to allow_value('$foo/bar').for(:name) }
       it { is_expected.not_to allow_value('my file name').for(:name) }
       it { is_expected.not_to allow_value('!!().for(:name)().for(:name)').for(:name) }
-      it { is_expected.not_to allow_value('test-packagename~with-tildes').for(:name) }
-      it { is_expected.not_to allow_value('package-name-with-at@1.0.tar.gz').for(:name) }
     end
 
     describe '#version' do
@@ -40,6 +38,26 @@ RSpec.describe Packages::Generic::Package, type: :model, feature_category: :pack
       it { is_expected.not_to allow_value('%2e%2e%2f1.2.3').for(:version) }
       it { is_expected.not_to allow_value('').for(:version) }
       it { is_expected.not_to allow_value(nil).for(:version) }
+    end
+  end
+
+  describe '#publish_creation_event' do
+    let_it_be(:project) { create(:project) }
+
+    let(:version) { '-' }
+
+    subject(:create_package) { described_class.create!(project: project, name: 'incoming', version: version) }
+
+    it 'publishes an event' do
+      expect { create_package }
+        .to publish_event(::Packages::PackageCreatedEvent)
+              .with({
+                project_id: project.id,
+                id: kind_of(Numeric),
+                name: 'incoming',
+                version: '-',
+                package_type: 'generic'
+              })
     end
   end
 end

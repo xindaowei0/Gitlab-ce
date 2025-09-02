@@ -9,7 +9,7 @@ RSpec.shared_examples 'conan ping endpoint' do
     get api(url)
 
     expect(response).to have_gitlab_http_status(:ok)
-    expect(response.headers['X-Conan-Server-Capabilities']).to eq(x_conan_server_capabilities_header)
+    expect(response.headers['X-Conan-Server-Capabilities']).to eq("")
   end
 
   context 'packages feature disabled' do
@@ -22,7 +22,7 @@ RSpec.shared_examples 'conan ping endpoint' do
   end
 end
 
-RSpec.shared_examples 'conan search endpoint' do |scope: :project|
+RSpec.shared_examples 'conan search endpoint' do
   using RSpec::Parameterized::TableSyntax
 
   subject { json_response['results'] }
@@ -43,14 +43,10 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
       it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
-    context 'when using a * wildcard' do
+    context 'returns packages using a * wildcard' do
       let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-      if scope == :project
-        it { is_expected.to contain_exactly(package.conan_recipe) }
-      else
-        it { is_expected.to be_blank }
-      end
+      it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
     context 'does not return non-matching packages' do
@@ -58,89 +54,30 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
 
       it { is_expected.to be_blank }
     end
-
-    context 'returns error when search term is too long' do
-      let(:params) { { q: 'q' * 201 } }
-
-      before do
-        get api(url), params: params
-      end
-
-      it { expect(response).to have_gitlab_http_status(:bad_request) }
-
-      it 'returns an error message' do
-        expect(json_response['message']).to eq('400 Bad request - Search term length must be less than 200 characters.')
-      end
-    end
-
-    context 'returns error when search term has too many wildcards' do
-      let(:params) { { q: 'al*h*/*@*nn*/*' } }
-
-      before do
-        get api(url), params: params
-      end
-
-      it { expect(response).to have_gitlab_http_status(:bad_request) }
-
-      it 'returns an error message' do
-        expect(json_response['message']).to eq('400 Bad request - Too many wildcards in search term. Maximum is 5.')
-      end
-    end
-
-    context 'with ignorecase' do
-      let(:ignorecase) { 'False' }
-      let(:params) { { q: package.conan_recipe.capitalize, ignorecase: ignorecase } }
-
-      it { is_expected.to be_blank }
-
-      context 'with ignorecase set to `True`' do
-        let(:ignorecase) { 'True' }
-
-        it { is_expected.to contain_exactly(package.conan_recipe) }
-      end
-
-      context 'with case matching name' do
-        before_all do
-          package.update_column(:name, package.name.capitalize)
-        end
-
-        it { is_expected.to contain_exactly(package.conan_recipe) }
-
-        context 'with ignorecase set to `True`' do
-          let(:ignorecase) { 'True' }
-
-          it { is_expected.to contain_exactly(package.conan_recipe) }
-        end
-      end
-    end
   end
 
   context 'with a private project' do
     let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-    before do
-      project.update!(visibility: 'private')
+    where(:role, :packages_visible) do
+      :maintainer | true
+      :developer  | true
+      :reporter   | true
+      :guest      | false
+      :anonymous  | false
     end
 
-    context 'with anonymous access' do
+    with_them do
       before do
+        project.update!(visibility: 'private')
         project.team.truncate
         user.project_authorizations.delete_all
+        project.add_member(user, role) unless role == :anonymous
 
         get api(url), params: params, headers: headers
       end
 
-      it { is_expected.to be_blank }
-    end
-
-    context 'with a guest role' do
-      before do
-        project.add_guest(user)
-
-        get api(url), params: params, headers: headers
-      end
-
-      if scope == :project
+      if params[:packages_visible]
         it { is_expected.to contain_exactly(package.conan_recipe) }
       else
         it { is_expected.to be_blank }
@@ -149,35 +86,7 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
   end
 end
 
-RSpec.shared_examples 'conan search endpoint with access to package registry for everyone' do
-  before do
-    project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-
-    get api(url), params: params
-  end
-
-  subject { json_response['results'] }
-
-  context 'with a matching name' do
-    let(:params) { { q: package.conan_recipe } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
-  end
-
-  context 'with a * wildcard' do
-    let(:params) { { q: "#{package.name[0, 3]}*" } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
-  end
-end
-
 RSpec.shared_examples 'conan authenticate endpoint' do
-  let(:auth_token) { personal_access_token.token }
-  let(:headers) do
-    { 'HTTP_AUTHORIZATION' => ActionController::HttpAuthentication::Basic.encode_credentials('foo', auth_token) }
-  end
-
   subject { get api(url), headers: headers }
 
   it_behaves_like 'conan FIPS mode'
@@ -251,8 +160,6 @@ RSpec.shared_examples 'conan authenticate endpoint' do
       expect(response).to have_gitlab_http_status(:ok)
     end
   end
-
-  it_behaves_like 'updating personal access token last used'
 end
 
 RSpec.shared_examples 'conan check_credentials endpoint' do
@@ -260,12 +167,10 @@ RSpec.shared_examples 'conan check_credentials endpoint' do
     subject { get api(url), headers: headers }
   end
 
-  it 'responds with a 200 OK with PAT', :aggregate_failures do
+  it 'responds with a 200 OK with PAT' do
     get api(url), headers: headers
 
     expect(response).to have_gitlab_http_status(:ok)
-    expect(response.header['Content-Type']).to eq('text/plain')
-    expect(response.body).to eq('ok')
   end
 
   context 'with job token' do
@@ -324,33 +229,18 @@ RSpec.shared_examples 'handling validation error for package' do
       expect(json_response['message']).to include('Validation failed')
     end
   end
-
-  context 'with ActiveRecord::RecordInvalid error' do
-    before do
-      allow_next_instance_of(::Packages::Conan::CreatePackageFileService) do |service|
-        allow(service).to receive(:execute).and_raise(ActiveRecord::RecordInvalid)
-      end
-    end
-
-    it 'returns 400' do
-      subject
-
-      expect(response).to have_gitlab_http_status(:bad_request)
-      expect(json_response['message']).to include('Record invalid')
-    end
-  end
 end
 
-RSpec.shared_examples 'handling empty values for username and channel' do |success_status: :ok|
+RSpec.shared_examples 'handling empty values for username and channel' do
   using RSpec::Parameterized::TableSyntax
 
   let(:recipe_path) { "#{package.name}/#{package.version}/#{package_username}/#{channel}" }
 
   where(:username, :channel, :status) do
-    'username' | 'channel' | success_status
+    'username' | 'channel' | :ok
     'username' | '_'       | :bad_request
     '_'        | 'channel' | :bad_request_or_not_found
-    '_'        | '_'       | :success_status_or_not_found
+    '_'        | '_'       | :ok_or_not_found
   end
 
   with_them do
@@ -370,15 +260,15 @@ RSpec.shared_examples 'handling empty values for username and channel' do |succe
       project_level = example.full_description.include?('api/v4/projects')
 
       expected_status = case status
-                        when :success_status_or_not_found
-                          project_level ? success_status : :not_found
+                        when :ok_or_not_found
+                          project_level ? :ok : :not_found
                         when :bad_request_or_not_found
                           project_level ? :bad_request : :not_found
                         else
                           status
                         end
 
-      if expected_status == success_status
+      if expected_status == :ok
         package.conan_metadatum.update!(package_username: package_username, package_channel: channel)
       end
 
@@ -413,8 +303,7 @@ end
 RSpec.shared_examples 'empty recipe for not found package' do
   context 'with invalid recipe url' do
     let(:recipe_path) do
-      format('aa/bb/%{project}/ccc',
-        project: ::Packages::Conan::Metadatum.package_username_from(full_path: project.full_path))
+      'aa/bb/%{project}/ccc' % { project: ::Packages::Conan::Metadatum.package_username_from(full_path: project.full_path) }
     end
 
     let(:presenter) { double('::Packages::Conan::PackagePresenter') }
@@ -433,7 +322,8 @@ RSpec.shared_examples 'empty recipe for not found package' do
           project,
           any_args
         ).and_return(presenter)
-      allow(presenter).to receive_messages(recipe_snapshot: {}, package_snapshot: {})
+      allow(presenter).to receive(:recipe_snapshot) { {} }
+      allow(presenter).to receive(:package_snapshot) { {} }
 
       subject
 
@@ -460,14 +350,11 @@ end
 
 RSpec.shared_examples 'recipe download_urls' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
-
-  it_behaves_like 'enforcing read_packages job token policy'
 
   it 'returns the download_urls for the recipe files' do
     expected_response = {
-      'conanfile.py' => "#{base_url_with_recipe_path}/0/export/conanfile.py",
-      'conanmanifest.txt' => "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+      'conanfile.py' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanfile.py",
+      'conanmanifest.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
     }
 
     subject
@@ -480,15 +367,12 @@ end
 
 RSpec.shared_examples 'package download_urls' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
-
-  it_behaves_like 'enforcing read_packages job token policy'
 
   it 'returns the download_urls for the package files' do
     expected_response = {
-      'conaninfo.txt' => "#{base_url_with_recipe_path}/0/package/#{conan_package_reference}/0/conaninfo.txt",
-      'conanmanifest.txt' => "#{base_url_with_recipe_path}/0/package/#{conan_package_reference}/0/conanmanifest.txt",
-      'conan_package.tgz' => "#{base_url_with_recipe_path}/0/package/#{conan_package_reference}/0/conan_package.tgz"
+      'conaninfo.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conaninfo.txt",
+      'conanmanifest.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conanmanifest.txt",
+      'conan_package.tgz' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conan_package.tgz"
     }
 
     subject
@@ -512,15 +396,13 @@ RSpec.shared_examples 'rejects invalid upload_url params' do
 end
 
 RSpec.shared_examples 'recipe snapshot endpoint' do
-  subject(:request) { get api(url), headers: headers }
+  subject { get api(url), headers: headers }
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects recipe for invalid project'
   it_behaves_like 'empty recipe for not found package'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 
   context 'with existing package' do
     it 'returns a hash of files with their md5 hashes' do
@@ -540,15 +422,13 @@ RSpec.shared_examples 'recipe snapshot endpoint' do
 end
 
 RSpec.shared_examples 'package snapshot endpoint' do
-  subject(:request) { get api(url), headers: headers }
+  subject { get api(url), headers: headers }
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects recipe for invalid project'
   it_behaves_like 'empty recipe for not found package'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 
   context 'with existing package' do
     it 'returns a hash of md5 values for the files' do
@@ -574,7 +454,6 @@ RSpec.shared_examples 'recipe download_urls endpoint' do
   it_behaves_like 'rejects recipe for invalid project'
   it_behaves_like 'recipe download_urls'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 end
 
 RSpec.shared_examples 'package download_urls endpoint' do
@@ -586,31 +465,27 @@ RSpec.shared_examples 'package download_urls endpoint' do
   it_behaves_like 'rejects recipe for invalid project'
   it_behaves_like 'package download_urls'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 end
 
 RSpec.shared_examples 'recipe upload_urls endpoint' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
 
   let(:params) do
     { 'conanfile.py': 24,
       'conanmanifest.txt': 123 }
   end
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid upload_url params'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 
   it 'returns a set of upload urls for the files requested' do
     subject
 
     expected_response = {
-      'conanfile.py': "#{base_url_with_recipe_path}/0/export/conanfile.py",
-      'conanmanifest.txt': "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+      'conanfile.py': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanfile.py",
+      'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
     }
 
     expect(response.body).to eq(expected_response.to_json)
@@ -627,9 +502,9 @@ RSpec.shared_examples 'recipe upload_urls endpoint' do
       subject
 
       expected_response = {
-        'conan_sources.tgz': "#{base_url_with_recipe_path}/0/export/conan_sources.tgz",
-        'conan_export.tgz': "#{base_url_with_recipe_path}/0/export/conan_export.tgz",
-        'conanmanifest.txt': "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+        'conan_sources.tgz': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conan_sources.tgz",
+        'conan_export.tgz': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conan_export.tgz",
+        'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
       }
 
       expect(response.body).to eq(expected_response.to_json)
@@ -646,7 +521,7 @@ RSpec.shared_examples 'recipe upload_urls endpoint' do
       subject
 
       expected_response = {
-        'conanmanifest.txt': "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+        'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
       }
 
       expect(response.body).to eq(expected_response.to_json)
@@ -656,7 +531,6 @@ end
 
 RSpec.shared_examples 'package upload_urls endpoint' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
 
   let(:params) do
     { 'conaninfo.txt': 24,
@@ -664,18 +538,16 @@ RSpec.shared_examples 'package upload_urls endpoint' do
       'conan_package.tgz': 523 }
   end
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid upload_url params'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 
   it 'returns a set of upload urls for the files requested' do
     expected_response = {
-      'conaninfo.txt': "#{base_url_with_recipe_path}/0/package/123456789/0/conaninfo.txt",
-      'conanmanifest.txt': "#{base_url_with_recipe_path}/0/package/123456789/0/conanmanifest.txt",
-      'conan_package.tgz': "#{base_url_with_recipe_path}/0/package/123456789/0/conan_package.tgz"
+      'conaninfo.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conaninfo.txt",
+      'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conanmanifest.txt",
+      'conan_package.tgz': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conan_package.tgz"
     }
 
     subject
@@ -691,7 +563,7 @@ RSpec.shared_examples 'package upload_urls endpoint' do
 
     it 'returns upload urls only for the valid requested files' do
       expected_response = {
-        'conaninfo.txt': "#{base_url_with_recipe_path}/0/package/123456789/0/conaninfo.txt"
+        'conaninfo.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conaninfo.txt"
       }
 
       subject
@@ -707,7 +579,6 @@ RSpec.shared_examples 'delete package endpoint' do
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'updating personal access token last used'
 
   it 'returns unauthorized for users without valid permission' do
     subject
@@ -718,10 +589,6 @@ RSpec.shared_examples 'delete package endpoint' do
   context 'with delete permissions' do
     before do
       project.add_maintainer(user)
-    end
-
-    it_behaves_like 'enforcing job token policies', :admin_packages do
-      let(:headers) { job_basic_auth_header(target_job) }
     end
 
     it 'triggers an internal event' do
@@ -798,7 +665,6 @@ RSpec.shared_examples 'a private project with packages' do
     project.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE)
   end
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'denies download with no token'
   it_behaves_like 'bumping the package last downloaded at field'
 
@@ -809,18 +675,12 @@ RSpec.shared_examples 'a private project with packages' do
     expect(response.media_type).to eq('application/octet-stream')
   end
 
-  context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-    before do
-      stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-    end
+  it 'denies download when not enough permissions' do
+    project.add_guest(user)
 
-    it 'denies download when not enough permissions' do
-      project.add_guest(user)
+    subject
 
-      subject
-
-      expect(response).to have_gitlab_http_status(:forbidden)
-    end
+    expect(response).to have_gitlab_http_status(:forbidden)
   end
 end
 
@@ -838,7 +698,6 @@ RSpec.shared_examples 'recipe file download endpoint' do
   it_behaves_like 'an internal project with packages'
   it_behaves_like 'a private project with packages'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
 end
 
 RSpec.shared_examples 'package file download endpoint' do
@@ -847,7 +706,6 @@ RSpec.shared_examples 'package file download endpoint' do
   it_behaves_like 'an internal project with packages'
   it_behaves_like 'a private project with packages'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
 
   context 'tracking the conan_package.tgz download' do
     let(:package_file) { package.package_files.find_by(file_name: ::Packages::Conan::FileMetadatum::PACKAGE_BINARY) }
@@ -868,15 +726,12 @@ RSpec.shared_examples 'project not found by project id' do
   it_behaves_like 'not found request'
 end
 
-RSpec.shared_examples 'workhorse authorize endpoint' do |with_checksum_deploy_header: true|
-  it_behaves_like 'enforcing admin_packages job token policy'
+RSpec.shared_examples 'workhorse authorize endpoint' do
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid file_name', 'conanfile.py.git%2fgit-upload-pack'
   it_behaves_like 'workhorse authorization'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'handling checksum deploy header' if with_checksum_deploy_header
-  it_behaves_like 'updating personal access token last used'
 end
 
 RSpec.shared_examples 'protected package main example' do
@@ -929,16 +784,33 @@ RSpec.shared_examples 'protected package main example' do
     with_them do
       it_behaves_like params[:shared_examples_name]
     end
+
+    context 'when feature flag :packages_protected_packages_conan is disabled' do
+      before do
+        stub_feature_flags(packages_protected_packages_conan: false)
+      end
+
+      where(:package_name_pattern, :minimum_access_level_for_push, :personal_access_token, :shared_examples_name) do
+        ref(:conan_package_name)          | :maintainer | ref(:pat_project_developer) | 'uploads a package file'
+        ref(:conan_package_name)          | :admin      | ref(:pat_project_owner)     | 'uploads a package file'
+        ref(:conan_package_name_no_match) | :maintainer | ref(:pat_project_developer) | 'uploads a package file'
+        ref(:conan_package_name_no_match) | :admin      | ref(:pat_project_owner)     | 'uploads a package file'
+      end
+
+      with_them do
+        it_behaves_like params[:shared_examples_name]
+      end
+    end
   end
 end
 
-RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: false|
+RSpec.shared_examples 'workhorse recipe file upload endpoint' do
   let(:file_name) { 'conanfile.py' }
   let(:params) { { file: temp_file(file_name) } }
 
-  subject(:request) do
+  subject do
     workhorse_finalize(
-      api(url),
+      url,
       method: :put,
       file_key: :file,
       params: params,
@@ -947,7 +819,6 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: fals
     )
   end
 
-  it_behaves_like 'enforcing admin_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid file_name', 'conanfile.py.git%2fgit-upload-pack'
@@ -956,34 +827,15 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: fals
   it_behaves_like 'handling empty values for username and channel'
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
-  it_behaves_like 'updating personal access token last used'
-
-  if revision
-    it { expect { request }.to change { Packages::Conan::RecipeRevision.count }.by(1) }
-
-    context 'when the file already exists' do
-      let(:recipe_revision) { package.conan_recipe_revisions.first.revision }
-      let(:recipe_path_name) { package.name }
-
-      it 'does not upload the file again' do
-        expect { request }.not_to change { Packages::PackageFile.count }
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response).to eq({
-          'message' => '400 Bad request - Validation failed: ' \
-            'File name already exists for the given recipe revision, package reference, and package revision'
-        })
-      end
-    end
-  end
 end
 
-RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: false|
+RSpec.shared_examples 'workhorse package file upload endpoint' do
   let(:file_name) { 'conaninfo.txt' }
   let(:params) { { file: temp_file(file_name) } }
 
-  subject(:request) do
+  subject do
     workhorse_finalize(
-      api(url),
+      url,
       method: :put,
       file_key: :file,
       params: params,
@@ -992,7 +844,6 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: fal
     )
   end
 
-  it_behaves_like 'enforcing admin_packages job token policy'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid file_name', 'conaninfo.txttest'
   it_behaves_like 'uploads a package file'
@@ -1000,33 +851,6 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: fal
   it_behaves_like 'handling empty values for username and channel'
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
-  it_behaves_like 'updating personal access token last used'
-
-  if revision
-    it 'creates a recipe and package revision' do
-      expect { request }
-        .to change { Packages::Conan::RecipeRevision.count }.by(1)
-        .and change { Packages::Conan::PackageRevision.count }.by(1)
-    end
-
-    context 'when the file already exists' do
-      let(:recipe_revision) { package.conan_recipe_revisions.first.revision }
-      let(:package_revision) { package.conan_package_revisions.first.revision }
-      let(:conan_package_reference) { package.conan_package_references.first.reference }
-      let(:recipe_path_name) { package.name }
-
-      it 'does not upload the file again' do
-        expect { request }.not_to change { Packages::PackageFile.count }
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response).to eq({
-          'message' => '400 Bad request - Validation failed: ' \
-            'File name already exists for the given recipe revision, package reference, and package revision'
-        })
-      end
-    end
-  end
-
-  it { expect { request }.to change { Packages::Conan::PackageReference.count }.by(1) }
 
   context 'tracking the conan_package.tgz upload' do
     let(:file_name) { ::Packages::Conan::FileMetadatum::PACKAGE_BINARY }
@@ -1090,35 +914,25 @@ RSpec.shared_examples 'uploads a package file' do
     context 'when params from workhorse are correct' do
       it 'creates package and stores package file' do
         expect { subject }
-          .to change { ::Packages::Conan::Package.for_projects(project).count }.by(1)
+          .to change { project.packages.count }.by(1)
           .and change { Packages::PackageFile.count }.by(1)
 
         expect(response).to have_gitlab_http_status(:ok)
 
-        package_file = ::Packages::Conan::Package.for_projects(project).last.package_files.reload.last
+        package_file = project.packages.last.package_files.reload.last
         expect(package_file.file_name).to eq(params[:file].original_filename)
-        expect(package_file.conan_file_metadatum.recipe_revision_value).to eq(recipe_revision)
-        expect(package_file.conan_file_metadatum.package_reference_value).to eq(
-          package_file.conan_file_metadatum.package_file? ? conan_package_reference : nil
-        )
-        expect(package_file.conan_file_metadatum.package_revision_value).to eq(
-          package_file.conan_file_metadatum.package_file? ? package_revision : nil
-        )
       end
 
       context 'with existing package' do
-        let!(:existing_package) do
-          create(:conan_package, name: recipe_path_name, version: recipe_path_version, project: project)
-        end
+        let!(:existing_package) { create(:conan_package, name: recipe_path_name, version: recipe_path_version, project: project) }
 
         before do
-          existing_package.conan_metadatum.update!(package_username: recipe_path_username,
-            package_channel: recipe_path_channel)
+          existing_package.conan_metadatum.update!(package_username: recipe_path_username, package_channel: recipe_path_channel)
         end
 
         it 'does not create a new package' do
           expect { subject }
-            .to not_change { ::Packages::Conan::Package.for_projects(project).count }
+            .to not_change { project.packages.count }
             .and not_change { Packages::Conan::Metadatum.count }
             .and change { Packages::PackageFile.count }.by(1)
         end
@@ -1128,7 +942,7 @@ RSpec.shared_examples 'uploads a package file' do
             existing_package.pending_destruction!
 
             expect { subject }
-              .to change { ::Packages::Conan::Package.for_projects(project).count }.by(1)
+              .to change { project.packages.count }.by(1)
               .and change { Packages::Conan::Metadatum.count }.by(1)
               .and change { Packages::PackageFile.count }.by(1)
           end
@@ -1144,7 +958,7 @@ RSpec.shared_examples 'uploads a package file' do
       end
 
       let(:tmp_object) do
-        fog_connection.directories.new(key: 'packages').files.create( # rubocop:disable Rails/SaveBang -- Method #create! is undefined for class Fog::AWS::Storage::Files
+        fog_connection.directories.new(key: 'packages').files.create( # rubocop:disable Rails/SaveBang
           key: "tmp/uploads/#{file_name}",
           body: 'content'
         )
@@ -1179,12 +993,12 @@ RSpec.shared_examples 'uploads a package file' do
 
         it 'creates package and stores package file' do
           expect { subject }
-            .to change { ::Packages::Conan::Package.for_projects(project).count }.by(1)
+            .to change { project.packages.count }.by(1)
             .and change { Packages::PackageFile.count }.by(1)
 
           expect(response).to have_gitlab_http_status(:ok)
 
-          package_file = ::Packages::Conan::Package.for_projects(project).last.package_files.reload.last
+          package_file = project.packages.last.package_files.reload.last
           expect(package_file.file_name).to eq(params[:file].original_filename)
           expect(package_file.file.read).to eq('content')
         end
@@ -1265,152 +1079,5 @@ end
 RSpec.shared_examples 'conan FIPS mode' do
   context 'when FIPS mode is enabled', :fips_mode do
     it_behaves_like 'returning response status', :not_found
-  end
-end
-
-RSpec.shared_examples 'enforcing admin_packages job token policy' do
-  it_behaves_like 'enforcing job token policies', :admin_packages do
-    let(:headers_with_token) { job_basic_auth_header(target_job).merge(workhorse_headers) }
-  end
-end
-
-RSpec.shared_examples 'accept get request on private project with access to package registry for everyone' do
-  subject { get api(url) }
-
-  before do
-    project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-  end
-
-  it_behaves_like 'returning response status', :ok
-end
-
-RSpec.shared_examples 'package not found' do
-  context 'when package does not exist' do
-    let(:recipe_path) { "missing/0.1.0/#{project.full_path.tr('/', '+')}/stable" }
-
-    it 'returns 404 not found' do
-      subject
-
-      expect(response).to have_gitlab_http_status(:not_found)
-      expect(json_response['message']).to eq('404 Package Not Found')
-    end
-  end
-end
-
-RSpec.shared_examples 'packages feature check' do
-  before do
-    stub_packages_setting(enabled: false)
-  end
-
-  it_behaves_like 'returning response status', :not_found
-end
-
-RSpec.shared_examples 'GET package references metadata endpoint' do |with_recipe_revision: false|
-  subject(:request) { get api(url), headers: headers }
-
-  let_it_be(:reference1) { package.conan_package_references.first }
-
-  let_it_be(:reference2) do
-    create(:conan_package_reference, package: package, info: { 'settings' => { 'os' => 'Linux' } })
-  end
-
-  it_behaves_like 'conan FIPS mode'
-  it_behaves_like 'packages feature check'
-  it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
-  it_behaves_like 'enforcing read_packages job token policy'
-
-  context 'When the project is public' do
-    before do
-      project.update_column(:visibility_level, Gitlab::VisibilityLevel::PUBLIC)
-    end
-
-    it_behaves_like 'allows download with no token'
-  end
-
-  context 'When the project is internal' do
-    before do
-      project.team.truncate
-      project.update_column(:visibility_level, Gitlab::VisibilityLevel::INTERNAL)
-    end
-
-    it_behaves_like 'denies download with no token'
-  end
-
-  context 'When the project is private' do
-    before do
-      project.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE)
-    end
-
-    it 'returns success with package references metadata', :aggregate_failures do
-      subject
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response).to include(
-        reference1.reference => reference1.info,
-        reference2.reference => reference2.info
-      )
-    end
-
-    it_behaves_like 'denies download with no token'
-
-    context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-      before do
-        stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-      end
-
-      it 'denies download when not enough permissions' do
-        project.add_guest(user)
-
-        subject
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-  end
-
-  if with_recipe_revision
-    context 'when recipe revision does not exist' do
-      let(:recipe_revision) { OpenSSL::Digest.hexdigest('MD5', 'nonexistent-revision') }
-
-      it_behaves_like 'returning response status with message', status: :not_found,
-        message: '404 Revision Not Found'
-    end
-
-    context 'with different recipe revisions' do
-      let_it_be(:recipe_revision2) { create(:conan_recipe_revision, package: package) }
-      let_it_be(:reference2) do
-        create(:conan_package_reference, package: package, info: { 'settings' => { 'os' => 'Linux' } },
-          recipe_revision: recipe_revision2)
-      end
-
-      it 'returns only the package references for the requested recipe revision' do
-        request
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include(
-          reference1.reference => reference1.info
-        )
-      end
-    end
-  end
-end
-
-RSpec.shared_examples 'handling checksum deploy header' do
-  context 'when X-Checksum-Deploy header is "true"' do
-    before do
-      headers_with_token['X-Checksum-Deploy'] = 'true'
-    end
-
-    it_behaves_like 'returning response status', :not_found
-  end
-
-  context 'when X-Checksum-Deploy header is not "true"' do
-    before do
-      headers_with_token['X-Checksum-Deploy'] = 0
-    end
-
-    it_behaves_like 'returning response status', :ok
   end
 end

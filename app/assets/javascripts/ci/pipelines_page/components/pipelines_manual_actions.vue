@@ -29,12 +29,8 @@ export default {
     GlLoadingIcon,
   },
   mixins: [Tracking.mixin()],
-  inject: ['manualActionsLimit'],
+  inject: ['fullPath', 'manualActionsLimit'],
   props: {
-    fullPath: {
-      type: String,
-      required: true,
-    },
     iid: {
       type: Number,
       required: true,
@@ -155,8 +151,8 @@ export default {
     <gl-disclosure-dropdown-item v-if="isActionsLoading">
       <template #list-item>
         <div class="gl-flex">
-          <gl-loading-icon class="!gl-mr-3" />
-          <span>{{ __('Loading…') }}</span>
+          <gl-loading-icon class="mr-2" />
+          <span>{{ __('Loading...') }}</span>
         </div>
       </template>
     </gl-disclosure-dropdown-item>

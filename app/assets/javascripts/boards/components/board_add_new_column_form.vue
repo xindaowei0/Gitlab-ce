@@ -9,7 +9,7 @@ export default {
     newList: __('New list'),
     scope: __('Scope'),
     scopeDescription: __('Issues must match this scope to appear in this list.'),
-    valueRequiredFieldFeedback: __('Value field is required.'),
+    requiredFieldFeedback: __('This field is required.'),
   },
   components: {
     GlButton,
@@ -26,6 +26,11 @@ export default {
       required: true,
     },
   },
+  data() {
+    return {
+      searchValue: '',
+    };
+  },
   methods: {
     onSubmit() {
       this.$emit('add-list');
@@ -39,9 +44,7 @@ export default {
     class="board-add-new-list board gl-inline-block gl-h-full gl-shrink-0 gl-whitespace-normal gl-rounded-base gl-pl-2 gl-align-top"
     data-testid="board-add-new-column"
   >
-    <div
-      class="gl-relative gl-flex gl-h-full gl-flex-col gl-rounded-base gl-bg-strong dark:gl-bg-subtle"
-    >
+    <div class="gl-relative gl-flex gl-h-full gl-flex-col gl-rounded-base gl-bg-gray-50">
       <h3 class="gl-m-0 gl-px-5 gl-py-5 gl-text-size-h2" data-testid="board-add-column-form-title">
         {{ $options.i18n.newList }}
       </h3>
@@ -57,12 +60,10 @@ export default {
         <slot name="select-list-type"></slot>
 
         <gl-form-group
-          data-testid="boardValueDropdown"
           class="lg-mb-3 gl-max-w-full gl-px-5"
           :label="searchLabel"
-          label-for="board-value-dropdown"
           :state="selectedIdValid"
-          :invalid-feedback="$options.i18n.valueRequiredFieldFeedback"
+          :invalid-feedback="$options.i18n.requiredFieldFeedback"
         >
           <slot name="dropdown"></slot>
         </gl-form-group>

@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Migration Style Guide
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Migration Style Guide
 
 When writing migrations for GitLab, you have to take into account that
 these are run by hundreds of thousands of organizations of all sizes, some with
@@ -42,7 +43,7 @@ work it needs to perform and how long it takes to complete:
    This means that they should be relatively fast, no more than a few minutes, so as not to unnecessarily delay a deployment.
 
    One exception is a migration that takes longer but is absolutely critical for the application to operate correctly.
-   For example, you might have indices that enforce unique tuples, or that are needed for query performance in critical parts of the application. In cases where the migration would be unacceptably slow, however, a better option might be to guard the feature with a [feature flag](feature_flags/_index.md)
+   For example, you might have indices that enforce unique tuples, or that are needed for query performance in critical parts of the application. In cases where the migration would be unacceptably slow, however, a better option might be to guard the feature with a [feature flag](feature_flags/index.md)
    and perform a post-deployment migration instead. The feature can then be turned on after the migration finishes.
 
    Migrations used to add new models are also part of these regular schema migrations. The only differences are the Rails command used to generate the migrations and the additional generated files, one for the model and one for the model's spec.
@@ -63,11 +64,8 @@ work it needs to perform and how long it takes to complete:
      - Creating a new table, example: `create_table`.
      - Adding a new column to an existing table, example: `add_column`.
 
-    {{< alert type="note" >}}
-
+    NOTE:
     Post-deployment migration is often abbreviated as PDM.
-
-    {{< /alert >}}
 
 1. [**Batched background migrations.**](database/batched_background_migrations.md) These aren't regular Rails migrations, but application code that is
    executed via Sidekiq jobs, although a post-deployment migration is used to schedule them. Use them only for data migrations that
@@ -101,27 +99,18 @@ In general, all migrations for a single deploy shouldn't take longer than
 1 hour for GitLab.com. The following guidelines are not hard rules, they were
 estimated to keep migration duration to a minimum.
 
-{{< alert type="note" >}}
-
+NOTE:
 Keep in mind that all durations should be measured against GitLab.com.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 The result of a [database migration pipeline](database/database_migration_pipeline.md)
 includes the timing information for migrations.
-{{< /alert >}}
 
-| Migration Type             | Recommended Duration | Notes |
-|----------------------------|----------------------|-------|
-| Regular migrations         | `<= 3 minutes`       | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
-| Post-deployment migrations | `<= 10 minutes`      | A valid exception are schema changes, since they must not happen in background migrations. |
-| Background migrations      | `> 10 minutes`       | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
-
-## Large Tables Limitations
-
-For tables exceeding size thresholds, read our [large tables limitations](database/large_tables_limitations.md) before adding new columns or indexes.
+| Migration Type | Recommended Duration | Notes |
+|----|----|---|
+| Regular migrations | `<= 3 minutes` | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
+| Post-deployment migrations | `<= 10 minutes` | A valid exception are schema changes, since they must not happen in background migrations. |
+| Background migrations | `> 10 minutes` | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
 
 ## Decide which database to target
 
@@ -160,18 +149,15 @@ This will generate:
 Changes to the schema should be committed to `db/structure.sql`. This
 file is automatically generated by Rails when you run
 `bundle exec rails db:migrate`, so you typically should not
-edit this file by hand. If your migration adds a column to a
-table, that column is appended to that table's schema by the migration. Do not reorder
-columns manually for existing tables as this causes conflicts for
+edit this file by hand. If your migration is adding a column to a
+table, that column is added at the bottom. Do not reorder
+columns manually for existing tables as this causes confusion to
 other people using `db/structure.sql` generated by Rails.
 
-{{< alert type="note" >}}
-
+NOTE:
 [Creating an index asynchronously requires two merge requests.](database/adding_database_indexes.md#add-a-migration-to-create-the-index-synchronously)
 When done, commit the schema change in the merge request
 that adds the index with `add_concurrent_index`.
-
-{{< /alert >}}
 
 When your local database in your GDK is diverging from the schema from
 `main` it might be hard to cleanly commit the schema changes to
@@ -199,7 +185,7 @@ part of the migration file.
 git rebase master
 
 # Rollback changes
-VERSION=<migration ID> bundle exec rails db:migrate:down:main
+VERSION=<migration ID> bundle exec rails db:rollback:main
 
 # Checkout db/structure.sql from master
 git checkout origin/master db/structure.sql
@@ -250,7 +236,7 @@ Your migration **must be** reversible. This is very important, as it should
 be possible to downgrade in case of a vulnerability or bugs.
 
 **Note**: On GitLab production environments, if a problem occurs, a roll-forward strategy is used instead of rolling back migrations using `db:rollback`.
-On GitLab Self-Managed, we advise users to restore the backup which was created before the upgrade process started.
+On self-managed instances we advise users to restore the backup which was created before the upgrade process started.
 The `down` method is used primarily in the development environment, for example, when a developer wants to ensure
 their local copy of `structure.sql` file and database are in a consistent state when switching between commits or branches.
 
@@ -294,13 +280,10 @@ rails schema statement: [`add_index`](https://api.rubyonrails.org/classes/Active
 This operation is a blocking operation, but it doesn't cause problems because the table is not yet used,
 and therefore it does not have any records yet.
 
-{{< alert type="note" >}}
-
+NOTE:
 Subtransactions are [disallowed](https://about.gitlab.com/blog/2021/09/29/why-we-spent-the-last-month-eliminating-postgresql-subtransactions/) in general.
 Use multiple, separate transactions
 if needed as described in [Heavy operations in a single transaction](#heavy-operations-in-a-single-transaction).
-
-{{< /alert >}}
 
 ### Heavy operations in a single transaction
 
@@ -330,12 +313,9 @@ depending on [how long a migration takes](#how-long-a-migration-should-take)
     they automatically turn off the statement timeout as needed.
     In rare cases, you might need to set the timeout limit yourself by [using `disable_statement_timeout`](#temporarily-turn-off-the-statement-timeout-limit).
 
-{{< alert type="note" >}}
-
+NOTE:
 To run migrations, we directly connect to the primary database, bypassing PgBouncer
 to control settings like `statement_timeout` and `lock_wait_timeout`.
-
-{{< /alert >}}
 
 #### Temporarily turn off the statement timeout limit
 
@@ -370,20 +350,15 @@ You should always read `disable_ddl_transaction!` as meaning:
 
 "Do not execute this migration in a single PostgreSQL transaction. I'll open PostgreSQL transaction(s) only _when_ and _if_ I need them."
 
-{{< alert type="note" >}}
-
+NOTE:
 Even if you don't use an explicit PostgreSQL transaction `.transaction` (or `BEGIN; COMMIT;`),
 every SQL statement is still executed as a transaction.
-See [the PostgreSQL documentation on transactions](https://www.postgresql.org/docs/16/tutorial-transactions.html).
+See [the PostgreSQL documentation on transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 In GitLab, we've sometimes referred to
 the migrations that used `disable_ddl_transaction!` as non-transactional migrations.
 It just meant the migrations were not executed as _single_ transactions.
-{{< /alert >}}
 
 When should you use `disable_ddl_transaction!`? In most cases,
 the existing RuboCop rules or migration helpers can detect if you should be
@@ -417,7 +392,7 @@ because they require a precise control on when and how to open transactions.
 
 - A foreign key _can_ be added inside a transaction, unlike `CREATE INDEX CONCURRENTLY`.
   However, PostgreSQL does not provide an option similar to `CREATE INDEX CONCURRENTLY`.
-  The helper [`add_concurrent_foreign_key`](database/foreign_keys.md#adding-the-fk-constraint-not-valid)
+  The helper [`add_concurrent_foreign_key`](database/foreign_keys.md#adding-foreign-keys-in-migrations)
   instead opens its own transactions to lock the source and target table
   in a manner that minimizes locking while adding and validating the foreign key.
 - As advised earlier, skip `disable_ddl_transaction!` if you are unsure
@@ -444,7 +419,7 @@ Custom index and constraint names should follow the [constraint naming conventio
 
 ### Truncate long index names
 
-PostgreSQL [limits the length of identifiers](https://www.postgresql.org/docs/16/limits.html),
+PostgreSQL [limits the length of identifiers](https://www.postgresql.org/docs/current/limits.html),
 like column or index names. Column names are not usually a problem, but index names tend
 to be longer. Some methods for shortening a name that's too long:
 
@@ -462,7 +437,7 @@ are run. It's important to maintain a rough correlation between:
 1. When a migration is added to the GitLab codebase.
 1. The timestamp of the migration itself.
 
-A new migration's timestamp should never be before the previous [required upgrade stop](database/required_stops.md).
+A new migration's timestamp should *never* be before the previous [required upgrade stop](database/required_stops.md).
 Migrations are occasionally squashed, and if a migration is added whose timestamp
 falls before the previous required stop, a problem like what happened in
 [issue 408304](https://gitlab.com/gitlab-org/gitlab/-/issues/408304) can occur.
@@ -486,25 +461,6 @@ To update a migration timestamp:
 
 1. Delete the migration file.
 1. Recreate the migration following the [migration style guide](#choose-an-appropriate-migration-type).
-
-Alternatively, you can use this script to refresh all migration timestamps:
-
-```shell
-scripts/refresh-migrations-timestamps
-```
-
-This script:
-
-1. Updates all migration timestamps to be current
-1. Maintains the relative order of the migrations
-1. Updates both the filename and the timestamp within the migration class
-1. Handles both regular and post-deployment migrations
-
-{{< alert type="note" >}}
-
-Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
-
-{{< /alert >}}
 
 ## Migration helpers and versioning
 
@@ -551,7 +507,7 @@ is concurrently accessed and modified by other processes, acquiring the lock may
 a while. The lock request is waiting in a queue and it may also block other queries
 on the `users` table once it has been enqueued.
 
-More information about PostgreSQL locks: [Explicit Locking](https://www.postgresql.org/docs/16/explicit-locking.html)
+More information about PostgreSQL locks: [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 
 For stability reasons, GitLab.com has a short `statement_timeout`
 set. When the migration is invoked, any database query has
@@ -567,8 +523,10 @@ offers a method to retry the operations with different `lock_timeout` settings
 and wait time between the attempts. Multiple shorter attempts to acquire the necessary
 lock allow the database to process other statements.
 
-When working with `non_transactional` migrations, the `with_lock_retries` method enables explicit control over lock
-acquisition retries and timeout configuration for code blocks executed within the migration.
+Lock retries are controlled by two different helpers:
+
+1. `enable_lock_retries!`: enabled by default for all `transactional` migrations.
+1. `with_lock_retries`: enabled manually for a block within `non-transactional` migrations.
 
 ### Transactional migrations
 
@@ -616,7 +574,7 @@ end
 
 #### Creating a new table when we have two foreign keys
 
-Only one foreign key should be created per transaction. This is because [the addition of a foreign key constraint requires a `SHARE ROW EXCLUSIVE` lock on the referenced table](https://www.postgresql.org/docs/16/sql-createtable.html#:~:text=The%20addition%20of%20a%20foreign%20key%20constraint%20requires%20a%20SHARE%20ROW%20EXCLUSIVE%20lock%20on%20the%20referenced%20table), and locking multiple tables in the same transaction should be avoided.
+Only one foreign key should be created per transaction. This is because [the addition of a foreign key constraint requires a `SHARE ROW EXCLUSIVE` lock on the referenced table](https://www.postgresql.org/docs/12/sql-createtable.html#:~:text=The%20addition%20of%20a%20foreign%20key%20constraint%20requires%20a%20SHARE%20ROW%20EXCLUSIVE%20lock%20on%20the%20referenced%20table), and locking multiple tables in the same transaction should be avoided.
 
 For this, we need three migrations:
 
@@ -788,7 +746,7 @@ as Transaction 1 is still executing and holding the `RowExclusiveLock`
 on `my_notes`.
 
 A more pernicious effect is blocking the transactions that would
-usually not conflict with Transaction 1 because Transaction 2
+normally not conflict with Transaction 1 because Transaction 2
 is queueing to acquire `AccessExclusiveLock`.
 In a normal situation, if another transaction attempted to read from and write
 to the same table `my_notes` at the same time as Transaction 1,
@@ -862,17 +820,46 @@ combining it with other operations that don't require `disable_ddl_transaction!`
 
 Before adding an index, consider if one is necessary. The [Adding Database indexes](database/adding_database_indexes.md) guide contains more details to help you decide if an index is necessary and provides best practices for adding indexes.
 
-## Unique indexes
-
-For more information about unique index requirements in a Cells architecture,
-see [Unique constraints in Cells](cells/_index.md#unique-constraints).
-
 ## Testing for existence of indexes
 
 If a migration requires conditional logic based on the absence or presence of an index, you must test for existence of that index using its name. This helps avoids problems with how Rails compares index definitions, which can lead to unexpected results.
 
 For more details, review the [Adding Database Indexes](database/adding_database_indexes.md#testing-for-existence-of-indexes)
 guide.
+
+## Adding foreign-key constraints
+
+When adding a foreign-key constraint to either an existing or a new column also
+remember to add an index on the column.
+
+This is **required** for all foreign-keys, for example, to support efficient cascading
+deleting: when a lot of rows in a table get deleted, the referenced records need
+to be deleted too. The database has to look for corresponding records in the
+referenced table. Without an index, this results in a sequential scan on the
+table, which can take a long time.
+
+Here's an example where we add a new column with a foreign key
+constraint. Note it includes `index: true` to create an index for it.
+
+```ruby
+class Migration < Gitlab::Database::Migration[2.1]
+
+  def change
+    add_reference :model, :other_model, index: true, foreign_key: { on_delete: :cascade }
+  end
+end
+```
+
+When adding a foreign-key constraint to an existing column in a non-empty table,
+we have to employ `add_concurrent_foreign_key` and `add_concurrent_index`
+instead of `add_reference`.
+
+If you have a new or empty table that doesn't reference a
+[high-traffic table](#high-traffic-tables),
+we recommend that you use `add_reference` in a single-transaction migration. You can
+combine it with other operations that don't require `disable_ddl_transaction!`.
+
+You can read more about adding [foreign key constraints to an existing column](database/add_foreign_key_to_existing_column.md).
 
 ## `NOT NULL` constraints
 
@@ -929,12 +916,9 @@ In this particular case, the default value exists and we're just changing the me
 `request_access_enabled` column, which does not imply a rewrite of all the existing records
 in the `namespaces` table. Only when creating a new column with a default, all the records are going be rewritten.
 
-{{< alert type="note" >}}
-
+NOTE:
 A faster [ALTER TABLE ADD COLUMN with a non-null default](https://www.depesz.com/2018/04/04/waiting-for-postgresql-11-fast-alter-table-add-column-with-a-non-null-default/)
 was introduced on PostgreSQL 11.0, removing the need of rewriting the table when a new column with a default value is added.
-
-{{< /alert >}}
 
 For the reasons mentioned above, it's safe to use `change_column_default` in a single-transaction migration
 without requiring `disable_ddl_transaction!`.
@@ -1001,12 +985,9 @@ end
 
 ## Dropping a database table
 
-{{< alert type="note" >}}
-
+NOTE:
 After a table has been dropped, it should be added to the database dictionary, following the
 steps in the [database dictionary guide](database/database_dictionary.md#dropping-tables).
-
-{{< /alert >}}
 
 Dropping a database table is uncommon, and the `drop_table` method
 provided by Rails is generally considered safe. Before dropping the table,
@@ -1096,11 +1077,7 @@ end
 
 ## Dropping a sequence
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88387) in GitLab 15.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88387) in GitLab 15.1.
 
 Dropping a sequence is uncommon, but you can use the `drop_sequence` method provided by the database team.
 
@@ -1132,20 +1109,13 @@ class DropSequenceTest < Gitlab::Database::Migration[2.1]
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `add_sequence` should be avoided for columns with foreign keys.
 Adding sequence to these columns is **only allowed** in the down method (restore previous schema state).
 
-{{< /alert >}}
-
 ## Truncate a table
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117373) in GitLab 15.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117373) in GitLab 15.11.
 
 Truncating a table is uncommon, but you can use the `truncate_tables!` method provided by the database team.
 
@@ -1159,11 +1129,7 @@ Under the hood, it works like this:
 
 ## Swapping primary key
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98645) in GitLab 15.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98645) in GitLab 15.5.
 
 Swapping the primary key is required to partition a table as the **partition key must be included in the primary key**.
 
@@ -1196,19 +1162,16 @@ class SwapPrimaryKey < Gitlab::Database::Migration[2.1]
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Make sure to introduce the new index beforehand in a separate migration in order
 to swap the primary key.
-
-{{< /alert >}}
 
 ## Integer column type
 
 By default, an integer column can hold up to a 4-byte (32-bit) number. That is
 a max value of 2,147,483,647. Be aware of this when creating a column that
 holds file sizes in byte units. If you are tracking file size in bytes, this
-restricts the maximum file size to just over 2 GB.
+restricts the maximum file size to just over 2GB.
 
 To allow an integer column to hold up to an 8-byte (64-bit) number, explicitly
 set the limit to 8-bytes. This allows the column to hold a value up to
@@ -1280,17 +1243,15 @@ By default hash keys will be strings. Optionally you can add a custom data type 
 
 ```ruby
 class BuildMetadata
-  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent access or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
+  attribute :config_options, :ind_jsonb # for indifferent accesss or :sym_jsonb if you need symbols only as keys.
 end
 ```
 
-When using a `JSONB` column, use the [JsonSchemaValidator](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schema_validator.rb) to keep control of the data being inserted over time. You must also specify a `size_limit` to prevent performance issues from large JSONB data, with **64 KB** as the recommended maximum.
-
-The `JsonbSizeLimit` cop enforces this requirement for new validations, as unbounded JSONB growth can cause memory pressure and slow query performance across millions of database records. For larger datasets, use object storage and store references in the database instead.
+When using a `JSONB` column, use the [JsonSchemaValidator](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schema_validator.rb) to keep control of the data being inserted over time.
 
 ```ruby
 class BuildMetadata
-  validates :config_options, json_schema: { filename: 'build_metadata_config_option', size_limit: 64.kilobytes }
+  validates :config_options, json_schema: { filename: 'build_metadata_config_option' }
 end
 ```
 
@@ -1338,54 +1299,32 @@ You can now use `restricted_visibility_levels` as an ActiveRecord attribute:
 
 ## Encrypted attributes
 
-Do not store `encrypts` attributes as `:text` in the database; use
-`:jsonb` instead. This uses the `JSONB` type in PostgreSQL and makes storage more
+Do not store `attr_encrypted` attributes as `:text` in the database; use
+`:binary` instead. This uses the `bytea` type in PostgreSQL and makes storage more
 efficient:
 
 ```ruby
 class AddSecretToSomething < Gitlab::Database::Migration[2.1]
   def change
-    add_column :something, :secret, :jsonb, null: true
+    add_column :something, :encrypted_secret, :binary
+    add_column :something, :encrypted_secret_iv, :binary
   end
 end
 ```
 
-When storing encrypted attributes in a JSONB column, it's good to add a length validation that
-[follows the Active Record Encryption recommendations](https://guides.rubyonrails.org/active_record_encryption.html#important-about-storage-and-column-size).
-For most encrypted attributes, a 510 max length should be enough.
+When storing encrypted attributes in a binary column, we need to provide the
+`encode: false` and `encode_iv: false` options to `attr_encrypted`:
 
 ```ruby
 class Something < ApplicationRecord
-  encrypts :secret
-  validates :secret, length: { maximum: 510 }
+  attr_encrypted :secret,
+    mode: :per_attribute_iv,
+    key: Settings.attr_encrypted_db_key_base_32,
+    algorithm: 'aes-256-gcm',
+    encode: false,
+    encode_iv: false
 end
 ```
-
-## Enhanced validation with type safety
-
-For additional data integrity, validate both the format and type of the plain value before encryption:
-
-```ruby
-class Something < ApplicationRecord
-  encrypts :secret
-
-  validates :secret,
-            length: { maximum: 510 },
-            format: { with: /\A[a-zA-Z]+\z/, allow_nil: true }
-
-  validate :ensure_string_type
-
-  private
-
-  def ensure_string_type
-    unless secret.is_a?(String) || secret.nil?
-      errors.add(:secret, "must be a string")
-    end
-  end
-end
-```
-
-This approach validates the plain value (not the underlying JSONB value) using Rails' format validator and ensures type safety by asserting that the attribute is a `String` or `nil`.
 
 ## Testing
 
@@ -1447,13 +1386,15 @@ Be aware of the limitations [when using models in migrations](#using-application
 
 In most circumstances, prefer migrating data in **batches** when modifying data in the database.
 
-Use the helper [`each_batch_range`](https://gitlab.com/gitlab-org/gitlab/blob/d430ac7e5b994a4328d648302f85e8d47ed41e11/lib/gitlab/database/migration_helpers.rb#L52-52) which facilitates the process of iterating over a collection in a performant way. The default size of the batch is defined in the `BATCH_SIZE` constant.
+We introduced a new helper [`each_batch_range`](https://gitlab.com/gitlab-org/gitlab/-/blob/cd3e0a5cddcb464cb9b8c6e3275839cf57dfa6e2/lib/gitlab/database/dynamic_model_helpers.rb#L28-32) which facilitates the process of iterating over a collection in a performant way. The default size of the batch is defined in the `BATCH_SIZE` constant.
 
 See the following example to get an idea.
 
-**Purging data in batch**:
+**Purging data in batch:**
 
 ```ruby
+include ::Gitlab::Database::DynamicModelHelpers
+
 disable_ddl_transaction!
 
 def up
@@ -1474,7 +1415,7 @@ end
 - The second argument calls a lambda which fetches the relevant dataset selected (the default is set to `.all`): `scope: ->(table) { table.ref_protected }`.
 - The third argument is the batch size (the default is set in the `BATCH_SIZE` constant): `of: BATCH_SIZE`.
 
-Here is an [example MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171528) illustrating how to use the helper.
+Here is an [example MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/62195) illustrating how to use our new helper.
 
 ## Using application code in migrations (discouraged)
 
@@ -1569,7 +1510,7 @@ D, [2020-07-06T00:37:12.653648 #130101] DEBUG -- :   ↳ config/initializers/con
 
 Here's a list of current [high-traffic tables](https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/rubocop-migrations.yml).
 
-Determining what tables are high-traffic can be difficult. GitLab Self-Managed instances might use
+Determining what tables are high-traffic can be difficult. Self-managed instances might use
 different features of GitLab with different usage patterns, thus making assumptions based
 on GitLab.com not enough.
 
@@ -1584,7 +1525,7 @@ Any table which has some high read operation compared to current [high-traffic t
 
 As a general rule, we discourage adding columns to high-traffic tables that are purely for
 analytics or reporting of GitLab.com. This can have negative performance impacts for all
-GitLab Self-Managed instances without providing direct feature value to them.
+self-managed instances without providing direct feature value to them.
 
 ## Milestone
 

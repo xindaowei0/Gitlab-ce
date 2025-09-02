@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, feature_category: :package_registry, quarantine: {
+  RSpec.describe 'Package', :object_storage, product_group: :package_registry, quarantine: {
     issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/455027',
-    only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-instance') } },
+    only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-qa-blocking') } },
     type: :investigating
   } do
     describe 'NuGet project level endpoint', :external_api_calls do
@@ -83,7 +83,7 @@ module QA
           end
         end
 
-        it 'publishes a nuget package and installs', testcase: params[:testcase] do
+        it 'publishes a nuget package and installs', :blocking, testcase: params[:testcase] do
           create(:commit, project: project, actions: [
             {
               action: 'update',

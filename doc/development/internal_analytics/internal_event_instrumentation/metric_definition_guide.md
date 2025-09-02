@@ -1,9 +1,10 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Metrics definitions
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Metrics definitions
 
 Metrics are defined in YAML files located in subfolders of `config/metrics` and `ee/config/metrics`.
 The YAML files are called metrics definitions.
@@ -58,6 +59,8 @@ time_frame: all
 data_source: internal_events
 events:
 - name: view_productivity_analytics
+distribution:
+- ee
 tiers:
 - premium
 - ultimate
@@ -83,6 +86,8 @@ milestone: '16.9'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142328
 data_source: internal_events
 data_category: optional
+distribution:
+  - ee
 tiers:
   - ultimate
 time_frame: 7d
@@ -109,6 +114,8 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138150
 time_frame: 28d
 data_source: internal_events
 data_category: optional
+distribution:
+- ee
 tiers:
 - ultimate
 events:
@@ -143,7 +150,7 @@ An example of a single event selection rule which updates a unique count metric 
 
 ### Filters
 
-Filters are used to constrain which events cause a metric to increase.
+Filters are used to constrain which events cause an metric to increase.
 
 This filter includes only `pull_package` events with `label: rubygems`:
 

@@ -14,14 +14,11 @@ module Ci
 
     before_create :ensure_resource
 
-    RESOURCE_GROUP_PROCESS_MODES = {
+    enum process_mode: {
       unordered: 0,
       oldest_first: 1,
-      newest_first: 2,
-      newest_ready_first: 3
-    }.freeze
-
-    enum :process_mode, RESOURCE_GROUP_PROCESS_MODES
+      newest_first: 2
+    }
 
     ##
     # NOTE: This is concurrency-safe method that the subquery in the `UPDATE`
@@ -55,9 +52,6 @@ module Ci
           .order(Arel.sql("commit_id ASC, #{sort_by_job_status}"))
       elsif newest_first?
         processables.waiting_for_resource_or_upcoming
-          .order(Arel.sql("commit_id DESC, #{sort_by_job_status}"))
-      elsif newest_ready_first?
-        processables.waiting_for_resource
           .order(Arel.sql("commit_id DESC, #{sort_by_job_status}"))
       else
         Ci::Processable.none

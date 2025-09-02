@@ -5,8 +5,6 @@ module API
     include APIGuard
     include Helpers::OpenApi
 
-    use ::Gitlab::Middleware::IpAddress
-
     LOG_FILENAME = Rails.root.join("log", "api_json.log")
 
     NO_SLASH_URL_PART_REGEX = %r{[^/]+}
@@ -45,7 +43,8 @@ module API
         Gitlab::GrapeLogging::Loggers::CorrelationIdLogger.new,
         Gitlab::GrapeLogging::Loggers::ContextLogger.new,
         Gitlab::GrapeLogging::Loggers::ContentLogger.new,
-        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new
+        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new,
+        Gitlab::GrapeLogging::Loggers::ResponseLogger.new
       ]
 
     allow_access_with_scope :api
@@ -221,7 +220,6 @@ module API
         mount ::API::Appearance
         mount ::API::Applications
         mount ::API::Avatar
-        mount ::API::AwardEmoji
         mount ::API::Badges
         mount ::API::Branches
         mount ::API::BulkImports
@@ -237,16 +235,13 @@ module API
         mount ::API::Ci::PipelineSchedules
         mount ::API::Ci::Triggers
         mount ::API::Ci::Variables
-        mount ::API::ClusterDiscovery
         mount ::API::Clusters::AgentTokens
         mount ::API::Clusters::Agents
-        mount ::API::CargoProjectPackages
         mount ::API::Commits
         mount ::API::CommitStatuses
         mount ::API::ComposerPackages
         mount ::API::Conan::V1::InstancePackages
         mount ::API::Conan::V1::ProjectPackages
-        mount ::API::Conan::V2::ProjectPackages
         mount ::API::ContainerRegistryEvent
         mount ::API::ContainerRepositories
         mount ::API::DebianGroupPackages
@@ -275,7 +270,6 @@ module API
         mount ::API::GroupExport
         mount ::API::GroupImport
         mount ::API::GroupPackages
-        mount ::API::GroupPlaceholderReassignments
         mount ::API::GroupVariables
         mount ::API::HelmPackages
         mount ::API::ImportBitbucket
@@ -288,7 +282,6 @@ module API
         mount ::API::Integrations::JiraConnect::Subscriptions
         mount ::API::Invitations
         mount ::API::IssueLinks
-        mount ::API::Issues
         mount ::API::Keys
         mount ::API::Lint
         mount ::API::Markdown
@@ -325,6 +318,7 @@ module API
         mount ::API::ProjectJobTokenScope
         mount ::API::ProjectPackages
         mount ::API::ProjectPackagesProtectionRules
+        mount ::API::ProjectRepositoryStorageMoves
         mount ::API::ProjectSnapshots
         mount ::API::ProjectSnippets
         mount ::API::ProjectStatistics
@@ -337,11 +331,12 @@ module API
         mount ::API::Release::Links
         mount ::API::RemoteMirrors
         mount ::API::Repositories
-        mount ::API::ResourceAccessTokens::SelfRotation
+        mount ::API::ResourceAccessTokens
         mount ::API::ResourceMilestoneEvents
         mount ::API::RpmProjectPackages
         mount ::API::RubygemPackages
         mount ::API::Snippets
+        mount ::API::SnippetRepositoryStorageMoves
         mount ::API::Statistics
         mount ::API::Submodules
         mount ::API::Suggestions
@@ -354,12 +349,12 @@ module API
         mount ::API::Topics
         mount ::API::Unleash
         mount ::API::UsageData
-        mount ::API::UsageDataServicePing
-        mount ::API::UsageDataTrack
         mount ::API::UsageDataNonSqlMetrics
         mount ::API::UsageDataQueries
+        mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
+        mount ::API::VirtualRegistries::Packages::Maven
         mount ::API::WebCommits
         mount ::API::Wikis
 
@@ -368,6 +363,7 @@ module API
 
       # Keep in alphabetical order
       mount ::API::Admin::Sidekiq
+      mount ::API::AwardEmoji
       mount ::API::Boards
       mount ::API::Ci::Pipelines
       mount ::API::Ci::PipelineSchedules
@@ -376,31 +372,24 @@ module API
       mount ::API::GroupBoards
       mount ::API::GroupLabels
       mount ::API::GroupMilestones
+      mount ::API::Issues
       mount ::API::Labels
-      mount ::API::Mcp::Base # MCP uses JSON-RPC for base protocol, omit from OpenAPI V2 documentation for REST API
-      mount ::API::Mcp::Server
       mount ::API::Notes
       mount ::API::NotificationSettings
       mount ::API::ProjectEvents
       mount ::API::ProjectMilestones
-      mount ::API::ProjectRepositoryStorageMoves
       mount ::API::ProtectedTags
-      mount ::API::ResourceAccessTokens
       mount ::API::ResourceLabelEvents
       mount ::API::ResourceStateEvents
       mount ::API::Search
       mount ::API::Settings
       mount ::API::SidekiqMetrics
-      mount ::API::SnippetRepositoryStorageMoves
       mount ::API::Subscriptions
       mount ::API::Tags
       mount ::API::Templates
       mount ::API::Todos
       mount ::API::UsageData
-      mount ::API::UsageDataServicePing
-      mount ::API::UsageDataTrack
       mount ::API::UsageDataNonSqlMetrics
-      mount ::API::Users
       mount ::API::VsCode::Settings::VsCodeSettingsSync
       mount ::API::Ml::Mlflow::Entrypoint
       mount ::API::Ml::MlflowArtifacts::Entrypoint

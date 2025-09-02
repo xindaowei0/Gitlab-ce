@@ -1,10 +1,10 @@
 <script>
 import { GlTooltipDirective, GlIcon, GlLoadingIcon } from '@gitlab/ui';
-import { mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { createAlert } from '~/alert';
 import { __, s__, sprintf } from '~/locale';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { UNFOLD_COUNT, INLINE_DIFF_LINES_KEY } from '../constants';
 import * as utils from '../store/utils';
 
@@ -76,7 +76,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['loadMoreLines']),
+    ...mapActions('diffs', ['loadMoreLines']),
     getPrevLineNumber(oldLineNumber, newLineNumber) {
       const index = utils.getPreviousLineIndex(this.file, {
         oldLineNumber,
@@ -232,7 +232,7 @@ export default {
         class="js-unfold-down diff-line-expand-button gl-rounded-none gl-border-0"
         @click="handleExpandLines($options.EXPAND_DOWN)"
       >
-        <gl-loading-icon v-if="loading.down" size="sm" color="dark" :inline="inline" />
+        <gl-loading-icon v-if="loading.down" size="sm" color="dark" inline />
         <gl-icon v-else name="expand-down" />
       </button>
       <button
@@ -244,7 +244,7 @@ export default {
         class="js-unfold-all diff-line-expand-button gl-rounded-none gl-border-0"
         @click="handleExpandLines()"
       >
-        <gl-loading-icon v-if="loading.all" size="sm" color="dark" :inline="inline" />
+        <gl-loading-icon v-if="loading.all" size="sm" color="dark" inline />
         <gl-icon v-else name="expand" />
       </button>
       <button
@@ -256,7 +256,7 @@ export default {
         class="js-unfold diff-line-expand-button gl-rounded-none gl-border-0"
         @click="handleExpandLines($options.EXPAND_UP)"
       >
-        <gl-loading-icon v-if="loading.up" size="sm" color="dark" :inline="inline" />
+        <gl-loading-icon v-if="loading.up" size="sm" color="dark" inline />
         <gl-icon v-else name="expand-up" />
       </button>
     </div>

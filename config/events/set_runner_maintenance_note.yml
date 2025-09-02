@@ -10,10 +10,11 @@ additional_properties:
   label:
     description: The runner type, which can be `project_type`, `group_type`, or `instance_type`
 product_group: runner
-product_categories:
-- runner
 milestone: '17.6'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170483
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium

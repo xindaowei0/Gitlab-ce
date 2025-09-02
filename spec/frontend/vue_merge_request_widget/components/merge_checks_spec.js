@@ -53,7 +53,6 @@ function factory(mountFn, { canMerge = true, mergeabilityChecks = [] } = {}) {
           data: {
             project: {
               id: '1',
-              allowMergeOnSkippedPipeline: true,
               mergeRequest: {
                 id: '2',
                 rebaseInProgress: false,
@@ -143,6 +142,7 @@ describe('Merge request merge checks component', () => {
     ${'conflict'}                 | ${'conflict'}
     ${'discussions_not_resolved'} | ${'discussions_not_resolved'}
     ${'need_rebase'}              | ${'need_rebase'}
+    ${'requested_changes'}        | ${'requested_changes'}
   `('renders $identifier merge check', async ({ identifier, componentName }) => {
     shallowMountComponent({ mergeabilityChecks: [{ status: 'failed', identifier }] });
 
@@ -189,7 +189,7 @@ describe('Merge request merge checks component', () => {
 
     wrapper.vm.toggleCollapsed();
 
-    expect(wrapper.vm.sortedChecks).toHaveLength(2);
+    expect(wrapper.vm.sortedChecks.length).toBe(2);
     expect(wrapper.vm.sortedChecks[0].status).toBe('FAILED');
     expect(wrapper.vm.sortedChecks[1].status).toBe('SUCCESS');
   });
@@ -210,7 +210,7 @@ describe('Merge request merge checks component', () => {
 
     const mergeChecks = wrapper.findAllByTestId('merge-check');
 
-    expect(mergeChecks).toHaveLength(1);
+    expect(mergeChecks.length).toBe(1);
   });
 
   describe('expansion', () => {
@@ -229,23 +229,23 @@ describe('Merge request merge checks component', () => {
     });
 
     it('shows failed checks before user expands section', () => {
-      expect(findMergeChecks()).toHaveLength(1);
+      expect(findMergeChecks().length).toBe(1);
     });
 
     it('shows all checks when user expands section', async () => {
       await wrapper.findByTestId('widget-toggle').trigger('click');
 
-      expect(findMergeChecks()).toHaveLength(2);
+      expect(findMergeChecks().length).toBe(2);
     });
 
     it('shows failed checks when user collapses section', async () => {
       await wrapper.findByTestId('widget-toggle').trigger('click');
 
-      expect(findMergeChecks()).toHaveLength(2);
+      expect(findMergeChecks().length).toBe(2);
 
       await wrapper.findByTestId('widget-toggle').trigger('click');
 
-      expect(findMergeChecks()).toHaveLength(1);
+      expect(findMergeChecks().length).toBe(1);
     });
   });
 
@@ -264,7 +264,7 @@ describe('Merge request merge checks component', () => {
     });
 
     it('renders checking text', () => {
-      expect(wrapper.text()).toContain('Checking if merge request can be merged…');
+      expect(wrapper.text()).toContain('Checking if merge request can be merged...');
     });
 
     it('renders checks expanded by default', () => {

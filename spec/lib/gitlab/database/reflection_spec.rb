@@ -76,79 +76,79 @@ RSpec.describe Gitlab::Database::Reflection, feature_category: :database do
     end
   end
 
-  describe '#recovery?' do
+  describe '#db_read_only?' do
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("t")
+        .and_return([{ "pg_is_in_recovery" => "t" }])
 
-      expect(database.recovery?).to be_truthy
+      expect(database.db_read_only?).to be_truthy
     end
 
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(true)
+        .and_return([{ "pg_is_in_recovery" => true }])
 
-      expect(database.recovery?).to be_truthy
+      expect(database.db_read_only?).to be_truthy
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("f")
+        .and_return([{ "pg_is_in_recovery" => "f" }])
 
-      expect(database.recovery?).to be_falsey
+      expect(database.db_read_only?).to be_falsey
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(false)
+        .and_return([{ "pg_is_in_recovery" => false }])
 
-      expect(database.recovery?).to be_falsey
+      expect(database.db_read_only?).to be_falsey
     end
   end
 
-  describe '#primary?' do
+  describe '#db_read_write?' do
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("t")
+        .and_return([{ "pg_is_in_recovery" => "t" }])
 
-      expect(database.primary?).to eq(false)
+      expect(database.db_read_write?).to eq(false)
     end
 
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(true)
+        .and_return([{ "pg_is_in_recovery" => true }])
 
-      expect(database.primary?).to eq(false)
+      expect(database.db_read_write?).to eq(false)
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("f")
+        .and_return([{ "pg_is_in_recovery" => "f" }])
 
-      expect(database.primary?).to eq(true)
+      expect(database.db_read_write?).to eq(true)
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(false)
+        .and_return([{ "pg_is_in_recovery" => false }])
 
-      expect(database.primary?).to eq(true)
+      expect(database.db_read_write?).to eq(true)
     end
   end
 
@@ -191,16 +191,16 @@ RSpec.describe Gitlab::Database::Reflection, feature_category: :database do
       expect(database.postgresql_minimum_supported_version?).to eq(false)
     end
 
-    it 'returns false when using PostgreSQL 14' do
+    it 'returns true when using PostgreSQL 14' do
       allow(database).to receive(:version).and_return('14')
 
-      expect(database.postgresql_minimum_supported_version?).to eq(false)
+      expect(database.postgresql_minimum_supported_version?).to eq(true)
     end
 
-    it 'returns false when using PostgreSQL 15' do
+    it 'returns true when using PostgreSQL 15' do
       allow(database).to receive(:version).and_return('15')
 
-      expect(database.postgresql_minimum_supported_version?).to eq(false)
+      expect(database.postgresql_minimum_supported_version?).to eq(true)
     end
 
     it 'returns true when using PostgreSQL 16' do
@@ -257,7 +257,7 @@ RSpec.describe Gitlab::Database::Reflection, feature_category: :database do
     end
 
     it "returns false if the database doesn't exist" do
-      expect(database.model.connection)
+      expect(database.model.connection.schema_cache)
         .to receive(:database_version)
         .and_raise(ActiveRecord::NoDatabaseError)
 

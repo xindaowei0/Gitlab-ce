@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Durability
+stage: Systems
+group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Backup archive process
 ---
+
+# Backup archive process
 
 When you run the [backup command](backup_gitlab.md#backup-command), a backup script creates a backup archive file to store your GitLab data.
 
@@ -23,7 +24,7 @@ To create the archive file, the backup script:
 
 To back up the database, the `db` sub-task:
 
-1. Uses `pg_dump` to create an [SQL dump](https://www.postgresql.org/docs/16/backup-dump.html).
+1. Uses `pg_dump` to create an [SQL dump](https://www.postgresql.org/docs/14/backup-dump.html).
 1. Pipes the output of `pg_dump` through `gzip` and creates a compressed SQL file.
 1. Saves the file to the [backup staging directory](#backup-staging-directory).
 
@@ -44,9 +45,6 @@ The following diagram illustrates the process:
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Git repository backup workflow
-    accDescr: Sequence diagram showing the repositories sub-task calling gitaly-backup with a list of repositories. For each repository, gitaly-backup uses RPCs to collect refs, create a bundle, and retrieve custom hooks. It then returns success or failure.
-
     box Backup host
         participant Repositories sub-task
         participant gitaly-backup
@@ -68,10 +66,10 @@ sequenceDiagram
     gitaly-backup->>-Repositories sub-task: Success/failure
 ```
 
-Gitaly Cluster (Praefect) configured storages are backed up in the same way as standalone Gitaly instances.
+Gitaly Cluster configured storages are backed up in the same way as standalone Gitaly instances.
 
-- When Gitaly Cluster (Praefect) receives the RPC calls from `gitaly-backup`, it rebuilds its own database.
-  - There is no need to backup the Gitaly Cluster (Praefect) database separately.
+- When Gitaly Cluster receives the RPC calls from `gitaly-backup`, it rebuilds its own database.
+  - There is no need to backup the Gitaly Cluster database separately.
 - Each repository is backed up only once, regardless of the replication factor, because backups operate through RPCs.
 
 ### Server-side backups
@@ -94,9 +92,6 @@ The following diagram illustrates the process:
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Server-side repository backup workflow
-    accDescr: Sequence diagram showing server-side backups where the repositories sub-task calls gitaly-backup, which issues a BackupRepository request for each repository. Gitaly uploads files directly to object storage, then reports success or failure for that repository.
-
     box Backup host
         participant Repositories sub-task
         participant gitaly-backup
@@ -150,12 +145,9 @@ Because backups are created from live instances, files might be modified during 
 In this case, an [alternate strategy](backup_gitlab.md#backup-strategy-option) can be used to back up files. The `rsync` utility creates a copy of the
 files to back up and passes them to `tar` for archiving.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you are using this strategy, the machine running the backup Rake task must have
 sufficient storage for both the copied files and the compressed archive.
-
-{{< /alert >}}
 
 ## Backup ID
 
@@ -193,7 +185,7 @@ The backup information file includes the following:
 
 ## Backup staging directory
 
-The backup staging directory is a temporary storage location used during the backup and restore processes.
+The backup staging directory is a temporary storage location used during the back up and restore processes.
 This directory:
 
 - Stores backup artifacts before creating the GitLab backup archive.

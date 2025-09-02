@@ -105,12 +105,11 @@ module API
           end
         end
 
-        set_current_organization
         response = ::BulkImports::CreateService.new(
           current_user,
           params[:entities],
-          params[:configuration].slice(:url, :access_token),
-          fallback_organization: Current.organization
+          url: params[:configuration][:url],
+          access_token: params[:configuration][:access_token]
         ).execute
 
         if response.success?

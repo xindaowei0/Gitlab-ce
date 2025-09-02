@@ -50,7 +50,6 @@ module API
         optional :enforce_auth_checks_on_uploads, type: Boolean, desc: 'Enforce auth check on uploads'
         optional :shared_runners_enabled, type: Boolean, desc: 'Flag indication if shared runners are enabled for that project'
         optional :group_runners_enabled, type: Boolean, desc: 'Flag indication if group runners are enabled for that project'
-        optional :resource_group_default_process_mode,  type: String, desc: 'The process mode of the resource group', values: ProjectCiCdSetting.resource_group_default_process_modes.keys
         optional :resolve_outdated_diff_discussions, type: Boolean, desc: 'Automatically resolve merge request diff threads on lines changed with a push'
         optional :remove_source_branch_after_merge, type: Boolean, desc: 'Remove the source branch by default after merge'
         optional :container_registry_enabled, type: Boolean, desc: 'Deprecated: Use :container_registry_access_level instead. Flag indication if the container registry is enabled for that project'
@@ -82,8 +81,6 @@ module API
         optional :squash_option, type: String, values: %w[never always default_on default_off], desc: 'Squash default for project. One of `never`, `always`, `default_on`, or `default_off`.'
         optional :mr_default_target_self, type: Boolean, desc: 'Merge requests of this forked project targets itself by default'
         optional :warn_about_potentially_unwanted_characters, type: Boolean, desc: 'Warn about potentially unwanted characters'
-        optional :merge_request_title_regex, type: String, desc: 'The regex the Merge Request must adhere to'
-        optional :merge_request_title_regex_description, type: String, desc: 'The description for the regex the Merge Request must adhere to'
       end
 
       params :optional_project_params_ee do
@@ -121,9 +118,7 @@ module API
         optional :restrict_user_defined_variables, type: Boolean, desc: 'Restrict use of user-defined variables when triggering a pipeline'
         optional :ci_pipeline_variables_minimum_override_role, values: %w[no_one_allowed developer maintainer owner], type: String, desc: 'Limit ability to override CI/CD variables when triggering a pipeline to only users with at least the set minimum role'
         optional :ci_push_repository_for_job_token_allowed, type: Boolean, desc: "Allow pushing to this project's repository by authenticating with a CI/CD job token generated in this project."
-        optional :ci_id_token_sub_claim_components, type: Array[String], desc: 'Claims that will be used to build the sub claim in id tokens'
-        optional :ci_delete_pipelines_in_seconds, type: Integer, desc: 'Pipelines older than the configured time are deleted'
-        optional :max_artifacts_size, type: Integer, desc: "Set the maximum file size for each job's artifacts"
+        optional :ci_id_token_sub_claim_components, type: Array[String], values: %w[project_path ref_type ref], desc: 'Claims that will be used to build the sub claim in id tokens'
       end
 
       params :optional_update_params_ee do
@@ -143,10 +138,6 @@ module API
         optional :enabled, type: Boolean, desc: 'Flag indication if container expiration policy is enabled'
       end
 
-      params :share_project_params_ee do
-        # Overriden in EE
-      end
-
       def self.update_params_at_least_one_of
         [
           :allow_merge_on_skipped_pipeline,
@@ -161,7 +152,6 @@ module API
           :ci_config_path,
           :ci_default_git_depth,
           :ci_allow_fork_pipelines_to_run_in_parent_project,
-          :ci_id_token_sub_claim_components,
           :ci_forward_deployment_enabled,
           :ci_forward_deployment_rollback_allowed,
           :ci_separated_caches,
@@ -179,8 +169,6 @@ module API
           :merge_requests_template,
           :merge_trains_enabled,
           :merge_method,
-          :merge_request_title_regex,
-          :merge_request_title_regex_description,
           :name,
           :only_allow_merge_if_all_discussions_are_resolved,
           :only_allow_merge_if_pipeline_succeeds,
@@ -199,7 +187,6 @@ module API
           :squash_option,
           :shared_runners_enabled,
           :group_runners_enabled,
-          :resource_group_default_process_mode,
           :snippets_access_level,
           :tag_list,
           :topics,
@@ -226,8 +213,6 @@ module API
           :warn_about_potentially_unwanted_characters,
           :ci_pipeline_variables_minimum_override_role,
           :ci_push_repository_for_job_token_allowed,
-          :ci_delete_pipelines_in_seconds,
-          :max_artifacts_size,
 
           # TODO: remove in API v5, replaced by *_access_level
           :issues_enabled,

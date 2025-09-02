@@ -38,14 +38,12 @@ describe('GlobalSearchStatusBar', () => {
     id: 1,
     name: 'group-name',
     full_name: 'Group Full Name',
-    full_path: 'group-full-path',
   };
 
   const projectInitialJson = {
     id: 1,
     name: 'project-name',
     name_with_namespace: 'Project with Namespace',
-    full_path: 'group-full-path/project-path',
   };
 
   const createComponent = ({ propsData = {}, initialState = {} } = {}) => {
@@ -64,11 +62,10 @@ describe('GlobalSearchStatusBar', () => {
       store,
       stubs: {
         GlSprintf,
+        GlLink,
       },
     });
   };
-
-  const findGlLink = () => wrapper.findComponent(GlLink);
 
   describe('simple status message', () => {
     describe('multiple results', () => {
@@ -77,8 +74,7 @@ describe('GlobalSearchStatusBar', () => {
       });
 
       it('renders the status bar', () => {
-        expect(wrapper.text()).toContain('Showing 3000 code results for test.');
-        expect(wrapper.text()).toContain('Showing 1–20 out of 1074 files');
+        expect(wrapper.text()).toContain('Showing 3000 code results for test');
       });
     });
 
@@ -96,8 +92,7 @@ describe('GlobalSearchStatusBar', () => {
       });
 
       it('renders the status bar', () => {
-        expect(wrapper.text()).toContain('Showing 1 code result for test.');
-        expect(wrapper.text()).toContain('Showing file 1 from 1');
+        expect(wrapper.text()).toContain('Showing 1 code result for test');
       });
     });
   });
@@ -119,13 +114,8 @@ describe('GlobalSearchStatusBar', () => {
 
       it('renders the status bar', () => {
         expect(wrapper.text()).toContain(
-          'Showing 3000 code results for test in group Group Full Name.',
+          'Showing 3000 code results for test in group Group Full Name',
         );
-        expect(wrapper.text()).toContain('Showing 1–20 out of 1074 files');
-      });
-
-      it('renders link with proper url', () => {
-        expect(findGlLink().attributes('href')).toBe('http://test.host/group-full-path');
       });
     });
     describe('single result', () => {
@@ -151,14 +141,7 @@ describe('GlobalSearchStatusBar', () => {
       });
 
       it('renders the status bar', () => {
-        expect(wrapper.text()).toContain(
-          'Showing 1 code result for test in group Group Full Name.',
-        );
-        expect(wrapper.text()).toContain('Showing file 1 from 1');
-      });
-
-      it('renders link with proper url', () => {
-        expect(findGlLink().attributes('href')).toBe('http://test.host/group-full-path');
+        expect(wrapper.text()).toContain('Showing 1 code result for test in group Group Full Name');
       });
     });
   });
@@ -181,18 +164,10 @@ describe('GlobalSearchStatusBar', () => {
 
       it('renders the status bar', () => {
         expect(wrapper.text()).toContain(
-          'Showing 3000 code results for test in  of Project with Namespace.',
-        );
-        expect(wrapper.text()).toContain('Showing 1–20 out of 1074 files');
-      });
-
-      it('renders link with proper url', () => {
-        expect(findGlLink().attributes('href')).toBe(
-          'http://test.host/group-full-path/project-path',
+          'Showing 3000 code results for test in  of Project with Namespace',
         );
       });
     });
-
     describe('single result', () => {
       beforeEach(() => {
         createComponent({
@@ -217,14 +192,7 @@ describe('GlobalSearchStatusBar', () => {
 
       it('renders the status bar', () => {
         expect(wrapper.text()).toContain(
-          'Showing 1 code result for test in  of Project with Namespace.',
-        );
-        expect(wrapper.text()).toContain('Showing file 1 from 1');
-      });
-
-      it('renders link with proper url', () => {
-        expect(findGlLink().attributes('href')).toBe(
-          'http://test.host/group-full-path/project-path',
+          'Showing 1 code result for test in  of Project with Namespace',
         );
       });
     });
@@ -234,28 +202,27 @@ describe('GlobalSearchStatusBar', () => {
     beforeEach(() => {
       createComponent({
         propsData: {
-          blobSearch: {
-            perPage: 20,
-            fileCount: 0,
-            matchCount: 0,
-          },
           hasResults: false,
-        },
-        initialState: {
-          query: {
-            ...MOCK_QUERY,
-            group_id: 1,
-            project_id: null,
-            search: 'test',
-          },
-          groupInitialJson,
         },
       });
     });
 
     it('does not render the status bar', () => {
-      expect(wrapper.text()).toContain('Showing 0 code results for test in group Group Full Name.');
-      expect(wrapper.text()).toContain('Showing 1–0 out of 0 files');
+      expect(wrapper.text()).toBe('');
+    });
+  });
+
+  describe('when loading', () => {
+    beforeEach(() => {
+      createComponent({
+        propsData: {
+          isLoading: true,
+        },
+      });
+    });
+
+    it('does not render the status bar', () => {
+      expect(wrapper.text()).toBe('');
     });
   });
 });

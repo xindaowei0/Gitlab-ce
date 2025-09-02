@@ -16,7 +16,7 @@ class IssuableBaseService < ::BaseContainerService
     @callbacks = available_callbacks.filter_map do |callback_class|
       callback_params = params.slice(*callback_class::ALLOWED_PARAMS)
 
-      next if callback_params.empty? && !execute_without_params(callback_class)
+      next if callback_params.empty?
 
       callback_class.new(issuable: issuable, current_user: current_user, params: callback_params)
     end
@@ -31,29 +31,10 @@ class IssuableBaseService < ::BaseContainerService
     end
   end
 
-  # Helper method, that is being used when we initialize the callbacks,
-  # to dynamically determine if a callback class can be executed without params
-  def execute_without_params(callback_class)
-    # We should update execute without params only during creation.
-    # During update the services are not build to run without params.
-    return false unless create_service?
-
-    callback_class.execute_without_params?
-  end
-
-  # Method to determine if this is a create service for a WorkItem or Issue
-  def create_service?
-    class_name = self.class.name
-
-    class_name.include?('WorkItems::CreateService') || class_name.include?('Issues::CreateService')
-  end
-
   def self.constructor_container_arg(value)
     # TODO: Dynamically determining the type of a constructor arg based on the class is an antipattern,
-    # but the root cause is that epic services had inheritance issues where inheritance may not be the
-    # appropriate pattern. Epic services like WorkItems::LegacyEpics::UpdateService need to use `group:`
-    # as the container arg while other issuable services use `container:` or `project:`.
-    # See more details in WorkItems::LegacyEpics::UpdateService comments.
+    # but the root cause is that Epics::BaseService has some issues that inheritance may not be the
+    # appropriate pattern. See more details in comments at the top of Epics::BaseService#initialize.
     # Follow on issue to address this:
     # https://gitlab.com/gitlab-org/gitlab/-/issues/328438
 
@@ -118,7 +99,7 @@ class IssuableBaseService < ::BaseContainerService
       params[id_key] = params[id_key].first(1)
     end
 
-    assignee_ids = User.id_in(params[id_key]).select { |assignee| user_can_read?(issuable, assignee) }.map(&:id)
+    assignee_ids = params[id_key].select { |assignee_id| user_can_read?(issuable, assignee_id) }
 
     if params[id_key].map(&:to_s) == [IssuableFinder::Params::NONE]
       params[id_key] = []
@@ -129,7 +110,11 @@ class IssuableBaseService < ::BaseContainerService
     end
   end
 
-  def user_can_read?(issuable, user)
+  def user_can_read?(issuable, user_id)
+    user = User.find_by_id(user_id)
+
+    return false unless user
+
     ability_name = :"read_#{issuable.to_ability_name}"
 
     can?(user, ability_name, issuable.resource_parent)
@@ -235,11 +220,11 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
-      execute_triggers
       execute_hooks(issuable)
-      invalidate_cache_counts(issuable, users: issuable.assignees) unless issuable.allows_reviewers?
 
-      issuable.invalidate_project_counter_caches
+      users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
+      invalidate_cache_counts(issuable, users: users_to_invalidate)
+      issuable.update_project_counter_caches
     end
 
     issuable
@@ -281,10 +266,6 @@ class IssuableBaseService < ::BaseContainerService
     handle_label_changes(issuable, old_associations[:labels])
   end
 
-  def execute_triggers
-    # This is overridden in EE
-  end
-
   def handle_description_updated(issuable)
     return unless issuable.previous_changes.include?('description')
 
@@ -296,19 +277,18 @@ class IssuableBaseService < ::BaseContainerService
 
     old_associations = associations_before_update(issuable)
 
-    # We need to set the lock version early in case some of the callbacks below does a save
-    # that increments the lock version. This will prevent a stale lock version when we get to
-    # the `#assign_attributes` call below.
-    issuable.lock_version = params.delete(:lock_version) if params.key?(:lock_version)
-
     handle_quick_actions(issuable)
     filter_params(issuable)
 
     change_additional_attributes(issuable)
 
+    assign_requested_assignees(issuable)
+    assign_requested_crm_contacts(issuable)
+    widget_params = filter_widget_params
+
     initialize_callbacks!(issuable)
 
-    if issuable.changed? || params.present? || @callbacks.present?
+    if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
 
       before_update(issuable)
@@ -345,14 +325,25 @@ class IssuableBaseService < ::BaseContainerService
         invalidate_cache_counts(issuable, users: affected_assignees.compact)
         after_update(issuable, old_associations)
         issuable.create_new_cross_references!(current_user)
-        execute_hooks(
-          issuable,
-          'update',
-          old_associations: old_associations
-        )
+        Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
+          %w[
+            internal_ids
+            issues
+            issue_user_mentions
+            issue_metrics
+            notes
+            system_note_metadata
+            vulnerability_issue_links
+          ], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/480369'
+        ) do
+          execute_hooks(
+            issuable,
+            'update',
+            old_associations: old_associations
+          )
+        end
 
-        execute_triggers
-        issuable.invalidate_project_counter_caches if update_project_counters
+        issuable.update_project_counter_caches if update_project_counters
       end
     end
 
@@ -377,13 +368,11 @@ class IssuableBaseService < ::BaseContainerService
 
   def transaction_create(issuable)
     issuable.save.tap do |saved|
-      run_after_create_callbacks(issuable) if saved
+      if saved
+        @callbacks.each(&:after_create)
+        @callbacks.each(&:after_save)
+      end
     end
-  end
-
-  def run_after_create_callbacks(_issuable)
-    @callbacks.each(&:after_create)
-    @callbacks.each(&:after_save)
   end
 
   def update_task(issuable)
@@ -458,9 +447,6 @@ class IssuableBaseService < ::BaseContainerService
     change_subscription(issuable)
     change_todo(issuable)
     toggle_award(issuable)
-
-    assign_requested_assignees(issuable)
-    assign_requested_crm_contacts(issuable)
   end
 
   def change_state(issuable)
@@ -491,7 +477,7 @@ class IssuableBaseService < ::BaseContainerService
     when 'add'
       todo_service.mark_todo(issuable, current_user)
     when 'done'
-      todo = TodosFinder.new(users: current_user).find_by(target: issuable)
+      todo = TodosFinder.new(current_user).find_by(target: issuable)
       todo_service.resolve_todo(todo, current_user) if todo
     end
   end
@@ -639,6 +625,10 @@ class IssuableBaseService < ::BaseContainerService
     return unless issuable_sla = issuable.issuable_sla
 
     issuable_sla.update(issuable_closed: issuable.closed?)
+  end
+
+  def filter_widget_params
+    params.delete(:widget_params)
   end
 
   def filter_contact_params(issuable)

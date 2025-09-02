@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Current, feature_category: :organization do
+RSpec.describe Current, feature_category: :cell do
   let_it_be(:current_organization) { create(:organization) }
 
   after do
@@ -70,6 +70,31 @@ RSpec.describe Current, feature_category: :organization do
     end
   end
 
+  describe '.organization_id' do
+    subject(:organization_id) { described_class.organization_id }
+
+    context 'when organization is set' do
+      before do
+        described_class.organization = current_organization
+      end
+
+      it 'returns the id of the organization' do
+        expect(organization_id).not_to be_nil
+        expect(organization_id).to eq(current_organization.id)
+      end
+    end
+
+    context 'when organization is nil' do
+      before do
+        described_class.organization = nil
+      end
+
+      it 'returns nil' do
+        expect(organization_id).to be_nil
+      end
+    end
+  end
+
   describe '.organization' do
     subject(:assigned_organization) { described_class.organization }
 
@@ -93,6 +118,8 @@ RSpec.describe Current, feature_category: :organization do
     end
 
     context 'when organization is assigned' do
+      let_it_be(:event) { 'fallback_current_organization_to_default' }
+
       before do
         described_class.organization = current_organization
       end
@@ -101,10 +128,27 @@ RSpec.describe Current, feature_category: :organization do
         expect(assigned_organization).to eq(current_organization)
       end
 
-      it 'triggers FallbackOrganizationTracker' do
-        expect(Gitlab::Organizations::FallbackOrganizationTracker).to receive(:trigger).and_call_original
+      it_behaves_like 'internal event not tracked'
 
-        assigned_organization
+      context 'when `fallback_organization_used` request store is true', :request_store do
+        let(:category) { described_class.name }
+        let(:additional_properties) { { label: 'foo' } }
+
+        before do
+          allow(Gitlab::ApplicationContext).to receive(:current_context_attribute).with(:caller_id).and_return('foo')
+
+          Gitlab::SafeRequestStore.write(:fallback_organization_used, true)
+        end
+
+        it_behaves_like 'internal event tracking'
+
+        context 'when `track_organization_fallback` flag is disabled' do
+          before do
+            stub_feature_flags(track_organization_fallback: false)
+          end
+
+          it_behaves_like 'internal event not tracked'
+        end
       end
     end
   end

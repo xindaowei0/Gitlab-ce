@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Admin::OrganizationsController, type: :request, feature_category: :organization do
+RSpec.describe Admin::OrganizationsController, type: :request, feature_category: :cell do
   describe 'GET #index' do
     subject(:gitlab_request) { get admin_organizations_path }
 
@@ -14,14 +14,14 @@ RSpec.describe Admin::OrganizationsController, type: :request, feature_category:
       let_it_be(:user) { create(:admin) }
 
       it_behaves_like 'organization - successful response'
-      it_behaves_like 'organization - action disabled by ui_for_organizations_enabled?'
+      it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
     end
 
     context 'as a regular user' do
       let_it_be(:user) { create(:user) }
 
       it_behaves_like 'organization - not found response'
-      it_behaves_like 'organization - action disabled by ui_for_organizations_enabled?'
+      it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
     end
   end
 end

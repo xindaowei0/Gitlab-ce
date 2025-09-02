@@ -26,8 +26,9 @@ module ConcurrencyLimit
 
     def schedule_workers
       workers.each do |worker|
-        limit = worker.get_concurrency_limit
+        limit = ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: worker)
         queue_size = queue_size(worker)
+        report_prometheus_metrics(worker, queue_size, limit)
 
         next unless queue_size > 0
         next if limit < 0 # do not re-queue jobs if circuit-broken
@@ -40,7 +41,7 @@ module ConcurrencyLimit
       worker = worker_name.safe_constantize
       return unless worker
 
-      limit = worker_limit(worker)
+      limit = ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: worker)
       queue_size = queue_size(worker)
       current = concurrent_worker_count(worker)
 
@@ -82,16 +83,21 @@ module ConcurrencyLimit
       Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService.resume_processing!(worker.name, limit: limit)
     end
 
-    def worker_limit(worker)
-      if Feature.disabled?(:concurrency_limit_current_limit_from_redis, Feature.current_request)
-        return worker.get_concurrency_limit
-      end
-
-      Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService.current_limit(worker.name)
+    def workers
+      Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.workers
     end
 
-    def workers
-      Gitlab::SidekiqConfig.workers_without_default.map(&:klass)
+    def report_prometheus_metrics(worker, queue_size, limit)
+      queue_size_metric = Gitlab::Metrics.gauge(:sidekiq_concurrency_limit_queue_jobs,
+        'Number of jobs queued by the concurrency limit middleware.',
+        {},
+        :max)
+      queue_size_metric.set({ worker: worker.name }, queue_size)
+
+      limit_metric = Gitlab::Metrics.gauge(:sidekiq_concurrency_limit_max_concurrent_jobs,
+        'Max number of concurrent running jobs.',
+        {})
+      limit_metric.set({ worker: worker.name }, limit || BATCH_SIZE)
     end
   end
 end

@@ -3,7 +3,7 @@
 module QA
   # This test modifies an instance level setting,
   # so skipping on live envs to avoid random transient issues
-  RSpec.describe 'Create', :requires_admin, :skip_live_env, feature_category: :source_code_management do
+  RSpec.describe 'Create', :requires_admin, :skip_live_env, product_group: :source_code do
     describe 'push after setting the file size limit via admin/application_settings' do
       include Support::API
 
@@ -14,7 +14,7 @@ module QA
       end
 
       it(
-        'push successful when the file size is under the limit',
+        'push successful when the file size is under the limit', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347758'
       ) do
         set_file_size_limit(5)
@@ -27,7 +27,7 @@ module QA
       end
 
       it(
-        'push fails when the file size is above the limit',
+        'push fails when the file size is above the limit', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347759'
       ) do
         set_file_size_limit(2)

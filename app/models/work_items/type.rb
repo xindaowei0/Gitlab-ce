@@ -7,6 +7,7 @@
 module WorkItems
   class Type < ApplicationRecord
     include Gitlab::Utils::StrongMemoize
+    include SafelyChangeColumnDefault
 
     DEFAULT_TYPES_NOT_SEEDED = Class.new(StandardError)
 
@@ -40,7 +41,7 @@ module WorkItems
       issue: { name: TYPE_NAMES[:issue], icon_name: 'issue-type-issue', enum_value: 0, id: 1 },
       incident: { name: TYPE_NAMES[:incident], icon_name: 'issue-type-incident', enum_value: 1, id: 2 },
       test_case: { name: TYPE_NAMES[:test_case], icon_name: 'issue-type-test-case', enum_value: 2, id: 3 }, ## EE-only
-      requirement: { name: TYPE_NAMES[:requirement], icon_name: 'issue-type-requirements', enum_value: 3, id: 4 }, ## EE
+      requirement: { name: TYPE_NAMES[:requirement], icon_name: 'issue-type-requirements', enum_value: 3, id: 4 }, ## EE-only # rubocop:disable Layout/LineLength -- Only comment exceeds length
       task: { name: TYPE_NAMES[:task], icon_name: 'issue-type-task', enum_value: 4, id: 5 },
       objective: { name: TYPE_NAMES[:objective], icon_name: 'issue-type-objective', enum_value: 5, id: 6 }, ## EE-only
       key_result: { name: TYPE_NAMES[:key_result], icon_name: 'issue-type-keyresult', enum_value: 6, id: 7 }, ## EE-only
@@ -53,13 +54,11 @@ module WorkItems
     # where it's possible to switch between issue and incident.
     CHANGEABLE_BASE_TYPES = %w[issue incident test_case].freeze
 
-    EE_BASE_TYPES = %w[objective epic key_result requirement].freeze
-
-    ignore_column :correct_id, remove_with: '18.1', remove_after: '2025-05-15'
+    columns_changing_default :id
 
     cache_markdown_field :description, pipeline: :single_line
 
-    enum :base_type, BASE_TYPES.transform_values { |value| value[:enum_value] }
+    enum base_type: BASE_TYPES.transform_values { |value| value[:enum_value] }
 
     has_many :widget_definitions, foreign_key: :work_item_type_id, inverse_of: :work_item_type
     has_many :enabled_widget_definitions, -> { where(disabled: false) }, foreign_key: :work_item_type_id,
@@ -74,9 +73,6 @@ module WorkItems
     has_many :allowed_parent_types_by_name, -> { order_by_name_asc },
       through: :parent_restrictions, class_name: 'WorkItems::Type',
       foreign_key: :parent_type_id, source: :parent_type
-    has_many :user_preferences,
-      class_name: 'WorkItems::UserPreference',
-      inverse_of: :work_item_type
 
     before_validation :strip_whitespace
     after_save :clear_reactive_cache!
@@ -84,13 +80,12 @@ module WorkItems
     # TODO: review validation rules
     # https://gitlab.com/gitlab-org/gitlab/-/issues/336919
     validates :name, presence: true
-    validates :name, custom_uniqueness: { unique_sql: 'TRIM(BOTH FROM lower(?))' }
+    validates :name, uniqueness: { case_sensitive: false }
     validates :name, length: { maximum: 255 }
     validates :icon_name, length: { maximum: 255 }
 
     scope :order_by_name_asc, -> { order(arel_table[:name].lower.asc) }
     scope :by_type, ->(base_type) { where(base_type: base_type) }
-    scope :with_widget_definition_preload, -> { preload(:enabled_widget_definitions) }
 
     def self.default_by_type(type)
       found_type = find_by(base_type: type)
@@ -113,7 +108,7 @@ module WorkItems
     end
 
     def self.allowed_types_for_issues
-      base_types.keys.excluding('objective', 'key_result', 'epic')
+      base_types.keys.excluding('objective', 'key_result', 'epic', 'ticket')
     end
 
     # method overridden in EE to perform the corresponding checks for the Epic type
@@ -153,36 +148,16 @@ module WorkItems
       }
     end
 
-    def supported_conversion_types(resource_parent, user)
-      type_names = supported_conversion_base_types(resource_parent, user) - [base_type]
-      WorkItems::Type.by_type(type_names).order_by_name_asc
-    end
-
-    def unavailable_widgets_on_conversion(target_type, resource_parent)
-      source_widgets = widgets(resource_parent)
-      target_widgets = target_type.widgets(resource_parent)
-      target_widget_types = target_widgets.map(&:widget_type).to_set
-      source_widgets.reject { |widget| target_widget_types.include?(widget.widget_type) }
-    end
-
-    def allowed_child_types(cache: false, authorize: false, resource_parent: nil)
+    def allowed_child_types(cache: false)
       cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_child_types_by_name] } : nil
 
-      types = cached_data || allowed_child_types_by_name
-
-      return types unless authorize
-
-      authorized_types(types, resource_parent, :child)
+      cached_data || allowed_child_types_by_name
     end
 
-    def allowed_parent_types(cache: false, authorize: false, resource_parent: nil)
+    def allowed_parent_types(cache: false)
       cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_parent_types_by_name] } : nil
 
-      types = cached_data || allowed_parent_types_by_name
-
-      return types unless authorize
-
-      authorized_types(types, resource_parent, :parent)
+      cached_data || allowed_parent_types_by_name
     end
 
     def descendant_types
@@ -208,16 +183,6 @@ module WorkItems
 
     def strip_whitespace
       name&.strip!
-    end
-
-    # resource_parent is used in EE
-    def supported_conversion_base_types(_resource_parent, _user)
-      WorkItems::Type.base_types.keys.excluding(*EE_BASE_TYPES)
-    end
-
-    # overridden in EE to check for EE-specific restrictions
-    def authorized_types(types, _resource_parent, _relation)
-      types
     end
   end
 end

@@ -38,5 +38,7 @@ export default {
 </script>
 
 <template>
-  <gl-keyset-pagination v-if="isShown" v-bind="paginationProps" @prev="prevPage" @next="nextPage" />
+  <div v-if="isShown" class="gl-text-center">
+    <gl-keyset-pagination v-bind="paginationProps" @prev="prevPage" @next="nextPage" />
+  </div>
 </template>

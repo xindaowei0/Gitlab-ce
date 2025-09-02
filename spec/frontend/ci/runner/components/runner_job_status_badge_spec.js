@@ -25,13 +25,13 @@ describe('RunnerTypeBadge', () => {
   it.each`
     jobStatus            | classes                                         | text
     ${JOB_STATUS_ACTIVE} | ${['!gl-text-blue-600', '!gl-border-blue-600']} | ${I18N_JOB_STATUS_ACTIVE}
-    ${JOB_STATUS_IDLE}   | ${['!gl-text-subtle', '!gl-border-gray-500']}   | ${I18N_JOB_STATUS_IDLE}
+    ${JOB_STATUS_IDLE}   | ${['!gl-text-gray-700', '!gl-border-gray-500']} | ${I18N_JOB_STATUS_IDLE}
   `(
     'renders $jobStatus job status with "$text" text and styles',
     ({ jobStatus, classes, text }) => {
       createComponent({ props: { jobStatus } });
 
-      expect(findBadge().props()).toMatchObject({ variant: 'neutral' });
+      expect(findBadge().props()).toMatchObject({ variant: 'muted' });
       expect(findBadge().classes().sort()).toEqual(
         [...classes, 'gl-shadow-inner-1-gray-400', '!gl-bg-transparent'].sort(),
       );

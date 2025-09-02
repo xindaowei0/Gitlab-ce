@@ -2,13 +2,35 @@
 
 module Gitlab
   module SidekiqLimits
-    HIGH_URGENCY_DB_DURATION_THRESHOLD_SECONDS = 100_000
-    DEFAULT_DB_DURATION_THRESHOLD_SECONDS = 20_000
+    HIGH_DB_DURATION_WORKERS = %w[
+      PipelineProcessWorker
+      Ci::BuildFinishedWorker
+      PostReceive
+      UpdateMergeRequestsWorker
+      NewMergeRequestWorker
+      WebHooks::LogExecutionWorker
+      ProcessCommitWorker
+      NewNoteWorker
+      MergeRequestMergeabilityCheckWorker
+      RunPipelineScheduleWorker
+    ].freeze
 
-    # Default configuration if the limits in ApplicationSetting haven't been setup
+    CI_HIGH_DB_DURATION_WORKERS = %w[
+      PipelineProcessWorker
+      Ci::BuildFinishedWorker
+      Ci::ArchiveTraceWorker
+      Ci::BuildTraceChunkFlushWorker
+      Ci::InitialPipelineProcessWorker
+      Ci::CreateDownstreamPipelineWorker
+      RunPipelineScheduleWorker
+      PostReceive
+      Ci::UnlockPipelinesInQueueWorker
+      Ci::Refs::UnlockPreviousPipelinesWorker
+    ].freeze
+
     DEFAULT_SIDEKIQ_LIMITS = {
       main_db_duration_limit_per_worker: {
-        resource_key: :db_main_duration_s,
+        resource_key: 'db_main_duration_s',
         metadata: {
           db_config_name: 'main'
         },
@@ -17,19 +39,19 @@ module Gitlab
         ],
         rules: [
           {
-            selector: Gitlab::SidekiqConfig::WorkerMatcher.new("urgency=high"),
-            threshold: HIGH_URGENCY_DB_DURATION_THRESHOLD_SECONDS,
+            selector: Gitlab::SidekiqConfig::WorkerMatcher.new("worker_name=#{HIGH_DB_DURATION_WORKERS.join(',')}"),
+            threshold: 3000,
             interval: 60
           },
           {
             selector: Gitlab::SidekiqConfig::WorkerMatcher.new("*"),
-            threshold: DEFAULT_DB_DURATION_THRESHOLD_SECONDS,
+            threshold: 1000,
             interval: 60
           }
         ]
       },
       ci_db_duration_limit_per_worker: {
-        resource_key: :db_ci_duration_s,
+        resource_key: 'db_ci_duration_s',
         metadata: {
           db_config_name: 'ci'
         },
@@ -38,42 +60,21 @@ module Gitlab
         ],
         rules: [
           {
-            selector: Gitlab::SidekiqConfig::WorkerMatcher.new("urgency=high"),
-            threshold: HIGH_URGENCY_DB_DURATION_THRESHOLD_SECONDS,
+            selector: Gitlab::SidekiqConfig::WorkerMatcher.new("worker_name=#{CI_HIGH_DB_DURATION_WORKERS.join(',')}"),
+            threshold: 3000,
             interval: 60
           },
           {
             selector: Gitlab::SidekiqConfig::WorkerMatcher.new("*"),
-            threshold: DEFAULT_DB_DURATION_THRESHOLD_SECONDS,
-            interval: 60
-          }
-        ]
-      },
-      sec_db_duration_limit_per_worker: {
-        resource_key: :db_sec_duration_s,
-        metadata: {
-          db_config_name: 'sec'
-        },
-        scopes: [
-          'worker_name'
-        ],
-        rules: [
-          {
-            selector: Gitlab::SidekiqConfig::WorkerMatcher.new("urgency=high"),
-            threshold: HIGH_URGENCY_DB_DURATION_THRESHOLD_SECONDS,
-            interval: 60
-          },
-          {
-            selector: Gitlab::SidekiqConfig::WorkerMatcher.new("*"),
-            threshold: DEFAULT_DB_DURATION_THRESHOLD_SECONDS,
+            threshold: 1000,
             interval: 60
           }
         ]
       }
     }.freeze
 
-    # name         - <Symbol> name of the limit to be used in ApplicationRateLimiter
-    # resource_key - <Symbol> Key in SafeRequestStore which tracks a resource usage
+    # name         - <String> name of the limit to be used in ApplicationRateLimiter
+    # resource_key - <String> Key in SafeRequestStore which tracks a resource usage
     # scopes       - <String> Key in ApplicationContext or the worker_name
     # metadata     - <Hash> Hash containing metadata for various usage, e.g. emitting extra logs/metrics
     #                or further logic checks before throttling.
@@ -96,9 +97,10 @@ module Gitlab
         worker_attr = ::Gitlab::SidekiqConfig::Worker.new(worker_class, ee: false).to_yaml
         limits = []
 
-        # NOTE: Read from ApplicationSettings and eventually move to an external rate limiting service
+        # NOTE: use hardcoded defaults in the initial phase.
+        # Move to ApplicationSettings and eventually an external rate limiting service
         # through labkit.
-        raw_limits.each do |name, l|
+        DEFAULT_SIDEKIQ_LIMITS.each do |name, l|
           threshold, interval = match_rule(l[:rules], worker_attr)
           next if threshold.nil? || interval.nil?
 
@@ -117,35 +119,6 @@ module Gitlab
         return unless rule
 
         [rule[:threshold], rule[:interval]]
-      end
-
-      def limits_from_application_setting
-        raw_limits = ::Gitlab::CurrentSettings.resource_usage_limits
-        return unless raw_limits && raw_limits["rules"]
-
-        raw_limits["rules"].each_with_object({}) do |rule, result|
-          key = rule["name"].to_sym
-
-          result[key] = {
-            resource_key: rule["resource_key"].to_sym,
-            metadata: rule["metadata"],
-            scopes: rule["scopes"],
-            rules: rule["rules"].map do |r|
-              {
-                selector: Gitlab::SidekiqConfig::WorkerMatcher.new(r["selector"]),
-                threshold: r["threshold"],
-                interval: r["interval"]
-              }
-            end
-          }
-        end
-      rescue StandardError => e
-        Gitlab::ErrorTracking.track_exception(e)
-        nil
-      end
-
-      def raw_limits
-        limits_from_application_setting || DEFAULT_SIDEKIQ_LIMITS
       end
     end
   end

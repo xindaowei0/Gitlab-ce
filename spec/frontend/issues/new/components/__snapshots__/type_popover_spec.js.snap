@@ -5,8 +5,11 @@ exports[`Issue type info popover renders 1`] = `
   class="gl-ml-2"
   id="reference-0"
 >
-  <help-icon-stub
+  <gl-icon-stub
     id="reference-1"
+    name="question-o"
+    size="16"
+    variant="info"
   />
   <gl-popover-stub
     container="popovercontainer"

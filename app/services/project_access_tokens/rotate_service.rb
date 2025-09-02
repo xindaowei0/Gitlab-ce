@@ -14,22 +14,7 @@ module ProjectAccessTokens
       token_access_level = project.team.max_member_access(token.user.id).to_i
       current_user_access_level = project.team.max_member_access(current_user.id).to_i
 
-      Authz::Role.access_level_encompasses?(
-        current_access_level: current_user_access_level,
-        level_to_assign: token_access_level
-      )
-    end
-
-    private
-
-    override :track_rotation_event
-    def track_rotation_event
-      track_internal_event(
-        'rotate_prat',
-        user: target_user,
-        namespace: project.namespace,
-        project: project
-      )
+      token_access_level <= current_user_access_level
     end
   end
 end

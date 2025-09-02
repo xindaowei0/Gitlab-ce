@@ -14,19 +14,28 @@ exports[`Confidential merge request project form group component renders empty s
       No forks are available to you.
       <br />
       To protect this issue's confidentiality,
-      <gl-link-stub
+      <a
+        class="help-link"
         href="https://test.com"
+        target="_blank"
       >
         fork this project
-      </gl-link-stub>
+      </a>
       and set the fork's visibility to private.
       <gl-link-stub
         class="gl-bg-transparent gl-inline-block gl-p-0 gl-w-auto"
         href="/help"
         target="_blank"
       >
-        <help-icon-stub
-          aria-label="Read more"
+        <span
+          class="sr-only"
+        >
+          Read more
+        </span>
+        <gl-icon-stub
+          name="question-o"
+          size="16"
+          variant="current"
         />
       </gl-link-stub>
     </p>
@@ -55,8 +64,15 @@ exports[`Confidential merge request project form group component renders fork dr
         href="/help"
         target="_blank"
       >
-        <help-icon-stub
-          aria-label="Read more"
+        <span
+          class="sr-only"
+        >
+          Read more
+        </span>
+        <gl-icon-stub
+          name="question-o"
+          size="16"
+          variant="current"
         />
       </gl-link-stub>
     </p>

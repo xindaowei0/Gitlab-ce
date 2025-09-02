@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Sidekiq worker attributes
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Sidekiq worker attributes
 
 Worker classes can define certain attributes to control their behavior and add metadata.
 
@@ -107,7 +108,7 @@ shard_consumption = shard_rps * shard_duration_avg
 
 If we expect an increase of **less than 5%**, then no further action is needed.
 
-Otherwise, ping `@gitlab-com/gl-infra/data-access/durability` on the merge request and ask
+Otherwise, ping `@gitlab-org/scalability` on the merge request and ask
 for a review.
 
 ## Jobs with External Dependencies
@@ -223,7 +224,7 @@ We use the following approach to determine whether a worker is CPU-bound:
 
 ## Feature category
 
-All Sidekiq workers must define a known [feature category](../feature_categorization/_index.md#sidekiq-workers).
+All Sidekiq workers must define a known [feature category](../feature_categorization/index.md#sidekiq-workers).
 
 ## Job data consistency strategies
 
@@ -258,7 +259,7 @@ they prefer read replicas and wait for replicas to catch up:
 | **Data consistency**  | **Description**  | **Guideline** |
 |--------------|-----------------------------|----------|
 | `:always`    | The job is required to use the primary database for all queries. (Deprecated) | **Deprecated** Only needed for jobs that encounter edge cases around primary stickiness. |
-| `:sticky`    | The job prefers replicas, but switches to the primary for writes or when encountering replication lag. | This is the preferred option. It should be used for jobs that require to be executed as fast as possible. Replicas are guaranteed to be caught up to the point at which the job was enqueued in Sidekiq. |
+| `:sticky`    | The job prefers replicas, but switches to the primary for writes or when encountering replication lag. (Default) | This is the default option. It should be used for jobs that require to be executed as fast as possible. Replicas are guaranteed to be caught up to the point at which the job was enqueued in Sidekiq. |
 | `:delayed`   | The job prefers replicas, but switches to the primary for writes. When encountering replication lag before the job starts, the job is retried once. If the replica is still not up to date on the next retry, it switches to the primary. | It should be used for jobs where delaying execution further typically does not matter, such as cache expiration or web hooks execution. It should not be used for jobs where retry is disabled, such as cron jobs. |
 
 In all cases workers read either from a replica that is fully caught up,
@@ -308,9 +309,9 @@ which permits you to safely toggle load balancing capabilities for a specific jo
 When `feature_flag` is disabled, the job defaults to `:always`, which means that the job always uses the primary database.
 
 The `feature_flag` property does not allow the use of
-[feature gates based on actors](../feature_flags/_index.md).
+[feature gates based on actors](../feature_flags/index.md).
 This means that the feature flag cannot be toggled only for particular
-projects, groups, or users, but instead, you can safely use [percentage of time rollout](../feature_flags/_index.md).
+projects, groups, or users, but instead, you can safely use [percentage of time rollout](../feature_flags/index.md).
 Since we check the feature flag on both Sidekiq client and server, rolling out a 10% of the time,
 likely results in 1% (`0.1` `[from client]*0.1` `[from server]`) of effective jobs using replicas.
 
@@ -386,12 +387,9 @@ class PausedWorker
 end
 ```
 
-{{< alert type="warning" >}}
-
-In case you want to remove the middleware for a worker, set the strategy to `:deprecated` to disable it and wait until
+WARNING:
+In case you want to remove the middleware for a worker, please set the strategy to `:deprecated` to disable it and wait until
 a required stop before removing it completely. That ensures that all paused jobs are resumed correctly.
-
-{{< /alert >}}
 
 ## Concurrency limit
 
@@ -413,12 +411,9 @@ Prometheus metrics are exposed to monitor workers using concurrency limit middle
 - `sidekiq_concurrency_limit_max_concurrent_jobs`
 - `sidekiq_concurrency_limit_current_concurrent_jobs_total`
 
-{{< alert type="warning" >}}
-
+WARNING:
 If there is a sustained workload over the limit, the `LIST` is going to grow until the limit is disabled or
 the workload drops under the limit.
-
-{{< /alert >}}
 
 You should use a lambda to define the limit. If it returns `nil` or `0`, the limit won't be applied.
 Negative numbers pause the execution.

@@ -1,27 +1,18 @@
-import Vue, { nextTick } from 'vue';
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
 import DraftsCount from '~/batch_comments/components/drafts_count.vue';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { useBatchComments } from '~/batch_comments/store';
-
-Vue.use(PiniaVuePlugin);
+import { createStore } from '~/batch_comments/stores';
 
 describe('Batch comments drafts count component', () => {
+  let store;
   let wrapper;
-  let pinia;
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
+    store = createStore();
 
-    useBatchComments().drafts.push('comment');
+    store.state.batchComments.drafts.push('comment');
 
-    wrapper = mount(DraftsCount, { pinia });
+    wrapper = mount(DraftsCount, { store });
   });
 
   it('renders count', () => {
@@ -29,11 +20,11 @@ describe('Batch comments drafts count component', () => {
   });
 
   it('renders screen reader text', async () => {
-    const el = wrapper.find('.gl-sr-only');
+    const el = wrapper.find('.sr-only');
 
     expect(el.text()).toContain('draft');
 
-    useBatchComments().drafts.push('comment 2');
+    store.state.batchComments.drafts.push('comment 2');
     await nextTick();
 
     expect(el.text()).toContain('drafts');

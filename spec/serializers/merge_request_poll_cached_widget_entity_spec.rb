@@ -174,8 +174,14 @@ RSpec.describe MergeRequestPollCachedWidgetEntity, feature_category: :code_revie
       resource.commits.find { |c| c.short_id == short_id }
     end
 
-    it 'returns empty array' do
-      expect(subject[:commits_without_merge_commits]).to eq([])
+    it 'does not include merge commits' do
+      commits_in_widget = subject[:commits_without_merge_commits]
+
+      expect(commits_in_widget.length).to be < resource.commits.length
+      expect(commits_in_widget.length).to eq(resource.commits.without_merge_commits.length)
+      commits_in_widget.each do |c|
+        expect(find_matching_commit(c[:short_id]).merge_commit?).to eq(false)
+      end
     end
   end
 
@@ -209,7 +215,7 @@ RSpec.describe MergeRequestPollCachedWidgetEntity, feature_category: :code_revie
       it 'has default_squash_commit_message and commits_without_merge_commits' do
         expect(subject[:default_squash_commit_message])
           .to eq(resource.default_squash_commit_message)
-        expect(subject[:commits_without_merge_commits].size).to eq(0)
+        expect(subject[:commits_without_merge_commits].size).to eq(12)
       end
     end
   end

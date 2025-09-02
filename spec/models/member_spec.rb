@@ -57,7 +57,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
 
       it 'must not be a placeholder email' do
-        member.invite_email = 'gitlab_migration_placeholder_user@noreply.localhost'
+        member.invite_email = "gitlab_migration_5c34ae6b9_1@#{Settings.gitlab.host}"
 
         expect(member).not_to be_valid
       end
@@ -183,31 +183,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         end
       end
     end
-
-    context 'when access_level is nil' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:user) { create(:user) }
-      let_it_be(:member) { create(:group_member, source: group, user: user) }
-
-      shared_examples 'returns the correct validation error' do
-        specify do
-          member.access_level = nil
-
-          member.validate
-
-          expect(member.errors.messages[:access_level]).to include("is not included in the list")
-        end
-      end
-
-      it_behaves_like 'returns the correct validation error'
-
-      context 'for a subgroup member' do
-        let_it_be(:subgroup) { create(:group, parent: group) }
-        let_it_be(:member) { create(:group_member, source: subgroup, user: user) }
-
-        it_behaves_like 'returns the correct validation error'
-      end
-    end
   end
 
   describe 'Scopes & finders' do
@@ -330,137 +305,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         subject(:self_and_descendant_members) { described_class.for_self_and_descendants(subgroup) }
 
         it { is_expected.to contain_exactly(*expected_members) }
-      end
-    end
-
-    describe '.seat_assignable' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:other_user) { create(:user) }
-
-      let_it_be(:other_group) { create(:group) }
-      let_it_be(:subgroup) { create(:group, parent: group) }
-      let_it_be(:project) { create(:project, group: group) }
-
-      let_it_be(:group_member) { create(:group_member, source: group, user: user) }
-      let_it_be(:subgroup_member) { create(:group_member, source: subgroup, user: user) }
-
-      let_it_be(:other_group_member) { create(:group_member, user: user, source: other_group) }
-      let_it_be(:other_user_group_member) { create(:group_member, user: other_user, source: other_group) }
-
-      context 'without namespace' do
-        it 'returns members of the user' do
-          expect(described_class.seat_assignable(users: user))
-            .to match_array([group_member, subgroup_member, other_group_member])
-        end
-      end
-
-      context 'with group' do
-        it 'returns members in namespace hierarchy' do
-          expect(described_class.seat_assignable(users: user, namespace: group))
-            .to match_array([group_member, subgroup_member])
-        end
-      end
-
-      context 'with subgroup' do
-        it 'returns members in namespace hierarchy' do
-          expect(described_class.seat_assignable(users: user, namespace: subgroup))
-            .to match_array([group_member, subgroup_member])
-        end
-      end
-
-      context 'with another user' do
-        it 'returns other users namespaces' do
-          expect(described_class.seat_assignable(users: other_user))
-            .to match_array([other_user_group_member])
-        end
-      end
-
-      it 'returns non invited users' do
-        group_member.update!(invite_token: Time.zone.now, invite_email: user.email)
-
-        expect(described_class.seat_assignable(users: user)).not_to include(group_member)
-      end
-
-      it 'returns non requested users' do
-        group_member.update!(requested_at: Time.zone.now)
-
-        expect(described_class.seat_assignable(users: user)).not_to include(group_member)
-      end
-    end
-
-    describe '.seat_assignable?' do
-      let_it_be(:user) { create(:user) }
-
-      let_it_be(:subgroup) { create(:group, parent: group) }
-      let_it_be(:subgroup_member) { create(:group_member, source: subgroup, user: user) }
-
-      it { expect(described_class.seat_assignable?(user: user)).to be true }
-      it { expect(described_class.seat_assignable?(user: user, namespace: group)).to be true }
-      it { expect(described_class.seat_assignable?(user: user, namespace: subgroup)).to be true }
-
-      it { expect(described_class.seat_assignable?(user: create(:user), namespace: subgroup)).to be false }
-      it { expect(described_class.seat_assignable?(user: user, namespace: create(:group))).to be false }
-    end
-
-    describe '.seat_assignable_highest_access_level' do
-      let_it_be(:user) { create(:user) }
-
-      let_it_be(:group) { create(:group).tap { |group| group.add_maintainer(user) } }
-      let_it_be(:subgroup) { create(:group, parent: group).tap { |group| group.add_developer(user) } }
-      let_it_be(:other_group) { create(:group).tap { |group| group.add_owner(user) } }
-
-      it 'returns the highest acecss level' do
-        expect(described_class.seat_assignable_highest_access_level(user: user))
-          .to eq Gitlab::Access::OWNER
-      end
-
-      it 'returns the highest access level scoped to a hierarchy' do
-        expect(described_class.seat_assignable_highest_access_level(user: user, namespace: group))
-          .to eq Gitlab::Access::MAINTAINER
-      end
-
-      it 'returns the highest access level scoped per hierarchy' do
-        expect(described_class.seat_assignable_highest_access_level(user: user, namespace: subgroup))
-          .to eq Gitlab::Access::MAINTAINER
-      end
-    end
-
-    describe '.seat_assignable_highest_access_levels' do
-      let_it_be(:user1) { create(:user) }
-      let_it_be(:user2) { create(:user) }
-
-      let_it_be(:group1) do
-        create(:group).tap do |group|
-          group.add_guest(user1)
-          group.add_maintainer(user2)
-        end
-      end
-
-      let_it_be(:group2) { create(:group).tap { |group| group.add_developer(user1) } }
-
-      it 'returns the highest access level for all namespaces' do
-        expect(described_class.seat_assignable_highest_access_levels(users: user1))
-          .to eq({ user1.id => Gitlab::Access::DEVELOPER })
-      end
-
-      it 'returns the highest access level in the namespace hierarchy' do
-        expect(described_class.seat_assignable_highest_access_levels(users: user1, namespace: group1))
-          .to eq({ user1.id => Gitlab::Access::GUEST })
-      end
-
-      it 'returns access levels for each user' do
-        expect(described_class.seat_assignable_highest_access_levels(users: [user1, user2])).to eq(
-          {
-            user1.id => Gitlab::Access::DEVELOPER,
-            user2.id => Gitlab::Access::MAINTAINER
-          }
-        )
-      end
-
-      context 'without namespace members' do
-        it 'returns nothing' do
-          expect(described_class.seat_assignable_highest_access_levels(users: user2, namespace: group2)).to eq({})
-        end
       end
     end
 
@@ -701,15 +545,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         it { is_expected.not_to include @accepted_requested_member }
         it { is_expected.not_to include @blocked_maintainer }
         it { is_expected.not_to include @blocked_developer }
-      end
-    end
-
-    describe '.with_at_least_access_level' do
-      it 'filters members with the at least the specified access level' do
-        results = described_class.with_at_least_access_level(::Gitlab::Access::MAINTAINER)
-
-        expect(results).to include(@owner, @maintainer)
-        expect(results).not_to include(@developer)
       end
     end
 
@@ -1000,14 +835,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.preload_users' do
-      let_it_be(:members) { described_class.preload_users.load }
-
-      it 'does not perform any additional queries' do
-        expect { members.map(&:user) }.not_to exceed_query_limit(0)
-      end
-    end
-
     describe '.active_state' do
       let_it_be(:active_group_member) { create(:group_member, group: group) }
       let_it_be(:active_project_member) { create(:project_member, project: project) }
@@ -1038,15 +865,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       it 'excludes members with given user ids' do
         expect(group.members.excluding_users([])).to include active_group_member
         expect(group.members.excluding_users(active_group_member.user_id)).not_to include active_group_member
-      end
-    end
-
-    describe '.by_user_types' do
-      it 'returns users with matching types', :aggregate_failures do
-        service_account = create(:user, :service_account, developer_of: project)
-        bot = create(:user, :project_bot, developer_of: project)
-
-        expect(described_class.by_user_types([:service_account, :project_bot]).map(&:user)).to contain_exactly(service_account, bot)
       end
     end
   end
@@ -1163,16 +981,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     it { is_expected.to contain_exactly(membership_without_custom_role) }
   end
 
-  describe '.coerce_to_no_access' do
-    let_it_be(:member) { create(:group_member) }
-
-    it 'returns NO_ACCESS for the member' do
-      members = described_class.id_in(member.id).coerce_to_no_access.to_a
-
-      expect(members.first.access_level).to eq(Gitlab::Access::NO_ACCESS)
-    end
-  end
-
   describe '.with_group_group_sharing_access' do
     let_it_be(:shared_group) { create(:group) }
     let_it_be(:invited_group) { create(:group) }
@@ -1257,10 +1065,14 @@ RSpec.describe Member, feature_category: :groups_and_projects do
   end
 
   describe '#request?' do
-    shared_examples 'calls todo service' do
+    shared_examples 'calls notification service and todo service' do
       subject { create(source_type, requested_at: Time.current.utc) }
 
       specify do
+        expect_next_instance_of(NotificationService) do |instance|
+          expect(instance).to receive(:new_access_request)
+        end
+
         expect_next_instance_of(TodoService) do |instance|
           expect(instance).to receive(:create_member_access_request_todos)
         end
@@ -1271,74 +1083,8 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
     context 'when requests for project and group are raised' do
       %i[project_member group_member].each do |source_type|
-        it_behaves_like 'calls todo service' do
+        it_behaves_like 'calls notification service and todo service' do
           let_it_be(:source_type) { source_type }
-        end
-      end
-    end
-
-    context 'for request emails' do
-      let_it_be(:new_approver) { create(:user) }
-
-      before do
-        allow(Members::AccessRequestedMailer).to receive(:with).and_call_original
-      end
-
-      context 'for a project' do
-        let_it_be(:project) { create(:project, :public, maintainers: new_approver) }
-        let_it_be(:recipient) { project.add_maintainer(project.first_owner).user }
-
-        before_all do
-          project.add_maintainer(new_approver)
-        end
-
-        it 'enqueues emails for all approvers' do
-          expect do
-            member = create(:project_member, source: project, requested_at: Time.current)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: recipient)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: new_approver)
-          end.to have_enqueued_mail(Members::AccessRequestedMailer, :email).exactly(:twice)
-        end
-
-        context 'and not eligible for notification' do
-          before do
-            allow_next_instance_of(ProjectMember) do |instance|
-              allow(instance).to receive(:notifiable?).with(:subscription).and_return(false)
-            end
-          end
-
-          it 'does not enqueue emails' do
-            expect do
-              create(:project_member, source: project, requested_at: Time.current)
-            end.not_to have_enqueued_mail(Members::AccessRequestedMailer, :email)
-          end
-        end
-      end
-
-      context 'for a group' do
-        let_it_be(:recipient) { create(:user) }
-        let_it_be(:group) { create(:group, :public, owners: [recipient, new_approver]) }
-
-        it 'enqueues emails for all approvers' do
-          expect do
-            member = create(:group_member, source: group, requested_at: Time.current)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: recipient)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: new_approver)
-          end.to have_enqueued_mail(Members::AccessRequestedMailer, :email).exactly(:twice)
-        end
-
-        context 'and not eligible for notification' do
-          before do
-            allow_next_instance_of(GroupMember) do |instance|
-              allow(instance).to receive(:notifiable?).with(:subscription).and_return(false)
-            end
-          end
-
-          it 'does not enqueue emails' do
-            expect do
-              create(:group_member, source: group, requested_at: Time.current)
-            end.not_to have_enqueued_mail(Members::AccessRequestedMailer, :email)
-          end
         end
       end
     end
@@ -1420,21 +1166,21 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       expect(member.invite_accepted_at).to be_nil
       expect(member.invite_token).not_to be_nil
-      expect(member).not_to receive(:after_accept_invite)
+      expect_any_instance_of(described_class).not_to receive(:after_accept_invite)
     end
 
     context 'when after accepting invite' do
+      include NotificationHelpers
+
       let_it_be(:group) { create(:group, require_two_factor_authentication: true) }
       let_it_be(:member, reload: true) { create(:group_member, :invited, source: group) }
       let_it_be(:email) { member.invite_email }
       let(:user) { build(:user, email: email) }
 
-      it 'enqueues an invite accepted email' do
-        allow(Members::InviteAcceptedMailer).to receive(:email).with(member: member).and_call_original
+      it 'enqueues an email to user' do
+        member.accept_invite!(user)
 
-        expect do
-          member.accept_invite!(user)
-        end.to have_enqueued_mail(Members::InviteAcceptedMailer, :email)
+        expect_enqueud_email(member.real_source_type, member.id, mail: 'member_invite_accepted_email')
       end
 
       it 'calls updates the two factor requirement' do
@@ -1456,19 +1202,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         end
       end
     end
-
-    context 'when after accept request' do
-      let_it_be(:group) { create(:group, require_two_factor_authentication: true) }
-      let_it_be(:member, reload: true) { create(:group_member, :awaiting, source: group) }
-
-      it 'calls updates the two factor requirement' do
-        expect(member.user).to receive(:require_two_factor_authentication_from_group).and_call_original
-
-        member.accept_request(group.first_owner)
-
-        expect(member.user.require_two_factor_authentication_from_group).to be_truthy
-      end
-    end
   end
 
   describe '#decline_invite!' do
@@ -1480,12 +1213,10 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       expect(member).to be_destroyed
     end
 
-    it 'enqueues an invite declined email' do
-      allow(Members::InviteDeclinedMailer).to receive(:email).with(member: member).and_call_original
+    it 'calls #after_decline_invite' do
+      expect(member).to receive(:after_decline_invite)
 
-      expect do
-        member.decline_invite!
-      end.to have_enqueued_mail(Members::InviteDeclinedMailer, :email)
+      member.decline_invite!
     end
   end
 
@@ -1821,33 +1552,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
         member.touch
       end
-
-      context 'when new access changes DEVELOPER or greater to less than DEVELOPER' do
-        before do
-          member.update_attribute(:access_level, Member::DEVELOPER)
-        end
-
-        it 'checks for member owned pipeline_schedules' do
-          stub_feature_flags(notify_pipeline_schedule_owner_unavailable: true)
-
-          expect(member).to receive(:notify_unavailable_owned_pipeline_schedules)
-            .with(member.user.id, member.source)
-
-          member.update_attribute(:access_level, Member::REPORTER)
-        end
-
-        context 'when feature flag disabled' do
-          before do
-            stub_feature_flags(notify_pipeline_schedule_owner_unavailable: false)
-          end
-
-          it 'does not check for member owned pipeline_schedules when feature flag disabled' do
-            expect(member).not_to receive(:notify_unavailable_owned_pipeline_schedules)
-
-            member.update_attribute(:access_level, Member::REPORTER)
-          end
-        end
-      end
     end
 
     context 'when expiration is changed' do
@@ -1949,20 +1653,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         it_behaves_like 'performs all the common hooks'
       end
     end
-
-    context 'when importing' do
-      let(:member) { create(:group_member, source: source, importing: true) }
-
-      it 'does not invoke a notification' do
-        allow(Notify).to receive(:member_access_granted_email).and_call_original
-
-        create_member
-
-        expect(Notify)
-          .not_to have_received(:member_access_granted_email)
-          .with(member.real_source_type, member.id)
-      end
-    end
   end
 
   context 'when after_create :update_two_factor_requirement' do
@@ -1982,52 +1672,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       expect(group_member.user).to receive(:update_two_factor_requirement)
 
       group_member.destroy!
-    end
-  end
-
-  context 'when after_commit :log_previous_state_on_update' do
-    let_it_be(:member) { create(:group_member) }
-
-    it 'logs a message on member update' do
-      expect(Gitlab::AppLogger)
-        .to receive(:info)
-        .with({
-          message: 'Refresh member authorized projects on update',
-          user_id: member.user.id,
-          previous_changes: %w[access_level updated_at]
-        })
-
-      member.update!(access_level: Gitlab::Access::GUEST)
-    end
-  end
-
-  context 'when after destroy notify_unavailable_owned_pipeline_schedules' do
-    let_it_be(:project) { create(:project) }
-    let(:member) { create(:project_member, source: project) }
-
-    before do
-      member.update_attribute(:access_level, Member::DEVELOPER)
-    end
-
-    it 'checks for member owned pipeline_schedules' do
-      stub_feature_flags(notify_pipeline_schedule_owner_unavailable: true)
-
-      expect(member).to receive(:notify_unavailable_owned_pipeline_schedules)
-        .with(member.user.id, member.source)
-
-      member.destroy!
-    end
-
-    context 'when feature flag disabled' do
-      before do
-        stub_feature_flags(notify_pipeline_schedule_owner_unavailable: false)
-      end
-
-      it 'does not check for member owned pipeline_schedules when feature flag disabled' do
-        expect(member).not_to receive(:notify_unavailable_owned_pipeline_schedules)
-
-        member.destroy!
-      end
     end
   end
 

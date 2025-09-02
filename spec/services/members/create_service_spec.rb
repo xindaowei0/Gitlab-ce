@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_cache, :clean_gitlab_redis_shared_state, :sidekiq_inline,
   feature_category: :groups_and_projects do
   let_it_be(:source, reload: true) { create(:project) }
-  let_it_be_with_reload(:user) { create(:user) }
-  let_it_be_with_reload(:member) { create(:user) }
+  let_it_be(:user) { create(:user) }
+  let_it_be(:member) { create(:user) }
   let_it_be(:user_invited_by_id) { create(:user) }
   let_it_be(:user_id) { member.id.to_s }
   let_it_be(:access_level) { Gitlab::Access::GUEST }
@@ -95,36 +95,6 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
       it 'successfully creates members' do
         expect(execute_service[:status]).to eq(:success)
         expect(source.users).to include(member, user_invited_by_id)
-      end
-    end
-
-    context 'when composite identity is being used' do
-      context 'when a member has composite identity' do
-        before do
-          member.update!(
-            user_type: :service_account,
-            composite_identity_enforced: true
-          )
-        end
-
-        it 'successfuly adds a project member' do
-          expect(execute_service[:status]).to eq(:success)
-          expect(source.users).to include member
-        end
-      end
-
-      context 'when the user has composite identity' do
-        before do
-          user.update!(
-            user_type: :service_account,
-            composite_identity_enforced: true
-          )
-        end
-
-        it 'returns unauthorized error' do
-          expect(execute_service[:status]).to eq(:error)
-          expect(execute_service[:http_status]).to eq(:unauthorized)
-        end
       end
     end
 

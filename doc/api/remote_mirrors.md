@@ -1,16 +1,14 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project remote mirrors API
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
 
-{{< details >}}
+# Project remote mirrors API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [Push mirrors](../user/project/repository/mirror/push.md)
 defined on a project's repository settings are called remote mirrors. You
@@ -19,13 +17,10 @@ can query and modify the state of these mirrors with the remote mirror API.
 For security reasons, the `url` attribute in the API response is always scrubbed of username
 and password information.
 
-{{< alert type="note" >}}
-
+NOTE:
 [Pull mirrors](../user/project/repository/mirror/pull.md) use
 [a different API endpoint](project_pull_mirroring.md#configure-pull-mirroring-for-a-project) to
 display and update them.
-
-{{< /alert >}}
 
 ## List a project's remote mirrors
 
@@ -38,8 +33,7 @@ GET /projects/:id/remote_mirrors
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/remote_mirrors"
 ```
 
 Example response:
@@ -73,8 +67,7 @@ GET /projects/:id/remote_mirrors/:mirror_id
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
 ```
 
 Example response:
@@ -94,49 +87,6 @@ Example response:
 }
 ```
 
-## Get a single project's remote mirror public key
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180291) in GitLab 17.9.
-
-{{< /history >}}
-
-Get the public key of a remote mirror that uses SSH authentication.
-
-```plaintext
-GET /projects/:id/remote_mirrors/:mirror_id/public_key
-```
-
-Supported attributes:
-
-| Attribute        | Type           | Required | Description |
-|:-----------------|:---------------|:---------|:------------|
-| `id`             | integer/string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a top-level group. |
-| `mirror_id`      | integer        | Yes      | Remote mirror ID. |
-
-If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
-response attributes:
-
-| Attribute    | Type     | Description |
-|:-------------|:---------|:------------|
-| `public_key` |  string  | Public key of the remote mirror. |
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486/public_key"
-```
-
-Example response:
-
-```json
-{
-  "public_key": "ssh-rsa AAAAB3NzaC1yc2EA..."
-}
-```
-
 ## Create a pull mirror
 
 Learn how to [configure a pull mirror](project_pull_mirroring.md#configure-pull-mirroring-for-a-project) by using the
@@ -144,13 +94,10 @@ project pull mirroring API.
 
 ## Create a push mirror
 
-{{< history >}}
-
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 16.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/410354) in GitLab 16.2. Feature flag `mirror_only_branches_match_regex` removed.
-- Field `auth_method` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75155) in GitLab 16.10.
-
-{{< /history >}}
+> - Field `mirror_branch_regex` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 15.8 [with a flag](../administration/feature_flags.md) named `mirror_only_branches_match_regex`. Disabled by default.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 16.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/410354) in GitLab 16.2. Feature flag `mirror_only_branches_match_regex` removed.
+> - Field `auth_method` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75155) in GitLab 16.10.
 
 Push mirroring is disabled by default. To enable it, include the optional parameter
 `enabled` when you create the mirror:
@@ -171,10 +118,8 @@ POST /projects/:id/remote_mirrors
 Example request:
 
 ```shell
-curl --request POST \
-  --data "url=https://username:token@example.com/gitlab/example.git" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors"
+curl --request POST --data "url=https://username:token@example.com/gitlab/example.git" \
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/remote_mirrors"
 ```
 
 Example response:
@@ -197,11 +142,7 @@ Example response:
 
 ## Update a remote mirror's attributes
 
-{{< history >}}
-
-- Field `auth_method` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75155) in GitLab 16.10.
-
-{{< /history >}}
+> - Field `auth_method` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75155) in GitLab 16.10.
 
 Toggle a remote mirror on or off, or change which types of branches are
 mirrored:
@@ -222,10 +163,7 @@ PUT /projects/:id/remote_mirrors/:mirror_id
 Example request:
 
 ```shell
-curl --request PUT \
-  --data "enabled=false" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
+curl --request PUT --data "enabled=false" --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
 ```
 
 Example response:
@@ -248,13 +186,9 @@ Example response:
 
 ## Force push mirror update
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388907) in GitLab 16.11.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388907) in GitLab 16.11.
-
-{{< /history >}}
-
-[Force an update](../user/project/repository/mirror/_index.md#force-an-update) to a push mirror.
+[Force an update](../user/project/repository/mirror/index.md#force-an-update) to a push mirror.
 
 ```plaintext
 POST /projects/:id/remote_mirrors/:mirror_id/sync
@@ -264,7 +198,7 @@ Supported attributes:
 
 | Attribute   | Type              | Required | Description                                                                          |
 |-------------|-------------------|----------|--------------------------------------------------------------------------------------|
-| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
 | `mirror_id` | Integer           | Yes      | The remote mirror ID.                                                                |
 
 If successful, returns [`204`](rest/troubleshooting.md#status-codes).
@@ -272,14 +206,12 @@ If successful, returns [`204`](rest/troubleshooting.md#status-codes).
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486/sync"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486/sync"
 ```
 
 Example response:
 
-An empty response with an HTTP response code 204.
+An empty response with a HTTP response code 204.
 
 ## Delete a remote mirror
 
@@ -296,7 +228,5 @@ DELETE /projects/:id/remote_mirrors/:mirror_id
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
 ```

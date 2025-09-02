@@ -33,8 +33,6 @@ import {
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_DEPLOYED_BEFORE,
-  TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TYPE_SEARCH_WITHIN,
   OPERATOR_IS,
   OPERATOR_NOT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
@@ -42,9 +40,8 @@ import { mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
 import { getSortOptions } from '~/issues/list/utils';
 import MergeRequestsListApp from '~/merge_requests/list/components/merge_requests_list_app.vue';
 import { BRANCH_LIST_REFRESH_INTERVAL } from '~/merge_requests/list/constants';
-import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests.query.graphql';
-import getMergeRequestsCountsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests_counts.query.graphql';
-import getMergeRequestsApprovalsQuery from 'ee_else_ce/merge_requests/list/queries/group/get_merge_requests_approvals.query.graphql';
+import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests.query.graphql';
+import getMergeRequestsCountQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests_counts.query.graphql';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
 import issuableEventHub from '~/issues/list/eventhub';
@@ -65,32 +62,13 @@ function createComponent({
   provide = {},
   response = getQueryResponse,
   mountFn = shallowMountExtended,
-  queryResponse = null,
 } = {}) {
-  getQueryResponseMock = queryResponse || jest.fn().mockResolvedValue(response);
+  getQueryResponseMock = jest.fn().mockResolvedValue(response);
   getCountsQueryResponseMock = jest.fn().mockResolvedValue(getCountsQueryResponse);
-  const getApprovalsQueryResponseMock = jest.fn().mockResolvedValue(response);
-
-  const apolloProvider = createMockApollo(
-    [
-      [getMergeRequestsCountsQuery, getCountsQueryResponseMock],
-      [getMergeRequestsQuery, getQueryResponseMock],
-      [getMergeRequestsApprovalsQuery, getApprovalsQueryResponseMock],
-    ],
-    {},
-    {
-      typePolicies: {
-        Query: {
-          fields: {
-            project: { merge: true },
-          },
-        },
-        MergeRequestConnection: {
-          merge: true,
-        },
-      },
-    },
-  );
+  const apolloProvider = createMockApollo([
+    [getMergeRequestsCountQuery, getCountsQueryResponseMock],
+    [getMergeRequestsQuery, getQueryResponseMock],
+  ]);
   router = new VueRouter({ mode: 'history' });
   router.push = jest.fn();
 
@@ -113,9 +91,6 @@ function createComponent({
       canBulkUpdate: true,
       environmentNamesPath: '',
       defaultBranch: 'main',
-      getMergeRequestsCountsQuery,
-      getMergeRequestsQuery,
-      getMergeRequestsApprovalsQuery,
       ...provide,
     },
     apolloProvider,
@@ -146,10 +121,10 @@ describe('Merge requests list app', () => {
     expect(findIssuableList().props()).toMatchObject({
       namespace: 'gitlab-org/gitlab',
       recentSearchesStorageKey: 'merge_requests',
-      sortOptions: getSortOptions({ hasManualSort: false, hasDueDate: false }),
+      sortOptions: getSortOptions({ hasManualSort: false }),
       initialSortBy: 'CREATED_DESC',
       issuableSymbol: '!',
-      issuables: getQueryResponse.data.namespace.mergeRequests.nodes,
+      issuables: getQueryResponse.data.project.mergeRequests.nodes,
       tabs: mergeRequestListTabs,
       currentTab: 'opened',
       tabCounts: {
@@ -170,11 +145,11 @@ describe('Merge requests list app', () => {
 
   describe('fetching branches', () => {
     const apiVersion = 1;
-    const projectId = 1;
+    const projectId = 2;
     const fullPath = 'gitlab-org/gitlab';
     const allBranchesPath = `/api/${apiVersion}/projects/${encodeURIComponent(fullPath)}/repository/branches`;
-    const sourceBranchPath = '/-/autocomplete/merge_request_source_branches.json';
-    const targetBranchPath = '/-/autocomplete/merge_request_target_branches.json';
+    const sourceBranchPath = `/-/autocomplete/merge_request_source_branches.json?project_id=${projectId}`;
+    const targetBranchPath = `/-/autocomplete/merge_request_target_branches.json?project_id=${projectId}`;
     let axiosMock;
 
     beforeEach(() => {
@@ -186,7 +161,10 @@ describe('Merge requests list app', () => {
 
     describe('with no projectId', () => {
       it('uses the generic "all branches" endpoint', async () => {
-        createComponent({ provide: { namespaceId: null } });
+        const queryResponse = getQueryResponse;
+        queryResponse.data.project.id = null;
+
+        createComponent({ response: queryResponse });
 
         await waitForPromises();
         await wrapper.vm.fetchBranches();
@@ -197,33 +175,17 @@ describe('Merge requests list app', () => {
 
     describe('with projectId', () => {
       it.each`
-        branchPath                                       | fetchArgs
-        ${`${targetBranchPath}?project_id=${projectId}`} | ${['target']}
-        ${`${sourceBranchPath}?project_id=${projectId}`} | ${['source']}
-        ${allBranchesPath}                               | ${['']}
+        branchPath          | fetchArgs
+        ${targetBranchPath} | ${['target']}
+        ${sourceBranchPath} | ${['source']}
+        ${allBranchesPath}  | ${['']}
       `(
         'selects the correct path ($branchPath) given the arguments $fetchArgs',
         async ({ branchPath, fetchArgs }) => {
-          createComponent({ provide: { namespaceId: projectId } });
-          await waitForPromises();
+          const queryResponse = getQueryResponse;
+          queryResponse.data.project.id = projectId;
 
-          await wrapper.vm.fetchBranches(...fetchArgs);
-
-          expect(axiosMock.history.get[0].url).toBe(branchPath);
-        },
-      );
-    });
-
-    describe('when in a group', () => {
-      it.each`
-        branchPath                                     | fetchArgs
-        ${`${targetBranchPath}?group_id=${projectId}`} | ${['target']}
-        ${`${sourceBranchPath}?group_id=${projectId}`} | ${['source']}
-        ${allBranchesPath}                             | ${['']}
-      `(
-        'selects the correct path ($branchPath) given the arguments $fetchArgs',
-        async ({ branchPath, fetchArgs }) => {
-          createComponent({ provide: { isProject: false, namespaceId: projectId } });
+          createComponent({ response: queryResponse });
           await waitForPromises();
 
           await wrapper.vm.fetchBranches(...fetchArgs);
@@ -236,14 +198,10 @@ describe('Merge requests list app', () => {
     describe('cache expiration', () => {
       const queryResponse = getQueryResponse;
 
-      queryResponse.data.namespace.id = projectId;
+      queryResponse.data.project.id = projectId;
 
       beforeEach(() => {
         axiosMock.resetHistory();
-
-        const initialTime = new Date(2025, 0, 1, 12, 0, 0).getTime();
-        jest.useFakeTimers({ legacyFakeTimers: false });
-        jest.setSystemTime(initialTime);
 
         createComponent();
 
@@ -283,20 +241,19 @@ describe('Merge requests list app', () => {
       it('only requests fresh data if the cache has become stale', async () => {
         // Prime the target cache
         await wrapper.vm.fetchBranches('target');
-
-        expect(axiosMock.history.get).toHaveLength(1);
+        expect(axiosMock.history.get.length).toBe(1);
 
         jest.advanceTimersByTime(1000);
 
         // Only load from the cache since it has not expired yet
         await wrapper.vm.fetchBranches('target');
-        expect(axiosMock.history.get).toHaveLength(1);
+        expect(axiosMock.history.get.length).toBe(1);
 
         jest.advanceTimersByTime(BRANCH_LIST_REFRESH_INTERVAL);
 
         // Refresh the cache since the expiration date has passed
         await wrapper.vm.fetchBranches('target');
-        expect(axiosMock.history.get).toHaveLength(2);
+        expect(axiosMock.history.get.length).toBe(2);
       });
     });
 
@@ -343,8 +300,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
-          { type: TOKEN_TYPE_SUBSCRIBED },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
     });
@@ -362,7 +317,6 @@ describe('Merge requests list app', () => {
         my_reaction_emoji: '🔥',
         'target_branches[]': 'branch-a',
         'source_branches[]': 'branch-b',
-        in: 'TITLE',
       };
 
       beforeEach(async () => {
@@ -406,8 +360,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
-          { type: TOKEN_TYPE_SUBSCRIBED },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
 
@@ -424,7 +376,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_MY_REACTION },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
     });
@@ -559,7 +510,7 @@ describe('Merge requests list app', () => {
       '$existsText cannot merge badge when state is $state and mergeRequest has $cannotMergeProperties',
       async ({ state, cannotMergeProperties, exists }) => {
         const response = JSON.parse(JSON.stringify(getQueryResponse));
-        Object.assign(response.data.namespace.mergeRequests.nodes[0], {
+        Object.assign(response.data.project.mergeRequests.nodes[0], {
           state,
           ...cannotMergeProperties,
         });
@@ -580,7 +531,7 @@ describe('Merge requests list app', () => {
 
     expect(wrapper.findComponent(ApprovalCount).exists()).toBe(true);
     expect(wrapper.findComponent(ApprovalCount).props('mergeRequest')).toEqual(
-      getQueryResponse.data.namespace.mergeRequests.nodes[0],
+      getQueryResponse.data.project.mergeRequests.nodes[0],
     );
   });
 
@@ -593,7 +544,7 @@ describe('Merge requests list app', () => {
 
     expect(reviewersEl.exists()).toBe(true);
     expect(reviewersEl.props()).toMatchObject({
-      reviewers: getQueryResponse.data.namespace.mergeRequests.nodes[0].reviewers.nodes,
+      reviewers: getQueryResponse.data.project.mergeRequests.nodes[0].reviewers.nodes,
       iconSize: 16,
       maxVisible: 4,
     });
@@ -679,7 +630,7 @@ describe('Merge requests list app', () => {
       '$existsText target branch link when default branch: $defaultBranch and targetBranch: $targetBranch',
       async ({ defaultBranch, targetBranch, exists }) => {
         const response = JSON.parse(JSON.stringify(getQueryResponse));
-        Object.assign(response.data.namespace.mergeRequests.nodes[0], {
+        Object.assign(response.data.project.mergeRequests.nodes[0], {
           targetBranch,
         });
 
@@ -705,22 +656,6 @@ describe('Merge requests list app', () => {
           assigneeUsernames: 'test-username',
         }),
       );
-    });
-  });
-
-  describe('errors', () => {
-    it('clears error message when "dismiss-alert" event is emitted from IssuableList', async () => {
-      createComponent({ queryResponse: jest.fn().mockRejectedValue(new Error()) });
-
-      await waitForPromises();
-
-      expect(findIssuableList().props('error')).not.toBeNull();
-
-      findIssuableList().vm.$emit('dismiss-alert');
-
-      await nextTick();
-
-      expect(findIssuableList().props('error')).toBeNull();
     });
   });
 });

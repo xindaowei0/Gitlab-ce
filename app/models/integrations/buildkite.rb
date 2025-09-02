@@ -3,8 +3,7 @@
 require "addressable/uri"
 
 module Integrations
-  class Buildkite < Integration
-    include Base::Ci
+  class Buildkite < BaseCi
     include HasWebHook
     include ReactivelyCached
     include HasAvatar
@@ -101,7 +100,7 @@ module Integrations
     end
 
     def calculate_reactive_cache(sha, ref)
-      response = Clients::HTTP.try_get(commit_status_path(sha), request_options)
+      response = Gitlab::HTTP.try_get(commit_status_path(sha), request_options)
 
       status =
         if response&.code == 200 && response['status']

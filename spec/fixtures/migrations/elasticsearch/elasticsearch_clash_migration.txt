@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ClashMigration < Elastic::Migration
-  include ::Search::Elastic::MigrationCreateIndexHelper
+  include Elastic::MigrationCreateIndex
 
   retry_on_failure
 

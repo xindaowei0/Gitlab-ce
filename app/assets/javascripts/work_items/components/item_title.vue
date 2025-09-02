@@ -11,7 +11,7 @@ export default {
     placeholder: {
       type: String,
       required: false,
-      default: __('Add a title…'),
+      default: __('Add a title...'),
     },
     disabled: {
       type: Boolean,
@@ -28,7 +28,7 @@ export default {
     headerClasses() {
       return this.useH1
         ? 'gl-w-full gl-text-size-h-display !gl-m-0'
-        : 'gl-font-normal @sm/panel:gl-font-bold gl-mb-1 gl-mt-0 gl-w-full';
+        : 'gl-font-normal sm:gl-font-bold gl-mb-1 gl-mt-0 gl-w-full';
     },
   },
   methods: {
@@ -65,8 +65,8 @@ export default {
       :aria-label="__('Title')"
       :data-placeholder="placeholder"
       :contenteditable="!disabled"
-      class="gl-border -gl-ml-4 gl-block gl-rounded-base gl-px-4 gl-py-3"
-      :class="{ 'gl-pseudo-placeholder hover:gl-border-strong': !disabled }"
+      class="hide-unfocused-input-decoration gl-border -gl-ml-4 gl-block gl-rounded-base gl-px-4 gl-py-3"
+      :class="{ 'gl-pseudo-placeholder hover:gl-border-gray-200': !disabled }"
       @paste="handlePaste"
       @blur="handleBlur"
       @keyup="handleInput"

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :database do
+RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :cell do
   include MigrationsHelpers
   using RSpec::Parameterized::TableSyntax
 
@@ -37,8 +37,7 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :database do
           {
             column: 'parent_id',
             on_delete: :async_delete,
-            gitlab_schema: :gitlab_main,
-            worker_class: described_class
+            gitlab_schema: :gitlab_main
           }
         ),
         ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(
@@ -47,8 +46,7 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :database do
           {
             column: 'parent_id_with_different_column',
             on_delete: :async_nullify,
-            gitlab_schema: :gitlab_main,
-            worker_class: described_class
+            gitlab_schema: :gitlab_main
           }
         )
       ],
@@ -59,8 +57,7 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :database do
           {
             column: 'parent_id',
             on_delete: :async_delete,
-            gitlab_schema: :gitlab_main,
-            worker_class: described_class
+            gitlab_schema: :gitlab_main
           }
         )
       ]
@@ -108,15 +105,16 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :database do
   def perform_for(db:)
     time = Time.current.midnight
 
-    # Use the same mechanism as app/workers/loose_foreign_keys/cleanup_worker.rb
-    # to ensure consistency for future decompositions.
-    index = Gitlab::Database.database_base_models_with_gitlab_shared
-                            .keys
-                            .find_index(db.to_s)
-
-    raise "Unsupported DB: #{db}" unless index
-
-    time += index.minutes
+    case db
+    when :main
+      time += 2.minutes
+    when :ci
+      time += 3.minutes
+    when :sec
+      time += 4.minutes
+    else
+      raise "Unsupported DB: #{db}"
+    end
 
     travel_to(time) do
       described_class.new.perform

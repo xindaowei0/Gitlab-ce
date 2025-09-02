@@ -51,8 +51,6 @@ module PageLayoutHelper
   end
 
   def favicon
-    return Gitlab::Favicon.web_ide_favicon if current_controller?(:ide)
-
     Gitlab::Favicon.main
   end
 
@@ -90,10 +88,14 @@ module PageLayoutHelper
   end
 
   def header_title(title = nil, title_url = nil)
-    return @header_title unless title
+    if title
+      @header_title     = title
+      @header_title_url = title_url
+    else
+      return @header_title unless @header_title_url
 
-    @header_title     = title
-    @header_title_url = title_url
+      breadcrumb_list_item(link_to(@header_title, @header_title_url))
+    end
   end
 
   def sidebar(name = nil)
@@ -149,7 +151,7 @@ module PageLayoutHelper
   end
 
   def full_content_class
-    "#{container_class} #{@content_class}"
+    "#{container_class} #{@content_class}" # rubocop:disable Rails/HelperInstanceVariable
   end
 
   def page_itemtype(itemtype = nil)

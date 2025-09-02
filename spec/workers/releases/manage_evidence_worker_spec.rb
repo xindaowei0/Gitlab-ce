@@ -9,7 +9,7 @@ RSpec.describe Releases::ManageEvidenceWorker, feature_category: :release_eviden
     specify :sidekiq_inline do
       aggregate_failures do
         expect(::Releases::CreateEvidenceService).not_to receive(:execute)
-        expect { described_class.new.perform }.to not_change { Releases::Evidence.count }
+        expect { described_class.new.perform }.to change { Releases::Evidence.count }.by(0)
       end
     end
   end
@@ -45,7 +45,7 @@ RSpec.describe Releases::ManageEvidenceWorker, feature_category: :release_eviden
           project_id: project.id
         )
 
-        expect { described_class.new.perform }.to not_change { Releases::Evidence.count }
+        expect { described_class.new.perform }.to change { Releases::Evidence.count }.by(0)
       end
     end
 
@@ -71,7 +71,7 @@ RSpec.describe Releases::ManageEvidenceWorker, feature_category: :release_eviden
 
     context 'when evidence has already been created' do
       let(:release) { create(:release, project: project, released_at: 1.hour.since) }
-      let!(:evidence) { create(:evidence, release: release) }
+      let!(:evidence) { create(:evidence, release: release ) }
 
       it_behaves_like 'does not create a new Evidence record'
     end

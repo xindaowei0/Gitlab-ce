@@ -1,8 +1,5 @@
 <script>
 import Tracking from '~/tracking';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { visitUrl } from '~/lib/utils/url_utility';
-import { WORK_ITEM_TYPE_ENUM_INCIDENT } from '~/work_items/constants';
 import setSelectedBoardItemsMutation from '~/boards/graphql/client/set_selected_board_items.mutation.graphql';
 import unsetSelectedBoardItemsMutation from '~/boards/graphql/client/unset_selected_board_items.mutation.graphql';
 import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
@@ -16,7 +13,7 @@ export default {
     BoardCardInner,
   },
   mixins: [Tracking.mixin()],
-  inject: ['disabled', 'isIssueBoard', 'isEpicBoard'],
+  inject: ['disabled', 'isIssueBoard'],
   props: {
     list: {
       type: Object,
@@ -101,16 +98,6 @@ export default {
     showFocusBackground() {
       return !this.isActive && !this.multiSelectVisible;
     },
-    itemPrefix() {
-      return this.isEpicBoard ? '&' : '#';
-    },
-    itemReferencePath() {
-      const { referencePath } = this.item;
-      return referencePath.split(this.itemPrefix)[0];
-    },
-    boardItemUniqueId() {
-      return `listItem-${this.itemReferencePath}/${getIdFromGraphQLId(this.item.id)}`;
-    },
   },
   methods: {
     toggleIssue(e) {
@@ -120,13 +107,7 @@ export default {
       if (e.target.closest('.js-no-trigger-title') && (e.ctrlKey || e.metaKey || e.button === 1)) {
         return;
       }
-
-      // we redirect to incident page instead of opening the drawer
-      // should be removed when we introduce incident WI type
-      if (this.item.type === WORK_ITEM_TYPE_ENUM_INCIDENT) {
-        visitUrl(this.item.webUrl);
-        return;
-      }
+      e.preventDefault();
 
       const isMultiSelect = e.ctrlKey || e.metaKey;
       if (isMultiSelect && gon?.features?.boardMultiSelect) {
@@ -173,7 +154,9 @@ export default {
     changeFocusInColumn(currentCard, i) {
       // Building a list using data-col-index instead of just traversing the ul is necessary for swimlanes
       const columnCards = [
-        ...document.querySelectorAll(`a.board-card-button[data-col-index="${this.columnIndex}"]`),
+        ...document.querySelectorAll(
+          `button.board-card-button[data-col-index="${this.columnIndex}"]`,
+        ),
       ];
       const currentIndex = columnCards.indexOf(currentCard);
       if (currentIndex + i < 0 || currentIndex + i > columnCards.length - 1) {
@@ -203,7 +186,7 @@ export default {
         return;
       }
       // Focus the same index if possible, or last card
-      const targetCards = lists[currentIndex + i].querySelectorAll('a.board-card-button');
+      const targetCards = lists[currentIndex + i].querySelectorAll('button.board-card-button');
       if (targetCards.length <= this.index) {
         targetCards[targetCards.length - 1].focus();
       } else {
@@ -228,7 +211,7 @@ export default {
         'gl-cursor-grab': isDraggable,
         'is-active !gl-bg-blue-50 hover:!gl-bg-blue-50': isActive,
         'is-disabled': isDisabled,
-        'gl-cursor-not-allowed gl-bg-subtle': item.isLoading,
+        'gl-cursor-not-allowed gl-bg-gray-10': item.isLoading,
       },
     ]"
     :index="index"
@@ -236,30 +219,27 @@ export default {
     :data-item-iid="item.iid"
     :data-item-path="item.referencePath"
     data-testid="board-card"
-    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
+    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-leading-normal hover:gl-bg-gray-10"
   >
-    <div @click="toggleIssue">
-      <a
-        :id="boardItemUniqueId"
-        :class="[
-          {
-            'focus:gl-bg-subtle dark:focus:gl-bg-gray-200': showFocusBackground,
-            'gl-border-l-4 gl-pl-4 gl-border-l-solid': itemColor,
-          },
-        ]"
-        :href="item.webUrl"
-        :aria-label="item.title"
-        :data-col-index="columnIndex"
-        :data-row-index="rowIndex"
-        :style="cardStyle"
-        data-testid="board-card-button"
-        class="board-card-button gl-absolute gl-inset-0 gl-block gl-rounded-base gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none focus:gl-focus"
-        @click.stop.prevent="toggleIssue"
-        @keydown.left.exact.prevent="focusLeft"
-        @keydown.right.exact.prevent="focusRight"
-        @keydown.down.exact.prevent="focusNext"
-        @keydown.up.exact.prevent="focusPrev"
-      ></a>
+    <button
+      :class="[
+        {
+          'focus:gl-bg-gray-10': showFocusBackground,
+          'gl-border-l-4 gl-pl-4 gl-border-l-solid': itemColor,
+        },
+      ]"
+      :aria-label="item.title"
+      :data-col-index="columnIndex"
+      :data-row-index="rowIndex"
+      :style="cardStyle"
+      data-testid="board-card-button"
+      class="board-card-button btn-transparent gl-block gl-h-full gl-w-full gl-rounded-base gl-p-4 gl-text-left gl-outline-none focus:gl-focus"
+      @click="toggleIssue"
+      @keydown.left.exact.prevent="focusLeft"
+      @keydown.right.exact.prevent="focusRight"
+      @keydown.down.exact.prevent="focusNext"
+      @keydown.up.exact.prevent="focusPrev"
+    >
       <board-card-inner
         :list="list"
         :item="formattedItem"
@@ -270,6 +250,6 @@ export default {
       >
         <slot></slot>
       </board-card-inner>
-    </div>
+    </button>
   </li>
 </template>

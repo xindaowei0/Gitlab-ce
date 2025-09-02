@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Google Secure LDAP
 ---
 
-{{< details >}}
+# Google Secure LDAP
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 [Google Cloud Identity](https://cloud.google.com/identity/) provides a Secure
 LDAP service that can be configured with GitLab for authentication and group sync.
@@ -39,12 +37,9 @@ Secure LDAP is only available on specific Google Workspace editions. For more in
    `Entire domain (GitLab)` or `Selected organizational units` for both **Verify user
    credentials** and **Read user information**. Select **Add LDAP Client**.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you plan to use GitLab [LDAP Group Sync](ldap_synchronization.md#group-sync)
    , turn on `Read group information`.
-
-   {{< /alert >}}
 
    ![Google Workspace window with access permissions for adding LDAP client.](img/google_secure_ldap_add_step_2_v11_9.png)
 
@@ -221,4 +216,16 @@ For self-compiled installations:
 ## Using encrypted credentials
 
 You can optionally store the `bind_dn` and `password` in a separate encrypted configuration file using the
-[same steps as the regular LDAP integration](_index.md#use-encrypted-credentials).
+[same steps as the regular LDAP integration](index.md#use-encrypted-credentials).
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', :smoke, feature_category: :team_planning do
+  RSpec.describe 'Plan', :smoke, product_group: :project_management do
     describe 'Related issues' do
       let(:project) { create(:project, name: 'project-to-test-related-issues') }
       let(:issues) { create_list(:issue, 2, project: project) }
@@ -13,10 +13,7 @@ module QA
       it 'relates and unrelates one issue to/from another', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347994' do
         issues.first.visit!
 
-        work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
-        page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show
-
-        page_type.perform do |show|
+        Page::Project::Issue::Show.perform do |show|
           max_wait = 60
 
           show.relate_issue(issues.last)

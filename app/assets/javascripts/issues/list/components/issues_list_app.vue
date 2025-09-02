@@ -1,6 +1,7 @@
 <script>
 import {
   GlButton,
+  GlButtonGroup,
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlFilteredSearchToken,
@@ -29,6 +30,7 @@ import {
   mapWorkItemWidgetsToIssuableFields,
   updateUpvotesCount,
 } from 'ee_else_ce/issues/list/utils';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import CsvImportExportButtons from '~/issuable/components/csv_import_export_buttons.vue';
@@ -70,7 +72,6 @@ import {
   TOKEN_TITLE_TYPE,
   TOKEN_TITLE_CREATED,
   TOKEN_TITLE_CLOSED,
-  TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_CONFIDENTIAL,
@@ -84,29 +85,24 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
-  BASE_ALLOWED_CREATE_TYPES,
-  CREATION_CONTEXT_LIST_ROUTE,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '~/work_items/constants';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { makeDrawerUrlParam } from '~/work_items/utils';
 import {
   CREATED_DESC,
   i18n,
   ISSUE_REFERENCE,
+  ISSUES_GRID_VIEW_KEY,
+  ISSUES_LIST_VIEW_KEY,
+  ISSUES_VIEW_TYPE_KEY,
   MAX_LIST_SIZE,
   PARAM_FIRST_PAGE_SIZE,
   PARAM_LAST_PAGE_SIZE,
@@ -143,33 +139,32 @@ const DateToken = () => import('~/vue_shared/components/filtered_search_bar/toke
 
 export default {
   name: 'IssuesListAppCE',
-  CREATION_CONTEXT_LIST_ROUTE,
   i18n,
   issuableListTabs,
   issuableType: TYPE_ISSUE.toUpperCase(),
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  ISSUES_VIEW_TYPE_KEY,
+  ISSUES_GRID_VIEW_KEY,
+  ISSUES_LIST_VIEW_KEY,
   components: {
-    CreateWorkItemModal,
     CsvImportExportButtons,
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     EmptyStateWithAnyIssues,
     EmptyStateWithoutAnyIssues,
     GlButton,
+    GlButtonGroup,
     IssuableByEmail,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
     NewResourceDropdown,
+    LocalStorageSync,
     WorkItemDrawer,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagMixin(), hasNewIssueDropdown()],
-  provide: {
-    [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
-  },
   inject: [
     'autocompleteAwardEmojisPath',
     'calendarPath',
@@ -182,7 +177,6 @@ export default {
     'hasAnyIssues',
     'hasAnyProjects',
     'hasBlockedIssuesFeature',
-    'hasCustomFieldsFeature',
     'hasIssuableHealthStatusFeature',
     'hasIssueDateFilterFeature',
     'hasIssueWeightsFeature',
@@ -200,7 +194,6 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'hasStatusFeature',
   ],
   props: {
     eeSearchTokens: {
@@ -208,15 +201,9 @@ export default {
       required: false,
       default: () => [],
     },
-    searchedByEpic: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      showTooltip: false,
       exportCsvPathWithQuery: this.getExportCsvPathWithQuery(),
       filterTokens: [],
       issues: [],
@@ -228,6 +215,7 @@ export default {
       sortKey: CREATED_DESC,
       state: STATUS_OPEN,
       pageSize: DEFAULT_PAGE_SIZE,
+      viewType: ISSUES_LIST_VIEW_KEY,
       subscribeDropdownOptions: {
         items: [
           {
@@ -293,19 +281,6 @@ export default {
     },
   },
   computed: {
-    allowedWorkItemTypes() {
-      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
-        return BASE_ALLOWED_CREATE_TYPES.concat(
-          WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          WORK_ITEM_TYPE_NAME_OBJECTIVE,
-        );
-      }
-
-      return BASE_ALLOWED_CREATE_TYPES;
-    },
-    dropdownTooltip() {
-      return !this.showTooltip ? this.$options.i18n.actionsLabel : '';
-    },
     queryVariables() {
       const isIidSearch = ISSUE_REFERENCE.test(this.searchQuery);
       return {
@@ -314,14 +289,12 @@ export default {
         iid: isIidSearch ? this.searchQuery.slice(1) : undefined,
         isProject: this.isProject,
         isSignedIn: this.isSignedIn,
-        searchByEpic: Boolean(this.apiFilterParams.epicId),
         sort: this.sortKey,
         state: this.state,
         ...this.pageParams,
         ...this.apiFilterParams,
         search: isIidSearch ? undefined : this.searchQuery,
         types: this.apiFilterParams.types || this.defaultWorkItemTypes,
-        searchedByEpic: this.searchedByEpic,
       };
     },
     namespace() {
@@ -360,15 +333,10 @@ export default {
       return !this.isProject && this.hasAnyProjects;
     },
     apiFilterParams() {
-      return convertToApiParams(this.filterTokens, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-        hasStatusFeature: this.hasStatusFeature,
-      });
+      return convertToApiParams(this.filterTokens);
     },
     urlFilterParams() {
-      return convertToUrlParams(this.filterTokens, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      return convertToUrlParams(this.filterTokens);
     },
     searchQuery() {
       return convertToSearchQuery(this.filterTokens);
@@ -446,7 +414,7 @@ export default {
           token: LabelToken,
           operators: OPERATORS_IS_NOT_OR,
           fetchLabels: this.fetchLabels,
-          fetchLatestLabels: this.fetchLatestLabels,
+          fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
           multiSelect: true,
         },
@@ -456,26 +424,6 @@ export default {
           icon: 'issues',
           token: GlFilteredSearchToken,
           options: this.typeTokenOptions,
-        },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: this.$options.i18n.subscribedExplicitly,
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: this.$options.i18n.unsubscribedExplicitly,
-            },
-          ],
         },
       ];
 
@@ -551,7 +499,7 @@ export default {
         tokens.push({
           type: TOKEN_TYPE_ORGANIZATION,
           title: TOKEN_TITLE_ORGANIZATION,
-          icon: 'organization',
+          icon: 'users',
           token: CrmOrganizationToken,
           fullPath: this.fullPath,
           isProject: this.isProject,
@@ -628,11 +576,17 @@ export default {
         })
       );
     },
+    gridViewFeatureEnabled() {
+      return Boolean(this.glFeatures?.issuesGridView);
+    },
+    isGridView() {
+      return this.viewType === ISSUES_GRID_VIEW_KEY;
+    },
     isIssuableSelected() {
       return !isEmpty(this.activeIssuable);
     },
     issuesDrawerEnabled() {
-      return this.glFeatures?.issuesListDrawer || this.glFeatures?.workItemViewForIssues;
+      return this.glFeatures?.issuesListDrawer;
     },
   },
   watch: {
@@ -648,24 +602,16 @@ export default {
     },
   },
   created() {
-    this.updateData(getParameterByName(PARAM_SORT) || this.initialSort);
+    this.updateData(this.initialSort);
     this.cache = {};
-    window.addEventListener('popstate', this.checkDrawerParams);
   },
   mounted() {
     eventHub.$on('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
   },
   beforeDestroy() {
     eventHub.$off('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
-    window.removeEventListener('popstate', this.checkDrawerParams);
   },
   methods: {
-    showDropdown() {
-      this.showTooltip = true;
-    },
-    hideDropdown() {
-      this.showTooltip = false;
-    },
     // eslint-disable-next-line max-params
     fetchWithCache(path, cacheName, searchKey, search) {
       if (this.cache[cacheName]) {
@@ -750,9 +696,6 @@ export default {
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
       this.pageParams = getInitialPageParams(this.pageSize);
 
       this.$router.push({ query: this.urlParams });
@@ -873,14 +816,8 @@ export default {
         sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
       }
 
-      const tokens = getFilterTokens(window.location.search, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      const tokens = getFilterTokens(window.location.search);
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
-
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
 
       this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
       this.pageParams = getInitialPageParams(
@@ -893,25 +830,19 @@ export default {
       this.sortKey = sortKey;
       this.state = state || STATUS_OPEN;
     },
-    handleSelectIssuable(issuable) {
-      if (
-        this.issuesDrawerEnabled &&
-        this.activeIssuable &&
-        this.activeIssuable.iid === issuable.iid
-      ) {
-        this.activeIssuable = null;
-
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        if (queryParam) {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      } else {
-        this.activeIssuable = {
-          ...issuable,
-        };
+    switchViewType(type) {
+      // Filter the wrong data from localStorage
+      if (type === ISSUES_GRID_VIEW_KEY) {
+        this.viewType = ISSUES_GRID_VIEW_KEY;
+        return;
       }
+      // The default view is list view
+      this.viewType = ISSUES_LIST_VIEW_KEY;
+    },
+    handleSelectIssuable(issuable) {
+      this.activeIssuable = {
+        ...issuable,
+      };
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -980,8 +911,7 @@ export default {
     checkDrawerParams() {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
-      if (!queryParam) {
-        this.activeIssuable = null;
+      if (this.activeIssuable || !queryParam) {
         return;
       }
 
@@ -1020,7 +950,6 @@ export default {
       @deleteWorkItemError="issuesError = __('An error occurred while deleting an issuable.')"
       @workItemDeleted="deleteIssuable"
       @promotedToObjective="promoteToObjective"
-      @workItemTypeChanged="updateIssuablesCache($event)"
     />
     <issuable-list
       v-if="hasAnyIssues"
@@ -1050,6 +979,7 @@ export default {
       :show-page-size-selector="showPageSizeSelector"
       :has-next-page="pageInfo.hasNextPage"
       :has-previous-page="pageInfo.hasPreviousPage"
+      :is-grid-view="isGridView"
       :active-issuable="activeIssuable"
       show-work-item-type-icon
       :prevent-redirect="issuesDrawerEnabled"
@@ -1066,57 +996,65 @@ export default {
     >
       <template #nav-actions>
         <div class="gl-flex gl-gap-3">
+          <local-storage-sync
+            v-if="gridViewFeatureEnabled"
+            :value="viewType"
+            :storage-key="$options.ISSUES_VIEW_TYPE_KEY"
+            @input="switchViewType"
+          >
+            <gl-button-group>
+              <gl-button
+                :variant="isGridView ? 'default' : 'confirm'"
+                data-testid="list-view-type"
+                @click="switchViewType($options.ISSUES_LIST_VIEW_KEY)"
+              >
+                {{ __('List') }}
+              </gl-button>
+              <gl-button
+                :variant="isGridView ? 'confirm' : 'default'"
+                data-testid="grid-view-type"
+                @click="switchViewType($options.ISSUES_GRID_VIEW_KEY)"
+              >
+                {{ __('Grid') }}
+              </gl-button>
+            </gl-button-group>
+          </local-storage-sync>
+
           <gl-button
             v-if="canBulkUpdate"
             :disabled="isBulkEditButtonDisabled"
-            class="gl-shrink-0 gl-grow"
+            class="gl-grow"
             @click="handleBulkUpdateClick"
           >
             {{ __('Bulk edit') }}
           </gl-button>
-          <create-work-item-modal
-            v-if="glFeatures.issuesListCreateModal"
-            :allowed-work-item-types="allowedWorkItemTypes"
-            always-show-work-item-type-select
-            :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-            :full-path="fullPath"
-            :is-group="!isProject"
-            :preselected-work-item-type="$options.WORK_ITEM_TYPE_NAME_ISSUE"
-            :show-project-selector="!isProject"
-            @workItemCreated="refetchIssuables"
+          <slot name="new-issuable-button">
+            <gl-button
+              v-if="showNewIssueLink"
+              :href="newIssuePath"
+              variant="confirm"
+              class="gl-grow"
+            >
+              {{ __('New issue') }}
+            </gl-button>
+          </slot>
+          <new-resource-dropdown
+            v-if="showNewIssueDropdown"
+            :query="$options.searchProjectsQuery"
+            :query-variables="newIssueDropdownQueryVariables"
+            :extract-projects="extractProjects"
+            :group-id="groupId"
           />
-          <template v-else>
-            <slot name="new-issuable-button">
-              <gl-button
-                v-if="showNewIssueLink"
-                :href="newIssuePath"
-                variant="confirm"
-                class="gl-grow"
-              >
-                {{ __('New issue') }}
-              </gl-button>
-            </slot>
-            <new-resource-dropdown
-              v-if="showNewIssueDropdown"
-              :query="$options.searchProjectsQuery"
-              :query-variables="newIssueDropdownQueryVariables"
-              :extract-projects="extractProjects"
-              :group-id="groupId"
-            />
-          </template>
           <gl-disclosure-dropdown
-            v-gl-tooltip
+            v-gl-tooltip.hover="$options.i18n.actionsLabel"
             category="tertiary"
             icon="ellipsis_v"
             no-caret
             :toggle-text="$options.i18n.actionsLabel"
-            :title="dropdownTooltip"
             text-sr-only
             data-testid="issues-list-more-actions-dropdown"
             toggle-class="!gl-m-0 gl-h-full"
             class="!gl-w-7"
-            @shown="showDropdown"
-            @hidden="hideDropdown"
           >
             <csv-import-export-buttons
               v-if="showCsvButtons"
@@ -1147,8 +1085,8 @@ export default {
         <empty-state-with-any-issues :has-search="hasSearch" :is-open-tab="isOpenTab" />
       </template>
 
-      <template #custom-status="{ issuable = {} }">
-        <slot name="custom-status" v-bind="{ issuable }"></slot>
+      <template #list-body>
+        <slot name="list-body"></slot>
       </template>
 
       <template #title-icons="{ issuable }">

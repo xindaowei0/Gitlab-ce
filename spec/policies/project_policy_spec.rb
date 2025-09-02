@@ -17,7 +17,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
   before_all do
     project_with_runner_registration_token.add_guest(guest)
-    project_with_runner_registration_token.add_planner(planner)
     project_with_runner_registration_token.add_reporter(reporter)
     project_with_runner_registration_token.add_developer(developer)
     project_with_runner_registration_token.add_maintainer(maintainer)
@@ -106,64 +105,13 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       expect_disallowed(*mr_permissions)
     end
 
-    context "for a guest in a private project" do
+    context 'for a guest in a private project' do
       let(:current_user) { guest }
       let(:project) { private_project }
 
-      it { expect_disallowed(*mr_permissions) }
-    end
-
-    context "for a planner in a private project" do
-      let(:current_user) { planner }
-      let(:project) { private_project }
-
-      it { expect_disallowed(*(mr_permissions - [:read_merge_request])) }
-    end
-
-    context "for a reporter in a private project" do
-      let(:current_user) { reporter }
-      let(:project) { private_project }
-
-      it { expect_disallowed(*(mr_permissions - [:read_merge_request, :create_merge_request_in])) }
-    end
-
-    context "for a developer in a private project" do
-      let(:current_user) { developer }
-      let(:project) { private_project }
-
-      it { expect_allowed(*mr_permissions) }
-    end
-  end
-
-  context 'invite_project_members policy' do
-    context 'admin' do
-      let(:current_user) { admin }
-
-      context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:invite_project_members) }
+      it 'disallows the guest from all merge request permissions' do
+        expect_disallowed(*mr_permissions)
       end
-
-      context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:invite_project_members) }
-      end
-    end
-
-    context 'project owner' do
-      let(:current_user) { owner }
-
-      it { is_expected.to be_allowed(:invite_project_members) }
-    end
-
-    context 'project maintainer' do
-      let(:current_user) { maintainer }
-
-      it { is_expected.to be_allowed(:invite_project_members) }
-    end
-
-    context 'project developer' do
-      let(:current_user) { developer }
-
-      it { is_expected.to be_disallowed(:invite_project_members) }
     end
   end
 
@@ -221,7 +169,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   context 'creating_merge_request_in' do
-    context 'when the current_user can download code' do
+    context 'when the current_user can download_code' do
       before do
         expect(subject).to receive(:allowed?).with(:download_code).and_return(true)
         allow(subject).to receive(:allowed?).with(any_args).and_call_original
@@ -230,38 +178,28 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context 'when project is public' do
         let(:project) { public_project }
 
-        %w[guest planner].each do |role|
-          context "when the current_user is #{role}" do
-            let(:current_user) { send(role) }
+        context 'when the current_user is guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_allowed(:create_merge_request_in) }
-          end
+          it { is_expected.to be_allowed(:create_merge_request_in) }
         end
       end
 
       context 'when project is internal' do
         let(:project) { internal_project }
 
-        %w[guest planner].each do |role|
-          context "when the current_user is #{role}" do
-            let(:current_user) { send(role) }
+        context 'when the current_user is guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_allowed(:create_merge_request_in) }
-          end
+          it { is_expected.to be_allowed(:create_merge_request_in) }
         end
       end
 
       context 'when project is private' do
         let(:project) { private_project }
 
-        context "when the current_user is guest" do
+        context 'when the current_user is guest' do
           let(:current_user) { guest }
-
-          it { is_expected.not_to be_allowed(:create_merge_request_in) }
-        end
-
-        context 'when the current_user is planner' do
-          let(:current_user) { planner }
 
           it { is_expected.not_to be_allowed(:create_merge_request_in) }
         end
@@ -283,36 +221,30 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context 'when project is public' do
         let(:project) { public_project }
 
-        %w[guest planner].each do |role|
-          context "when the current_user is #{role}" do
-            let(:current_user) { send(role) }
+        context 'when the current_user is guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.not_to be_allowed(:create_merge_request_in) }
-          end
+          it { is_expected.not_to be_allowed(:create_merge_request_in) }
         end
       end
 
       context 'when project is internal' do
         let(:project) { internal_project }
 
-        %w[guest planner].each do |role|
-          context "when the current_user is #{role}" do
-            let(:current_user) { send(role) }
+        context 'when the current_user is guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.not_to be_allowed(:create_merge_request_in) }
-          end
+          it { is_expected.not_to be_allowed(:create_merge_request_in) }
         end
       end
 
       context 'when project is private' do
         let(:project) { private_project }
 
-        %w[guest planner].each do |role|
-          context "when the current_user is #{role}" do
-            let(:current_user) { send(role) }
+        context 'when the current_user is guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.not_to be_allowed(:create_merge_request_in) }
-          end
+          it { is_expected.not_to be_allowed(:create_merge_request_in) }
         end
 
         context 'when the current_user is reporter or above' do
@@ -327,47 +259,62 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   context 'pipeline feature' do
     let(:project)      { private_project }
     let(:current_user) { developer }
+    let(:pipeline)     { create(:ci_pipeline, project: project) }
 
     describe 'for confirmed user' do
-      it { is_expected.to be_allowed(:create_pipeline) }
-      it { is_expected.to be_allowed(:update_pipeline) }
-      it { is_expected.to be_allowed(:cancel_pipeline) }
-      it { is_expected.to be_allowed(:create_pipeline_schedule) }
-      it { is_expected.to be_allowed(:read_ci_pipeline_schedules_plan_limit) }
+      it 'allows modify pipelines' do
+        expect_allowed(:create_pipeline)
+        expect_allowed(:update_pipeline)
+        expect_allowed(:cancel_pipeline)
+        expect_allowed(:create_pipeline_schedule)
+        expect_allowed(:read_ci_pipeline_schedules_plan_limit)
+      end
     end
 
     describe 'for unconfirmed user' do
       let(:current_user) { project.first_owner.tap { |u| u.update!(confirmed_at: nil) } }
 
-      it { is_expected.not_to be_allowed(:create_pipeline) }
-      it { is_expected.not_to be_allowed(:update_pipeline) }
-      it { is_expected.not_to be_allowed(:cancel_pipeline) }
-      it { is_expected.not_to be_allowed(:create_pipeline_schedule) }
-      it { is_expected.not_to be_allowed(:read_ci_pipeline_schedules_plan_limit) }
+      it 'disallows to modify pipelines' do
+        expect_disallowed(:create_pipeline)
+        expect_disallowed(:update_pipeline)
+        expect_disallowed(:cancel_pipeline)
+        expect_disallowed(:destroy_pipeline)
+        expect_disallowed(:create_pipeline_schedule)
+        expect_disallowed(:read_ci_pipeline_schedules_plan_limit)
+      end
     end
 
     describe 'destroy permission' do
       describe 'for developers' do
-        it { is_expected.not_to be_allowed(:destroy_pipeline) }
+        it 'prevents :destroy_pipeline' do
+          expect(current_user.can?(:destroy_pipeline, pipeline)).to be_falsey
+        end
       end
 
       describe 'for maintainers' do
         let(:current_user) { maintainer }
 
-        it { is_expected.not_to be_allowed(:destroy_pipeline) }
+        it 'prevents :destroy_pipeline' do
+          project.add_maintainer(maintainer)
+          expect(current_user.can?(:destroy_pipeline, pipeline)).to be_falsey
+        end
       end
 
       describe 'for project owner' do
         let(:current_user) { project.first_owner }
 
-        it { is_expected.to be_allowed(:destroy_pipeline) }
+        it 'allows :destroy_pipeline' do
+          expect(current_user.can?(:destroy_pipeline, pipeline)).to be_truthy
+        end
 
         context 'on archived projects' do
           before do
             project.update!(archived: true)
           end
 
-          it { is_expected.not_to be_allowed(:destroy_pipeline) }
+          it 'prevents :destroy_pipeline' do
+            expect(current_user.can?(:destroy_pipeline, pipeline)).to be_falsey
+          end
         end
 
         context 'on archived pending_delete projects' do
@@ -375,169 +322,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
             project.update!(archived: true, pending_delete: true)
           end
 
-          it { is_expected.to be_allowed(:destroy_pipeline) }
-        end
-      end
-    end
-  end
-
-  context 'with archive_group feature flag' do
-    let_it_be_with_reload(:group) { create(:group) }
-    let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
-    let_it_be_with_reload(:group_project) { create(:project, :repository, group: group) }
-    let_it_be_with_reload(:subgroup_project) { create(:project, :repository, group: subgroup) }
-    let_it_be_with_reload(:user_namespace_project) { create(:project, :repository) }
-
-    let(:current_user) { maintainer }
-
-    before_all do
-      [group_project, subgroup_project, user_namespace_project].each do |project|
-        project.add_developer(developer)
-        project.add_maintainer(maintainer)
-      end
-    end
-
-    shared_examples 'archived project behavior' do
-      it 'disallows write operations' do
-        expect_disallowed(*%i[
-          create_issue create_merge_request_in create_merge_request_from
-          push_code create_wiki create_deployment create_pipeline
-          update_pipeline create_pipeline_schedule create_environment
-          create_release update_release create_package destroy_package
-        ])
-      end
-
-      it 'allows read operations' do
-        expect_allowed(*%i[
-          read_project download_code read_issue read_merge_request
-          read_wiki read_deployment read_pipeline read_environment
-          read_release read_package
-        ])
-      end
-    end
-
-    context 'when archive_group feature flag is enabled' do
-      context 'when parent group is archived' do
-        before do
-          group.archive
-        end
-
-        context 'project in parent group' do
-          let(:project) { group_project }
-
-          subject(:policy) { described_class.new(current_user, project) }
-
-          it_behaves_like 'archived project behavior'
-        end
-
-        context 'project in subgroup of parent group' do
-          let(:project) { subgroup_project }
-
-          subject(:policy) { described_class.new(current_user, project) }
-
-          it_behaves_like 'archived project behavior'
-        end
-
-        context 'project with no group' do
-          let(:project) { user_namespace_project }
-
-          subject(:policy) { described_class.new(current_user, project) }
-
-          it 'allows read and write operations' do
-            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          it 'allows :destroy_pipeline' do
+            expect(current_user.can?(:destroy_pipeline, pipeline)).to be_truthy
           end
         end
-      end
-
-      context 'when ancestor group is archived' do
-        before do
-          subgroup.archive
-        end
-
-        context 'project in subgroup (with ancestor archived)' do
-          let(:project) { subgroup_project }
-
-          subject(:policy) { described_class.new(current_user, project) }
-
-          it_behaves_like 'archived project behavior'
-        end
-
-        context 'project in parent group (not archived)' do
-          let(:project) { group_project }
-
-          subject(:policy) { described_class.new(current_user, project) }
-
-          it 'allows read and write operations' do
-            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
-          end
-        end
-      end
-
-      context 'when project itself is archived' do
-        before do
-          group_project.update!(archived: true)
-        end
-
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'when both project and group are archived' do
-        before do
-          group.archive
-          group_project.update!(archived: true)
-        end
-
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'when neither project nor group is archived' do
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
-        end
-      end
-    end
-
-    context 'when archive_group feature flag is disabled' do
-      before do
-        stub_feature_flags(archive_group: false)
-      end
-
-      context 'when group is archived but project is not' do
-        before do
-          group.archive
-        end
-
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'ignores group archived status' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
-        end
-      end
-
-      context 'when project is archived' do
-        before do
-          group_project.update!(archived: true)
-        end
-
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
       end
     end
   end
@@ -579,8 +367,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
-          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-          :read_resource_group, :update_resource_group
+          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment
         ]
 
         expect_disallowed(*builds_permissions)
@@ -594,10 +381,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project.project_feature.update!(builds_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'disallows pipeline, commit_status, and build permissions' do
+      it 'disallows pipeline and commit_status permissions' do
         builds_permissions = [
           :create_pipeline, :update_pipeline, :cancel_pipeline, :admin_pipeline, :destroy_pipeline,
-          :create_commit_status, :update_build, :admin_build, :destroy_commit_status
+          :create_commit_status, :update_commit_status, :admin_commit_status, :destroy_commit_status
         ]
 
         expect_disallowed(*builds_permissions)
@@ -614,8 +401,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
         :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-        :download_code, :build_download_code, :read_code,
-        :read_resource_group, :update_resource_group
+        :download_code, :build_download_code
       ]
     end
 
@@ -660,7 +446,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
   it_behaves_like 'project policies as anonymous'
   it_behaves_like 'project policies as guest'
-  it_behaves_like 'project policies as planner'
   it_behaves_like 'project policies as reporter'
   it_behaves_like 'project policies as developer'
   it_behaves_like 'project policies as maintainer'
@@ -705,22 +490,20 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'for inviting and adding members' do
+  context 'importing members from another project' do
     %w[maintainer owner].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
         it { is_expected.to be_allowed(:import_project_members_from_another_project) }
-        it { is_expected.to be_allowed(:invite_member) }
       end
     end
 
-    %w[guest planner reporter developer anonymous].each do |role|
+    %w[guest reporter developer anonymous].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
         it { is_expected.to be_disallowed(:import_project_members_from_another_project) }
-        it { is_expected.to be_disallowed(:invite_member) }
       end
     end
 
@@ -729,18 +512,16 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it { expect_allowed(:import_project_members_from_another_project) }
-        it { expect_allowed(:invite_member) }
       end
 
       context 'when admin mode is disabled' do
         it { expect_disallowed(:import_project_members_from_another_project) }
-        it { expect_disallowed(:invite_member) }
       end
     end
   end
 
   context 'importing work items' do
-    %w[reporter planner developer maintainer owner].each do |role|
+    %w[reporter developer maintainer owner].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
@@ -778,7 +559,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    %w[guest planner reporter developer anonymous].each do |role|
+    %w[guest reporter developer anonymous].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
@@ -816,7 +597,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       before_all do
         project.add_guest(guest)
-        project.add_planner(planner)
         project.add_reporter(reporter)
         project.add_developer(developer)
         project.add_maintainer(maintainer)
@@ -827,7 +607,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         expect(described_class.new(owner_of_different_thing, project)).to be_disallowed(:owner_access)
         expect(described_class.new(non_member, project)).to be_disallowed(:owner_access)
         expect(described_class.new(guest, project)).to be_disallowed(:owner_access)
-        expect(described_class.new(planner, project)).to be_disallowed(:owner_access)
         expect(described_class.new(reporter, project)).to be_disallowed(:owner_access)
         expect(described_class.new(developer, project)).to be_disallowed(:owner_access)
         expect(described_class.new(maintainer, project)).to be_disallowed(:owner_access)
@@ -843,7 +622,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context 'group members' do
         before_all do
           group.add_guest(guest)
-          group.add_planner(planner)
           group.add_reporter(reporter)
           group.add_developer(developer)
           group.add_maintainer(maintainer)
@@ -855,7 +633,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           expect(described_class.new(owner_of_different_thing, project)).to be_disallowed(:owner_access)
           expect(described_class.new(non_member, project)).to be_disallowed(:owner_access)
           expect(described_class.new(guest, project)).to be_disallowed(:owner_access)
-          expect(described_class.new(planner, project)).to be_disallowed(:owner_access)
           expect(described_class.new(reporter, project)).to be_disallowed(:owner_access)
           expect(described_class.new(developer, project)).to be_disallowed(:owner_access)
           expect(described_class.new(maintainer, project)).to be_disallowed(:owner_access)
@@ -871,7 +648,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         expect(described_class.new(owner, project)).to be_allowed(:read_incident_management_timeline_event_tag)
         expect(described_class.new(developer, project)).to be_allowed(:read_incident_management_timeline_event_tag)
         expect(described_class.new(guest, project)).to be_allowed(:read_incident_management_timeline_event_tag)
-        expect(described_class.new(planner, project)).to be_allowed(:read_incident_management_timeline_event_tag)
         expect(described_class.new(admin, project)).to be_allowed(:read_incident_management_timeline_event_tag)
       end
     end
@@ -888,18 +664,16 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'when user is a developer/guest/planner/reporter' do
+    context 'when user is a developer/guest/reporter' do
       it 'disallows creation' do
         expect(described_class.new(developer, project)).to be_disallowed(:admin_incident_management_timeline_event_tag)
         expect(described_class.new(guest, project)).to be_disallowed(:admin_incident_management_timeline_event_tag)
-        expect(described_class.new(planner, project)).to be_disallowed(:admin_incident_management_timeline_event_tag)
         expect(described_class.new(reporter, project)).to be_disallowed(:admin_incident_management_timeline_event_tag)
       end
 
       it 'disallows reading the import error' do
         expect(described_class.new(developer, project)).to be_disallowed(:read_import_error)
         expect(described_class.new(guest, project)).to be_disallowed(:read_import_error)
-        expect(described_class.new(planner, project)).to be_disallowed(:read_import_error)
         expect(described_class.new(reporter, project)).to be_disallowed(:read_import_error)
       end
     end
@@ -990,12 +764,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     context 'project member' do
       let(:project) { private_project }
 
-      %w[guest planner].each do |role|
-        context role do
-          let(:current_user) { send(role) }
+      context 'guest' do
+        let(:current_user) { guest }
 
-          it { is_expected.to be_disallowed(:fork_project) }
-        end
+        it { is_expected.to be_disallowed(:fork_project) }
       end
 
       %w[reporter developer maintainer].each do |role|
@@ -1024,15 +796,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:project_visibility, :role, :allowed) do
       :public   | :anonymous | false
       :public   | :guest     | false
-      :public   | :planner   | false
       :public   | :reporter  | true
       :internal | :anonymous | false
       :internal | :guest     | true
-      :internal | :planner   | true
       :internal | :reporter  | true
       :private  | :anonymous | false
       :private  | :guest     | true
-      :private  | :planner   | true
       :private  | :reporter  | true
     end
 
@@ -1060,15 +829,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:project_visibility, :role, :allowed) do
       :public   | :anonymous | false
       :public   | :guest     | false
-      :public   | :planner   | false
       :public   | :reporter  | true
       :internal | :anonymous | false
       :internal | :guest     | false
-      :internal | :planner   | false
       :internal | :reporter  | true
       :private  | :anonymous | false
       :private  | :guest     | false
-      :private  | :planner   | false
       :private  | :reporter  | true
     end
 
@@ -1103,7 +869,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    %w[guest planner reporter developer maintainer owner].each do |role|
+    %w[guest reporter developer maintainer owner].each do |role|
       context role do
         let(:current_user) { send(role) }
 
@@ -1131,7 +897,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    %w[guest planner reporter developer maintainer owner].each do |role|
+    %w[guest reporter developer maintainer owner].each do |role|
       context role do
         let(:current_user) { send(role) }
 
@@ -1157,7 +923,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     where(:user_role, :minimum_role, :allowed) do
       :guest      | :developer      | false
-      :planner    | :developer      | false
       :reporter   | :developer      | false
       :developer  | :developer      | false
       :maintainer | :developer      | true
@@ -1191,53 +956,64 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     context 'when `pipeline_variables_minimum_override_role` is defined' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:user_role, :admin_mode, :minimum_role, :allowed) do
-        :developer   | false | :no_one_allowed | false
-        :maintainer  | false | :no_one_allowed | false
-        :owner       | false | :no_one_allowed | false
-        :guest       | false | :no_one_allowed | false
-        :planner     | false | :no_one_allowed | false
-        :reporter    | false | :no_one_allowed | false
-        :anonymous   | false | :no_one_allowed | false
-        :developer   | false | :developer      | true
-        :maintainer  | false | :developer      | true
-        :owner       | false | :developer      | true
-        :guest       | false | :developer      | true
-        :planner     | false | :developer      | true
-        :reporter    | false | :developer      | true
-        :anonymous   | false | :developer      | true
-        :developer   | false | :maintainer     | false
-        :maintainer  | false | :maintainer     | true
-        :owner       | false | :maintainer     | true
-        :guest       | false | :maintainer     | false
-        :planner     | false | :maintainer     | false
-        :reporter    | false | :maintainer     | false
-        :anonymous   | false | :maintainer     | false
-        :developer   | false | :owner          | false
-        :maintainer  | false | :owner          | false
-        :owner       | false | :owner          | true
-        :guest       | false | :owner          | false
-        :planner     | false | :owner          | false
-        :reporter    | false | :owner          | false
-        :anonymous   | false | :owner          | false
-        :admin       | false | :no_one_allowed | false
-        :admin       | false | :owner          | false
-        :admin       | false | :maintainer     | false
-        :admin       | false | :developer      | true
-        :admin       | true  | :no_one_allowed | false
-        :admin       | true  | :developer      | true
-        :admin       | true  | :maintainer     | true
-        :admin       | true  | :owner          | true
+      where(:user_role, :minimum_role, :restrict_variables, :allowed) do
+        :developer   | :no_one_allowed | true | false
+        :maintainer  | :no_one_allowed | true | false
+        :owner       | :no_one_allowed | true | false
+        :guest       | :no_one_allowed | true | false
+        :reporter    | :no_one_allowed | true | false
+        :anonymous   | :no_one_allowed | true | false
+        :developer   | :developer      | true | true
+        :maintainer  | :developer      | true | true
+        :owner       | :developer      | true | true
+        :guest       | :developer      | true | false
+        :reporter    | :developer      | true | false
+        :anonymous   | :developer      | true | false
+        :developer   | :maintainer     | true | false
+        :maintainer  | :maintainer     | true | true
+        :owner       | :maintainer     | true | true
+        :guest       | :maintainer     | true | false
+        :reporter    | :maintainer     | true | false
+        :anonymous   | :maintainer     | true | false
+        :developer   | :owner          | true | false
+        :maintainer  | :owner          | true | false
+        :owner       | :owner          | true | true
+        :guest       | :owner          | true | false
+        :reporter    | :owner          | true | false
+        :anonymous   | :owner          | true | false
+        :developer   | :no_one_allowed | false | true
+        :maintainer  | :no_one_allowed | false | true
+        :owner       | :no_one_allowed | false | true
+        :guest       | :no_one_allowed | false | true
+        :reporter    | :no_one_allowed | false | true
+        :anonymous   | :no_one_allowed | false | true
+        :developer   | :developer      | false | true
+        :maintainer  | :developer      | false | true
+        :owner       | :developer      | false | true
+        :guest       | :developer      | false | true
+        :reporter    | :developer      | false | true
+        :anonymous   | :developer      | false | true
+        :developer   | :maintainer     | false | true
+        :maintainer  | :maintainer     | false | true
+        :owner       | :maintainer     | false | true
+        :guest       | :maintainer     | false | true
+        :reporter    | :maintainer     | false | true
+        :anonymous   | :maintainer     | false | true
+        :developer   | :owner          | false | true
+        :maintainer  | :owner          | false | true
+        :owner       | :owner          | false | true
+        :guest       | :owner          | false | true
+        :reporter    | :owner          | false | true
+        :anonymous   | :owner          | false | true
       end
       with_them do
         let(:current_user) { public_send(user_role) }
 
         before do
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = minimum_role
+          ci_cd_settings.restrict_user_defined_variables = restrict_variables
+          ci_cd_settings.pipeline_variables_minimum_override_role = minimum_role
           ci_cd_settings.save!
-
-          enable_admin_mode!(current_user) if admin_mode
         end
 
         it 'allows/disallows set pipeline variables based on project defined minimum role' do
@@ -1256,7 +1032,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         context 'when project allows user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+            project.update!(restrict_user_defined_variables: false)
           end
 
           it { is_expected.to be_allowed(:set_pipeline_variables) }
@@ -1264,7 +1040,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         context 'when project restricts use of user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
+            project.update!(restrict_user_defined_variables: true)
           end
 
           it { is_expected.not_to be_allowed(:set_pipeline_variables) }
@@ -1276,7 +1052,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         context 'when project allows user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+            project.update!(restrict_user_defined_variables: false)
           end
 
           it { is_expected.to be_allowed(:set_pipeline_variables) }
@@ -1284,7 +1060,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         context 'when project restricts use of user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
+            project.update!(restrict_user_defined_variables: true)
           end
 
           it { is_expected.to be_allowed(:set_pipeline_variables) }
@@ -1305,7 +1081,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     context 'with service desk enabled' do
       before do
-        allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
+        allow(project).to receive(:service_desk_enabled?).and_return(true)
       end
 
       it { expect_allowed(:reporter_access, :create_note, :read_issue, :read_work_item) }
@@ -1376,12 +1152,16 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:read_deployment) }
         end
 
-        %w[anonymous guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+        context 'with guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_disallowed(:metrics_dashboard) }
-          end
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+        end
+
+        context 'with anonymous' do
+          let(:current_user) { anonymous }
+
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
         end
       end
 
@@ -1398,14 +1178,20 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:read_deployment) }
         end
 
-        %w[anonymous guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+        context 'with guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_allowed(:metrics_dashboard) }
-            it { is_expected.to be_disallowed(:read_prometheus) }
-            it { is_expected.to be_allowed(:read_deployment) }
-          end
+          it { is_expected.to be_allowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
+          it { is_expected.to be_allowed(:read_deployment) }
+        end
+
+        context 'with anonymous' do
+          let(:current_user) { anonymous }
+
+          it { is_expected.to be_allowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
+          it { is_expected.to be_allowed(:read_deployment) }
         end
       end
     end
@@ -1422,13 +1208,18 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:read_deployment) }
         end
 
-        %w[anonymous guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+        context 'with guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_disallowed(:metrics_dashboard) }
-            it { is_expected.to be_disallowed(:read_prometheus) }
-          end
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
+        end
+
+        context 'with anonymous' do
+          let(:current_user) { anonymous }
+
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
         end
       end
 
@@ -1445,14 +1236,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:read_deployment) }
         end
 
-        %w[guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+        context 'with guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_allowed(:metrics_dashboard) }
-            it { is_expected.to be_disallowed(:read_prometheus) }
-            it { is_expected.to be_allowed(:read_deployment) }
-          end
+          it { is_expected.to be_allowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
+          it { is_expected.to be_allowed(:read_deployment) }
         end
 
         context 'with anonymous' do
@@ -1476,13 +1265,18 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:read_deployment) }
         end
 
-        %w[anonymous guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+        context 'with guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_disallowed(:metrics_dashboard) }
-            it { is_expected.to be_disallowed(:read_prometheus) }
-          end
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
+        end
+
+        context 'with anonymous' do
+          let(:current_user) { anonymous }
+
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
         end
       end
 
@@ -1495,13 +1289,18 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.to be_allowed(:read_deployment) }
         end
 
-        %w[anonymous guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+        context 'with guest' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_disallowed(:metrics_dashboard) }
-            it { is_expected.to be_disallowed(:read_prometheus) }
-          end
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
+        end
+
+        context 'with anonymous' do
+          let(:current_user) { anonymous }
+
+          it { is_expected.to be_disallowed(:metrics_dashboard) }
+          it { is_expected.to be_disallowed(:read_prometheus) }
         end
       end
     end
@@ -1511,12 +1310,22 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project.project_feature.update!(metrics_dashboard_access_level: ProjectFeature::DISABLED)
       end
 
-      %w[anonymous guest planner reporter].each do |role|
-        context "with #{role}" do
-          let(:current_user) { send(role) }
+      context 'with reporter' do
+        let(:current_user) { reporter }
 
-          it { is_expected.to be_disallowed(:metrics_dashboard) }
-        end
+        it { is_expected.to be_disallowed(:metrics_dashboard) }
+      end
+
+      context 'with guest' do
+        let(:current_user) { guest }
+
+        it { is_expected.to be_disallowed(:metrics_dashboard) }
+      end
+
+      context 'with anonymous' do
+        let(:current_user) { anonymous }
+
+        it { is_expected.to be_disallowed(:metrics_dashboard) }
       end
     end
   end
@@ -1532,7 +1341,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         let!(:deploy_keys_project) { create(:deploy_keys_project, project: project, deploy_key: deploy_key) }
 
         it { is_expected.to be_allowed(:download_code) }
-        it { is_expected.to be_allowed(:read_code) }
         it { is_expected.to be_disallowed(:push_code) }
         it { is_expected.to be_disallowed(:read_project) }
       end
@@ -1541,14 +1349,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         let!(:deploy_keys_project) { create(:deploy_keys_project, :write_access, project: project, deploy_key: deploy_key) }
 
         it { is_expected.to be_allowed(:download_code) }
-        it { is_expected.to be_allowed(:read_code) }
         it { is_expected.to be_allowed(:push_code) }
         it { is_expected.to be_disallowed(:read_project) }
       end
 
       context 'when the deploy key is not enabled in the project' do
         it { is_expected.to be_disallowed(:download_code) }
-        it { is_expected.to be_disallowed(:read_code) }
         it { is_expected.to be_disallowed(:push_code) }
         it { is_expected.to be_disallowed(:read_project) }
       end
@@ -1556,13 +1362,17 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   context 'deploy token access' do
+    let!(:project_deploy_token) do
+      create(:project_deploy_token, project: project, deploy_token: deploy_token)
+    end
+
     subject { described_class.new(deploy_token, project) }
 
     context 'private project' do
       let(:project) { private_project }
 
       context 'a deploy token with read_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false) }
 
         it { is_expected.to be_allowed(:read_container_image) }
         it { is_expected.to be_disallowed(:create_container_image) }
@@ -1576,7 +1386,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with write_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true) }
 
         it { is_expected.to be_disallowed(:read_container_image) }
         it { is_expected.to be_allowed(:create_container_image) }
@@ -1590,14 +1400,14 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with no registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: false, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: false) }
 
         it { is_expected.to be_disallowed(:read_container_image) }
         it { is_expected.to be_disallowed(:create_container_image) }
       end
 
       context 'a deploy token with read_package_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, read_package_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, read_package_registry: true) }
 
         it { is_expected.to be_allowed(:read_project) }
         it { is_expected.to be_allowed(:read_package) }
@@ -1607,7 +1417,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with write_package_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, write_package_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, write_package_registry: true) }
 
         it { is_expected.to be_allowed(:create_package) }
         it { is_expected.to be_allowed(:read_package) }
@@ -1622,7 +1432,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:project) { public_project }
 
       context 'a deploy token with read_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false) }
 
         it { is_expected.to be_allowed(:read_container_image) }
         it { is_expected.to be_disallowed(:create_container_image) }
@@ -1643,7 +1453,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with write_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true) }
 
         it { is_expected.to be_allowed(:read_container_image) }
         it { is_expected.to be_allowed(:create_container_image) }
@@ -1697,42 +1507,60 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       it { is_expected.to be_allowed(:create_web_ide_terminal) }
     end
 
-    %w[anonymous non_member guest planner reporter developer].each do |role|
-      context "with #{role}" do
-        let(:current_user) { send(role) }
+    context 'with developer' do
+      let(:current_user) { developer }
 
-        it { is_expected.to be_disallowed(:create_web_ide_terminal) }
-      end
+      it { is_expected.to be_disallowed(:create_web_ide_terminal) }
+    end
+
+    context 'with reporter' do
+      let(:current_user) { reporter }
+
+      it { is_expected.to be_disallowed(:create_web_ide_terminal) }
+    end
+
+    context 'with guest' do
+      let(:current_user) { guest }
+
+      it { is_expected.to be_disallowed(:create_web_ide_terminal) }
+    end
+
+    context 'with non member' do
+      let(:current_user) { non_member }
+
+      it { is_expected.to be_disallowed(:create_web_ide_terminal) }
+    end
+
+    context 'with anonymous' do
+      let(:current_user) { anonymous }
+
+      it { is_expected.to be_disallowed(:create_web_ide_terminal) }
     end
   end
 
   describe 'read_repository_graphs' do
-    %w[guest planner].each do |role|
-      context "with #{role}" do
-        let(:current_user) { send(role) }
+    let(:current_user) { guest }
 
-        before do
-          allow(subject).to receive(:allowed?).with(:read_repository_graphs).and_call_original
-          allow(subject).to receive(:allowed?).with(:download_code).and_return(can_download_code)
-        end
+    before do
+      allow(subject).to receive(:allowed?).with(:read_repository_graphs).and_call_original
+      allow(subject).to receive(:allowed?).with(:download_code).and_return(can_download_code)
+    end
 
-        context 'when user can download_code' do
-          let(:can_download_code) { true }
+    context 'when user can download_code' do
+      let(:can_download_code) { true }
 
-          it { is_expected.to be_allowed(:read_repository_graphs) }
-        end
+      it { is_expected.to be_allowed(:read_repository_graphs) }
+    end
 
-        context 'when user cannot download_code' do
-          let(:can_download_code) { false }
+    context 'when user cannot download_code' do
+      let(:can_download_code) { false }
 
-          it { is_expected.to be_disallowed(:read_repository_graphs) }
-        end
-      end
+      it { is_expected.to be_disallowed(:read_repository_graphs) }
     end
   end
 
   context 'security configuration feature' do
-    %w[guest planner reporter].each do |role|
+    %w[guest reporter].each do |role|
       context role do
         let(:current_user) { send(role) }
 
@@ -1754,7 +1582,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   context 'infrastructure google cloud feature' do
-    %w[guest planner reporter developer].each do |role|
+    %w[guest reporter developer].each do |role|
       context role do
         let(:current_user) { send(role) }
 
@@ -1776,7 +1604,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   context 'infrastructure aws feature' do
-    %w[guest planner reporter developer].each do |role|
+    %w[guest reporter developer].each do |role|
       context role do
         let(:current_user) { send(role) }
 
@@ -1803,8 +1631,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     let(:current_user) { reporter }
 
     let(:guest_design_abilities) { %i[read_design read_design_activity] }
-    let(:reporter_and_planner_design_abilities) { %i[create_design destroy_design move_design update_design] }
-    let(:design_abilities) { guest_design_abilities + reporter_and_planner_design_abilities }
+    let(:reporter_design_abilities) { %i[create_design destroy_design move_design update_design] }
+    let(:design_abilities) { guest_design_abilities + reporter_design_abilities }
 
     context 'when design management is not available' do
       before do
@@ -1821,19 +1649,11 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       it { is_expected.to be_allowed(*design_abilities) }
 
-      %w[planner reporter].each do |role|
-        context "with #{role}" do
-          let(:current_user) { send(role) }
-
-          it { is_expected.to be_allowed(*design_abilities) }
-        end
-      end
-
-      context 'when user is a guest' do
+      context 'when user has below reporter access' do
         let(:current_user) { guest }
 
         it { is_expected.to be_allowed(*guest_design_abilities) }
-        it { is_expected.not_to be_allowed(*reporter_and_planner_design_abilities) }
+        it { is_expected.not_to be_allowed(*reporter_design_abilities) }
       end
     end
   end
@@ -1877,8 +1697,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   describe 'read_package' do
-    using RSpec::Parameterized::TableSyntax
-
     context 'with admin' do
       let(:current_user) { admin }
 
@@ -1887,40 +1705,46 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       it_behaves_like 'package access with repository disabled'
     end
 
-    where(:project, :role, :allowed) do
-      ref(:public_project)  | :anonymous  | true
-      ref(:public_project)  | :non_member | true
-      ref(:public_project)  | :guest      | true
+    context 'with owner' do
+      let(:current_user) { owner }
 
-      ref(:private_project) | :anonymous  | false
-      ref(:private_project) | :non_member | false
-      ref(:private_project) | :guest      | true
+      it { is_expected.to be_allowed(:read_package) }
     end
 
-    with_them do
-      let(:current_user) { send(role) }
+    context 'with maintainer' do
+      let(:current_user) { maintainer }
 
-      it do
-        expect(subject.can?(:read_package)).to be(allowed)
-      end
+      it { is_expected.to be_allowed(:read_package) }
     end
 
-    context 'with private project' do
-      let(:project) { private_project }
+    context 'with developer' do
+      let(:current_user) { developer }
 
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-        before do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-        end
+      it { is_expected.to be_allowed(:read_package) }
+    end
 
-        %w[guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
+    context 'with reporter' do
+      let(:current_user) { reporter }
 
-            it { is_expected.to be_disallowed(:read_package) }
-          end
-        end
-      end
+      it { is_expected.to be_allowed(:read_package) }
+    end
+
+    context 'with guest' do
+      let(:current_user) { guest }
+
+      it { is_expected.to be_allowed(:read_package) }
+    end
+
+    context 'with non member' do
+      let(:current_user) { non_member }
+
+      it { is_expected.to be_allowed(:read_package) }
+    end
+
+    context 'with anonymous' do
+      let(:current_user) { anonymous }
+
+      it { is_expected.to be_allowed(:read_package) }
     end
   end
 
@@ -1945,7 +1769,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    %i[developer reporter planner guest non_member anonymous].each do |role|
+    %i[developer reporter guest non_member anonymous].each do |role|
       context "with #{role}" do
         let(:current_user) { public_send(role) }
 
@@ -1985,7 +1809,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           end
         end
 
-        %i[developer reporter planner guest non_member anonymous].each do |role|
+        %i[developer reporter guest non_member anonymous].each do |role|
           context "with #{role}" do
             let(:current_user) { public_send(role) }
 
@@ -2011,7 +1835,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           end
         end
 
-        %i[owner maintainer developer reporter planner guest non_member anonymous].each do |role|
+        %i[owner maintainer developer reporter guest non_member anonymous].each do |role|
           context "with #{role}" do
             let(:current_user) { public_send(role) }
 
@@ -2051,7 +1875,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           end
         end
 
-        %i[developer reporter planner guest non_member anonymous].each do |role|
+        %i[developer reporter guest non_member anonymous].each do |role|
           context "with #{role}" do
             let(:current_user) { public_send(role) }
 
@@ -2077,7 +1901,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           end
         end
 
-        %i[owner maintainer developer reporter planner guest non_member anonymous].each do |role|
+        %i[owner maintainer developer reporter guest non_member anonymous].each do |role|
           context "with #{role}" do
             let(:current_user) { public_send(role) }
 
@@ -2105,7 +1929,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
       end
 
-      %i[owner maintainer developer reporter planner guest non_member anonymous].each do |role|
+      %i[owner maintainer developer reporter guest non_member anonymous].each do |role|
         context "with #{role}" do
           let(:current_user) { public_send(role) }
 
@@ -2172,10 +1996,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project_with_analytics_private.add_guest(guest)
         project_with_analytics_enabled.add_guest(guest)
 
-        project_with_analytics_disabled.add_guest(planner)
-        project_with_analytics_private.add_guest(planner)
-        project_with_analytics_enabled.add_guest(planner)
-
         project_with_analytics_disabled.add_reporter(reporter)
         project_with_analytics_private.add_reporter(reporter)
         project_with_analytics_enabled.add_reporter(reporter)
@@ -2188,67 +2008,93 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context 'when analytics is disabled for the project' do
         let(:project) { project_with_analytics_disabled }
 
-        %w[guest planner reporter developer].each do |role|
-          context "for #{role} user" do
-            let(:current_user) { send(role) }
+        context 'for guest user' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_disallowed(:read_cycle_analytics) }
-            it { is_expected.to be_disallowed(:read_insights) }
-            it { is_expected.to be_disallowed(:read_repository_graphs) }
-            it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
-          end
+          it { is_expected.to be_disallowed(:read_cycle_analytics) }
+          it { is_expected.to be_disallowed(:read_insights) }
+          it { is_expected.to be_disallowed(:read_repository_graphs) }
+          it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
+        end
+
+        context 'for reporter user' do
+          let(:current_user) { reporter }
+
+          it { is_expected.to be_disallowed(:read_cycle_analytics) }
+          it { is_expected.to be_disallowed(:read_insights) }
+          it { is_expected.to be_disallowed(:read_repository_graphs) }
+          it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
+        end
+
+        context 'for developer' do
+          let(:current_user) { developer }
+
+          it { is_expected.to be_disallowed(:read_cycle_analytics) }
+          it { is_expected.to be_disallowed(:read_insights) }
+          it { is_expected.to be_disallowed(:read_repository_graphs) }
+          it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
         end
       end
 
       context 'when analytics is private for the project' do
         let(:project) { project_with_analytics_private }
 
-        %w[guest planner].each do |role|
-          context "for #{role} user" do
-            let(:current_user) { send(role) }
+        context 'for guest user' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_allowed(:read_cycle_analytics) }
-            it { is_expected.to be_allowed(:read_insights) }
-            it { is_expected.to be_disallowed(:read_repository_graphs) }
-            it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
-          end
+          it { is_expected.to be_allowed(:read_cycle_analytics) }
+          it { is_expected.to be_allowed(:read_insights) }
+          it { is_expected.to be_disallowed(:read_repository_graphs) }
+          it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
         end
 
-        %w[reporter developer].each do |role|
-          context "for #{role} user" do
-            let(:current_user) { send(role) }
+        context 'for reporter user' do
+          let(:current_user) { reporter }
 
-            it { is_expected.to be_allowed(:read_cycle_analytics) }
-            it { is_expected.to be_allowed(:read_insights) }
-            it { is_expected.to be_allowed(:read_repository_graphs) }
-            it { is_expected.to be_allowed(:read_ci_cd_analytics) }
-          end
+          it { is_expected.to be_allowed(:read_cycle_analytics) }
+          it { is_expected.to be_allowed(:read_insights) }
+          it { is_expected.to be_allowed(:read_repository_graphs) }
+          it { is_expected.to be_allowed(:read_ci_cd_analytics) }
+        end
+
+        context 'for developer' do
+          let(:current_user) { developer }
+
+          it { is_expected.to be_allowed(:read_cycle_analytics) }
+          it { is_expected.to be_allowed(:read_insights) }
+          it { is_expected.to be_allowed(:read_repository_graphs) }
+          it { is_expected.to be_allowed(:read_ci_cd_analytics) }
         end
       end
 
       context 'when analytics is enabled for the project' do
         let(:project) { project_with_analytics_enabled }
 
-        %w[guest planner].each do |role|
-          context "for #{role} user" do
-            let(:current_user) { send(role) }
+        context 'for guest user' do
+          let(:current_user) { guest }
 
-            it { is_expected.to be_allowed(:read_cycle_analytics) }
-            it { is_expected.to be_allowed(:read_insights) }
-            it { is_expected.to be_disallowed(:read_repository_graphs) }
-            it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
-          end
+          it { is_expected.to be_allowed(:read_cycle_analytics) }
+          it { is_expected.to be_allowed(:read_insights) }
+          it { is_expected.to be_disallowed(:read_repository_graphs) }
+          it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
         end
 
-        %w[reporter developer].each do |role|
-          context "for #{role} user" do
-            let(:current_user) { send(role) }
+        context 'for reporter user' do
+          let(:current_user) { reporter }
 
-            it { is_expected.to be_allowed(:read_cycle_analytics) }
-            it { is_expected.to be_allowed(:read_insights) }
-            it { is_expected.to be_allowed(:read_repository_graphs) }
-            it { is_expected.to be_allowed(:read_ci_cd_analytics) }
-          end
+          it { is_expected.to be_allowed(:read_cycle_analytics) }
+          it { is_expected.to be_allowed(:read_insights) }
+          it { is_expected.to be_allowed(:read_repository_graphs) }
+          it { is_expected.to be_allowed(:read_ci_cd_analytics) }
+        end
+
+        context 'for developer' do
+          let(:current_user) { developer }
+
+          it { is_expected.to be_allowed(:read_cycle_analytics) }
+          it { is_expected.to be_allowed(:read_insights) }
+          it { is_expected.to be_allowed(:read_repository_graphs) }
+          it { is_expected.to be_allowed(:read_ci_cd_analytics) }
         end
       end
     end
@@ -2256,7 +2102,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     context 'project member' do
       let(:project) { private_project }
 
-      %w[guest planner reporter developer maintainer].each do |role|
+      %w[guest reporter developer maintainer].each do |role|
         context role do
           let(:current_user) { send(role) }
 
@@ -2285,13 +2131,13 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
 
         context 'project member' do
-          %w[guest planner reporter developer maintainer].each do |role|
+          %w[guest reporter developer maintainer].each do |role|
             context role do
               before do
                 project.add_member(current_user, role.to_sym)
               end
 
-              if role == 'guest' || role == 'planner'
+              if role == 'guest'
                 it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
               else
                 it { is_expected.to be_allowed(:read_ci_cd_analytics) }
@@ -2319,7 +2165,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
 
         context 'project member' do
-          %w[guest planner reporter developer maintainer].each do |role|
+          %w[guest reporter developer maintainer].each do |role|
             context role do
               before do
                 project.add_member(current_user, role.to_sym)
@@ -2349,13 +2195,13 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:current_user) { create(:user) }
 
       context 'project member' do
-        %w[guest planner reporter developer maintainer].each do |role|
+        %w[guest reporter developer maintainer].each do |role|
           context role do
             before do
               project.add_member(current_user, role.to_sym)
             end
 
-            if role == 'guest' || role == 'planner'
+            if role == 'guest'
               it { is_expected.to be_disallowed(:read_ci_cd_analytics) }
             else
               it { is_expected.to be_allowed(:read_ci_cd_analytics) }
@@ -2398,47 +2244,38 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:project_visibility, :access_level, :role, :allowed) do
       :public   | ProjectFeature::ENABLED   | :maintainer | true
       :public   | ProjectFeature::ENABLED   | :developer  | true
-      :public   | ProjectFeature::ENABLED   | :planner    | true
       :public   | ProjectFeature::ENABLED   | :guest      | true
       :public   | ProjectFeature::ENABLED   | :anonymous  | true
       :public   | ProjectFeature::PRIVATE   | :maintainer | true
       :public   | ProjectFeature::PRIVATE   | :developer  | true
-      :public   | ProjectFeature::PRIVATE   | :planner    | false
       :public   | ProjectFeature::PRIVATE   | :guest      | false
       :public   | ProjectFeature::PRIVATE   | :anonymous  | false
       :public   | ProjectFeature::DISABLED  | :maintainer | false
       :public   | ProjectFeature::DISABLED  | :developer  | false
-      :public   | ProjectFeature::DISABLED  | :planner    | false
       :public   | ProjectFeature::DISABLED  | :guest      | false
       :public   | ProjectFeature::DISABLED  | :anonymous  | false
       :internal | ProjectFeature::ENABLED   | :maintainer | true
       :internal | ProjectFeature::ENABLED   | :developer  | true
-      :internal | ProjectFeature::ENABLED   | :planner    | true
       :internal | ProjectFeature::ENABLED   | :guest      | true
       :internal | ProjectFeature::ENABLED   | :anonymous  | false
       :internal | ProjectFeature::PRIVATE   | :maintainer | true
       :internal | ProjectFeature::PRIVATE   | :developer  | true
-      :internal | ProjectFeature::PRIVATE   | :planner    | false
       :internal | ProjectFeature::PRIVATE   | :guest      | false
       :internal | ProjectFeature::PRIVATE   | :anonymous  | false
       :internal | ProjectFeature::DISABLED  | :maintainer | false
       :internal | ProjectFeature::DISABLED  | :developer  | false
-      :internal | ProjectFeature::DISABLED  | :planner    | false
       :internal | ProjectFeature::DISABLED  | :guest      | false
       :internal | ProjectFeature::DISABLED  | :anonymous  | false
       :private  | ProjectFeature::ENABLED   | :maintainer | true
       :private  | ProjectFeature::ENABLED   | :developer  | true
-      :private  | ProjectFeature::ENABLED   | :planner    | false
       :private  | ProjectFeature::ENABLED   | :guest      | false
       :private  | ProjectFeature::ENABLED   | :anonymous  | false
       :private  | ProjectFeature::PRIVATE   | :maintainer | true
       :private  | ProjectFeature::PRIVATE   | :developer  | true
-      :private  | ProjectFeature::PRIVATE   | :planner    | false
       :private  | ProjectFeature::PRIVATE   | :guest      | false
       :private  | ProjectFeature::PRIVATE   | :anonymous  | false
       :private  | ProjectFeature::DISABLED  | :maintainer | false
       :private  | ProjectFeature::DISABLED  | :developer  | false
-      :private  | ProjectFeature::DISABLED  | :planner    | false
       :private  | ProjectFeature::DISABLED  | :guest      | false
       :private  | ProjectFeature::DISABLED  | :anonymous  | false
     end
@@ -2476,47 +2313,38 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:project_visibility, :access_level, :role, :allowed) do
       :public   | ProjectFeature::ENABLED   | :maintainer | true
       :public   | ProjectFeature::ENABLED   | :developer  | true
-      :public   | ProjectFeature::ENABLED   | :planne     | true
       :public   | ProjectFeature::ENABLED   | :guest      | true
       :public   | ProjectFeature::ENABLED   | :anonymous  | true
       :public   | ProjectFeature::PRIVATE   | :maintainer | true
       :public   | ProjectFeature::PRIVATE   | :developer  | true
-      :public   | ProjectFeature::PRIVATE   | :planne     | true
       :public   | ProjectFeature::PRIVATE   | :guest      | true
       :public   | ProjectFeature::PRIVATE   | :anonymous  | false
       :public   | ProjectFeature::DISABLED  | :maintainer | false
       :public   | ProjectFeature::DISABLED  | :developer  | false
-      :public   | ProjectFeature::DISABLED  | :planner    | false
       :public   | ProjectFeature::DISABLED  | :guest      | false
       :public   | ProjectFeature::DISABLED  | :anonymous  | false
       :internal | ProjectFeature::ENABLED   | :maintainer | true
       :internal | ProjectFeature::ENABLED   | :developer  | true
-      :internal | ProjectFeature::ENABLED   | :planner    | true
       :internal | ProjectFeature::ENABLED   | :guest      | true
       :internal | ProjectFeature::ENABLED   | :anonymous  | false
       :internal | ProjectFeature::PRIVATE   | :maintainer | true
       :internal | ProjectFeature::PRIVATE   | :developer  | true
-      :internal | ProjectFeature::PRIVATE   | :planner    | true
       :internal | ProjectFeature::PRIVATE   | :guest      | true
       :internal | ProjectFeature::PRIVATE   | :anonymous  | false
       :internal | ProjectFeature::DISABLED  | :maintainer | false
       :internal | ProjectFeature::DISABLED  | :developer  | false
-      :internal | ProjectFeature::DISABLED  | :planner    | false
       :internal | ProjectFeature::DISABLED  | :guest      | false
       :internal | ProjectFeature::DISABLED  | :anonymous  | false
       :private  | ProjectFeature::ENABLED   | :maintainer | true
       :private  | ProjectFeature::ENABLED   | :developer  | true
-      :private  | ProjectFeature::ENABLED   | :planner    | false
       :private  | ProjectFeature::ENABLED   | :guest      | false
       :private  | ProjectFeature::ENABLED   | :anonymous  | false
       :private  | ProjectFeature::PRIVATE   | :maintainer | true
       :private  | ProjectFeature::PRIVATE   | :developer  | true
-      :private  | ProjectFeature::PRIVATE   | :planner    | false
       :private  | ProjectFeature::PRIVATE   | :guest      | false
       :private  | ProjectFeature::PRIVATE   | :anonymous  | false
       :private  | ProjectFeature::DISABLED  | :maintainer | false
       :private  | ProjectFeature::DISABLED  | :developer  | false
-      :private  | ProjectFeature::DISABLED  | :planner    | false
       :private  | ProjectFeature::DISABLED  | :guest      | false
       :private  | ProjectFeature::DISABLED  | :anonymous  | false
     end
@@ -2556,47 +2384,38 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:project_visibility, :access_level, :role, :allowed) do
       :public   | ProjectFeature::ENABLED   | :maintainer | true
       :public   | ProjectFeature::ENABLED   | :developer  | true
-      :public   | ProjectFeature::ENABLED   | :planner    | true
       :public   | ProjectFeature::ENABLED   | :guest      | true
       :public   | ProjectFeature::ENABLED   | :anonymous  | true
       :public   | ProjectFeature::PRIVATE   | :maintainer | true
       :public   | ProjectFeature::PRIVATE   | :developer  | true
-      :public   | ProjectFeature::PRIVATE   | :planner    | true
       :public   | ProjectFeature::PRIVATE   | :guest      | true
       :public   | ProjectFeature::PRIVATE   | :anonymous  | false
       :public   | ProjectFeature::DISABLED  | :maintainer | false
       :public   | ProjectFeature::DISABLED  | :developer  | false
-      :public   | ProjectFeature::DISABLED  | :planner    | false
       :public   | ProjectFeature::DISABLED  | :guest      | false
       :public   | ProjectFeature::DISABLED  | :anonymous  | false
       :internal | ProjectFeature::ENABLED   | :maintainer | true
       :internal | ProjectFeature::ENABLED   | :developer  | true
-      :internal | ProjectFeature::ENABLED   | :planner    | true
       :internal | ProjectFeature::ENABLED   | :guest      | true
       :internal | ProjectFeature::ENABLED   | :anonymous  | false
       :internal | ProjectFeature::PRIVATE   | :maintainer | true
       :internal | ProjectFeature::PRIVATE   | :developer  | true
-      :internal | ProjectFeature::PRIVATE   | :planner    | true
       :internal | ProjectFeature::PRIVATE   | :guest      | true
       :internal | ProjectFeature::PRIVATE   | :anonymous  | false
       :internal | ProjectFeature::DISABLED  | :maintainer | false
       :internal | ProjectFeature::DISABLED  | :developer  | false
-      :internal | ProjectFeature::DISABLED  | :planner    | false
       :internal | ProjectFeature::DISABLED  | :guest      | false
       :internal | ProjectFeature::DISABLED  | :anonymous  | false
       :private  | ProjectFeature::ENABLED   | :maintainer | true
       :private  | ProjectFeature::ENABLED   | :developer  | true
-      :private  | ProjectFeature::ENABLED   | :planner    | false
       :private  | ProjectFeature::ENABLED   | :guest      | false
       :private  | ProjectFeature::ENABLED   | :anonymous  | false
       :private  | ProjectFeature::PRIVATE   | :maintainer | true
       :private  | ProjectFeature::PRIVATE   | :developer  | true
-      :private  | ProjectFeature::PRIVATE   | :planner    | false
       :private  | ProjectFeature::PRIVATE   | :guest      | false
       :private  | ProjectFeature::PRIVATE   | :anonymous  | false
       :private  | ProjectFeature::DISABLED  | :maintainer | false
       :private  | ProjectFeature::DISABLED  | :developer  | false
-      :private  | ProjectFeature::DISABLED  | :planner    | false
       :private  | ProjectFeature::DISABLED  | :guest      | false
       :private  | ProjectFeature::DISABLED  | :anonymous  | false
     end
@@ -2633,47 +2452,38 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:project_visibility, :access_level, :role, :allowed) do
       :public   | ProjectFeature::ENABLED   | :maintainer | true
       :public   | ProjectFeature::ENABLED   | :developer  | true
-      :public   | ProjectFeature::ENABLED   | :planner    | true
       :public   | ProjectFeature::ENABLED   | :guest      | true
       :public   | ProjectFeature::ENABLED   | :anonymous  | true
       :public   | ProjectFeature::PRIVATE   | :maintainer | true
       :public   | ProjectFeature::PRIVATE   | :developer  | true
-      :public   | ProjectFeature::PRIVATE   | :planner    | true
       :public   | ProjectFeature::PRIVATE   | :guest      | true
       :public   | ProjectFeature::PRIVATE   | :anonymous  | false
       :public   | ProjectFeature::DISABLED  | :maintainer | false
       :public   | ProjectFeature::DISABLED  | :developer  | false
-      :public   | ProjectFeature::DISABLED  | :planner    | false
       :public   | ProjectFeature::DISABLED  | :guest      | false
       :public   | ProjectFeature::DISABLED  | :anonymous  | false
       :internal | ProjectFeature::ENABLED   | :maintainer | true
       :internal | ProjectFeature::ENABLED   | :developer  | true
-      :internal | ProjectFeature::ENABLED   | :planner    | true
       :internal | ProjectFeature::ENABLED   | :guest      | true
       :internal | ProjectFeature::ENABLED   | :anonymous  | false
       :internal | ProjectFeature::PRIVATE   | :maintainer | true
       :internal | ProjectFeature::PRIVATE   | :developer  | true
-      :internal | ProjectFeature::PRIVATE   | :planner    | true
       :internal | ProjectFeature::PRIVATE   | :guest      | true
       :internal | ProjectFeature::PRIVATE   | :anonymous  | false
       :internal | ProjectFeature::DISABLED  | :maintainer | false
       :internal | ProjectFeature::DISABLED  | :developer  | false
-      :internal | ProjectFeature::DISABLED  | :planner    | false
       :internal | ProjectFeature::DISABLED  | :guest      | false
       :internal | ProjectFeature::DISABLED  | :anonymous  | false
       :private  | ProjectFeature::ENABLED   | :maintainer | true
       :private  | ProjectFeature::ENABLED   | :developer  | true
-      :private  | ProjectFeature::ENABLED   | :planner    | true
       :private  | ProjectFeature::ENABLED   | :guest      | true
       :private  | ProjectFeature::ENABLED   | :anonymous  | false
       :private  | ProjectFeature::PRIVATE   | :maintainer | true
       :private  | ProjectFeature::PRIVATE   | :developer  | true
-      :private  | ProjectFeature::PRIVATE   | :planner    | true
       :private  | ProjectFeature::PRIVATE   | :guest      | true
       :private  | ProjectFeature::PRIVATE   | :anonymous  | false
       :private  | ProjectFeature::DISABLED  | :maintainer | false
       :private  | ProjectFeature::DISABLED  | :developer  | false
-      :private  | ProjectFeature::DISABLED  | :planner    | false
       :private  | ProjectFeature::DISABLED  | :guest      | false
       :private  | ProjectFeature::DISABLED  | :anonymous  | false
     end
@@ -2702,7 +2512,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :maintainer | true
       :developer  | true
       :reporter   | false
-      :planner    | false
       :guest      | false
     end
 
@@ -2738,47 +2547,38 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       where(:project_visibility, :access_level, :role, :allowed) do
         :public   | ProjectFeature::ENABLED   | :maintainer | true
         :public   | ProjectFeature::ENABLED   | :developer  | true
-        :public   | ProjectFeature::ENABLED   | :planner    | true
         :public   | ProjectFeature::ENABLED   | :guest      | true
         :public   | ProjectFeature::ENABLED   | :anonymous  | true
         :public   | ProjectFeature::PRIVATE   | :maintainer | true
         :public   | ProjectFeature::PRIVATE   | :developer  | true
-        :public   | ProjectFeature::PRIVATE   | :planner    | true
         :public   | ProjectFeature::PRIVATE   | :guest      | true
         :public   | ProjectFeature::PRIVATE   | :anonymous  | false
         :public   | ProjectFeature::DISABLED  | :maintainer | false
         :public   | ProjectFeature::DISABLED  | :developer  | false
-        :public   | ProjectFeature::DISABLED  | :planner    | false
         :public   | ProjectFeature::DISABLED  | :guest      | false
         :public   | ProjectFeature::DISABLED  | :anonymous  | false
         :internal | ProjectFeature::ENABLED   | :maintainer | true
         :internal | ProjectFeature::ENABLED   | :developer  | true
-        :internal | ProjectFeature::ENABLED   | :planner    | true
         :internal | ProjectFeature::ENABLED   | :guest      | true
         :internal | ProjectFeature::ENABLED   | :anonymous  | false
         :internal | ProjectFeature::PRIVATE   | :maintainer | true
         :internal | ProjectFeature::PRIVATE   | :developer  | true
-        :internal | ProjectFeature::PRIVATE   | :planner    | true
         :internal | ProjectFeature::PRIVATE   | :guest      | true
         :internal | ProjectFeature::PRIVATE   | :anonymous  | false
         :internal | ProjectFeature::DISABLED  | :maintainer | false
         :internal | ProjectFeature::DISABLED  | :developer  | false
-        :internal | ProjectFeature::DISABLED  | :planner    | false
         :internal | ProjectFeature::DISABLED  | :guest      | false
         :internal | ProjectFeature::DISABLED  | :anonymous  | false
         :private  | ProjectFeature::ENABLED   | :maintainer | true
         :private  | ProjectFeature::ENABLED   | :developer  | true
-        :private  | ProjectFeature::ENABLED   | :planner    | true
         :private  | ProjectFeature::ENABLED   | :guest      | true
         :private  | ProjectFeature::ENABLED   | :anonymous  | false
         :private  | ProjectFeature::PRIVATE   | :maintainer | true
         :private  | ProjectFeature::PRIVATE   | :developer  | true
-        :private  | ProjectFeature::PRIVATE   | :planner    | true
         :private  | ProjectFeature::PRIVATE   | :guest      | true
         :private  | ProjectFeature::PRIVATE   | :anonymous  | false
         :private  | ProjectFeature::DISABLED  | :maintainer | false
         :private  | ProjectFeature::DISABLED  | :developer  | false
-        :private  | ProjectFeature::DISABLED  | :planner    | false
         :private  | ProjectFeature::DISABLED  | :guest      | false
         :private  | ProjectFeature::DISABLED  | :anonymous  | false
       end
@@ -2855,7 +2655,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
       end
 
-      %w[reporter planner guest].each do |role|
+      %w[reporter guest].each do |role|
         context "when the role is #{role}" do
           let(:current_user) { public_send(role) }
 
@@ -2881,7 +2681,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project.project_feature.update!(security_and_compliance_access_level: Featurable::DISABLED)
       end
 
-      %w[owner maintainer developer reporter planner guest].each do |role|
+      %w[owner maintainer developer reporter guest].each do |role|
         context "when the role is #{role}" do
           let(:current_user) { public_send(role) }
 
@@ -2933,7 +2733,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
 
         before do
-          allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(instance_level_token_scope_enabled)
           current_user.set_ci_job_token_scope!(job)
           current_user.external = external_user
           project.update!(
@@ -2956,31 +2755,19 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    where(:user_role, :external_user, :scope_project_type, :token_scope_enabled, :instance_level_token_scope_enabled, :result) do
-      :reporter | false | :same      | true  | false | true
-      :reporter | true  | :same      | true  | false | true
-      :reporter | false | :same      | false | false | true
-      :reporter | false | :different | true  | false | false
-      :reporter | true  | :different | true  | false | false
-      :reporter | false | :different | false | true  | false
-      :reporter | true  | :different | false | true  | false
-      :reporter | false | :different | false | false | true
-      :planner  | false | :same      | true  | false | true
-      :planner  | true  | :same      | true  | false | true
-      :planner  | false | :same      | false | false | true
-      :planner  | false | :different | true  | false | false
-      :planner  | true  | :different | true  | false | false
-      :planner  | false | :different | false | true  | false
-      :planner  | true  | :different | false | true  | false
-      :planner  | false | :different | false | false | true
-      :guest    | false | :same      | true  | false | true
-      :guest    | true  | :same      | true  | false | true
-      :guest    | false | :same      | false | false | true
-      :guest    | false | :different | true  | false | false
-      :guest    | true  | :different | true  | false | false
-      :guest    | false | :different | false | true  | false
-      :guest    | true  | :different | false | true | false
-      :guest    | false | :different | false | false | true
+    where(:user_role, :external_user, :scope_project_type, :token_scope_enabled, :result) do
+      :reporter | false | :same      | true  | true
+      :reporter | true  | :same      | true  | true
+      :reporter | false | :same      | false | true
+      :reporter | false | :different | true  | false
+      :reporter | true  | :different | true  | false
+      :reporter | false | :different | false | true
+      :guest    | false | :same      | true  | true
+      :guest    | true  | :same      | true  | true
+      :guest    | false | :same      | false | true
+      :guest    | false | :different | true  | false
+      :guest    | true  | :different | true  | false
+      :guest    | false | :different | false | true
     end
 
     include_examples "CI_JOB_TOKEN enforces the expected permissions"
@@ -3034,84 +2821,72 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     where(:project_visibility, :external_user, :token_scope_enabled, :role, :allowed) do
       :private  | false | false | :anonymous | false
-      :private  | false | false | :planner   | true
       :private  | false | false | :guest     | true
       :private  | false | false | :reporter  | true
       :private  | false | false | :developer | true
       :private  | false | false | :maintainer | true
       :private  | false | false | :owner | true
       :public   | false | false | :anonymous | false
-      :public   | false | false | :planner   | true
       :public   | false | false | :guest     | true
       :public   | false | false | :reporter  | true
       :public   | false | false | :developer | true
       :public   | false | false | :maintainer | true
       :public   | false | false | :owner | true
       :internal | false | false | :anonymous | false
-      :internal | false | false | :planner   | true
       :internal | false | false | :guest     | true
       :internal | false | false | :reporter  | true
       :internal | false | false | :developer | true
       :internal | false | false | :maintainer | true
       :internal | false | false | :owner | true
       :private  | true | false | :anonymous | false
-      :private  | true | false | :planner   | false
       :private  | true | false | :guest     | false
       :private  | true | false | :reporter  | false
       :private  | true | false | :developer | false
       :private  | true | false | :maintainer | false
       :private  | true | false | :owner | false
       :public   | true | false | :anonymous | false
-      :public   | true | false | :planner   | false
       :public   | true | false | :guest     | false
       :public   | true | false | :reporter  | false
       :public   | true | false | :developer | false
       :public   | true | false | :maintainer | false
       :public   | true | false | :owner | false
       :internal | true | false | :anonymous | false
-      :internal | true | false | :planner   | false
       :internal | true | false | :guest     | false
       :internal | true | false | :reporter  | false
       :internal | true | false | :developer | false
       :internal | true | false | :maintainer | false
       :internal | true | false | :owner | false
       :private  | false | true | :anonymous | false
-      :private  | false | true | :planner   | true
       :private  | false | true | :guest     | true
       :private  | false | true | :reporter  | true
       :private  | false | true | :developer | true
       :private  | false | true | :maintainer | true
       :private  | false | true | :owner | true
       :public   | false | true | :anonymous | false
-      :public   | false | true | :planner   | true
       :public   | false | true | :guest     | true
       :public   | false | true | :reporter  | true
       :public   | false | true | :developer | true
       :public   | false | true | :maintainer | true
       :public   | false | true | :owner | true
       :internal | false | true | :anonymous | false
-      :internal | false | true | :planner   | true
       :internal | false | true | :guest     | true
       :internal | false | true | :reporter  | true
       :internal | false | true | :developer | true
       :internal | false | true | :maintainer | true
       :internal | false | true | :owner | true
       :private  | true | true | :anonymous | false
-      :private  | true | true | :planner | false
       :private  | true | true | :guest     | false
       :private  | true | true | :reporter  | false
       :private  | true | true | :developer | false
       :private  | true | true | :maintainer | false
       :private  | true | true | :owner | false
       :public   | true | true | :anonymous | false
-      :public   | true | true | :planner   | false
       :public   | true | true | :guest     | false
       :public   | true | true | :reporter  | false
       :public   | true | true | :developer | false
       :public   | true | true | :maintainer | false
       :public   | true | true | :owner | false
       :internal | true | true | :anonymous | false
-      :internal | true | true | :planner   | false
       :internal | true | true | :guest     | false
       :internal | true | true | :reporter  | false
       :internal | true | true | :developer | false
@@ -3163,7 +2938,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:developer_operations_permissions) do
       guest_operations_permissions + [
-        :create_container_image, :update_container_image, :destroy_container_image, :destroy_container_image_tag
+        :create_container_image, :update_container_image, :destroy_container_image
       ]
     end
 
@@ -3181,7 +2956,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :public   | ProjectFeature::ENABLED   | :maintainer | true
       :public   | ProjectFeature::ENABLED   | :developer  | true
       :public   | ProjectFeature::ENABLED   | :reporter   | true
-      :public   | ProjectFeature::ENABLED   | :planner    | true
       :public   | ProjectFeature::ENABLED   | :guest      | true
       :public   | ProjectFeature::ENABLED   | :anonymous  | true
       :public   | ProjectFeature::PRIVATE   | :admin      | true
@@ -3189,7 +2963,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :public   | ProjectFeature::PRIVATE   | :maintainer | true
       :public   | ProjectFeature::PRIVATE   | :developer  | true
       :public   | ProjectFeature::PRIVATE   | :reporter   | true
-      :public   | ProjectFeature::PRIVATE   | :planner    | false
       :public   | ProjectFeature::PRIVATE   | :guest      | false
       :public   | ProjectFeature::PRIVATE   | :anonymous  | false
       :public   | ProjectFeature::DISABLED  | :admin      | false
@@ -3197,7 +2970,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :public   | ProjectFeature::DISABLED  | :maintainer | false
       :public   | ProjectFeature::DISABLED  | :developer  | false
       :public   | ProjectFeature::DISABLED  | :reporter   | false
-      :public   | ProjectFeature::DISABLED  | :planner    | false
       :public   | ProjectFeature::DISABLED  | :guest      | false
       :public   | ProjectFeature::DISABLED  | :anonymous  | false
       :internal | ProjectFeature::ENABLED   | :admin      | true
@@ -3205,7 +2977,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :internal | ProjectFeature::ENABLED   | :maintainer | true
       :internal | ProjectFeature::ENABLED   | :developer  | true
       :internal | ProjectFeature::ENABLED   | :reporter   | true
-      :internal | ProjectFeature::ENABLED   | :planner    | true
       :internal | ProjectFeature::ENABLED   | :guest      | true
       :internal | ProjectFeature::ENABLED   | :anonymous  | false
       :internal | ProjectFeature::PRIVATE   | :admin      | true
@@ -3213,7 +2984,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :internal | ProjectFeature::PRIVATE   | :maintainer | true
       :internal | ProjectFeature::PRIVATE   | :developer  | true
       :internal | ProjectFeature::PRIVATE   | :reporter   | true
-      :internal | ProjectFeature::PRIVATE   | :planner    | false
       :internal | ProjectFeature::PRIVATE   | :guest      | false
       :internal | ProjectFeature::PRIVATE   | :anonymous  | false
       :internal | ProjectFeature::DISABLED  | :admin      | false
@@ -3221,7 +2991,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :internal | ProjectFeature::DISABLED  | :maintainer | false
       :internal | ProjectFeature::DISABLED  | :developer  | false
       :internal | ProjectFeature::DISABLED  | :reporter   | false
-      :internal | ProjectFeature::DISABLED  | :planner    | false
       :internal | ProjectFeature::DISABLED  | :guest      | false
       :internal | ProjectFeature::DISABLED  | :anonymous  | false
       :private  | ProjectFeature::ENABLED   | :admin      | true
@@ -3229,7 +2998,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :private  | ProjectFeature::ENABLED   | :maintainer | true
       :private  | ProjectFeature::ENABLED   | :developer  | true
       :private  | ProjectFeature::ENABLED   | :reporter   | true
-      :private  | ProjectFeature::ENABLED   | :planner    | false
       :private  | ProjectFeature::ENABLED   | :guest      | false
       :private  | ProjectFeature::ENABLED   | :anonymous  | false
       :private  | ProjectFeature::PRIVATE   | :admin      | true
@@ -3237,7 +3005,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :private  | ProjectFeature::PRIVATE   | :maintainer | true
       :private  | ProjectFeature::PRIVATE   | :developer  | true
       :private  | ProjectFeature::PRIVATE   | :reporter   | true
-      :private  | ProjectFeature::PRIVATE   | :planner    | false
       :private  | ProjectFeature::PRIVATE   | :guest      | false
       :private  | ProjectFeature::PRIVATE   | :anonymous  | false
       :private  | ProjectFeature::DISABLED  | :admin      | false
@@ -3245,7 +3012,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :private  | ProjectFeature::DISABLED  | :maintainer | false
       :private  | ProjectFeature::DISABLED  | :developer  | false
       :private  | ProjectFeature::DISABLED  | :reporter   | false
-      :private  | ProjectFeature::DISABLED  | :planner    | false
       :private  | ProjectFeature::DISABLED  | :guest      | false
       :private  | ProjectFeature::DISABLED  | :anonymous  | false
     end
@@ -3256,7 +3022,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       before do
         enable_admin_mode!(admin) if role == :admin
-        allow(current_user).to receive(:external?).and_return(false)
         project.project_feature.update!(container_registry_access_level: access_level)
       end
 
@@ -3278,35 +3043,23 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'with external guest and planner users' do
-      where(:project_visibility, :access_level, :role, :allowed) do
-        :public   | ProjectFeature::ENABLED  | :guest   | true
-        :public   | ProjectFeature::PRIVATE  | :guest   | false
-        :public   | ProjectFeature::DISABLED | :guest   | false
+    context 'with external guest users' do
+      where(:project_visibility, :access_level, :allowed) do
+        :public   | ProjectFeature::ENABLED  | true
+        :public   | ProjectFeature::PRIVATE  | false
+        :public   | ProjectFeature::DISABLED | false
 
-        :internal | ProjectFeature::ENABLED  | :guest   | true
-        :internal | ProjectFeature::PRIVATE  | :guest   | false
-        :internal | ProjectFeature::DISABLED | :guest   | false
+        :internal | ProjectFeature::ENABLED  | true
+        :internal | ProjectFeature::PRIVATE  | false
+        :internal | ProjectFeature::DISABLED | false
 
-        :private  | ProjectFeature::ENABLED  | :guest   | false
-        :private  | ProjectFeature::PRIVATE  | :guest   | false
-        :private  | ProjectFeature::DISABLED | :guest   | false
-
-        :public   | ProjectFeature::ENABLED  | :planner | true
-        :public   | ProjectFeature::PRIVATE  | :planner | false
-        :public   | ProjectFeature::DISABLED | :planner | false
-
-        :internal | ProjectFeature::ENABLED  | :planner | true
-        :internal | ProjectFeature::PRIVATE  | :planner | false
-        :internal | ProjectFeature::DISABLED | :planner | false
-
-        :private  | ProjectFeature::ENABLED  | :planner | false
-        :private  | ProjectFeature::PRIVATE  | :planner | false
-        :private  | ProjectFeature::DISABLED | :planner | false
+        :private  | ProjectFeature::ENABLED  | false
+        :private  | ProjectFeature::PRIVATE  | false
+        :private  | ProjectFeature::DISABLED | false
       end
 
       with_them do
-        let(:current_user) { send(role) }
+        let(:current_user) { guest }
         let(:project) { send("#{project_visibility}_project") }
 
         before do
@@ -3338,7 +3091,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         maintainer_operations_permissions
       when :developer
         developer_operations_permissions
-      when :reporter, :guest, :planner
+      when :reporter, :guest
         guest_operations_permissions
       when :anonymous
         anonymous_operations_permissions
@@ -3348,7 +3101,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'runner registration token settings' do
+  describe 'update_runners_registration_token' do
     # Override project with a version with namespace_settings
     let(:project) { project_with_runner_registration_token }
     let(:allow_runner_registration_token) { true }
@@ -3360,7 +3113,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     context 'when anonymous' do
       let(:current_user) { anonymous }
 
-      it { is_expected.not_to be_allowed(:read_runners_registration_token) }
       it { is_expected.not_to be_allowed(:update_runners_registration_token) }
     end
 
@@ -3368,28 +3120,24 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:current_user) { create(:admin) }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:read_runners_registration_token) }
         it { is_expected.to be_allowed(:update_runners_registration_token) }
 
         context 'with registration tokens disabled' do
           let(:allow_runner_registration_token) { false }
 
-          it { is_expected.to be_disallowed(:read_runners_registration_token) }
           it { is_expected.to be_disallowed(:update_runners_registration_token) }
         end
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:read_runners_registration_token) }
         it { is_expected.to be_disallowed(:update_runners_registration_token) }
       end
     end
 
-    %w[guest planner reporter developer].each do |role|
+    %w[guest reporter developer].each do |role|
       context role do
         let(:current_user) { send(role) }
 
-        it { is_expected.to be_disallowed(:read_runners_registration_token) }
         it { is_expected.to be_disallowed(:update_runners_registration_token) }
       end
     end
@@ -3398,13 +3146,11 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context role do
         let(:current_user) { send(role) }
 
-        it { is_expected.to be_allowed(:read_runners_registration_token) }
         it { is_expected.to be_allowed(:update_runners_registration_token) }
 
         context 'with registration tokens disabled' do
           let(:allow_runner_registration_token) { false }
 
-          it { is_expected.to be_disallowed(:read_runners_registration_token) }
           it { is_expected.to be_disallowed(:update_runners_registration_token) }
         end
       end
@@ -3494,28 +3240,44 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    %w[anonymous non_member guest planner reporter developer].each do |role|
-      context "with #{role}" do
-        let(:current_user) { send(role) }
+    context 'with reporter' do
+      let(:current_user) { reporter }
 
-        it { is_expected.to be_disallowed(:register_project_runners) }
-      end
+      it { is_expected.to be_disallowed(:register_project_runners) }
+    end
+
+    context 'with guest' do
+      let(:current_user) { guest }
+
+      it { is_expected.to be_disallowed(:register_project_runners) }
+    end
+
+    context 'with non member' do
+      let(:current_user) { create(:user) }
+
+      it { is_expected.to be_disallowed(:register_project_runners) }
+    end
+
+    context 'with anonymous' do
+      let(:current_user) { nil }
+
+      it { is_expected.to be_disallowed(:register_project_runners) }
     end
   end
 
-  describe 'create_runners' do
+  describe 'create_runner' do
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:create_runners) }
+        it { is_expected.to be_allowed(:create_runner) }
 
         context 'with project runner registration disabled' do
           before do
             stub_application_setting(valid_runner_registrars: ['group'])
           end
 
-          it { is_expected.to be_allowed(:create_runners) }
+          it { is_expected.to be_allowed(:create_runner) }
         end
 
         context 'with specific project runner registration disabled' do
@@ -3523,26 +3285,26 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
             project.update!(runner_registration_enabled: false)
           end
 
-          it { is_expected.to be_allowed(:create_runners) }
+          it { is_expected.to be_allowed(:create_runner) }
         end
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      it { is_expected.to be_allowed(:create_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
 
       context 'with project runner registration disabled' do
         before do
           stub_application_setting(valid_runner_registrars: ['group'])
         end
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
 
       context 'with specific project runner registration disabled' do
@@ -3550,80 +3312,116 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           project.update!(runner_registration_enabled: false)
         end
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      it { is_expected.to be_allowed(:create_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
-    %w[anonymous guest planner reporter developer].each do |role|
-      context "with #{role}" do
-        let(:current_user) { send(role) }
+    context 'with reporter' do
+      let(:current_user) { reporter }
 
-        it { is_expected.to be_disallowed(:create_runners) }
-      end
+      it { is_expected.to be_disallowed(:create_runner) }
+    end
+
+    context 'with guest' do
+      let(:current_user) { guest }
+
+      it { is_expected.to be_disallowed(:create_runner) }
+    end
+
+    context 'with developer' do
+      let(:current_user) { developer }
+
+      it { is_expected.to be_disallowed(:create_runner) }
+    end
+
+    context 'with anonymous' do
+      let(:current_user) { nil }
+
+      it { is_expected.to be_disallowed(:create_runner) }
     end
   end
 
-  describe 'admin_runners' do
+  describe 'admin_project_runners' do
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:admin_runners) }
+        it { is_expected.to be_allowed(:create_runner) }
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:admin_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      it { is_expected.to be_allowed(:admin_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      it { is_expected.to be_allowed(:admin_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
-    %w[anonymous guest planner reporter developer].each do |role|
-      context "with #{role}" do
-        let(:current_user) { send(role) }
+    context 'with reporter' do
+      let(:current_user) { reporter }
 
-        it { is_expected.to be_disallowed(:admin_runners) }
-      end
+      it { is_expected.to be_disallowed(:create_runner) }
+    end
+
+    context 'with guest' do
+      let(:current_user) { guest }
+
+      it { is_expected.to be_disallowed(:create_runner) }
+    end
+
+    context 'with developer' do
+      let(:current_user) { developer }
+
+      it { is_expected.to be_disallowed(:create_runner) }
+    end
+
+    context 'with anonymous' do
+      let(:current_user) { nil }
+
+      it { is_expected.to be_disallowed(:create_runner) }
     end
   end
 
-  describe 'read_runners' do
+  describe 'read_project_runners' do
     subject(:policy) { described_class.new(user, project) }
 
     context 'with maintainer' do
       let(:user) { maintainer }
 
-      it { is_expected.to be_allowed(:read_runners) }
+      it { is_expected.to be_allowed(:read_project_runners) }
     end
 
     context 'with admin', :enable_admin_mode do
       let(:user) { admin }
 
-      it { is_expected.to be_allowed(:read_runners) }
+      it { is_expected.to be_allowed(:read_project_runners) }
     end
 
-    %w[non_member guest planner reporter].each do |role|
-      context "with #{role}" do
-        let(:user) { send(role) }
+    context 'with reporter' do
+      let(:user) { reporter }
 
-        it { is_expected.to be_disallowed(:read_runners) }
-      end
+      it { is_expected.to be_disallowed(:read_project_runners) }
+    end
+
+    context 'when the user is not part of the project' do
+      let(:user) { non_member }
+
+      it { is_expected.to be_disallowed(:read_project_runners) }
     end
   end
 
@@ -3635,7 +3433,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :maintainer | true
       :developer  | true
       :reporter   | false
-      :planner    | false
       :guest      | false
     end
 
@@ -3662,12 +3459,22 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
 
         context 'when user is an inherited member from the group' do
-          %w[guest planner reporter developer].each do |role|
-            context "and user is a #{role}" do
-              let(:current_user) { send(role) }
+          context 'and user is a guest' do
+            let(:current_user) { inherited_guest }
 
-              it { is_expected.to be_allowed(:read_milestone) }
-            end
+            it { is_expected.to be_allowed(:read_milestone) }
+          end
+
+          context 'and user is a reporter' do
+            let(:current_user) { inherited_reporter }
+
+            it { is_expected.to be_allowed(:read_milestone) }
+          end
+
+          context 'and user is a developer' do
+            let(:current_user) { inherited_developer }
+
+            it { is_expected.to be_allowed(:read_milestone) }
           end
         end
       end
@@ -3688,13 +3495,11 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :maintainer | true
           :developer  | true
           :reporter   | true
-          :planner    | true
           :guest      | true
 
           with_them do
             it do
               expect(subject.can?(:download_code)).to be(allowed)
-              expect(subject.can?(:read_code)).to be(allowed)
             end
           end
         end
@@ -3708,24 +3513,43 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :maintainer | true
           :developer  | true
           :reporter   | true
-          :planner    | false
           :guest      | false
         end
 
         with_them do
           it do
             expect(subject.can?(:download_code)).to be(allowed)
-            expect(subject.can?(:read_code)).to be(allowed)
           end
         end
       end
     end
   end
 
+  describe 'read_code' do
+    let(:current_user) { create(:user) }
+
+    before do
+      allow(subject).to receive(:allowed?).and_call_original
+      allow(subject).to receive(:allowed?).with(:download_code).and_return(can_download_code)
+    end
+
+    context 'when the current_user can download_code' do
+      let(:can_download_code) { true }
+
+      it { expect_allowed(:read_code) }
+    end
+
+    context 'when the current_user cannot download_code' do
+      let(:can_download_code) { false }
+
+      it { expect_disallowed(:read_code) }
+    end
+  end
+
   describe 'read_namespace_catalog' do
     let(:current_user) { owner }
 
-    it { is_expected.to be_disallowed(:read_namespace_catalog) }
+    specify { is_expected.to be_disallowed(:read_namespace_catalog) }
   end
 
   describe 'add_catalog_resource' do
@@ -3738,7 +3562,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :maintainer | false
       :developer  | false
       :reporter   | false
-      :planner    | false
       :guest      | false
     end
 
@@ -3755,25 +3578,21 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     where(:ability, :current_user, :access_level, :allowed) do
       :admin_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :admin_pages | ref(:reporter)   | Featurable::ENABLED  | false
-      :admin_pages | ref(:planner)    | Featurable::ENABLED  | false
       :admin_pages | ref(:guest)      | Featurable::ENABLED  | false
       :admin_pages | ref(:non_member) | Featurable::ENABLED  | false
 
       :update_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :update_pages | ref(:reporter)   | Featurable::ENABLED  | false
-      :update_pages | ref(:planner)    | Featurable::ENABLED  | false
       :update_pages | ref(:guest)      | Featurable::ENABLED  | false
       :update_pages | ref(:non_member) | Featurable::ENABLED  | false
 
       :remove_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :remove_pages | ref(:reporter)   | Featurable::ENABLED  | false
-      :remove_pages | ref(:planner)    | Featurable::ENABLED  | false
       :remove_pages | ref(:guest)      | Featurable::ENABLED  | false
       :remove_pages | ref(:non_member) | Featurable::ENABLED  | false
 
       :read_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :read_pages | ref(:reporter)   | Featurable::ENABLED  | false
-      :read_pages | ref(:planner)    | Featurable::ENABLED  | false
       :read_pages | ref(:guest)      | Featurable::ENABLED  | false
       :read_pages | ref(:non_member) | Featurable::ENABLED  | false
 
@@ -3781,9 +3600,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :read_pages_content | ref(:reporter)   | Featurable::ENABLED  | true
       :read_pages_content | ref(:reporter)   | Featurable::PRIVATE  | true
       :read_pages_content | ref(:reporter)   | Featurable::DISABLED | false
-      :read_pages_content | ref(:planner)    | Featurable::ENABLED  | true
-      :read_pages_content | ref(:planner)    | Featurable::PRIVATE  | true
-      :read_pages_content | ref(:planner)    | Featurable::DISABLED | false
       :read_pages_content | ref(:guest)      | Featurable::ENABLED  | true
       :read_pages_content | ref(:guest)      | Featurable::PRIVATE  | true
       :read_pages_content | ref(:guest)      | Featurable::DISABLED | false
@@ -3812,7 +3628,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::DISABLED | ref(:anonymous)  | false
         Featurable::DISABLED | ref(:non_member) | false
         Featurable::DISABLED | ref(:guest)      | false
-        Featurable::DISABLED | ref(:planner)    | false
         Featurable::DISABLED | ref(:reporter)   | false
         Featurable::DISABLED | ref(:developer)  | false
         Featurable::DISABLED | ref(:maintainer) | false
@@ -3820,7 +3635,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::ENABLED  | ref(:anonymous)  | true
         Featurable::ENABLED  | ref(:non_member) | true
         Featurable::ENABLED  | ref(:guest)      | true
-        Featurable::ENABLED  | ref(:planner)    | true
         Featurable::ENABLED  | ref(:reporter)   | true
         Featurable::ENABLED  | ref(:developer)  | true
         Featurable::ENABLED  | ref(:maintainer) | true
@@ -3828,7 +3642,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::PRIVATE  | ref(:anonymous)  | false
         Featurable::PRIVATE  | ref(:non_member) | false
         Featurable::PRIVATE  | ref(:guest)      | true
-        Featurable::PRIVATE  | ref(:planner)    | true
         Featurable::PRIVATE  | ref(:reporter)   | true
         Featurable::PRIVATE  | ref(:developer)  | true
         Featurable::PRIVATE  | ref(:maintainer) | true
@@ -3856,7 +3669,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::DISABLED | ref(:anonymous)  | false
         Featurable::DISABLED | ref(:non_member) | false
         Featurable::DISABLED | ref(:guest)      | false
-        Featurable::DISABLED | ref(:planner)    | false
         Featurable::DISABLED | ref(:reporter)   | false
         Featurable::DISABLED | ref(:developer)  | false
         Featurable::DISABLED | ref(:maintainer) | false
@@ -3864,7 +3676,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::ENABLED  | ref(:anonymous)  | false
         Featurable::ENABLED  | ref(:non_member) | false
         Featurable::ENABLED  | ref(:guest)      | true
-        Featurable::ENABLED  | ref(:planner)    | true
         Featurable::ENABLED  | ref(:reporter)   | true
         Featurable::ENABLED  | ref(:developer)  | true
         Featurable::ENABLED  | ref(:maintainer) | true
@@ -3872,7 +3683,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::PRIVATE  | ref(:anonymous)  | false
         Featurable::PRIVATE  | ref(:non_member) | false
         Featurable::PRIVATE  | ref(:guest)      | true
-        Featurable::PRIVATE  | ref(:planner)    | true
         Featurable::PRIVATE  | ref(:reporter)   | true
         Featurable::PRIVATE  | ref(:developer)  | true
         Featurable::PRIVATE  | ref(:maintainer) | true
@@ -3900,7 +3710,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::DISABLED | ref(:anonymous)  | false
         Featurable::DISABLED | ref(:non_member) | false
         Featurable::DISABLED | ref(:guest)      | false
-        Featurable::DISABLED | ref(:planner)    | false
         Featurable::DISABLED | ref(:reporter)   | false
         Featurable::DISABLED | ref(:developer)  | false
         Featurable::DISABLED | ref(:maintainer) | false
@@ -3908,7 +3717,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::ENABLED  | ref(:anonymous)  | false
         Featurable::ENABLED  | ref(:non_member) | false
         Featurable::ENABLED  | ref(:guest)      | true
-        Featurable::ENABLED  | ref(:planner)    | true
         Featurable::ENABLED  | ref(:reporter)   | true
         Featurable::ENABLED  | ref(:developer)  | true
         Featurable::ENABLED  | ref(:maintainer) | true
@@ -3916,7 +3724,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::PRIVATE  | ref(:anonymous)  | false
         Featurable::PRIVATE  | ref(:non_member) | false
         Featurable::PRIVATE  | ref(:guest)      | true
-        Featurable::PRIVATE  | ref(:planner)    | true
         Featurable::PRIVATE  | ref(:reporter)   | true
         Featurable::PRIVATE  | ref(:developer)  | true
         Featurable::PRIVATE  | ref(:maintainer) | true
@@ -3949,9 +3756,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       ref(:guest)      | Featurable::ENABLED  | false
       ref(:guest)      | Featurable::PRIVATE  | false
       ref(:guest)      | Featurable::DISABLED | false
-      ref(:planner)    | Featurable::ENABLED  | false
-      ref(:planner)    | Featurable::PRIVATE  | false
-      ref(:planner)    | Featurable::DISABLED | false
       ref(:reporter)   | Featurable::ENABLED  | false
       ref(:reporter)   | Featurable::PRIVATE  | false
       ref(:reporter)   | Featurable::DISABLED | false
@@ -3986,7 +3790,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::DISABLED | ref(:anonymous)  | false
         Featurable::DISABLED | ref(:non_member) | false
         Featurable::DISABLED | ref(:guest)      | false
-        Featurable::DISABLED | ref(:planner)    | false
         Featurable::DISABLED | ref(:reporter)   | false
         Featurable::DISABLED | ref(:developer)  | false
         Featurable::DISABLED | ref(:maintainer) | false
@@ -3994,7 +3797,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::ENABLED  | ref(:anonymous)  | true
         Featurable::ENABLED  | ref(:non_member) | true
         Featurable::ENABLED  | ref(:guest)      | true
-        Featurable::ENABLED  | ref(:planner)    | true
         Featurable::ENABLED  | ref(:reporter)   | true
         Featurable::ENABLED  | ref(:developer)  | true
         Featurable::ENABLED  | ref(:maintainer) | true
@@ -4002,7 +3804,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::PRIVATE  | ref(:anonymous)  | false
         Featurable::PRIVATE  | ref(:non_member) | false
         Featurable::PRIVATE  | ref(:guest)      | true
-        Featurable::PRIVATE  | ref(:planner)    | true
         Featurable::PRIVATE  | ref(:reporter)   | true
         Featurable::PRIVATE  | ref(:developer)  | true
         Featurable::PRIVATE  | ref(:maintainer) | true
@@ -4030,7 +3831,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::DISABLED | ref(:anonymous)  | false
         Featurable::DISABLED | ref(:non_member) | false
         Featurable::DISABLED | ref(:guest)      | false
-        Featurable::DISABLED | ref(:planner)    | false
         Featurable::DISABLED | ref(:reporter)   | false
         Featurable::DISABLED | ref(:developer)  | false
         Featurable::DISABLED | ref(:maintainer) | false
@@ -4038,7 +3838,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::ENABLED  | ref(:anonymous)  | false
         Featurable::ENABLED  | ref(:non_member) | false
         Featurable::ENABLED  | ref(:guest)      | true
-        Featurable::ENABLED  | ref(:planner)    | true
         Featurable::ENABLED  | ref(:reporter)   | true
         Featurable::ENABLED  | ref(:developer)  | true
         Featurable::ENABLED  | ref(:maintainer) | true
@@ -4046,7 +3845,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::PRIVATE  | ref(:anonymous)  | false
         Featurable::PRIVATE  | ref(:non_member) | false
         Featurable::PRIVATE  | ref(:guest)      | true
-        Featurable::PRIVATE  | ref(:planner)    | true
         Featurable::PRIVATE  | ref(:reporter)   | true
         Featurable::PRIVATE  | ref(:developer)  | true
         Featurable::PRIVATE  | ref(:maintainer) | true
@@ -4074,7 +3872,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::DISABLED | ref(:anonymous)  | false
         Featurable::DISABLED | ref(:non_member) | false
         Featurable::DISABLED | ref(:guest)      | false
-        Featurable::DISABLED | ref(:planner)    | false
         Featurable::DISABLED | ref(:reporter)   | false
         Featurable::DISABLED | ref(:developer)  | false
         Featurable::DISABLED | ref(:maintainer) | false
@@ -4082,7 +3879,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::ENABLED  | ref(:anonymous)  | false
         Featurable::ENABLED  | ref(:non_member) | false
         Featurable::ENABLED  | ref(:guest)      | true
-        Featurable::ENABLED  | ref(:planner)    | true
         Featurable::ENABLED  | ref(:reporter)   | true
         Featurable::ENABLED  | ref(:developer)  | true
         Featurable::ENABLED  | ref(:maintainer) | true
@@ -4090,7 +3886,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         Featurable::PRIVATE  | ref(:anonymous)  | false
         Featurable::PRIVATE  | ref(:non_member) | false
         Featurable::PRIVATE  | ref(:guest)      | true
-        Featurable::PRIVATE  | ref(:planner)    | true
         Featurable::PRIVATE  | ref(:reporter)   | true
         Featurable::PRIVATE  | ref(:developer)  | true
         Featurable::PRIVATE  | ref(:maintainer) | true
@@ -4113,34 +3908,33 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   describe ':write_model_experiments' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:current_user, :access_level, :allowed) do
-      ref(:anonymous)  | Featurable::ENABLED  | false
-      ref(:anonymous)  | Featurable::PRIVATE  | false
-      ref(:anonymous)  | Featurable::DISABLED | false
-      ref(:non_member) | Featurable::ENABLED  | false
-      ref(:non_member) | Featurable::PRIVATE  | false
-      ref(:non_member) | Featurable::DISABLED | false
-      ref(:guest)      | Featurable::ENABLED  | false
-      ref(:guest)      | Featurable::PRIVATE  | false
-      ref(:guest)      | Featurable::DISABLED | false
-      ref(:planner)    | Featurable::ENABLED  | false
-      ref(:planner)    | Featurable::PRIVATE  | false
-      ref(:planner)    | Featurable::DISABLED | false
-      ref(:reporter)   | Featurable::ENABLED  | false
-      ref(:reporter)   | Featurable::PRIVATE  | false
-      ref(:reporter)   | Featurable::DISABLED | false
-      ref(:developer)  | Featurable::ENABLED  | true
-      ref(:developer)  | Featurable::PRIVATE  | true
-      ref(:developer)  | Featurable::DISABLED | false
-      ref(:maintainer) | Featurable::ENABLED  | true
-      ref(:maintainer) | Featurable::PRIVATE  | true
-      ref(:maintainer) | Featurable::DISABLED | false
-      ref(:owner)      | Featurable::ENABLED  | true
-      ref(:owner)      | Featurable::PRIVATE  | true
-      ref(:owner)      | Featurable::DISABLED | false
+    where(:ff_ml_experiment_tracking, :current_user, :access_level, :allowed) do
+      false | ref(:owner)      | Featurable::ENABLED  | false
+      true  | ref(:anonymous)  | Featurable::ENABLED  | false
+      true  | ref(:anonymous)  | Featurable::PRIVATE  | false
+      true  | ref(:anonymous)  | Featurable::DISABLED | false
+      true  | ref(:non_member) | Featurable::ENABLED  | false
+      true  | ref(:non_member) | Featurable::PRIVATE  | false
+      true  | ref(:non_member) | Featurable::DISABLED | false
+      true  | ref(:guest)      | Featurable::ENABLED  | false
+      true  | ref(:guest)      | Featurable::PRIVATE  | false
+      true  | ref(:guest)      | Featurable::DISABLED | false
+      true  | ref(:reporter)   | Featurable::ENABLED  | false
+      true  | ref(:reporter)   | Featurable::PRIVATE  | false
+      true  | ref(:reporter)   | Featurable::DISABLED | false
+      true  | ref(:developer)  | Featurable::ENABLED  | true
+      true  | ref(:developer)  | Featurable::PRIVATE  | true
+      true  | ref(:developer)  | Featurable::DISABLED | false
+      true  | ref(:maintainer) | Featurable::ENABLED  | true
+      true  | ref(:maintainer) | Featurable::PRIVATE  | true
+      true  | ref(:maintainer) | Featurable::DISABLED | false
+      true  | ref(:owner)      | Featurable::ENABLED  | true
+      true  | ref(:owner)      | Featurable::PRIVATE  | true
+      true  | ref(:owner)      | Featurable::DISABLED | false
     end
     with_them do
       before do
+        stub_feature_flags(ml_experiment_tracking: ff_ml_experiment_tracking)
         project.project_feature.update!(model_experiments_access_level: access_level)
       end
 
@@ -4149,6 +3943,32 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       else
         it { is_expected.not_to be_allowed(:write_model_experiments) }
       end
+    end
+  end
+
+  describe 'when project is created and owned by a banned user' do
+    let_it_be(:project) { create(:project, :public) }
+
+    let(:current_user) { guest }
+
+    before do
+      allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+    end
+
+    it { expect_disallowed(:read_project) }
+
+    context 'when current user is an admin', :enable_admin_mode do
+      let(:current_user) { admin }
+
+      it { expect_allowed(:read_project) }
+    end
+
+    context 'when hide_projects_of_banned_users FF is disabled' do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: false)
+      end
+
+      it { expect_allowed(:read_project) }
     end
   end
 
@@ -4171,22 +3991,24 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:policy) { :build_push_code }
 
-    where(:user_role, :project_visibility, :push_repository_for_job_token_allowed, :self_referential_project, :allowed) do
-      :maintainer | :public   | true  | true  | true
-      :owner      | :public   | true  | true  | true
-      :maintainer | :private  | true  | true  | true
-      :developer  | :public   | true  | true  | true
-      :reporter   | :public   | true  | true  | false
-      :planner    | :public   | true  | true  | false
-      :planner    | :private  | true  | true  | false
-      :planner    | :internal | true  | true  | false
-      :guest      | :public   | true  | true  | false
-      :guest      | :private  | true  | true  | false
-      :guest      | :internal | true  | true  | false
-      :anonymous  | :public   | true  | true  | false
-      :maintainer | :public   | false | true  | false
-      :maintainer | :public   | true  | false | false
-      :maintainer | :public   | false | false | false
+    where(:user_role, :project_visibility, :push_repository_for_job_token_allowed, :self_referential_project, :allowed, :ff_disabled) do
+      :maintainer | :public   | true  | true  | true  | false
+      :owner      | :public   | true  | true  | true  | false
+      :maintainer | :private  | true  | true  | true  | false
+      :developer  | :public   | true  | true  | true  | false
+      :reporter   | :public   | true  | true  | false | false
+      :guest      | :public   | true  | true  | false | false
+      :guest      | :private  | true  | true  | false | false
+      :guest      | :internal | true  | true  | false | false
+      :anonymous  | :public   | true  | true  | false | false
+      :maintainer | :public   | false | true  | false | false
+      :maintainer | :public   | true  | false | false | false
+      :maintainer | :public   | false | false | false | false
+      :maintainer | :public   | true  | true  | false | true
+      :owner      | :public   | true  | true  | false | true
+      :maintainer | :private  | true  | true  | false | true
+      :developer  | :public   | true  | true  | false | true
+      :reporter   | :public   | true  | true  | false | true
     end
 
     with_them do
@@ -4197,11 +4019,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:job) { build_stubbed(:ci_build, project: scope_project, user: current_user) }
       let(:project) { public_send("#{project_visibility}_project") }
       let(:self_referential_job) { build_stubbed(:ci_build, project: project, user: current_user) }
-      let(:scope_project) { private_project }
+      let(:scope_project) { public_send(:private_project) }
 
       before do
+        stub_feature_flags(allow_push_repository_for_job_token: false) if ff_disabled
+
         project.add_guest(guest)
-        project.add_planner(planner)
         project.add_reporter(reporter)
         project.add_developer(developer)
         project.add_maintainer(maintainer)
@@ -4233,44 +4056,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'set_new_issue_metadata and set_new_work_item_metadata abilities' do
-    %w[guest planner reporter developer maintainer owner].each do |role|
-      context "when user is #{role}" do
-        let(:current_user) { send(role) }
-
-        it 'allows setting metadata for new issues and work items' do
-          expect_allowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-    end
-
-    %w[anonymous non_member].each do |role|
-      context "when user is #{role}" do
-        let(:current_user) { send(role) }
-
-        it 'disallows setting metadata for new issues and work items' do
-          expect_disallowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-    end
-
-    context 'when user is admin' do
-      let(:current_user) { admin }
-
-      context 'when admin mode enabled', :enable_admin_mode do
-        it 'allows setting metadata for new issues and work items' do
-          expect_allowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-
-      context 'when admin mode disabled' do
-        it 'disallows setting metadata for new issues and work items' do
-          expect_disallowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-    end
-  end
-
   private
 
   def project_subject(project_type)
@@ -4292,8 +4077,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       developer
     when :guest
       guest
-    when :planner
-      planner
     when :anonymous
       anonymous
     end

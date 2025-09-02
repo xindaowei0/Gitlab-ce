@@ -41,7 +41,7 @@ default:
   #
   # Pick zero or more services to be used on all builds.
   # Only needed when using a docker container to run your tests in.
-  # Check out: https://docs.gitlab.com/ee/ci/services/
+  # Check out: https://docs.gitlab.com/ee/ci/services/index.html
   services:
     - mysql:8.0
   #
@@ -61,6 +61,8 @@ default:
 migrations:
   stage: build
   script:
+    - python3 manage.py makemigrations
+    # - python3 manage.py makemigrations myapp
     - python3 manage.py migrate
     - python3 manage.py check
 

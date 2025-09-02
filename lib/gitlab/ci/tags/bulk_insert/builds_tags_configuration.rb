@@ -37,7 +37,7 @@ module Gitlab
             true
           end
 
-          def monomorphic_taggings?(_taggable)
+          def monomorphic_taggings?
             true
           end
         end

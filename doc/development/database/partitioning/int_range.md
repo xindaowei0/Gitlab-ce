@@ -1,21 +1,17 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Int range partitioning
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
-{{< history >}}
+# Int range partitioning
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132148) in GitLab 16.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132148) in GitLab 16.8.
 
 ## Description
 
 Int range partitioning is a technique for dividing a large table into smaller,
-more manageable chunks based on an integer column. Such that each partition
-contains a range of integers.
+more manageable chunks based on an integer column.
 This can be particularly useful for tables with large numbers of rows,
 as it can significantly improve query performance, reduce storage requirements, and simplify maintenance tasks.
 For this type of partitioning to work well, most queries must access data in a
@@ -49,12 +45,9 @@ CREATE TABLE merge_request_diff_files (
 PARTITION BY RANGE(merge_request_diff_id);
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The primary key of a partitioned table must include the partition key as
 part of the primary key definition.
-
-{{< /alert >}}
 
 And we might have a list of partitions for the table, such as:
 
@@ -72,86 +65,11 @@ greater than or equal to `1` and less than `20`.
 
 Now, if we look at the previous example query again, the database can
 use the `WHERE` to recognize that all matching rows are in the
-`merge_request_diff_files_1` partition. Rather than searching all the data
-in all the partitions. In a large table, this can
+`merge_request_diff_files_1` partition. Rather than searching all of the data
+in all of the partitions. In a large table, this can
 dramatically reduce the amount of data the database needs to access.
 
-## Creating a new partitioned table
-
-Because this is a new table, this can be done in 1 MR.
-
-## ActiveRecord model modification
-
-In your ActiveRecord model, add a `partitioned_by` call similar to the example below. This is necessary to give instructions
-for the `PartitionManager` to know how to create partitions dynamically.
-
-```ruby
-  PARTITION_SIZE = 2_000_000
-  partitioned_by :namespace_id, strategy: :int_range, partition_size: PARTITION_SIZE
-```
-
-The partition size can be decided based on the anticipated growth of the table.
-
-Do not forget to register your model on the partition manager, in the file `config/initializers/postgres_partitioning.rb`.
-
-## Add the database migration
-
-In the database migration that creates the table, we may also need to create the initial partitions, especially
-if we are partitioning the table by a foreign key that references an existing table.
-
-In this example, we are referencing the `namespaces` table. You need to adapt it to the referenced table. See
-the implementation of method `create_partitions` in this sample database migration:
-
-```ruby
-class AddKnowledgeGraphEnabledNamespaces < Gitlab::Database::Migration[2.3]
-  include Gitlab::Database::PartitioningMigrationHelpers
-
-  disable_ddl_transaction!
-  milestone "fill_the_current_milestone"
-
-  TABLE_NAME = :p_knowledge_graph_enabled_namespaces
-  PARTITION_SIZE = 2_000_000
-  MIN_ID = Namespace.connection
-    .select_value("select min_value from pg_sequences where sequencename = 'namespaces_id_seq'") || 1
-
-  def up
-    with_lock_retries do
-      create_table TABLE_NAME,
-        options: 'PARTITION BY RANGE (namespace_id)',
-        primary_key: [:id, :namespace_id], if_not_exists: true do |t|
-        t.bigserial :id, null: false
-        t.bigint :namespace_id, null: false
-        t.timestamps_with_timezone null: false
-        t.integer :state, null: false, default: 0, limit: 2, index: true
-        t.index :namespace_id, unique: true
-      end
-    end
-
-    create_partitions
-  end
-
-  def down
-    drop_table TABLE_NAME
-  end
-
-  private
-
-  def create_partitions
-    max_id = Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.with_suppressed do
-      Gitlab::Database::QueryAnalyzers::GitlabSchemasValidateConnection.with_suppressed do
-        define_batchable_model('namespaces', connection: connection).maximum(:id) || MIN_ID
-      end
-    end
-
-    create_int_range_partitions(TABLE_NAME, PARTITION_SIZE, MIN_ID, max_id)
-  end
-end
-```
-
-It's worth noting that we cannot assume that tables sequences start from `1`, that is because
-in Cells, each Cell will dedicate a range of sequences for the database tables.
-
-## Converting an existing table into a partitioned table
+## Example
 
 ### Step 1: Creating the partitioned copy (Release N)
 
@@ -172,8 +90,8 @@ class PartitionMergeRequestDiffCommits < Gitlab::Database::Migration[2.1]
 
   def up
     partition_table_by_int_range(
-      'merge_request_diff_commits',
-      'merge_request_diff_id',
+      'merge_request_diff_commits', 
+      'merge_request_diff_id', 
       partition_size: 10_000_000,
       primary_key: %w[merge_request_diff_id relative_order]
     )
@@ -206,7 +124,7 @@ class BackfillPartitionMergeRequestDiffCommits < Gitlab::Database::Migration[2.2
 
   disable_ddl_transaction!
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
     enqueue_partitioning_data_migration :merge_request_diff_commits
@@ -224,17 +142,14 @@ This step [queues a batched background migration](../batched_background_migratio
 
 This step must occur at least one release after the release that
 includes step (2). This gives time for the background
-migration to execute properly in GitLab Self-Managed instances. In this step,
+migration to execute properly in self-managed installations. In this step,
 add another post-deployment migration that cleans up after the
 background migration. This includes forcing any remaining jobs to
 execute, and copying data that may have been missed, due to dropped or
 failed jobs.
 
-{{< alert type="warning" >}}
-
+WARNING:
 A required stop must occur between steps 2 and 3 to allow the background migration from step 2 to complete successfully.
-
-{{< /alert >}}
 
 Once again, continuing the example, this migration would look like:
 
@@ -244,7 +159,7 @@ class CleanupPartitionMergeRequestDiffCommitsBackfill < Gitlab::Database::Migrat
 
   disable_ddl_transaction!
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
     finalize_backfilling_partitioned_table :merge_request_diff_commits

@@ -16,8 +16,8 @@ module BulkImports
 
       return unless export
       return if export.finished? || export.failed?
-      return fail_export! if export_timeout?
       return re_enqueue if export_in_progress?
+      return fail_export! if export_timeout?
 
       finish_export!
     end
@@ -52,11 +52,6 @@ module BulkImports
     end
 
     def expire_cache!
-      Gitlab::Cache::Import::Caching.expire(
-        BulkImports::BatchedRelationExportService.batch_size_cache_key(export.id),
-        0
-      )
-
       export.batches.each do |batch|
         key = BulkImports::BatchedRelationExportService.cache_key(export.id, batch.id)
 

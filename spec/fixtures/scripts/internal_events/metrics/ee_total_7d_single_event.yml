@@ -1,9 +1,7 @@
 ---
-key_path: redis_hll_counters.count_distinct_user_id_from_internal_events_cli_used_weekly
-description: Weekly count of unique users who defined an event using the CLI
+key_path: counts.count_total_internal_events_cli_used_weekly
+description: Weekly count of when an event was defined using the CLI
 product_group: analytics_instrumentation
-product_categories:
-- service_ping
 performance_indicator_type: []
 value_type: number
 status: active
@@ -12,9 +10,10 @@ introduced_by_url: TODO
 time_frame: 7d
 data_source: internal_events
 data_category: optional
+distribution:
+- ee
 tiers:
 - premium
 - ultimate
 events:
 - name: internal_events_cli_used
-  unique: user.id

@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import superSidebarDataQuery from '~/super_sidebar/graphql/queries/super_sidebar.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -10,8 +10,7 @@ import PinnedSection from '~/super_sidebar/components/pinned_section.vue';
 import NavItem from '~/super_sidebar/components/nav_item.vue';
 import MenuSection from '~/super_sidebar/components/menu_section.vue';
 import { PANELS_WITH_PINS, PINNED_NAV_STORAGE_KEY } from '~/super_sidebar/constants';
-import { sidebarData, sidebarDataCountResponse } from 'ee_else_ce_jest/super_sidebar/mock_data';
-import { userCounts } from '~/super_sidebar/user_counts_manager';
+import { sidebarData, sidebarDataCountResponse } from '../mock_data';
 
 const menuItems = [
   { id: 1, title: 'No subitems' },
@@ -24,11 +23,17 @@ Vue.use(VueApollo);
 
 describe('Sidebar Menu', () => {
   let wrapper;
-  let handler;
 
-  const createWrapper = ({ queryHandler = handler, provide = {}, ...extraProps }) => {
+  const successHandler = jest.fn().mockResolvedValue(sidebarDataCountResponse);
+
+  const createWrapper = ({
+    handler = successHandler,
+    asyncSidebarCountsFlagEnabled = false,
+    provide = {},
+    ...extraProps
+  }) => {
     wrapper = shallowMountExtended(SidebarMenu, {
-      apolloProvider: createMockApollo([[superSidebarDataQuery, queryHandler]]),
+      apolloProvider: createMockApollo([[superSidebarDataQuery, handler]]),
       propsData: {
         items: sidebarData.current_menu_items,
         isLoggedIn: sidebarData.is_logged_in,
@@ -38,6 +43,9 @@ describe('Sidebar Menu', () => {
         ...extraProps,
       },
       provide: {
+        glFeatures: {
+          asyncSidebarCounts: asyncSidebarCountsFlagEnabled,
+        },
         currentPath: 'group',
         ...provide,
       },
@@ -216,225 +224,36 @@ describe('Sidebar Menu', () => {
   });
 
   describe('Fetching async nav item pill count', () => {
-    handler = jest.fn().mockResolvedValue(sidebarDataCountResponse());
-
-    it('when there is no `currentPath` prop, the query is not called', async () => {
-      createWrapper({
-        provide: { currentPath: null },
-      });
-      await waitForPromises();
-
-      expect(handler).not.toHaveBeenCalled();
-    });
-
-    it('when there is a `currentPath` prop, the query is called', async () => {
-      createWrapper({
-        provide: {
-          currentPath: 'group',
-        },
-      });
-      await waitForPromises();
-
-      expect(handler).toHaveBeenCalled();
-    });
-  });
-
-  describe('Child components receive correct asyncCount prop', () => {
-    const emptyData = {
-      data: null,
-    };
-    const emptyNamespace = {
-      data: {
-        namespace: null,
-      },
-    };
-    const emptySidebar = {
-      data: {
-        namespace: {
-          id: 'gid://gitlab/Project/11',
-          sidebar: null,
-          __typename: 'Namespace',
-        },
-      },
-    };
-
-    describe('When the query is successful', () => {
-      it.each`
-        component               | panelType              | property       | response          | componentAsyncProp
-        ${'static NavItem'}     | ${PANELS_WITH_PINS[0]} | ${'data'}      | ${emptyData}      | ${findStaticItems}
-        ${'static NavItem'}     | ${PANELS_WITH_PINS[0]} | ${'namespace'} | ${emptyNamespace} | ${findStaticItems}
-        ${'static NavItem'}     | ${PANELS_WITH_PINS[0]} | ${'sidebar'}   | ${emptySidebar}   | ${findStaticItems}
-        ${'non-static NavItem'} | ${'explore'}           | ${'data'}      | ${emptyData}      | ${findNonStaticItems}
-        ${'non-static NavItem'} | ${'explore'}           | ${'namespace'} | ${emptyNamespace} | ${findNonStaticItems}
-        ${'non-static NavItem'} | ${'explore'}           | ${'sidebar'}   | ${emptySidebar}   | ${findNonStaticItems}
-        ${'MenuSection'}        | ${PANELS_WITH_PINS[0]} | ${'data'}      | ${emptyData}      | ${findNonStaticSectionItems}
-        ${'MenuSection'}        | ${PANELS_WITH_PINS[0]} | ${'namespace'} | ${emptyNamespace} | ${findNonStaticSectionItems}
-        ${'MenuSection'}        | ${PANELS_WITH_PINS[0]} | ${'sidebar'}   | ${emptySidebar}   | ${findNonStaticSectionItems}
-      `(
-        'asyncCount prop returns an empty object when `$property` is undefined for `$component`',
-        async ({ response, panelType, componentAsyncProp }) => {
-          handler = jest.fn().mockResolvedValue(response);
-
-          createWrapper({
-            items: menuItems,
-            panelType,
-            handler,
-            provide: {
-              currentPath: 'group',
-            },
-          });
-
-          await waitForPromises();
-
-          expect(handler).toHaveBeenCalled();
-          expect(componentAsyncProp().wrappers.map((w) => w.props('asyncCount'))[0]).toEqual({});
-        },
-      );
-
-      it('provides userCounts as async counts when panel is "Your work"', async () => {
-        Object.assign(userCounts, {
-          todos: 112,
-          assigned_issues: 0,
-          assigned_merge_requests: 3,
-          review_requested_merge_requests: 4,
-          last_update: Date.now(),
-        });
-
-        createWrapper({
-          items: menuItems,
-          panelType: 'your_work',
-        });
-
+    describe('when flag `asyncSidebarCounts` is disabled', () => {
+      it('async sidebar count query is not called, even with `currentPath` provided', async () => {
+        createWrapper({ asyncSidebarCountsFlagEnabled: false });
         await waitForPromises();
 
-        expect(findNonStaticItems().wrappers.map((w) => w.props('asyncCount'))[0]).toMatchObject({
-          assigned_issues: null,
-          assigned_merge_requests: 3,
-          last_update: 1593993600000,
-          review_requested_merge_requests: 4,
-          todos: 112,
-          total_merge_requests: 7,
+        expect(successHandler).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when flag `asyncSidebarCounts` is enabled', () => {
+      it('when there is no `currentPath` prop, the query is not called', async () => {
+        createWrapper({
+          asyncSidebarCountsFlagEnabled: true,
+          provide: { currentPath: null },
         });
+        await waitForPromises();
+
+        expect(successHandler).not.toHaveBeenCalled();
       });
 
-      it.each`
-        component          | panelType    | property       | response
-        ${'PinnedSection'} | ${'project'} | ${'data'}      | ${emptyData}
-        ${'PinnedSection'} | ${'project'} | ${'namespace'} | ${emptyNamespace}
-        ${'PinnedSection'} | ${'project'} | ${'sidebar'}   | ${emptySidebar}
-      `(
-        'asyncCount prop returns an empty object when `$property` is undefined for `$component`',
-        async ({ response, panelType }) => {
-          handler = jest.fn().mockResolvedValue(response);
-
-          createWrapper({
-            items: menuItems,
-            panelType,
-            handler,
-            provide: {
-              currentPath: 'group',
-            },
-          });
-
-          await waitForPromises();
-
-          expect(handler).toHaveBeenCalled();
-          expect(findPinnedSection().props('asyncCount')).toEqual({});
-        },
-      );
-
-      it.each`
-        component               | panelType              | componentAsyncProp
-        ${'static NavItem'}     | ${PANELS_WITH_PINS[0]} | ${findStaticItems}
-        ${'non-static NavItem'} | ${'explore'}           | ${findNonStaticItems}
-        ${'MenuSection'}        | ${PANELS_WITH_PINS[0]} | ${findNonStaticSectionItems}
-      `(
-        'asyncCount prop returns the sidebar object for `$component` when it exists',
-        async ({ panelType, componentAsyncProp }) => {
-          handler = jest.fn().mockResolvedValue(sidebarDataCountResponse());
-
-          createWrapper({
-            items: menuItems,
-            panelType,
-            provide: {
-              currentPath: 'group',
-            },
-          });
-
-          await waitForPromises();
-
-          expect(handler).toHaveBeenCalled();
-          expect(componentAsyncProp().wrappers.map((w) => w.props('asyncCount'))[0]).toMatchObject({
-            openIssuesCount: '8',
-            openMergeRequestsCount: '236.5k',
-          });
-        },
-      );
-
-      it('asyncCount prop returns the sidebar object for PinnedSection when it exists', async () => {
-        handler = jest.fn().mockResolvedValue(sidebarDataCountResponse());
-
+      it('when there is a `currentPath` prop, the query is called', async () => {
         createWrapper({
-          items: menuItems,
-          panelType: 'project',
           provide: {
             currentPath: 'group',
           },
+          asyncSidebarCountsFlagEnabled: true,
         });
-
         await waitForPromises();
 
-        expect(handler).toHaveBeenCalled();
-        expect(findPinnedSection().props('asyncCount')).toMatchObject({
-          openIssuesCount: '8',
-          openMergeRequestsCount: '236.5k',
-        });
-      });
-    });
-
-    describe('When the query is unsuccessful', () => {
-      beforeEach(() => {
-        handler = jest.fn().mockRejectedValue();
-      });
-
-      it.each`
-        component               | panelType              | componentAsyncProp
-        ${'static NavItem'}     | ${PANELS_WITH_PINS[0]} | ${findStaticItems}
-        ${'non-static NavItem'} | ${'explore'}           | ${findNonStaticItems}
-        ${'MenuSection'}        | ${PANELS_WITH_PINS[0]} | ${findNonStaticSectionItems}
-      `(
-        'asyncCount prop returns an empty object for `$component` when the query fails',
-        async ({ panelType, componentAsyncProp }) => {
-          createWrapper({
-            items: menuItems,
-            panelType,
-            handler,
-            provide: {
-              currentPath: 'group',
-            },
-          });
-
-          await waitForPromises();
-
-          expect(handler).toHaveBeenCalled();
-          expect(componentAsyncProp().wrappers.map((w) => w.props('asyncCount'))[0]).toEqual({});
-        },
-      );
-
-      it('asyncCount prop returns an empty object for PinnedSection when the query fails', async () => {
-        createWrapper({
-          items: menuItems,
-          panelType: 'project',
-          handler,
-          provide: {
-            currentPath: 'group',
-          },
-        });
-
-        await waitForPromises();
-
-        expect(handler).toHaveBeenCalled();
-        expect(findPinnedSection().props('asyncCount')).toEqual({});
+        expect(successHandler).toHaveBeenCalled();
       });
     });
   });

@@ -19,13 +19,6 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
     let(:issuable_type) { :task }
     let(:params) { {} }
 
-    before_all do
-      # Ensure support bot user is created so creation doesn't count towards query limit
-      # and we don't try to obtain an exclusive lease within a transaction.
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-      Users::Internal.support_bot_id
-    end
-
     before do
       project.add_guest(user)
       another_project.add_reporter(user)
@@ -39,7 +32,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
       end
 
       it 'no relationship is created' do
-        expect { subject }.not_to change { parent_link_class.count }
+        expect { subject }.not_to change(parent_link_class, :count)
       end
     end
 
@@ -69,7 +62,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
       let(:params) { { issuable_references: [work_item] } }
 
       it 'no relationship is created' do
-        expect { subject }.not_to change { parent_link_class.count }
+        expect { subject }.not_to change(parent_link_class, :count)
       end
     end
 
@@ -101,7 +94,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
         end
 
         it 'sets relative positions' do
-          expect { subject }.to change { parent_link_class.count }.by(1)
+          expect { subject }.to change(parent_link_class, :count).by(1)
           expect(parent_item.work_item_children_by_relative_position).to eq(expected_order)
         end
       end
@@ -111,64 +104,16 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
       let(:params) { { issuable_references: [task1, task2] } }
 
       it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
-        let(:trigger_call_counter) { 4 }
+        let(:trigger_call_counter) { 2 }
 
         subject(:execute_service) { described_class.new(work_item, user, params).execute }
       end
 
       it 'creates relationships', :aggregate_failures do
-        expect { subject }.to change { parent_link_class.count }.by(2)
+        expect { subject }.to change(parent_link_class, :count).by(2)
 
         tasks_parent = parent_link_class.where(work_item: [task1, task2]).map(&:work_item_parent).uniq
         expect(tasks_parent).to match_array([work_item])
-      end
-
-      context 'when tasks had different parent before' do
-        let_it_be(:previous_parent) { create(:work_item, :issue, project: project) }
-
-        before do
-          create(:parent_link, work_item: task1, work_item_parent: previous_parent)
-          create(:parent_link, work_item: task2, work_item_parent: previous_parent)
-        end
-
-        it 'changes the parent and triggers event', :aggregate_failures do
-          expect { subject }.to publish_event(WorkItems::WorkItemUpdatedEvent)
-            .with({
-              id: previous_parent.id,
-              namespace_id: previous_parent.namespace.id,
-              updated_widgets: ["hierarchy_widget"]
-            })
-
-          new_parent = parent_link_class.where(work_item: [task1, task2]).map(&:work_item_parent).uniq
-          expect(new_parent).to match_array([work_item])
-        end
-      end
-
-      context 'when tasks had different parents before' do
-        let_it_be(:previous_parent1) { create(:work_item, :issue, project: project) }
-        let_it_be(:previous_parent2) { create(:work_item, :issue, project: project) }
-
-        before do
-          create(:parent_link, work_item: task1, work_item_parent: previous_parent1)
-          create(:parent_link, work_item: task2, work_item_parent: previous_parent2)
-        end
-
-        it 'changes the parent and triggers event', :aggregate_failures do
-          expect { subject }.to publish_event(WorkItems::WorkItemUpdatedEvent)
-            .with({
-              id: previous_parent1.id,
-              namespace_id: previous_parent1.namespace.id,
-              updated_widgets: ["hierarchy_widget"]
-            }).and publish_event(WorkItems::WorkItemUpdatedEvent)
-            .with({
-              id: previous_parent2.id,
-              namespace_id: previous_parent2.namespace.id,
-              updated_widgets: ["hierarchy_widget"]
-            })
-
-          new_parent = parent_link_class.where(work_item: [task1, task2]).map(&:work_item_parent).uniq
-          expect(new_parent).to match_array([work_item])
-        end
       end
 
       context 'when relative_position is set' do
@@ -189,7 +134,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
       end
 
       it 'creates notes and records the events', :aggregate_failures do
-        expect { subject }.to change { WorkItems::ResourceLinkEvent.count }.by(2)
+        expect { subject }.to change(WorkItems::ResourceLinkEvent, :count).by(2)
 
         work_item_notes = work_item.notes.last(2)
         resource_link_events = WorkItems::ResourceLinkEvent.last(2)
@@ -223,7 +168,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
             end
 
             expect { subject }
-              .to change { WorkItems::ResourceLinkEvent.count }.by(1)
+              .to change(WorkItems::ResourceLinkEvent, :count).by(1)
               .and not_change(Note, :count)
 
             expect(WorkItems::ResourceLinkEvent.last).to have_attributes(
@@ -242,14 +187,12 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
 
         it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
           subject(:execute_service) { described_class.new(work_item, user, params).execute }
-
-          let(:trigger_call_counter) { 2 }
         end
 
         it 'creates links only for non related tasks', :aggregate_failures do
           expect { subject }
-            .to change { parent_link_class.count }.by(1)
-            .and change { WorkItems::ResourceLinkEvent.count }.by(1)
+            .to change(parent_link_class, :count).by(1)
+            .and change(WorkItems::ResourceLinkEvent, :count).by(1)
 
           expect(subject[:created_references].map(&:work_item_id)).to match_array([task2.id])
           expect(work_item.notes.last.note).to eq("added #{task2.to_reference} as child task")
@@ -322,7 +265,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
         let(:params) { { issuable_references: [task1, invalid_task] } }
 
         it 'creates links only for valid IDs' do
-          expect { subject }.to change { parent_link_class.count }.by(1)
+          expect { subject }.to change(parent_link_class, :count).by(1)
         end
       end
 

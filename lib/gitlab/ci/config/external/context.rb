@@ -12,8 +12,7 @@ module Gitlab
           include ::Gitlab::Utils::StrongMemoize
 
           attr_reader :project, :sha, :user, :parent_pipeline, :variables, :pipeline_config, :parallel_requests,
-            :pipeline, :expandset, :execution_deadline, :logger, :max_includes, :max_total_yaml_size_bytes,
-            :pipeline_policy_context
+            :pipeline, :expandset, :execution_deadline, :logger, :max_includes, :max_total_yaml_size_bytes
 
           attr_accessor :total_file_size_in_bytes
 
@@ -22,10 +21,9 @@ module Gitlab
           # We try to keep the number of parallel HTTP requests to a minimum to avoid overloading IO.
           MAX_PARALLEL_REMOTE_REQUESTS = 4
 
-          # rubocop:disable Metrics/ParameterLists -- all arguments needed
           def initialize(
             project: nil, pipeline: nil, sha: nil, user: nil, parent_pipeline: nil, variables: nil,
-            pipeline_config: nil, logger: nil, pipeline_policy_context: nil
+            pipeline_config: nil, logger: nil
           )
             @project = project
             @pipeline = pipeline
@@ -34,7 +32,6 @@ module Gitlab
             @parent_pipeline = parent_pipeline
             @variables = variables || Ci::Variables::Collection.new
             @pipeline_config = pipeline_config
-            @pipeline_policy_context = pipeline_policy_context
             @expandset = []
             @parallel_requests = []
             @execution_deadline = 0
@@ -45,7 +42,6 @@ module Gitlab
             @total_file_size_in_bytes = 0
             yield self if block_given?
           end
-          # rubocop:enable Metrics/ParameterLists
 
           def top_level_worktree_paths
             strong_memoize(:top_level_worktree_paths) do
@@ -67,13 +63,7 @@ module Gitlab
 
           def variables_hash_expanded
             strong_memoize(:variables_hash_expanded) do
-              variables_sorted_and_expanded.to_hash
-            end
-          end
-
-          def variables_sorted_and_expanded
-            strong_memoize(:variables_sorted_and_expanded) do
-              variables.sort_and_expand_all
+              variables.sort_and_expand_all.to_hash
             end
           end
 

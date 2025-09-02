@@ -121,19 +121,6 @@ RSpec.describe Explore::ProjectsController, :with_current_organization, feature_
           expect(response).to render_template('topic')
         end
       end
-
-      context 'when current organization is not set' do
-        before do
-          create(:topic, name: 'topic1', organization: current_organization)
-          allow(::Current).to receive(:organization).and_return(nil)
-        end
-
-        it 'renders a 404 error' do
-          get :topic, params: { topic_name: 'topic1' }
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
     end
 
     describe 'GET #topic.atom' do
@@ -148,8 +135,8 @@ RSpec.describe Explore::ProjectsController, :with_current_organization, feature_
       context 'when topic exists' do
         let_it_be(:topic) { create(:topic, name: 'topic1', organization: current_organization) }
 
-        let_it_be(:older_project) { create(:project, :public, updated_at: 1.day.ago, namespace: namespace, topic_list: 'topic1') }
-        let_it_be(:newer_project) { create(:project, :public, updated_at: 2.days.ago, namespace: namespace, topic_list: 'topic1') }
+        let(:older_project) { create(:project, :public, updated_at: 1.day.ago, namespace: namespace, topic_list: 'topic1') }
+        let(:newer_project) { create(:project, :public, updated_at: 2.days.ago, namespace: namespace, topic_list: 'topic1') }
 
         it 'renders the template' do
           get :topic, format: :atom, params: { topic_name: 'topic1' }

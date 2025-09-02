@@ -69,7 +69,6 @@ RSpec.describe ApplicationCable::Connection, :clean_gitlab_redis_sessions do
           expect(connection.current_user).to be_nil
           expect(app_context['meta.auth_fail_reason']).to eq('token_expired')
           expect(app_context['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{user_pat.id}")
-          expect(app_context['meta.auth_fail_requested_scopes']).to be_nil
         end
       end
 
@@ -86,7 +85,6 @@ RSpec.describe ApplicationCable::Connection, :clean_gitlab_redis_sessions do
           expect(connection.current_user).to be_nil
           expect(app_context['meta.auth_fail_reason']).to eq('token_revoked')
           expect(app_context['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{user_pat.id}")
-          expect(app_context['meta.auth_fail_requested_scopes']).to be_nil
         end
       end
     end
@@ -96,7 +94,7 @@ RSpec.describe ApplicationCable::Connection, :clean_gitlab_redis_sessions do
         let(:user) { create(:user) }
 
         let(:application) do
-          Authn::OauthApplication.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user)
+          Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user)
         end
 
         let(:oauth_token) do
@@ -145,26 +143,6 @@ RSpec.describe ApplicationCable::Connection, :clean_gitlab_redis_sessions do
       connect
 
       expect(connection.current_user).to be_nil
-    end
-  end
-
-  describe 'setting current organization' do
-    let(:organization) { create(:organization) }
-
-    before do
-      allow_next_instance_of(Gitlab::Current::Organization) do |instance|
-        allow(instance).to receive(:organization).and_return(organization)
-      end
-    end
-
-    it 'sets current_organization' do
-      expect(Gitlab::Current::Organization).to receive(:new).with(
-        params: connection.request.params, user: connection.current_user
-      )
-
-      connect
-
-      expect(connection.current_organization).to eq(organization)
     end
   end
 end

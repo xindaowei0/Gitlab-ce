@@ -2,8 +2,9 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab remote URL format
 ---
+
+# GitLab remote URL format
 
 In VS Code, you can clone Git repositories, or browse them
 in read-only mode.
@@ -47,7 +48,7 @@ HTTPS or Git URLs.
 Prerequisites:
 
 - To return search results from a GitLab instance, you must have
-  [added an access token](setup.md#authenticate-with-gitlab) to that GitLab instance.
+  [added an access token](index.md#set-up-the-gitlab-workflow-extension) to that GitLab instance.
 - You must be a member of a project for search to return it as a result.
 
 To search for, then clone, a GitLab project:
@@ -70,7 +71,7 @@ With this extension, you can browse a GitLab repository in read-only mode withou
 
 Prerequisites:
 
-- You have [registered an access token](setup.md#authenticate-with-gitlab) for that GitLab instance.
+- You have [registered an access token](index.md#set-up-the-gitlab-workflow-extension) for that GitLab instance.
 
 To browse a GitLab repository in read-only mode:
 

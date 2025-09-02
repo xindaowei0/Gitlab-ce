@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Backwards compatibility across updates
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Backwards compatibility across updates
 
 GitLab deployments can be broken down into many components. Updating GitLab is not atomic. Therefore, **many components must be backwards-compatible**.
 
@@ -51,8 +52,8 @@ Is it ok that some nodes have the new Rails version, but some nodes have the old
 Backward compatibility problems during updates are often very subtle. This is why it is worth
 familiarizing yourself with:
 
-- [Upgrade instructions](../update/_index.md)
-- [Reference architectures](../administration/reference_architectures/_index.md)
+- [Update instructions](../update/index.md)
+- [Reference architectures](../administration/reference_architectures/index.md)
 - [GitLab.com's architecture](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/architecture/)
 - [GitLab.com's upgrade pipeline](https://gitlab.com/gitlab-org/release/docs/blob/master/general/deploy/gitlab-com-deployer.md#upgrade-pipeline-default)
 
@@ -73,27 +74,6 @@ In this example, you can imagine that we are updating by one monthly release. Bu
 | Background migrations finish | 🚢 | 🚢 | 🚢 | 🚢 | |
 
 This example is not exhaustive. GitLab can be deployed in many different ways. Even each update step is not atomic. For example, with rolling deploys, nodes within a group are temporarily on different versions. You should assume that a lot of time passes between update steps. This is often true on GitLab.com.
-
-## GitLab Next
-
-GitLab.com runs a [canary stage](https://handbook.gitlab.com/handbook/engineering/infrastructure/environments/canary-stage) that runs the next version that is going to be deployed to production. This means that we
-run multiple versions of GitLab for an extended period of time.
-
-We route a small percentage of traffic to canary to test out the next version. Users can also opt-in to GitLab next by [setting a cookie](https://next.gitlab.com/). We also route paths starting with `gitlab-org` or `gitlab-com` to canary and this often exposes a lot of multi-version compatibility issues that last until the version in canary is deployed to production which can take several hours.
-
-The problem occurs because API requests do not start with the same path prefix, so these API requests made from newer canary frontend code end up on the older main nodes.
-
-Here's an example of how it could happen with a GraphQL request:
-
-```mermaid
-sequenceDiagram
-    Client browser->>Canary node: GET /gitlab-org/gitlab/-/issues/1
-    Canary node-->>Client browser: HTML page with canary JS
-    Client browser->>Main node: POST /api/graphql with query including newFieldAddedInCanary
-    Main node-->>Client browser: Returns error due to unrecognized field
-```
-
-Users can work around the problem by setting the canary cookie so that both requests end up on the canary nodes. But we cannot rely on this workaround so we need our code to be backwards-compatible.
 
 ## How long must code be backwards-compatible?
 
@@ -143,7 +123,7 @@ For major or minor version updates of Rails or Puma:
 
 ### Feature flags
 
-[Feature flags](feature_flags/_index.md) are a tool, not a strategy, for handling backward compatibility problems.
+[Feature flags](feature_flags/index.md) are a tool, not a strategy, for handling backward compatibility problems.
 
 For example, it is safe to add a new feature with frontend and API changes, if both
 frontend and API changes are disabled by default. This can be done with multiple
@@ -252,7 +232,7 @@ If we look at this schema from a database point of view, we can see two deployme
 And these deployments align perfectly with application changes.
 
 1. At the beginning we have `Version N` on `Schema A`.
-1. Then we have a long transition period with both `Version N` and `Version N+1` on `Schema B`.
+1. Then we have a _long_ transition period with both `Version N` and `Version N+1` on `Schema B`.
 1. When we only have `Version N+1` on `Schema B` the schema changes again.
 1. Finally we have `Version N+1` on `Schema C`.
 
@@ -290,7 +270,7 @@ and set this column to `false`. The old servers were still updating the old colu
 that updated the new column from the old one. For the new servers though, they were only updating the new column and that same trigger
 was now working against us and setting it back to the wrong value.
 
-For more information, see [the relevant issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/9176).
+For more information, see [the relevant issue](https://gitlab.com/gitlab-com/gl-infra/reliability/-/issues/9176).
 
 ### Sidebar wasn't loading for some users
 
@@ -335,7 +315,7 @@ variable `CI_NODE_TOTAL` being an integer failed. This was caused because after 
    instead of sending an integer value (for example, 9), it sent a serialized
    `Hash` value (`{:number=>9, :total=>9}`).
 
-If you look at the [deployment pipeline](https://ops.gitlab.net/gitlab-com/gl-infra/deployer),
+If you look at the [deployment pipeline](https://ops.gitlab.net/gitlab-com/gl-infra/deployer/-/pipelines/202212),
 you see all nodes were updated in parallel:
 
 ![GitLab.com deployment pipeline](img/deployment_pipeline_v13_3.png)

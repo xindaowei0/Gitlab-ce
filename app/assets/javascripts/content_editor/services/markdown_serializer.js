@@ -1,7 +1,5 @@
 import { MarkdownSerializer as ProseMirrorMarkdownSerializer } from '~/lib/prosemirror_markdown_serializer';
 import * as extensions from '../extensions';
-import alert from './serializer/alert';
-import alertTitle from './serializer/alert_title';
 import codeSuggestion from './serializer/code_suggestion';
 import code from './serializer/code';
 import bold from './serializer/bold';
@@ -52,14 +50,7 @@ import tableCell from './serializer/table_cell';
 import tableHeader from './serializer/table_header';
 import tableRow from './serializer/table_row';
 import table from './serializer/table';
-import time from './serializer/time';
 import htmlNode from './serializer/html_node';
-
-const LIST_TYPES = [
-  extensions.BulletList.name,
-  extensions.OrderedList.name,
-  extensions.TaskList.name,
-];
 
 const defaultSerializerConfig = {
   marks: {
@@ -77,8 +68,6 @@ const defaultSerializerConfig = {
   },
 
   nodes: {
-    [extensions.Alert.name]: alert,
-    [extensions.AlertTitle.name]: alertTitle,
     [extensions.Audio.name]: audio,
     [extensions.Blockquote.name]: blockquote,
     [extensions.BulletList.name]: bulletList,
@@ -116,7 +105,6 @@ const defaultSerializerConfig = {
     [extensions.TaskItem.name]: taskItem,
     [extensions.TaskList.name]: taskList,
     [extensions.Text.name]: text,
-    [extensions.Time.name]: time,
     [extensions.Video.name]: video,
     [extensions.WordBreak.name]: wordBreak,
     ...extensions.HTMLNodes.reduce((acc, { name }) => ({ ...acc, [name]: htmlNode(name) }), {}),
@@ -147,14 +135,10 @@ const createChangeTracker = (doc, pristineDoc) => {
       const pristineNode = pristineSourceMarkdownMap.get(
         `${node.attrs.sourceMapKey}${node.type.name}`,
       );
-      let isPristine = false;
 
       if (pristineNode) {
-        isPristine = node.eq(pristineNode);
-        changeTracker.set(node, isPristine);
+        changeTracker.set(node, node.eq(pristineNode));
       }
-
-      if (!isPristine && LIST_TYPES.includes(node.type.name)) return false;
 
       node.marks?.forEach((mark) => {
         const { node: pristineNodeForMark, mark: pristineMark } =
@@ -164,8 +148,6 @@ const createChangeTracker = (doc, pristineDoc) => {
           changeTracker.set(mark, mark.eq(pristineMark) && node.eq(pristineNodeForMark));
         }
       });
-
-      return true;
     });
   }
 

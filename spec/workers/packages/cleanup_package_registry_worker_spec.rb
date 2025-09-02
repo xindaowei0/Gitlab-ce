@@ -12,7 +12,7 @@ RSpec.describe Packages::CleanupPackageRegistryWorker, type: :worker, feature_ca
   describe '#perform' do
     let_it_be_with_reload(:package_files) { create_list(:package_file, 2, :pending_destruction) }
     let_it_be(:policy) { create(:packages_cleanup_policy, :runnable) }
-    let_it_be(:package) { create(:generic_package, project: policy.project) }
+    let_it_be(:package) { create(:package, project: policy.project) }
 
     let(:worker) { described_class.new }
 
@@ -81,28 +81,6 @@ RSpec.describe Packages::CleanupPackageRegistryWorker, type: :worker, feature_ca
 
       it 'does not queue the cleanup job' do
         expect(Packages::Npm::CleanupStaleMetadataCacheWorker).not_to receive(:perform_with_capacity)
-
-        perform
-      end
-    end
-
-    context 'with helm metadata caches pending destruction' do
-      let_it_be(:helm_metadata_cache) { create(:helm_metadata_cache, :pending_destruction) }
-
-      it_behaves_like 'an idempotent worker'
-
-      it 'queues the cleanup job' do
-        expect(Packages::Helm::CleanupStaleMetadataCacheWorker).to receive(:perform_with_capacity)
-
-        perform
-      end
-    end
-
-    context 'with no helm metadata caches pending destruction' do
-      it_behaves_like 'an idempotent worker'
-
-      it 'does not queue the cleanup job' do
-        expect(Packages::Helm::CleanupStaleMetadataCacheWorker).not_to receive(:perform_with_capacity)
 
         perform
       end

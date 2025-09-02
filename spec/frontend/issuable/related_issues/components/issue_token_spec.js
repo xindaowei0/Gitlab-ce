@@ -1,4 +1,4 @@
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import IssueToken from '~/related_issues/components/issue_token.vue';
 import { PathIdSeparator } from '~/related_issues/constants';
 
@@ -19,15 +19,15 @@ describe('IssueToken', () => {
   };
 
   const createComponent = (props = {}) => {
-    wrapper = shallowMountExtended(IssueToken, {
+    wrapper = shallowMount(IssueToken, {
       propsData: { ...defaultProps, ...props },
     });
   };
 
   const findLink = () => wrapper.findComponent({ ref: 'link' });
   const findReference = () => wrapper.findComponent({ ref: 'reference' });
-  const findReferenceIcon = () => wrapper.findByTestId('referenceIcon');
-  const findRemoveBtn = () => wrapper.findByTestId('removeBtn');
+  const findReferenceIcon = () => wrapper.find('[data-testid="referenceIcon"]');
+  const findRemoveBtn = () => wrapper.find('[data-testid="removeBtn"]');
   const findTitle = () => wrapper.findComponent({ ref: 'title' });
 
   describe('with reference supplied', () => {
@@ -69,19 +69,18 @@ describe('IssueToken', () => {
 
   describe('with state supplied', () => {
     it.each`
-      state         | icon              | variant
-      ${'opened'}   | ${'issue-open-m'} | ${'success'}
-      ${'reopened'} | ${'issue-open-m'} | ${'success'}
-      ${'closed'}   | ${'issue-close'}  | ${'info'}
-    `('shows "$icon" icon when "$state"', ({ state, icon, variant }) => {
+      state         | icon              | cssClass
+      ${'opened'}   | ${'issue-open-m'} | ${'issue-token-state-icon-open'}
+      ${'reopened'} | ${'issue-open-m'} | ${'issue-token-state-icon-open'}
+      ${'closed'}   | ${'issue-close'}  | ${'issue-token-state-icon-closed'}
+    `('shows "$icon" icon when "$state"', ({ state, icon, cssClass }) => {
       createComponent({
         path,
         state,
       });
 
       expect(findReferenceIcon().props('name')).toBe(icon);
-      expect(findReferenceIcon().classes()).toContain('issue-token-state-icon');
-      expect(findReferenceIcon().props('variant')).toBe(variant);
+      expect(findReferenceIcon().classes()).toContain(cssClass);
     });
   });
 

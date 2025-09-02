@@ -42,7 +42,7 @@ module Gitlab
         def url
           return unless source == :repository_source
 
-          File.join(Settings.build_server_fqdn, project.full_path, '//', ci_config_path)
+          File.join(Settings.build_ci_server_fqdn, project.full_path, '//', ci_config_path)
         end
 
         private
@@ -76,7 +76,13 @@ module Gitlab
         def remote_config_path?
           URI::DEFAULT_PARSER.make_regexp(%w[http https]).match?(ci_config_path)
         end
+
+        def ci_yaml_include(config)
+          YAML.dump('include' => [config])
+        end
       end
     end
   end
 end
+
+Gitlab::Ci::ProjectConfig::ProjectSetting.prepend_mod

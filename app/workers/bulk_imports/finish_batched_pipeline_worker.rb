@@ -10,7 +10,7 @@ module BulkImports
 
     idempotent!
     deduplicate :until_executing
-    data_consistency :sticky
+    data_consistency :always
     feature_category :importers
 
     version 2

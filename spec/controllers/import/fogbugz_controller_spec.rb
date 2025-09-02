@@ -48,7 +48,7 @@ RSpec.describe Import::FogbugzController, feature_category: :importers do
 
     context 'when client raises authentication exception' do
       before do
-        allow(::Gitlab::FogbugzImport::Client).to receive(:new).and_raise(Gitlab::FogbugzImport::Interface::AuthenticationError)
+        allow(::Gitlab::FogbugzImport::Client).to receive(:new).and_raise(::Fogbugz::AuthenticationException)
       end
 
       it 'redirects to new page form' do
@@ -64,7 +64,7 @@ RSpec.describe Import::FogbugzController, feature_category: :importers do
           post :callback, params: { uri: uri, email: 'test@example.com', password: 'mypassword' }
 
           expect(response).to redirect_to(new_import_fogbugz_url)
-          expect(flash[:alert]).to eq("Specified URL cannot be used: &quot;#{reason}&quot;")
+          expect(flash[:alert]).to eq("Specified URL cannot be used: \"#{reason}\"")
         end
       end
 

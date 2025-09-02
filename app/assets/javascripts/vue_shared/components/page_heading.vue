@@ -6,19 +6,14 @@ export default {
       required: false,
       default: null,
     },
-    inlineActions: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
 };
 </script>
 
 <template>
-  <header class="gl-my-5 gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-y-3">
+  <div>
     <div
-      class="gl-flex gl-w-full gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-3 @md/panel:gl-flex-nowrap"
+      class="gl-my-5 gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-x-5 gl-gap-y-2"
     >
       <h1 class="gl-heading-1 !gl-m-0" data-testid="page-heading">
         <slot name="heading"></slot>
@@ -26,19 +21,18 @@ export default {
       </h1>
       <div
         v-if="$scopedSlots.actions"
-        class="page-heading-actions gl-flex gl-shrink-0 gl-flex-wrap gl-items-center gl-gap-3 @md/panel:gl-mt-1 @lg/panel:gl-mt-2"
-        :class="{ 'gl-w-full @sm/panel:gl-w-auto': !inlineActions, 'gl-w-auto': inlineActions }"
+        class="gl-flex gl-items-center gl-gap-3"
         data-testid="page-heading-actions"
       >
         <slot name="actions"></slot>
       </div>
+      <div
+        v-if="$scopedSlots.description"
+        class="gl-mt-2 gl-w-full gl-text-subtle"
+        data-testid="page-heading-description"
+      >
+        <slot name="description"></slot>
+      </div>
     </div>
-    <div
-      v-if="$scopedSlots.description"
-      class="gl-w-full gl-text-subtle"
-      data-testid="page-heading-description"
-    >
-      <slot name="description"></slot>
-    </div>
-  </header>
+  </div>
 </template>

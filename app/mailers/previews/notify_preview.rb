@@ -17,27 +17,6 @@ class NotifyPreview < ActionMailer::Preview
     end
   end
 
-  def note_wiki_page_email_for_individual_note
-    note_email(:note_wiki_page_email) do
-      note = <<-MD.strip_heredoc
-        This is an individual note on a merge request :smiley:
-
-        In this notification email, we expect to see:
-
-        - The note contents (that's what you're looking at)
-        - A link to view this note on GitLab
-        - An explanation for why the user is receiving this notification
-      MD
-
-      create_note(
-        noteable_type: 'WikiPage::Meta',
-        noteable_id: wiki_page_meta.id,
-        note: note,
-        project: wiki_page_meta.project
-      )
-    end
-  end
-
   def new_user_email
     Notify.new_user_email(user.id).message
   end
@@ -112,10 +91,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.access_token_about_to_expire_email(user, ['%w', '%w']).message
   end
 
-  def deploy_token_about_to_expire_email
-    Notify.deploy_token_about_to_expire_email(user, 'token_name', project).message
-  end
-
   def ssh_key_expired_email
     fingerprints = []
     Notify.ssh_key_expired_email(user, fingerprints).message
@@ -172,10 +147,6 @@ class NotifyPreview < ActionMailer::Preview
     end
   end
 
-  def new_gpg_key_email
-    Notify.new_gpg_key_email(gpg_key.id).message
-  end
-
   def closed_merge_request_email
     Notify.closed_merge_request_email(user.id, merge_request.id, user.id).message
   end
@@ -204,6 +175,23 @@ class NotifyPreview < ActionMailer::Preview
     Notify.member_access_granted_email(member.source_type, member.id).message
   end
 
+  def member_access_requested_email
+    Notify.member_access_requested_email(member.source_type, member.id, user.id).message
+  end
+
+  def member_invite_accepted_email
+    Notify.member_invite_accepted_email(member.source_type, member.id).message
+  end
+
+  def member_invite_declined_email
+    Notify.member_invite_declined_email(
+      'project',
+      project.id,
+      'invite@example.com',
+      user.id
+    ).message
+  end
+
   def member_about_to_expire_email
     cleanup do
       member = project.add_member(user, Gitlab::Access::GUEST, expires_at: 7.days.from_now.to_date)
@@ -213,31 +201,14 @@ class NotifyPreview < ActionMailer::Preview
 
   def pages_domain_enabled_email
     cleanup do
+      pages_domain = PagesDomain.new(
+        domain: 'my.example.com',
+        project: project,
+        verified_at: Time.now,
+        enabled_until: 1.week.from_now
+      )
+
       Notify.pages_domain_enabled_email(pages_domain, user).message
-    end
-  end
-
-  def pages_domain_disabled_email
-    cleanup do
-      Notify.pages_domain_disabled_email(pages_domain, user).message
-    end
-  end
-
-  def pages_domain_verification_succeeded_email
-    cleanup do
-      Notify.pages_domain_verification_succeeded_email(pages_domain, user).message
-    end
-  end
-
-  def pages_domain_verification_failed_email
-    cleanup do
-      Notify.pages_domain_verification_failed_email(pages_domain, user).message
-    end
-  end
-
-  def pages_domain_auto_ssl_failed_email
-    cleanup do
-      Notify.pages_domain_auto_ssl_failed_email(pages_domain, user).message
     end
   end
 
@@ -251,26 +222,6 @@ class NotifyPreview < ActionMailer::Preview
 
   def pipeline_fixed_email
     Notify.pipeline_fixed_email(pipeline, pipeline.user.try(:email))
-  end
-
-  def pipeline_variables_migration_complete_email
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 5, skipped_count: 3 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_all_updated
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 10, skipped_count: 0 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_single_project
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 1, skipped_count: 0 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_single_skipped
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 2, skipped_count: 1 }).message
-  end
-
-  def pipeline_schedule_owner_unavailable
-    Notify.pipeline_schedule_owner_unavailable_email(pipeline_schedule, user)
   end
 
   def autodevops_disabled_email
@@ -404,15 +355,10 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def new_review_email
-    mr_author = merge_request.author
+    review = Review.last
+    mr_author = review.merge_request.author
 
-    cleanup do
-      review = Review.create!(project: project, merge_request: merge_request, author: mr_author)
-      Note.create!(review: review, project: project, noteable: merge_request, author: mr_author, note: 'Example note 1')
-      Note.create!(review: review, project: project, noteable: merge_request, author: mr_author, note: 'Example note 2')
-
-      Notify.new_review_email(mr_author.id, review.id).message
-    end
+    Notify.new_review_email(mr_author.id, review.id).message
   end
 
   def project_was_moved_email
@@ -426,14 +372,6 @@ class NotifyPreview < ActionMailer::Preview
     ).message
   end
 
-  def project_import_complete
-    project_id = ProjectImportState.last.project_id
-    project = Project.find(project_id)
-    creator_id = project.creator_id
-
-    Notify.project_import_complete(project_id, creator_id, true, project.safe_import_url(masked: false)).message
-  end
-
   def bulk_import_complete
     bulk_import = BulkImport.last
 
@@ -441,27 +379,11 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def bulk_import_csv_user_mapping_success
-    Notify.bulk_import_csv_user_mapping(
-      user.id,
-      group.id,
-      success_count: 94125,
-      failed_count: 0,
-      skipped_count: 50
-    )
+    Notify.bulk_import_csv_user_mapping(user.id, group.id, 94125, 0)
   end
 
   def bulk_import_csv_user_mapping_failed
-    Notify.bulk_import_csv_user_mapping(
-      user.id,
-      group.id,
-      success_count: 71249,
-      failed_count: 824,
-      skipped_count: 152
-    )
-  end
-
-  def csv_placeholder_reassignment_failed
-    Notify.csv_placeholder_reassignment_failed(user.id, group.id)
+    Notify.bulk_import_csv_user_mapping(user.id, group.id, 71249, 824)
   end
 
   def import_source_user_reassign
@@ -476,37 +398,12 @@ class NotifyPreview < ActionMailer::Preview
     Notify.import_source_user_rejected(source_user.id)
   end
 
-  def import_source_user_complete
-    source_user = Import::SourceUser.last
-
-    Notify.import_source_user_complete(source_user.id)
-  end
-
   def repository_rewrite_history_success_email
     Notify.repository_rewrite_history_success_email(project, user)
   end
 
   def repository_rewrite_history_failure_email
     Notify.repository_rewrite_history_failure_email(project, user, 'Error message')
-  end
-
-  def project_scheduled_for_deletion
-    cleanup do
-      project.update!(marked_for_deletion_at: Time.current)
-
-      ::Notify.project_scheduled_for_deletion(user.id, project.id).message
-    end
-  end
-
-  def group_scheduled_for_deletion
-    cleanup do
-      group.create_deletion_schedule!(
-        marked_for_deletion_on: Time.current,
-        deleting_user: user
-      )
-
-      ::Notify.group_scheduled_for_deletion(user.id, group.id).message
-    end
   end
 
   private
@@ -572,20 +469,12 @@ class NotifyPreview < ActionMailer::Preview
     @merge_request ||= project.merge_requests.first
   end
 
-  def wiki_page_meta
-    @wiki_page_meta ||= WikiPage::Meta.last
-  end
-
   def milestone
     @milestone ||= issue.milestone
   end
 
   def pipeline
     @pipeline = Ci::Pipeline.last
-  end
-
-  def pipeline_schedule
-    @pipeline_schedule ||= Ci::PipelineSchedule.last
   end
 
   def remote_mirror
@@ -610,14 +499,6 @@ class NotifyPreview < ActionMailer::Preview
 
   def find_or_create_key
     Key.last || Keys::CreateService.new(user).execute
-  end
-
-  def gpg_key
-    @gpg_key ||= find_or_create_gpg_key
-  end
-
-  def find_or_create_gpg_key
-    GpgKey.last || GpgKeys::CreateService.new(user, key: GpgHelpers::User1.public_key).execute
   end
 
   def create_note(params)
@@ -662,15 +543,6 @@ class NotifyPreview < ActionMailer::Preview
     end
 
     email
-  end
-
-  def pages_domain
-    @pages_domain ||= PagesDomain.new(
-      domain: 'my.example.com',
-      project: project,
-      verified_at: Time.now,
-      enabled_until: 1.week.from_now
-    )
   end
 end
 

@@ -63,28 +63,31 @@ class Group < Namespace
 
   has_many :milestones
   has_many :integrations
+  has_many :shared_group_links, foreign_key: :shared_with_group_id, class_name: 'GroupGroupLink'
+  has_many :shared_with_group_links, foreign_key: :shared_group_id, class_name: 'GroupGroupLink' do
+    def of_ancestors
+      group = proxy_association.owner
 
-  with_options class_name: 'GroupGroupLink' do
-    has_many :shared_group_links, foreign_key: :shared_with_group_id
+      return GroupGroupLink.none unless group.has_parent?
 
-    with_options foreign_key: :shared_group_id do
-      has_many :shared_with_group_links
-      has_many :shared_with_group_links_of_ancestors, ->(group) do
-        unscope(where: :shared_group_id).where(shared_group: group.ancestors)
-      end
-      has_many :shared_with_group_links_of_ancestors_and_self, ->(group) do
-        unscope(where: :shared_group_id).where(shared_group: group.self_and_ancestors)
-      end
+      GroupGroupLink.where(shared_group_id: group.ancestors.reorder(nil).select(:id))
+    end
+
+    def of_ancestors_and_self
+      group = proxy_association.owner
+
+      source_ids =
+        if group.has_parent?
+          group.self_and_ancestors.reorder(nil).select(:id)
+        else
+          group.id
+        end
+
+      GroupGroupLink.where(shared_group_id: source_ids)
     end
   end
-
   has_many :shared_groups, through: :shared_group_links, source: :shared_group
-  with_options source: :shared_with_group do
-    has_many :shared_with_groups, through: :shared_with_group_links
-    has_many :shared_with_groups_of_ancestors, through: :shared_with_group_links_of_ancestors
-    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self
-  end
-
+  has_many :shared_with_groups, through: :shared_with_group_links, source: :shared_with_group
   has_many :project_group_links, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :shared_projects, through: :project_group_links, source: :project
 
@@ -127,41 +130,14 @@ class Group < Namespace
   has_many :group_deploy_keys, through: :group_deploy_keys_groups
   has_many :group_deploy_tokens
   has_many :deploy_tokens, through: :group_deploy_tokens
-  has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_one :dependency_proxy_setting, class_name: 'DependencyProxy::GroupSetting'
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
 
-  has_one :observability_group_o11y_setting, class_name: 'Observability::GroupO11ySetting', inverse_of: :group
-
-  has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
-  delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
-
-  scope :aimed_for_deletion, -> { where.associated(:deletion_schedule) }
-  scope :self_or_ancestors_aimed_for_deletion, -> { where(self_or_ancestors_deletion_schedule_subquery.exists) }
-
-  scope :not_aimed_for_deletion, -> { where.missing(:deletion_schedule) }
-  scope :self_and_ancestors_not_aimed_for_deletion, -> { where.not(self_or_ancestors_deletion_schedule_subquery.exists) }
-
-  scope :with_deletion_schedule, -> { preload(deletion_schedule: :deleting_user) }
-  scope :with_deletion_schedule_only, -> { preload(:deletion_schedule) }
-
-  scope :marked_for_deletion_before, ->(date) do
-    joins(:deletion_schedule)
-      .where('group_deletion_schedules.marked_for_deletion_on <= ?', date)
-  end
-
-  scope :marked_for_deletion_on, ->(date) do
-    joins(:deletion_schedule)
-      .where(group_deletion_schedules: { marked_for_deletion_on: date })
-  end
-
-  scope :with_integrations, -> { joins(:integrations) }
-
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
-  has_one :jira_integration, class_name: 'Integrations::Jira'
 
   # debian_distributions and associated component_files must be destroyed by ruby code in order to properly remove carrierwave uploads
   has_many :debian_distributions, class_name: 'Packages::Debian::GroupDistribution', dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -172,47 +148,16 @@ class Group < Namespace
 
   has_one :group_feature, inverse_of: :group, class_name: 'Groups::FeatureSetting'
 
-  delegate(
-    :default_branch_name,
-    :jobs_to_be_done,
-    :new_user_signups_cap,
-    :prevent_sharing_groups_outside_hierarchy,
-    :require_dpop_for_manage_api_endpoints,
-    :require_dpop_for_manage_api_endpoints?,
-    :require_dpop_for_manage_api_endpoints=,
-    :seat_control,
-    :setup_for_company,
-    :step_up_auth_required_oauth_provider,
-    :step_up_auth_required_oauth_provider=,
-    to: :namespace_settings
-  )
-
-  delegate(
-    :force_pages_access_control,
-    :force_pages_access_control=,
-    :model_prompt_cache_enabled,
-    :model_prompt_cache_enabled=,
-    :project_runner_token_expiration_interval_human_readable,
-    :project_runner_token_expiration_interval_human_readable=,
-    :project_runner_token_expiration_interval,
-    :project_runner_token_expiration_interval=,
-    :runner_token_expiration_interval_human_readable,
-    :runner_token_expiration_interval_human_readable=,
-    :runner_token_expiration_interval,
-    :runner_token_expiration_interval=,
-    :subgroup_runner_token_expiration_interval_human_readable,
-    :subgroup_runner_token_expiration_interval_human_readable=,
-    :subgroup_runner_token_expiration_interval,
-    :subgroup_runner_token_expiration_interval=,
-    to: :namespace_settings, allow_nil: true
-  )
+  delegate :prevent_sharing_groups_outside_hierarchy, :new_user_signups_cap, :setup_for_company, :jobs_to_be_done, :seat_control, to: :namespace_settings
+  delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :subgroup_runner_token_expiration_interval, :subgroup_runner_token_expiration_interval=, :subgroup_runner_token_expiration_interval_human_readable, :subgroup_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :project_runner_token_expiration_interval, :project_runner_token_expiration_interval=, :project_runner_token_expiration_interval_human_readable, :project_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
 
   accepts_nested_attributes_for :variables, allow_destroy: true
   accepts_nested_attributes_for :group_feature, update_only: true
 
   validate :visibility_level_allowed_by_projects
   validate :visibility_level_allowed_by_sub_groups
-  validate :visibility_level_allowed_by_organization, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_by_parent
   validate :two_factor_authentication_allowed
   validates :variables, nested_attributes_duplicates: { scope: :environment_scope }
@@ -229,8 +174,6 @@ class Group < Namespace
 
   validates :group_feature, presence: true
 
-  validate :top_level_group_name_not_assigned_to_pages_unique_domain, if: :path_changed?
-
   add_authentication_token_field :runners_token,
     encrypted: :required,
     format_with_prefix: :runners_token_prefix,
@@ -244,27 +187,10 @@ class Group < Namespace
 
   scope :with_users, -> { includes(:users) }
 
-  scope :active, -> { non_archived.not_aimed_for_deletion }
-  scope :self_and_ancestors_active, -> { self_and_ancestors_non_archived.self_and_ancestors_not_aimed_for_deletion }
-
-  scope :inactive, -> do
-    joins(:namespace_settings)
-      .left_joins(:deletion_schedule)
-      .where(<<~SQL)
-        #{reflections['namespace_settings'].table_name}.archived = TRUE
-        OR #{reflections['deletion_schedule'].table_name}.#{reflections['deletion_schedule'].foreign_key} IS NOT NULL
-      SQL
-  end
-  scope :self_or_ancestors_inactive, -> { self_or_ancestors_archived.or(self_or_ancestors_aimed_for_deletion) }
-
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }
 
   scope :with_non_invite_group_members, -> { includes(:non_invite_group_members) }
   scope :with_request_group_members, -> { includes(:request_group_members) }
-
-  scope :in_accessible_sub_namespaces, -> do
-    where('id IN (SELECT id FROM accessible_sub_namespace_ids)')
-  end
 
   scope :by_id, ->(groups) { where(id: groups) }
 
@@ -368,56 +294,6 @@ class Group < Namespace
     end
   end
 
-  # .sorted_by_similarity_desc can generate poorly performing queries.
-  # Only apply this scope in combination with other filters, ideally on sets of
-  # less than 100,000 records.
-  scope :sorted_by_similarity_desc, ->(search) do
-    order_expression = Gitlab::Database::SimilarityScore.build_expression(
-      search: search,
-      rules: [
-        { column: arel_table["path"], multiplier: 1 },
-        { column: arel_table["name"], multiplier: 0.7 }
-      ])
-
-    order = Gitlab::Pagination::Keyset::Order.build(
-      [
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'similarity',
-          column_expression: order_expression,
-          order_expression: order_expression.desc,
-          order_direction: :desc,
-          add_to_projections: true
-        ),
-        # Tie-breaker for if two results have the same similarity score.
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'id',
-          order_expression: Namespace.arel_table['id'].asc
-        )
-      ])
-
-    order.apply_cursor_conditions(reorder(order))
-  end
-
-  scope :order_storage_size_keyset, ->(direction) do
-    order = Gitlab::Pagination::Keyset::Order.build([
-      Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-        attribute_name: 'storage_size',
-        column_expression: Arel.sql('storage_size'),
-        order_expression: Arel.sql("storage_size #{direction == :desc ? 'DESC' : 'ASC'}"),
-        reversed_order_expression: Arel.sql("storage_size #{direction == :desc ? 'ASC' : 'DESC'}"),
-        nullable: direction == :desc ? :nulls_last : :nulls_first,
-        order_direction: direction,
-        add_to_projections: true
-      ),
-      Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-        attribute_name: 'id',
-        order_expression: direction == :desc ? Namespace.arel_table['id'].desc : Namespace.arel_table['id'].asc
-      )
-    ])
-
-    with_statistics.order(order)
-  end
-
   scope :order_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :order_path_desc, -> { reorder(self.arel_table['path'].desc) }
   scope :in_organization, ->(organization) { where(organization: organization) }
@@ -426,10 +302,6 @@ class Group < Namespace
   class << self
     def sort_by_attribute(method)
       case method.to_s
-      when 'storage_size_keyset_asc'
-        order_storage_size_keyset(:asc)
-      when 'storage_size_keyset_desc'
-        order_storage_size_keyset(:desc)
       when 'storage_size_desc'
         # storage_size is a virtual column so we need to
         # pass a string to avoid AR adding the table name
@@ -527,14 +399,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(
-        :namespace_settings,
-        :namespace_settings_with_ancestors_inherited_settings,
-        :namespace_details,
-        :group_feature,
-        :parent,
-        :deletion_schedule
-      )
+      preload(:namespace_settings, :group_feature, :parent)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -543,9 +408,8 @@ class Group < Namespace
     # the group owner and is a placeholder value for inheriting the value from the ApplicationSetting.
     def project_creation_levels_for_user(user)
       project_creation_allowed_on_levels = [
-        ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS,
+        ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
-        ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
       ]
 
@@ -569,22 +433,9 @@ class Group < Namespace
 
     def prevent_project_creation?(user, project_creation_setting)
       return true if project_creation_setting == ::Gitlab::Access::NO_ONE_PROJECT_ACCESS
-      return false if Ability.allowed?(user, :admin_all_resources)
+      return false if user.can_admin_all_resources?
 
       project_creation_setting == ::Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS
-    end
-
-    def self_or_ancestors_deletion_schedule_subquery
-      deletion_schedule_reflection = reflect_on_association(:deletion_schedule)
-      deletion_schedule_table = Arel::Table.new(deletion_schedule_reflection.table_name)
-      traversal_ids_ref = "#{arel_table.name}.#{arel_table[:traversal_ids].name}"
-
-      deletion_schedule_table
-        .project(1)
-        .where(
-          deletion_schedule_table[deletion_schedule_reflection.foreign_key]
-            .eq(Arel.sql("ANY (#{traversal_ids_ref})"))
-        )
     end
 
     private
@@ -651,18 +502,6 @@ class Group < Namespace
     full_name
   end
 
-  def to_human_reference(from = nil)
-    return unless cross_namespace_reference?(from)
-
-    human_name
-  end
-
-  def visibility_level_allowed_by_organization?(level = self.visibility_level)
-    return true unless organization
-
-    level <= organization.visibility_level
-  end
-
   def visibility_level_allowed_by_parent?(level = self.visibility_level)
     return true unless parent_id && parent_id.nonzero?
 
@@ -678,8 +517,7 @@ class Group < Namespace
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_by_organization?(level) &&
-      visibility_level_allowed_by_parent?(level) &&
+    visibility_level_allowed_by_parent?(level) &&
       visibility_level_allowed_by_projects?(level) &&
       visibility_level_allowed_by_sub_groups?(level)
   end
@@ -713,10 +551,6 @@ class Group < Namespace
 
   def add_guest(user, current_user = nil)
     add_member(user, :guest, current_user: current_user)
-  end
-
-  def add_planner(user, current_user = nil)
-    add_member(user, :planner, current_user: current_user)
   end
 
   def add_reporter(user, current_user = nil)
@@ -767,33 +601,25 @@ class Group < Namespace
   def last_owner?(user)
     return false unless user
 
-    all_owners = member_owners_excluding_project_bots_and_service_accounts
-    last_owner_in_list?(user, all_owners)
-  end
-
-  # This is used in BillableMember Entity to
-  # avoid multiple "member_owners_excluding_project_bots_and_service_accounts" calls
-  # for each billable members
-  def last_owner_in_list?(user, all_owners)
-    return false unless user
+    all_owners = member_owners_excluding_project_bots
 
     all_owners.size == 1 && all_owners.first.user_id == user.id
   end
 
   # Excludes non-direct owners for top-level group
   # Excludes project_bots
-  # Excludes service accounts
-  def member_owners_excluding_project_bots_and_service_accounts
-    members_from_hierarchy = if root?
-                               members.non_minimal_access.without_invites_and_requests
-                             else
-                               members_with_parents(only_active_users: false)
-                             end
+  def member_owners_excluding_project_bots
+    members_from_hiearchy = if root?
+                              members.non_minimal_access.without_invites_and_requests
+                            else
+                              members_with_parents(only_active_users: false)
+                            end
 
     owners = []
-    members_from_hierarchy.all_owners.non_invite.each_batch do |relation|
+
+    members_from_hiearchy.all_owners.non_invite.each_batch do |relation|
       owners += relation.preload(:user, :source).load.reject do |member|
-        member.user.nil? || member.user.project_bot? || member.user.service_account?
+        member.user.nil? || member.user.project_bot?
       end
     end
 
@@ -865,11 +691,6 @@ class Group < Namespace
     end
   end
 
-  def self_and_ancestors_asc
-    self_and_ancestors(hierarchy_order: :asc)
-  end
-  strong_memoize_attr :self_and_ancestors_asc
-
   # Only for direct and not requested members with higher access level than MIMIMAL_ACCESS
   # It returns true for non-active users
   def has_user?(user)
@@ -902,21 +723,21 @@ class Group < Namespace
   def members_with_descendants
     GroupMember
       .active_without_invites_and_requests
-      .where(source_id: self_and_descendants.without_order.select(:id))
+      .where(source_id: self_and_descendants.reorder(nil).select(:id))
   end
 
   # Returns all members that are part of the group, it's subgroups, and ancestor groups
   def hierarchy_members
     GroupMember
       .active_without_invites_and_requests
-      .where(source_id: self_and_hierarchy.without_order.select(:id))
+      .where(source_id: self_and_hierarchy.reorder(nil).select(:id))
   end
 
   def hierarchy_members_with_inactive
     GroupMember
       .non_request
       .non_invite
-      .where(source_id: self_and_hierarchy.without_order.select(:id))
+      .where(source_id: self_and_hierarchy.reorder(nil).select(:id))
   end
 
   def descendant_project_members_with_inactive
@@ -928,8 +749,8 @@ class Group < Namespace
 
   def users_with_descendants
     User
-      .id_in(members_with_descendants.select(:user_id))
-      .without_order
+      .where(id: members_with_descendants.select(:user_id))
+      .reorder(nil)
   end
 
   def users_count
@@ -1044,13 +865,13 @@ class Group < Namespace
     import_export_upload_by_user(user)&.export_archive_exists?
   end
 
+  def adjourned_deletion?
+    false
+  end
+
   def execute_hooks(data, hooks_scope)
     # NOOP
     # TODO: group hooks https://gitlab.com/gitlab-org/gitlab/-/issues/216904
-  end
-
-  def find_or_initialize_integration(integration)
-    Integration.find_or_initialize_non_project_specific_integration(integration, group_id: id)
   end
 
   def execute_integrations(data, hooks_scope)
@@ -1092,7 +913,7 @@ class Group < Namespace
   end
 
   def has_project_with_service_desk_enabled?
-    ::ServiceDesk.supported? && all_projects.service_desk_enabled.exists?
+    Gitlab::ServiceDesk.supported? && all_projects.service_desk_enabled.exists?
   end
   strong_memoize_attr :has_project_with_service_desk_enabled?
 
@@ -1155,43 +976,21 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
-  def work_items_project_issues_list_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
+  def glql_integration_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
   end
 
-  def work_items_group_issues_list_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_group_issues_list, type: :beta)
+  def wiki_comments_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:wiki_comments, type: :wip)
   end
 
-  def work_item_status_mvc2_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_mvc2, type: :wip)
-  end
-
-  def markdown_placeholders_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
-  end
-
-  def glql_load_on_click_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click, type: :ops)
-  end
-
-  # overriden in EE
-  def supports_group_work_items?
-    false
-  end
-
-  # overriden in EE
-  def has_active_hooks?(hooks_scope = :push_hooks)
-    false
-  end
-
-  # overriden in EE
-  def enterprise_user_settings_available?(user = nil)
-    false
+  # Note: this method is overridden in EE to check the work_item_epics feature flag  which also enables this feature
+  def namespace_work_items_enabled?
+    ::Feature.enabled?(:namespace_level_work_items, self, type: :development)
   end
 
   def create_group_level_work_items_feature_flag_enabled?
-    ::Feature.enabled?(:create_group_level_work_items, self, type: :wip) && supports_group_work_items?
+    ::Feature.enabled?(:create_group_level_work_items, self, type: :wip)
   end
 
   def supports_lock_on_merge?
@@ -1276,10 +1075,6 @@ class Group < Namespace
   end
   strong_memoize_attr :crm_group?
 
-  def duo_remote_flows_enabled
-    false
-  end
-
   def has_issues_with_contacts?
     CustomerRelations::IssueContact.joins(:issue).where(issue: { project_id: Project.where(namespace_id: self_and_descendant_ids) }).exists?
   end
@@ -1290,20 +1085,6 @@ class Group < Namespace
 
   def delete_organizations
     CustomerRelations::Organization.where(group_id: id).delete_all
-  end
-
-  def cluster_agents
-    ::Clusters::Agent.for_projects(all_projects)
-  end
-
-  def active?
-    self_and_ancestors.inactive.none?
-  end
-
-  def pending_delete?
-    return false unless deletion_schedule
-
-    deletion_schedule.marked_for_deletion_on.future?
   end
 
   private
@@ -1339,16 +1120,6 @@ class Group < Namespace
     system_hook_service.execute_hooks_for(self, :rename)
   end
 
-  def should_validate_visibility_level?
-    new_record? || changes.has_key?(:visibility_level)
-  end
-
-  def visibility_level_allowed_by_organization
-    return if visibility_level_allowed_by_organization?
-
-    errors.add(:visibility_level, "#{visibility} is not allowed since the organization has a #{organization.visibility} visibility.")
-  end
-
   def visibility_level_allowed_by_parent
     return if visibility_level_allowed_by_parent?
 
@@ -1378,21 +1149,6 @@ class Group < Namespace
 
   def runners_token_prefix
     RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX
-  end
-
-  def top_level_group_name_not_assigned_to_pages_unique_domain
-    return unless parent_id.nil?
-
-    return unless ProjectSetting.unique_domain_exists?(path)
-
-    # We cannot disclose the Pages unique domain, hence returning generic error message
-    errors.add(:path, _('has already been taken'))
-  end
-
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :all_scheduled_for_deletion_in_hierarchy_chain
-  def all_scheduled_for_deletion_in_hierarchy_chain
-    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

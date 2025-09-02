@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :code_review_workflow do
-    describe 'Create a new merge request' do
+  RSpec.describe 'Create' do
+    describe 'Create a new merge request', product_group: :code_review do
       let(:project) { create(:project) }
       let(:merge_request_title) { 'One merge request to rule them all' }
       let(:merge_request_description) { '... to find them, to bring them all, and in the darkness bind them' }
@@ -43,7 +43,7 @@ module QA
         },
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347762'
       ) do
-        gitlab_account_user_name = Runtime::User::Store.test_user.name
+        gitlab_account_user_name = Runtime::UserStore.test_user.name
 
         milestone = create(:project_milestone, project: project)
 

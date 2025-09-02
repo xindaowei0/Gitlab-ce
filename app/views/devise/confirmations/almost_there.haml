@@ -8,12 +8,11 @@
   = render "layouts/bizible"
 = render_if_exists "layouts/google_tag_manager_body"
 
-.gl-mb-6
-  = render_if_exists 'devise/shared/delete_unconfirmed_users_flash'
+= render_if_exists 'devise/shared/delete_unconfirmed_users_flash'
 
 .well-confirmation.gl-text-center.gl-mb-6
   %h1.gl-mt-0
-    = _("Almost there…")
+    = _("Almost there...")
   %p{ class: 'gl-mb-6 !gl-text-lg' }
     = _('Please check your email %{email} to confirm your account') % { email: user_email }
     %br

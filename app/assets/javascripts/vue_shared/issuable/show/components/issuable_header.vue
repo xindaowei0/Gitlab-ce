@@ -47,6 +47,11 @@ export default {
       required: false,
       default: '',
     },
+    statusIconClass: {
+      type: String,
+      required: false,
+      default: '',
+    },
     blocked: {
       type: Boolean,
       required: false,
@@ -157,8 +162,8 @@ export default {
 </script>
 
 <template>
-  <div class="detail-page-header gl-flex-col @md/panel:gl-flex-row">
-    <div class="detail-page-header-body gl-flex-wrap gl-gap-x-2 gl-text-subtle">
+  <div class="detail-page-header gl-flex-col md:gl-flex-row">
+    <div class="detail-page-header-body gl-flex-wrap gl-gap-x-2">
       <gl-badge :variant="badgeVariant" :icon="statusIcon" data-testid="issue-state-badge">
         <slot name="status-badge">{{ badgeText }}</slot>
       </gl-badge>
@@ -168,14 +173,13 @@ export default {
         :workspace-type="workspaceType"
       />
       <locked-badge v-if="blocked" :issuable-type="issuableType" />
-      <hidden-badge v-if="isHidden" />
-      <imported-badge v-if="isImported" />
+      <hidden-badge v-if="isHidden" :issuable-type="issuableType" />
+      <imported-badge v-if="isImported" :importable-type="issuableType" />
 
       <work-item-type-icon
         v-if="shouldShowWorkItemTypeIcon"
         show-text
         :work-item-type="issuableType"
-        icon-class="gl-fill-icon-subtle"
       />
       <gl-sprintf :message="createdMessage">
         <template #timeAgo>
@@ -185,13 +189,8 @@ export default {
           {{ serviceDeskReplyTo }}
         </template>
         <template #author>
-          <gl-link
-            class="js-user-link gl-font-bold"
-            :href="author.webUrl"
-            :data-user-id="authorId"
-            data-testid="issue-author"
-          >
-            <span :class="[{ 'gl-hidden': !isAuthorExternal }, '@sm/panel:gl-inline']">
+          <gl-link class="js-user-link gl-font-bold" :href="author.webUrl" :data-user-id="authorId">
+            <span :class="[{ 'gl-hidden': !isAuthorExternal }, 'sm:gl-inline']">
               {{ author.name }}
             </span>
             <gl-icon
@@ -214,7 +213,7 @@ export default {
       />
       <span
         v-if="taskCompletionStatus && hasTasks"
-        class="gl-hidden @md/panel:gl-block @lg/panel:gl-inline-block"
+        class="gl-hidden md:gl-block lg:gl-inline-block"
         >{{ taskStatusString }}</span
       >
       <gl-button

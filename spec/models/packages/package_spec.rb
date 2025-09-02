@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Packages::Package, feature_category: :package_registry do
+RSpec.describe Packages::Package, type: :model, feature_category: :package_registry do
   include SortingHelper
   using RSpec::Parameterized::TableSyntax
 
@@ -17,16 +17,17 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     it { is_expected.to have_many(:dependency_links).inverse_of(:package) }
     it { is_expected.to have_many(:tags).inverse_of(:package) }
     it { is_expected.to have_many(:build_infos).inverse_of(:package) }
+    it { is_expected.to have_one(:maven_metadatum).inverse_of(:package) }
+    # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+    it { is_expected.to have_one(:npm_metadatum).inverse_of(:package) }
   end
 
   describe '.sort_by_attribute' do
     let_it_be(:group) { create(:group, :public) }
     let_it_be(:project) { create(:project, :public, namespace: group, name: 'project A', path: 'project-a') }
 
-    let!(:package1) do
-      create(:npm_package, project: project, version: '3.1.0', name: "@#{project.root_namespace.path}/foo1")
-    end
-
+    let!(:package1) { create(:npm_package, project: project, version: '3.1.0', name: "@#{project.root_namespace.path}/foo1") }
     let!(:package2) { create(:nuget_package, project: project, version: '2.0.4') }
     let(:package3) { create(:maven_package, project: project, version: '1.1.1', name: 'zzz') }
 
@@ -37,18 +38,18 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
 
     RSpec.shared_examples 'package sorting by attribute' do |order_by|
-      subject { described_class.where(id: packages.map(&:id)).sort_by_attribute("#{order_by}_#{sort}") }
+      subject { described_class.where(id: packages.map(&:id)).sort_by_attribute("#{order_by}_#{sort}").to_a }
 
       let(:packages_desc) { packages.reverse }
 
-      context "when sorting by #{order_by}" do
-        context 'for ascending order' do
+      context "sorting by #{order_by}" do
+        context 'ascending order' do
           let(:sort) { 'asc' }
 
           it { is_expected.to eq packages }
         end
 
-        context 'for descending order' do
+        context 'descending order' do
           let(:sort) { 'desc' }
 
           it { is_expected.to eq(packages_desc) }
@@ -72,18 +73,9 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
       let(:packages) { [package3, package1, package2] }
     end
 
-    it_behaves_like 'package sorting by attribute', 'project_name' do
-      let_it_be(:another_project) { create(:project, :public, namespace: group, name: 'project B') }
-      let_it_be(:package4) { create(:generic_package, project: another_project) }
-
-      let(:packages) { [package1, package4] }
-    end
-
     it_behaves_like 'package sorting by attribute', 'project_path' do
       let_it_be(:another_project) { create(:project, :public, namespace: group, name: 'project B', path: 'project-b') }
-      let_it_be(:package4) do
-        create(:npm_package, project: another_project, version: '3.1.0', name: "@#{project.root_namespace.path}/bar")
-      end
+      let_it_be(:package4) { create(:npm_package, project: another_project, version: '3.1.0', name: "@#{project.root_namespace.path}/bar") }
 
       let(:packages) { [package3, package2, package1, package4] }
       let(:packages_desc) { [package4, package3, package2, package1] }
@@ -97,26 +89,292 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
     let(:projects) { ::Project.id_in([package1.project_id, package2.project_id]) }
 
-    subject(:for_projects) { described_class.for_projects(projects.select(:id)) }
+    subject { described_class.for_projects(projects.select(:id)) }
 
     it 'returns package1 and package2' do
       expect(projects).not_to receive(:any?)
 
-      expect(for_projects).to match_array([package1, package2])
+      expect(subject).to match_array([package1, package2])
     end
   end
 
   describe 'validations' do
-    subject { build(:maven_package) }
+    subject { build(:package) }
 
     it { is_expected.to validate_presence_of(:project) }
     it { is_expected.to validate_uniqueness_of(:name).scoped_to(:project_id, :version, :package_type) }
 
+    describe '#name' do
+      it { is_expected.to allow_value("my/domain/com/my-app").for(:name) }
+      it { is_expected.to allow_value("my.app-11.07.2018").for(:name) }
+      it { is_expected.not_to allow_value("my(dom$$$ain)com.my-app").for(:name) }
+
+      # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+      context 'npm package' do
+        subject { build_stubbed(:npm_package_legacy) }
+
+        it { is_expected.to allow_value("@group-1/package").for(:name) }
+        it { is_expected.to allow_value("@any-scope/package").for(:name) }
+        it { is_expected.to allow_value("unscoped-package").for(:name) }
+        it { is_expected.not_to allow_value("@inv@lid-scope/package").for(:name) }
+        it { is_expected.not_to allow_value("@scope/../../package").for(:name) }
+        it { is_expected.not_to allow_value("@scope%2e%2e%fpackage").for(:name) }
+        it { is_expected.not_to allow_value("@scope/sub/package").for(:name) }
+      end
+    end
+
+    describe '#version' do
+      context 'maven package' do
+        subject { build_stubbed(:maven_package) }
+
+        it { is_expected.to allow_value('0').for(:version) }
+        it { is_expected.to allow_value('1').for(:version) }
+        it { is_expected.to allow_value('10').for(:version) }
+        it { is_expected.to allow_value('1.0').for(:version) }
+        it { is_expected.to allow_value('1.3.350.v20200505-1744').for(:version) }
+        it { is_expected.to allow_value('1.1-beta-2').for(:version) }
+        it { is_expected.to allow_value('1.2-SNAPSHOT').for(:version) }
+        it { is_expected.to allow_value('12.1.2-2-1').for(:version) }
+        it { is_expected.to allow_value('1.2.3-beta').for(:version) }
+        it { is_expected.to allow_value('10.2.3-beta').for(:version) }
+        it { is_expected.to allow_value('2.0.0.v200706041905-7C78EK9E_EkMNfNOd2d8qq').for(:version) }
+        it { is_expected.to allow_value('1.2-alpha-1-20050205.060708-1').for(:version) }
+        it { is_expected.to allow_value('703220b4e2cea9592caeb9f3013f6b1e5335c293').for(:version) }
+        it { is_expected.to allow_value('RELEASE').for(:version) }
+        it { is_expected.not_to allow_value('..1.2.3').for(:version) }
+        it { is_expected.not_to allow_value('1.2.3..beta').for(:version) }
+        it { is_expected.not_to allow_value('  1.2.3').for(:version) }
+        it { is_expected.not_to allow_value("1.2.3  \r\t").for(:version) }
+        it { is_expected.not_to allow_value("\r\t 1.2.3").for(:version) }
+        it { is_expected.not_to allow_value('1.2.3-4/../../').for(:version) }
+        it { is_expected.not_to allow_value('1.2.3-4%2e%2e%').for(:version) }
+        it { is_expected.not_to allow_value('../../../../../1.2.3').for(:version) }
+        it { is_expected.not_to allow_value('%2e%2e%2f1.2.3').for(:version) }
+      end
+
+      # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+      it_behaves_like 'validating version to be SemVer compliant for', :npm_package_legacy
+    end
+
+    # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+    describe '#npm_package_already_taken' do
+      context 'maven package' do
+        let!(:package) { create(:maven_package) }
+
+        it 'will allow a package of the same name' do
+          new_package = build(:maven_package, name: package.name)
+
+          expect(new_package).to be_valid
+        end
+      end
+
+      context 'npm package' do
+        let_it_be(:group) { create(:group) }
+        let_it_be(:project) { create(:project, namespace: group) }
+        let_it_be(:second_project) { create(:project, namespace: group) }
+
+        let(:package) { build(:npm_package_legacy, project: project, name: name) }
+
+        shared_examples 'validating the first package' do
+          it 'validates the first package' do
+            expect(package).to be_valid
+          end
+        end
+
+        shared_examples 'validating the second package' do
+          it 'validates the second package' do
+            package.save!
+
+            expect(second_package).to be_valid
+          end
+        end
+
+        shared_examples 'not validating the second package' do |field_with_error:|
+          it 'does not validate the second package' do
+            package.save!
+
+            expect(second_package).not_to be_valid
+            case field_with_error
+            when :base
+              expect(second_package.errors.messages[:base]).to eq ['Package already exists']
+            when :name
+              expect(second_package.errors.messages[:name]).to eq ['has already been taken']
+            else
+              raise ArgumentError, "field #{field_with_error} not expected"
+            end
+          end
+        end
+
+        shared_examples 'validating both if the first package is pending destruction' do
+          before do
+            package.status = :pending_destruction
+          end
+
+          it_behaves_like 'validating the first package'
+          it_behaves_like 'validating the second package'
+        end
+
+        context 'following the naming convention' do
+          let(:name) { "@#{group.path}/test" }
+
+          context 'with the second package in the project of the first package' do
+            let(:second_package) { build(:npm_package_legacy, project: project, name: second_package_name, version: second_package_version) }
+
+            context 'with no duplicated name' do
+              let(:second_package_name) { "@#{group.path}/test2" }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicated name' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicate name and duplicated version' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { package.version }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'not validating the second package', field_with_error: :name
+              it_behaves_like 'validating both if the first package is pending destruction'
+            end
+          end
+
+          context 'with the second package in a different project than the first package' do
+            let(:second_package) { build(:npm_package_legacy, project: second_project, name: second_package_name, version: second_package_version) }
+
+            context 'with no duplicated name' do
+              let(:second_package_name) { "@#{group.path}/test2" }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicated name' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicate name and duplicated version' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { package.version }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'not validating the second package', field_with_error: :base
+              it_behaves_like 'validating both if the first package is pending destruction'
+            end
+          end
+        end
+
+        context 'not following the naming convention' do
+          let(:name) { '@foobar/test' }
+
+          context 'with the second package in the project of the first package' do
+            let(:second_package) { build(:npm_package_legacy, project: project, name: second_package_name, version: second_package_version) }
+
+            context 'with no duplicated name' do
+              let(:second_package_name) { "@foobar/test2" }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicated name' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicate name and duplicated version' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { package.version }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'not validating the second package', field_with_error: :name
+              it_behaves_like 'validating both if the first package is pending destruction'
+            end
+          end
+
+          context 'with the second package in a different project than the first package' do
+            let(:second_package) { build(:npm_package_legacy, project: second_project, name: second_package_name, version: second_package_version) }
+
+            context 'with no duplicated name' do
+              let(:second_package_name) { "@foobar/test2" }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicated name' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { '5.0.0' }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+            end
+
+            context 'with duplicate name and duplicated version' do
+              let(:second_package_name) { package.name }
+              let(:second_package_version) { package.version }
+
+              it_behaves_like 'validating the first package'
+              it_behaves_like 'validating the second package'
+              it_behaves_like 'validating both if the first package is pending destruction'
+            end
+          end
+        end
+      end
+    end
+
+    describe '#prevent_concurrent_inserts' do
+      let(:maven_package) { build(:maven_package, project_id: 5) }
+      let(:lock_key) do
+        maven_package.connection.quote("#{described_class.table_name}-#{maven_package.project_id}-#{maven_package.name}-#{maven_package.version}")
+      end
+
+      subject { maven_package.send(:prevent_concurrent_inserts) }
+
+      it 'executes advisory lock' do
+        expect(maven_package.connection).to receive(:execute).with("SELECT pg_advisory_xact_lock(hashtext(#{lock_key}))")
+
+        subject
+      end
+
+      context 'when the use_exclusive_lease_in_mvn_find_or_create_package FF is disabled' do
+        before do
+          stub_feature_flags(use_exclusive_lease_in_mvn_find_or_create_package: false)
+        end
+
+        it 'does not execute advisory lock' do
+          expect(maven_package.connection).not_to receive(:execute)
+
+          subject
+        end
+      end
+    end
+
     Packages::Package.package_types.keys.without('conan').each do |pt|
-      context "for project id, name, version and package type uniqueness for package type #{pt}" do
+      context "project id, name, version and package type uniqueness for package type #{pt}" do
         let(:package) { create("#{pt}_package") }
 
-        it "does not allow a #{pt} package with same project, name, version and package_type" do
+        it "will not allow a #{pt} package with same project, name, version and package_type" do
           new_package = build("#{pt}_package", project: package.project, name: package.name, version: package.version)
           expect(new_package).not_to be_valid
           expect(new_package.errors.to_a).to include("Name has already been taken")
@@ -125,7 +383,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         context 'with pending_destruction package' do
           let!(:package) { create("#{pt}_package", :pending_destruction) }
 
-          it "allows a #{pt} package with same project, name, version and package_type" do
+          it "will allow a #{pt} package with same project, name, version and package_type" do
             new_package = build("#{pt}_package", project: package.project, name: package.name, version: package.version)
             expect(new_package).to be_valid
           end
@@ -142,8 +400,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     subject(:destroy!) { package.destroy! }
 
     it 'updates the project statistics' do
-      expect(project_statistics).to receive(:increment_counter)
-        .with(:packages_size, have_attributes(amount: -package_file.size))
+      expect(project_statistics).to receive(:increment_counter).with(:packages_size, have_attributes(amount: -package_file.size))
 
       destroy!
     end
@@ -153,14 +410,14 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     let!(:package) { create(:npm_package) }
     let!(:package_file) { package.package_files.first }
 
-    it 'finds a package with correct arguments' do
-      expect(described_class.by_name_and_file_name(package.name, package_file.file_name)).to eq(package)
+    subject { described_class }
+
+    it 'finds a package with correct arguiments' do
+      expect(subject.by_name_and_file_name(package.name, package_file.file_name)).to eq(package)
     end
 
-    it 'raises error if not found' do
-      expect do
-        described_class.by_name_and_file_name('foo', 'foo-5.5.5.tgz')
-      end.to raise_error(ActiveRecord::RecordNotFound)
+    it 'will raise error if not found' do
+      expect { subject.by_name_and_file_name('foo', 'foo-5.5.5.tgz') }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
@@ -184,10 +441,10 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     it { is_expected.to eq([package1]) }
   end
 
-  context 'for version scopes' do
-    let_it_be(:package1) { create(:npm_package, version: '1.0.0') }
-    let_it_be(:package2) { create(:npm_package, version: '1.0.1') }
-    let_it_be(:package3) { create(:npm_package, version: '1.0.1') }
+  context 'version scopes' do
+    let!(:package1) { create(:npm_package, version: '1.0.0') }
+    let!(:package2) { create(:npm_package, version: '1.0.1') }
+    let!(:package3) { create(:npm_package, version: '1.0.1') }
 
     describe '.has_version' do
       subject { described_class.has_version }
@@ -209,16 +466,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
       end
     end
 
-    describe '.with_version_like' do
-      let(:version_pattern) { '%.0.1%' }
-
-      subject { described_class.with_version_like(version_pattern) }
-
-      it 'includes packages with the version pattern' do
-        is_expected.to match_array([package2, package3])
-      end
-    end
-
     describe '.without_version_like' do
       let(:version_pattern) { '%.0.0%' }
 
@@ -228,6 +475,18 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         is_expected.to match_array([package2, package3])
       end
     end
+  end
+
+  # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+  describe '.with_npm_scope' do
+    let_it_be(:package1) { create(:npm_package, name: '@test/foobar') }
+    let_it_be(:package2) { create(:npm_package, name: '@test2/foobar') }
+    let_it_be(:package3) { create(:npm_package, name: 'foobar') }
+
+    subject { described_class.with_npm_scope('test') }
+
+    it { is_expected.to contain_exactly(package1) }
   end
 
   describe '.limit_recent' do
@@ -259,29 +518,28 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
 
     describe '.with_name_like' do
-      where(:name_term, :case_sensitive, :result) do
-        'foobar' | false | [ref(:package1), ref(:package2)]
-        '%ar'    | false | [ref(:package1), ref(:package2)]
-        'foo%'   | false | [ref(:package1), ref(:package2)]
-        '%ooba%' | false | [ref(:package1), ref(:package2)]
+      subject { described_class.with_name_like(name_term) }
 
-        'foobar' | true  | [ref(:package2)]
-        '%ar'    | true  | [ref(:package1), ref(:package2)]
-        '%Bar'   | true  | [ref(:package1)]
-        'foo%'   | true  | [ref(:package2)]
-        '%ooba%' | true  | [ref(:package2)]
-        '%ooBa%' | true  | [ref(:package1)]
-        'Foo%'   | true  | [ref(:package1)]
+      context 'with downcase name' do
+        let(:name_term) { 'foobar' }
+
+        it { is_expected.to match_array([package1, package2]) }
       end
 
-      with_them do
-        subject { described_class.with_name_like(name_term, case_sensitive:) }
+      context 'with prefix wildcard' do
+        let(:name_term) { '%ar' }
 
-        it { is_expected.to match_array(result) }
+        it { is_expected.to match_array([package1, package2]) }
       end
 
-      context 'when case_sensitive is not set' do
-        subject { described_class.with_name_like('foobar') }
+      context 'with suffix wildcard' do
+        let(:name_term) { 'foo%' }
+
+        it { is_expected.to match_array([package1, package2]) }
+      end
+
+      context 'with surrounding wildcards' do
+        let(:name_term) { '%ooba%' }
 
         it { is_expected.to match_array([package1, package2]) }
       end
@@ -311,19 +569,17 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
       it { is_expected.to match_array([nuget_package]) }
     end
 
-    context 'for status scopes' do
+    context 'status scopes' do
       let_it_be(:default_package) { create(:maven_package, :default) }
       let_it_be(:hidden_package) { create(:maven_package, :hidden) }
       let_it_be(:processing_package) { create(:maven_package, :processing) }
       let_it_be(:error_package) { create(:maven_package, :error) }
-      let_it_be(:deprecated_package) { create(:maven_package, :deprecated) }
 
       describe '.displayable' do
         subject { described_class.displayable }
 
         it 'does not include non-displayable packages', :aggregate_failures do
           is_expected.to include(error_package)
-          is_expected.to include(deprecated_package)
           is_expected.not_to include(hidden_package)
           is_expected.not_to include(processing_package)
         end
@@ -345,28 +601,25 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
   describe '.select_distinct_name' do
     let_it_be(:nuget_package) { create(:nuget_package) }
-    let_it_be(:nuget_packages) do
-      create_list(:nuget_package, 3, name: nuget_package.name, project: nuget_package.project)
-    end
-
+    let_it_be(:nuget_packages) { create_list(:nuget_package, 3, name: nuget_package.name, project: nuget_package.project) }
     let_it_be(:maven_package) { create(:maven_package) }
-    let_it_be(:maven_packages) do
-      create_list(:maven_package, 3, name: maven_package.name, project: maven_package.project)
-    end
+    let_it_be(:maven_packages) { create_list(:maven_package, 3, name: maven_package.name, project: maven_package.project) }
 
-    subject(:packages) { described_class.select_distinct_name }
+    subject { described_class.select_distinct_name }
 
     it 'returns only distinct names' do
+      packages = subject
+
       expect(packages.size).to eq(2)
       expect(packages.pluck(:name)).to match_array([nuget_package.name, maven_package.name])
     end
   end
 
-  context 'for sorting' do
+  context 'sorting' do
     let_it_be(:project) { create(:project, path: 'aaa') }
     let_it_be(:project2) { create(:project, path: 'bbb') }
-    let_it_be(:package1) { create(:generic_package, project: project) }
-    let_it_be(:package2) { create(:generic_package, project: project2) }
+    let_it_be(:package1) { create(:package, project: project) }
+    let_it_be(:package2) { create(:package, project: project2) }
 
     it 'orders packages by their projects name ascending' do
       expect(described_class.order_project_name).to eq([package1, package2])
@@ -377,8 +630,8 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
 
     context 'with additional packages' do
-      let_it_be(:package3) { create(:generic_package, project: project2) }
-      let_it_be(:package4) { create(:generic_package, project: project) }
+      let_it_be(:package3) { create(:package, project: project2) }
+      let_it_be(:package4) { create(:package, project: project) }
 
       it 'orders packages by their projects path asc, then package id desc' do
         expect(described_class.order_project_path).to eq([package4, package1, package3, package2])
@@ -396,15 +649,11 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     let_it_be(:package2) { create(:maven_package, project: project) }
 
     it 'orders packages their associated package_file\'s created_at date', :aggregate_failures do
-      expect(::Packages::Maven::Package.for_projects(project).order_by_package_file).to match_array(
-        [package1, package1, package1, package2, package2, package2]
-      )
+      expect(project.packages.order_by_package_file).to match_array([package1, package1, package1, package2, package2, package2])
 
       create(:package_file, :xml, package: package1)
 
-      expect(::Packages::Maven::Package.for_projects(project).order_by_package_file).to match_array(
-        [package1, package1, package1, package2, package2, package2, package1]
-      )
+      expect(project.packages.order_by_package_file).to match_array([package1, package1, package1, package2, package2, package2, package1])
     end
   end
 
@@ -412,31 +661,10 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     let_it_be(:package) { create(:npm_package) }
     let_it_be(:tags) { create_list(:packages_tag, 2, package: package) }
 
-    subject(:packages) { described_class.preload_tags }
+    subject { described_class.preload_tags }
 
     it 'preloads tags' do
-      expect(packages.first.association(:tags)).to be_loaded
-    end
-  end
-
-  describe '.preload_pipelines_with_user_project_namespace_route' do
-    let_it_be(:project) { create(:project) }
-
-    let_it_be(:package) do
-      create(:generic_package, pipelines: [create(:ci_pipeline, project: project)], project: project)
-    end
-
-    subject(:execute) { described_class.preload_pipelines_with_user_project_namespace_route.id_in(package.id) }
-
-    it 'preloads pipelines with user, project, namespace and route' do
-      record = execute.first
-      pipeline = record.pipelines.first
-
-      expect(record.association(:pipelines)).to be_loaded
-      expect(pipeline.association(:user)).to be_loaded
-      expect(pipeline.association(:project)).to be_loaded
-      expect(pipeline.project.association(:namespace)).to be_loaded
-      expect(pipeline.project.namespace.association(:route)).to be_loaded
+      expect(subject.first.association(:tags)).to be_loaded
     end
   end
 
@@ -459,32 +687,18 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     it 'does not return different packages' do
       expect(package.versions).not_to include(package4)
     end
-
-    context 'when packages_refactor_versions is disabled' do
-      before do
-        stub_feature_flags(packages_refactor_versions: false)
-      end
-
-      it 'returns other package versions of the same package name belonging to the project' do
-        expect(package.versions).to contain_exactly(package2, package3)
-      end
-
-      it 'does not return different packages' do
-        expect(package.versions).not_to include(package4)
-      end
-    end
   end
 
   describe '#pipeline' do
     let_it_be_with_refind(:package) { create(:maven_package) }
 
-    context 'for package without pipeline' do
+    context 'package without pipeline' do
       it 'returns nil if there is no pipeline' do
         expect(package.pipeline).to be_nil
       end
     end
 
-    context 'for package with pipeline' do
+    context 'package with pipeline' do
       let_it_be(:pipeline) { create(:ci_pipeline) }
 
       before do
@@ -502,11 +716,11 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
     subject { package.pipelines }
 
-    context 'for package without pipeline' do
+    context 'package without pipeline' do
       it { is_expected.to be_empty }
     end
 
-    context 'for package with pipeline' do
+    context 'package with pipeline' do
       let_it_be(:pipeline) { create(:ci_pipeline) }
       let_it_be(:pipeline2) { create(:ci_pipeline) }
 
@@ -533,7 +747,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         tags.each { |t| create(:packages_tag, name: t, package: package) }
       end
 
-      it { is_expected.to match_array(tags) }
+      it { is_expected.to contain_exactly(*tags) }
     end
   end
 
@@ -545,7 +759,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
                           "#{pt}_max_file_size"
                         end
 
-      context "with file size limits for #{pt}" do
+      context "File size limits for #{pt}" do
         let(:package) { create("#{pt}_package") }
 
         it "plan_limits includes column #{plan_limit_name}" do
@@ -585,16 +799,83 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
   end
 
+  describe '#sync_maven_metadata' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:package) { create(:maven_package) }
+
+    subject { package.sync_maven_metadata(user) }
+
+    shared_examples 'not enqueuing a sync worker job' do
+      it 'does not enqueue a sync worker job' do
+        expect(::Packages::Maven::Metadata::SyncWorker)
+          .not_to receive(:perform_async)
+
+        subject
+      end
+    end
+
+    it 'enqueues a sync worker job' do
+      expect(::Packages::Maven::Metadata::SyncWorker)
+        .to receive(:perform_async).with(user.id, package.project.id, package.name)
+
+      subject
+    end
+
+    context 'with no user' do
+      let(:user) { nil }
+
+      it_behaves_like 'not enqueuing a sync worker job'
+    end
+
+    context 'with a versionless maven package' do
+      let_it_be(:package) { create(:maven_package, version: nil) }
+
+      it_behaves_like 'not enqueuing a sync worker job'
+    end
+
+    context 'with a non maven package' do
+      let_it_be(:package) { create(:npm_package) }
+
+      it_behaves_like 'not enqueuing a sync worker job'
+    end
+  end
+
+  # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+  describe '#sync_npm_metadata_cache' do
+    let_it_be(:package) { create(:npm_package) }
+
+    subject { package.sync_npm_metadata_cache }
+
+    it 'enqueues a sync worker job' do
+      expect(::Packages::Npm::CreateMetadataCacheWorker)
+        .to receive(:perform_async).with(package.project_id, package.name)
+
+      subject
+    end
+
+    context 'with a non npm package' do
+      let_it_be(:package) { create(:maven_package) }
+
+      it 'does not enqueue a sync worker job' do
+        expect(::Packages::Npm::CreateMetadataCacheWorker)
+          .not_to receive(:perform_async)
+
+        subject
+      end
+    end
+  end
+
   describe '#mark_package_files_for_destruction' do
     let_it_be(:package) { create(:npm_package, :pending_destruction) }
 
-    subject(:mark_package_files_for_destruction) { package.mark_package_files_for_destruction }
+    subject { package.mark_package_files_for_destruction }
 
     it 'enqueues a sync worker job' do
       expect(::Packages::MarkPackageFilesForDestructionWorker)
         .to receive(:perform_async).with(package.id)
 
-      mark_package_files_for_destruction
+      subject
     end
 
     context 'for a package non pending destruction' do
@@ -604,22 +885,22 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         expect(::Packages::MarkPackageFilesForDestructionWorker)
         .not_to receive(:perform_async).with(package.id)
 
-        mark_package_files_for_destruction
+        subject
       end
     end
   end
 
   describe '#create_build_infos!' do
-    let_it_be(:package) { create(:generic_package) }
+    let_it_be(:package) { create(:package) }
     let_it_be(:pipeline) { create(:ci_pipeline) }
 
-    let(:build) { instance_double(Ci::Build, pipeline:) }
+    let(:build) { double(pipeline: pipeline) }
 
-    subject(:create_build_infos) { package.create_build_infos!(build) }
+    subject { package.create_build_infos!(build) }
 
     context 'with a valid build' do
       it 'creates a build info' do
-        expect { create_build_infos }.to change { ::Packages::BuildInfo.count }.by(1)
+        expect { subject }.to change { ::Packages::BuildInfo.count }.by(1)
 
         last_build = ::Packages::BuildInfo.last
         expect(last_build.package).to eq(package)
@@ -630,7 +911,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         let_it_be(:build_info) { create(:package_build_info, package: package, pipeline: pipeline) }
 
         it 'does not create a build info' do
-          expect { create_build_infos }.not_to change { ::Packages::BuildInfo.count }
+          expect { subject }.not_to change { ::Packages::BuildInfo.count }
         end
       end
     end
@@ -639,32 +920,25 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
       let(:build) { nil }
 
       it 'does not create a build info' do
-        expect { create_build_infos }.not_to change { ::Packages::BuildInfo.count }
+        expect { subject }.not_to change { ::Packages::BuildInfo.count }
       end
     end
 
     context 'with a build without a pipeline' do
-      let(:build) { instance_double(Ci::Build, pipeline: nil) }
+      let(:build) { double(pipeline: nil) }
 
       it 'does not create a build info' do
-        expect { create_build_infos }.not_to change { ::Packages::BuildInfo.count }
+        expect { subject }.not_to change { ::Packages::BuildInfo.count }
       end
     end
   end
 
   context 'with identical pending destruction package' do
-    described_class.package_types.each_key do |package_format|
+    described_class.package_types.keys.each do |package_format|
       context "for package format #{package_format}" do
         let_it_be(:package_pending_destruction) { create("#{package_format}_package", :pending_destruction) }
 
-        let(:new_package) do
-          build(
-            "#{package_format}_package",
-            name: package_pending_destruction.name,
-            version: package_pending_destruction.version,
-            project: package_pending_destruction.project
-          )
-        end
+        let(:new_package) { build("#{package_format}_package", name: package_pending_destruction.name, version: package_pending_destruction.version, project: package_pending_destruction.project) }
 
         it { expect(new_package).to be_valid }
       end
@@ -674,7 +948,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
   describe '#publish_creation_event' do
     let_it_be(:project) { create(:project) }
 
-    let(:package) { build_stubbed(:ml_model_package) }
+    let(:package) { build_stubbed(:generic_package) }
 
     it 'publishes an event' do
       expect { package.publish_creation_event }
@@ -721,24 +995,19 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         end
       end
     end
-  end
 
-  describe '#detailed_info?' do
-    subject { package.detailed_info? }
+    context 'when npm_extract_npm_package_model is disabled' do
+      before do
+        stub_feature_flags(npm_extract_npm_package_model: false)
+      end
 
-    where(:status, :result) do
-      :default             | true
-      :deprecated          | true
-      :hidden              | false
-      :processing          | false
-      :error               | false
-      :pending_destruction | false
-    end
+      context 'for package format npm' do
+        let(:format) { :npm }
 
-    with_them do
-      let(:package) { build(:maven_package, status: status) }
-
-      it { is_expected.to eq(result) }
+        it 'maps to Packages::Package' do
+          is_expected.to eq(described_class)
+        end
+      end
     end
   end
 end

@@ -7,15 +7,12 @@ graphql-verify:
     - .default-before_script
     - .graphql:rules:graphql-verify
   stage: test
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - bundle exec rake gitlab:graphql:validate
     - bundle exec rake gitlab:graphql:check_docs
     - bundle exec rake gitlab:graphql:schema:dump
     - node scripts/frontend/graphql_possible_types_extraction.js --check
-
   artifacts:
     expire_in: 7 days
     name: graphql-schema-verify

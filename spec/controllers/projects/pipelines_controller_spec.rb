@@ -692,13 +692,13 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
 
     def get_stage(name, params = {})
       get :stage, params: {
-        **params.merge(
-          namespace_id: project.namespace,
-          project_id: project,
-          id: pipeline.id,
-          stage: name,
-          format: :json)
-      }
+**params.merge(
+  namespace_id: project.namespace,
+  project_id: project,
+  id: pipeline.id,
+  stage: name,
+  format: :json)
+}
     end
   end
 
@@ -843,12 +843,12 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
   end
 
   describe 'POST create.json' do
-    let(:pipeline_params) { { ref: 'master' } }
+    let(:project) { create(:project, :public, :repository) }
 
-    subject(:post_request) do
-      post :create,
-        params: { namespace_id: project.namespace, project_id: project, pipeline: pipeline_params },
-        format: :json
+    subject do
+      post :create, params: {
+        namespace_id: project.namespace, project_id: project, pipeline: { ref: 'master' }
+      }, format: :json
     end
 
     before do
@@ -900,40 +900,6 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
           'jobs:build may allow multiple pipelines to run for a single action due to `rules:when`'
         )
         expect(json_response['total_warnings']).to eq(1)
-      end
-    end
-
-    context 'when using inputs' do
-      let(:inputs) do
-        {
-          deploy_strategy: 'blue-green',
-          job_stage: 'deploy',
-          test_script: ['echo "test"'],
-          test_rules: [
-            { if: '$CI_PIPELINE_SOURCE == "web"' }
-          ]
-        }
-      end
-
-      let(:pipeline_params) do
-        { ref: 'master', inputs: inputs }
-      end
-
-      before do
-        stub_ci_pipeline_yaml_file(
-          File.read(Rails.root.join('spec/lib/gitlab/ci/config/yaml/fixtures/complex-included-ci.yml'))
-        )
-      end
-
-      it 'uses inputs when creating the pipeline' do
-        expect { post_request }.to change { project.ci_pipelines.count }.by(1)
-
-        expect(response).to have_gitlab_http_status(:created)
-
-        pipeline = project.ci_pipelines.last
-        expect(pipeline.builds.map(&:name)).to contain_exactly(
-          'my-job-build 1/2', 'my-job-build 2/2', 'my-job-test', 'my-job-test-2', 'my-job-deploy'
-        )
       end
     end
   end
@@ -1092,10 +1058,8 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
 
         control = ActiveRecord::QueryRecorder.new { get_test_report_json }
 
-        5.times do
-          create(:ci_build, name: 'karma', pipeline: pipeline).tap do |build|
-            create(:ci_job_artifact, :junit, job: build)
-          end
+        create(:ci_build, name: 'karma', pipeline: pipeline).tap do |build|
+          create(:ci_job_artifact, :junit, job: build)
         end
 
         clear_controller_memoization
@@ -1187,15 +1151,22 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
   end
 
   describe 'GET manual_variables' do
-    let(:pipeline) { create(:ci_pipeline, project: project) }
+    context 'when FF ci_show_manual_variables_in_pipeline is enabled' do
+      let(:pipeline) { create(:ci_pipeline, project: project) }
 
-    it_behaves_like 'the show page', 'manual_variables'
+      it_behaves_like 'the show page', 'manual_variables'
+    end
 
-    context 'when unauthorized' do
-      it 'returns a 404' do
-        sign_in(build(:user))
+    context 'when FF ci_show_manual_variables_in_pipeline is disabled' do
+      let(:pipeline) { create(:ci_pipeline, project: project) }
 
-        get :manual_variables, params: { namespace_id: project.namespace, project_id: project, id: pipeline.id }
+      before do
+        stub_feature_flags(ci_show_manual_variables_in_pipeline: false)
+      end
+
+      it 'renders 404' do
+        get 'manual_variables', params: { namespace_id: project.namespace, project_id: project, id: pipeline }
+
         expect(response).to have_gitlab_http_status(:not_found)
       end
     end
@@ -1320,10 +1291,10 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
 
     def delete_pipeline
       delete :destroy, params: {
-        namespace_id: project.namespace,
-        project_id: project,
-        id: pipeline.id
-      }
+                         namespace_id: project.namespace,
+                         project_id: project,
+                         id: pipeline.id
+                       }
     end
   end
 

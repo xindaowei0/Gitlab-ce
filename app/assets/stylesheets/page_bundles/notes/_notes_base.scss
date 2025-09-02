@@ -1,5 +1,3 @@
-@use "sass:map";
-
 .notes {
   display: block;
   list-style: none;
@@ -31,7 +29,7 @@
 
       .timeline-content {
         margin-left: $note-spacing-left;
-        @apply gl-bg-section gl-border gl-border-section gl-rounded-lg;
+        @apply gl-bg-section gl-border gl-border-section gl-rounded-base;
         padding: $gl-padding-4 $gl-padding-8;
       }
 
@@ -61,7 +59,7 @@
 
             .timeline-content {
               margin-left: $note-spacing-left;
-              @apply gl-bg-section gl-border gl-border-b-subtle dark:gl-border-section gl-rounded-t-lg;
+              @apply gl-bg-section gl-border gl-border-b-subtle dark:gl-border-section gl-rounded-t-base;
               padding: $gl-padding-4 $gl-padding-8;
             }
           }
@@ -74,6 +72,10 @@
               @apply gl-p-3 gl-pl-5;
             }
 
+            .timeline-discussion-body-footer {
+              padding: 0 $gl-padding-8 0;
+            }
+
             .timeline-avatar {
               margin: $gl-padding-8 0 0 $gl-padding;
             }
@@ -84,7 +86,7 @@
           }
 
           &:last-of-type .timeline-entry-inner {
-            @apply gl-border-b gl-rounded-b-lg;
+            @apply gl-border-b gl-rounded-b-base;
           }
         }
       }
@@ -248,7 +250,7 @@
   }
 
   .author-link {
-    @apply gl-text-default;
+    @apply gl-text-primary;
   }
 
   // Prevent flickering of link when hovering between `author-name-link` and `.author-username-link`
@@ -280,7 +282,7 @@
 
   .timeline-content {
     padding: $gl-padding-8 !important;
-    @apply gl-bg-section gl-border gl-border-section gl-rounded-lg;
+    @apply gl-bg-section gl-border gl-border-section gl-rounded-base;
 
     &.expanded {
       @apply gl-border-b-0;
@@ -309,7 +311,7 @@
 }
 
 .note {
-  @include notes-media('max', map.get($grid-breakpoints, sm) - 1) {
+  @include notes-media('max', map-get($grid-breakpoints, sm) - 1) {
     .note-header {
       .note-actions > :first-child {
         margin-left: 0;
@@ -373,17 +375,5 @@
 
   .discussion-form-container {
     padding: $gl-padding;
-  }
-}
-
-// container queries for work item note contents. Only applies to work item notes.
-.work-item-notes .note-container-query-wrapper {
-  container-name: note-container;
-  container-type: inline-size;
-
-  @container note-container (max-width: #{$breakpoint-sm}) {
-    .note-hidden-xs {
-      @apply gl-hidden;
-    }
   }
 }

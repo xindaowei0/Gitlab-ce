@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	_ "net/http/pprof" // nolint:gosec
+	_ "net/http/pprof"
 	"os"
 	"os/signal"
 	"syscall"
@@ -51,7 +51,7 @@ func main() {
 	}
 	if err != nil {
 		if _, alreadyPrinted := err.(alreadyPrintedError); !alreadyPrinted {
-			_, _ = fmt.Fprintln(os.Stderr, err)
+			fmt.Fprintln(os.Stderr, err)
 		}
 		os.Exit(2)
 	}
@@ -68,16 +68,20 @@ func main() {
 
 type alreadyPrintedError struct{ error }
 
-// setupFlagSet initializes and configures the flag set for command line parsing
-func setupFlagSet(arg0 string, boot *bootConfig, cfg *config.Config) (fset *flag.FlagSet, configFile, authBackend, cableBackend *string) {
-	fset = flag.NewFlagSet(arg0, flag.ContinueOnError)
+// buildConfig may print messages to os.Stderr if err != nil. If err is
+// of type alreadyPrintedError it has already been printed.
+func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error) {
+	boot := &bootConfig{}
+	cfg := config.NewDefaultConfig()
+	cfg.Version = Version
+	fset := flag.NewFlagSet(arg0, flag.ContinueOnError)
 	fset.Usage = func() {
-		_, _ = fmt.Fprintf(fset.Output(), "Usage of %s:\n", arg0)
-		_, _ = fmt.Fprintf(fset.Output(), "\n  %s [OPTIONS]\n\nOptions:\n", arg0)
+		fmt.Fprintf(fset.Output(), "Usage of %s:\n", arg0)
+		fmt.Fprintf(fset.Output(), "\n  %s [OPTIONS]\n\nOptions:\n", arg0)
 		fset.PrintDefaults()
 	}
 
-	configFile = fset.String("config", "", "TOML file to load config from")
+	configFile := fset.String("config", "", "TOML file to load config from")
 
 	fset.StringVar(&boot.secretPath, "secretPath", "./.gitlab_workhorse_secret", "File with secret key to authenticate with authBackend")
 	fset.StringVar(&boot.listenAddr, "listenAddr", "localhost:8181", "Listen address for HTTP server")
@@ -92,11 +96,11 @@ func setupFlagSet(arg0 string, boot *bootConfig, cfg *config.Config) (fset *flag
 	fset.BoolVar(&boot.printVersion, "version", false, "Print version and exit")
 
 	// gitlab-rails backend
-	authBackend = fset.String("authBackend", upstream.DefaultBackend.String(), "Authentication/authorization backend")
+	authBackend := fset.String("authBackend", upstream.DefaultBackend.String(), "Authentication/authorization backend")
 	fset.StringVar(&cfg.Socket, "authSocket", "", "Optional: Unix domain socket to dial authBackend at")
 
 	// actioncable backend
-	cableBackend = fset.String("cableBackend", "", "ActionCable backend")
+	cableBackend := fset.String("cableBackend", "", "ActionCable backend")
 	fset.StringVar(&cfg.CableSocket, "cableSocket", "", "Optional: Unix domain socket to dial cableBackend at")
 
 	fset.StringVar(&cfg.DocumentRoot, "documentRoot", "public", "Path to static files content")
@@ -107,18 +111,6 @@ func setupFlagSet(arg0 string, boot *bootConfig, cfg *config.Config) (fset *flag
 	fset.DurationVar(&cfg.APIQueueTimeout, "apiQueueDuration", queueing.DefaultTimeout, "Maximum queueing duration of requests")
 	fset.DurationVar(&cfg.APICILongPollingDuration, "apiCiLongPollingDuration", 50, "Long polling duration for job requesting for runners")
 	fset.BoolVar(&cfg.PropagateCorrelationID, "propagateCorrelationID", false, "Reuse existing Correlation-ID from the incoming request header `X-Request-ID` if present")
-
-	return fset, configFile, authBackend, cableBackend
-}
-
-// buildConfig may print messages to os.Stderr if err != nil. If err is
-// of type alreadyPrintedError it has already been printed.
-func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error) {
-	boot := &bootConfig{}
-	cfg := config.NewDefaultConfig()
-	cfg.Version = Version
-
-	fset, configFile, authBackend, cableBackend := setupFlagSet(arg0, boot, cfg)
 
 	if err := fset.Parse(args); err != nil {
 		return nil, nil, alreadyPrintedError{err}
@@ -168,34 +160,8 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	cfg.TrustedCIDRsForXForwardedFor = cfgFromFile.TrustedCIDRsForXForwardedFor
 	cfg.TrustedCIDRsForPropagation = cfgFromFile.TrustedCIDRsForPropagation
 	cfg.Listeners = cfgFromFile.Listeners
-	cfg.CircuitBreakerConfig = cfgFromFile.CircuitBreakerConfig
 
 	return boot, cfg, nil
-}
-
-func initializePprof(listenerAddress string, errors chan error) (*http.Server, error) {
-	if listenerAddress == "" {
-		return nil, nil
-	}
-
-	l, err := net.Listen("tcp", listenerAddress)
-	if err != nil {
-		return nil, fmt.Errorf("pprofListenAddr: %v", err)
-	}
-
-	server := &http.Server{
-		Addr:         listenerAddress,
-		Handler:      nil,
-		ReadTimeout:  10 * time.Second,
-		WriteTimeout: 10 * time.Second,
-		IdleTimeout:  10 * time.Second,
-	}
-
-	go func() {
-		errors <- server.Serve(l)
-	}()
-
-	return server, nil
 }
 
 // run() lets us use normal Go error handling; there is no log.Fatal in run().
@@ -223,12 +189,16 @@ func run(boot bootConfig, cfg config.Config) error {
 	// requests can only reach the profiler if we start a listener. So by
 	// having no profiler HTTP listener by default, the profiler is
 	// effectively disabled by default.
-	_, err = initializePprof(boot.pprofListenAddr, finalErrors)
-	if err != nil {
-		return err
-	}
-
 	var l net.Listener
+
+	if boot.pprofListenAddr != "" {
+		l, err = net.Listen("tcp", boot.pprofListenAddr)
+		if err != nil {
+			return fmt.Errorf("pprofListenAddr: %v", err)
+		}
+
+		go func() { finalErrors <- http.Serve(l, nil) }()
+	}
 
 	monitoringOpts := []monitoring.Option{monitoring.WithBuildInformation(Version, BuildTime)}
 	if cfg.MetricsListener != nil {
@@ -275,7 +245,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	gitaly.InitializeSidechannelRegistry(accessLogger)
 
-	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn, rdb))
+	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn))
 
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, syscall.SIGINT, syscall.SIGTERM)
@@ -296,7 +266,6 @@ func run(boot bootConfig, cfg config.Config) error {
 	syscall.Umask(oldUmask)
 
 	srv := &http.Server{Handler: up}
-
 	for _, l := range listeners {
 		go func(l net.Listener) { finalErrors <- srv.Serve(l) }(l)
 	}

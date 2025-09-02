@@ -12,7 +12,6 @@ export const verificationStatuses = {
   MULTIPLE_SIGNATURES: 'MULTIPLE_SIGNATURES',
   REVOKED_KEY: 'REVOKED_KEY',
   VERIFIED_SYSTEM: 'VERIFIED_SYSTEM',
-  UNVERIFIED_AUTHOR_EMAIL: 'UNVERIFIED_AUTHOR_EMAIL',
 };
 
 export const signatureTypes = {
@@ -24,17 +23,10 @@ export const signatureTypes = {
 };
 
 const UNVERIFIED_CONFIG = {
-  variant: 'neutral',
+  variant: 'muted',
   label: __('Unverified'),
   title: __('Unverified signature'),
   description: __('This commit was signed with an unverified signature.'),
-};
-
-export const REVERIFIED_CONFIG = {
-  variant: 'warning',
-  icon: 'warning',
-  label: __('Verified'),
-  title: __('Verified commit with unverified email'),
 };
 
 export const VERIFIED_CONFIG = {
@@ -48,12 +40,6 @@ export const statusConfig = {
     ...VERIFIED_CONFIG,
     description: __(
       'This commit was signed with a verified signature and the committer email was verified to belong to the same user.',
-    ),
-  },
-  [verificationStatuses.UNVERIFIED_AUTHOR_EMAIL]: {
-    ...REVERIFIED_CONFIG,
-    description: __(
-      'This commit was previously signed with a verified signature and verified committer email address. However the committer email address is no longer verified to the same user.',
     ),
   },
   [verificationStatuses.VERIFIED_SYSTEM]: {
@@ -72,13 +58,13 @@ export const statusConfig = {
     ...UNVERIFIED_CONFIG,
   },
   [verificationStatuses.OTHER_USER]: {
-    variant: 'neutral',
+    variant: 'muted',
     label: __('Unverified'),
     title: __("Different user's signature"),
     description: __('This commit was signed with an unverified signature.'),
   },
   [verificationStatuses.SAME_USER_DIFFERENT_EMAIL]: {
-    variant: 'neutral',
+    variant: 'muted',
     label: __('Unverified'),
     title: __('GPG key mismatch'),
     description: __(
@@ -86,13 +72,13 @@ export const statusConfig = {
     ),
   },
   [verificationStatuses.MULTIPLE_SIGNATURES]: {
-    variant: 'neutral',
+    variant: 'muted',
     label: __('Unverified'),
     title: __('Multiple signatures'),
     description: __('This commit was signed with multiple signatures.'),
   },
   [verificationStatuses.REVOKED_KEY]: {
-    variant: 'neutral',
+    variant: 'muted',
     label: __('Unverified'),
     title: s__('CommitSignature|Unverified signature'),
     description: s__('CommitSignature|This commit was signed with a key that was revoked.'),
@@ -105,7 +91,7 @@ export const typeConfig = {
     keyNamespace: 'gpgKeyPrimaryKeyid',
     helpLink: {
       label: __('Learn about signing commits'),
-      path: 'user/project/repository/signed_commits/_index.md',
+      path: 'user/project/repository/signed_commits/index.md',
     },
   },
   [signatureTypes.X509]: {

@@ -82,30 +82,45 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#push_group_breadcrumbs' do
+  describe '#group_title' do
     let_it_be(:group) { create(:group) }
     let_it_be(:nested_group) { create(:group, parent: group) }
     let_it_be(:deep_nested_group) { create(:group, parent: nested_group) }
     let_it_be(:very_deep_nested_group) { create(:group, parent: deep_nested_group) }
 
-    subject { helper.push_group_breadcrumbs(very_deep_nested_group) }
+    subject { helper.group_title(very_deep_nested_group) }
 
-    it 'enqueues the elements in the breadcrumb schema list in the correct order' do
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(group.name, group_path(group), nil).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(nested_group.name, group_path(nested_group), nil).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(deep_nested_group.name, group_path(deep_nested_group), nil).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(very_deep_nested_group.name, group_path(very_deep_nested_group), nil).ordered
+    context 'traversal queries' do
+      shared_examples 'correct ancestor order' do
+        it 'outputs the groups in the correct order' do
+          expect(subject)
+            .to match(%r{<li.*><a.*>#{deep_nested_group.name}.*</li>.*<a.*>#{very_deep_nested_group.name}</a>}m)
+        end
+      end
+
+      before do
+        very_deep_nested_group.reload # make sure traversal_ids are reloaded
+      end
+
+      include_examples 'correct ancestor order'
+    end
+
+    it 'enqueues the elements in the breadcrumb schema list' do
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(group.name, group_path(group), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(nested_group.name, group_path(nested_group), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(deep_nested_group.name, group_path(deep_nested_group), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(very_deep_nested_group.name, group_path(very_deep_nested_group), nil)
 
       subject
     end
 
     it 'avoids N+1 queries' do
       control = ActiveRecord::QueryRecorder.new do
-        helper.push_group_breadcrumbs(nested_group)
+        helper.group_title(nested_group)
       end
 
       expect do
-        helper.push_group_breadcrumbs(very_deep_nested_group)
+        helper.group_title(very_deep_nested_group)
       end.not_to exceed_query_limit(control)
     end
   end
@@ -431,22 +446,17 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#can_invite_group_member?' do
+  describe '#can_admin_service_accounts?', feature_category: :user_management do
     let_it_be(:user) { create(:user) }
     let_it_be(:group) { create(:group) }
 
     before do
       allow(helper).to receive(:current_user) { user }
-    end
-
-    it 'returns true when current_user can invite members' do
       group.add_owner(user)
-
-      expect(helper.can_invite_group_member?(group)).to be(true)
     end
 
-    it 'returns false when current_user can not invite members' do
-      expect(helper.can_invite_group_member?(group)).to be(false)
+    it 'returns false when current_user can not admin members' do
+      expect(helper.can_admin_service_accounts?(group)).to be(false)
     end
   end
 
@@ -524,10 +534,9 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       expect(helper.group_overview_tabs_app_data(group)).to match(
         {
           group_id: group.id,
-          subgroups_and_projects_endpoint:
-            including("/groups/#{group.path}/-/children.json?archived=false&not_aimed_for_deletion=true"),
+          subgroups_and_projects_endpoint: including("/groups/#{group.path}/-/children.json"),
           shared_projects_endpoint: including("/groups/#{group.path}/-/shared_projects.json"),
-          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
+          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?archived=only"),
           current_group_visibility: group.visibility,
           initial_sort: initial_sort,
           show_schema_markup: 'true',
@@ -538,24 +547,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           render_empty_state: 'true',
           can_create_subgroups: 'true',
           can_create_projects: 'true'
-        }
-      )
-    end
-  end
-
-  describe '#groups_show_app_data' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:initial_sort) { 'created_asc' }
-
-    before do
-      allow(helper).to receive(:project_list_sort_by).and_return(initial_sort)
-    end
-
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.groups_show_app_data(group))).to eq(
-        {
-          'subgroups_and_projects_endpoint' => group_children_path(group, format: :json),
-          'initial_sort' => initial_sort
         }
       )
     end
@@ -590,53 +581,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
       it 'when user can not see the project' do
         expect(helper.show_group_readme?(group)).to be(false)
-      end
-    end
-  end
-
-  describe '#group_archive_settings_app_data' do
-    let_it_be(:group) { create(:group) }
-
-    subject { helper.group_archive_settings_app_data(group) }
-
-    it 'returns correct data' do
-      is_expected.to match({
-        resource_type: 'group',
-        resource_id: group.id,
-        resource_path: including(group.full_path)
-      })
-    end
-  end
-
-  describe '#group_unarchive_settings_app_data' do
-    let_it_be_with_reload(:ancestor) { create(:group) }
-    let_it_be(:group) { create(:group, parent: ancestor) }
-
-    subject { helper.group_unarchive_settings_app_data(group) }
-
-    context 'when ancestor is not archived' do
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'group',
-          resource_id: group.id,
-          resource_path: including(group.full_path),
-          ancestors_archived: 'false'
-        })
-      end
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        ancestor.archive
-      end
-
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'group',
-          resource_id: group.id,
-          resource_path: including(group.full_path),
-          ancestors_archived: 'true'
-        })
       end
     end
   end
@@ -723,7 +667,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           expect(subject).to eq(
             {
               'Guest' => 10,
-              'Planner' => 15,
               'Reporter' => 20,
               'Developer' => 30
             }
@@ -740,7 +683,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           expect(subject).to eq(
             {
               'Guest' => 10,
-              'Planner' => 15,
               'Reporter' => 20,
               'Developer' => 30,
               'Maintainer' => 40,
@@ -772,7 +714,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           expect(helper.access_level_roles_user_can_assign(grand_parent, group.access_level_roles)).to be_empty
           expect(helper.access_level_roles_user_can_assign(parent, group.access_level_roles)).to eq({
             'Guest' => ::Gitlab::Access::GUEST,
-            'Planner' => ::Gitlab::Access::PLANNER,
             'Reporter' => ::Gitlab::Access::REPORTER,
             'Developer' => ::Gitlab::Access::DEVELOPER
           })
@@ -818,92 +759,34 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#groups_list_with_filtered_search_app_data' do
-    let_it_be(:endpoint) { '/groups' }
-
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.groups_list_with_filtered_search_app_data(endpoint))).to eq(
-        {
-          'endpoint' => endpoint,
-          'initial_sort' => 'created_desc'
-        }
-      )
-    end
-  end
-
-  describe '#group_merge_requests' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, namespace: group) }
-    let_it_be(:merge_request) { create(:merge_request, :simple, source_project: project, target_project: project) }
-
-    before do
-      group.add_owner(user)
-
-      allow(helper).to receive(:current_user).and_return(user)
-    end
-
-    it 'returns group merge requests' do
-      expect(helper.group_merge_requests(group)).to contain_exactly(merge_request)
-    end
-  end
-
-  describe '#step_up_auth_provider_options_for_select' do
+  describe('#group_confirm_modal_data') do
     using RSpec::Parameterized::TableSyntax
 
-    let_it_be(:group) { create(:group) }
-    let_it_be(:current_user) { create(:user, owner_of: group) }
+    let_it_be(:group) { create(:group, path: "foo") }
 
-    let(:omniauth_provider_oidc) do
-      GitlabSettings::Options.new(
-        name: "openid_connect",
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
+    fake_form_id = "fake_form_id"
+    where(:prevent_delete_response, :is_button_disabled, :form_value_id, :permanently_remove, :button_text) do
+      true      | "true"      | nil           |  false  | "Delete"
+      true      | "true"      | fake_form_id  |  true   | nil
+      false     | "false"     | nil           |  false  | "Delete group"
+      false     | "false"     | fake_form_id  |  true   | nil
     end
 
-    let(:omniauth_provider_oidc_only_namespace) do
-      GitlabSettings::Options.new(
-        name: "openid_connect_only_namespace",
-        label: "OpenID Connect (Only namespace)",
-        args: {
-          strategy_class: 'OmniAuth::Strategies::OpenIDConnect'
-        },
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    subject { helper.step_up_auth_provider_options_for_select }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-
-      stub_omniauth_setting(enabled: true, providers: providers)
-      allow(Devise).to receive(:omniauth_providers).and_return(providers.map(&:name))
-    end
-
-    where(:providers, :expected_options) do
-      [ref(:omniauth_provider_oidc), ref(:omniauth_provider_oidc_only_namespace)] | [['Openid connect', 'openid_connect'], ['OpenID Connect (Only namespace)', 'openid_connect_only_namespace']]
-      [ref(:omniauth_provider_oidc)] | [['Openid connect', 'openid_connect']]
-      [] | []
-    end
     with_them do
-      it { is_expected.to match_array(expected_options) }
+      it "returns expected parameters" do
+        allow(group).to receive(:linked_to_subscription?).and_return(prevent_delete_response)
+
+        expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text)
+        expect(expected).to eq({
+          button_text: button_text.nil? ? "Delete group" : button_text,
+          confirm_danger_message: remove_group_message(group, permanently_remove),
+          remove_form_id: form_value_id,
+          phrase: group.full_path,
+          button_testid: "remove-group-button",
+          disabled: is_button_disabled,
+          html_confirmation_message: 'true'
+        })
+      end
     end
   end
 end

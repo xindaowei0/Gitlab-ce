@@ -26,9 +26,7 @@ module Quality
         elastic
         elastic_integration
         experiments
-        facades
         factories
-        factories_specs
         finders
         frontend
         graphql

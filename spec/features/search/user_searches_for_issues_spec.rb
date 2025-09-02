@@ -12,7 +12,7 @@ RSpec.describe 'User searches for issues', :js, :clean_gitlab_redis_rate_limitin
 
   def search_for_issue(search)
     submit_dashboard_search(search)
-    select_search_scope('Issue')
+    select_search_scope('Work items')
   end
 
   context 'when signed in' do
@@ -24,24 +24,7 @@ RSpec.describe 'User searches for issues', :js, :clean_gitlab_redis_rate_limitin
     end
 
     include_examples 'top right search form'
-
-    context 'when search times out' do
-      before do
-        allow_next_instance_of(SearchService) do |service|
-          allow(service).to receive(:search_results).and_raise(ActiveRecord::QueryCanceled)
-        end
-
-        visit(search_path(search: 'test', scope: 'issues', type: 'issue'))
-      end
-
-      it 'renders timeout information' do
-        expect(page).to have_content('Your search has timed out')
-      end
-
-      it 'sets tab count to 0' do
-        expect(find_by_testid('search-filter').find('[aria-current="page"]')).to have_text('Issue')
-      end
-    end
+    include_examples 'search timeouts', 'issues'
 
     it 'finds an issue' do
       search_for_issue(issue1.title)
@@ -131,11 +114,11 @@ RSpec.describe 'User searches for issues', :js, :clean_gitlab_redis_rate_limitin
   end
 
   context 'when signed out' do
-    context 'when global_search_block_anonymous_searches_enabled is disabled' do
+    context 'when block_anonymous_global_searches is disabled' do
       let_it_be(:project) { create(:project, :public) }
 
       before do
-        stub_application_setting(global_search_block_anonymous_searches_enabled: false)
+        stub_feature_flags(block_anonymous_global_searches: false)
 
         visit(search_path)
       end
@@ -152,11 +135,7 @@ RSpec.describe 'User searches for issues', :js, :clean_gitlab_redis_rate_limitin
       end
     end
 
-    context 'when global_search_block_anonymous_searches_enabled is enabled' do
-      before do
-        stub_application_setting(global_search_block_anonymous_searches_enabled: true)
-      end
-
+    context 'when block_anonymous_global_searches is enabled' do
       it 'is redirected to login page' do
         visit(search_path)
 

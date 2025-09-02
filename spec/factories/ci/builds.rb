@@ -12,6 +12,20 @@ FactoryBot.define do
     scheduling_type { 'stage' }
     pending
 
+    options do
+      {
+        image: 'image:1.0',
+        services: ['postgres'],
+        script: ['ls -a']
+      }
+    end
+
+    yaml_variables do
+      [
+        { key: 'DB_NAME', value: 'postgres', public: true }
+      ]
+    end
+
     project { pipeline.project }
 
     ref { pipeline.ref }
@@ -20,38 +34,10 @@ FactoryBot.define do
 
     execution_config { nil }
 
-    transient do
-      options do
-        {
-          image: 'image:1.0',
-          services: ['postgres'],
-          script: ['ls -a']
-        }
-      end
-
-      yaml_variables do
-        [
-          { key: 'DB_NAME', value: 'postgres', public: true }
-        ]
-      end
-
-      id_tokens { nil }
-    end
-
     after(:build) do |build, evaluator|
       if evaluator.runner_manager
         build.runner = evaluator.runner_manager.runner
         create(:ci_runner_machine_build, build: build, runner_manager: evaluator.runner_manager)
-      end
-
-      if evaluator.id_tokens
-        # TODO: Remove this when FF `stop_writing_builds_metadata` is removed.
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/552065
-        build.metadata.write_attribute(:id_tokens, evaluator.id_tokens)
-        next unless build.job_definition
-
-        updated_config = build.job_definition.config.merge(id_tokens: evaluator.id_tokens)
-        build.job_definition.write_attribute(:config, updated_config)
       end
     end
 
@@ -68,12 +54,6 @@ FactoryBot.define do
     trait :with_build_name do
       after(:create) do |build, _|
         create(:ci_build_name, build: build)
-      end
-    end
-
-    trait :with_build_source do
-      after(:create) do |build, _|
-        create(:ci_build_source, build: build)
       end
     end
 
@@ -252,7 +232,7 @@ FactoryBot.define do
     end
 
     trait :triggered do
-      pipeline factory: :ci_pipeline, traits: [:triggered]
+      trigger_request { association :ci_trigger_request, project_id: pipeline.project_id }
     end
 
     trait :tag do
@@ -274,7 +254,7 @@ FactoryBot.define do
 
       after(:create) do |build, evaluator|
         Gitlab::ExclusiveLease.skipping_transaction_check do
-          build.trace.send(:unsafe_set, "Coverage #{evaluator.trace_coverage}%")
+          build.trace.set("Coverage #{evaluator.trace_coverage}%")
         end
         build.trace.archive! if build.complete?
       end
@@ -282,12 +262,7 @@ FactoryBot.define do
 
     trait :trace_live do
       after(:create) do |build, evaluator|
-        Gitlab::ExclusiveLease.skipping_transaction_check do
-          # We can skip calling `Ci::Build#hide_secrets` because this content is safe.
-          # This allows not to call into potentialy unstubbed ApplicationSetting in specs.
-          # For example: `ci_job_token_signing_key` when in `let_it_be` context.
-          build.trace.send(:unsafe_set, 'BUILD TRACE')
-        end
+        Gitlab::ExclusiveLease.skipping_transaction_check { build.trace.set('BUILD TRACE') }
       end
     end
 
@@ -309,9 +284,7 @@ FactoryBot.define do
           File.expand_path(
             Rails.root.join('spec/fixtures/trace/trace_with_duplicate_sections')))
 
-        Gitlab::ExclusiveLease.skipping_transaction_check do
-          build.trace.send(:unsafe_set, trace)
-        end
+        Gitlab::ExclusiveLease.skipping_transaction_check { build.trace.set(trace) }
       end
     end
 
@@ -321,9 +294,7 @@ FactoryBot.define do
           File.expand_path(
             Rails.root.join('spec/fixtures/trace/trace_with_sections')))
 
-        Gitlab::ExclusiveLease.skipping_transaction_check do
-          build.trace.send(:unsafe_set, trace)
-        end
+        Gitlab::ExclusiveLease.skipping_transaction_check { build.trace.set(trace) }
       end
     end
 
@@ -333,7 +304,7 @@ FactoryBot.define do
           File.expand_path(
             Rails.root.join('spec/fixtures/trace/ansi-sequence-and-unicode')))
 
-        build.trace.send(:unsafe_set, trace)
+        build.trace.set(trace)
       end
     end
 
@@ -376,8 +347,8 @@ FactoryBot.define do
 
     trait :artifacts do
       after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :mocked_checksum, :archive, :public, job: build, expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :mocked_checksum, :metadata, :public, job: build, expire_at: build.artifacts_expire_at)
+        create(:ci_job_artifact, :archive, :public, job: build, expire_at: build.artifacts_expire_at)
+        create(:ci_job_artifact, :metadata, :public, job: build, expire_at: build.artifacts_expire_at)
         build.reload
       end
     end
@@ -386,14 +357,6 @@ FactoryBot.define do
       after(:create) do |build, evaluator|
         create(:ci_job_artifact, :archive, :private, job: build, expire_at: build.artifacts_expire_at)
         create(:ci_job_artifact, :metadata, :private, job: build, expire_at: build.artifacts_expire_at)
-        build.reload
-      end
-    end
-
-    trait :artifacts_with_maintainer_access do
-      after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :archive, :maintainer, job: build, expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :metadata, :maintainer, job: build, expire_at: build.artifacts_expire_at)
         build.reload
       end
     end
@@ -409,7 +372,6 @@ FactoryBot.define do
     trait :report_results do
       after(:build) do |build|
         build.report_results << build(:ci_build_report_result)
-        build.job_artifacts << build(:ci_job_artifact, :junit, job: build)
       end
     end
 
@@ -495,7 +457,7 @@ FactoryBot.define do
       artifacts_expire_at { 1.minute.ago }
     end
 
-    trait :with_archive_artifact do
+    trait :with_artifacts_paths do
       options do
         {
           artifacts: {
@@ -506,10 +468,6 @@ FactoryBot.define do
             expire_in: '7d'
           }
         }
-      end
-
-      after(:build) do |build|
-        build.job_artifacts << build(:ci_job_artifact, :archive, job: build)
       end
     end
 
@@ -596,7 +554,7 @@ FactoryBot.define do
     trait :dast do
       options do
         {
-          artifacts: { reports: { dast: 'gl-dast-report.json' } }
+            artifacts: { reports: { dast: 'gl-dast-report.json' } }
         }
       end
     end
@@ -604,7 +562,7 @@ FactoryBot.define do
     trait :sast do
       options do
         {
-          artifacts: { reports: { sast: 'gl-sast-report.json' } }
+            artifacts: { reports: { sast: 'gl-sast-report.json' } }
         }
       end
     end
@@ -612,7 +570,7 @@ FactoryBot.define do
     trait :secret_detection do
       options do
         {
-          artifacts: { reports: { secret_detection: 'gl-secret-detection-report.json' } }
+            artifacts: { reports: { secret_detection: 'gl-secret-detection-report.json' } }
         }
       end
     end
@@ -620,15 +578,7 @@ FactoryBot.define do
     trait :dependency_scanning do
       options do
         {
-          artifacts: { reports: { dependency_scanning: 'gl-dependency-scanning-report.json' } }
-        }
-      end
-    end
-
-    trait :sbom_dependency_scanning do
-      options do
-        {
-          artifacts: { reports: { cyclonedx: 'gl-sbom-report.cdx.json' } }
+            artifacts: { reports: { dependency_scanning: 'gl-dependency-scanning-report.json' } }
         }
       end
     end
@@ -636,7 +586,7 @@ FactoryBot.define do
     trait :container_scanning do
       options do
         {
-          artifacts: { reports: { container_scanning: 'gl-container-scanning-report.json' } }
+            artifacts: { reports: { container_scanning: 'gl-container-scanning-report.json' } }
         }
       end
     end
@@ -644,7 +594,7 @@ FactoryBot.define do
     trait :cluster_image_scanning do
       options do
         {
-          artifacts: { reports: { cluster_image_scanning: 'gl-cluster-image-scanning-report.json' } }
+            artifacts: { reports: { cluster_image_scanning: 'gl-cluster-image-scanning-report.json' } }
         }
       end
     end
@@ -668,12 +618,12 @@ FactoryBot.define do
     trait :multiple_report_artifacts do
       options do
         {
-          artifacts: {
-            reports: {
-              sast: 'gl-sast-report.json',
-              container_scanning: 'gl-container-scanning-report.json'
+            artifacts: {
+              reports: {
+                sast: 'gl-sast-report.json',
+                container_scanning: 'gl-container-scanning-report.json'
+              }
             }
-          }
         }
       end
     end
@@ -690,14 +640,6 @@ FactoryBot.define do
       options do
         {
           artifacts: { access: 'developer' }
-        }
-      end
-    end
-
-    trait :with_maintainer_access_artifacts do
-      options do
-        {
-          artifacts: { access: 'maintainer' }
         }
       end
     end

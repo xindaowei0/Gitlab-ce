@@ -35,7 +35,6 @@ module Integrations
       :datadog_env,
       :datadog_service,
       :datadog_tags,
-      :datadog_ci_visibility,
       :default_irc_uri,
       :device,
       :disable_diffs,
@@ -46,6 +45,8 @@ module Integrations
       :enable_ssl_verification,
       :exclude_service_accounts,
       :external_wiki_url,
+      :google_iap_service_account_json,
+      :google_iap_audience_client_id,
       :google_play_protected_refs,
       :group_confidential_mention_events,
       :group_mention_events,
@@ -100,7 +101,6 @@ module Integrations
       :user_key,
       :username,
       :webhook,
-      :workspace_url,
       :zentao_product_xid
     ].freeze
 

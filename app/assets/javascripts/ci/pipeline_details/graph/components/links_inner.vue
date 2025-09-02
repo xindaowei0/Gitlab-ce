@@ -56,6 +56,9 @@ export default {
     hasHighlightedJob() {
       return Boolean(this.highlightedJob);
     },
+    isPipelineDataEmpty() {
+      return isEmpty(this.pipelineData);
+    },
     highlightedJobs() {
       // If you are hovering on a job, then the jobs we want to highlight are:
       // The job you are currently hovering + all of its needs.
@@ -105,6 +108,9 @@ export default {
         this.calculateLinkData();
       });
     },
+  },
+  errorCaptured(err, _vm, info) {
+    reportToSentry(this.$options.name, `error: ${err}, info: ${info}`);
   },
   mounted() {
     if (!isEmpty(this.linksData)) {

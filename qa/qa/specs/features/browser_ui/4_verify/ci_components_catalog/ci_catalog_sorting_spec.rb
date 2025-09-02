@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', feature_category: :pipeline_composition do
+  RSpec.describe 'Verify', product_group: :pipeline_authoring do
     describe 'CI catalog', :skip_live_env do
       let(:project_count) { 3 }
 
@@ -65,7 +65,7 @@ module QA
             'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/441477'
         end
 
-        context 'with created at' do
+        context 'with created at', :blocking do
           before do
             Page::Explore::CiCdCatalog.perform(&:sort_by_created_at)
           end
@@ -113,7 +113,7 @@ module QA
       end
 
       def create_release(project)
-        project.create_release(tag, project.default_branch, legacy_catalog_publish: true)
+        project.create_release(tag)
       end
 
       def top_projects_from_ui(page_object)

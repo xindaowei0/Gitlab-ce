@@ -135,20 +135,18 @@ module UsersHelper
     [].tap do |badges|
       badges << blocked_user_badge(user) if user.blocked?
       badges << { text: s_('AdminUsers|Admin'), variant: 'success' } if user.admin? # rubocop:disable Cop/UserAdmin
-      badges << { text: s_('AdminUsers|Bot'), variant: 'neutral' } if user.bot?
+      badges << { text: s_('AdminUsers|Bot'), variant: 'muted' } if user.bot?
       badges << { text: s_('AdminUsers|Deactivated'), variant: 'danger' } if user.deactivated?
-      badges << { text: s_('AdminUsers|External'), variant: 'neutral' } if user.external?
-      badges << { text: s_("AdminUsers|It's you!"), variant: 'neutral' } if current_user == user
+      badges << { text: s_('AdminUsers|External'), variant: 'secondary' } if user.external?
+      badges << { text: s_("AdminUsers|It's you!"), variant: 'muted' } if current_user == user
       badges << { text: s_("AdminUsers|Locked"), variant: 'warning' } if user.access_locked?
-      badges << { text: s_("UserMapping|Placeholder"), variant: 'neutral' } if user.placeholder?
-      badges << { text: s_('AdminUsers|LDAP'), variant: 'info' } if user.ldap_user?
     end
   end
 
   def work_information(user, with_schema_markup: false)
     return unless user
 
-    organization = user.user_detail_organization
+    organization = user.organization
     job_title = user.job_title
 
     if organization.present? && job_title.present?
@@ -212,7 +210,7 @@ module UsersHelper
   end
 
   def has_contact_info?(user)
-    contact_fields = %i[bluesky discord linkedin mastodon orcid twitter website_url github]
+    contact_fields = %i[bluesky discord linkedin mastodon skype twitter website_url]
     has_contact = contact_fields.any? { |field| user.public_send(field).present? }  # rubocop:disable GitlabSecurity/PublicSend -- fields are controlled, it is safe.
     has_contact || display_public_email?(user)
   end
@@ -352,6 +350,21 @@ module UsersHelper
     else
       s_('Profile|%{job_title} at %{organization}') % { job_title: job_title, organization: organization }
     end
+  end
+
+  # the keys should match the user model defined roles in app/models/user.rb
+  def localized_user_roles
+    {
+      software_developer: s_('User|Software Developer'),
+      development_team_lead: s_('User|Development Team Lead'),
+      devops_engineer: s_('User|Devops Engineer'),
+      systems_administrator: s_('User|Systems Administrator'),
+      security_analyst: s_('User|Security Analyst'),
+      data_analyst: s_('User|Data Analyst'),
+      product_manager: s_('User|Product Manager'),
+      product_designer: s_('User|Product Designer'),
+      other: s_('User|Other')
+    }.with_indifferent_access.freeze
   end
 
   def preload_project_associations(_)

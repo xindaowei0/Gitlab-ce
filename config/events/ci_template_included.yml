@@ -10,12 +10,10 @@ identifiers:
 product_group: pipeline_authoring
 milestone: "16.5"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132819
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium
 - ultimate
-additional_properties:
-  label:
-    description: Template event name
-  property:
-    description: "Indicates if the template was included implicitly or not. Implicit includes happen due to certain features, like AutoDevOps, being configured – as opposed to explicit includes via the keyword in a YAML file."

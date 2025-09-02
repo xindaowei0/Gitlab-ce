@@ -25,7 +25,6 @@ module Gitlab
     PRIVATE  = 0 unless const_defined?(:PRIVATE)
     INTERNAL = 10 unless const_defined?(:INTERNAL)
     PUBLIC   = 20 unless const_defined?(:PUBLIC)
-    LEVELS_FOR_ADMINS = [PRIVATE, INTERNAL, PUBLIC].freeze
 
     class << self
       delegate :values, to: :options
@@ -34,7 +33,7 @@ module Gitlab
         return [PUBLIC] unless user
 
         if user.can_read_all_resources?
-          LEVELS_FOR_ADMINS
+          [PRIVATE, INTERNAL, PUBLIC]
         elsif user.external?
           [PUBLIC]
         else
@@ -95,9 +94,8 @@ module Gitlab
                               self.allowed_levels
                             end
 
-        # visibility_level_allowed? is not supporting root-groups, so we have to create a dummy subgroup in the same
-        # organization.
-        subgroup = Group.new(parent_id: subject.id, organization_id: subject.organization_id)
+        # visibility_level_allowed? is not supporting root-groups, so we have to create a dummy sub-group.
+        subgroup = Group.new(parent_id: subject.id)
 
         # return the allowed visibility levels for the subject
         visibility_levels.select { |level| subgroup.visibility_level_allowed?(level) }

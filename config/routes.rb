@@ -31,8 +31,6 @@ InitializerConnections.raise_if_new_database_connection do
         tokens: 'oauth/tokens'
     end
     put '/oauth/applications/:id/renew(.:format)' => 'oauth/applications#renew', as: :renew_oauth_application
-    get '/.well-known/oauth-protected-resource' => 'oauth/protected_resource_metadata#show', as: :oauth_protected_resource_metadata
-    post '/oauth/register(.:format)' => 'oauth/dynamic_registrations#create', as: :oauth_register
 
     draw :oauth
 
@@ -41,14 +39,14 @@ InitializerConnections.raise_if_new_database_connection do
     end
 
     use_doorkeeper_device_authorization_grant do
-      controller device_authorizations: 'oauth/device_authorizations'
+      controller device_authorizations: 'oauth/device_authorizations',
+        device_codes: 'oauth/device_codes'
     end
 
     # Add OPTIONS method for CORS preflight requests
     match '/oauth/userinfo' => 'doorkeeper/openid_connect/userinfo#show', via: :options
     match '/oauth/discovery/keys' => 'jwks#keys', via: :options
     match '/.well-known/openid-configuration' => 'jwks#provider', via: :options
-    match '/.well-known/oauth-protected-resource' => 'oauth_protected_resource_metadata#show', via: :options
     match '/.well-known/webfinger' => 'jwks#webfinger', via: :options
 
     match '/oauth/token' => 'oauth/tokens#create', via: :options
@@ -62,7 +60,6 @@ InitializerConnections.raise_if_new_database_connection do
     scope path: '/users/sign_up', module: :registrations, as: :users_sign_up do
       Gitlab.ee do
         resource :welcome, only: [:show, :update], controller: 'welcome'
-        resource :trial_welcome, only: [:new, :create], controller: 'trial_welcome'
         resource :company, only: [:new, :create], controller: 'company'
         resources :groups, only: [:new, :create]
       end
@@ -88,8 +85,6 @@ InitializerConnections.raise_if_new_database_connection do
 
     # Terraform service discovery
     get '.well-known/terraform.json' => 'terraform/services#index', as: :terraform_services
-
-    draw :organizations
 
     # Begin of the /-/ scope.
     # Use this scope for all new global routes.
@@ -123,7 +118,6 @@ InitializerConnections.raise_if_new_database_connection do
         as: 'banzai_upload'
 
       get '/whats_new' => 'whats_new#index'
-      post '/whats_new/mark_as_read' => 'whats_new#mark_as_read'
 
       get 'offline' => "pwa#offline"
       get 'manifest' => "pwa#manifest", constraints: ->(req) { req.format == :json }
@@ -176,19 +170,21 @@ InitializerConnections.raise_if_new_database_connection do
 
       draw :operations
       draw :jira_connect
+      draw :organizations
 
       Gitlab.ee do
-        draw 'remote_development/resources'
+        draw :remote_development
         draw :security
         draw :smartcard
         draw :trial_registration
         draw :country
         draw :country_state
+        draw :subscription
         draw :gitlab_subscriptions
         draw :phone_verification
         draw :arkose
 
-        scope '/from_secondary/:geo_node_id' do
+        scope '/push_from_secondary/:geo_node_id' do
           draw :git_http
         end
       end
@@ -216,7 +212,7 @@ InitializerConnections.raise_if_new_database_connection do
         end
       end
 
-      resources :sent_notifications, only: [], constraints: { id: /[A-Za-z0-9\-_]{1,32}/ } do
+      resources :sent_notifications, only: [], constraints: { id: /\h{32}/ } do
         member do
           match :unsubscribe, via: [:get, :post]
         end
@@ -248,16 +244,6 @@ InitializerConnections.raise_if_new_database_connection do
       post '/track_namespace_visits' => 'users/namespace_visits#create'
 
       get '/external_redirect' => 'external_redirect/external_redirect#index'
-
-      post '/collect_events', to: 'event_forward/event_forward#forward', as: :event_forwarding
-
-      if Gitlab::Utils.to_boolean(ENV['COVERBAND_ENABLED'], default: false)
-        mount Coverband::Reporters::Web.new, at: '/coverage'
-      end
-
-      namespace :experimental do
-        resources :o11y_service_settings, only: [:new, :create]
-      end
     end
     # End of the /-/ scope.
 
@@ -277,13 +263,13 @@ InitializerConnections.raise_if_new_database_connection do
 
         member do
           Gitlab.ee do
+            get :metrics, format: :json
             get :environments, format: :json
           end
 
+          get :metrics_dashboard
           get :cluster_status, format: :json
           delete :clear_cache
-          post :migrate
-          put :update_migration
         end
       end
     end
@@ -353,8 +339,6 @@ InitializerConnections.raise_if_new_database_connection do
     end
 
     root to: "root#index"
-
-    get '/-/u/:id' => 'users/redirect#redirect_from_id'
 
     get '*unmatched_route', to: 'application#route_not_found', format: false
 

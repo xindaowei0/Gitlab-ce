@@ -39,7 +39,6 @@ export const DEFAULT_FIELDS = [
   {
     key: 'job',
     label: __('Job'),
-    isRowHeader: true,
     columnClass: 'gl-w-5/20',
   },
   {
@@ -76,5 +75,3 @@ export const DEFAULT_PAGINATION = {
   before: null,
   after: null,
 };
-
-export const BUILD_KIND = 'BUILD';

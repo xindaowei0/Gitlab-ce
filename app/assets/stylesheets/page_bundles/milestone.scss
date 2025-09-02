@@ -16,6 +16,22 @@
   }
 }
 
+.milestone-content {
+  .issuable-row {
+    span {
+      a {
+        color: var(--gray-900, $gray-900);
+        word-wrap: break-word;
+      }
+
+      // stylelint-disable-next-line gitlab/no-gl-class
+      .gl-label-link {
+        color: inherit;
+      }
+    }
+  }
+}
+
 .milestone-sidebar {
   .milestone-progress {
     .title {
@@ -70,23 +86,9 @@
     }
 
     .reference {
-      @apply gl-border-t;
+      border-top: 1px solid $border-color;
     }
   }
-}
-
-// Aligns collapsed sidebar toggle height and border color with topbar
-.panels-container {
-  .milestone-sidebar {
-    .js-sidebar-toggle.gutter-toggle {
-      height: 49px;
-      border-bottom-color: var(--super-sidebar-bg) !important;
-    }
-  }
-}
-
-.js-right-sidebar.right-sidebar-expanded {
-    display: block !important;
 }
 
 .milestone-issues-list,

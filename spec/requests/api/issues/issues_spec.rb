@@ -13,9 +13,7 @@ RSpec.describe API::Issues, feature_category: :team_planning do
 
   let_it_be(:user2) { create(:user) }
   let_it_be(:non_member) { create(:user) }
-  let_it_be(:guest) { create(:user, guest_of: [project, private_mrs_project]) }
-  let_it_be(:planner) { create(:user, planner_of: [project]) }
-  let_it_be(:owner) { create(:user, owner_of: [project]) }
+  let_it_be(:guest)       { create(:user, guest_of: [project, private_mrs_project]) }
   let_it_be(:author)      { create(:author) }
   let_it_be(:assignee)    { create(:assignee) }
   let_it_be(:admin) { create(:user, :admin) }
@@ -1109,36 +1107,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         expect(response).to have_gitlab_http_status(:ok)
       end
     end
-
-    context "when issues are filtered by authorization" do
-      let_it_be(:current_user) { create(:user) }
-
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project) { create(:project, namespace: group, developers: [current_user]) }
-
-      let_it_be(:restricted_issue) { create(:issue, project: project, assignees: [current_user]) }
-      let_it_be(:unrestricted_issue) { create(:issue, project: project, assignees: [current_user]) }
-
-      context "when unauthorized issues are not filtered out" do
-        it "includes all issues" do
-          get api('/issues', current_user), params: { scope: 'assigned_to_me' }
-
-          expect_paginated_array_response(restricted_issue.id, unrestricted_issue.id)
-        end
-      end
-
-      context "when Ability filters out unauthorized issues" do
-        before do
-          allow(Ability).to receive(:issues_readable_by_user).and_return([unrestricted_issue])
-        end
-
-        it "includes only authorized issues" do
-          get api('/issues', current_user), params: { scope: 'assigned_to_me' }
-
-          expect_paginated_array_response(unrestricted_issue.id)
-        end
-      end
-    end
   end
 
   describe 'GET /projects/:id/issues' do
@@ -1151,110 +1119,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         get_project_issues
 
         expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
-
-    context 'when using keyset pagination' do
-      it 'returns first page with cursor to next page' do
-        params = { pagination: 'keyset', per_page: 2, order_by: 'updated_at', sort: 'asc' }
-        get api("/projects/#{project.id}/issues", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.size).to eq(2)
-        expect(json_response.pluck('id')).to match_array([confidential_issue.id, closed_issue.id])
-        expect(response.headers["Link"]).to include("cursor")
-        next_cursor = response.headers["Link"].match("(?<cursor_data>cursor=.*?)&")["cursor_data"]
-
-        get api("/projects/#{project.id}/issues", user), params: params.merge(Rack::Utils.parse_query(next_cursor))
-
-        expect(json_response.size).to eq(1)
-        expect(json_response.pluck('id')).to match_array([issue.id])
-        expect(response.headers).not_to include("Link")
-      end
-
-      it 'respects state filters' do
-        params = { pagination: 'keyset', per_page: 2, state: 'opened' }
-        get api("/projects/#{project.id}/issues", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.size).to eq(2)
-        expect(json_response.pluck('id')).to match_array([issue.id, confidential_issue.id])
-        expect(response.headers).not_to include("Link")
-      end
-
-      it 'orders by created_at' do
-        issue.update!(created_at: 1.second.ago)
-        params = { pagination: 'keyset', per_page: 2, order_by: 'created_at' }
-        get api("/projects/#{project.id}/issues", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.first['id']).to eq(issue.id)
-      end
-
-      it 'orders by title' do
-        issue.update!(title: 'aaaaa')
-
-        params = { pagination: 'keyset', per_page: 2, order_by: 'title', sort: 'asc' }
-        get api("/projects/#{project.id}/issues", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.first['id']).to eq(issue.id)
-      end
-
-      it 'orders by due date' do
-        issue.update!(due_date: 1.day.from_now)
-        confidential_issue.update!(due_date: 2.days.ago)
-
-        params = { pagination: 'keyset', per_page: 2, order_by: 'due_date' }
-        get api("/projects/#{project.id}/issues", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.first['id']).to eq(issue.id)
-      end
-
-      it 'orders by relative_position' do
-        issue.update!(relative_position: 10)
-        confidential_issue.update!(relative_position: 9)
-
-        params = { pagination: 'keyset', per_page: 2, order_by: 'relative_position' }
-        get api("/projects/#{project.id}/issues", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.first['id']).to eq(issue.id)
-      end
-
-      context 'when ordering by not-keyset-supported param is called' do
-        it 'orders by label priority' do
-          params = { pagination: 'keyset', per_page: 1, order_by: 'label_priority' }
-          get api("/projects/#{project.id}/issues", user), params: params
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response.headers["Link"]).not_to include("cursor")
-        end
-
-        it 'orders by popularity' do
-          params = { pagination: 'keyset', per_page: 1, order_by: 'popularity' }
-          get api("/projects/#{project.id}/issues", user), params: params
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response.headers["Link"]).not_to include("cursor")
-        end
-
-        it 'orders by milestone due' do
-          params = { pagination: 'keyset', per_page: 1, order_by: 'milestone_due' }
-          get api("/projects/#{project.id}/issues", user), params: params
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response.headers["Link"]).not_to include("cursor")
-        end
-
-        it 'orders by priority' do
-          params = { pagination: 'keyset', per_page: 1, order_by: 'priority' }
-          get api("/projects/#{project.id}/issues", user), params: params
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response.headers["Link"]).not_to include("cursor")
-        end
       end
     end
   end
@@ -1349,26 +1213,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
   end
 
   describe 'PUT /projects/:id/issues/:issue_iid' do
-    context 'when user has insufficient permissions' do
-      let(:params) { { title: 'new title' } }
-
-      it 'returns forbidden status for guest' do
-        put api("/projects/#{project.id}/issues/#{issue.iid}", guest), params: params
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-
-      context 'when issue_type is incident' do
-        let_it_be(:incident) { create(:issue, :incident, project: project) }
-
-        it 'returns forbidden status for planner' do
-          put api("/projects/#{project.id}/issues/#{incident.iid}", planner), params: params
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-    end
-
     it_behaves_like 'issuable update endpoint' do
       let(:entity) { issue }
     end
@@ -1441,6 +1285,9 @@ RSpec.describe API::Issues, feature_category: :team_planning do
     end
 
     context 'when the user is project owner' do
+      let(:owner)     { create(:user) }
+      let(:project)   { create(:project, namespace: owner.namespace) }
+
       it 'deletes the issue if an admin requests it' do
         delete api("/projects/#{project.id}/issues/#{issue_for_deletion.iid}", owner)
 
@@ -1464,25 +1311,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
       delete api("/projects/#{project.id}/issues/#{issue_for_deletion.id}", user)
 
       expect(response).to have_gitlab_http_status(:not_found)
-    end
-
-    context 'when issue type is incident' do
-      let_it_be(:incident) { create(:issue, :incident, author: author, assignees: [assignee], project: project) }
-
-      where(:current_user) { [ref(:planner), ref(:author), ref(:assignee)] }
-
-      with_them do
-        it 'rejects user from deleting an incident' do
-          delete api("/projects/#{project.id}/issues/#{incident.iid}", current_user)
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-
-      it 'allows an owner to delete an incident' do
-        delete api("/projects/#{project.id}/issues/#{incident.iid}", owner)
-
-        expect(response).to have_gitlab_http_status(:no_content)
-      end
     end
   end
 

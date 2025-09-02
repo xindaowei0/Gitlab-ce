@@ -1,4 +1,4 @@
-import { GlIcon, GlPopover, GlSkeletonLoader, GlAvatarsInline } from '@gitlab/ui';
+import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
@@ -12,66 +12,50 @@ import StatusBadge from '~/issuable/components/status_badge.vue';
 import IssuePopover from '~/issuable/popover/components/issue_popover.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 
-describe('IssuePopover component', () => {
-  /** @type {import('@vue/test-utils').Wrapper} */
+describe('Issue Popover', () => {
   let wrapper;
 
   Vue.use(VueApollo);
 
-  const { workItem } = issueQueryResponse.data.namespace;
-  const cachedTitle = 'Cached title';
-
-  const queryResponseHandler = jest.fn().mockResolvedValue(issueQueryResponse);
-
-  const findGlPopover = () => wrapper.findComponent(GlPopover);
   const findWorkItemIcon = () => wrapper.findComponent(WorkItemTypeIcon);
 
-  const mountComponent = ({ queryResponse = queryResponseHandler } = {}) => {
+  const mountComponent = ({
+    queryResponse = jest.fn().mockResolvedValue(issueQueryResponse),
+  } = {}) => {
     wrapper = shallowMount(IssuePopover, {
       apolloProvider: createMockApollo([[issueQuery, queryResponse]]),
       propsData: {
         target: document.createElement('a'),
         namespacePath: 'foo/bar',
         iid: '1',
-        cachedTitle,
+        cachedTitle: 'Cached title',
       },
     });
   };
 
-  it('does not call query by default', () => {
+  it('shows skeleton-loader while apollo is loading', () => {
     mountComponent();
 
-    expect(queryResponseHandler).not.toHaveBeenCalled();
+    expect(wrapper.findComponent(GlSkeletonLoader).exists()).toBe(true);
   });
 
-  describe('when loading', () => {
-    beforeEach(() => {
-      mountComponent();
-      findGlPopover().vm.$emit('show');
-    });
+  it('should not show any work item icon while apollo is loading', () => {
+    mountComponent();
 
-    it('calls query', () => {
-      expect(queryResponseHandler).toHaveBeenCalledWith({ fullPath: 'foo/bar', iid: '1' });
-    });
-
-    it('shows skeleton-loader while apollo is loading', () => {
-      expect(wrapper.findComponent(GlSkeletonLoader).exists()).toBe(true);
-    });
-
-    it('should not show any work item icon while apollo is loading', () => {
-      expect(findWorkItemIcon().exists()).toBe(false);
-    });
+    expect(findWorkItemIcon().exists()).toBe(false);
   });
 
   describe('when loaded', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       mountComponent();
-      findGlPopover().vm.$emit('show');
-      await waitForPromises();
+      return waitForPromises();
     });
 
     it('shows status badge', () => {
-      expect(wrapper.findComponent(StatusBadge).props('state')).toBe(workItem.state);
+      expect(wrapper.findComponent(StatusBadge).props()).toEqual({
+        issuableType: 'issue',
+        state: issueQueryResponse.data.project.issue.state,
+      });
     });
 
     it('shows opened time', () => {
@@ -79,72 +63,43 @@ describe('IssuePopover component', () => {
     });
 
     it('shows title', () => {
-      expect(wrapper.find('[data-testid="popover-title"]').text()).toBe(workItem.title);
+      expect(wrapper.find('h5').text()).toBe(issueQueryResponse.data.project.issue.title);
     });
 
     it('shows the work type icon', () => {
-      expect(findWorkItemIcon().props('workItemType')).toBe(workItem.workItemType.name);
+      expect(findWorkItemIcon().props('workItemType')).toBe(
+        issueQueryResponse.data.project.issue.type,
+      );
     });
 
     it('shows reference', () => {
-      expect(wrapper.text()).toContain(workItem.fullReference);
+      expect(wrapper.text()).toContain('foo/bar#1');
     });
 
     it('shows confidential icon', () => {
-      expect(wrapper.findComponent(GlIcon).props('name')).toBe('eye-slash');
+      const icon = wrapper.findComponent(GlIcon);
+
+      expect(icon.exists()).toBe(true);
+      expect(icon.props('name')).toBe('eye-slash');
     });
 
     it('shows due date', () => {
-      expect(wrapper.findComponent(IssueDueDate).props()).toMatchObject({
-        startDate: '2020-07-03',
-        date: '2020-07-05',
-        closed: false,
-      });
+      const component = wrapper.findComponent(IssueDueDate);
+
+      expect(component.exists()).toBe(true);
+      expect(component.props('date')).toBe('2020-07-05');
+      expect(component.props('closed')).toBe(false);
     });
 
     it('shows milestone', () => {
-      expect(wrapper.findComponent(IssueMilestone).props('milestone')).toMatchObject({
+      const component = wrapper.findComponent(IssueMilestone);
+
+      expect(component.exists()).toBe(true);
+      expect(component.props('milestone')).toMatchObject({
         title: '15.2',
         startDate: '2020-07-01',
         dueDate: '2020-07-30',
       });
-    });
-
-    it('shows assignees', () => {
-      const workItemAssignees = workItem.widgets.find((w) => w.type === 'ASSIGNEES').assignees
-        .nodes;
-      const assignees = wrapper.findComponent(GlAvatarsInline);
-      expect(assignees.exists()).toBe(true);
-      expect(assignees.props()).toEqual(
-        expect.objectContaining({
-          avatars: expect.arrayContaining([
-            {
-              src: workItemAssignees[0].avatarUrl,
-              alt: workItemAssignees[0].name,
-            },
-          ]),
-          avatarSize: 16,
-          maxVisible: 2,
-        }),
-      );
-    });
-  });
-
-  describe('when request returns null', () => {
-    const emptyResponseHandler = jest.fn().mockResolvedValue({ data: { namespace: null } });
-
-    beforeEach(async () => {
-      mountComponent({ queryResponse: emptyResponseHandler });
-      findGlPopover().vm.$emit('show');
-      await waitForPromises();
-    });
-
-    it('shows cached title', () => {
-      expect(wrapper.find('[data-testid="popover-title"]').text()).toBe(cachedTitle);
-    });
-
-    it('does not show status badge', () => {
-      expect(wrapper.findComponent(StatusBadge).exists()).toBe(false);
     });
   });
 });

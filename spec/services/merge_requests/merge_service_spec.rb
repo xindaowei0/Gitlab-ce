@@ -484,7 +484,22 @@ RSpec.describe MergeRequests::MergeService, feature_category: :code_review_workf
 
             service.execute(merge_request)
 
-            expect(merge_request.reload.should_remove_source_branch?).to be_nil
+            expect(merge_request.reload.should_remove_source_branch?).to be nil
+          end
+
+          context 'when switch_deletion_branch_user is false' do
+            before do
+              stub_feature_flags(switch_deletion_branch_user: false)
+            end
+
+            # Not a real use case. When a merger merges a MR , merge param 'should_remove_source_branch' is defined
+            it 'removes the source branch using the author user' do
+              expect(::MergeRequests::DeleteSourceBranchWorker).to receive(:perform_async).with(merge_request.id, merge_request.source_branch_sha, merge_request.author.id)
+
+              service.execute(merge_request)
+
+              expect(merge_request.reload.should_remove_source_branch?).to be nil
+            end
           end
 
           context 'when the merger set the source branch not to be removed' do
@@ -692,10 +707,9 @@ RSpec.describe MergeRequests::MergeService, feature_category: :code_review_workf
           )
         end
 
-        context 'when fast-forward merge is not allowed and ff rebase_on_merge_automatic is off' do
+        context 'when fast-forward merge is not allowed' do
           before do
             allow_any_instance_of(Repository).to receive(:ancestor?).and_return(nil)
-            stub_feature_flags(rebase_on_merge_automatic: false)
           end
 
           %w[semi-linear ff].each do |merge_method|

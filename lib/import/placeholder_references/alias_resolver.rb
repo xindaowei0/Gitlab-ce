@@ -7,8 +7,6 @@ module Import
 
       MissingAlias = Class.new(StandardError)
 
-      DOCS_URL = 'https://docs.gitlab.com/development/user_contribution_mapping/#placeholder-reference-aliasing'
-
       NOTE_COLUMNS = { "author_id" => "author_id", "updated_by_id" => "updated_by_id",
                        "resolved_by_id" => "resolved_by_id" }.freeze
       NOTE_EXCLUSIONS = %w[updated_by_id resolved_by_id].freeze
@@ -16,8 +14,6 @@ module Import
       # A new version for a model should be defined when new entries must be
       # mapped in a different way to data that already exists in the database.
       # Context: https://gitlab.com/gitlab-org/gitlab/-/issues/478501
-      # Warning: Do not remove old aliases, even if a model has been renamed and no longer exists.
-      #          Unused placeholder references referencing old model names name may still exist.
       ALIASES = {
         "Approval" => {
           1 => {
@@ -34,22 +30,19 @@ module Import
         "Ci::Bridge" => {
           1 => {
             model: Ci::Bridge,
-            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" },
-            columns_ignored_on_deletion: %w[user_id erased_by_id]
+            columns: { "user_id" => "user_id" }
           }
         },
         "Ci::Build" => {
           1 => {
             model: Ci::Build,
-            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" },
-            columns_ignored_on_deletion: %w[user_id erased_by_id]
+            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" }
           }
         },
         "Ci::Pipeline" => {
           1 => {
             model: Ci::Pipeline,
-            columns: { "user_id" => "user_id" },
-            columns_ignored_on_deletion: %w[user_id]
+            columns: { "user_id" => "user_id" }
           }
         },
         "Ci::PipelineSchedule" => {
@@ -81,8 +74,7 @@ module Import
         "Event" => {
           1 => {
             model: Event,
-            columns: { "author_id" => "author_id" },
-            columns_ignored_on_deletion: %w[author_id]
+            columns: { "author_id" => "author_id" }
           }
         },
         "Epic" => {
@@ -96,8 +88,7 @@ module Import
         "GenericCommitStatus" => {
           1 => {
             model: GenericCommitStatus,
-            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" },
-            columns_ignored_on_deletion: %w[user_id erased_by_id]
+            columns: { "user_id" => "user_id" }
           }
         },
         "LegacyDiffNote" => {
@@ -111,8 +102,7 @@ module Import
           1 => {
             model: Issue,
             columns: { "author_id" => "author_id", "updated_by_id" => "updated_by_id",
-                       "closed_by_id" => "closed_by_id", "last_edited_by_id" => "last_edited_by_id" },
-            columns_ignored_on_deletion: %w[last_edited_by_id]
+                       "closed_by_id" => "closed_by_id", "last_edited_by_id" => "last_edited_by_id" }
           }
         },
         "IssueAssignee" => {
@@ -220,13 +210,6 @@ module Import
             columns: { "user_id" => "user_id" }
           }
         },
-        "Vulnerability" => {
-          1 => {
-            model: Vulnerability,
-            columns: { "author_id" => "author_id", "resolved_by_id" => "resolved_by_id",
-                       "dismissed_by_id" => "dismissed_by_id", "confirmed_by_id" => "confirmed_by_id" }
-          }
-        },
         "WorkItem" => {
           1 => {
             model: WorkItem,
@@ -278,7 +261,6 @@ module Import
         message = "ALIASES must be extended to include #{model}"
         message += ".#{column}" if column
         message += " for version #{version}" if version
-        message += ". See #{DOCS_URL} for more information"
         MissingAlias.new(message)
       end
 

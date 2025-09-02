@@ -15,16 +15,6 @@ RSpec.shared_examples 'wiki controller actions' do
     sign_in(user)
   end
 
-  shared_examples 'renders 404 with CTA to create page' do
-    it 'shows the 404 page with CTA button' do
-      expect(response).to have_gitlab_http_status(:not_found)
-      expect(response).to render_template('shared/wikis/404')
-      expect(response.body).to include('Create this page…')
-      create_page_link = "#{controller.wiki_page_path(wiki, id)}?view=create"
-      expect(response.body).to include(create_page_link)
-    end
-  end
-
   shared_examples 'recovers from git errors' do
     let(:method_name) { :page }
 
@@ -64,7 +54,7 @@ RSpec.shared_examples 'wiki controller actions' do
       expect(response.redirect_url).to match(%r{
         #{Regexp.quote(wiki.wiki_base_path)} # wiki base path
         /[-\h]{36}                           # page slug
-        \?random_title=true(&view=create)\Z                # random_title param
+        \?random_title=true\Z                # random_title param
       }x)
     end
 
@@ -214,6 +204,11 @@ RSpec.shared_examples 'wiki controller actions' do
       end
 
       context 'page view tracking' do
+        it_behaves_like 'tracking unique hll events' do
+          let(:target_event) { 'wiki_action' }
+          let(:expected_value) { instance_of(String) }
+        end
+
         it_behaves_like 'internal event tracking' do
           let(:event) { 'view_wiki_page' }
           let(:project) { container if container.is_a?(Project) }
@@ -242,9 +237,14 @@ RSpec.shared_examples 'wiki controller actions' do
       context 'when the user can create pages' do
         before do
           request
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to render_template('shared/wikis/edit')
         end
 
-        it_behaves_like 'renders 404 with CTA to create page'
+        it 'builds a new wiki page with the id as the title' do
+          expect(assigns(:page).title).to eq(id)
+        end
       end
 
       context 'when the user cannot create pages' do
@@ -358,10 +358,18 @@ RSpec.shared_examples 'wiki controller actions' do
 
         before do
           routing_params[:redirected_from] = redirected_from
-          request
         end
 
-        it_behaves_like 'renders 404 with CTA to create page'
+        it 'renders the edit page for redirect with a notice and a link to edit the original page' do
+          request
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to render_template('shared/wikis/edit')
+
+          expect(response.body).to include("The page at <code>PageA</code> tried to redirect to <code>PageB</code>, but it does not exist. You are now editing the page at <code>PageB</code>. <a href=\"#{controller.wiki_page_path(wiki, 'PageA')}?no_redirect=true\">Edit page at <code>PageA</code> instead.</a>")
+
+          expect(flash[:notice]).to be_nil
+        end
       end
     end
   end
@@ -379,8 +387,7 @@ RSpec.shared_examples 'wiki controller actions' do
             wiki: wiki,
             page_slug: wiki_page.slug,
             repository: wiki.repository,
-            requested_path: wiki_page.path,
-            issuable_reference_expansion_enabled: true
+            requested_path: wiki_page.path
           ),
           postprocess_context: anything)
         .and_call_original

@@ -1,6 +1,6 @@
 <script>
 import { GlForm, GlFormFields, GlButton, GlLink, GlAlert, GlSprintf } from '@gitlab/ui';
-import { formValidators } from '@gitlab/ui/src/utils';
+import { formValidators } from '@gitlab/ui/dist/utils';
 import { __, s__, sprintf } from '~/locale';
 import { slugify } from '~/lib/utils/text_utility';
 import VisibilityLevelRadioButtons from '~/visibility_level/components/visibility_level_radio_buttons.vue';
@@ -96,7 +96,7 @@ export default {
           ],
           inputAttrs: {
             width: { md: 'lg' },
-            placeholder: __('My group'),
+            placeholder: __('My awesome group'),
           },
           groupAttrs: {
             description: s__(
@@ -124,7 +124,9 @@ export default {
             ),
           ],
           groupAttrs: {
-            description: this.isPathLoading ? s__('Groups|Checking group URL availability…') : null,
+            description: this.isPathLoading
+              ? s__('Groups|Checking group URL availability...')
+              : null,
           },
         },
         ...(this.isEditing

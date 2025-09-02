@@ -31,10 +31,6 @@ module ValueStreamsDashboardHelpers
     "[data-testid='dashboard-list-item']"
   end
 
-  def dashboard_list_item_title
-    "[data-testid='dashboard-router-link']"
-  end
-
   def create_custom_yaml_config(user, pointer_project, yaml_fixture_path)
     repository_file_path = '.gitlab/analytics/dashboards/value_streams/value_streams.yaml'
 
@@ -144,9 +140,7 @@ module ValueStreamsDashboardHelpers
     create_mock_dora_metrics(environment)
     create_mock_flow_metrics(project)
     create_mock_merge_request_metrics(project)
-    create_mock_vulnerabilities_metrics('vulnerability_historical_statistic', { project: project })
-    create_mock_vulnerabilities_metrics('vulnerability_namespace_historical_statistic',
-      { namespace: project.namespace })
+    create_mock_vulnerabilities_metrics(project)
   end
 
   # On the 1st day of any month, the metrics table intentionally uses the previous month
@@ -162,7 +156,7 @@ module ValueStreamsDashboardHelpers
     [
       [n_months_ago(1), 5, 1, 5, 2],
       [n_months_ago(2), 10, 3, 3, 3],
-      [n_months_ago(3) - 2.days, 8, 5, 7, 1]
+      [n_months_ago(3), 8, 5, 7, 1]
     ].each do |date, deploys, lead_time_for_changes, time_to_restore_service, incidents_count|
       create(
         :dora_daily_metrics,
@@ -213,20 +207,20 @@ module ValueStreamsDashboardHelpers
     end
   end
 
-  def create_mock_vulnerabilities_metrics(table_name, record_identifier)
+  def create_mock_vulnerabilities_metrics(project)
     [
       [n_months_ago(1).end_of_month, 3, 2],
       [n_months_ago(2).end_of_month, 5, 4],
       [n_months_ago(3).end_of_month, 2, 3]
     ].each do |date, critical, high|
-      params = {
+      create(
+        :vulnerability_historical_statistic,
         date: date,
         high: high,
         critical: critical,
-        total: critical + high
-      }.merge(record_identifier)
-
-      create(table_name.to_sym, params)
+        total: critical + high,
+        project: project
+      )
     end
   end
 end

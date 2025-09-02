@@ -17,7 +17,7 @@ export const member = {
     integerValue: 50,
     stringValue: 'Owner',
     description:
-      'The Owner role is typically assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners.',
+      'The Owner role is normally assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners.',
   },
   source: {
     id: 178,
@@ -45,8 +45,6 @@ export const member = {
   },
   id: 238,
   createdAt: '2020-07-17T16:22:46.923Z',
-  requestAcceptedAt: '2020-07-27T16:22:46.923Z',
-  inviteAcceptedAt: null,
   expiresAt: null,
   usingLicense: false,
   groupSso: false,
@@ -55,7 +53,6 @@ export const member = {
   validRoles: {
     'Minimal Access': 5,
     Guest: 10,
-    Planner: 15,
     Reporter: 20,
     Developer: 30,
     Maintainer: 40,

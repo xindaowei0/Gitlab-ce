@@ -2,25 +2,26 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User email addresses API
 ---
 
-{{< details >}}
+# User email addresses API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+You can manage [user email addresses](../user/profile/index.md) by using the REST API.
 
-Use this API to interact with email addresses for user accounts. For more information, see [User account](../user/profile/_index.md).
+## List your email addresses
 
-## List all email addresses
-
-Lists all email addresses for your user account.
+Get a list of your email addresses.
 
 Prerequisites:
 
 - You must be authenticated.
+
+This endpoint does not return the primary email address, but [issue 25077](https://gitlab.com/gitlab-org/gitlab/-/issues/25077)
+proposes to change this behavior.
 
 ```plaintext
 GET /user/emails
@@ -43,20 +44,20 @@ Example response:
 ]
 ```
 
-## List all email addresses for a user
+## List email addresses for a user
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Lists all email addresses for a given user account.
+Get a list of a specified user's emails.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
+
+This endpoint does not return the primary email address, but [issue 25077](https://gitlab.com/gitlab-org/gitlab/-/issues/25077)
+proposes to change this behavior.
 
 ```plaintext
 GET /users/:id/emails
@@ -66,11 +67,11 @@ Supported attributes:
 
 | Attribute | Type    | Required | Description |
 |:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of user account |
+| `id`      | integer | yes      | ID of specified user |
 
-## Get details on an email address
+## Get a single email address
 
-Gets details on a given email address for your user account.
+Get a single email address.
 
 ```plaintext
 GET /user/emails/:email_id
@@ -80,7 +81,7 @@ Supported attributes:
 
 | Attribute  | Type    | Required | Description |
 |:-----------|:--------|:---------|:------------|
-| `email_id` | integer | yes      | ID of email address |
+| `email_id` | integer | yes      | Email ID    |
 
 Example response:
 
@@ -94,7 +95,7 @@ Example response:
 
 ## Add an email address
 
-Adds an email address for your user account.
+Creates a new email owned by the authenticated user.
 
 ```plaintext
 POST /user/emails
@@ -129,18 +130,15 @@ error occurs a `400 Bad Request` is returned with a message explaining the error
 
 ## Add an email address for a user
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Adds an email address for a given user account.
+Create a new email address owned by the specified user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/emails
@@ -150,19 +148,22 @@ Supported attributes:
 
 | Attribute           | Type    | Required | Description |
 |:--------------------|:--------|:---------|:------------|
-| `id`                | string  | yes      | ID of user account|
+| `id`                | string  | yes      | ID of specified user |
 | `email`             | string  | yes      | Email address |
-| `skip_confirmation` | boolean | no       | Skip confirmation and assume email is verified. Possible values: `true`, `false`. Default value: `false`. |
+| `skip_confirmation` | boolean | no       | Skip confirmation and assume email is verified - true or false (default) |
 
-## Delete an email address
+## Delete one of your email addresses
 
-Deletes an email address for your user account. You cannot delete a primary email address.
-
-Any future emails sent to the deleted email address are sent to the primary email address instead.
+Delete one of your email addresses, other than your primary email address.
 
 Prerequisites:
 
 - You must be authenticated.
+
+If the deleted email address is used for any user emails, those user emails are sent to the primary email address instead.
+
+Because of [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
+the deleted email address.
 
 ```plaintext
 DELETE /user/emails/:email_id
@@ -172,7 +173,7 @@ Supported attributes:
 
 | Attribute  | Type    | Required | Description |
 |:-----------|:--------|:---------|:------------|
-| `email_id` | integer | yes      | ID of email address |
+| `email_id` | integer | yes      | Email ID    |
 
 Returns:
 
@@ -181,18 +182,17 @@ Returns:
 
 ## Delete an email address for a user
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Deletes an email address for a given user account. You cannot delete a primary email address.
+Delete an email address for a user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
+
+Deletes an email address of a specified user. You cannot delete a primary email address.
 
 ```plaintext
 DELETE /users/:id/emails/:email_id
@@ -202,5 +202,5 @@ Supported attributes:
 
 | Attribute  | Type    | Required | Description |
 |:-----------|:--------|:---------|:------------|
-| `id`       | integer | yes      | ID of user account |
-| `email_id` | integer | yes      | ID of email address |
+| `id`       | integer | yes      | ID of specified user |
+| `email_id` | integer | yes      | Email ID    |

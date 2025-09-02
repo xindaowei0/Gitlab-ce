@@ -1,15 +1,11 @@
 #import "ee_else_ce/work_items/graphql/work_item_widgets.fragment.graphql"
-#import "ee_else_ce/work_items/graphql/work_item_permissions.fragment.graphql"
 #import "~/graphql_shared/fragments/author.fragment.graphql"
 
 fragment WorkItem on WorkItem {
   id
   iid
   archived
-  hidden
-  imported
   title
-  titleHtml
   state
   description
   confidential
@@ -18,18 +14,10 @@ fragment WorkItem on WorkItem {
   webUrl
   reference(full: true)
   createNoteEmail
-  movedToWorkItemUrl
-  duplicatedToWorkItemUrl
-  showPlanUpgradePromotion
-  project {
-    id
-  }
   namespace {
     id
     fullPath
     name
-    fullName
-    webUrl
   }
   author {
     ...Author
@@ -40,11 +28,13 @@ fragment WorkItem on WorkItem {
     iconName
   }
   userPermissions {
-    ...WorkItemPermissions
-  }
-  commentTemplatesPaths {
-    text
-    href
+    deleteWorkItem
+    updateWorkItem
+    adminParentLink
+    setWorkItemMetadata
+    createNote
+    adminWorkItemLink
+    markNoteAsInternal
   }
   widgets {
     ...WorkItemWidgets

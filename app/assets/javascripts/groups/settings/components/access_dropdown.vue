@@ -64,11 +64,6 @@ export default {
       type: Boolean,
       default: false,
     },
-    inherited: {
-      required: false,
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     return {
@@ -119,7 +114,7 @@ export default {
       return labelPieces.join(', ') || this.label;
     },
     toggleClass() {
-      return this.toggleLabel === this.label ? '!gl-text-subtle' : '';
+      return this.toggleLabel === this.label ? '!gl-text-gray-500' : '';
     },
     selection() {
       return [
@@ -175,9 +170,7 @@ export default {
             includeParentSharedGroups: true,
             search: this.query,
           }),
-          this.showUsers
-            ? getUsers(this.query, this.inherited)
-            : Promise.resolve({ data: this.users }),
+          this.showUsers ? getUsers(this.query) : Promise.resolve({ data: this.users }),
         ])
           .then(([groupsResponse, usersResponse]) => {
             this.consolidateData(groupsResponse.data, usersResponse.data);

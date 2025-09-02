@@ -2,15 +2,39 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_category: :team_planning do
-  include_context 'with work item request context'
+RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
+  include GraphqlHelpers
 
-  let(:current_user) { developer }
+  let_it_be(:group) { create(:group) }
+  let_it_be_with_reload(:project) { create(:project, :repository, :private, group: group) }
+  let_it_be(:developer) { create(:user, developer_of: group) }
+  let_it_be(:guest) { create(:user, guest_of: group) }
+  let_it_be(:work_item) do
+    create(
+      :work_item,
+      project: project,
+      description: '- [x] List item',
+      start_date: Date.today,
+      due_date: 1.week.from_now,
+      created_at: 1.week.ago,
+      last_edited_at: 1.day.ago,
+      last_edited_by: guest
+    )
+  end
 
   let_it_be(:child_item1) { create(:work_item, :task, project: project, id: 1200) }
   let_it_be(:child_item2) { create(:work_item, :task, confidential: true, project: project, id: 1400) }
   let_it_be(:child_link1) { create(:parent_link, work_item_parent: work_item, work_item: child_item1) }
   let_it_be(:child_link2) { create(:parent_link, work_item_parent: work_item, work_item: child_item2) }
+
+  let(:current_user) { developer }
+  let(:work_item_data) { graphql_data['workItem'] }
+  let(:work_item_fields) { all_graphql_fields_for('WorkItem', max_depth: 2) }
+  let(:global_id) { work_item.to_gid.to_s }
+
+  let(:query) do
+    graphql_query_for('workItem', { 'id' => global_id }, work_item_fields)
+  end
 
   context 'when project is archived' do
     before do
@@ -24,34 +48,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'iid' => work_item.iid.to_s,
         'archived' => true
       )
-    end
-  end
-
-  context 'when project group is archived' do
-    before do
-      group.update!(archived: true)
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns the correct value in the archived field' do
-      expect(work_item_data).to include(
-        'id' => work_item.to_gid.to_s,
-        'iid' => work_item.iid.to_s,
-        'archived' => true
-      )
-    end
-  end
-
-  context "for showPlanUpgradePromotion field" do
-    context "when the namespace is in a free plan" do
-      before do
-        post_graphql(query, current_user: current_user)
-      end
-
-      it "returns true" do
-        # For FOSS/ce version the api will always return true
-        expect(work_item_data).to include('showPlanUpgradePromotion' => true)
-      end
     end
   end
 
@@ -77,13 +73,11 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'state' => "OPEN",
         'title' => work_item.title,
         'confidential' => work_item.confidential,
-        'userDiscussionsCount' => 3,
         'workItemType' => hash_including('id' => work_item.work_item_type.to_gid.to_s),
         'reference' => work_item.to_reference,
         'createNoteEmail' => work_item_email,
         'archived' => false,
-        'hidden' => false,
-        'userPermissions' => hash_including(
+        'userPermissions' => {
           'readWorkItem' => true,
           'updateWorkItem' => true,
           'deleteWorkItem' => false,
@@ -92,12 +86,8 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           'setWorkItemMetadata' => true,
           'createNote' => true,
           'adminWorkItemLink' => true,
-          'markNoteAsInternal' => true,
-          'moveWorkItem' => true,
-          'cloneWorkItem' => true,
-          'reportSpam' => false,
-          'summarizeComments' => false
-        ),
+          'markNoteAsInternal' => true
+        },
         'project' => hash_including('id' => project.to_gid.to_s, 'fullPath' => project.full_path)
       )
     end
@@ -109,7 +99,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
 
       it 'returns work item type information' do
         expect(work_item_data['workItemType']).to match(
-          expected_work_item_type_response(work_item.resource_parent, current_user, work_item.work_item_type).first
+          expected_work_item_type_response(work_item.resource_parent, work_item.work_item_type).first
         )
       end
     end
@@ -236,52 +226,18 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           )
         end
 
-        context 'for N+1 queries checks' do
-          let_it_be(:work_item) { create(:work_item, project: project) }
-          let_it_be(:another_project) { create(:project, :repository) }
-          let_it_be(:another_label) { create(:label, project: another_project) }
-          let_it_be(:another_milestone) do
-            create(:milestone, project: another_project, start_date: start_date, due_date: due_date)
+        it 'avoids N+1 queries' do
+          post_graphql(query, current_user: current_user) # warm up
+
+          control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+            post_graphql(query, current_user: current_user)
           end
 
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets {
-                ... on WorkItemWidgetHierarchy {
-                  parent {
-                    id
-                  }
-                  children {
-                    nodes { #{widget_fields} }
-                  }
-                }
-              }
-            GRAPHQL
-          end
+          create_list(:parent_link, 3, work_item_parent: work_item)
 
-          before do
-            add_child_task(work_item, project, { milestone: milestone, labels: labels })
-            add_child_task(work_item, another_project, { milestone: another_milestone, labels: [another_label] })
-          end
-
-          it 'avoids N+1 queries' do
-            another_project.add_guest(current_user)
-            post_graphql(query, current_user: current_user) # warm up
-
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-              post_graphql(query, current_user: current_user)
-            end
-            expect_graphql_errors_to_be_empty
-
-            add_child_task(work_item, project, { milestone: milestone, labels: labels })
-            add_child_task(work_item, another_project, { milestone: another_milestone, labels: [another_label] })
-
-            expect do
-              post_graphql(query, current_user: current_user)
-            end.not_to exceed_all_query_limit(control)
-            expect_graphql_errors_to_be_empty
-          end
+          expect do
+            post_graphql(query, current_user: current_user)
+          end.not_to exceed_all_query_limit(control)
         end
 
         context 'when user is guest' do
@@ -476,6 +432,10 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
       end
 
       describe 'milestone widget' do
+        let_it_be(:milestone) { create(:milestone, project: project) }
+
+        let(:work_item) { create(:work_item, project: project, milestone: milestone) }
+
         let(:work_item_fields) do
           <<~GRAPHQL
             id
@@ -631,7 +591,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
               ... on WorkItemWidgetAwardEmoji {
                 upvotes
                 downvotes
-                newCustomEmojiPath
                 awardEmoji {
                   nodes {
                     name
@@ -650,7 +609,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                 'type' => 'AWARD_EMOJI',
                 'upvotes' => work_item.upvotes,
                 'downvotes' => work_item.downvotes,
-                'newCustomEmojiPath' => Gitlab::Routing.url_helpers.new_group_custom_emoji_path(group),
                 'awardEmoji' => {
                   'nodes' => match_array(
                     [emoji, upvote, downvote].map { |e| { 'name' => e.name } }
@@ -732,21 +690,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             expect(graphql_dig_at(work_item_data, :widgets, "linkedItems", "nodes", "linkId"))
               .to match_array([link1.to_gid.to_s, link2.to_gid.to_s])
           end
-
-          context 'with anonymous user on public project' do
-            let(:current_user) { nil }
-
-            before do
-              project.update!(visibility: ::Gitlab::VisibilityLevel::PUBLIC)
-            end
-
-            it 'returns only items that the user has access to' do
-              post_graphql(query, current_user: current_user)
-
-              expect(graphql_dig_at(work_item_data, :widgets, "linkedItems", "nodes", "linkId"))
-                .to match_array([link1.to_gid.to_s, link2.to_gid.to_s])
-            end
-          end
         end
 
         context 'when limiting the number of results' do
@@ -801,107 +744,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           end
         end
       end
-
-      describe 'linked resources widget' do
-        let_it_be(:linked_resources_type) { create(:work_item_type, :non_default, widgets: [:linked_resources]) }
-        let_it_be(:work_item) { create(:work_item, project: project, work_item_type: linked_resources_type) }
-        let_it_be(:resource1) do
-          create(:zoom_meeting, issue_id: work_item.id, project: project, url: 'https://zoom.us/j/123456789')
-        end
-
-        let(:work_item_fields) do
-          <<~GRAPHQL
-            id
-            widgets {
-              type
-              ... on WorkItemWidgetLinkedResources {
-                linkedResources {
-                  nodes {
-                    url
-                  }
-                }
-              }
-            }
-          GRAPHQL
-        end
-
-        it 'returns widget information' do
-          expect(work_item_data).to include(
-            'id' => work_item.to_gid.to_s,
-            'widgets' => include(
-              hash_including(
-                'type' => 'LINKED_RESOURCES',
-                'linkedResources' => {
-                  'nodes' => containing_exactly(
-                    hash_including(
-                      'url' => resource1.url
-                    )
-                  )
-                }
-              )
-            )
-          )
-        end
-      end
-
-      context 'when filtering' do
-        context 'when selecting widgets' do
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets(onlyTypes: [DESCRIPTION]) {
-                type
-              }
-            GRAPHQL
-          end
-
-          it 'only returns selected widgets' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_gid.to_s,
-              'widgets' => [{
-                'type' => 'DESCRIPTION'
-              }]
-            )
-          end
-        end
-
-        context 'when excluding widgets' do
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets(exceptTypes: [DESCRIPTION]) {
-                type
-              }
-            GRAPHQL
-          end
-
-          it 'does not return excluded widgets' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_gid.to_s,
-              'widgets' => [
-                { "type" => "ASSIGNEES" },
-                { "type" => "AWARD_EMOJI" },
-                { "type" => "CRM_CONTACTS" },
-                { "type" => "CURRENT_USER_TODOS" },
-                { "type" => "DESIGNS" },
-                { "type" => "DEVELOPMENT" },
-                { "type" => "EMAIL_PARTICIPANTS" },
-                { "type" => "ERROR_TRACKING" },
-                { "type" => "HIERARCHY" },
-                { "type" => "LABELS" },
-                { "type" => "LINKED_ITEMS" },
-                { "type" => "MILESTONE" },
-                { "type" => "NOTES" },
-                { "type" => "NOTIFICATIONS" },
-                { "type" => "PARTICIPANTS" },
-                { "type" => "START_AND_DUE_DATE" },
-                { "type" => "TIME_TRACKING" },
-                { "type" => "LINKED_RESOURCES" }
-              ]
-            )
-          end
-        end
-      end
     end
 
     describe 'notes widget' do
@@ -912,20 +754,12 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             widgets {
               type
               ... on WorkItemWidgetNotes {
-                discussions(filter: ALL_NOTES, first: 10) {
+                discussions(filter: ONLY_COMMENTS, first: 10) {
                   nodes {
                     id
-                    resolvable
-                    resolvedBy {
-                      username
-                    }
-                    userPermissions {
-                      resolveNote
-                    }
                     notes {
                       nodes {
                         id
-                        system
                         body
                         maxAccessLevelOfAuthor
                         authorIsContributor
@@ -937,17 +771,8 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                             }
                           }
                         }
-                        discussion {
-                          id
-                        }
                       }
                     }
-                  }
-                }
-                notes(last: 1) {
-                  nodes {
-                    id
-                    body
                   }
                 }
               }
@@ -959,52 +784,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
 
         before_all do
           create(:award_emoji, awardable: note, name: 'rocket', user: developer)
-        end
-
-        context 'when fetching resolvable notes data' do
-          context 'with system notes' do
-            let_it_be(:comment1) { create(:discussion_note_on_issue, project: work_item.project, noteable: work_item) }
-            let_it_be(:comment2) { create(:note, discussion_id: comment1.discussion_id) }
-            let_it_be(:sys_note1) { create(:system_note, project: work_item.project, noteable: work_item) }
-            let_it_be(:sys_note2) { create(:resource_state_event, user: developer, issue: work_item, state: :closed) }
-
-            it 'returns resolve note permission' do
-              all_widgets = graphql_dig_at(work_item_data, :widgets)
-              notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-              discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
-
-              expect(discussions).to include(
-                hash_including(
-                  'id' => note.discussion.to_global_id.to_s,
-                  'resolvable' => false,
-                  'userPermissions' => {
-                    'resolveNote' => false
-                  }
-                ),
-                hash_including(
-                  'id' => comment1.discussion.to_global_id.to_s,
-                  'resolvable' => true,
-                  'userPermissions' => {
-                    'resolveNote' => true
-                  }
-                ),
-                hash_including(
-                  'id' => sys_note1.discussion.to_global_id.to_s,
-                  'resolvable' => false,
-                  'userPermissions' => {
-                    'resolveNote' => false
-                  }
-                ),
-                hash_including(
-                  'id' => sys_note2.work_item_synthetic_system_note.discussion.to_global_id.to_s,
-                  'resolvable' => false,
-                  'userPermissions' => {
-                    'resolveNote' => false
-                  }
-                )
-              )
-            end
-          end
         end
 
         it 'returns award emoji data' do
@@ -1033,23 +812,8 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
           notes = graphql_dig_at(notes_widget['discussions'], :nodes).flat_map { |d| d['notes']['nodes'] }
 
-          expect(notes).to include(
+          expect(notes).to contain_exactly(
             hash_including('maxAccessLevelOfAuthor' => 'Developer', 'authorIsContributor' => false)
-          )
-        end
-
-        it 'can return the latest note' do
-          latest_note = create(:note, project: work_item.project, noteable: work_item, note: 'Last note')
-
-          post_graphql(query, current_user: developer)
-
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          note = graphql_dig_at(notes_widget['notes'], :nodes).last
-
-          expect(note).to include(
-            'id' => latest_note.to_gid.to_s,
-            'body' => latest_note.note
           )
         end
 
@@ -1063,56 +827,15 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
 
           expect_graphql_errors_to_be_empty
 
-          another_note = create(:discussion_note, project: work_item.project, noteable: work_item)
-          create(:note, project: work_item.project, noteable: work_item, in_reply_to: another_note)
-
+          another_note = create(:note, project: work_item.project, noteable: work_item)
           create(:award_emoji, awardable: another_note, name: 'star', user: guest)
           another_user = create(:user, developer_of: note.resource_parent)
           note_with_different_user = create(:note, project: note.project, noteable: work_item, author: another_user)
           create(:award_emoji, awardable: note_with_different_user, name: 'star', user: developer)
 
-          expect { post_graphql(query, current_user: developer) }.not_to exceed_query_limit(control)
+          # TODO: Fix existing N+1 queries in https://gitlab.com/gitlab-org/gitlab/-/issues/414747
+          expect { post_graphql(query, current_user: developer) }.not_to exceed_query_limit(control).with_threshold(4)
           expect_graphql_errors_to_be_empty
-        end
-      end
-
-      context 'when fetching latest discussions first' do
-        let_it_be(:notes) do
-          create_list(:note, 3, project: work_item.project, noteable: work_item)
-        end
-
-        let(:work_item_fields) do
-          <<~GRAPHQL
-            id
-            widgets(onlyTypes: [NOTES]) {
-              type
-              ... on WorkItemWidgetNotes {
-                discussions(filter: ALL_NOTES, first: 3, sort: CREATED_DESC) {
-                  nodes {
-                    id
-                  }
-                }
-              }
-            }
-          GRAPHQL
-        end
-
-        it 'returns latest discussions' do
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
-
-          expect(discussions).to include(
-            hash_including(
-              'id' => notes[2].discussion.to_global_id.to_s
-            ),
-            hash_including(
-              'id' => notes[1].discussion.to_global_id.to_s
-            ),
-            hash_including(
-              'id' => notes[0].discussion.to_global_id.to_s
-            )
-          )
         end
       end
     end
@@ -1165,15 +888,15 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           let(:object_params) { { id: global_id_of(object) } }
           let(:result_fields) { {} }
 
+          let(:expected_fields) do
+            result_fields.merge({ 'filename' => design.filename, 'project' => id_hash(project) })
+          end
+
           it 'retrieves the object' do
             post_query
             data = design_collection_data[GraphqlHelpers.fieldnamerize(object_field_name)]
 
-            expect(data).to match(
-              a_hash_including(
-                result_fields.merge({ 'filename' => design.filename, 'project' => id_hash(project) })
-              )
-            )
+            expect(data).to match(a_hash_including(expected_fields))
           end
 
           context 'when the user is unauthorized' do
@@ -1379,9 +1102,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
     end
 
     describe 'development widget' do
-      let_it_be_with_reload(:merge_request1) { create(:merge_request, source_project: project) }
-      let_it_be_with_reload(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feat2') }
-
       context 'when fetching related merge requests' do
         let(:work_item_fields) do
           <<~GRAPHQL
@@ -1393,7 +1113,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                   nodes {
                     id
                     iid
-                    author { id username }
                   }
                 }
               }
@@ -1401,60 +1120,34 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           GRAPHQL
         end
 
-        before_all do
-          update_params = { description: "References #{work_item.to_reference}" }
-
-          [merge_request1, merge_request2].each do |merge_request|
-            ::MergeRequests::UpdateService
-              .new(project: merge_request.project, current_user: developer, params: update_params)
-              .execute(merge_request)
-          end
+        before do
+          post_graphql(query, current_user: current_user)
         end
 
         context 'when user is developer' do
           let(:current_user) { developer }
 
+          # Adding as empty list first to make the field available in next release
+          # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/503834
           it 'returns related merge requests in the response' do
-            post_graphql(query, current_user: current_user)
-
             expect(work_item_data).to include(
               'id' => work_item.to_global_id.to_s,
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
                   'relatedMergeRequests' => {
-                    'nodes' => [
-                      hash_including('id' => merge_request2.to_gid.to_s, 'iid' => merge_request2.iid.to_s),
-                      hash_including('id' => merge_request1.to_gid.to_s, 'iid' => merge_request1.iid.to_s)
-                    ]
+                    'nodes' => []
                   }
                 )
               )
             )
           end
-
-          it 'prevents N+1 queries' do
-            post_graphql(query, current_user: current_user) # warm up
-
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-              post_graphql(query, current_user: current_user)
-            end
-
-            merge_request3 = create(:merge_request, source_project: project, target_branch: 'feat3')
-            ::MergeRequests::UpdateService.new(
-              project: merge_request3.project,
-              current_user: developer,
-              params: { description: "References #{work_item.to_reference}" }
-            ).execute(merge_request3)
-
-            expect do
-              post_graphql(query, current_user: current_user)
-            end.not_to exceed_all_query_limit(control)
-          end
         end
       end
 
       context 'when fetching closing merge requests' do
+        let_it_be(:merge_request1) { create(:merge_request, source_project: project) }
+        let_it_be(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feature2') }
         let_it_be(:private_project) { create(:project, :repository, :private) }
         let_it_be(:private_merge_request) { create(:merge_request, source_project: private_project) }
         let(:work_item_fields) do
@@ -1465,7 +1158,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
               ... on WorkItemWidgetDevelopment {
                 willAutoCloseByMergeRequest
                 closingMergeRequests {
-                  count
                   nodes {
                     id
                     fromMrDescription
@@ -1510,7 +1202,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                   'type' => 'DEVELOPMENT',
                   'willAutoCloseByMergeRequest' => true,
                   'closingMergeRequests' => {
-                    'count' => 2,
                     'nodes' => containing_exactly(
                       hash_including(
                         'id' => mr_closing_issue1.to_gid.to_s,
@@ -1687,64 +1378,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
       end
     end
 
-    describe 'contacts widget' do
-      let(:work_item_fields) do
-        <<~GRAPHQL
-          id
-          widgets {
-            type
-            ... on WorkItemWidgetCrmContacts {
-              contactsAvailable
-              contacts {
-                nodes {
-                  firstName
-                }
-              }
-            }
-          }
-        GRAPHQL
-      end
-
-      context 'when no contacts are available' do
-        it 'returns expected data' do
-          expect(work_item_data).to include(
-            'widgets' => array_including(
-              hash_including(
-                'type' => 'CRM_CONTACTS',
-                'contactsAvailable' => false,
-                'contacts' => {
-                  'nodes' => be_empty
-                }
-              )
-            )
-          )
-        end
-      end
-
-      context 'when contacts are available' do
-        let_it_be(:contact) { create(:contact, group: work_item.project.group) }
-        let_it_be(:issue_contact) { create(:issue_customer_relations_contact, issue: work_item, contact: contact) }
-
-        it 'returns expected data' do
-          expect(work_item_data).to include(
-            'widgets' => array_including(
-              hash_including(
-                'type' => 'CRM_CONTACTS',
-                'contactsAvailable' => true,
-                'contacts' => {
-                  'nodes' => containing_exactly(
-                    hash_including(
-                      'firstName' => contact.first_name
-                    )
-                  )
-                }
-              )
-            )
-          )
-        end
-      end
-    end
-
     context 'when an Issue Global ID is provided' do
       let(:global_id) { Issue.find(work_item.id).to_gid.to_s }
 
@@ -1782,25 +1415,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'userPermissions' =>
           hash_including(
             'setWorkItemMetadata' => false
-          )
-      )
-    end
-  end
-
-  context 'when the user can submit a work item as spam' do
-    let(:current_user) { create(:user, :admin) }
-
-    before do
-      stub_application_setting(akismet_enabled: true)
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns correct user permission' do
-      expect(work_item_data).to include(
-        'id' => work_item.to_gid.to_s,
-        'userPermissions' =>
-          hash_including(
-            'reportSpam' => true
           )
       )
     end

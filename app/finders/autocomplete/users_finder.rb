@@ -62,7 +62,7 @@ module Autocomplete
       # reorder_by_name will break the ORDER BY applied in optionally_search().
       find_users
         .where(state: states)
-        .with_duo_code_review_bot
+        .non_internal
         .reorder_by_name
         .optionally_search(search, use_minimum_char_limit: use_minimum_char_limit)
         .limit_to_todo_authors(
@@ -91,7 +91,7 @@ module Autocomplete
       if project
         project_users
       elsif group
-        ::Autocomplete::GroupUsersFinder.new(group: group, current_user: current_user).execute # rubocop: disable CodeReuse/Finder
+        ::Autocomplete::GroupUsersFinder.new(group: group).execute # rubocop: disable CodeReuse/Finder
       elsif current_user
         User.all
       else

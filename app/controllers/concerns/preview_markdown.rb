@@ -8,12 +8,10 @@ module PreviewMarkdown
       container: resource_parent,
       current_user: current_user,
       params: markdown_service_params
-    ).execute do |text|
-      view_context.markdown(text, markdown_context_params)
-    end
+    ).execute
 
     render json: {
-      body: result[:rendered_html],
+      body: view_context.markdown(result[:text], markdown_context_params),
       references: {
         users: result[:users],
         suggestions: SuggestionSerializer.new.represent_diff(result[:suggestions]),
@@ -42,16 +40,6 @@ module PreviewMarkdown
     }
   end
 
-  def wikis_filter_params
-    {
-      pipeline: :wiki,
-      wiki: wiki,
-      page_slug: params[:id],
-      repository: wiki.repository,
-      issuable_reference_expansion_enabled: true
-    }
-  end
-
   def markdown_service_params
     params
   end
@@ -61,7 +49,7 @@ module PreviewMarkdown
     when 'wikis'
       wiki_page = wiki.find_page(params[:id])
 
-      wikis_filter_params
+      { pipeline: :wiki, wiki: wiki, page_slug: params[:id], repository: wiki.repository }
     when 'snippets'        then { skip_project_check: true }
     when 'groups'          then { group: group, issuable_reference_expansion_enabled: true }
     when 'projects'        then projects_filter_params

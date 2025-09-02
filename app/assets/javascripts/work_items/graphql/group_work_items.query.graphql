@@ -14,7 +14,6 @@ query groupWorkItems(
     workItems(
       search: $searchTerm
       types: $types
-      state: opened
       in: $in
       includeAncestors: $includeAncestors
       includeDescendants: $includeDescendants
@@ -24,28 +23,6 @@ query groupWorkItems(
         iid
         title
         confidential
-        webUrl
-        namespace {
-          id
-          fullPath
-        }
-        workItemType {
-          id
-          name
-          iconName
-        }
-        widgets {
-          type
-          ... on WorkItemWidgetMilestone {
-            milestone {
-              id
-              dueDate
-              startDate
-              title
-              webPath
-            }
-          }
-        }
       }
     }
     workItemsByIid: workItems(
@@ -59,16 +36,6 @@ query groupWorkItems(
         iid
         title
         confidential
-        webUrl
-        namespace {
-          id
-          fullPath
-        }
-        workItemType {
-          id
-          name
-          iconName
-        }
       }
     }
   }

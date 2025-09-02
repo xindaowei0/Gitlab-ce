@@ -7,16 +7,14 @@ exports[`NewCluster renders the cluster component correctly 1`] = `
   <h4>
     Enter your Kubernetes cluster certificate details
   </h4>
-  <p
-    data-testid="description"
-  >
+  <p>
     Enter details about your cluster.
-    <a
+    <b-link-stub
       class="gl-link"
       href="/help/user/project/clusters/add_existing_cluster"
     >
       How do I use a certificate to connect to my cluster?
-    </a>
+    </b-link-stub>
   </p>
 </div>
 `;

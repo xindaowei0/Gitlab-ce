@@ -4,12 +4,11 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::ResyncHasVulnerabilities, feature_category: :vulnerability_management do
   let(:project_settings) { table(:project_settings) }
-  let(:findings) { table(:vulnerability_occurrences, database: :sec) }
-  let(:vulnerabilities) { table(:vulnerabilities, database: :sec) }
-  let(:identifiers) { table(:vulnerability_identifiers, database: :sec) }
-  let(:scanners) { table(:vulnerability_scanners, database: :sec) }
+  let(:findings) { table(:vulnerability_occurrences) }
+  let(:vulnerabilities) { table(:vulnerabilities) }
+  let(:identifiers) { table(:vulnerability_identifiers) }
+  let(:scanners) { table(:vulnerability_scanners) }
   let!(:user) { table(:users).create!(email: 'author@example.com', username: 'author', projects_limit: 10) }
-  let(:organizations) { table(:organizations) }
   let(:namespaces) { table(:namespaces) }
   let(:projects) { table(:projects) }
 
@@ -74,15 +73,13 @@ RSpec.describe Gitlab::BackgroundMigration::ResyncHasVulnerabilities, feature_ca
     actually_has_vulnerabilities:,
     present_on_default_branch: true
   )
-    organization = organizations.create!(name: "#{name}-organization", path: "#{name}-organization")
-    group_namespace = namespaces.create!(name: name, path: name, organization_id: organization.id)
-    project_namespace = namespaces.create!(name: name, path: name, organization_id: organization.id)
+    group_namespace = namespaces.create!(name: name, path: name)
+    project_namespace = namespaces.create!(name: name, path: name)
     project = projects.create!(
       name: name,
       path: name,
       namespace_id: group_namespace.id,
-      project_namespace_id: project_namespace.id,
-      organization_id: organization.id
+      project_namespace_id: project_namespace.id
     )
     create_vulnerability(project, present_on_default_branch) if actually_has_vulnerabilities
     project_settings.create!(project_id: project.id, has_vulnerabilities: has_vulnerabilities_setting)
@@ -108,6 +105,7 @@ RSpec.describe Gitlab::BackgroundMigration::ResyncHasVulnerabilities, feature_ca
     finding = findings.create!(
       scanner_id: scanner.id,
       primary_identifier_id: primary_identifier.id,
+      project_fingerprint: SecureRandom.hex(20),
       location_fingerprint: SecureRandom.hex(20),
       uuid: SecureRandom.uuid,
       name: 'name',

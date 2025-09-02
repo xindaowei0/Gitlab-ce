@@ -27,7 +27,6 @@ module QA
           element 'user-avatar-content', required: !Runtime::Env.phone_layout?
           element 'sign-out-link'
           element 'edit-profile-link'
-          element 'preferences-item'
         end
 
         view 'app/assets/javascripts/super_sidebar/components/user_menu_profile_item.vue' do
@@ -36,9 +35,6 @@ module QA
 
         view 'app/assets/javascripts/super_sidebar/components/user_bar.vue' do
           element 'stop-impersonation-btn'
-        end
-
-        view 'app/assets/javascripts/super_sidebar/components/user_counts.vue' do
           element 'issues-shortcut-button', required: !Runtime::Env.phone_layout?
           element 'merge-requests-shortcut-button', required: !Runtime::Env.phone_layout?
           element 'todos-shortcut-button', required: !Runtime::Env.phone_layout?
@@ -145,12 +141,6 @@ module QA
           end
         end
 
-        def click_user_preferences_link
-          within_user_menu do
-            click_element('preferences-item')
-          end
-        end
-
         def has_personal_area?(wait: Capybara.default_max_wait_time)
           has_element?('user-avatar-content', wait: wait)
         end
@@ -159,11 +149,8 @@ module QA
           has_no_element?('user-avatar-content', wait: wait)
         end
 
-        def stop_impersonation
+        def click_stop_impersonation_link
           click_element('stop-impersonation-btn')
-          wait_until(max_duration: 10, reload: false) do
-            has_no_element?('stop-impersonation-btn')
-          end
         end
 
         # To verify whether the user has been directed to a canary web node

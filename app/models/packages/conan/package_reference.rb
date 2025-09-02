@@ -4,9 +4,8 @@ module Packages
   module Conan
     class PackageReference < ApplicationRecord
       include ShaAttribute
-      include PackageFileable
 
-      REFERENCE_LENGTH_MAX = 40
+      REFERENCE_LENGTH_MAX = 20
       MAX_INFO_SIZE = 20_000
 
       sha_attribute :reference
@@ -18,20 +17,13 @@ module Packages
       belongs_to :project
 
       has_many :package_revisions, inverse_of: :package_reference, class_name: 'Packages::Conan::PackageRevision'
+      has_many :file_metadata, inverse_of: :package_reference, class_name: 'Packages::Conan::FileMetadatum'
 
       validates :package, :project, presence: true
-      validates :reference, presence: true, format: { with: Gitlab::Regex.conan_package_reference_regex },
-        bytesize: { maximum: -> { REFERENCE_LENGTH_MAX } }
-      validates :reference, uniqueness: { scope: %i[package_id recipe_revision_id] }, on: %i[create update]
-
+      validates :reference, presence: true, bytesize: { maximum: -> { REFERENCE_LENGTH_MAX } },
+        uniqueness: { scope: [:package_id, :recipe_revision_id] }
       validates :info, json_schema: { filename: 'conan_package_info', detail_errors: true }
       validate :ensure_info_size
-
-      scope :pluck_reference_and_info, -> { limit(MAX_PLUCK).pluck(:reference, :info) }
-
-      def self.for_package_id_and_reference(package_id, reference)
-        where(package_id: package_id, reference: reference)
-      end
 
       private
 

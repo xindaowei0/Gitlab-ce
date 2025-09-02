@@ -50,11 +50,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    isSidebarOpen: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
@@ -306,7 +301,7 @@ export default {
   <div
     ref="presentationViewport"
     data-testid="presentation-viewport"
-    class="gl-relative gl-h-full gl-w-full !gl-overflow-auto gl-p-5"
+    class="overflow-auto gl-relative gl-h-full gl-w-full gl-p-5"
     :style="presentationStyle"
     @mousedown="onPresentationMousedown"
     @mousemove="onPresentationMousemove"
@@ -333,7 +328,7 @@ export default {
         :notes="discussionStartingNotes"
         :current-comment-form="currentCommentForm"
         :disable-commenting="!isLoggedIn || isDraggingDesign || disableCommenting"
-        :disable-notes="!isSidebarOpen"
+        :disable-notes="false"
         :resolved-discussions-expanded="resolvedDiscussionsExpanded"
         @openCommentForm="openCommentForm"
         @closeCommentForm="closeCommentForm"

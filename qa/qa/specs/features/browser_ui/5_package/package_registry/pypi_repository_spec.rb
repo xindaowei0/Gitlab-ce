@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, feature_category: :package_registry do
+  RSpec.describe 'Package', :object_storage, product_group: :package_registry do
     describe 'PyPI Repository', :external_api_calls do
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
 
-      let(:personal_access_token) { Runtime::User::Store.default_api_client.personal_access_token }
+      let(:personal_access_token) { Runtime::UserStore.default_api_client.personal_access_token }
       let(:project) { create(:project, :private, name: 'pypi-package-project') }
       let(:package) { build(:package, name: "mypypipackage-#{SecureRandom.hex(8)}", project: project) }
 
@@ -53,7 +53,7 @@ module QA
       end
 
       context 'when at the project level' do
-        it 'publishes and installs a pypi package',
+        it 'publishes and installs a pypi package', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348015' do
           project.visit_job('run')
           Page::Project::Job::Show.perform do |job|

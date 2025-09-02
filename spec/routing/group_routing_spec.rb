@@ -8,13 +8,6 @@ RSpec.shared_examples 'groups routing' do
 
   it "to #show" do
     expect(get("/groups/#{group_path}")).to route_to('groups#show', id: group_path)
-    expect(get("/groups/#{group_path}/-/shared")).to route_to('groups#show', id: group_path)
-    expect(get("/groups/#{group_path}/-/shared_groups")).to route_to('groups#show', id: group_path)
-    expect(get("/groups/#{group_path}/-/inactive")).to route_to('groups#show', id: group_path)
-  end
-
-  it "to #destroy" do
-    expect(delete("/groups/#{group_path}")).to route_to('groups#destroy', id: group_path)
   end
 
   it "also supports nested groups" do
@@ -78,7 +71,7 @@ RSpec.shared_examples 'groups routing' do
   end
 
   it 'routes to the usage quotas controller' do
-    expect(get("groups/#{group_path}/-/usage_quotas")).to route_to("groups/usage_quotas#root", group_id: group_path)
+    expect(get("groups/#{group_path}/-/usage_quotas")).to route_to("groups/usage_quotas#index", group_id: group_path)
   end
 end
 
@@ -86,18 +79,6 @@ RSpec.describe "Groups", "routing", feature_category: :groups_and_projects do
   context 'complex group path with dot' do
     include_examples 'groups routing' do
       let(:group_path) { 'complex.group-namegit' }
-    end
-  end
-
-  context 'with path ending with .html' do
-    include_examples 'groups routing' do
-      let(:group_path) { 'group.html' }
-    end
-  end
-
-  context 'with path ending with .json' do
-    include_examples 'groups routing' do
-      let(:group_path) { 'group.json' }
     end
   end
 

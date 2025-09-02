@@ -6,29 +6,26 @@ RSpec.describe UserDetail, feature_category: :system_access do
   it { is_expected.to belong_to(:user) }
   it { is_expected.to belong_to(:bot_namespace).inverse_of(:bot_user_details) }
 
+  specify do
+    values = [:basics, :move_repository, :code_storage, :exploring, :ci, :other, :joining_team]
+    is_expected.to define_enum_for(:registration_objective).with_values(values).with_suffix
+  end
+
   describe 'validations' do
     context 'for onboarding_status json schema' do
       let(:step_url) { '_some_string_' }
       let(:email_opt_in) { true }
       let(:registration_type) { 'free' }
-      let(:registration_objective) { 0 }
-      let(:setup_for_company) { true }
       let(:glm_source) { 'glm_source' }
       let(:glm_content) { 'glm_content' }
-      let(:joining_project) { true }
-      let(:role) { 0 }
       let(:onboarding_status) do
         {
           step_url: step_url,
           email_opt_in: email_opt_in,
           initial_registration_type: registration_type,
           registration_type: registration_type,
-          registration_objective: registration_objective,
           glm_source: glm_source,
-          glm_content: glm_content,
-          joining_project: joining_project,
-          setup_for_company: setup_for_company,
-          role: role
+          glm_content: glm_content
         }
       end
 
@@ -98,34 +95,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         end
       end
 
-      context 'for registration_objective' do
-        let(:onboarding_status) do
-          {
-            registration_objective: registration_objective
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'registration_objective' is invalid" do
-          let(:registration_objective) { [] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'registration_objective' is invalid integer" do
-          let(:registration_objective) { 10 }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'registration_objective' is invalid string" do
-          let(:registration_objective) { 'long-string-not-listed' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
       context 'for glm_content' do
         let(:onboarding_status) do
           {
@@ -153,83 +122,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
         context "when 'glm_source' is invalid" do
           let(:glm_source) { [] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for joining_project' do
-        let(:onboarding_status) do
-          {
-            joining_project: joining_project
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'joining_project' is invalid" do
-          let(:joining_project) { 'true' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for setup_for_company' do
-        let(:onboarding_status) do
-          {
-            setup_for_company: setup_for_company
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'setup_for_company' is invalid" do
-          let(:setup_for_company) { 'true' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for role' do
-        let(:onboarding_status) do
-          {
-            role: role
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'role' is invalid" do
-          let(:role) { 10 }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for experiments' do
-        let(:experiments) { %w[experiment_1 experiment_2] }
-        let(:onboarding_status) do
-          {
-            experiments: experiments
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'experiments' is valid with empty array" do
-          let(:experiments) { [] }
-
-          it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'experiments' is invalid - not an array" do
-          let(:experiments) { 'not_an_array' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'experiments' contains non-string values" do
-          let(:experiments) { ['valid_string', 123, true] }
 
           it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
         end
@@ -323,11 +215,15 @@ RSpec.describe UserDetail, feature_category: :system_access do
       it { is_expected.to validate_length_of(:twitter).is_at_most(500) }
     end
 
+    describe '#skype' do
+      it { is_expected.to validate_length_of(:skype).is_at_most(500) }
+    end
+
     describe '#discord' do
       it { is_expected.to validate_length_of(:discord).is_at_most(500) }
 
       context 'when discord is set' do
-        let_it_be(:user_detail) { create(:user).user_detail }
+        let_it_be(:user_detail) { create(:user_detail) }
 
         it 'accepts a valid discord user id' do
           user_detail.discord = '1234567890123456789'
@@ -392,7 +288,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
       it { is_expected.to validate_length_of(:mastodon).is_at_most(500) }
 
       context 'when mastodon is set' do
-        let_it_be(:user_detail) { create(:user).user_detail }
+        let_it_be(:user_detail) { create(:user_detail) }
 
         it 'accepts a valid mastodon username' do
           user_detail.mastodon = '@robin@example.com'
@@ -410,62 +306,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
-    describe '#orcid' do
-      context 'when orcid is set' do
-        let_it_be(:user_detail) { create(:user).user_detail }
-
-        it 'accepts a valid orcid username' do
-          user_detail.orcid = '1234-1234-1234-1234'
-
-          expect(user_detail).to be_valid
-        end
-
-        it 'accepts a valid orcid username' do
-          user_detail.orcid = '1234-1234-1234-123X'
-
-          expect(user_detail).to be_valid
-        end
-
-        context 'when orcid is wrong' do
-          shared_examples 'throws an error' do
-            before do
-              user_detail.orcid = orcid
-            end
-
-            it 'throws an error' do
-              expect(user_detail).not_to be_valid
-              expect(user_detail.errors.full_messages)
-                .to match_array([_('Orcid must contain only a valid ORCID.')])
-            end
-          end
-
-          context 'when the format is too long' do
-            let(:orcid) { '1234-1234-1234-1234-1234' }
-
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when the format is too short' do
-            let(:orcid) { '1234-1234' }
-
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when the format is letters' do
-            let(:orcid) { 'abcd-abcd-abcd-abcd' }
-
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when the format end with another letter than X' do
-            let(:orcid) { '1234-1234-1234-123Y' }
-
-            it_behaves_like 'throws an error'
-          end
-        end
-      end
-    end
-
     describe '#location' do
       it { is_expected.to validate_length_of(:location).is_at_most(500) }
     end
@@ -478,7 +318,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
       it { is_expected.to validate_length_of(:website_url).is_at_most(500) }
 
       it 'only validates the website_url if it is changed' do
-        user_detail = create(:user).user_detail
+        user_detail = create(:user_detail)
         # `update_attribute` required to bypass current validations
         # Validations on `User#website_url` were added after
         # there was already data in the database and `UserDetail#website_url` is
@@ -494,28 +334,23 @@ RSpec.describe UserDetail, feature_category: :system_access do
         expect(user_detail.errors.full_messages).to match_array(["Website url is not a valid URL"])
       end
     end
-
-    it { is_expected.to validate_length_of(:email_otp).is_equal_to(64).allow_nil }
-
-    it { is_expected.to validate_length_of(:email_otp_last_sent_to).is_at_most(511) }
   end
 
   describe '#save' do
     let(:user_detail) do
-      attributes = {
+      create(
+        :user_detail,
         bio: 'bio',
         discord: '1234567890123456789',
         linkedin: 'linkedin',
         location: 'location',
         bluesky: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
-        orcid: '1234-1234-1234-1234',
         mastodon: '@robin@example.com',
-        user_detail_organization: 'organization',
+        organization: 'organization',
+        skype: 'skype',
         twitter: 'twitter',
         website_url: 'https://example.com'
-      }
-
-      create(:user, attributes).user_detail
+      )
     end
 
     shared_examples 'prevents `nil` value' do |attr|
@@ -532,9 +367,9 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :linkedin
     it_behaves_like 'prevents `nil` value', :location
     it_behaves_like 'prevents `nil` value', :bluesky
-    it_behaves_like 'prevents `nil` value', :orcid
     it_behaves_like 'prevents `nil` value', :mastodon
     it_behaves_like 'prevents `nil` value', :organization
+    it_behaves_like 'prevents `nil` value', :skype
     it_behaves_like 'prevents `nil` value', :twitter
     it_behaves_like 'prevents `nil` value', :website_url
   end
@@ -557,7 +392,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
-    %i[linkedin twitter website_url].each do |attr|
+    %i[linkedin skype twitter website_url].each do |attr|
       it_behaves_like 'sanitizes html', attr
 
       it 'encodes HTML entities' do
@@ -583,29 +418,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
         .at_least(:once)
         .and_call_original
 
-      details.valid?
-    end
-  end
-
-  describe '#email_otp' do
-    let(:user_detail) { build(:user_detail) }
-    let(:hashed_value) { Devise.token_generator.digest(User, generate(:email), '123456') }
-
-    it 'can be set to a hashed value' do
-      expect { user_detail.email_otp = hashed_value }
-        .to change { user_detail.email_otp }.to(hashed_value)
-    end
-  end
-
-  describe '#as_json' do
-    let(:user_detail) { build(:user_detail, email_otp: Digest::SHA2.hexdigest('')) }
-
-    it 'includes attributes' do
-      expect(user_detail.as_json.keys).not_to be_empty
-    end
-
-    it 'does not include email_otp' do
-      expect(user_detail.as_json).not_to have_key('email_otp')
+      details.save!
     end
   end
 end

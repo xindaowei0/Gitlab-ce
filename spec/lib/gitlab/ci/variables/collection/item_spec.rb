@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Variables::Collection::Item, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Variables::Collection::Item, feature_category: :secrets_management do
   let(:variable_key) { 'VAR' }
   let(:variable_value) { 'something' }
   let(:expected_value) { variable_value }
@@ -108,6 +108,10 @@ RSpec.describe Gitlab::Ci::Variables::Collection::Item, feature_category: :pipel
   end
 
   describe '#depends_on' do
+    let(:item) { Gitlab::Ci::Variables::Collection::Item.new(**variable) }
+
+    subject { item.depends_on }
+
     context 'table tests' do
       using RSpec::Parameterized::TableSyntax
 
@@ -137,10 +141,6 @@ RSpec.describe Gitlab::Ci::Variables::Collection::Item, feature_category: :pipel
       end
 
       with_them do
-        let(:item) { Gitlab::Ci::Variables::Collection::Item.new(**variable) }
-
-        subject { item.depends_on }
-
         it 'contains referenced variable names' do
           is_expected.to eq(expected_depends_on)
         end

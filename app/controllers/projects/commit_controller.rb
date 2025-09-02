@@ -9,7 +9,7 @@ class Projects::CommitController < Projects::ApplicationController
   include DiffForPath
   include DiffHelper
   include SourcegraphDecorator
-  include RapidDiffs::Resource
+  include DiffsStreamResource
 
   # Authorize
   before_action :require_non_empty_project
@@ -21,7 +21,9 @@ class Projects::CommitController < Projects::ApplicationController
   before_action :define_commit_box_vars, only: [:show, :pipelines, :rapid_diffs]
   before_action :define_note_vars, only: [:show, :diff_for_path, :diff_files]
   before_action :authorize_edit_tree!, only: [:revert, :cherry_pick]
-  before_action :rate_limit_for_expanded_diff_files, only: :diff_files
+  before_action do
+    push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, @project)
+  end
 
   BRANCH_SEARCH_LIMIT = 1000
   COMMIT_DIFFS_PER_PAGE = 20
@@ -55,10 +57,7 @@ class Projects::CommitController < Projects::ApplicationController
       format.html do
         render template: 'projects/commit/diff_files',
           layout: false,
-          locals: {
-            diffs: diffs_expanded? ? @diffs.with_highlights_preloaded : @diffs,
-            environment: @environment
-          }
+          locals: { diffs: @diffs, environment: @environment }
       end
     end
   end
@@ -67,8 +66,6 @@ class Projects::CommitController < Projects::ApplicationController
   def pipelines
     @pipelines = @commit.pipelines.order(id: :desc)
     @pipelines = @pipelines.where(ref: params[:ref]) if params[:ref]
-    # Capture total count before pagination to ensure accurate count regardless of current page
-    @pipelines_count = @pipelines.count
     @pipelines = @pipelines.page(params[:page])
 
     respond_to do |format|
@@ -82,7 +79,7 @@ class Projects::CommitController < Projects::ApplicationController
             .with_pagination(request, response)
             .represent(@pipelines),
           count: {
-            all: @pipelines_count
+            all: @pipelines.count
           }
         }
       end
@@ -106,11 +103,24 @@ class Projects::CommitController < Projects::ApplicationController
     end
   end
 
+  def branches
+    return git_not_found! unless commit
+
+    # branch_names_contains/tag_names_contains can take a long time when there are thousands of
+    # branches/tags - each `git branch --contains xxx` request can consume a cpu core.
+    # so only do the query when there are a manageable number of branches/tags
+    @branches_limit_exceeded = @project.repository.branch_count > BRANCH_SEARCH_LIMIT
+    @branches = @branches_limit_exceeded ? [] : @project.repository.branch_names_contains(commit.id)
+
+    @tags_limit_exceeded = @project.repository.tag_count > BRANCH_SEARCH_LIMIT
+    @tags = @tags_limit_exceeded ? [] : @project.repository.tag_names_contains(commit.id)
+    render layout: false
+  end
+
   def revert
     return render_404 unless @commit
 
     assign_change_commit_vars
-    @commit_params[:revert] = true
 
     return render_404 if @start_branch.blank?
 
@@ -147,13 +157,11 @@ class Projects::CommitController < Projects::ApplicationController
   end
 
   def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs_on_commit_show, current_user, type: :wip)
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
-    @rapid_diffs_presenter = RapidDiffs::CommitPresenter.new(
-      @commit,
-      diff_view,
-      commit_diff_options
-    )
+    streaming_offset = 5
+    @stream_url = diffs_stream_url(@commit, streaming_offset, diff_view)
+    @diffs_slice = @commit.first_diffs_slice(streaming_offset, commit_diff_options)
 
     show
   end
@@ -273,22 +281,14 @@ class Projects::CommitController < Projects::ApplicationController
     payload[:metadata]['meta.diffs_files_count'] = @diffs.size
   end
 
-  def rate_limit_for_expanded_diff_files
-    return unless diffs_expanded?
-
-    check_rate_limit!(:expanded_diff_files, scope: current_user || request.ip)
-  end
-
-  def diffs_resource(options = {})
-    commit&.diffs(commit_diff_options.merge(options))
-  end
-
-  def complete_diff_path
-    project_commit_path(project, commit, format: :diff)
-  end
-
-  def email_format_path
-    project_commit_path(project, commit, format: :patch)
+  def diffs_stream_resource_url(commit, offset, diff_view)
+    diffs_stream_namespace_project_commit_path(
+      namespace_id: commit.project.namespace.to_param,
+      project_id: commit.project.to_param,
+      id: commit.id,
+      offset: offset,
+      view: diff_view
+    )
   end
 end
 

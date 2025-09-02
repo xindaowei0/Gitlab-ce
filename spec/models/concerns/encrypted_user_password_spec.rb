@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe User, feature_category: :system_access do
+RSpec.describe User do
   describe '#authenticatable_salt' do
     let(:user) { build(:user, encrypted_password: encrypted_password) }
 
@@ -17,10 +17,7 @@ RSpec.describe User, feature_category: :system_access do
     end
 
     context 'when password is stored in PBKDF2 format' do
-      let(:encrypted_password) do
-        '$pbkdf2-sha512$20000$rKbYsScsDdk$iwWBewXmrkD2fFfaG1SDcMIvl9gvEo3fBWUAfiqyVceTlw/DYgKBByHzf45pF5Qn59R4R.NQHs' \
-          'FpvZB4qlsYmw'
-      end
+      let(:encrypted_password) { '$pbkdf2-sha512$20000$rKbYsScsDdk$iwWBewXmrkD2fFfaG1SDcMIvl9gvEo3fBWUAfiqyVceTlw/DYgKBByHzf45pF5Qn59R4R.NQHsFpvZB4qlsYmw' } # rubocop:disable Layout/LineLength
 
       it 'uses the decoded password salt' do
         expect(authenticatable_salt).to eq('aca6d8b1272c0dd9')
@@ -43,7 +40,7 @@ RSpec.describe User, feature_category: :system_access do
   describe '#valid_password?' do
     subject(:validate_password) { user.valid_password?(password) }
 
-    let(:user) { create(:user, encrypted_password: encrypted_password) }
+    let(:user) { build(:user, encrypted_password: encrypted_password) }
     let(:password) { described_class.random_password }
 
     shared_examples 'password validation fails when the password is encrypted using an unsupported method' do
@@ -53,16 +50,6 @@ RSpec.describe User, feature_category: :system_access do
     end
 
     context 'when the default encryption method is BCrypt' do
-      context 'when the user password is hashed with work factor 4' do
-        let(:encrypted_password) { "$2a$04$ThzqXSFnlW3uH86uQ79puOU7vARSFuuNzb1nUGfsBeYtCLkdymAQW" }
-
-        it 'upgrades stretches' do
-          expect(user.encrypted_password).to start_with('$2a$04$')
-          user.valid_password?('security')
-          expect(user.encrypted_password).to start_with('$2a$05$')
-        end
-      end
-
       it_behaves_like 'password validation fails when the password is encrypted using an unsupported method'
 
       context 'when the user password PBKDF2+SHA512' do
@@ -79,27 +66,6 @@ RSpec.describe User, feature_category: :system_access do
           validate_password
 
           expect(user.encrypted_password).to start_with('$2a$')
-        end
-      end
-
-      context 'when in FIPS mode and salt length 16', :fips_mode do
-        let(:encrypted_password) do
-          Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512.digest(
-            password, 20_000, Devise.friendly_token[0, 16])
-        end
-
-        def pbkdf2_salt_length(password)
-          Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512.split_digest(password)[:salt].length
-        end
-
-        it 're-encrypts the password with a stronger salt' do
-          expect(user.encrypted_password).to start_with('$pbkdf2-sha512$')
-          expect(pbkdf2_salt_length(user.encrypted_password)).to eq(16)
-
-          validate_password
-
-          expect(user.encrypted_password).to start_with('$pbkdf2-sha512$')
-          expect(pbkdf2_salt_length(user.encrypted_password)).to eq(64)
         end
       end
     end
@@ -126,23 +92,6 @@ RSpec.describe User, feature_category: :system_access do
   describe '#password=' do
     let(:user) { build(:user) }
     let(:password) { described_class.random_password }
-
-    it 'reuses cached password hash when the same password is set again', :request_store do
-      user.password = password
-      original_result = user.encrypted_password
-      expect(user).not_to receive(:hash_this_password)
-      user.password = password
-      expect(user.encrypted_password).to eq(original_result)
-    end
-
-    it 'computes a new hash when a different password is set', :request_store do
-      user.password = 's3cret'
-      original_result = user.encrypted_password
-      expect(user).to receive(:hash_this_password).with(password).and_call_original
-      user.password = password
-      expect(user.encrypted_password).to be_present
-      expect(user.encrypted_password).not_to eq(original_result)
-    end
 
     def compare_bcrypt_password(user, password)
       Devise::Encryptor.compare(described_class, user.encrypted_password, password)

@@ -17,9 +17,9 @@ module Gitlab
           @metadata_key = "#{prefix}:resume_meta:{#{worker_name.underscore}}"
         end
 
-        def add_to_queue!(job, context)
+        def add_to_queue!(args, context)
           with_redis do |redis|
-            redis.rpush(@redis_key, serialize(job, context))
+            redis.rpush(@redis_key, serialize(args, context))
           end
 
           deferred_job_counter.increment({ worker: @worker_name })
@@ -39,7 +39,7 @@ module Gitlab
               jobs = next_batch_from_queue(redis, limit: limit)
               break if jobs.empty?
 
-              bulk_send_to_processing_queue(jobs)
+              send_or_bulk_send_to_processing_queue(jobs)
               remove_processed_jobs(redis, limit: jobs.length)
 
               jobs.length
@@ -61,17 +61,32 @@ module Gitlab
           Gitlab::Redis::SharedState.with(&) # rubocop:disable CodeReuse/ActiveRecord -- Not active record
         end
 
-        def serialize(job, context)
-          {
-            args: job['args'],
-            context: context,
-            buffered_at: Time.now.utc.to_f,
-            wal_locations: job['wal_locations']
-          }.to_json
+        def serialize(args, context)
+          { args: args, context: context, buffered_at: Time.now.utc.to_f }.to_json
         end
 
         def deserialize(json)
           Gitlab::Json.parse(json)
+        end
+
+        def send_or_bulk_send_to_processing_queue(jobs)
+          if Feature.enabled?(:bulk_push_concurrency_limit_resume_worker, :current_request)
+            bulk_send_to_processing_queue(jobs)
+          else
+            jobs.each { |job| send_to_processing_queue(deserialize(job)) }
+          end
+        end
+
+        def send_to_processing_queue(job)
+          context = job['context'] || {}
+
+          Gitlab::ApplicationContext.with_raw_context(context) do
+            args = job['args']
+            Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance.resumed_log(worker_name, args)
+            next if worker_klass.nil?
+
+            worker_klass.concurrency_limit_resume(job['buffered_at']).perform_async(*args)
+          end
         end
 
         def bulk_send_to_processing_queue(jobs)
@@ -103,8 +118,7 @@ module Gitlab
         def job_metadata(job)
           {
             'concurrency_limit_buffered_at' => job['buffered_at'],
-            'concurrency_limit_resume' => true,
-            'wal_locations' => job['wal_locations']
+            'concurrency_limit_resume' => true
           }.merge(job['context'])
         end
 

@@ -5,7 +5,6 @@ import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_sel
 import CiResourceHeader from '~/ci/catalog/components/details/ci_resource_header.vue';
 import CiVerificationBadge from '~/ci/catalog/components/shared/ci_verification_badge.vue';
 import ProjectVisibilityIcon from '~/ci/catalog/components/shared/project_visibility_icon.vue';
-import TopicBadges from '~/vue_shared/components/topic_badges.vue';
 import { catalogSharedDataMock } from '../../mock';
 
 describe('CiResourceHeader', () => {
@@ -22,11 +21,9 @@ describe('CiResourceHeader', () => {
   const findAbuseCategorySelector = () => wrapper.findComponent(AbuseCategorySelector);
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findAvatarLink = () => wrapper.findComponent(GlAvatarLink);
-  const findTopicBadgesComponent = () => wrapper.findComponent(TopicBadges);
   const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
   const findVersionBadge = () => wrapper.findComponent(GlBadge);
   const findVisibilityIcon = () => wrapper.findComponent(ProjectVisibilityIcon);
-  const findArchiveBadge = () => wrapper.findByTestId('archive-badge');
 
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMountExtended(CiResourceHeader, {
@@ -141,26 +138,6 @@ describe('CiResourceHeader', () => {
     });
   });
 
-  describe('project topics', () => {
-    describe('when there are no topics', () => {
-      it('does not render the topic badges component', () => {
-        createComponent();
-
-        expect(findTopicBadgesComponent().exists()).toBe(false);
-      });
-    });
-
-    describe('when there are topics', () => {
-      it('renders the topic badges component', () => {
-        const topics = ['vue.js', 'Ruby'];
-        createComponent({ props: { resource: { ...resource, topics } } });
-
-        expect(findTopicBadgesComponent().exists()).toBe(true);
-        expect(findTopicBadgesComponent().props('topics')).toBe(topics);
-      });
-    });
-  });
-
   describe('report abuse button', () => {
     beforeEach(() => {
       createComponent();
@@ -207,18 +184,6 @@ describe('CiResourceHeader', () => {
           reportedUserId: 0,
           reportedFromUrl: reportedUrl,
         });
-      });
-    });
-
-    describe('archive badge', () => {
-      it('renders the archive badge when resource is archived', () => {
-        createComponent({ props: { resource: { ...resource, archived: true } } });
-        expect(findArchiveBadge().exists()).toBe(true);
-      });
-
-      it('does not render the archive badge when resource is not archived', () => {
-        createComponent({ props: { resource: { ...resource, archived: false } } });
-        expect(findArchiveBadge().exists()).toBe(false);
       });
     });
   });

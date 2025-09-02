@@ -2,7 +2,7 @@
  * @module common-utils
  */
 
-import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/dist/utils';
 import $ from 'jquery';
 import { isFunction, defer, escape, partial, toLower } from 'lodash';
 import Cookies from '~/lib/utils/cookies';
@@ -149,29 +149,13 @@ export const isInViewport = (el, offset = {}) => {
   );
 };
 
-export const isElementClipped = (element, scrollContainer) => {
-  const elementRect = element.getBoundingClientRect();
-  const containerRect = scrollContainer.getBoundingClientRect();
-
-  return (
-    elementRect.top < containerRect.top ||
-    elementRect.bottom > containerRect.bottom ||
-    elementRect.left < containerRect.left ||
-    elementRect.right > containerRect.right
-  );
-};
-
-export const isModifierKey = (e) => e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
-
-export const isMetaKey = (e) => e.metaKey || e.ctrlKey;
+export const isMetaKey = (e) => e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
 
 // Identify following special clicks
 // 1) Cmd + Click on Mac (e.metaKey)
 // 2) Ctrl + Click on PC (e.ctrlKey)
 // 3) Middle-click or Mouse Wheel Click (e.which is 2)
 export const isMetaClick = (e) => e.metaKey || e.ctrlKey || e.which === 2;
-
-export const isMetaEnterKeyPair = (e) => isMetaKey(e) && e.key === 'Enter';
 
 /**
  * Get the current computed outer height for given selector.
@@ -364,12 +348,6 @@ export const insertText = (target, text) => {
   const insertedText = text instanceof Function ? text(textBefore, textAfter) : text;
   const hasSelection = selectionEnd !== selectionStart;
 
-  const currentActiveElement = document.activeElement;
-
-  if (document.activeElement !== target) {
-    target.focus();
-  }
-
   // The `execCommand` is officially deprecated.  However, for `insertText`,
   // there is currently no alternative. We need to use it in order to trigger
   // the browser's undo tracking when we insert text.
@@ -404,10 +382,6 @@ export const insertText = (target, text) => {
   const event = document.createEvent('Event');
   event.initEvent('autosize:update', true, false);
   target.dispatchEvent(event);
-
-  if (currentActiveElement !== target) {
-    currentActiveElement.focus();
-  }
 };
 
 /**
@@ -536,14 +510,10 @@ export const backOff = (fn, timeout = 60000) => {
   });
 };
 
-export const spriteIcon = (icon, className = '', color = '') => {
+export const spriteIcon = (icon, className = '') => {
   const classAttribute = className.length > 0 ? `class="${className}"` : '';
-  // Leading space before `style` attribute is kept on purpose
-  // to prevent causing all snapshot tests to fail when `color`
-  // is not provided.
-  const styleAttribute = color ? ` style="color: ${color};"` : '';
 
-  return `<svg ${classAttribute}${styleAttribute}><use xlink:href="${gon.sprite_icons}#${escape(icon)}" /></svg>`;
+  return `<svg ${classAttribute}><use xlink:href="${gon.sprite_icons}#${escape(icon)}" /></svg>`;
 };
 
 /**
@@ -805,8 +775,6 @@ export const isCurrentUser = (userId) => {
 /**
  * Clones an object via JSON stringifying and re-parsing.
  * This ensures object references are not persisted (e.g. unlike lodash cloneDeep)
- * See https://github.com/lodash/lodash/issues/4710#issuecomment-606892867 for details on cloneDeep circular references
- * See https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm for the underlying mechanism used by Lodash
  */
 export const cloneWithoutReferences = (obj) => {
   return JSON.parse(JSON.stringify(obj));

@@ -1,4 +1,5 @@
 import { CI_CONFIG_STATUS_INVALID, CI_CONFIG_STATUS_VALID } from '~/ci/pipeline_editor/constants';
+import { unwrapStagesWithNeeds } from '~/ci/pipeline_details/utils/unwrapping_utils';
 import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
 
 export const commonOptions = {
@@ -116,7 +117,7 @@ const mockJobFields = {
   when: 'on_success',
   only: { refs: ['branches', 'tags'], __typename: 'CiJobLimitType' },
   except: null,
-  needs: [{ name: 'test', __typename: 'CiConfigNeed' }],
+  needs: { nodes: [], __typename: 'CiConfigNeedConnection' },
   __typename: 'CiConfigJob',
 };
 
@@ -148,107 +149,97 @@ export const mockIncludes = [
   },
 ];
 
-// Mock result of the graphql mutation at:
-// app/assets/javascripts/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql
-export const mockCiLintMutationResponse = {
+// Mock result of the graphql query at:
+// app/assets/javascripts/ci/pipeline_editor/graphql/queries/ci_config.graphql
+export const mockCiConfigQueryResponse = {
   data: {
-    ciLint: {
-      config: {
-        errors: [],
-        warnings: [],
-        includes: mockIncludes,
-        mergedYaml: mockCiYml,
-        status: CI_CONFIG_STATUS_VALID,
-        stages: [
+    ciConfig: {
+      errors: [],
+      includes: mockIncludes,
+      mergedYaml: mockCiYml,
+      status: CI_CONFIG_STATUS_VALID,
+      stages: {
+        __typename: 'CiConfigStageConnection',
+        nodes: [
           {
             name: 'test',
-            groups: [
-              {
-                id: 'group-1',
-                name: 'job_test_1',
-                size: 1,
-                jobs: [
-                  {
-                    ...mockJobFields,
-                    name: 'job_test_1',
-                    script: ['echo "test 1"'],
-                    stage: 'test',
-                    __typename: 'CiConfigJobV2',
+            groups: {
+              nodes: [
+                {
+                  id: 'group-1',
+                  name: 'job_test_1',
+                  size: 1,
+                  jobs: {
+                    nodes: [
+                      {
+                        name: 'job_test_1',
+                        script: ['echo "test 1"'],
+                        ...mockJobFields,
+                      },
+                    ],
+                    __typename: 'CiConfigJobConnection',
                   },
-                ],
-                __typename: 'CiConfigGroupV2',
-              },
-              {
-                id: 'group-2',
-                name: 'job_test_2',
-                size: 1,
-                jobs: [
-                  {
-                    name: 'job_test_2',
-                    script: ['echo "test 2"'],
-                    stage: 'test',
-                    ...mockJobFields,
-                    __typename: 'CiConfigJobV2',
+                  __typename: 'CiConfigGroup',
+                },
+                {
+                  id: 'group-2',
+                  name: 'job_test_2',
+                  size: 1,
+                  jobs: {
+                    nodes: [
+                      {
+                        name: 'job_test_2',
+                        script: ['echo "test 2"'],
+                        ...mockJobFields,
+                      },
+                    ],
+                    __typename: 'CiConfigJobConnection',
                   },
-                ],
-                __typename: 'CiConfigGroupV2',
-              },
-            ],
-            __typename: 'CiConfigStageV2',
+                  __typename: 'CiConfigGroup',
+                },
+              ],
+              __typename: 'CiConfigGroupConnection',
+            },
+            __typename: 'CiConfigStage',
           },
           {
             name: 'build',
-            groups: [
-              {
-                name: 'job_build',
-                size: 1,
-                jobs: [
-                  {
-                    name: 'job_build',
-                    script: ['echo "build"'],
-                    stage: 'build',
-                    ...mockJobFields,
-                    __typename: 'CiConfigJobV2',
+            groups: {
+              nodes: [
+                {
+                  name: 'job_build',
+                  size: 1,
+                  jobs: {
+                    nodes: [
+                      {
+                        name: 'job_build',
+                        script: ['echo "build"'],
+                        ...mockJobFields,
+                      },
+                    ],
+                    __typename: 'CiConfigJobConnection',
                   },
-                ],
-                __typename: 'CiConfigGroupV2',
-              },
-            ],
-
-            __typename: 'CiConfigStageV2',
+                  __typename: 'CiConfigGroup',
+                },
+              ],
+              __typename: 'CiConfigGroupConnection',
+            },
+            __typename: 'CiConfigStage',
           },
         ],
-        __typename: 'CiConfigV2',
       },
-      errors: [],
+      __typename: 'CiConfig',
     },
   },
 };
 
-export const mockMergedConfig = (mergedConfig) => {
-  const { config } = mockCiLintMutationResponse.data.ciLint;
+export const mergeUnwrappedCiConfig = (mergedConfig) => {
+  const { ciConfig } = mockCiConfigQueryResponse.data;
   return {
-    ...config,
+    ...ciConfig,
+    stages: unwrapStagesWithNeeds(ciConfig.stages.nodes),
     ...mergedConfig,
   };
-};
-
-export const ciLintErrorResponse = {
-  data: {
-    ciLint: {
-      config: {
-        errors: ['header:spec:inputs:app_target_region config contains unknown keys: required'],
-        warnings: [],
-        includes: null,
-        mergedYaml: null,
-        status: 'INVALID',
-        stages: [],
-        __typename: 'CiConfigV2',
-      },
-      errors: [],
-      __typename: 'CiLintPayload',
-    },
-  },
 };
 
 export const mockCommitShaResults = {
@@ -350,6 +341,173 @@ export const mockEmptySearchBranches = {
 
 export const mockBranchPaginationLimit = 10;
 export const mockTotalBranches = 20; // must be greater than mockBranchPaginationLimit to test pagination
+
+export const mockProjectPipeline = ({ hasStages = true } = {}) => {
+  const stages = hasStages
+    ? {
+        edges: [
+          {
+            node: {
+              id: 'gid://gitlab/Ci::Stage/605',
+              name: 'prepare',
+              status: 'success',
+              detailedStatus: {
+                detailsPath: '/root/sample-ci-project/-/pipelines/268#prepare',
+                group: 'success',
+                hasDetails: true,
+                icon: 'status_success',
+                id: 'success-605-605',
+                label: 'passed',
+                text: 'passed',
+                tooltip: 'passed',
+              },
+            },
+          },
+        ],
+      }
+    : null;
+
+  return {
+    id: '1',
+    pipeline: {
+      id: 'gid://gitlab/Ci::Pipeline/118',
+      iid: '28',
+      shortSha: mockCommitSha,
+      status: 'SUCCESS',
+      commit: {
+        id: 'commit-1',
+        title: 'Update .gitlabe-ci.yml',
+        webPath: '/-/commit/aabbccdd',
+      },
+      detailedStatus: {
+        id: 'status-1',
+        detailsPath: '/root/sample-ci-project/-/pipelines/118',
+        group: 'success',
+        icon: 'status_success',
+        text: 'passed',
+      },
+      stages,
+    },
+  };
+};
+
+export const mockLinkedPipelines = ({ hasDownstream = true, hasUpstream = true } = {}) => {
+  let upstream = null;
+  let downstream = {
+    nodes: [],
+    __typename: 'PipelineConnection',
+  };
+
+  if (hasDownstream) {
+    downstream = {
+      nodes: [
+        {
+          id: 'gid://gitlab/Ci::Pipeline/612',
+          path: '/root/job-log-sections/-/pipelines/612',
+          project: {
+            id: 'gid://gitlab/Project/21',
+            name: 'job-log-sections',
+            __typename: 'Project',
+          },
+          detailedStatus: {
+            id: 'success-612-612',
+            detailsPath: '/root/trigger-downstream/-/pipelines/610',
+            group: 'success',
+            icon: 'status_success',
+            label: 'passed',
+            __typename: 'DetailedStatus',
+          },
+          sourceJob: {
+            id: 'gid://gitlab/Ci::Bridge/532',
+            retried: false,
+          },
+          __typename: 'Pipeline',
+        },
+        {
+          id: 'gid://gitlab/Ci::Pipeline/611',
+          path: '/root/job-log-sections/-/pipelines/611',
+          project: {
+            id: 'gid://gitlab/Project/21',
+            name: 'job-log-sections',
+            __typename: 'Project',
+          },
+          detailedStatus: {
+            id: 'success-611-611',
+            detailsPath: '/root/trigger-downstream/-/pipelines/610',
+            group: 'success',
+            icon: 'status_success',
+            label: 'passed',
+            __typename: 'DetailedStatus',
+          },
+          sourceJob: {
+            id: 'gid://gitlab/Ci::Bridge/531',
+            retried: true,
+          },
+          __typename: 'Pipeline',
+        },
+        {
+          id: 'gid://gitlab/Ci::Pipeline/609',
+          path: '/root/job-log-sections/-/pipelines/609',
+          project: {
+            id: 'gid://gitlab/Project/21',
+            name: 'job-log-sections',
+            __typename: 'Project',
+          },
+          detailedStatus: {
+            id: 'success-609-609',
+            detailsPath: '/root/trigger-downstream/-/pipelines/610',
+            group: 'success',
+            icon: 'status_success',
+            label: 'passed',
+            __typename: 'DetailedStatus',
+          },
+          sourceJob: {
+            id: 'gid://gitlab/Ci::Bridge/530',
+            retried: true,
+          },
+          __typename: 'Pipeline',
+        },
+      ],
+      __typename: 'PipelineConnection',
+    };
+  }
+
+  if (hasUpstream) {
+    upstream = {
+      id: 'gid://gitlab/Ci::Pipeline/610',
+      path: '/root/trigger-downstream/-/pipelines/610',
+      project: {
+        id: 'gid://gitlab/Project/21',
+        name: 'trigger-downstream',
+        __typename: 'Project',
+      },
+      detailedStatus: {
+        id: 'success-610-610',
+        detailsPath: '/root/trigger-downstream/-/pipelines/610',
+        group: 'success',
+        icon: 'status_success',
+        label: 'passed',
+        __typename: 'DetailedStatus',
+      },
+      __typename: 'Pipeline',
+    };
+  }
+
+  return {
+    data: {
+      project: {
+        id: 'gid://gitlab/Project/21',
+        pipeline: {
+          id: 'gid://gitlab/Ci::Pipeline/790',
+          path: '/root/ci-project/-/pipelines/790',
+          downstream,
+          upstream,
+        },
+        __typename: 'Project',
+      },
+    },
+  };
+};
 
 export const mockLintResponse = {
   valid: true,
@@ -501,16 +659,6 @@ export const mockCommitCreateResponseNewEtag = {
         sha: mockCommitNextSha,
       },
       commitPipelinePath: '/api/graphql:pipelines/sha/550ceace1acd373c84d02bd539cb9d4614f786db',
-    },
-  },
-};
-
-export const mockCurrentBranchResponse = {
-  workBranches: {
-    __typename: 'BranchList',
-    current: {
-      __typename: 'WorkBranch',
-      name: mockDefaultBranch,
     },
   },
 };

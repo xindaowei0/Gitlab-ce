@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Performance
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Performance
 
 Performance is an essential part and one of the main areas of concern for any modern application.
 
@@ -202,11 +203,8 @@ All the marks and measures should be instantiated with the constants from
 `app/assets/javascripts/performance/constants.js`. When you're ready to add a new mark's or
 measurement's label, you can follow the pattern.
 
-{{< alert type="note" >}}
-
+NOTE:
 This pattern is a recommendation and not a hard rule.
-
-{{< /alert >}}
 
 ```javascript
 app-*-start // for a start 'mark'
@@ -346,13 +344,10 @@ Previously, GitLab encouraged the use of
 manually generated webpack bundles. However under this new system you should
 not ever need to manually add an entry point to the `webpack.config.js` file.
 
-{{< alert type="note" >}}
-
+NOTE:
 When unsure what controller and action corresponds to a page,
 inspect `document.body.dataset.page` in your
 browser's developer console from any page in GitLab.
-
-{{< /alert >}}
 
 TROUBLESHOOTING:
 If using Vite, keep in mind that support for it is new and you may encounter unexpected effects from time to
@@ -364,14 +359,14 @@ Alternatively, you can opt to use Webpack instead. Follow these [instructions fo
 
 #### Important Considerations
 
-- **Keep Entry Points Lite**:
+- **Keep Entry Points Lite:**
   Page-specific JavaScript entry points should be as lite as possible. These
   files are exempt from unit tests, and should be used primarily for
   instantiation and dependency injection of classes and methods that live in
   modules outside of the entry point script. Just import, read the DOM,
   instantiate, and nothing else.
 
-- **`DOMContentLoaded` should not be used**:
+- **`DOMContentLoaded` should not be used:**
   All GitLab JavaScript files are added with the `defer` attribute.
   According to the [Mozilla documentation](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/script#attr-defer),
   this implies that "the script is meant to be executed after the document has
@@ -379,7 +374,7 @@ Alternatively, you can opt to use Webpack instead. Follow these [instructions fo
   parsed, `DOMContentLoaded` is not needed to bootstrap applications because all
   the DOM nodes are already at our disposal.
 
-- **Supporting Module Placement**:
+- **Supporting Module Placement:**
   - If a class or a module is _specific to a particular route_, try to locate
     it close to the entry point in which it is used. For instance, if
     `my_widget.js` is only imported in `pages/widget/show/index.js`, you
@@ -392,7 +387,7 @@ Alternatively, you can opt to use Webpack instead. Follow these [instructions fo
     place the module at `pages/widget/shared/my_widget.js` and import it with
     a relative path if possible (for example, `../shared/my_widget`).
 
-- **Enterprise Edition Caveats**:
+- **Enterprise Edition Caveats:**
   For GitLab Enterprise Edition, page-specific entry points override their
   Community Edition counterparts with the same name, so if
   `ee/app/assets/javascripts/pages/foo/bar/index.js` exists, it takes

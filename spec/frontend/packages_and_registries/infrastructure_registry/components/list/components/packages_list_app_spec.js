@@ -161,13 +161,13 @@ describe('packages_list_app', () => {
   });
 
   describe('empty state', () => {
-    const heading = () => findEmptyState().find('h2');
+    const heading = () => findEmptyState().find('h1');
 
     it('generate the correct empty list link', () => {
       const link = findListComponent().findComponent(GlLink);
 
       expect(link.attributes('href')).toBe(
-        helpPagePath('user/packages/terraform_module_registry/_index'),
+        helpPagePath('user/packages/terraform_module_registry/index'),
       );
       expect(link.text()).toBe('publish and share your packages');
     });

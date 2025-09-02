@@ -116,11 +116,19 @@
 
     .stat-link {
       border-bottom: 0;
-      @apply gl-text-default;
+      color: var(--black, $black);
 
       &:hover,
       &:focus {
         text-decoration: underline;
+      }
+
+      .project-stat-value {
+        color: var(--gl-text-color-default);
+      }
+
+      .icon {
+        @apply gl-fill-icon-subtle;
       }
     }
 
@@ -177,7 +185,10 @@
 
         .btn {
           justify-content: flex-start;
-          box-shadow: none;
+
+          &:not(.btn-dashed) {
+            box-shadow: none;
+          }
         }
       }
 

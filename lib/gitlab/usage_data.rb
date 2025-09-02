@@ -13,8 +13,8 @@
 
 # NOTE:
 # Implementing metrics direct in `usage_data.rb` is deprecated,
-# please add new Metrics Instrumentation class.
-# For more information, see https://docs.gitlab.com/development/internal_analytics/metrics/metrics_instrumentation
+# please add new instrumentation class and use add_metric method.
+# For more information, see https://docs.gitlab.com/ee/development/service_ping/metrics_instrumentation.html
 
 module Gitlab
   class UsageData
@@ -80,6 +80,7 @@ module Gitlab
             clusters_platforms_gke: count(::Clusters::Cluster.gcp_installed.enabled),
             clusters_platforms_user: count(::Clusters::Cluster.user_provided.enabled),
             clusters_management_project: count(::Clusters::Cluster.with_management_project),
+            clusters_integrations_prometheus: count(::Clusters::Integrations::Prometheus.enabled),
             kubernetes_agents: count(::Clusters::Agent),
             kubernetes_agents_with_token: distinct_count(::Clusters::AgentToken, :agent_id),
             in_review_folder: count(::Environment.in_review_folder),
@@ -121,6 +122,7 @@ module Gitlab
             merge_requests: count(MergeRequest),
             notes: count(Note)
           }.merge(
+            integrations_usage,
             user_preferences_usage,
             service_desk_counts
           )
@@ -211,6 +213,45 @@ module Gitlab
       def topology_usage_data
         Gitlab::UsageData::Topology.new.topology_usage_data
       end
+
+      # rubocop: disable CodeReuse/ActiveRecord
+      def integrations_usage
+        # rubocop: disable UsageData/LargeTable:
+        Integration.available_integration_names(include_dev: false, include_disabled: true).each_with_object({}) do |name, response|
+          type = Integration.integration_name_to_type(name)
+
+          response[:"projects_#{name}_active"] = count(Integration.active.where.not(project: nil).where(type: type))
+          response[:"groups_#{name}_active"] = count(Integration.active.where.not(group: nil).where(type: type))
+          response[:"instances_#{name}_active"] = count(Integration.active.where(instance: true, type: type))
+          response[:"projects_inheriting_#{name}_active"] = count(Integration.active.where.not(project: nil).where.not(inherit_from_id: nil).where(type: type))
+          response[:"groups_inheriting_#{name}_active"] = count(Integration.active.where.not(group: nil).where.not(inherit_from_id: nil).where(type: type))
+        end.merge(jira_import_usage)
+        # rubocop: enable UsageData/LargeTable:
+      end
+      # rubocop: enable CodeReuse/ActiveRecord
+
+      def jira_import_usage
+        # rubocop: disable UsageData/LargeTable
+        finished_jira_imports = JiraImportState.finished
+
+        {
+          jira_imports_total_imported_count: count(finished_jira_imports),
+          jira_imports_projects_count: distinct_count(finished_jira_imports, :project_id),
+          jira_imports_total_imported_issues_count: add_metric('JiraImportsTotalImportedIssuesCountMetric')
+        }
+        # rubocop: enable UsageData/LargeTable
+      end
+
+      # rubocop: disable CodeReuse/ActiveRecord
+      # rubocop: disable UsageData/LargeTable
+      def successful_deployments_with_cluster(scope)
+        scope
+          .joins(cluster: :deployments)
+          .merge(::Clusters::Cluster.enabled)
+          .merge(Deployment.success)
+      end
+      # rubocop: enable UsageData/LargeTable
+      # rubocop: enable CodeReuse/ActiveRecord
 
       # augmented in EE
       def user_preferences_usage
@@ -304,6 +345,7 @@ module Gitlab
 
         {
           clusters: distinct_count(::Clusters::Cluster.where(time_period), :user_id),
+          clusters_integrations_prometheus: cluster_integrations_user_distinct_count(::Clusters::Integrations::Prometheus, time_period),
           operations_dashboard_default_dashboard: count(::User.active.with_dashboard('operations').where(time_period),
             start: minimum_id(User),
             finish: maximum_id(User)),

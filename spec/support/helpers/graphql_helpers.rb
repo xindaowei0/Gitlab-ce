@@ -60,14 +60,14 @@ module GraphqlHelpers
     end
   end
 
-  # DEPRECATED:
-  #   This method of testing is too coupled to gem internals
-  #   making upgrades painful, and bypasses much of the validation of the framework.
+  # Run this resolver exactly as it would be called in the framework. This
+  # includes all authorization hooks, all argument processing and all result
+  # wrapping.
+  # see: GraphqlHelpers#resolve_field
   #
-  #   Use full integration tests instead.
-  #
-  #   See https://gitlab.com/gitlab-org/gitlab/-/issues/363121
-  #
+  # TODO: this is too coupled to gem internals, making upgrades incredibly
+  #       painful, and bypasses much of the validation of the framework.
+  #       See https://gitlab.com/gitlab-org/gitlab/-/issues/363121
   # rubocop: disable Metrics/ParameterLists -- This was disabled to add `field_opts`, needed for :calls_gitaly
   def resolve(
     resolver_class, # [Class[<= BaseResolver]] The resolver at test.
@@ -87,8 +87,7 @@ module GraphqlHelpers
       resolver_class: resolver_class,
       owner: resolver_parent,
       name: 'field_value',
-      calls_gitaly: field_opts[:calls_gitaly],
-      **(field_opts[:connection_extension] ? { connection_extension: field_opts[:connection_extension] } : {})
+      calls_gitaly: field_opts[:calls_gitaly]
     )
 
     # All mutations accept a single `:input` argument. Wrap arguments here.
@@ -212,10 +211,6 @@ module GraphqlHelpers
       prepared_args = kwarg_arguments
     end
 
-    if prepared_args.respond_to?(:merge_extras)
-      prepared_args = prepared_args.merge_extras(extras.reject { |k, v| v == :not_given })
-    end
-
     prepared_args.respond_to?(:keyword_arguments) ? prepared_args.keyword_arguments : prepared_args
   end
 
@@ -331,20 +326,19 @@ module GraphqlHelpers
     "{ #{q} }"
   end
 
-  def graphql_mutation(name, input, fields = nil, excluded = [], operation_name = nil, &block)
+  def graphql_mutation(name, input, fields = nil, excluded = [], &block)
     raise ArgumentError, 'Please pass either `fields` parameter or a block to `#graphql_mutation`, but not both.' if fields.present? && block
 
     name = name.graphql_name if name.respond_to?(:graphql_name)
     mutation_name = GraphqlHelpers.fieldnamerize(name)
     input_variable_name = "$#{input_variable_name_for_mutation(name)}"
     mutation_field = GitlabSchema.mutation.fields[mutation_name]
-    operation_name = " #{operation_name}" if operation_name.present?
 
     fields = yield if block
     fields ||= all_graphql_fields_for(mutation_field.type.to_type_signature, excluded: excluded)
 
     query = <<~MUTATION
-      mutation#{operation_name}(#{input_variable_name}: #{mutation_field.arguments['input'].type.to_type_signature}) {
+      mutation(#{input_variable_name}: #{mutation_field.arguments['input'].type.to_type_signature}) {
         #{mutation_name}(input: #{input_variable_name}) {
           #{fields}
         }
@@ -898,7 +892,6 @@ module GraphqlHelpers
       allow(selection).to receive(:selection).and_return(selection)
       allow(selection).to receive(:selections).and_return(selection)
       allow(selection).to receive(:map).and_return(double(include?: true))
-      allow(selection).to receive_message_chain(:field, :type, :list?).and_return(false)
     end
   end
 

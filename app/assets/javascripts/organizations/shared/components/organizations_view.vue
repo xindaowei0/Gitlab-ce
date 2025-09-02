@@ -18,7 +18,7 @@ export default {
     OrganizationsList,
     GlEmptyState,
   },
-  inject: ['newOrganizationUrl', 'canCreateOrganization'],
+  inject: ['newOrganizationUrl'],
   props: {
     organizations: {
       type: Object,
@@ -43,7 +43,7 @@ export default {
         description: this.$options.i18n.emptyStateDescription,
       };
 
-      if (this.canCreateOrganization) {
+      if (gon.features?.allowOrganizationCreation) {
         return {
           ...baseProps,
           primaryButtonLink: this.newOrganizationUrl,

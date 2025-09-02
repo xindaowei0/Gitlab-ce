@@ -1,5 +1,5 @@
 <script>
-import { GlIcon } from '@gitlab/ui';
+import { GlLink, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import {
   getTimeRemainingInWords,
   isInFuture,
@@ -9,13 +9,15 @@ import {
   newDate,
 } from '~/lib/utils/datetime_utility';
 import { __ } from '~/locale';
-import WorkItemAttribute from '~/vue_shared/components/work_item_attribute.vue';
 
 export default {
   name: 'IssuableMilestone',
   components: {
-    WorkItemAttribute,
+    GlLink,
     GlIcon,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   props: {
     milestone: {
@@ -64,19 +66,15 @@ export default {
 </script>
 
 <template>
-  <work-item-attribute
-    anchor-id="issuable-milestone"
-    :title="milestone.title"
-    wrapper-component="a"
-    wrapper-component-class="!gl-text-subtle !gl-cursor-help gl-bg-transparent gl-border-0 gl-p-0 focus-visible:gl-focus-inset"
-    :tooltip-text="milestoneDate"
-    tooltip-placement="top"
-    class="issuable-milestone gl-mr-3"
-    :is-link="true"
-    :href="milestoneLink"
-  >
-    <template #icon>
-      <gl-icon name="milestone" :size="12" />
-    </template>
-  </work-item-attribute>
+  <span class="issuable-milestone gl-mr-3" data-testid="issuable-milestone">
+    <gl-link
+      v-gl-tooltip
+      :href="milestoneLink"
+      :title="milestoneDate"
+      class="gl-text-sm !gl-text-subtle"
+      @click.stop
+    >
+      <gl-icon name="milestone" :size="12" class="gl-mr-2" />{{ milestone.title }}
+    </gl-link>
+  </span>
 </template>

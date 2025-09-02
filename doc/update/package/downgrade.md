@@ -1,34 +1,47 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Roll back to earlier GitLab versions
-description: Roll back Linux package or Docker instances to earlier versions.
 ---
 
-{{< details >}}
+# Downgrade
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+This section contains general information on how to revert to an earlier version
+of a package.
 
-You can roll back to earlier versions of GitLab instances that were installed by using the Linux package or Docker.
+WARNING:
+It is required to revert the schema changes (migrations) made as part of the upgrade.
+You must therefore have at least a database backup created under the exact same version and edition you are
+downgrading to. Ideally, you should have a
+[full backup archive](../../administration/backup_restore/index.md)
+on hand.
+Restoring the backup is required to revert the schema changes (migrations) made as part of the upgrade.
+The restore overwrites all newer GitLab database content with the older state.
 
-When rolling back, you must take into account [version-specific changes](../versions/_index.md) that occurred when you previously upgraded.
+The example below demonstrates the downgrade procedure when downgrading between minor
+and patch versions (for example, from 15.0.6 to 15.0.5).
 
-## Prerequisites
+When downgrading between major versions, you must take into account version-specific changes that occurred when you
+previously upgraded. For more information, see:
 
-Because you must revert the database schema changes (migrations) that were made when the instance was upgraded, you
-must have:
+- [GitLab 17 changes](../versions/gitlab_17_changes.md)
+- [GitLab 16 changes](../versions/gitlab_16_changes.md)
+- [GitLab 15 changes](../versions/gitlab_15_changes.md)
 
-- At least a database backup created under the exact same version and edition you are rolling back to.
-- Ideally, a [full backup archive](../../administration/backup_restore/_index.md) of that exact same version and edition
-  you are rolling back to.
+These steps consist of:
 
-## Roll back a Linux package instance
+- Stopping GitLab
+- Removing the current package
+- Installing the old package
+- Reconfiguring GitLab
+- Restoring the backup
+- Starting GitLab
 
-To roll back a Linux package instance to an earlier GitLab version:
+Steps:
 
 1. Stop GitLab and remove the current package:
 
@@ -46,7 +59,7 @@ To roll back a Linux package instance to an earlier GitLab version:
    sudo yum remove gitlab-ee
    ```
 
-1. Identify the GitLab version you want to roll back to:
+1. Identify the GitLab version you want to downgrade to:
 
    ```shell
    # (Replace with gitlab-ce if you have GitLab FOSS installed)
@@ -58,7 +71,7 @@ To roll back a Linux package instance to an earlier GitLab version:
    sudo yum --showduplicates list gitlab-ee
    ```
 
-1. Roll back GitLab to the desired version (for example, to GitLab 15.0.5):
+1. Downgrade GitLab to the desired version (for example, to GitLab 15.0.5):
 
    ```shell
    # (Replace with gitlab-ce if you have GitLab FOSS installed)
@@ -77,28 +90,4 @@ To roll back a Linux package instance to an earlier GitLab version:
    ```
 
 1. [Restore GitLab](../../administration/backup_restore/restore_gitlab.md#restore-for-linux-package-installations)
-   to complete the roll back.
-
-## Roll back a Docker instance
-
-The restore overwrites all newer GitLab database content with the older state.
-A rollback is only recommended where necessary. For example, if post-upgrade tests reveal problems that cannot be resolved quickly.
-
-{{< alert type="warning" >}}
-
-You must have at least a database backup created with the exact same version and edition you are downgrading to.
-The backup is required to revert the schema changes (migrations) made during the upgrade.
-
-{{< /alert >}}
-
-To roll back GitLab shortly after an upgrade:
-
-1. Follow the upgrade procedure, by [specifying an earlier version](../../install/docker/installation.md#find-the-gitlab-version-and-edition-to-use)
-   than you have installed.
-
-1. Restore the [database backup you made](../../install/docker/backup.md#create-a-database-backup) before the upgrade.
-
-   - [Follow the restore steps for Docker images](../../administration/backup_restore/restore_gitlab.md#restore-for-docker-image-and-gitlab-helm-chart-installations), including
-     stopping Puma and Sidekiq. Only the database must be restored, so add
-     `SKIP=artifacts,repositories,registry,uploads,builds,pages,lfs,packages,terraform_state`
-     to the `gitlab-backup restore` command line arguments.
+   to complete the downgrade.

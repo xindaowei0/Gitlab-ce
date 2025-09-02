@@ -1,7 +1,6 @@
 .with-fixtures-needs:
   needs:
     - "rspec-all frontend_fixture"
-    - "rspec-all frontend_fixture clickhouse"
 
 .with-graphql-schema-dump-needs:
   needs:
@@ -12,54 +11,56 @@
     - .default-retry
     - .default-before_script
     - .assets-compile-cache
-    - .with-ci-node-image
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-node-${NODE_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}-lfs-${LFS_VERSION}-yarn-${YARN_VERSION}-graphicsmagick-${GRAPHICSMAGICK_VERSION}
   variables:
     SETUP_DB: "false"
-    USE_BUNDLE_INSTALL: "false" # skip bundle install from default prepare_build script
     WEBPACK_VENDOR_DLL: "true"
     # Disable warnings in browserslist which can break on backports
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
     BROWSERSLIST_IGNORE_OLD_DATA: "true"
     WEBPACK_COMPILE_LOG_PATH: "tmp/webpack-output.log"
   stage: prepare
-  needs:
-    - cache:assets-hash
+  needs: []
   script:
-    - scripts/compile_assets
-    - scripts/build_assets_image
+    - yarn_install_script
+    - export GITLAB_ASSETS_HASH=$(bin/rake gitlab:assets:hash_sum)
+    - 'echo "CACHE_ASSETS_AS_PACKAGE: ${CACHE_ASSETS_AS_PACKAGE}"'
+    # The new strategy to cache assets as generic packages is experimental and can be disabled by removing the `CACHE_ASSETS_AS_PACKAGE` variable
+    - |
+      if [[ "${CACHE_ASSETS_AS_PACKAGE}" == "true" ]]; then
+        source scripts/gitlab_component_helpers.sh
+
+        if ! gitlab_assets_archive_doesnt_exist; then
+          # We remove all assets from the native cache as they could pollute the fresh assets from the package
+          rm -rf public/assets/ app/assets/javascripts/locale/**/app.js
+          run_timed_command "retry download_and_extract_gitlab_assets"
+        fi
+      fi
+    - assets_compile_script
+    - echo -n "${GITLAB_ASSETS_HASH}" > "cached-assets-hash.txt"
+
+.update-cache-base:
+  after_script:
+    - yarn patch-package --reverse  # To avoid caching patched modules
 
 compile-production-assets:
-  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}-node-${NODE_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}-lfs-${LFS_VERSION}-yarn-${YARN_VERSION}-graphicsmagick-${GRAPHICSMAGICK_VERSION}-docker-${DOCKER_VERSION}
   extends:
-    - .use-buildx
     - .compile-assets-base
     - .production
     - .frontend:rules:compile-production-assets
   tags:
-    - $GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
-  variables:
-    GLCI_BUILD_ASSETS_IMAGE: "true"
-    GLCI_ASSETS_TAG_ENV_FILE_PATH: "assets-tag-env.env"
-    ARCH: linux/amd64,linux/arm64
-  before_script:
-    - !reference [.compile-assets-base, before_script]
-    - !reference [.buildx-setup, before_script]
-  after_script:
-    - !reference [.compile-assets-base, after_script]
-    - source scripts/utils.sh
-    - echo "GLCI_ASSETS_IMAGE_TAG=$(assets_image_tag)" > $GLCI_ASSETS_TAG_ENV_FILE_PATH
+    - $GITLAB_LARGE_RUNNER_OPTIONAL
   artifacts:
     name: webpack-report
     expire_in: 31d
     paths:
-      # These assets are used in:
+      # These assets are used in multiple locations:
+      # - in `build-assets-image` job to create assets image for packaging systems
       # - GitLab UI for integration tests: https://gitlab.com/gitlab-org/gitlab-ui/-/blob/e88493b3c855aea30bf60baee692a64606b0eb1e/.storybook/preview-head.pug#L1
+      - cached-assets-hash.txt
       - public/assets/
-      - ${WEBPACK_COMPILE_LOG_PATH}
-      - ${GLCI_GITLAB_ASSETS_HASH_FILE}
+      - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
-    reports:
-      dotenv: $GLCI_ASSETS_TAG_ENV_FILE_PATH
 
 compile-production-assets as-if-foss:
   extends:
@@ -79,51 +80,69 @@ compile-test-assets:
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
 
-compile-test-assets vue3:
+update-assets-compile-production-cache:
+  extends:
+    - compile-production-assets
+    - .update-cache-base
+    - .assets-compile-cache-push
+    - .shared:rules:update-cache
+  artifacts: {}  # This job's purpose is only to update the cache.
+
+update-assets-compile-test-cache:
   extends:
     - compile-test-assets
-    - .vue3
+    - .update-cache-base
+    - .assets-compile-cache-push
+    - .shared:rules:update-cache
+  artifacts: {}  # This job's purpose is only to update the cache.
 
-build-vite-prod:
+update-storybook-yarn-cache:
   extends:
-    - .production
     - .default-retry
-    - .with-ci-node-image
-    - .yarn-cache
-    - .frontend:rules:compile-production-assets
+    - .default-utils-before_script
+    - .update-cache-base
+    - .storybook-yarn-cache-push
+    - .shared:rules:update-cache
   stage: prepare
-  needs:
-    - job: cache:node-modules
-      optional: true
+  script:
+    - yarn_install_script_storybook
+
+retrieve-frontend-fixtures:
+  variables:
+    SETUP_DB: "false"
+  extends:
+    - .default-retry
+    - .frontend:rules:default-frontend-jobs
+  stage: prepare
+  needs: []
   script:
     - source scripts/utils.sh
-    - yarn_install_script
-    - yarn vite-prod
-  allow_failure: true
+    - source scripts/gitlab_component_helpers.sh
+    - install_gitlab_gem
+    - export_fixtures_sha_for_download
+    - |
+      if check_fixtures_download; then
+        run_timed_command "download_and_extract_fixtures"
+      fi
   artifacts:
-    expire_in: 1h
+    expire_in: 30 days
     paths:
-      - public/vite-dev/
+      - tmp/tests/frontend/
 
-gdk:compile-test-assets:
-  extends:
-    - compile-test-assets
-    - .assets-compile-cache-pull
-    - .build-images:rules:build-gdk-image
-
+# Download fixtures only when a merge request contains changes to only JS files
+# and fixtures are present in the package registry.
 .frontend-fixtures-base:
   extends:
     - .default-retry
     - .default-before_script
-    - .base-script
     - .ruby-cache
+    - .use-pg14
     - .repo-from-artifacts
-    - .cache-analytics
   stage: fixtures
   needs:
-    - setup-test-env
-    - retrieve-tests-metadata
-    - compile-test-assets
+    - "setup-test-env"
+    - "retrieve-tests-metadata"
+    - "retrieve-frontend-fixtures"
     # it's ok to wait for the repo artifact as we're waiting for setup-test-env (which takes longer than clone-gitlab-repo) anyway
     - !reference [.repo-from-artifacts, needs]
   variables:
@@ -131,6 +150,15 @@ gdk:compile-test-assets:
     # for the `frontend fixture RSpec files` that will be added to the Crystalball mapping in `update-tests-metadata`.
     # More information in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/74003.
     WEBPACK_VENDOR_DLL: "true"
+  script:
+    - source scripts/gitlab_component_helpers.sh
+    - |
+      if check_fixtures_reuse; then
+        echoinfo "INFO: Reusing frontend fixtures from 'retrieve-frontend-fixtures'."
+        exit 0
+      fi
+    - !reference [.base-script, script]
+    - rspec_parallelized_job
   artifacts:
     name: frontend-fixtures
     expire_in: 31d
@@ -139,45 +167,40 @@ gdk:compile-test-assets:
       - crystalball/
       - knapsack/
       - log/*.log
-      - tmp/tests/frontend/**/*
+      - tmp/tests/frontend/
 
 # Builds FOSS, and EE fixtures in the EE project.
 # Builds FOSS fixtures in the FOSS project.
 rspec-all frontend_fixture:
   extends:
-    - .use-pg16
     - .frontend-fixtures-base
     - .frontend:rules:frontend_fixture
-  script:
-    - !reference [.frontend-fixtures-base, script]
-    - rspec_parallelized_job "--tag ~click_house"
+  needs:
+    - !reference [.frontend-fixtures-base, needs]
+    - "compile-test-assets"
   parallel: 7
 
-rspec-all frontend_fixture clickhouse:
-  extends:
-    - .use-pg16-clickhouse25
-    - .frontend-fixtures-base
-    - .frontend:rules:frontend_fixture
-  script:
-    - !reference [.clickhouse-setup, script]
-    - !reference [.frontend-fixtures-base, script]
-    - rspec_parallelized_job "--tag click_house"
-
-# Uploads fixtures to package registry if running in canonical project
+# Uploads EE fixtures in the EE project.
+# Uploads FOSS fixtures in the FOSS project.
 upload-frontend-fixtures:
+  variables:
+    SETUP_DB: "false"
   extends:
     - .default-retry
-    - .with-ruby-slim-image
-    - .caching:rules:update-frontend-fixtures
+    - .default-before_script
+    - .repo-from-artifacts
+    - .frontend:rules:upload-frontend-fixtures
   stage: fixtures
   needs:
+    # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
+    - !reference [.repo-from-artifacts, needs]
     - !reference [.with-fixtures-needs, needs]
   script:
     - source scripts/gitlab_component_helpers.sh
-    - |
-      fixtures_archive_doesnt_exist || { echo "Exiting early as package exists!"; exit 0; }
-      create_fixtures_package
-      upload_fixtures_package
+    - export_fixtures_sha_for_upload
+    - 'fixtures_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }'
+    - run_timed_command "create_fixtures_package"
+    - run_timed_command "upload_fixtures_package"
 
 graphql-schema-dump:
   variables:
@@ -188,9 +211,7 @@ graphql-schema-dump:
     - .default-before_script
     - .frontend:rules:default-frontend-jobs
   stage: fixtures
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - bundle exec rake gitlab:graphql:schema:dump
   artifacts:
@@ -214,11 +235,11 @@ upload-graphql-schema-dump:
     - source scripts/gitlab_component_helpers.sh
     - create_and_upload_graphql_schema_package
 
+
 .frontend-test-base:
   extends:
     - .default-retry
     - .yarn-cache
-    - .with-ci-node-image
   variables:
     # Disable warnings in browserslist which can break on backports
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
@@ -242,7 +263,7 @@ jest-build-cache:
     paths:
       - tmp/cache/jest/
   script:
-    - scripts/frontend/warm_jest_cache.mjs
+    - run_timed_command "yarn jest:ci:build-cache"
   variables:
     # Propagate exit code correctly. See https://gitlab.com/groups/gitlab-org/-/epics/6074.
     FF_USE_NEW_BASH_EVAL_STRATEGY: 'true'
@@ -290,7 +311,8 @@ jest:
       junit: junit_jest.xml
   parallel: 11
   script:
-    - scripts/frontend/jest_ci.js
+    - if [[ -z "${CI_MERGE_REQUEST_IID}" ]] && ! [[ "$CI_COMMIT_BRANCH" =~ ^as-if-foss/ ]]; then export JEST_COVERAGE="--coverage"; fi
+    - run_timed_command "yarn jest:ci:without-fixtures $JEST_COVERAGE"
 
 jest-with-fixtures:
   extends:
@@ -304,7 +326,8 @@ jest-with-fixtures:
     - !reference [.with-fixtures-needs, needs]
   parallel: 2
   script:
-    - scripts/frontend/jest_ci.js --fixtures
+    - if [[ -z "${CI_MERGE_REQUEST_IID}" ]] && ! [[ "$CI_COMMIT_BRANCH" =~ ^as-if-foss/ ]]; then export JEST_COVERAGE="--coverage"; fi
+    - run_timed_command "yarn jest:ci:with-fixtures $JEST_COVERAGE"
 
 jest vue3:
   extends:
@@ -313,8 +336,6 @@ jest vue3:
     - .vue3
   needs:
     - !reference [.with-jest-build-cache-vue3-ensure-compilable-sfcs-needs, needs]
-  script:
-    - scripts/frontend/jest_ci.js --vue3 --include-vue3-quarantined
 
 jest-with-fixtures vue3:
   extends:
@@ -326,8 +347,6 @@ jest-with-fixtures vue3:
     # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
     - !reference [.repo-from-artifacts, needs]
     - !reference [.with-fixtures-needs, needs]
-  script:
-    - scripts/frontend/jest_ci.js --vue3 --fixtures --include-vue3-quarantined
 
 jest vue3 mr:
   extends:
@@ -344,7 +363,7 @@ jest vue3 mr:
       - junit_jest.xml
   parallel: 6
   script:
-    - scripts/frontend/jest_ci.js --vue3
+    - run_timed_command "yarn jest:ci:vue3-mr:without-fixtures"
   allow_failure: false
 
 jest-with-fixtures vue3 mr:
@@ -364,7 +383,7 @@ jest-with-fixtures vue3 mr:
       - junit_jest.xml
   parallel: 1
   script:
-    - scripts/frontend/jest_ci.js --vue3 --fixtures
+    - run_timed_command "yarn jest:ci:vue3-mr:with-fixtures"
 
 jest predictive:
   extends:
@@ -374,11 +393,7 @@ jest predictive:
     - !reference [jest, needs]
     - "detect-tests"
   script:
-    - |
-      if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
-        scripts/frontend/jest_ci.js --predictive
-      fi
-
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:predictive-without-fixtures"; fi
   parallel: 4
 
 jest-with-fixtures predictive:
@@ -389,10 +404,7 @@ jest-with-fixtures predictive:
     - !reference [jest-with-fixtures, needs]
     - "detect-tests"
   script:
-    - |
-      if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
-        scripts/frontend/jest_ci.js --predictive --fixtures
-      fi
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:predictive-with-fixtures"; fi
 
 jest vue3 predictive:
   extends:
@@ -402,10 +414,7 @@ jest vue3 predictive:
     - !reference [jest vue3 mr, needs]
     - "detect-tests"
   script:
-    - |
-      if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
-        scripts/frontend/jest_ci.js --vue3 --predictive
-      fi
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:predictive-without-fixtures"; fi
 
 jest-with-fixtures vue3 predictive:
   extends:
@@ -415,57 +424,46 @@ jest-with-fixtures vue3 predictive:
     - !reference [jest-with-fixtures vue3 mr, needs]
     - "detect-tests"
   script:
-    - |
-      if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
-        scripts/frontend/jest_ci.js --vue3 --predictive --fixtures;
-      fi
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:predictive-with-fixtures"; fi
   allow_failure: false
 
-jest vue3 check quarantined predictive:
+jest vue3 check quarantined:
   extends:
     - jest vue3 mr
-    - .frontend:rules:jest:predictive
+    - .frontend:rules:jest-vue3-check-quarantined
   needs:
     - !reference [jest vue3 mr, needs]
     - "detect-tests"
   script:
-    - |
-      if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
-        ./scripts/frontend/check_jest_vue3_quarantine.js
-      fi
-  parallel: 4
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:check-quarantined-without-fixtures"; fi
+  parallel: 1
   artifacts:
     name: quarantined_tests_output
     expire_in: 31d
     when: always
     paths:
-      - tmp/tests/frontend/jest_stderr
-      - tmp/tests/frontend/jest_results.json
-
-jest-with-fixtures vue3 check quarantined predictive:
-  extends:
-    - jest vue3 check quarantined predictive
-  parallel: 1
-  variables:
-    JEST_FIXTURE_JOBS_ONLY: 1
-
-jest vue3 check quarantined:
-  extends:
-    - jest vue3 check quarantined predictive
-    - .frontend:rules:jest-vue3-check-quarantined
-  parallel: 4
-  script:
-    - |
-      if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
-        ./scripts/frontend/check_jest_vue3_quarantine.js --all
-      fi
+      - jest_stdout
+      - jest_stderr
+      - junit_jest.xml
 
 jest-with-fixtures vue3 check quarantined:
   extends:
-    - jest vue3 check quarantined
+    - jest-with-fixtures vue3 mr
+    - .frontend:rules:jest-vue3-check-quarantined
+  needs:
+    - !reference [jest-with-fixtures vue3 mr, needs]
+    - "detect-tests"
+  script:
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:vue3-mr:check-quarantined-with-fixtures"; fi
   parallel: 1
-  variables:
-    JEST_FIXTURE_JOBS_ONLY: 1
+  artifacts:
+    name: quarantined_tests_output
+    expire_in: 31d
+    when: always
+    paths:
+      - jest_stdout
+      - jest_stderr
+      - junit_jest.xml
 
 jest-integration:
   extends:
@@ -473,7 +471,7 @@ jest-integration:
     - .repo-from-artifacts
     - .frontend:rules:jest-integration
   script:
-    - yarn jest:integration --ci
+    - run_timed_command "yarn jest:integration --ci"
   needs:
     # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
     - !reference [.repo-from-artifacts, needs]
@@ -525,7 +523,7 @@ jest-linters:
     - .frontend:rules:jest-linters
   needs: []
   script:
-    - yarn jest:eslint --ci
+    - run_timed_command "yarn jest:eslint --ci"
 
 coverage-frontend:
   extends:
@@ -545,7 +543,7 @@ coverage-frontend:
   stage: post-test
   script:
     - yarn_install_script
-    - yarn node scripts/frontend/merge_coverage_frontend.js
+    - run_timed_command "yarn node scripts/frontend/merge_coverage_frontend.js"
     # Removing the individual coverage results, as we just merged them.
     - if ls coverage-frontend/jest-* > /dev/null 2>&1; then
         rm -r coverage-frontend/jest-*;
@@ -574,8 +572,8 @@ webpack-dev-server:
     WEBPACK_VENDOR_DLL: "true"
   script:
     - yarn_install_script
-    - retry yarn webpack-vendor
-    - node --expose-gc node_modules/.bin/webpack-dev-server --config config/webpack.config.js
+    - run_timed_command "retry yarn webpack-vendor"
+    - run_timed_command "node --expose-gc node_modules/.bin/webpack-dev-server --config config/webpack.config.js"
   artifacts:
     name: webpack-dev-server
     expire_in: 31d
@@ -585,7 +583,7 @@ webpack-dev-server:
 compile-storybook:
   extends:
     - .frontend-test-base
-    - .storybook-yarn-cache-pull-push
+    - .storybook-yarn-cache
     - .repo-from-artifacts
     - .frontend:rules:compile-storybook
   stage: pages
@@ -602,34 +600,4 @@ compile-storybook:
       - storybook/public
   script:
     - yarn_install_script_storybook
-    - yarn run storybook:build
-
-test-storybook:
-  extends:
-    - .frontend-test-base
-    - .storybook-yarn-cache
-    - .repo-from-artifacts
-    - .frontend:rules:test-storybook
-  stage: test-frontend
-  needs:
-    # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
-    - !reference [.repo-from-artifacts, needs]
-    - !reference [.with-fixtures-needs, needs]
-    - !reference [.with-graphql-schema-dump-needs, needs]
-  allow_failure: true
-  timeout: 30m
-  artifacts:
-    name: storybook-test-results
-    access: developer
-    expire_in: 31d
-    when: always
-    paths:
-      - storybook/storybook-results.json
-  script:
-    - yarn_install_script_storybook
-    - yarn --cwd ./storybook playwright install --with-deps chromium
-    - yarn run storybook:start &
-    - STORYBOOK_PID=$!
-    - until curl -f http://localhost:6006 >/dev/null 2>&1; do sleep 1; done  # Wait for Storybook to start
-    - yarn run storybook:dev:test
-    - kill $STORYBOOK_PID || true
+    - run_timed_command "yarn run storybook:build"

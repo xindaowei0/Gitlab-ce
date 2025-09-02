@@ -1,34 +1,18 @@
 import { shallowMount } from '@vue/test-utils';
+// eslint-disable-next-line import/extensions
+import { GlobalWorkerOptions as GlobalWorkerOptionsV4 } from 'pdfjs-dist-v4/legacy/build/pdf.mjs';
+import { GlobalWorkerOptions as GlobalWorkerOptionsV3 } from 'pdfjs-dist-v3/legacy/build/pdf';
 import { FIXTURES_PATH } from 'spec/test_constants';
 import PDFLab from '~/pdf/index.vue';
-
-const mockGetDocument = jest.fn();
-const mockGlobalWorkerOptions = { workerSrc: '' };
-
-jest.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
-  ...jest.requireActual('pdfjs-dist/legacy/build/pdf.mjs'),
-  GlobalWorkerOptions: mockGlobalWorkerOptions,
-  getDocument: mockGetDocument,
-}));
 
 describe('PDFLab component', () => {
   let wrapper;
 
-  const mountComponent = ({ pdf }) =>
+  const mountComponent = ({ pdf, flagValue = true }) =>
     shallowMount(PDFLab, {
       propsData: { pdf },
+      provide: { glFeatures: { upgradePdfjs: flagValue } },
     });
-
-  beforeEach(() => {
-    mockGetDocument.mockReset();
-    mockGetDocument.mockReturnValue({
-      promise: Promise.resolve({
-        numPages: 1,
-        getPage: jest.fn().mockResolvedValue({}),
-      }),
-    });
-    mockGlobalWorkerOptions.workerSrc = '';
-  });
 
   describe('without PDF data', () => {
     beforeEach(() => {
@@ -41,47 +25,58 @@ describe('PDFLab component', () => {
   });
 
   describe('with PDF data', () => {
-    describe('when gon.relative_url_root is not set', () => {
-      beforeEach(() => {
-        window.gon = { relative_url_root: '' };
+    describe('when upgradePdfjs flag is on', () => {
+      let mockGetDocument;
+      beforeEach(async () => {
+        mockGetDocument = jest.fn().mockReturnValue({ promise: Promise.resolve() });
+        jest.mock('pdfjs-dist-v4/legacy/build/pdf.mjs', () => ({
+          ...jest.requireActual('pdfjs-dist-v4/legacy/build/pdf.mjs'),
+          getDocument: mockGetDocument,
+        }));
         wrapper = mountComponent({ pdf: `${FIXTURES_PATH}/blob/pdf/test.pdf` });
+        await wrapper.vm.load();
       });
 
-      it('renders with pdfjs-dist', () => {
+      it('renders with pdfjs-dist v4', () => {
         expect(mockGetDocument).toHaveBeenCalledWith({
           url: '/fixtures/blob/pdf/test.pdf',
-          cMapUrl: process.env.PDF_JS_CMAPS_PUBLIC_PATH,
+          cMapUrl: process.env.PDF_JS_CMAPS_V4_PUBLIC_PATH,
           cMapPacked: true,
           isEvalSupported: true,
         });
         expect(wrapper.isVisible()).toBe(true);
       });
 
-      it('sets worker file path without relative URL root', () => {
-        expect(mockGlobalWorkerOptions.workerSrc).toBe(process.env.PDF_JS_WORKER_PUBLIC_PATH);
+      it('gets worker file path from environment var', () => {
+        expect(GlobalWorkerOptionsV4.workerSrc).toBe('mock/path/v4/pdf.worker.js');
       });
     });
 
-    describe('when gon.relative_url_root is set', () => {
-      beforeEach(() => {
-        window.gon = { relative_url_root: '/gitlab' };
-        wrapper = mountComponent({ pdf: `${FIXTURES_PATH}/blob/pdf/test.pdf` });
+    describe('when upgradePdfjs flag is off', () => {
+      let mockGetDocument;
+
+      beforeEach(async () => {
+        mockGetDocument = jest.fn().mockReturnValue({ promise: Promise.resolve() });
+        jest.mock('pdfjs-dist-v3/legacy/build/pdf', () => ({
+          ...jest.requireActual('pdfjs-dist-v3/legacy/build/pdf'),
+          getDocument: mockGetDocument,
+        }));
+        wrapper = mountComponent({ pdf: `${FIXTURES_PATH}/blob/pdf/test.pdf`, flagValue: false });
+        await wrapper.vm.load();
       });
 
-      it('renders with pdfjs-dist and includes relative URL root in cMapUrl', () => {
+      it('renders with pdfjs-dist v3', () => {
         expect(mockGetDocument).toHaveBeenCalledWith({
           url: '/fixtures/blob/pdf/test.pdf',
-          cMapUrl: `/gitlab${process.env.PDF_JS_CMAPS_PUBLIC_PATH}`,
+          cMapUrl: process.env.PDF_JS_CMAPS_V3_PUBLIC_PATH,
           cMapPacked: true,
-          isEvalSupported: true,
+          isEvalSupported: false,
         });
         expect(wrapper.isVisible()).toBe(true);
       });
 
-      it('sets worker file path with relative URL root', () => {
-        expect(mockGlobalWorkerOptions.workerSrc).toBe(
-          `/gitlab/${process.env.PDF_JS_WORKER_PUBLIC_PATH}`,
-        );
+      it('gets worker file path from environment var', () => {
+        expect(GlobalWorkerOptionsV3.workerSrc).toBe('mock/path/v3/pdf.worker.js');
       });
     });
   });

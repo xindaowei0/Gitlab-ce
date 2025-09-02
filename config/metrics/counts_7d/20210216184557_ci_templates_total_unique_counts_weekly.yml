@@ -2,9 +2,7 @@
 data_category: optional
 key_path: redis_hll_counters.ci_templates.ci_templates_total_unique_counts_weekly
 description: Total count of pipelines runs
-product_group: pipeline_authoring
-product_categories:
-- pipeline_composition
+product_group: environments
 value_type: number
 status: removed
 milestone_removed: '14.3'
@@ -190,6 +188,9 @@ options:
   - p_ci_templates_diffblue_cover
   - p_ci_templates_opentofu_base_latest
   - p_ci_templates_opentofu_latest
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

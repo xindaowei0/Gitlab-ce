@@ -24,6 +24,7 @@ export default {
   },
   data() {
     return {
+      isDeleteModalVisible: false,
       modal: {
         id: 'ml-models-delete-modal',
         deleteConfirmation: this.deleteConfirmationText,
@@ -58,10 +59,10 @@ export default {
   i18n: {
     actionPrimaryText: s__('MlModelRegistry|Delete model'),
     deleteConfirmationText: s__(
-      'MlModelRegistry|Are you sure you would like to delete this model?',
+      'MlExperimentTracking|Are you sure you would like to delete this model?',
     ),
     deleteConfirmationNote: s__(
-      'MlModelRegistry|Deleting this model also deletes all its versions, including any imported or uploaded artifacts, and their associated settings.',
+      'MlExperimentTracking|Deleting this model also deletes all its versions, including any imported or uploaded artifacts, and their associated settings.',
     ),
   },
 };
@@ -74,7 +75,7 @@ export default {
     variant="danger"
   >
     <template #list-item>
-      <span class="gl-text-danger">
+      <span class="gl-text-red-500">
         {{ $options.i18n.actionPrimaryText }}
       </span>
 

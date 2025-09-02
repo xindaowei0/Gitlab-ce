@@ -107,7 +107,10 @@ describe('Abuse Report Note', () => {
       await findNoteActions().vm.$emit('startEditing');
 
       expect(findEditNote().exists()).toBe(true);
-      expect(findEditNote().props('note')).toBe(mockNote);
+      expect(findEditNote().props()).toMatchObject({
+        abuseReportId: mockAbuseReportId,
+        note: mockNote,
+      });
 
       expect(findNoteHeader().exists()).toBe(false);
       expect(findNoteBody().exists()).toBe(false);
@@ -161,7 +164,7 @@ describe('Abuse Report Note', () => {
       });
 
       expect(findEditedAt().classes()).toEqual(
-        expect.arrayContaining(['gl-text-subtle', 'gl-pl-3']),
+        expect.arrayContaining(['gl-text-secondary', 'gl-pl-3']),
       );
     });
 
@@ -176,7 +179,7 @@ describe('Abuse Report Note', () => {
       });
 
       expect(findEditedAt().classes()).toEqual(
-        expect.arrayContaining(['gl-text-subtle', 'gl-pl-8']),
+        expect.arrayContaining(['gl-text-secondary', 'gl-pl-8']),
       );
     });
   });

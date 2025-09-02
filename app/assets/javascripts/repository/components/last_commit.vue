@@ -1,34 +1,24 @@
 <script>
 import { GlTooltipDirective, GlButton, GlButtonGroup, GlLoadingIcon } from '@gitlab/ui';
-import { InternalEvents } from '~/tracking';
-import { HISTORY_BUTTON_CLICK } from '~/tracking/constants';
-import { logError } from '~/lib/logger';
-import { captureException } from '~/sentry/sentry_browser_wrapper';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import pathLastCommitQuery from 'shared_queries/repository/path_last_commit.query.graphql';
+import { sprintf, s__ } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import SignatureBadge from '~/commit/components/signature_badge.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import pipelineStatusUpdatedSubscription from '../subscriptions/pipeline_status_updated.subscription.graphql';
 import getRefMixin from '../mixins/get_ref';
 import { getRefType } from '../utils/ref_type';
 import projectPathQuery from '../queries/project_path.query.graphql';
 import eventHub from '../event_hub';
 import { FORK_UPDATED_EVENT } from '../constants';
 import CommitInfo from './commit_info.vue';
-import CollapsibleCommitInfo from './collapsible_commit_info.vue';
-
-const trackingMixin = InternalEvents.mixin();
-const POLL_INTERVAL = 30000;
 
 export default {
   components: {
-    CiIcon,
     CommitInfo,
-    CollapsibleCommitInfo,
     ClipboardButton,
     SignatureBadge,
+    CiIcon,
     GlButtonGroup,
     GlButton,
     GlLoadingIcon,
@@ -37,7 +27,7 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [getRefMixin, glFeatureFlagMixin(), trackingMixin],
+  mixins: [getRefMixin],
   apollo: {
     projectPath: {
       query: projectPathQuery,
@@ -53,7 +43,7 @@ export default {
         };
       },
       update: (data) => {
-        const lastCommit = data.project?.repository?.lastCommit ?? {};
+        const lastCommit = data.project?.repository?.paginatedTree?.nodes[0]?.lastCommit;
         const pipelines = lastCommit?.pipelines?.edges;
 
         return {
@@ -61,57 +51,9 @@ export default {
           pipeline: pipelines?.length && pipelines[0].node,
         };
       },
-      result() {
-        // Pipeline ID has possiblity of changing every 30 seconds
-        const currentPipelineId = this.commit?.pipeline?.id;
-
-        // if current pipeline ID has changed due to polling we need to resubscribe
-        if (this.subscribedPipelineId && this.subscribedPipelineId !== currentPipelineId) {
-          this.isSubscribed = false;
-        }
-
-        // we use a manual subscribeToMore call due to issues with
-        // the skip hook not working correctly for the subscription
-        if (currentPipelineId && !this.isSubscribed) {
-          this.isSubscribed = true;
-          this.subscribedPipelineId = currentPipelineId;
-
-          this.$apollo.queries.commit.subscribeToMore({
-            document: pipelineStatusUpdatedSubscription,
-            variables: {
-              pipelineId: currentPipelineId,
-            },
-            updateQuery(
-              previousData,
-              {
-                subscriptionData: {
-                  data: { ciPipelineStatusUpdated },
-                },
-              },
-            ) {
-              if (ciPipelineStatusUpdated) {
-                const updatedData = structuredClone(previousData);
-                const pipeline =
-                  updatedData.project?.repository?.paginatedTree?.nodes[0]?.lastCommit?.pipelines
-                    ?.edges[0]?.node || {};
-
-                pipeline.detailedStatus = ciPipelineStatusUpdated.detailedStatus;
-
-                return updatedData;
-              }
-
-              return previousData;
-            },
-          });
-        }
-      },
       error(error) {
-        logError(`Unexpected error while fetching projectInfo query`, error);
-        captureException(error);
-
         throw error;
       },
-      pollInterval: POLL_INTERVAL,
     },
   },
   props: {
@@ -125,21 +67,19 @@ export default {
       required: false,
       default: null,
     },
-    historyUrl: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
       projectPath: '',
       commit: null,
-      isSubscribed: false,
-      subscribedPipelineId: null,
     };
   },
   computed: {
+    statusTitle() {
+      return sprintf(s__('PipelineStatusTooltip|Pipeline: %{ciStatus}'), {
+        ciStatus: this.commit?.pipeline?.detailedStatus?.text,
+      });
+    },
     isLoading() {
       return this.$apollo.queries.commit.loading;
     },
@@ -162,51 +102,32 @@ export default {
     refetchLastCommit() {
       this.$apollo.queries.commit.refetch();
     },
-    handleHistoryClick() {
-      this.trackEvent(HISTORY_BUTTON_CLICK);
-    },
   },
 };
 </script>
 
 <template>
-  <gl-loading-icon v-if="isLoading" size="md" color="dark" class="gl-m-auto gl-py-6" />
-
-  <div v-else-if="commit">
-    <commit-info :commit="commit" class="gl-hidden @sm/panel:gl-flex">
-      <div class="commit-actions gl-my-2 gl-flex gl-items-start gl-gap-3">
-        <signature-badge v-if="commit.signature" :signature="commit.signature" class="gl-h-7" />
-        <div v-if="commit.pipeline.id" class="gl-flex gl-h-7 gl-items-center">
-          <ci-icon :status="commit.pipeline.detailedStatus" class="gl-mr-2" />
-        </div>
-        <gl-button-group class="js-commit-sha-group gl-flex gl-items-center">
-          <gl-button
-            label
-            class="gl-font-monospace dark:!gl-bg-strong"
-            data-testid="last-commit-id-label"
-            >{{ showCommitId }}</gl-button
-          >
-          <clipboard-button
-            :text="commit.sha"
-            :title="__('Copy commit SHA')"
-            class="input-group-text dark:!gl-border-l-section"
-          />
-        </gl-button-group>
-        <gl-button
-          category="secondary"
-          data-testid="last-commit-history"
-          :href="historyUrl"
-          class="!gl-ml-0"
-          @click="handleHistoryClick"
-        >
-          {{ __('History') }}
-        </gl-button>
+  <gl-loading-icon v-if="isLoading" size="md" color="dark" class="m-auto gl-min-h-8 gl-py-6" />
+  <commit-info v-else-if="commit" :commit="commit">
+    <div class="commit-actions gl-flex-align gl-flex gl-flex-row gl-items-center">
+      <signature-badge v-if="commit.signature" :signature="commit.signature" />
+      <div v-if="commit.pipeline" class="gl-ml-5">
+        <ci-icon
+          :status="commit.pipeline.detailedStatus"
+          :aria-label="statusTitle"
+          class="js-commit-pipeline"
+        />
       </div>
-    </commit-info>
-    <collapsible-commit-info
-      :commit="commit"
-      :history-url="historyUrl"
-      class="gl-block !gl-border-t-0 @sm/panel:gl-hidden"
-    />
-  </div>
+      <gl-button-group class="js-commit-sha-group gl-ml-4">
+        <gl-button label class="gl-font-monospace" data-testid="last-commit-id-label">{{
+          showCommitId
+        }}</gl-button>
+        <clipboard-button
+          :text="commit.sha"
+          :title="__('Copy commit SHA')"
+          class="input-group-text"
+        />
+      </gl-button-group>
+    </div>
+  </commit-info>
 </template>

@@ -71,6 +71,8 @@ module BulkImports
       def run_pipeline_step(step, class_name = nil, entry = nil)
         raise MarkedAsFailedError if context.entity.failed?
 
+        info(pipeline_step: step, step_class: class_name)
+
         yield
       rescue MarkedAsFailedError
         skip!(
@@ -84,8 +86,7 @@ module BulkImports
 
         log_and_fail(e, step, entry)
       rescue Gitlab::Import::SourceUserMapper::FailedToObtainLockError,
-        Gitlab::Import::SourceUserMapper::DuplicatedUserError => e
-
+        Gitlab::Import::SourceUserMapper::DuplicatedSourceUserError => e
         raise BulkImports::RetryPipelineError.new(e.message), cause: e
       rescue BulkImports::RetryPipelineError
         raise

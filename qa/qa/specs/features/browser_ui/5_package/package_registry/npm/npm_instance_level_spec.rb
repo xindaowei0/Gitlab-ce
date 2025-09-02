@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', feature_category: :package_registry do
+  RSpec.describe 'Package' do
     describe 'npm Registry instance level endpoint', :object_storage, :external_api_calls,
-      feature_category: :subscription_management do
+      product_group: :package_registry do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
 
-      let!(:personal_access_token) { Runtime::User::Store.test_user.current_personal_access_token }
+      let!(:personal_access_token) { Runtime::UserStore.test_user.current_personal_access_token }
       let!(:project) { create(:project, name: 'npm-instance-publish') }
       let!(:group) { project.group }
       let!(:registry_scope) { group.sandbox.name }
@@ -64,7 +64,7 @@ module QA
           end
         end
 
-        it 'push and pull a npm package via CI', testcase: params[:testcase] do
+        it 'push and pull a npm package via CI', :blocking, testcase: params[:testcase] do
           npm_upload_yaml = ERB.new(read_fixture('package_managers/npm',
             'npm_upload_package_instance.yaml.erb')).result(binding)
           package_json = ERB.new(read_fixture('package_managers/npm', 'package.json.erb')).result(binding)
@@ -121,7 +121,7 @@ module QA
           end
 
           Page::Project::Packages::Show.perform do |show|
-            expect(show).to have_package_info(name: package.name, version: "1.0.0")
+            expect(show).to have_package_info(package.name, "1.0.0")
           end
         end
       end

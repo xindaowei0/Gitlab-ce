@@ -13,7 +13,6 @@ module API
     end
 
     feature_category :webhooks
-    urgency :low
 
     helpers ::API::Helpers::WebHooksHelpers
 
@@ -38,7 +37,6 @@ module API
         optional :deployment_events, type: Boolean, desc: "Trigger hook on deployment events"
         optional :feature_flag_events, type: Boolean, desc: "Trigger hook on feature flag events"
         optional :releases_events, type: Boolean, desc: "Trigger hook on release events"
-        optional :milestone_events, type: Boolean, desc: "Trigger hook on milestone events"
         optional :emoji_events, type: Boolean, desc: "Trigger hook on emoji events"
         optional :resource_access_token_events, type: Boolean, desc: "Trigger hook on project access token expiry events"
         optional :enable_ssl_verification, type: Boolean, desc: "Do SSL verification when triggering the hook"
@@ -47,7 +45,6 @@ module API
         optional :custom_webhook_template, type: String, desc: "Custom template for the request payload"
         optional :branch_filter_strategy, type: String, values: WebHook.branch_filter_strategies.keys,
           desc: "Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`"
-        optional :vulnerability_events, type: Boolean, desc: "Trigger hook on vulnerability events"
         use :url_variables
         use :custom_headers
       end

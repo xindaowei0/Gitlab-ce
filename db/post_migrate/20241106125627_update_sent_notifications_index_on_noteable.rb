@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# -- update an existing index
+# rubocop: disable Migration/PreventIndexCreation -- update an existing index
 class UpdateSentNotificationsIndexOnNoteable < Gitlab::Database::Migration[2.2]
   milestone '17.6'
 
@@ -15,12 +15,11 @@ class UpdateSentNotificationsIndexOnNoteable < Gitlab::Database::Migration[2.2]
   # "index_sent_notifications_on_noteable_type_noteable_id_id" btree (noteable_id, id) WHERE noteable_type = 'Issue'
   # to improve iterating over issue related sent notification records in batches.
   def up
-    # rubocop:disable Migration/PreventIndexCreation -- Legacy migration
     prepare_async_index :sent_notifications, COLUMN_NAMES, where: "noteable_type = 'Issue'", name: INDEX_NAME
-    # rubocop:enable Migration/PreventIndexCreation
   end
 
   def down
     unprepare_async_index :sent_notifications, COLUMN_NAMES, name: INDEX_NAME
   end
 end
+# rubocop: enable Migration/PreventIndexCreation

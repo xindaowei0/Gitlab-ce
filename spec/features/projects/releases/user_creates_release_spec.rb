@@ -15,6 +15,8 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
   let(:tag_name) { 'new-tag' }
 
   before do
+    resize_window(1920, 1080)
+
     project.add_developer(user)
 
     sign_in(user)
@@ -22,6 +24,10 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
     visit new_page_url
 
     wait_for_requests
+  end
+
+  after do
+    restore_window_size
   end
 
   it 'renders the breadcrumbs', :aggregate_failures do
@@ -159,10 +165,10 @@ RSpec.describe 'User creates release', :js, feature_category: :continuous_delive
     add_another_asset_link
     fill_asset_link(link_2)
 
-    # Trigger a `blur` event on the current field.
+    # Click on the body in order to trigger a `blur` event on the current field.
     # This triggers the form's validation to run so that the
     # "Create release" button is enabled and clickable.
-    send_keys(:tab)
+    page.find('body').click
 
     click_button('Create release')
 

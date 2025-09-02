@@ -20,7 +20,7 @@ RSpec.shared_examples 'organization user creation and validation in service' do
 
     it 'adds invalid organization user error', :aggregate_failures do
       expect(user.valid?).to be(false)
-      expect(user.errors.full_messages).to include(_('Organization users organization must exist'))
+      expect(user.errors.full_messages).to include('Organization users is invalid')
     end
   end
 end
@@ -63,32 +63,6 @@ RSpec.shared_examples 'common user build items' do
       it { expect(user).to be_human }
     end
   end
-
-  context 'for email-based OTP enrollment', :freeze_time do
-    it 'enrolls new users in email-based OTP' do
-      expect(user.email_otp_required_after).to be <= Time.current
-    end
-
-    context 'when feature flag is disabled' do
-      before do
-        stub_feature_flags(enrol_new_users_in_email_otp: false)
-      end
-
-      it 'does not enroll new users in email-based OTP' do
-        expect(user.email_otp_required_after).to be_nil
-      end
-    end
-
-    context 'when an explicit date is passed' do
-      before do
-        params.merge!({ email_otp_required_after: 3.days.from_now })
-      end
-
-      it 'ignores it' do
-        expect(user.email_otp_required_after).to be <= Time.current
-      end
-    end
-  end
 end
 
 RSpec.shared_examples_for 'current user not admin build items' do
@@ -129,11 +103,11 @@ RSpec.shared_examples_for 'current user not admin build items' do
   context 'with allowed params' do
     let(:params) do
       {
-        email: '_email_',
-        name: '_name_',
+        email: 1,
+        name: 1,
         password: 1,
-        password_automatically_set: true,
-        username: '_username_',
+        password_automatically_set: 1,
+        username: 1,
         user_type: 'project_bot',
         organization_id: organization.id
       }
@@ -142,7 +116,9 @@ RSpec.shared_examples_for 'current user not admin build items' do
     let(:user_params) { params.except(:organization_id) }
 
     it 'sets all allowed attributes' do
-      expect(user).to have_attributes(user_params)
+      expect(User).to receive(:new).with(hash_including(user_params)).and_call_original
+
+      user
     end
   end
 end

@@ -47,15 +47,19 @@ module SortingHelper
   def projects_sort_options_hash
     options = {
       sort_value_latest_activity => sort_title_latest_activity,
+      sort_value_recently_created => sort_title_created_date,
       sort_value_name => sort_title_name,
       sort_value_name_desc => sort_title_name_desc,
+      sort_value_stars_desc => sort_title_stars,
       sort_value_oldest_activity => sort_title_oldest_activity,
       sort_value_oldest_created => sort_title_oldest_created,
       sort_value_recently_created => sort_title_recently_created,
       sort_value_stars_desc => sort_title_most_stars
     }
 
-    options[sort_value_largest_repo] = sort_title_largest_repo if current_controller?('admin/projects')
+    if current_controller?('admin/projects')
+      options[sort_value_largest_repo] = sort_title_largest_repo
+    end
 
     options
   end
@@ -283,7 +287,7 @@ module SortingHelper
       {
         value: value,
         text: text,
-        href: admin_users_path(path_params.slice(:filter, :search_query, :admin_role_id).merge(sort: value))
+        href: admin_users_path(sort: value, **path_params)
       }
     end
   end

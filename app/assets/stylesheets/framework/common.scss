@@ -1,5 +1,16 @@
 // stylelint-disable length-zero-no-unit
 :root {
+  --performance-bar-height: 0px;
+  --system-header-height: 0px;
+  --header-height: 0px;
+  --top-bar-height: 0px;
+  --broadcast-message-height: 0px;
+  --system-footer-height: 0px;
+  --mr-review-bar-height: 0px;
+
+  --application-bar-left: 0px;
+  --application-bar-right: 0px;
+
   @each $name, $size in $grid-breakpoints {
     --breakpoint-#{$name}: #{$size};
   }
@@ -23,6 +34,10 @@
 
 .with-system-footer {
   --system-footer-height: #{$system-footer-height};
+}
+
+.review-bar-visible {
+  --mr-review-bar-height: #{$mr-review-bar-height};
 }
 
 @include media-breakpoint-up(sm) {
@@ -69,6 +84,10 @@
   color: $brand-info;
 }
 
+.bg-line-target-blue {
+  background: $line-target-blue;
+}
+
 .text-underline,
 .text-underline:hover {
   text-decoration: underline;
@@ -76,10 +95,18 @@
 
 .hint {
   font-style: italic;
-  @apply gl-text-disabled;
+  color: $gray-200;
 }
 
 .light { @apply gl-text-default; }
+
+.slead {
+  @apply gl-text-default;
+  font-size: 14px;
+  margin-bottom: 12px;
+  font-weight: $gl-font-weight-normal;
+  line-height: 24px;
+}
 
 .tab-content {
   overflow: visible;
@@ -103,7 +130,8 @@ pre {
 }
 
 hr {
-  @apply gl-my-6 gl-mx-0 gl-border-t gl-border-subtle;
+  margin: 1.5rem 0;
+  border-top: 1px solid $gray-50;
 }
 
 .str-truncated {
@@ -118,7 +146,25 @@ hr {
   }
 }
 
+.block-truncated {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .str-truncated {
+    display: inline;
+  }
+}
+
 .item-title { font-weight: $gl-font-weight-bold; }
+
+.author-link {
+  color: $blue-600;
+}
+
+.author-link:hover {
+  text-decoration: none;
+}
 
 table {
   a code {
@@ -131,13 +177,13 @@ table {
 .loading {
   margin: 20px auto;
   height: 40px;
-  @apply gl-text-subtle;
+  color: $gray-700;
   font-size: 32px;
   text-align: center;
 }
 
 p.time {
-  @apply gl-text-disabled;
+  color: $gray-200;
   font-size: 90%;
   margin: 30px 3px 3px 2px;
 }
@@ -205,7 +251,7 @@ li.note {
 
 .gitlab-promo {
   a {
-    @apply gl-text-disabled;
+    color: $gray-300;
     margin-right: 30px;
   }
 }
@@ -227,17 +273,18 @@ li.note {
   margin-bottom: $gl-padding;
 
   hr {
-    @apply gl-border-subtle;
+    border-color: $gray-50;
   }
 }
 
 // these classes override styles from the dropzone node package
 .dropzone .dz-preview .dz-progress {
-  @apply gl-border #{!important};
+  border-color: $border-color !important;
 
   .dz-upload {
     background: $green-500 !important;
   }
+
 }
 
 .dz-message {
@@ -264,7 +311,7 @@ li.note {
     clip: auto;
     text-decoration: none;
     @apply gl-text-default;
-    @apply gl-bg-subtle;
+    background: $gray-10;
     z-index: 1;
   }
 }
@@ -289,6 +336,8 @@ li.note {
   🚨 Do not use these classes — they are deprecated and being removed. 🚨
   See https://gitlab.com/gitlab-org/gitlab/-/issues/217418 for more details.
 **/
+.prepend-top-20 { margin-top: 20px; }
+.append-bottom-20 { margin-bottom: 20px; }
 .center { text-align: center; }
 .block { display: block; }
 .vertical-align-text-top { vertical-align: text-top; }
@@ -321,7 +370,7 @@ li.note {
   width: 4px;
 
   &:hover {
-    @apply gl-bg-strong;
+    background-color: $gray-50;
   }
 
   &.is-dragging {
@@ -354,6 +403,14 @@ li.note {
 
 .gl-font-size-0 { font-size: 0; }
 
+.border-section {
+  padding-top: $gl-spacing-scale-6;
+  padding-bottom: $gl-spacing-scale-6;
+  margin: 0;
+
+  border-top: 1px solid $border-color;
+}
+
 .gl-pseudo-placeholder:empty::before {
   content: attr(data-placeholder);
   font-weight: $gl-font-weight-normal;
@@ -383,12 +440,13 @@ li.note {
 }
 
 .ref-container {
-  color: var(--gl-link-mention-text-color-default) !important;
-  background-color: var(--gl-link-mention-background-color-default);
+  @apply gl-text-link #{!important};
+  background-color: var(--blue-50, $blue-50);
 }
 
 .commit-sha-container {
-  @apply gl-bg-strong gl-text-subtle #{!important};
+  @apply gl-text-subtle #{!important};
+  background-color: var(--gray-50, $gray-50);
 }
 
 [readonly] {
@@ -405,8 +463,4 @@ copy-code {
   &:focus-within {
     opacity: 1;
   }
-}
-
-.markdown-code-block insert-code-snippet {
-  display: none;
 }

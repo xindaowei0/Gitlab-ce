@@ -1,5 +1,6 @@
 <script>
 import { GlLoadingIcon, GlSorting } from '@gitlab/ui';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { logError } from '~/lib/logger';
 import { toggleQueryPollingByVisibility, etagQueryHeaders } from '~/graphql_shared/utils';
 import ConfirmRollbackModal from '~/environments/components/confirm_rollback_modal.vue';
@@ -104,6 +105,9 @@ export default {
     isPaginationDisabled() {
       return this.isLoading || this.isPrefetchingPages;
     },
+    pollingInterval() {
+      return this.graphqlEtagKey ? ENVIRONMENT_DETAILS_QUERY_POLLING_INTERVAL : null;
+    },
     isDirectionAscending() {
       return this.sortDirection === DIRECTION_ASCENDING;
     },
@@ -165,6 +169,13 @@ export default {
       this.isPrefetchingPages = false;
     },
   },
+  errorCaptured(error) {
+    Sentry.captureException(error, {
+      tags: {
+        vue_component: 'EnvironmentDetailsIndex',
+      },
+    });
+  },
   mounted() {
     if (this.graphqlEtagKey) {
       toggleQueryPollingByVisibility(
@@ -198,7 +209,7 @@ export default {
   <div class="gl-relative gl-min-h-6">
     <div
       v-if="isLoading"
-      class="gl-absolute gl-left-0 gl-top-0 gl-z-200 gl-h-full gl-w-full gl-bg-subtle gl-opacity-3"
+      class="gl-absolute gl-left-0 gl-top-0 gl-z-200 gl-h-full gl-w-full gl-bg-gray-10 gl-opacity-3"
     ></div>
     <gl-loading-icon v-if="isLoading" size="lg" class="gl-absolute gl-left-1/2 gl-top-1/2" />
     <div v-if="isDeploymentTableShown">
@@ -216,6 +227,6 @@ export default {
       <pagination :page-info="pageInfo" :disabled="isPaginationDisabled" />
     </div>
     <empty-state v-if="!isDeploymentTableShown && !isLoading" />
-    <confirm-rollback-modal :environment="environmentToRollback" @rollback="resetPage" />
+    <confirm-rollback-modal :environment="environmentToRollback" graphql @rollback="resetPage" />
   </div>
 </template>

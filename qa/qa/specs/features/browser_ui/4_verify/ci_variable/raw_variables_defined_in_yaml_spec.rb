@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', feature_category: :pipeline_composition do
-    describe 'Pipeline with raw variables in YAML' do
+  RSpec.describe 'Verify', :runner do
+    describe 'Pipeline with raw variables in YAML', product_group: :pipeline_authoring do
       let(:executor) { "qa-runner-#{SecureRandom.hex(6)}" }
       let(:pipeline_job_name) { 'rspec' }
       let(:project) { create(:project, name: 'project-with-raw-variable-pipeline') }
@@ -59,13 +59,14 @@ module QA
       before do
         Flow::Login.sign_in
         project.visit!
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
-        project.visit_job(pipeline_job_name)
+        Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
+        Page::Project::Pipeline::Show.perform do |show|
+          show.click_job(pipeline_job_name)
+        end
       end
 
       after do
-        runner.remove_via_api!
+        runner&.remove_via_api!
       end
 
       it(

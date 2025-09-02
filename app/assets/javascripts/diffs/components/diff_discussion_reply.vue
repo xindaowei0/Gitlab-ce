@@ -1,10 +1,11 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
 import DiscussionLockedWidget from '~/notes/components/discussion_locked_widget.vue';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { COMMENT_FORM } from '~/notes/i18n';
+import { COMMENT_FORM } from '../../notes/i18n';
+
 import { START_THREAD } from '../i18n';
 
 export default {
@@ -30,7 +31,7 @@ export default {
     },
   },
   computed: {
-    ...mapState(useNotes, {
+    ...mapGetters({
       currentUser: 'getUserData',
       userCanReply: 'userCanReply',
       getNoteableData: 'getNoteableData',
@@ -46,7 +47,7 @@ export default {
 </script>
 
 <template>
-  <div class="discussion-reply-holder gl-flex gl-clearfix">
+  <div class="discussion-reply-holder clearfix gl-flex">
     <discussion-locked-widget
       v-if="!canCreateNote && isLoggedIn"
       :issuable-type="$options.i18n.COMMENT_FORM.mergeRequest"

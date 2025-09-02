@@ -31,10 +31,10 @@ export default {
 };
 </script>
 <template>
-  <h4 class="js-mr-widget-author gl-z-1 gl-grow">
+  <h4 class="js-mr-widget-author gl-grow">
     {{ actionText }}
     <mr-widget-author :author="author" />
-    <span class="gl-sr-only">{{ dateReadable }} ({{ dateTitle }})</span>
+    <span class="sr-only">{{ dateReadable }} ({{ dateTitle }})</span>
     <time v-gl-tooltip.hover aria-hidden :title="dateTitle"> {{ dateReadable }} </time>
   </h4>
 </template>

@@ -76,28 +76,13 @@ module Gitlab
         validate_html(errors, entry)
         validate_translation(errors, entry)
         validate_namespace(errors, entry)
-        validate_spaces(errors, entry)
 
         errors
       end
 
-      def validate_spaces(errors, entry)
-        if entry.translations_contain_leading_space?
-          errors << 'has leading space. Remove it from the translation'
-        end
-
-        if entry.translations_contain_trailing_space?
-          errors << 'has trailing space. Remove it from the translation'
-        end
-
-        if entry.translations_contain_multiple_spaces?
-          errors << 'has different sets of consecutive multiple spaces. Make them consistent with source string'
-        end
-      end
-
       def validate_namespace(errors, entry)
         if entry.translations_contain_namespace?
-          errors << 'contains a namespace. Remove it from the translation. For more information see ' \
+          errors << 'contains a namespace, remove it from the translation. For more information see ' \
                     'https://docs.gitlab.com/ee/development/i18n/translation.html#namespaced-strings'
         end
       end
@@ -165,7 +150,7 @@ module Gitlab
         end
 
         if entry.has_plural?
-          validate_single_and_plural_variables(errors, entry)
+          validate_variables_in_message(errors, entry.plural_id, entry.plural_id)
 
           entry.plural_translations.each do |translation|
             validate_variables_in_message(errors, entry.plural_id, translation)
@@ -178,28 +163,6 @@ module Gitlab
 
         validate_unnamed_variables(errors, required_variables)
         validate_variable_usage(errors, message_translation, required_variables)
-      end
-
-      # rubocop: disable Style/AsciiComments -- Need for clarity
-      # Don't allow mixing named and positional variables in singular
-      # and plural forms for languages such as Japanese. For example:
-      #
-      # msgid "GlobalSearch|Showing 1 code result for %{term}"
-      # msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term}"
-      # msgstr[0] "%{term}の%{resultsTotal}個のコード結果を表示しています" variables
-      #
-      # Here we see that both `term` and `resultsTotal` are needed in
-      # the final translation. If we mix named and positional variables
-      # in the singular and plural forms, it could be ambiguous as to which
-      # variables belong where.
-      # rubocop: enable Style/AsciiComments
-      def validate_single_and_plural_variables(errors, entry)
-        variables = entry.msgid.scan(VARIABLE_REGEX)
-        plural_variables = entry.plural_id.scan(VARIABLE_REGEX)
-
-        all_variables = (variables + plural_variables).uniq
-        validate_unnamed_variables(errors, all_variables)
-        validate_variables_in_message(errors, entry.plural_id, entry.plural_id)
       end
 
       def validate_translation(errors, entry)
@@ -221,7 +184,7 @@ module Gitlab
       # `FastGettext::Translation` could raise `ArgumentError` as subclassess
       # `InvalidEncoding`, `IllegalSequence` & `InvalidCharacter`
       rescue ArgumentError, TypeError, RuntimeError => e
-        errors << "Failure translating to #{locale} in #{po_path}: #{e.message}"
+        errors << "Failure translating to #{locale}: #{e.message}"
       end
 
       def translate_singular(entry)
@@ -235,23 +198,16 @@ module Gitlab
                       end
 
         translation % variables if used_variables.any?
-      rescue KeyError => e
-        raise "Failed translation '#{translation}' with variables #{variables.keys}: #{e}"
       end
 
       def translate_plural(entry)
         numbers_covering_all_plurals.map do |number|
           translation = FastGettext::Translation.n_(entry.msgid, entry.plural_id, number)
-          variables = entry.msgid.scan(VARIABLE_REGEX)
-          plural_variables = entry.plural_id.scan(VARIABLE_REGEX)
-          used_variables = (variables + plural_variables).uniq
+          index = index_for_pluralization(number)
+          used_variables = index == 0 ? entry.msgid.scan(VARIABLE_REGEX) : entry.plural_id.scan(VARIABLE_REGEX)
           variables = fill_in_variables(used_variables)
 
-          begin
-            translation % variables if variables.any?
-          rescue KeyError => e
-            raise "Failed translation '#{translation}' with variables #{variables.keys}: #{e}"
-          end
+          translation % variables if variables.any?
         end
       end
 
@@ -304,10 +260,7 @@ module Gitlab
         else
           variables.each_with_object({}) do |variable, hash|
             variable_name = variable[/\w+/]
-            # The variable must be a symbol for Ruby string interpolation to work:
-            # "Hello, %{world}!" % { world: 'hi' }      # Works correctly
-            # "Hello, %{world}!" % { 'world' => 'hi' }  # Fails with KeyError
-            hash[variable_name.to_sym] = random_string
+            hash[variable_name] = random_string
           end
         end
       end

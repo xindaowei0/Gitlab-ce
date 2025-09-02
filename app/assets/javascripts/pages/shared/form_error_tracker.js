@@ -49,31 +49,24 @@ export default class FormErrorTracker {
       !inputDomElement.checked && FormErrorTracker.isRadio(inputDomElement.type);
 
     if (inputDomElement.value === '' || uncheckedRadio) {
+      const message = FormErrorTracker.inputErrorMessage(inputDomElement);
+
       Tracking.event(undefined, FormErrorTracker.action(inputDomElement), {
-        label: FormErrorTracker.label(inputDomElement, 'is_required'),
+        label: FormErrorTracker.label(inputDomElement, message),
       });
     }
   }
 
   static errorMessage(element) {
-    const inputsWithTranslation = [
-      'first_name',
-      'last_name',
-      'username',
-      'email',
-      'password',
-      'company_name',
-    ];
+    if (element.id.includes('email')) {
+      return 'invalid_email_address';
+    }
 
-    if (inputsWithTranslation.some((input) => element.id.includes(input))) {
-      return 'is_invalid';
+    if (element.id.includes('password')) {
+      return 'password_is_too_short';
     }
 
     return FormErrorTracker.inputErrorMessage(element);
-  }
-
-  static formattedLabel(fieldName) {
-    return `${fieldName}_is_invalid`;
   }
 
   static inputErrorMessage(element) {
@@ -81,21 +74,13 @@ export default class FormErrorTracker {
   }
 
   static action(element) {
-    return FormErrorTracker.formattedAction(element.dataset.trackActionForErrors);
-  }
-
-  static formattedAction(baseActionName) {
-    return `track_${baseActionName}_error`;
+    return `track_${element.dataset.trackActionForErrors}_error`;
   }
 
   static label(element, message) {
     if (FormErrorTracker.isRadio(element.type)) {
-      const forAttribute = element
-        .closest('.form-group')
-        .querySelector('label')
-        .getAttribute('for');
-
-      return `missing_${convertToSnakeCase(forAttribute)}`;
+      const labelText = element.closest('.form-group').querySelector('label').textContent;
+      return `missing_${convertToSnakeCase(labelText)}`;
     }
 
     return `${element.id}_${message}`;

@@ -14,12 +14,6 @@ module API
       params :issues_stats_params_ee do
       end
 
-      def self.create_issue_mcp_params
-        [
-          :id, :title, :description, :assignee_ids, :milestone_id, :labels, :confidential
-        ]
-      end
-
       def self.update_params_at_least_one_of
         [
           :assignee_id,
@@ -58,11 +52,6 @@ module API
 
         args.delete(:id)
         args[:not] ||= {}
-
-        # Use the legacy milestone filtering in the RestAPI to avoid breaking change
-        # See: https://gitlab.com/gitlab-org/gitlab/-/issues/429728
-        args[:use_legacy_milestone_filtering] = true
-
         args[:milestone_title] ||= args.delete(:milestone)
         args[:milestone_wildcard_id] ||= args.delete(:milestone_id)
         args[:not][:milestone_title] ||= args[:not].delete(:milestone)

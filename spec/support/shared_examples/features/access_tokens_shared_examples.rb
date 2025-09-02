@@ -122,30 +122,6 @@ RSpec.shared_examples 'active resource access tokens' do
       expect(active_access_tokens).to have_text(PersonalAccessToken.last.expires_at.strftime('%b %-d'))
     end
   end
-
-  context 'when token has no Last Used IPs' do
-    it 'shows "-" as the value' do
-      visit resource_settings_access_tokens_path
-
-      expect(active_access_tokens).to have_selector('td[data-label="Last Used IPs"]', text: '-')
-    end
-  end
-
-  context 'when token has Last Used IPs' do
-    let(:current_ip_address) { '127.0.0.1' }
-
-    before do
-      resource_access_token.last_used_ips << Authn::PersonalAccessTokenLastUsedIp.new(
-        organization: resource_access_token.organization,
-        ip_address: current_ip_address)
-    end
-
-    it 'shows the current_ip_address in last_used_ips' do
-      visit resource_settings_access_tokens_path
-
-      expect(active_access_tokens).to have_selector('td[data-label="Last Used IPs"]', text: current_ip_address)
-    end
-  end
 end
 
 RSpec.shared_examples 'inactive resource access tokens' do |no_active_tokens_text|
@@ -155,6 +131,17 @@ RSpec.shared_examples 'inactive resource access tokens' do |no_active_tokens_tex
 
   def inactive_access_tokens
     find("[data-testid='inactive-access-tokens']")
+  end
+
+  context 'when feature flag is disabled' do
+    before do
+      stub_feature_flags(retain_resource_access_token_user_after_revoke: false)
+    end
+
+    it 'does not show inactive tokens' do
+      visit resource_settings_access_tokens_path
+      expect(page).to have_no_selector("[data-testid='inactive-access-tokens']")
+    end
   end
 
   it 'allows revocation of an active token' do
@@ -194,7 +181,7 @@ RSpec.shared_examples 'inactive resource access tokens' do |no_active_tokens_tex
   end
 end
 
-RSpec.shared_examples 'create access token - legacy' do
+RSpec.shared_examples '#create access token' do
   let(:url) { {} }
   let_it_be(:admin) { create(:admin) }
   let_it_be(:token_attributes) { attributes_for(:personal_access_token) }
@@ -222,38 +209,6 @@ RSpec.shared_examples 'create access token - legacy' do
 
       parsed_body = Gitlab::Json.parse(response.body)
       expect(parsed_body['new_token']).to be_blank
-      expect(parsed_body['errors']).not_to be_blank
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-  end
-end
-
-RSpec.shared_examples 'create access token' do
-  let(:url) { {} }
-  let_it_be(:admin) { create(:admin) }
-  let_it_be(:token_attributes) { attributes_for(:personal_access_token) }
-
-  before do
-    sign_in(admin)
-  end
-
-  context "when POST is successful" do
-    it "renders JSON with a new token" do
-      post url, params: { personal_access_token: token_attributes }
-
-      parsed_body = Gitlab::Json.parse(response.body)
-      expect(parsed_body['token']).not_to be_blank
-      expect(parsed_body['errors']).to be_blank
-      expect(response).to have_gitlab_http_status(:success)
-    end
-  end
-
-  context "when POST is unsuccessful" do
-    it "renders JSON with an error" do
-      post url, params: { personal_access_token: token_attributes.merge(scopes: []) }
-
-      parsed_body = Gitlab::Json.parse(response.body)
-      expect(parsed_body['token']).to be_blank
       expect(parsed_body['errors']).not_to be_blank
       expect(response).to have_gitlab_http_status(:unprocessable_entity)
     end

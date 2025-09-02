@@ -17,7 +17,6 @@ RSpec.describe Import::BitbucketServerController, feature_category: :importers d
   end
 
   before do
-    stub_feature_flags(new_project_creation_form: false)
     sign_in(user)
     stub_application_setting(import_sources: ['bitbucket_server'])
   end
@@ -73,12 +72,29 @@ RSpec.describe Import::BitbucketServerController, feature_category: :importers d
     context 'when bitbucket server importer is not enabled' do
       before do
         stub_application_setting(import_sources: [])
+        stub_feature_flags(override_bitbucket_server_disabled: false)
       end
 
       it 'returns 404' do
         post :create, params: params, format: :json
 
         expect(response).to have_gitlab_http_status(:not_found)
+      end
+
+      context 'when the override_bitbucket_server_disabled flag is enabled' do
+        before do
+          stub_feature_flags(override_bitbucket_server_disabled: true)
+        end
+
+        it 'returns 200' do
+          allow_next_instance_of(Gitlab::BitbucketServerImport::ProjectCreator) do |service|
+            allow(service).to receive(:execute).and_return(project)
+          end
+
+          post :create, params: params, format: :json
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
       end
     end
 

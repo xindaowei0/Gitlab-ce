@@ -10,11 +10,10 @@ module Types
         graphql_name 'WorkItemWidgetMilestone'
         description 'Represents a milestone widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
         field :milestone,
           ::Types::MilestoneType,
-          skip_type_authorization: [:read_milestone],
           null: true,
           description: 'Milestone of the work item.'
       end

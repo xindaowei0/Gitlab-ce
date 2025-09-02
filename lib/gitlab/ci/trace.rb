@@ -174,7 +174,7 @@ module Gitlab
             raise AlreadyArchivedError, 'Could not write to the archived trace'
           elsif current_path
             File.open(current_path, mode)
-          elsif Gitlab::CurrentSettings.ci_job_live_trace_enabled?
+          elsif Feature.enabled?(:ci_enable_live_trace, job.project)
             Gitlab::Ci::Trace::ChunkedIO.new(job)
           else
             File.open(ensure_path, mode)
@@ -245,7 +245,9 @@ module Gitlab
       end
 
       def ensure_directory
-        FileUtils.mkdir_p(default_directory)
+        unless Dir.exist?(default_directory)
+          FileUtils.mkdir_p(default_directory)
+        end
       end
 
       def current_path
@@ -292,16 +294,6 @@ module Gitlab
 
       def being_watched_cache_key
         "gitlab:ci:trace:#{job.id}:watched"
-      end
-
-      # Like `set` it writes the whole trace but doesn't hide secrets!
-      # This is solely used in spec factories to avoid calling unstubbed
-      # ApplicationSetting(ci_job_token_signing_key) attribute outside
-      # spec examples (like in `let_it_be`).
-      def unsafe_set(data)
-        write('w+b') do |stream|
-          stream.set(data.dup)
-        end
       end
     end
   end

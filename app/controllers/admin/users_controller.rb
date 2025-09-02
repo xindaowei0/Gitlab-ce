@@ -16,7 +16,7 @@ class Admin::UsersController < Admin::ApplicationController
   def index
     return redirect_to admin_cohorts_path if params[:tab] == 'cohorts'
 
-    @users = filter_users
+    @users = User.filter_items(params[:filter]).order_name_asc
 
     if params[:search_query].present?
       # rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- available only for self-managed instances
@@ -37,8 +37,6 @@ class Admin::UsersController < Admin::ApplicationController
   def projects
     @personal_projects = user.personal_projects.includes(:topics)
     @joined_projects = user.projects.joined(@user).includes(:topics)
-    @user_groups = user.groups.or(user.minimal_access_groups)
-    @user_group_members = user.group_members.or(user.minimal_access_group_members)
   end
 
   def keys
@@ -150,8 +148,7 @@ class Admin::UsersController < Admin::ApplicationController
     if result[:status] == :success
       redirect_back_or_admin_user(notice: _("Successfully banned"))
     else
-      alert = format(_("Error occurred. %{message}"), message: result[:message])
-      redirect_back_or_admin_user(alert: alert)
+      redirect_back_or_admin_user(alert: _("Error occurred. User was not banned"))
     end
   end
 
@@ -214,25 +211,17 @@ class Admin::UsersController < Admin::ApplicationController
 
   def create
     opts = user_params.merge(reset_password: true, skip_confirmation: true)
-    opts[:organization_id] ||= Current.organization.id
+    opts[:organization_id] ||= Current.organization&.id
 
-    response = Users::CreateService.new(current_user, opts).execute
-    @user = response.payload[:user]
-
-    after_successful_create_hook(@user) if response.success?
+    @user = Users::CreateService.new(current_user, opts).execute
 
     respond_to do |format|
-      if response.success?
-        format.html { redirect_to default_route, after_successful_create_flash }
+      if @user.persisted?
+        format.html { redirect_to [:admin, @user], notice: _('User was successfully created.') }
         format.json { render json: @user, status: :created, location: @user }
       else
-        if @user&.errors&.any?
-          format.html { render "new" }
-        else
-          format.html { redirect_to admin_users_path, notice: response.message }
-        end
-
-        format.json { render json: @user&.errors || {}, status: :unprocessable_entity }
+        format.html { render "new" }
+        format.json { render json: @user.errors, status: :unprocessable_entity }
       end
     end
   end
@@ -251,9 +240,7 @@ class Admin::UsersController < Admin::ApplicationController
       user_params_with_pass.merge!(password_params)
     end
 
-    cc_validation_params = process_credit_card_validation_params(
-      user_params_with_pass.delete(:credit_card_validation_attributes)
-    )
+    cc_validation_params = process_credit_card_validation_params(user_params_with_pass.delete(:credit_card_validation_attributes))
     user_params_with_pass.merge!(cc_validation_params)
 
     respond_to do |format|
@@ -261,10 +248,8 @@ class Admin::UsersController < Admin::ApplicationController
         prepare_user_for_update(user)
       end
 
-      after_successful_update_hook(result[:user]) if result[:status] == :success
-
       if result[:status] == :success
-        format.html { redirect_to [:admin, user], after_successful_update_flash }
+        format.html { redirect_to [:admin, user], notice: _('User was successfully updated.') }
         format.json { head :ok }
       else
         # restore username to keep form action url.
@@ -329,7 +314,7 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def users_with_included_associations(users)
-    users.includes(:trusted_with_spam_attribute, :identities) # rubocop: disable CodeReuse/ActiveRecord
+    users.includes(:authorized_projects, :trusted_with_spam_attribute) # rubocop: disable CodeReuse/ActiveRecord
   end
 
   def admin_making_changes_for_another_user?
@@ -344,8 +329,7 @@ class Admin::UsersController < Admin::ApplicationController
     return if hard_delete?
 
     if user.solo_owned_groups.present?
-      message = s_('AdminUsers|You must transfer ownership or delete the ' \
-        'groups owned by this user before you can delete their account')
+      message = s_('AdminUsers|You must transfer ownership or delete the groups owned by this user before you can delete their account')
 
       redirect_to admin_user_path(user), status: :see_other, alert: message
     end
@@ -403,13 +387,12 @@ class Admin::UsersController < Admin::ApplicationController
       :projects_limit,
       :provider,
       :remember_me,
+      :skype,
       :theme_id,
       :twitter,
       :username,
       :website_url,
-      :github,
-      { credit_card_validation_attributes: [:credit_card_validated_at] },
-      { organization_users_attributes: [:id, :organization_id, :access_level] }
+      { credit_card_validation_attributes: [:credit_card_validated_at] }
     ]
   end
 
@@ -424,11 +407,10 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def log_impersonation_event
-    Gitlab::AppLogger.info(format(_("User %{current_user_username} has started impersonating %{username}"),
-      current_user_username: current_user.username, username: user.username))
+    Gitlab::AppLogger.info(format(_("User %{current_user_username} has started impersonating %{username}"), current_user_username: current_user.username, username: user.username))
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def unlock_user
     update_user(&:unlock_access!)
   end
@@ -437,34 +419,13 @@ class Admin::UsersController < Admin::ApplicationController
 
   def set_shared_view_parameters
     @can_impersonate = helpers.can_impersonate_user(user, impersonation_in_progress?)
-    unless @can_impersonate
-      @impersonation_error_text =
-        helpers.impersonation_error_text(user, impersonation_in_progress?)
-    end
+    @impersonation_error_text = @can_impersonate ? nil : helpers.impersonation_error_text(user, impersonation_in_progress?)
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def prepare_user_for_update(user)
     user.skip_reconfirmation!
     user.send_only_admin_changed_your_password_notification! if admin_making_changes_for_another_user?
-  end
-
-  # method overridden in EE
-  def after_successful_create_hook(user); end
-
-  # method overridden in EE
-  def after_successful_update_hook(user); end
-
-  def after_successful_create_flash
-    { notice: _('User was successfully created.') }
-  end
-
-  def after_successful_update_flash
-    { notice: _('User was successfully updated.') }
-  end
-
-  def filter_users
-    User.filter_items(params[:filter]).order_name_asc
   end
 end
 

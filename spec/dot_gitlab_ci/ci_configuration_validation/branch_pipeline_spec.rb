@@ -19,10 +19,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
     pipeline_project.repository.blob_at(ci_commit_branch, '.gitlab-ci.yml').data
   end
 
-  before do
-    stub_feature_flags(ci_validate_config_options: false)
-  end
-
   subject(:pipeline) do
     trigger_source = ci_pipeline_source.to_sym
     create_pipeline_service
@@ -62,25 +58,8 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
       end
     end
 
-    context 'with gitlab.com gitlab-org/gitlab rails-next branch scheduled pipeline' do
-      let(:ci_commit_branch) { 'rails-next' }
-      let(:ci_pipeline_source) { 'schedule' }
-      let(:expected_job_name) { 'ruby_syntax: [${RUBY_VERSION_DEFAULT}]' }
-
-      before do
-        sync_local_files_to_project(
-          gitlab_org_gitlab_project,
-          user,
-          ci_commit_branch,
-          files: ci_glob_with_common_file_globs
-        )
-      end
-
-      it_behaves_like 'default branch pipeline'
-    end
-
-    context 'with gitlab.com gitlab-org/gitlab ruby-next branch scheduled pipeline' do
-      let(:ci_commit_branch) { 'ruby-next' }
+    context 'with gitlab.com gitlab-org/gitlab ruby3_2 branch scheduled pipeline' do
+      let(:ci_commit_branch) { 'ruby3_2' }
       let(:ci_pipeline_source) { 'schedule' }
       let(:expected_job_name) { 'ruby_syntax: [${RUBY_VERSION_DEFAULT}]' }
       let(:variables_attributes) do
@@ -148,23 +127,17 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
           it_behaves_like 'default branch pipeline'
         end
 
-        context 'with auto-deploy branch pipeilne' do
-          let(:ci_commit_branch)  { '17-3-auto-deploy-2024080508' }
-          let(:expected_job_name) { 'build-qa-image' }
+        context 'with scheduled master pipeline' do
+          let(:ci_pipeline_source) { 'schedule' }
+          let(:expected_job_name) { 'update-ruby-gems-coverage-cache-push' }
 
           it_behaves_like 'default branch pipeline'
         end
 
-        context 'with stable-ee branch pipeline' do
-          let(:ci_commit_branch)  { '17-6-stable-ee' }
-          let(:expected_job_name) { 'compile-production-assets' }
+        context 'with auto-deploy branch pipeilne' do
+          let(:ci_commit_branch)  { '17-3-auto-deploy-2024080508' }
+          let(:expected_job_name) { 'build-qa-image' }
 
-          # Test requires syncing CI file, which means the test project's latest commit includes CI file changes
-          # This results in `[".frontend:rules:assets-shared", rules]` always evaluates to true.
-          # If we don't want to test this specific condition
-          # Make sure you comment out `- !reference [".frontend:rules:assets-shared", rules]` everywhere
-          # before running this test scenario.
-          # Otherwise, this test case always passes.
           it_behaves_like 'default branch pipeline'
         end
       end

@@ -2,7 +2,7 @@
 
 RSpec.shared_examples 'Secure OAuth Authorizations' do
   context 'when user is confirmed' do
-    let_it_be(:user) { create(:user, organizations: [current_organization]) }
+    let(:user) { create(:user) }
 
     it 'asks the user to authorize the application' do
       expect(page).to have_text "#{application.name} is requesting access to your account on"
@@ -10,7 +10,7 @@ RSpec.shared_examples 'Secure OAuth Authorizations' do
   end
 
   context 'when user is unconfirmed' do
-    let_it_be(:user) { create(:user, :unconfirmed) }
+    let(:user) { create(:user, :unconfirmed) }
 
     it 'displays an error' do
       expect(page).to have_text I18n.t('doorkeeper.errors.messages.unconfirmed_email')
@@ -29,8 +29,8 @@ RSpec.shared_examples 'Secure Device OAuth Authorizations' do
       end
     end
 
-    it 'renders a form with input elements and authorize button without id' do
-      expect(page).not_to have_css('form [id]')
+    it 'does not render authorize button with id' do
+      expect(find_by_testid('authorization-button')[:id].nil?).to be_truthy
     end
   end
 
@@ -39,7 +39,7 @@ RSpec.shared_examples 'Secure Device OAuth Authorizations' do
       find_by_testid('authorization-button').click
     end
 
-    it 'renders confirmation button without id' do
+    it 'renders confirmatoin button without id' do
       within_testid('authorization-button') do
         expect(page).to have_content(format(_('Confirm')))
       end

@@ -1,10 +1,10 @@
 <script>
 import { GlAlert, GlIcon, GlLink, GlLoadingIcon, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
+import { BUTTON_TOOLTIP_RETRY, BUTTON_TOOLTIP_CANCEL } from '~/ci/constants';
 import { timeIntervalInWords } from '~/lib/utils/datetime_utility';
 import { setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf, formatNumber } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { reportToSentry } from '~/ci/utils';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -15,24 +15,19 @@ import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutatio
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
 import retryPipelineMutation from '../graphql/mutations/retry_pipeline.mutation.graphql';
 import { getQueryHeaders } from '../graph/utils';
-import pipelineHeaderStatusUpdatedSubscription from './graphql/subscriptions/pipeline_header_status_updated.subscription.graphql';
+import { POLL_INTERVAL } from '../graph/constants';
 import { MERGE_TRAIN_EVENT_TYPE } from './constants';
 import HeaderActions from './components/header_actions.vue';
 import HeaderBadges from './components/header_badges.vue';
 import getPipelineQuery from './graphql/queries/get_pipeline_header_data.query.graphql';
 
-const finishedStatuses = ['FAILED', 'SUCCESS', 'CANCELED'];
-const pipelineCancel = 'pipelineCancel';
-const pipelineRetry = 'pipelineRetry';
-const errorTexts = {
-  [LOAD_FAILURE]: __('We are currently unable to fetch data for the pipeline header.'),
-  [POST_FAILURE]: __('An error occurred while making the request.'),
-  [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
-  [DEFAULT]: __('An unknown error occurred.'),
-};
-
 export default {
   name: 'PipelineHeader',
+  BUTTON_TOOLTIP_RETRY,
+  BUTTON_TOOLTIP_CANCEL,
+  pipelineCancel: 'pipelineCancel',
+  pipelineRetry: 'pipelineRetry',
+  finishedStatuses: ['FAILED', 'SUCCESS', 'CANCELED'],
   components: {
     CiIcon,
     ClipboardButton,
@@ -41,7 +36,6 @@ export default {
     GlLink,
     GlLoadingIcon,
     GlSprintf,
-    PageHeading,
     HeaderActions,
     HeaderBadges,
     TimeAgoTooltip,
@@ -53,6 +47,12 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
+  },
+  errorTexts: {
+    [LOAD_FAILURE]: __('We are currently unable to fetch data for the pipeline header.'),
+    [POST_FAILURE]: __('An error occurred while making the request.'),
+    [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
+    [DEFAULT]: __('An unknown error occurred.'),
   },
   inject: {
     graphqlResourceEtag: {
@@ -80,46 +80,11 @@ export default {
       update(data) {
         return data.project.pipeline;
       },
-      result({ data }) {
-        // we use a manual subscribeToMore call due to issues with
-        // the skip hook not working correctly for the subscription
-        if (data?.project?.pipeline?.id && !this.isSubscribed) {
-          this.isSubscribed = true;
-
-          this.$apollo.queries.pipeline.subscribeToMore({
-            document: pipelineHeaderStatusUpdatedSubscription,
-            variables: {
-              pipelineId: data.project.pipeline.id,
-            },
-            updateQuery(
-              previousData,
-              {
-                subscriptionData: {
-                  data: { ciPipelineStatusUpdated },
-                },
-              },
-            ) {
-              if (ciPipelineStatusUpdated) {
-                return {
-                  project: {
-                    ...previousData.project,
-                    pipeline: {
-                      ...previousData.project.pipeline,
-                      ...ciPipelineStatusUpdated,
-                    },
-                  },
-                };
-              }
-
-              return previousData;
-            },
-          });
-        }
-      },
       error(error) {
         this.reportFailure(LOAD_FAILURE);
         reportToSentry(this.$options.name, error);
       },
+      pollInterval: POLL_INTERVAL,
       watchLoading(isLoading) {
         if (!isLoading) {
           // To ensure apollo has updated the cache,
@@ -138,7 +103,6 @@ export default {
       isCanceling: false,
       isRetrying: false,
       isDeleting: false,
-      isSubscribed: false,
     };
   },
   computed: {
@@ -148,6 +112,12 @@ export default {
     hasError() {
       return this.failureType;
     },
+    hasPipelineData() {
+      return Boolean(this.pipeline);
+    },
+    isLoadingInitialQuery() {
+      return this.$apollo.queries.pipeline.loading && !this.hasPipelineData;
+    },
     detailedStatus() {
       return this.pipeline?.detailedStatus || {};
     },
@@ -155,28 +125,31 @@ export default {
       return this.pipeline?.status;
     },
     isFinished() {
-      return finishedStatuses.includes(this.status);
+      return this.$options.finishedStatuses.includes(this.status);
+    },
+    shouldRenderContent() {
+      return !this.isLoadingInitialQuery && this.hasPipelineData;
     },
     failure() {
       switch (this.failureType) {
         case LOAD_FAILURE:
           return {
-            text: errorTexts[LOAD_FAILURE],
+            text: this.$options.errorTexts[LOAD_FAILURE],
             variant: 'danger',
           };
         case POST_FAILURE:
           return {
-            text: errorTexts[POST_FAILURE],
+            text: this.$options.errorTexts[POST_FAILURE],
             variant: 'danger',
           };
         case DELETE_FAILURE:
           return {
-            text: errorTexts[DELETE_FAILURE],
+            text: this.$options.errorTexts[DELETE_FAILURE],
             variant: 'danger',
           };
         default:
           return {
-            text: errorTexts[DEFAULT],
+            text: this.$options.errorTexts[DEFAULT],
             variant: 'danger',
           };
       }
@@ -275,6 +248,9 @@ export default {
           this.reportFailure(POST_FAILURE, errors);
         } else {
           await this.$apollo.queries.pipeline.refetch();
+          if (!this.isFinished) {
+            this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+          }
         }
       } catch (error) {
         this.isRetrying = false;
@@ -285,14 +261,15 @@ export default {
     },
     cancelPipeline(id) {
       this.isCanceling = true;
-      this.postPipelineAction(pipelineCancel, cancelPipelineMutation, id);
+      this.postPipelineAction(this.$options.pipelineCancel, cancelPipelineMutation, id);
     },
     retryPipeline(id) {
       this.isRetrying = true;
-      this.postPipelineAction(pipelineRetry, retryPipelineMutation, id);
+      this.postPipelineAction(this.$options.pipelineRetry, retryPipelineMutation, id);
     },
     async deletePipeline(id) {
       this.isDeleting = true;
+      this.$apollo.queries.pipeline.stopPolling();
 
       try {
         const {
@@ -313,6 +290,8 @@ export default {
           visitUrl(setUrlFragment(this.paths.pipelinesPath, 'delete_success'));
         }
       } catch (error) {
+        this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+
         this.isDeleting = false;
 
         this.reportFailure(DELETE_FAILURE);
@@ -324,96 +303,95 @@ export default {
 </script>
 
 <template>
-  <div data-testid="pipeline-header">
+  <div class="gl-my-4" data-testid="pipeline-header">
     <gl-alert
       v-if="hasError"
       class="gl-mb-4"
       :title="failure.text"
       :variant="failure.variant"
       :dismissible="false"
+      data-testid="error-alert"
     >
       <div v-for="(failureMessage, index) in failureMessages" :key="`failure-message-${index}`">
         {{ failureMessage }}
       </div>
     </gl-alert>
 
-    <gl-loading-icon v-if="loading" class="gl-mt-5 gl-text-center" size="md" />
+    <gl-loading-icon v-if="loading" class="gl-text-left" size="lg" />
 
-    <page-heading v-else inline-actions class="gl-mb-0 gl-gap-y-5 sm:gl-gap-y-3">
-      <template #heading>
-        <span v-if="pipelineName" data-testid="pipeline-name">
+    <div v-else class="gl-flex gl-flex-wrap gl-justify-between">
+      <div>
+        <h3 v-if="pipelineName" class="gl-mb-3 gl-mt-0" data-testid="pipeline-name">
           {{ pipelineName }}
-        </span>
-        <span v-else data-testid="pipeline-commit-title">
+        </h3>
+        <h3 v-else class="gl-mb-3 gl-mt-0" data-testid="pipeline-commit-title">
           {{ commitTitle }}
-        </span>
-      </template>
-
-      <template #description>
-        <ci-icon :status="detailedStatus" show-status-text class="gl-mb-3" />
-        <div class="gl-inline-block">
-          <gl-link
-            v-if="user"
-            :href="user.webUrl"
-            class="js-user-link gl-inline-block gl-font-bold gl-text-default"
-            :data-user-id="userId"
-            :data-username="user.username"
-            data-testid="pipeline-user-link"
-          >
-            {{ user.name }}
-          </gl-link>
-          <gl-sprintf :message="triggeredText">
-            <template #link="{ content }">
-              <gl-link
-                :href="commitPath"
-                class="commit-sha-container"
-                data-testid="commit-link"
-                target="_blank"
-                >{{ content }}</gl-link
-              >
-            </template>
-          </gl-sprintf>
-          <clipboard-button
-            :text="commitSha"
-            category="tertiary"
-            :title="__('Copy commit SHA')"
-            data-testid="commit-copy-sha"
-            size="small"
-          />
-        </div>
-        <div class="gl-inline-block">
-          <time-ago-tooltip
-            v-if="inProgress"
-            :time="pipeline.createdAt"
-            data-testid="pipeline-created-time-ago"
-          />
-          <template v-if="isFinished">
-            <time-ago-tooltip
-              :time="pipeline.createdAt"
-              data-testid="pipeline-finished-created-time-ago"
-            />, {{ s__('Pipelines|finished') }}
-            <time-ago-tooltip
-              :time="pipeline.finishedAt"
-              data-testid="pipeline-finished-time-ago"
+        </h3>
+        <div>
+          <ci-icon :status="detailedStatus" show-status-text :show-link="false" class="gl-mb-3" />
+          <div class="gl-mb-3 gl-ml-2 gl-inline-block gl-h-6">
+            <gl-link
+              v-if="user"
+              :href="user.webUrl"
+              class="js-user-link gl-inline-block gl-font-bold gl-text-gray-900"
+              :data-user-id="userId"
+              :data-username="user.username"
+              data-testid="pipeline-user-link"
+            >
+              {{ user.name }}
+            </gl-link>
+            <gl-sprintf :message="triggeredText">
+              <template #link="{ content }">
+                <gl-link
+                  :href="commitPath"
+                  class="commit-sha-container"
+                  data-testid="commit-link"
+                  target="_blank"
+                >
+                  {{ content }}
+                </gl-link>
+              </template>
+            </gl-sprintf>
+          </div>
+          <div class="gl-mb-3 gl-inline-block">
+            <clipboard-button
+              :text="commitSha"
+              category="tertiary"
+              :title="__('Copy commit SHA')"
+              data-testid="commit-copy-sha"
+              size="small"
             />
-          </template>
+            <time-ago-tooltip
+              v-if="inProgress"
+              :time="pipeline.createdAt"
+              data-testid="pipeline-created-time-ago"
+            />
+            <template v-if="isFinished">
+              <time-ago-tooltip
+                :time="pipeline.createdAt"
+                data-testid="pipeline-finished-created-time-ago"
+              />, {{ s__('Pipelines|finished') }}
+              <time-ago-tooltip
+                :time="pipeline.finishedAt"
+                data-testid="pipeline-finished-time-ago"
+              />
+            </template>
+          </div>
         </div>
-
-        <div v-safe-html="refText" class="gl-my-3 sm:gl-mt-0" data-testid="pipeline-ref-text"></div>
+        <div v-safe-html="refText" class="gl-mb-3" data-testid="pipeline-ref-text"></div>
         <div>
           <header-badges :pipeline="pipeline" />
 
           <div class="gl-inline-block">
-            <button
+            <span
               v-gl-tooltip
               :title="s__('Pipelines|Total number of jobs for the pipeline')"
-              class="gl-ml-2 !gl-cursor-default gl-rounded-base gl-border-none gl-bg-transparent gl-p-0"
+              class="gl-ml-2"
+              data-testid="total-jobs"
             >
-              <span data-testid="total-jobs">
-                <gl-icon name="pipeline" />
-                {{ totalJobsText }}
-              </span>
-            </button>
+              <gl-icon name="pipeline" />
+              {{ totalJobsText }}
+            </span>
             <span
               v-if="showComputeMinutes"
               v-gl-tooltip
@@ -437,21 +415,18 @@ export default {
         <div v-if="isMergeTrainPipeline" class="gl-mt-2">
           <header-merge-trains-link />
         </div>
-      </template>
+      </div>
 
-      <template #actions>
-        <header-actions
-          class="gl-self-start"
-          :pipeline="pipeline"
-          :is-retrying="isRetrying"
-          :is-canceling="isCanceling"
-          :is-deleting="isDeleting"
-          @retryPipeline="retryPipeline($event)"
-          @cancelPipeline="cancelPipeline($event)"
-          @deletePipeline="deletePipeline($event)"
-        />
-      </template>
-    </page-heading>
+      <header-actions
+        :pipeline="pipeline"
+        :is-retrying="isRetrying"
+        :is-canceling="isCanceling"
+        :is-deleting="isDeleting"
+        @retryPipeline="retryPipeline($event)"
+        @cancelPipeline="cancelPipeline($event)"
+        @deletePipeline="deletePipeline($event)"
+      />
+    </div>
 
     <pipeline-account-verification-alert class="gl-mt-4" />
   </div>

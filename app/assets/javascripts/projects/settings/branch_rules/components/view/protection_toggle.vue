@@ -1,8 +1,12 @@
 <script>
 import { GlToggle, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { REQUIRED_ICON, NOT_REQUIRED_ICON } from './constants';
-import GroupInheritancePopover from './group_inheritance_popover.vue';
+import {
+  REQUIRED_ICON,
+  NOT_REQUIRED_ICON,
+  REQUIRED_ICON_CLASS,
+  NOT_REQUIRED_ICON_CLASS,
+} from './constants';
 
 export default {
   components: {
@@ -10,7 +14,6 @@ export default {
     GlIcon,
     GlSprintf,
     GlLink,
-    GroupInheritancePopover,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
@@ -52,18 +55,13 @@ export default {
       type: Boolean,
       required: true,
     },
-    isGroupLevel: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     iconName() {
       return this.isProtected ? REQUIRED_ICON : NOT_REQUIRED_ICON;
     },
-    iconVariant() {
-      return this.isProtected ? 'success' : 'danger';
+    iconClass() {
+      return this.isProtected ? REQUIRED_ICON_CLASS : NOT_REQUIRED_ICON_CLASS;
     },
     iconDataTestId() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
@@ -90,16 +88,9 @@ export default {
       :help="help"
       :value="isProtected"
       :is-loading="isLoading"
-      :disabled="isGroupLevel"
-      class="gl-flex-grow-1 gl-mb-5"
+      class="gl-mb-5"
       @change="$emit('toggle', $event)"
     >
-      <template #label>
-        <div class="gl-flex gl-items-center">
-          {{ label }}
-          <group-inheritance-popover v-if="isGroupLevel" />
-        </div>
-      </template>
       <template v-if="hasDescription" #description>
         <gl-sprintf :message="description">
           <template #link="{ content }">
@@ -111,7 +102,7 @@ export default {
   </div>
   <div v-else class="gl-mb-5">
     <div class="gl-flex gl-items-center">
-      <gl-icon :data-testid="iconDataTestId" :size="14" :name="iconName" :variant="iconVariant" />
+      <gl-icon :data-testid="iconDataTestId" :size="14" :name="iconName" :class="iconClass" />
       <strong class="gl-ml-2">{{ iconTitle }}</strong>
     </div>
     <gl-sprintf v-if="hasDescription" :message="description" data-testid="protection-description">

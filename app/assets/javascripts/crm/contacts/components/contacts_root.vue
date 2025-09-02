@@ -186,6 +186,7 @@ export default {
       :show-items="true"
       :show-error-msg="error"
       :i18n="$options.i18n"
+      :items="contacts.list"
       :page-info="contacts.pageInfo"
       :items-count="contactsCount"
       :status-tabs="$options.statusTabs"
@@ -253,7 +254,7 @@ export default {
           </template>
 
           <template #table-busy>
-            <gl-loading-icon size="lg" color="dark" class="!gl-mt-5" />
+            <gl-loading-icon size="lg" color="dark" class="mt-3" />
           </template>
 
           <template #empty>

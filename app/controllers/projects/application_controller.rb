@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 class Projects::ApplicationController < ApplicationController
-  include ChecksCollaboration
   include CookiesHelper
   include RoutableActions
-  include SafeFormatHelper
+  include ChecksCollaboration
 
   skip_before_action :authenticate_user!
   before_action :project
@@ -13,6 +12,7 @@ class Projects::ApplicationController < ApplicationController
 
   before_action do
     push_namespace_setting(:math_rendering_limits_enabled, @project&.parent)
+    push_frontend_feature_flag(:async_sidebar_counts, @project&.root_ancestor)
   end
 
   helper_method :repository, :can_collaborate_with_project?, :user_access

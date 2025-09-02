@@ -28,9 +28,8 @@ class MergeRequestPollWidgetEntity < Grape::Entity
     merge_request.mergeable?
   end
 
-  expose :default_merge_commit_message_with_description do |_|
-    # Deprecated: This value was unused
-    ''
+  expose :default_merge_commit_message_with_description do |merge_request|
+    merge_request.default_merge_commit_message(include_description: true)
   end
 
   expose :only_allow_merge_if_pipeline_succeeds do |merge_request|
@@ -109,11 +108,17 @@ class MergeRequestPollWidgetEntity < Grape::Entity
     presenter(merge_request).revert_in_fork_path
   end
 
-  expose :squash_enabled_by_default?, as: :squash_enabled_by_default
+  expose :squash_enabled_by_default do |merge_request|
+    presenter(merge_request).project.squash_enabled_by_default?
+  end
 
-  expose :squash_readonly?, as: :squash_readonly
+  expose :squash_readonly do |merge_request|
+    presenter(merge_request).project.squash_readonly?
+  end
 
-  expose :squash_on_merge?, as: :squash_on_merge
+  expose :squash_on_merge do |merge_request|
+    presenter(merge_request).squash_on_merge?
+  end
 
   expose :approvals_widget_type do |merge_request|
     presenter(merge_request).approvals_widget_type

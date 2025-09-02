@@ -26,15 +26,14 @@ module MergeRequests
       create_note(merge_request, source)
       close_issues(merge_request)
       notification_service.merge_mr(merge_request, current_user)
-      invalidate_all_users_cache_count(merge_request)
-      merge_request.invalidate_project_counter_caches
+      invalidate_cache_counts(merge_request, users: merge_request.assignees | merge_request.reviewers)
+      merge_request.update_project_counter_caches
       delete_non_latest_diffs(merge_request)
       cancel_review_app_jobs!(merge_request)
       cleanup_environments(merge_request)
       cleanup_refs(merge_request)
       deactivate_pages_deployments(merge_request)
       cancel_auto_merges_targeting_source_branch(merge_request)
-      trigger_user_merge_request_updated(merge_request)
 
       execute_hooks(merge_request, 'merge')
     end
@@ -75,15 +74,26 @@ module MergeRequests
         return unless issue.autoclose_by_merged_closing_merge_request?
 
         MergeRequests::CloseIssueWorker.perform_async(
-          project.id,
-          current_user.id,
-          issue.id,
-          merge_request.id,
-          { skip_authorization: skip_authorization }
+          *close_worker_arguments(issue, merge_request, skip_authorization)
         )
       else
         Issues::CloseService.new(container: project, current_user: current_user).execute(issue, commit: merge_request)
       end
+    end
+
+    def close_worker_arguments(issue, merge_request, skip_authorization)
+      worker_arguments = [
+        project.id,
+        current_user.id,
+        issue.id,
+        merge_request.id
+      ]
+
+      if Feature.enabled?(:mr_merge_skips_close_issue_authorization, project)
+        worker_arguments << { skip_authorization: skip_authorization }
+      end
+
+      worker_arguments
     end
 
     def delete_non_latest_diffs(merge_request)

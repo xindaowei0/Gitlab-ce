@@ -6,9 +6,9 @@ module API
       include PaginationParams
 
       before { authenticate! }
-      before { authorize! :admin_cicd_variables, user_project }
+      before { authorize! :admin_build, user_project }
 
-      feature_category :pipeline_composition
+      feature_category :secrets_management
 
       helpers ::API::Helpers::VariablesHelpers
 
@@ -43,8 +43,6 @@ module API
         get ':id/variables/:key', urgency: :low do
           variable = find_variable(user_project, params)
           not_found!('Variable') unless variable
-
-          audit_variable_access(variable, user_project)
 
           present variable, with: Entities::Ci::Variable
         end

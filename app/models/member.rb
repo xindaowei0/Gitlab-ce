@@ -15,7 +15,6 @@ class Member < ApplicationRecord
   include UpdateHighestRole
   include RestrictedSignup
   include Gitlab::Experiment::Dsl
-  include Ci::PipelineScheduleOwnershipValidator
 
   ignore_column :last_activity_on, remove_with: '17.8', remove_after: '2024-12-23'
 
@@ -33,6 +32,8 @@ class Member < ApplicationRecord
   belongs_to :member_namespace, inverse_of: :namespace_members, foreign_key: 'member_namespace_id', class_name: 'Namespace'
 
   delegate :name, :username, :email, :last_activity_on, to: :user, prefix: true
+
+  has_many :member_approvals, inverse_of: :member, class_name: 'Members::MemberApproval'
 
   validates :expires_at, allow_blank: true, future_date: true
   validates :user, presence: true, unless: :invite?
@@ -70,32 +71,12 @@ class Member < ApplicationRecord
   scope :in_hierarchy, ->(source) do
     source = source.root_ancestor
     groups = source.self_and_descendants
+    group_members = Member.default_scoped.where(source: groups).select(*Member.cached_column_list)
+
     projects = source.root_ancestor.all_projects
+    project_members = Member.default_scoped.where(source: projects).select(*Member.cached_column_list)
 
-    group_members = where(source: groups).select(*cached_column_list)
-    project_members = where(source: projects).select(*cached_column_list)
-
-    from_union([group_members, project_members])
-  end
-
-  scope :seat_assignable, ->(users:, namespace: nil) do
-    users = users.is_a?(ActiveRecord::Relation) ? users : Array.wrap(users)
-
-    scope = without_invites_and_requests(minimal_access: true).merge(with_user(users))
-    scope = scope.in_hierarchy(namespace) if namespace
-    scope
-  end
-
-  def self.seat_assignable?(user:, namespace: nil)
-    seat_assignable(users: user, namespace: namespace).exists?
-  end
-
-  def self.seat_assignable_highest_access_level(user:, namespace: nil)
-    seat_assignable(users: user, namespace: namespace).maximum(:access_level)
-  end
-
-  def self.seat_assignable_highest_access_levels(users:, namespace: nil)
-    seat_assignable(users: users, namespace: namespace).group(:user_id).maximum(:access_level)
+    Member.default_scoped.from_union([group_members, project_members]).merge(self)
   end
 
   scope :for_self_and_descendants, ->(group, columns = Member.cached_column_list) do
@@ -208,7 +189,6 @@ class Member < ApplicationRecord
   scope :has_access, -> { active.where('access_level > 0') }
 
   scope :guests, -> { active.where(access_level: GUEST) }
-  scope :planners, -> { active.where(access_level: PLANNER) }
   scope :reporters, -> { active.where(access_level: REPORTER) }
   scope :developers, -> { active.where(access_level: DEVELOPER) }
   scope :maintainers, -> { active.where(access_level: MAINTAINER) }
@@ -220,7 +200,6 @@ class Member < ApplicationRecord
   scope :with_user, ->(user) { where(user: user) }
   scope :by_access_level, ->(access_level) { active.where(access_level: access_level) }
   scope :all_by_access_level, ->(access_level) { where(access_level: access_level) }
-  scope :with_at_least_access_level, ->(access_level) { where(access_level: access_level..) }
 
   scope :preload_users, -> { preload(:user) }
 
@@ -230,8 +209,6 @@ class Member < ApplicationRecord
   end
 
   scope :with_source_id, ->(source_id) { where(source_id: source_id) }
-  scope :with_source, ->(source) { where(source: source) }
-  scope :with_source_type, ->(source_type) { where(source_type: source_type) }
   scope :including_source, -> { includes(:source) }
   scope :including_user, -> { includes(:user) }
 
@@ -251,7 +228,7 @@ class Member < ApplicationRecord
       user_id, invite_email,
       CASE WHEN source_id = #{for_object.id} and source_type = '#{obj_class}'
       THEN access_level + 1 ELSE access_level END DESC,
-      member_role_id ASC, expires_at DESC, created_at ASC
+      expires_at DESC, created_at ASC
     SQL
 
     distinct_members = select('DISTINCT ON (user_id, invite_email) *')
@@ -263,10 +240,6 @@ class Member < ApplicationRecord
   scope :distinct_on_source_and_case_insensitive_invite_email, -> do
     select('DISTINCT ON (source_id, source_type, LOWER(invite_email)) members.*')
       .order('source_id, source_type, LOWER(invite_email)')
-  end
-
-  scope :by_user_types, ->(user_types) do
-    left_join_users.where(users: { user_type: user_types })
   end
 
   scope :order_name_asc, -> do
@@ -371,7 +344,6 @@ class Member < ApplicationRecord
   after_save :log_invitation_token_cleanup
 
   after_commit :send_request, if: :request?, unless: :importing?, on: [:create]
-  after_commit :log_previous_state_on_update, unless: :importing?, on: [:update]
   after_commit on: [:create, :update, :destroy], unless: :importing? do
     refresh_member_authorized_projects
   end
@@ -464,10 +436,6 @@ class Member < ApplicationRecord
       pluck(:user_id)
     end
 
-    def coerce_to_no_access
-      select(member_columns_with_no_access)
-    end
-
     def with_group_group_sharing_access(shared_groups, custom_role_for_group_link_enabled)
       columns = member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
 
@@ -475,8 +443,6 @@ class Member < ApplicationRecord
         .select(columns)
         .where(group_group_links: { shared_group_id: shared_groups })
     end
-
-    private
 
     def member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
       group_group_link_table = GroupGroupLink.arel_table
@@ -494,21 +460,13 @@ class Member < ApplicationRecord
       end
     end
 
-    def member_columns_with_no_access
-      column_names.map { |column_name| column_name == 'access_level' ? no_access_arel : arel_table[column_name] }
-    end
-
     def smallest_value_arel(args, column_alias)
       Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
     end
 
-    def no_access_arel
-      Arel::Nodes::As.new(Arel::Nodes::SqlLiteral.new('0'), Arel::Nodes::SqlLiteral.new('access_level'))
-    end
-
     # overriden in EE
     def member_role_id(_group_link_table, _custom_role_for_group_link_enabled)
-      Arel::Nodes::As.new(Arel::Nodes::SqlLiteral.new('NULL'), Arel::Nodes::SqlLiteral.new('member_role_id'))
+      arel_table[:member_role_id]
     end
   end
 
@@ -673,7 +631,7 @@ class Member < ApplicationRecord
   end
 
   def user_is_not_placeholder
-    if Gitlab::Import::PlaceholderUserCreator.placeholder_email?(invite_email)
+    if Gitlab::Import::PlaceholderUserCreator.placeholder_email_pattern.match?(invite_email)
       errors.add(:invite_email, _('must not be a placeholder email'))
     elsif user&.placeholder?
       errors.add(:user_id, _("must not be a placeholder user"))
@@ -685,12 +643,7 @@ class Member < ApplicationRecord
   end
 
   def send_request
-    if notifiable?(:subscription)
-      source.access_request_approvers_to_be_notified.each do |recipient|
-        Members::AccessRequestedMailer.with(member: self, recipient: recipient.user).email.deliver_later
-      end
-    end
-
+    notification_service.new_access_request(self)
     todo_service.create_member_access_request_todos(self)
   end
 
@@ -713,10 +666,6 @@ class Member < ApplicationRecord
   def post_update_hook
     if saved_change_to_access_level?
       run_after_commit { notification_service.updated_member_access_level(self) }
-
-      if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable, user) && pipeline_schedule_ownership_revoked?
-        run_after_commit { notify_unavailable_owned_pipeline_schedules(user.id, source) }
-      end
     end
 
     if saved_change_to_expires_at?
@@ -727,23 +676,11 @@ class Member < ApplicationRecord
   end
 
   def post_destroy_member_hook
-    if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable, user) && access_level&.>=(Gitlab::Access::DEVELOPER)
-      run_after_commit { notify_unavailable_owned_pipeline_schedules(user.id, source) }
-    end
-
     system_hook_service.execute_hooks_for(self, :destroy)
   end
 
   def post_destroy_access_request_hook
     system_hook_service.execute_hooks_for(self, :revoke)
-  end
-
-  def log_previous_state_on_update
-    Gitlab::AppLogger.info(
-      message: 'Refresh member authorized projects on update',
-      user_id: self.user_id,
-      previous_changes: previous_changes.keys
-    )
   end
 
   # Refreshes authorizations of the current member.
@@ -761,7 +698,9 @@ class Member < ApplicationRecord
   # rubocop: enable CodeReuse/ServiceClass
 
   def after_accept_invite
-    run_after_commit_or_now { Members::InviteAcceptedMailer.with(member: self).email.deliver_later }
+    run_after_commit_or_now do
+      notification_service.accept_invite(self)
+    end
 
     update_two_factor_requirement
 
@@ -769,12 +708,10 @@ class Member < ApplicationRecord
   end
 
   def after_decline_invite
-    Members::InviteDeclinedMailer.with(member: self).email.deliver_later
+    notification_service.decline_invite(self)
   end
 
   def after_accept_request
-    update_two_factor_requirement
-
     post_create_member_hook
   end
 
@@ -806,7 +743,7 @@ class Member < ApplicationRecord
   end
 
   def higher_access_level_than_group
-    if access_level && highest_group_member && highest_group_member.access_level > access_level
+    if highest_group_member && highest_group_member.access_level > access_level
       error_parameters = { access: highest_group_member.human_access, group_name: highest_group_member.group.name }
 
       errors.add(:access_level, s_("should be greater than or equal to %{access} inherited membership from group %{group_name}") % error_parameters)

@@ -191,12 +191,14 @@ RSpec.describe Event, feature_category: :user_profile do
       let!(:push_event) { create_push_event(project, project.owner) }
       let!(:comment_event) { create(:event, :commented, project: project) }
 
-      let!(:design_event) { create(:design_event, project: project) }
+      before do
+        create(:design_event, project: project) # should not be in scope
+      end
 
       it 'returns events for MergeRequest, Issue, WorkItem and push, comment events' do
         expect(described_class.contributions).to contain_exactly(
           *merge_request_events, *issue_events, work_item_event,
-          push_event, comment_event, design_event
+          push_event, comment_event
         )
       end
     end
@@ -1316,20 +1318,6 @@ RSpec.describe Event, feature_category: :user_profile do
         action = build(:project_imported_event)
 
         expect(action.action_name).to eq('imported')
-      end
-
-      context 'when target_type is nil' do
-        it 'returns created for created event' do
-          action = build(:event, project: create(:project), action: :created)
-
-          expect(action.action_name).to eq('created')
-        end
-
-        it 'returns imported for imported event' do
-          action = build(:event, project: create(:project, :with_import_url), action: :created)
-
-          expect(action.action_name).to eq('imported')
-        end
       end
     end
   end

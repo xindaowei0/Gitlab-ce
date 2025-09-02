@@ -53,7 +53,6 @@ module Gitlab
               job_artifacts_archive: [],
               user: [],
               metadata: [],
-              job_definition: [],
               ci_stage: []
             }
           }
@@ -164,5 +163,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::DataBuilder::Pipeline.prepend_mod

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_category: :continuous_integration do
+RSpec.describe Ci::RetryJobService, feature_category: :continuous_integration do
   using RSpec::Parameterized::TableSyntax
   let_it_be(:reporter) { create(:user) }
   let_it_be(:developer) { create(:user) }
@@ -26,12 +26,12 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
     let_it_be(:downstream_project) { create(:project, :repository) }
 
     let_it_be_with_refind(:job) do
-      create(:ci_bridge, :success, :teardown_environment,
+      create(:ci_bridge, :success,
         pipeline: pipeline, downstream: downstream_project, description: 'a trigger job', ci_stage: stage
       )
     end
 
-    let_it_be_with_refind(:job_to_clone) { job }
+    let_it_be(:job_to_clone) { job }
 
     before do
       job.update!(retried: false)
@@ -45,7 +45,7 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
 
     let_it_be(:another_pipeline) { create(:ci_empty_pipeline, project: project) }
 
-    let_it_be_with_refind(:job_to_clone) do
+    let_it_be(:job_to_clone) do
       create(
         :ci_build, :failed, :picked, :expired, :erased, :queued, :coverage, :tags,
         :allowed_to_fail, :on_tag, :triggered, :teardown_environment, :resource_group,
@@ -95,31 +95,6 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
           expect(Ci::BuildNeed).to receive(:bulk_insert!).and_call_original
 
           new_job
-        end
-      end
-
-      context 'when the job is related to an environment' do
-        let!(:environment) { create(:environment, project: project, name: job.environment) }
-
-        it 'links the cloned job to the environment' do
-          expect(new_job.reload_job_environment).to be_present
-          expect(new_job.job_environment).to have_attributes(
-            project: project,
-            environment: environment,
-            pipeline: pipeline,
-            expanded_environment_name: environment.name,
-            options: job.environment_options_for_permanent_storage.deep_stringify_keys
-          )
-        end
-
-        context 'when the persisted_job_environment_relationship feature flag is disabled' do
-          before do
-            stub_feature_flags(persisted_job_environment_relationship: false)
-          end
-
-          it 'does not link the cloned job to the environment' do
-            expect(new_job.reload_job_environment).to be_nil
-          end
         end
       end
 
@@ -208,29 +183,15 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
       end
     end
 
-    context 'when the pipeline is a child pipeline and the bridge uses a strategy' do
+    context 'when the pipeline is a child pipeline and the bridge uses strategy:depend' do
       let!(:parent_pipeline) { create(:ci_pipeline, project: project) }
+      let!(:bridge) { create(:ci_bridge, :strategy_depend, pipeline: parent_pipeline, status: 'success') }
+      let!(:source_pipeline) { create(:ci_sources_pipeline, pipeline: pipeline, source_job: bridge) }
 
-      context 'when the strategy is strategy:depend' do
-        it 'marks the source bridge as pending' do
-          bridge = create(:ci_bridge, :strategy_depend, pipeline: parent_pipeline, status: 'success')
-          create(:ci_sources_pipeline, pipeline: pipeline, source_job: bridge)
+      it 'marks the source bridge as pending' do
+        service.execute(job)
 
-          service.execute(job)
-
-          expect(bridge.reload).to be_pending
-        end
-      end
-
-      context 'when the strategy is strategy:mirror' do
-        it 'marks the source bridge as pending' do
-          bridge = create(:ci_bridge, :strategy_mirror, pipeline: parent_pipeline, status: 'success')
-          create(:ci_sources_pipeline, pipeline: pipeline, source_job: bridge)
-
-          service.execute(job)
-
-          expect(bridge.reload).to be_pending
-        end
+        expect(bridge.reload).to be_pending
       end
     end
   end

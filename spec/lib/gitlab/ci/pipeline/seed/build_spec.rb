@@ -16,7 +16,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build, feature_category: :pipeline_co
   let(:seed_build) { described_class.new(seed_context, attributes, previous_stages + [current_stage]) }
 
   describe '#attributes' do
-    subject(:seed_attributes) { seed_build.attributes }
+    subject { seed_build.attributes }
 
     it { is_expected.to be_a(Hash) }
     it { is_expected.to include(:name, :project, :ref) }
@@ -360,7 +360,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build, feature_category: :pipeline_co
           }
         end
 
-        it { is_expected.to include(options: { cache: [a_hash_including(key: 'something-default')] }) }
+        it { is_expected.to include(options: { cache: [a_hash_including( key: 'something-default' )] }) }
       end
 
       context 'with cache:key:files and prefix' do
@@ -555,143 +555,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build, feature_category: :pipeline_co
             expect(subject[:yaml_variables]).to contain_exactly({ key: 'VAR1', value: 'var 1' })
           end
         end
-      end
-    end
-
-    describe 'job definition attributes generation' do
-      let(:attributes) do
-        {
-          name: 'rspec',
-          ref: 'master',
-          options: { script: ['echo test'] },
-          yaml_variables: [{ key: 'VAR', value: 'value' }],
-          interruptible: true
-        }
-      end
-
-      it 'sets correct attributes on temp_job_definition' do
-        job_def = subject[:temp_job_definition]
-        expect(job_def.project_id).to eq(project.id)
-        expect(job_def.partition_id).to eq(pipeline.partition_id)
-        expect(job_def.config).to include(:options, :yaml_variables, :interruptible)
-      end
-
-      it 'preserves original job attributes' do
-        expect(subject[:options]).to eq(attributes[:options])
-        expect(subject[:yaml_variables]).to eq(attributes[:yaml_variables])
-        expect(subject[:interruptible]).to eq(attributes[:interruptible])
-      end
-
-      context 'with id_tokens' do
-        let(:attributes) do
-          {
-            name: 'rspec',
-            ref: 'master',
-            id_tokens: {
-              TEST_TOKEN: { aud: 'https://gitlab.com' }
-            }
-          }
-        end
-
-        it 'includes id_tokens in temp_job_definition' do
-          expect(subject[:temp_job_definition].config[:id_tokens]).to eq(attributes[:id_tokens])
-          expect(subject[:id_tokens]).to eq(attributes[:id_tokens])
-        end
-      end
-
-      context 'with secrets' do
-        let(:attributes) do
-          {
-            name: 'rspec',
-            ref: 'master',
-            secrets: {
-              TEST_SECRET: {
-                gitlab_secrets_manager: { name: 'foo' }
-              }
-            }
-          }
-        end
-
-        it 'includes secrets in temp_job_definition' do
-          expect(subject[:temp_job_definition].config[:secrets]).to eq(attributes[:secrets])
-          expect(subject[:secrets]).to eq(attributes[:secrets])
-        end
-      end
-
-      context 'with same configuration' do
-        let(:attributes2) do
-          {
-            name: 'test',
-            ref: 'master',
-            options: { script: ['echo test'] },
-            yaml_variables: [{ key: 'VAR', value: 'value' }],
-            interruptible: true
-          }
-        end
-
-        it 'generates same checksum for identical configs' do
-          seed2 = described_class.new(seed_context, attributes2, previous_stages + [current_stage])
-
-          checksum1 = subject[:temp_job_definition].checksum
-          checksum2 = seed2.attributes[:temp_job_definition].checksum
-
-          expect(checksum1).to eq(checksum2)
-        end
-      end
-
-      context 'with different configuration' do
-        let(:attributes2) do
-          {
-            name: 'test',
-            ref: 'master',
-            options: { script: ['echo different'] },
-            yaml_variables: [{ key: 'VAR', value: 'value' }],
-            interruptible: true
-          }
-        end
-
-        it 'generates different checksums for different configs' do
-          seed2 = described_class.new(seed_context, attributes2, previous_stages + [current_stage])
-
-          checksum1 = subject[:temp_job_definition].checksum
-          checksum2 = seed2.attributes[:temp_job_definition].checksum
-
-          expect(checksum1).not_to eq(checksum2)
-        end
-      end
-
-      context 'when write_to_new_ci_destinations feature flag is disabled' do
-        before do
-          stub_feature_flags(write_to_new_ci_destinations: false)
-        end
-
-        it 'does not include temp_job_definition' do
-          expect(subject).not_to include(:temp_job_definition)
-        end
-
-        it 'includes original job attributes' do
-          expect(subject[:options]).to eq(attributes[:options])
-          expect(subject[:yaml_variables]).to eq(attributes[:yaml_variables])
-          expect(subject[:interruptible]).to eq(attributes[:interruptible])
-        end
-      end
-    end
-
-    describe 'propagating composite identity', :request_store do
-      let_it_be(:user) { create(:user) }
-
-      let(:attributes) do
-        { name: 'rspec', options: { test: 123 } }
-      end
-
-      before do
-        pipeline.update!(user: user)
-      end
-
-      it 'does not propagate composite identity by default' do
-        # Remove options check with stop_writing_builds_metadata
-        expect(seed_attributes[:options].key?(:scoped_user_id)).to be(false)
-        expect(seed_attributes.key?(:scoped_user_id)).to be(false)
       end
     end
   end
@@ -1486,10 +1349,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build, feature_category: :pipeline_co
 
       it "returns an error" do
         expect(subject.errors).to contain_exactly(
-          "'rspec' job needs 'build' job, but 'build' does not exist in the pipeline. " \
-            'This might be because of the only, except, or rules keywords. ' \
-            'To need a job that sometimes does not exist in the pipeline, use needs:optional.'
-        )
+          "'rspec' job needs 'build' job, but 'build' is not in any previous stage")
       end
 
       context 'when the needed job is optional' do

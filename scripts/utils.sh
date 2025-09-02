@@ -1,7 +1,3 @@
-#!/usr/bin/env bash
-export STABLE_BRANCH_PATTERN="^[0-9-]+-stable(-ee)?$"
-export VERSION_TAG_PATTERN="^v([0-9]+)\.([0-9]+)\.([0-9]+).+(ee)$"
-
 function retry() {
   retry_times_sleep 2 3 "$@"
 }
@@ -89,7 +85,16 @@ function rspec_section() {
 }
 
 function bundle_install_script() {
-  section_start "bundle-info" "Ruby env info and bundle config"
+  local extra_install_args="${1}"
+
+  if [[ "${extra_install_args}" =~ "--without" ]]; then
+    echoerr "The '--without' flag shouldn't be passed as it would replace the default \${BUNDLE_WITHOUT} (currently set to '${BUNDLE_WITHOUT}')."
+    echoerr "Set the 'BUNDLE_WITHOUT' variable instead, e.g. '- export BUNDLE_WITHOUT=\"\${BUNDLE_WITHOUT}:any:other:group:not:to:install\"'."
+    exit 1;
+  fi;
+
+  section_start "bundle-install" "Installing gems"
+
   gem --version
   bundle --version
   test -d jh && bundle config set --local gemfile 'jh/Gemfile'
@@ -98,14 +103,14 @@ function bundle_install_script() {
 
   echo "${BUNDLE_WITHOUT}"
   bundle config
-  section_end "bundle-info"
 
-  section_start "bundle-install" "Installing gems"
+  run_timed_command "bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}"
 
-  echo "Checking if all dependencies are satisfied"
-  if ! bundle check; then
-    # Call `eval` explicitly to run the shell functions stored inside BUNDLE_INSTALL_FLAGS
-    eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
+  if [[ $(bundle info pg) ]]; then
+    # When we test multiple versions of PG in the same pipeline, we have a single `setup-test-env`
+    # job but the `pg` gem needs to be rebuilt since it includes extensions (https://guides.rubygems.org/gems-with-extensions).
+    # Uncomment the following line if multiple versions of PG are tested in the same pipeline.
+    run_timed_command "bundle pristine pg"
   fi
 
   section_end "bundle-install"
@@ -125,6 +130,14 @@ function yarn_install_script_storybook() {
   retry yarn storybook:install --frozen-lockfile
 
   section_end "yarn-install-storybook"
+}
+
+function assets_compile_script() {
+  section_start "assets-compile" "Compiling frontend assets"
+
+  bin/rake gitlab:assets:compile
+
+  section_end "assets-compile"
 }
 
 function setup_database_yml() {
@@ -148,7 +161,7 @@ function setup_database_yml() {
 
   # Set up Geo database if the job name matches `rspec-ee` or `geo`.
   # Since Geo is an EE feature, we shouldn't set it up for non-EE tests.
-  if [[ "${CI_JOB_NAME}" =~ "rspec-ee" ]] || [[ "${CI_JOB_NAME}" =~ "geo" ]] || [[ "${CI_JOB_NAME}" =~ "db:setup-ee" ]]; then
+  if [[ "${CI_JOB_NAME}" =~ "rspec-ee" ]] || [[ "${CI_JOB_NAME}" =~ "geo" ]]; then
     echoinfo "Geo DB will be set up."
   else
     echoinfo "Geo DB won't be set up."
@@ -157,7 +170,7 @@ function setup_database_yml() {
 
   # Set up Embedding database if the job name matches `rspec-ee`
   # Since Embedding is an EE feature, we shouldn't set it up for non-EE tests.
-  if [[ "${CI_JOB_NAME}" =~ "rspec-ee" ]] || [[ "${CI_JOB_NAME}" =~ "db:setup-ee" ]]; then
+  if [[ "${CI_JOB_NAME}" =~ "rspec-ee" ]]; then
     echoinfo "Embedding DB will be set up."
   else
     echoinfo "Embedding DB won't be set up."
@@ -182,21 +195,6 @@ function setup_db_praefect() {
 function setup_db() {
   section_start "setup-db" "Setting up DBs"
 
-  if [[ -f pg_dumpall.sql ]] && ! [[ "$DECOMPOSED_DB" =~ "false" ]]; then
-    echo "Found pg_dumpall.sql, applying!"
-
-    psql -h postgres -U postgres -q < pg_dumpall.sql > /dev/null
-    rm pg_dumpall.sql
-
-    section_end "setup-db"
-    return 0
-  fi
-
-  if [[ -f pg_dumpall.sql ]]; then
-    echo "Found pg_dumpall.sql but we're not using a standard multi-db (decomposed) setup. Performing a regular db setup instead."
-    rm pg_dumpall.sql
-  fi
-
   setup_db_user_only
   run_timed_command_with_metric "bundle exec rake db:drop db:create db:schema:load db:migrate gitlab:db:lock_writes" "setup_db"
   setup_db_praefect
@@ -205,20 +203,20 @@ function setup_db() {
 }
 
 function install_gitlab_gem() {
-  gem install httparty --no-document --version 0.20.0
-  gem install gitlab --no-document --version 4.19.0
+  run_timed_command "gem install httparty --no-document --version 0.20.0"
+  run_timed_command "gem install gitlab --no-document --version 4.19.0"
 }
 
 function install_tff_gem() {
-  gem install test_file_finder --no-document --version 0.3.1
+  run_timed_command "gem install test_file_finder --no-document --version 0.3.1"
 }
 
 function install_activesupport_gem() {
-  gem install activesupport --no-document --version 7.0.8.4
+  run_timed_command "gem install activesupport --no-document --version 7.0.8.4"
 }
 
 function install_junit_merge_gem() {
-  gem install junit_merge --no-document --version 0.1.2
+  run_timed_command "gem install junit_merge --no-document --version 0.1.2"
 }
 
 function select_existing_files() {
@@ -355,17 +353,16 @@ function fail_pipeline_early() {
   fi
 }
 
+# We're inlining this function in `.gitlab/ci/test-on-omnibus/main.gitlab-ci.yml` so make sure to reflect any changes there
 function assets_image_tag() {
+  local cache_assets_hash_file="cached-assets-hash.txt"
+
   if [[ -n "${CI_COMMIT_TAG}" ]]; then
     echo -n "${CI_COMMIT_REF_NAME}"
-  elif [[ -f "${GLCI_GITLAB_ASSETS_HASH_FILE}" ]]; then
-    echo -n "assets-hash-$(cat ${GLCI_GITLAB_ASSETS_HASH_FILE} | cut -c1-10)"
+  elif [[ -f "${cache_assets_hash_file}" ]]; then
+    echo -n "assets-hash-$(cat ${cache_assets_hash_file} | cut -c1-10)"
   else
     echo -n "${CI_COMMIT_SHA}"
-  fi
-
-  if [[ "$VUE_VERSION" = "3" ]]; then
-    echo -n '-vue3'
   fi
 }
 
@@ -470,22 +467,12 @@ function download_local_gems() {
 }
 
 function define_trigger_branch_in_build_env() {
-  target_branch_name="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${CI_COMMIT_BRANCH}}"
-
-  # If target_branch_name is empty and CI_COMMIT_TAG has version format, derive from tag
-  if [[ -z "$target_branch_name" && -n "$CI_COMMIT_TAG" ]]; then
-    # Match pattern like v42.2.0-rc42-ee and extract version parts
-    if [[ $CI_COMMIT_TAG =~ $VERSION_TAG_PATTERN ]]; then
-      major="${BASH_REMATCH[1]}"
-      minor="${BASH_REMATCH[2]}"
-      ee_suffix="${BASH_REMATCH[4]}"
-      target_branch_name="${major}-${minor}-stable-${ee_suffix}"
-    fi
-  fi
+  target_branch_name="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${CI_COMMIT_REF_NAME}}"
+  stable_branch_regex="^[0-9-]+-stable(-ee)?$"
 
   echo "target_branch_name: ${target_branch_name}"
 
-  if [[ $target_branch_name =~ $STABLE_BRANCH_PATTERN  ]]
+  if [[ $target_branch_name =~ $stable_branch_regex  ]]
   then
     export TRIGGER_BRANCH="${target_branch_name%-ee}"
   else
@@ -503,14 +490,16 @@ function log_disk_usage() {
 
   available_space=$(df -h | awk 'NR==2 {print $4}') # value at the 2nd row 4th column of the df -h output
 
-  section_start "log_disk_usage" "Disk usage detail"
-
   echo "*******************************************************"
   echo "This runner currently has ${available_space} free disk space."
   echo "*******************************************************"
 
+  section_start "log_disk_usage" "Disk usage detail" "true"
   echo -e "df -h"
   df -h
+
+  echo -e "du -h -d 1"
+  du -h -d 1
   section_end "log_disk_usage"
 
   if [[ "$exit_on_low_space" = "true" ]]; then
@@ -528,8 +517,7 @@ function log_disk_usage() {
       echo "If this problem persists, please contact #g_hosted_runners team."
       echo "NOTE: This job will be retried automatically."
       echo "********************************************************************"
-
-      exit 201
+      exit 111
     fi
   fi
 }

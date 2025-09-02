@@ -18,6 +18,7 @@ module Banzai
         timeout: Banzai::Filter::Concerns::TimeoutFilterHandler::RENDER_TIMEOUT)
 
       def call
+        return text unless Feature.enabled?(:markdown_include_directive, context[:project])
         return text unless wiki? || blob?
 
         @included_content = {}
@@ -88,11 +89,7 @@ module Banzai
         return error_message(filename, 'not found') unless blob
         return error_message(filename, 'not readable') unless blob.readable_text?
 
-        if wiki?
-          Gitlab::WikiPages::FrontMatterParser.new(blob.data).parse.content
-        else
-          blob.data
-        end
+        blob.data
       end
 
       def read_uri(uri)

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::GroupEnvironmentScopesResolver, feature_category: :pipeline_composition do
+RSpec.describe Resolvers::GroupEnvironmentScopesResolver, feature_category: :secrets_management do
   include GraphqlHelpers
 
   let_it_be(:current_user) { create(:user) }
@@ -32,7 +32,9 @@ RSpec.describe Resolvers::GroupEnvironmentScopesResolver, feature_category: :pip
   context 'without a group' do
     describe '#resolve' do
       it 'rails to find any environment scopes' do
-        expect(resolve_environment_scopes.map(&:name)).to be_empty
+        expect(resolve_environment_scopes.map(&:name)).to match_array(
+          []
+        )
       end
     end
   end

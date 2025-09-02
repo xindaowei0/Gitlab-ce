@@ -1,5 +1,4 @@
 <script>
-import { GlButton } from '@gitlab/ui';
 import CommentTemplatesModal from '~/vue_shared/components/markdown/comment_templates_modal.vue';
 import { __, sprintf } from '~/locale';
 import { getModifierKey } from '~/constants';
@@ -13,7 +12,6 @@ import ToolbarMoreDropdown from './toolbar_more_dropdown.vue';
 
 export default {
   components: {
-    GlButton,
     ToolbarButton,
     ToolbarTextStyleDropdown,
     ToolbarTableButton,
@@ -41,11 +39,6 @@ export default {
       default: false,
       required: false,
     },
-    newCommentTemplatePathsProp: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     const modifierKey = getModifierKey();
@@ -65,18 +58,12 @@ export default {
         bulletList: __('Add a bullet list'),
         numberedList: __('Add a numbered list'),
         taskList: __('Add a checklist'),
-        editorToolbar: __('Editor toolbar'),
       },
     };
   },
   computed: {
     codeSuggestionsEnabled() {
       return this.contentEditor.codeSuggestionsConfig?.canSuggest;
-    },
-    commentTemplatePaths() {
-      return this.newCommentTemplatePaths.length > 0
-        ? this.newCommentTemplatePaths
-        : this.newCommentTemplatePathsProp;
     },
   },
   methods: {
@@ -86,40 +73,14 @@ export default {
     insertSavedReply(savedReply) {
       this.tiptapEditor.chain().focus().pasteContent(savedReply).run();
     },
-    insertTable({ rows, cols }) {
-      this.tiptapEditor
-        .chain()
-        .focus()
-        .insertTable({
-          rows,
-          cols,
-          withHeaderRow: true,
-        })
-        .run();
-    },
-    skipToInput() {
-      this.tiptapEditor.chain().focus().run();
-    },
   },
 };
 </script>
 <template>
   <div
-    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-default gl-px-3 gl-py-3"
+    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-gray-100 gl-px-3 gl-py-3"
     data-testid="formatting-toolbar"
-    role="toolbar"
-    :aria-label="i18n.editorToolbar"
   >
-    <gl-button
-      data-testid="skip-to-input"
-      size="small"
-      category="primary"
-      variant="confirm"
-      class="gl-sr-only !gl-absolute gl-left-3 gl-top-3 focus:gl-not-sr-only"
-      @click="skipToInput"
-      >{{ __('Skip to input') }}</gl-button
-    >
-
     <div class="gl-flex">
       <toolbar-text-style-dropdown
         data-testid="text-styles"
@@ -195,7 +156,7 @@ export default {
       data-testid="bullet-list"
       content-type="bulletList"
       icon-name="list-bulleted"
-      class="gl-hidden @sm/panel:gl-inline"
+      class="gl-hidden sm:gl-inline"
       editor-command="toggleBulletList"
       :label="i18n.bulletList"
       @execute="trackToolbarControlExecution"
@@ -204,7 +165,7 @@ export default {
       data-testid="ordered-list"
       content-type="orderedList"
       icon-name="list-numbered"
-      class="gl-hidden @sm/panel:gl-inline"
+      class="gl-hidden sm:gl-inline"
       editor-command="toggleOrderedList"
       :label="i18n.numberedList"
       @execute="trackToolbarControlExecution"
@@ -214,20 +175,16 @@ export default {
         data-testid="task-list"
         content-type="taskList"
         icon-name="list-task"
-        class="gl-hidden @sm/panel:gl-inline"
+        class="gl-hidden sm:gl-inline"
         editor-command="toggleTaskList"
         :label="i18n.taskList"
         @execute="trackToolbarControlExecution"
       />
-      <div class="gl-hidden @sm/panel:gl-flex">
+      <div class="gl-hidden sm:gl-flex">
         <header-divider />
       </div>
     </div>
-    <toolbar-table-button
-      data-testid="table"
-      @execute="trackToolbarControlExecution"
-      @insert-table="insertTable"
-    />
+    <toolbar-table-button data-testid="table" @execute="trackToolbarControlExecution" />
     <div class="gl-flex">
       <toolbar-attachment-button
         v-if="!hideAttachmentButton"
@@ -240,16 +197,16 @@ export default {
         data-testid="quick-actions"
         content-type="quickAction"
         icon-name="quick-actions"
-        class="gl-hidden @sm/panel:gl-inline"
+        class="gl-hidden sm:gl-inline"
         editor-command="insertQuickAction"
         :label="__('Add a quick action')"
         @execute="trackToolbarControlExecution"
       />
-      <header-divider v-if="commentTemplatePaths.length" />
+      <header-divider v-if="newCommentTemplatePaths.length" />
     </div>
     <comment-templates-modal
-      v-if="commentTemplatePaths.length"
-      :new-comment-template-paths="commentTemplatePaths"
+      v-if="newCommentTemplatePaths.length"
+      :new-comment-template-paths="newCommentTemplatePaths"
       @select="insertSavedReply"
     />
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />
@@ -257,6 +214,5 @@ export default {
       <header-divider />
       <summarize-code-changes />
     </div>
-    <slot name="header-buttons"></slot>
   </div>
 </template>

@@ -7,9 +7,7 @@ import MergeRequestsFilters from '~/search/sidebar/components/merge_requests_fil
 import StatusFilter from '~/search/sidebar/components/status_filter/index.vue';
 import ArchivedFilter from '~/search/sidebar/components/archived_filter/index.vue';
 import SourceBranchFilter from '~/search/sidebar/components/source_branch_filter/index.vue';
-import TargetBranchFilter from '~/search/sidebar/components/target_branch_filter/index.vue';
 import LabelFilter from '~/search/sidebar/components/label_filter/index.vue';
-import AuthorFilter from '~/search/sidebar/components/author_filter/index.vue';
 
 Vue.use(Vuex);
 
@@ -21,7 +19,10 @@ describe('GlobalSearch MergeRequestsFilters', () => {
     hasMissingProjectContext: () => true,
   };
 
-  const createComponent = (initialState = {}) => {
+  const createComponent = (
+    initialState = {},
+    provide = { glFeatures: { searchMrFilterSourceBranch: true } },
+  ) => {
     const store = new Vuex.Store({
       state: {
         urlQuery: MOCK_QUERY,
@@ -36,17 +37,16 @@ describe('GlobalSearch MergeRequestsFilters', () => {
 
     wrapper = shallowMount(MergeRequestsFilters, {
       store,
+      provide,
     });
   };
 
   const findStatusFilter = () => wrapper.findComponent(StatusFilter);
   const findArchivedFilter = () => wrapper.findComponent(ArchivedFilter);
   const findSourceBranchFilter = () => wrapper.findComponent(SourceBranchFilter);
-  const findTargetBranchFilter = () => wrapper.findComponent(TargetBranchFilter);
   const findLabelFilter = () => wrapper.findComponent(LabelFilter);
-  const findAuthorFilter = () => wrapper.findComponent(AuthorFilter);
 
-  describe('When renders correctly with advanced search', () => {
+  describe('Renders correctly with Archived Filter', () => {
     beforeEach(() => {
       createComponent();
     });
@@ -59,24 +59,16 @@ describe('GlobalSearch MergeRequestsFilters', () => {
       expect(findArchivedFilter().exists()).toBe(true);
     });
 
-    it('renders SourceBranchFilter', () => {
+    it('renders sourceBranchFilter', () => {
       expect(findSourceBranchFilter().exists()).toBe(true);
     });
 
-    it('renders TargetBranchFilter', () => {
-      expect(findTargetBranchFilter().exists()).toBe(true);
-    });
-
-    it('renders LabelFilter', () => {
+    it('renders label filter', () => {
       expect(findLabelFilter().exists()).toBe(true);
-    });
-
-    it('renders AuthorFilter', () => {
-      expect(findAuthorFilter().exists()).toBe(true);
     });
   });
 
-  describe('When renders correctly with basic search', () => {
+  describe('Renders correctly with basic search', () => {
     beforeEach(() => {
       createComponent({ searchType: 'basic' });
     });
@@ -89,30 +81,35 @@ describe('GlobalSearch MergeRequestsFilters', () => {
       expect(findArchivedFilter().exists()).toBe(true);
     });
 
-    it('renders SourceBranchFilter', () => {
+    it('renders sourceBranchFilter', () => {
       expect(findSourceBranchFilter().exists()).toBe(true);
     });
 
-    it('renders TargetBranchFilter', () => {
-      expect(findTargetBranchFilter().exists()).toBe(true);
-    });
-
-    it('will not render LabelFilter', () => {
+    it('will not render label filter', () => {
       expect(findLabelFilter().exists()).toBe(false);
-    });
-
-    it('will not render AuthorFilter', () => {
-      expect(findAuthorFilter().exists()).toBe(false);
     });
   });
 
-  describe('#hasMissingProjectContext getter', () => {
+  describe.each([true, false])(
+    'When feature flag search_mr_filter_source_branch is',
+    (searchMrFilterSourceBranch) => {
+      beforeEach(() => {
+        createComponent(null, { glFeatures: { searchMrFilterSourceBranch } });
+      });
+
+      it(`${searchMrFilterSourceBranch ? 'will' : 'will not'} render sourceBranchFilter`, () => {
+        expect(findSourceBranchFilter().exists()).toBe(searchMrFilterSourceBranch);
+      });
+    },
+  );
+
+  describe('hasMissingProjectContext getter', () => {
     beforeEach(() => {
       defaultGetters.hasMissingProjectContext = () => false;
       createComponent();
     });
 
-    it('hides ArchivedFilter', () => {
+    it('hides archived filter', () => {
       expect(findArchivedFilter().exists()).toBe(false);
     });
   });

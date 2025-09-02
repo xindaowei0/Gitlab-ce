@@ -1,33 +1,68 @@
 <script>
-import { GlButton } from '@gitlab/ui';
+import {
+  GlModal,
+  GlForm,
+  GlFormGroup,
+  GlFormInput,
+  GlFormTextarea,
+  GlButton,
+  GlAlert,
+  GlFormCheckbox,
+} from '@gitlab/ui';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
-import { logError } from '~/lib/logger';
 import { contentTypeMultipartFormData } from '~/lib/utils/headers';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
-import { InternalEvents } from '~/tracking';
+import {
+  SECONDARY_OPTIONS_TEXT,
+  COMMIT_LABEL,
+  TARGET_BRANCH_LABEL,
+  TOGGLE_CREATE_MR_LABEL,
+} from '../constants';
+
+const PRIMARY_OPTIONS_TEXT = __('Upload file');
+const MODAL_TITLE = __('Upload new file');
+const REMOVE_FILE_TEXT = __('Remove file');
+const NEW_BRANCH_IN_FORK = __(
+  'GitLab will create a branch in your fork and start a merge request.',
+);
+const ERROR_MESSAGE = __('Error uploading file. Please try again.');
 
 export default {
   components: {
+    GlModal,
+    GlForm,
+    GlFormGroup,
+    GlFormInput,
+    GlFormTextarea,
     GlButton,
     UploadDropzone,
+    GlAlert,
     FileIcon,
-    CommitChangesModal,
+    GlFormCheckbox,
   },
   i18n: {
-    REMOVE_FILE_TEXT: __('Remove file'),
-    ERROR_MESSAGE: __('Error uploading file. Please try again.'),
-    DIRECTORY_FILE_ERROR: __(
-      'Directories cannot be uploaded. Please upload a single file instead.',
-    ),
+    COMMIT_LABEL,
+    TARGET_BRANCH_LABEL,
+    TOGGLE_CREATE_MR_LABEL,
+    REMOVE_FILE_TEXT,
+    NEW_BRANCH_IN_FORK,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
+    modalTitle: {
+      type: String,
+      default: MODAL_TITLE,
+      required: false,
+    },
+    primaryBtnText: {
+      type: String,
+      default: PRIMARY_OPTIONS_TEXT,
+      required: false,
+    },
     modalId: {
       type: String,
       required: true,
@@ -48,10 +83,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    canPushToBranch: {
-      type: Boolean,
-      required: true,
-    },
     path: {
       type: String,
       required: true,
@@ -61,31 +92,45 @@ export default {
       default: null,
       required: false,
     },
-    emptyRepo: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    uploadPath: {
-      type: String,
-      default: null,
-      required: false,
-    },
   },
   data() {
     return {
+      commit: this.commitMessage,
+      target: this.targetBranch,
+      createNewMr: true,
       file: null,
       filePreviewURL: null,
+      fileBinary: null,
       loading: false,
-      hasDirectoryUploadError: false,
     };
   },
   computed: {
+    primaryOptions() {
+      return {
+        text: this.primaryBtnText,
+        attributes: {
+          variant: 'confirm',
+          loading: this.loading,
+          disabled: !this.formCompleted || this.loading,
+        },
+      };
+    },
+    cancelOptions() {
+      return {
+        text: SECONDARY_OPTIONS_TEXT,
+        attributes: {
+          disabled: this.loading,
+        },
+      };
+    },
     formattedFileSize() {
       return numberToHumanSize(this.file.size);
     },
-    isValid() {
-      return Boolean(this.file);
+    showCreateNewMrToggle() {
+      return this.canPushCode && this.target !== this.originalBranch;
+    },
+    formCompleted() {
+      return this.file && this.commit && this.target;
     },
   },
   methods: {
@@ -101,100 +146,79 @@ export default {
 
       fileUurlReader.onload = (e) => {
         this.filePreviewURL = e.target?.result;
-        this.hasDirectoryUploadError = false;
-        this.trackEvent('file_upload_placement_successful_in_upload_blob_modal');
-      };
-
-      fileUurlReader.onerror = (e) => {
-        const error = e.target?.error;
-
-        // eslint-disable-next-line no-extra-boolean-cast
-        if (!Boolean(this.file?.type)) {
-          this.file = null;
-          this.hasDirectoryUploadError = true;
-        }
-
-        logError(
-          `Failed to ${this.replacePath ? 'replace' : 'upload'} file. See exception details for more information.`,
-          error,
-        );
       };
     },
     removeFile() {
       this.file = null;
       this.filePreviewURL = null;
     },
-    submitForm(formData) {
-      return this.replacePath ? this.replaceFile(formData) : this.uploadFile(formData);
+    submitForm() {
+      return this.replacePath ? this.replaceFile() : this.uploadFile();
     },
-    submitRequest(method, url, formData) {
-      this.loading = true;
-
-      formData.append('file', this.file);
-
+    submitRequest(method, url) {
       return axios({
         method,
         url,
-        data: formData,
+        data: this.formData(),
         headers: {
           ...contentTypeMultipartFormData,
         },
       })
         .then((response) => {
-          this.trackEvent('file_upload_successful_in_upload_blob_modal');
           visitUrl(response.data.filePath);
         })
-        .catch((e) => {
-          logError(
-            `Failed to ${this.replacePath ? 'replace' : 'upload'} file. See exception details for more information.`,
-            e,
-          );
-          createAlert({ message: this.$options.i18n.ERROR_MESSAGE });
-        })
-        .finally(() => {
+        .catch(() => {
           this.loading = false;
+          createAlert({ message: ERROR_MESSAGE });
         });
     },
-    replaceFile(formData) {
-      // The PUT path can be generated from $route (similar to "uploadFile") once router is connected
-      // Follow-up issue: https://gitlab.com/gitlab-org/gitlab/-/issues/332736
-      return this.submitRequest('put', this.replacePath, formData);
-    },
-    uploadFile(formData) {
-      const calculatedPath = this.uploadPath || joinPaths(this.path, this.$route.params.path);
+    formData() {
+      const formData = new FormData();
+      formData.append('branch_name', this.target);
+      formData.append('create_merge_request', this.createNewMr);
+      formData.append('commit_message', this.commit);
+      formData.append('file', this.file);
 
-      return this.submitRequest('post', calculatedPath, formData);
+      return formData;
     },
-    handleModalClose() {
-      this.hasDirectoryUploadError = false;
+    replaceFile() {
+      this.loading = true;
+
+      // The PUT path can be geneated from $route (similar to "uploadFile") once router is connected
+      // Follow-up issue: https://gitlab.com/gitlab-org/gitlab/-/issues/332736
+      return this.submitRequest('put', this.replacePath);
+    },
+    uploadFile() {
+      this.loading = true;
+
+      const {
+        $route: {
+          params: { path },
+        },
+      } = this;
+      const uploadPath = joinPaths(this.path, path);
+
+      return this.submitRequest('post', uploadPath);
     },
   },
   validFileMimetypes: [],
 };
 </script>
 <template>
-  <commit-changes-modal
-    :ref="modalId"
-    :modal-id="modalId"
-    :commit-message="commitMessage"
-    :target-branch="targetBranch"
-    :original-branch="originalBranch"
-    :can-push-code="canPushCode"
-    :can-push-to-branch="canPushToBranch"
-    :valid="isValid"
-    :loading="loading"
-    :empty-repo="emptyRepo"
-    data-testid="upload-blob-modal"
-    @close-commit-changes-modal="handleModalClose"
-    @submit-form="submitForm"
-  >
-    <template #body>
+  <gl-form>
+    <gl-modal
+      :ref="modalId"
+      :modal-id="modalId"
+      :title="modalTitle"
+      :action-primary="primaryOptions"
+      :action-cancel="cancelOptions"
+      @primary.prevent="submitForm"
+    >
       <upload-dropzone
-        :class="['gl-h-26', hasDirectoryUploadError ? 'gl-mb-3' : 'gl-mb-6']"
+        class="gl-mb-6 gl-h-26"
         single-file-selection
         :valid-file-mimetypes="$options.validFileMimetypes"
         :is-file-valid="() => true"
-        :has-upload-error="hasDirectoryUploadError"
         @change="setFile"
       >
         <div
@@ -216,9 +240,22 @@ export default {
           >
         </div>
       </upload-dropzone>
-      <div v-if="hasDirectoryUploadError" class="gl-mb-6 gl-text-left gl-text-danger">
-        {{ $options.i18n.DIRECTORY_FILE_ERROR }}
-      </div>
-    </template>
-  </commit-changes-modal>
+      <gl-form-group :label="$options.i18n.COMMIT_LABEL" label-for="commit_message">
+        <gl-form-textarea v-model="commit" name="commit_message" :disabled="loading" no-resize />
+      </gl-form-group>
+      <gl-form-group
+        v-if="canPushCode"
+        :label="$options.i18n.TARGET_BRANCH_LABEL"
+        label-for="branch_name"
+      >
+        <gl-form-input id="branch_name" v-model="target" :disabled="loading" name="branch_name" />
+      </gl-form-group>
+      <gl-form-checkbox v-if="showCreateNewMrToggle" v-model="createNewMr" :disabled="loading">
+        {{ $options.i18n.TOGGLE_CREATE_MR_LABEL }}
+      </gl-form-checkbox>
+      <gl-alert v-if="!canPushCode" variant="info" :dismissible="false" class="gl-mt-3">
+        {{ $options.i18n.NEW_BRANCH_IN_FORK }}
+      </gl-alert>
+    </gl-modal>
+  </gl-form>
 </template>

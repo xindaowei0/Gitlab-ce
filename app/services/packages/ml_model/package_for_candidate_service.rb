@@ -6,10 +6,10 @@ module Packages
       def execute
         candidate = params[:candidate]
 
-        return unless candidate
+        return unless candidate&.for_model?
 
         package = find_or_create_package!(
-          ::Packages::MlModel::Package,
+          ::Packages::Package.package_types['ml_model'],
           name: candidate.package_name,
           version: candidate.package_version
         )

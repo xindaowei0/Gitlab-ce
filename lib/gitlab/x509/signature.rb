@@ -52,6 +52,7 @@ module Gitlab
 
         :unverified
       end
+      alias_method :reverified_status, :verification_status
 
       private
 
@@ -212,8 +213,7 @@ module Gitlab
         return if verified_signature.nil? ||
           certificate_subject_key_identifier.nil? ||
           x509_issuer.nil? ||
-          certificate_emails.nil? ||
-          certificate_email.blank?
+          certificate_emails.nil?
 
         {
           subject_key_identifier: certificate_subject_key_identifier,

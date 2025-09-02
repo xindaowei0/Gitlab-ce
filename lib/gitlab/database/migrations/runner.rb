@@ -22,6 +22,10 @@ module Gitlab
             end
           end
 
+          def background_migrations
+            TestBackgroundRunner.new(result_dir: BASE_RESULT_DIR.join('background_migrations'))
+          end
+
           def batched_background_migrations(for_database:, legacy_mode: false)
             runner = nil
 
@@ -42,11 +46,7 @@ module Gitlab
             # We're mirroring rails internal migration code, which requires that
             # ActiveRecord::Base has connected to the current database. The correct database is chosen by
             # within_context_for_database
-            if ::Gitlab.next_rails?
-              ActiveRecord::Base.connection_pool.migration_context # rubocop:disable Database/MultipleDatabases
-            else
-              ActiveRecord::Base.connection.migration_context # rubocop:disable Database/MultipleDatabases
-            end
+            ActiveRecord::Base.connection.migration_context # rubocop:disable Database/MultipleDatabases
           end
 
           # rubocop:disable Database/MultipleDatabases
@@ -144,7 +144,7 @@ module Gitlab
           within_context_for_database(@database) do
             sorted_migrations.each do |migration|
               instrumentation.observe(version: migration.version, name: migration.name, connection: ActiveRecord::Migration.connection) do
-                ActiveRecord::Migrator.new(direction, migration_context.migrations, migration_context.schema_migration, migration_context.internal_metadata, migration.version).run
+                ActiveRecord::Migrator.new(direction, migration_context.migrations, migration_context.schema_migration, migration.version).run
               end
             end
           end

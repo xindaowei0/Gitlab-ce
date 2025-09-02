@@ -101,29 +101,32 @@ const watchFluxResource = async ({
 
   updateFluxConnection(connectionStatus.connecting);
 
-  const watchId = `${resourceType}-${resourceName}`;
-  const [group, version] = apiVersion.split('/');
-  const watchParams = {
-    version,
-    group,
-    resource: resourceType,
-    fieldSelector,
-    namespace,
-  };
-  const cacheParams = {
-    updateQueryCache,
-    updateConnectionStatusFn: updateFluxConnection,
-  };
+  if (gon?.features?.useWebsocketForK8sWatch) {
+    const watchId = `${resourceType}-${resourceName}`;
+    const [group, version] = apiVersion.split('/');
+    const watchParams = {
+      version,
+      group,
+      resource: resourceType,
+      fieldSelector,
+      namespace,
+    };
+    const cacheParams = {
+      updateQueryCache,
+      updateConnectionStatusFn: updateFluxConnection,
+    };
 
-  try {
-    const config = new Configuration(variables.configuration);
-    await subscribeToSocket({
-      watchId,
-      watchParams,
-      cacheParams,
-      config,
-    });
-  } catch {
+    try {
+      await subscribeToSocket({
+        watchId,
+        watchParams,
+        configuration: variables.configuration,
+        cacheParams,
+      });
+    } catch {
+      await watchFunction();
+    }
+  } else {
     await watchFunction();
   }
 };

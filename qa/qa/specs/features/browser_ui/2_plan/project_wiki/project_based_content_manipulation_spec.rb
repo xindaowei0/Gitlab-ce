@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :wiki do
+  RSpec.describe 'Plan', product_group: :knowledge do
     describe 'Testing wiki content manipulation inside a project' do
       let(:new_wiki_title) { "just_another_wiki_page" }
       let(:new_wiki_content) { "this content is changed or added" }
@@ -16,7 +16,7 @@ module QA
         Flow::Login.sign_in
       end
 
-      it 'by manipulating content on the page',
+      it 'by manipulating content on the page', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347810' do
         wiki.visit!
 

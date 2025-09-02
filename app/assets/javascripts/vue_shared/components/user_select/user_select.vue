@@ -62,18 +62,7 @@ export default {
     },
     currentUser: {
       type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    customSearchUsersProcessor: {
-      type: Function,
-      required: false,
-      default: null,
-    },
-    customSearchUsersQuery: {
-      type: Object,
-      required: false,
-      default: null,
+      required: true,
     },
     issuableType: {
       type: String,
@@ -133,7 +122,7 @@ export default {
     },
     searchUsers: {
       query() {
-        return this.customSearchUsersQuery || userSearchQueries[this.issuableType].query;
+        return userSearchQueries[this.issuableType].query;
       },
       variables() {
         return this.searchUsersVariables;
@@ -142,9 +131,6 @@ export default {
         return !this.isEditing;
       },
       update(data) {
-        if (this.customSearchUsersProcessor !== null) {
-          return this.customSearchUsersProcessor(data);
-        }
         return (
           data.workspace?.users
             .filter((user) => user)
@@ -282,7 +268,6 @@ export default {
     focusSearch() {
       this.$refs.search.focusInput();
     },
-    // eslint-disable-next-line vue/no-unused-properties -- showDropdown() is part of the component's public API.
     showDropdown() {
       this.$refs.dropdown.show();
     },

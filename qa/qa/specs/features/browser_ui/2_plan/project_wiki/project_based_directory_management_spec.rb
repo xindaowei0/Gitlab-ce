@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :wiki do
+  RSpec.describe 'Plan', product_group: :knowledge do
     describe 'A project wiki' do
       let(:initial_wiki) { create(:project_wiki_page) }
       let(:new_path) { "a/new/path-with-spaces" }
@@ -10,7 +10,7 @@ module QA
         Flow::Login.sign_in
       end
 
-      it 'can change the directory path of a page',
+      it 'can change the directory path of a page', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347821' do
         initial_wiki.visit!
 

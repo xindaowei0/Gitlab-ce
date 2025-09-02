@@ -1,4 +1,4 @@
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import X509CertificateDetails from '~/commit/components/x509_certificate_details.vue';
 import { X509_CERTIFICATE_KEY_IDENTIFIER_TITLE } from '~/commit/constants';
 import { x509CertificateDetailsProp } from '../mock_data';
@@ -7,7 +7,7 @@ describe('X509 certificate details', () => {
   let wrapper;
 
   const createComponent = () => {
-    wrapper = shallowMountExtended(X509CertificateDetails, {
+    wrapper = shallowMount(X509CertificateDetails, {
       propsData: x509CertificateDetailsProp,
     });
   };
@@ -17,8 +17,8 @@ describe('X509 certificate details', () => {
   });
 
   const findTitle = () => wrapper.find('strong');
-  const findSubjectValues = () => wrapper.findAllByTestId('subject-value');
-  const findKeyIdentifier = () => wrapper.findByTestId('key-identifier');
+  const findSubjectValues = () => wrapper.findAll("[data-testid='subject-value']");
+  const findKeyIdentifier = () => wrapper.find("[data-testid='key-identifier']");
 
   it('renders a title', () => {
     expect(findTitle().text()).toBe(x509CertificateDetailsProp.title);

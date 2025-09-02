@@ -16,7 +16,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/container"
 	"github.com/BurntSushi/toml"
@@ -103,7 +102,7 @@ type S3Config struct {
 	UseIamProfile        bool   `toml:"-"`
 	ServerSideEncryption string `toml:"-"` // Server-side encryption mode (e.g. AES256, aws:kms)
 	SSEKMSKeyID          string `toml:"-"` // Server-side encryption key-management service key ID (e.g. arn:aws:xxx)
-	AwsSDK               string `toml:"-"` // DEPRECATED. AWS SDK v2 is always used now.
+	AwsSDK               string `toml:"-"` // Use "v1" to force using AWS SDK v1. Default is v2.
 }
 
 // GoCloudConfig holds GoCloud-specific configuration
@@ -170,15 +169,6 @@ type ListenerConfig struct {
 	TLS     *TLSConfig `toml:"tls" json:"tls"`
 }
 
-// CircuitBreakerConfig holds circuit breaker settings
-type CircuitBreakerConfig struct {
-	Enabled             bool   `toml:"enabled" json:"enabled"`
-	Timeout             uint32 `toml:"timeout" json:"timeout"`
-	Interval            uint32 `toml:"interval" json:"interval"`
-	MaxRequests         uint32 `toml:"max_requests" json:"max_requests"`
-	ConsecutiveFailures uint32 `toml:"consecutive_failures" json:"consecutive_failures"`
-}
-
 // Config holds the overall application configuration
 type Config struct {
 	ConfigCommand                string                   `toml:"config_command,omitempty" json:"config_command"`
@@ -207,7 +197,6 @@ type Config struct {
 	Listeners                    []ListenerConfig         `toml:"listeners" json:"listeners"`
 	MetricsListener              *ListenerConfig          `toml:"metrics_listener" json:"metrics_listener"`
 	Sentinel                     *SentinelConfig          `toml:"Sentinel" json:"Sentinel"`
-	CircuitBreakerConfig         CircuitBreakerConfig     `toml:"circuit_breaker" json:"circuit_breaker"`
 }
 
 // DefaultImageResizerConfig contains default settings for the image resizer
@@ -221,21 +210,11 @@ var DefaultMetadataConfig = MetadataConfig{
 	ZipReaderLimitBytes: 100 * Megabyte,
 }
 
-// DefaultCircuitBreakerConfig contains default settings for the circuit breaker
-var DefaultCircuitBreakerConfig = CircuitBreakerConfig{
-	Enabled:             false,
-	Timeout:             60,
-	Interval:            180,
-	MaxRequests:         1,
-	ConsecutiveFailures: 5,
-}
-
 // NewDefaultConfig creates a new configuration with default values
 func NewDefaultConfig() *Config {
 	return &Config{
-		ImageResizerConfig:   DefaultImageResizerConfig,
-		MetadataConfig:       DefaultMetadataConfig,
-		CircuitBreakerConfig: DefaultCircuitBreakerConfig,
+		ImageResizerConfig: DefaultImageResizerConfig,
+		MetadataConfig:     DefaultMetadataConfig,
 	}
 }
 
@@ -287,7 +266,7 @@ func (c *Config) RegisterGoCloudURLOpeners() error {
 	c.ObjectStorageConfig.URLMux = new(blob.URLMux)
 
 	creds := c.ObjectStorageCredentials
-	if strings.EqualFold(creds.Provider, "AzureRM") && creds.AzureCredentials.AccountName != "" {
+	if strings.EqualFold(creds.Provider, "AzureRM") && creds.AzureCredentials.AccountName != "" && creds.AzureCredentials.AccountKey != "" {
 		urlOpener := creds.AzureCredentials.getURLOpener()
 		c.ObjectStorageConfig.URLMux.RegisterBucket(azureblob.Scheme, urlOpener)
 	}
@@ -309,22 +288,12 @@ func (creds *AzureCredentials) getURLOpener() *azureblob.URLOpener {
 	}
 
 	clientFunc := func(svcURL azureblob.ServiceURL, containerName azureblob.ContainerName) (*container.Client, error) {
-		containerURL := fmt.Sprintf("%s/%s", svcURL, containerName)
-
-		if creds.AccountKey != "" {
-			sharedKeyCred, err := azblob.NewSharedKeyCredential(creds.AccountName, creds.AccountKey)
-			if err != nil {
-				return nil, fmt.Errorf("error creating Azure credentials: %w", err)
-			}
-			return container.NewClientWithSharedKeyCredential(containerURL, sharedKeyCred, &container.ClientOptions{})
-		}
-
-		creds, err := azidentity.NewDefaultAzureCredential(nil)
+		sharedKeyCred, err := azblob.NewSharedKeyCredential(creds.AccountName, creds.AccountKey)
 		if err != nil {
-			return nil, fmt.Errorf("error creating default Azure credentials: %w", err)
+			return nil, fmt.Errorf("error creating Azure credentials: %w", err)
 		}
-
-		return container.NewClient(containerURL, creds, nil)
+		containerURL := fmt.Sprintf("%s/%s", svcURL, containerName)
+		return container.NewClientWithSharedKeyCredential(containerURL, sharedKeyCred, &container.ClientOptions{})
 	}
 
 	return &azureblob.URLOpener{

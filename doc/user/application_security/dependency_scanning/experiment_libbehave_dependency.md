@@ -2,17 +2,14 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Analyze dependency for behaviors
-description: Libbehave scans new dependencies added in merge requests for risky behaviors and assigns each behavior a risk score. Results are shown in the job output, merge request comments, and job artifacts.
 ---
 
-{{< details >}}
+# Analyze dependency for behaviors
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
 Libbehave is an experimental feature that scans your dependencies during merge request pipelines to
 identify newly added libraries and their potentially risky behaviors. While traditional dependency
@@ -82,7 +79,7 @@ The following languages and package managers are supported by Libbehave:
   - Reads `**/specifications/**/*.gemspec` files
   - Reads `**/*.gemspec` files
 
-The previous files are analyzed for new dependencies only if the files have been modified in the source branch.
+The above files are analyzed for new dependencies only if the files have been modified in the source branch.
 
 ## Configuration
 
@@ -91,11 +88,11 @@ Prerequisites:
 - Pipeline is part of an active [merge request pipeline](../../../ci/pipelines/merge_request_pipelines.md) that has a defined source and target Git branch.
 - Project includes one of the [supported languages](#supported-languages-and-package-managers).
 - Project is adding new dependencies to the source or feature branch.
-- For merge request (MR) comments, ensure a Guest level [project access token](../../project/settings/project_access_tokens.md),
+- For merge request (MR) comments, ensure a Guest level [project access token](../../../user/project/settings/project_access_tokens.md),
   and the source branch is either a protected branch or the **Protect variable** CI/CD variable
-  [option is unchecked](../../../ci/variables/_index.md#for-a-project).
+  [option is unchecked](../../../ci/variables/index.md#for-a-project).
 
-Libbehave is exposed through [CI/CD components](../../../ci/components/_index.md). To enable it, configure your project's
+Libbehave is exposed through [CI/CD components](../../../ci/components/index.md). To enable it, configure your project's
 `.gitlab-ci.yml` file as follows:
 
 ```yaml
@@ -105,7 +102,7 @@ include:
       stage: test
 ```
 
-The previous configuration enables the Libbehave CI component for the test stage. This will create a new job called `libbehave-experiment`.
+The above configuration enables the Libbehave CI component for the test stage. This will create a new job called `libbehave-experiment`.
 
 ### Configuring MR comments
 
@@ -117,7 +114,7 @@ To configure MR comments for Libbehave:
      - Select the scope `api`.
 
    Copy the project access token to your clipboard. It's required in the next step.
-1. Add the token as a [project CI/CD variable](../../../ci/variables/_index.md):
+1. Add the token as a [project CI/CD variable](../../../ci/variables/index.md):
    - Set **Visibility** to "Masked".
    - Uncheck the "Protect variable" option under **Flags**, to allow access from non-protected branches.
    - Set the key variable name to `BEHAVE_TOKEN`.
@@ -127,7 +124,7 @@ To configure MR comments for Libbehave:
 
 ```yaml
 include:
-  - component: gitlab.com/security-products/experiments/libbehave/libbehave@v0.1.0
+  - component: $CI_SERVER_FQDN/security-products/experiments/libbehave/libbehave@v0.1.0
     inputs:
       stage: test
 ```
@@ -164,7 +161,7 @@ The following flags are available, but are untested and should be left at their 
 As we have not tested all variables you may find some will work and others will not.
 If one does not work and you need it, we suggest
 [submitting a feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal%20-%20detailed&issue[title]=Docs%20feedback%20-%20feature%20proposal:%20Write%20your%20title)
-or contributing to the code to enable it to be used.
+or [contributing to the code](../../../development/index.md) to enable it to be used.
 
 ## Dependency detection and analysis
 
@@ -183,12 +180,15 @@ based on Semgrep, with a configured set of checks.
 In the case of Java and C#, an additional step is taken to decompile the binary artifacts prior to
 running static analysis.
 
-### Known issues
+### Limitations
 
-Each language has its own known issues.
+Each language has its own set of limitations. Please review this section to determine if your
+project is impacted.
 
-All package files such as `Gemfile.lock` and `requirements.txt` must provide explicit versions.
-Version ranges are not supported.
+#### General limitations
+
+All package files such as `Gemfile.lock`, `requirements.txt` and so forth must provide explicit
+versions. Version ranges are not supported.
 
 <!-- markdownlint-disable MD003 -->
 <!-- markdownlint-disable MD020 -->
@@ -199,7 +199,7 @@ Version ranges are not supported.
 - Property or variable replacement in `.props` or `.csproj` files do not account for nested project files.
   It replaces any variable that matches a global set of extracted variables and their values.
 - Decompiles downloaded dependencies, so source to line translation may not be 1:1.
-- Libbehave decompiles all .NET versions that exist in a NuGet package. This may be optimized in the future.
+- Libbehave decompiles _all_ .NET versions that exist in a NuGet package. This may be optimized in the future.
   - For example, some dependencies will package multiple DLLs in a single archive targeting
     different framework versions (example: net20/Some.dll, net45/Some.dll).
 
@@ -234,7 +234,7 @@ analysis.
 Example of what the Job Summary output looks like:
 
 ```plaintext
-# Job output #
+# ... job output ... #
 
 [=== libbehave: New packages detected ===]
 🔺 4 new packages have been detected in this MR.
@@ -267,7 +267,7 @@ The https://mvnrepository.com/artifact/org.jmockit/jmockit package was found to 
 
 The MR Comment Summary output requires an access token with Guest level access be created for the
 project that the Libbehave component has been configured for. The access token should then be
-[configured for the project](../../../ci/variables/_index.md#for-a-project). Because feature branches
+[configured for the project](../../../ci/variables/index.md#for-a-project). Because feature branches
 are not protected by default, ensure the **Protect variable** setting is unchecked, otherwise the
 Libbehave job will not be able to read the access token's value.
 

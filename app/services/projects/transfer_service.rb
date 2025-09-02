@@ -11,7 +11,6 @@
 module Projects
   class TransferService < BaseService
     include Gitlab::ShellAdapter
-
     TransferError = Class.new(StandardError)
 
     def log_project_transfer_success(project, new_namespace)
@@ -95,7 +94,7 @@ module Projects
 
       verify_if_container_registry_tags_can_be_handled(project)
 
-      if !new_namespace_has_same_root?(project) && project_has_namespaced_npm_packages?
+      if !new_namespace_has_same_root?(project) && project.has_namespaced_npm_packages?
         raise TransferError, s_("TransferProject|Root namespace can't be updated if the project has NPM packages scoped to the current root level namespace.")
       end
 
@@ -106,13 +105,13 @@ module Projects
     def verify_if_container_registry_tags_can_be_handled(project)
       return unless project.has_container_registry_tags?
 
-      raise_error_due_to_tags_if_transfer_is_not_allowed
+      raise_error_due_to_tags_if_transfer_is_not_allowed(project)
       raise_error_due_to_tags_if_not_in_same_root(project)
       raise_error_due_to_tags_if_transfer_dry_run_fails(project)
     end
 
-    def raise_error_due_to_tags_if_transfer_is_not_allowed
-      return if ContainerRegistry::GitlabApiClient.supports_gitlab_api?
+    def raise_error_due_to_tags_if_transfer_is_not_allowed(project)
+      return if Feature.enabled?(:transfer_project_with_tags, project) && ContainerRegistry::GitlabApiClient.supports_gitlab_api? # rubocop disable Style/IfUnlessModifier
 
       raise TransferError, s_('TransferProject|Project cannot be transferred, because image tags are present in its container registry')
     end
@@ -124,7 +123,7 @@ module Projects
     end
 
     def raise_error_due_to_tags_if_transfer_dry_run_fails(project)
-      dry_run = transfer_project_path_in_registry(project.full_path, new_namespace.full_path, project: project, dry_run: true)
+      dry_run = transfer_project_path_in_registry(project.full_path, new_namespace.full_path, dry_run: true)
       return if dry_run == :accepted
 
       raise TransferError, format(s_('TransferProject|Project cannot be transferred because of a container registry error: %{error}'), error: dry_run.to_s.titleize)
@@ -156,7 +155,7 @@ module Projects
 
           # Update Container Registry
           if project.has_container_registry_tags?
-            transfer_project_path_in_registry(@old_path, @new_namespace.full_path, project: project, dry_run: false)
+            transfer_project_path_in_registry(@old_path, @new_namespace.full_path, dry_run: false)
           end
 
           update_integrations
@@ -182,11 +181,10 @@ module Projects
       refresh_permissions
     end
 
-    def transfer_project_path_in_registry(old_project_path, new_namespace_path, project:, dry_run:)
+    def transfer_project_path_in_registry(old_project_path, new_namespace_path, dry_run:)
       ContainerRegistry::GitlabApiClient.move_repository_to_namespace(
         old_project_path,
         namespace: new_namespace_path,
-        project: project,
         dry_run: dry_run
       )
     end
@@ -231,7 +229,7 @@ module Projects
     def update_namespace_and_visibility(to_namespace)
       # Apply new namespace id and visibility level
       project.namespace = to_namespace
-      project.visibility_level = to_namespace.visibility_level unless project.visibility_level_allowed_by_namespace?
+      project.visibility_level = to_namespace.visibility_level unless project.visibility_level_allowed_by_group?
     end
 
     def update_repository_configuration
@@ -262,13 +260,9 @@ module Projects
       # Until we compare the inconsistency rates of the new specialized worker and
       # the old approach, we still run AuthorizedProjectsWorker
       # but with some delay and lower urgency as a safety net.
-      if Feature.enabled?(:project_authorizations_update_in_background_in_transfer_service, project)
-        AuthorizedProjectUpdate::EnqueueUsersRefreshAuthorizedProjectsWorker.perform_async(user_ids)
-      else
-        UserProjectAccessChangedService.new(user_ids).execute(
-          priority: UserProjectAccessChangedService::LOW_PRIORITY
-        )
-      end
+      UserProjectAccessChangedService.new(user_ids).execute(
+        priority: UserProjectAccessChangedService::LOW_PRIORITY
+      )
     end
 
     def rollback_side_effects
@@ -336,13 +330,6 @@ module Projects
       })
 
       Gitlab::EventStore.publish(event)
-    end
-
-    def project_has_namespaced_npm_packages?
-      ::Packages::Npm::Package.for_projects(project)
-                              .with_npm_scope(project.root_namespace.path)
-                              .not_pending_destruction
-                              .exists?
     end
   end
 end

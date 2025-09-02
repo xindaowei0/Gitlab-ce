@@ -8,7 +8,7 @@ RSpec.describe Ci::AppendBuildTraceService, feature_category: :continuous_integr
   let_it_be_with_reload(:build) { create(:ci_build, :running, pipeline: pipeline) }
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
   end
 
   context 'build trace append is successful' do
@@ -86,12 +86,12 @@ RSpec.describe Ci::AppendBuildTraceService, feature_category: :continuous_integr
     context 'when sending the first trace' do
       let(:body_start) { 0 }
 
-      it 'updates build debug_trace_enabled' do
+      it 'updates build metadata debug_trace_enabled' do
         described_class
           .new(build, content_range: content_range, debug_trace: true)
           .execute(body_data)
 
-        expect(build.debug_trace_enabled?).to be(true)
+        expect(metadata.debug_trace_enabled).to be(true)
       end
     end
 
@@ -103,7 +103,7 @@ RSpec.describe Ci::AppendBuildTraceService, feature_category: :continuous_integr
           described_class.new(build, content_range: content_range, debug_trace: true).execute(body_data)
         end
 
-        expect(build.debug_trace_enabled?).to be(false)
+        expect(metadata.debug_trace_enabled).to be(false)
         expect(query_recorder.log).not_to include(/p_ci_builds_metadata/)
       end
     end

@@ -161,61 +161,10 @@ RSpec.shared_examples 'has value streams dashboard link' do
   it 'renders the value streams dashboard link' do
     dashboard_items = page.all(dashboard_list_item_testid)
 
-    vsd_dashboard = dashboard_items[0]
+    first_dashboard = dashboard_items[0]
 
-    expect(vsd_dashboard).to have_content _('Value Streams Dashboard')
-    expect(vsd_dashboard).to have_selector dashboard_by_gitlab_testid
-  end
-end
-
-RSpec.shared_examples 'renders unlicensed DORA performers score visualization' do
-  let(:dora_performers_score) { find_by_testid('panel-dora-performers-score') }
-
-  it 'renders the dora performers score visualization with a missing license message' do
-    expect(dora_performers_score).to be_visible
-    expect(dora_performers_score).to have_text "This feature requires an Ultimate plan Learn more."
-  end
-end
-
-RSpec.shared_examples 'renders unlicensed DORA projects comparison visualization' do
-  let(:dora_projects_comparison) { find_by_testid('panel-dora-projects-comparison') }
-
-  it 'renders the DORA projects comparison with a missing license message' do
-    expect(dora_projects_comparison).to be_visible
-    expect(dora_projects_comparison).to have_text "This feature requires an Ultimate plan Learn more."
-  end
-end
-
-RSpec.shared_examples 'renders unlicensed DORA metrics table visualization' do
-  let(:dora_metrics_table) { find_by_testid('panel-vsd-dora-metrics-table') }
-
-  it 'renders the DORA metrics table with a missing license message' do
-    expect(dora_metrics_table).to be_visible
-    expect(dora_metrics_table).to have_text "This feature requires an Ultimate plan Learn more."
-  end
-end
-
-RSpec.shared_examples 'renders unlicensed security metrics visualization' do
-  let(:security_metrics_table) { find_by_testid('panel-vsd-security-metrics-table') }
-
-  it 'renders the security metrics visualization with a missing license message' do
-    expect(security_metrics_table).to be_visible
-    expect(security_metrics_table).to have_text "This feature requires an Ultimate plan Learn more."
-  end
-end
-
-RSpec.shared_examples 'renders licensed VSD for a reporter' do
-  let(:lifecycle_metrics_table) { find_by_testid('panel-vsd-lifecycle-metrics-table') }
-  let(:security_metrics_table) { find_by_testid('panel-vsd-security-metrics-table') }
-  let(:dora_metrics_table) { find_by_testid('panel-vsd-dora-metrics-table') }
-
-  it 'renders the available visualizations' do
-    [lifecycle_metrics_table, dora_metrics_table].each do |table|
-      expect(table).to be_visible
-      expect(table).not_to have_text "This feature requires an Ultimate plan Learn more."
-    end
-
-    expect(security_metrics_table).to be_visible
-    expect(security_metrics_table).to have_text "You have insufficient permissions to view this panel."
+    expect(dashboard_items.length).to eq(1)
+    expect(first_dashboard).to have_content _('Value Streams Dashboard')
+    expect(first_dashboard).to have_selector dashboard_by_gitlab_testid
   end
 end

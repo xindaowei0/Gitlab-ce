@@ -11,12 +11,8 @@ FactoryBot.define do
 
     owner { association(:user, strategy: :build, namespace: instance, username: path) }
 
-    after(:build) do |namespace, evaluator|
-      namespace.organization ||= evaluator.parent&.organization ||
-        # We create an organization next even though we are building here. We need to ensure
-        # that an organization exists so other entities can belong to the same organization
-        create(:common_organization)
-    end
+    # TODO: Remove usage of default organization https://gitlab.com/gitlab-org/gitlab/-/issues/446293
+    organization { parent ? parent.organization : association(:organization, :default) }
 
     after(:create) do |namespace, evaluator|
       # simulating ::Namespaces::ProcessSyncEventsWorker because most tests don't run Sidekiq inline
@@ -53,12 +49,6 @@ FactoryBot.define do
 
     trait :shared_runners_disabled do
       shared_runners_enabled { false }
-    end
-
-    trait :archived do
-      after(:create) do |namespace|
-        namespace.namespace_settings.update!(archived: true)
-      end
     end
   end
 end

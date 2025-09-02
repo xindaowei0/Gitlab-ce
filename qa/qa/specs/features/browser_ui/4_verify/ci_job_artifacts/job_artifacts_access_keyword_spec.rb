@@ -1,14 +1,18 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', :requires_admin, feature_category: :continuous_integration do
+  RSpec.describe 'Verify', :runner, product_group: :pipeline_execution do
     describe 'Pipeline configuration access keyword' do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:project) { create(:project, name: 'project-with-artifacts', initialize_with_readme: true) }
-
       let!(:runner) { create(:project_runner, project: project, name: executor, tags: [executor]) }
-      let!(:developer_user) { create(:user) }
-      let!(:non_member_user) { create(:user) }
+      let!(:developer_user) do
+        create(:user, username: Runtime::Env.gitlab_qa_username_1, password: Runtime::Env.gitlab_qa_password_1)
+      end
+
+      let!(:non_member_user) do
+        create(:user, username: Runtime::Env.gitlab_qa_username_2, password: Runtime::Env.gitlab_qa_password_2)
+      end
 
       let(:merge_request) do
         create(:merge_request,
@@ -31,18 +35,8 @@ module QA
           create_mr
         end
 
-        before do
-          # Ensure clean browser state
-          if defined?(Capybara.current_session) && Capybara.current_session.driver.browser
-            Capybara.current_session.reset!
-            Support::WaitForRequests.wait_for_requests
-          end
-        end
-
         it "verifies artifact access for developer user with #{access_level} access", testcase: member_testcase do
-          Support::Retrier.retry_on_exception(max_attempts: 3, sleep_interval: 2) do
-            Flow::Login.sign_in(as: developer_user)
-          end
+          Flow::Login.sign_in(as: developer_user)
 
           merge_request.visit!
 
@@ -52,9 +46,6 @@ module QA
             end
 
             if developer_access
-              Support::Waiter.wait_until(max_duration: 30) do
-                show.has_artifacts_dropdown?
-              end
               expect(show).to have_artifacts_dropdown
             else
               expect(show).to have_no_artifacts_dropdown
@@ -63,9 +54,7 @@ module QA
         end
 
         it "verifies artifact access for non-member user with #{access_level} access", testcase: non_member_testcase do
-          Support::Retrier.retry_on_exception(max_attempts: 3, sleep_interval: 2) do
-            Flow::Login.sign_in(as: non_member_user)
-          end
+          Flow::Login.sign_in(as: non_member_user)
 
           merge_request.visit!
 
@@ -75,9 +64,6 @@ module QA
             end
 
             if non_member_access
-              Support::Waiter.wait_until(max_duration: 30) do
-                show.has_artifacts_dropdown?
-              end
               expect(show).to have_artifacts_dropdown
             else
               expect(show).to have_no_artifacts_dropdown
@@ -86,17 +72,17 @@ module QA
         end
       end
 
-      context 'when access is set to none' do
+      context 'when access is set to none', :blocking do
         it_behaves_like 'artifact access', 'none', false, false,
           'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/465991', 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/465697'
       end
 
-      context 'when access is set to developer' do
+      context 'when access is set to developer', :blocking do
         it_behaves_like 'artifact access', 'developer', true, false,
           'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/465994', 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/465995'
       end
 
-      context 'when access is set to all' do
+      context 'when access is set to all', :blocking do
         it_behaves_like 'artifact access', 'all', true, true,
           'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/465992', 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/465993'
       end

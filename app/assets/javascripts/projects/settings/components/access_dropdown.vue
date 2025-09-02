@@ -182,7 +182,7 @@ export default {
     },
     dropdownToggleClass() {
       return {
-        '!gl-text-subtle': this.toggleLabel === this.label,
+        '!gl-text-gray-500': this.toggleLabel === this.label,
         [this.toggleClass]: true,
       };
     },
@@ -268,10 +268,7 @@ export default {
               this.initialLoading = false;
               this.loading = false;
             });
-        } else if (
-          this.glAbilities.adminProtectedBranch ||
-          this.glAbilities.adminProtectedEnvironments
-        ) {
+        } else if (this.glAbilities.adminProtectedBranch) {
           Promise.all([getUsers(this.query), this.getGroups()])
             .then(([usersResponse, groupsResponse]) => {
               this.consolidateData(null, usersResponse.data, groupsResponse.data);
@@ -560,7 +557,7 @@ export default {
         @click.capture.native.stop="onItemClick(key)"
       >
         <div class="gl-truncate gl-font-bold">{{ key.title }}</div>
-        <div class="gl-truncate gl-text-subtle">
+        <div class="gl-truncate gl-text-gray-700">
           <gl-sprintf :message="$options.i18n.ownedBy">
             <template #image_tag>
               <gl-avatar :src="key.avatar_url" :size="24" />

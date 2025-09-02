@@ -1,10 +1,10 @@
 <script>
 import { GlTokenSelector, GlAlert } from '@gitlab/ui';
-import { debounce, escape } from 'lodash';
+import { debounce } from 'lodash';
 
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { isNumeric } from '~/lib/utils/number_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
-import { s__, sprintf } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { isValidURL } from '~/lib/utils/url_utility';
 import { highlighter } from 'ee_else_ce/gfm_auto_complete';
@@ -14,9 +14,11 @@ import groupWorkItemsQuery from '../../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../../graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '../../graphql/work_items_by_references.query.graphql';
 import {
+  WORK_ITEMS_TYPE_MAP,
+  I18N_WORK_ITEM_SEARCH_INPUT_PLACEHOLDER,
   I18N_WORK_ITEM_SEARCH_ERROR,
-  NAME_TO_ENUM_MAP,
-  NAME_TO_TEXT_LOWERCASE_MAP,
+  I18N_WORK_ITEM_NO_MATCHES_FOUND,
+  sprintfWorkItem,
 } from '../../constants';
 import { formatAncestors, isReference } from '../../utils';
 
@@ -74,14 +76,12 @@ export default {
       },
       update(data) {
         return [
-          ...this.filterItems(data.workspace?.workItemsByIid?.nodes || []),
-          ...this.filterItems(data.workspace?.workItems?.nodes || []),
+          ...this.filterItems(data.workspace.workItemsByIid?.nodes),
+          ...this.filterItems(data.workspace.workItems?.nodes),
         ];
       },
       error() {
-        this.error = sprintf(I18N_WORK_ITEM_SEARCH_ERROR, {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-        });
+        this.error = sprintfWorkItem(I18N_WORK_ITEM_SEARCH_ERROR, this.childrenTypeName);
       },
     },
     workItemsByReference: {
@@ -99,9 +99,7 @@ export default {
         return this.filterItems(data.workItemsByReference.nodes);
       },
       error() {
-        this.error = sprintf(I18N_WORK_ITEM_SEARCH_ERROR, {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-        });
+        this.error = sprintfWorkItem(I18N_WORK_ITEM_SEARCH_ERROR, this.childrenTypeName);
       },
     },
     ancestorIds: {
@@ -129,7 +127,6 @@ export default {
       error: '',
       textInputAttrs: {
         class: '!gl-min-w-fit',
-        'aria-label': s__("WorkItem|Search existing items or enter an item's URL or reference ID"),
       },
     };
   },
@@ -154,6 +151,9 @@ export default {
         this.$apollo.queries.workItemsByReference.loading
       );
     },
+    childrenTypeName() {
+      return WORK_ITEMS_TYPE_MAP[this.childrenType]?.name;
+    },
     tokenSelectorContainerClass() {
       return !this.areWorkItemsToAddValid ? '!gl-shadow-inner-1-red-500' : '';
     },
@@ -161,7 +161,7 @@ export default {
       const variables = {
         fullPath: this.fullPath,
         searchTerm: this.searchTerm,
-        types: this.childrenType ? [NAME_TO_ENUM_MAP[this.childrenType]] : [],
+        types: this.childrenType ? [this.childrenType] : [],
         in: this.searchTerm ? 'TITLE' : undefined,
         iid: isNumeric(this.searchTerm) ? this.searchTerm : null,
         searchByIid: isNumeric(this.searchTerm),
@@ -180,6 +180,7 @@ export default {
     this.debouncedSearchKeyUpdate = debounce(this.setSearchKey, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
   methods: {
+    getIdFromGraphQLId,
     async setSearchKey(value) {
       this.searchTerm = value;
     },
@@ -206,13 +207,11 @@ export default {
       });
     },
     formatResults(input) {
-      const escapedInput = escape(input);
-
       if (!this.searchTerm) {
-        return escapedInput;
+        return input;
       }
 
-      return highlighter(`<span class="gl-text-default">${escapedInput}</span>`, this.searchTerm);
+      return highlighter(`<span class="gl-text-default">${input}</span>`, this.searchTerm);
     },
     unsetError() {
       this.error = '';
@@ -229,7 +228,10 @@ export default {
       );
     },
   },
-  safeHtmlConfig: { ADD_TAGS: ['strong', 'span'] },
+  i18n: {
+    noMatchesFoundMessage: I18N_WORK_ITEM_NO_MATCHES_FOUND,
+    addInputPlaceholder: I18N_WORK_ITEM_SEARCH_INPUT_PLACEHOLDER,
+  },
 };
 </script>
 <template>
@@ -242,7 +244,7 @@ export default {
       v-model="workItemsToAdd"
       :dropdown-items="availableWorkItems"
       :loading="isLoading"
-      :placeholder="s__('WorkItem|Search existing items or enter an item\'s URL or reference ID')"
+      :placeholder="$options.i18n.addInputPlaceholder"
       menu-class="gl-dropdown-menu-wide dropdown-reduced-height !gl-min-h-7"
       :container-class="tokenSelectorContainerClass"
       data-testid="work-item-token-select-input"
@@ -259,18 +261,15 @@ export default {
       <template #dropdown-item-content="{ dropdownItem }">
         <div class="gl-flex">
           <div
-            v-safe-html:[$options.safeHtmlConfig]="formatResults(dropdownItem.iid)"
-            class="gl-mr-4 gl-text-sm gl-text-subtle"
+            v-safe-html="formatResults(dropdownItem.iid)"
+            class="gl-mr-4 gl-text-sm gl-text-secondary"
           ></div>
-          <div
-            v-safe-html:[$options.safeHtmlConfig]="formatResults(dropdownItem.title)"
-            class="gl-truncate"
-          ></div>
+          <div v-safe-html="formatResults(dropdownItem.title)" class="gl-truncate"></div>
         </div>
       </template>
       <template #no-results-content>
         <span data-testid="no-match-found-namespace-message">{{
-          s__('WorkItem|No matches found')
+          $options.i18n.noMatchesFoundMessage
         }}</span>
       </template>
     </gl-token-selector>

@@ -1,4 +1,4 @@
-export const agent = {
+const agent = {
   __typename: 'ClusterAgent',
   id: 'agent-id',
   name: 'agent-name',
@@ -8,18 +8,43 @@ export const agent = {
   project: {
     id: '1',
     fullPath: 'path/to/project',
-    webUrl: 'https://gdk.test/path/to/project',
   },
 };
 const token = {
   id: 'token-id',
   lastUsedAt: null,
 };
-export const tokens = {
+const tokens = {
   nodes: [token],
 };
-export const connections = {
+const connections = {
   nodes: [],
+};
+
+export const createAgentResponse = {
+  data: {
+    createClusterAgent: {
+      clusterAgent: {
+        ...agent,
+        connections,
+        tokens,
+      },
+      errors: [],
+    },
+  },
+};
+
+export const createAgentErrorResponse = {
+  data: {
+    createClusterAgent: {
+      clusterAgent: {
+        ...agent,
+        connections,
+        tokens,
+      },
+      errors: ['could not create agent'],
+    },
+  },
 };
 
 export const createAgentTokenResponse = {
@@ -40,6 +65,28 @@ export const createAgentTokenErrorResponse = {
       errors: ['could not create agent token'],
     },
   },
+};
+
+export const getAgentResponse = {
+  data: {
+    project: {
+      __typename: 'Project',
+      id: 'project-1',
+      clusterAgents: { nodes: [{ ...agent, connections, tokens }] },
+      ciAccessAuthorizedAgents: { nodes: [] },
+      userAccessAuthorizedAgents: { nodes: [] },
+      repository: {
+        tree: {
+          trees: { nodes: [{ ...agent, path: null }] },
+        },
+      },
+    },
+  },
+};
+
+export const kasDisabledErrorResponse = {
+  data: {},
+  errors: [{ message: 'Gitlab::Kas::Client::ConfigurationError' }],
 };
 
 export const mockDeleteResponse = {

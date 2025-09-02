@@ -20,7 +20,7 @@ module Groups
       def edit; end
 
       def create
-        @application = Applications::CreateService.new(current_user, request, application_params).execute
+        @application = Applications::CreateService.new(current_user, application_params).execute(request)
 
         if @application.persisted?
           flash[:notice] = I18n.t(:notice, scope: [:doorkeeper, :flash, :applications, :create])
@@ -61,11 +61,12 @@ module Groups
       private
 
       def set_index_vars
-        @applications = @group.oauth_applications.keyset_paginate(cursor: params[:cursor])
-        @applications_total_count = @group.oauth_applications.count
+        # TODO: Remove limit(100) and implement pagination
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/324187
+        @applications = @group.oauth_applications.limit(100)
 
         # Don't overwrite a value possibly set by `create`
-        @application ||= Authn::OauthApplication.new
+        @application ||= Doorkeeper::Application.new
       end
 
       def set_application

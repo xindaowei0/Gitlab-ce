@@ -6,9 +6,10 @@ RSpec.describe Import::LoadPlaceholderReferencesWorker, feature_category: :impor
   let(:user) { create(:user) }
   let(:import_source) { 'test_source' }
   let(:uid) { 123 }
+  let(:params) { { 'current_user_id' => user.id } }
 
   describe '#perform' do
-    subject(:perform) { described_class.new.perform(import_source, uid) }
+    subject(:perform) { described_class.new.perform(import_source, uid, params) }
 
     it 'executes LoadService' do
       expect_next_instance_of(Import::PlaceholderReferences::LoadService) do |service|
@@ -19,7 +20,33 @@ RSpec.describe Import::LoadPlaceholderReferencesWorker, feature_category: :impor
     end
 
     it_behaves_like 'an idempotent worker' do
-      let(:job_args) { [import_source, uid] }
+      let(:job_args) { [import_source, uid, params] }
+    end
+
+    context 'when importer_user_mapping feature is disabled' do
+      before do
+        stub_feature_flags(importer_user_mapping: false)
+      end
+
+      it 'does not execute LoadService' do
+        expect(Import::PlaceholderReferences::LoadService).not_to receive(:new)
+
+        perform
+      end
+
+      context 'when importer_user_mapping feature is enabled for the user' do
+        before do
+          stub_feature_flags(importer_user_mapping: user)
+        end
+
+        it 'executes LoadService' do
+          expect_next_instance_of(Import::PlaceholderReferences::LoadService) do |service|
+            expect(service).to receive(:execute)
+          end
+
+          perform
+        end
+      end
     end
   end
 
@@ -27,7 +54,7 @@ RSpec.describe Import::LoadPlaceholderReferencesWorker, feature_category: :impor
     let_it_be(:project) { create(:project) }
 
     shared_examples 'failed user contribution mapping' do
-      it 'logs the failure and clears the placeholder cache', :aggregate_failures do
+      it 'logs the failure and fails the import status record', :aggregate_failures do
         exception = StandardError.new('Some error')
 
         expect(::Import::Framework::Logger).to receive(:error).with({
@@ -37,11 +64,9 @@ RSpec.describe Import::LoadPlaceholderReferencesWorker, feature_category: :impor
           import_uid: uid
         })
 
-        expect_next_instance_of(Import::PlaceholderReferences::Store) do |store|
-          expect(store).to receive(:clear!)
-        end
-
         described_class.sidekiq_retries_exhausted_block.call({ 'args' => [import_source, uid] }, exception)
+
+        expect(import_status_record.reload).to be_failed
       end
 
       # This case should not happen, but in case it does, there should still be a relevant error log anyway

@@ -66,6 +66,9 @@ export default {
     hasError() {
       return this.failureType;
     },
+    hasHighlightedJob() {
+      return Boolean(this.highlightedJob);
+    },
     pipelineStages() {
       return this.pipelineData?.stages || [];
     },
@@ -127,7 +130,7 @@ export default {
     <div
       :id="containerId"
       :ref="$options.CONTAINER_REF"
-      class="gl-overflow-auto gl-bg-subtle"
+      class="gl-overflow-auto gl-bg-gray-10"
       data-testid="graph-container"
     >
       <links-layer

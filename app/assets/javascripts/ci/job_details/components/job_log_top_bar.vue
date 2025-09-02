@@ -2,8 +2,9 @@
 import { GlTooltipDirective, GlLink, GlButton, GlSearchBoxByClick, GlSprintf } from '@gitlab/ui';
 import { scrollToElement, backOff } from '~/lib/utils/common_utils';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
-import { s__, n__, sprintf } from '~/locale';
-import { compactJobLog, getLineText } from '~/ci/job_details/utils';
+import { s__, sprintf } from '~/locale';
+import { compactJobLog } from '~/ci/job_details/utils';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   i18n: {
@@ -27,6 +28,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     size: {
       type: Number,
@@ -152,7 +154,7 @@ export default {
       const compactedLog = compactJobLog(this.jobLog);
 
       compactedLog.forEach((line) => {
-        const lineText = getLineText(line);
+        const lineText = line.content[0].text;
 
         if (lineText.toLocaleLowerCase().includes(this.searchTerm.toLocaleLowerCase())) {
           this.searchResults.push(line);
@@ -169,17 +171,10 @@ export default {
         if (logLine) {
           setTimeout(() => scrollToElement(logLine));
 
-          const message = sprintf(
-            n__(
-              'Job|%{searchLength} result found for %{searchTerm}',
-              'Job|%{searchLength} results found for %{searchTerm}',
-              this.searchResults.length,
-            ),
-            {
-              searchLength: this.searchResults.length,
-              searchTerm: this.searchTerm,
-            },
-          );
+          const message = sprintf(s__('Job|%{searchLength} results found for %{searchTerm}'), {
+            searchLength: this.searchResults.length,
+            searchTerm: this.searchTerm,
+          });
 
           this.$toast.show(message);
         } else {

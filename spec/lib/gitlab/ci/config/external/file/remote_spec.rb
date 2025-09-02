@@ -5,11 +5,8 @@ require 'spec_helper'
 RSpec.describe Gitlab::Ci::Config::External::File::Remote, feature_category: :pipeline_composition do
   include StubRequests
 
-  let_it_be(:project) { create(:project, :repository) }
-  let_it_be(:user) { project.owner }
-
   let(:variables) { Gitlab::Ci::Variables::Collection.new([{ 'key' => 'GITLAB_TOKEN', 'value' => 'secret_file', 'masked' => true }]) }
-  let(:context_params) { { project: project, sha: project.commit.sha, user: user, variables: variables } }
+  let(:context_params) { { sha: '12345', variables: variables } }
   let(:context) { Gitlab::Ci::Config::External::Context.new(**context_params) }
   let(:params) { { remote: location } }
   let(:remote_file) { described_class.new(params, context) }
@@ -96,26 +93,6 @@ RSpec.describe Gitlab::Ci::Config::External::File::Remote, feature_category: :pi
       let(:location) { 'http://localhost:8080' }
 
       it { is_expected.to be_falsy }
-    end
-
-    context 'when integrity is specified' do
-      let(:params) { { remote: location, integrity: integrity_hash } }
-
-      before do
-        stub_full_request(location).to_return(body: remote_file_content)
-      end
-
-      context 'with matching integrity hash' do
-        let(:integrity_hash) { "sha256-#{Base64.strict_encode64(Digest::SHA256.digest(remote_file_content))}" }
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with non-matching integrity hash' do
-        let(:integrity_hash) { "sha256-#{Base64.strict_encode64(Digest::SHA256.digest('different content'))}" }
-
-        it { is_expected.to be_falsy }
-      end
     end
   end
 
@@ -267,20 +244,6 @@ RSpec.describe Gitlab::Ci::Config::External::File::Remote, feature_category: :pi
         expect(subject).to eq "Remote file could not be fetched because Connection refused!"
       end
     end
-
-    context 'when integrity check fails' do
-      let(:params) { { remote: location, integrity: "sha256-#{Base64.strict_encode64(Digest::SHA256.digest('different content'))}" } }
-
-      before do
-        stub_full_request(location).to_return(body: remote_file_content)
-      end
-
-      it 'returns error message about integrity check failure' do
-        expect(error_message).to eq(
-          'Remote file `https://gitlab.com/gitlab-org/gitlab-foss/blob/1234/.[MASKED]xxx.yml` failed integrity check!'
-        )
-      end
-    end
   end
 
   describe '#expand_context' do
@@ -300,17 +263,17 @@ RSpec.describe Gitlab::Ci::Config::External::File::Remote, feature_category: :pi
 
     subject(:metadata) { remote_file.metadata }
 
-    it do
+    it {
       is_expected.to eq(
-        context_project: project.full_path,
-        context_sha: project.commit.sha,
+        context_project: nil,
+        context_sha: '12345',
         type: :remote,
         location: 'https://gitlab.com/gitlab-org/gitlab-foss/blob/1234/.[MASKED]xxx.yml',
         raw: 'https://gitlab.com/gitlab-org/gitlab-foss/blob/1234/.[MASKED]xxx.yml',
         blob: nil,
         extra: {}
       )
-    end
+    }
   end
 
   describe '#to_hash' do

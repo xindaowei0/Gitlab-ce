@@ -59,18 +59,6 @@ RSpec.describe DiscussionOnDiff do
       end
     end
 
-    context 'when the highlighted diff lines do not exist' do
-      subject { create(:diff_note_on_merge_request, line_number: 18).to_discussion }
-
-      before do
-        allow(subject).to receive(:highlighted_diff_lines) { [] }
-      end
-
-      it "returns an empty array" do
-        expect(truncated_lines).to eq([])
-      end
-    end
-
     context "when the diff line does not exist on a corrupt diff note" do
       subject { create(:diff_note_on_merge_request, line_number: 18).to_discussion }
 

@@ -22,20 +22,16 @@ const createMockReassignUser = (index) => {
   };
 };
 
-export const importSourceUserCreatedAt = '2024-09-17T00:41:28.000Z';
-
 const createMockSourceUser = (
   index,
-  { status, placeholderUser = true, reassignToUser = false, sourceUserExists = true } = {},
+  { status, placeholderUser = true, reassignToUser = false } = {},
 ) => {
   return {
     __typename: 'ImportSourceUser',
-    createdAt: importSourceUserCreatedAt,
     id: `gid://gitlab/Import::SourceUser/${index}`,
     sourceHostname: 'https://gitlab.com',
-    sourceName: sourceUserExists ? `Old User ${index}` : null,
-    sourceUsername: sourceUserExists ? `old_user_${index}` : null,
-    sourceUserIdentifier: index,
+    sourceName: `Old User ${index}`,
+    sourceUsername: `old_user_${index}`,
     status,
     reassignmentError: null,
     placeholderUser: placeholderUser ? createMockPlaceholderUser(index) : null,
@@ -69,7 +65,6 @@ export const mockSourceUsers = [
     status: 'COMPLETED',
     placeholderUser: false,
     reassignToUser: true,
-    sourceUserExists: false,
   }),
 ];
 

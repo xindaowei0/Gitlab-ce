@@ -3,7 +3,6 @@
 RSpec.shared_examples 'purl_types enum' do
   let(:purl_types) do
     {
-      not_provided: 0,
       composer: 1,
       conan: 2,
       gem: 3,
@@ -19,9 +18,7 @@ RSpec.shared_examples 'purl_types enum' do
       wolfi: 13,
       cargo: 14,
       swift: 15,
-      conda: 16,
-      pub: 17,
-      unknown: 999
+      conda: 16
     }
   end
 

@@ -14,13 +14,11 @@ module Security
       end
 
       def execute
-        if project.repository.empty? &&
-            !(@params && (@params[:initialize_with_sast] ||
-                         @params[:initialize_with_secret_detection]))
+        if project.repository.empty? && !(@params && @params[:initialize_with_sast])
           docs_link = ActionController::Base.helpers.link_to(
             _('add at least one file to the repository'),
             Rails.application.routes.url_helpers.help_page_url(
-              'user/project/repository/_index.md', anchor: 'add-files-to-a-repository'
+              'user/project/repository/index.md', anchor: 'add-files-to-a-repository'
             ),
             target: '_blank',
             rel: 'noopener noreferrer'
@@ -68,13 +66,12 @@ module Security
         return if root_ref.nil?
 
         @gitlab_ci_yml ||= project.ci_config_for(root_ref)
-        Gitlab::Ci::Config::Yaml.load!(@gitlab_ci_yml, ::Gitlab::Ci::Config::Yaml::Context.new) if @gitlab_ci_yml
-      rescue Gitlab::Config::Loader::FormatError => e
+        YAML.safe_load(@gitlab_ci_yml) if @gitlab_ci_yml
+      rescue Psych::BadAlias
+        raise CiContentParseError, _(".gitlab-ci.yml with aliases/anchors is not supported. " \
+                                     "Please change the CI configuration manually.")
+      rescue Psych::Exception => e
         Gitlab::AppLogger.error("Failed to process existing .gitlab-ci.yml: #{e.message}")
-
-        raise CiContentParseError, "#{name} merge request creation failed"
-      rescue ::Gitlab::Ci::Config::Yaml::LoadError => e
-        Gitlab::AppLogger.error("Failed to load existing .gitlab-ci.yml: #{e.message}")
 
         raise CiContentParseError, "#{name} merge request creation failed"
       end

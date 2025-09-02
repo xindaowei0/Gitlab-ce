@@ -1,10 +1,13 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+/* eslint-disable import/extensions */
 import {
   resolveCompilationTargetsForVite,
   resolveLoadPaths,
 } from '../../scripts/frontend/lib/compile_css.mjs';
+/* eslint-enable import/extensions */
 
-const ROOT_PATH = path.resolve(import.meta.dirname, '../../');
+const ROOT_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * This Plugin provides virtual entrypoints for our SCSS files
@@ -48,7 +51,7 @@ export function StylePlugin({ shouldWatch = false } = {}) {
               sourceMap: shouldWatch,
               sourceMapEmbed: shouldWatch,
               sourceMapContents: shouldWatch,
-              loadPaths: [...resolveLoadPaths(), imagesPath, eeImagesPath, jhImagesPath],
+              includePaths: [...resolveLoadPaths(), imagesPath, eeImagesPath, jhImagesPath],
             },
           },
         },
@@ -65,8 +68,8 @@ export function StylePlugin({ shouldWatch = false } = {}) {
       }
       const fixedId = id.replace('styles.', '').replace('.scss', '.css').replace(/\?.+/, '');
 
-      if (fixedId === 'tailwind.css' || fixedId === 'tailwind_cqs.css') {
-        return `@import '${path.join(ROOT_PATH, 'app/assets/builds/', fixedId)}';`;
+      if (fixedId === 'tailwind.css') {
+        return `@import '${path.join(ROOT_PATH, 'app/assets/builds/tailwind.css')}';`;
       }
 
       return styles[fixedId] ? `@import '${styles[fixedId]}';` : '// Does not exist';

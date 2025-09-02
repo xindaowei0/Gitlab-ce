@@ -1,5 +1,4 @@
-import { shallowMount } from '@vue/test-utils';
-import { GlBreadcrumb } from '@gitlab/ui';
+import { mount, RouterLinkStub } from '@vue/test-utils';
 
 import component from '~/packages_and_registries/shared/components/registry_breadcrumb.vue';
 
@@ -10,24 +9,13 @@ describe('Registry Breadcrumb', () => {
     return 'mock name';
   });
 
-  const defaultRoutes = [
+  const routes = [
     { name: 'list', path: '/', meta: { nameGenerator, root: true } },
-    { name: 'details', path: '/:id', params: { id: '1' } },
+    { name: 'details', path: '/:id', meta: { nameGenerator } },
   ];
 
-  const routesWithNameGenerator = [
-    { name: 'list', path: '/', meta: { nameGenerator, root: true } },
-    {
-      name: 'details',
-      path: '/:id',
-      params: { id: '1' },
-      meta: { nameGenerator },
-    },
-  ];
-
-  const mountComponent = ({ $route, props = {}, routes = defaultRoutes } = {}) => {
-    wrapper = shallowMount(component, {
-      propsData: { staticBreadcrumbs: [], ...props },
+  const mountComponent = ($route) => {
+    wrapper = mount(component, {
       mocks: {
         $route,
         $router: {
@@ -35,6 +23,9 @@ describe('Registry Breadcrumb', () => {
             routes,
           },
         },
+      },
+      stubs: {
+        RouterLink: RouterLinkStub,
       },
     });
   };
@@ -45,68 +36,42 @@ describe('Registry Breadcrumb', () => {
 
   describe('when is rootRoute', () => {
     beforeEach(() => {
-      mountComponent({ $route: defaultRoutes[0] });
+      mountComponent(routes[0]);
     });
 
-    it('only passes root to `items` prop', () => {
-      expect(wrapper.findComponent(GlBreadcrumb).props('items')).toEqual([
-        {
-          text: 'mock name',
-          to: '/',
-        },
-      ]);
+    it('renders', () => {
+      expect(wrapper.element).toMatchSnapshot();
+    });
+
+    it('contains only a single router-link to list', () => {
+      const links = wrapper.findAll('a');
+
+      expect(links).toHaveLength(1);
+    });
+
+    it('the link text is calculated by nameGenerator', () => {
+      expect(nameGenerator).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('when is not rootRoute', () => {
     beforeEach(() => {
-      mountComponent({ $route: defaultRoutes[1] });
+      mountComponent(routes[1]);
     });
 
-    it('passes root and details to `items` prop', () => {
-      const breadcrumbItems = wrapper.findComponent(GlBreadcrumb).props('items');
-      expect(breadcrumbItems).toHaveLength(2);
-      expect(breadcrumbItems).toEqual([
-        {
-          text: 'mock name',
-          to: '/',
-        },
-        {
-          text: '1',
-          to: { name: 'details', params: defaultRoutes[1].params },
-        },
-      ]);
-    });
-  });
-
-  describe('when is not rootRoute and has meta.nameGenerator', () => {
-    beforeEach(() => {
-      mountComponent({ $route: routesWithNameGenerator[1], routes: routesWithNameGenerator });
+    it('renders', () => {
+      expect(wrapper.element).toMatchSnapshot();
     });
 
-    it('passes root and details to `items` prop', () => {
-      const breadcrumbItems = wrapper.findComponent(GlBreadcrumb).props('items');
-      expect(breadcrumbItems).toHaveLength(2);
-      expect(breadcrumbItems).toEqual([
-        {
-          text: 'mock name',
-          to: '/',
-        },
-        {
-          text: 'mock name',
-          to: { name: 'details', params: defaultRoutes[1].params },
-        },
-      ]);
-    });
-  });
+    it('contains two router-links to list and details', () => {
+      const links = wrapper.findAll('a');
 
-  it('passes static breadcrumbs along with route breadcrumbs', () => {
-    mountComponent({
-      $route: defaultRoutes[1],
-      props: { staticBreadcrumbs: [{ text: 'Static', href: '/static' }] },
+      expect(links).toHaveLength(2);
+      expect(links.at(1).attributes('href')).toBe('#');
     });
-    const breadcrumbItems = wrapper.findComponent(GlBreadcrumb).props('items');
-    expect(breadcrumbItems).toHaveLength(3);
-    expect(breadcrumbItems[0]).toEqual({ text: 'Static', href: '/static' });
+
+    it('the link text is calculated by nameGenerator', () => {
+      expect(nameGenerator).toHaveBeenCalledTimes(2);
+    });
   });
 });

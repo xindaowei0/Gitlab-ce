@@ -1,16 +1,13 @@
 import waitForPromises from 'helpers/wait_for_promises';
-import * as storage from '~/lib/utils/local_storage';
+
 import * as UserApi from '~/api/user_api';
 import {
   createUserCountsManager,
   userCounts,
   destroyUserCountsManager,
-  setGlobalTodoCount,
-  retrieveUserCountsFromApi,
 } from '~/super_sidebar/user_counts_manager';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 
-jest.mock('~/lib/utils/local_storage');
 jest.mock('~/api');
 
 const USER_ID = 123;
@@ -47,16 +44,6 @@ describe('User Count Manager', () => {
     Object.assign(userCounts, userCountDefaults, { last_update: 0 });
 
     global.BroadcastChannel = newBroadcastChannelMock;
-  });
-
-  describe('userCounts', () => {
-    it('returns total_merge_requests', () => {
-      expect(userCounts.total_merge_requests).toEqual(7);
-
-      Object.assign(userCounts, userCountUpdate, { last_update: 0 });
-
-      expect(userCounts.total_merge_requests).toEqual(101901);
-    });
   });
 
   describe('createUserCountsManager', () => {
@@ -103,16 +90,6 @@ describe('User Count Manager', () => {
 
         expect(userCounts).toMatchObject(userCountUpdate);
         expect(userCounts.i_am_unknown).toBeUndefined();
-      });
-
-      it('does not update total_merge_requests', () => {
-        expect(userCounts).toMatchObject(userCountDefaults);
-        expect(userCounts.total_merge_requests).toEqual(7);
-
-        channelMock.onmessage({ data: { ...userCountUpdate, total_merge_requests: 22 } });
-
-        expect(userCounts).toMatchObject(userCountUpdate);
-        expect(userCounts.total_merge_requests).toEqual(101901);
       });
     });
 
@@ -258,65 +235,6 @@ describe('User Count Manager', () => {
 
         expect(channelMock.close).toHaveBeenCalled();
       });
-    });
-  });
-
-  describe('setGlobalTodoCount', () => {
-    beforeEach(() => {
-      createUserCountsManager();
-      channelMock.postMessage.mockClear();
-    });
-
-    describe('when called with invalid values', () => {
-      it.each([undefined, null, '435', -12, Number.MAX_SAFE_INTEGER + 1])(
-        `does nothing for %s`,
-        (value) => {
-          expect(userCounts.todos).toBe(userCountDefaults.todos);
-
-          setGlobalTodoCount(value);
-
-          expect(userCounts.todos).toBe(userCountDefaults.todos);
-          expect(userCounts.todos).not.toBe(value);
-          expect(channelMock.postMessage).not.toHaveBeenCalled();
-        },
-      );
-    });
-
-    describe('when called with valid values', () => {
-      it.each([0, 3, 12023])(`does update the todos value and broadcast for %s`, (value) => {
-        expect(userCounts.todos).not.toBe(value);
-
-        setGlobalTodoCount(value);
-
-        expect(userCounts.todos).toBe(value);
-        expect(channelMock.postMessage).toHaveBeenCalledWith({
-          last_update: Date.now(),
-          todos: value,
-        });
-      });
-    });
-  });
-
-  describe('retrieveUserCountsFromApi', () => {
-    it('caches value after successful request', async () => {
-      jest.spyOn(UserApi, 'getUserCounts').mockResolvedValue({
-        data: { ...userCountUpdate, merge_requests: 'FOO' },
-      });
-
-      await retrieveUserCountsFromApi();
-
-      expect(storage.saveStorageValue).toHaveBeenCalledWith('user_counts', expect.anything());
-    });
-
-    it('uses cached value after failed request', async () => {
-      jest.spyOn(UserApi, 'getUserCounts').mockRejectedValueOnce();
-      jest
-        .spyOn(storage, 'getStorageValue')
-        .mockReturnValue({ value: { assigned_merge_requests: 10 } });
-
-      await retrieveUserCountsFromApi();
-
-      expect(userCounts.assigned_merge_requests).toBe(10);
     });
   });
 });

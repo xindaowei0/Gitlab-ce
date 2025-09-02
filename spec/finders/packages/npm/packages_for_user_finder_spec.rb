@@ -33,32 +33,15 @@ RSpec.describe ::Packages::Npm::PackagesForUserFinder, feature_category: :packag
       let(:project_or_group) { group }
 
       before_all do
-        project.add_guest(user)
+        project.add_reporter(user)
       end
 
       it_behaves_like 'searches for packages'
       it_behaves_like 'avoids N+1 database queries in the package registry'
 
-      context 'with a project inaccessible to user, but with a public registry' do
-        let_it_be(:project_with_public_package_registry) { create(:project, group: group) }
-        let_it_be(:other_package) do
-          create(:npm_package, project: project_with_public_package_registry, name: package.name)
-        end
-
-        before do
-          project_with_public_package_registry
-            .project_feature
-            .update_attribute(:package_registry_access_level, ::ProjectFeature::PUBLIC)
-        end
-
-        it 'excludes the packages from the public registry' do
-          is_expected.to contain_exactly(package)
-        end
-      end
-
-      context 'when an user is a guest of both projects' do
+      context 'when an user is a reporter of both projects' do
         before_all do
-          project2.add_guest(user)
+          project2.add_reporter(user)
         end
 
         it { is_expected.to contain_exactly(package, package_with_diff_project) }
@@ -73,14 +56,38 @@ RSpec.describe ::Packages::Npm::PackagesForUserFinder, feature_category: :packag
           it_behaves_like 'searches for packages'
         end
       end
+    end
 
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
+    context 'when npm_extract_npm_package_model is disabled' do
+      let_it_be(:package_name) { "#{FFaker::Lorem.word}-#{SecureRandom.hex(4)}" }
+      let_it_be(:package) { create(:npm_package_legacy, project: project, name: package_name) }
+
+      let_it_be(:package_with_diff_name) do
+        create(:npm_package_legacy, project: project, name: "#{FFaker::Lorem.word}-#{SecureRandom.hex(4)}")
+      end
+
+      let_it_be(:package_with_diff_project) { create(:npm_package_legacy, name: package_name, project: project2) }
+
+      before do
+        stub_feature_flags(npm_extract_npm_package_model: false)
+      end
+
+      context 'with a project' do
+        let(:project_or_group) { project }
+
+        it_behaves_like 'searches for packages'
+        it_behaves_like 'avoids N+1 database queries in the package registry', :npm_package_legacy
+      end
+
+      context 'with a group' do
+        let(:project_or_group) { group }
+
         before_all do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
           project.add_reporter(user)
         end
 
         it_behaves_like 'searches for packages'
+        it_behaves_like 'avoids N+1 database queries in the package registry', :npm_package_legacy
 
         context 'when an user is a reporter of both projects' do
           before_all do

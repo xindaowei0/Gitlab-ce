@@ -47,22 +47,9 @@ module Gitlab
           end
         end
 
-        def organization
-          get_info(:organization)
-        end
-
-        def job_title
-          get_info(:job_title)
-        end
-
         def has_attribute?(attribute)
-          case attribute
-          when :location
+          if attribute == :location
             get_info(:address).present?
-          when :organization
-            get_info(:organization).present?
-          when :job_title
-            get_info(:job_title).present?
           else
             get_info(attribute).present?
           end

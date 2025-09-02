@@ -10,8 +10,7 @@ module ServicePing
 
     SubmissionError = Class.new(StandardError)
 
-    def initialize(organization:, payload: nil)
-      @organization = organization
+    def initialize(payload: nil)
       @payload = payload
     end
 
@@ -36,16 +35,28 @@ module ServicePing
 
     private
 
-    attr_reader :payload, :organization
+    attr_reader :payload
 
     def metadata(service_ping_payload)
       {
         metadata: {
           uuid: service_ping_payload[:uuid],
-          unique_instance_id: service_ping_payload[:unique_instance_id],
-          metrics: Gitlab::Utils::UsageData.metrics_collection_metadata(service_ping_payload)
+          metrics: metrics_collection_metadata(service_ping_payload)
         }
       }
+    end
+
+    def metrics_collection_metadata(payload, parents = [])
+      return [] unless payload.is_a?(Hash)
+
+      payload.flat_map do |key, metric_value|
+        key_path = parents.dup.append(key)
+        if metric_value.respond_to?(:duration)
+          { name: key_path.join('.'), time_elapsed: metric_value.duration, error: metric_value.error }.compact
+        else
+          metrics_collection_metadata(metric_value, key_path)
+        end
+      end
     end
 
     def submit_payload(payload, path: USAGE_DATA_PATH)
@@ -84,7 +95,6 @@ module ServicePing
       error_payload = {
         time: current_time,
         uuid: Gitlab::CurrentSettings.uuid,
-        unique_instance_id: Gitlab::GlobalAnonymousId.instance_uuid,
         hostname: Gitlab.config.gitlab.host,
         version: Gitlab.version_info.to_s,
         message: "#{error.message.presence || error.class} at #{error.backtrace[0]}",
@@ -104,7 +114,7 @@ module ServicePing
       # rubocop: disable CodeReuse/ActiveRecord
       RawUsageData.find_or_create_by(recorded_at: usage_data[:recorded_at]) do |record|
         record.payload = usage_data
-        record.organization_id = organization.id
+        record.organization_id = Organizations::Organization::DEFAULT_ORGANIZATION_ID
       end
       # rubocop: enable CodeReuse/ActiveRecord
     end

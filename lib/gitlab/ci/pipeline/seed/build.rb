@@ -72,10 +72,6 @@ module Gitlab
               .deep_merge(@cache.cache_attributes)
               .deep_merge(runner_tags)
               .deep_merge(build_execution_config_attribute)
-              .deep_merge(scoped_user_id_attribute)
-              .then { |attrs| apply_job_definition_attributes(attrs) }
-              .then { |attrs| remove_ci_builds_metadata_attributes(attrs) }
-              .except(:stage)
           end
 
           def bridge?
@@ -131,11 +127,7 @@ module Gitlab
 
               result = need_present?(need)
 
-              unless result
-                "'#{name}' job needs '#{need[:name]}' job, but '#{need[:name]}' does not exist in the pipeline. " \
-                  'This might be because of the only, except, or rules keywords. ' \
-                  'To need a job that sometimes does not exist in the pipeline, use needs:optional.'
-              end
+              "'#{name}' job needs '#{need[:name]}' job, but '#{need[:name]}' is not in any previous stage" unless result
             end.compact
           end
 
@@ -150,7 +142,7 @@ module Gitlab
           end
 
           def variable_expansion_errors
-            expanded_collection = evaluate_context.variables_sorted_and_expanded
+            expanded_collection = evaluate_context.variables.sort_and_expand_all
             errors = expanded_collection.errors
             ["#{name}: #{errors}"] if errors
           end
@@ -162,27 +154,11 @@ module Gitlab
               user: @pipeline.user,
               ref: @pipeline.ref,
               tag: @pipeline.tag,
+              trigger_request: @pipeline.legacy_trigger,
               protected: @pipeline.protected_ref?,
               partition_id: @pipeline.partition_id,
               metadata_attributes: { partition_id: @pipeline.partition_id }
             }
-          end
-
-          # Scoped user is present when the user creating the pipeline supports composite identity.
-          # For example: a service account like GitLab Duo. The scoped user is used to further restrict
-          # the permissions of the CI job token associated to the `job.user`.
-          def scoped_user_id_attribute
-            user_identity = ::Gitlab::Auth::Identity.fabricate(@pipeline.user)
-
-            return {} unless user_identity&.composite? && user_identity.linked?
-
-            attrs = { scoped_user_id: user_identity.scoped_user.id }
-
-            if Feature.enabled?(:stop_writing_builds_metadata, @pipeline.project)
-              attrs
-            else
-              attrs.merge(options: attrs)
-            end
           end
 
           def rules_attributes
@@ -236,25 +212,6 @@ module Gitlab
             @seed_attributes[:yaml_variables] = Gitlab::Ci::Variables::Helpers.inherit_yaml_variables(
               from: @context.root_variables, to: @job_variables, inheritance: @root_variables_inheritance
             )
-          end
-
-          def apply_job_definition_attributes(attrs)
-            return attrs if ::Feature.disabled?(:write_to_new_ci_destinations, @pipeline.project)
-
-            temp_job_definition = ::Ci::JobDefinition.fabricate(
-              config: attrs, project_id: @pipeline.project.id, partition_id: @pipeline.partition_id
-            )
-
-            attrs.merge(temp_job_definition: temp_job_definition)
-          end
-
-          def remove_ci_builds_metadata_attributes(attrs)
-            attrs
-
-            # This change would make this MR too big since it also requires lots of test changes as the FFs are
-            # enabled by default. So, this will be a part of https://gitlab.com/gitlab-org/gitlab/-/issues/561405.
-            # return attrs if ::Feature.disabled?(:stop_writing_builds_metadata, @pipeline.project)
-            # attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES)
           end
         end
       end

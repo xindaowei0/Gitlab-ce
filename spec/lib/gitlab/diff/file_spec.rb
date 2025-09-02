@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Diff::File, feature_category: :shared do
+RSpec.describe Gitlab::Diff::File do
   include RepoHelpers
 
   let_it_be(:project) { create(:project, :repository) }
@@ -173,6 +173,120 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
 
     it { expect(diff_lines.size).to eq(30) }
     it { expect(diff_lines.first).to be_kind_of(Gitlab::Diff::Line) }
+  end
+
+  describe '#diff_lines_by_hunk' do
+    let(:diff_lines) do
+      [
+        instance_double(Gitlab::Diff::Line, type: 'match', added?: false, removed?: false, meta?: true),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'new', added?: true, removed?: false, text: 'First Hunk Added 1', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'new', added?: true, removed?: false, text: 'First Hunk Added 2', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'old', added?: false, removed?: true, text: 'First Hunk Removed 1', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'old', added?: false, removed?: true, text: 'First Hunk Removed 2', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'match', added?: false, removed?: false, meta?: true),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, added?: false, removed?: false, meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'old', added?: false, removed?: true, text: 'Second Hunk Removed', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'new-nonewline', added?: true, removed?: false, meta?: true)
+      ]
+    end
+
+    before do
+      allow(diff_file).to receive(:diff_lines).and_return(diff_lines)
+    end
+
+    subject(:diff_lines_by_hunk) { diff_file.diff_lines_by_hunk }
+
+    it 'returns lines grouped by hunk' do
+      expect(diff_lines_by_hunk.size).to eq(2)
+
+      expect(diff_lines_by_hunk.first[:added].size).to eq(2)
+      expect(diff_lines_by_hunk.first[:added].map(&:text)).to eq([
+        'First Hunk Added 1',
+        'First Hunk Added 2'
+      ])
+
+      expect(diff_lines_by_hunk.first[:removed].size).to eq(2)
+      expect(diff_lines_by_hunk.first[:removed].map(&:text)).to eq([
+        'First Hunk Removed 1',
+        'First Hunk Removed 2'
+      ])
+
+      expect(diff_lines_by_hunk.last[:added].size).to eq(0)
+      expect(diff_lines_by_hunk.last[:removed].size).to eq(1)
+      expect(diff_lines_by_hunk.last[:removed].map(&:text)).to eq([
+        'Second Hunk Removed'
+      ])
+    end
+  end
+
+  describe '#diff_hunks' do
+    let(:diff_lines) do
+      [
+        instance_double(Gitlab::Diff::Line, type: 'match', added?: false, removed?: false, meta?: true),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 1, new_pos: 1, added?: false, removed?: false, meta?: false, text: 'First Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 2, new_pos: 2, added?: false, removed?: false, meta?: false, text: 'First Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 3, new_pos: 3, added?: false, removed?: false, meta?: false, text: 'First Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: 'old', old_pos: 4, new_pos: 4, added?: false, removed?: true, text: 'First Hunk Removed 1', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'old', old_pos: 5, new_pos: 4, added?: false, removed?: true, text: 'First Hunk Removed 2', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'new', old_pos: 5, new_pos: 4, added?: true, removed?: false, text: 'First Hunk Added 1', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'new', old_pos: 5, new_pos: 5, added?: true, removed?: false, text: 'First Hunk Added 2', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 5, new_pos: 6, added?: false, removed?: false, meta?: false, text: 'First Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 6, new_pos: 7, added?: false, removed?: false, meta?: false, text: 'First Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 7, new_pos: 8, added?: false, removed?: false, meta?: false, text: 'First Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: 'match', old_pos: 8, new_pos: 9, added?: false, removed?: false, meta?: true),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 9, new_pos: 10, added?: false, removed?: false, meta?: false, text: 'Second Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 10, new_pos: 11, added?: false, removed?: false, meta?: false, text: 'Second Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: nil, old_pos: 11, new_pos: 12, added?: false, removed?: false, meta?: false, text: 'Second Hunk Unchanged'),
+        instance_double(Gitlab::Diff::Line, type: 'old', old_pos: 12, new_pos: 13, added?: false, removed?: true, text: 'Second Hunk Removed', meta?: false),
+        instance_double(Gitlab::Diff::Line, type: 'new-nonewline', old_pos: 13, new_pos: 13, added?: true, removed?: false, meta?: true)
+      ]
+    end
+
+    before do
+      allow(diff_file).to receive(:diff_lines).and_return(diff_lines)
+    end
+
+    subject(:diff_hunks) { diff_file.diff_hunks }
+
+    it 'returns lines per hunk' do
+      expect(diff_hunks.size).to eq(2)
+
+      expect(diff_hunks.first[:last_removed_line_pos]).to eq(5)
+      expect(diff_hunks.first[:last_added_line_pos]).to eq(5)
+      expect(diff_hunks.first[:text]).to eq(
+        <<~HUNK.chomp
+          First Hunk Unchanged
+          First Hunk Unchanged
+          First Hunk Unchanged
+          First Hunk Removed 1
+          First Hunk Removed 2
+          First Hunk Added 1
+          First Hunk Added 2
+          First Hunk Unchanged
+          First Hunk Unchanged
+          First Hunk Unchanged
+        HUNK
+      )
+
+      expect(diff_hunks.last[:last_removed_line_pos]).to eq(12)
+      expect(diff_hunks.last[:last_added_line_pos]).to be_nil
+      expect(diff_hunks.last[:text]).to eq(
+        <<~HUNK.chomp
+          Second Hunk Unchanged
+          Second Hunk Unchanged
+          Second Hunk Unchanged
+          Second Hunk Removed
+        HUNK
+      )
+    end
   end
 
   describe '#highlighted_diff_lines' do
@@ -881,16 +995,8 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
     end
 
     describe '#content_changed?' do
-      it 'returns true' do
-        expect(diff_file).to be_content_changed
-      end
-
-      context 'when head_sha is nil' do
-        let(:blank_diff_refs) { Gitlab::Diff::DiffRefs.new(base_sha: Gitlab::Git::SHA1_BLANK_SHA, head_sha: nil) }
-
-        it 'returns true' do
-          expect(diff_file).to be_content_changed
-        end
+      it 'returns false' do
+        expect(diff_file).not_to be_content_changed
       end
     end
   end
@@ -1139,16 +1245,20 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
 
   describe '#ai_reviewable?' do
     let(:diffable?) { true }
-    let(:text?) { true }
+    let(:deleted_file?) { false }
 
     before do
       allow(diff_file).to receive(:diffable?).and_return(diffable?)
-      allow(diff_file).to receive(:text?).and_return(text?)
+      allow(diff_file).to receive(:deleted_file?).and_return(deleted_file?)
     end
 
     subject(:ai_reviewable?) { diff_file.ai_reviewable? }
 
     it { is_expected.to eq(true) }
+
+    it 'returns true' do
+      expect(diff_file.ai_reviewable?).to eq(true)
+    end
 
     context 'when not diffable' do
       let(:diffable?) { false }
@@ -1156,90 +1266,28 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
       it { is_expected.to eq(false) }
     end
 
-    context 'when not text' do
-      let(:text?) { false }
+    context 'when deleted file' do
+      let(:deleted_file?) { true }
 
       it { is_expected.to eq(false) }
     end
   end
 
-  describe '#diffable_text?' do
-    subject(:diffable_text?) { diff_file.diffable_text? }
+  describe '#text_diff' do
+    subject(:text_diff) { diff_file.text_diff? }
 
     it 'returns true for text diffs' do
-      expect(diffable_text?).to eq(true)
+      expect(text_diff).to eq(true)
+    end
+
+    it 'returns false for unchanged files' do
+      allow(diff_file).to receive(:modified_file?).and_return(false)
+      expect(text_diff).to eq(false)
     end
 
     it 'returns false for non text files' do
       allow(diff_file).to receive(:text?).and_return(false)
-      expect(diffable_text?).to eq(false)
-    end
-
-    it 'returns false for non diffable files' do
-      allow(diff_file).to receive(:diffable?).and_return(false)
-      expect(diffable_text?).to eq(false)
-    end
-
-    it 'returns false for too large' do
-      allow(diff_file).to receive(:too_large?).and_return(true)
-      expect(diffable_text?).to eq(false)
-    end
-  end
-
-  describe '#whitespace_only?' do
-    subject(:whitespace_only?) { diff_file.whitespace_only? }
-
-    it 'returns true for non-collapsed empty diffs' do
-      allow(diff_file).to receive(:collapsed?).and_return(false)
-      allow(diff_file).to receive(:diff_lines_for_serializer).and_return(nil)
-      allow(diff_file).to receive(:added_lines).and_return(2)
-      allow(diff_file).to receive(:removed_lines).and_return(2)
-      expect(whitespace_only?).to eq(true)
-    end
-  end
-
-  describe '#image_diff?' do
-    subject(:image_diff?) { diff_file.image_diff? }
-
-    it 'returns true for image diffs' do
-      allow(diff_file).to receive_messages(different_type?: false, external_storage_error?: false)
-      allow(DiffViewer::Image).to receive(:can_render?).and_return(true)
-      expect(image_diff?).to eq(true)
-    end
-
-    it 'returns false for different types' do
-      allow(diff_file).to receive_messages(different_type?: true, external_storage_error?: false)
-      allow(DiffViewer::Image).to receive(:can_render?).and_return(true)
-      expect(image_diff?).to eq(false)
-    end
-
-    it 'returns false for storage error' do
-      allow(diff_file).to receive_messages(different_type?: false, external_storage_error?: true)
-      allow(DiffViewer::Image).to receive(:can_render?).and_return(true)
-      expect(image_diff?).to eq(false)
-    end
-  end
-
-  describe '#modified_file?' do
-    subject(:modified_file?) { diff_file.modified_file? }
-
-    before do
-      allow(diff_file).to receive_messages(new_file?: false, deleted_file?: false, content_changed?: false)
-    end
-
-    it 'returns true for new file' do
-      allow(diff_file).to receive(:new_file?).and_return(true)
-      expect(modified_file?).to eq(true)
-    end
-
-    it 'returns true for deleted file' do
-      allow(diff_file).to receive(:deleted_file?).and_return(true)
-      expect(modified_file?).to eq(true)
-    end
-
-    it 'returns true for changed file' do
-      allow(diff_file).to receive(:content_changed?).and_return(true)
-      expect(modified_file?).to eq(true)
+      expect(text_diff).to eq(false)
     end
   end
 
@@ -1251,19 +1299,5 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
 
   describe '#viewer_hunks' do
     it { expect(diff_file.viewer_hunks).to all(be_instance_of(Gitlab::Diff::ViewerHunk)) }
-  end
-
-  describe '#no_preview?' do
-    subject(:no_preview?) { diff_file.no_preview? }
-
-    it 'returns true for collapsed file' do
-      allow(diff_file).to receive(:collapsed?).and_return(true)
-      expect(no_preview?).to eq(true)
-    end
-
-    it 'returns true for unmodified file' do
-      allow(diff_file).to receive(:modified_file?).and_return(false)
-      expect(no_preview?).to eq(true)
-    end
   end
 end

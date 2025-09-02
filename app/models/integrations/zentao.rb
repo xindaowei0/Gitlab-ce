@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Zentao < Integration
-    include Base::IssueTracker
+  class Zentao < BaseIssueTracker
     include Gitlab::Routing
 
     self.field_storage = :data_fields

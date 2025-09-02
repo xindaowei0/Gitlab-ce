@@ -3,8 +3,9 @@ stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 description: Learn how to contribute to GitLab Documentation.
-title: Documentation and UI link tests
 ---
+
+# Documentation and UI link tests
 
 For testing:
 
@@ -31,18 +32,50 @@ To check the links on a single project:
 
 To check links on the entire [GitLab documentation site](https://docs.gitlab.com):
 
-1. Make sure you have all the documentation projects cloned in the same directory as your `docs-gitlab-com` clone. You can
-   run `make clone-docs-projects` to clone any projects you don't have in that location.
-1. Go to the [`docs-gitlab-com`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com) directory.
-1. Run `hugo`, which builds the GitLab Docs site.
-1. Run `lychee --offline public` to check links.
+1. Make sure you have all the documentation projects cloned in the same directory as your `gitlab-docs` clone. You can
+   run `make clone-all-docs-projects` to clone any projects you don't have in that location. If you want to update
+   the documentation projects, run `make update-all-projects`.
+1. Go to the [`gitlab-docs`](https://gitlab.com/gitlab-org/gitlab-docs) directory.
+1. Run `make internal-links-and-anchors-check`, which builds the GitLab Docs site with `nanoc` and checks links on the
+   built site by using `nanoc`.
 
 ## Run UI link tests locally
 
 To test documentation links from GitLab code files locally, you can run
 
+- `haml-lint`: For `.haml` files.
 - `eslint`: For frontend (`.js` and `.vue`) files.
-- `rubocop`: For `.rb` and `.haml` files.
+- `rubocop`: For `.rb` files.
+
+### Run `haml-lint` tests
+
+1. Open the `gitlab` directory in a terminal window.
+1. Run:
+
+   ```shell
+   bundle exec haml-lint -i DocumentationLinks
+   ```
+
+If you receive an error the first time you run this test, run `bundle install`, which
+installs the dependencies for GitLab, and try again.
+
+If you don't want to install all of the dependencies to test the links, you can:
+
+1. Open the `gitlab` directory in a terminal window.
+1. Install `haml-lint`:
+
+   ```shell
+   gem install haml_lint
+   ```
+
+1. Run:
+
+   ```shell
+   haml-lint -i DocumentationLinks
+   ```
+
+If you manually install `haml-lint` with this process, it does not update automatically
+and you should make sure your version matches the version used by GitLab.
 
 ### Run `eslint` tests
 

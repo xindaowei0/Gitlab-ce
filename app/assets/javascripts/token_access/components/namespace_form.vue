@@ -1,49 +1,17 @@
 <script>
 import { GlFormGroup, GlButton, GlFormInput } from '@gitlab/ui';
-import { __ } from '~/locale';
+import { s__ } from '~/locale';
 import addNamespaceMutation from '../graphql/mutations/inbound_add_group_or_project_ci_job_token_scope.mutation.graphql';
-import editNamespaceMutation from '../graphql/mutations/edit_namespace_job_token_scope.mutation.graphql';
-import PoliciesSelector from './policies_selector.vue';
 
 export default {
-  components: { GlFormGroup, GlButton, GlFormInput, PoliciesSelector },
+  components: { GlFormGroup, GlButton, GlFormInput },
   inject: ['fullPath'],
-  props: {
-    namespace: {
-      type: Object,
-      required: false,
-      default: null,
-    },
-  },
   data() {
     return {
-      targetPath: '',
-      defaultPermissions: true,
-      jobTokenPolicies: [],
+      namespacePath: '',
       errorMessage: '',
       isSaving: false,
     };
-  },
-  computed: {
-    isPathInputDisabled() {
-      // Disable the path if the form is currently saving or if we're editing a namespace.
-      return this.isSaving || Boolean(this.namespace);
-    },
-    saveButtonText() {
-      return this.namespace ? __('Save') : __('Add');
-    },
-  },
-  watch: {
-    namespace: {
-      immediate: true,
-      handler() {
-        // Update the local data when the namespace changes. This will happen if the form is open and
-        // the user tries to edit another namespace.
-        this.targetPath = this.namespace?.fullPath ?? '';
-        this.defaultPermissions = this.namespace?.defaultPermissions ?? true;
-        this.jobTokenPolicies = this.namespace?.jobTokenPolicies ?? [];
-      },
-    },
   },
   methods: {
     async saveNamespace() {
@@ -51,17 +19,12 @@ export default {
         this.isSaving = true;
         this.errorMessage = '';
 
-        const variables = {
-          projectPath: this.fullPath,
-          targetPath: this.targetPath,
-          defaultPermissions: this.defaultPermissions,
-        };
-        variables.jobTokenPolicies = this.defaultPermissions ? [] : this.jobTokenPolicies;
+        const response = await this.$apollo.mutate({
+          mutation: addNamespaceMutation,
+          variables: { projectPath: this.fullPath, targetPath: this.namespacePath },
+        });
 
-        const mutation = this.namespace ? editNamespaceMutation : addNamespaceMutation;
-        const response = await this.$apollo.mutate({ mutation, variables });
-
-        const error = response.data.saveNamespace.errors[0];
+        const error = response.data.ciJobTokenScopeAddGroupOrProject.errors[0];
         if (error) {
           this.errorMessage = error;
         } else {
@@ -75,6 +38,11 @@ export default {
       }
     },
   },
+  i18n: {
+    groupOrProjectDescription: s__(
+      'CICD|Paste a group or project path to authorize access into this project.',
+    ),
+  },
 };
 </script>
 
@@ -84,36 +52,28 @@ export default {
       label-for="namespace-input"
       :label="s__('CICD|Group or project')"
       :state="!errorMessage"
+      :label-description="$options.i18n.groupOrProjectDescription"
       :invalid-feedback="errorMessage"
     >
       <gl-form-input
         id="namespace-input"
-        v-model.trim="targetPath"
+        v-model.trim="namespacePath"
         autofocus
         :state="!errorMessage"
         :placeholder="fullPath"
-        :disabled="isPathInputDisabled"
+        :disabled="isSaving"
         @input="errorMessage = ''"
       />
     </gl-form-group>
 
-    <policies-selector
-      :is-default-permissions-selected="defaultPermissions"
-      :job-token-policies="jobTokenPolicies"
-      :disabled="isSaving"
-      class="gl-mb-6"
-      @update:isDefaultPermissionsSelected="defaultPermissions = $event"
-      @update:jobTokenPolicies="jobTokenPolicies = $event"
-    />
-
     <gl-button
       variant="confirm"
-      :disabled="!targetPath"
+      :disabled="!namespacePath"
       :loading="isSaving"
-      data-testid="submit-button"
+      data-testid="add-button"
       @click="saveNamespace"
     >
-      {{ saveButtonText }}
+      {{ __('Add') }}
     </gl-button>
     <gl-button
       class="gl-ml-3"

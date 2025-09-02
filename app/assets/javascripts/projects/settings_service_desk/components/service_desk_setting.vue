@@ -34,7 +34,7 @@ export default {
           'ServiceDesk|On public projects, tickets are always confidential by default.',
         ),
         confidential: s__(
-          'ServiceDesk|Only project members with at least the Planner role can view new tickets.',
+          'ServiceDesk|Only project members with at least the Reporter role can view new tickets.',
         ),
         nonConfidential: s__('ServiceDesk|Any project member can view new tickets.'),
       },
@@ -186,7 +186,7 @@ export default {
       });
     },
     issuesHelpPagePath() {
-      return helpPagePath('user/project/settings/_index', {
+      return helpPagePath('user/project/settings/index', {
         anchor: 'configure-project-features-and-permissions',
       });
     },
@@ -295,7 +295,7 @@ export default {
           </template>
           <template v-if="!email">
             <gl-loading-icon size="sm" :inline="true" />
-            <span class="gl-sr-only">{{ __('Fetching incoming email') }}</span>
+            <span class="sr-only">{{ __('Fetching incoming email') }}</span>
           </template>
         </gl-form-group>
 
@@ -325,7 +325,7 @@ export default {
             </gl-sprintf>
           </template>
           <template v-else #description>
-            <span class="gl-text-default">
+            <span class="gl-text-gray-900">
               <gl-sprintf
                 :message="
                   __(

@@ -10,7 +10,6 @@ module Sidebars
           add_item(background_migrations_menu_item)
           add_item(background_jobs_menu_item)
           add_item(health_check_menu_item)
-          add_item(database_diagnostics_menu_item)
           add_item(metrics_dashboard_menu_item)
           true
         end
@@ -33,60 +32,51 @@ module Sidebars
         private
 
         def system_info_menu_item
-          build_menu_item(
+          ::Sidebars::MenuItem.new(
             title: _('System information'),
             link: admin_system_info_path,
             active_routes: { controller: 'system_info' },
             item_id: :system_info
-          ) { can?(current_user, :read_admin_system_information) }
+          )
         end
 
         def background_migrations_menu_item
-          build_menu_item(
+          ::Sidebars::MenuItem.new(
             title: _('Background migrations'),
             link: admin_background_migrations_path,
             active_routes: { controller: 'background_migrations' },
             item_id: :background_migrations
-          ) { can?(current_user, :read_admin_background_migrations) }
+          )
         end
 
         def background_jobs_menu_item
-          build_menu_item(
+          ::Sidebars::MenuItem.new(
             title: _('Background jobs'),
             link: admin_background_jobs_path,
             active_routes: { controller: 'background_jobs' },
             item_id: :background_jobs
-          ) { can?(current_user, :read_admin_background_jobs) }
+          )
         end
 
         def health_check_menu_item
-          build_menu_item(
+          ::Sidebars::MenuItem.new(
             title: _('Health check'),
             link: admin_health_check_path,
             active_routes: { controller: 'health_check' },
             item_id: :health_check
-          ) { can?(current_user, :read_admin_health_check) }
-        end
-
-        def database_diagnostics_menu_item
-          build_menu_item(
-            title: _('Database diagnostics'),
-            link: admin_database_diagnostics_path,
-            active_routes: { controller: 'database_diagnostics' },
-            item_id: :database_diagnostics
-          ) { can?(current_user, :read_admin_database_diagnostics) }
+          )
         end
 
         def metrics_dashboard_menu_item
-          build_menu_item(
+          return ::Sidebars::NilMenuItem.new(item_id: :metrics_dashboard) unless
+            Gitlab::CurrentSettings.current_application_settings.grafana_enabled?
+
+          ::Sidebars::MenuItem.new(
             title: _('Metrics Dashboard'),
             link: Gitlab::CurrentSettings.current_application_settings.grafana_url,
             active_routes: { path: Gitlab::CurrentSettings.current_application_settings.grafana_url },
             item_id: :metrics_dashboard
-          ) do
-            Gitlab::CurrentSettings.current_application_settings.grafana_enabled? &&
-              can?(current_user, :read_admin_metrics_dashboard)
-          end
+          )
         end
       end
     end

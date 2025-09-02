@@ -53,7 +53,6 @@ export default {
     },
   },
   computed: {
-    // eslint-disable-next-line vue/no-unused-properties -- `tracking` is used in the `Tracking` mixin.
     tracking() {
       return {
         label: SP_TRACK_LABEL,
@@ -91,11 +90,11 @@ export default {
     </template>
     <div class="row">
       <div
-        class="gl-col-md-5 order-md-last gl-col-12 svg-content svg-225 gl-mt-5 @md/panel:gl-pt-2 md:!-gl-mt-2"
+        class="col-md-5 order-md-last col-12 svg-content svg-225 gl-mt-5 md:!-gl-mt-2 md:gl-pt-2"
       >
         <img data-testid="pipeline-image" :src="pipelineSvgPath" />
       </div>
-      <div class="gl-col-md-7 order-md-first gl-col-12">
+      <div class="col-md-7 order-md-first col-12">
         <div class="ml-6 gl-pt-5">
           <p class="gl-mt-2">
             <gl-sprintf :message="$options.SP_HELP_CONTENT">

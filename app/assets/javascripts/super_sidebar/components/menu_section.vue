@@ -1,11 +1,6 @@
 <script>
 import { kebabCase } from 'lodash';
-import {
-  GlCollapse,
-  GlIcon,
-  GlAnimatedChevronRightDownIcon,
-  GlOutsideDirective as Outside,
-} from '@gitlab/ui';
+import { GlCollapse, GlIcon } from '@gitlab/ui';
 import { NAV_ITEM_LINK_ACTIVE_CLASS } from '../constants';
 import NavItem from './nav_item.vue';
 import FlyoutMenu from './flyout_menu.vue';
@@ -15,13 +10,8 @@ export default {
   components: {
     GlCollapse,
     GlIcon,
-    GlAnimatedChevronRightDownIcon,
     NavItem,
     FlyoutMenu,
-  },
-  directives: { Outside },
-  inject: {
-    isIconOnly: { default: false },
   },
   props: {
     item: {
@@ -29,6 +19,11 @@ export default {
       required: true,
     },
     expanded: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    separated: {
       type: Boolean,
       required: false,
       default: false,
@@ -51,27 +46,25 @@ export default {
   },
   data() {
     return {
-      isExpanded: Boolean(!this.isIconOnly && (this.expanded || this.item.is_active)),
+      isExpanded: Boolean(this.expanded || this.item.is_active),
       isMouseOverSection: false,
       isMouseOverFlyout: false,
       keepFlyoutClosed: false,
     };
   },
   computed: {
-    navItems() {
-      return this.item.items.filter((item) => {
-        if (item.link_classes) {
-          return !item.link_classes.includes('js-super-sidebar-nav-item-hidden');
-        }
-        return true;
-      });
-    },
     buttonProps() {
       return {
         'aria-controls': this.itemId,
         'aria-expanded': String(this.isExpanded),
         'data-qa-menu-item': this.item.title,
       };
+    },
+    collapseIcon() {
+      if (this.hasFlyout) {
+        return this.isExpanded ? 'chevron-down' : 'chevron-right';
+      }
+      return this.isExpanded ? 'chevron-up' : 'chevron-down';
     },
     computedLinkClasses() {
       return {
@@ -97,42 +90,22 @@ export default {
         this.isMouseOverFlyout = false;
       }
     },
-    isIconOnly(isIconOnly) {
-      if (isIconOnly) {
-        this.isExpanded = false;
-      }
-    },
   },
   methods: {
-    handleClick() {
-      if (this.isIconOnly) {
-        this.isMouseOverSection = true; // Allows touch devices to open the flyout menus by touch
-        return;
-      }
-      this.isExpanded = !this.isExpanded;
-    },
-    handleClickOutside() {
-      this.isMouseOverSection = false; // Allows touch devices to close the flyout menus by touch
-    },
     handlePointerover(e) {
       if (!this.hasFlyout) return;
 
       this.isMouseOverSection = e.pointerType === 'mouse';
     },
-    handlePointerleave(e) {
+    handlePointerleave() {
       if (!this.hasFlyout) return;
 
       this.keepFlyoutClosed = false;
-
       // delay state change. otherwise the flyout menu gets removed before it
       // has a chance to emit its mouseover event.
-      // checks pointer type to not mess with touch devices, which fire a pointerleave event before
-      // every click!
-      if (e.pointerType === 'mouse') {
-        setTimeout(() => {
-          this.isMouseOverSection = false;
-        }, 5);
-      }
+      setTimeout(() => {
+        this.isMouseOverSection = false;
+      }, 5);
     },
   },
 };
@@ -140,15 +113,15 @@ export default {
 
 <template>
   <component :is="tag">
+    <hr v-if="separated" aria-hidden="true" class="gl-mx-4 gl-my-2" />
     <button
       :id="`menu-section-button-${itemId}`"
-      v-outside="handleClickOutside"
-      class="super-sidebar-nav-item gl-relative gl-flex gl-w-full gl-appearance-none gl-items-center gl-gap-3 gl-rounded-base gl-border-0 gl-bg-transparent gl-px-3 gl-py-2 gl-text-left gl-font-semibold !gl-text-default !gl-no-underline focus:gl-focus"
+      class="super-sidebar-nav-item gl-relative gl-mb-2 gl-flex gl-min-h-7 gl-w-full gl-appearance-none gl-items-center gl-gap-3 gl-rounded-base gl-border-0 gl-bg-transparent gl-px-3 gl-py-2 gl-text-left !gl-text-default !gl-no-underline focus:gl-focus"
       :class="computedLinkClasses"
       data-testid="menu-section-button"
       :data-qa-section-name="item.title"
       v-bind="buttonProps"
-      @click="handleClick"
+      @click="isExpanded = !isExpanded"
       @pointerover="handlePointerover"
       @pointerleave="handlePointerleave"
     >
@@ -158,7 +131,7 @@ export default {
         aria-hidden="true"
         style="width: 3px; border-radius: 3px; margin-right: 1px"
       ></span>
-      <span class="gl-flex gl-h-6 gl-w-6 gl-shrink-0">
+      <span class="gl-flex gl-w-6 gl-shrink-0">
         <slot name="icon">
           <gl-icon
             v-if="item.icon"
@@ -168,19 +141,19 @@ export default {
         </slot>
       </span>
 
-      <span v-show="!isIconOnly" class="gl-truncate-end gl-grow">
+      <span class="gl-truncate-end gl-grow gl-text-gray-900">
         {{ item.title }}
       </span>
 
-      <span v-if="!isIconOnly" class="gl-mr-1 gl-text-right gl-text-subtle">
-        <gl-animated-chevron-right-down-icon :is-on="isExpanded" />
+      <span class="gl-text-right gl-text-gray-400">
+        <gl-icon class="super-sidebar-mix-blend-mode" :name="collapseIcon" />
       </span>
     </button>
 
     <flyout-menu
-      v-if="hasFlyout && isMouseOver && !isExpanded && !keepFlyoutClosed && navItems.length > 0"
+      v-if="hasFlyout && isMouseOver && !isExpanded && !keepFlyoutClosed && item.items.length > 0"
       :target-id="`menu-section-button-${itemId}`"
-      :items="navItems"
+      :items="item.items"
       :async-count="asyncCount"
       @mouseover="isMouseOverFlyout = true"
       @mouseleave="isMouseOverFlyout = false"
@@ -190,7 +163,6 @@ export default {
     />
 
     <gl-collapse
-      v-if="!isIconOnly"
       :id="itemId"
       v-model="isExpanded"
       class="gl-m-0 gl-list-none gl-p-0 gl-duration-medium gl-ease-ease"
@@ -200,7 +172,7 @@ export default {
       <slot>
         <ul :aria-label="item.title" class="gl-m-0 gl-list-none gl-p-0">
           <nav-item
-            v-for="subItem of navItems"
+            v-for="subItem of item.items"
             :key="`${item.title}-${subItem.title}`"
             :item="subItem"
             :async-count="asyncCount"

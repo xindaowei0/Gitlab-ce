@@ -78,13 +78,6 @@ RSpec.describe MergeRequests::PostMergeService, feature_category: :code_review_w
       subject
     end
 
-    it 'triggers GraphQL subscription userMergeRequestUpdated' do
-      expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(user, merge_request)
-      expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(merge_request.author, merge_request)
-
-      subject
-    end
-
     context 'when there are issues to be closed' do
       let_it_be(:issue) { create(:issue, project: project) }
 
@@ -105,6 +98,24 @@ RSpec.describe MergeRequests::PostMergeService, feature_category: :code_review_w
         subject
 
         expect(merge_request.reload).to be_merged
+      end
+
+      context 'when mr_merge_skips_close_issue_authorization feature flag is disabled' do
+        before do
+          stub_feature_flags(mr_merge_skips_close_issue_authorization: false)
+        end
+
+        it 'does not use the last optional argument of the worker' do
+          create(:merge_requests_closing_issues, merge_request: merge_request, issue: issue)
+
+          expect(MergeRequests::CloseIssueWorker)
+            .to receive(:perform_async)
+            .with(project.id, user.id, issue.id, merge_request.id)
+
+          subject
+
+          expect(merge_request.reload).to be_merged
+        end
       end
 
       context 'when issue is an external issue' do

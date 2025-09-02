@@ -3,7 +3,6 @@
 class Compare
   include Gitlab::Utils::StrongMemoize
   include ActsAsPaginatedDiff
-  include ::Repositories::StreamableDiff
 
   delegate :same, :head, :base, :generated_files, to: :@compare
 
@@ -89,9 +88,7 @@ class Compare
       diff_refs: diff_refs)
   end
 
-  def repository
-    project.repository
-  end
+  alias_method :diffs_for_streaming, :diffs
 
   def diff_refs
     Gitlab::Diff::DiffRefs.new(
@@ -101,15 +98,6 @@ class Compare
     )
   end
 
-  def changed_paths
-    project
-      .repository
-      .find_changed_paths(
-        [Gitlab::Git::DiffTree.new(diff_refs.base_sha, diff_refs.head_sha)],
-        find_renames: true
-      )
-  end
-
   def modified_paths
     paths = Set.new
     diffs.diff_files.each do |diff|
@@ -117,9 +105,5 @@ class Compare
       paths.add diff.new_path
     end
     paths.to_a
-  end
-
-  def first_diffs_slice(limit, diff_options = {})
-    diffs(diff_options.merge(max_files: limit)).diff_files
   end
 end

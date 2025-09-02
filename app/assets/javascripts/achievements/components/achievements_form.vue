@@ -8,7 +8,7 @@ import {
   GlFormFields,
   GlTruncate,
 } from '@gitlab/ui';
-import { formValidators } from '@gitlab/ui/src/utils';
+import { formValidators } from '@gitlab/ui/dist/utils';
 import { produce } from 'immer';
 import { get as getPropValueByPath } from 'lodash';
 import { MountingPortal } from 'portal-vue';
@@ -240,7 +240,7 @@ export default {
               <div class="gl-overflow-hidden">
                 <div class="gl-flex">
                   <gl-button data-testid="select-file-button" @click="$refs.fileUpload.click()">
-                    {{ __('Choose File…') }}
+                    {{ __('Choose File...') }}
                   </gl-button>
                   <gl-button
                     v-if="filename"

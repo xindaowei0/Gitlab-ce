@@ -2,11 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions, :aggregate_failures, feature_category: :system_access do
+RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, feature_category: :system_access do
   include TermsHelper
   include UserLoginHelper
   include SessionHelpers
-  include Features::TwoFactorHelpers
 
   before do
     stub_authentication_activity_metrics(debug: true)
@@ -471,27 +470,6 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
     end
   end
 
-  describe 'with auto_sign_in_with_provider enabled' do
-    before do
-      stub_omniauth_saml_config(
-        enabled: true,
-        auto_sign_in_with_provider: 'saml',
-        allow_single_sign_on: ['saml']
-      )
-
-      allow_next_instance_of(ActionDispatch::Routing::RoutesProxy) do |instance|
-        allow(instance).to receive(:user_saml_omniauth_authorize_path)
-          .and_return('/api/graphql?my_fake_idp') # A dummy page where we can do a POST request
-      end
-    end
-
-    it 'redirects to the identity provider', :js do
-      visit new_user_session_path
-
-      expect(page.current_url).to end_with('/api/graphql?my_fake_idp')
-    end
-  end
-
   describe 'without two-factor authentication' do
     it 'renders sign in text for providers' do
       visit new_user_session_path
@@ -733,7 +711,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
               'You can leave Group 1 and leave Group 2. '\
               'You need to do this '\
               'before '\
-              "#{(Time.zone.now + 2.days).strftime('%a, %d %b %Y %H:%M:%S %z')}"
+              "#{(Time.zone.now + 2.days).strftime("%a, %d %b %Y %H:%M:%S %z")}"
             )
           end
 
@@ -1007,12 +985,15 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           # page is shown.
           wait_for_requests
 
-          click_button _('Register authenticator')
           otp_secret = page.find('.two-factor-secret').text.gsub('Key:', '').delete(' ')
           current_otp = ROTP::TOTP.new(otp_secret).now
-          click_button _('Cancel')
 
-          otp_authenticator_registration_and_copy_codes(current_otp, user.password)
+          fill_in 'pin_code', with: current_otp
+          fill_in 'current_password', with: user.password
+
+          click_button 'Register with two-factor app'
+          click_button 'Copy codes'
+          click_link 'Proceed'
 
           expect(page).to have_current_path(profile_account_path, ignore_query: true)
           expect(page).to have_content('You have set up 2FA for your account! If you lose access to your 2FA device, you can use your recovery codes to access your account. Alternatively, if you upload an SSH key, you can use that key to generate additional recovery codes.')

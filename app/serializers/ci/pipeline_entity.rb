@@ -35,7 +35,6 @@ class Ci::PipelineEntity < Grape::Entity
     expose :detached_merge_request_pipeline?, as: :detached_merge_request_pipeline
     expose :merged_result_pipeline?, as: :merge_request_pipeline # deprecated, use merged_result_pipeline going forward
     expose :merged_result_pipeline?, as: :merged_result_pipeline
-    expose :type, as: :type
   end
 
   expose :details do
@@ -94,11 +93,7 @@ class Ci::PipelineEntity < Grape::Entity
   end
 
   expose :failed_builds_count do |pipeline|
-    if options[:disable_failed_builds]
-      pipeline.limited_failed_builds.size
-    else
-      pipeline.failed_builds.size
-    end
+    pipeline.failed_builds.size
   end
 
   expose :pipeline_schedule, using: Ci::PipelineScheduleEntity

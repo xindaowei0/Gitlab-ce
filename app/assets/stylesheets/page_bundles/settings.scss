@@ -1,4 +1,3 @@
-@use "sass:map";
 @import 'mixins_and_variables_and_functions';
 
 @keyframes expandMaxHeight {
@@ -43,6 +42,14 @@
   &.animating {
     overflow: hidden;
   }
+
+  .settings-toggle svg {
+    @apply gl-transition;
+  }
+
+  &.expanded .settings-toggle svg {
+    transform: rotate(90deg);
+  }
 }
 
 .vue-settings-block {
@@ -60,7 +67,7 @@
 
 .settings-header {
   position: relative;
-  padding: $gl-spacing-scale-5 $gl-spacing-scale-7 0 0;
+  padding: $gl-spacing-scale-5 110px 0 0;
 
   h4 {
     margin-top: 0;
@@ -83,19 +90,17 @@
 }
 
 .settings-content {
-  @include gl-prefers-reduced-motion-animation;
   // #416312: Fix white space at bottom of page
   position: relative;
   max-height: 1px;
   overflow-y: hidden;
-  @apply gl-pr-7;
+  padding-right: 110px;
   animation: collapseMaxHeight 300ms ease-out;
   // Keep the section from expanding when we scroll over it
   pointer-events: none;
   margin-bottom: $gl-spacing-scale-5;
 
   .settings.expanded & {
-    @include gl-prefers-reduced-motion-animation;
     max-height: none;
     overflow-y: visible;
     animation: expandMaxHeight 300ms ease-in;
@@ -107,7 +112,7 @@
     animation: none;
   }
 
-  @media(max-width: map.get($grid-breakpoints, md)-1) {
+  @media(max-width: map-get($grid-breakpoints, md)-1) {
     padding-right: 20px;
   }
 
@@ -142,7 +147,6 @@
   .instance-runners-info {
     // stylelint-disable-next-line gitlab/no-gl-class
     .gl-alert-body {
-      // selector-max-compound-selectors
       p:last-child {
         margin-bottom: 0;
       }
@@ -158,4 +162,13 @@
   @apply gl-text-subtle;
   font-size: $default-icon-size;
   line-height: 42px;
+}
+
+.settings-message {
+  padding: 5px;
+  line-height: 1.3;
+  color: var(--gray-900, $gray-900);
+  background-color: var(--orange-50, $orange-50);
+  border: 1px solid var(--orange-200, $orange-200);
+  border-radius: $gl-border-radius-base;
 }

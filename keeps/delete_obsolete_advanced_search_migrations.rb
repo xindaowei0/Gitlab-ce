@@ -21,24 +21,20 @@ module Keeps
 
     GROUP_LABEL = 'group::global search'
 
-    def initialize(...)
+    def initialize(logger: nil)
       @obsolete_migrations_to_delete = {}
       load_migrations_to_process
 
-      super
+      super(logger: logger)
     end
 
-    def each_identified_change
+    def each_change
       return unless obsolete_migrations_to_delete.size > 1
 
-      change = ::Gitlab::Housekeeper::Change.new
-      change.identifiers = [self.class.name.demodulize, 'remove_obsolete']
-      change.context = { obsolete_migrations: obsolete_migrations_to_delete }
-      yield(change)
-    end
+      remove_obsolete_change = create_remove_obsolete_change
+      yield(remove_obsolete_change) if remove_obsolete_change
 
-    def make_change!(change)
-      create_remove_obsolete_change(change)
+      nil
     end
 
     private
@@ -78,8 +74,10 @@ module Keeps
       Dir.glob("#{MIGRATIONS_PATH}/*.rb")
     end
 
-    def create_remove_obsolete_change(change)
+    def create_remove_obsolete_change
+      change = ::Gitlab::Housekeeper::Change.new
       change.title = 'Remove obsolete Advanced search migrations'
+      change.identifiers = [self.class.name.demodulize, 'remove_obsolete']
       change.labels = [
         'maintenance::removal',
         GROUP_LABEL
@@ -87,7 +85,7 @@ module Keeps
       change.assignees = groups_helper.pick_reviewer(group_data, change.identifiers)
       change.changelog_ee = true
 
-      # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- Not running inside rails application
+      # rubocop:disable Gitlab/DocUrl -- Not running inside rails application
       change.description = <<~MARKDOWN
         This migration removes all but the latest obsolete Advanced search migration files from the project.
 
@@ -104,14 +102,13 @@ module Keeps
         - [ ] Update the archive of migrations in https://gitlab.com/gitlab-org/search-team/migration-graveyard
         - [ ] Remove references to affected migration or spec files from Rubocop TODOs
       MARKDOWN
-      # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
+      # rubocop:enable Gitlab/DocUrl
 
       change.changed_files = []
       # always leave one migration
-      obsolete_migrations = change.context[:obsolete_migrations].dup
-      last_key = obsolete_migrations.keys.max
-      obsolete_migrations.delete(last_key)
-      obsolete_migrations.each do |version, migration_data|
+      last_key = obsolete_migrations_to_delete.keys.max
+      obsolete_migrations_to_delete.delete(last_key)
+      obsolete_migrations_to_delete.each do |version, migration_data|
         FileUtils.rm_f(migration_data[:file])
         change.changed_files << migration_data[:file]
 

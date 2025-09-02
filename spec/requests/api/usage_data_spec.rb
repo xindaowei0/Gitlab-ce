@@ -37,20 +37,6 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
       end
     end
 
-    context 'when authenticated as an admin using ai_workflows oauth access token' do
-      let(:oauth_access_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      before do
-        allow(Ability).to receive(:allowed?).and_return(true)
-      end
-
-      it 'returns 403' do
-        get api(endpoint, oauth_access_token: oauth_access_token)
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
     context 'when authenticated as an admin using read_service_ping access token' do
       let(:scopes) { [Gitlab::Auth::READ_SERVICE_PING_SCOPE] }
       let(:personal_access_token) { create(:personal_access_token, user: user, scopes: scopes) }
@@ -85,7 +71,7 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
   describe 'POST /usage_data/increment_counter' do
     let(:endpoint) { '/usage_data/increment_counter' }
-    let(:known_event) { "i_code_review_merge_request_widget_code_quality_count_view" }
+    let(:known_event) { "diff_searches" }
     let(:unknown_event) { 'unknown' }
 
     context 'without authentication' do
@@ -113,7 +99,7 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
       context 'with correct params' do
         it 'returns status :ok' do
-          expect(Gitlab::UsageDataCounters::BaseCounter).to receive(:count).with("code_quality_count_view")
+          expect(Gitlab::UsageDataCounters::BaseCounter).to receive(:count).with("searches")
 
           post api(endpoint, user), params: { event: known_event }
 
@@ -213,18 +199,6 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
         post api(endpoint), params: { event: known_event, namespace_id: namespace_id, project_id: project_id }
 
         expect(response).to have_gitlab_http_status(:unauthorized)
-      end
-    end
-
-    context 'with personal access token that has read_service_ping scope' do
-      let(:scopes) { [Gitlab::Auth::READ_SERVICE_PING_SCOPE] }
-      let(:personal_access_token) { create(:personal_access_token, user: user, scopes: scopes) }
-      let(:params) { { event: known_event } }
-
-      it 'returns 403' do
-        post api(endpoint, personal_access_token: personal_access_token), params: params
-
-        expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
 

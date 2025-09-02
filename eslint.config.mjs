@@ -1,14 +1,14 @@
 /* eslint-disable import/no-default-export */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
-// eslint-disable-next-line import/no-unresolved
-import graphqlPlugin from '@graphql-eslint/eslint-plugin';
-import * as todoLists from './.eslint_todo/index.mjs';
+import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
 
-const { dirname } = import.meta;
+const filename = fileURLToPath(import.meta.url);
+const dirname = path.dirname(filename);
 const compat = new FlatCompat({
   baseDirectory: dirname,
   recommendedConfig: js.configs.recommended,
@@ -70,35 +70,6 @@ const jestConfig = {
   },
 };
 
-/** An object to make it easier to reuse restricted imports */
-const restrictedImportsPaths = {
-  axios: {
-    name: 'axios',
-    message: 'Import axios from ~/lib/utils/axios_utils instead.',
-  },
-  mousetrap: {
-    name: 'mousetrap',
-    message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
-  },
-  sentry: {
-    name: '@sentry/browser',
-    message: 'Use "import * as Sentry from \'~/sentry/sentry_browser_wrapper\';" instead',
-  },
-  vuex: {
-    name: 'vuex',
-    message:
-      'See our documentation on "Migrating from VueX" for tips on how to avoid adding new VueX stores.',
-  },
-};
-
-const restrictedImportsPatterns = {
-  gitlabUiDist: {
-    group: ['@gitlab/ui/dist/*'],
-    message:
-      'Avoid importing from `@gitlab/ui/dist`. Our build uses aliases to force importing gitlab-ui from source, using `/dist` may have no effect.',
-  },
-};
-
 export default [
   {
     ignores: [
@@ -117,7 +88,7 @@ export default [
     ],
   },
   ...compat.extends(...extendConfigs),
-  ...compat.plugins('no-jquery'),
+  ...compat.plugins('no-jquery', '@graphql-eslint'),
   {
     rules: {
       'no-unused-vars': [
@@ -157,9 +128,6 @@ export default [
     rules: {
       'import/no-commonjs': 'error',
       'import/no-default-export': 'off',
-      // Use dependency-cruiser to get an accurate analysis on circular dependencies
-      // and for better performance
-      'import/no-cycle': 'off',
 
       'no-underscore-dangle': [
         'error',
@@ -371,10 +339,19 @@ export default [
         'error',
         {
           paths: [
-            restrictedImportsPaths.axios,
-            restrictedImportsPaths.mousetrap,
-            restrictedImportsPaths.sentry,
-            restrictedImportsPaths.vuex,
+            {
+              name: 'mousetrap',
+              message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
+            },
+            {
+              name: 'vuex',
+              message:
+                'See our documentation on "Migrating from VueX" for tips on how to avoid adding new VueX stores.',
+            },
+            {
+              name: '@sentry/browser',
+              message: 'Use "import * as Sentry from \'~/sentry/sentry_browser_wrapper\';" instead',
+            },
           ],
 
           patterns: [
@@ -383,7 +360,6 @@ export default [
               message:
                 'We do not allow usage of React in our codebase except for the graphql_explorer',
             },
-            restrictedImportsPatterns.gitlabUiDist,
           ],
         },
       ],
@@ -419,17 +395,6 @@ export default [
 
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
-    },
-  },
-  {
-    files: ['**/*.vue'],
-    rules: {
-      'vue/no-unused-properties': [
-        'error',
-        {
-          groups: ['props', 'data', 'computed', 'methods'],
-        },
-      ],
     },
   },
   {
@@ -544,10 +509,19 @@ export default [
         'error',
         {
           paths: [
-            restrictedImportsPaths.axios,
-            restrictedImportsPaths.mousetrap,
-            restrictedImportsPaths.sentry,
-            restrictedImportsPaths.vuex,
+            {
+              name: 'mousetrap',
+              message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
+            },
+            {
+              name: 'vuex',
+              message:
+                'See our documentation on "Migrating from VueX" for tips on how to avoid adding new VueX stores.',
+            },
+            {
+              name: '@sentry/browser',
+              message: 'Use "import * as Sentry from \'~/sentry/sentry_browser_wrapper\';" instead',
+            },
             {
               name: '~/locale',
               importNames: ['__', 's__'],
@@ -555,8 +529,6 @@ export default [
                 'Do not externalize strings in specs: https://docs.gitlab.com/ee/development/i18n/externalization.html#test-files-jest',
             },
           ],
-
-          patterns: [restrictedImportsPatterns.gitlabUiDist],
         },
       ],
     },
@@ -573,7 +545,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      'import/extensions': 'off',
       'import/no-extraneous-dependencies': 'off',
       'import/no-commonjs': 'off',
       'import/no-nodejs-modules': 'off',
@@ -601,8 +572,11 @@ export default [
     files: ['**/*.graphql'],
 
     languageOptions: {
+      ecmaVersion: 5,
+      sourceType: 'script',
+
       parserOptions: {
-        parser: graphqlPlugin.parser,
+        parser: { ...graphqlEslint, meta: { name: '@graphql-eslint' } },
         graphQLConfig: {
           documents: '{,ee/,jh/}app/**/*.graphql',
           schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
@@ -610,16 +584,12 @@ export default [
       },
     },
 
-    plugins: {
-      '@graphql-eslint': graphqlPlugin,
-    },
-
     rules: {
       'filenames/match-regex': 'off',
       'spaced-comment': 'off',
       '@graphql-eslint/no-anonymous-operations': 'error',
       '@graphql-eslint/unique-operation-name': 'error',
-      '@graphql-eslint/require-selections': 'error',
+      '@graphql-eslint/require-id-when-available': 'error',
       '@graphql-eslint/no-unused-variables': 'error',
       '@graphql-eslint/no-unused-fragments': 'error',
       '@graphql-eslint/no-duplicate-fields': 'error',
@@ -635,7 +605,7 @@ export default [
     ],
 
     rules: {
-      '@graphql-eslint/require-selections': 'off',
+      '@graphql-eslint/require-id-when-available': 'off',
     },
   },
   {
@@ -681,11 +651,31 @@ export default [
     },
   },
 
+  // Circular dependencies overrides
   {
-    files: ['storybook/config/test-runner.js'],
+    files: [
+      // https://gitlab.com/gitlab-org/gitlab/issues/37987
+      'ee/app/assets/javascripts/vue_shared/**/*.{js,vue}',
+      // https://gitlab.com/gitlab-org/gitlab/issues/28716
+      '{,ee/}app/assets/javascripts/filtered_search/**/*.js',
+      // https://gitlab.com/gitlab-org/gitlab/issues/28719
+      'app/assets/javascripts/image_diff/**/*.js',
+    ],
 
     rules: {
-      'unicorn/filename-case': 'off',
+      'import/no-cycle': 'off',
+    },
+  },
+
+  // Web IDE config
+  {
+    files: ['app/assets/javascripts/ide/**/*.{js,vue}'],
+
+    rules: {
+      // https://gitlab.com/gitlab-org/gitlab/issues/28717
+      'import/no-cycle': 'off',
+      // https://gitlab.com/gitlab-org/gitlab/issues/33024
+      'promise/no-nesting': 'off',
     },
   },
 
@@ -717,17 +707,7 @@ export default [
     },
   },
 
-  /*
-  contracts specs are a little different, as they are not "normal" jest specs.
-
-  They are actually executing `jest` and e.g. do proper non-mocked calls with axios in order
-  to check API contracts.
-
-  They also do not directly execute library code, so some of our usual linting rules for app code
-  like no-restricted-imports or i18n rules make no sense here and we can disable them.
-
-  For reference: https://docs.gitlab.com/development/testing_guide/contract/
-  */
+  // Consumer specs config
   {
     files: ['{,ee/}spec/contracts/consumer/**/*.js'],
 
@@ -737,42 +717,7 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      'no-restricted-imports': 'off',
-    },
-  },
-
-  // k6 performance test configuration
-  {
-    files: ['qa/performance_test/k6_test/**/*.js'],
-
-    languageOptions: {
-      globals: {
-        __ENV: 'readonly',
-        __ITER: 'readonly',
-        __VU: 'readonly',
-        open: 'readonly',
-      },
-    },
-
-    settings: {
-      'import/ignore': ['k6', 'k6/', 'https://jslib.k6.io'],
-    },
-
-    rules: {
-      // k6 modules are not resolvable by standard import resolver
-      'import/no-unresolved': 'off',
-      // k6 allows .js extensions in URLs
-      'import/extensions': 'off',
-      // k6 performance tests don't need internationalization
-      '@gitlab/require-i18n-strings': 'off',
-      // Console logging is expected in k6 tests
-      'no-console': 'off',
-      // Allow unnamed functions in k6 tests
-      'func-names': 'off',
-      // k6 globals are defined above
-      'no-undef': 'off',
     },
   },
   ...jhConfigs,
-  ...Object.values(todoLists),
 ];

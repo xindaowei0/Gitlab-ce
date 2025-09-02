@@ -27,14 +27,13 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
                   fullPath
                 }
                 target {
-                  ... on CiJobTokenAccessibleGroup {
+                  ... on Group {
                     fullPath
                   }
                 }
                 addedBy {
                   username
                 }
-                defaultPermissions
                 jobTokenPolicies
                 direction
               }
@@ -46,14 +45,13 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
                   fullPath
                 }
                 target {
-                  ... on CiJobTokenAccessibleProject {
+                  ... on Project {
                     fullPath
                   }
                 }
                 addedBy {
                   username
                 }
-                defaultPermissions
                 jobTokenPolicies
                 direction
               }
@@ -72,8 +70,7 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
         {
           'addedBy' => { 'username' => current_user.username },
           'direction' => 'inbound',
-          'defaultPermissions' => false,
-          'jobTokenPolicies' => ['READ_DEPLOYMENTS'],
+          'jobTokenPolicies' => ['READ_GROUP'],
           'sourceProject' => { 'fullPath' => project.full_path },
           'target' => { 'fullPath' => target_group_1.full_path }
         }
@@ -88,16 +85,14 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
         {
           'addedBy' => { 'username' => current_user.username },
           'direction' => 'outbound',
-          'defaultPermissions' => false,
-          'jobTokenPolicies' => ['READ_DEPLOYMENTS'],
+          'jobTokenPolicies' => ['READ_PROJECT'],
           'sourceProject' => { 'fullPath' => project.full_path },
           'target' => { 'fullPath' => target_project_2.full_path }
         },
         {
           'addedBy' => { 'username' => current_user.username },
           'direction' => 'inbound',
-          'defaultPermissions' => false,
-          'jobTokenPolicies' => ['READ_DEPLOYMENTS'],
+          'jobTokenPolicies' => ['READ_PROJECT'],
           'sourceProject' => { 'fullPath' => project.full_path },
           'target' => { 'fullPath' => target_project_1.full_path }
         }
@@ -143,8 +138,7 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
           :ci_job_token_project_scope_link,
           source_project: project,
           target_project: target_project_1,
-          default_permissions: false,
-          job_token_policies: %w[read_deployments],
+          job_token_policies: %w[read_project],
           added_by: current_user,
           direction: :inbound
         )
@@ -153,8 +147,7 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
           :ci_job_token_project_scope_link,
           source_project: project,
           target_project: target_project_2,
-          default_permissions: false,
-          job_token_policies: %w[read_deployments],
+          job_token_policies: %w[read_project],
           added_by: current_user,
           direction: :outbound
         )
@@ -164,8 +157,7 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
           source_project: project,
           target_group: target_group_1,
           added_by: current_user,
-          default_permissions: false,
-          job_token_policies: %w[read_deployments]
+          job_token_policies: %w[read_group]
         )
       end
 
@@ -174,6 +166,20 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
 
         expect(allowlist['groupsAllowlist']).to eq(expected_groups_allowlist)
         expect(allowlist['projectsAllowlist']).to eq(expected_projects_allowlist)
+      end
+
+      context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
+        before do
+          stub_feature_flags(add_policies_to_ci_job_token: false)
+        end
+
+        it 'returns job token policies as null', :aggregate_failures do
+          post_graphql(query, current_user: current_user)
+
+          expect(allowlist.dig('groupsAllowlist', 'nodes', 0, 'jobTokenPolicies')).to be_nil
+          expect(allowlist.dig('projectsAllowlist', 'nodes', 0, 'jobTokenPolicies')).to be_nil
+          expect(allowlist.dig('projectsAllowlist', 'nodes', 1, 'jobTokenPolicies')).to be_nil
+        end
       end
 
       it 'avoids N+1 queries', :use_sql_query_cache do

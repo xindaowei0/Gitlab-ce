@@ -6,11 +6,9 @@ module Gitlab
       include DatabaseHelpers
 
       # @param attributes [Hash]
-      # @return MergeRequest::Metrics
       def create_merge_request_metrics(attributes)
         metric = MergeRequest::Metrics.find_or_initialize_by(merge_request: merge_request) # rubocop: disable CodeReuse/ActiveRecord -- no need to move this to ActiveRecord model
         metric.update(attributes)
-        metric
       end
 
       # rubocop: disable CodeReuse/ActiveRecord
@@ -92,8 +90,6 @@ module Gitlab
         note = add_approval_system_note!(project_id, merge_request_id, user_id, submitted_at)
 
         [approval, note]
-      rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-        # Multiple approvals mapped to the same user (e.g. personal namespace owner) can cause validation race condition
       end
 
       def add_approval_system_note!(project_id, merge_request_id, user_id, submitted_at)

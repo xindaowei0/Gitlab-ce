@@ -88,9 +88,9 @@ export default {
   },
   data() {
     return {
+      boardHeight: null,
       highlightedLists: [],
       columnsThatCannotFindActiveItem: 0,
-      draggedType: null,
     };
   },
   computed: {
@@ -256,12 +256,6 @@ export default {
         });
       }
     },
-    handleDragStart({ itemType }) {
-      this.draggedType = itemType;
-    },
-    handleDragStop() {
-      this.draggedType = null;
-    },
   },
 };
 </script>
@@ -276,7 +270,7 @@ export default {
       v-if="!isSwimlanesOn"
       ref="list"
       v-bind="draggableOptions"
-      class="boards-list gl-w-full gl-overflow-x-auto gl-whitespace-nowrap gl-py-5 gl-pl-0 gl-pr-5 @xl/panel:gl-pl-3 @xl/panel:gl-pr-6"
+      class="boards-list gl-w-full gl-overflow-x-auto gl-whitespace-nowrap gl-py-5 gl-pl-0 gl-pr-5 xl:gl-pl-3 xl:gl-pr-6"
       @end="updateListPosition"
     >
       <board-column
@@ -294,9 +288,6 @@ export default {
         :list-query-variables="listQueryVariables"
         :lists="boardListsById"
         :can-admin-list="canAdminList"
-        :dragged-type="draggedType"
-        @dragStart="handleDragStart"
-        @dragStop="handleDragStop"
         @highlight-list="highlightList"
         @setActiveList="$emit('setActiveList', $event)"
         @setFilters="$emit('setFilters', $event)"
@@ -380,18 +371,11 @@ export default {
           :active-item="activeIssuable"
           :issuable-type="issuableType"
           click-outside-exclude-selector=".board-card"
-          is-board
-          @close="
-            onDrawerClosed();
-            $emit('drawer-closed');
-          "
+          @close="onDrawerClosed"
           @work-item-updated="updateBoardCard($event, activeIssuable)"
           @workItemDeleted="onIssuableDeleted(activeIssuable)"
           @attributesUpdated="onAttributeUpdated"
           @workItemStateUpdated="onStateUpdated"
-          @workItemTypeChanged="updateBoardCard($event, activeIssuable)"
-          @opened="$emit('drawer-opened')"
-          @clicked-outside="$emit('drawer-closed')"
         />
       </template>
     </board-drawer-wrapper>

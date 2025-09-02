@@ -2,10 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe BlobHelper, feature_category: :source_code_management do
+RSpec.describe BlobHelper do
   include TreeHelper
   include FakeBlobHelpers
-  include Devise::Test::ControllerHelpers
 
   describe "#sanitize_svg_data" do
     let(:input_svg_path) { File.join(Rails.root, 'spec', 'fixtures', 'unsanitized.svg') }
@@ -84,6 +83,10 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   context 'viewer related' do
     let_it_be(:project) { create(:project, lfs_enabled: true) }
 
+    before do
+      allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
+    end
+
     let(:viewer_class) do
       Class.new(BlobViewer::Base) do
         include BlobViewer::ServerSide
@@ -96,10 +99,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
 
     let(:viewer) { viewer_class.new(blob) }
     let(:blob) { fake_blob }
-
-    before do
-      allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
-    end
 
     describe '#blob_render_error_reason' do
       context 'for error :too_large' do
@@ -211,7 +210,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   end
 
   describe '#ide_edit_path' do
-    let_it_be(:project) { create(:project) }
+    let(:project) { create(:project) }
     let(:current_user) { create(:user) }
     let(:can_push_code) { true }
 
@@ -398,44 +397,9 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     let(:project) { create(:project) }
     let(:user) { build_stubbed(:user) }
     let(:ref) { 'main' }
-    let(:organization) { build_stubbed(:organization) }
 
     before do
-      Current.organization = organization
       allow(helper).to receive_messages(selected_branch: ref, current_user: user)
-    end
-
-    context 'when there is no ignore revs file' do
-      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: nil) }
-
-      before do
-        allow(project).to receive(:repository).and_return(repo_double)
-      end
-
-      it 'includes has_revs_file as false' do
-        assign(:ref, ref)
-
-        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
-          has_revs_file: 'false'
-        )
-      end
-    end
-
-    context 'when there is an ignore revs file' do
-      let(:ignore_revs_blob) { fake_blob(path: '.git-blame-ignore-revs') }
-      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: ignore_revs_blob) }
-
-      before do
-        allow(project).to receive(:repository).and_return(repo_double)
-      end
-
-      it 'includes has_revs_file as true' do
-        assign(:ref, ref)
-
-        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
-          has_revs_file: 'true'
-        )
-      end
     end
 
     it 'returns data related to blob app' do
@@ -448,9 +412,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         user_id: user.to_global_id,
         target_branch: ref,
         original_branch: ref,
-        escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
-        can_download_code: 'false',
-        full_name: project.name_with_namespace
+        can_download_code: 'false'
       })
     end
 
@@ -458,6 +420,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       let_it_be(:user) { build_stubbed(:user) }
 
       before do
+        allow(helper).to receive(:current_user).and_return(user)
         allow(Ability).to receive(:allowed?).and_call_original
         allow(Ability).to receive(:allowed?).with(user, :download_code, project).and_return(true)
       end
@@ -465,107 +428,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       it 'returns true for `can_download_code` value' do
         expect(helper.vue_blob_app_data(project, blob, ref)).to include(
           can_download_code: 'true'
-        )
-      end
-    end
-  end
-
-  describe '#edit_blob_app_data' do
-    let(:project) { build_stubbed(:project) }
-    let(:user) { build_stubbed(:user) }
-    let(:blob) { fake_blob(path: 'test.rb', size: 100.bytes) }
-    let(:ref) { 'main' }
-    let(:id) { "#{ref}/#{blob.path}" }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(user)
-      allow(helper).to receive(:selected_branch).and_return(ref)
-    end
-
-    context 'when editing a blob' do
-      before do
-        project_presenter = instance_double(ProjectPresenter)
-
-        allow(helper).to receive(:can?).with(user, :push_code, project).and_return(true)
-        allow(project).to receive(:present).and_return(project_presenter)
-        allow(project_presenter).to receive(:can_current_user_push_to_branch?).with(ref).and_return(true)
-        allow(project).to receive(:empty_repo?).and_return(false)
-      end
-
-      it 'returns data related to update action' do
-        allow(blob).to receive(:stored_externally?).and_return(false)
-        allow(project).to receive(:branch_allows_collaboration?).with(user, ref).and_return(false)
-        assign(:last_commit_sha, '782426692977b2cedb4452ee6501a404410f9b00')
-
-        expect(helper.edit_blob_app_data(project, id, blob, ref, "update")).to include({
-          action: 'update',
-          update_path: project_update_blob_path(project, id),
-          cancel_path: project_blob_path(project, id),
-          original_branch: ref,
-          target_branch: ref,
-          can_push_code: 'true',
-          can_push_to_branch: 'true',
-          empty_repo: 'false',
-          blob_name: blob.name,
-          branch_allows_collaboration: 'false',
-          last_commit_sha: '782426692977b2cedb4452ee6501a404410f9b00'
-        })
-      end
-
-      it 'returns data related to create action' do
-        expect(helper.edit_blob_app_data(project, id, blob, ref, "create")).to include({
-          action: 'create',
-          update_path: project_create_blob_path(project, id),
-          cancel_path: project_tree_path(project, id),
-          original_branch: ref,
-          target_branch: ref,
-          can_push_code: 'true',
-          can_push_to_branch: 'true',
-          empty_repo: 'false',
-          blob_name: nil
-        })
-      end
-    end
-
-    context 'when user cannot push code' do
-      it 'returns false for push permissions' do
-        allow(helper).to receive(:can?).with(user, :push_code, project).and_return(false)
-
-        expect(helper.edit_blob_app_data(project, id, blob, ref, "update")).to include(
-          can_push_code: 'false'
-        )
-      end
-    end
-
-    context 'when user cannot push to branch' do
-      it 'returns false for branch push permissions' do
-        project_presenter = instance_double(ProjectPresenter)
-
-        allow(project).to receive(:present).and_return(project_presenter)
-        allow(project_presenter).to receive(:can_current_user_push_to_branch?).with(ref).and_return(false)
-
-        expect(helper.edit_blob_app_data(project, id, blob, ref, "update")).to include(
-          can_push_to_branch: 'false'
-        )
-      end
-    end
-
-    context 'when repository is empty' do
-      it 'returns true for empty_repo' do
-        allow(project).to receive(:empty_repo?).and_return(true)
-
-        expect(helper.edit_blob_app_data(project, id, blob, ref, "update")).to include(
-          empty_repo: 'true'
-        )
-      end
-    end
-
-    context 'branch collaboration' do
-      it 'returns true when branch allows collaboration' do
-        allow(project).to receive(:branch_allows_collaboration?).with(user, ref).and_return(true)
-
-        expect(helper.edit_blob_app_data(project, id, blob, ref, "update")).to include(
-          branch_allows_collaboration: 'true'
         )
       end
     end
@@ -613,56 +475,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
 
       expect(rendered_button).to have_selector('button.gl-button.btn.btn-md.btn-confirm.common-class.js-edit-blob-link-fork-toggler', text: 'Edit Fork')
       expect(rendered_button).to have_selector('button[data-action="edit"]')
-    end
-  end
-
-  describe '#vue_blob_header_app_data' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:blob) { fake_blob(path: 'README.md') }
-    let(:ref) { 'feature' }
-    let(:ref_type) { :branch }
-    let(:breadcrumb_data) { { title: 'README.md', 'is-last': true } }
-    let(:organization) { build_stubbed(:organization) }
-
-    before do
-      Current.organization = organization
-      assign(:project, project)
-      assign(:ref, ref)
-      assign(:ref_type, ref_type)
-      allow(helper).to receive(:breadcrumb_data_attributes).and_return(breadcrumb_data)
-      allow(helper).to receive(:show_xcode_link?).and_return(true)
-      allow(helper).to receive(:xcode_uri_to_repo).with(project).and_return('xcode://example.com/project.git')
-    end
-
-    it 'returns data related to blob header' do
-      expect(helper.vue_blob_header_app_data(project, blob, ref)).to include({
-        blob_path: blob.path,
-        is_binary: blob.binary?,
-        breadcrumbs: breadcrumb_data,
-        escaped_ref: ref,
-        history_link: project_commits_path(project, ref),
-        project_id: project.id,
-        project_root_path: project_path(project),
-        project_path: project.full_path,
-        project_short_path: project.path,
-        ref_type: ref_type.to_s,
-        ref: ref,
-        root_ref: project.repository.root_ref,
-        ssh_url: ssh_clone_url_to_repo(project),
-        http_url: http_clone_url_to_repo(project),
-        xcode_url: 'xcode://example.com/project.git',
-        download_links: helper.send(:archive_download_links, project, ref, "#{project.path}-#{ref.tr('/', '-')}").to_json
-      })
-    end
-
-    it 'returns download links for all supported archive formats' do
-      allow(helper).to receive(:external_storage_url_or_path) { |path| "download/#{path}" }
-
-      links = helper.send(:archive_download_links, project, 'master', 'prefix')
-
-      expect(links.pluck(:text)).to eq(Gitlab::Workhorse::ARCHIVE_FORMATS)
-      expect(links.pluck(:path)).to all(start_with('download/'))
-      expect(links).to all(include(:text, :path))
     end
   end
 end

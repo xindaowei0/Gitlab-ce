@@ -106,6 +106,16 @@ export default {
       this.environmentSearch = '';
     },
     /**
+     * On click, it will:
+     *  1. clear the input value
+     *  2. close the list of suggestions
+     *  3. emit an event
+     */
+    clearInput() {
+      this.closeSuggestions();
+      this.$emit('clearInput');
+    },
+    /**
      * When the user selects a value from the list of suggestions
      *
      * It emits an event with the selected value
@@ -156,7 +166,7 @@ export default {
               }}</gl-button>
             </li>
           </ul>
-          <div v-else-if="!results.length" class="gl-p-3 gl-text-subtle">
+          <div v-else-if="!results.length" class="text-secondary gl-p-3">
             {{ __('No matching results') }}
           </div>
           <div v-if="shouldRenderCreateButton" class="dropdown-footer">

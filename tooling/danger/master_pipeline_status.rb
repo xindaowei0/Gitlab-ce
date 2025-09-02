@@ -2,7 +2,7 @@
 
 # We need to take some precautions when using the `gitlab` gem in this project.
 #
-# See https://docs.gitlab.com/development/pipelines/internals/#using-the-gitlab-ruby-gem-in-the-canonical-project.
+# See https://docs.gitlab.com/ee/development/pipelines/internals.html#using-the-gitlab-ruby-gem-in-the-canonical-project.
 require 'gitlab'
 require "net/http"
 require "uri"
@@ -72,24 +72,16 @@ module Tooling
 
       def construct_message(job_statuses_to_warn)
         job_list = job_statuses_to_warn.map do |job|
-          "* [#{job['name']}](#{job.dig('last_failed', 'web_url')})" # failed will always have web_url
+          "* [#{job['name']}](#{job.dig('last_failed', 'web_url')})"
         end.join("\n")
 
         <<~MSG
-        <details>
-        <summary>
-        Pipelines failing on master.
-        </summary>
+          The [master pipeline status page](#{status_file_url}) reported failures in
 
-        The [master pipeline status page](#{status_file_url}) reported failures.
+          #{job_list}
 
-        If these jobs fail in your merge request with the same errors, the failures are not caused by your changes.
-        Check for ongoing incidents in the [incident issue tracker](#{STATUS_FILE_PROJECT}/-/issues)
-        or in the `#master-broken` Slack channel.
-
-        #{job_list}
-
-        </details>
+          If these jobs fail in your merge request with the same errors, then they are not caused by your changes.
+          Please check for any on-going incidents in the [incident issue tracker](#{STATUS_FILE_PROJECT}/-/issues) or in the `#master-broken` Slack channel.
         MSG
       end
     end

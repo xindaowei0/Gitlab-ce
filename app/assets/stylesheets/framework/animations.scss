@@ -1,4 +1,3 @@
-@use "sass:list";
 // This file is based off animate.css 3.5.1, available here:
 // https://github.com/daneden/animate.css/blob/3.5.1/animate.css
 //
@@ -51,10 +50,19 @@
 @mixin transition($transitions...) {
   $unfolded-transitions: ();
   @each $transition in $transitions {
-    $unfolded-transitions: list.append($unfolded-transitions, unfold-transition($transition), comma);
+    $unfolded-transitions: append($unfolded-transitions, unfold-transition($transition), comma);
   }
 
   transition: $unfolded-transitions;
+}
+
+@mixin disable-all-animation {
+  /*CSS transitions*/
+  transition-property: none !important;
+  /*CSS transforms*/
+  transform: none !important;
+  /*CSS animations*/
+  animation: none !important;
 }
 
 @function unfold-transition ($transition) {
@@ -67,14 +75,14 @@
 
   // Grab transition properties if they exist
   $unfolded-transition: ();
-  @for $i from 1 through list.length($default-properties) {
+  @for $i from 1 through length($default-properties) {
     $p: null;
-    @if $i <= list.length($transition) {
-      $p: list.nth($transition, $i);
+    @if $i <= length($transition) {
+      $p: nth($transition, $i);
     } @else {
-      $p: list.nth($default-properties, $i);
+      $p: nth($default-properties, $i);
     }
-    $unfolded-transition: list.append($unfolded-transition, $p);
+    $unfolded-transition: append($unfolded-transition, $p);
   }
 
   @return $unfolded-transition;
@@ -161,7 +169,7 @@
 
   [class^='skeleton-line-'] {
     position: relative;
-    @apply gl-bg-strong;
+    background-color: $gray-50;
     height: 10px;
     overflow: hidden;
 
@@ -191,9 +199,9 @@ $skeleton-line-widths: (
   200px,
 );
 
-@for $count from 1 through list.length($skeleton-line-widths) {
+@for $count from 1 through length($skeleton-line-widths) {
   .skeleton-line-#{$count} {
-    width: list.nth($skeleton-line-widths, $count);
+    width: nth($skeleton-line-widths, $count);
   }
 }
 
@@ -224,6 +232,28 @@ $skeleton-line-widths: (
 
 .slide-in-fwd-bottom-leave-active {
   animation: slide-in-fwd-bottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both reverse;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg);}
+  100% { transform: rotate(360deg);}
+}
+
+/** COMMON ANIMATION CLASSES **/
+.transform-origin-center { @include webkit-prefix(transform-origin, 50% 50%); }
+.animate-n-spin { @include webkit-prefix(animation-name, spin); }
+.animate-c-infinite { @include webkit-prefix(animation-iteration-count, infinite); }
+.animate-t-linear { @include webkit-prefix(animation-timing-function, linear); }
+.animate-d-1 { @include webkit-prefix(animation-duration, 1s); }
+.animate-d-2 { @include webkit-prefix(animation-duration, 2s); }
+
+/** COMPOSITE ANIMATION CLASSES **/
+.gl-spinner {
+  @include webkit-prefix(animation-name, spin);
+  @include webkit-prefix(animation-iteration-count, infinite);
+  @include webkit-prefix(animation-timing-function, linear);
+  @include webkit-prefix(animation-duration, 1s);
+  transform-origin: 50% 50%;
 }
 
 /* ----------------------------------------------

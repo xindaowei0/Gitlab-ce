@@ -1,68 +1,29 @@
 #import "./flow_metric_item.fragment.graphql"
 
-query flowMetricsQuery(
-  $fullPath: ID!
-  $startDate: Time!
-  $endDate: Time!
-  $labelNames: [String!]
-  $projectIds: [ID!]
-  $authorUsername: String
-  $assigneeUsernames: [String!]
-  $milestoneTitle: String
-) {
+query flowMetricsQuery($fullPath: ID!, $startDate: Time!, $endDate: Time!, $labelNames: [String!]) {
   project(fullPath: $fullPath) {
     id
     flowMetrics {
-      issues: issueCount(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      issues: issueCount(from: $startDate, to: $endDate, labelNames: $labelNames) {
         ...FlowMetricItem
       }
       issues_completed: issuesCompletedCount(
         from: $startDate
         to: $endDate
         labelNames: $labelNames
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
       ) {
         ...FlowMetricItem
       }
-      cycle_time: cycleTime(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      cycle_time: cycleTime(from: $startDate, to: $endDate, labelNames: $labelNames) {
         ...FlowMetricItem
       }
-      lead_time: leadTime(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      lead_time: leadTime(from: $startDate, to: $endDate, labelNames: $labelNames) {
         ...FlowMetricItem
       }
       deploys: deploymentCount(from: $startDate, to: $endDate) {
         ...FlowMetricItem
       }
-      median_time_to_merge: timeToMerge(
-        from: $startDate
-        to: $endDate
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      median_time_to_merge: timeToMerge(from: $startDate, to: $endDate) {
         ...FlowMetricItem
       }
     }
@@ -70,62 +31,26 @@ query flowMetricsQuery(
   group(fullPath: $fullPath) {
     id
     flowMetrics {
-      issues: issueCount(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        projectIds: $projectIds
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      issues: issueCount(from: $startDate, to: $endDate, labelNames: $labelNames) {
         ...FlowMetricItem
       }
       issues_completed: issuesCompletedCount(
         from: $startDate
         to: $endDate
         labelNames: $labelNames
-        projectIds: $projectIds
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
       ) {
         ...FlowMetricItem
       }
-      cycle_time: cycleTime(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        projectIds: $projectIds
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      cycle_time: cycleTime(from: $startDate, to: $endDate, labelNames: $labelNames) {
         ...FlowMetricItem
       }
-      lead_time: leadTime(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        projectIds: $projectIds
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      lead_time: leadTime(from: $startDate, to: $endDate, labelNames: $labelNames) {
         ...FlowMetricItem
       }
-      deploys: deploymentCount(from: $startDate, to: $endDate, projectIds: $projectIds) {
+      deploys: deploymentCount(from: $startDate, to: $endDate) {
         ...FlowMetricItem
       }
-      median_time_to_merge: timeToMerge(
-        from: $startDate
-        to: $endDate
-        labelNames: $labelNames
-        projectIds: $projectIds
-        authorUsername: $authorUsername
-        assigneeUsernames: $assigneeUsernames
-        milestoneTitle: $milestoneTitle
-      ) {
+      median_time_to_merge: timeToMerge(from: $startDate, to: $endDate) {
         ...FlowMetricItem
       }
     }

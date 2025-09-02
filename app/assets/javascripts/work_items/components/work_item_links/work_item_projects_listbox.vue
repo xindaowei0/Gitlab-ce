@@ -39,16 +39,6 @@ export default {
       type: String,
       default: null,
     },
-    toggleId: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
-    projectNamespaceFullPath: {
-      required: false,
-      type: String,
-      default: '',
-    },
   },
   data() {
     return {
@@ -65,9 +55,7 @@ export default {
       },
       variables() {
         return {
-          // The `projectNamespaceFullPath` is available in case
-          // project belongs to user's personal namespace.
-          fullPath: this.projectNamespaceFullPath || this.fullPath,
+          fullPath: this.fullPath,
           projectSearch: this.searchKey,
         };
       },
@@ -75,11 +63,7 @@ export default {
         return data.namespace?.projects?.nodes;
       },
       result() {
-        this.selectedProject =
-          this.frequentProjects?.at(0) ||
-          this.findSelectedProject(this.selectedProjectFullPath) ||
-          this.projects?.at(0);
-        this.$emit('selectProject', this.selectedProject?.fullPath);
+        this.selectedProject = this.findSelectedProject(this.selectedProjectFullPath);
       },
     },
   },
@@ -93,7 +77,7 @@ export default {
          * name_with_namespace doesn't exist. Therefore we rely on
          * namespace directly.
          * */
-        return this.selectedProject.name || this.selectedProject.namespace;
+        return this.selectedProject.nameWithNamespace || this.selectedProject.namespace;
       }
       return this.selectedProjectFullPath && this.currentProjectName
         ? this.currentProjectName
@@ -148,7 +132,6 @@ export default {
   },
   created() {
     this.debouncedSearch = debounce(this.handleSearch, SEARCH_DEBOUNCE);
-    this.setFrequentProjects();
   },
   beforeDestroy() {
     this.debouncedSearch?.cancel();
@@ -218,6 +201,11 @@ export default {
         return { ...item, avatar_url: item.avatarUrl, web_url: item.webUrl };
       });
     },
+    handleFrequentProjectSelection(selectedProject) {
+      this.project = this.projects.find((proj) => {
+        return `/${proj.fullPath}` === selectedProject.webUrl;
+      });
+    },
   },
 };
 </script>
@@ -229,7 +217,6 @@ export default {
     is-check-centered
     :items="listItems"
     :selected="selectedProjectFullPath"
-    :toggle-id="toggleId"
     :toggle-text="dropdownToggleText"
     :searching="projectsLoading"
     fluid-width
@@ -248,7 +235,7 @@ export default {
         />
         <span>
           <span class="gl-mr-2 gl-block"> {{ item.text }} </span>
-          <span class="gl-block gl-text-subtle"> {{ item.namespace }} </span>
+          <span class="gl-block gl-text-secondary"> {{ item.namespace }} </span>
         </span>
       </div>
     </template>

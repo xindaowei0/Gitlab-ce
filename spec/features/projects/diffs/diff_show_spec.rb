@@ -48,7 +48,7 @@ RSpec.describe 'Diff file viewer', :js, :with_clean_rails_cache, feature_categor
       end
 
       it 'shows an error message' do
-        expect(page).to have_content('Source diff could not be displayed: it is stored in LFS. Options to address this: view the blob.')
+        expect(page).to have_content('source diff could not be displayed: it is stored in LFS. Options to address this: view the blob.')
       end
     end
 
@@ -181,7 +181,7 @@ RSpec.describe 'Diff file viewer', :js, :with_clean_rails_cache, feature_categor
     end
 
     it 'shows it is not diffable' do
-      expect(page).to have_content("File suppressed by a .gitattributes entry, the file's encoding is unsupported, or the file size exceeds the limit.")
+      expect(page).to have_content("File suppressed by a .gitattributes entry or the file's encoding is unsupported.")
     end
   end
 end

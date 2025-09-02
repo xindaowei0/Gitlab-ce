@@ -1,34 +1,23 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMount } from '@vue/test-utils';
-import { GlBanner, GlLink } from '@gitlab/ui';
-import { PROMO_URL } from '~/constants';
-import { makeMockUserCalloutDismisser } from 'helpers/mock_user_callout_dismisser';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 import Participants from '~/sidebar/components/participants/participants.vue';
 import WorkItemAssignees from '~/work_items/components/work_item_assignees.vue';
-import WorkItemDates from 'ee_else_ce/work_items/components/work_item_dates.vue';
+import WorkItemDueDate from '~/work_items/components/work_item_due_date.vue';
 import WorkItemLabels from '~/work_items/components/work_item_labels.vue';
 import WorkItemMilestone from '~/work_items/components/work_item_milestone.vue';
 import WorkItemParent from '~/work_items/components/work_item_parent.vue';
 import WorkItemTimeTracking from '~/work_items/components/work_item_time_tracking.vue';
+import WorkItemDevelopment from '~/work_items/components/work_item_development/work_item_development.vue';
 import WorkItemCrmContacts from '~/work_items/components/work_item_crm_contacts.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import WorkItemAttributesWrapper from '~/work_items/components/work_item_attributes_wrapper.vue';
 import workItemParticipantsQuery from '~/work_items/graphql/work_item_participants.query.graphql';
-import getAllowedWorkItemParentTypes from '~/work_items/graphql/work_item_allowed_parent_types.query.graphql';
-import {
-  workItemResponseFactory,
-  mockParticipantWidget,
-  allowedParentTypesResponse,
-  allowedParentTypesEmptyResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+import { workItemResponseFactory, mockParticipantWidget } from '../mock_data';
 
 describe('WorkItemAttributesWrapper component', () => {
   let wrapper;
-  let userCalloutDismissSpy;
-  const newTrialPath = 'https://gitlab.com/-/trials/new?glm_content=epics&glm_source=gitlab.com';
 
   Vue.use(VueApollo);
 
@@ -36,7 +25,6 @@ describe('WorkItemAttributesWrapper component', () => {
     canUpdate: true,
     canDelete: true,
     participantsWidgetPresent: false,
-    showPlanUpgradePromotion: true,
   });
   const workItemParticipantsQueryResponse = {
     data: {
@@ -55,34 +43,25 @@ describe('WorkItemAttributesWrapper component', () => {
     .mockResolvedValue(workItemParticipantsQueryResponse);
   const workItemParticipantsQueryFailureHandler = jest.fn().mockRejectedValue(new Error());
 
-  const allowedParentTypesSuccessHandler = jest.fn().mockResolvedValue(allowedParentTypesResponse);
-  const allowedParentTypesEmptyHandler = jest
-    .fn()
-    .mockResolvedValue(allowedParentTypesEmptyResponse);
-
   const findWorkItemAssignees = () => wrapper.findComponent(WorkItemAssignees);
-  const findWorkItemDates = () => wrapper.findComponent(WorkItemDates);
+  const findWorkItemDueDate = () => wrapper.findComponent(WorkItemDueDate);
   const findWorkItemLabels = () => wrapper.findComponent(WorkItemLabels);
   const findWorkItemMilestone = () => wrapper.findComponent(WorkItemMilestone);
   const findWorkItemParent = () => wrapper.findComponent(WorkItemParent);
   const findWorkItemTimeTracking = () => wrapper.findComponent(WorkItemTimeTracking);
   const findWorkItemParticipants = () => wrapper.findComponent(Participants);
+  const findWorkItemDevelopment = () => wrapper.findComponent(WorkItemDevelopment);
   const findWorkItemCrmContacts = () => wrapper.findComponent(WorkItemCrmContacts);
-  const findCalloutBanner = () => wrapper.findComponent(UserCalloutDismisser);
-  const findUpgradeBanner = () => findCalloutBanner().findComponent(GlBanner);
 
   const createComponent = ({
     workItem = workItemQueryResponse.data.workItem,
     workItemsAlpha = false,
-    shouldShowCallout = true,
     groupPath = '',
     workItemParticipantsQueryHandler = workItemParticipantsQuerySuccessHandler,
-    allowedParentTypesHandler = allowedParentTypesSuccessHandler,
   } = {}) => {
     wrapper = shallowMount(WorkItemAttributesWrapper, {
       apolloProvider: createMockApollo([
         [workItemParticipantsQuery, workItemParticipantsQueryHandler],
-        [getAllowedWorkItemParentTypes, allowedParentTypesHandler],
       ]),
       propsData: {
         fullPath: 'group/project',
@@ -92,22 +71,15 @@ describe('WorkItemAttributesWrapper component', () => {
       },
       provide: {
         hasSubepicsFeature: true,
-        newTrialPath,
         glFeatures: {
           workItemsAlpha,
         },
       },
       stubs: {
-        UserCalloutDismisser: makeMockUserCalloutDismisser({
-          dismiss: userCalloutDismissSpy,
-          shouldShowCallout,
-        }),
-        GlBanner,
         WorkItemWeight: true,
         WorkItemIteration: true,
         WorkItemHealthStatus: true,
         WorkItemParent: true,
-        WorkItemStatus: true,
       },
     });
   };
@@ -155,20 +127,20 @@ describe('WorkItemAttributesWrapper component', () => {
       ${'when widget is returned from API'}     | ${true}            | ${true}
       ${'when widget is not returned from API'} | ${false}           | ${false}
     `('$description', ({ datesWidgetPresent, exists }) => {
-      it(`${datesWidgetPresent ? 'renders' : 'does not render'} dates component`, () => {
+      it(`${datesWidgetPresent ? 'renders' : 'does not render'} due date component`, () => {
         const response = workItemResponseFactory({ datesWidgetPresent });
         createComponent({ workItem: response.data.workItem });
 
-        expect(findWorkItemDates().exists()).toBe(exists);
+        expect(findWorkItemDueDate().exists()).toBe(exists);
       });
     });
 
-    it('renders WorkItemDates', async () => {
+    it('renders WorkItemDueDate', async () => {
       createComponent();
 
       await waitForPromises();
 
-      expect(findWorkItemDates().exists()).toBe(true);
+      expect(findWorkItemDueDate().exists()).toBe(true);
     });
   });
 
@@ -201,13 +173,6 @@ describe('WorkItemAttributesWrapper component', () => {
       await waitForPromises();
 
       expect(findWorkItemParent().exists()).toBe(true);
-    });
-
-    it('does not render parent component if it is not supported by the license', async () => {
-      createComponent({ allowedParentTypesHandler: allowedParentTypesEmptyHandler });
-      await waitForPromises();
-
-      expect(findWorkItemParent().exists()).toBe(false);
     });
 
     it.each([true, false])(`renders parent component with hasParent %s`, async (hasParent) => {
@@ -247,15 +212,30 @@ describe('WorkItemAttributesWrapper component', () => {
   });
 
   describe('CRM contacts widget', () => {
-    it.each`
-      description                                               | crmContactsWidgetPresent | exists
-      ${'renders when widget is returned from API'}             | ${true}                  | ${true}
-      ${'does not render when widget is not returned from API'} | ${false}                 | ${false}
-    `('$description', ({ crmContactsWidgetPresent, exists }) => {
-      const response = workItemResponseFactory({ crmContactsWidgetPresent });
-      createComponent({ workItem: response.data.workItem, workItemsAlpha: true });
+    describe('when workItemsAlpha FF is disabled', () => {
+      it.each`
+        description                                               | crmContactsWidgetPresent | exists
+        ${'renders when widget is returned from API'}             | ${true}                  | ${false}
+        ${'does not render when widget is not returned from API'} | ${false}                 | ${false}
+      `('$description', ({ crmContactsWidgetPresent, exists }) => {
+        const response = workItemResponseFactory({ crmContactsWidgetPresent });
+        createComponent({ workItem: response.data.workItem });
 
-      expect(findWorkItemCrmContacts().exists()).toBe(exists);
+        expect(findWorkItemCrmContacts().exists()).toBe(exists);
+      });
+    });
+
+    describe('when workItemsAlpha FF is enabled', () => {
+      it.each`
+        description                                               | crmContactsWidgetPresent | exists
+        ${'renders when widget is returned from API'}             | ${true}                  | ${true}
+        ${'does not render when widget is not returned from API'} | ${false}                 | ${false}
+      `('$description', ({ crmContactsWidgetPresent, exists }) => {
+        const response = workItemResponseFactory({ crmContactsWidgetPresent });
+        createComponent({ workItem: response.data.workItem, workItemsAlpha: true });
+
+        expect(findWorkItemCrmContacts().exists()).toBe(exists);
+      });
     });
   });
 
@@ -271,62 +251,14 @@ describe('WorkItemAttributesWrapper component', () => {
 
       expect(findWorkItemParticipants().exists()).toBe(exists);
     });
-
-    it('passed correct participant count to participant component', async () => {
-      // Mocking the participant count to be 20
-      mockParticipantWidget.participants.count = 20;
-
-      createComponent({ workItemParticipantsQuerySuccessHandler });
-
-      await waitForPromises();
-
-      expect(findWorkItemParticipants().exists()).toBe(true);
-      expect(findWorkItemParticipants().props('participantCount')).toBe(20);
-    });
   });
 
-  describe('upgrade banner', () => {
-    it('renders upgrade banner when showPlanUpgradePromotion is true and banner is not dismissed', () => {
-      createComponent();
+  describe('development widget', () => {
+    it('renders work item development widget', () => {
+      const response = workItemResponseFactory({ developmentWidgetPresent: true });
+      createComponent({ workItem: response.data.workItem });
 
-      const calloutBanner = findCalloutBanner();
-      expect(calloutBanner.exists()).toBe(true);
-      expect(calloutBanner.props()).toMatchObject({
-        featureName: 'ultimate_trial',
-        skipQuery: false,
-      });
-
-      const upgradeBanner = findUpgradeBanner();
-      expect(upgradeBanner.exists()).toBe(true);
-      expect(upgradeBanner.props()).toMatchObject({
-        title: 'Upgrade for advanced agile planning',
-        buttonText: 'Try it for free',
-        buttonLink: newTrialPath,
-      });
-      expect(upgradeBanner.find('p').text()).toContain(
-        'Unlock epics, advanced boards, status, weight, iterations, and more to seamlessly tie your strategy to your DevSecOps workflows with GitLab.',
-      );
-      expect(upgradeBanner.findComponent(GlLink).exists()).toBe(true);
-      expect(upgradeBanner.findComponent(GlLink).attributes('href')).toBe(
-        `${PROMO_URL}/features/?stage=plan`,
-      );
-    });
-
-    it('does not render upgrade banner when showPlanUpgradePromotion is false', () => {
-      createComponent({
-        workItem: workItemResponseFactory({ showPlanUpgradePromotion: false }).data.workItem,
-      });
-
-      expect(findCalloutBanner().exists()).toBe(false);
-    });
-
-    it('does not render upgrade banner when banner is dismissed already', () => {
-      createComponent({
-        shouldShowCallout: false,
-      });
-
-      expect(findCalloutBanner().exists()).toBe(true);
-      expect(findUpgradeBanner().exists()).toBe(false);
+      expect(findWorkItemDevelopment().exists()).toBe(true);
     });
   });
 });

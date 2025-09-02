@@ -45,7 +45,7 @@ RSpec.describe 'Project > Settings > Packages and registries > Container registr
 
       wait_for_requests
 
-      expect(page).to be_axe_clean.within_testid('container-expiration-policy-project-settings')
+      expect(page).to be_axe_clean.within('[data-testid="container-expiration-policy-project-settings"]') # rubocop:todo Capybara/TestidFinders -- Doesn't cover use case, see https://gitlab.com/gitlab-org/gitlab/-/issues/442224
                                   .skipping :'link-in-text-block'
     end
 
@@ -65,7 +65,7 @@ RSpec.describe 'Project > Settings > Packages and registries > Container registr
       end
 
       expect(page).to have_current_path(project_settings_packages_and_registries_path(project))
-      expect(find_by_testid('registry-update-settings-alert')).to have_content('Cleanup policy successfully saved.')
+      expect(find('.gl-alert-body')).to have_content('Cleanup policy successfully saved.')
     end
 
     it 'does not save cleanup policy submit form with invalid regex' do

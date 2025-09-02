@@ -120,8 +120,8 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
       end
 
       it 'triggers mergeRequestMergeStatusUpdated GraphQL subscription conditionally' do
-        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).twice.with(@merge_request)
-        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).twice.with(@another_merge_request)
+        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).with(@merge_request)
+        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).with(@another_merge_request)
         expect(GraphqlTriggers).not_to receive(:merge_request_merge_status_updated).with(@fork_merge_request)
 
         refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
@@ -240,7 +240,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         it 'create detached merge request pipeline with commits' do
           expect { subject }
             .to change { @merge_request.pipelines_for_merge_request.count }.by(1)
-            .and not_change { @another_merge_request.pipelines_for_merge_request.count }
+            .and change { @another_merge_request.pipelines_for_merge_request.count }.by(0)
 
           expect(@merge_request.has_commits?).to be_truthy
           expect(@another_merge_request.has_commits?).to be_falsy
@@ -266,7 +266,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           it 'creates a detached merge request pipeline with commits' do
             expect { subject }
               .to change { @merge_request.pipelines_for_merge_request.count }.by(1)
-              .and not_change { @another_merge_request.pipelines_for_merge_request.count }
+              .and change { @another_merge_request.pipelines_for_merge_request.count }.by(0)
 
             expect(@merge_request.has_commits?).to be_truthy
             expect(@another_merge_request.has_commits?).to be_falsy
@@ -282,7 +282,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           it 'creates a skipped detached merge request pipeline with commits' do
             expect { subject }
               .to change { @merge_request.pipelines_for_merge_request.count }.by(1)
-              .and not_change { @another_merge_request.pipelines_for_merge_request.count }
+              .and change { @another_merge_request.pipelines_for_merge_request.count }.by(0)
 
             expect(@merge_request.has_commits?).to be_truthy
             expect(@another_merge_request.has_commits?).to be_falsy
@@ -890,10 +890,10 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           target_project: @project
         )
 
-        commits = draft_merge_request.commits(load_from_gitaly: true)
+        commits = draft_merge_request.commits
         oldrev = commits.last.id
         newrev = commits.first.id
-        draft_commit = commits.find(&:draft?)
+        draft_commit = draft_merge_request.commits.find(&:draft?)
 
         refresh_service.execute(oldrev, newrev, 'refs/heads/wip')
 
@@ -999,6 +999,12 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
     context 'when the auto megre strategy is MWCP' do
       it_behaves_like 'abort ff merge requests with auto merges' do
         let(:auto_merge_strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS }
+      end
+    end
+
+    context 'when auto merge strategy is MWPS' do
+      it_behaves_like 'abort ff merge requests with auto merges' do
+        let(:auto_merge_strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS }
       end
     end
   end

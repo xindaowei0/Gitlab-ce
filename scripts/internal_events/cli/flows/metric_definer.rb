@@ -16,10 +16,9 @@ module InternalEventsCli
         'Type',
         'Events',
         'Scope',
-        'Description',
+        'Descriptions',
         'Copy event',
         'Group',
-        'Categories',
         'URL',
         'Tiers',
         'Save files'
@@ -30,7 +29,7 @@ module InternalEventsCli
       def initialize(cli, starting_event = nil)
         @cli = cli
         @selected_event_paths = Array(starting_event)
-        @metric = nil
+        @metrics = []
         @selected_filters = {}
       end
 
@@ -41,24 +40,20 @@ module InternalEventsCli
         return unless @selected_event_paths.any?
 
         prompt_for_metrics
-
-        return unless metric
-
         prompt_for_event_filters
-        prompt_for_description
-        prompt_for_metric_name
+
+        return unless @metrics.any?
+
+        prompt_for_descriptions
         defaults = prompt_for_copying_event_properties
         prompt_for_product_group(defaults)
-        prompt_for_product_categories(defaults)
         prompt_for_url(defaults)
         prompt_for_tier(defaults)
-        outcome = create_metric_file
-        prompt_for_next_steps(outcome)
+        outcomes = create_metric_files
+        prompt_for_next_steps(outcomes)
       end
 
       private
-
-      attr_reader :metric
 
       # ----- Memoization Helpers -----------------
 
@@ -75,7 +70,7 @@ module InternalEventsCli
       def prompt_for_metric_type
         return if @selected_event_paths.any?
 
-        new_page!(on_step: 'Type', steps: STEPS)
+        new_page!(1, 9, STEPS)
 
         cli.select("Which best describes what the metric should track?", **select_opts) do |menu|
           menu.enum "."
@@ -92,7 +87,7 @@ module InternalEventsCli
       def prompt_for_events(type)
         return if @selected_event_paths.any?
 
-        new_page!(on_step: 'Events', steps: STEPS)
+        new_page!(2, 9, STEPS)
 
         case type
         when :event_metric
@@ -129,12 +124,12 @@ module InternalEventsCli
           return
         end
 
-        new_page!(on_step: 'Scope', steps: STEPS)
+        new_page!(3, 9, STEPS)
         cli.say format_info('SELECTED EVENTS')
         cli.say selected_events_filter_options.join
         cli.say "\n"
 
-        @metric = cli.select(
+        @metrics = cli.select(
           'Which metrics do you want to add?',
           eligible_metrics,
           **select_opts,
@@ -152,9 +147,9 @@ module InternalEventsCli
       end
 
       def prompt_for_event_filters
-        return unless metric.filters_expected?
+        return if @metrics.none?(&:filters_expected?)
 
-        selected_unique_identifier = metric.identifier.value
+        selected_unique_identifier = @metrics.first.identifier.value
         event_count = selected_events.length
         previous_inputs = {
           'label' => nil,
@@ -185,27 +180,47 @@ module InternalEventsCli
         bulk_assign(filters: event_filters)
       end
 
+      def prompt_for_descriptions
+        default_description = nil
+        default_key = nil
+
+        separate_page_per_metric = @metrics.any? do |metric|
+          name_requirement_reason(metric)
+        end
+
+        @metrics.each_with_index do |metric, idx|
+          if idx == 0 || separate_page_per_metric
+            new_page!(4, 9, STEPS)
+
+            cli.say DESCRIPTION_INTRO
+            cli.say selected_event_descriptions.join
+          end
+
+          cli.say "\n"
+          cli.say format_prompt(format_subheader(
+            'DESCRIBING METRIC',
+            metric.technical_description,
+            idx,
+            @metrics.length
+          ))
+
+          prompt_for_description(metric, default_description).tap do |description|
+            default_description = description
+            metric.description = "#{metric.description_prefix} #{description}"
+          end
+
+          prompt_for_metric_name(metric, default_key)&.tap do |key|
+            default_key = key
+            metric.key = key
+          end
+        end
+      end
+
       def file_saved_context_message(attributes)
         format_prefix "  ", <<~TEXT.chomp
           - Visit #{format_info('https://metrics.gitlab.com')} to find dashboard links for this metric
-          #{metric_dashboard_links(attributes)}
-          - Set up Tableau Alerts via the Metric Trend Dashboards to receive notifications when your metrics cross specified thresholds.
-            See the Tableau Documentation for details: #{format_info('https://help.tableau.com/current/pro/desktop/en-us/data_alerts.htm')}
+          - Metric trend dashboard: #{format_info(metric_trend_path(attributes['key_path']))}
         TEXT
-      end
-
-      def metric_dashboard_links(attributes)
-        time_frames = attributes['time_frame']
-
-        unless time_frames.is_a?(Array)
-          return "- Metric trend dashboard: #{format_info(metric_trend_path(attributes['key_path']))}"
-        end
-
-        dashboards = time_frames.map do |time_frame|
-          key_path = TimeFramedKeyPath.build(attributes['key_path'], time_frame)
-          "  - #{format_info(metric_trend_path(key_path))}"
-        end
-        ["- Metric trend dashboards:", *dashboards].join("\n")
       end
 
       # Check existing event files for attributes to copy over
@@ -217,7 +232,7 @@ module InternalEventsCli
 
         return shared_values if defaults.none?
 
-        new_page!(on_step: 'Copy event', steps: STEPS)
+        new_page!(5, 9, STEPS)
 
         cli.say <<~TEXT
           #{format_info('Convenient! We can copy these attributes from the event definition(s):')}
@@ -238,37 +253,15 @@ module InternalEventsCli
 
       def prompt_for_product_group(defaults)
         assign_shared_attr(:product_group) do
-          new_page!(on_step: 'Group', steps: STEPS)
+          new_page!(6, 9, STEPS)
 
           prompt_for_group_ownership('Which group owns the metric?', defaults)
         end
       end
 
-      def prompt_for_product_categories(defaults)
-        assign_shared_attr(:product_categories) do
-          new_page!(on_step: 'Categories', steps: STEPS)
-          cli.say <<~TEXT
-            #{format_info('FEATURE CATEGORY')}
-            Refer to https://handbook.gitlab.com/handbook/product/categories for information on current product categories.
-
-          TEXT
-
-          potential_groups = [
-            metric.product_group,
-            *selected_events.map(&:product_group),
-            defaults[:product_group]
-          ]
-          prompt_for_feature_categories(
-            'Which feature categories best fit this metric?',
-            potential_groups,
-            defaults[:product_categories]
-          )
-        end
-      end
-
       def prompt_for_url(defaults)
         assign_shared_attr(:introduced_by_url) do
-          new_page!(on_step: 'URL', steps: STEPS)
+          new_page!(7, 9, STEPS)
 
           prompt_for_text(
             'Which MR URL introduced the metric?',
@@ -279,7 +272,7 @@ module InternalEventsCli
 
       def prompt_for_tier(defaults)
         assign_shared_attr(:tiers) do
-          new_page!(on_step: 'Tiers', steps: STEPS)
+          new_page!(8, 9, STEPS)
 
           prompt_for_array_selection(
             'Which tiers will the metric be reported from?',
@@ -287,38 +280,30 @@ module InternalEventsCli
             defaults[:tiers]
           )
         end
+
+        assign_shared_attr(:tiers) { |metric| [*metric.tiers] }
+
+        assign_shared_attr(:distribution) do |metric|
+          metric.tiers.include?('free') ? %w[ce ee] : %w[ee]
+        end
       end
 
-      def create_metric_file
-        new_page!(on_step: 'Save files', steps: STEPS) # Repeat the same step but increment metric counter
+      def create_metric_files
+        @metrics.map.with_index do |metric, idx|
+          new_page!(9, 9, STEPS) # Repeat the same step number but increment metric counter
 
-        cli.say show_all_metric_paths(metric)
-        cli.say "\n"
+          cli.say format_prompt(format_subheader('SAVING FILE', metric.description, idx, @metrics.length))
+          cli.say "\n"
 
-        cli.say format_prompt(format_subheader('SAVING FILE', metric.description))
-        cli.say "\n"
-
-        prompt_to_save_file(metric.file_path, metric.formatted_output)
+          prompt_to_save_file(metric.file_path, metric.formatted_output)
+        end
       end
 
-      def show_all_metric_paths(metric)
-        time_frames = metric.time_frame.value
-
-        return unless time_frames.is_a?(Array) && time_frames.length > 1
-
-        cli.say <<~TEXT
-          #{format_info "This would create #{time_frames.length} metrics with the following key paths:"}
-
-          #{time_frames.map do |time_frame|
-            "#{TimeFramedKeyPath::METRIC_TIME_FRAME_DESC[time_frame]}: #{format_info(TimeFramedKeyPath.build(metric.key_path, time_frame))}" # {' '}
-          end.join("\n")}
-        TEXT
-      end
-
-      def prompt_for_next_steps(outcome = nil)
+      def prompt_for_next_steps(outcomes = [])
         new_page!
 
-        outcome ||= '  No files saved.'
+        outcome = outcomes.any? ? outcomes.compact.join("\n") : '  No files saved.'
+        metric = @metrics.first
 
         cli.say <<~TEXT
           #{divider}
@@ -461,7 +446,7 @@ module InternalEventsCli
         end
       end
 
-      # Helper for #prompt_for_description
+      # Helper for #prompt_for_descriptions
       def selected_event_descriptions
         selected_events.map do |event|
           filters = @selected_filters[event.action]
@@ -475,41 +460,31 @@ module InternalEventsCli
         end
       end
 
-      def prompt_for_description
-        new_page!(on_step: 'Description', steps: STEPS)
-
-        cli.say DESCRIPTION_INTRO
-        cli.say selected_event_descriptions.join
-
+      # Helper for #prompt_for_descriptions
+      def prompt_for_description(metric, default)
         description_start = format_info("#{metric.description_prefix}...")
 
         cli.say <<~TEXT
 
           #{input_opts[:prefix]} How would you describe this metric to a non-technical person? #{input_required_text}
 
-          #{format_info('Technical description:')} #{metric.technical_description}
-
         TEXT
 
-        description = prompt_for_text("  Finish the description: #{description_start}", multiline: true) do |q|
+        prompt_for_text("  Finish the description: #{description_start}", default, multiline: true) do |q|
           q.required true
           q.modify :trim
           q.messages[:required?] = DESCRIPTION_HELP
         end
-
-        metric.description = "#{metric.description_prefix} #{description}"
       end
 
-      def prompt_for_metric_name
-        name_reason = name_requirement_reason
-
-        return unless name_reason
-
+      # Helper for #prompt_for_descriptions
+      def prompt_for_metric_name(metric, default)
+        name_reason = name_requirement_reason(metric)
         default_name = metric.key.value
         display_name = metric.key.value("\e[0m[REPLACE ME]\e[36m")
         empty_name = metric.key.value('')
-        max_length = MAX_FILENAME_LENGTH - "#{empty_name}.yml".length
-        help_tokens = { name: default_name, count: max_length }
+
+        return unless name_reason
 
         cli.say <<~TEXT
 
@@ -520,7 +495,10 @@ module InternalEventsCli
 
         TEXT
 
-        metric.key = prompt_for_text('  Replace with: ', multiline: true) do |q|
+        max_length = MAX_FILENAME_LENGTH - "#{empty_name}.yml".length
+        help_tokens = { name: default_name, count: max_length }
+
+        prompt_for_text('  Replace with: ', default, multiline: true) do |q|
           q.required true
           q.messages[:required?] = name_reason[:help] % help_tokens
           q.messages[:valid?] = NAME_ERROR % help_tokens
@@ -532,8 +510,8 @@ module InternalEventsCli
         end
       end
 
-      # Helper for #prompt_for_description
-      def name_requirement_reason
+      # Helper for #prompt_for_descriptions
+      def name_requirement_reason(metric)
         if metric.filters.assigned?
           NAME_REQUIREMENT_REASONS[:filters]
         elsif metric.file_name.length > MAX_FILENAME_LENGTH
@@ -543,7 +521,7 @@ module InternalEventsCli
         end
       end
 
-      # Helper for #prompt_for_description
+      # Helper for #prompt_for_descriptions
       def conflicting_key_path?(key_path)
         cli.global.metrics.any? do |existing_metric|
           existing_metric.key_path == key_path
@@ -559,31 +537,21 @@ module InternalEventsCli
           fields[:product_group] << event.product_group
           fields[:stage] << find_stage(event.product_group)
           fields[:section] << find_section(event.product_group)
-          fields[:product_categories] << event.product_categories
           fields[:tiers] << event.tiers&.sort
         end
 
-        defaults = {}
-
-        # Use event value as default if it's the same for all
-        # selected events because it's unlikely to be different
-        fields.each do |field, values|
+        # Keep event values if every selected event is the same
+        fields.each_with_object({}) do |(attr, values), defaults|
           next unless values.compact.uniq.length == 1
 
-          defaults[field] ||= values.first
+          defaults[attr] ||= values.first
         end
-
-        # If an event is relevant to a category, then the metric
-        # will be too, so we'll collect all categories
-        defaults[:product_categories] = KNOWN_CATEGORIES & fields[:product_categories].flatten
-        defaults.delete(:product_categories) if defaults[:product_categories].empty?
-
-        defaults
       end
 
       # ----- Shared Helpers ----------------------
 
       def assign_shared_attrs(...)
+        metric = @metrics.first
         attrs = metric.to_h.slice(...)
         attrs = yield(metric) unless attrs.values.all?
 
@@ -597,7 +565,7 @@ module InternalEventsCli
       end
 
       def bulk_assign(attrs)
-        metric.bulk_assign(attrs)
+        @metrics.each { |metric| metric.bulk_assign(attrs) }
       end
     end
   end

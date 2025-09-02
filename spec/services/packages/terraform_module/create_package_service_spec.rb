@@ -1,14 +1,13 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category: :package_registry do
   let_it_be_with_reload(:namespace) { create(:group) }
   let_it_be_with_reload(:project) { create(:project, namespace: namespace) }
   let_it_be(:user) { create(:user) }
+  let_it_be(:sha256) { '440e5e148a25331bbd7991575f7d54933c0ebf6cc735a18ee5066ac1381bb590' }
   let_it_be_with_reload(:package_settings) { create(:namespace_package_setting, namespace: namespace) }
 
-  let(:sha256) { '440e5e148a25331bbd7991575f7d54933c0ebf6cc735a18ee5066ac1381bb590' }
   let(:overrides) { {} }
 
   let(:params) do
@@ -24,12 +23,13 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
   subject { described_class.new(project, user, params).execute }
 
   describe '#execute' do
-    shared_examples 'creating a package and its metadatum' do
-      it 'creates a package and its metadatum' do
+    shared_examples 'creating a package' do
+      it 'creates a package' do
         expect(::Packages::TerraformModule::ProcessPackageFileWorker).to receive(:perform_async).once
 
-        expect { subject }.to change { ::Packages::TerraformModule::Package.count }.by(1)
-          .and change { ::Packages::TerraformModule::Metadatum.count }.by(1)
+        expect { subject }
+          .to change { ::Packages::Package.count }.by(1)
+          .and change { ::Packages::Package.terraform_module.count }.by(1)
       end
     end
 
@@ -37,7 +37,7 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
       it 'returns duplicate package error' do
         is_expected.to be_error.and have_attributes(
           reason: :forbidden,
-          message: 'A module with the same name already exists in the namespace.'
+          message: 'A package with the same name already exists in the namespace'
         )
       end
     end
@@ -50,7 +50,7 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
       context 'when regex matches' do
         let(:regex) { ".*#{existing_package.name.last(3)}.*" }
 
-        it_behaves_like 'creating a package and its metadatum'
+        it_behaves_like 'creating a package'
       end
 
       context 'when regex does not match' do
@@ -74,19 +74,18 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
       context 'when regex does not match' do
         let(:regex) { '.*not-a-match.*' }
 
-        it_behaves_like 'creating a package and its metadatum'
+        it_behaves_like 'creating a package'
       end
     end
 
-    context 'when valid package' do
-      it_behaves_like 'creating a package and its metadatum'
+    context 'valid package' do
+      it_behaves_like 'creating a package'
     end
 
-    context 'when package already exists elsewhere' do
-      let_it_be(:project2) { create(:project, namespace: namespace) }
+    context 'package already exists elsewhere' do
+      let(:project2) { create(:project, namespace: namespace) }
       let!(:existing_package) do
-        create(:terraform_module_package, project: project2, name: 'foo/bar', version: '1.0.0',
-          without_package_files: true)
+        create(:terraform_module_package, project: project2, name: 'foo/bar', version: '1.0.0')
       end
 
       context 'when duplicates not allowed' do
@@ -96,6 +95,15 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
 
         it_behaves_like 'duplicate package error'
         it_behaves_like 'with duplicate regex exception, allow creation of matching package'
+
+        context 'when packages_allow_duplicate_exceptions is disabled' do
+          before do
+            stub_feature_flags(packages_allow_duplicate_exceptions: false)
+          end
+
+          it_behaves_like 'duplicate package error'
+          it_behaves_like 'with duplicate regex exception, allow creation of matching package'
+        end
       end
 
       context 'when duplicates allowed' do
@@ -103,8 +111,16 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
           package_settings.update_column(:terraform_module_duplicates_allowed, true)
         end
 
-        it_behaves_like 'creating a package and its metadatum'
+        it_behaves_like 'creating a package'
         it_behaves_like 'with duplicate regex exception, prevent creation of matching package'
+
+        context 'when packages_allow_duplicate_exceptions is disabled' do
+          before do
+            stub_feature_flags(packages_allow_duplicate_exceptions: false)
+          end
+
+          it_behaves_like 'creating a package'
+        end
       end
 
       context 'for ancestor namespace' do
@@ -120,7 +136,7 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
             package_settings.update_column(:terraform_module_duplicates_allowed, true)
           end
 
-          it_behaves_like 'creating a package and its metadatum'
+          it_behaves_like 'creating a package'
         end
 
         context 'when duplicates allowed in an ancestor with exception' do
@@ -132,55 +148,53 @@ RSpec.describe Packages::TerraformModule::CreatePackageService, feature_category
           end
 
           it_behaves_like 'duplicate package error'
+
+          context 'with packages_allow_duplicate_exceptions disabled' do
+            before do
+              stub_feature_flags(packages_allow_duplicate_exceptions: false)
+            end
+
+            it_behaves_like 'creating a package'
+          end
         end
       end
 
-      context 'when marked as pending_destruction' do
+      context 'marked as pending_destruction' do
         before do
           existing_package.pending_destruction!
         end
 
-        it_behaves_like 'creating a package and its metadatum'
+        it_behaves_like 'creating a package'
       end
     end
 
-    context 'when version already exists' do
-      let_it_be_with_reload(:existing_version) do
-        create(:terraform_module_package, project: project, name: 'foo/bar', version: '1.0.1',
-          without_package_files: true)
-      end
+    context 'version already exists' do
+      let!(:existing_version) { create(:terraform_module_package, project: project, name: 'foo/bar', version: '1.0.1') }
 
-      it 'returns error' do
-        is_expected.to be_error.and have_attributes(
-          reason: :forbidden,
-          message: 'A module with the same name & version already exists in the project.'
-        )
-      end
+      it { expect(subject[:reason]).to eq :forbidden }
+      it { expect(subject[:message]).to be 'Package version already exists.' }
 
-      context 'when marked as pending_destruction' do
+      context 'marked as pending_destruction' do
         before do
           existing_version.pending_destruction!
         end
 
-        it_behaves_like 'creating a package and its metadatum'
+        it_behaves_like 'creating a package'
       end
     end
 
     context 'with empty version' do
       let(:overrides) { { module_version: '' } }
 
-      it { is_expected.to be_error.and have_attributes(reason: :bad_request, message: 'Version is empty.') }
+      it { expect(subject[:reason]).to eq :bad_request }
+      it { expect(subject[:message]).to eq 'Version is empty.' }
     end
 
     context 'with invalid name' do
       let(:overrides) { { module_name: 'foo@bar' } }
 
-      it 'returns validation error' do
-        is_expected.to be_error.and have_attributes(
-          reason: :unprocessable_entity,
-          message: 'Validation failed: Name is invalid'
-        )
-      end
+      it { expect(subject[:reason]).to eq :unprocessable_entity }
+      it { expect(subject[:message]).to eq 'Validation failed: Name is invalid' }
     end
   end
 end

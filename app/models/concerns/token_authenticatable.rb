@@ -31,23 +31,14 @@ module TokenAuthenticatable
 
       attr_accessor :cleartext_tokens
 
-      strategy = Authn::TokenField::Base.fabricate(self, token_field, options)
+      strategy = TokenAuthenticatableStrategies::Base
+        .fabricate(self, token_field, options)
 
       token_authenticatable_sensitive_fields.concat(strategy.sensitive_fields.map(&:to_sym))
 
       if options.fetch(:unique, true)
         define_singleton_method("find_by_#{token_field}") do |token|
           strategy.find_token_authenticatable(token)
-        end
-      end
-
-      define_singleton_method("encode") do |token|
-        strategy.encode(token)
-      end
-
-      if options[:encrypted] && respond_to?(:scope)
-        scope :with_encrypted_tokens, ->(token_values) do
-          where("#{token_field}_encrypted" => Array.wrap(token_values))
         end
       end
 

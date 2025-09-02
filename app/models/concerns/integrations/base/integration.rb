@@ -11,7 +11,7 @@ module Integrations
       INTEGRATION_NAMES = %w[
         asana assembla bamboo bugzilla buildkite campfire clickup confluence custom_issue_tracker
         datadog diffblue_cover discord drone_ci emails_on_push ewm external_wiki
-        gitlab_slack_application hangouts_chat harbor irker jira linear matrix
+        gitlab_slack_application hangouts_chat harbor irker jira matrix
         mattermost mattermost_slash_commands microsoft_teams packagist phorge pipelines_email
         pivotaltracker prometheus pumble pushover redmine slack slack_slash_commands squash_tm teamcity telegram
         unify_circuit webex_teams youtrack zentao
@@ -38,10 +38,16 @@ module Integrations
       ].freeze
 
       # Base classes which aren't actual integrations.
-      BASE_CLASSES = %w[].freeze
+      BASE_CLASSES = %w[
+        Integrations::BaseCi
+        Integrations::BaseIssueTracker
+        Integrations::BaseMonitoring
+        Integrations::BaseSlashCommands
+        Integrations::BaseThirdPartyWiki
+      ].freeze
 
       BASE_ATTRIBUTES = %w[id instance project_id group_id created_at updated_at
-        encrypted_properties encrypted_properties_iv properties organization_id].freeze
+        encrypted_properties encrypted_properties_iv properties].freeze
 
       SECTION_TYPE_CONFIGURATION = 'configuration'
       SECTION_TYPE_CONNECTION = 'connection'
@@ -228,7 +234,8 @@ module Integrations
         def integration_names
           names = INTEGRATION_NAMES.dup
 
-          unless Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?
+          unless Feature.enabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) && # rubocop:disable Gitlab/FeatureFlagWithoutActor -- existing code moved as is
+              (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)
             names.delete('gitlab_slack_application')
           end
 
@@ -250,7 +257,14 @@ module Integrations
         end
 
         def project_specific_integration_names
-          PROJECT_LEVEL_ONLY_INTEGRATION_NAMES.dup
+          names = PROJECT_LEVEL_ONLY_INTEGRATION_NAMES.dup
+
+          if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) && # rubocop:disable Gitlab/FeatureFlagWithoutActor -- existing code moved as is
+              (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)
+            names << 'gitlab_slack_application'
+          end
+
+          names
         end
 
         def project_and_group_specific_integration_names
@@ -287,10 +301,10 @@ module Integrations
         # Example: "asana" => "Integrations::Asana"
         def integration_name_to_type(name)
           name = name.to_s
-          if all_integration_names.include?(name)
-            "Integrations::#{name.camelize}"
-          else
+          if available_integration_names(include_disabled: true).exclude?(name)
             Gitlab::ErrorTracking.track_and_raise_for_dev_exception(UnknownType.new(name.inspect))
+          else
+            "Integrations::#{name.camelize}"
           end
         end
 
@@ -304,7 +318,6 @@ module Integrations
           new_integration = integration.dup
 
           new_integration.instance = false
-          new_integration.organization_id = nil
           new_integration.project_id = project_id
           new_integration.group_id = group_id
           new_integration.inherit_from_id = integration.id if integration.inheritable?
@@ -313,15 +326,6 @@ module Integrations
 
         def instance_exists_for?(type)
           exists?(instance: true, type: type)
-        end
-
-        # Returns the names of all integrations, including:
-        #
-        # - All project, group and instance-level only integrations
-        # - Integrations that are not available on the instance
-        # - Development-only integrations
-        def all_integration_names
-          available_integration_names(include_disabled: true)
         end
 
         def default_integration(type, scope)
@@ -425,7 +429,7 @@ module Integrations
           @field_storage || :properties
         end
 
-        def build_help_page_url(url_path, help_text, options = {}, link_text: _("Learn More"))
+        def build_help_page_url(url_path, help_text, link_text = _("Learn More"), options = {})
           docs_link = ActionController::Base.helpers.link_to(
             '',
             Rails.application.routes.url_helpers.help_page_url(url_path, **options), # rubocop:disable Gitlab/DocumentationLinks/Link: -- existing code moved as is
@@ -455,8 +459,6 @@ module Integrations
         include Integrations::ResetSecretFields
         include FromUnion
         include EachBatch
-        include Gitlab::EncryptedAttribute
-
         extend SafeFormatHelper
         extend ::Gitlab::Utils::Override
 
@@ -465,15 +467,14 @@ module Integrations
 
         attr_encrypted :properties,
           mode: :per_attribute_iv,
-          key: :db_key_base_32,
+          key: Settings.attr_encrypted_db_key_base_32,
           algorithm: 'aes-256-gcm',
           marshal: true,
           marshaler: ::Gitlab::Json,
           encode: false,
           encode_iv: false
 
-        alias_method :name, :title
-
+        alias_attribute :name, :title
         # Handle assignment of props with symbol keys.
         # To do this correctly, we need to call the method generated by attr_encrypted.
         alias_method :attr_encrypted_props=, :properties=
@@ -510,17 +511,15 @@ module Integrations
 
         belongs_to :project, inverse_of: :integrations
         belongs_to :group, inverse_of: :integrations
-        belongs_to :organization, class_name: 'Organizations::Organization', inverse_of: :integrations, optional: true
 
         validates :project_id, presence: true, unless: -> { instance_level? || group_level? }
         validates :group_id, presence: true, unless: -> { instance_level? || project_level? }
         validates :project_id, :group_id, absence: true, if: -> { instance_level? }
-        validates :organization_id, presence: true, if: -> { instance_level? }
         validates :type, presence: true, exclusion: BASE_CLASSES
         validates :type, uniqueness: { scope: :instance }, if: :instance_level?
         validates :type, uniqueness: { scope: :project_id }, if: :project_level?
         validates :type, uniqueness: { scope: :group_id }, if: :group_level?
-        validate :validate_belongs_to_one_of_project_group_or_organization
+        validate :validate_belongs_to_project_or_group
 
         scope :external_issue_trackers, -> { where(category: 'issue_tracker').active }
         scope :third_party_wikis, -> { where(category: 'third_party_wiki').active }
@@ -542,23 +541,23 @@ module Integrations
           where(instance: true, type: types)
         }
 
-        scope :push_hooks, -> { where(push_events: true).active }
-        scope :tag_push_hooks, -> { where(tag_push_events: true).active }
-        scope :issue_hooks, -> { where(issues_events: true).active }
-        scope :confidential_issue_hooks, -> { where(confidential_issues_events: true).active }
-        scope :merge_request_hooks, -> { where(merge_requests_events: true).active }
-        scope :note_hooks, -> { where(note_events: true).active }
-        scope :confidential_note_hooks, -> { where(confidential_note_events: true).active }
-        scope :job_hooks, -> { where(job_events: true).active }
-        scope :archive_trace_hooks, -> { where(archive_trace_events: true).active }
-        scope :pipeline_hooks, -> { where(pipeline_events: true).active }
-        scope :wiki_page_hooks, -> { where(wiki_page_events: true).active }
-        scope :deployment_hooks, -> { where(deployment_events: true).active }
-        scope :alert_hooks, -> { where(alert_events: true).active }
-        scope :incident_hooks, -> { where(incident_events: true).active }
+        scope :push_hooks, -> { where(push_events: true, active: true) }
+        scope :tag_push_hooks, -> { where(tag_push_events: true, active: true) }
+        scope :issue_hooks, -> { where(issues_events: true, active: true) }
+        scope :confidential_issue_hooks, -> { where(confidential_issues_events: true, active: true) }
+        scope :merge_request_hooks, -> { where(merge_requests_events: true, active: true) }
+        scope :note_hooks, -> { where(note_events: true, active: true) }
+        scope :confidential_note_hooks, -> { where(confidential_note_events: true, active: true) }
+        scope :job_hooks, -> { where(job_events: true, active: true) }
+        scope :archive_trace_hooks, -> { where(archive_trace_events: true, active: true) }
+        scope :pipeline_hooks, -> { where(pipeline_events: true, active: true) }
+        scope :wiki_page_hooks, -> { where(wiki_page_events: true, active: true) }
+        scope :deployment_hooks, -> { where(deployment_events: true, active: true) }
+        scope :alert_hooks, -> { where(alert_events: true, active: true) }
+        scope :incident_hooks, -> { where(incident_events: true, active: true) }
         scope :deployment, -> { where(category: 'deployment') }
-        scope :group_mention_hooks, -> { where(group_mention_events: true).active }
-        scope :group_confidential_mention_hooks, -> { where(group_confidential_mention_events: true).active }
+        scope :group_mention_hooks, -> { where(group_mention_events: true, active: true) }
+        scope :group_confidential_mention_hooks, -> { where(group_confidential_mention_events: true, active: true) }
         scope :exclusions_for_project, ->(project) { where(project: project, active: false) }
 
         private_class_method :boolean_accessor
@@ -675,10 +674,9 @@ module Integrations
 
       def reencrypt_properties
         unless properties.nil? || properties.empty?
-          attr_encrypted_attributes = self.class.attr_encrypted_encrypted_attributes[:properties]
-          key = dynamic_encryption_key_for_operation(attr_encrypted_attributes[:key])
-          iv = generate_iv(attr_encrypted_attributes[:algorithm])
-          ep = self.class.attr_encrypted_encrypt(:properties, properties, { key: key, iv: iv })
+          alg = self.class.attr_encrypted_attributes[:properties][:algorithm]
+          iv = generate_iv(alg)
+          ep = self.class.attr_encrypt(:properties, properties, { iv: iv })
         end
 
         { 'encrypted_properties' => ep, 'encrypted_properties_iv' => iv }
@@ -694,7 +692,7 @@ module Integrations
 
       def api_field_names
         fields # rubocop:disable Style/NumberedParameters -- existing code moved as is
-          .reject { _1[:type] == :password || _1[:name] == 'webhook' || (_1.key?(:if) && _1[:if] != true) }
+          .reject { _1[:type] == :password || _1[:name] == 'webhook' || (_1.key?(:if) && _1[:if] != true) } # rubocop:disable Style/NumberedParameters -- existing code moved as is
           .pluck(:name) # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- existing code moved as is
       end
 
@@ -769,13 +767,10 @@ module Integrations
 
       def async_execute(data)
         return if ::Gitlab::SilentMode.enabled?
-        return unless active?
-
-        data = data.with_indifferent_access
 
         # Temporarily log when we return within this method to gather data for
         # https://gitlab.com/gitlab-org/gitlab/-/issues/382999
-        unless supported_events.include?(data[:object_kind].to_s)
+        unless supported_events.include?(data[:object_kind])
           log_info(
             'async_execute did nothing due to event not being supported',
             event: data[:object_kind]
@@ -813,10 +808,10 @@ module Integrations
 
       private
 
-      def validate_belongs_to_one_of_project_group_or_organization
-        return if [group_id, project_id, organization_id].compact.one?
+      def validate_belongs_to_project_or_group
+        return unless project_level? && group_level?
 
-        errors.add(:base, 'The integration must belong to one organization, group, or project.')
+        errors.add(:project_id, 'The integration cannot belong to both a project and a group')
       end
 
       def validate_recipients?

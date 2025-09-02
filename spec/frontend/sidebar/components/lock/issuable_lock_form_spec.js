@@ -1,24 +1,23 @@
 import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import { createMockDirective } from 'helpers/vue_mock_directive';
+import createStore from '~/notes/stores';
 import IssuableLockForm from '~/sidebar/components/lock/issuable_lock_form.vue';
 import toast from '~/vue_shared/plugins/global_toast';
 import waitForPromises from 'helpers/wait_for_promises';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { ISSUABLE_TYPE_ISSUE } from './constants';
 
 jest.mock('~/vue_shared/plugins/global_toast');
 
-Vue.use(PiniaVuePlugin);
+Vue.use(Vuex);
 
 describe('IssuableLockForm', () => {
-  let pinia;
   let wrapper;
+  let store;
   let issuableType; // Either ISSUABLE_TYPE_ISSUE or ISSUABLE_TYPE_MR
+  let updateLockedAttribute;
 
   const setIssuableType = (pageType) => {
     issuableType = pageType;
@@ -27,16 +26,25 @@ describe('IssuableLockForm', () => {
 
   const initStore = (isLocked) => {
     if (issuableType === ISSUABLE_TYPE_ISSUE) {
-      useNotes().noteableData.targetType = 'issue';
+      store = createStore();
+      store.getters.getNoteableData.targetType = 'issue';
     } else {
-      useNotes().noteableData.targetType = issuableType;
+      updateLockedAttribute = jest.fn().mockResolvedValue();
+      store = new Vuex.Store({
+        getters: {
+          getNoteableData: () => ({ targetType: issuableType }),
+        },
+        actions: {
+          updateLockedAttribute,
+        },
+      });
     }
-    useNotes().noteableData.discussion_locked = isLocked;
+    store.getters.getNoteableData.discussion_locked = isLocked;
   };
 
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMount(IssuableLockForm, {
-      pinia,
+      store,
       provide: {
         fullPath: '',
       },
@@ -49,12 +57,6 @@ describe('IssuableLockForm', () => {
       },
     });
   };
-
-  beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes().updateLockedAttribute.mockResolvedValue();
-  });
 
   describe('merge requests', () => {
     beforeEach(() => {

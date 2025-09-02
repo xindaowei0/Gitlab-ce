@@ -260,7 +260,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
         # which tests that we can serialize the data to the DB correctly.
         service = described_class.new(project_hook, data, :push_hooks, force: true)
 
-        expect { service.execute }.to change { ::WebHookLog.count }.by(1)
+        expect { service.execute }.to change(::WebHookLog, :count).by(1)
       end
     end
 
@@ -425,104 +425,6 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
         stub_full_request(project_hook.url, method: :post)
       end
 
-      context 'when description contains a backslash' do
-        let(:data) do
-          { changes: { description: "\\This has a backslash" } }
-        end
-
-        before do
-          project_hook.custom_webhook_template = '{"description":"{{changes.description}}"}'
-        end
-
-        it 'escapes the backslash properly and delivers the webhook' do
-          service_instance.execute
-
-          expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
-            .with(body: '{"description":"\\\\This has a backslash"}')
-            .once
-        end
-      end
-
-      context 'when description contains a double quote' do
-        let(:data) do
-          { changes: { description: '"This has a double quote' } }
-        end
-
-        before do
-          project_hook.custom_webhook_template = '{"description":"{{changes.description}}"}'
-        end
-
-        it 'escapes the double quote properly and delivers the webhook' do
-          service_instance.execute
-
-          expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
-            .with(body: '{"description":"\"This has a double quote"}')
-            .once
-        end
-      end
-
-      context 'when template renders a non-primitive value (object)' do
-        let(:data) do
-          { complex: { string: 'value', boolean: true, number: 1, nil: nil, object: {}, array: [] } }
-        end
-
-        before do
-          project_hook.custom_webhook_template = '{"complex":{{complex}}}'
-        end
-
-        it 'serializes the object and delivers the webhook' do
-          service_instance.execute
-
-          expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
-            .with(body: '{"complex":{"string":"value","boolean":true,"number":1,"nil":null,"object":{},"array":[]}}')
-            .once
-        end
-      end
-
-      context 'when template renders a non-primitive value (array)' do
-        let(:data) do
-          { complex: ['value', true, 1, nil, {}, []] }
-        end
-
-        before do
-          project_hook.custom_webhook_template = '{"complex":{{complex}}}'
-        end
-
-        it 'serializes the array and delivers the webhook' do
-          service_instance.execute
-
-          expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
-            .with(body: '{"complex":["value",true,1,null,{},[]]}')
-            .once
-        end
-      end
-
-      context 'when serialization feature flag is disabled' do
-        before do
-          stub_feature_flags(custom_webhook_template_serialization: false)
-        end
-
-        context 'when description contains a backslash' do
-          let(:data) do
-            { changes: { description: "\\This has a backslash" } }
-          end
-
-          before do
-            project_hook.custom_webhook_template = '{"description":"{{changes.description}}"}'
-          end
-
-          it 'handles the error', :aggregate_failures do
-            expect(service_instance.execute).to have_attributes(
-              status: :error,
-              message: 'Error while parsing rendered custom webhook template: invalid escaped character ' \
-                       '(after description) at line 1, column 17 [parse.c:315] in ' \
-                       '\'{"description":"\\This has a backslash"}'
-            )
-            expect { service_instance.execute }.not_to raise_error
-          end
-        end
-      end
-
       context 'when template is valid' do
         before do
           project_hook.custom_webhook_template = '{"before":"{{before}}"}'
@@ -579,7 +481,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
           expect(service_instance.execute).to have_attributes(
             status: :error,
             message: 'Error while parsing rendered custom webhook template: quoted string not terminated ' \
-                     '(after test) at line 1, column 16 [parse.c:377] in \'{"test":"oldrev}'
+                     '(after test) at line 1, column 16 [parse.c:379] in \'{"test":"oldrev}'
           )
           expect { service_instance.execute }.not_to raise_error
         end
@@ -702,11 +604,11 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
         end
 
         it 'queues LogExecutionWorker correctly, resulting in a log record (integration-style test)', :sidekiq_inline do
-          expect { service_instance.execute }.to change { ::WebHookLog.count }.by(1)
+          expect { service_instance.execute }.to change(::WebHookLog, :count).by(1)
         end
 
         it 'does not log in the service itself' do
-          expect { service_instance.execute }.not_to change { ::WebHookLog.count }
+          expect { service_instance.execute }.not_to change(::WebHookLog, :count)
         end
       end
 
@@ -725,7 +627,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
                   response_status: 400
                 ).deep_stringify_keys
               ),
-              'error',
+              'failed',
               ''
             )
 
@@ -928,10 +830,6 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
     context 'when rate limiting is configured' do
       let_it_be(:threshold) { 3 }
       let_it_be(:plan_limits) { create(:plan_limits, :default_plan, web_hook_calls: threshold) }
-
-      before do
-        stub_feature_flags(no_webhook_rate_limit: false)
-      end
 
       it 'queues a worker and tracks the call' do
         expect_to_rate_limit(project_hook, threshold: threshold)

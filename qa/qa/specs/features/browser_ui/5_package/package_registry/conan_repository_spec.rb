@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, :skip_fips_env, :external_api_calls, feature_category: :package_registry,
+  RSpec.describe 'Package', :object_storage, :skip_fips_env, :external_api_calls, product_group: :package_registry,
     quarantine: {
       only: {
         job: /object_storage|cng-instance|release-environments-qa|qa_gke.*|qa_eks.*|debug_review_gke125/,
@@ -36,7 +36,7 @@ module QA
         runner.remove_via_api!
       end
 
-      it 'publishes, installs, and deletes a Conan package',
+      it 'publishes, installs, and deletes a Conan package', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348014' do
         conan_yaml = ERB.new(read_fixture('package_managers/conan',
           'conan_upload_install_package.yaml.erb')).result(binding)

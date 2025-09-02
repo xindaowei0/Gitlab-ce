@@ -43,10 +43,10 @@ describe('Pipeline manual actions', () => {
 
     wrapper = shallowMountExtended(PipelinesManualActions, {
       provide: {
+        fullPath: 'root/ci-project',
         manualActionsLimit: limit,
       },
       propsData: {
-        fullPath: 'root/ci-project',
         iid: 100,
       },
       stubs: {
@@ -76,7 +76,7 @@ describe('Pipeline manual actions', () => {
     });
 
     it('display loading state while actions are being fetched', () => {
-      expect(findAllDropdownItems().at(0).text()).toBe('Loading…');
+      expect(findAllDropdownItems().at(0).text()).toBe('Loading...');
       expect(findLoadingIcon().exists()).toBe(true);
       expect(findAllDropdownItems()).toHaveLength(1);
     });

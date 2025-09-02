@@ -1,17 +1,15 @@
 ---
 stage: none
 group: unassigned
-info: 'See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines'
-title: Use ChatOps to enable and disable feature flags
+info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
 ---
 
-{{< alert type="note" >}}
+# Use ChatOps to enable and disable feature flags
 
+NOTE:
 This document explains how to contribute to the development of the GitLab product.
 If you want to use feature flags to show and hide functionality in your own applications,
 view [this feature flags information](../../operations/feature_flags.md) instead.
-
-{{< /alert >}}
 
 To turn on/off features behind feature flags in any of the
 GitLab-provided environments, like staging and production, you need to
@@ -34,7 +32,7 @@ When the changes are deployed to the environments it is time to start
 rolling out the feature to our users. The exact procedure of rolling out a
 change is unspecified, as this can vary from change to change. However, in
 general we recommend rolling out changes incrementally, instead of enabling them
-for everybody right away. We also recommend you to not enable a feature
+for everybody right away. We also recommend you to _not_ enable a feature
 _before_ the code is being deployed.
 This allows you to separate rolling out a feature from a deploy, making it
 easier to measure the impact of both separately.
@@ -42,7 +40,7 @@ easier to measure the impact of both separately.
 The GitLab feature library (using
 [Flipper](https://github.com/jnunemaker/flipper), and covered in the
 [Feature flags process](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/) guide) supports rolling out changes to a percentage of
-time to users. This in turn can be controlled using [GitLab ChatOps](../../ci/chatops/_index.md).
+time to users. This in turn can be controlled using [GitLab ChatOps](../../ci/chatops/index.md).
 
 For an up to date list of feature flag commands see
 [the source code](https://gitlab.com/gitlab-com/chatops/blob/master/lib/chatops/commands/feature.rb).
@@ -68,7 +66,7 @@ Both of these instances are connected to Sentry so make sure you check the proje
 there for any exceptions while testing your feature after enabling the feature flag.
 
 For these pre-production environments, it's strongly encouraged to run the command in
-`#staging`, `#production`, or `#chat-ops-test`, for improved visibility.
+`#staging`, `#production`, or `#chatops-ops-test`, for improved visibility.
 
 #### Enabling the feature flag for a given percentage of actors
 
@@ -101,7 +99,7 @@ This depends on the feature and what sort of impact it might have.
 Guidelines:
 
 - Notify `#support_gitlab-com` beforehand. So in case if the feature has any side effects on user experience, they can mitigate and disable the feature flag to reduce some impact.
-- If the feature meets the requirements for creating a [Change Management](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/#feature-flags-and-the-change-management-process) issue, create a Change Management issue per [criticality guidelines](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/#change-request-workflows).
+- If the feature meets the requirements for creating a [Change Management](https://handbook.gitlab.com/handbook/engineering/infrastructure/change-management/#feature-flags-and-the-change-management-process) issue, create a Change Management issue per [criticality guidelines](https://handbook.gitlab.com/handbook/engineering/infrastructure/change-management/#change-request-workflows).
 - For simple, low-risk, easily reverted features, proceed and [enable the feature in `#production`](#process).
 - For support requests to toggle feature flags for specific groups or projects, follow the process outlined in the [support workflows](https://handbook.gitlab.com/handbook/support/workflows/saas_feature_flags/).
 
@@ -120,15 +118,17 @@ in these cases:
 
 ##### A. Feature flag for an operation that runs a few times per day
 
-If, for example, you're releasing a new feature that runs a few times per day in a cron job, and the feature is controlled by the newly introduced feature flag.
+Let's say you are releasing a new functionality that runs a few times per day, for example, in a daily or
+hourly cron job. And this new functionality is controlled by the newly introduced feature flag.
 For example, [rewriting the database query for a cron job](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128759/diffs).
 In this case, releasing the feature flag for a percentage below 25% might give you slow feedback
-regarding whether to proceed with the rollout or not. Also, if the cron job fails, it [retries](../sidekiq/_index.md#retries).
+regarding whether to proceed with the rollout or not. Also, if the cron job fails, it will [retry](../sidekiq/index.md#retries).
 So the consequences of something going wrong won't be that big. In this case, releasing with a percentage of 25% or 50%
 will be an acceptable choice.
 
-But you have to make sure to log the result of the feature flag check to the log of your worker. For more instructions about best practices for logging, see
-[Logging context metadata (through Rails or Grape requests)](../logging.md#logging-context-metadata-through-rails-or-grape-requests).
+But you have to make sure to log the result of the feature flag check to the log of your worker. See instructions
+[here](../logging.md#logging-context-metadata-through-rails-or-grape-requests)
+about best practices for logging.
 
 ##### B. Feature flag for an operation that runs hundreds or thousands times per day
 
@@ -137,7 +137,7 @@ it might not be run often. In this case, choose a percentage high enough to coll
 to know whether to proceed or not. You can consider starting with `5%` or `10%` in this case, while monitoring
 the logs for any errors, or returned `500`s statuses to the users.
 
-But as you continue with the rollout and increase the percentage, you need to consider looking at the
+But as you continue with the rollout and increasing the percentage, you will need to consider looking at the
 performance impact of the feature. You can consider monitoring
 the [Latency: Apdex and error ratios](https://dashboards.gitlab.net/d/general-triage/general-platform-triage?orgId=1)
 dashboard on Grafana.
@@ -195,7 +195,7 @@ incidents or in-progress change issues, for example:
   2021-06-29 Canary deployment failing QA tests
 ```
 
-Before enabling a feature flag, verify that you are not violating any [Production Change Lock periods](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/#production-change-lock-pcl) and are in compliance with the [Feature flags and the Change Management Process](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/#feature-flags-and-the-change-management-process).
+Before enabling a feature flag, verify that you are not violating any [Production Change Lock periods](https://handbook.gitlab.com/handbook/engineering/infrastructure/change-management/#production-change-lock-pcl) and are in compliance with the [Feature flags and the Change Management Process](https://handbook.gitlab.com/handbook/engineering/infrastructure/change-management/#feature-flags-and-the-change-management-process).
 
 The following `/chatops` commands must be performed in the Slack
 `#production` channel.
@@ -260,7 +260,7 @@ You can use the `--user` option to enable a feature flag for a specific user:
 If you would like to gather feedback internally first,
 feature flags scoped to a user can also be enabled
 for GitLab team members with the `gitlab_team_members`
-[feature group](_index.md#feature-groups):
+[feature group](index.md#feature-groups):
 
 ```shell
 /chatops run feature set --feature-group=gitlab_team_members some_feature true
@@ -342,7 +342,7 @@ Previously, to enable a feature 25% of the time, we would run the following in S
 /chatops run feature set new_navigation_bar 25 --random
 ```
 
-This command enables the `new_navigation_bar` feature for GitLab.com. However, this command does not enable the feature for 25% of the total users.
+This command enables the `new_navigation_bar` feature for GitLab.com. However, this command does *not* enable the feature for 25% of the total users.
 Instead, when the feature is checked with `enabled?`, it returns `true` 25% of the time.
 
 Percentage of time feature flags are now deprecated in favor of [percentage of actors](#percentage-based-actor-selection)
@@ -425,7 +425,7 @@ After turning on the feature flag, you need to [monitor the relevant graphs](htt
 
 In this illustration, you can see that the Apdex score started to decline after the feature flag was enabled at `09:46`. The feature flag was then deactivated at `10:31`, and the service returned to the original value:
 
-![A line graph showing the decline and recovery of the Apdex score](img/feature-flag-metrics_v15_8.png)
+![Feature flag metrics](../img/feature-flag-metrics_v15_8.png)
 
 Certain features necessitate extensive monitoring over multiple days, particularly those that are high-risk and critical to business operations. In contrast, other features may only require a 24-hour monitoring period before continuing with the rollout.
 
@@ -453,7 +453,7 @@ Changes to the issue format can be submitted in the
 #### Instance level
 
 Any feature flag change that affects any GitLab instance is automatically logged in
-[features_json.log](../../administration/logs/_index.md#features_jsonlog).
+[features_json.log](../../administration/logs/index.md#features_jsonlog).
 You can search the change history in [Kibana](https://handbook.gitlab.com/handbook/support/workflows/kibana/).
 You can also access the feature flag change history for GitLab.com [in Kibana](https://log.gprd.gitlab.net/goto/d060337c017723084c6d97e09e591fc6).
 
@@ -502,22 +502,3 @@ The record can be deleted once the MR is deployed to all the environments:
 ```shell
 /chatops run feature delete <feature-flag-name> --dev --pre --staging --staging-ref --production
 ```
-
-## Checking feature flag status
-
-You can use the following ChatOps command to see a feature flag's current state:
-
-```shell
-/chatops run feature get <feature-flag-name>
-```
-
-Since this is a read-only command, you can avoid cluttering the production channels by either:
-
-- Running it in the `#chat-ops-test` Slack channel
-- Sending it as a direct message to the ChatOps bot
-
-The result of this command will display:
-
-- Whether the feature flag exists
-- Its current state (enabled/disabled)
-- Any percentage rollouts or actor-based gates that are configured

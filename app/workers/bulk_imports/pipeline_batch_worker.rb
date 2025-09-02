@@ -8,7 +8,7 @@ module BulkImports
 
     DEFER_ON_HEALTH_DELAY = 5.minutes
 
-    data_consistency :sticky
+    data_consistency :always
     feature_category :importers
     sidekiq_options dead: false, retry: 6
     sidekiq_options max_retries_after_interruption: 20
@@ -40,7 +40,7 @@ module BulkImports
       [schema, tables]
     end
 
-    def self.defer_on_database_health_signal?(**_kwargs)
+    def self.defer_on_database_health_signal?
       Feature.enabled?(:bulk_import_deferred_workers)
     end
 

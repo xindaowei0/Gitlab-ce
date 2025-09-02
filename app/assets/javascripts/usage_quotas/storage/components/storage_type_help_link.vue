@@ -1,13 +1,12 @@
 <script>
-import { GlLink } from '@gitlab/ui';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { GlLink, GlIcon } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 
 export default {
   name: 'StorageTypeHelpLink',
   components: {
     GlLink,
-    HelpIcon,
+    GlIcon,
   },
   props: {
     storageType: {
@@ -31,6 +30,6 @@ export default {
 
 <template>
   <gl-link :href="helpLinks[storageType]" target="_blank" :aria-label="ariaLabel" class="gl-ml-3">
-    <help-icon />
+    <gl-icon name="question-o" :size="16" />
   </gl-link>
 </template>

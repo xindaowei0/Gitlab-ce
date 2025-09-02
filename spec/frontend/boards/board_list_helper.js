@@ -24,16 +24,13 @@ export default function createComponent({
     BoardCard,
   },
   mountOptions = {},
-  issuesCount = undefined,
-  totalIssueWeight = undefined,
+  issuesCount,
 } = {}) {
   Vue.use(VueApollo);
 
-  const queryVariables = totalIssueWeight !== undefined ? { totalIssueWeight } : { issuesCount };
-
   const fakeApollo = createMockApollo(
     [
-      [listQuery, jest.fn().mockResolvedValue(boardListQueryResponse(queryVariables))],
+      [listQuery, jest.fn().mockResolvedValue(boardListQueryResponse({ issuesCount }))],
       ...apolloQueryHandlers,
     ],
     apolloResolvers,
@@ -44,18 +41,8 @@ export default function createComponent({
     ...listProps,
   };
 
-  if (
-    !Object.prototype.hasOwnProperty.call(listProps, 'issuesCount') &&
-    totalIssueWeight === undefined
-  ) {
+  if (!Object.prototype.hasOwnProperty.call(listProps, 'issuesCount')) {
     list.issuesCount = 1;
-  }
-
-  if (
-    !Object.prototype.hasOwnProperty.call(listProps, 'totalIssueWeight') &&
-    issuesCount === undefined
-  ) {
-    list.totalIssueWeight = 0;
   }
 
   const component = shallowMount(BoardList, {
@@ -65,7 +52,6 @@ export default function createComponent({
       canAdminList: true,
       boardId: 'gid://gitlab/Board/1',
       filterParams: {},
-      columnIndex: 1,
       ...componentProps,
     },
     provide: {

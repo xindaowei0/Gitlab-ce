@@ -76,7 +76,7 @@ RSpec.describe PipelineScheduleWorker, :sidekiq_inline, feature_category: :conti
 
     context 'when gitlab-ci.yml is corrupted' do
       before do
-        stub_ci_pipeline_yaml_file(YAML.dump(rspec: { variables: 'rspec' }))
+        stub_ci_pipeline_yaml_file(YAML.dump(rspec: { variables: 'rspec' } ))
       end
 
       it 'creates a new pipeline' do
@@ -85,11 +85,11 @@ RSpec.describe PipelineScheduleWorker, :sidekiq_inline, feature_category: :conti
     end
   end
 
-  context 'when the schedule is not runnable by the schedule owner' do
-    it 'deactivates the schedule' do
+  context 'when the schedule is not runnable by the user' do
+    it 'does not deactivate the schedule' do
       subject
 
-      expect(pipeline_schedule.reload.active).to be_falsey
+      expect(pipeline_schedule.reload.active).to be_truthy
     end
 
     it 'does not create a pipeline' do

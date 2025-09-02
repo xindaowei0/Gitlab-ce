@@ -1,16 +1,14 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Geo PostgreSQL replication
 ---
 
-{{< details >}}
+# Troubleshooting Geo PostgreSQL replication
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 The following sections outline troubleshooting steps for fixing replication error messages (indicated by `Database replication working? ... no` in the
 [`geo:check` output](common.md#health-check-rake-task).
@@ -28,11 +26,8 @@ If the secondary site is not able to reconnect, use the following steps to remov
    sudo gitlab-psql -d gitlabhq_production
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Using `gitlab-rails dbconsole` does not work, because managing replication slots requires superuser permissions.
-
-   {{< /alert >}}
 
 1. View the replication slots and remove them if they are inactive:
 
@@ -42,21 +37,61 @@ If the secondary site is not able to reconnect, use the following steps to remov
 
    Slots where `active` is `f` are inactive.
 
-- If this slot should be active, because you have a **secondary** site configured using that slot:
-  - Look for the [PostgreSQL logs](../../../logs/_index.md#postgresql-logs) for the **secondary** site,
+   - When this slot should be active, because you have a **secondary** site configured using that slot,
+     look for the [PostgreSQL logs](../../../logs/index.md#postgresql-logs) for the **secondary** site,
      to view why the replication is not running.
-  - If the secondary site is no longer able to reconnect:
+   - If you are no longer using the slot (for example, you no longer have Geo enabled), or the secondary site is no longer able to reconnect,
+     you should remove it using the PostgreSQL console session:
 
-    1. Remove the slot using the PostgreSQL console session:
+     ```sql
+     SELECT pg_drop_replication_slot('<name_of_inactive_slot>');
+     ```
 
-       ```sql
-       SELECT pg_drop_replication_slot('<name_of_inactive_slot>');
-       ```
+1. Follow either the steps [to remove that Geo site](../remove_geo_site.md) if it's no longer required,
+   or [re-initiate the replication process](../../setup/database.md#step-3-initiate-the-replication-process), which recreates the replication slot correctly.
 
-    1. [Re-initiate the replication process](../../setup/database.md#step-3-initiate-the-replication-process),
-       which recreates the replication slot correctly.
+### Message: `"Error during verification","error":"File is not checksummable"`
 
-- If you are no longer using the slot (for example, you no longer have Geo enabled), follow the steps [to remove that Geo site](../remove_geo_site.md).
+If you encounter these errors in your primary site `geo.log`, they're also reflected in the UI under **Admin > Geo > Sites**. To remove those errors, you can identify the particular blob that generates the message so that you can inspect it.
+
+1. In a Puma or Sidekiq node in the primary site, [open a Rails console](../../../../administration/operations/rails_console.md#starting-a-rails-console-session).
+1. Run the following snippet to find the affected artifacts containing the `File is not checksummable` message:
+
+NOTE:
+The example provided below uses `JobArtifact` blob type; however, the same solution applies to any blob type that Geo uses.
+
+```ruby
+
+artifacts = Ci::JobArtifact.verification_failed.where("verification_failure like '%File is not checksummable%'");1
+puts "Found #{artifacts.count} artifacts that failed verification with 'File is not checksummable'. The first one:"
+pp artifacts.first
+```
+
+If you determine that the affected files need to be recovered then you can explore these options (non-exhaustive) to recover the missing files:
+
+- Check if the secondary site has the object and manually copy them to the primary.
+- Look through old backups and manually copy the object back into the primary site.
+- Spot check some to try to determine that it's probably fine to destroy the records, for example, if they are all very old artifacts, then maybe they are not critical data.
+
+Often, these kinds of errors happen when a file is checksummed by Geo, and then goes missing from the primary site. After you identify the affected files, you should check the projects that the files belong to from the UI to decide if it's acceptable to delete the file reference. If so, you can destroy the references with the following irreversible snippet:
+
+```ruby
+def destroy_artifacts_not_checksummable
+  artifacts = Ci::JobArtifact.verification_failed.where("verification_failure like '%File is not checksummable%'");1
+  puts "Found #{artifacts.count} artifacts that failed verification with 'File is not checksummable'."
+  puts "Enter 'y' to continue: "
+  prompt = STDIN.gets.chomp
+  if prompt != 'y'
+    puts "Exiting without action..."
+    return
+  end
+
+  puts "Destroying all..."
+  artifacts.destroy_all
+end
+
+destroy_artifacts_not_checksummable
+```
 
 ## Message: `WARNING: oldest xmin is far in the past` and `pg_wal` size growing
 
@@ -64,7 +99,7 @@ If a replication slot is inactive,
 the `pg_wal` logs corresponding to the slot are reserved forever
 (or until the slot is active again). This causes continuous disk usage growth
 and the following messages appear repeatedly in the
-[PostgreSQL logs](../../../logs/_index.md#postgresql-logs):
+[PostgreSQL logs](../../../logs/index.md#postgresql-logs):
 
 ```plaintext
 WARNING: oldest xmin is far in the past
@@ -132,7 +167,7 @@ where some queries never complete due to being canceled on every replication.
 These long-running queries are
 [planned to be removed in the future](https://gitlab.com/gitlab-org/gitlab/-/issues/34269),
 but as a workaround, we recommend enabling
-[`hot_standby_feedback`](https://www.postgresql.org/docs/16/hot-standby.html#HOT-STANDBY-CONFLICT).
+[`hot_standby_feedback`](https://www.postgresql.org/docs/10/hot-standby.html#HOT-STANDBY-CONFLICT).
 This increases the likelihood of bloat on the **primary** site as it prevents
 `VACUUM` from removing recently-dead rows. However, it has been used
 successfully in production on GitLab.com.
@@ -217,26 +252,11 @@ Example error message in Patroni logs (located at `/var/log/gitlab/patroni/curre
 
 The workaround is to increase the memory available to the secondary site's PostgreSQL nodes to match the memory requirements of the primary site's PostgreSQL nodes.
 
-## Message: `could not open certificate file "/root/.postgresql/postgresql.crt"`
-
-If you see this error:
-
-```plaintext
-sql: error: connection to server at "x.x.x.x", port 5432 failed:
-could not open certificate file "/root/.postgresql/postgresql.crt": Permission denied...
-```
-
-This error happens because PostgreSQL clients, such as `psql` or applications using `libpq`,
-look for client SSL certificates in specific default locations like `/root/.postgresql/postgresql.crt`.
-However, this error message can be misleading. It often appears when authentication fails for other
-reasons, such as using an incorrect password for the GitLab replicator user. Before you troubleshoot
-SSL certificate issues, first confirm your authentication credentials are correct.
-
 ## Investigate causes of database replication lag
 
 If the output of `sudo gitlab-rake geo:status` shows that `Database replication lag` remains significantly high over time, the primary node in database replication can be checked to determine the status of lag for
 different parts of the database replication process. These values are known as `write_lag`, `flush_lag`, and `replay_lag`. For more information, see
-[the official PostgreSQL documentation](https://www.postgresql.org/docs/16/monitoring-stats.html#MONITORING-PG-STAT-REPLICATION-VIEW).
+[the official PostgreSQL documentation](https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-REPLICATION-VIEW).
 
 Run the following command from the primary Geo node's database to provide relevant output:
 
@@ -258,16 +278,3 @@ If one or more of these values is significantly high, this could indicate a prob
 - The difference in time between `write_lag` and `flush_lag` indicates that WAL bytes have been sent to the underlying storage system, but it has not reported that they were flushed.
   This data is most likely not fully written to a persistent storage, and likely held in some kind of volatile write cache.
 - The difference between `flush_lag` and `replay_lag` indicates WAL bytes that have been successfully persisted to storage, but could not be replayed by the database system.
-
-## Stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`
-
-If the initial replication is stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`, this means that the primary Geo site
-is not actively used. This mostly happens on a non-production GitLab server or on a brand new GitLab installation.
-
-The workaround is to cause some database writes. For example, you can sign in to the primary site and create some issues and comments.
-
-An alternative workaround is to run the SQL query `CHECKPOINT;` on the database of the primary site:
-
-```shell
-sudo gitlab-psql -xc 'CHECKPOINT;
-```

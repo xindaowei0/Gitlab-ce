@@ -1,25 +1,17 @@
 import { GlIcon } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
+import { useFakeDate } from 'helpers/fake_date';
 import { STATUS_CLOSED } from '~/issues/constants';
 import IssueCardTimeInfo from '~/issues/list/components/issue_card_time_info.vue';
 import IssuableMilestone from '~/vue_shared/issuable/list/components/issuable_milestone.vue';
-import {
-  WIDGET_TYPE_MILESTONE,
-  WIDGET_TYPE_START_AND_DUE_DATE,
-  WIDGET_TYPE_TIME_TRACKING,
-} from '~/work_items/constants';
-import WorkItemAttribute from '~/vue_shared/components/work_item_attribute.vue';
+import { WIDGET_TYPE_MILESTONE, WIDGET_TYPE_START_AND_DUE_DATE } from '~/work_items/constants';
 
 describe('CE IssueCardTimeInfo component', () => {
+  useFakeDate(2020, 11, 11); // 2020 Dec 11
+
   let wrapper;
 
-  const issueObject = ({
-    milestoneStartDate,
-    milestoneDueDate,
-    dueDate,
-    state,
-    timeEstimate,
-  } = {}) => ({
+  const issueObject = ({ milestoneStartDate, milestoneDueDate, dueDate, state } = {}) => ({
     milestone: {
       dueDate: milestoneDueDate,
       startDate: milestoneStartDate,
@@ -27,7 +19,7 @@ describe('CE IssueCardTimeInfo component', () => {
       webPath: '/milestone/webPath',
     },
     dueDate,
-    humanTimeEstimate: timeEstimate,
+    humanTimeEstimate: '1w',
     state,
   });
 
@@ -37,7 +29,6 @@ describe('CE IssueCardTimeInfo component', () => {
     startDate,
     dueDate,
     state,
-    timeEstimate,
   } = {}) => ({
     state,
     widgets: [
@@ -55,26 +46,15 @@ describe('CE IssueCardTimeInfo component', () => {
         dueDate,
         startDate,
       },
-      {
-        type: WIDGET_TYPE_TIME_TRACKING,
-        humanReadableAttributes: {
-          timeEstimate,
-        },
-      },
     ],
   });
 
   const findMilestone = () => wrapper.findComponent(IssuableMilestone);
-  const findWorkItemAttribute = () => wrapper.findComponent(WorkItemAttribute);
-  const findDueDateIcon = () => wrapper.findByTestId('issuable-due-date').findComponent(GlIcon);
+  const findDueDate = () => wrapper.find('[data-testid="issuable-due-date"]');
+  const findDateIcon = () => findDueDate().findComponent(GlIcon);
 
-  const mountComponent = ({ issue = issueObject(), hiddenMetadataKeys = [] } = {}) =>
-    shallowMountExtended(IssueCardTimeInfo, {
-      propsData: { issue, hiddenMetadataKeys },
-      stubs: {
-        WorkItemAttribute,
-      },
-    });
+  const mountComponent = ({ issue = issueObject() } = {}) =>
+    shallowMount(IssueCardTimeInfo, { propsData: { issue } });
 
   describe.each`
     type           | object
@@ -89,45 +69,29 @@ describe('CE IssueCardTimeInfo component', () => {
 
         expect(milestone.exists()).toBe(true);
       });
-
-      it('hides milestone when included in hiddenMetadataKeys', () => {
-        wrapper = mountComponent({
-          issue: object(),
-          hiddenMetadataKeys: ['milestone'],
-        });
-
-        expect(findMilestone().exists()).toBe(false);
-      });
     });
 
     describe('due date', () => {
       describe('when upcoming', () => {
-        it('renders with "No start date" prefix when no start date is present', () => {
+        it('renders', () => {
           wrapper = mountComponent({ issue: object({ dueDate: '2020-12-12' }) });
-          expect(findWorkItemAttribute().props('title')).toBe('No start date – Dec 12, 2020');
-          expect(findWorkItemAttribute().props('tooltipText')).toBe('Dates');
-          expect(findDueDateIcon().props()).toMatchObject({
+          const dueDate = findDueDate();
+
+          expect(dueDate.text()).toBe('Dec 12, 2020');
+          expect(dueDate.attributes('title')).toBe('Due date');
+          expect(findDateIcon().props()).toMatchObject({
             variant: 'current',
             name: 'calendar',
           });
-        });
-
-        it('hides dates when included in hiddenMetadataKeys', () => {
-          wrapper = mountComponent({
-            issue: object({ dueDate: '2020-12-12' }),
-            hiddenMetadataKeys: ['dates'],
-          });
-
-          expect(findWorkItemAttribute().exists()).toBe(false);
         });
       });
 
       describe('when in the past', () => {
         describe('when issue is open', () => {
-          it('renders in red with overdue icon and "No start date" prefix', () => {
-            wrapper = mountComponent({ issue: object({ dueDate: '2020-01-01' }) });
-            expect(findWorkItemAttribute().props('title')).toBe('No start date – Jan 1, 2020');
-            expect(findDueDateIcon().props()).toMatchObject({
+          it('renders in red with overdue icon', () => {
+            wrapper = mountComponent({ issue: object({ dueDate: '2020-10-10' }) });
+
+            expect(findDateIcon().props()).toMatchObject({
               variant: 'danger',
               name: 'calendar-overdue',
             });
@@ -135,13 +99,12 @@ describe('CE IssueCardTimeInfo component', () => {
         });
 
         describe('when issue is closed', () => {
-          it('does not render in red with overdue icon but shows "No start date" prefix', () => {
+          it('does not render in red with overdue icon', () => {
             wrapper = mountComponent({
-              issue: object({ dueDate: '2020-01-01', state: STATUS_CLOSED }),
+              issue: object({ dueDate: '2020-10-10', state: STATUS_CLOSED }),
             });
 
-            expect(findWorkItemAttribute().props('title')).toBe('No start date – Jan 1, 2020');
-            expect(findDueDateIcon().props()).toMatchObject({
+            expect(findDateIcon().props()).toMatchObject({
               variant: 'current',
               name: 'calendar',
             });
@@ -156,8 +119,9 @@ describe('CE IssueCardTimeInfo component', () => {
           wrapper = mountComponent({
             issue: workItemObject({ startDate: '2020-11-30', dueDate: '2020-12-12' }),
           });
+          const dueDate = findDueDate();
 
-          expect(findWorkItemAttribute().props('title')).toBe('Nov 30 – Dec 12, 2020');
+          expect(dueDate.text()).toBe('Nov 30 – Dec 12, 2020');
         });
       });
 
@@ -166,43 +130,20 @@ describe('CE IssueCardTimeInfo component', () => {
           wrapper = mountComponent({
             issue: workItemObject({ startDate: '2020-11-30', dueDate: null }),
           });
+          const dueDate = findDueDate();
 
-          expect(findWorkItemAttribute().props('title')).toBe('Nov 30, 2020 – No due date');
+          expect(dueDate.text()).toBe('Nov 30, 2020 – No due date');
         });
-      });
-    });
-
-    describe('time estimate', () => {
-      it('renders time estimate', () => {
-        wrapper = mountComponent({ issue: object({ timeEstimate: '1w' }) });
-        const timeEstimate = wrapper.findByTestId('time-estimate');
-
-        expect(findWorkItemAttribute().props('title')).toBe('1w');
-        expect(findWorkItemAttribute().props('tooltipText')).toBe('Estimate');
-        expect(timeEstimate.findComponent(GlIcon).props('name')).toBe('timer');
       });
     });
   });
 
-  describe('hiddenMetadataKeys', () => {
-    it('hides multiple metadata fields', () => {
-      wrapper = mountComponent({
-        issue: issueObject({ dueDate: '2020-12-12' }),
-        hiddenMetadataKeys: ['milestone', 'dates'],
-      });
+  it('renders time estimate', () => {
+    wrapper = mountComponent();
+    const timeEstimate = wrapper.find('[data-testid="time-estimate"]');
 
-      expect(findMilestone().exists()).toBe(false);
-      expect(findWorkItemAttribute().exists()).toBe(false);
-    });
-
-    it('handles undefined hiddenMetadataKeys', () => {
-      wrapper = mountComponent({
-        issue: issueObject({ dueDate: '2020-12-12' }),
-        hiddenMetadataKeys: undefined,
-      });
-
-      expect(findMilestone().exists()).toBe(true);
-      expect(findWorkItemAttribute().exists()).toBe(true);
-    });
+    expect(timeEstimate.text()).toBe('1w');
+    expect(timeEstimate.attributes('title')).toBe('Estimate');
+    expect(timeEstimate.findComponent(GlIcon).props('name')).toBe('timer');
   });
 });

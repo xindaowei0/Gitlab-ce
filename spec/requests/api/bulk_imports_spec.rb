@@ -160,8 +160,9 @@ RSpec.describe API::BulkImports, feature_category: :importers do
       end
 
       allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+        allow(client).to receive(:parse)
         allow(client).to receive(:execute).and_return(
-          { 'data' => { 'group' => { 'id' => "gid://gitlab/Group/#{source_entity_identifier}" } } }
+          instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => { 'id' => "gid://gitlab/Group/#{source_entity_identifier}" } } })
         )
       end
 
@@ -173,7 +174,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
     shared_examples 'starting a new migration' do
       it 'starts a new migration' do
-        expect { request }.to change { BulkImports::Entity.count }
+        request
 
         expect(response).to have_gitlab_http_status(:created)
 
@@ -237,34 +238,6 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
             expect(user.bulk_imports.last.entities.pluck(:migrate_memberships)).to contain_exactly(true)
           end
-        end
-      end
-
-      context 'when entities do not specify a namespace', :with_current_organization do
-        let(:params) do
-          {
-            configuration: {
-              url: 'http://gitlab.example',
-              access_token: 'access_token'
-            },
-            entities: [
-              {
-                source_type: 'group_entity',
-                source_full_path: 'full_path',
-                destination_namespace: ''
-              }.merge(destination_param)
-            ]
-          }
-        end
-
-        it 'uses the current organization' do
-          expect { request }.to change { BulkImports::Entity.count }
-
-          expect(BulkImports::Entity.last.organization).to eq(current_organization)
-
-          expect(response).to have_gitlab_http_status(:created)
-
-          expect(json_response['status']).to eq('created')
         end
       end
     end
@@ -348,7 +321,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
         expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response['message']).to eq("Import failed. 'invalid-destination-namespace' is invalid, or you do not have permission.")
+        expect(json_response['message']).to eq("Import failed. Destination 'invalid-destination-namespace' is invalid, or you don't have permission.")
       end
     end
 
@@ -384,7 +357,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['error']).to include("entities[0][destination_slug] can only include " \
                                                   "non-accented letters, digits, '_', '-' and '.'. " \
-                                                  "It must not start with '-', '_', or '.', nor end with '-', '_', '.', '.git', or '.atom'. " \
+                                                  "It must not start with '-', end in '.', '.git', or '.atom'. " \
                                                   "For example, 'destination_namespace' not 'destination/namespace'")
       end
     end
@@ -411,7 +384,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
 
-        expect(json_response['message']).to eq("Import failed. You do not have permission to export 'full_path'.")
+        expect(json_response['message']).to eq("Import failed. You don't have permission to export 'full_path'.")
       end
     end
 
@@ -433,7 +406,10 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
       before do
         allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
-          allow(client).to receive(:execute).and_return({ 'data' => { 'group' => nil } })
+          allow(client).to receive(:parse)
+          allow(client).to receive(:execute).and_return(
+            instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => nil } })
+          )
         end
       end
 
@@ -466,8 +442,8 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
 
-        expect(json_response['message']).to include("Migration by direct transfer is disabled on the source or destination instance. " \
-                                                    "Ask an administrator to enable this feature on both instances and try again.")
+        expect(json_response['message']).to include("Migration by direct transfer disabled on source or destination instance. " \
+                                                    "Ask an administrator to enable it on both instances and try again.")
       end
     end
 

@@ -76,30 +76,21 @@ export const mockGroups = [
     name: 'some-group',
     fullPath: 'some-group',
     webUrl: 'http://localhost/some-group',
-    defaultPermissions: false,
-    jobTokenPolicies: ['READ_JOBS', 'ADMIN_DEPLOYMENTS'],
-    autopopulated: true,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
   {
     id: 2,
     name: 'another-group',
     fullPath: 'another-group',
     webUrl: 'http://localhost/another-group',
-    defaultPermissions: true,
-    jobTokenPolicies: [],
-    autopopulated: true,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
   {
     id: 3,
     name: 'a-sub-group',
     fullPath: 'another-group/a-sub-group',
     webUrl: 'http://localhost/a-sub-group',
-    defaultPermissions: false,
-    jobTokenPolicies: [],
-    autopopulated: false,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
 ];
 
@@ -113,10 +104,7 @@ export const mockProjects = [
     },
     fullPath: 'root/merge-train-stuff',
     webUrl: 'http://localhost/root/merge-train-stuff',
-    defaultPermissions: false,
-    jobTokenPolicies: ['READ_JOBS'],
     isLocked: false,
-    autopopulated: true,
     __typename: 'Project',
   },
   {
@@ -128,10 +116,7 @@ export const mockProjects = [
     },
     fullPath: 'root/ci-project',
     webUrl: 'http://localhost/root/ci-project',
-    defaultPermissions: true,
-    jobTokenPolicies: [],
     isLocked: true,
-    autopopulated: false,
     __typename: 'Project',
   },
 ];
@@ -164,9 +149,47 @@ export const inboundJobTokenScopeDisabledResponse = {
   },
 };
 
-export const getSaveNamespaceHandler = (error) =>
+export const inboundGroupsAndProjectsWithScopeResponse = {
+  data: {
+    project: {
+      __typename: 'Project',
+      id: 1,
+      ciJobTokenScope: {
+        __typename: 'CiJobTokenScopeType',
+        inboundAllowlist: {
+          __typename: 'ProjectConnection',
+          nodes: [
+            {
+              __typename: 'Project',
+              fullPath: 'root/ci-project',
+              id: 'gid://gitlab/Project/23',
+              name: 'ci-project',
+              avatarUrl: '',
+              webUrl: 'http://localhost/root/ci-project',
+            },
+          ],
+        },
+        groupsAllowlist: {
+          __typename: 'GroupConnection',
+          nodes: [
+            {
+              __typename: 'Group',
+              fullPath: 'root/ci-group',
+              id: 'gid://gitlab/Group/45',
+              name: 'ci-group',
+              avatarUrl: '',
+              webUrl: 'http://localhost/root/ci-group',
+            },
+          ],
+        },
+      },
+    },
+  },
+};
+
+export const getAddNamespaceHandler = (error) =>
   jest.fn().mockResolvedValue({
-    data: { saveNamespace: { errors: error ? [error] : [] } },
+    data: { ciJobTokenScopeAddGroupOrProject: { errors: error ? [error] : [] } },
   });
 
 export const inboundRemoveNamespaceSuccess = {
@@ -216,83 +239,6 @@ export const mockPermissionsMutationResponse = ({
   },
 });
 
-export const mockAuthLogsCountResponse = (count) => ({
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/26',
-      __typename: 'Project',
-      ciJobTokenAuthLogs: {
-        __typename: 'CiJobTokenAuthLogConnection',
-        count,
-      },
-    },
-  },
-});
-
-export const mockCiJobTokenScopeAllowlistResponse = (hasAutopopulatedEntries = true) => ({
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/26',
-      name: 'my-repo',
-      fullPath: 'root/my-repo',
-      avatarUrl: '',
-      webUrl: 'http://localhost/root/my-repo',
-      ciJobTokenScopeAllowlist: {
-        groupsAllowlist: {
-          nodes: [
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: hasAutopopulatedEntries,
-              target: {
-                id: 'gid://gitlab/Group/4',
-                name: 'zed',
-                fullPath: 'zed',
-                avatarUrl: '',
-                webUrl: 'http://localhost/zed',
-                __typename: 'CiJobTokenAccessibleGroup',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-          ],
-        },
-        projectsAllowlist: {
-          nodes: [
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: hasAutopopulatedEntries,
-              target: {
-                id: 'gid://gitlab/Project/23',
-                name: 'your-repo',
-                fullPath: 'root/your-repo',
-                avatarUrl: '',
-                webUrl: 'http://localhost/root/your-repo',
-                __typename: 'CiJobTokenAccessibleProject',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: hasAutopopulatedEntries,
-              target: {
-                id: 'gid://gitlab/Project/14',
-                name: 'abc123',
-                fullPath: 'abc/123',
-                avatarUrl: '',
-                webUrl: 'http://localhost/abc/123',
-                __typename: 'CiJobTokenAccessibleProject',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-          ],
-        },
-      },
-    },
-  },
-});
-
 export const mockAuthLogsResponse = (hasNextPage = false) => ({
   data: {
     project: {
@@ -306,7 +252,7 @@ export const mockAuthLogsResponse = (hasNextPage = false) => ({
             __typename: 'CiJobTokenAuthLog',
             lastAuthorizedAt: '2024-10-25',
             originProject: {
-              __typename: 'CiJobTokenAccessibleProject',
+              __typename: 'Project',
               fullPath: 'root/project-that-triggers-external-pipeline',
               path: 'project-that-triggers-external-pipeline',
               avatarUrl: null,
@@ -324,176 +270,3 @@ export const mockAuthLogsResponse = (hasNextPage = false) => ({
     },
   },
 });
-
-export const mockAutopopulateAllowlistResponse = ({ errorMessage } = {}) => ({
-  data: {
-    ciJobTokenScopeAutopopulateAllowlist: {
-      status: 'complete',
-      errors: errorMessage ? [{ message: errorMessage }] : [],
-      __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
-    },
-  },
-});
-
-export const mockRemoveAutopopulatedEntriesResponse = ({ errorMessage } = {}) => ({
-  data: {
-    ciJobTokenScopeClearAllowlistAutopopulations: {
-      status: 'complete',
-      errors: errorMessage ? [{ message: errorMessage }] : [],
-      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
-    },
-  },
-});
-
-export const POLICIES_BY_RESOURCE = [
-  {
-    resource: { value: 'DEPLOYMENTS', text: 'Deployments' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_DEPLOYMENTS',
-        text: 'Read',
-        resource: { value: 'DEPLOYMENTS', text: 'Deployments' },
-      },
-      {
-        value: 'ADMIN_DEPLOYMENTS',
-        text: 'Read and write',
-        resource: { value: 'DEPLOYMENTS', text: 'Deployments' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'ENVIRONMENTS', text: 'Environments' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_ENVIRONMENTS',
-        text: 'Read',
-        resource: { value: 'ENVIRONMENTS', text: 'Environments' },
-      },
-      {
-        value: 'ADMIN_ENVIRONMENTS',
-        text: 'Read and write',
-        resource: { value: 'ENVIRONMENTS', text: 'Environments' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'JOBS', text: 'Jobs' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_JOBS',
-        text: 'Read',
-        resource: { value: 'JOBS', text: 'Jobs' },
-      },
-      {
-        value: 'ADMIN_JOBS',
-        text: 'Read and write',
-        resource: { value: 'JOBS', text: 'Jobs' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'MERGE_REQUESTS', text: 'Merge requests' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_MERGE_REQUESTS',
-        text: 'Read',
-        resource: { value: 'MERGE_REQUESTS', text: 'Merge requests' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'PACKAGES', text: 'Packages' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_PACKAGES',
-        text: 'Read',
-        resource: { value: 'PACKAGES', text: 'Packages' },
-      },
-      {
-        value: 'ADMIN_PACKAGES',
-        text: 'Read and write',
-        resource: { value: 'PACKAGES', text: 'Packages' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'PIPELINES', text: 'Pipelines' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_PIPELINES',
-        text: 'Read',
-        resource: { value: 'PIPELINES', text: 'Pipelines' },
-      },
-      {
-        value: 'ADMIN_PIPELINES',
-        text: 'Read and write',
-        resource: { value: 'PIPELINES', text: 'Pipelines' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'RELEASES', text: 'Releases' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_RELEASES',
-        text: 'Read',
-        resource: { value: 'RELEASES', text: 'Releases' },
-      },
-      {
-        value: 'ADMIN_RELEASES',
-        text: 'Read and write',
-        resource: { value: 'RELEASES', text: 'Releases' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'REPOSITORIES', text: 'Repositories' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_REPOSITORIES',
-        text: 'Read',
-        resource: { value: 'REPOSITORIES', text: 'Repositories' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'SECURE_FILES', text: 'Secure files' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_SECURE_FILES',
-        text: 'Read',
-        resource: { value: 'SECURE_FILES', text: 'Secure files' },
-      },
-      {
-        value: 'ADMIN_SECURE_FILES',
-        text: 'Read and write',
-        resource: { value: 'SECURE_FILES', text: 'Secure files' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'TERRAFORM_STATE', text: 'Terraform state' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_TERRAFORM_STATE',
-        text: 'Read',
-        resource: { value: 'TERRAFORM_STATE', text: 'Terraform state' },
-      },
-      {
-        value: 'ADMIN_TERRAFORM_STATE',
-        text: 'Read and write',
-        resource: { value: 'TERRAFORM_STATE', text: 'Terraform state' },
-      },
-    ],
-  },
-];

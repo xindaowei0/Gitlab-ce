@@ -3,7 +3,6 @@ import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import Vue from 'vue';
 import Sortable from 'sortablejs';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { toggleCheckbox } from '~/behaviors/markdown/utils';
 import TaskListItemActions from '~/issues/show/components/task_list_item_actions.vue';
 import eventHub from '~/issues/show/event_hub';
 import { InternalEvents } from '~/tracking';
@@ -18,10 +17,9 @@ import { handleLocationHash } from '~/lib/utils/common_utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import {
-  CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_TASK,
+  WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 
 const trackingMixin = InternalEvents.mixin();
@@ -31,7 +29,6 @@ const CURSOR_GRAB = 'gl-cursor-grab';
 const isCheckbox = (target) => target?.classList.contains('task-list-item-checkbox');
 
 export default {
-  CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
   directives: {
     SafeHtml,
     GlTooltip: GlTooltipDirective,
@@ -42,13 +39,10 @@ export default {
   },
   mixins: [trackingMixin],
   props: {
-    enableTruncation: {
+    disableTruncation: {
       type: Boolean,
-      required: true,
-    },
-    fullPath: {
-      type: String,
-      required: true,
+      required: false,
+      default: false,
     },
     isGroup: {
       type: Boolean,
@@ -96,9 +90,9 @@ export default {
   },
   computed: {
     childItemType() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
-        ? WORK_ITEM_TYPE_NAME_ISSUE
-        : WORK_ITEM_TYPE_NAME_TASK;
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
+        ? WORK_ITEM_TYPE_ENUM_ISSUE
+        : WORK_ITEM_TYPE_ENUM_TASK;
     },
     descriptionText() {
       return this.workItemDescription?.description;
@@ -113,7 +107,7 @@ export default {
       return this.descriptionHtml?.trim() === '';
     },
     isTruncated() {
-      return this.truncated && this.enableTruncation;
+      return this.truncated && !this.disableTruncation;
     },
   },
   watch: {
@@ -130,18 +124,13 @@ export default {
       },
     },
   },
-  async mounted() {
+  mounted() {
     eventHub.$on('convert-task-list-item', this.convertTaskListItem);
     eventHub.$on('delete-task-list-item', this.deleteTaskListItem);
-    window.addEventListener('hashchange', (e) => this.truncateOrScrollToAnchor(e));
-
-    await this.$nextTick();
-    this.truncateOrScrollToAnchor();
   },
   beforeDestroy() {
     eventHub.$off('convert-task-list-item', this.convertTaskListItem);
     eventHub.$off('delete-task-list-item', this.deleteTaskListItem);
-    window.removeEventListener('hashchange', this.truncateOrScrollToAnchor);
     this.removeAllPointerEventListeners();
   },
   methods: {
@@ -157,6 +146,8 @@ export default {
         this.renderSortableLists();
         this.renderTaskListItemActions();
       }
+
+      this.truncateOrScrollToAnchor();
     },
     /**
      * Work Item description is truncated when they exceed 40% of the viewport height (see truncateLongDescription below)
@@ -167,18 +158,13 @@ export default {
      * If yes, it will prevent description from truncating and will scroll the page to the anchor.
      * If no, it will truncate the description as per default behaviour.
      */
-    truncateOrScrollToAnchor({ type } = {}) {
+    truncateOrScrollToAnchor() {
       const hash = getLocationHash();
       const hashSelector = `href="#${hash}"`;
       const isLocationHashAnchoredInDescription =
         hash && this.descriptionHtml?.includes(hashSelector);
 
       if (isLocationHashAnchoredInDescription) {
-        // Link was referred from current page itself,
-        // so we expand the description and then scroll to it.
-        if (type === 'hashchange') {
-          this.showAll();
-        }
         handleLocationHash();
       } else {
         this.truncateLongDescription();
@@ -221,9 +207,7 @@ export default {
       return container.firstChild;
     },
     initCheckboxes() {
-      this.checkboxes = this.$el.querySelectorAll(
-        '.task-list-item-checkbox:not([data-inapplicable])',
-      );
+      this.checkboxes = this.$el.querySelectorAll('.task-list-item-checkbox');
 
       // enable boxes, disabled by default in markdown
       this.disableCheckboxes(false);
@@ -329,11 +313,22 @@ export default {
 
         if (!sourcepos) return;
 
-        const newDescriptionText = toggleCheckbox({
-          rawMarkdown: this.descriptionText,
-          sourcepos,
-          checkboxChecked: target.checked,
-        });
+        const [startRange] = sourcepos.split('-');
+        let [startRow] = startRange.split(':');
+        startRow = Number(startRow) - 1;
+
+        const descriptionTextRows = this.descriptionText.split('\n');
+        const newDescriptionText = descriptionTextRows
+          .map((row, index) => {
+            if (startRow === index) {
+              if (target.checked) {
+                return row.replace(/\[ \]/, '[x]');
+              }
+              return row.replace(/\[[x~]\]/i, '[ ]');
+            }
+            return row;
+          })
+          .join('\n');
 
         this.$emit('descriptionUpdated', newDescriptionText);
       }
@@ -346,7 +341,7 @@ export default {
     showAll() {
       this.truncated = false;
       this.trackEvent('expand_description_on_workitem', {
-        label: this.workItemType,
+        label: this.workItemTypeName,
       });
     },
     stripHeadingAnchors(htmlString) {
@@ -359,12 +354,11 @@ export default {
 
 <template>
   <div class="gl-my-5">
-    <div v-if="isDescriptionEmpty" class="gl-text-subtle">{{ __('No description') }}</div>
+    <div v-if="isDescriptionEmpty" class="gl-text-secondary">{{ __('No description') }}</div>
     <div
       v-else
       ref="description"
-      class="js-work-item-description work-item-description description md gl-relative gl-clearfix"
-      :class="{ '-gl-ml-6 gl-overflow-y-hidden gl-pl-6': isTruncated }"
+      class="work-item-description description md gl-relative gl-clearfix"
     >
       <div
         ref="gfm-content"
@@ -373,7 +367,11 @@ export default {
         :class="{ truncated: isTruncated, 'has-task-list-item-actions': hasTaskListItemActions }"
         @change="toggleCheckboxes"
       ></div>
-      <div v-if="isTruncated" class="description-more -gl-ml-6 gl-block gl-w-full gl-pl-6">
+      <div
+        v-if="isTruncated"
+        class="description-more gl-block gl-w-full"
+        data-test-id="description-read-more"
+      >
         <div class="show-all-btn gl-flex gl-w-full gl-items-center gl-justify-center">
           <gl-button
             ref="show-all-btn"
@@ -388,16 +386,14 @@ export default {
       </div>
     </div>
     <create-work-item-modal
-      :creation-context="$options.CREATION_CONTEXT_DESCRIPTION_CHECKLIST"
       :description="childDescription"
-      :full-path="fullPath"
       hide-button
       :is-group="isGroup"
       :parent-id="workItemId"
       :show-project-selector="isGroup"
       :title="childTitle"
       :visible="visible"
-      :preselected-work-item-type="childItemType"
+      :work-item-type-name="childItemType"
       @hideModal="visible = false"
       @workItemCreated="handleWorkItemCreated"
     />

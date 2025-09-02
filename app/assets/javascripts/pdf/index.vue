@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { joinPaths } from '~/lib/utils/url_utility';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import Page from './page/index.vue';
 
 let pdfjs;
@@ -9,6 +9,7 @@ let GlobalWorkerOptions;
 
 export default {
   components: { Page },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     pdf: {
       type: [String, Uint8Array],
@@ -37,22 +38,25 @@ export default {
   },
   methods: {
     async loadPDFJS() {
-      // eslint-disable-next-line import/extensions
-      pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      pdfjs = this.glFeatures.upgradePdfjs
+        ? // eslint-disable-next-line import/extensions
+          await import('pdfjs-dist-v4/legacy/build/pdf.mjs')
+        : await import('pdfjs-dist-v3/legacy/build/pdf');
       ({ getDocument, GlobalWorkerOptions } = pdfjs);
-      GlobalWorkerOptions.workerSrc = joinPaths(
-        gon.relative_url_root,
-        process.env.PDF_JS_WORKER_PUBLIC_PATH,
-      );
+      GlobalWorkerOptions.workerSrc = this.glFeatures.upgradePdfjs
+        ? process.env.PDF_JS_WORKER_V4_PUBLIC_PATH
+        : process.env.PDF_JS_WORKER_V3_PUBLIC_PATH;
     },
     async load() {
       await this.loadPDFJS();
       this.pages = [];
       return getDocument({
         url: this.document,
-        cMapUrl: joinPaths(gon.relative_url_root, process.env.PDF_JS_CMAPS_PUBLIC_PATH),
+        cMapUrl: this.glFeatures.upgradePdfjs
+          ? process.env.PDF_JS_CMAPS_V4_PUBLIC_PATH
+          : process.env.PDF_JS_CMAPS_V3_PUBLIC_PATH,
         cMapPacked: true,
-        isEvalSupported: true,
+        isEvalSupported: this.glFeatures.upgradePdfjs,
       })
         .promise.then(this.renderPages)
         .then((pages) => {

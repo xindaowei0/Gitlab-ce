@@ -12,10 +12,6 @@ module Mutations
 
       authorize :read_work_item
 
-      def self.authorization_scopes
-        super + [:ai_workflows]
-      end
-
       argument :award_emoji_widget,
         ::Types::WorkItems::Widgets::AwardEmojiUpdateInputType,
         required: false,
@@ -53,7 +49,7 @@ module Mutations
         required: false,
         description: 'Input for start and due date widget.'
       argument :state_event,
-        ::Types::WorkItems::StateEventEnum,
+        Types::WorkItems::StateEventEnum,
         description: 'Close or reopen a work item.',
         required: false
       argument :time_tracking_widget,
@@ -65,14 +61,9 @@ module Mutations
         required: false,
         description: copy_field_description(Types::WorkItemType, :title)
 
-      field :work_item, ::Types::WorkItemType,
-        null: true, scopes: [:api, :ai_workflows],
+      field :work_item, Types::WorkItemType,
+        null: true,
         description: 'Updated work item.'
-
-      field :errors, [GraphQL::Types::String],
-        null: false,
-        scopes: [:api, :ai_workflows],
-        description: 'Errors encountered during the mutation.'
 
       def resolve(id:, **attributes)
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/408575')

@@ -1,4 +1,4 @@
-import { GlCollapse, GlAnimatedChevronRightDownIcon } from '@gitlab/ui';
+import { GlCollapse } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import MenuSection from '~/super_sidebar/components/menu_section.vue';
 import NavItem from '~/super_sidebar/components/nav_item.vue';
@@ -9,21 +9,12 @@ describe('MenuSection component', () => {
   let wrapper;
 
   const findButton = () => wrapper.find('button');
-  const findCollapse = () => wrapper.findComponent(GlCollapse);
+  const findCollapse = () => wrapper.getComponent(GlCollapse);
   const findFlyout = () => wrapper.findComponent(FlyoutMenu);
   const findNavItems = () => wrapper.findAllComponents(NavItem);
-  const findChevron = () => wrapper.findComponent(GlAnimatedChevronRightDownIcon);
-  const findChevronRightDownIsOn = () =>
-    // In Vue3 this is kebabbed, in Vue2 it is not :(
-    findChevron().attributes('is-on') || findChevron().attributes('ison');
-
-  const createWrapper = (item, otherProps, provide = {}) => {
+  const createWrapper = (item, otherProps) => {
     wrapper = shallowMountExtended(MenuSection, {
       propsData: { item: { items: [], ...item }, ...otherProps },
-      provide: {
-        isIconOnly: false,
-        ...provide,
-      },
       stubs: {
         GlCollapse: stubComponent(GlCollapse, {
           props: ['visible'],
@@ -45,7 +36,7 @@ describe('MenuSection component', () => {
         { title: 'Item2', href: '/item2' },
       ],
     });
-    expect(findNavItems()).toHaveLength(2);
+    expect(findNavItems().length).toBe(2);
   });
 
   it('associates button with list with aria-controls', () => {
@@ -59,7 +50,6 @@ describe('MenuSection component', () => {
       it('is expanded', () => {
         createWrapper({ title: 'Asdf', is_active: true });
         expect(findCollapse().props('visible')).toBe(true);
-        expect(findChevronRightDownIsOn()).toBe('true');
       });
     });
 
@@ -68,24 +58,14 @@ describe('MenuSection component', () => {
         createWrapper({ title: 'Asdf' }, { expanded: true });
         expect(findButton().attributes('aria-expanded')).toBe('true');
         expect(findCollapse().props('visible')).toBe(true);
-        expect(findChevronRightDownIsOn()).toBe('true');
       });
     });
 
     describe('when not active nor set to expanded', () => {
       it('is not expanded', () => {
-        createWrapper({ title: 'Asdf' }, { expanded: false });
+        createWrapper({ title: 'Asdf' });
         expect(findButton().attributes('aria-expanded')).toBe('false');
         expect(findCollapse().props('visible')).toBe(false);
-        expect(findChevronRightDownIsOn()).toBeUndefined();
-      });
-    });
-
-    describe('when in icon-only mode', () => {
-      it('is not expanded nor expandable', () => {
-        createWrapper({ title: 'Asdf' }, { expanded: true }, { isIconOnly: true });
-        expect(findChevron().exists()).toBe(false);
-        expect(findCollapse().exists()).toBe(false);
       });
     });
   });
@@ -145,30 +125,6 @@ describe('MenuSection component', () => {
         });
       });
 
-      describe('on mouse click (or mobile touch) while in icon-only mode', () => {
-        beforeEach(() => {
-          createWrapper(
-            { title: 'Asdf', items: [{ title: 'Item1', href: '/item1' }] },
-            { 'has-flyout': true, expanded: false },
-            { isIconOnly: true },
-          );
-        });
-
-        it('opens the flyout menu', async () => {
-          expect(findFlyout().exists()).toBe(false);
-          await findButton().trigger('click');
-          expect(findFlyout().exists()).toBe(true);
-        });
-
-        it('closes the flyout menu on outside click', async () => {
-          await findButton().trigger('click');
-          expect(findFlyout().exists()).toBe(true);
-
-          await document.body.click();
-          expect(findFlyout().exists()).toBe(false);
-        });
-      });
-
       describe('when section gets closed', () => {
         beforeEach(async () => {
           createWrapper(
@@ -189,6 +145,22 @@ describe('MenuSection component', () => {
           expect(findCollapse().props('visible')).toBe(false);
           expect(findFlyout().isVisible()).toBe(true);
         });
+      });
+    });
+  });
+
+  describe('`separated` prop', () => {
+    describe('by default (false)', () => {
+      it('does not render a separator', () => {
+        createWrapper({ title: 'Asdf' });
+        expect(wrapper.find('hr').exists()).toBe(false);
+      });
+    });
+
+    describe('when set to true', () => {
+      it('does render a separator', () => {
+        createWrapper({ title: 'Asdf' }, { separated: true });
+        expect(wrapper.find('hr').exists()).toBe(true);
       });
     });
   });

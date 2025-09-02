@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Jenkins < Integration
-    include Base::Ci
+  class Jenkins < BaseCi
     include HasWebHook
 
     prepend EnableSslVerification

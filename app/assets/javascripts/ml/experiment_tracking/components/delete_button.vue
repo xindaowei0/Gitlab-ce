@@ -39,6 +39,7 @@ export default {
   },
   data() {
     return {
+      isDeleteModalVisible: false,
       modal: {
         id: 'ml-experiments-delete-modal',
         deleteConfirmation: this.deleteConfirmationText,
@@ -75,7 +76,11 @@ export default {
         :aria-label="actionPrimaryText"
         variant="danger"
       >
-        <template #list-item>{{ actionPrimaryText }}</template>
+        <template #list-item>
+          <span class="gl-text-red-500">
+            {{ actionPrimaryText }}
+          </span>
+        </template>
       </gl-disclosure-dropdown-item>
     </gl-disclosure-dropdown>
 

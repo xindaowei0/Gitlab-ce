@@ -13,37 +13,37 @@ module RuboCop
         #
         # @example
         #
-        #   Context:
+        # Context:
         #
-        #     Factory.define do
-        #       factory :project, class: 'Project'
-        #         # EXAMPLE below
-        #       end
+        #   Factory.define do
+        #     factory :project, class: 'Project'
+        #       # EXAMPLE below
         #     end
-        #
-        #   # bad
-        #   creator { create(:user) }
-        #   creator { create(:user, :admin) }
-        #   creator { build(:user) }
-        #   creator { FactoryBot.build(:user) }
-        #   creator { ::FactoryBot.build(:user) }
-        #   add_attribute(:creator) { build(:user) }
-        #
-        #   # good
-        #   creator { association(:user) }
-        #   creator { association(:user, :admin) }
-        #   add_attribute(:creator) { association(:user) }
-        #
-        #   # Accepted
-        #   after(:build) do |instance|
-        #     instance.creator = create(:user)
         #   end
         #
-        #   initialize_with do
-        #     create(:project)
-        #   end
+        # # bad
+        # creator { create(:user) }
+        # creator { create(:user, :admin) }
+        # creator { build(:user) }
+        # creator { FactoryBot.build(:user) }
+        # creator { ::FactoryBot.build(:user) }
+        # add_attribute(:creator) { build(:user) }
         #
-        #   creator_id { create(:user).id }
+        # # good
+        # creator { association(:user) }
+        # creator { association(:user, :admin) }
+        # add_attribute(:creator) { association(:user) }
+        #
+        # # Accepted
+        # after(:build) do |instance|
+        #   instance.creator = create(:user)
+        # end
+        #
+        # initialize_with do
+        #   create(:project)
+        # end
+        #
+        # creator_id { create(:user).id }
         #
         class InlineAssociation < RuboCop::Cop::Base
           extend RuboCop::Cop::AutoCorrector
@@ -53,7 +53,6 @@ module RuboCop
 
           REPLACEMENT = 'association'
 
-          # @!method create_or_build(node)
           def_node_matcher :create_or_build, <<~PATTERN
             (
               send
@@ -64,7 +63,6 @@ module RuboCop
             )
           PATTERN
 
-          # @!method association_definition(node)
           def_node_matcher :association_definition, <<~PATTERN
             (block
               {
@@ -75,7 +73,6 @@ module RuboCop
             )
           PATTERN
 
-          # @!method chained_call?(node)
           def_node_matcher :chained_call?, <<~PATTERN
             (send _ _)
           PATTERN
@@ -93,7 +90,7 @@ module RuboCop
               receiver = "#{receiver.source}." if receiver
               expression = "#{receiver}#{type}"
               replacement = node.source.sub(expression, REPLACEMENT)
-              corrector.replace(node, replacement)
+              corrector.replace(node.source_range, replacement)
             end
           end
 

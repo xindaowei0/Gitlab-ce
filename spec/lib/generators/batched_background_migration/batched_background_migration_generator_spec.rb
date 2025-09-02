@@ -2,10 +2,15 @@
 
 require 'spec_helper'
 require 'rails/generators/testing/assertions'
-require 'rails/generators/testing/behavior'
+
+if ::Gitlab.next_rails?
+  require 'rails/generators/testing/behavior'
+else
+  require 'rails/generators/testing/behaviour'
+end
 
 RSpec.describe BatchedBackgroundMigration::BatchedBackgroundMigrationGenerator, feature_category: :database do
-  include Rails::Generators::Testing::Behavior
+  include Rails::Generators::Testing::Behaviour
   include Rails::Generators::Testing::Assertions
   include FileUtils
 

@@ -35,7 +35,7 @@ class WebHookService
   RESPONSE_BODY_SIZE_LIMIT = 8.kilobytes
   # The headers are for debugging purpose. They are displayed on the UI only.
   RESPONSE_HEADERS_COUNT_LIMIT = 50
-  RESPONSE_HEADERS_SIZE_LIMIT = 1.kilobyte
+  RESPONSE_HEADERS_SIZE_LIMIT = 1.kilobytes
 
   CUSTOM_TEMPLATE_INTERPOLATION_REGEX = /{{(.+?)}}/
 
@@ -149,7 +149,6 @@ class WebHookService
       headers: build_custom_headers.merge(build_headers),
       verify: hook.enable_ssl_verification,
       basic_auth: basic_auth,
-      max_bytes: Gitlab::CurrentSettings.max_http_response_size_limit.megabytes,
       **request_options)
   end
 
@@ -203,8 +202,10 @@ class WebHookService
   def response_category(response)
     if response.success? || response.redirection?
       :ok
-    else
+    elsif response.internal_server_error?
       :error
+    else
+      :failed
     end
   end
 
@@ -311,15 +312,7 @@ class WebHookService
   strong_memoize_attr :request_payload
 
   def render_custom_template(template, params)
-    if Feature.enabled?(:custom_webhook_template_serialization, hook.parent, type: :beta)
-      template.gsub(CUSTOM_TEMPLATE_INTERPOLATION_REGEX) do
-        value = params.dig(*Regexp.last_match(1).split('.'))
-        value_json = value.to_json
-        value.is_a?(String) ? value_json[1..-2] : value_json
-      end
-    else
-      template.gsub(CUSTOM_TEMPLATE_INTERPOLATION_REGEX) { params.dig(*Regexp.last_match(1).split('.')) }
-    end
+    template.gsub(CUSTOM_TEMPLATE_INTERPOLATION_REGEX) { params.dig(*Regexp.last_match(1).split('.')) }
   end
 
   def raise_custom_webhook_template_error!(message)

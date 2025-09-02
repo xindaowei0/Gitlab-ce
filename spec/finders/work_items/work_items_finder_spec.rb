@@ -7,217 +7,145 @@ RSpec.describe WorkItems::WorkItemsFinder, feature_category: :team_planning do
 
   it_behaves_like 'issues or work items finder', :work_item, '{Issues|WorkItems}Finder#execute context'
 
-  context 'with group parameter' do
+  context 'when group parameter is present' do
     include_context '{Issues|WorkItems}Finder#execute context', :work_item
 
-    it_behaves_like 'work items finder group parameter', expect_group_items: false
-  end
-
-  context 'with start and end date filtering' do
-    include_context '{Issues|WorkItems}Finder#execute context', :work_item
-
-    let_it_be(:work_item1) { create(:work_item, :issue, project: project1) }
-    let_it_be(:work_item2) { create(:work_item, :issue, project: project1) }
-
-    let(:scope) { 'all' }
-    let(:params) { { start_date: '2020-08-12', end_date: '2020-08-14', project_id: project1.id } }
-
-    before do
-      group.add_developer(user)
+    let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group, author: user) }
+    let_it_be(:group_confidential_work_item) do
+      create(:work_item, :confidential, :group_level, namespace: group, author: user2)
     end
 
-    it 'does not return work items without a dates source' do
-      expect(items).to be_empty
+    let_it_be(:subgroup_work_item) { create(:work_item, :group_level, namespace: subgroup, author: user) }
+    let_it_be(:subgroup_confidential_work_item) do
+      create(:work_item, :confidential, :group_level, namespace: subgroup, author: user2)
     end
 
-    context 'when work item start and due dates are both present' do
-      let_it_be(:date_source1) do
-        create(:work_items_dates_source, work_item: work_item1, start_date: '2020-08-13', due_date: '2020-08-15')
-      end
-
-      let_it_be(:date_source2) do
-        create(:work_items_dates_source, work_item: work_item2, start_date: '2020-08-16', due_date: '2020-08-20')
-      end
-
-      it 'returns only work items within timeframe' do
-        expect(items).to contain_exactly(work_item1)
-      end
+    let_it_be(:subgroup2) { create(:group, :private, parent: group) }
+    let_it_be(:subgroup2_work_item) { create(:work_item, :group_level, namespace: subgroup2, author: user) }
+    let_it_be(:subgroup2_confidential_work_item) do
+      create(:work_item, :confidential, :group_level, namespace: subgroup2, author: user2)
     end
 
-    context 'when only start date or due date is present' do
-      let_it_be(:date_source_only_start) do
-        create(:work_items_dates_source, work_item: work_item1, start_date: '2020-08-12', due_date: nil)
-      end
-
-      let_it_be(:date_source_only_due) do
-        create(:work_items_dates_source, work_item: work_item2, start_date: nil, due_date: '2020-08-14')
-      end
-
-      it 'returns only work items within timeframe' do
-        expect(items).to contain_exactly(work_item1, work_item2)
-      end
-    end
-  end
-
-  context 'when using work_item_parent_ids filter' do
-    include_context '{Issues|WorkItems}Finder#execute context', :work_item
-
+    let(:params) { { group_id: group } }
     let(:scope) { 'all' }
 
-    context 'when user has access to child item' do
-      let_it_be(:child_item1) { create(:work_item, project: project1) }
-      let_it_be(:parent_item1) { create(:work_item, :epic, project: project1) }
-
-      let(:params) { { work_item_parent_ids: [parent_item1.id] } }
-
+    context 'when namespace_level_work_items is disabled' do
       before do
-        create(:parent_link, work_item_parent: parent_item1, work_item: child_item1)
+        stub_feature_flags(namespace_level_work_items: false)
       end
 
-      it 'returns corresponding child work items' do
-        expect(items).to contain_exactly(child_item1)
+      it 'does not return group level work items' do
+        expect(items).to contain_exactly(item1, item5)
       end
     end
 
-    context 'when filtering by parent item from different project' do
-      let_it_be(:another_project) { create(:project) }
-      let_it_be(:child_item2) { create(:work_item, project: project1) }
-      let_it_be(:parent_item2) { create(:work_item, :epic, project: another_project) }
+    it 'returns group level work items' do
+      expect(items).to contain_exactly(group_work_item)
+    end
 
-      let(:params) { { work_item_parent_ids: [parent_item2.id] } }
-
+    context 'when user has access to confidential items' do
       before do
-        create(:parent_link, work_item_parent: parent_item2, work_item: child_item2)
+        group.add_reporter(user)
       end
 
-      it 'returns corresponding child work items' do
-        expect(items).to contain_exactly(child_item2)
+      it 'includes confidential group-level items' do
+        expect(items).to contain_exactly(group_work_item, group_confidential_work_item)
       end
     end
 
-    context 'when filtering by multiple parent items' do
-      let_it_be(:child_item3) { create(:work_item, project: project1) }
-      let_it_be(:child_item4) { create(:work_item, project: project1) }
-
-      let_it_be(:parent_item3) { create(:work_item, :epic, project: project1) }
-      let_it_be(:parent_item4) { create(:work_item, :epic, project: project1) }
-
-      let(:params) { { work_item_parent_ids: [parent_item3.id, parent_item4.id] } }
-
+    context 'when include_descendants is true' do
       before do
-        create(:parent_link, work_item_parent: parent_item3, work_item: child_item3)
-        create(:parent_link, work_item_parent: parent_item4, work_item: child_item4)
+        params[:include_descendants] = true
       end
 
-      it 'returns corresponding child work items' do
-        expect(items).to contain_exactly(child_item3, child_item4)
-      end
-    end
-
-    context 'when user does not have access to child items' do
-      let_it_be(:confidential_work_item) { create(:work_item, confidential: true, project: project1) }
-      let_it_be(:parent_item5) { create(:work_item, :epic, confidential: true, project: project1) }
-
-      let(:search_user) { user2 }
-      let(:params) { { work_item_parent_ids: [parent_item5.id] } }
-
-      before do
-        create(:parent_link, work_item_parent: parent_item5, work_item: confidential_work_item)
+      context 'when user does not have access to all subgroups' do
+        it 'includes work items from subgroups and child projects with access' do
+          expect(items).to contain_exactly(group_work_item, subgroup_work_item, item1, item4, item5)
+        end
       end
 
-      it 'does not return those items' do
-        expect(items).to be_empty
-      end
-    end
+      context 'when user has read access to all subgroups' do
+        before_all do
+          subgroup2.add_guest(user)
+        end
 
-    context 'when user does not have access to child and parent items' do
-      let_it_be(:private_project) { create(:project, :private) }
-      let_it_be(:private_work_item) { create(:work_item, project: private_project) }
-      let_it_be(:private_parent_item) { create(:work_item, :epic, project: private_project) }
-
-      let(:search_user) { user2 }
-      let(:params) { { work_item_parent_ids: [private_parent_item.id] } }
-
-      before do
-        create(:parent_link, work_item_parent: private_parent_item, work_item: private_work_item)
-      end
-
-      it 'does not return those items' do
-        expect(items).to be_empty
-      end
-    end
-
-    context 'when using include_descendant_work_items filter' do
-      let_it_be(:parent_item) { create(:work_item, :epic) }
-      let_it_be(:child_item_1) { create(:work_item, :issue, project: project1) }
-      let_it_be(:child_item_2) { create(:work_item, :task, project: project1) }
-
-      let(:params) { { work_item_parent_ids: [parent_item.id], include_descendant_work_items: true } }
-
-      before do
-        create(:parent_link, work_item_parent: parent_item, work_item: child_item_1)
-        create(:parent_link, work_item_parent: child_item_1, work_item: child_item_2)
+        it 'includes work items from subgroups and child projects with access' do
+          expect(items).to contain_exactly(
+            group_work_item,
+            subgroup_work_item,
+            subgroup2_work_item,
+            item1,
+            item4,
+            item5
+          )
+        end
       end
 
-      it 'includes descendant work items regardless of the work item types' do
-        expect(items).to include(child_item_1, child_item_2)
+      context 'when user can access all confidential items' do
+        before_all do
+          group.add_reporter(user)
+        end
+
+        it 'includes confidential items from subgroups and child projects' do
+          expect(items).to contain_exactly(
+            group_work_item,
+            group_confidential_work_item,
+            subgroup_work_item,
+            subgroup_confidential_work_item,
+            subgroup2_work_item,
+            subgroup2_confidential_work_item,
+            item1,
+            item4,
+            item5
+          )
+        end
       end
-    end
-  end
 
-  context 'when filtering by NOT parent_ids' do
-    include_context '{Issues|WorkItems}Finder#execute context', :work_item
+      context 'when user can access confidential issues of certain subgroups only' do
+        before_all do
+          subgroup2.add_reporter(user)
+        end
 
-    let_it_be(:work_item_without_parent) { create(:work_item, :issue, project: project1) }
-    let_it_be(:work_item_with_parent) { create(:work_item, :task, project: project1) }
+        it 'includes confidential items from subgroups and child projects with access' do
+          expect(items).to contain_exactly(
+            group_work_item,
+            subgroup_work_item,
+            subgroup2_work_item,
+            subgroup2_confidential_work_item,
+            item1,
+            item4,
+            item5
+          )
+        end
+      end
 
-    let_it_be(:unrelated_work_item) { create(:work_item, :issue, project: project1) }
-    let_it_be(:unrelated_work_item_with_parent) { create(:work_item, :task, project: project1) }
+      context 'when exclude_projects is true' do
+        before do
+          params[:exclude_projects] = true
+        end
 
-    let(:scope) { 'all' }
-    let(:params) { { not: { work_item_parent_ids: [work_item_without_parent.id] } } }
-
-    before do
-      create(:parent_link, work_item_parent: work_item_without_parent, work_item: work_item_with_parent)
-      create(:parent_link, work_item_parent: unrelated_work_item, work_item: unrelated_work_item_with_parent)
-    end
-
-    it 'does not include items with the specified parent' do
-      expect(items).not_to include(work_item_with_parent)
-      expect(items).to include(work_item_without_parent, unrelated_work_item, unrelated_work_item_with_parent)
-    end
-  end
-
-  context 'when using parent_wildcard_id filter' do
-    include_context '{Issues|WorkItems}Finder#execute context', :work_item
-
-    let_it_be(:work_item_without_parent) { create(:work_item, :issue, project: project1) }
-    let_it_be(:work_item_with_parent) { create(:work_item, :task, project: project1) }
-    let(:scope) { 'all' }
-
-    before do
-      create(:parent_link, work_item_parent: work_item_without_parent, work_item: work_item_with_parent)
-    end
-
-    context 'with ANY wildcard' do
-      let(:params) { { parent_wildcard_id: 'ANY' } }
-
-      it 'returns work items with any parent' do
-        filtered_items = items
-
-        expect(filtered_items).to include(work_item_with_parent)
-        expect(filtered_items).not_to include(work_item_without_parent)
+        it 'does not include work items from projects' do
+          expect(items).to contain_exactly(group_work_item, subgroup_work_item)
+        end
       end
     end
 
-    context 'with NONE wildcard' do
-      let(:params) { { parent_wildcard_id: 'NONE' } }
+    context 'when include_ancestors is true' do
+      let(:params) { { group_id: subgroup, include_ancestors: true } }
 
-      it 'returns work items with no parent' do
-        filtered_items = items
+      it 'includes work items from ancestor groups' do
+        expect(items).to contain_exactly(group_work_item, subgroup_work_item)
+      end
+    end
 
-        expect(filtered_items).to include(work_item_without_parent)
-        expect(filtered_items).not_to include(work_item_with_parent)
+    context 'when both include_descendants and include_ancestors are true' do
+      let_it_be(:sub_subgroup) { create(:group, parent: subgroup) }
+      let_it_be(:sub_subgroup_work_item) { create(:work_item, :group_level, namespace: sub_subgroup, author: user) }
+
+      let(:params) { { group_id: subgroup, include_descendants: true, include_ancestors: true } }
+
+      it 'includes work items from ancestor groups, subgroups, and child projects' do
+        expect(items).to contain_exactly(group_work_item, subgroup_work_item, sub_subgroup_work_item, item4)
       end
     end
   end

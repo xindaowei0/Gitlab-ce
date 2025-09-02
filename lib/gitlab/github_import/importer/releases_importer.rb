@@ -5,7 +5,8 @@ module Gitlab
     module Importer
       class ReleasesImporter
         include BulkImporting
-        include ::Import::PlaceholderReferences::Pusher
+        include Gitlab::Import::UsernameMentionRewriter
+        include Gitlab::GithubImport::PushPlaceholderReferences
 
         # rubocop: disable CodeReuse/ActiveRecord
         def existing_tags
@@ -17,6 +18,10 @@ module Gitlab
           @github_users ||= []
         end
 
+        def mapper
+          @mapper ||= Gitlab::GithubImport::ContributionsMapper.new(project)
+        end
+
         # Note: if you're going to replace `legacy_bulk_insert` with something that triggers callback
         # to generate HTML version - you also need to regenerate it in
         # Gitlab::GithubImport::Importer::NoteAttachmentsImporter.
@@ -25,10 +30,13 @@ module Gitlab
 
           inserted_ids = bulk_insert(rows)
 
-          inserted_ids.zip(github_users).each do |id, user|
-            # `id` is the GitLab Release ID we just inserted.
-            # `user` is the GitHub user object.
-            push_references_by_ids(project, [id], Release, :author_id, user[:id])
+          if mapper.user_mapping_enabled?
+            inserted_ids.zip(github_users).each do |id, user|
+              # `id` is the GitLab Release ID we just inserted.
+              # `user` is the GitHub user object.
+              release = Release.find_by(id: id, project_id: project.id) # rubocop:disable CodeReuse/ActiveRecord -- required
+              push_with_record(release, :author_id, user[:id], mapper.user_mapper)
+            end
           end
 
           bulk_insert_failures(validation_errors) if validation_errors.any?
@@ -45,7 +53,10 @@ module Gitlab
         def build_attributes(release)
           existing_tags.add(release[:tag_name])
           # when release author is nil (deleted on github) we assign the ghost user
-          github_users.push(map_github_user_info(release))
+          github_users.push(
+            id: release.dig(:author, :id) || Gitlab::GithubImport.ghost_user_id,
+            login: release.dig(:author, :login) || 'ghost'
+          )
 
           {
             name: release[:name],
@@ -60,22 +71,14 @@ module Gitlab
           }
         end
 
-        def map_github_user_info(release)
-          {
-            id: release.dig(:author, :id) || Gitlab::GithubImport.ghost_user_id,
-            login: release.dig(:author, :login) || 'ghost'
-          }
-        end
-
         def each_release
           client.releases(project.import_source)
         end
 
         def description_for(release)
           description = release[:body].presence || "Release for tag #{release[:tag_name]}"
-          user = map_github_user_info(release)
 
-          MarkdownText.format(description, user, user[:id], project: project, client: client)
+          wrap_mentions_in_backticks(description)
         end
 
         def object_type

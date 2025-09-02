@@ -25,20 +25,16 @@ module Gitlab
       end
 
       def gitlab_id
-        return find_by_email unless user_mapping_enabled?
-        return GithubImport.ghost_user_id if ghost_user?
-        return project.root_ancestor.owner_id if map_to_personal_namespace_owner?
-
-        gitlab_user&.id
+        project.import_data.user_mapping_enabled? ? gitlab_user&.id : find_by_email
       end
       strong_memoize_attr :gitlab_id
 
       def source_user
-        return if !user_mapping_enabled? || map_to_personal_namespace_owner? || ghost_user?
+        return if !project.import_data.user_mapping_enabled? || ghost_user?
 
         source_user_mapper.find_or_create_source_user(
-          source_name: gitea_user[:full_name].presence || gitea_user[:login],
-          source_username: gitea_user[:login],
+          source_name: gitea_user[:login],
+          source_username: gitea_user[:full_name] || gitea_user[:login],
           source_user_identifier: raw[:id]
         )
       end
@@ -82,17 +78,6 @@ module Gitlab
         source_user.mapped_user
       end
       strong_memoize_attr :gitlab_user
-
-      def user_mapping_enabled?
-        project.import_data.reset.user_mapping_enabled?
-      end
-      strong_memoize_attr :user_mapping_enabled?
-
-      def map_to_personal_namespace_owner?
-        project.root_ancestor.user_namespace? &&
-          project.import_data.user_mapping_to_personal_namespace_owner_enabled?
-      end
-      strong_memoize_attr :map_to_personal_namespace_owner?
     end
   end
 end

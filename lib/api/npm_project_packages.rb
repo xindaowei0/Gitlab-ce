@@ -61,14 +61,11 @@ module API
         requires :file_name, type: String, desc: 'Package file name'
       end
       route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
       get '*package_name/-/*file_name', format: false do
         authorize_read_package!(project)
 
-        package = ::Packages::Npm::Package
-                    .for_projects(project)
-                    .by_name_and_file_name(params[:package_name], params[:file_name])
+        package = project.packages.npm
+          .by_name_and_file_name(params[:package_name], params[:file_name])
 
         not_found!('Package') unless package
 
@@ -96,16 +93,11 @@ module API
         requires :versions, type: Hash, desc: 'Package version info'
       end
       route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_packages
       put ':package_name', requirements: ::API::Helpers::Packages::Npm::NPM_ENDPOINT_REQUIREMENTS do
         if headers['Npm-Command'] == 'deprecate'
           authorize_destroy_package!(project)
 
-          response = ::Packages::Npm::EnqueueDeprecatePackageWorkerService.new(project, nil, declared(params).to_hash).execute
-
-          if response.error? && response.reason == :no_versions_to_deprecate
-            bad_request_missing_attribute!('package versions to deprecate')
-          end
+          ::Packages::Npm::DeprecatePackageService.new(project, declared(params)).execute(async: true)
         else
           authorize_create_package!(project)
 
@@ -142,8 +134,6 @@ module API
       end
       route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true,
         authenticate_non_public: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
       get '*package_name', format: false, requirements: ::API::Helpers::Packages::Npm::NPM_ENDPOINT_REQUIREMENTS do
         package_name = declared_params[:package_name]
         packages = ::Packages::Npm::PackageFinder.new(project: project_or_nil, params: { package_name: package_name }).execute
@@ -168,7 +158,7 @@ module API
             break
           end
 
-          enqueue_sync_npm_metadata_cache_worker(project, package_name)
+          enqueue_sync_metadata_cache_worker(project, package_name)
 
           metadata = generate_metadata_service(packages).execute.payload
           present metadata, with: ::API::Entities::NpmPackage

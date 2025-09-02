@@ -1,7 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlButton, GlFormTextarea } from '@gitlab/ui';
-import { cloneDeep, isNumber, uniqueId } from 'lodash';
+import { GlButton } from '@gitlab/ui';
+import { memoize, cloneDeep, isNumber, uniqueId } from 'lodash';
 import { s__ } from '~/locale';
 import RelatedIssuesRoot from '~/related_issues/components/related_issues_root.vue';
 import featureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -9,6 +9,7 @@ import {
   ROLLOUT_STRATEGY_ALL_USERS,
   ROLLOUT_STRATEGY_PERCENT_ROLLOUT,
   ROLLOUT_STRATEGY_USER_ID,
+  ALL_ENVIRONMENTS_NAME,
   NEW_VERSION_FLAG,
 } from '../constants';
 import Strategy from './strategy.vue';
@@ -22,7 +23,6 @@ export default {
     GlButton,
     Strategy,
     RelatedIssuesRoot,
-    GlFormTextarea,
   },
   mixins: [featureFlagsMixin()],
   inject: {
@@ -84,7 +84,10 @@ export default {
     return {
       formName: this.name,
       formDescription: this.description,
+
       formStrategies: cloneDeep(this.strategies),
+
+      newScope: '',
     };
   },
   computed: {
@@ -116,6 +119,9 @@ export default {
       }
     },
 
+    isAllEnvironment(name) {
+      return name === ALL_ENVIRONMENTS_NAME;
+    },
     /**
      * When the user clicks the submit button
      * it triggers an event with the form data
@@ -132,6 +138,9 @@ export default {
       this.$emit('handleSubmit', flag);
     },
 
+    isRolloutPercentageInvalid: memoize(function isRolloutPercentageInvalid(percentage) {
+      return !this.$options.rolloutPercentageRegex.test(percentage);
+    }),
     onFormStrategyChange(strategy, index) {
       const currentUserListId = this.filteredStrategies[index]?.userList?.id;
       const newUserListId = strategy?.userList?.id;
@@ -150,30 +159,24 @@ export default {
     <fieldset>
       <div class="-gl-mx-5 gl-flex gl-flex-wrap">
         <div class="gl-mb-5 gl-w-full gl-px-5 md:gl-basis-1/3">
-          <label for="feature-flag-name" class="gl-font-bold">
-            {{ s__('FeatureFlags|Name') }}
-          </label>
-          <input
-            id="feature-flag-name"
-            v-model="formName"
-            class="form-control"
-            required
-            aria-required="true"
-          />
+          <label for="feature-flag-name" class="gl-font-bold"
+            >{{ s__('FeatureFlags|Name') }} *</label
+          >
+          <input id="feature-flag-name" v-model="formName" class="form-control" />
         </div>
       </div>
+
       <div class="-gl-mx-5 gl-flex gl-flex-wrap">
         <div class="gl-mb-5 gl-w-full gl-px-5 md:gl-basis-1/3">
           <label for="feature-flag-description" class="gl-font-bold">
-            {{ s__('FeatureFlags|Description (optional)') }}
+            {{ s__('FeatureFlags|Description') }}
           </label>
-          <gl-form-textarea
+          <textarea
             id="feature-flag-description"
             v-model="formDescription"
             class="form-control"
             rows="4"
-            aria-required="false"
-          />
+          ></textarea>
         </div>
       </div>
 
@@ -183,6 +186,7 @@ export default {
         :can-admin="true"
         :show-categorized-issues="false"
       />
+
       <div class="-gl-mx-5 gl-flex gl-flex-wrap">
         <div class="gl-mb-5 gl-w-full gl-px-5">
           <h4>{{ s__('FeatureFlags|Strategies') }}</h4>

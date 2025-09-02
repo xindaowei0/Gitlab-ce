@@ -1,20 +1,23 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Group and project migration by direct transfer API
-description: "Start and view group and project migrations with the REST API."
 ---
 
-{{< details >}}
+# Group and project migration by direct transfer API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - Project migration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
 
 With the group migration by direct transfer API, you can start and view the progress of migrations initiated with
-[group migration by direct transfer](../user/group/import/_index.md).
+[group migration by direct transfer](../user/group/import/index.md).
+
+WARNING:
+Migrating projects with this API is in [beta](../policy/experiment-beta-support.md#beta). This feature is not
+ready for production use.
 
 ## Prerequisites
 
@@ -23,31 +26,33 @@ prerequisites for [migrating groups by direct transfer](../user/group/import/dir
 
 ## Start a new group or project migration
 
-Use this endpoint to start a new group or project migration.
-To migrate a project, specify `entities[project_entity]`.
+> - `project_entity` source type [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
+
+Use this endpoint to start a new group or project migration. Specify:
+
+- `entities[group_entity]` to migrate a group.
+- `entities[project_entity]` to migrate a project. (**Status:** Beta)
 
 ```plaintext
 POST /bulk_imports
 ```
 
-| Attribute                         | Type    | Required | Description |
-| --------------------------------- | ------- | -------- | ----------- |
-| `configuration`                   | Hash    | Yes      | The source GitLab instance configuration. |
-| `configuration[url]`              | String  | Yes      | Source GitLab instance URL. |
-| `configuration[access_token]`     | String  | Yes      | Access token to the source GitLab instance. |
-| `entities`                        | Array   | Yes      | List of entities to import. |
-| `entities[source_type]`           | String  | Yes      | Source entity type. Valid values are `group_entity` and `project_entity`. |
-| `entities[source_full_path]`      | String  | Yes      | Source full path of the entity to import. For example, `gitlab-org/gitlab`. |
-| `entities[destination_slug]`      | String  | Yes      | Destination slug for the entity. GitLab uses the slug as the URL path to the entity. The name of the imported entity is copied from the name of the source entity and not the slug. |
-| `entities[destination_namespace]` | String  | Yes      | Full path of the destination group [namespace](../user/namespace/_index.md) for the entity. Must be an existing group in the destination instance. Personal namespaces are not supported. |
-| `entities[destination_name]`      | String  | No       | Deprecated: Use `destination_slug` instead. Destination slug for the entity. |
-| `entities[migrate_memberships]`   | Boolean | No       | Import user memberships. Defaults to `true`. |
-| `entities[migrate_projects]`      | Boolean | No       | Also import all nested projects of the group (if `source_type` is `group_entity`). Defaults to `true`. |
+| Attribute                         | Type   | Required | Description |
+| --------------------------------- | ------ | -------- | ----------- |
+| `configuration`                   | Hash   | yes      | The source GitLab instance configuration. |
+| `configuration[url]`              | String | yes      | Source GitLab instance URL. |
+| `configuration[access_token]`     | String | yes      | Access token to the source GitLab instance. |
+| `entities`                        | Array  | yes      | List of entities to import. |
+| `entities[source_type]`           | String | yes      | Source entity type. Valid values are `group_entity` and `project_entity` (GitLab 15.11 and later). |
+| `entities[source_full_path]`      | String | yes      | Source full path of the entity to import. For example, `gitlab-org/gitlab`. |
+| `entities[destination_slug]`      | String | yes      | Destination slug for the entity. GitLab uses the slug as the URL path to the entity. The name of the imported entity is copied from the name of the source entity and not the slug. |
+| `entities[destination_name]`      | String | no       | Deprecated: Use `destination_slug` instead. Destination slug for the entity. |
+| `entities[destination_namespace]` | String | yes      | Full path of the destination group [namespace](../user/namespace/index.md) for the entity. Must be an existing group in the destination instance. |
+| `entities[migrate_projects]`      | Boolean | no      | Also import all nested projects of the group (if `source_type` is `group_entity`). Defaults to `true`. |
+| `entities[migrate_memberships]`   | Boolean | no      | Import user memberships. Defaults to `true`. |
 
 ```shell
-curl --request POST \
-  --url "https://destination-gitlab-instance.example.com/api/v4/bulk_imports" \
-  --header "PRIVATE-TOKEN: <your_access_token_for_destination_gitlab_instance>" \
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token_for_destination_gitlab_instance>" "https://destination-gitlab-instance.example.com/api/v4/bulk_imports" \
   --header "Content-Type: application/json" \
   --data '{
     "configuration": {
@@ -98,9 +103,7 @@ The status can be one of the following:
 - `failed`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports?per_page=2&page=1"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports?per_page=2&page=1"
 ```
 
 ```json
@@ -147,9 +150,7 @@ The status can be one of the following:
 - `failed`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports/entities?per_page=2&page=1&status=started"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports/entities?per_page=2&page=1&status=started"
 ```
 
 ```json
@@ -228,9 +229,7 @@ GET /bulk_imports/:id
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports/1"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports/1"
 ```
 
 ```json
@@ -265,9 +264,7 @@ The status can be one of the following:
 - `failed`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports/1/entities?per_page=2&page=1&status=finished"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports/1/entities?per_page=2&page=1&status=finished"
 ```
 
 ```json
@@ -325,9 +322,7 @@ GET /bulk_imports/:id/entities/:entity_id
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports/1/entities/2"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports/1/entities/2"
 ```
 
 ```json
@@ -378,20 +373,14 @@ curl --request GET \
 
 ## Get list of failed import records for group or project migration entity
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428016) in GitLab 16.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428016) in GitLab 16.6.
 
 ```plaintext
 GET /bulk_imports/:id/entities/:entity_id/failures
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports/1/entities/2/failures"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports/1/entities/2/failures"
 ```
 
 ```json
@@ -407,11 +396,7 @@ curl --request GET \
 
 ## Cancel a migration
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438281) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438281) in GitLab 17.1.
 
 Cancel a direct transfer migration.
 
@@ -420,9 +405,7 @@ POST /bulk_imports/:id/cancel
 ```
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/bulk_imports/1/cancel"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/bulk_imports/1/cancel"
 ```
 
 ```json

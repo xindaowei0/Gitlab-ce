@@ -136,7 +136,7 @@ module BulkImports
           },
           finisher: {
             pipeline: BulkImports::Common::Pipelines::EntityFinisher,
-            stage: 7
+            stage: 6
           }
         }
 

@@ -67,8 +67,6 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
       :get_weight                             | :weight                            | 1                | [3]          | {} | 3
       :get_tags                               | :tags                              | []               | [:foo, :bar] | {} | [:foo, :bar]
       :get_deduplicate_strategy               | :deduplicate                       | :until_executing | [:none]      | {} | :none
-      :get_max_concurrency_limit_percentage   | :max_concurrency_limit_percentage  | 0.25             | 0.5          | {} | 0.5
-      :get_concurrency_limit                  | :concurrency_limit                 | 0                | [-> { 5 }]   | {} | 5
 
       :get_deduplication_options              | :deduplicate                       | {}               | [:none, { including_scheduled: true }] | {} | { including_scheduled: true }
       :database_health_check_attrs            | :defer_on_database_health_signal   | nil              | [:gitlab_main, [:users], 1.minute]     | {} | { gitlab_schema: :gitlab_main, tables: [:users], delay_by: 1.minute, block: nil }
@@ -82,15 +80,14 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
     context 'when using multiple databases' do
       before do
         skip_if_shared_database(:ci)
-        skip_if_shared_database(:sec)
       end
 
       # rubocop: disable Layout/LineLength -- using table synxax
       where(:getter, :setter, :default, :values, :kwargs, :expected) do
         :get_least_restrictive_data_consistency | :data_consistency | :always | [:always] | { overrides: { ci: :delayed, main: :sticky } } | :delayed
         :get_least_restrictive_data_consistency | :data_consistency | :always | [:always] | {} | :always
-        :get_data_consistency_per_database      | :data_consistency | { main: :always, ci: :always, sec: :always } | [:sticky] | { overrides: { ci: :delayed } } | { ci: :delayed, main: :sticky, sec: :sticky }
-        :get_data_consistency_per_database      | :data_consistency | { main: :always, ci: :always, sec: :always } | [:sticky] | {} | { ci: :sticky, main: :sticky, sec: :sticky }
+        :get_data_consistency_per_database      | :data_consistency | { main: :always, ci: :always } | [:sticky] | { overrides: { ci: :delayed } } | { ci: :delayed, main: :sticky }
+        :get_data_consistency_per_database      | :data_consistency | { main: :always, ci: :always } | [:sticky] | {} | { ci: :sticky, main: :sticky }
       end
       # rubocop: enable Layout/LineLength
 
@@ -102,7 +99,6 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
     context 'when using a single database with ci connection' do
       before do
         skip_if_database_exists(:ci)
-        skip_if_database_exists(:sec)
         skip_if_multiple_databases_not_setup(:ci)
       end
 
@@ -123,15 +119,14 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
     context 'when using a single database' do
       before do
         skip_if_database_exists(:ci)
-        skip_if_database_exists(:sec)
-        skip_if_multiple_databases_are_setup(:ci, :sec)
+        skip_if_multiple_databases_are_setup(:ci)
       end
 
       # rubocop: disable Layout/LineLength -- using table synxax
       where(:getter, :setter, :default, :values, :kwargs, :expected) do
-        :get_data_consistency_per_database      | :data_consistency | { main: :always } | [:sticky] | { overrides: { ci: :delayed, sec: :delayed } } | { main: :sticky }
+        :get_data_consistency_per_database      | :data_consistency | { main: :always } | [:sticky] | { overrides: { ci: :delayed } } | { main: :sticky }
         :get_data_consistency_per_database      | :data_consistency | { main: :always } | [:sticky] | {} | { main: :sticky }
-        :get_least_restrictive_data_consistency | :data_consistency | :always | [:always] | { overrides: { ci: :delayed, main: :sticky, sec: :delayed } } | :always
+        :get_least_restrictive_data_consistency | :data_consistency | :always | [:always] | { overrides: { ci: :delayed, main: :sticky } } | :always
         :get_least_restrictive_data_consistency | :data_consistency | :always | [:always] | {} | :always
       end
       # rubocop: enable Layout/LineLength
@@ -174,8 +169,7 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
     context 'when overrides are provided in a single database setup' do
       before do
         skip_if_database_exists(:ci)
-        skip_if_database_exists(:sec)
-        skip_if_multiple_databases_are_setup(:ci, :sec)
+        skip_if_multiple_databases_are_setup(:ci)
       end
 
       it 'returns correct feature flag value' do
@@ -253,14 +247,12 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
     context 'when overrides are provided in a multi database setup' do
       before do
         skip_if_shared_database(:ci)
-        skip_if_shared_database(:sec)
-        skip_if_multiple_databases_not_setup(:sec)
       end
 
       it 'returns correct feature flag value' do
         worker.data_consistency(:always, overrides: { ci: :delayed })
 
-        expect(worker.get_data_consistency_per_database).to eq({ ci: :delayed, main: :always, sec: :always })
+        expect(worker.get_data_consistency_per_database).to eq({ ci: :delayed, main: :always })
       end
 
       context 'when feature_flag is provided' do
@@ -276,7 +268,7 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
           it 'returns correct feature flag value' do
             worker.data_consistency(:always, feature_flag: :test_feature_flag, overrides: { ci: :delayed })
 
-            expect(worker.get_data_consistency_per_database).to eq({ main: :always, ci: :always, sec: :always })
+            expect(worker.get_data_consistency_per_database).to eq({ main: :always, ci: :always })
             expect(worker.get_least_restrictive_data_consistency).to eq(:always)
           end
         end
@@ -284,7 +276,7 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
         it 'returns correct feature flag value' do
           worker.data_consistency(:always, feature_flag: :test_feature_flag, overrides: { ci: :delayed })
 
-          expect(worker.get_data_consistency_per_database).to eq({ ci: :delayed, main: :always, sec: :always })
+          expect(worker.get_data_consistency_per_database).to eq({ ci: :delayed, main: :always })
           expect(worker.get_least_restrictive_data_consistency).to eq(:delayed)
         end
       end
@@ -349,156 +341,6 @@ RSpec.describe WorkerAttributes, feature_category: :shared do
 
     context 'when defer_on_database_health_signal is not set' do
       it { is_expected.to be(false) }
-    end
-  end
-
-  describe '.max_concurrency_limit_percentage' do
-    subject(:max_concurrency_limit_percentage) { worker.max_concurrency_limit_percentage(percentage) }
-
-    context 'when value is invalid' do
-      shared_examples 'invalid argument' do
-        it 'raises ArgumentError' do
-          expect { max_concurrency_limit_percentage }.to raise_error(ArgumentError)
-        end
-      end
-
-      context 'with negative value' do
-        let(:percentage) { -1 }
-
-        it_behaves_like 'invalid argument'
-      end
-
-      context 'with value > 1' do
-        let(:percentage) { 1.1 }
-
-        it_behaves_like 'invalid argument'
-      end
-
-      context 'with non Numeric type' do
-        let(:percentage) { "asd" }
-
-        it_behaves_like 'invalid argument'
-      end
-    end
-  end
-
-  describe '.concurrency_limit' do
-    subject(:concurrency_limit) { worker.concurrency_limit(max_jobs) }
-
-    context 'when max_jobs is not a proc' do
-      let(:max_jobs) { 1 }
-
-      it 'raises ArgumentError' do
-        expect { concurrency_limit }.to raise_error(ArgumentError)
-      end
-    end
-  end
-
-  describe '.get_concurrency_limit' do
-    subject(:get_concurrency_limit) { worker.get_concurrency_limit }
-
-    context 'with concurrency_limit attribute defined' do
-      before do
-        worker.concurrency_limit -> { 1 }
-      end
-
-      it 'returns defined value' do
-        expect(get_concurrency_limit).to eq(1)
-      end
-
-      context 'when sidekiq_concurrency_limit_middleware feature flag is disabled' do
-        before do
-          stub_feature_flags(sidekiq_concurrency_limit_middleware: false)
-        end
-
-        it 'returns 0' do
-          expect(get_concurrency_limit).to eq(0)
-        end
-      end
-    end
-
-    context 'with concurrency_limit and max_concurrency_limit_percentage attributes defined' do
-      before do
-        worker.concurrency_limit -> { 60 }
-        worker.max_concurrency_limit_percentage 0.5
-      end
-
-      it 'returns the concurrency_limit value' do
-        expect(get_concurrency_limit).to eq(60)
-      end
-    end
-
-    context 'for worker class without concurrency_limit attribute' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:urgency, :sidekiq_max_replicas, :sidekiq_concurrency, :expected_concurrency_limit) do
-        :high      | 10 | 10 | 35
-        :high      | 0  | 10 | 0
-        :high      | 10 | 0  | 0
-        :high      | 0  | 0  | 0
-        :low       | 10 | 10 | 25
-        :low       | 0  | 10 | 0
-        :low       | 10 | 0  | 0
-        :low       | 0  | 0  | 0
-        :throttled | 10 | 10 | 15
-        :throttled | 0  | 10 | 0
-        :throttled | 10 | 0  | 0
-        :throttled | 0  | 0  | 0
-      end
-
-      with_them do
-        before do
-          worker.urgency urgency
-          stub_env("SIDEKIQ_MAX_REPLICAS", sidekiq_max_replicas)
-          stub_env("SIDEKIQ_CONCURRENCY", sidekiq_concurrency)
-        end
-
-        it 'returns expected limit' do
-          expect(get_concurrency_limit).to eq(expected_concurrency_limit)
-        end
-      end
-
-      context 'with max_concurrency_limit_percentage attribute' do
-        before do
-          stub_env("SIDEKIQ_MAX_REPLICAS", 10)
-          stub_env("SIDEKIQ_CONCURRENCY", 10)
-          worker.max_concurrency_limit_percentage 0.4
-        end
-
-        it 'returns expected limit' do
-          expect(get_concurrency_limit).to eq(40)
-        end
-      end
-
-      context 'with only SIDEKIQ_CONCURRENCY environment variable defined' do
-        before do
-          stub_env("SIDEKIQ_CONCURRENCY", 10)
-        end
-
-        it 'returns 0' do
-          expect(get_concurrency_limit).to eq(0)
-        end
-      end
-
-      context 'with only SIDEKIQ_MAX_REPLICAS environment variable defined' do
-        before do
-          stub_env("SIDEKIQ_MAX_REPLICAS", 10)
-        end
-
-        it 'returns 0' do
-          expect(get_concurrency_limit).to eq(0)
-        end
-      end
-
-      context 'when use_max_concurrency_limit_percentage_as_default_limit FF is disabled' do
-        before do
-          stub_feature_flags(use_max_concurrency_limit_percentage_as_default_limit: false)
-        end
-
-        it 'returns 0' do
-          expect(get_concurrency_limit).to eq(0)
-        end
-      end
     end
   end
 end

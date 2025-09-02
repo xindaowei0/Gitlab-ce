@@ -24,6 +24,10 @@ describe('content/components/wrappers/table_cell_body', () => {
 
   it('renders a TableCellBase component', () => {
     createWrapper();
-    expect(wrapper.findComponent(TableCellBaseWrapper).props('cellType')).toEqual('td');
+    expect(wrapper.findComponent(TableCellBaseWrapper).props()).toEqual({
+      editor,
+      node,
+      cellType: 'td',
+    });
   });
 });

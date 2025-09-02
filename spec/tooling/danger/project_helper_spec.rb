@@ -30,23 +30,10 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
     end
 
     where(:path, :expected_categories) do
-      'doc/api/graphql/reference/_index.md'              | [:docs, :backend]
+      'doc/api/graphql/reference/index.md'               | [:docs, :backend]
       'doc/api/graphql/reference/some_other_file.txt'    | [:docs, :backend]
       'doc/api/openapi/openapi.yaml'                     | [:docs, :backend]
       'doc/api/openapi/any_other_file.yaml'              | [:docs, :backend]
-
-      'config/feature_flags/flag_config.yml' | [:feature_flag]
-      'config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'ee/config/feature_flags/flag_config.yml' | [:feature_flag]
-      'ee/config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'jh/config/feature_flags/flag_config.yml' | [:feature_flag]
-      'jh/config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'config/feature_flags/flag_config.patch' | [:backend]
-      'config/feature_flags/nested/flag_config.patch' | [:backend]
-      'ee/config/feature_flags/flag_config.patch' | [:backend]
-      'ee/config/feature_flags/nested/flag_config.patch' | [:backend]
-      'jh/config/feature_flags/flag_config.patch' | [:backend]
-      'jh/config/feature_flags/nested/flag_config.patch' | [:backend]
 
       'usage_data.rb'   | [:database, :backend, :analytics_instrumentation]
       'doc/foo.md'      | [:docs]
@@ -90,6 +77,7 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
       'lib/foo'                    | [:backend]
       'rubocop/foo'                | [:backend]
       '.rubocop.yml'               | [:backend]
+      '.rubocop_todo.yml'          | [:backend]
       '.rubocop_todo/cop/name.yml' | [:backend]
       'gems/foo/.rubocop.yml'      | [:backend]
       'spec/foo'                   | [:backend]
@@ -137,6 +125,7 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
       'app/models/project_authorization.rb'                                            | [:database, :backend]
       'app/services/users/refresh_authorized_projects_service.rb'                      | [:database, :backend]
       'app/services/authorized_project_update/find_records_due_for_refresh_service.rb' | [:database, :backend]
+      'lib/gitlab/background_migration.rb'                                             | [:database, :backend]
       'lib/gitlab/background_migration/foo'                                            | [:database, :backend]
       'ee/lib/gitlab/background_migration/foo'                                         | [:database, :backend]
       'ee/lib/ee/gitlab/background_migration/foo'                                      | [:database, :backend]
@@ -146,7 +135,6 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
       'lib/gitlab/sql/foo'                                                             | [:database, :backend]
       'rubocop/cop/migration/foo'                                                      | [:database]
 
-      'ee/db/seeds/data_seeder/foo_seed.db'                | [:backend]
       'db/fixtures/foo.rb'                                 | [:backend]
       'ee/db/fixtures/foo.rb'                              | [:backend]
 
@@ -170,8 +158,6 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
       'lib/gitlab/usage_data_counters/aggregated_metrics/common.yml' | [:analytics_instrumentation]
       'lib/gitlab/usage_data_counters/hll_redis_counter.rb' | [:backend, :analytics_instrumentation]
       'lib/gitlab/tracking.rb' | [:backend, :analytics_instrumentation]
-      'lib/gitlab/tracking/destinations/snowplow_micro.rb' | [:backend, :analytics_instrumentation]
-      'ee/lib/ee/gitlab/tracking/event_eligibility_checker.rb' | [:backend, :analytics_instrumentation]
       'lib/gitlab/usage/service_ping_report.rb' | [:backend, :analytics_instrumentation]
       'lib/gitlab/usage/metrics/key_path_processor.rb' | [:backend, :analytics_instrumentation]
       'spec/lib/gitlab/tracking_spec.rb' | [:backend, :analytics_instrumentation]

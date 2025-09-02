@@ -364,7 +364,7 @@ describe('CE ServiceDeskListApp', () => {
         return waitForPromises();
       });
 
-      it('does not render My reaction or Confidential tokens', () => {
+      it('does not render My-Reaction or Confidential tokens', () => {
         expect(findIssuableList().props('searchTokens')).not.toMatchObject([
           { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [mockCurrentUser] },
           { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers: [mockCurrentUser] },
@@ -708,11 +708,30 @@ describe('CE ServiceDeskListApp', () => {
   });
 
   describe('When providing token for labels', () => {
-    it('passes function to fetchLatestLabels property', async () => {
-      wrapper = createComponent();
+    it('passes function to fetchLatestLabels property if frontend caching is enabled', async () => {
+      wrapper = createComponent({
+        provide: {
+          glFeatures: {
+            frontendCaching: true,
+          },
+        },
+      });
       await waitForPromises();
 
       expect(typeof findLabelsToken().fetchLatestLabels).toBe('function');
+    });
+
+    it('passes null to fetchLatestLabels property if frontend caching is disabled', async () => {
+      wrapper = createComponent({
+        provide: {
+          glFeatures: {
+            frontendCaching: false,
+          },
+        },
+      });
+      await waitForPromises();
+
+      expect(findLabelsToken().fetchLatestLabels).toBe(null);
     });
   });
 });

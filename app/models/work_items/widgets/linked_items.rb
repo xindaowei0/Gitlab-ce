@@ -6,10 +6,8 @@ module WorkItems
       delegate :linked_work_items, to: :work_item
 
       def self.quick_action_commands
-        %i[relate unlink]
+        [:blocks, :blocked_by]
       end
     end
   end
 end
-
-::WorkItems::Widgets::LinkedItems.prepend_mod

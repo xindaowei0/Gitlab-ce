@@ -7,7 +7,8 @@ feature_categories:
 - seat_cost_management
 classes:
 - GitlabSubscriptions::SeatAssignment
-gitlab_schema: gitlab_main_org
+gitlab_schema: gitlab_main_cell
+allow_cross_foreign_keys:
+- gitlab_main_clusterwide
 sharding_key:
-  organization_id: organizations
-table_size: small
+  namespace_id: namespaces

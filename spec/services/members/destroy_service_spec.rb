@@ -78,6 +78,7 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
       expect(member_user.assigned_open_merge_requests_count).to be(1)
       expect(member_user.assigned_open_issues_count).to be(1)
       expect(member_user.todos_pending_count).to be(1)
+      expect(member_user.todos_done_count).to be(1)
 
       service = described_class.new(current_user)
 
@@ -90,6 +91,7 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
       expect(member_user.assigned_open_merge_requests_count).to be(0)
       expect(member_user.assigned_open_issues_count).to be(0)
       expect(member_user.todos_pending_count).to be(0)
+      expect(member_user.todos_done_count).to be(0)
 
       unless opts[:unassign_issuables]
         expect(member_user.assigned_merge_requests.opened.count).to be(1)
@@ -200,22 +202,24 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
 
     context 'for project members' do
       shared_examples_for 'deletes the project member without using a lock' do
-        let(:lock_key_for_update_highest_role) { "update_highest_role:#{member_to_delete.user_id}" }
-        let(:lock_key_for_authorizations_refresh) { "authorized_project_update/project_recalculate_worker/projects/#{member_to_delete.project.id}" }
-
-        it 'does not try to perform the deletion of a project member within a lock', :aggregate_failures do
+        it 'does not try to perform the deletion of a project member within a lock' do
           # We need to account for other places involved in the Member deletion process that
           # uses ExclusiveLease.
 
           # 1. `UpdateHighestRole` concern uses locks to peform work
           # whenever a Member is committed, so that needs to be accounted for.
+          lock_key_for_update_highest_role = "update_highest_role:#{member_to_delete.user_id}"
+
           expect(Gitlab::ExclusiveLease)
             .to receive(:new).with(lock_key_for_update_highest_role, timeout: 10.minutes.to_i).and_call_original
 
-          # 2. `AuthorizedProjectUpdate::ProjectRecalculatePerUserWorker` does not use a lock to refresh
-          # a user's authorizations has to be refreshed
+          # 2. `AuthorizedProjectUpdate::ProjectRecalculatePerUserWorker` also uses locks to perform work,
+          # whenever a user's authorizations has to be refreshed, so that needs to be accounted for as well.
+          lock_key_for_authorizations_refresh =
+            "authorized_project_update/project_recalculate_worker/projects/#{member_to_delete.project.id}"
+
           expect(Gitlab::ExclusiveLease)
-            .not_to receive(:new).with(lock_key_for_authorizations_refresh, timeout: 10.seconds)
+            .to receive(:new).with(lock_key_for_authorizations_refresh, timeout: 10.seconds).and_call_original
 
           # We do not use any locks for the member deletion process, from within this service.
           expect(Gitlab::ExclusiveLease)

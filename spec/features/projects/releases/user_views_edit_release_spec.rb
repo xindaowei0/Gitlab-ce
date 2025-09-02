@@ -12,6 +12,8 @@ RSpec.describe 'User edits Release', :js, feature_category: :continuous_delivery
   let(:release_link) { create(:release_link, release: release) }
 
   before do
+    resize_window(1920, 1080)
+
     project.add_developer(user)
 
     sign_in(user)
@@ -21,8 +23,12 @@ RSpec.describe 'User edits Release', :js, feature_category: :continuous_delivery
     wait_for_requests
   end
 
+  after do
+    restore_window_size
+  end
+
   def fill_out_form_and_click(button_to_click)
-    fill_in 'release-title', with: 'Updated Release title'
+    fill_in 'release-title', with: 'Updated Release title', fill_options: { clear: :backspace }
     fill_in 'release-notes', with: 'Updated Release notes'
 
     click_link_or_button button_to_click

@@ -2,14 +2,12 @@
 
 # rubocop:disable Gitlab/BoundedContexts -- TODO refactor to use bounded context
 class Namespace::Detail < ApplicationRecord
-  include CacheMarkdownField
-
   belongs_to :namespace, inverse_of: :namespace_details
   belongs_to :creator, class_name: "User", optional: true
   validates :namespace, presence: true
-  validates :description, length: { maximum: 2000 }
+  validates :description, length: { maximum: 255 }
 
-  cache_markdown_field :description, pipeline: :description
+  ignore_column :pending_delete, remove_with: '17.7', remove_after: '2024-11-22'
 
   self.primary_key = :namespace_id
 

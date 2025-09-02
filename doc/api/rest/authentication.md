@@ -1,10 +1,11 @@
 ---
-stage: Developer Experience
-group: API
+stage: Foundations
+group: Import and Integrate
+description: Programmatic interaction with GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Authenticate with the GitLab REST API by using OAuth 2.0, access, and job tokens."
-title: REST API authentication
 ---
+
+# REST API authentication
 
 Most API requests require authentication, or return only public data when authentication isn't
 provided. When authentication is not required, the documentation for each endpoint specifies this.
@@ -22,7 +23,7 @@ You can authenticate with the GitLab REST API in several ways:
 
 Project access tokens are supported by:
 
-- GitLab Self-Managed: Free, Premium, and Ultimate.
+- Self-managed: Free, Premium, and Ultimate.
 - GitLab.com: Premium and Ultimate.
 
 If you are an administrator, you or your application can authenticate as a specific user, using
@@ -40,12 +41,9 @@ status code of `401`:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Deploy tokens can't be used with the GitLab public API. For details, see
-[Deploy Tokens](../../user/project/deploy_tokens/_index.md).
-
-{{< /alert >}}
+[Deploy Tokens](../../user/project/deploy_tokens/index.md).
 
 ## OAuth 2.0 tokens
 
@@ -55,27 +53,21 @@ the `access_token` parameter or the `Authorization` header.
 Example of using the OAuth 2.0 token in a parameter:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/projects?access_token=OAUTH-TOKEN"
+curl "https://gitlab.example.com/api/v4/projects?access_token=OAUTH-TOKEN"
 ```
 
 Example of using the OAuth 2.0 token in a header:
 
 ```shell
-curl --request GET \
-  --header "Authorization: Bearer OAUTH-TOKEN" \
-  --url "https://gitlab.example.com/api/v4/projects"
+curl --header "Authorization: Bearer OAUTH-TOKEN" "https://gitlab.example.com/api/v4/projects"
 ```
 
 Read more about [GitLab as an OAuth 2.0 provider](../oauth2.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 All OAuth access tokens are valid for two hours after they are created. You can use the
 `refresh_token` parameter to refresh tokens. See [OAuth 2.0 token](../oauth2.md) documentation for
 how to request a new access token using a refresh token.
-
-{{< /alert >}}
 
 ## Personal/project/group access tokens
 
@@ -85,24 +77,19 @@ parameter or the `PRIVATE-TOKEN` header.
 Example of using the personal, project, or group access token in a parameter:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/projects?private_token=<your_access_token>"
+curl "https://gitlab.example.com/api/v4/projects?private_token=<your_access_token>"
 ```
 
 Example of using the personal, project, or group access token in a header:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects"
 ```
 
 You can also use personal, project, or group access tokens with OAuth-compliant headers:
 
 ```shell
-curl --request GET \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects"
+curl --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/projects"
 ```
 
 ## Job tokens
@@ -114,17 +101,13 @@ GitLab CI/CD jobs, use the `CI_JOB_TOKEN` variable.
 Example of using the job token in a parameter:
 
 ```shell
-curl --request GET \
-  --location --output artifacts.zip \
-  --url "https://gitlab.example.com/api/v4/projects/1/jobs/42/artifacts?job_token=$CI_JOB_TOKEN"
+curl --location --output artifacts.zip "https://gitlab.example.com/api/v4/projects/1/jobs/42/artifacts?job_token=$CI_JOB_TOKEN"
 ```
 
 Example of using the job token in a header:
 
 ```shell
-curl --request GET \
-  --header "JOB-TOKEN:$CI_JOB_TOKEN" \
-  --url "https://gitlab.example.com/api/v4/projects/1/releases"
+curl --header "JOB-TOKEN:$CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/1/releases"
 ```
 
 ## Session cookie
@@ -159,9 +142,9 @@ either the `private_token` parameter or the `PRIVATE-TOKEN` header.
 
 By default, impersonation is enabled. To disable impersonation:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit the `/etc/gitlab/gitlab.rb` file:
 
@@ -172,9 +155,7 @@ By default, impersonation is enabled. To disable impersonation:
 1. Save the file, and then [reconfigure](../../administration/restart_gitlab.md#reconfigure-a-linux-package-installation)
    GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the `config/gitlab.yml` file:
 
@@ -186,9 +167,7 @@ By default, impersonation is enabled. To disable impersonation:
 1. Save the file, and then [restart](../../administration/restart_gitlab.md#self-compiled-installations)
    GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To re-enable impersonation, remove this configuration and reconfigure GitLab (Linux package
 installations) or restart GitLab (self-compiled installations).
@@ -200,7 +179,7 @@ authenticated as an administrator with an OAuth or personal access token that ha
 The API requests are executed with the permissions of the impersonated user.
 
 As an [administrator](../../user/permissions.md), pass the `sudo` parameter either by using query
-string or a header with an ID or username (case-insensitive) of the user you want to perform the
+string or a header with an ID or username (case insensitive) of the user you want to perform the
 operation as. If passed as a header, the header name must be `Sudo`.
 
 If a non administrative access token is provided, GitLab returns an error message with a status code
@@ -240,10 +219,7 @@ GET /projects?private_token=<your_access_token>&sudo=username
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --header "Sudo: username" \
-  --url "https://gitlab.example.com/api/v4/projects"
+curl --header "PRIVATE-TOKEN: <your_access_token>" --header "Sudo: username" "https://gitlab.example.com/api/v4/projects"
 ```
 
 Example of a valid API request and a request using cURL with sudo request, providing an ID:
@@ -253,8 +229,5 @@ GET /projects?private_token=<your_access_token>&sudo=23
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --header "Sudo: 23" \
-  --url "https://gitlab.example.com/api/v4/projects"
+curl --header "PRIVATE-TOKEN: <your_access_token>" --header "Sudo: 23" "https://gitlab.example.com/api/v4/projects"
 ```

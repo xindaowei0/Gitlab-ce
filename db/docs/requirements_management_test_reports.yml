@@ -8,7 +8,6 @@ description: Information related to Test Reports, which relate historical test o
   to Requirements
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/31643
 milestone: '13.0'
-gitlab_schema: gitlab_main_org
-sharding_key:
-  project_id: projects
+gitlab_schema: gitlab_main
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/465553
 table_size: small

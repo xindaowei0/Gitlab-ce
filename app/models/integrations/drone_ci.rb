@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class DroneCi < Integration
-    include Base::Ci
+  class DroneCi < BaseCi
     include HasWebHook
     include HasAvatar
     include PushDataValidations
@@ -61,7 +60,7 @@ module Integrations
     end
 
     def calculate_reactive_cache(sha, ref)
-      response = Clients::HTTP.try_get(
+      response = Gitlab::HTTP.try_get(
         commit_status_path(sha, ref),
         verify: enable_ssl_verification,
         extra_log_info: { project_id: project_id }

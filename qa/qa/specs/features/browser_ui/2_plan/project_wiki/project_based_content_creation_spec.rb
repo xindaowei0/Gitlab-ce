@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :wiki do
+  RSpec.describe 'Plan', product_group: :knowledge do
     describe 'Testing wiki content creation inside a project' do
       let(:new_wiki_title) { "just_another_wiki_page" }
       let(:new_wiki_content) { "this content is changed or added" }
@@ -16,7 +16,7 @@ module QA
         Flow::Login.sign_in
       end
 
-      it 'by adding a home page to the wiki',
+      it 'by adding a home page to the wiki', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347809' do
         project.visit!
 
@@ -37,7 +37,7 @@ module QA
         end
       end
 
-      it 'by adding a second page to the wiki',
+      it 'by adding a second page to the wiki', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347808' do
         wiki.visit!
 
@@ -91,7 +91,7 @@ module QA
         end
       end
 
-      it 'by adding a wiki page with spaces in the path using git push',
+      it 'by adding a wiki page with spaces in the path using git push', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/442387' do
         Resource::Repository::WikiPush.fabricate! do |push|
           push.file_name = "#{new_wiki_page_with_spaces_in_the_path}.md"

@@ -20,7 +20,7 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
     shared_examples_for 'handling lsif artifact' do
       context 'when artifact is lsif' do
         let(:artifact_type) { 'lsif' }
-        let(:max_artifact_size) { 200.megabytes.to_i }
+        let(:max_artifact_size) { 100.megabytes.to_i }
 
         before do
           allow(Ci::JobArtifact)
@@ -35,6 +35,16 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
 
         it 'returns 200MB in bytes as maximum size' do
           expect(authorize[:headers][:MaximumSize]).to eq(200.megabytes.to_i)
+        end
+
+        context 'when increase_lsif_artifacts_limit is disabled' do
+          before do
+            stub_feature_flags(increase_lsif_artifacts_limit: false)
+          end
+
+          it 'returns maximum_size based on Ci::JobArtifact.max_artifact_size' do
+            expect(authorize[:headers][:MaximumSize]).to eq(max_artifact_size)
+          end
         end
       end
     end
@@ -97,7 +107,7 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
 
           allow(JobArtifactUploader)
             .to receive(:generate_final_store_path)
-            .with(root_hash: project.id)
+            .with(root_id: project.id)
             .and_return(final_store_path)
         end
 
@@ -214,8 +224,6 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
           expect(new_artifact.file_format).to eq('gzip')
           expect(new_artifact.file_sha256).to eq(artifacts_sha256)
           expect(new_artifact.locked).to eq(job.pipeline.locked)
-          expect(new_artifact.exposed_as).to eq(nil)
-          expect(new_artifact.exposed_paths).to eq(nil)
         end
 
         it 'logs the created artifact and metadata' do
@@ -237,21 +245,6 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
           expect(job.artifacts_expire_at).to be_within(1.minute).of(expected_expire_at)
           expect(archive_artifact.expire_at).to be_within(1.minute).of(expected_expire_at)
           expect(metadata_artifact.expire_at).to be_within(1.minute).of(expected_expire_at)
-        end
-
-        context 'when the job has exposed artifacts' do
-          let(:job) do
-            create(:ci_build, project: project,
-              options: { artifacts: { expose_as: 'test', paths: ['path1', 'test/path2'] } })
-          end
-
-          it 'creates a new metadata job artifact with exposed_* columns populated' do
-            expect { execute }.to change { Ci::JobArtifact.where(file_type: :metadata).count }.by(1)
-
-            new_artifact = job.job_artifacts.last
-            expect(new_artifact.exposed_as).to eq('test')
-            expect(new_artifact.exposed_paths).to match_array(['path1', 'test/path2'])
-          end
         end
 
         context 'when expire_in params is set to a specific value' do

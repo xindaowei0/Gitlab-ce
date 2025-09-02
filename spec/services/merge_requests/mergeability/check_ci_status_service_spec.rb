@@ -7,6 +7,7 @@ RSpec.describe MergeRequests::Mergeability::CheckCiStatusService, feature_catego
 
   let(:project) do
     build(:project,
+      auto_devops_status,
       only_allow_merge_if_pipeline_succeeds: only_allow_merge_if_pipeline_succeeds,
       allow_merge_on_skipped_pipeline: allow_merge_on_skipped_pipeline)
   end
@@ -22,6 +23,7 @@ RSpec.describe MergeRequests::Mergeability::CheckCiStatusService, feature_catego
   let(:only_allow_merge_if_pipeline_succeeds) { false }
   let(:auto_merge_strategy) { nil }
   let(:auto_merge_enabled) { false }
+  let(:auto_devops_status) { :auto_devops_disabled }
 
   let(:params) { { skip_ci_check: skip_check } }
   let(:skip_check) { false }
@@ -49,8 +51,8 @@ RSpec.describe MergeRequests::Mergeability::CheckCiStatusService, feature_catego
           allow(Ci::PipelineCreation::Requests).to receive(:pipeline_creating_for_merge_request?).and_return(true)
         end
 
-        it 'is checking' do
-          expect(result.status).to eq Gitlab::MergeRequests::Mergeability::CheckResult::CHECKING_STATUS
+        it 'is failure' do
+          expect(result.status).to eq Gitlab::MergeRequests::Mergeability::CheckResult::FAILED_STATUS
         end
       end
 
@@ -91,21 +93,7 @@ RSpec.describe MergeRequests::Mergeability::CheckCiStatusService, feature_catego
           end
         end
 
-        context 'when the diff head pipeline is active' do
-          before do
-            pipeline.update_attribute(:status, :running)
-          end
-
-          it 'is checking' do
-            expect(result.status).to eq Gitlab::MergeRequests::Mergeability::CheckResult::CHECKING_STATUS
-          end
-        end
-
-        context 'when the diff head pipeline is failed' do
-          before do
-            pipeline.update_attribute(:status, :failed)
-          end
-
+        context 'when the diff head pipeline is not skipped or successful' do
           it 'is failed' do
             expect(result.status).to eq Gitlab::MergeRequests::Mergeability::CheckResult::FAILED_STATUS
           end
@@ -140,10 +128,7 @@ RSpec.describe MergeRequests::Mergeability::CheckCiStatusService, feature_catego
 
         context 'when the auto merge strategy is STATEGY_MERGE_WHEN_CHECKS_PASS and ci is enabled' do
           let(:auto_merge_strategy) { ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS }
-
-          before do
-            allow(merge_request).to receive(:has_ci_enabled?).and_return(true)
-          end
+          let(:auto_devops_status) { :auto_devops }
 
           it_behaves_like 'a valid diff head pipeline is required'
         end

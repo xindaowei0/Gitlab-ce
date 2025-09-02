@@ -47,22 +47,7 @@ else {
   });
 }
 
-class Plugins {
-  #plugins = [];
-
-  addAndStart(plugin) {
-    if (!plugin) return;
-
-    this.#plugins.push(plugin);
-    plugin.start();
-  }
-
-  call(method) {
-    return Promise.all(this.#plugins.map((plugin) => plugin[method]?.()));
-  }
-}
-
-const plugins = new Plugins();
+let plugin = false;
 
 // print useful messages for nodemon events
 nodemon
@@ -73,26 +58,24 @@ nodemon
       console.log('The JavaScript assets are recompiled only if they change');
       console.log('If you change them often, you might want to unset DEV_SERVER_STATIC');
     }
-    /* eslint-disable promise/catch-or-return */
+    /* eslint-disable import/extensions, promise/catch-or-return */
     import('./lib/compile_css.mjs').then(({ simplePluginForNodemon }) => {
-      plugins.addAndStart(simplePluginForNodemon({ shouldWatch: !STATIC_MODE }));
+      plugin = simplePluginForNodemon({ shouldWatch: !STATIC_MODE });
+      return plugin?.start();
     });
-    import('./tailwindcss.cjs').then((mod) => {
-      const { webpackTailwindCompilerPlugin } = mod.default;
-      plugins.addAndStart(webpackTailwindCompilerPlugin({ shouldWatch: !STATIC_MODE }));
-      plugins.addAndStart(
-        webpackTailwindCompilerPlugin({ shouldWatch: !STATIC_MODE, buildCQs: true }),
-      );
+    import('./tailwindcss.mjs').then(({ webpackTailwindCompilerPlugin }) => {
+      plugin = webpackTailwindCompilerPlugin({ shouldWatch: !STATIC_MODE });
+      return plugin?.start();
     });
-    /* eslint-enable promise/catch-or-return */
+    /* eslint-enable import/extensions, promise/catch-or-return */
   })
   .on('quit', () => {
     console.log('Shutting down CSS compilation process');
-    plugins.call('stop');
+    plugin?.stop();
     console.log('Shutting down webpack process');
     process.exit();
   })
   .on('restart', (files) => {
     console.log('Restarting webpack process due to: ', files);
-    plugins.call('start');
+    plugin?.start();
   });

@@ -96,7 +96,6 @@ export default {
       header-sticky
       :z-index="$options.DRAWER_Z_INDEX"
       open
-      class="gl-overscroll-contain"
       @close="closeDrawer"
     >
       <template #title>
@@ -174,7 +173,7 @@ export default {
               <span data-testid="permission-name">
                 {{ permission.name }}
               </span>
-              <p class="gl-mt-2 gl-text-subtle" data-testid="permission-description">
+              <p class="gl-mt-2 gl-text-secondary" data-testid="permission-description">
                 {{ permission.description }}
               </p>
             </div>

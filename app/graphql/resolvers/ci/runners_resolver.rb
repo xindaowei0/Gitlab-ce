@@ -47,18 +47,15 @@ module Resolvers
 
       argument :creator_username, GraphQL::Types::String,
         required: false,
-        description: 'Filter runners by creator username.'
+        description: 'Filter runners by creator username.',
+        experiment: { milestone: '16.7' }
 
       argument :version_prefix, GraphQL::Types::String,
         required: false,
         description: "Filter runners by version. Runners that contain runner managers with the version at " \
           "the start of the search term are returned. For example, the search term '14.' returns " \
-          "runner managers with versions '14.11.1' and '14.2.3'."
-
-      argument :owner_full_path, GraphQL::Types::String,
-        required: false,
-        description: 'Filter runners by owning project or group.',
-        experiment: { milestone: '17.8' }
+          "runner managers with versions '14.11.1' and '14.2.3'.",
+        experiment: { milestone: '16.6' }
 
       def resolve_with_lookahead(**args)
         apply_lookahead(
@@ -91,7 +88,6 @@ module Resolvers
             params[:creator_id] ? ::GitlabSchema.parse_gid(params[:creator_id], expected_type: ::User).model_id : nil,
           creator_username: params[:creator_username],
           version_prefix: params[:version_prefix],
-          owner_full_path: params[:owner_full_path],
           preload: {} # we'll handle preloading ourselves
         }.compact
          .merge(parent_param)

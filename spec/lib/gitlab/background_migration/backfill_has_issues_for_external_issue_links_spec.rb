@@ -13,18 +13,11 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillHasIssuesForExternalIssueLin
   let(:users) { table(:users) }
   let(:user) { create_user(email: "test1@example.com", username: "test1") }
 
-  let(:organizations) { table(:organizations) }
-  let(:organization) { organizations.create!(name: 'organization', path: 'organization') }
-
   let(:namespaces) { table(:namespaces) }
-  let(:namespace) do
-    namespaces.create!(name: 'test-1', path: 'test-1', owner_id: user.id, organization_id: organization.id)
-  end
+  let(:namespace) { namespaces.create!(name: 'test-1', path: 'test-1', owner_id: user.id) }
 
   let(:projects) { table(:projects) }
-  let(:project) do
-    projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id, organization_id: organization.id)
-  end
+  let(:project) { projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id) }
 
   let(:members) { table(:members) }
   let!(:membership) do

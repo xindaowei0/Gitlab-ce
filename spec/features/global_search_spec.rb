@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Global search', :js, :with_current_organization, feature_category: :global_search do
-  let_it_be(:user) { create(:user, organization: current_organization) }
+RSpec.describe 'Global search', :js, feature_category: :global_search do
+  let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :public, namespace: user.namespace) }
   let_it_be(:search_selector) { 'input[type="search"]:focus' }
 
@@ -17,7 +17,7 @@ RSpec.describe 'Global search', :js, :with_current_organization, feature_categor
 
   shared_examples 'header search' do
     it 'renders search button' do
-      expect(page).to have_selector('[data-testid="super-sidebar-search-button"]')
+      expect(page).to have_button('Search or go to…')
     end
 
     it 'opens search modal when shortcut "s" is pressed' do

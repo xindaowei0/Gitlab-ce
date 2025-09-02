@@ -29,7 +29,7 @@ module Gitlab
       def secret
         OpenSSL::HMAC.hexdigest(
           HMAC_ALGORITHM,
-          ::Gitlab::Encryption::KeyProvider[:db_key_base].encryption_key.secret,
+          ::Settings.attr_encrypted_db_key_base,
           HMAC_KEY
         )
       end

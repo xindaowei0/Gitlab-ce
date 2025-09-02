@@ -66,12 +66,12 @@ export default {
   <ul class="gl-list-none gl-pl-0">
     <li v-for="template in templates" :key="template.name">
       <div
-        class="gl-flex gl-items-center gl-justify-between gl-border-b-1 gl-border-b-default gl-pb-3 gl-pt-3 gl-border-b-solid"
+        class="gl-flex gl-items-center gl-justify-between gl-border-b-1 gl-border-b-gray-100 gl-pb-3 gl-pt-3 gl-border-b-solid"
       >
         <div class="gl-flex gl-flex-row gl-items-center">
           <gl-avatar
             :alt="template.name"
-            class="gl-mr-5 gl-bg-default"
+            class="dark-mode-override gl-mr-5 gl-bg-white"
             :class="{ 'gl-p-2': template.isPng }"
             :style="logoStyle(template)"
             :shape="$options.AVATAR_SHAPE_OPTION_RECT"

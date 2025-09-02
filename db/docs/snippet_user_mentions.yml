@@ -8,8 +8,6 @@ description: For storing mentioned users, groups, projects referenced in a snipp
   description.
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/19009
 milestone: '12.6'
+gitlab_schema: gitlab_main
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/490493
 table_size: small
-gitlab_schema: gitlab_main_org
-sharding_key:
-  snippet_project_id: projects
-  snippet_organization_id: organizations

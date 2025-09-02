@@ -1,15 +1,12 @@
 ---
 data_category: optional
 key_path: redis_hll_counters.search.search_total_unique_counts_weekly
-description: Calculated unique users to perform Basic or Advanced searches by
-  week. This metric is redundant because advanced will be a subset of paid and
-  paid will be a subset of total. i_search_total is more appropriate if you just
-  want the total
+description: Calculated unique users to perform Basic or Advanced searches by week
 product_group: global_search
 product_categories:
 - global_search
 value_type: number
-status: removed
+status: active
 time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
@@ -20,6 +17,9 @@ events:
   unique: user.id
 - name: i_search_paid
   unique: user.id
+distribution:
+- ee
+- ce
 tiers:
 - free
 - premium
@@ -27,5 +27,3 @@ tiers:
 performance_indicator_type: []
 milestone: "<13.9"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332
-milestone_removed: "17.10"
-removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/182470

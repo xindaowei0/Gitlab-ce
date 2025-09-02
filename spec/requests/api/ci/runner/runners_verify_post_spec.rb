@@ -10,16 +10,17 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   let(:registration_token) { 'abcdefg123456' }
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
+    stub_application_setting(runners_registration_token: registration_token)
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
   end
 
   describe '/api/v4/runners' do
-    describe 'POST /api/v4/runners/verify', :freeze_time, :clean_gitlab_redis_cache do
-      let_it_be_with_reload(:runner) { create(:ci_runner, :unregistered, token_expires_at: 3.days.from_now) }
+    describe 'POST /api/v4/runners/verify', :freeze_time do
+      let_it_be_with_reload(:runner) { create(:ci_runner, token_expires_at: 3.days.from_now) }
 
-      let(:params) { nil }
+      let(:params) {}
 
       subject(:verify) { post api('/runners/verify'), params: params }
 
@@ -29,7 +30,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
       context 'when no token is provided' do
         it 'returns 400 error' do
-          verify
+          post api('/runners/verify')
 
           expect(response).to have_gitlab_http_status :bad_request
         end
@@ -50,8 +51,9 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         context 'with glrt-prefixed token' do
           let_it_be(:registration_token) { 'glrt-abcdefg123456' }
+          let_it_be(:registration_type) { :authenticated_user }
           let_it_be(:runner) do
-            create(:ci_runner, :unregistered, registration_type: :authenticated_user,
+            create(:ci_runner, registration_type: registration_type,
               token: registration_token, token_expires_at: 3.days.from_now)
           end
 
@@ -66,8 +68,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             })
           end
 
-          it 'does not update creation_state' do
-            expect { verify }.not_to change { runner.reload.creation_state }.from('started')
+          it 'does not update contacted_at' do
+            expect { verify }.not_to change { runner.reload.contacted_at }.from(nil)
           end
         end
 
@@ -75,19 +77,15 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           verify
 
           expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to eq(
+          expect(json_response).to eq({
             'id' => runner.id,
             'token' => runner.token,
             'token_expires_at' => runner.token_expires_at.iso8601(3)
-          )
+          })
         end
 
         it 'updates contacted_at' do
           expect { verify }.to change { runner.reload.contacted_at }.from(nil).to(Time.current)
-        end
-
-        it 'does not update creation_state' do
-          expect { verify }.not_to change { runner.reload.creation_state }.from('started')
         end
 
         context 'with non-expiring runner token' do
@@ -99,11 +97,11 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             verify
 
             expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response).to eq(
+            expect(json_response).to eq({
               'id' => runner.id,
               'token' => runner.token,
               'token_expires_at' => nil
-            )
+            })
           end
         end
 
@@ -129,11 +127,11 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           verify
 
           expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to eq(
+          expect(json_response).to eq({
             'id' => runner.id,
             'token' => runner.token,
             'token_expires_at' => runner.token_expires_at.iso8601(3)
-          )
+          })
         end
       end
 
