@@ -65,6 +65,18 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::GitlabSchemasValidateConnection
           sql: "CREATE OR REPLACE VIEW my_view AS SELECT * FROM p_ci_builds WHERE id = 1",
           expect_error: nil,
           setup: nil
+        },
+        "for DDL operation that adds a materialized view that changes MAIN and CI and contains DML statements" => {
+          model: ApplicationRecord,
+          sql: "CREATE MATERIALIZED VIEW my_view AS SELECT * FROM p_ci_builds WHERE id = 1",
+          expect_error: /The query tried to access \["p_ci_builds"\]/,
+          setup: ->(_) { skip_if_shared_database(:ci) }
+        },
+        "for DDL that adds an empty materialized view that changes MAIN and CI and contains DML statements" => {
+          model: ApplicationRecord,
+          sql: "CREATE MATERIALIZED VIEW my_view AS SELECT * FROM p_ci_builds WHERE id = 1 WITH NO DATA",
+          expect_error: nil,
+          setup: nil
         }
       }
     end

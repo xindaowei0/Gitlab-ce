@@ -75,14 +75,22 @@ namespace :gitlab do
           Gitlab::Database::PgDepend.from_pg_extension('VIEW').pluck('relname')
         end
 
+        materialized_views = pg_objects_by_type(connection, type: 'm')
+        views = pg_objects_by_type(connection, type: 'v')
+
         # Removes the entry from the array
         tables.delete 'schema_migrations'
         # Truncate schema_migrations to ensure migrations re-run
         connection.execute('TRUNCATE schema_migrations') if connection.table_exists? 'schema_migrations'
 
         # Drop any views
-        (connection.views - ignored_views).each do |view|
+        (views - ignored_views).each do |view|
           connection.execute("DROP VIEW IF EXISTS #{connection.quote_table_name(view)} CASCADE")
+        end
+
+        # Drop any materialized views
+        materialized_views.each do |materialized_view|
+          connection.execute("DROP MATERIALIZED VIEW IF EXISTS #{connection.quote_table_name(materialized_view)} CASCADE")
         end
 
         # Drop tables with cascade to avoid dependent table errors
@@ -142,6 +150,23 @@ namespace :gitlab do
       connection.exec_query(
         "SELECT sequencename, last_value FROM pg_sequences WHERE sequencename IN (#{quoted_names})"
       ).rows.to_h
+    end
+
+    # Railsconnection.views method incorrectly returns both
+    # regular views AND materialized views. This method allows precise control
+    # over PostgreSQL object types by querying pg_class directly.
+    #
+    # @param connection [ActiveRecord::ConnectionAdapters::PostgreSQLAdapter]
+    # @param type [String] PostgreSQL relkind: 'v'=view, 'm'=materialized view,
+    #                     'r'=table, 'p'=partitioned table, 'f'=foreign table
+    def pg_objects_by_type(connection, type:)
+      connection.query_values(<<~SQL, "SCHEMA")
+        SELECT c.relname
+        FROM pg_class c
+        LEFT JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = ANY(current_schemas(false))
+        AND c.relkind = '#{type}'
+      SQL
     end
 
     def configure_pg_databases
@@ -625,14 +650,33 @@ namespace :gitlab do
 
     desc 'GitLab | DB | Check for PostgreSQL collation mismatches and list affected indexes'
     task collation_checker: :environment do
-      Gitlab::Database::CollationChecker.run(logger: Logger.new($stdout))
+      max_table_size = ENV.fetch('MAX_TABLE_SIZE', Gitlab::Database::CollationChecker::MAX_TABLE_SIZE_FOR_DUPLICATE_CHECK).to_i
+
+      Gitlab::Database::EachDatabase.each_connection do |_, database_name|
+        backup_database_connection = Backup::DatabaseConnection.new(database_name)
+
+        Gitlab::Database::CollationChecker.new(
+          backup_database_connection.connection,
+          database_name,
+          Logger.new($stdout),
+          max_table_size
+        ).run
+      end
     end
 
     namespace :collation_checker do
       each_database(databases) do |database_name|
         desc "GitLab | DB | Check for PostgreSQL collation mismatches on the #{database_name} database"
         task database_name => :environment do
-          Gitlab::Database::CollationChecker.run(database_name: database_name, logger: Logger.new($stdout))
+          max_table_size = ENV.fetch('MAX_TABLE_SIZE', Gitlab::Database::CollationChecker::MAX_TABLE_SIZE_FOR_DUPLICATE_CHECK).to_i
+          backup_database_connection = Backup::DatabaseConnection.new(database_name)
+
+          Gitlab::Database::CollationChecker.new(
+            backup_database_connection.connection,
+            database_name,
+            Logger.new($stdout),
+            max_table_size
+          ).run
         end
       end
     end

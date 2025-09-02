@@ -95,6 +95,22 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas,
             gitlab_main: :ddl_not_allowed,
             gitlab_ci: :ddl_not_allowed
           }
+        },
+        "for CREATE MATERIALIZED VIEW WITH DATA" => {
+          sql: "CREATE MATERIALIZED VIEW my_view AS SELECT * FROM issues",
+          expected_allowed_gitlab_schemas: {
+            no_schema: :dml_not_allowed,
+            gitlab_main: :ddl_not_allowed,
+            gitlab_ci: :ddl_not_allowed
+          }
+        },
+        "for CREATE MATERIALIZED VIEW WITHOUT DATA" => {
+          sql: "CREATE MATERIALIZED VIEW my_view AS SELECT * FROM issues WITH NO DATA",
+          expected_allowed_gitlab_schemas: {
+            no_schema: :success,
+            gitlab_main: :ddl_not_allowed,
+            gitlab_ci: :ddl_not_allowed
+          }
         }
       }
 
