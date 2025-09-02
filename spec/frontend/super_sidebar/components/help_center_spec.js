@@ -5,7 +5,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import HelpCenter from '~/super_sidebar/components/help_center.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
-import { useLocalStorageSpy, useWithoutLocalStorage } from 'helpers/local_storage_helper';
+import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { STORAGE_KEY } from '~/whats_new/utils/notification';
 import { mockTracking } from 'helpers/tracking_helper';
 import { sidebarData } from '../mock_data';
@@ -114,18 +114,6 @@ describe('HelpCenter component', () => {
         ...getDefaultHelpItems(),
         PRIVACY_HELP_ITEM,
       ]);
-    });
-
-    describe('when localStorage is disabled', () => {
-      useWithoutLocalStorage();
-
-      beforeEach(() => {
-        createWrapper();
-      });
-
-      it('renders component without errors', () => {
-        expect(findDropdown().exists()).toBe(true);
-      });
     });
 
     describe('compare plans URL', () => {
@@ -283,12 +271,7 @@ describe('HelpCenter component', () => {
 
       it("shows the What's new slideout", () => {
         expect(toggleWhatsNewDrawer).toHaveBeenCalledWith(
-          {
-            versionDigest: sidebarData.whats_new_version_digest,
-            initialReadArticles: sidebarData.whats_new_read_articles,
-            markAsReadPath: sidebarData.whats_new_mark_as_read_path,
-            mostRecentReleaseItemsCount: sidebarData.whats_new_most_recent_release_items_count,
-          },
+          sidebarData.whats_new_version_digest,
           expect.any(Function),
         );
       });

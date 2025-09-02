@@ -58,7 +58,7 @@ export default {
   <gl-badge
     v-if="badge"
     v-gl-tooltip="badge.tooltip"
-    variant="neutral"
+    variant="muted"
     :icon="badge.icon"
     v-bind="$attrs"
   >

@@ -11,7 +11,7 @@ import {
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import { __, s__ } from '~/locale';
 import Tracking from '~/tracking';
-import glLicensedFeaturesMixin from '~/vue_shared/mixins/gl_licensed_features_mixin';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { setError } from '../graphql/cache_updates';
 
 export default {
@@ -35,11 +35,15 @@ export default {
   directives: {
     GlModal: GlModalDirective,
   },
-  mixins: [glLicensedFeaturesMixin(), Tracking.mixin()],
+  mixins: [glFeatureFlagMixin(), Tracking.mixin()],
   inject: ['boardType', 'canAdminList', 'issuableType', 'scopedLabelsAvailable', 'isIssueBoard'],
   inheritAttrs: false,
   props: {
     listId: {
+      type: String,
+      required: true,
+    },
+    boardId: {
       type: String,
       required: true,
     },
@@ -61,7 +65,7 @@ export default {
   modalId: 'board-settings-sidebar-modal',
   computed: {
     isWipLimitsOn() {
-      return this.glLicensedFeatures.wipLimits && this.isIssueBoard;
+      return this.glFeatures.wipLimits && this.isIssueBoard;
     },
     activeListId() {
       return this.listId;

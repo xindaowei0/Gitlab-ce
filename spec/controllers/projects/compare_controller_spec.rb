@@ -77,6 +77,7 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
     let(:page) { nil }
 
     before do
+      stub_feature_flags(rapid_diffs: false)
       stub_feature_flags(rapid_diffs_on_compare_show: false)
     end
 
@@ -275,67 +276,16 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
       end
     end
 
-    context 'when format param is given' do
+    context 'when format is not supported' do
       let(:from_project_id) { nil }
+      let(:request_params) { super().merge(format: 'json') }
       let(:from_ref) { 'master' }
       let(:to_ref) { 'feature' }
 
-      context 'when format is diff' do
-        let(:request_params) { super().merge(format: 'diff') }
+      it 'returns a 404 error' do
+        show_request
 
-        it 'sets the correct workhorse headers' do
-          show_request
-
-          expect(response.headers[Gitlab::Workhorse::SEND_DATA_HEADER]).to start_with("git-diff:")
-        end
-
-        context 'when compare is missing' do
-          before do
-            allow_next_instance_of(CompareService) do |service|
-              expect(service).to receive(:execute).and_return(nil)
-            end
-          end
-
-          it 'returns a 404 error' do
-            show_request
-
-            expect(response).to have_gitlab_http_status(:not_found)
-          end
-        end
-      end
-
-      context 'when format is patch' do
-        let(:request_params) { super().merge(format: 'patch') }
-
-        it 'sets the correct workhorse headers' do
-          show_request
-
-          expect(response.headers[Gitlab::Workhorse::SEND_DATA_HEADER]).to start_with("git-format-patch:")
-        end
-
-        context 'when compare is missing' do
-          before do
-            allow_next_instance_of(CompareService) do |service|
-              expect(service).to receive(:execute).and_return(nil)
-            end
-          end
-
-          it 'returns a 404 error' do
-            show_request
-
-            expect(response).to have_gitlab_http_status(:not_found)
-          end
-        end
-      end
-
-      context 'when format is not supported' do
-        let(:request_params) { super().merge(format: 'json') }
-
-        it 'returns a 404 error' do
-          show_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
+        expect(response).to have_gitlab_http_status(:not_found)
       end
     end
 
@@ -448,45 +398,6 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
         show_request
 
         expect(response).to be_successful
-      end
-    end
-
-    context 'with commit count threshold' do
-      let(:from_project_id) { nil }
-      let(:from_ref) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-      let(:to_ref) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
-      let(:straight) { "false" }
-
-      before do
-        create(:ci_pipeline, project: project, ref: to_ref)
-      end
-
-      context 'when commits count is below safe size limit' do
-        before do
-          stub_const('MergeRequestDiff::COMMITS_SAFE_SIZE', 100)
-        end
-
-        it 'loads pipeline information for commits' do
-          expect_next_instance_of(CommitCollection) do |instance|
-            expect(instance).to receive(:with_latest_pipeline).with(to_ref).and_call_original
-          end
-
-          show_request
-        end
-      end
-
-      context 'when commits count exceeds safe size limit' do
-        before do
-          stub_const('MergeRequestDiff::COMMITS_SAFE_SIZE', 1)
-        end
-
-        it 'does not load pipeline information' do
-          expect_next_instance_of(CommitCollection) do |instance|
-            expect(instance).not_to receive(:with_latest_pipeline)
-          end
-
-          show_request
-        end
       end
     end
   end

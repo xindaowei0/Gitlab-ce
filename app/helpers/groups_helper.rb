@@ -148,13 +148,6 @@ module GroupsHelper
     }
   end
 
-  def groups_show_app_data(group)
-    {
-      subgroups_and_projects_endpoint: group_children_path(group, format: :json),
-      initial_sort: project_list_sort_by
-    }.to_json
-  end
-
   def group_readme_app_data(group_readme)
     {
       web_path: group_readme.present.web_path,
@@ -174,23 +167,6 @@ module GroupsHelper
       readme_project_path: group.readme_project&.present&.path_with_namespace,
       group_path: group.full_path,
       group_id: group.id
-    }
-  end
-
-  def group_archive_settings_app_data(group)
-    {
-      resource_type: 'group',
-      resource_id: group.id,
-      resource_path: group_path(group)
-    }
-  end
-
-  def group_unarchive_settings_app_data(group)
-    {
-      resource_type: 'group',
-      resource_id: group.id,
-      resource_path: group_path(group),
-      ancestors_archived: group.ancestors_archived?.to_s
     }
   end
 
@@ -214,7 +190,9 @@ module GroupsHelper
 
   def access_level_roles_user_can_assign(group, roles)
     max_access_level = group.max_member_access_for_user(current_user)
-    Authz::Role.roles_user_can_assign(max_access_level, roles)
+    roles.select do |_name, access_level|
+      access_level <= max_access_level
+    end
   end
 
   def groups_projects_more_actions_dropdown_data(source)
@@ -259,14 +237,6 @@ module GroupsHelper
 
   def group_merge_requests(group)
     MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
-  end
-
-  def step_up_auth_provider_options_for_select
-    available_step_up_auth_providers_for_namespace.map do |provider|
-      provider_config = Gitlab::Auth::OAuth::Provider.config_for(provider.to_s)
-      provider_label = provider_config[:label].presence || provider.to_s.humanize
-      [provider_label, provider.to_s]
-    end
   end
 
   private
@@ -345,12 +315,6 @@ module GroupsHelper
       ci: _('I want to use GitLab CI with my existing repository'),
       other: _('A different reason')
     }.with_indifferent_access.freeze
-  end
-
-  def available_step_up_auth_providers_for_namespace
-    Gitlab::Auth::Oidc::StepUpAuthentication.enabled_providers(
-      scope: Gitlab::Auth::Oidc::StepUpAuthentication::STEP_UP_AUTH_SCOPE_NAMESPACE
-    )
   end
 end
 

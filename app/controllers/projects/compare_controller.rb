@@ -50,14 +50,6 @@ class Projects::CompareController < Projects::ApplicationController
       format.html do
         render locals: { pagination_params: params.permit(:page) }
       end
-
-      format.patch do
-        compare ? send_git_patch(source_project.repository, compare.diff_refs) : render_404
-      end
-
-      format.diff do
-        compare ? send_git_diff(source_project.repository, compare.diff_refs) : render_404
-      end
     end
   end
 
@@ -166,11 +158,7 @@ class Projects::CompareController < Projects::ApplicationController
   def define_commits
     strong_memoize(:commits) do
       if compare.present?
-        commits = compare.commits.with_markdown_cache
-
-        # Only fetch pipeline information when we have fewer than the display limit
-        commits = commits.with_latest_pipeline(head_ref) if commits.count < MergeRequestDiff::COMMITS_SAFE_SIZE
-
+        commits = compare.commits.with_markdown_cache.with_latest_pipeline(head_ref)
         set_commits_for_rendering(commits)
       else
         []
@@ -226,7 +214,8 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def rapid_diffs_enabled?
-    ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :beta) &&
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :beta) &&
+      ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :wip) &&
       !rapid_diffs_force_disabled? &&
       params.permit(:format)[:format].blank?
   end

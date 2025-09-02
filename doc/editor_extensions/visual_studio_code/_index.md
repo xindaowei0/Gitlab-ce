@@ -81,7 +81,7 @@ To select an account:
 
 1. On the vertical menu bar, select **GitLab Workflow** ({{< icon name="tanuki" >}}) to display the extension sidebar.
 1. Expand **Issues and Merge Requests**.
-1. Select the line containing **(multiple projects, click to select)**.
+1. Select the line containing **(multiple projects)** to expand the list of accounts.
 1. Select your desired project:
    ![select project-account combination](img/select-project-account_v17_7.png)
 
@@ -93,8 +93,8 @@ To change your project selection:
 
 1. On the vertical menu bar, select **GitLab Workflow** ({{< icon name="tanuki" >}}) to display the extension sidebar.
 1. Expand **Issues and Merge Requests** to show the project list.
-1. Select the project.
-1. Next to the project name, select **Clear Selected Project** button ({{< icon name="close-xs" >}}).
+1. Right-click the project's name.
+1. Select **Clear selected project**.
 
 ## Use slash commands
 
@@ -383,21 +383,6 @@ To update your extension to the latest version:
 1. Search for **GitLab Workflow** published by **GitLab (`gitlab.com`)**.
 1. From **Extension: GitLab Workflow**, select **Update to {later version}**.
 1. Optional. To enable automatic updates in the future, select **Auto-Update**
-
-## Enable telemetry
-
-GitLab Workflow extension uses the telemetry settings in Visual Studio Code to send usage and error
-information to GitLab. To enable or customize telemetry in Visual Studio Code:
-
-1. In Visual Studio Code, go to **File** > **Preferences** > **Settings** (on Windows/Linux) or **Code** > **Settings** > **Settings** (on macOS).
-1. In the search bar, search for `Telemetry`.
-1. On the left sidebar, select **Telemetry**.
-1. For **Telemetry Level**, select the data you want to share:
-   - `all`: Sends usage data, general error telemetry, and crash reports.
-   - `error`: Sends general error telemetry, and crash reports.
-   - `crash`: Sends OS-level crash reports.
-   - `off`: Disables all telemetry data in Visual Studio Code.
-1. Save your changes.
 
 ## Related topics
 

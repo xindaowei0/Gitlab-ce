@@ -269,7 +269,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         let(:projects) { user_projects }
       end
 
-      it_behaves_like 'projects response without N + 1 queries', 2 do
+      it_behaves_like 'projects response without N + 1 queries', 0 do
         let(:current_user) { user }
       end
 
@@ -2029,11 +2029,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         user3.reload
       end
 
-      after do
-        user3.update!(private_profile: false)
-        user3.reload
-      end
-
       context 'user does not have access to view the private profile' do
         it 'returns no projects' do
           get api(path, user)
@@ -2103,11 +2098,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     context 'with a private profile' do
       before do
         user3.update!(private_profile: true)
-        user3.reload
-      end
-
-      after do
-        user3.update!(private_profile: false)
         user3.reload
       end
 
@@ -2787,7 +2777,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['warn_about_potentially_unwanted_characters']).to be_present
         expect(json_response).to have_key('emails_disabled')
         expect(json_response).to have_key('emails_enabled')
-        expect(json_response).to have_key('show_diff_preview_in_email')
       end
 
       it 'exposes all necessary attributes' do
@@ -2894,7 +2883,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['ci_forward_deployment_rollback_allowed']).to eq(project.ci_forward_deployment_rollback_allowed)
         expect(json_response['ci_allow_fork_pipelines_to_run_in_parent_project']).to eq(project.ci_allow_fork_pipelines_to_run_in_parent_project)
         expect(json_response['ci_separated_caches']).to eq(project.ci_separated_caches)
-        expect(json_response['resource_group_default_process_mode']).to eq(project.resource_group_default_process_mode)
         expect(json_response['merge_method']).to eq(project.merge_method.to_s)
         expect(json_response['squash_option']).to eq(project.squash_option.to_s)
         expect(json_response['readme_url']).to eq(project.readme_url)
@@ -4480,16 +4468,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['emails_enabled']).to eq(false)
       end
 
-      it 'updates show_diff_preview_in_email?' do
-        project_param = { show_diff_preview_in_email: false }
-
-        put api("/projects/#{project3.id}", user), params: project_param
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['show_diff_preview_in_email']).to eq(false)
-        expect(project3.reload.show_diff_preview_in_email?).to eq(false)
-      end
-
       it 'updates build_git_strategy' do
         project_param = { build_git_strategy: 'clone' }
 
@@ -4939,47 +4917,12 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
                           ci_forward_deployment_rollback_allowed: false,
                           ci_allow_fork_pipelines_to_run_in_parent_project: false,
                           ci_separated_caches: false,
-                          resource_group_default_process_mode: 'oldest_first',
                           description: 'new description' }
 
         put api("/projects/#{project3.id}", user4), params: project_param
         expect(response).to have_gitlab_http_status(:ok)
         project_param.each_pair do |k, v|
           expect(json_response[k.to_s]).to eq(v)
-        end
-      end
-
-      context 'when updating resource_group_default_process_mode' do
-        %w[unordered oldest_first newest_first newest_ready_first].each do |mode|
-          it "updates resource_group_default_process_mode to #{mode}" do
-            project_param = { resource_group_default_process_mode: mode }
-
-            put api("/projects/#{project3.id}", user4), params: project_param
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['resource_group_default_process_mode']).to eq(mode)
-            expect(project3.reload.resource_group_default_process_mode).to eq(mode)
-          end
-        end
-
-        it 'returns error for invalid resource_group_default_process_mode' do
-          project_param = { resource_group_default_process_mode: 'invalid_mode' }
-
-          put api("/projects/#{project3.id}", user4), params: project_param
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['error']).to include('resource_group_default_process_mode')
-        end
-
-        it 'does not update resource_group_default_process_mode if not specified' do
-          original_mode = project3.resource_group_default_process_mode
-          project_param = { description: 'updated description' }
-
-          put api("/projects/#{project3.id}", user4), params: project_param
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['resource_group_default_process_mode']).to eq(original_mode)
-          expect(project3.reload.resource_group_default_process_mode).to eq(original_mode)
         end
       end
 
@@ -5261,7 +5204,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'remains archived' do
@@ -5306,19 +5249,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
-
-    context 'when archive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::ArchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::ArchiveService::ArchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to archive project.')
-      end
-    end
   end
 
   describe 'POST /projects/:id/unarchive' do
@@ -5335,7 +5265,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'unarchives the project' do
@@ -5355,19 +5285,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         post api(path, user3)
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'when unarchive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::UnarchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::UnarchiveService::UnarchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to unarchive project.')
       end
     end
   end
@@ -5598,11 +5515,11 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    shared_examples 'deletes project immediately' do |admin_mode = false|
+    shared_examples 'deletes project immediately' do
       it :aggregate_failures do
         expect(::Projects::DestroyService).to receive(:new).with(project, user, {}).and_call_original
 
-        delete api(path, user, admin_mode: admin_mode), params: params
+        delete api(path, user), params: params
         expect(response).to have_gitlab_http_status(:accepted)
       end
     end
@@ -5648,59 +5565,34 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           params.merge!(permanently_remove: true)
         end
 
-        context 'forbidden by the :disallow_immediate_deletion feature flag' do
-          let(:error_message) { '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).' }
+        context 'when project is already marked for deletion' do
+          before do
+            project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
+          end
 
-          it_behaves_like 'immediately delete project error'
-        end
-
-        context 'when current user is an admin' do
-          let_it_be(:user) { admin }
-
-          context 'when project is already marked for deletion' do
+          context 'with correct project full path' do
             before do
-              project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
               params.merge!(full_path: project.full_path)
             end
 
-            it_behaves_like 'deletes project immediately', true
-          end
-        end
-
-        context 'when the :disallow_immediate_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(disallow_immediate_deletion: false)
+            it_behaves_like 'deletes project immediately'
           end
 
-          context 'when project is not marked for deletion' do
-            let(:error_message) { 'Project must be marked for deletion first.' }
+          context 'with incorrect project full path' do
+            let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the project.' }
+
+            before do
+              params.merge!(full_path: "#{project.full_path}-wrong-path")
+            end
 
             it_behaves_like 'immediately delete project error'
           end
+        end
 
-          context 'when project is already marked for deletion' do
-            before do
-              project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
-            end
+        context 'when project is not marked for deletion' do
+          let(:error_message) { 'Project must be marked for deletion first.' }
 
-            context 'with correct project full path' do
-              before do
-                params.merge!(full_path: project.full_path)
-              end
-
-              it_behaves_like 'deletes project immediately'
-            end
-
-            context 'with incorrect project full path' do
-              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the project.' }
-
-              before do
-                params.merge!(full_path: "#{project.full_path}-wrong-path")
-              end
-
-              it_behaves_like 'immediately delete project error'
-            end
-          end
+          it_behaves_like 'immediately delete project error'
         end
       end
     end
