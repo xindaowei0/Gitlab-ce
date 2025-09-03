@@ -1,20 +1,21 @@
 import { GlForm } from '@gitlab/ui';
+import MockAdapter from 'axios-mock-adapter';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
+import axios from '~/lib/utils/axios_utils';
+import { HTTP_STATUS_BAD_REQUEST, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import WorkItemBulkEditAssignee from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_assignee.vue';
 import WorkItemBulkEditLabels from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_labels.vue';
 import WorkItemBulkEditMilestone from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_milestone.vue';
 import WorkItemBulkEditParent from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_parent.vue';
 import WorkItemBulkEditSidebar from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue';
-import WorkItemBulkMove from '~/work_items/components/work_item_bulk_edit/work_item_bulk_move.vue';
 import workItemBulkUpdateMutation from '~/work_items/graphql/list/work_item_bulk_update.mutation.graphql';
 import getAvailableBulkEditWidgets from '~/work_items/graphql/list/get_available_bulk_edit_widgets.query.graphql';
 import {
-  BULK_EDIT_NO_VALUE,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_HIERARCHY,
@@ -42,6 +43,7 @@ const availableWidgetsWithout = (widgetToExclude) => {
 };
 
 describe('WorkItemBulkEditSidebar component', () => {
+  let axiosMock;
   let wrapper;
 
   const checkedItems = [
@@ -69,7 +71,6 @@ describe('WorkItemBulkEditSidebar component', () => {
     props = {},
     mutationHandler = workItemBulkUpdateHandler,
     availableWidgetsHandler = defaultAvailableWidgetsHandler,
-    items = checkedItems,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemBulkEditSidebar, {
       apolloProvider: createMockApollo([
@@ -79,11 +80,10 @@ describe('WorkItemBulkEditSidebar component', () => {
       provide: {
         hasIssuableHealthStatusFeature: false,
         hasIterationsFeature: false,
-        hasStatusFeature: false,
         ...provide,
       },
       propsData: {
-        checkedItems: items,
+        checkedItems,
         fullPath: 'group/project',
         isGroup: false,
         ...props,
@@ -102,7 +102,14 @@ describe('WorkItemBulkEditSidebar component', () => {
     wrapper.findComponentByTestId('bulk-edit-confidentiality');
   const findMilestoneComponent = () => wrapper.findComponent(WorkItemBulkEditMilestone);
   const findParentComponent = () => wrapper.findComponent(WorkItemBulkEditParent);
-  const findBulkMoveComponent = () => wrapper.findComponent(WorkItemBulkMove);
+
+  beforeEach(() => {
+    axiosMock = new MockAdapter(axios);
+  });
+
+  afterEach(() => {
+    axiosMock.restore();
+  });
 
   describe('form', () => {
     it('renders', () => {
@@ -111,169 +118,170 @@ describe('WorkItemBulkEditSidebar component', () => {
       expect(findForm().attributes('id')).toBe('work-item-list-bulk-edit');
     });
 
-    it('calls mutation to bulk edit with project fullPath', async () => {
-      const addLabelIds = ['gid://gitlab/Label/1'];
-      const removeLabelIds = ['gid://gitlab/Label/2'];
-      createComponent({
-        provide: {
-          hasIssuableHealthStatusFeature: true,
-        },
-        props: { isEpicsList: false, fullPath: 'group/project' },
-      });
-      await waitForPromises();
+    describe('when on project work items list page', () => {
+      describe('when work_items_bulk_edit is enabled', () => {
+        it('calls mutation to bulk edit with project fullPath', async () => {
+          const addLabelIds = ['gid://gitlab/Label/1'];
+          const removeLabelIds = ['gid://gitlab/Label/2'];
+          createComponent({
+            provide: {
+              hasIssuableHealthStatusFeature: true,
+              glFeatures: { workItemsBulkEdit: true },
+            },
+            props: { isEpicsList: false, fullPath: 'group/project' },
+          });
+          await waitForPromises();
 
-      findAssigneeComponent().vm.$emit('input', 'gid://gitlab/User/5');
-      findAddLabelsComponent().vm.$emit('select', addLabelIds);
-      findRemoveLabelsComponent().vm.$emit('select', removeLabelIds);
-      findHealthStatusComponent().vm.$emit('input', 'on_track');
-      findConfidentialityComponent().vm.$emit('input', 'true');
-      findMilestoneComponent().vm.$emit('input', 'gid://gitlab/Milestone/30');
-      findSubscriptionComponent().vm.$emit('input', 'unsubscribe');
-      findStateComponent().vm.$emit('input', 'reopen');
-      findParentComponent().vm.$emit('input', 'gid://gitlab/WorkItem/101');
-      findForm().vm.$emit('submit', { preventDefault: () => {} });
+          findAssigneeComponent().vm.$emit('input', 'gid://gitlab/User/5');
+          findAddLabelsComponent().vm.$emit('select', addLabelIds);
+          findRemoveLabelsComponent().vm.$emit('select', removeLabelIds);
+          findHealthStatusComponent().vm.$emit('input', 'on_track');
+          findConfidentialityComponent().vm.$emit('input', 'true');
+          findMilestoneComponent().vm.$emit('input', 'gid://gitlab/Milestone/30');
+          findSubscriptionComponent().vm.$emit('input', 'unsubscribe');
+          findStateComponent().vm.$emit('input', 'reopen');
+          findParentComponent().vm.$emit('input', 'gid://gitlab/WorkItem/101');
+          findForm().vm.$emit('submit', { preventDefault: () => {} });
 
-      expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
-        input: {
-          fullPath: 'group/project',
-          ids: ['gid://gitlab/WorkItem/11', 'gid://gitlab/WorkItem/22'],
-          labelsWidget: {
-            addLabelIds,
-            removeLabelIds,
-          },
-          assigneesWidget: {
-            assigneeIds: ['gid://gitlab/User/5'],
-          },
-          confidential: true,
-          healthStatusWidget: {
-            healthStatus: 'onTrack',
-          },
-          milestoneWidget: {
-            milestoneId: 'gid://gitlab/Milestone/30',
-          },
-          subscriptionEvent: 'UNSUBSCRIBE',
-          stateEvent: 'REOPEN',
-          hierarchyWidget: {
-            parentId: 'gid://gitlab/WorkItem/101',
-          },
-        },
-      });
-      expect(findAddLabelsComponent().props('selectedLabelsIds')).toEqual([]);
-      expect(findRemoveLabelsComponent().props('selectedLabelsIds')).toEqual([]);
-    });
+          expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
+            input: {
+              fullPath: 'group/project',
+              ids: ['gid://gitlab/WorkItem/11', 'gid://gitlab/WorkItem/22'],
+              labelsWidget: {
+                addLabelIds,
+                removeLabelIds,
+              },
+              assigneesWidget: {
+                assigneeIds: ['gid://gitlab/User/5'],
+              },
+              confidential: true,
+              healthStatusWidget: {
+                healthStatus: 'onTrack',
+              },
+              milestoneWidget: {
+                milestoneId: 'gid://gitlab/Milestone/30',
+              },
+              subscriptionEvent: 'UNSUBSCRIBE',
+              stateEvent: 'REOPEN',
+              hierarchyWidget: {
+                parentId: 'gid://gitlab/WorkItem/101',
+              },
+            },
+          });
+          expect(findAddLabelsComponent().props('selectedLabelsIds')).toEqual([]);
+          expect(findRemoveLabelsComponent().props('selectedLabelsIds')).toEqual([]);
+        });
 
-    it('calls mutation with null values to bulk edit when "No value" is chosen', async () => {
-      createComponent({
-        provide: {
-          hasIssuableHealthStatusFeature: true,
-        },
-        props: { isEpicsList: false, fullPath: 'group/project' },
-      });
-      await waitForPromises();
+        it('calls mutation with namespace fullPath', async () => {
+          createComponent({
+            provide: {
+              glFeatures: { workItemsBulkEdit: true },
+            },
+            props: { isEpicsList: false, fullPath: 'group/subgroup/project' },
+          });
+          await waitForPromises();
 
-      findAssigneeComponent().vm.$emit('input', BULK_EDIT_NO_VALUE);
-      findHealthStatusComponent().vm.$emit('input', BULK_EDIT_NO_VALUE);
-      findMilestoneComponent().vm.$emit('input', BULK_EDIT_NO_VALUE);
-      findParentComponent().vm.$emit('input', BULK_EDIT_NO_VALUE);
-      findForm().vm.$emit('submit', { preventDefault: () => {} });
+          findForm().vm.$emit('submit', { preventDefault: () => {} });
 
-      expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
-        input: {
-          fullPath: 'group/project',
-          ids: ['gid://gitlab/WorkItem/11', 'gid://gitlab/WorkItem/22'],
-          assigneesWidget: {
-            assigneeIds: [null],
-          },
-          healthStatusWidget: {
-            healthStatus: null,
-          },
-          milestoneWidget: {
-            milestoneId: null,
-          },
-          hierarchyWidget: {
-            parentId: null,
-          },
-        },
-      });
-    });
+          expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
+            input: {
+              fullPath: 'group/subgroup/project',
+              ids: ['gid://gitlab/WorkItem/11', 'gid://gitlab/WorkItem/22'],
+            },
+          });
+        });
 
-    it('calls mutation with namespace fullPath', async () => {
-      createComponent({
-        props: { isEpicsList: false, fullPath: 'group/subgroup/project' },
-      });
-      await waitForPromises();
+        it('renders error when there is a mutation error', async () => {
+          createComponent({
+            props: { isEpicsList: true },
+            mutationHandler: jest.fn().mockRejectedValue(new Error('oh no')),
+          });
 
-      findForm().vm.$emit('submit', { preventDefault: () => {} });
+          findForm().vm.$emit('submit', { preventDefault: () => {} });
+          await waitForPromises();
 
-      expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
-        input: {
-          fullPath: 'group/subgroup/project',
-          ids: ['gid://gitlab/WorkItem/11', 'gid://gitlab/WorkItem/22'],
-        },
-      });
-    });
-
-    it('renders error when there is a mutation error', async () => {
-      createComponent({
-        props: { isEpicsList: true },
-        mutationHandler: jest.fn().mockRejectedValue(new Error('oh no')),
+          expect(createAlert).toHaveBeenCalledWith({
+            captureError: true,
+            error: new Error('oh no'),
+            message: 'Something went wrong while bulk editing.',
+          });
+        });
       });
 
-      findForm().vm.$emit('submit', { preventDefault: () => {} });
-      await waitForPromises();
+      describe('when work_items_bulk_edit is disabled', () => {
+        it('makes POST request to bulk edit', async () => {
+          const issuable_ids = '11,22'; // eslint-disable-line camelcase
+          const add_label_ids = [1, 2, 3]; // eslint-disable-line camelcase
+          const assignee_ids = [5]; // eslint-disable-line camelcase
+          const confidential = 'true';
+          const health_status = 'on_track'; // eslint-disable-line camelcase
+          const remove_label_ids = [4, 5, 6]; // eslint-disable-line camelcase
+          const state_event = 'reopen'; // eslint-disable-line camelcase
+          const subscription_event = 'subscribe'; // eslint-disable-line camelcase
+          axiosMock.onPost().replyOnce(HTTP_STATUS_OK);
+          createComponent({
+            provide: {
+              hasIssuableHealthStatusFeature: true,
+              glFeatures: { workItemsBulkEdit: false },
+            },
+            props: { isEpicsList: false },
+          });
 
-      expect(createAlert).toHaveBeenCalledWith({
-        captureError: true,
-        error: new Error('oh no'),
-        message: 'Something went wrong while bulk editing.',
+          findStateComponent().vm.$emit('input', state_event);
+          findAssigneeComponent().vm.$emit('input', 'gid://gitlab/User/5');
+          findAddLabelsComponent().vm.$emit('select', [
+            'gid://gitlab/Label/1',
+            'gid://gitlab/Label/2',
+            'gid://gitlab/Label/3',
+          ]);
+          findRemoveLabelsComponent().vm.$emit('select', [
+            'gid://gitlab/Label/4',
+            'gid://gitlab/Label/5',
+            'gid://gitlab/Label/6',
+          ]);
+          findHealthStatusComponent().vm.$emit('input', health_status);
+          findSubscriptionComponent().vm.$emit('input', subscription_event);
+          findConfidentialityComponent().vm.$emit('input', confidential);
+          findForm().vm.$emit('submit', { preventDefault: () => {} });
+          await waitForPromises();
+
+          expect(axiosMock.history.post[0].url).toBe('/group/project/-/issues/bulk_update');
+          expect(axiosMock.history.post[0].data).toBe(
+            JSON.stringify({
+              update: {
+                add_label_ids,
+                assignee_ids,
+                confidential,
+                health_status,
+                issuable_ids,
+                remove_label_ids,
+                state_event,
+                subscription_event,
+              },
+            }),
+          );
+        });
+
+        it('renders error when there is a response error', async () => {
+          axiosMock.onPost().replyOnce(HTTP_STATUS_BAD_REQUEST);
+          createComponent({ props: { isEpicsList: false } });
+
+          findForm().vm.$emit('submit', { preventDefault: () => {} });
+          await waitForPromises();
+
+          expect(createAlert).toHaveBeenCalledWith({
+            captureError: true,
+            error: new Error('Request failed with status code 400'),
+            message: 'Something went wrong while bulk editing.',
+          });
+        });
       });
-    });
-  });
-
-  describe('widget visibility', () => {
-    it('shows the correct widgets', () => {
-      createComponent({
-        provide: { hasIssuableHealthStatusFeature: true },
-      });
-
-      // visible
-      expect(findStateComponent().exists()).toBe(true);
-      expect(findAssigneeComponent().exists()).toBe(true);
-      expect(findAddLabelsComponent().exists()).toBe(true);
-      expect(findRemoveLabelsComponent().exists()).toBe(true);
-      expect(findHealthStatusComponent().exists()).toBe(true);
-      expect(findSubscriptionComponent().exists()).toBe(true);
-      expect(findConfidentialityComponent().exists()).toBe(true);
-      expect(findMilestoneComponent().exists()).toBe(true);
-      expect(findParentComponent().exists()).toBe(true);
-      expect(findBulkMoveComponent().exists()).toBe(true);
-    });
-
-    it('shows the correct widgets on epics list', () => {
-      createComponent({
-        props: { isEpicsList: true },
-        provide: { hasIssuableHealthStatusFeature: true },
-      });
-
-      // visible
-      expect(findAssigneeComponent().exists()).toBe(true);
-      expect(findAddLabelsComponent().exists()).toBe(true);
-      expect(findRemoveLabelsComponent().exists()).toBe(true);
-      expect(findHealthStatusComponent().exists()).toBe(true);
-      expect(findSubscriptionComponent().exists()).toBe(true);
-      expect(findConfidentialityComponent().exists()).toBe(true);
-      expect(findMilestoneComponent().exists()).toBe(true);
-
-      // hidden
-      expect(findStateComponent().exists()).toBe(false);
-      expect(findParentComponent().exists()).toBe(false);
-      expect(findBulkMoveComponent().exists()).toBe(false);
     });
   });
 
   describe('getAvailableBulkEditWidgets query', () => {
     beforeEach(() => {
-      createComponent();
+      createComponent({ provide: { glFeatures: { workItemsBulkEdit: true } } });
     });
 
     it('is called when mounted', () => {
@@ -318,6 +326,12 @@ describe('WorkItemBulkEditSidebar component', () => {
   });
 
   describe('"Assignee" component', () => {
+    it.each([true, false])('renders depending on isEpicsList prop', (isEpicsList) => {
+      createComponent({ props: { isEpicsList } });
+
+      expect(findAssigneeComponent().exists()).toBe(!isEpicsList);
+    });
+
     it('updates assignee when "Assignee" component emits "input" event', async () => {
       createComponent();
 
@@ -329,6 +343,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('enables "Assignee" component when "Assignees" widget is available', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -340,6 +359,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('disables "Assignee" component when "Assignees" widget is unavailable', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
         availableWidgetsHandler: jest
           .fn()
@@ -373,6 +397,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('enables "Add labels" component when "Labels" widget is available', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -384,6 +413,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('disables "Add labels" component when "Labels" widget is unavailable', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
         availableWidgetsHandler: jest
           .fn()
@@ -417,6 +451,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('enables "Remove labels" component when "Labels" widget is available', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -428,6 +467,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('disables "Remove labels" component when "Labels" widget is unavailable', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
         availableWidgetsHandler: jest
           .fn()
@@ -442,16 +486,18 @@ describe('WorkItemBulkEditSidebar component', () => {
   });
 
   describe('"Health status" component', () => {
-    it.each([true, false])(
-      'renders depending on hasIssuableHealthStatusFeature feature',
-      (hasIssuableHealthStatusFeature) => {
-        createComponent({
-          provide: {
-            hasIssuableHealthStatusFeature,
-          },
-        });
+    it.each`
+      isEpicsList | hasIssuableHealthStatusFeature | expected
+      ${false}    | ${false}                       | ${false}
+      ${false}    | ${true}                        | ${true}
+      ${true}     | ${false}                       | ${false}
+      ${true}     | ${true}                        | ${false}
+    `(
+      'renders only when isEpicsList=false and hasIssuableHealthStatusFeature=true',
+      ({ isEpicsList, hasIssuableHealthStatusFeature, expected }) => {
+        createComponent({ provide: { hasIssuableHealthStatusFeature }, props: { isEpicsList } });
 
-        expect(findHealthStatusComponent().exists()).toBe(hasIssuableHealthStatusFeature);
+        expect(findHealthStatusComponent().exists()).toBe(expected);
       },
     );
 
@@ -467,6 +513,9 @@ describe('WorkItemBulkEditSidebar component', () => {
     it('enables "Health status" component when "Health status" widget is available', async () => {
       createComponent({
         provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
           hasIssuableHealthStatusFeature: true,
         },
         props: { isEpicsList: false },
@@ -481,6 +530,9 @@ describe('WorkItemBulkEditSidebar component', () => {
     it('disables "Health status" component when "Health status" widget is unavailable', async () => {
       createComponent({
         provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
           hasIssuableHealthStatusFeature: true,
         },
         props: { isEpicsList: false },
@@ -497,6 +549,12 @@ describe('WorkItemBulkEditSidebar component', () => {
   });
 
   describe('"Subscription" component', () => {
+    it.each([true, false])('renders depending on isEpicsList prop', (isEpicsList) => {
+      createComponent({ props: { isEpicsList } });
+
+      expect(findSubscriptionComponent().exists()).toBe(!isEpicsList);
+    });
+
     it('updates subscription when "Subscription" component emits "input" event', async () => {
       createComponent();
 
@@ -508,6 +566,12 @@ describe('WorkItemBulkEditSidebar component', () => {
   });
 
   describe('"Confidentiality" component', () => {
+    it.each([true, false])('renders depending on isEpicsList prop', (isEpicsList) => {
+      createComponent({ props: { isEpicsList } });
+
+      expect(findConfidentialityComponent().exists()).toBe(!isEpicsList);
+    });
+
     it('updates confidentiality when "Confidentiality" component emits "input" event', async () => {
       createComponent();
 
@@ -519,8 +583,26 @@ describe('WorkItemBulkEditSidebar component', () => {
   });
 
   describe('"Milestone" component', () => {
+    it.each([true, false])('renders depending on isEpicsList prop', (isEpicsList) => {
+      createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
+        props: { isEpicsList },
+      });
+
+      expect(findMilestoneComponent().exists()).toBe(!isEpicsList);
+    });
+
     it('updates milestone when "Milestone" component emits "input" event', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -532,6 +614,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('enables "Milestone" component when "Milestone" widget is available', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -543,6 +630,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('disables "Milestone" component when "Milestone" widget is unavailable', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
         availableWidgetsHandler: jest
           .fn()
@@ -559,6 +651,11 @@ describe('WorkItemBulkEditSidebar component', () => {
   describe('"Parent" component', () => {
     it.each([true, false])('renders depending on isEpicsList prop', (isEpicsList) => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList },
       });
 
@@ -567,6 +664,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('updates parent when "Parent" component emits "input" event', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -578,6 +680,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('enables "Parent" component when "Hierarchy" widget is available', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
       });
 
@@ -589,6 +696,11 @@ describe('WorkItemBulkEditSidebar component', () => {
 
     it('disables "Parent" component when "Hierarchy" widget is unavailable', async () => {
       createComponent({
+        provide: {
+          glFeatures: {
+            workItemsBulkEdit: true,
+          },
+        },
         props: { isEpicsList: false },
         availableWidgetsHandler: jest
           .fn()
@@ -599,73 +711,6 @@ describe('WorkItemBulkEditSidebar component', () => {
       await waitForPromises();
 
       expect(findParentComponent().props('disabled')).toBe(true);
-    });
-  });
-
-  describe('bulk move', () => {
-    const mountForBulkMove = (items = checkedItems) => {
-      createComponent({
-        items,
-        props: { isEpicsList: false },
-      });
-    };
-
-    it('renders bulk move when available', () => {
-      mountForBulkMove();
-
-      expect(findBulkMoveComponent().exists()).toBe(true);
-    });
-
-    it('passes checked items and fullPath as a prop', () => {
-      mountForBulkMove();
-
-      expect(findBulkMoveComponent().props('checkedItems')).toBe(checkedItems);
-      expect(findBulkMoveComponent().props('fullPath')).toBe('group/project');
-    });
-
-    it('disables bulk move when there are no checked items', () => {
-      mountForBulkMove([]);
-
-      expect(findBulkMoveComponent().props('disabled')).toBe(true);
-    });
-
-    it('disables bulk move when there are other bulk edit properties set', async () => {
-      mountForBulkMove();
-
-      expect(findBulkMoveComponent().props('disabled')).toBe(false);
-
-      findConfidentialityComponent().vm.$emit('input', 'true');
-
-      await nextTick();
-
-      expect(findBulkMoveComponent().props('disabled')).toBe(true);
-    });
-
-    it('emits "start" when bulk move emits "moveStart"', () => {
-      mountForBulkMove();
-
-      findBulkMoveComponent().vm.$emit('moveStart');
-
-      expect(wrapper.emitted('start')).toHaveLength(1);
-    });
-
-    it('emits "success" when bulk move emits "moveSuccess"', () => {
-      mountForBulkMove();
-
-      findBulkMoveComponent().vm.$emit('moveSuccess', { toastMessage: 'hello!' });
-
-      const events = wrapper.emitted('success');
-
-      expect(events).toHaveLength(1);
-      expect(events[0][0]).toEqual({ refetchCounts: true, toastMessage: 'hello!' });
-    });
-
-    it('emits "finish" when bulk move emits "moveFinish"', () => {
-      mountForBulkMove();
-
-      findBulkMoveComponent().vm.$emit('moveFinish');
-
-      expect(wrapper.emitted('finish')).toHaveLength(1);
     });
   });
 });

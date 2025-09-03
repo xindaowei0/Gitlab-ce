@@ -19,7 +19,7 @@
           .input-group.gl-field-error-anchor
             .group-root-path.input-group-prepend.has-tooltip{ title: group_path(@group), :'data-placement' => 'bottom' }
               .input-group-text
-                %span>= unscoped_root_url
+                %span>= root_url
                 - if @group.parent
                   %strong= @group.parent.full_path + '/'
             = f.hidden_field :parent_id
@@ -33,5 +33,5 @@
 
   = render 'groups/settings/transfer', group: @group
   = render 'groups/settings/remove', group: @group, remove_form_id: remove_form_id
-  = render 'shared/groups_projects/settings/restore', context: @group
-  = render 'groups/settings/immediately_remove', group: @group, remove_form_id: remove_form_id
+  = render_if_exists 'shared/groups_projects/settings/restore', context: @group
+  = render_if_exists 'groups/settings/immediately_remove', group: @group, remove_form_id: remove_form_id

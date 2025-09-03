@@ -579,7 +579,11 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         is_expected.to have_body_text project_url(project, leave: 1)
       end
 
-      context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
+      context 'when ui_for_organizations feature is disabled' do
+        before do
+          stub_feature_flags(ui_for_organizations: false)
+        end
+
         it 'contains all the useful information', :aggregate_failures do
           is_expected.to have_subject "Access to the #{project.full_name} project was granted"
           is_expected.to have_body_text project.full_name
@@ -680,12 +684,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Merge request link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -802,12 +801,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Merge request link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -840,12 +834,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Issue link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -883,12 +872,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Wiki link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -991,12 +975,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
         it_behaves_like 'an email for a note on a diff discussion', :diff_note_on_merge_request
         it_behaves_like 'it should show Gmail Actions View Merge request link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
       end
@@ -1537,12 +1516,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           end
 
           it_behaves_like 'it should show Gmail Actions View Issue link', group_level
-          it_behaves_like 'an unsubscribeable thread', group_level do
-            before do
-              group.add_developer(recipient)
-            end
-          end
-
+          it_behaves_like 'an unsubscribeable thread'
           it_behaves_like 'appearance header and footer enabled'
           it_behaves_like 'appearance header and footer not enabled'
 
@@ -1646,7 +1620,11 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         is_expected.to have_body_text group_url(group, leave: 1)
       end
 
-      context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
+      context 'when ui_for_organizations feature is disabled' do
+        before do
+          stub_feature_flags(ui_for_organizations: false)
+        end
+
         it 'contains all the useful information', :aggregate_failures do
           is_expected.to have_subject "Access to the #{group.name} group was granted"
           is_expected.to have_body_text group.name

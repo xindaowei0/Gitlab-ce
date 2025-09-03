@@ -1,9 +1,8 @@
 import { identity, memoize, isEmpty } from 'lodash';
-import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { initEmojiMap, getAllEmoji, searchEmoji } from '~/emoji';
 import { newDate } from '~/lib/utils/datetime_utility';
 import axios from '~/lib/utils/axios_utils';
-import { currentAssignees, linkedItems, availableStatuses } from '~/graphql_shared/issuable_client';
+import { currentAssignees, linkedItems } from '~/graphql_shared/issuable_client';
 import { REFERENCE_TYPES } from '~/content_editor/constants/reference_types';
 import { COMMANDS } from '../constants';
 
@@ -76,7 +75,6 @@ function sortMilestones(milestoneA, milestoneB) {
 }
 
 export function createDataSource({
-  referenceType,
   source,
   searchFields,
   filter,
@@ -106,18 +104,12 @@ export function createDataSource({
       if (filter) results = filter(results, query);
 
       if (query) {
-        // We want fuzzy search only on labels but it can
-        // be expanded to other commands if needed
-        if (referenceType === REFERENCE_TYPES.LABEL) {
-          results = fuzzaldrinPlus.filter(results, query, { key: searchFields });
-        } else {
-          results = results.filter((item) => {
-            if (!searchFields.length) return true;
-            return searchFields.some((field) =>
-              String(item[field]).toLocaleLowerCase().includes(query.toLocaleLowerCase()),
-            );
-          });
-        }
+        results = results.filter((item) => {
+          if (!searchFields.length) return true;
+          return searchFields.some((field) =>
+            String(item[field]).toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+          );
+        });
       }
 
       return sorter(results, query).slice(0, limit);
@@ -156,7 +148,6 @@ export default class AutocompleteHelper {
       snippet: this.dataSourceUrls.snippets,
       label: this.dataSourceUrls.labels,
       epic: this.dataSourceUrls.epics,
-      [REFERENCE_TYPES.EPIC_ALTERNATIVE]: this.dataSourceUrls.epics,
       iteration: this.dataSourceUrls.iterations,
       milestone: this.dataSourceUrls.milestones,
       merge_request: this.dataSourceUrls.mergeRequests,
@@ -173,9 +164,7 @@ export default class AutocompleteHelper {
       snippet: ['id', 'title'],
       label: ['title'],
       epic: ['iid', 'title'],
-      [REFERENCE_TYPES.EPIC_ALTERNATIVE]: ['iid', 'title'],
       iteration: ['id', 'title'],
-      status: ['name'],
       vulnerability: ['id', 'title'],
       merge_request: ['iid', 'title'],
       milestone: ['title', 'iid'],
@@ -244,18 +233,6 @@ export default class AutocompleteHelper {
 
         return filteredItems;
       },
-      status: () => {
-        if (command === COMMANDS.STATUS) {
-          const { workItemFullPath, workItemTypeId } =
-            this.tiptapEditor?.view.dom.closest('.js-gfm-wrapper')?.dataset || {};
-
-          if (workItemFullPath && workItemTypeId) {
-            const statuses = availableStatuses()[workItemFullPath];
-            return statuses?.[workItemTypeId] || [];
-          }
-        }
-        return [];
-      },
       emoji: (_, query) =>
         query
           ? searchEmoji(query)
@@ -275,7 +252,6 @@ export default class AutocompleteHelper {
     };
 
     return createDataSource({
-      referenceType,
       source: sources[referenceType],
       searchFields: searchFields[referenceType],
       mapper: mappers[referenceType] || mappers.default,

@@ -39,8 +39,6 @@ class MergeRequest < ApplicationRecord
     updated_by_id_convert_to_bigint
   ], remove_with: '18.3', remove_after: '2025-07-17'
 
-  ignore_column :sprint_id, remove_with: '18.5', remove_after: '2025-09-18'
-
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
@@ -74,12 +72,7 @@ class MergeRequest < ApplicationRecord
     -> { regular }, inverse_of: :merge_request
   has_many :merge_request_context_commits, inverse_of: :merge_request
   has_many :merge_request_context_commit_diff_files, through: :merge_request_context_commits, source: :diff_files
-  has_many :generated_ref_commits,
-    primary_key: [:iid, :target_project_id],
-    class_name: 'MergeRequests::GeneratedRefCommit',
-    foreign_key: :merge_request_iid,
-    inverse_of: :merge_request,
-    query_constraints: [:merge_request_iid, :project_id]
+
   has_one :merge_request_diff,
     -> { regular.order('merge_request_diffs.id DESC') }, inverse_of: :merge_request
   has_one :merge_head_diff,
@@ -336,7 +329,6 @@ class MergeRequest < ApplicationRecord
   scope :by_source_or_target_branch, ->(branch_name) do
     where("source_branch = :branch OR target_branch = :branch", branch: branch_name)
   end
-
   scope :by_milestone, ->(milestone) { where(milestone_id: milestone) }
   scope :of_projects, ->(ids) { where(target_project_id: ids) }
   scope :from_project, ->(project) { where(source_project_id: project) }
@@ -1310,19 +1302,12 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.persisted? || create_merge_request_diff
   end
 
-  def create_merge_request_diff(preload_gitaly: false)
+  def create_merge_request_diff
     fetch_ref!
 
     # n+1: https://gitlab.com/gitlab-org/gitlab/-/issues/19377
     Gitlab::GitalyClient.allow_n_plus_1_calls do
-      if preload_gitaly
-        new_diff = merge_request_diffs.build
-        new_diff.preload_gitaly_data
-        new_diff.save!
-      else
-        merge_request_diffs.create!
-      end
-
+      merge_request_diffs.create!
       reload_merge_request_diff
     end
   end
@@ -2009,11 +1994,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.has_test_reports?
-    else
-      diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
-    end
+    diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
@@ -2153,7 +2134,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_sast_reports?
-    if Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
         pipeline_has_report_in_self_or_descendants?(:sast)
     else
@@ -2162,7 +2143,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_secret_detection_reports?
-    if Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
         pipeline_has_report_in_self_or_descendants?(:secret_detection)
     else
@@ -2390,8 +2371,8 @@ class MergeRequest < ApplicationRecord
   end
 
   # rubocop: disable CodeReuse/ServiceClass
-  def invalidate_project_counter_caches
-    Projects::OpenMergeRequestsCountService.new(target_project).delete_cache
+  def update_project_counter_caches
+    Projects::OpenMergeRequestsCountService.new(target_project).refresh_cache
   end
   # rubocop: enable CodeReuse/ServiceClass
 
@@ -2638,13 +2619,6 @@ class MergeRequest < ApplicationRecord
     total_commits_count >= DIFF_COMMITS_LIMIT
   end
 
-  def diffs_batch_cache_key
-    return unless diffs_batch_cache_with_max_age?
-    return latest_merge_request_diff&.patch_id_sha if cannot_be_merged?
-
-    merge_head_diff&.patch_id_sha
-  end
-
   private
 
   def target_branch_pipelines_for(sha:)
@@ -2708,7 +2682,7 @@ class MergeRequest < ApplicationRecord
 
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
-    elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
+    elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_reports_in_mr_page, project)
       pipeline_has_report_in_self_or_descendants?(report_type)
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)

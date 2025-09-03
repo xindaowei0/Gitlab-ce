@@ -1,5 +1,4 @@
 import {
-  CREATION_CONTEXT_LIST_ROUTE,
   NEW_WORK_ITEM_IID,
   STATE_CLOSED,
   STATE_OPEN,
@@ -32,7 +31,6 @@ import {
   formatUserForListbox,
   markdownPreviewPath,
   newWorkItemPath,
-  getDisplayReference,
   isReference,
   workItemRoadmapPath,
   saveToggleToLocalStorage,
@@ -125,14 +123,12 @@ describe('autocompleteDataSources when extensible reference filters enabled', ()
       workItems: buildUrl('issues'),
       mergeRequests: buildUrl('merge_requests'),
       epics: buildUrl('epics'),
-      epicsAlternative: buildUrl('epics'),
       milestones: buildUrl('milestones'),
       iterations: buildUrl('iterations'),
       contacts: buildUrl('contacts'),
       snippets: buildUrl('snippets'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 
@@ -149,14 +145,12 @@ describe('autocompleteDataSources when extensible reference filters enabled', ()
       workItems: buildUrl('issues'),
       mergeRequests: buildUrl('merge_requests'),
       epics: buildUrl('epics'),
-      epicsAlternative: buildUrl('epics'),
       milestones: buildUrl('milestones'),
       iterations: buildUrl('iterations'),
       contacts: buildUrl('contacts'),
       snippets: buildUrl('snippets'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 
@@ -180,12 +174,10 @@ describe('autocompleteDataSources when extensible reference filters enabled', ()
       workItems: buildUrl('issues'),
       mergeRequests: buildUrl('merge_requests'),
       epics: buildUrl('epics'),
-      epicsAlternative: buildUrl('epics'),
       milestones: buildUrl('milestones'),
       iterations: buildUrl('iterations'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 
@@ -208,12 +200,10 @@ describe('autocompleteDataSources when extensible reference filters enabled', ()
       workItems: buildUrl('issues'),
       mergeRequests: buildUrl('merge_requests'),
       epics: buildUrl('epics'),
-      epicsAlternative: buildUrl('epics'),
       milestones: buildUrl('milestones'),
       iterations: buildUrl('iterations'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 });
@@ -247,7 +237,6 @@ describe('autocompleteDataSources when extensible reference filters disabled', (
       snippets: buildUrl('snippets'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 
@@ -268,7 +257,6 @@ describe('autocompleteDataSources when extensible reference filters disabled', (
       snippets: buildUrl('snippets'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 
@@ -294,7 +282,6 @@ describe('autocompleteDataSources when extensible reference filters disabled', (
       iterations: buildUrl('iterations'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 
@@ -319,7 +306,6 @@ describe('autocompleteDataSources when extensible reference filters disabled', (
       iterations: buildUrl('iterations'),
       vulnerabilities: buildUrl('vulnerabilities'),
       wikis: buildUrl('wikis'),
-      statuses: true,
     });
   });
 });
@@ -407,20 +393,6 @@ describe('convertTypeEnumToName', () => {
   `('returns %name when given the enum %enumValue', ({ name, enumValue }) => {
     expect(convertTypeEnumToName(enumValue)).toBe(name);
   });
-});
-
-describe('getDisplayReference', () => {
-  it.each`
-    workItemFullPath             | workItemReference                           | result
-    ${'gitlab-org/project-path'} | ${'gitlab-org/project-path#101'}            | ${'#101'}
-    ${'gitlab-org/project-path'} | ${'other-root/gitlab-org/project-path#101'} | ${'other-root/gitlab-org/project-path#101'}
-    ${'gitlab-org'}              | ${'gitlab-org/project-path#101'}            | ${'gitlab-org/project-path#101'}
-  `(
-    'removes namespace from workItemReference if it matches workItemFullPath',
-    ({ workItemFullPath, workItemReference, result }) => {
-      expect(getDisplayReference(workItemFullPath, workItemReference)).toBe(result);
-    },
-  );
 });
 
 describe('isReference', () => {
@@ -567,42 +539,39 @@ describe('getNewWorkItemAutoSaveKey', () => {
   it('returns autosave key for a new work item', () => {
     const autosaveKey = getNewWorkItemAutoSaveKey({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       workItemType: 'issue',
     });
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-issue-draft');
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-draft');
   });
 
   it.each`
     locationSearch                            | expectedAutosaveKey
-    ${'vulnerability_id=1'}                   | ${'new-gitlab-org/gitlab-list-route-vulnerability_id=1-issue-draft'}
-    ${'discussion_to_resolve=2'}              | ${'new-gitlab-org/gitlab-list-route-discussion_to_resolve=2-issue-draft'}
-    ${'issue[issue_type]=Issue'}              | ${'new-gitlab-org/gitlab-list-route-issue%5Bissue_type%5D=Issue-issue-draft'}
-    ${'issuable_template=FeatureIssue'}       | ${'new-gitlab-org/gitlab-list-route-issuable_template=FeatureIssue-issue-draft'}
-    ${'discussion_to_resolve=2&state=opened'} | ${'new-gitlab-org/gitlab-list-route-discussion_to_resolve=2-issue-draft'}
+    ${'vulnerability_id=1'}                   | ${'new-gitlab-org/gitlab-issue-vulnerability_id=1-draft'}
+    ${'discussion_to_resolve=2'}              | ${'new-gitlab-org/gitlab-issue-discussion_to_resolve=2-draft'}
+    ${'issue[issue_type]=Issue'}              | ${'new-gitlab-org/gitlab-issue-issue%5Bissue_type%5D=Issue-draft'}
+    ${'issuable_template=FeatureIssue'}       | ${'new-gitlab-org/gitlab-issue-issuable_template=FeatureIssue-draft'}
+    ${'discussion_to_resolve=2&state=opened'} | ${'new-gitlab-org/gitlab-issue-discussion_to_resolve=2-draft'}
   `(
     'returns autosave key with query params $locationSearch',
     ({ locationSearch, expectedAutosaveKey }) => {
       window.location.search = locationSearch;
       const autosaveKey = getNewWorkItemAutoSaveKey({
         fullPath: 'gitlab-org/gitlab',
-        context: CREATION_CONTEXT_LIST_ROUTE,
         workItemType: 'issue',
       });
 
-      expect(autosaveKey).toBe(expectedAutosaveKey);
+      expect(autosaveKey).toEqual(expectedAutosaveKey);
     },
   );
 
   it('returns autosave key for new related item', () => {
     const autosaveKey = getNewWorkItemAutoSaveKey({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       workItemType: 'issue',
       relatedItemId: 'gid://gitlab/WorkItem/22',
     });
 
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-related-id-22-issue-draft');
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-related-22-draft');
   });
 });
 
@@ -610,19 +579,17 @@ describe('getNewWorkItemWidgetsAutoSaveKey', () => {
   it('returns autosave key for a new work item', () => {
     const autosaveKey = getNewWorkItemWidgetsAutoSaveKey({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
     });
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-widgets-draft');
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-widgets-draft');
   });
 
   it('returns autosave key for new related item', () => {
     const autosaveKey = getNewWorkItemWidgetsAutoSaveKey({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       relatedItemId: 'gid://gitlab/WorkItem/22',
     });
 
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-related-id-22-widgets-draft');
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-related-22-widgets-draft');
   });
 });
 
@@ -648,7 +615,7 @@ describe('getWorkItemWidgets', () => {
 describe('updateDraftWorkItemType', () => {
   useLocalStorageSpy();
 
-  const workItemWidgetsAutosaveKey = 'autosave/new-gitlab-org/gitlab-list-route-widgets-draft';
+  const workItemWidgetsAutosaveKey = 'autosave/new-gitlab-org/gitlab-widgets-draft';
   const workItemType = {
     id: 'gid://gitlab/WorkItemType/1',
     name: WORK_ITEM_TYPE_NAME_ISSUE,
@@ -662,7 +629,6 @@ describe('updateDraftWorkItemType', () => {
   it('sets `TYPE` with workItemType to localStorage widgets drafts key when it does not exist', () => {
     updateDraftWorkItemType({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       workItemType,
     });
 
@@ -677,7 +643,6 @@ describe('updateDraftWorkItemType', () => {
 
     updateDraftWorkItemType({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       workItemType,
     });
 
@@ -688,13 +653,11 @@ describe('updateDraftWorkItemType', () => {
   });
 
   it('updates `TYPE` with workItemType to localStorage widgets for related item drafts key when it already exists', () => {
-    const workItemWidgetsKey =
-      'autosave/new-gitlab-org/gitlab-list-route-related-id-22-widgets-draft';
+    const workItemWidgetsKey = 'autosave/new-gitlab-org/gitlab-related-22-widgets-draft';
     localStorage.setItem(workItemWidgetsKey, JSON.stringify({ TITLE: 'Some work item' }));
 
     updateDraftWorkItemType({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       relatedItemId: 'gid://gitlab/WorkItem/22',
       workItemType,
     });
@@ -713,12 +676,11 @@ describe('getDraftWorkItemType', () => {
 
   it('gets `TYPE` from localStorage widgets draft when it exists', () => {
     localStorage.setItem(
-      'autosave/new-gitlab-org/gitlab-list-route-widgets-draft',
+      'autosave/new-gitlab-org/gitlab-widgets-draft',
       JSON.stringify({ TYPE: 'Issue' }),
     );
     const workItemType = getDraftWorkItemType({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
     });
 
     expect(workItemType).toBe('Issue');
@@ -726,12 +688,11 @@ describe('getDraftWorkItemType', () => {
 
   it('gets `TYPE` from localStorage widgets for related item draft when it exists', () => {
     localStorage.setItem(
-      'autosave/new-gitlab-org/gitlab-list-route-related-id-22-widgets-draft',
+      'autosave/new-gitlab-org/gitlab-related-22-widgets-draft',
       JSON.stringify({ TYPE: 'Issue' }),
     );
     const workItemType = getDraftWorkItemType({
       fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
       relatedItemId: 'gid://gitlab/WorkItem/22',
     });
 

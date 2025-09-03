@@ -105,8 +105,6 @@ module Gitlab
 
     CI_JOB_USER = 'gitlab-ci-token'
 
-    extend Gitlab::InternalEventsTracking
-
     class << self
       prepend_mod_with('Gitlab::Auth') # rubocop: disable Cop/InjectEnterpriseEditionModule
 
@@ -256,21 +254,14 @@ module Gitlab
       end
 
       def user_with_password_for_git(login, password)
-        # Prevent LDAP and database authentication attempts when password is a token
-        return if password.present? && Authn::AgnosticTokenIdentifier.token?(password)
+        if Feature.enabled?(:prevent_token_prefixed_password_fallback_sessionless, :instance) &&
+            password.present? &&
+            Authn::AgnosticTokenIdentifier.token?(password)
+          return
+        end
 
         user = find_with_user_password(login, password)
         return unless user
-
-        if user.ldap_user? &&
-            Gitlab::CurrentSettings.password_authentication_enabled_for_git? &&
-            Gitlab::Auth::Ldap::Config.prevent_ldap_sign_in?
-          track_internal_event(
-            'authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled',
-            user: user,
-            category: name
-          )
-        end
 
         verifier = TwoFactorAuthVerifier.new(user)
 

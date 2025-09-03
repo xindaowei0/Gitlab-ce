@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab 16 upgrade notes
 ---
@@ -537,7 +537,7 @@ Specific information applies to Linux package installations:
 
 ## 16.5.0
 
-- Git 2.42.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/self_compiled/_index.md#git).
+- Git 2.42.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - A regression may sometimes cause an [HTTP 500 error when navigating a group](https://gitlab.com/gitlab-org/gitlab/-/issues/431659). Upgrading to GitLab 16.6 or later resolves the issue.
 - A regression may cause [Unselected Advanced Search facets to not load](https://gitlab.com/gitlab-org/gitlab/-/issues/428246). Upgrading to 16.6 or later resolves the issue.
 - The `unique_batched_background_migrations_queued_migration_version` index was
@@ -879,7 +879,7 @@ Specific information applies to installations using Geo:
 
 - A `BackfillCiPipelineVariablesForPipelineIdBigintConversion` background migration is finalized with
   the `EnsureAgainBackfillForCiPipelineVariablesPipelineIdIsFinished` post-deploy migration.
-  GitLab 16.2.0 introduced a [batched background migration](../background_migrations.md#check-for-pending-database-background-migrations) to
+  GitLab 16.2.0 introduced a [batched background migration](../background_migrations.md#batched-background-migrations) to
   [backfill `bigint` `pipeline_id` values on the `ci_pipeline_variables` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123132). This
   migration may take a long time to complete on larger GitLab instances (4 hours to process 50 million rows reported in one case).
   To avoid a prolonged upgrade downtime, make sure the migration has completed successfully before upgrading to 16.3.
@@ -1077,7 +1077,7 @@ Specific information applies to Linux package installations:
 
 ### Self-compiled installations
 
-- Git 2.41.0 and later is required by Gitaly. You should use the [Git version provided by Gitaly](../../install/self_compiled/_index.md#git).
+- Git 2.41.0 and later is required by Gitaly. You should use the [Git version provided by Gitaly](../../install/installation.md#git).
 
 ### Geo installations
 
@@ -1112,14 +1112,14 @@ Workaround: A possible workaround is to [disable proxying](../../administration/
 
 - A `BackfillPreparedAtMergeRequests` background migration is finalized with
   the `FinalizeBackFillPreparedAtMergeRequests` post-deploy migration.
-  GitLab 15.10.0 introduced a [batched background migration](../background_migrations.md#check-for-pending-database-background-migrations) to
+  GitLab 15.10.0 introduced a [batched background migration](../background_migrations.md#batched-background-migrations) to
   [backfill `prepared_at` values on the `merge_requests` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111865). This
   migration may take multiple days to complete on larger GitLab instances. Make sure the migration
   has completed successfully before upgrading to 16.1.0.
-- GitLab 16.1.0 includes a [batched background migration](../background_migrations.md#check-for-pending-database-background-migrations) `MarkDuplicateNpmPackagesForDestruction` to mark duplicate NPM packages for destruction. Make sure the migration has completed successfully before upgrading to 16.3.0 or later.
+- GitLab 16.1.0 includes a [batched background migration](../background_migrations.md#batched-background-migrations) `MarkDuplicateNpmPackagesForDestruction` to mark duplicate NPM packages for destruction. Make sure the migration has completed successfully before upgrading to 16.3.0 or later.
 - A `BackfillCiPipelineVariablesForBigintConversion` background migration is finalized with
   the `EnsureBackfillBigintIdIsCompleted` post-deploy migration.
-  GitLab 16.0.0 introduced a [batched background migration](../background_migrations.md#check-for-pending-database-background-migrations) to
+  GitLab 16.0.0 introduced a [batched background migration](../background_migrations.md#batched-background-migrations) to
   [backfill `bigint` `id` values on the `ci_pipeline_variables` table](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118878). This
   migration may take a long time to complete on larger GitLab instances (4 hours to process 50 million rows reported in one case).
   To avoid a prolonged upgrade downtime, make sure the migration has completed successfully before upgrading to 16.1.
@@ -1310,15 +1310,15 @@ Migrate by moving your existing configuration under the new structure. `git_data
 
 {{< alert type="warning" >}}
 
-If you are running Gitaly Cluster (Praefect), [migrate Praefect to the new configuration structure **first**](#praefect-configuration-structure-change).
+If you are running Gitaly cluster, [migrate Praefect to the new configuration structure **first**](#praefect-configuration-structure-change).
 Once this change is tested, proceed with your Gitaly nodes.
 If Gitaly is misconfigured as part of the configuration structure change, [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
-will [delete metadata required for Gitaly Cluster (Praefect) to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
+will [delete metadata required for Gitaly cluster to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
 To protect against configuration mistakes, temporarily disable repository verification in Praefect.
 
 {{< /alert >}}
 
-1. If you're running Gitaly Cluster (Praefect), ensure repository verification is disabled on all Praefect nodes.
+1. If you're running Gitaly Cluster, ensure repository verification is disabled on all Praefect nodes.
    Configure `verification_interval: 0`, and apply with `gitlab-ctl reconfigure`.
 1. To apply the new structure to your configuration:
    1. Replace the `...` with the value from the old key.
@@ -1330,7 +1330,7 @@ To protect against configuration mistakes, temporarily disable repository verifi
 1. Apply the change with `gitlab-ctl reconfigure`.
 1. Test Git repository functionality in GitLab.
 1. Remove the old keys from the configuration once migrated, and then re-run `gitlab-ctl reconfigure`.
-1. Recommended, if you're running Gitaly Cluster (Praefect). Reinstate Praefect [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
+1. Recommended, if you're running Gitaly Cluster. Reinstate Praefect [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
    by removing `verification_interval: 0`.
 
 The new structure is documented in the following script with the old keys described in a comment above the new keys.
@@ -1505,7 +1505,7 @@ Migrate by moving your existing configuration under the new structure. The new s
 Migrate Praefect to the new configuration structure **first**.
 Once this change is tested, [proceed with your Gitaly nodes](#gitaly-configuration-structure-change).
 If Gitaly is misconfigured as part of the configuration structure change, [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
-will [delete metadata required for Gitaly Cluster (Praefect) to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
+will [delete metadata required for Gitaly cluster to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
 To protect against configuration mistakes, temporarily disable repository verification in Praefect.
 
 {{< /alert >}}
@@ -1712,7 +1712,7 @@ The threshold is **30,000 users**, which includes:
 - Developers and other users in any state, including active, blocked, and pending approval.
 - Bot accounts for project and group access tokens.
 
-GitLab 16.0 introduced a [batched background migration](../background_migrations.md#check-for-pending-database-background-migrations) to
+GitLab 16.0 introduced a [batched background migration](../background_migrations.md#batched-background-migrations) to
 [migrate `user_type` values from `NULL` to `0`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115849). This
 migration might take multiple days to complete on larger GitLab instances. Make sure the migration
 has completed successfully before upgrading to 16.1.0 or later.

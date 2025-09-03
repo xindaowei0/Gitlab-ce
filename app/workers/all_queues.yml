@@ -646,16 +646,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:deploy_tokens_expiring
-  :worker_name: DeployTokens::ExpiringWorker
-  :feature_category: :continuous_delivery
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:environments_auto_delete_cron
   :worker_name: Environments::AutoDeleteCronWorker
   :feature_category: :continuous_delivery
@@ -789,16 +779,6 @@
 - :name: cronjob:loose_foreign_keys_cleanup
   :worker_name: LooseForeignKeys::CleanupWorker
   :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:loose_foreign_keys_merge_request_diff_commit_cleanup
-  :worker_name: LooseForeignKeys::MergeRequestDiffCommitCleanupWorker
-  :feature_category: :code_review_workflow
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2221,17 +2201,6 @@
   :tags:
   - :cronjob_child
   :queue_namespace: :package_cleanup
-- :name: package_cleanup:packages_helm_cleanup_stale_metadata_cache
-  :worker_name: Packages::Helm::CleanupStaleMetadataCacheWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags:
-  - :cronjob_child
-  :queue_namespace: :package_cleanup
 - :name: package_cleanup:packages_mark_package_files_for_destruction
   :worker_name: Packages::MarkPackageFilesForDestructionWorker
   :feature_category: :package_registry
@@ -2296,16 +2265,6 @@
   :queue_namespace: :package_repositories
 - :name: package_repositories:packages_go_sync_packages
   :worker_name: Packages::Go::SyncPackagesWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :package_repositories
-- :name: package_repositories:packages_helm_create_metadata_cache
-  :worker_name: Packages::Helm::CreateMetadataCacheWorker
   :feature_category: :package_registry
   :has_external_dependencies: false
   :urgency: :low
@@ -3006,6 +2965,26 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: background_migration
+  :worker_name: BackgroundMigrationWorker
+  :feature_category: :database
+  :has_external_dependencies: false
+  :urgency: :throttled
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
+- :name: background_migration_ci_database
+  :worker_name: BackgroundMigration::CiDatabaseWorker
+  :feature_category: :database
+  :has_external_dependencies: false
+  :urgency: :throttled
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
 - :name: batched_git_ref_updates_project_cleanup
   :worker_name: BatchedGitRefUpdates::ProjectCleanupWorker
   :feature_category: :gitaly
@@ -3518,9 +3497,9 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_safe_disable_pipeline_variables
-  :worker_name: Ci::SafeDisablePipelineVariablesWorker
-  :feature_category: :pipeline_composition
+- :name: ci_runners_update_project_runners_owner
+  :worker_name: Ci::Runners::UpdateProjectRunnersOwnerWorker
+  :feature_category: :runner
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3528,9 +3507,19 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_slsa_publish_provenance
-  :worker_name: Ci::Slsa::PublishProvenanceWorker
-  :feature_category: :artifact_security
+- :name: ci_safe_disable_pipeline_variables
+  :worker_name: Ci::SafeDisablePipelineVariablesWorker
+  :feature_category: :ci_variables
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
+- :name: ci_slsa_publish_statement
+  :worker_name: Ci::Slsa::PublishStatementWorker
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

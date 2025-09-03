@@ -30,8 +30,6 @@ module Packages
             cleanup_temp_package
           end
         end
-
-        ::Packages::Helm::CreateMetadataCacheWorker.perform_async(package.project_id, @channel)
       end
 
       private
@@ -39,6 +37,8 @@ module Packages
       attr_reader :channel, :package_file
 
       def package_protected?
+        return false if Feature.disabled?(:packages_protected_packages_helm, @package_file.project)
+
         service_response =
           ::Packages::Protection::CheckRuleExistenceService.for_push(
             project: @package_file.project,

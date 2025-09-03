@@ -113,6 +113,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:auto_devops).class_name('ProjectAutoDevops') }
     it { is_expected.to have_one(:error_tracking_setting).class_name('ErrorTracking::ProjectErrorTrackingSetting') }
     it { is_expected.to have_one(:project_setting) }
+    it { is_expected.to have_one(:alerting_setting).class_name('Alerting::ProjectAlertingSetting') }
     it { is_expected.to have_one(:mock_ci_integration) }
     it { is_expected.to have_one(:mock_monitoring_integration) }
     it { is_expected.to have_one(:service_desk_custom_email_verification).class_name('ServiceDesk::CustomEmailVerification') }
@@ -1004,7 +1005,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'validates the visibility' do
       expect_any_instance_of(described_class).to receive(:visibility_level_allowed_as_fork).twice.and_call_original
-      expect_any_instance_of(described_class).to receive(:visibility_level_allowed_by_namespace).twice.and_call_original
+      expect_any_instance_of(described_class).to receive(:visibility_level_allowed_by_group).twice.and_call_original
 
       create(:project)
     end
@@ -1279,49 +1280,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   it_behaves_like 'a BulkUsersByEmailLoad model'
-
-  describe '#create_labels' do
-    let_it_be_with_reload(:project) { create(:project) }
-    let_it_be(:project_organization) { project.organization }
-    let_it_be(:organization1) { create(:organization) }
-
-    before_all do
-      create(:admin_label, organization: project_organization, title: 'project_org_1')
-      create(:admin_label, organization: project_organization, title: 'project_org_2')
-      create(:admin_label, organization: organization1, title: 'org1_1')
-      create(:admin_label, organization: organization1, title: 'org1_2')
-    end
-
-    it 'creates all label templates scoped to the project\'s organization' do
-      expect do
-        project.create_labels
-      end.to change { Label.count }.by(2)
-
-      expect(project.reload.labels.pluck(:title)).to contain_exactly(
-        'project_org_1',
-        'project_org_2'
-      )
-    end
-
-    context 'when template_labels_scoped_by_org feature flag is disabled' do
-      before do
-        stub_feature_flags(template_labels_scoped_by_org: false)
-      end
-
-      it 'creates all label templates from all organizations' do
-        expect do
-          project.create_labels
-        end.to change { Label.count }.by(4)
-
-        expect(project.reload.labels.pluck(:title)).to contain_exactly(
-          'project_org_1',
-          'project_org_2',
-          'org1_1',
-          'org1_2'
-        )
-      end
-    end
-  end
 
   describe '#notification_group' do
     it 'is expected to be an alias' do
@@ -1737,9 +1695,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'push_repository_for_job_token_allowed' => 'ci_',
           'job_token_scope_enabled' => 'ci_outbound_',
           'id_token_sub_claim_components' => 'ci_',
-          'delete_pipelines_in_seconds' => 'ci_',
-          'display_pipeline_variables' => 'ci_',
-          'resource_group_default_process_mode' => ''
+          'delete_pipelines_in_seconds' => 'ci_'
         }
       end
 
@@ -1884,12 +1840,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    describe '#ci_display_pipeline_variables?' do
-      it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_' do
-        let(:delegated_method) { :display_pipeline_variables? }
-      end
-    end
-
     describe '#keep_latest_artifacts_available?' do
       it_behaves_like 'a ci_cd_settings predicate method' do
         let(:delegated_method) { :keep_latest_artifacts_available? }
@@ -1905,25 +1855,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     describe '#group_runners_enabled?' do
       it_behaves_like 'a ci_cd_settings predicate method' do
         let(:delegated_method) { :group_runners_enabled? }
-      end
-    end
-
-    describe '#resource_group_default_process_mode' do
-      let_it_be(:project) { create(:project) }
-
-      it 'delegates to ci_cd_settings' do
-        expect(project.resource_group_default_process_mode).to eq('unordered')
-      end
-
-      it 'can be set through delegation' do
-        project.resource_group_default_process_mode = 'oldest_first'
-        expect(project.resource_group_default_process_mode).to eq('oldest_first')
-        expect(project.ci_cd_settings.resource_group_default_process_mode).to eq('oldest_first')
-      end
-
-      it 'returns nil when ci_cd_settings is nil' do
-        allow(project).to receive(:ci_cd_settings).and_return(nil)
-        expect(project.resource_group_default_process_mode).to be_nil
       end
     end
   end
@@ -3524,55 +3455,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#visibility_level_allowed_by_namespace?' do
-    context 'when checking projects from groups' do
-      let_it_be(:private_group)    { build(:group, visibility_level: 0)  }
-      let_it_be(:internal_group)   { build(:group, visibility_level: 10) }
-
-      let_it_be(:private_project)  { build(:project, :private, group: private_group) }
-      let_it_be(:internal_project) { build(:project, :internal, group: internal_group) }
-
-      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
-      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be false }
-      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
-
-      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
-      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
-      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
-    end
-
-    context 'when checking projects from personal namespaces' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:private_namespace) { create(:namespace, owner: user, visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
-      let_it_be(:internal_namespace) { create(:namespace, owner: user, visibility_level: Gitlab::VisibilityLevel::INTERNAL) }
-
-      let_it_be(:private_project)  { build(:project, :private, namespace: private_namespace) }
-      let_it_be(:internal_project) { build(:project, :internal, namespace: internal_namespace) }
-
-      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
-      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be false }
-      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
-
-      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
-      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
-      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
-
-      context 'when the feature flag is disabled' do
-        before do
-          stub_feature_flags(user_namespace_allowed_visibility: false)
-        end
-
-        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
-        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
-        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
-
-        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
-        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
-        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
-      end
-    end
-  end
-
   describe '#pages_show_onboarding?' do
     let(:project) { create(:project) }
 
@@ -3846,6 +3728,22 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'returns projects with a matching name regardless of the casing' do
       expect(described_class.search_by_title('KITTENS')).to eq([project])
+    end
+  end
+
+  context 'when checking projects from groups' do
+    let(:private_group)    { build(:group, visibility_level: 0)  }
+    let(:internal_group)   { build(:group, visibility_level: 10) }
+
+    let(:private_project)  { build(:project, :private, group: private_group) }
+    let(:internal_project) { build(:project, :internal, group: internal_group) }
+
+    context 'when group is private project can not be internal' do
+      it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be_falsey }
+    end
+
+    context 'when group is internal project can not be public' do
+      it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be_falsey }
     end
   end
 
@@ -5515,28 +5413,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  context 'with inside_path' do
+  describe 'inside_path' do
     let!(:project1) { create(:project, namespace: create(:namespace, path: 'name_pace')) }
     let!(:project2) { create(:project) }
     let!(:project3) { create(:project, namespace: create(:namespace, path: 'namespace')) }
     let!(:path) { project1.namespace.full_path }
 
-    describe 'inside_path' do
-      it 'returns correct project' do
-        expect(described_class.inside_path(path)).to eq([project1])
-      end
-    end
-
-    describe '.inside_path_preloaded' do
-      it 'preloads the specified associations' do
-        projects = described_class.inside_path_preloaded(path)
-
-        project = projects.first
-
-        expect(project.association(:topics)).to be_loaded
-        expect(project.association(:project_topics)).to be_loaded
-        expect(project.association(:route)).to be_loaded
-      end
+    it 'returns correct project' do
+      expect(described_class.inside_path(path)).to eq([project1])
     end
   end
 
@@ -5764,7 +5648,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'validates the visibility' do
       expect(project).to receive(:visibility_level_allowed_as_fork).and_call_original
-      expect(project).to receive(:visibility_level_allowed_by_namespace).and_call_original
+      expect(project).to receive(:visibility_level_allowed_by_group).and_call_original
 
       project.update!(visibility_level: Gitlab::VisibilityLevel::INTERNAL)
     end
@@ -5798,7 +5682,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'does not validate the visibility' do
       expect(project).not_to receive(:visibility_level_allowed_as_fork).and_call_original
-      expect(project).not_to receive(:visibility_level_allowed_by_namespace).and_call_original
+      expect(project).not_to receive(:visibility_level_allowed_by_group).and_call_original
 
       project.update!(updated_at: Time.current)
     end
@@ -8038,6 +7922,27 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#object_pool_params' do
+    let(:project) { create(:project, :repository, :public) }
+
+    subject { project.object_pool_params }
+
+    context 'when the objects cannot be pooled' do
+      let(:project) { create(:project, :repository, :private) }
+
+      it { is_expected.to be_empty }
+    end
+
+    context 'when a pool is created' do
+      it 'returns that pool repository' do
+        expect(subject).not_to be_empty
+        expect(subject[:pool_repository]).to be_persisted
+
+        expect(project.reload.pool_repository).to eq(subject[:pool_repository])
+      end
+    end
+  end
+
   describe '#git_objects_poolable?' do
     subject { project }
 
@@ -8293,7 +8198,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#parent_organization_match' do
-    let_it_be(:group) { create(:group) }
+    let_it_be(:group) { create(:group, :with_organization) }
 
     subject(:project) { build(:project, namespace: group, organization: organization) }
 
@@ -8890,6 +8795,68 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#package_already_taken?' do
+    let_it_be(:namespace) { create(:namespace, path: 'test') }
+    let_it_be(:project) { create(:project, :public, namespace: namespace) }
+    let_it_be_with_reload(:package) { create(:npm_package, project: project, name: "@#{namespace.path}/foo", version: '1.2.3') }
+
+    subject { project.package_already_taken?(package_name, package_version, package_type: :npm) }
+
+    context 'within the package project' do
+      where(:package_name, :package_version, :expected_result) do
+        '@test/bar' | '1.2.3' | false
+        '@test/bar' | '5.5.5' | false
+        '@test/foo' | '1.2.3' | false
+        '@test/foo' | '5.5.5' | false
+      end
+
+      with_them do
+        it { is_expected.to eq expected_result }
+      end
+    end
+
+    context 'within a different project' do
+      let_it_be(:alt_project) { create(:project, :public, namespace: namespace) }
+
+      subject { alt_project.package_already_taken?(package_name, package_version, package_type: :npm) }
+
+      where(:package_name, :package_version, :expected_result) do
+        '@test/bar' | '1.2.3' | false
+        '@test/bar' | '5.5.5' | false
+        '@test/foo' | '1.2.3' | true
+        '@test/foo' | '5.5.5' | false
+      end
+
+      with_them do
+        it { is_expected.to eq expected_result }
+      end
+
+      context 'for a different package type' do
+        it 'returns false' do
+          result = alt_project.package_already_taken?(package.name, package.version, package_type: :nuget)
+          expect(result).to be false
+        end
+      end
+
+      context 'with a pending_destruction package' do
+        before do
+          package.pending_destruction!
+        end
+
+        where(:package_name, :package_version, :expected_result) do
+          '@test/bar' | '1.2.3' | false
+          '@test/bar' | '5.5.5' | false
+          '@test/foo' | '1.2.3' | false
+          '@test/foo' | '5.5.5' | false
+        end
+
+        with_them do
+          it { is_expected.to eq expected_result }
+        end
+      end
+    end
+  end
+
   describe '#design_management_enabled?' do
     let(:project) { build(:project) }
 
@@ -8909,14 +8876,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it do
         expect(project.design_management_enabled?).to be(expectation)
       end
-    end
-  end
-
-  describe '#resource_parent' do
-    let_it_be(:project) { create(:project) }
-
-    it 'returns self' do
-      expect(project.resource_parent).to eq(project)
     end
   end
 
@@ -9631,6 +9590,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#work_items_bulk_edit_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :work_items_bulk_edit_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_bulk_edit }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#work_items_beta_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9658,6 +9627,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:feature_flag_method) { :work_items_project_issues_list_feature_flag_enabled? }
       let(:feature_flag) { :work_items_project_issues_list }
       let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_item_status_feature_available?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it "return false" do
+      expect(group_project.work_item_status_feature_available?).to be false
     end
   end
 
@@ -10401,21 +10378,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project.repository).to receive(:merge_base).once.and_call_original
 
       2.times { project.merge_base_commit(commit1.id, commit2.id) }
-    end
-  end
-
-  describe '#ensure_pool_repository' do
-    let_it_be_with_reload(:project) { create(:project) }
-
-    it 'returns existing pool repository when present' do
-      pool_repo = create(:pool_repository, source_project: project)
-
-      expect(project.ensure_pool_repository).to eq(pool_repo)
-    end
-
-    it 'creates new pool repository when none exists' do
-      expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
-      expect(project.ensure_pool_repository).to be_a(PoolRepository)
     end
   end
 end

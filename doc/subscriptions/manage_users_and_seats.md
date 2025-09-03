@@ -15,20 +15,9 @@ title: Manage users and seats
 
 ## Billable users
 
-Billable users are users with access to a namespace in a subscription, such as direct [members](../user/project/members/_index.md#membership-types),
-inherited members, and invited users, with one of the following roles:
-
-- Guest (billable on Premium, non-billable on Free and Ultimate)
-- Planner
-- Reporter
-- Developer
-- Maintainer
-- Owner
-
-Billable users count toward the number of seats purchased in your subscription.
+Billable users count toward the number of subscription seats purchased in your subscription.
 The number of billable users changes when you block, deactivate, or add
 users to your instance or group during your current subscription period.
-If a user is in multiple groups or projects that belong to the same top-level group that holds the subscription, they are counted only once.
 
 Seat usage is reviewed [quarterly or annually](quarterly_reconciliation.md).
 On GitLab Self-Managed, the amount of **Billable users** is reported once a day in the **Admin** area.
@@ -39,11 +28,6 @@ and that group does not have a paid subscription, the user does not see any of t
 
 A user can belong to two different top-level groups with different subscriptions.
 In this case, the user sees only the features available to that subscription.
-
-To prevent unexpectedly adding new billable users, which may result in overage fees, you should:
-
-- [Prevent inviting groups outside the group hierarchy](../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy).
-- [Turn on restricted access](../user/group/manage.md#turn-on-restricted-access).
 
 ## Criteria for non-billable users
 
@@ -159,8 +143,6 @@ This number remains the same throughout your subscription period unless you purc
 
 The number of maximum users reflects the highest number of billable users on your system for the current license period.
 
-You can view and export your [license usage](../administration/license_usage.md).
-
 ### Users over subscription
 
 A GitLab subscription is valid for a specific number of seats.
@@ -274,6 +256,49 @@ your instance immediately. If you're using a license file, you receive an update
 To add the seats, [add the license file](../administration/license_file.md)
 to your instance.
 
+### Export license usage
+
+Prerequisites:
+
+- You must be an administrator.
+
+You can export your license usage into a CSV file.
+
+This file contains the information GitLab uses to manually process
+[quarterly reconciliations](quarterly_reconciliation.md)
+and [renewals](manage_subscription.md#renew-subscription). If your instance is firewalled or an
+offline environment, you must provide GitLab with this information.
+
+{{< alert type="warning" >}}
+
+Do not open the license usage file. If you open the file, failures might occur when [you submit your license usage data](../administration/license_file.md#submit-license-usage-data).
+
+{{< /alert >}}
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Subscription**.
+1. In the upper-right corner, select **Export license usage file**.
+
+#### License usage file contents
+
+The license usage file includes the following information:
+
+- License key
+- Licensee email
+- License start date (UTC)
+- License end date (UTC)
+- Company
+- Timestamp the file was generated at and exported (UTC)
+- Table of historical user counts for each day in the period:
+  - Timestamp the count was recorded (UTC)
+  - Billable user count
+
+{{< alert type="note" >}}
+
+A custom format is used for [dates](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L7) and [times](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L13) in CSV files.
+
+{{< /alert >}}
+
 ## GitLab.com billing and usage
 
 {{< details >}}
@@ -311,6 +336,34 @@ To prevent charges from seats owed, you can
 [turn on restricted access](../user/group/manage.md#turn-on-restricted-access).
 This setting restricts groups from adding new billable users when there are no seats left in the subscription.
 
+### View seat usage
+
+To view a list of seats being used:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Usage Quotas**.
+1. Select the **Seats** tab.
+
+For each user, a list shows groups and projects where the user is a direct member.
+
+- **Group invite** indicates the user is a member of a [group invited to a group](../user/project/members/sharing_projects_groups.md#invite-a-group-to-a-group).
+- **Project invite** indicates the user is a member of a [group invited to a project](../user/project/members/sharing_projects_groups.md#invite-a-group-to-a-project).
+
+The data in seat usage listing, **Seats in use**, and **Seats in subscription** are updated live.
+The counts for **Max seats used** and **Seats owed** are updated once per day.
+
+#### View billing information
+
+To view your subscription information and a summary of seat counts:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Billing**.
+
+- The usage statistics are updated once per day, which may cause a difference between the information
+  in the **Usage Quotas** page and the **Billing page**.
+- The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
+  when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
+
 ### Seat usage alerts
 
 {{< history >}}
@@ -339,57 +392,12 @@ amounts at which the alert displays.
 | 100-999               | 8% of seats remain. |
 | 1000+                 | 5% of seats remain. |
 
-### View seat usage
-
-To view a list of seats being used:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
-1. Select the **Seats** tab.
-
-For each user, a list shows groups and projects where the user is a direct member.
-
-- **Group invite** indicates the user is a member of a [group invited to a group](../user/project/members/sharing_projects_groups.md#invite-a-group-to-a-group).
-- **Project invite** indicates the user is a member of a [group invited to a project](../user/project/members/sharing_projects_groups.md#invite-a-group-to-a-project).
-
-The data in seat usage listing, **Seats in use**, and **Seats in subscription** are updated live.
-The counts for **Max seats used** and **Seats owed** are updated once per day.
-
-#### View billing information
-
-To view your subscription information and a summary of seat counts:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Billing**.
-
-- The usage statistics are updated once per day, which may cause a difference between the information
-  in the **Usage quotas** page and the **Billing page**.
-- The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
-  when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
-
-### Search seat usage
-
-To search seat usage:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
-1. On the **Seats** tab, enter a string in the search field. A minimum of 3 characters are required.
-
-The search returns users whose first name, last name, or username contain the search string.
-
-For example:
-
-| First name | Search string | Match ? |
-|:-----------|:--------------|:--------|
-| Amir       | `ami`         | Yes     |
-| Amir       | `amr`         | No      |
-
 ### Export seat usage
 
 To export seat usage data as a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
+1. Select **Settings > Usage Quotas**.
 1. In the **Seats** tab, select **Export list**.
 
 ### Export seat usage history
@@ -401,7 +409,7 @@ Prerequisites:
 To export seat usage history as a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
+1. Select **Settings > Usage Quotas**.
 1. In the **Seats** tab, select **Export seat usage history**.
 
 The generated list contains all seats being used,

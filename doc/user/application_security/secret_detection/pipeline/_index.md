@@ -124,7 +124,7 @@ By default, when you run a pipeline:
 
 - On a branch:
   - On the **default branch**, the Git working tree is scanned.
-    This means the current repository state is scanned as though it were a typical directory.
+    This means the entire repository is scanned as though it were a typical directory.
   - On a **new, non-default branch**, the content of all commits from the most recent commit on the parent branch to the latest commit is scanned.
   - On an **existing, non-default branch**, the content of all commits from the last pushed commit to the latest commit is scanned.
 - On a **merge request**, the content of all commits on the branch is scanned. If the analyzer can't access every commit,
@@ -158,7 +158,7 @@ To run a historic scan:
    1. In the **Input variable value** box, enter `true`.
 1. Select **New pipeline**.
 
-### Duplicate vulnerability tracking
+### Advanced vulnerability tracking
 
 {{< details >}}
 
@@ -173,30 +173,17 @@ To run a historic scan:
 
 {{< /history >}}
 
-Secret detection uses an advanced vulnerability tracking algorithm to prevent
-duplicate findings and vulnerabilities from being created when a file is
-refactored or moved.
+When developers make changes to a file with identified secrets, it's likely that the positions of these secrets will also change. Pipeline secret detection may have already flagged these secrets as vulnerabilities, tracked in the [vulnerability report](../../vulnerability_report/_index.md). These vulnerabilities are associated with specific secrets for easy identification and action. However, if the detected secrets aren't accurately tracked as they shift, managing vulnerabilities becomes challenging, potentially resulting in duplicate vulnerability reports.
 
-A new finding is not created when:
+Pipeline secret detection uses an advanced vulnerability tracking algorithm to more accurately identify when the same secret has moved within a file due to refactoring or unrelated changes.
 
-- A secret is moved within a file.
-- A duplicate secret appears within a file.
-
-Duplicate vulnerability tracking works on a per-file basis.
-If the same secret appears in two different files, two findings are created.
-
-For more information, see the confidential project `https://gitlab.com/gitlab-org/security-products/post-analyzers/tracking-calculator`.
-This project is available only to GitLab team members.
+For more information, see the confidential project `https://gitlab.com/gitlab-org/security-products/post-analyzers/tracking-calculator`. The content of this project is available only to GitLab team members.
 
 #### Unsupported workflows
 
-Duplicate vulnerability tracking doesn't support workflows where:
-
-- The existing finding lacks a tracking signature and doesn't share the same location as the new finding.
-- Secrets are detected by searching for their prefixes instead of the entire secret value. For these secret types, all the detections of the same type and in the same file are reported as a single finding.
-
-  For example, an SSH private key is detected by its prefix `-----BEGIN OPENSSH PRIVATE KEY-----`. If there are multiple SSH private keys in the same file,
-  pipeline secret detection creates only one finding.
+- The algorithm does not support the workflow where the existing finding lacks a tracking signature and does not share the same location as the newly detected finding.
+- For some rule types, such as cryptographic keys, pipeline secret detection identifies leaks by matching prefix of the secret rather than the entire secret value. In this scenario, the algorithm consolidates different secrets of the same rule type in a file into a single finding, rather than treating each distinct secret as a separate finding. For example, the [SSH Private Key rule type](https://gitlab.com/gitlab-org/security-products/analyzers/secrets/-/blob/d2919f65f1d8001755015b5d790af620676b97ea/gitleaks.toml#L138) matches only the `-----BEGIN OPENSSH PRIVATE KEY-----` prefix of a value to confirm the presence of a SSH private key. If there are two distinct SSH Private Keys within the same file, the algorithm considers both values as identical and reports only one finding instead of two.
+- The algorithm's scope is limited to a per-file basis, meaning that the same secret appearing in two different files is treated as two distinct findings.
 
 ### Detected secrets
 
@@ -217,37 +204,6 @@ detected" even if the secret is removed from the scanned file and pipeline secre
 run again. This is because the leaked secret continues to be a security risk until it has been revoked.
 Removed secrets also persist in the Git history. To remove a secret from the Git repository's history, see
 [Redact text from repository](../../../project/merge_requests/revert_changes.md#redact-text-from-repository).
-
-### Excluded items
-
-To improve performance, pipeline secret detection automatically excludes certain file types and directories with a low likelihood of containing secrets.
-
-The following items are excluded:
-
-| Category                            | Excluded items                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Configuration files             | Files: `gitleaks.toml`, `verification-metadata.xml`, `Database.refactorlog`, `.editorconfig`, `.gitattributes`                                                                                                                                                                                                                                                                                                                                             |
-| Media and binary files           | Extensions: `.bmp`, `.gif`, `.svg`, `.jpg/.jpeg`, `.png`, `.tiff/.tif`, `.webp`, `.ico`, `.heic`<br/>Fonts: `.eot`, `.otf`, `.ttf`, `.woff`, `.woff2`<br/>Documents: `.doc/.docx`, `.xls/.xlsx`, `.ppt/.pptx`, `.pdf`<br/>Audio/video: `.mp3`, `.mp4`, `.wav`, `.flac`, `.aac`, `.ogg`, `.avi`, `.mkv`, `.mov`, `.wmv`, `.flv`, `.webm`<br/>Archives: `.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.bz2`, `.xz`, `.dmg`, `.iso`<br/>Executables: `.exe`, `.gltf` |
-| Visual Studio files             | Extensions: `.socket`, `.vsidx`, `.suo`, `.wsuo`, `.dll`, `.pdb`                                                                                                                                                                                                                                                                                                                                                                                           |
-| Package lock files              | Files: `deno.lock`, `npm-shrinkwrap.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Pipfile.lock`, `poetry.lock`, `gradle.lockfile`, `Cargo.lock`, `composer.lock`                                                                                                                                                                                                                                                                             |
-| Go language files               | Extensions: `go.mod`, `go.sum`, `go.work`, `go.work.sum`<br/>Directories: `vendor/` (only for Go modules from `github.com`, `golang.org`, `google.golang.org`, `gopkg.in`, `istio.io`, `k8s.io`, `sigs.k8s.io`)<br/>Files: `vendor/modules.txt`                                                                                                                                                                                                            |
-| Ruby files                      | Directories: `.bundle/`, `gems/`, `specifications/`<br/>Extensions: `.gem` files in `gems/` directory, `.gemspec` files in `specifications/` directory                                                                                                                                                                                                                                                                                                     |
-| Build tool wrappers             | Files: `gradlew`, `gradlew.bat`, `mvnw`, `mvnw.cmd`<br/>Directories: `.mvn/wrapper/`<br/>Specific: `MavenWrapperDownloader.java` in Maven wrapper directory                                                                                                                                                                                                                                                                                                |
-| Dependency directories          | Directories: `node_modules/`, `bower_components/`, `packages/`                                                                                                                                                                                                                                                                                                                                                                                             |
-| Build output directories        | Directories: `target/`, `build/`, `bin/`, `obj/`                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Vendor directories             | Directories: `vendor/bundle/`, `vendor/ruby/`, `vendor/composer/`                                                                                                                                                                                                                                                                                                                                                                                          |
-| Python cache files              | Extensions: `.pyc`, `.pyo`<br/>Directories: `__pycache__/`                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Python tool caches              | Directories: `.pytest_cache/`, `.mypy_cache/`, `.tox/`                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Python virtual environments     | Directories: `venv/`, `virtualenv/`, `.venv/`, `env/`                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Python installation directories | Directories: `lib/python[version]/`, `lib64/python[version]/`, `python[version]/lib/`, `python[version]/Lib/`                                                                                                                                                                                                                                                                                                                                              |
-| Python package metadata        | Package names ending with version and `.dist-info`                                                                                                                                                                                                                                                                                                                                                                                                         |
-| JavaScript libraries            | Files: `angular*.js`, `bootstrap*.js`, `jquery*.js`, `jquery-ui*.js`, `plotly*.js`, `swagger-ui*.js` <br/>Source Maps: Corresponding `.js.map` files                                                                                                                                                                                                                                                                                                       |
-| Minified/bundled assets         | Extensions: `.min.js`, `.min.css`, `.bundle.js`, `.bundle.css`, `.map` (source map files)                                                                                                                                                                                                                                                                                                                                                                  |
-| Compiled files                  | Extensions: `.class`, `.o`, `.obj`, `.jar`, `.war` (Web archive), `.ear`                                                                                                                                                                                                                                                                                                                                                                                   |
-| Cache directories             | Directories: `.cache/`, `.coverage/`, `.pytest_cache/`, `.mypy_cache/`, `.tox/`                                                                                                                                                                                                                                                                                                                                                                            |
-| Generated documentation         | Directories: `htmlcov/`, `coverage/`, `_build/`, `_site/`, `docs/_build/`                                                                                                                                                                                                                                                                                                                                                                                  |
-| Version control and IDEs           | Directories: `.git/`, `.svn/`, `.hg/`, `.bzr/` (version control), `.vscode/`, `.idea/`, `.eclipse/`, `.vs/` (IDEs)                                                                                                                                                                                                                                                                                                                                         |
-| Operating system files          | Files: `.DS_Store`, `Thumbs.db`                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Secret detection results
 

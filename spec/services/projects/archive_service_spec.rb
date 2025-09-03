@@ -101,24 +101,24 @@ RSpec.describe Projects::ArchiveService, feature_category: :groups_and_projects 
             service.execute
           end
 
-          context 'with feature flag destroy_fork_network_on_archive disabled' do
-            before do
-              stub_feature_flags(destroy_fork_network_on_archive: false)
-            end
-
-            it 'does not unlink fork' do
-              expect(unlink_fork_service).not_to receive(:execute)
-
-              service.execute
-            end
-          end
-
           it 'publishes a ProjectArchivedEvent' do
             expect { service.execute }.to publish_event(Projects::ProjectArchivedEvent)
               .with(
                 project_id: project.id,
                 namespace_id: project.namespace_id,
                 root_namespace_id: project.root_namespace.id
+              )
+          end
+
+          it 'publishes ProjectAttributesChangedEvent' do
+            allow(service).to receive(:publish_project_archived_event)
+
+            expect { service.execute }.to publish_event(Projects::ProjectAttributesChangedEvent)
+              .with(
+                project_id: project.id,
+                namespace_id: project.namespace_id,
+                root_namespace_id: project.root_namespace.id,
+                attributes: %w[updated_at archived]
               )
           end
         end

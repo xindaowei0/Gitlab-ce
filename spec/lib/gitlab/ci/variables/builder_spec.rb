@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :ci_variables do
   include Ci::TemplateHelpers
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, namespace: group) }
@@ -69,8 +69,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         value: project.title },
       { key: 'CI_PROJECT_DESCRIPTION',
         value: project.description },
-      { key: 'CI_PROJECT_TOPICS',
-        value: project.topic_list.first(20).join(',').downcase },
       { key: 'CI_PROJECT_PATH',
         value: project.full_path },
       { key: 'CI_PROJECT_PATH_SLUG',
@@ -360,30 +358,18 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
       end
     end
 
-    context 'when pipeline is duo_workflow source' do
+    context 'when pipeline disables all except yaml variables' do
       before do
         pipeline.source = :duo_workflow
-        workload = create(:ci_workload, pipeline: pipeline)
-        create(:ci_workload_variable_inclusion, workload: workload, project: workload.project, variable_name: "VP1")
-        create(:ci_workload_variable_inclusion, workload: workload, project: workload.project, variable_name: "VG1")
-        create(:ci_workload_variable_inclusion, workload: workload, project: workload.project, variable_name: "VI1")
-        create(:ci_variable, project: workload.project, key: "VP1", value: "v1")
-        create(:ci_variable, project: workload.project, key: "VP2", value: "v2")
-        create(:ci_group_variable, group: workload.project.group, key: "VG1", value: "v3")
-        create(:ci_group_variable, group: workload.project.group, key: "VG2", value: "v3")
-        create(:ci_instance_variable, key: "VI1", value: "v3")
-        create(:ci_instance_variable, key: "VI2", value: "v3")
       end
 
-      it 'only includes the YAML, project predefined variables and user defined explicitly requested' do
+      it 'only includes the YAML and project predefined variables' do
         expect(subject).to include(
           Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
         )
         expect(subject).to include(
           Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'CI_PROJECT_PATH', value: project.full_path })
         )
-        expect(subject.map(&:key)).to include("VP1", "VG1", "VI1")
-        expect(subject.map(&:key)).not_to include("VP2", "VG2", "VI2")
       end
     end
 
@@ -416,27 +402,15 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     context 'when pipeline disables all except yaml variables' do
       before do
         pipeline.source = :duo_workflow
-        workload = create(:ci_workload, pipeline: pipeline)
-        create(:ci_workload_variable_inclusion, workload: workload, project: workload.project, variable_name: "VP1")
-        create(:ci_workload_variable_inclusion, workload: workload, project: workload.project, variable_name: "VG1")
-        create(:ci_workload_variable_inclusion, workload: workload, project: workload.project, variable_name: "VI1")
-        create(:ci_variable, project: workload.project, key: "VP1", value: "v1")
-        create(:ci_variable, project: workload.project, key: "VP2", value: "v2")
-        create(:ci_group_variable, group: workload.project.group, key: "VG1", value: "v3")
-        create(:ci_group_variable, group: workload.project.group, key: "VG2", value: "v3")
-        create(:ci_instance_variable, key: "VI1", value: "v3")
-        create(:ci_instance_variable, key: "VI2", value: "v3")
       end
 
-      it 'only includes the YAML, project predefined variables and user defined explicitly requested' do
+      it 'only includes the YAML and project predefined variables' do
         expect(subject).to include(
           Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
         )
         expect(subject).to include(
           Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'CI_PROJECT_PATH', value: project.full_path })
         )
-        expect(subject.map(&:key)).to include("VP1", "VG1", "VI1")
-        expect(subject.map(&:key)).not_to include("VP2", "VG2", "VI2")
       end
     end
   end
@@ -946,7 +920,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           expect_next_instance_of(described_class::Group) do |group_variables_builder|
             expect(group_variables_builder)
               .to receive(:secret_variables)
-              .with(environment: 'production', protected_ref: true, only: nil)
+              .with(environment: 'production', protected_ref: true)
               .once
               .and_call_original
           end
@@ -967,13 +941,13 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           expect_next_instance_of(described_class::Group) do |group_variables_builder|
             expect(group_variables_builder)
               .to receive(:secret_variables)
-              .with(environment: nil, protected_ref: false, only: nil)
+              .with(environment: nil, protected_ref: false)
               .once
               .and_call_original
 
             expect(group_variables_builder)
               .to receive(:secret_variables)
-              .with(environment: 'scoped', protected_ref: false, only: nil)
+              .with(environment: 'scoped', protected_ref: false)
               .once
               .and_call_original
           end
@@ -1014,7 +988,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           expect_next_instance_of(described_class::Project) do |project_variables_builder|
             expect(project_variables_builder)
               .to receive(:secret_variables)
-              .with(environment: 'production', protected_ref: true, only: nil)
+              .with(environment: 'production', protected_ref: true)
               .once
               .and_call_original
           end
@@ -1035,13 +1009,13 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           expect_next_instance_of(described_class::Project) do |project_variables_builder|
             expect(project_variables_builder)
               .to receive(:secret_variables)
-              .with(environment: nil, protected_ref: false, only: nil)
+              .with(environment: nil, protected_ref: false)
               .once
               .and_call_original
 
             expect(project_variables_builder)
               .to receive(:secret_variables)
-              .with(environment: 'scoped', protected_ref: false, only: nil)
+              .with(environment: 'scoped', protected_ref: false)
               .once
               .and_call_original
           end

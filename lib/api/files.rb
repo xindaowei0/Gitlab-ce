@@ -55,7 +55,7 @@ module API
       def authorize_ai_access!
         return if can?(current_user, :duo_workflow, user_project) || can?(current_user, :access_duo_agentic_chat, user_project)
 
-        forbidden!('Insufficient permissions for Duo Agent Platform')
+        forbidden!('Insufficient permissions for Duo Workflow')
       end
 
       def commit_response(attrs)
@@ -191,9 +191,6 @@ module API
           desc: 'Retrieve binary data for a file that is an lfs pointer',
           default: false
       end
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_repositories,
-        allow_public_access_for_enabled_project_features: :repository
       get ":id/repository/files/:file_path/raw", requirements: FILE_ENDPOINT_REQUIREMENTS, urgency: :low do
         assign_file_vars!
 

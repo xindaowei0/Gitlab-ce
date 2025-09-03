@@ -1,5 +1,6 @@
 ---
 Gitlab/RSpec/MisplacedEeSpecFile:
+  Details: grace period
   Exclude:
     - 'ee/spec/controllers/admin/application_settings_controller_spec.rb'
     - 'ee/spec/controllers/admin/applications_controller_spec.rb'
@@ -184,6 +185,7 @@ Gitlab/RSpec/MisplacedEeSpecFile:
     - 'ee/spec/models/remote_mirror_spec.rb'
     - 'ee/spec/models/remote_mirrors/attributes_spec.rb'
     - 'ee/spec/models/repository_spec.rb'
+    - 'ee/spec/models/sent_notification_spec.rb'
     - 'ee/spec/models/snippet_repository_spec.rb'
     - 'ee/spec/models/snippet_spec.rb'
     - 'ee/spec/models/upload_spec.rb'

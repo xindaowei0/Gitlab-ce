@@ -17,18 +17,6 @@ module Gitlab
       GITALY_INTERNAL_URL = 'ssh://gitaly/internal.git'
       GITLAB_PROJECTS_TIMEOUT = Gitlab.config.gitlab_shell.git_timeout
       EMPTY_REPOSITORY_CHECKSUM = '0000000000000000000000000000000000000000'
-      DEFAULT_LOG_OPTIONS = {
-        limit: 10,
-        offset: 0,
-        path: nil,
-        author: nil,
-        follow: false,
-        skip_merges: false,
-        after: nil,
-        before: nil,
-        all: false,
-        message_regex: nil
-      }.freeze
 
       NoRepository = Class.new(::Gitlab::Git::BaseError)
       CommitNotFound = Class.new(::Gitlab::Git::BaseError)
@@ -281,8 +269,6 @@ module Gitlab
       # This is both the filename of the archive (missing the extension) and the
       # name of the top-level member of the archive under which all files go
       def archive_prefix(ref, sha, project_path, append_sha:, path:)
-        ref = ref.gsub(%r{^refs/(?:heads|tags)/}, '')
-
         append_sha = (ref != sha) if append_sha.nil?
 
         formatted_ref = ref.tr('/', '-')
@@ -378,9 +364,22 @@ module Gitlab
       #     message_regex: 'project'
       #   )
       def log(options)
+        default_options = {
+          limit: 10,
+          offset: 0,
+          path: nil,
+          author: nil,
+          follow: false,
+          skip_merges: false,
+          after: nil,
+          before: nil,
+          all: false,
+          message_regex: nil
+        }
         raise ArgumentError, 'Invalid message_regex pattern' unless valid_message_regex?(options[:message_regex])
 
-        options = DEFAULT_LOG_OPTIONS.merge(options)
+        options = default_options.merge(options)
+        options[:offset] ||= 0
 
         limit = options[:limit]
         if limit == 0 || !limit.is_a?(Integer)
@@ -515,15 +514,6 @@ module Gitlab
         end
       end
 
-      # Returns an array of DiffBlob objects that represent diffs between
-      # pairs of blobs in a repository using raw changed path information.
-      # More efficient for large batches of files compared to diff_blobs.
-      def diff_blobs_with_raw_info(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs_with_raw_info(...)
-        end
-      end
-
       # Return an array of Diff objects that represent the diff
       # between +from+ and +to+.  See Diff::filter_diff_options for the allowed
       # diff options.  The +options+ hash can also include :break_rewrites to
@@ -548,13 +538,13 @@ module Gitlab
         empty_diff_stats
       end
 
-      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false)
         processed_objects = treeish_objects.compact
 
         return [] if processed_objects.empty?
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames, diff_filters: diff_filters)
+          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames)
         end
       rescue CommandError, TypeError, NoRepository
         []

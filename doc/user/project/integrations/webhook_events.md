@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Webhook events
-description: "List of GitLab webhook events and payloads. Includes JSON examples."
 ---
 
 {{< details >}}
@@ -167,12 +166,8 @@ Payload example:
 Tag events are triggered when you create or delete tags in the repository.
 
 This hook is not executed if a single push includes changes for more than three
-tags by default. This limit is controlled by the `push_event_hooks_limit` setting
-(default: `3`), which applies to both tags and branches. When exceeded, **no webhooks
-are triggered at all** for that push event.
-
-For GitLab Self-Managed instances, administrators can modify this limit using the
-[Application Settings API](../../../api/settings.md#available-settings).
+tags by default (depending on the
+[`push_event_hooks_limit` setting](../../../api/settings.md#available-settings)).
 
 Request header:
 

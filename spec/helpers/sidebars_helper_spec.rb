@@ -11,6 +11,62 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     Current.organization = current_organization
   end
 
+  describe '#sidebar_tracking_attributes_by_object' do
+    subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
+
+    before do
+      stub_application_setting(snowplow_enabled: true)
+    end
+
+    context 'when object is a project' do
+      let(:object) { build(:project) }
+
+      it 'returns tracking attrs for project' do
+        attrs = {
+          track_label: 'projects_side_navigation',
+          track_property: 'projects_side_navigation',
+          track_action: 'render'
+        }
+
+        expect(tracking_attrs[:data]).to eq(attrs)
+      end
+    end
+
+    context 'when object is a group' do
+      let(:object) { build(:group) }
+
+      it 'returns tracking attrs for group' do
+        attrs = {
+          track_label: 'groups_side_navigation',
+          track_property: 'groups_side_navigation',
+          track_action: 'render'
+        }
+
+        expect(tracking_attrs[:data]).to eq(attrs)
+      end
+    end
+
+    context 'when object is a user' do
+      let(:object) { build(:user) }
+
+      it 'returns tracking attrs for user' do
+        attrs = {
+          track_label: 'user_side_navigation',
+          track_property: 'user_side_navigation',
+          track_action: 'render'
+        }
+
+        expect(tracking_attrs[:data]).to eq(attrs)
+      end
+    end
+
+    context 'when object is something else' do
+      let(:object) { build(:ci_pipeline) }
+
+      it { is_expected.to eq({}) }
+    end
+  end
+
   describe '#super_sidebar_context' do
     include_context 'custom session'
 
@@ -184,9 +240,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         it do
           is_expected.to include({
             whats_new_most_recent_release_items_count: helper.whats_new_most_recent_release_items_count,
-            whats_new_version_digest: helper.whats_new_version_digest,
-            whats_new_read_articles: helper.whats_new_read_articles,
-            whats_new_mark_as_read_path: whats_new_mark_as_read_path
+            whats_new_version_digest: helper.whats_new_version_digest
           })
         end
       end
@@ -609,111 +663,87 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
     end
 
-    describe 'Context switcher persistent links' do
-      shared_examples 'context switcher with persistent links' do
-        let_it_be(:public_link) do
-          { title: s_('Navigation|Explore'), link: '/explore', icon: 'compass' }
+    describe 'context switcher persistent links' do
+      let_it_be(:public_link) do
+        { title: s_('Navigation|Explore'), link: '/explore', icon: 'compass' }
+      end
+
+      let_it_be(:public_links_for_user) do
+        [
+          { title: s_('Navigation|Your work'), link: '/', icon: 'work' },
+          public_link,
+          { title: s_('Navigation|Profile'), link: '/-/user_settings/profile', icon: 'profile' },
+          { title: s_('Navigation|Preferences'), link: '/-/profile/preferences', icon: 'preferences' }
+        ]
+      end
+
+      let_it_be(:admin_area_link) do
+        { title: s_('Navigation|Admin area'), link: '/admin', icon: 'admin' }
+      end
+
+      subject do
+        helper.super_sidebar_context(user, group: nil, project: nil, panel: panel, panel_type: panel_type)
+      end
+
+      context 'when user is not logged in' do
+        let(:user) { nil }
+
+        it 'returns only the public links for an anonymous user' do
+          expect(subject[:context_switcher_links]).to eq([public_link])
+        end
+      end
+
+      context 'when user is not an admin' do
+        it 'returns only the public links for a user' do
+          expect(subject[:context_switcher_links]).to eq(public_links_for_user)
+        end
+      end
+
+      context 'when user is an admin' do
+        before do
+          allow(user).to receive(:admin?).and_return(true)
         end
 
-        let(:public_links_for_user) do
-          your_work_link = if current_organization&.scoped_paths?
-                             "/o/#{current_organization.path}"
-                           else
-                             '/'
-                           end
-
-          [
-            { title: s_('Navigation|Your work'), link: your_work_link, icon: 'work' },
-            public_link,
-            { title: s_('Navigation|Profile'), link: '/-/user_settings/profile', icon: 'profile' },
-            { title: s_('Navigation|Preferences'), link: '/-/profile/preferences', icon: 'preferences' }
-          ]
-        end
-
-        let_it_be(:admin_area_link) do
-          { title: s_('Navigation|Admin area'), link: '/admin', icon: 'admin' }
-        end
-
-        subject do
-          helper.super_sidebar_context(user, group: nil, project: nil, panel: panel, panel_type: panel_type)
-        end
-
-        context 'when user is not logged in' do
-          let(:user) { nil }
-
-          it 'returns only the public links for an anonymous user' do
-            expect(subject[:context_switcher_links]).to eq([public_link])
-          end
-        end
-
-        context 'when user is not an admin' do
-          it 'returns only the public links for a user' do
-            expect(subject[:context_switcher_links]).to eq(public_links_for_user)
-          end
-        end
-
-        context 'when user is an admin' do
+        context 'when application setting :admin_mode is enabled' do
           before do
-            allow(user).to receive(:admin?).and_return(true)
+            stub_application_setting(admin_mode: true)
           end
 
-          context 'when application setting :admin_mode is enabled' do
+          context 'when admin mode is on' do
             before do
-              stub_application_setting(admin_mode: true)
+              current_user_mode.request_admin_mode!
+              current_user_mode.enable_admin_mode!(password: user.password)
             end
 
-            context 'when admin mode is on' do
-              before do
-                current_user_mode.request_admin_mode!
-                current_user_mode.enable_admin_mode!(password: user.password)
-              end
-
-              it 'returns public links, admin area and leave admin mode links' do
-                expect(subject[:context_switcher_links]).to eq([
-                  *public_links_for_user,
-                  admin_area_link
-                ])
-              end
-            end
-
-            context 'when admin mode is off' do
-              it 'returns public links and enter admin mode link' do
-                expect(subject[:context_switcher_links]).to eq([
-                  *public_links_for_user
-                ])
-              end
-            end
-          end
-
-          context 'when application setting :admin_mode is disabled' do
-            before do
-              stub_application_setting(admin_mode: false)
-            end
-
-            it 'returns public links and admin area link' do
+            it 'returns public links, admin area and leave admin mode links' do
               expect(subject[:context_switcher_links]).to eq([
                 *public_links_for_user,
                 admin_area_link
               ])
             end
           end
-        end
-      end
 
-      context 'when Organization has scoped paths' do
-        before do
-          allow(current_organization).to receive(:scoped_paths?).and_return(true)
-        end
-
-        include_examples 'context switcher with persistent links'
-      end
-
-      context 'when Organization does not have scoped paths' do
-        before do
-          allow(current_organization).to receive(:scoped_paths?).and_return(false)
+          context 'when admin mode is off' do
+            it 'returns public links and enter admin mode link' do
+              expect(subject[:context_switcher_links]).to eq([
+                *public_links_for_user
+              ])
+            end
+          end
         end
 
-        include_examples 'context switcher with persistent links'
+        context 'when application setting :admin_mode is disabled' do
+          before do
+            stub_application_setting(admin_mode: false)
+          end
+
+          it 'returns public links and admin area link' do
+            expect(subject[:context_switcher_links]).to eq([
+              *public_links_for_user,
+              admin_area_link
+            ])
+          end
+        end
       end
     end
 

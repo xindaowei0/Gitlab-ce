@@ -6,12 +6,12 @@ RSpec.describe Types::Namespaces::LinkPaths::ProjectNamespaceLinksType, feature_
   include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
-  let_it_be(:user) { create(:user, :notification_email) }
+  let_it_be(:user) { create(:user) }
 
   subject(:type) { described_class.resolve_type(namespace, {}) }
 
   it_behaves_like "expose all link paths fields for the namespace" do
-    let(:type_specific_fields) { %i[newWorkItemEmailAddress releasesPath projectImportJiraPath] }
+    let(:type_specific_fields) { %i[newWorkItemEmailAddress] }
   end
 
   shared_examples "project namespace link paths values" do
@@ -31,9 +31,6 @@ RSpec.describe Types::Namespaces::LinkPaths::ProjectNamespaceLinksType, feature_
         "incoming+#{namespace.project.full_path_slug}-#{namespace.project.id}-" \
           "#{user.incoming_email_token}-issue@localhost.com"
       end
-      :user_export_email | lazy { user.notification_email_or_default }
-      :releases_path | lazy { "/#{namespace.full_path}/-/releases" }
-      :project_import_jira_path | lazy { "/#{namespace.full_path}/-/import/jira" }
     end
 
     with_them do

@@ -112,7 +112,7 @@ export default {
   },
   methods: {
     onNestedItemsToggleClick() {
-      this.isExpanded = !this.showChildren;
+      this.isExpanded = !this.isExpanded;
 
       if (!this.item.children?.length) {
         this.$emit('load-children', this.item.id);

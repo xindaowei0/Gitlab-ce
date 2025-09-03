@@ -6,7 +6,6 @@ import { createAlert } from '~/alert';
 import { RESOURCE_TYPES } from '~/groups_projects/constants';
 import { archiveGroup } from '~/api/groups_api';
 import { archiveProject } from '~/api/projects_api';
-import { InternalEvents } from '~/tracking';
 
 export default {
   name: 'ArchiveSettings',
@@ -15,7 +14,6 @@ export default {
     GlLink,
     GlButton,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     resourceType: {
       type: String,
@@ -44,7 +42,7 @@ export default {
       ),
       helpLink: s__('GroupProjectArchiveSettings|How do I archive a group?'),
       error: s__(
-        'GroupProjectArchiveSettings|An error occurred while archiving the group. Please refresh the page and try again.',
+        'GroupProjectArchiveSettings|An error occurred while archiving the group. Please refresh the page an try again.',
       ),
     },
     [RESOURCE_TYPES.PROJECT]: {
@@ -54,7 +52,7 @@ export default {
       ),
       helpLink: s__('GroupProjectArchiveSettings|How do I archive a project?'),
       error: s__(
-        'GroupProjectArchiveSettings|An error occurred while archiving the project. Please refresh the page and try again.',
+        'GroupProjectArchiveSettings|An error occurred while archiving the project. Please refresh the page an try again.',
       ),
     },
   },
@@ -100,14 +98,7 @@ export default {
           {{ i18n.helpLink }}
         </gl-link>
       </p>
-      <gl-button
-        :loading="loading"
-        data-testid="archive-button"
-        data-event-tracking="archive_namespace_in_settings"
-        data-event-property="archive"
-        :data-event-label="resourceType"
-        @click="archive"
-      >
+      <gl-button :loading="loading" @click="archive">
         {{ s__('GroupProjectArchiveSettings|Archive') }}
       </gl-button>
     </template>

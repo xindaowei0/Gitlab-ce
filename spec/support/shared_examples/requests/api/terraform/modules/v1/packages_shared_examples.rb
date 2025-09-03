@@ -65,7 +65,7 @@ RSpec.shared_examples 'redirects to version download' do |user_type, status, add
 
       expect(request.url).to include "#{package.name}/download"
       expect(response.headers).to include 'Location'
-      expect(response.headers['Location']).to include "#{package.name}/#{package.version}/download"
+      expect(response.headers['Location']).to include "#{package.name}/1.0.1/download"
     end
   end
 end
@@ -444,10 +444,6 @@ RSpec.shared_examples 'handling project level terraform module download requests
 
   it_behaves_like 'accessing a public/internal project with another project\'s job token' do
     let(:headers) { basic_auth_headers(::Gitlab::Auth::CI_JOB_USER, token) }
-  end
-
-  it_behaves_like 'updating personal access token last used' do
-    let(:headers) { basic_auth_headers(user.username, tokens[:personal_access_token]) }
   end
 
   def basic_auth_headers(username = user.username, password = personal_access_token.token)

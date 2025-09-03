@@ -311,7 +311,7 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
   end
 
-  describe '#text_editor', :allow_rich_text_editor_for_new_users do
+  describe '#text_editor' do
     let(:pref) { described_class.new(text_editor_type: text_editor_type) }
     let(:text_editor_type) { :not_set }
 
@@ -336,15 +336,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         it 'returns true for default_text_editor_enabled' do
           expect(pref.default_text_editor_enabled).to be true
         end
-      end
-    end
-
-    context 'when creating a new user' do
-      it 'sets rich text editor as default' do
-        pref = described_class.new
-        expect(pref.text_editor_type).to eq('rich_text_editor')
-        expect(pref.text_editor).to eq('rich_text_editor')
-        expect(pref.default_text_editor_enabled).to be true
       end
     end
   end
@@ -378,40 +369,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         expect(user_preference).to be_valid
         expect(user_preference.timezone).to be_nil
       end
-    end
-  end
-
-  describe '#project_studio_enabled' do
-    it 'is set to false by default' do
-      pref = described_class.new
-
-      expect(pref.project_studio_enabled).to eq(false)
-    end
-
-    it 'returns assigned value' do
-      pref = described_class.new(project_studio_enabled: true)
-
-      expect(pref.project_studio_enabled).to eq(true)
-    end
-
-    it 'validates inclusion of boolean values' do
-      expect(user_preference).to be_valid
-
-      user_preference.project_studio_enabled = true
-      expect(user_preference).to be_valid
-
-      user_preference.project_studio_enabled = false
-      expect(user_preference).to be_valid
-    end
-
-    it 'persists changes correctly' do
-      user_preference.update!(project_studio_enabled: true)
-
-      expect(user_preference.reload.project_studio_enabled).to eq(true)
-
-      user_preference.update!(project_studio_enabled: false)
-
-      expect(user_preference.reload.project_studio_enabled).to eq(false)
     end
   end
 

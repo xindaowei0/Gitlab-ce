@@ -1,11 +1,11 @@
 ---
-stage: Plan
-group: Project Management
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Slack notifications (deprecated)
 ---
 
-<!--- start_remove The following content will be removed on remove_date: '2026-05-16' -->
+<!--- start_remove The following content will be removed on remove_date: '2025-05-15' -->
 
 {{< details >}}
 

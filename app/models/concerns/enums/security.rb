@@ -25,21 +25,12 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
     EDITABLE_STATES = {
       locked: 0,
-      editable_attributes: 10,
+      cloneable: 10,
       editable: 20
     }.freeze
 
-    CATEGORIES_TEMPLATE_TYPES = {
-      business_impact: 0,
-      business_unit: 1,
-      application: 2,
-      exposure: 3
-    }.freeze
-
-    DEFAULT_CONFIGURATION_SOURCE = :sbom
-
     CONFIGURATION_SOURCE_TYPES = {
-      DEFAULT_CONFIGURATION_SOURCE => 0,
+      sbom: 0,
       pmdb: 1
     }.with_indifferent_access.freeze
 
@@ -62,10 +53,6 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
     def self.editable_states
       EDITABLE_STATES
-    end
-
-    def self.categories_template_types
-      CATEGORIES_TEMPLATE_TYPES
     end
 
     def self.configuration_source_types

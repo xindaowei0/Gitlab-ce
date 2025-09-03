@@ -50,6 +50,12 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
 
         it_behaves_like 'without a failure'
       end
+
+      context 'with only docs changes' do
+        let(:changes_by_category_response) { { docs: ['foo.md'] } }
+
+        it_behaves_like 'without a failure'
+      end
     end
 
     context 'when not applicable' do
@@ -76,12 +82,10 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
       let(:source_branch) { 'my_bug_branch' }
       let(:feature_label_present) { false }
       let(:bug_label_present) { true }
-      let(:maintenance_label_present) { true }
       let(:tier_3_label_present) { false }
       let(:pipeline_expedite_label_present) { false }
       let(:flaky_test_label_present) { false }
       let(:response_success) { true }
-      let(:mr_title) { 'Backport' }
 
       let(:changes_by_category_response) do
         {
@@ -145,7 +149,6 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
         allow(fake_helper).to receive(:mr_target_project_id).and_return(1)
         allow(fake_helper).to receive(:mr_has_labels?).with('type::feature').and_return(feature_label_present)
         allow(fake_helper).to receive(:mr_has_labels?).with('type::bug').and_return(bug_label_present)
-        allow(fake_helper).to receive(:mr_has_labels?).with('type::maintenance').and_return(maintenance_label_present)
         allow(fake_helper).to receive(:mr_has_labels?).with('pipeline::expedited')
           .and_return(pipeline_expedite_label_present)
         allow(fake_helper).to receive(:mr_has_labels?).with('pipeline:expedite')
@@ -162,7 +165,6 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
         allow(fake_api).to receive(:pipeline_bridges).with(1, '1')
           .and_return(pipeline_bridges_response)
         allow(fake_helper).to receive(:mr_description).and_return(mr_description_response)
-        allow(fake_helper).to receive(:mr_title).and_return(mr_title)
       end
 
       # the stubbed behavior above is the success path
@@ -174,11 +176,10 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
         it_behaves_like 'with a failure', described_class::FEATURE_ERROR_MESSAGE
       end
 
-      context 'without a bug or maintenance label' do
+      context 'without a bug label' do
         let(:bug_label_present) { false }
-        let(:maintenance_label_present) { false }
 
-        it_behaves_like 'with a failure', described_class::BUG_MAINTENANCE_ERROR_MESSAGE
+        it_behaves_like 'with a failure', described_class::BUG_ERROR_MESSAGE
         it_behaves_like 'bypassing when flaky test or docs only'
       end
 
@@ -187,12 +188,6 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
 
         it_behaves_like 'with a failure', described_class::PIPELINE_EXPEDITED_ERROR_MESSAGE
         it_behaves_like 'bypassing when flaky test or docs only'
-      end
-
-      context 'with a default MR title' do
-        let(:mr_title) { "Merge branch '#{source_branch}' into '#{target_branch}'" }
-
-        it_behaves_like 'with a failure', described_class::NONDESCRIPTIVE_TITLE_MESSAGE
       end
 
       context 'without a pipeline::tier-3 label' do
@@ -364,7 +359,7 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
   describe '#encourage_package_and_qa_execution?' do
     subject { stable_branch.encourage_package_and_qa_execution? }
 
-    where(:stable_branch?, :security_mr?, :allowed_changes?, :flaky?, :result) do
+    where(:stable_branch?, :security_mr?, :documentation?, :flaky?, :result) do
       # security merge requests
       true  | true  | true  | true  | false
       true  | true  | true  | false | false
@@ -389,11 +384,11 @@ RSpec.describe Tooling::Danger::StableBranch, feature_category: :delivery do
           .and_return(security_mr?)
 
         allow(fake_helper)
-          .to receive(:allowed_backport_changes?)
-          .and_return(allowed_changes?)
+          .to receive(:has_only_documentation_changes?)
+          .and_return(documentation?)
 
         changes_by_category =
-          if allowed_changes?
+          if documentation?
             { docs: ['foo.md'] }
           else
             { graphql: ['bar.rb'] }

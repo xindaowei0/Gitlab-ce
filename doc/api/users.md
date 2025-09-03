@@ -26,7 +26,7 @@ Takes [pagination parameters](rest/_index.md#offset-based-pagination) `page` and
 {{< history >}}
 
 - Keyset pagination [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5.
-- `saml_provider_id` attribute removed in GitLab 18.2.
+- `saml_provider_id` attribute [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/424505) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -39,7 +39,6 @@ Supported attributes:
 | Attribute              | Type     | Required | Description |
 |:-----------------------|:---------|:---------|:------------|
 | `username`             | string   | no       | Get a single user with a specific username. |
-| `public_email`         | string   | no       | Get a single user with a specific public email. |
 | `search`               | string   | no       | Search for users by name, username, or public email. |
 | `active`               | boolean  | no       | Filters only active users. Default is `false`. |
 | `external`             | boolean  | no       | Filters only external users. Default is `false`. |

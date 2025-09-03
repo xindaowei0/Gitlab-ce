@@ -546,32 +546,6 @@ following [PURL types](https://github.com/package-url/purl-spec/blob/34658984613
 - `nuget`
 - `pypi`
 
-### Package hash information
-
-Dependency scanning SBOMs include package hash information when available. This information is provided only for NuGet packages.
-Package hashes appear in the following locations within the SBOM, allowing you to verify package integrity and authenticity:
-
-- Dedicated hashes field
-- PURL qualifiers
-
-For example:
-
-```json
-{
-  "name": "Iesi.Collections",
-  "version": "4.0.4",
-  "purl": "pkg:nuget/Iesi.Collections@4.0.4?sha512=8e579b4a3bf66bb6a661f297114b0f0d27f6622f6bd3f164bef4fa0f2ede865ef3f1dbbe7531aa283bbe7d86e713e5ae233fefde9ad89b58e90658ccad8d69f9",
-  "hashes": [
-    {
-      "alg": "SHA-512",
-      "content": "8e579b4a3bf66bb6a661f297114b0f0d27f6622f6bd3f164bef4fa0f2ede865ef3f1dbbe7531aa283bbe7d86e713e5ae233fefde9ad89b58e90658ccad8d69f9"
-    }
-  ],
-  "type": "library",
-  "bom-ref": "pkg:nuget/Iesi.Collections@4.0.4?sha512=8e579b4a3bf66bb6a661f297114b0f0d27f6622f6bd3f164bef4fa0f2ede865ef3f1dbbe7531aa283bbe7d86e713e5ae233fefde9ad89b58e90658ccad8d69f9"
-}
-```
-
 ## Customizing analyzer behavior
 
 How to customize the analyzer varies depending on the enablement solution.
@@ -600,7 +574,6 @@ The following variables allow configuration of global dependency scanning settin
 | `DS_INCLUDE_DEV_DEPENDENCIES` | When set to `"false"`, development dependencies are not reported. Only projects using Composer, Conda, Gradle, Maven, npm, pnpm, Pipenv, Poetry, or uv are supported. Default: `"true"` |
 | `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN`   | Defines which requirement files to process using glob pattern matching (for example, `requirements*.txt` or `*-requirements.txt`). The pattern should match filenames only, not directory paths. See [glob pattern documentation](https://github.com/bmatcuk/doublestar/tree/v1?tab=readme-ov-file#patterns) for syntax details. |
 | `SECURE_ANALYZERS_PREFIX`   | Override the name of the Docker registry providing the official default images (proxy). |
-| `DS_FF_LINK_COMPONENTS_TO_GIT_FILES`   | Link components in the dependency list to files committed to the repository rather than lockfiles and graph files generated dynamically in a CI/CD pipeline. This ensures all components are linked to a source file in the repository. Default: `"false"`. |
 
 ##### Overriding dependency scanning jobs
 

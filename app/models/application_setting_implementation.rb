@@ -270,7 +270,7 @@ module ApplicationSettingImplementation
         user_default_internal_regex: nil,
         user_show_add_ssh_key_message: true,
         valid_runner_registrars: VALID_RUNNER_REGISTRAR_TYPES,
-        wiki_page_max_content_bytes: 5.megabytes,
+        wiki_page_max_content_bytes: 50.megabytes,
         wiki_asciidoc_allow_uri_includes: false,
         package_registry_cleanup_policies_worker_capacity: 2,
         container_registry_delete_tags_service_timeout: 250,
@@ -349,9 +349,7 @@ module ApplicationSettingImplementation
         reindexing_minimum_relative_bloat_size: 0.2,
         git_push_pipeline_limit: 4,
         disable_invite_members: false,
-        enforce_pipl_compliance: true,
-        model_prompt_cache_enabled: true,
-        lock_model_prompt_cache_enabled: false
+        enforce_pipl_compliance: true
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

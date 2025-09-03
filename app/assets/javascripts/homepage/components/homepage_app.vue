@@ -1,23 +1,19 @@
 <script>
 import GreetingHeader from './greeting_header.vue';
-import HomepagePreferencesBanner from './homepage_preferences_banner.vue';
 import MergeRequestsWidget from './merge_requests_widget.vue';
 import WorkItemsWidget from './work_items_widget.vue';
 import ActivityWidget from './activity_widget.vue';
 import RecentlyViewedWidget from './recently_viewed_widget.vue';
 import TodosWidget from './todos_widget.vue';
-import FeedbackWidget from './feedback_widget.vue';
 
 export default {
   components: {
     GreetingHeader,
-    HomepagePreferencesBanner,
     MergeRequestsWidget,
     WorkItemsWidget,
     ActivityWidget,
     TodosWidget,
     RecentlyViewedWidget,
-    FeedbackWidget,
   },
   props: {
     reviewRequestedPath: {
@@ -47,10 +43,9 @@ export default {
 <template>
   <div>
     <greeting-header />
-    <homepage-preferences-banner />
-    <div class="gl-grid gl-grid-cols-1 gl-gap-6 @md/panel:gl-grid-cols-3">
-      <div class="gl-flex gl-flex-col gl-gap-6 @md/panel:gl-col-span-2">
-        <div class="gl-grid gl-grid-cols-1 gl-gap-4 @lg/panel:gl-grid-cols-2">
+    <div class="gl-grid gl-grid-cols-1 gl-gap-6 md:gl-grid-cols-3">
+      <div class="gl-flex gl-flex-col gl-gap-6 md:gl-col-span-2">
+        <div class="gl-grid gl-grid-cols-1 gl-gap-5 lg:gl-grid-cols-2">
           <merge-requests-widget
             :review-requested-path="reviewRequestedPath"
             :assigned-to-you-path="assignedMergeRequestsPath"
@@ -63,9 +58,8 @@ export default {
         <todos-widget />
         <activity-widget :activity-path="activityPath" />
       </div>
-      <div class="gl-flex gl-flex-col gl-gap-6">
+      <div>
         <recently-viewed-widget />
-        <feedback-widget />
       </div>
     </div>
   </div>

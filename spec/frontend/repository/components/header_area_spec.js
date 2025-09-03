@@ -1,7 +1,4 @@
-import Vue from 'vue';
 import { RouterLinkStub } from '@vue/test-utils';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import HeaderArea from '~/repository/components/header_area.vue';
@@ -17,14 +14,6 @@ import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { headerAppInjected } from 'ee_else_ce_jest/repository/mock_data';
 import CompactCodeDropdown from 'ee_else_ce/repository/components/code_dropdown/compact_code_dropdown.vue';
-import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
-import { useViewport } from '~/pinia/global_stores/viewport';
-import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
-import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { Mousetrap } from '~/lib/mousetrap';
-import { keysFor, TOGGLE_FILE_TREE_BROWSER_VISIBILITY } from '~/behaviors/shortcuts/keybindings';
-
-jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
 
 const defaultMockRoute = {
   params: {
@@ -39,17 +28,11 @@ const defaultMockRoute = {
 };
 
 const mockRootRef = 'root-ref';
-const toggleHotkeys = keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY);
-
-Vue.use(PiniaVuePlugin);
 
 describe('HeaderArea', () => {
   let wrapper;
-  let pinia;
-  let fileTreeBrowserStore;
 
   const findBreadcrumbs = () => wrapper.findComponent(Breadcrumbs);
-  const findFileTreeToggle = () => wrapper.findComponent(FileTreeBrowserToggle);
   const findRefSelector = () => wrapper.findComponent(RefSelector);
   const findFindFileButton = () => wrapper.findByTestId('tree-find-file-control');
   const findWebIdeButton = () => wrapper.findByTestId('js-tree-web-ide-link');
@@ -63,6 +46,7 @@ describe('HeaderArea', () => {
   const findRepositoryOverflowMenu = () => wrapper.findComponent(RepositoryOverflowMenu);
   const findBlobControls = () => wrapper.findComponent(BlobControls);
   const findTreeControls = () => wrapper.findByTestId('tree-controls-container');
+
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = ({
@@ -99,117 +83,15 @@ describe('HeaderArea', () => {
           },
         },
       },
-      pinia,
     });
   };
 
   beforeEach(() => {
-    pinia = createTestingPinia({ stubActions: false });
-    useViewport();
-    fileTreeBrowserStore = useFileTreeBrowserVisibility();
     wrapper = createComponent();
   });
 
   it('renders the component', () => {
     expect(wrapper.exists()).toBe(true);
-  });
-
-  describe('File tree browser toggle', () => {
-    beforeEach(() => {
-      // Reset stores to default state for each test
-      const viewportStore = useViewport();
-      // For composition API stores, we need to directly modify the internal refs
-      viewportStore.updateIsNarrow(false);
-    });
-
-    describe('when repositoryFileTreeBrowser is enabled', () => {
-      it.each`
-        fileTreeVisible | isNarrowScreen | isProjectOverview | expectedToggleVisible
-        ${false}        | ${false}       | ${false}          | ${true}
-        ${true}         | ${false}       | ${false}          | ${false}
-        ${false}        | ${true}        | ${false}          | ${false}
-        ${false}        | ${false}       | ${true}           | ${false}
-      `(
-        'toggles file tree visibility',
-        ({ fileTreeVisible, isNarrowScreen, isProjectOverview, expectedToggleVisible }) => {
-          const viewportStore = useViewport();
-          fileTreeBrowserStore.setFileTreeVisibility(fileTreeVisible);
-          viewportStore.updateIsNarrow(isNarrowScreen);
-
-          const route = isProjectOverview ? { name: 'projectRoot' } : { name: 'blobPathDecoded' };
-          wrapper = createComponent({
-            route,
-            provided: {
-              glFeatures: {
-                repositoryFileTreeBrowser: true,
-              },
-            },
-          });
-
-          expect(findFileTreeToggle().exists()).toBe(expectedToggleVisible);
-        },
-      );
-    });
-    describe('shortcuts', () => {
-      describe('toggle visibility', () => {
-        beforeEach(() => {
-          wrapper = createComponent({
-            provided: {
-              glFeatures: {
-                repositoryFileTreeBrowser: true,
-              },
-            },
-          });
-        });
-        it('toggles visibility on shortcut trigger', () => {
-          shouldDisableShortcuts.mockReturnValue(false);
-          createComponent();
-          Mousetrap.trigger(toggleHotkeys[0]);
-          expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).toHaveBeenCalled();
-        });
-
-        it('does not toggle visibility on shortcut trigger after component is destroyed', () => {
-          shouldDisableShortcuts.mockReturnValue(false);
-          createComponent();
-          wrapper.destroy();
-          Mousetrap.trigger(toggleHotkeys[0]);
-          expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).not.toHaveBeenCalled();
-        });
-      });
-      describe('toggle visibility when shortcuts are disabled', () => {
-        it('does not toggle visibility on shortcut trigger', () => {
-          shouldDisableShortcuts.mockReturnValue(true);
-          wrapper = createComponent({
-            provided: {
-              glFeatures: {
-                repositoryFileTreeBrowser: true,
-              },
-            },
-          });
-          createComponent();
-          Mousetrap.trigger(toggleHotkeys[0]);
-          expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).not.toHaveBeenCalled();
-        });
-      });
-    });
-  });
-
-  describe('when repositoryFileTreeBrowser is disabled', () => {
-    it('does not render the toggle', () => {
-      const viewportStore = useViewport();
-      fileTreeBrowserStore.setFileTreeVisibility(true);
-      viewportStore.updateIsNarrow(false);
-
-      wrapper = createComponent({
-        provided: {
-          glFeatures: {
-            repositoryFileTreeBrowser: false,
-          },
-        },
-      });
-
-      expect(findFileTreeToggle().exists()).toBe(false);
-    });
   });
 
   describe('Ref selector', () => {
@@ -503,7 +385,7 @@ describe('HeaderArea', () => {
       expect(wrapper.find('section').classes()).toEqual([
         'gl-items-center',
         'gl-justify-between',
-        '@sm/panel:gl-flex',
+        'sm:gl-flex',
       ]);
     });
   });

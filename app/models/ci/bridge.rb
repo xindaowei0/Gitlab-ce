@@ -88,8 +88,6 @@ module Ci
     def self.with_preloads
       preload(
         :metadata,
-        :job_definition,
-        :error_job_messages,
         user: [:followers, :followees],
         downstream_pipeline: [project: [:route, { namespace: :route }]],
         project: [:namespace]
@@ -100,7 +98,7 @@ module Ci
       %i[pipeline project ref tag options name
         allow_failure stage_idx
         yaml_variables when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group].freeze
+        scheduling_type ci_stage partition_id].freeze
     end
 
     def retryable?

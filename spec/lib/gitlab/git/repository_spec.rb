@@ -172,17 +172,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
     end
 
-    context 'when ref is fully qualified' do
-      where(:append_sha, :ref, :expected_prefix) do
-        false | 'refs/heads/master' | 'gitlab-git-test-master'
-        false | 'refs/tags/v1.0.0'  | 'gitlab-git-test-v1.0.0'
-      end
-
-      with_them do
-        it { expect(metadata['ArchivePrefix']).to eq(expected_prefix) }
-      end
-    end
-
     context 'format varies archive path and filename' do
       where(:format, :expected_extension) do
         nil      | 'tar.gz'
@@ -1126,19 +1115,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
     end
 
-    context 'offset' do
-      where(:offset) do
-        [-1, nil, 0]
-      end
-
-      with_them do
-        it 'returns commits with the given offset' do
-          commits = repository.log(offset: offset)
-          expect(commits).to be_an(Array)
-        end
-      end
-    end
-
     context 'limit validation' do
       where(:limit) do
         [0, nil, '', 'foo']
@@ -1751,35 +1727,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#diff_blobs_with_raw_info' do
-    let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-    let(:changed_paths) do
-      [
-        Gitaly::ChangedPaths.new(
-          path: '/README',
-          status: :ADDED,
-          old_mode: 0,
-          new_mode: 33188,
-          old_blob_id: "0000000000000000000000000000000000000000",
-          new_blob_id: "ec4cf24cd106b6483345b92f2195491b6d852890"
-        )
-      ]
-    end
-
-    before do
-      allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
-      allow(gitaly_diff_client).to receive(:diff_blobs_with_raw_info)
-
-      repository.diff_blobs_with_raw_info(changed_paths)
-    end
-
-    it 'passes the values to the diff client' do
-      expect(gitaly_diff_client)
-        .to have_received(:diff_blobs_with_raw_info)
-        .with(changed_paths)
-    end
-  end
-
   describe '#diff_stats' do
     let(:left_commit_id) { 'feature' }
     let(:right_commit_id) { 'master' }
@@ -1930,7 +1877,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'returns default values' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false)
         end
       end
 
@@ -1944,7 +1891,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false)
         end
       end
 
@@ -1958,7 +1905,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames)
         end
       end
     end
@@ -2160,16 +2107,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       expect(lang[:label]).to eq('Ruby')
     end
-
-    context 'when branch name included non-ASCII characters' do
-      it 'returns correct results without failures' do
-        mutable_repository.create_branch('Äpfel', 'master')
-
-        lang = mutable_repository.languages('Äpfel').first
-
-        expect(lang[:label]).to eq('Ruby')
-      end
-    end
   end
 
   describe '#license' do
@@ -2341,16 +2278,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       refs.each do |reference|
         expect(reference.name).to include(Gitlab::Git::TAG_REF_PREFIX)
-      end
-    end
-
-    context 'when pattern includes non-ASCII characters' do
-      it 'finds and returns matching reference' do
-        mutable_repository.create_branch('Äpfel', 'master')
-
-        refs = mutable_repository.list_refs(['refs/heads/Äpfel'])
-
-        expect(refs.map { |r| Gitlab::Git.ref_name(r.name) }).to match_array(['Äpfel'])
       end
     end
 

@@ -7,13 +7,6 @@ ai_conversation_messages:
   - table: ai_conversation_threads
     column: thread_id
     on_delete: async_delete
-ai_flow_triggers:
-  - table: users
-    column: user_id
-    on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 analyzer_namespace_statuses:
   - table: namespaces
     column: namespace_id
@@ -184,6 +177,14 @@ ci_runner_taggings:
     on_delete: async_delete
   - table: organizations
     column: organization_id
+    on_delete: async_delete
+ci_runner_taggings_group_type:
+  - table: namespaces
+    column: sharding_key_id
+    on_delete: async_delete
+ci_runner_taggings_project_type:
+  - table: projects
+    column: sharding_key_id
     on_delete: async_delete
 ci_runners:
   - table: users
@@ -386,13 +387,6 @@ groups_visits:
   - table: users
     column: user_id
     on_delete: async_delete
-job_environments:
-  - table: p_ci_builds
-    column: ci_job_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: ci_pipeline_id
-    on_delete: async_delete
 lfs_object_states:
   - table: lfs_objects
     column: lfs_object_id
@@ -411,11 +405,6 @@ members:
   - table: users
     column: user_id
     on_delete: async_delete
-merge_request_diff_commits:
-  - table: merge_request_diffs
-    column: merge_request_diff_id
-    on_delete: async_delete
-    worker_class: 'LooseForeignKeys::MergeRequestDiffCommitCleanupWorker'
 merge_request_metrics:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -523,19 +512,7 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_definition_instances:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_job_definitions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_job_inputs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_job_messages:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -564,13 +541,6 @@ p_ci_stages:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_workload_variable_inclusions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: p_ci_workloads
-    column: workload_id
-    on_delete: async_delete
 p_ci_workloads:
   - table: projects
     column: project_id
@@ -579,10 +549,6 @@ p_knowledge_graph_replicas:
   - table: p_knowledge_graph_enabled_namespaces
     column: knowledge_graph_enabled_namespace_id
     on_delete: async_nullify
-p_sent_notifications:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 packages_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -632,10 +598,6 @@ project_security_statistics:
     column: project_id
     on_delete: async_delete
 project_states:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_to_security_attributes:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -707,10 +669,6 @@ security_categories:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-security_finding_token_statuses:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 security_inventory_filters:
   - table: projects
     column: project_id
@@ -726,9 +684,9 @@ security_trainings:
   - table: projects
     column: project_id
     on_delete: async_delete
-slsa_attestations:
-  - table: p_ci_builds
-    column: build_id
+sent_notifications_7abbf02cb6:
+  - table: namespaces
+    column: namespace_id
     on_delete: async_delete
 snippets:
   - table: organizations

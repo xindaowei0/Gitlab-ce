@@ -1,20 +1,14 @@
 <script>
 import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { InternalEvents } from '~/tracking';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import RecentlyViewedItemsQuery from '../graphql/queries/recently_viewed_items.query.graphql';
-import {
-  EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
-  TRACKING_LABEL_RECENTLY_VIEWED,
-} from '../tracking_constants';
-import BaseWidget from './base_widget.vue';
+import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 const MAX_ITEMS = 10;
 
 export default {
-  components: { GlIcon, GlSkeletonLoader, BaseWidget, TooltipOnTruncate },
-  mixins: [InternalEvents.mixin()],
+  components: { GlIcon, GlSkeletonLoader, VisibilityChangeDetector, TooltipOnTruncate },
   data() {
     return {
       items: [],
@@ -59,23 +53,16 @@ export default {
       };
       return iconMap[itemType] || 'question';
     },
-    handleItemClick(item) {
-      this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
-        label: TRACKING_LABEL_RECENTLY_VIEWED,
-        // eslint-disable-next-line no-underscore-dangle
-        property: item.__typename,
-      });
-    },
   },
   MAX_ITEMS,
 };
 </script>
 
 <template>
-  <base-widget @visible="reload">
-    <h2 class="gl-heading-4 gl-mb-3">{{ __('Recently viewed') }}</h2>
+  <visibility-change-detector @visible="reload">
+    <h2 class="gl-heading-4 gl-mb-4 gl-mt-0">{{ __('Recently viewed') }}</h2>
 
-    <p v-if="error" class="gl-mb-0">
+    <p v-if="error">
       {{
         s__(
           'HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again.',
@@ -89,15 +76,14 @@ export default {
       </gl-skeleton-loader>
     </template>
 
-    <p v-else-if="!items.length" class="gl-my-0 gl-mb-3">
+    <p v-else-if="!items.length">
       {{ __('Issues and merge requests you visit will appear here.') }}
     </p>
-    <ul v-else class="gl-m-0 gl-list-none gl-p-0">
+    <ul v-else class="gl-m-0 gl-flex gl-list-none gl-flex-col gl-gap-1 gl-p-0">
       <li v-for="item in items" :key="item.id">
         <a
           :href="item.webUrl"
-          class="-gl-mx-3 gl-flex gl-items-center gl-gap-2 gl-rounded-base gl-p-3 gl-text-default hover:gl-bg-subtle hover:gl-text-default hover:gl-no-underline"
-          @click="handleItemClick(item)"
+          class="gl-flex gl-items-center gl-gap-2 gl-rounded-small gl-p-1 gl-text-default hover:gl-bg-subtle hover:gl-text-default hover:gl-no-underline"
         >
           <gl-icon :name="item.icon" class="gl-shrink-0" />
           <tooltip-on-truncate
@@ -109,5 +95,5 @@ export default {
         </a>
       </li>
     </ul>
-  </base-widget>
+  </visibility-change-detector>
 </template>

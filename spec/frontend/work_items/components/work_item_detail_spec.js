@@ -1,10 +1,9 @@
-import { GlAlert, GlEmptyState, GlIntersectionObserver, GlButton } from '@gitlab/ui';
+import { GlAlert, GlEmptyState, GlIntersectionObserver } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import toast from '~/vue_shared/plugins/global_toast';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -57,7 +56,6 @@ import {
 
 jest.mock('~/lib/utils/common_utils');
 jest.mock('~/work_items/components/design_management/cache_updates');
-jest.mock('~/vue_shared/plugins/global_toast');
 
 describe('WorkItemDetail component', () => {
   let wrapper;
@@ -145,7 +143,6 @@ describe('WorkItemDetail component', () => {
   const findWorkItemDetailInfo = () => wrapper.findByTestId('info-alert');
   const findShowSidebarButton = () => wrapper.findByTestId('work-item-show-sidebar-button');
   const findRootNode = () => wrapper.findByTestId('work-item-detail');
-  const findRefetchAlert = () => wrapper.findByTestId('work-item-refetch-alert');
 
   const mockDragEvent = ({ types = ['Files'], files = [], items = [] }) => {
     return { dataTransfer: { types, files, items } };
@@ -398,9 +395,6 @@ describe('WorkItemDetail component', () => {
 
       findWorkItemActions().vm.$emit('toggleWorkItemConfidentiality', true);
       await waitForPromises();
-
-      await nextTick();
-      expect(toast).toHaveBeenCalledWith('Confidentiality turned on.');
 
       expect(wrapper.emitted('workItemUpdated')).toEqual([[{ confidential: true }]]);
       expect(mutationHandler).toHaveBeenCalledWith({
@@ -1235,11 +1229,11 @@ describe('WorkItemDetail component', () => {
       expect(findStickyHeader().exists()).toBe(true);
     });
 
-    it('sticky header is visible in drawer view', async () => {
+    it('sticky header is not visible if is drawer view', async () => {
       createComponent({ isDrawer: true });
       await waitForPromises();
 
-      expect(findStickyHeader().exists()).toBe(true);
+      expect(findStickyHeader().exists()).toBe(false);
     });
   });
 
@@ -1341,13 +1335,13 @@ describe('WorkItemDetail component', () => {
       createComponent({ showSidebar: true });
       await waitForPromises();
       expect(findShowSidebarButton().exists()).toBe(false);
-      expect(findRightSidebar().classes()).not.toContain('@md/panel:gl-hidden');
+      expect(findRightSidebar().classes()).not.toContain('md:gl-hidden');
     });
     it('when sidebar is hidden based on view options', async () => {
       createComponent({ showSidebar: false });
       await waitForPromises();
       expect(findShowSidebarButton().exists()).toBe(true);
-      expect(findRightSidebar().classes()).toContain('@md/panel:gl-hidden');
+      expect(findRightSidebar().classes()).toContain('md:gl-hidden');
     });
     it('when show sidebar button is used', async () => {
       createComponent({ showSidebar: false });
@@ -1493,58 +1487,5 @@ describe('WorkItemDetail component', () => {
 
       expect(successHandler).toHaveBeenCalledTimes(1);
     });
-  });
-
-  describe('when refetching work item fails', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-
-      successHandler.mockRejectedValueOnce(new Error('Refetch failed'));
-      // unfortunately, calling refetch this way here is the only way to prevent Jest spec from failing
-      // if we try refetching via user action, we cannot handle refetch Apollo error properly
-      await wrapper.vm.$apollo.queries.workItem.refetch().catch(() => {});
-      await waitForPromises();
-    });
-
-    it('renders refetch alert', () => {
-      expect(findRefetchAlert().exists()).toBe(true); // Just to ensure the test runs without errors
-    });
-
-    it('applies correct classes to refetch alert', () => {
-      expect(findRefetchAlert().classes()).toEqual([
-        'flash-container',
-        'flash-container-page',
-        'sticky',
-      ]);
-    });
-
-    it('hides refetch alert when it is dismissed', async () => {
-      findRefetchAlert().findComponent(GlAlert).vm.$emit('dismiss');
-      await nextTick();
-
-      expect(findRefetchAlert().exists()).toBe(false);
-    });
-
-    it('hides refetch alert on successful refetch', async () => {
-      successHandler.mockResolvedValueOnce(workItemByIidQueryResponse);
-      findRefetchAlert().findComponent(GlButton).vm.$emit('click');
-      await waitForPromises();
-
-      expect(findRefetchAlert().exists()).toBe(false);
-    });
-  });
-
-  it('applied correct classes to refetch error banner in the drawer', async () => {
-    createComponent({ isDrawer: true });
-    await waitForPromises();
-
-    successHandler.mockRejectedValueOnce(new Error('Refetch failed'));
-    // unfortunately, calling refetch this way here is the only way to prevent Jest spec from failing
-    // if we try refetching via user action, we cannot handle refetch Apollo error properly
-    await wrapper.vm.$apollo.queries.workItem.refetch().catch(() => {});
-    await waitForPromises();
-
-    expect(findRefetchAlert().classes()).toEqual(['gl-sticky', 'gl-top-0']);
   });
 });

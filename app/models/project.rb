@@ -243,7 +243,6 @@ class Project < ApplicationRecord
   has_one :jenkins_integration, class_name: 'Integrations::Jenkins'
   has_one :jira_integration, class_name: 'Integrations::Jira'
   has_one :jira_cloud_app_integration, class_name: 'Integrations::JiraCloudApp'
-  has_one :linear_integration, class_name: 'Integrations::Linear'
   has_one :mattermost_integration, class_name: 'Integrations::Mattermost'
   has_one :mattermost_slash_commands_integration, class_name: 'Integrations::MattermostSlashCommands'
   has_one :matrix_integration, class_name: 'Integrations::Matrix'
@@ -315,6 +314,7 @@ class Project < ApplicationRecord
   has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
   has_one :grafana_integration, inverse_of: :project
   has_one :project_setting, inverse_of: :project, autosave: true
+  has_one :alerting_setting, inverse_of: :project, class_name: 'Alerting::ProjectAlertingSetting'
   has_one :service_desk_setting, class_name: 'ServiceDeskSetting'
   has_one :service_desk_custom_email_verification, class_name: 'ServiceDesk::CustomEmailVerification'
   has_one :service_desk_custom_email_credential, class_name: 'ServiceDesk::CustomEmailCredential'
@@ -565,7 +565,6 @@ class Project < ApplicationRecord
     delegate :restrict_user_defined_variables, :restrict_user_defined_variables=
     delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
-    delegate :resource_group_default_process_mode, :resource_group_default_process_mode=
 
     with_options prefix: :ci do
       delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
@@ -578,7 +577,6 @@ class Project < ApplicationRecord
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
       delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
-      delegate :display_pipeline_variables, :display_pipeline_variables=
     end
   end
 
@@ -648,7 +646,7 @@ class Project < ApplicationRecord
   validates :star_count, numericality: { greater_than_or_equal_to: 0 }
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
-  validate :visibility_level_allowed_by_namespace, if: :should_validate_visibility_level?
+  validate :visibility_level_allowed_by_group, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_as_fork, if: :should_validate_visibility_level?
   validate :validate_pages_https_only, if: -> { changes.has_key?(:pages_https_only) }
   validate :changing_shared_runners_enabled_is_allowed
@@ -869,10 +867,6 @@ class Project < ApplicationRecord
       .where('rs.path LIKE ?', "#{sanitize_sql_like(path)}/%")
       .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/421843')
   end
-  scope :inside_path_preloaded, ->(path) do
-    preload(:topics, :project_topics, :route)
-      .inside_path(path)
-  end
 
   scope :with_jira_installation, ->(installation_id) do
     joins(namespace: :jira_connect_subscriptions)
@@ -964,15 +958,10 @@ class Project < ApplicationRecord
 
   scope :with_topic, ->(topic) { where(id: topic.project_topics.select(:project_id)) }
 
-  scope :contains_all_topic_names, ->(topic_names) do
-    topic_names = Array.wrap(topic_names)
+  scope :with_topic_by_name_and_organization_id, ->(topic_name, organization_ids) do
+    topic = Projects::Topic.find_by_name_and_organization_id(topic_name, organization_ids)
 
-    project_topics = Projects::ProjectTopic.joins(:topic)
-      .where(topic: { name: topic_names })
-      .group(:project_id)
-      .having(%(COUNT(DISTINCT "topic"."name") = ?), topic_names.count)
-
-    where(id: project_topics.select(:project_id))
+    topic ? with_topic(topic) : none
   end
 
   scope :pending_data_repair_analysis, -> do
@@ -1045,20 +1034,9 @@ class Project < ApplicationRecord
       where(
         'EXISTS (?) OR projects.visibility_level IN (?)',
         user.authorizations_for_projects(min_access_level: min_access_level),
-        self.visibility_levels_for_user(user)
+        Gitlab::VisibilityLevel.levels_for_user(user)
       )
     end
-  end
-
-  # Auditors can :read_all_resources while admins can :read_all_resources and
-  # read_admin_projects. In EE, a regular user can read_admin_projects through
-  # custom admin roles.
-  def self.visibility_levels_for_user(user)
-    can_read_all_projects = user&.can_read_all_resources? || user&.can?(:read_admin_projects)
-
-    return ::Gitlab::VisibilityLevel::LEVELS_FOR_ADMINS if can_read_all_projects
-
-    Gitlab::VisibilityLevel.levels_for_user(user)
   end
 
   # Define two instance methods:
@@ -1325,10 +1303,6 @@ class Project < ApplicationRecord
 
       public_send("#{attr}_enabled=", value) # rubocop:disable GitlabSecurity/PublicSend
     end
-  end
-
-  def resource_parent
-    self
   end
 
   def parent_loaded?
@@ -1852,14 +1826,12 @@ class Project < ApplicationRecord
     new_record? || changes.has_key?(:visibility_level)
   end
 
-  def visibility_level_allowed_by_namespace
-    return if visibility_level_allowed_by_namespace?
+  def visibility_level_allowed_by_group
+    return if visibility_level_allowed_by_group?
 
     level_name = Gitlab::VisibilityLevel.level_name(self.visibility_level).downcase
-    # Use group visibility level directly when available to avoid stale association issues
-    namespace_visibility = group ? group.visibility_level : namespace.visibility_level
-    namespace_level_name = Gitlab::VisibilityLevel.level_name(namespace_visibility).downcase
-    self.errors.add(:visibility_level, _("%{level_name} is not allowed in a %{namespace_level_name} namespace.") % { level_name: level_name, namespace_level_name: namespace_level_name })
+    group_level_name = Gitlab::VisibilityLevel.level_name(self.group.visibility_level).downcase
+    self.errors.add(:visibility_level, _("%{level_name} is not allowed in a %{group_level_name} group.") % { level_name: level_name, group_level_name: group_level_name })
   end
 
   def visibility_level_allowed_as_fork
@@ -2053,16 +2025,9 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    label_scope = Label.templates
-    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
-      label_scope = label_scope.for_organization(organization)
-    end
-
-    label_scope.each do |label|
+    Label.templates.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
-      params = label.attributes
-                    .slice(*Label.column_names)
-                    .except('id', 'template', 'created_at', 'updated_at', 'type', 'organization_id')
+      params = label.attributes.slice(*Label.column_names).except('id', 'template', 'created_at', 'updated_at', 'type')
       Labels::FindOrCreateService.new(nil, self, params).execute(skip_authorization: true)
     end
   end
@@ -2329,7 +2294,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # Overridden in EE
   def membership_locked?
     false
   end
@@ -2542,17 +2506,14 @@ class Project < ApplicationRecord
     level <= original_project.visibility_level
   end
 
-  def visibility_level_allowed_by_namespace?(level = self.visibility_level)
-    return true unless group || namespace
-    return level <= group.visibility_level if group
+  def visibility_level_allowed_by_group?(level = self.visibility_level)
+    return true unless group
 
-    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
-
-    level <= namespace.visibility_level
+    level <= group.visibility_level
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_namespace?(level)
+    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_group?(level)
   end
 
   def runners_token
@@ -2766,7 +2727,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # rubocop: disable Metrics/AbcSize -- TODO: Method size will be reduced in follow-up MR, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199182#note_2655958320
   def predefined_project_variables
     strong_memoize(:predefined_project_variables) do
       Gitlab::Ci::Variables::Collection.new
@@ -2775,7 +2735,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_NAME', value: path)
         .append(key: 'CI_PROJECT_TITLE', value: title)
         .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
-        .append(key: 'CI_PROJECT_TOPICS', value: topic_list.first(20).join(',').downcase)
         .append(key: 'CI_PROJECT_PATH', value: full_path)
         .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
         .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
@@ -2791,7 +2750,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
   end
-  # rubocop: enable Metrics/AbcSize
 
   def predefined_ci_server_variables
     Gitlab::Ci::Variables::Collection.new
@@ -3023,10 +2981,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def can_create_new_ref_commits?
-    merge_method != :merge
-  end
-
   def merge_method=(method)
     case method.to_s
     when "ff"
@@ -3135,6 +3089,14 @@ class Project < ApplicationRecord
 
   def max_attachment_size
     Gitlab::CurrentSettings.max_attachment_size.megabytes.to_i
+  end
+
+  def object_pool_params
+    return {} unless !forked? && git_objects_poolable?
+
+    {
+      pool_repository: pool_repository || create_new_pool_repository
+    }
   end
 
   # Git objects are only poolable when the project is or has:
@@ -3300,6 +3262,18 @@ class Project < ApplicationRecord
     ids
   end
 
+  def package_already_taken?(package_name, package_version, package_type:)
+    Packages::Package.with_name(package_name)
+      .with_version(package_version)
+      .with_package_type(package_type)
+      .not_pending_destruction
+      .for_projects(
+        root_ancestor.all_projects
+          .id_not_in(id)
+          .select(:id)
+      ).exists?
+  end
+
   def default_branch_or_main
     return default_branch if default_branch
 
@@ -3328,12 +3302,6 @@ class Project < ApplicationRecord
   override :git_garbage_collect_worker_klass
   def git_garbage_collect_worker_klass
     Projects::GitGarbageCollectWorker
-  end
-
-  def ci_display_pipeline_variables?
-    return false unless ci_cd_settings
-
-    ci_cd_settings.display_pipeline_variables?
   end
 
   def ci_forward_deployment_enabled?
@@ -3489,8 +3457,17 @@ class Project < ApplicationRecord
     group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
   end
 
+  def work_item_status_feature_available?
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+      licensed_feature_available?(:work_item_status)
+  end
+
   def glql_load_on_click_feature_flag_enabled?
     group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self, type: :ops)
+  end
+
+  def work_items_bulk_edit_feature_flag_enabled?
+    group&.work_items_bulk_edit_feature_flag_enabled? || Feature.enabled?(:work_items_bulk_edit, self, type: :wip)
   end
 
   def markdown_placeholders_feature_flag_enabled?
@@ -3653,11 +3630,6 @@ class Project < ApplicationRecord
   # Overridden for EE
   def licensed_ai_features_available?
     false
-  end
-
-  # Ensures project has a pool repository without exposing private creation logic
-  def ensure_pool_repository
-    pool_repository || create_new_pool_repository
   end
 
   private

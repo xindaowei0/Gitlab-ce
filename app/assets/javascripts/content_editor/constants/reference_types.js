@@ -3,7 +3,6 @@ export const REFERENCE_TYPES = {
   ISSUE_ALTERNATIVE: 'issue_alternative',
   MERGE_REQUEST: 'merge_request',
   EPIC: 'epic',
-  EPIC_ALTERNATIVE: 'epic_alternative',
   WORK_ITEM: 'work_item',
   COMMAND: 'command',
   USER: 'user',
@@ -13,6 +12,5 @@ export const REFERENCE_TYPES = {
   MILESTONE: 'milestone',
   WIKI: 'wiki',
   ITERATION: 'iteration',
-  STATUS: 'status',
   EMOJI: 'emoji',
 };

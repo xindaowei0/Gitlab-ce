@@ -30,7 +30,8 @@ domains:
       - duo_chat
       - ai_abstraction_layer
       - code_suggestions # Also in CodeSuggestions
-      - agent_foundations
+      - cloud_connector # Also in CloudConnector
+      - duo_workflow
       - workflow_catalog
       - knowledge_graph
 
@@ -87,14 +88,13 @@ domains:
       - fleet_visibility
       - job_artifacts
       - pipeline_reports
+      - artifact_security
       - code_testing
 
   CloudConnector:
     description:
     feature_categories:
-      - plan_provisioning
-      - add-on_provisioning
-      - system_access
+      - cloud_connector
 
   Clusters:
     description:
@@ -254,11 +254,6 @@ domains:
     feature_categories:
       - pages
 
-  DeployTokens:
-    description: Managing deploy tokens
-    feature_categories:
-      - continuous_delivery
-
   Projects:
     description: Managing projects as workspaces and their lifecycle. Feature specific behavior must not go here.
     feature_categories:
@@ -331,11 +326,6 @@ domains:
     description:
     feature_categories:
       - incident_management
-
-  SupplyChain:
-    description: Capabilities related to securing the software supply chain
-    feature_categories:
-      - artifact_security
 
   Terraform:
     description:

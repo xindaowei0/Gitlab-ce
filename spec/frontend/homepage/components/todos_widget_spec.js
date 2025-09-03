@@ -9,13 +9,7 @@ import TodoItem from '~/todos/components/todo_item.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
 import { TABS_INDICES } from '~/todos/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import BaseWidget from '~/homepage/components/base_widget.vue';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import {
-  EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
-  TRACKING_LABEL_TODO_ITEMS,
-  TRACKING_PROPERTY_ALL_TODOS,
-} from '~/homepage/tracking_constants';
+import VisibilityChangeDetector from '~/homepage/components/visibility_change_detector.vue';
 import { todosResponse } from '../../todos/mock_data';
 
 Vue.use(VueApollo);
@@ -43,7 +37,7 @@ describe('TodosWidget', () => {
   const findFirstTodoItem = () => wrapper.findComponent(TodoItem);
   const findEmptyState = () => wrapper.findByText('All your to-do items are done.');
   const findAllTodosLink = () => wrapper.find('a[href="/dashboard/todos"]');
-  const findBaseWidget = () => wrapper.findComponent(BaseWidget);
+  const findDetector = () => wrapper.findComponent(VisibilityChangeDetector);
   const findErrorMessage = () =>
     wrapper.findByText('Your to-do items are not available. Please refresh the page to try again.');
 
@@ -283,7 +277,7 @@ describe('TodosWidget', () => {
 
     it('refreshes on becoming visible again', async () => {
       const refetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.todos, 'refetch');
-      findBaseWidget().vm.$emit('visible');
+      findDetector().vm.$emit('visible');
       await waitForPromises();
 
       expect(refetchSpy).toHaveBeenCalled();
@@ -311,32 +305,6 @@ describe('TodosWidget', () => {
       await waitForPromises();
 
       expect(provided.currentUserId.value).toBe(todosResponse.data.currentUser.id);
-    });
-  });
-
-  describe('tracking', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    it('tracks click on "All to-do items" link', () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      const allTodosLink = findAllTodosLink();
-
-      allTodosLink.element.addEventListener('click', (e) => e.preventDefault());
-      allTodosLink.trigger('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
-        {
-          label: TRACKING_LABEL_TODO_ITEMS,
-          property: TRACKING_PROPERTY_ALL_TODOS,
-        },
-        undefined,
-      );
     });
   });
 });

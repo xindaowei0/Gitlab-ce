@@ -177,8 +177,7 @@ A full setup looks like this:
 
 ```javascript
 import Vue from 'vue';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
+import { createTestingPinia, PiniaVuePlugin } from 'pinia';
 import { shallowMount } from '@vue/test-utils';
 import { useMyStore } from '~/my_store.js';
 import MyComponent from '~/my_component.vue';
@@ -245,8 +244,7 @@ describe('MyComponent', () => {
 
 ## Migrating from Vuex
 
-GitLab is actively migrating from Vuex, you can contribute and follow this progress
-[in epic 18476](https://gitlab.com/groups/gitlab-org/-/epics/18476).
+GitLab is actively migrating from Vuex, you can contribute and follow this progress [here](https://gitlab.com/groups/gitlab-org/-/epics/18476).
 
 Before migrating decide what your primary [state manager](state_management.md) should be first.
 Proceed with this guide if Pinia was your choice.

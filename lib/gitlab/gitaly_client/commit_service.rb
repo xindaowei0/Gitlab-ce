@@ -251,8 +251,8 @@ module Gitlab
       # else # defaults to :include_merges behavior
       #   ['foo_bar.rb', 'bar_baz.rb'],
       #
-      def find_changed_paths(objects, merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
-        request = find_changed_paths_request(objects, merge_commit_diff_mode, find_renames, diff_filters)
+      def find_changed_paths(objects, merge_commit_diff_mode: nil, find_renames: false)
+        request = find_changed_paths_request(objects, merge_commit_diff_mode, find_renames)
 
         return [] if request.nil?
 
@@ -397,7 +397,7 @@ module Gitlab
       end
 
       def languages(ref = nil)
-        request = Gitaly::CommitLanguagesRequest.new(repository: @gitaly_repo, revision: encode_binary(ref) || '')
+        request = Gitaly::CommitLanguagesRequest.new(repository: @gitaly_repo, revision: ref || '')
         response = gitaly_client_call(@repository.storage, :commit_service, :commit_languages, request, timeout: GitalyClient.long_timeout)
 
         response.languages.map { |l| { value: l.share.round(2), label: l.name, color: l.color, highlight: l.color } }
@@ -675,7 +675,7 @@ module Gitlab
         response.commit
       end
 
-      def find_changed_paths_request(objects, merge_commit_diff_mode, find_renames, diff_filters = nil)
+      def find_changed_paths_request(objects, merge_commit_diff_mode, find_renames)
         diff_mode = MERGE_COMMIT_DIFF_MODES[merge_commit_diff_mode]
 
         requests = objects.filter_map do |object|
@@ -695,16 +695,7 @@ module Gitlab
 
         return if requests.blank?
 
-        request_options = {
-          repository: @gitaly_repo,
-          requests: requests,
-          merge_commit_diff_mode: diff_mode,
-          find_renames: find_renames
-        }
-
-        request_options[:diff_filters] = diff_filters if diff_filters
-
-        Gitaly::FindChangedPathsRequest.new(request_options)
+        Gitaly::FindChangedPathsRequest.new(repository: @gitaly_repo, requests: requests, merge_commit_diff_mode: diff_mode, find_renames: find_renames)
       end
 
       def path_error_message(path_error)

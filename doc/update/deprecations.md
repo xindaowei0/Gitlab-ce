@@ -1187,28 +1187,6 @@ In GitLab 18.6, we'll remove the `user_profile_visiblity_updated` event type.
 
 </div>
 
-<div class="deprecation " data-milestone="18.6">
-
-### Prometheus 2.x bundled with the Omnibus Linux package
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.3</span>
-- Removal in GitLab <span class="milestone">18.6</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/9196).
-
-</div>
-
-Prometheus 2.x that is bundled with the Linux package is deprecated and will be updated to
-the latest Prometheus 3.x release in GitLab 18.6.
-
-Prometheus 3 contains some potentially breaking changes such as a new log format and stricter
-header validation. For more information, see the [Prometheus migration guide](https://prometheus.io/docs/prometheus/3.0/migration).
-
-This change does not impact GitLab Helm chart installations.
-
-</div>
-
 <div class="deprecation breaking-change" data-milestone="18.6">
 
 ### Replace compliance standards adherence dashboard with compliance status dashboard
@@ -1255,23 +1233,6 @@ Exact code search provides a better user experience and is compatible with exist
 <div class="milestone-wrapper" data-milestone="18.5">
 
 ## GitLab 18.5
-
-<div class="deprecation " data-milestone="18.5">
-
-### Early Mistral models deprecated for GitLab Duo Self-Hosted
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.3</span>
-- End of Support in GitLab <span class="milestone">18.5</span>
-- Removal in GitLab <span class="milestone">18.5</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/557156).
-
-</div>
-
-In GitLab 18.5, GitLab will deprecate support for the Mistral 7B-it, Mixtral 8x7B, and Mixtral 8x22B models for use with GitLab Duo Self-Hosted. GitLab Duo Enterprise customers can continue to use these models with GitLab Duo Self-Hosted, but will no longer receive technical support for configurations with these models. GitLab Duo Self-Hosted will continue to support Mistral Small 24B Instruct 2506, which has been [validated as fully compatible](https://docs.gitlab.com/administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements/) with all generally available GitLab Duo Self-Hosted features.
-
-</div>
 
 <div class="deprecation " data-milestone="18.5">
 
@@ -1462,7 +1423,7 @@ To help identify projects that need access to your project by authenticating wit
 
 In GitLab 17.10, we introduced [migration tooling](https://docs.gitlab.com/ee/ci/jobs/ci_job_token.html#auto-populate-a-projects-allowlist) to automatically populate the CI/CD job token allowlist from the job token authentication log. We encourage you to use this migration tool to populate and use the allowlist before [general enforcement of allowlists in GitLab 18.0](https://docs.gitlab.com/ee/update/deprecations.html#cicd-job-token---authorized-groups-and-projects-allowlist-enforcement). In GitLab 18.0, automatic population and enforcement of the allowlist will occur on GitLab.com as previously announced.
 
-This migration tool will be removed in GitLab 18.6.
+This migration tool will be removed in GitLab 18.3.
 
 </div>
 
@@ -1597,7 +1558,7 @@ but [Issue #415638](https://gitlab.com/gitlab-org/gitlab/-/issues/415638)
 proposes to add this feature. If CI/CD components become available on GitLab Self-Managed,
 the OpenTofu CI/CD template will be removed.
 
-See more about the [new OpenTofu CI/CD component](https://gitlab.com/components/opentofu).
+You can read more about the new OpenTofu CI/CD component [here](https://gitlab.com/components/opentofu).
 
 </div>
 
