@@ -491,7 +491,10 @@ module Types
     field :grafana_integration, Types::GrafanaIntegrationType,
       null: true,
       description: 'Grafana integration details for the project.',
-      resolver: Resolvers::Projects::GrafanaIntegrationResolver
+      deprecated: {
+        reason: 'Feature was removed in 16.0. Always returns null',
+        milestone: '18.3'
+      }
 
     field :snippets, Types::SnippetType.connection_type,
       null: true,
@@ -1086,6 +1089,10 @@ module Types
 
     def permanent_deletion_date
       permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
+    end
+
+    def grafana_integration
+      nil
     end
 
     private

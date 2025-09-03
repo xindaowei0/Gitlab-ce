@@ -444,7 +444,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['grafanaIntegration'] }
 
     it { is_expected.to have_graphql_type(Types::GrafanaIntegrationType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Projects::GrafanaIntegrationResolver) }
+    it { is_expected.to have_graphql_resolver(nil) }
   end
 
   describe 'environments field' do
