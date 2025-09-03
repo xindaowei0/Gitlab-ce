@@ -199,7 +199,7 @@ module GitalySetup
 
   def try_connect!(service, toml)
     LOGGER.debug "Trying to connect to #{service}: "
-    timeout = 60
+    timeout = 40
     delay = 0.1
     connect = connect_proc(toml)
 

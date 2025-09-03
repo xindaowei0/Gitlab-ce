@@ -36,8 +36,10 @@ class GroupsController < Groups::ApplicationController
     push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
+    push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:issues_list_create_modal, group)
     push_frontend_feature_flag(:issues_list_drawer, group)
+    push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
   end
 
   skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
@@ -173,18 +175,12 @@ class GroupsController < Groups::ApplicationController
   def destroy
     if group.self_deletion_scheduled? &&
         ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
-
-      # Admin frontend uses this endpoint to force-delete groups
-      if Feature.enabled?(:disallow_immediate_deletion, current_user) && !current_user.can_admin_all_resources?
-        return access_denied!
-      end
-
       return destroy_immediately
     end
 
     result = ::Groups::MarkForDeletionService.new(group, current_user).execute
 
-    if result.success?
+    if result[:status] == :success
       respond_to do |format|
         format.html do
           redirect_to group_path(group), status: :found
@@ -203,11 +199,11 @@ class GroupsController < Groups::ApplicationController
     else
       respond_to do |format|
         format.html do
-          redirect_to edit_group_path(group), status: :found, alert: result.message
+          redirect_to edit_group_path(group), status: :found, alert: result[:message]
         end
 
         format.json do
-          render json: { message: result.message }, status: :unprocessable_entity
+          render json: { message: result[:message] }, status: :unprocessable_entity
         end
       end
     end
@@ -218,11 +214,11 @@ class GroupsController < Groups::ApplicationController
 
     result = ::Groups::RestoreService.new(group, current_user).execute
 
-    if result.success?
+    if result[:status] == :success
       redirect_to edit_group_path(group),
         notice: format(_("Group '%{group_name}' has been successfully restored."), group_name: group.full_name)
     else
-      redirect_to(edit_group_path(group), alert: result.message)
+      redirect_to edit_group_path(group), alert: result[:message]
     end
   end
 
