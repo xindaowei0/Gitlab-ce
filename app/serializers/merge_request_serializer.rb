@@ -13,7 +13,7 @@ class MergeRequestSerializer < BaseSerializer
   def identified_entity(opts)
     case opts[:serializer]
     when 'sidebar'
-      IssuableSidebarBasicEntity
+      MergeRequestSidebarBasicEntity
     when 'sidebar_extras'
       MergeRequestSidebarExtrasEntity
     when 'basic'

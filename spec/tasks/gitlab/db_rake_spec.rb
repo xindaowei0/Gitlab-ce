@@ -27,29 +27,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     end
   end
 
-  shared_examples 'topology service unavailable' do |multiple_databases|
-    it 'skips loading the schema, seeding the database and altering cell sequences range' do
-      if multiple_databases
-        expect(Rake::Task['db:schema:load:main']).not_to receive(:invoke)
-        expect(Rake::Task['db:schema:load:ci']).not_to receive(:invoke)
-
-        expect(Rake::Task['db:migrate:main']).not_to receive(:invoke)
-        expect(Rake::Task['db:migrate:ci']).not_to receive(:invoke)
-      else
-        expect(Rake::Task['db:schema:load']).not_to receive(:invoke)
-        expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-      end
-
-      expect(Rake::Task['gitlab:db:lock_writes']).not_to receive(:invoke)
-      expect(Rake::Task['db:seed_fu']).not_to receive(:invoke)
-      expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
-
-      expect { run_rake_task('gitlab:db:configure') }.to(
-        raise_error('Error: Topology Service is `UNAVAILABLE`. Exiting DB configuration.')
-      )
-    end
-  end
-
   describe 'gitlab:db:sos task' do
     before do
       Rake::Task['gitlab:db:sos'].reenable
@@ -199,14 +176,9 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     let(:configured_cell) { true }
     let(:skip_sequence_alteration) { false }
     let(:sequence_ranges) { [Gitlab::Cells::TopologyService::SequenceRange.new(minval: 1, maxval: 1000)] }
-    let(:topology_service_healthy) { true }
 
     before do
-      if configured_cell
-        stub_config(cell: { enabled: true, id: 1, database: { skip_sequence_alteration: skip_sequence_alteration } })
-      else
-        stub_config(cell: { enabled: false })
-      end
+      stub_config(cell: { enabled: true, id: 1, database: { skip_sequence_alteration: skip_sequence_alteration } })
     end
 
     context 'with a single database' do
@@ -215,10 +187,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
       before do
         skip_if_database_exists(:ci)
-
-        allow_next_instance_of(Gitlab::TopologyServiceClient::HealthService) do |instance|
-          allow(instance).to receive(:service_healthy?).and_return(topology_service_healthy)
-        end
 
         allow_next_instance_of(Gitlab::TopologyServiceClient::CellService) do |instance|
           allow(instance).to receive(:cell_sequence_ranges).and_return(sequence_ranges)
@@ -333,22 +301,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
           end
         end
 
-        context 'when has cell disabled' do
-          let(:configured_cell) { false }
-
-          it 'loads the schema, seeds the database but skips altering cell sequences range' do
-            allow(connection).to receive(:tables).and_return([])
-
-            expect(Rake::Task['db:schema:load']).to receive(:invoke)
-            expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
-            expect(Rake::Task['db:seed_fu']).to receive(:invoke)
-            expect(Rake::Task['db:migrate']).not_to receive(:invoke)
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
-
-            run_rake_task('gitlab:db:configure')
-          end
-        end
-
         context 'when has cell configuration but config skips altering cell sequences' do
           let(:skip_sequence_alteration) { true }
 
@@ -363,12 +315,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
             run_rake_task('gitlab:db:configure')
           end
-        end
-
-        context 'when has cell configuration but topology service is unavailable' do
-          let(:topology_service_healthy) { false }
-
-          it_behaves_like 'topology service unavailable', false
         end
       end
 
@@ -411,10 +357,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
         skip_if_shared_database(:ci)
 
         allow(Gitlab::Database).to receive(:database_base_models_with_gitlab_shared).and_return(base_models)
-
-        allow_next_instance_of(Gitlab::TopologyServiceClient::HealthService) do |instance|
-          allow(instance).to receive(:service_healthy?).and_return(topology_service_healthy)
-        end
 
         allow_next_instance_of(Gitlab::TopologyServiceClient::CellService) do |instance|
           allow(instance).to receive(:cell_sequence_ranges).and_return(sequence_ranges)
@@ -492,38 +434,10 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
           end
         end
 
-        context 'when has cell disabled' do
-          let(:configured_cell) { false }
-
-          before do
-            allow(main_model.connection).to receive(:tables).and_return(%w[schema_migrations])
-            allow(ci_model.connection).to receive(:tables).and_return([])
-          end
-
-          it 'loads the schema, seeds the database but skips altering cell sequences range' do
-            expect(Rake::Task['db:schema:load:main']).to receive(:invoke)
-            expect(Rake::Task['db:schema:load:ci']).to receive(:invoke)
-
-            expect(Rake::Task['db:migrate:main']).not_to receive(:invoke)
-            expect(Rake::Task['db:migrate:ci']).not_to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:lock_writes']).to receive(:invoke)
-            expect(Rake::Task['db:seed_fu']).to receive(:invoke)
-
-            expect(Rake::Task['gitlab:db:alter_cell_sequences_range']).not_to receive(:invoke)
-
-            run_rake_task('gitlab:db:configure')
-          end
-        end
-
         context 'when has cell configuration but has no sequence range available' do
           before do
             allow(main_model.connection).to receive(:tables).and_return(%w[schema_migrations])
             allow(ci_model.connection).to receive(:tables).and_return([])
-
-            allow_next_instance_of(Gitlab::TopologyServiceClient::HealthService) do |instance|
-              allow(instance).to receive(:service_healthy?).and_return(topology_service_healthy)
-            end
 
             allow_next_instance_of(Gitlab::TopologyServiceClient::CellService) do |instance|
               allow(instance).to receive(:cell_sequence_ranges).and_return(nil)
@@ -569,17 +483,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             run_rake_task('gitlab:db:configure')
           end
         end
-
-        context 'when has cell configuration but topology service is unavailable' do
-          let(:topology_service_healthy) { false }
-
-          before do
-            allow(main_model.connection).to receive(:tables).and_return(%w[schema_migrations])
-            allow(ci_model.connection).to receive(:tables).and_return([])
-          end
-
-          it_behaves_like 'topology service unavailable', true
-        end
       end
 
       context 'when geo is configured' do
@@ -616,10 +519,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
         allow(ActiveRecord::Base).to receive_message_chain('configurations.configs_for').and_return([main_config])
         allow(connection).to receive(:tables).and_return(%w[table1 table2])
         allow(Rake::Task['db:migrate']).to receive(:invoke)
-
-        allow_next_instance_of(Gitlab::TopologyServiceClient::HealthService) do |instance|
-          allow(instance).to receive(:service_healthy?).and_return(topology_service_healthy)
-        end
       end
 
       it 'migrates clickhouse database' do
@@ -673,141 +572,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             expect(output).to include(message)
           end
         }.to_stdout
-    end
-  end
-
-  describe 'collation_checker' do
-    let(:logger_double) { instance_double(Logger, level: nil, info: nil, warn: nil, error: nil, debug: true) }
-    let(:backup_connection) { instance_double(Backup::DatabaseConnection) }
-    let(:connection_double) { double(:connection) }
-
-    before do
-      allow(Logger).to receive(:new).with($stdout).and_return(logger_double)
-      allow(Logger).to receive(:new).and_return(logger_double)
-
-      allow(Backup::DatabaseConnection).to receive(:new).and_return(backup_connection)
-      allow(backup_connection).to receive(:connection).and_return(connection_double)
-    end
-
-    context 'with a single database' do
-      before do
-        skip_if_multiple_databases_are_setup
-      end
-
-      it 'runs Gitlab::Database::CollationChecker for single database' do
-        expect(Gitlab::Database::CollationChecker).to receive(:new).with(
-          connection_double,
-          'main',
-          logger_double,
-          1.gigabyte
-        ).and_return(double(run: {}))
-
-        run_rake_task('gitlab:db:collation_checker')
-      end
-
-      it 'uses custom table size limit when MAX_TABLE_SIZE is set' do
-        stub_env('MAX_TABLE_SIZE', 10.gigabytes.to_s)
-
-        expect(Gitlab::Database::CollationChecker).to receive(:new).with(
-          connection_double,
-          'main',
-          logger_double,
-          10.gigabytes
-        ).and_return(double(run: {}))
-
-        run_rake_task('gitlab:db:collation_checker')
-      end
-    end
-
-    context 'with multiple databases' do
-      before do
-        skip_if_shared_database(:ci)
-      end
-
-      it 'runs Gitlab::Database::CollationChecker for multiple databases' do
-        allow(Gitlab::Database::CollationChecker).to receive(:new)
-          .and_return(double(run: {}))
-
-        run_rake_task('gitlab:db:collation_checker')
-
-        expect(Gitlab::Database::CollationChecker).to have_received(:new)
-          .with(connection_double, "main", logger_double, 1.gigabyte)
-
-        expect(Gitlab::Database::CollationChecker).to have_received(:new)
-          .with(connection_double, "ci", logger_double, 1.gigabyte)
-
-        if database_exists?('sec')
-          expect(Gitlab::Database::CollationChecker).to have_received(:new)
-            .with(connection_double, "sec", logger_double, 1.gigabyte)
-        end
-      end
-
-      it 'uses custom table size limit when MAX_TABLE_SIZE is set' do
-        stub_env('MAX_TABLE_SIZE', 15.gigabytes.to_s)
-
-        received_sizes = []
-        allow(Gitlab::Database::CollationChecker).to receive(:new) do |_, _, _, size|
-          received_sizes << size
-          double(run: {})
-        end
-
-        run_rake_task('gitlab:db:collation_checker')
-
-        expect(received_sizes.uniq).to eq([15.gigabytes])
-      end
-
-      context 'when the single database task is used' do
-        it 'runs Gitlab::Database::CollationChecker with the main database' do
-          expect(Backup::DatabaseConnection).to receive(:new).with('main').and_return(backup_connection)
-          expect(Gitlab::Database::CollationChecker).to receive(:new)
-            .with(
-              connection_double,
-              'main',
-              logger_double,
-              1.gigabyte
-            ).and_return(double(run: {}))
-
-          run_rake_task('gitlab:db:collation_checker:main')
-        end
-
-        it 'runs Gitlab::Database::CollationChecker with the ci database' do
-          expect(Backup::DatabaseConnection).to receive(:new).with('ci').and_return(backup_connection)
-          expect(Gitlab::Database::CollationChecker).to receive(:new)
-            .with(
-              connection_double,
-              'ci',
-              logger_double,
-              1.gigabyte
-            ).and_return(double(run: {}))
-
-          run_rake_task('gitlab:db:collation_checker:ci')
-        end
-
-        it 'uses custom table size limit when MAX_TABLE_SIZE is set' do
-          stub_env('MAX_TABLE_SIZE', 12.gigabytes.to_s)
-
-          expect(Backup::DatabaseConnection).to receive(:new).with('main').and_return(backup_connection)
-          expect(Gitlab::Database::CollationChecker).to receive(:new).with(
-            connection_double,
-            'main',
-            logger_double,
-            12.gigabytes
-          ).and_return(double(run: {}))
-
-          run_rake_task('gitlab:db:collation_checker:main')
-        end
-      end
-
-      context 'with geo configured' do
-        before do
-          skip_unless_geo_configured
-        end
-
-        it 'does not create a task for the geo database' do
-          expect { run_rake_task('gitlab:db:collation_checker:geo') }
-            .to raise_error(/Don't know how to build task 'gitlab:db:collation_checker:geo'/)
-        end
-      end
     end
   end
 
@@ -1550,6 +1314,20 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
       end
     end
 
+    describe '#sample_background_migrations' do
+      it 'delegates to the migration runner with a default sample duration' do
+        expect(::Gitlab::Database::Migrations::Runner).to receive_message_chain(:background_migrations, :run_jobs).with(for_duration: 30.minutes)
+
+        run_rake_task('gitlab:db:migration_testing:sample_background_migrations')
+      end
+
+      it 'delegates to the migration runner with a configured sample duration' do
+        expect(::Gitlab::Database::Migrations::Runner).to receive_message_chain(:background_migrations, :run_jobs).with(for_duration: 100.seconds)
+
+        run_rake_task('gitlab:db:migration_testing:sample_background_migrations', '[100]')
+      end
+    end
+
     where(:db) do
       ::Gitlab::Database.db_config_names(with_schema: :gitlab_shared).map(&:to_sym)
     end
@@ -1731,15 +1509,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     before do
       allow(Gitlab.config.cell).to receive(:enabled).and_return(true)
 
-      acsr = Gitlab::Database::AlterCellSequencesRange.new(
-        1,
-        100000,
-        connection
-      )
-
-      connection.execute(acsr.alter_new_sequences_range_function)
-      connection.execute(acsr.alter_new_sequences_range_trigger)
-
       connection.execute(<<~SQL)
         CREATE SEQUENCE test_sequence_range_0_90000 START 1 MINVALUE 1 MAXVALUE 90000;
         CREATE SEQUENCE test_sequence_range_300000_390000 START 300000 MINVALUE 300000 MAXVALUE 390000;
@@ -1748,13 +1517,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
         SELECT nextval('test_sequence_range_0_90000');
         SELECT nextval('test_sequence_range_300000_390000');
         SELECT nextval('test_sequence_range_700000_790000');
-      SQL
-    end
-
-    after do
-      connection.execute(<<~SQL)
-        DROP EVENT TRIGGER IF EXISTS alter_new_sequences_range;
-        DROP FUNCTION IF EXISTS alter_new_sequences_range;
       SQL
     end
 

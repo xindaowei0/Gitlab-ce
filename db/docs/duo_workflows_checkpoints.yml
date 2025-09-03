@@ -3,12 +3,11 @@ table_name: duo_workflows_checkpoints
 classes:
 - Ai::DuoWorkflows::Checkpoint
 feature_categories:
-- agent_foundations
-description:
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156872
+- duo_workflow
+description: 
+introduced_by_url: 
 milestone: '17.2'
-gitlab_schema: gitlab_main_org
+gitlab_schema: gitlab_main_cell
 sharding_key:
   project_id: projects
-  namespace_id: namespaces
-table_size: large
+table_size: medium

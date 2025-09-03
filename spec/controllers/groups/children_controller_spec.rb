@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe Groups::ChildrenController, feature_category: :groups_and_projects do
   include ExternalAuthorizationServiceHelpers
-  using RSpec::Parameterized::TableSyntax
 
   let_it_be(:group) { create(:group, :public) }
   let_it_be(:user) { create(:user) }
@@ -12,7 +11,7 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
   describe 'GET #index' do
     context 'for projects' do
-      let_it_be_with_reload(:public_project) { create(:project, :public, namespace: group) }
+      let_it_be(:public_project) { create(:project, :public, namespace: group) }
       let_it_be(:private_project) { create(:project, :private, namespace: group) }
 
       context 'as a user' do
@@ -43,29 +42,6 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
           get :index, params: { group_id: group.to_param }, format: :json
 
           expect(assigns(:children)).to contain_exactly(public_project)
-        end
-      end
-
-      describe 'archived attribute' do
-        where(:project_archived, :group_archived, :expected_archived_attribute) do
-          false | false | false
-          false | true  | true
-          true  | false | true
-          true  | true  | true
-        end
-
-        with_them do
-          before do
-            public_project.update!(archived: project_archived)
-            public_project.group.update!(archived: group_archived)
-          end
-
-          it 'returns correct archived status' do
-            get :index, params: { group_id: group.to_param }, format: :json
-
-            project_response = json_response.find { |p| p['id'] == public_project.id }
-            expect(project_response['archived']).to be(expected_archived_attribute)
-          end
         end
       end
     end
@@ -285,6 +261,20 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
         subject(:make_request) { get :index, params: { group_id: group.to_param, active: active_param }, format: :json }
 
+        shared_examples 'request with no parameter' do
+          it 'returns direct child', :aggregate_failures do
+            make_request
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(descendant_ids(json_response)).to contain_exactly(
+              active_subgroup.id,
+              active_project.id,
+              inactive_subgroup.id,
+              inactive_project.id
+            )
+          end
+        end
+
         context 'when true' do
           let_it_be(:active_param) { true }
 
@@ -294,6 +284,14 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
             expect(response).to have_gitlab_http_status(:ok)
             expect(descendant_ids(json_response)).to include(active_subgroup.id, active_project.id)
             expect(descendant_ids(json_response)).not_to include(inactive_subgroup.id, inactive_project.id)
+          end
+
+          context 'when `group_descendants_active_filter` flag is disabled' do
+            before do
+              stub_feature_flags(group_descendants_active_filter: false)
+            end
+
+            it_behaves_like 'request with no parameter'
           end
         end
 
@@ -345,6 +343,14 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
               )
             end
           end
+
+          context 'when `group_descendants_active_filter` flag is disabled' do
+            before do
+              stub_feature_flags(group_descendants_active_filter: false)
+            end
+
+            it_behaves_like 'request with no parameter'
+          end
         end
       end
 
@@ -389,8 +395,8 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
         context 'when rendering hierarchies' do
           # When loading hierarchies we load the all the ancestors for matched projects
-          # in 5 separate queries
-          let(:extra_queries_for_hierarchies) { 5 }
+          # in 3 separate queries
+          let(:extra_queries_for_hierarchies) { 3 }
 
           def get_filtered_list
             get :index, params: { group_id: group.to_param, filter: 'filter' }, format: :json
@@ -403,8 +409,7 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
             matched_group.update!(parent: public_subgroup)
 
-            # TODO: remove + 1 after fixing https://gitlab.com/gitlab-org/gitlab/-/issues/545708
-            expect { get_filtered_list }.not_to exceed_query_limit(control).with_threshold(extra_queries_for_hierarchies + 1)
+            expect { get_filtered_list }.not_to exceed_query_limit(control).with_threshold(extra_queries_for_hierarchies)
           end
 
           it 'queries the expected amount when a new group match is added' do
@@ -425,10 +430,9 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
             matched_project.update!(namespace: public_subgroup)
 
-            # TODO remove + 2 after we stop manually reloading namespace_details in
+            # TODO remove + 1 after we stop manually reloading namespace_details in
             # https://gitlab.com/gitlab-org/gitlab/-/issues/545723
-            # N+1 queries in https://gitlab.com/gitlab-org/gitlab/-/issues/545708
-            expect { get_filtered_list }.not_to exceed_query_limit(control).with_threshold(extra_queries_for_hierarchies + 2)
+            expect { get_filtered_list }.not_to exceed_query_limit(control).with_threshold(extra_queries_for_hierarchies + 1)
           end
         end
       end

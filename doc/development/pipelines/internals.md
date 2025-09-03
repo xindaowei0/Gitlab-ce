@@ -277,13 +277,28 @@ and included in `rules` definitions via [YAML anchors](../../ci/yaml/yaml_optimi
 
 ## Custom exit codes
 
-The table below lists custom exit codes we use to auto-retry (see the retry rules in [GitLab global CI configuration](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for its definition):
+GitLab CI uses custom exit codes to categorize different types of job failures. This helps with automated failure tracking and retry logic. To see which exit codes trigger automatic retries, check the retry rules in [GitLab global CI configuration](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml).
 
-| exit code |   description  |
-|-----------|----------------|
-|201        | low disk space |
+The table below lists current exit codes and their meanings:
 
-This list can be expanded as new failure patterns emerge. To avoid conflicts, please use exit codes in the range 201-255.
+| exit code |                         Description   |
+|-----------|---------------------------------------|
+|110        | network connection error              |
+|111        | low disk space                        |
+|112        | known flaky test failure              |
+|160        | failed to upload/download job artifact|
+|161        | 5XX server error                      |
+|162        | Gitaly spawn failure                  |
+|163        | RSpec job timeout                     |
+|164        | Redis cluster error                   |
+|165        | segmentation fault                    |
+|166        | EEXIST: file already exists           |
+|167        | `gitlab.com` overloaded               |
+|168        | gRPC resource exhausted               |
+|169        | SQL query limit exceeded              |
+|170        | SQL table is write protected          |
+
+This list can be expanded as new failure patterns emerge. To avoid conflicts with standard Bash exit codes, new custom codes must be 160 or higher.
 
 ## Best Practices
 
@@ -360,7 +375,7 @@ This applies to the parent sections the job extends from as well.
 
 You can just extend the `.fast-no-clone-job`:
 
-**Before**:
+**Before:**
 
 ```yaml
   # Note: No `extends:` is present in the job
@@ -370,7 +385,7 @@ You can just extend the `.fast-no-clone-job`:
       - echo "No need for a git clone!"
 ```
 
-**After**:
+**After:**
 
 ```yaml
   # Note: No `extends:` is present in the job
@@ -393,7 +408,7 @@ For this scenario, you have to:
 1. Extend the `.fast-no-clone-job` as in the first scenario (this will merge the `FILES_TO_DOWNLOAD` variable with the other variables)
 1. Make sure the `before_script` section from `.fast-no-clone-job` is referenced in the `before_script` we use for this job.
 
-**Before**:
+**Before:**
 
 ```yaml
   .base-job:
@@ -408,7 +423,7 @@ For this scenario, you have to:
       - echo "No need for a git clone!"
 ```
 
-**After**:
+**After:**
 
 ```yaml
   .base-job:
@@ -476,9 +491,8 @@ On GitLab.com, both unprivileged and privileged runners are
 available. For projects in the `gitlab-org` group and forks of those
 projects, only one of the following tags should be added to a job:
 
-- `gitlab-org`: by default but only if the job doesn't need to be run in privileged mode.
-- `gitlab-org-docker`: when job needs to be run in privileged mode. If you need
-  [Docker-in-Docker support](../../ci/docker/using_docker_build.md#use-docker-in-docker),
+- `gitlab-org`: Jobs randomly use privileged and unprivileged runners.
+- `gitlab-org-docker`: Jobs must use a privileged runner. If you need [Docker-in-Docker support](../../ci/docker/using_docker_build.md#use-docker-in-docker),
   use `gitlab-org-docker` instead of `gitlab-org`.
 
 The `gitlab-org-docker` tag is added by the `.use-docker-in-docker` job

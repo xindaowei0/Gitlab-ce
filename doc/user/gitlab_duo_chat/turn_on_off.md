@@ -20,7 +20,7 @@ If you [turn GitLab Duo on or off](../gitlab_duo/turn_on_off.md), you turn on or
 
 To use GitLab Duo Chat on a GitLab Self-Managed instance, do one of the following:
 
-- Use the GitLab AI vendor models and the cloud-based AI gateway that's hosted by GitLab (default option).
+- Use the GitLab AI vendor models and the cloud-based AI gateway that’s hosted by GitLab (default option).
 - [Use GitLab Duo Self-Hosted to self-host the AI gateway, with a supported self-hosted LLM](../../administration/gitlab_duo_self_hosted/_index.md#set-up-a-gitlab-duo-self-hosted-infrastructure).
 
 Prerequisites:
@@ -49,7 +49,7 @@ In GitLab 16.11 and later, GitLab Duo Chat is:
 In GitLab 16.8, 16.9, and 16.10, GitLab Duo Chat is available in beta. To enable GitLab Duo Chat for GitLab Self-Managed, an administrator must enable experiment and beta features:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **AI-native features** and select **Enable Experiment and Beta AI-native features**.
 1. Select **Save changes**.
 1. To make sure GitLab Duo Chat works immediately, you must
@@ -87,5 +87,5 @@ To limit the data that GitLab Duo Chat has access to, follow the instructions fo
 
 To turn off GitLab Duo Chat in VS Code:
 
-1. Go to **Settings** > **Extensions** > **GitLab Workflow**.
+1. Go to **Settings > Extensions > GitLab Workflow**.
 1. Clear the **Enable GitLab Duo Chat assistant** checkbox.

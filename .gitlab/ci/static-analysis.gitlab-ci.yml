@@ -16,11 +16,8 @@ update-static-analysis-cache:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache-push
-    - .caching:rules:rubocop-cache-update
+    - .shared:rules:update-cache
   stage: prepare
-  needs:
-    - job: cache:ruby-gems
-      optional: true
   script:
     # Silence cop offenses for rules with "grace period".
     # This will notify Slack if offenses were silenced.
@@ -32,18 +29,21 @@ static-analysis:
     - .static-analysis-base
     - .static-analysis-cache
     - .static-analysis:rules:static-analysis
-    - .use-pg16
   needs:
     - job: cache:ruby-gems
       optional: true
     - job: cache:node-modules
       optional: true
   parallel: 2
-  variables:
-    SETUP_DB: "true"
   script:
-    - yarn_install_script
-    - fail_on_warnings scripts/static-analysis
+    - |
+      function static_analysis() {
+        yarn_install_script
+        fail_on_warnings scripts/static-analysis
+      }
+
+      run_with_custom_exit_code static_analysis
+
 
 static-verification-with-database:
   extends:
@@ -82,23 +82,32 @@ generate-apollo-graphql-schema:
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
-  before_script:
-    - !reference [.default-before_script, before_script]
-    - yarn_install_script
 
 eslint-changed-files:
   extends:
     - .eslint-base
     - .frontend:rules:eslint-changed-files
   script:
-    - ./tooling/ci/changed_files.rb eslint
+    - |
+      function eslint_script() {
+        yarn_install_script
+        ./tooling/ci/changed_files.rb eslint
+      }
+
+      run_with_custom_exit_code eslint_script
 
 eslint:
   extends:
     - .eslint-base
     - .frontend:rules:eslint-default
   script:
-    - yarn run lint:eslint:all --format gitlab
+    - |
+      function eslint_script() {
+        yarn_install_script
+        yarn run lint:eslint:all --format gitlab
+      }
+
+      run_with_custom_exit_code eslint_script
   artifacts:
     reports:
       codequality: gl-code-quality-report.json
@@ -111,8 +120,13 @@ eslint-docs:
   variables:
     USE_BUNDLE_INSTALL: "false"
   script:
-    - yarn_install_script
-    - scripts/frontend/lint_docs_links.mjs
+    - |
+      function eslint_docs_script() {
+        yarn_install_script
+        scripts/frontend/lint_docs_links.mjs
+      }
+
+      run_with_custom_exit_code eslint_docs_script
 
 haml-lint:
   extends:
@@ -150,7 +164,7 @@ rubocop:
         unset CI_SLACK_WEBHOOK_URL
         fail_on_warnings bundle exec rake rubocop:check:graceful
       else
-        select_existing_files < "${GLCI_PREDICTIVE_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
+        select_existing_files < "${RSPEC_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
         # Skip running RuboCop if there's no target files
         if [ -s "${RUBOCOP_TARGET_FILES}" ]; then
           fail_on_warnings bundle exec rubocop --parallel --force-exclusion $(cat ${RUBOCOP_TARGET_FILES})
@@ -334,7 +348,7 @@ ping-appsec-for-dependency-review:
   variables:
     GIT_CHECKOUT: "false"
     DISABLE_MENTIONS: "false"
-    DISABLE_SCORING: "false"
+    DISABLE_SCORING: "true"
     DISABLE_COMMENTING: "false"
     DEPENDENCY_REVIEW_BOT_CI_REG: "${CI_REGISTRY}/gitlab-com/gl-security/product-security/appsec/tooling/depscore/master"
   extends: [".ping-appsec-for-dependency-review:rules", ".use-docker-in-docker"]

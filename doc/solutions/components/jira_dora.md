@@ -2,7 +2,7 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: Jira to GitLab DORA Integration
+title: Jira Incident Replicator
 ---
 
 {{< details >}}
@@ -19,11 +19,9 @@ With GitLab, you can get visibility into [DORA metrics](../../user/analytics/dor
 - **Change failure rate**: % of deployments that cause an incident in production in the given time period
 - **Time to restore service**: median time an incident was open for on a production environment
 
-While the first two metrics are generated from GitLab CI/CD and Merge Requests, the latter two depend on [GitLab incidents](../../operations/incident_management/manage_incidents.md) being created.
+While the first two metrics are generated from GitLab CI/CD and Merge Requests, the latter two depend on [GitLab incidents](../../operations/incident_management/manage_incidents.md) being created. 
 
 For teams using Jira for incident tracking, this means that incidents need to be replicated from Jira to GitLab in real-time. This project walks through setting up that replication.
-
-**NOTE**: A similar integration exists for issue replication to generate Value Stream Analytics metrics (Lead Time, Issues Created, and Issues Closed). If you're interested in issue replication for VSA metrics, refer to the [Jira to GitLab VSA Integration](jira_vsa.md).
 
 ## Architecture
 
@@ -34,11 +32,11 @@ We will need to create 2 automation workflows:
 
 ### Incident Creation
 
-![Workflow showing how a Jira incident triggers an alert in GitLab.](img/jira_dora_creation_flow_v18_1.png)
+![Incident creation diagram](img/jira_dora_creation_flow_v18_1.png)
 
 ### Incident Resolution
 
-![Workflow showing how a resolved Jira incident triggers incident resolution in GitLab.](img/jira_dora_resolution_flow_v18_1.png)
+![Incident resolution diagram](img/jira_dora_resolution_flow_v18_1.png)
 
 ## Setup
 
@@ -81,19 +79,15 @@ To automatically trigger the GitLab alert endpoint when a Jira incident is creat
 1. For your trigger, search for and select **Issue created**. Click **Save**.
 1. Next, select **IF: Add a condition**. Here you can specify what conditions to check for, in order to determine if the issue created relates to an incident. For this guide, we'll select **Issue fields condition**. Under **Field**, we'll select **Summary**, the **Condition** will be set to **contains**, and the value will be `incident`. Click **Save**.
 1. With our trigger and condition set, select **THEN: Add an action**. Search for and select **Send web request**.
-1. Set the **Web request URL** to your GitLab **Webhook URL** from the previous section.
-1. Check the GitLab documentation for
-   [endpoint authentication options](../../operations/incident_management/integrations.md#authorization).
-   For this guide, we'll use the
-   [Bearer authorization header](../../operations/incident_management/integrations.md#bearer-authorization-header)
-   method. In your Jira automation configuration, add the following headers:
+1. Set the **Web request URL** to your GitLab **Webhook URL** from the previous section. 
+1. Check the GitLab docs [here](../../operations/incident_management/integrations.md#authorization) for endpoint authentication options. For this guide, we'll use the [Bearer authorization header](../../operations/incident_management/integrations.md#bearer-authorization-header) method. In your Jira automation configuration, add the following headers:
 
-   | Name | Value |
-   | ------ | ------ |
-   | Authorization | Bearer \<GitLab endpoint **auth key** from the previous section\> |
-   | Content-Type | `application/json` |
+    | Name | Value |
+    | ------ | ------ |
+    | Authorization | Bearer \<GitLab endpoint **auth key** from the previous section\> |
+    | Content-Type | `application/json` |
 
-   - You may want to set the `Authorization` header to "Hidden".
+    - You may want to set the `Authorization` header to "Hidden".
 1. Make sure the **HTTP method** is set to **POST**, and set **Web request body** to **Issue data (Jira format)**.
 1. Finally, click **Save**, give your automation a name (e.g. `Jira incident creation`), and click **Turn it on**. At the top-right, click **Return to list**.
 1. The last thing you'll need to do is map the Jira payload values to the GitLab alert parameters. If you're planning to also set up incident resolution for the **Time to restore service** metric, skip this step for now. Otherwise, jump to [Map Jira payload values to GitLab alert parameters](#map-jira-payload-values-to-gitlab-alert-parameters) and follow the steps there.
@@ -137,7 +131,7 @@ At this point, incidents you resolve in Jira will also be resolved in GitLab. Th
 - [DORA metrics](../../user/analytics/dora_metrics.md)
   - [Measure DORA metrics with Jira](../../user/analytics/dora_metrics.md#with-jira)
 - [GitLab incident management](../../operations/incident_management/manage_incidents.md)
-- [GitLab HTTP endpoints](../../operations/incident_management/integrations.md#alerting-endpoints)
+- [GitLab HTTP endpoints](../../operations/incident_management/integrations.md#http-endpoints)
   - [GitLab HTTP endpoint authorization](../../operations/incident_management/integrations.md#authorization)
   - [GitLab alert parameters](../../operations/incident_management/integrations.md#customize-the-alert-payload-outside-of-gitlab)
   - [GitLab recovery alerts](../../operations/incident_management/integrations.md#recovery-alerts)

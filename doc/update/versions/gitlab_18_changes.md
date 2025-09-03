@@ -1,8 +1,8 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab 18 upgrade notes
+title: GitLab 18 changes
 ---
 
 {{< details >}}
@@ -18,57 +18,7 @@ Ensure you review these instructions for:
 - Your installation type.
 - All versions between your current version and your target version.
 
-For additional information for Helm chart installations, see
-[the Helm chart 9.0 upgrade notes](https://docs.gitlab.com/charts/releases/9_0.html).
-
-## Issues to be aware of when upgrading from 16.11
-
-- [PostgreSQL 14 is not supported starting from GitLab 18](../deprecations.md#postgresql-14-and-15-no-longer-supported). Upgrade PostgreSQL to at least version 16.8 before upgrading to GitLab 18.0 or later.
-
-## Issues to be aware of when upgrading from 17.11
-
-- **Known issue:** The feature flag `ci_only_one_persistent_ref_creation` causes pipeline failures during zero-downtime upgrades when Rails is upgraded but Sidekiq remains on version 17.11 (see details in [issue 558808](https://gitlab.com/gitlab-org/gitlab/-/issues/558808)).
-
-  **Prevention:** Open the Rails console and enable the feature flag before upgrading:
-
-  ```shell
-  $ sudo gitlab-rails console
-  Feature.enable(:ci_only_one_persistent_ref_creation)
-  ```
-
-  **If already affected:** Run this command and retry the failed pipelines:
-
-  ```shell
-  $ sudo gitlab-rails console
-  Rails.cache.delete_matched("pipeline:*:create_persistent_ref_service")
-  ```
-
-## 18.3.0
-
-### GitLab Duo
-
-A new worker `LdapAddOnSeatSyncWorker` was introduced, which could unintentionally remove all users from
-GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0. See 
-[issue 565064](https://gitlab.com/gitlab-org/gitlab/-/issues/565064) for details.
-
-### Geo installations 18.3.0
-
-- The [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/545533) that caused `rake gitlab:geo:check` to incorrectly report a failure when installing a Geo secondary site has been fixed in 18.3.0.
-
-## 18.2.0
-
-### Geo installations 18.2.0
-
-- This version has a known issue that happens when `VerificationStateBackfillService` runs due to changes in the primary key of `ci_job_artifact_states`. To resolve, upgrade to GitLab 18.2.2 or later.
-
-## 18.1.0
-
-- Elasticsearch indexing might fail with `strict_dynamic_mapping_exception` errors for Elasticsearch version 7. To resolve, see the "Possible fixes" section in [issue 566413](https://gitlab.com/gitlab-org/gitlab/-/issues/566413).
-
-### Geo installations 18.1.0
-
-- GitLab version 18.1.0 has a known issue where Git operations that are proxied from a secondary Geo site fail with HTTP 500 errors. To resolve, upgrade to GitLab 18.1.1 or later.
-- This version has a known issue that happens when `VerificationStateBackfillService` runs due to changes in the primary key of `ci_job_artifact_states`. To resolve, upgrade to GitLab 18.1.4.
+For more information about upgrading GitLab Helm Chart, see [the release notes for 9.0](https://docs.gitlab.com/charts/releases/9_0/).
 
 ## 18.0.0
 
@@ -94,9 +44,6 @@ GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0. 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
   | 18.0                    |  18.0.0 - 18.0.1        | 18.0.2   |
-
-- GitLab versions 18.0 through 18.0.2 have a known issue where Git operations that are proxied from a secondary Geo site fail with HTTP 500 errors. To resolve, upgrade to GitLab 18.0.3 or later.
-- This version has a known issue that happens when `VerificationStateBackfillService` runs due to changes in the primary key of `ci_job_artifact_states`. To resolve, upgrade to GitLab 18.0.6.
 
 ### PRNG is not seeded error on Docker installations
 

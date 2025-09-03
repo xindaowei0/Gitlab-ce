@@ -3,6 +3,7 @@ import { gql } from '@apollo/client/core';
 import createDefaultClient from '~/lib/graphql';
 import TaskQueue from '../utils/task_queue';
 import { extractGroupOrProject } from '../utils/common';
+import { joinPaths } from '../../lib/utils/url_utility';
 
 const CONCURRENCY_LIMIT = 1;
 
@@ -17,9 +18,6 @@ export const transformGIDToString = (data, type) => {
   return data;
 };
 
-// eslint-disable-next-line @gitlab/require-i18n-strings
-const isSubquery = (value) => typeof value === 'string' && value.startsWith('query GLQL');
-
 export default class Executor {
   #client;
   static taskQueue;
@@ -27,28 +25,29 @@ export default class Executor {
   init(client) {
     Executor.taskQueue = Executor.taskQueue || new TaskQueue(CONCURRENCY_LIMIT);
 
-    const searchParams = new URLSearchParams(extractGroupOrProject());
+    const glqlPath =
+      joinPaths(gon.relative_url_root || '', '/api/glql?') +
+      new URLSearchParams(extractGroupOrProject());
 
-    this.#client = client || createDefaultClient({}, { path: `/api/glql?${searchParams}` });
+    this.#client = client || createDefaultClient({}, { path: glqlPath });
 
     return this;
   }
 
-  async execute(query, variables = {}) {
+  async execute(query, variables = []) {
     return this.#enqueue(
       query,
       assign(
         ...(await Promise.all(
-          Object.entries(variables).map(async ([key, { type, value }]) => ({
-            [key]: isSubquery(value) ? await this.#executeSubquery(value, type) : value,
+          variables.map(async (variable) => ({
+            [variable.key]: transformGIDToString(
+              resolveToScalar(await this.#execute(variable.data)),
+              variable.data_type,
+            ),
           })),
         )),
       ),
     );
-  }
-
-  async #executeSubquery(query, variableType) {
-    return transformGIDToString(resolveToScalar(await this.#execute(query)), variableType);
   }
 
   async #execute(query, variables = {}) {
@@ -67,6 +66,6 @@ export default class Executor {
   }
 }
 
-export const execute = async (query, variables = {}) => {
+export const execute = async (query, variables = []) => {
   return new Executor().init().execute(query, variables);
 };

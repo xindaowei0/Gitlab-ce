@@ -26,21 +26,7 @@ $bottom-padding: $gl-spacing-scale-6;
   }
 }
 
-.repository-tree-list-responsive {
-  width: var(--tree-width);
-
-  @include media-breakpoint-down(md) {
-    width: 250px;
-  }
-}
-
 .tree-holder {
-  .repo-breadcrumb {
-    li {
-      min-width: $gl-spacing-scale-9;
-    }
-  }
-
   .nav-block {
     margin: $gl-spacing-scale-2 0 $gl-spacing-scale-5;
 
@@ -100,7 +86,8 @@ $bottom-padding: $gl-spacing-scale-6;
       margin-bottom: 10px;
 
       .btn:not(.dropdown-toggle-split),
-      .dropdown {
+      .dropdown,
+      .btn-group {
         width: 100%;
       }
     }
@@ -146,7 +133,7 @@ $bottom-padding: $gl-spacing-scale-6;
 
       &:hover:not(.tree-truncated-warning) {
         td, th {
-          @apply gl-bg-blue-50 dark:gl-bg-neutral-800;
+          @apply gl-bg-blue-50 dark:gl-bg-neutral-800 gl-bg-clip-padding;
           border-top: 1px solid var(--gl-action-selected-border-color-default);
           border-bottom: 1px solid var(--gl-action-selected-border-color-default);
 

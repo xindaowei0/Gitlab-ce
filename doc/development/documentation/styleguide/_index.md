@@ -144,8 +144,7 @@ Do not add an `H1` heading in Markdown because there can be only one for each pa
 
 ### Description lists in Markdown
 
-To define terms or differentiate between options, use description lists. For a list of UI elements,
-use a regular [list](#lists) instead of a description list.
+To define terms or differentiate between options, use description lists.
 
 Do not mix description lists with other styles.
 
@@ -272,9 +271,6 @@ Use sentence case for topic titles. For example:
 
 When referring to specific user interface text, like a button label, page, tab,
 or menu item, use the same capitalization that's displayed in the user interface.
-
-The only exception is text that's all uppercase (for example, `RECENT FLOWS`).
-In this case, use sentence case.
 
 If you think the user interface text contains style mistakes,
 create an issue or an MR to propose a change to the user interface text.
@@ -513,8 +509,6 @@ Use bold for:
 - UI elements with a visible label. Match the text and capitalization of the label.
 - Navigation paths.
 
-Do not use bold for keywords or emphasis.
-
 UI elements include:
 
 - Buttons
@@ -536,16 +530,16 @@ To make text bold, wrap it with double asterisks (`**`). For example:
 1. Select **Cancel**.
 ```
 
-When you use bold format for UI elements, place any punctuation outside the bold tag.
+When you use bold format for UI elements or keywords, place any punctuation outside the bold tag.
 This rule includes periods, commas, colons, and right-angle brackets (`>`).
 
-The punctuation is part of the sentence structure rather than the UI element that you're emphasizing.
+The punctuation is part of the sentence structure rather than the UI element or keyword that you're emphasizing.
 
-Include punctuation in the bold tag when it's part of the UI element itself.
+Include punctuation in the bold tag when it's part of the UI element or keyword itself.
 
 For example:
 
-- `**Start a review**: This a description of the button that starts a review.`
+- `**Option**: This an option description.`
 - `Select **Overview** > **Users**.`
 
 ### Inline code
@@ -595,7 +589,7 @@ This is a code block that uses Markdown to demonstrate **bold** and `backticks`.
 When you use code blocks:
 
 - Add a blank line above and below code blocks.
-- Use one of the [supported syntax names](https://gohugo.io/content-management/syntax-highlighting/#languages).
+- Use one of the [supported syntax names](https://github.com/alecthomas/chroma?tab=readme-ov-file#supported-languages).
   Use `plaintext` if no better option is available.
 - Use quadruple backticks (````` ```` `````) when the code block contains another (nested) code block
   which has triple backticks already. The example above uses quadruple backticks internally
@@ -644,14 +638,6 @@ Use lists to present information in a format that is easier to scan.
   - Do this thing.
   - Do this other thing.
   ```
-
-- Do not use [bold](#bold) formatting to define keywords or concepts in a list. Use bold for UI element labels only. For example:
-
-  - `**Start a review**: This a description of the button that starts a review.`
-  - `Offline environments: This is a description of offline environments.`
-
-  For keywords and concepts, consider a [reference topic](../topic_types/reference.md) or
-  [description list](#description-lists-in-markdown) for alternative formatting.
 
 ### Choose between an ordered or unordered list
 
@@ -795,7 +781,7 @@ To turn on the setting:
 
 - In the UI:
 
-  1. In the VS Code menu, go to **Code** > **Settings** > **Settings**.
+  1. In the VS Code menu, go to **Code > Settings > Settings**.
   1. Search for `Limit Last Column Length`.
   1. In the **Limit Last Column Length** dropdown list, select **Follow header row length**.
 
@@ -1139,7 +1125,7 @@ elements:
 
 ### Names for UI elements
 
-All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
+All UI elements [should be **bold**](#bold).
 
 Guidance for individual UI elements is in [the word list](word_list.md).
 
@@ -1153,7 +1139,7 @@ To open project settings:
 
 ```markdown
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 ```
 
@@ -1161,7 +1147,7 @@ To open group settings:
 
 ```markdown
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 ```
 
@@ -1170,7 +1156,7 @@ To open settings for a top-level group:
 ```markdown
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 ```
 
@@ -1178,7 +1164,7 @@ To open either project or group settings:
 
 ```markdown
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 ```
 
@@ -1198,7 +1184,7 @@ To open the **Admin** area:
 
 ```markdown
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 ```
 
 You do not have to repeat `On the left sidebar` in your second step.
@@ -1276,7 +1262,7 @@ Use the phrase **Complete the fields**.
 For example:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
 
@@ -1324,10 +1310,6 @@ can't be conveyed in text.
 
 When you take screenshots:
 
-- Ensure the content in the screenshot adheres to the
-  [GitLab SAFE framework](https://handbook.gitlab.com/handbook/legal/safe-framework/). To check,
-  follow the
-  [SAFE flowchart](https://handbook.gitlab.com/handbook/legal/safe-framework/#safe-flowchart).
 - **Ensure it provides value.** Don't use `lorem ipsum` text.
   Try to replicate how the feature would be used in a real-world scenario, and
   [use realistic text](#fake-user-information).
@@ -1342,7 +1324,7 @@ When you take screenshots:
   review app in the merge request. Make sure the image isn't blurry or overwhelming.
 - **Be consistent.** Coordinate screenshots with the other screenshots already on
   a documentation page for a consistent reading experience. Ensure your navigation theme
-  is set to the default preference **Neutral** and the syntax highlighting theme is also set to the default preference **Light**.
+  is set to the default preference **Indigo** and the syntax highlighting theme is also set to the default preference **Light**.
 
 #### Add callouts
 
@@ -1353,7 +1335,7 @@ To emphasize an area in a screenshot, use an arrow.
 - Use the arrow style shown in the following image.
 - If you have multiple arrows, make them parallel when possible.
 
-![Red arrow callouts highlighting ci/cd component tabs for all users and your groups.](img/callouts_v18_3.png)
+![Red arrow callouts highlighting issue and merge request icons in the GitLab user interface.](img/callouts_v14_6.png)
 
 #### Image requirements
 
@@ -1373,7 +1355,6 @@ To emphasize an area in a screenshot, use an arrow.
     For an MR added to 11.1's milestone, a valid name for an illustration is `devops_diagram_v11_1.png`.
 - Place images in a separate directory named `img/` in the same directory where
   the `.md` document that you're working on is located.
-  - Do not link to externally-hosted images. Download a copy and store it in the appropriate `img` directory within the docs directory.
 - Consider PNG images instead of JPEG.
 - Compress GIFs with <https://ezgif.com/optimize> or similar tool.
 
@@ -1896,16 +1877,37 @@ For more information, see [Promising features in future versions](#promising-fea
 
 ## Blockquotes
 
-Avoid using [blockquotes](../../../user/markdown.md#blockquotes) in the product documentation.
-They can make text difficult to scan. Instead of a blockquote, consider using:
+For highlighting a text inside a blockquote, use this format:
 
-- A [code block](#code-blocks).
-- An [alert box](#alert-boxes).
-- No special styling at all.
+```markdown
+> This is a blockquote.
+```
 
-The [GitLab Flavored Markdown (GLFM)](../../../user/markdown.md) page is a rare case that
-uses blockquotes to differentiate between plain text and rendered examples. However, in most cases,
-you should avoid them.
+It renders on the GitLab documentation site as:
+
+> This is a blockquote.
+
+If the text spans multiple lines, split them.
+
+For multiple paragraphs, use the symbol `>` before every line:
+
+```markdown
+> This is the first paragraph.
+>
+> This is the second paragraph.
+>
+> - This is a list item
+> - Second item in the list
+```
+
+It renders on the GitLab documentation site as:
+
+> This is the first paragraph.
+>
+> This is the second paragraph.
+>
+> - This is a list item
+> - Second item in the list
 
 ## Tabs
 
@@ -1984,23 +1986,10 @@ To create a set of cards, follow this example:
 {{</* /cards */>}}
 ```
 
-Additionally, cards support external URLs with optional descriptions.
-Use the following syntax:
-
-```markdown
-{{</* cards */>}}
-
-- [External page title](https://example.com "Optional Description")
-
-{{</* /cards */>}}
-```
-
 Cards render only on the GitLab documentation site (`https://docs.gitlab.com`).
 In the GitLab product help, a set of cards appears as an unordered list of links.
 
 Card descriptions are populated from the `description` metadata on the Markdown page headers.
-
-Use cards on top-level pages where the cards are the only content on the page.
 
 ## Maintained versions
 

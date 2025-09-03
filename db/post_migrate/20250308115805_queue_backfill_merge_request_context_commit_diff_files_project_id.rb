@@ -2,7 +2,7 @@
 
 class QueueBackfillMergeRequestContextCommitDiffFilesProjectId < Gitlab::Database::Migration[2.2]
   milestone '17.11'
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   MIGRATION = "BackfillMergeRequestContextCommitDiffFilesProjectId"
   STRATEGY = 'PrimaryKeyBatchingStrategy'
@@ -19,7 +19,7 @@ class QueueBackfillMergeRequestContextCommitDiffFilesProjectId < Gitlab::Databas
     max_relative_order ||= 0
 
     Gitlab::Database::BackgroundMigration::BatchedMigration.create!(
-      gitlab_schema: :gitlab_main_org,
+      gitlab_schema: :gitlab_main_cell,
       job_class_name: MIGRATION,
       job_arguments: [
         :project_id,
