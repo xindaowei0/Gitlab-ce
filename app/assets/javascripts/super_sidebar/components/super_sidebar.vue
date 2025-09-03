@@ -1,6 +1,6 @@
 <script>
 import { computed } from 'vue';
-import { GlButton } from '@gitlab/ui';
+import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/src/utils';
 import { Mousetrap } from '~/lib/mousetrap';
 import { TAB_KEY_CODE } from '~/lib/utils/keycodes';
@@ -37,6 +37,9 @@ export default {
     SidebarPortalTarget,
     ScrollScrim,
     TrialWidget: () => import('jh_else_ee/contextual_sidebar/components/trial_widget.vue'),
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   mixins: [Tracking.mixin()],
   i18n: {
@@ -249,9 +252,14 @@ export default {
         <div
           v-if="sidebarData.current_context_header"
           id="super-sidebar-context-header"
-          class="super-sidebar-context-header gl-m-0 gl-px-5 gl-py-3 gl-font-bold gl-leading-reset"
+          class="super-sidebar-context-header gl-m-0 gl-py-3 gl-pl-6 gl-pr-5 gl-font-bold gl-leading-reset"
         >
-          {{ isIconOnly ? '' : sidebarData.current_context_header }}
+          <span v-if="isIconOnly" v-gl-tooltip.right :title="sidebarData.current_context_header">
+            {{ sidebarData.current_context_header.charAt(0) }}
+          </span>
+          <template v-else>
+            {{ sidebarData.current_context_header }}
+          </template>
         </div>
         <scroll-scrim class="gl-grow" data-testid="nav-container">
           <sidebar-menu

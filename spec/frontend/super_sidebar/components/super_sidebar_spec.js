@@ -320,8 +320,8 @@ describe('SuperSidebar component', () => {
       expect(findIconOnlyToggle().exists()).toBe(true);
     });
 
-    it('does not render the context header text when in icon-only mode', () => {
-      expect(findContextHeader().element.textContent.trim()).toBe('');
+    it('does only render the first letter of the context header text when in icon-only mode', () => {
+      expect(findContextHeader().element.textContent.trim()).toBe('Y');
     });
   });
 
