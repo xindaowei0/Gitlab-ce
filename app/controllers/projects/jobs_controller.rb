@@ -86,8 +86,6 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def retry
-    return access_denied! unless can?(current_user, :retry_job, @build)
-
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/424184')
 
     response = Ci::RetryJobService.new(project, current_user).execute(@build)
@@ -104,7 +102,6 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def play
-    return access_denied! unless can?(current_user, :play_job, @build)
     return respond_422 unless @build.playable?
 
     job = @build.play(current_user, play_params[:job_variables_attributes])
@@ -130,8 +127,6 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def unschedule
-    return access_denied! unless can?(current_user, :unschedule_job, @build)
-
     service_response = Ci::BuildUnscheduleService.new(@build, current_user).execute
 
     if service_response.success?

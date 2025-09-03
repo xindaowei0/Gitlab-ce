@@ -71,12 +71,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     canReadCrmContact,
     releasesPath,
     projectImportJiraPath,
-    rssPath,
-    calendarPath,
-    maxAttachmentSize,
-    canImportWorkItems,
-    isGroupIssuesList,
-    canEdit,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -117,7 +111,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       fullPath,
       isGroup,
       isProject: !isGroup,
-      isGroupIssuesList: parseBoolean(isGroupIssuesList),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
@@ -159,11 +152,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       canReadCrmContact: parseBoolean(canReadCrmContact),
       releasesPath,
       projectImportJiraPath,
-      rssPath,
-      calendarPath,
-      maxAttachmentSize,
-      canImportWorkItems: parseBoolean(canImportWorkItems),
-      canEdit: parseBoolean(canEdit),
     },
     mounted() {
       performanceMarkAndMeasure({
