@@ -334,4 +334,25 @@ RSpec.describe Integrations::GitlabSlackApplication, feature_category: :integrat
       end
     end
   end
+
+  describe '#after_build_from_integration' do
+    let(:slack_integration) { create(:slack_integration) }
+    let(:initial_integration) do
+      create(:gitlab_slack_application_integration, slack_integration:)
+    end
+
+    let(:project) { create(:project) }
+    let(:new_integration) { build(:gitlab_slack_application_integration, project: project) }
+
+    it 'duplicates slack_integration with correct alias' do
+      initial_integration.after_build_from_integration(new_integration)
+
+      expect(new_integration.slack_integration).to have_attributes(
+        alias: project.full_path,
+        team_id: slack_integration.team_id,
+        bot_access_token: slack_integration.bot_access_token,
+        authorized_scope_names: slack_integration.authorized_scope_names
+      )
+    end
+  end
 end

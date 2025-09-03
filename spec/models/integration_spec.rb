@@ -500,6 +500,31 @@ RSpec.describe Integration, feature_category: :integrations do
       end
     end
 
+    context 'when integration has slack associations' do
+      subject(:built_integration) { described_class.build_from_integration(integration, project_id: project.id) }
+
+      let_it_be(:integration) do
+        create(:gitlab_slack_application_integration, :instance,
+          slack_integration: create(
+            :slack_integration,
+            alias: '_gitlab-instance',
+            authorized_scope_names: %w[instance_scope1 instance_scope2]
+          )
+        )
+      end
+
+      it 'calls the after_build_from_integration hook' do
+        expect(integration).to receive(:after_build_from_integration).with(kind_of(described_class))
+
+        built_integration
+      end
+
+      it 'updates slack_integration alias to match project path' do
+        expect(built_integration.slack_integration.slack_api_scopes.size).to eq(2)
+        expect(built_integration.slack_integration.alias).to eq(project.full_path)
+      end
+    end
+
     describe 'build issue tracker from an integration' do
       let(:url) { 'http://jira.example.com' }
       let(:api_url) { 'http://api-jira.example.com' }
