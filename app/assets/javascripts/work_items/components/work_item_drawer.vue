@@ -90,7 +90,7 @@ export default {
       return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
     },
     paneledViewEnabled() {
-      return this.glFeatures.projectStudioEnabled;
+      return this.glFeatures.paneledView;
     },
   },
   watch: {
@@ -294,7 +294,7 @@ export default {
     data-testid="work-item-drawer"
     :header-height="getDrawerHeight"
     header-sticky
-    class="work-item-drawer gl-w-full gl-leading-reset @lg/panel:gl-w-[480px] @xl/panel:gl-w-[768px] min-[1440px]:gl-w-[912px]"
+    class="work-item-drawer gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
     @close="handleClose"
     @opened="$emit('opened')"
   >
@@ -407,7 +407,7 @@ export default {
         :modal-is-group="modalIsGroup"
         :is-board="isBoard"
         is-drawer
-        class="work-item-drawer-content !gl-pt-0 @xl/panel:!gl-px-6"
+        class="work-item-drawer gl-px-4 !gl-pt-0 @xl/panel:!gl-px-6"
         @deleteWorkItem="deleteWorkItem"
         @work-item-updated="handleWorkItemUpdated"
         @workItemTypeChanged="$emit('workItemTypeChanged', $event)"

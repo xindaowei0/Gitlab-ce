@@ -2485,12 +2485,6 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to remove flow %{name}?"
-msgstr ""
-
-msgid "AICatalog|Automate tasks and processes using AI Flows."
-msgstr ""
-
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
@@ -2533,13 +2527,13 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete node"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
 msgid "AICatalog|Description is required."
+msgstr ""
+
+msgid "AICatalog|Draft node"
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2549,9 +2543,6 @@ msgid "AICatalog|Edit agent"
 msgstr ""
 
 msgid "AICatalog|Edit flow"
-msgstr ""
-
-msgid "AICatalog|Explore AI Catalog flows"
 msgstr ""
 
 msgid "AICatalog|Failed to add flow to target. Flow not found."
@@ -2564,9 +2555,6 @@ msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to execute agent."
-msgstr ""
-
-msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow added successfully to %{name}."
@@ -2588,9 +2576,6 @@ msgid "AICatalog|Flow nodes"
 msgstr ""
 
 msgid "AICatalog|Flow not found."
-msgstr ""
-
-msgid "AICatalog|Flow removed successfully from this project."
 msgstr ""
 
 msgid "AICatalog|Flow updated successfully."
@@ -2645,9 +2630,6 @@ msgid "AICatalog|Provide default instructions or context that will be included w
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
-msgstr ""
-
-msgid "AICatalog|Remove flow from this project"
 msgstr ""
 
 msgid "AICatalog|Run"
@@ -2723,9 +2705,6 @@ msgid "AICatalog|This flow specializes in... It can help you with... Best suited
 msgstr ""
 
 msgid "AICatalog|Tools"
-msgstr ""
-
-msgid "AICatalog|Use AI Flows in your project."
 msgstr ""
 
 msgid "AICatalog|User Prompt"
@@ -6151,6 +6130,9 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
+msgid "Agent sessions"
+msgstr ""
+
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -6226,6 +6208,9 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
+msgid "AiPowered|AI-native features now available in IDEs"
+msgstr ""
+
 msgid "AiPowered|Allow GitLab to process your code and project data for AI-powered features throughout this namespace. Your data will be sent to GitLab Duo for processing. Groups, subgroups, and projects can individually opt out if needed."
 msgstr ""
 
@@ -6260,6 +6245,9 @@ msgid "AiPowered|Capture detailed information about AI-related activities and re
 msgstr ""
 
 msgid "AiPowered|Change configuration"
+msgstr ""
+
+msgid "AiPowered|Code Suggestions and Chat are now available in supported IDEs as part of GitLab Duo Core for all users of your %{plan} plan."
 msgstr ""
 
 msgid "AiPowered|Configuration"
@@ -6299,6 +6287,9 @@ msgid "AiPowered|Early Access Program banner dismissed. You will not see it agai
 msgstr ""
 
 msgid "AiPowered|Enable AI logs"
+msgstr ""
+
+msgid "AiPowered|Enable GitLab Duo Core"
 msgstr ""
 
 msgid "AiPowered|Enabled"
@@ -6349,6 +6340,9 @@ msgstr ""
 msgid "AiPowered|Get started with GitLab Duo"
 msgstr ""
 
+msgid "AiPowered|Get started with GitLab Duo Core"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Agent Platform"
 msgstr ""
 
@@ -6370,6 +6364,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Core will be available to all users in your %{plan} plan, including Chat and Code Suggestions in supported IDEs. %{eligibilityLinkStart}Eligibility requirements apply%{eligibilityLinkEnd}. By enabling GitLab Duo, you accept the %{aiLinkStart}GitLab AI functionality terms%{aiLinkEnd}."
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Pro or Enterprise"
 msgstr ""
 
@@ -6389,6 +6386,9 @@ msgid "AiPowered|Ideal for lowest latency. An IDE must be able to connect to htt
 msgstr ""
 
 msgid "AiPowered|Indirect connections through GitLab self-managed instance"
+msgstr ""
+
+msgid "AiPowered|Learn more"
 msgstr ""
 
 msgid "AiPowered|Local AI Gateway URL"
@@ -7547,6 +7547,9 @@ msgstr ""
 msgid "An error occurred while editing lock information, please try again."
 msgstr ""
 
+msgid "An error occurred while enabling GitLab Duo Core. Reload the page to try again."
+msgstr ""
+
 msgid "An error occurred while enabling Service Desk."
 msgstr ""
 
@@ -7773,6 +7776,9 @@ msgid "An error occurred while subscribing to this page. Please try again later.
 msgstr ""
 
 msgid "An error occurred while triggering the job."
+msgstr ""
+
+msgid "An error occurred while trying to enable GitLab Duo Core. Reload the page to try again."
 msgstr ""
 
 msgid "An error occurred while trying to follow this user, please try again."
@@ -8731,6 +8737,9 @@ msgstr ""
 msgid "Archive pipelines"
 msgstr ""
 
+msgid "Archive project"
+msgstr ""
+
 msgid "Archived"
 msgstr ""
 
@@ -8746,10 +8755,19 @@ msgstr ""
 msgid "Archiving projects"
 msgstr ""
 
+msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
+msgstr ""
+
 msgid "Are you absolutely sure?"
 msgstr ""
 
+msgid "Are you sure that you want to archive this project?"
+msgstr ""
+
 msgid "Are you sure that you want to destroy %{application}"
+msgstr ""
+
+msgid "Are you sure that you want to unarchive this project?"
 msgstr ""
 
 msgid "Are you sure you want to %{action} %{name}?"
@@ -12633,9 +12651,6 @@ msgstr ""
 msgid "Cancelling Preview"
 msgstr ""
 
-msgid "Cannot activate: Maximum number of %{name} (%{count}) exceeded"
-msgstr ""
-
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr ""
 
@@ -15413,9 +15428,6 @@ msgid "Collapse settings section"
 msgstr ""
 
 msgid "Collapse sidebar"
-msgstr ""
-
-msgid "Collapsible section"
 msgstr ""
 
 msgid "Collation mismatches"
@@ -23389,6 +23401,9 @@ msgstr ""
 msgid "Details (default)"
 msgstr ""
 
+msgid "Details block"
+msgstr ""
+
 msgid "Details of violation-%{violationId}"
 msgstr ""
 
@@ -24241,9 +24256,6 @@ msgid "Due to inactivity, the %{project_name} (%{project_link}) project is sched
 msgstr ""
 
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
-msgstr ""
-
-msgid "Duo Agent Platform Service URL %{host} is not reachable.."
 msgstr ""
 
 msgid "Duo Agent Platform|Duo Agent Platform Settings have been saved"
@@ -28350,6 +28362,9 @@ msgstr ""
 msgid "FloC|Participate in FLoC"
 msgstr ""
 
+msgid "Flow triggers"
+msgstr ""
+
 msgid "Focus file browser"
 msgstr ""
 
@@ -29102,13 +29117,7 @@ msgstr ""
 msgid "Geo|Last event ID processed"
 msgstr ""
 
-msgid "Geo|Last synced at"
-msgstr ""
-
 msgid "Geo|Last synced: %{timeAgo}"
-msgstr ""
-
-msgid "Geo|Last verified at"
 msgstr ""
 
 msgid "Geo|Last verified: %{timeAgo}"
@@ -29226,9 +29235,6 @@ msgid "Geo|Queued"
 msgstr ""
 
 msgid "Geo|Re-verification interval"
-msgstr ""
-
-msgid "Geo|Registry ID"
 msgstr ""
 
 msgid "Geo|Registry ID: %{id}"
@@ -29754,6 +29760,9 @@ msgid "GitLab Duo Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
+msgstr ""
+
+msgid "GitLab Duo Core is now enabled."
 msgstr ""
 
 msgid "GitLab Duo code features"
@@ -31467,9 +31476,6 @@ msgid "GroupActivityMetrics|Merge requests created"
 msgstr ""
 
 msgid "GroupActivityMetrics|Recent activity"
-msgstr ""
-
-msgid "GroupActivityMetrics|Subscription"
 msgstr ""
 
 msgid "GroupImport|Failed to import group: %{error}"
@@ -36770,9 +36776,6 @@ msgstr ""
 msgid "JobToken|Learn more about available %{linkStart}API endpoints%{linkEnd}."
 msgstr ""
 
-msgid "JobToken|Merge requests"
-msgstr ""
-
 msgid "JobToken|Packages"
 msgstr ""
 
@@ -36786,9 +36789,6 @@ msgid "JobToken|Read and write"
 msgstr ""
 
 msgid "JobToken|Releases"
-msgstr ""
-
-msgid "JobToken|Repositories"
 msgstr ""
 
 msgid "JobToken|Secure files"
@@ -38977,6 +38977,9 @@ msgid "MarkdownEditor|Add strikethrough text (%{modifierKey}⇧X)"
 msgstr ""
 
 msgid "MarkdownEditor|Add strikethrough text (%{modifier_key}⇧X)"
+msgstr ""
+
+msgid "MarkdownEditor|Click to expand"
 msgstr ""
 
 msgid "MarkdownEditor|Close find and replace bar"
@@ -42165,9 +42168,6 @@ msgstr ""
 msgid "Navigation|Deploy"
 msgstr ""
 
-msgid "Navigation|Expand sidebar"
-msgstr ""
-
 msgid "Navigation|Explore"
 msgstr ""
 
@@ -42238,9 +42238,6 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
-msgstr ""
-
-msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
@@ -68162,9 +68159,6 @@ msgstr ""
 msgid "Unable to save iteration. Please try again"
 msgstr ""
 
-msgid "Unable to save this compliance framework. %{errors}. Please try again"
-msgstr ""
-
 msgid "Unable to save your changes. Please try again."
 msgstr ""
 
@@ -68205,6 +68199,12 @@ msgid "Unapproved the current merge request."
 msgstr ""
 
 msgid "Unarchive"
+msgstr ""
+
+msgid "Unarchive project"
+msgstr ""
+
+msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "Unassign"
@@ -68713,7 +68713,25 @@ msgstr ""
 msgid "Usage trends"
 msgstr ""
 
+msgid "UsageBilling|Current month usage"
+msgstr ""
+
+msgid "UsageBilling|Purchase a monthly commitment"
+msgstr ""
+
+msgid "UsageBilling|See GitLab Duo analysis"
+msgstr ""
+
+msgid "UsageBilling|See dashboard"
+msgstr ""
+
 msgid "UsageBilling|Usage Billing"
+msgstr ""
+
+msgid "UsageBilling|Usage by user"
+msgstr ""
+
+msgid "UsageBilling|Usage trends"
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -75534,9 +75552,6 @@ msgid "Your search has timed out"
 msgstr ""
 
 msgid "Your sign-in page is %{url}."
-msgstr ""
-
-msgid "Your subgroups and projects couldn't be loaded. Refresh the page to try again."
 msgstr ""
 
 msgid "Your subscription expired!"

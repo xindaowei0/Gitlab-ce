@@ -241,10 +241,8 @@ namespace :gitlab do
 
     desc 'GitLab | DB | Run database migrations and print `unattended_migrations_completed` if action taken'
     task unattended: :environment do
-      connection_pool = ::Gitlab.next_rails? ? ActiveRecord::Base.connection_pool : ActiveRecord::Base.connection
-
-      no_database = !connection_pool.schema_migration.table_exists?
-      needs_migrations = connection_pool.migration_context.needs_migration?
+      no_database = !ActiveRecord::Base.connection.schema_migration.table_exists?
+      needs_migrations = ActiveRecord::Base.connection.migration_context.needs_migration?
 
       if no_database || needs_migrations
         Rake::Task['gitlab:db:configure'].invoke
@@ -479,9 +477,7 @@ namespace :gitlab do
 
     desc 'Check if there have been user additions to the database'
     task active: :environment do
-      connection_pool = ::Gitlab.next_rails? ? ActiveRecord::Base.connection_pool : ActiveRecord::Base.connection
-
-      if connection_pool.migration_context.needs_migration?
+      if ActiveRecord::Base.connection.migration_context.needs_migration?
         puts "Migrations pending. Database not active"
         exit 1
       end
@@ -625,33 +621,14 @@ namespace :gitlab do
 
     desc 'GitLab | DB | Check for PostgreSQL collation mismatches and list affected indexes'
     task collation_checker: :environment do
-      max_table_size = ENV.fetch('MAX_TABLE_SIZE', Gitlab::Database::CollationChecker::MAX_TABLE_SIZE_FOR_DUPLICATE_CHECK).to_i
-
-      Gitlab::Database::EachDatabase.each_connection do |_, database_name|
-        backup_database_connection = Backup::DatabaseConnection.new(database_name)
-
-        Gitlab::Database::CollationChecker.new(
-          backup_database_connection.connection,
-          database_name,
-          Logger.new($stdout),
-          max_table_size
-        ).run
-      end
+      Gitlab::Database::CollationChecker.run(logger: Logger.new($stdout))
     end
 
     namespace :collation_checker do
       each_database(databases) do |database_name|
         desc "GitLab | DB | Check for PostgreSQL collation mismatches on the #{database_name} database"
         task database_name => :environment do
-          max_table_size = ENV.fetch('MAX_TABLE_SIZE', Gitlab::Database::CollationChecker::MAX_TABLE_SIZE_FOR_DUPLICATE_CHECK).to_i
-          backup_database_connection = Backup::DatabaseConnection.new(database_name)
-
-          Gitlab::Database::CollationChecker.new(
-            backup_database_connection.connection,
-            database_name,
-            Logger.new($stdout),
-            max_table_size
-          ).run
+          Gitlab::Database::CollationChecker.run(database_name: database_name, logger: Logger.new($stdout))
         end
       end
     end

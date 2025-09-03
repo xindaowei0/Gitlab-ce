@@ -86,8 +86,6 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def retry
-    return access_denied! unless can?(current_user, :retry_job, @build)
-
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/424184')
 
     response = Ci::RetryJobService.new(project, current_user).execute(@build)
