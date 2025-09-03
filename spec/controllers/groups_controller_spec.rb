@@ -633,19 +633,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
         context 'when permanently_remove param is set' do
           let(:params) { { permanently_remove: true } }
 
-          describe 'forbidden by the :disallow_immediate_deletion feature flag' do
-            it 'returns error' do
-              Sidekiq::Testing.fake! do
-                expect { subject }.not_to change { GroupDestroyWorker.jobs.size }
-              end
-
-              expect(response).to have_gitlab_http_status(:not_found)
-            end
-          end
-
-          context 'when current user is an admin' do
-            let_it_be(:user) { admin_with_admin_mode }
-
+          context 'for a html request' do
             it 'deletes the group immediately and redirects to root path' do
               expect(GroupDestroyWorker).to receive(:perform_async)
 
@@ -656,50 +644,38 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
             end
           end
 
-          context 'when the :disallow_immediate_deletion feature flag is disabled' do
-            before do
-              stub_feature_flags(disallow_immediate_deletion: false)
-            end
+          context 'for a json request' do
+            let(:format) { :json }
 
-            context 'for a html request' do
-              it 'deletes the group immediately and redirects to root path' do
-                expect(GroupDestroyWorker).to receive(:perform_async)
+            it 'deletes the group immediately and returns json with message' do
+              expect(GroupDestroyWorker).to receive(:perform_async)
 
-                subject
+              subject
 
-                expect(response).to redirect_to(root_path)
-                expect(flash[:toast]).to include "Group '#{group.name}' is being deleted."
-              end
-            end
-
-            context 'for a json request' do
-              let(:format) { :json }
-
-              it 'deletes the group immediately and returns json with message' do
-                expect(GroupDestroyWorker).to receive(:perform_async)
-
-                subject
-
-                expect(json_response['message']).to eq("Group '#{group.name}' is being deleted.")
-              end
+              expect(json_response['message']).to eq("Group '#{group.name}' is being deleted.")
             end
           end
         end
-      end
 
-      context 'when group ancestor is marked for deletion' do
-        let(:nested_group) { create(:group, :nested, parent: group) }
+        context 'when permanently_remove param is not set' do
+          context 'for a html request' do
+            it 'redirects to edit path with error' do
+              subject
 
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-        end
+              expect(response).to redirect_to(edit_group_path(group))
+              expect(flash[:alert]).to include "Group has been already marked for deletion"
+            end
+          end
 
-        subject { delete :destroy, format: format, params: { id: nested_group.to_param, **params } }
+          context 'for a json request' do
+            let(:format) { :json }
 
-        it 'returns 404' do
-          subject
+            it 'returns json with message' do
+              subject
 
-          expect(response).to have_gitlab_http_status(:not_found)
+              expect(json_response['message']).to eq("Group has been already marked for deletion")
+            end
+          end
         end
       end
     end

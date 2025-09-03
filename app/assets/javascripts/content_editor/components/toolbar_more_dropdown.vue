@@ -27,7 +27,7 @@ export default {
           action: () => this.insert('codeBlock'),
         },
         {
-          text: __('Collapsible section'),
+          text: __('Details block'),
           action: () => this.insertList('details', 'detailsContent'),
         },
         {
@@ -62,11 +62,11 @@ export default {
         },
         {
           text: __('Mermaid diagram'),
-          action: () => this.execute('insertMermaid', 'diagram'),
+          action: () => this.insert('diagram', { language: 'mermaid' }),
         },
         {
           text: __('PlantUML diagram'),
-          action: () => this.execute('insertPlantUML', 'diagram'),
+          action: () => this.insert('diagram', { language: 'plantuml' }),
         },
         ...(this.contentEditor.drawioEnabled
           ? [
