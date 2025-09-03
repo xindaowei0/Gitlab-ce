@@ -128,6 +128,7 @@ module Gitlab
           # snowplow_enabled? is true for gitlab.com and customers that configured their own Snowplow collector
           # In both bases we do not want to log the events being sent as the instance is controlled by the same company
           # controlling the Snowplow collector.
+          return SnowplowTracker::Emitter if Feature.enabled?(:snowplow_sync_emitter, Feature.current_request)
           return SnowplowTracker::AsyncEmitter if Gitlab::CurrentSettings.snowplow_enabled?
           return SnowplowTracker::AsyncEmitter if disable_product_usage_event_logging?
 
@@ -135,13 +136,17 @@ module Gitlab
         end
 
         def emitter_options
-          {
+          options = {
             protocol: protocol,
             on_success: method(:increment_successful_events_emissions),
             on_failure: method(:failure_callback),
             method: 'post',
             buffer_size: batching_disabled? ? 1 : 10
           }
+
+          return options if Feature.disabled?(:track_struct_event_logger, Feature.current_request)
+
+          options.merge(logger: Gitlab::AppLogger)
         end
 
         def batching_disabled?
