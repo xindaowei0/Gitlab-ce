@@ -1150,13 +1150,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
 
     let(:endpoint_path) { "/projects/#{project.id}/merge_requests" }
 
-    it_behaves_like 'enforcing job token policies', :read_merge_requests,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api(endpoint_path), params: { job_token: target_job.token }
-      end
-    end
-
     it_behaves_like 'merge requests list'
 
     context 'caching' do
@@ -1352,9 +1345,10 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
   describe "GET /groups/:id/merge_requests" do
     let_it_be(:group, reload: true) { create(:group, :public) }
     let_it_be(:project) { create(:project, :public, :repository, creator: user, namespace: group, only_allow_merge_if_pipeline_succeeds: false) }
-    let(:endpoint_path) { "/groups/#{group.id}/merge_requests" }
 
     include_context 'with merge requests'
+
+    let(:endpoint_path) { "/groups/#{group.id}/merge_requests" }
 
     before do
       group.add_reporter(user)
@@ -1429,13 +1423,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
 
   describe "GET /projects/:id/merge_requests/:merge_request_iid" do
     let(:merge_request) { create(:merge_request, :simple, author: user, assignees: [user], milestone: milestone, source_project: project, source_branch: 'markdown', title: "Test") }
-
-    it_behaves_like 'enforcing job token policies', :read_merge_requests,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}"), params: { job_token: target_job.token }
-      end
-    end
 
     context 'with oauth token that has ai_workflows scope' do
       let(:user) { create(:user) }
@@ -2761,6 +2748,12 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     context 'when user is using a composite identity', :request_store, :sidekiq_inline do
       let(:user) { create(:user, username: 'user-with-composite-identity') }
 
+      before do
+        allow_any_instance_of(::User).to receive(:composite_identity_enforced) do |user|
+          user.username == 'user-with-composite-identity'
+        end
+      end
+
       let(:params) do
         {
           title: 'Test merge request',
@@ -2768,12 +2761,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
           target_branch: 'master',
           author_id: user.id
         }
-      end
-
-      before do
-        allow_any_instance_of(::User).to receive(:composite_identity_enforced) do |user|
-          user.username == 'user-with-composite-identity'
-        end
       end
 
       context 'when composite identity is missing' do

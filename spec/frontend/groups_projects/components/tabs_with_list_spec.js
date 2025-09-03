@@ -25,6 +25,8 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   SORT_DIRECTION_DESC,
   SORT_DIRECTION_ASC,
+  PAGINATION_TYPE_KEYSET,
+  PAGINATION_TYPE_OFFSET,
   FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
   FILTERED_SEARCH_TOKEN_NAMESPACE,
 } from '~/groups_projects/constants';
@@ -97,6 +99,7 @@ const defaultPropsData = {
   },
   tabCountsQuery: projectCountsQuery,
   tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
+  paginationType: PAGINATION_TYPE_KEYSET,
 };
 
 const { bindInternalEventDocument } = useMockInternalEventsTracking();
@@ -807,16 +810,17 @@ describe('TabsWithList', () => {
   });
 
   describe('when offset page is changed', () => {
-    let trackEventSpy;
-
     beforeEach(async () => {
-      await createComponent();
+      await createComponent({
+        route: defaultRoute,
+        propsData: {
+          paginationType: PAGINATION_TYPE_OFFSET,
+        },
+      });
 
       findTabView().vm.$emit('offset-page-change', 2);
 
       await waitForPromises();
-
-      trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
     });
 
     it('sets `page` query string', () => {
@@ -827,38 +831,6 @@ describe('TabsWithList', () => {
 
     it('passes page prop to TabView component', () => {
       expect(findTabView().props('page')).toBe(2);
-    });
-
-    describe('when going to previous page', () => {
-      beforeEach(async () => {
-        findTabView().vm.$emit('offset-page-change', 1);
-
-        await waitForPromises();
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_pagination_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value, property: 'previous' },
-          undefined,
-        );
-      });
-    });
-
-    describe('when going to next page', () => {
-      beforeEach(async () => {
-        findTabView().vm.$emit('offset-page-change', 3);
-
-        await waitForPromises();
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_pagination_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value, property: 'next' },
-          undefined,
-        );
-      });
     });
   });
 

@@ -1,18 +1,11 @@
 # frozen_string_literal: true
 
 require_relative "test_selector"
-require_relative "changed_files"
-require_relative "mapping_fetcher"
-
 require_relative "../helpers/file_handler"
 require_relative "../events/track_pipeline_events"
-require_relative "../find_changes"
 
 require "logger"
-require "tmpdir"
-require "open3"
 
-# rubocop:disable Gitlab/Json -- non-rails
 module Tooling
   module PredictiveTests
     # Class responsible for running through the whole flow of creating a list of predictive tests
@@ -22,107 +15,55 @@ module Tooling
     class MetricsExporter
       include Helpers::FileHandler
 
-      # @return [String] script path for jest predictive tests list generation
-      JEST_PREDICTIVE_TESTS_SCRIPT_PATH = "scripts/frontend/find_jest_predictive_tests.js"
-      # @return [String] event name used by internal events
       PREDICTIVE_TEST_METRICS_EVENT = "glci_predictive_tests_metrics"
-      # @return [Hash] Supported test types with strategies
-      TEST_TYPES = {
-        backend: [:coverage, :described_class],
-        frontend: [:jest_built_in]
-      }.freeze
-      # @return [Integer] default spec runtime for tracking purposes
-      DEFAULT_SPEC_RUNTIME_SECONDS = 0
+      STRATEGIES = [:coverage, :described_class].freeze
 
       def initialize(
-        test_type:,
-        all_failed_tests_file:,
-        test_runtime_report_file: nil,
-        log_level: :info,
+        rspec_all_failed_tests_file:,
+        crystalball_mapping_dir:,
         output_dir: nil
       )
-        @test_type = test_type.tap do |type|
-          raise "Unknown test type '#{type}'" unless TEST_TYPES.key?(type.to_sym)
-        end
-
-        @failed_test_files = read_array_from_file(all_failed_tests_file)
-        @output_dir = output_dir || File.join(project_root, "tmp", "predictive_tests")
-        @test_runtime_report_file = test_runtime_report_file
-
-        @logger = Logger.new($stdout, level: log_level).tap do |l|
-          l.formatter = proc do |severity, _datetime, _progname, msg|
-            # remove datetime to keep more neat cli like output
-            "[Metrics Export - #{test_type}] #{severity}: #{msg}\n"
-          end
-        end
+        @rspec_all_failed_tests_file = rspec_all_failed_tests_file
+        @crystalball_mapping_dir = crystalball_mapping_dir
+        @output_dir = output_dir
+        @logger = Logger.new($stdout, progname: "predictive testing")
       end
 
       # Execute metrics export
       #
-      # @return [Boolean]
+      # @return [void]
       def execute
-        logger.info("Running metrics export for test type: #{test_type}")
-
-        case test_type
-        when :backend
-          export_rspec_metrics
-        when :frontend
-          export_jest_metrics
+        STRATEGIES.each do |strategy|
+          logger.info("Running metrics export for '#{strategy}' strategy ...")
+          create_test_list!(strategy)
+          generate_and_record_metrics(strategy)
+        rescue StandardError => e
+          logger.error("Failed to export test metrics for strategy '#{strategy}': #{e.message}")
+          logger.error(e.backtrace.select { |entry| entry.include?(project_root) }) if e.backtrace
         end
       end
 
       private
 
-      attr_reader :failed_test_files, :test_runtime_report_file, :test_type, :logger
-
-      # Export rspec test metrics
-      #
-      # @return [Boolean]
-      def export_rspec_metrics
-        export_all_strategies(TEST_TYPES[:backend]) do |strategy|
-          generate_and_record_metrics(strategy, rspec_matching_tests(strategy))
-        end
-      end
-
-      # Export jest test metrics
-      #
-      # @return [Boolean]
-      def export_jest_metrics
-        export_all_strategies(TEST_TYPES[:frontend]) do |strategy|
-          generate_and_record_metrics(strategy, jest_matching_tests)
-        end
-      end
-
-      # Export metrics for all defined strategies
-      #
-      # @param strategies [Array]
-      # @return [Boolean]
-      def export_all_strategies(strategies)
-        results = strategies.map do |strategy|
-          logger.info("Running export for '#{strategy}' strategy")
-          yield(strategy)
-          true
-        rescue StandardError => e
-          logger.error("Failed to export test metrics for strategy '#{strategy}': #{e.message}")
-          logger.error(e.backtrace.select { |entry| entry.include?(project_root) }.join("\n")) if e.backtrace
-          false
-        end
-
-        results.all?(true)
-      end
+      attr_reader :rspec_all_failed_tests_file, :crystalball_mapping_dir, :logger
 
       # Project root folder
       #
       # @return [String]
       def project_root
-        @project_root ||= File.expand_path("../../../..", __dir__)
+        @project_root ||= File.expand_path("../../..", __dir__)
       end
 
-      # Path for specific test type output
+      # Path for all output created by metrics exporter
       #
       # @return [String]
       def output_path
-        @output_path ||= File.join(@output_dir, test_type.to_s).tap { |path| FileUtils.mkdir_p(path) }
+        return @output_path if @output_path
+
+        path = @output_dir || ENV.fetch(OUTPUT_PATH_VAR, File.join(project_root, "tmp", "predictive_tests"))
+        STRATEGIES.each { |strategy| FileUtils.mkdir_p(File.join(path, strategy.to_s)) }
+
+        @output_path = path
       end
 
       # Internal event tracker
@@ -132,84 +73,27 @@ module Tooling
         @tracker ||= Tooling::Events::TrackPipelineEvents.new(logger: logger)
       end
 
-      # MR changed files
+      # MR changed files file path
       #
       # @return [String]
-      def changed_files
-        @changed_files ||= ChangedFiles.fetch(
-          changes: Tooling::FindChanges.new(
-            from: :api,
-            frontend_fixtures_mapping_pathname: frontend_fixtures_mapping_file
-          ).execute
-        )
-      end
-
-      # Mapping file fetcher
-      #
-      # @return [MappingFetcher]
-      def mapping_fetcher
-        @mapping_fetcher ||= Tooling::PredictiveTests::MappingFetcher.new(logger: logger)
-      end
-
-      # Frontend fixtures mapping file
-      #
-      # @return [String]
-      def frontend_fixtures_mapping_file
-        @frontend_fixtures_mapping_file ||= File.join(Dir.tmpdir, "frontend_fixtures_mapping.json").tap do |file|
-          mapping_fetcher.fetch_frontend_fixtures_mappings(file)
-        end
-      end
-
-      # Matching rspec tests generated via test selector
-      #
-      # @param strategy [Symbol]
-      # @return [Array]
-      def rspec_matching_tests(strategy)
-        mapping_file = fetch_crystalball_mappings(strategy)
-        test_selector(mapping_file).rspec_spec_list
-      end
-
-      # Matching jest tests generated via native js script
-      #
-      # @return [Array]
-      def jest_matching_tests
-        return @jest_matching_tests if @jest_matching_tests
-
-        script = File.join(project_root, JEST_PREDICTIVE_TESTS_SCRIPT_PATH)
-        result_path = File.join(Dir.tmpdir, "predictive_jest_matching_tests.txt")
-        ruby_files = changed_files.reject do |f|
-          Tooling::PredictiveTests::ChangedFiles::JS_FILE_FILTER_REGEX.match?(f)
-        end
-        js_files = changed_files - ruby_files
-
-        logger.debug("Creating inputs for js predictive tests script")
-        changed_ruby_files_path = File.join(Dir.tmpdir, "changed_files.txt").tap do |f|
-          File.write(f, ruby_files.join("\n"))
-        end
-        matching_js_files_path = File.join(Dir.tmpdir, "matching_js_files.txt").tap do |f|
-          File.write(f, js_files.join("\n"))
-        end
-
-        logger.info("Generating predictive jest test file list via '#{script}'")
-        out, status = Open3.capture2e({
-          "GLCI_PREDICTIVE_CHANGED_FILES_PATH" => changed_ruby_files_path,
-          'GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH' => matching_js_files_path,
-          'JEST_MATCHING_TEST_FILES_PATH' => result_path
-        }, script)
-        raise "Failed to generate jest matching tests via #{script}, output: #{out}" unless status.success?
-
-        logger.debug("Jest predictive test creation script output:\n#{out}")
-        @jest_matching_tests = read_array_from_file(result_path).tap do |list|
-          logger.info("Generated following jest predictive test file list: #{JSON.pretty_generate(list)}")
-        end
+      def rspec_changed_files_path
+        @rspec_changed_files_path ||= File.join(output_path, "changed_files.txt")
       end
 
       # Mapping file path for specific strategy
       #
       # @param strategy [Symbol]
       # @return [String]
-      def backend_mapping_file_path(strategy)
-        File.join(Dir.tmpdir, "#{strategy}_mapping.json")
+      def mapping_file_path(strategy)
+        File.join(crystalball_mapping_dir, strategy.to_s, "mapping.json")
+      end
+
+      # Strategy specific matching rspec tests file path
+      #
+      # @param strategy [Symbol]
+      # @return [String]
+      def matching_rspec_test_files_path(strategy)
+        path_for_strategy(strategy, "rspec_matching_test_files.txt")
       end
 
       # Full path within strategy specific folder
@@ -221,69 +105,80 @@ module Tooling
         File.join(output_path, strategy.to_s, *args)
       end
 
-      # Predictive spec list selector
-      #
-      # @param strategy [Symbol]
-      # @return [TestSelector]
-      def test_selector(rspec_test_mapping_path = nil)
-        Tooling::PredictiveTests::TestSelector.new(
-          changed_files: changed_files,
-          rspec_test_mapping_path: rspec_test_mapping_path,
-          logger: logger,
-          rspec_mappings_limit_percentage: nil # always return all tests in the mapping,
-        )
-      end
-
-      # Create, save and export metrics for selected RSpec tests for specific strategy
+      # Create selected test list using specific strategy mapping
       #
       # @param strategy [Symbol]
       # @return [void]
-      def generate_and_record_metrics(strategy, predicted_test_files)
+      def create_test_list!(strategy)
+        Tooling::PredictiveTests::TestSelector.new(
+          rspec_changed_files_path: rspec_changed_files_path,
+          rspec_test_mapping_path: mapping_file_path(strategy),
+          rspec_matching_test_files_path: matching_rspec_test_files_path(strategy),
+          rspec_views_including_partials_path: path_for_strategy(strategy, "views_including_partials.txt"),
+          frontend_fixtures_mapping_path: path_for_strategy(strategy, "frontend_fixtures_mapping.json"),
+          rspec_matching_js_files_path: path_for_strategy(strategy, "js_matching_files.txt"),
+          rspec_mappings_limit_percentage: nil # always return all tests in the mapping
+        ).execute
+      end
+
+      # Create, save and export metrics for selected tests for specific strategy
+      #
+      # @param strategy [Symbol]
+      # @return [void]
+      def generate_and_record_metrics(strategy)
         logger.info("Generating metrics for mapping strategy '#{strategy}' ...")
+
+        changed_files = read_array_from_file(rspec_changed_files_path)
+        # based on the predictive test selection strategy
+        predicted_test_files = read_array_from_file(matching_rspec_test_files_path(strategy))
+        # actual failed tests from tier-3 run
+        failed_test_files = read_array_from_file(rspec_all_failed_tests_file)
+        # crystalball mapping file
+        crystalball_mapping = JSON.parse(File.read(mapping_file_path(strategy))) # rubocop:disable Gitlab/Json -- not in Rails environment
 
         metrics = generate_metrics_data(
           changed_files,
           predicted_test_files,
+          failed_test_files,
+          crystalball_mapping,
           strategy
         )
 
         save_metrics(metrics, strategy)
         send_metrics_events(metrics, strategy)
 
-        logger.info("Metrics generation completed for strategy '#{strategy}'")
+        logger.info("Metrics generation completed")
       end
 
-      # Fetch crystalball mappings and return file location
-      #
-      # @param strategy [Symbol]
-      # @return [String]
-      def fetch_crystalball_mappings(strategy)
-        backend_mapping_file_path(strategy).tap do |file|
-          mapping_fetcher.fetch_rspec_mappings(file, type: strategy)
-        end
-      end
-
-      # Create metrics hash with all calculated metrics
+      # Create metrics hash with all calculated metrics based on crystalball mapping and selected test strategy
       #
       # @param changed_files [Array]
       # @param predicted_test_files [Array]
+      # @param failed_test_files [Array]
+      # @param crystalball_mapping [Hash]
       # @param strategy [Symbol]
       # @return [Hash]
-      def generate_metrics_data(changed_files, predicted_test_files, strategy)
+      def generate_metrics_data(changed_files, predicted_test_files, failed_test_files, crystalball_mapping, strategy)
+        all_test_files_from_mapping = crystalball_mapping.values.flatten.uniq
+        test_files_selected_by_crystalball = changed_files
+          .filter_map { |file| crystalball_mapping[file] }
+          .flatten
+
         {
           timestamp: Time.now.iso8601,
-          test_type: test_type,
           strategy: strategy,
           core_metrics: {
             changed_files_count: changed_files.size,
             predicted_test_files_count: predicted_test_files.size,
             missed_failing_test_files: (failed_test_files - predicted_test_files).size,
-            predicted_failing_test_files: (failed_test_files & predicted_test_files).size,
-            failed_test_files_count: failed_test_files.size,
-            # rspec tests have runtime information provided via knapsack report
-            # frontend tests don't have a runtime report yet, so we skip them
-            runtime_metrics: runtime_metrics(predicted_test_files)
-          }.compact
+            changed_files_in_mapping: changed_files.count { |file| crystalball_mapping[file]&.any? },
+            failed_test_files_count: failed_test_files.size
+          },
+          mapping_metrics: {
+            total_test_files_in_mapping: all_test_files_from_mapping.size,
+            test_files_selected_by_crystalball: test_files_selected_by_crystalball.size,
+            failed_test_files_in_mapping: (failed_test_files & all_test_files_from_mapping).size
+          }
         }
       end
 
@@ -293,22 +188,7 @@ module Tooling
       # @param strategy [Symbol]
       # @return [void]
       def save_metrics(metrics, strategy)
-        File.write(File.join(output_path, "metrics_#{strategy}.json"), JSON.pretty_generate(metrics))
-      end
-
-      # Send event with specific metrics via internal events
-      # @param label [String]
-      # @param value [Integer|Float]
-      # @param strategy [Symbol]
-      def send_event(label, value, strategy)
-        extra_properties = { ci_job_id: ENV["CI_JOB_ID"], ci_pipeline_id: ENV["CI_PIPELINE_ID"], test_type: test_type }
-        tracker.send_event(
-          PREDICTIVE_TEST_METRICS_EVENT,
-          label: label,
-          value: value,
-          property: strategy.to_s,
-          extra_properties: extra_properties
-        )
+        File.write(File.join(output_path, "metrics_#{strategy}.json"), JSON.pretty_generate(metrics)) # rubocop:disable Gitlab/Json -- not in Rails environment
       end
 
       # Send events containing calculated predictive tests metrics
@@ -318,59 +198,32 @@ module Tooling
       # @return [void]
       def send_metrics_events(metrics, strategy)
         core = metrics[:core_metrics]
+        extra_properties = { ci_job_id: ENV["CI_JOB_ID"] }
 
-        send_event("changed_files_count", core[:changed_files_count], strategy)
-        send_event("predicted_test_files_count", core[:predicted_test_files_count], strategy)
-        send_event("missed_failing_test_files", core[:missed_failing_test_files], strategy)
-        send_event("predicted_failing_test_files", core[:predicted_failing_test_files], strategy)
+        tracker.send_event(
+          PREDICTIVE_TEST_METRICS_EVENT,
+          label: "changed_files_count",
+          value: core[:changed_files_count],
+          property: strategy.to_s,
+          extra_properties: extra_properties
+        )
 
-        return unless test_type == :backend
+        tracker.send_event(
+          PREDICTIVE_TEST_METRICS_EVENT,
+          label: "predicted_test_files_count",
+          value: core[:predicted_test_files_count],
+          property: strategy.to_s,
+          extra_properties: extra_properties
+        )
 
-        runtime = core[:runtime_metrics]
-
-        send_event("projected_test_runtime_seconds", runtime[:projected_test_runtime_seconds], strategy)
-        send_event("test_files_missing_runtime_count", runtime[:test_files_missing_runtime_count], strategy)
-      end
-
-      # Create projected test runtime metrics hash for rspec tests based on knapsack report
-      #
-      # @param predicted_test_files [Array]
-      # @return [Hash]
-      def runtime_metrics(predicted_test_files)
-        return if knapsack_report.empty? || test_type == :frontend
-
-        specs_missing_runtime = []
-        predicted_test_runtime_seconds = predicted_test_files.sum do |spec|
-          if knapsack_report[spec]
-            # round the value to 4 digits after to avoid very big floats in the output
-            knapsack_report[spec].round(4)
-          else
-            specs_missing_runtime << spec
-            DEFAULT_SPEC_RUNTIME_SECONDS
-          end
-        end
-
-        {
-          projected_test_runtime_seconds: predicted_test_runtime_seconds,
-          test_files_missing_runtime_count: specs_missing_runtime.size
-        }
-      end
-
-      # Knapsack report from CI environment which maps specs to runtime
-      # Used to create project test runtime metric for predictive rspec tests
-      #
-      # @return [Hash]
-      def knapsack_report
-        return @knapsack_report if @knapsack_report
-        return @knapsack_report = {} unless test_runtime_report_file && File.exist?(test_runtime_report_file)
-
-        @knapsack_report = JSON.parse(File.read(test_runtime_report_file)) # rubocop:disable Gitlab/Json -- not in Rails environment
-      rescue JSON::ParserError, Errno::ENOENT, Errno::EACCES => e
-        logger.error("Failed to parse knapsack report #{e.message}")
-        logger.error(e.backtrace.select { |entry| entry.include?(project_root) }) if e.backtrace
-        @knapsack_report = {}
+        tracker.send_event(
+          PREDICTIVE_TEST_METRICS_EVENT,
+          label: "missed_failing_test_files",
+          value: core[:missed_failing_test_files],
+          property: strategy.to_s,
+          extra_properties: extra_properties
+        )
       end
     end
   end
 end
-# rubocop:enable Gitlab/Json

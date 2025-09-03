@@ -43,7 +43,7 @@ To add a pipeline schedule:
      but scheduled pipelines cannot run more frequently than the instance's
      [maximum scheduled pipeline frequency](../../administration/cicd/_index.md#change-maximum-scheduled-pipeline-frequency).
    - **Target branch or tag**: Select the branch or tag for the pipeline.
-   - **Inputs**: Set values for any [inputs](../inputs/_index.md) defined in your pipeline's `spec:inputs` section.
+   - **Inputs**: Set values for any [inputs](../yaml/inputs.md) defined in your pipeline's `spec:inputs` section.
      These input values are used every time the scheduled pipeline runs. A schedule can have a maximum of 20 inputs.
    - **Variables**: Add any number of [CI/CD variables](../variables/_index.md) to the schedule.
      These variables are available only when the scheduled pipeline runs,
@@ -55,18 +55,15 @@ you must delete unused schedules before you can add another.
 
 ## Edit a pipeline schedule
 
-Prerequisites:
-
-- You must have at least the Developer role for the project.
-- You must be the owner of the schedule, or take ownership of the schedule.
-- For pipeline schedules that run on protected tags, you must be [allowed to create protected tags](../../user/project/protected_tags.md#configuring-protected-tags).
-
-To edit a pipeline schedule:
+The owner of a pipeline schedule can edit it:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Pipeline schedules**.
-1. Next to the schedule, select **Edit** ({{< icon name="pencil" >}}).
-1. Make your changes, then select **Save changes**.
+1. Next to the schedule, select **Edit** ({{< icon name="pencil" >}}) and fill in the form.
+
+The user must have at least the Developer role for the project. If the user is
+not the owner of the schedule, they must first [take ownership](#take-ownership)
+of the schedule.
 
 ## Run manually
 
@@ -98,24 +95,6 @@ To take ownership of a pipeline created by a different user:
    the pipeline you want to become owner of, select **Take ownership**.
 
 You need at least the Maintainer role to take ownership of a pipeline created by a different user.
-
-## View the scheduled pipelines you own
-
-{{< history >}}
-
-- Introduced in GitLab 18.4
-
-{{< /history >}}
-
-To view the scheduled pipelines you own:
-
-1. On the left sidebar, select your avatar.
-1. Select **Edit profile**.
-1. On the left sidebar, select **Account**.
-1. Scroll to **Scheduled pipelines you own**.
-
-A list of active scheduled pipelines owned by your user account are
-displayed in a list.
 
 ## Related topics
 

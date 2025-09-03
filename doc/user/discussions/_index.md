@@ -115,20 +115,15 @@ To add a commit diff comment:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests**, and find your merge request.
 1. Select the **Commits** tab, then select the commit message.
-1. Start a comment:
-   - To comment on an entire file, find the file you want to comment on and,
-     in the file header, select **Comment on this file** ({{< icon name="comment" >}}).
-   - To comment on specific lines, find the line number you want to comment on. Hover over the line number,
-   then select **Comment** ({{< icon name="comment" >}}). To select more lines, drag the
-   **Comment** ({{< icon name="comment" >}}) icon.
+1. By the line you want to comment on, hover over the line number and select **Comment** ({{< icon name="comment" >}}).
+   You can select multiple lines by dragging the **Comment** ({{< icon name="comment" >}}) icon.
 1. Enter your comment.
-1. Submit your comment:
-   - To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
-     - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
-     - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
-   - To leave your comment unpublished until you finish a review, select **Start a review**, or use the keyboard shortcut:
-     - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
-     - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>
+1. To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
+   - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
+   - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
+1. To leave your comment unpublished until you finish a review, select **Start a review**, or use the keyboard shortcut:
+   - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
+   - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>
 
 The comment displays on the merge request's **Overview** tab.
 
@@ -287,7 +282,7 @@ To compare the changes, select **Compare with previous version**.
 You can assign an issue to a user who made a comment.
 
 1. In the comment, select the **More Actions** ({{< icon name="ellipsis_v" >}}) menu.
-1. Select **Assign to comment author**.
+1. Select **Assign to comment author**:
 1. To unassign the commenter, select the button again.
 
 ## Create a thread by replying to a standard comment
@@ -370,7 +365,6 @@ such as:
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
 

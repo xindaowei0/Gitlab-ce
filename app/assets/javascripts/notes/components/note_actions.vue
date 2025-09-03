@@ -116,7 +116,6 @@ export default {
       required: false,
       default: false,
     },
-    // eslint-disable-next-line vue/no-unused-properties -- resolvable is part of the component's public API.
     resolvable: {
       type: Boolean,
       required: false,
@@ -132,7 +131,6 @@ export default {
       required: false,
       default: false,
     },
-    // eslint-disable-next-line vue/no-unused-properties -- resolvedBy is part of the component's public API.
     resolvedBy: {
       type: Object,
       required: false,
@@ -305,7 +303,7 @@ export default {
     <user-access-role-badge
       v-if="isAuthor"
       v-gl-tooltip
-      class="gl-mr-3 gl-hidden @sm/panel:gl-block"
+      class="gl-mr-3 gl-hidden sm:gl-block"
       :title="displayAuthorBadgeText"
     >
       {{ __('Author') }}
@@ -313,7 +311,7 @@ export default {
     <user-access-role-badge
       v-if="accessLevel"
       v-gl-tooltip
-      class="gl-mr-3 gl-hidden @sm/panel:gl-block"
+      class="gl-mr-3 gl-hidden sm:gl-block"
       :title="displayMemberBadgeText"
     >
       {{ accessLevel }}
@@ -321,7 +319,7 @@ export default {
     <user-access-role-badge
       v-else-if="isContributor"
       v-gl-tooltip
-      class="gl-mr-3 gl-hidden @sm/panel:gl-block"
+      class="gl-mr-3 gl-hidden sm:gl-block"
       :title="displayContributorBadgeText"
     >
       {{ __('Contributor') }}

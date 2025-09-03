@@ -75,11 +75,10 @@ end
 potential_methods = YAML.load_file(POTENTIAL_METHODS_PATH, symbolize_names: true)
 potential_methods_count = potential_methods.size
 
-current_unused_names = unused.collect { |entry| entry[:method].to_sym }.uniq
+if unused.size > potential_methods_count
+  added_count = unused.size - potential_methods_count
 
-if current_unused_names.size > potential_methods_count
-  added_count = current_unused_names.size - potential_methods_count
-
+  current_unused_names = unused.collect { |entry| entry[:method].to_sym }
   new_unused_method_names = current_unused_names - potential_methods.keys
   newly_unused = unused.select { |entry| new_unused_method_names.include? entry[:method].to_sym }
 
