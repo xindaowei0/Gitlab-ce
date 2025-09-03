@@ -17860,7 +17860,9 @@ CREATE TABLE jira_connect_installations (
     encrypted_shared_secret_iv character varying,
     base_url character varying,
     instance_url text,
-    CONSTRAINT check_4c6abed669 CHECK ((char_length(instance_url) <= 255))
+    display_url text,
+    CONSTRAINT check_4c6abed669 CHECK ((char_length(instance_url) <= 255)),
+    CONSTRAINT check_fb61e0d5f7 CHECK ((char_length(display_url) <= 255))
 );
 
 CREATE SEQUENCE jira_connect_installations_id_seq
