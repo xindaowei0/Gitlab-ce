@@ -19,7 +19,6 @@ module RuboCop
 
         MSG = 'Avoid doing `%s` on foreign keys for large tables having above 100 million rows.'
 
-        # @!method distinct_count?(node)
         def_node_matcher :distinct_count?, <<-PATTERN
           (send _ $:distinct_count $...)
         PATTERN
@@ -52,7 +51,7 @@ module RuboCop
           batch_set_to_false = false
           options.each_pair do |key, value|
             next unless value.boolean_type? && value.falsey_literal?
-            next unless key.sym_type? && key.value == :batch
+            next unless key.type == :sym && key.value == :batch
 
             batch_set_to_false = true
             break

@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Composition analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Scans container images in a Kubernetes cluster for vulnerabilities.
 title: Operational container scanning
 ---
 
@@ -297,26 +296,6 @@ To do this:
   container_scanning:
     delete_report_artifact: false
   ```
-
-## Configure Trivy severity threshold filter
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/559278) in GitLab 18.4.
-
-{{< /history >}}
-
-OCS scans for vulnerabilities for all [severity](../../application_security/vulnerabilities/severities.md) levels by default.
-
-To report only vulnerabilities at or above a specific severity level, set the CI/CD variable `severity_threshold` to that value.
-This allows you to focus on vulnerabilities that meet your organization's risk tolerance needs.
-
-For example, to report vulnerabilities of high and critical severity:
-
-```yaml
-container_scanning:
-  severity_threshold: "HIGH"
-```
 
 ## View cluster vulnerabilities
 

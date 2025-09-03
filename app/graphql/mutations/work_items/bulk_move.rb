@@ -10,7 +10,7 @@ module Mutations
 
       MAX_WORK_ITEMS = 100
 
-      description 'Moves work items between projects or groups.'
+      description 'Allows move several work items.'
 
       argument :ids,
         [::Types::GlobalIDType[::WorkItem]],
@@ -29,7 +29,7 @@ module Mutations
         GraphQL::Types::String,
         required: true,
         description: 'Full path of the target namespace. For example, `gitlab-org/gitlab-foss`. ' \
-          'User paths are not supported.'
+          'Only project namespaces are supported.'
 
       field :moved_work_item_count, GraphQL::Types::Int,
         null: true,
@@ -48,15 +48,13 @@ module Mutations
       end
 
       def resolve(ids:, source_full_path:, target_full_path:)
-        target_namespace = namespace_for(target_full_path)
-
-        raise Gitlab::Graphql::Errors::ArgumentError, _('Cannot find target namespace.') if target_namespace.blank?
+        target_project = resolve_project(full_path: target_full_path).sync
 
         result = ::WorkItems::BulkMoveService.new(
           current_user: current_user,
           work_item_ids: ids.map(&:model_id),
           source_namespace: namespace_for(source_full_path),
-          target_namespace: target_namespace
+          target_namespace: target_project.project_namespace
         ).execute
 
         if result.success?
@@ -69,9 +67,7 @@ module Mutations
       private
 
       def namespace_for(full_path)
-        strong_memoize_with(:namespace_for, full_path) do
-          ::Gitlab::Graphql::Loaders::FullPathModelLoader.new(::Namespace, full_path).find&.sync
-        end
+        ::Gitlab::Graphql::Loaders::FullPathModelLoader.new(::Namespace, full_path).find&.sync
       end
     end
   end
