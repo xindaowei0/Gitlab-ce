@@ -610,7 +610,7 @@ class MergeRequestDiff < ApplicationRecord
     return yield(nil) unless stored_externally?
     return yield(@external_diff_file) if @external_diff_file
 
-    if use_external_diff? && Gitlab.config.external_diffs.object_store.enabled && external_diff_store == ObjectStorage::Store::LOCAL
+    if ::Feature.enabled?(:update_external_diff_storage, project) && use_external_diff? && Gitlab.config.external_diffs.object_store.enabled && external_diff_store == ObjectStorage::Store::LOCAL
       update_column(:external_diff_store, ObjectStorage::Store::REMOTE)
     end
 
@@ -769,8 +769,7 @@ class MergeRequestDiff < ApplicationRecord
       diff_hash = diff.to_hash.merge(
         binary: false,
         merge_request_diff_id: self.id,
-        relative_order: index,
-        project_id: self.project_id
+        relative_order: index
       )
 
       # Compatibility with old diffs created with Psych.

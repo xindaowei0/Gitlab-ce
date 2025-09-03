@@ -27,20 +27,6 @@ export default {
       required: false,
       default: undefined,
     },
-    initialReadArticles: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    markAsReadPath: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
-    mostRecentReleaseItemsCount: {
-      type: Number,
-      required: true,
-    },
     withClose: {
       type: Function,
       required: false,
@@ -48,16 +34,13 @@ export default {
     },
   },
   computed: {
-    ...mapState(['open', 'features', 'pageInfo', 'drawerBodyHeight', 'fetching', 'readArticles']),
+    ...mapState(['open', 'features', 'pageInfo', 'drawerBodyHeight', 'fetching']),
     getDrawerHeaderHeight() {
       return getContentWrapperHeight();
     },
     whatsNewFeaturedCarouselEnabled() {
       return this.glFeatures.whatsNewFeaturedCarousel;
     },
-  },
-  created() {
-    this.setReadArticles(this.initialReadArticles);
   },
   mounted() {
     this.openDrawer(this.versionDigest);
@@ -73,13 +56,7 @@ export default {
     });
   },
   methods: {
-    ...mapActions([
-      'openDrawer',
-      'closeDrawer',
-      'fetchItems',
-      'setDrawerBodyHeight',
-      'setReadArticles',
-    ]),
+    ...mapActions(['openDrawer', 'closeDrawer', 'fetchItems', 'setDrawerBodyHeight']),
     bottomReached() {
       const page = this.pageInfo.nextPage;
       if (page) {
@@ -134,9 +111,6 @@ export default {
 
         <other-updates
           :features="features"
-          :read-articles="readArticles"
-          :total-articles-to-read="mostRecentReleaseItemsCount"
-          :mark-as-read-path="markAsReadPath"
           :fetching="fetching"
           :drawer-body-height="drawerBodyHeight"
           class="gl-pt-3"
