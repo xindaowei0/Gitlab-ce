@@ -34,7 +34,7 @@ PendingDeletion.args = {
   ...Default.args,
   resource: {
     ...Default.args.resource,
-    markedForDeletion: true,
+    markedForDeletionOn: '2024-12-01',
     permanentDeletionDate: '2024-12-07',
   },
 };

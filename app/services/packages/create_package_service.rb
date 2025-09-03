@@ -6,12 +6,13 @@ module Packages
 
     protected
 
-    def find_or_create_package!(packages_class, name: params[:name], version: params[:version])
+    def find_or_create_package!(package_type, name: params[:name], version: params[:version])
       # safe_find_or_create_by! was originally called here.
       # We merely switched to `find_or_create_by!`
       # rubocop: disable CodeReuse/ActiveRecord
-      packages_class
-        .for_projects(project)
+      project
+        .packages
+        .with_package_type(package_type)
         .not_pending_destruction
         .find_or_create_by!(name: name, version: version) do |package|
           package.status = params[:status] if params[:status]
@@ -22,9 +23,10 @@ module Packages
       # rubocop: enable CodeReuse/ActiveRecord
     end
 
-    def create_package!(packages_class, attrs = {})
-      packages_class
-        .for_projects(project)
+    def create_package!(package_type, attrs = {})
+      project
+        .packages
+        .with_package_type(package_type)
         .create!(package_attrs(attrs)) do |package|
           add_build_info(package)
         end
