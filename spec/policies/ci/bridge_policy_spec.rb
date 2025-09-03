@@ -13,12 +13,7 @@ RSpec.describe Ci::BridgePolicy do
     described_class.new(user, bridge)
   end
 
-  it_behaves_like 'a deployable job policy', :ci_bridge do
-    before do
-      downstream_project.add_maintainer(user)
-      allow(job).to receive(:downstream_project).at_least(:once).and_return(downstream_project)
-    end
-  end
+  it_behaves_like 'a deployable job policy', :ci_bridge
 
   describe '#play_job' do
     context 'when downstream project exists' do
@@ -69,7 +64,7 @@ RSpec.describe Ci::BridgePolicy do
     context 'when downstream project does not exist' do
       before do
         project.add_developer(user)
-        allow(bridge).to receive(:options).and_return({ trigger: { project: 'deleted-project' } })
+        bridge.update!(options: { trigger: { project: 'deleted-project' } })
       end
 
       it 'does not allow' do

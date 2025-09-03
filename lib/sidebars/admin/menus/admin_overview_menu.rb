@@ -4,8 +4,6 @@ module Sidebars
   module Admin
     module Menus
       class AdminOverviewMenu < ::Sidebars::Admin::BaseMenu
-        include ::Organizations::OrganizationHelper
-
         override :configure_menu_items
         def configure_menu_items
           add_item(dashboard_menu_item)
@@ -80,7 +78,7 @@ module Sidebars
         end
 
         def organizations_menu_item
-          return unless ui_for_organizations_enabled?
+          return unless Feature.enabled?(:ui_for_organizations, current_user)
 
           build_menu_item(
             title: _('Organizations'),

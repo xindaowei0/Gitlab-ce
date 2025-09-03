@@ -1,5 +1,3 @@
-@use "sass:map";
-
 $super-sidebar-transition-delay: 0.4s;
 $super-sidebar-transition-duration: 0.2s;
 $super-sidebar-transition-hint-duration: $super-sidebar-transition-duration * 0.25;
@@ -24,7 +22,7 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-topbar,
 .super-sidebar,
-.page-with-panels {
+.panels-container {
   --super-sidebar-bg: var(--gl-background-color-strong);
   --super-sidebar-accent-color-fg: var(--gl-color-blue-800);
   --super-sidebar-accent-color-bg: var(--gl-color-blue-100);
@@ -37,7 +35,6 @@ $command-palette-spacing: px-to-rem(14px);
   --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-dark-8);
   --super-sidebar-user-bar-button-hover-color: var(--gl-text-color-default);
   --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-dark-16);
-  --super-sidebar-user-bar-notification-dot: var(--gl-color-blue-500);
 
   --super-sidebar-nav-item-hover-bg: var(--gl-color-alpha-dark-8);
   --super-sidebar-nav-item-active-bg: var(--gl-color-alpha-dark-16);
@@ -56,14 +53,12 @@ $command-palette-spacing: px-to-rem(14px);
     --super-sidebar-user-bar-button-border-color: transparent;
     --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-light-16);
     --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-light-24);
-    --super-sidebar-user-bar-notification-dot: var(--gl-color-blue-200);
 
     --super-sidebar-nav-item-hover-bg: var(--gl-color-alpha-light-16);
     --super-sidebar-nav-item-active-bg: var(--gl-color-alpha-light-24);
-    --super-sidebar-nav-item-current-bg: rgb(from var(--super-sidebar-accent-color-fg) r g b / 15%);
+    --super-sidebar-nav-item-current-bg: var(--gl-color-alpha-light-8);
 
     --super-sidebar-hr-mix-blend-mode: color-dodge;
-
   }
 }
 
@@ -72,88 +67,146 @@ $command-palette-spacing: px-to-rem(14px);
   $accent-color-fg,
   $accent-color-bg,
   $accent-color-badge: $accent-color-fg,
-  $accent-notification-dot: $accent-color-fg,
 ) {
   .super-topbar,
   .super-sidebar,
-  &.page-with-panels {
+  .panels-container {
     --super-sidebar-bg: #{$background};
     --super-sidebar-accent-color-fg: #{$accent-color-fg};
     --super-sidebar-accent-color-bg: #{$accent-color-bg};
     --super-sidebar-accent-color-badge: #{$accent-color-badge};
-    --super-sidebar-user-bar-notification-dot: #{$accent-notification-dot};
   }
 }
 
 .ui-indigo {
   @include super-sidebar-theme(
-    $background: var(--gl-color-purple-50),
-    $accent-color-fg: var(--gl-color-purple-800),
-    $accent-color-bg: var(--gl-color-purple-100),
-    $accent-notification-dot: var(--gl-color-purple-500),
+    $background: var(--gl-color-theme-indigo-50),
+    $accent-color-fg: var(--gl-color-theme-indigo-800),
+    $accent-color-bg: var(--gl-color-theme-indigo-100),
   );
 
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-subtle),
-      $accent-color-fg: var(--gl-color-purple-200),
+      $accent-color-fg: var(--gl-color-theme-indigo-200),
       $accent-color-bg: var(--gl-background-color-subtle),
-      $accent-notification-dot: var(--gl-color-purple-200),
+    );
+  }
+}
+
+.ui-light-indigo {
+  @include super-sidebar-theme(
+    $background: var(--gl-color-theme-indigo-50),
+    $accent-color-fg: var(--gl-color-theme-indigo-800),
+    $accent-color-bg: var(--gl-color-theme-indigo-100),
+  );
+
+  &.gl-dark {
+    @include super-sidebar-theme(
+      $background: var(--gl-background-color-subtle),
+      $accent-color-fg: var(--gl-color-theme-indigo-100),
+      $accent-color-bg: var(--gl-background-color-subtle),
+      $accent-color-badge: var(--gl-color-theme-indigo-200),
     );
   }
 }
 
 .ui-blue {
   @include super-sidebar-theme(
-    $background: var(--gl-color-blue-50),
-    $accent-color-fg: var(--gl-color-blue-900),
-    $accent-color-bg: var(--gl-color-blue-100),
-    $accent-notification-dot: var(--gl-color-blue-500),
+    $background: var(--gl-color-theme-blue-10),
+    $accent-color-fg: var(--gl-color-theme-blue-900),
+    $accent-color-bg: var(--gl-color-theme-blue-50),
   );
 
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-subtle),
-      $accent-color-fg: var(--gl-color-blue-100),
+      $accent-color-fg: var(--gl-color-theme-blue-100),
       $accent-color-bg: var(--gl-background-color-subtle),
-      $accent-color-badge: var(--gl-color-blue-200),
-      $accent-notification-dot: var(--gl-color-blue-200),
+      $accent-color-badge: var(--gl-color-theme-blue-200),
+    );
+  }
+}
+
+.ui-light-blue {
+  @include super-sidebar-theme(
+    $background: var(--gl-color-theme-light-blue-10),
+    $accent-color-fg: var(--gl-color-theme-light-blue-900),
+    $accent-color-bg: var(--gl-color-theme-light-blue-100),
+  );
+
+  &.gl-dark {
+    @include super-sidebar-theme(
+      $background: var(--gl-background-color-subtle),
+      $accent-color-fg: var(--gl-color-theme-light-blue-100),
+      $accent-color-bg: var(--gl-background-color-subtle),
+      $accent-color-badge: var(--gl-color-theme-blue-200),
     );
   }
 }
 
 .ui-green {
   @include super-sidebar-theme(
-    $background: var(--gl-color-green-50),
-    $accent-color-fg: var(--gl-color-green-900),
-    $accent-color-bg: var(--gl-color-green-100),
-    $accent-notification-dot: var(--gl-color-green-500),
+    $background: var(--gl-color-theme-green-50),
+    $accent-color-fg: var(--gl-color-theme-green-900),
+    $accent-color-bg: var(--gl-color-theme-green-100),
   );
 
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-subtle),
-      $accent-color-fg: var(--gl-color-green-200),
+      $accent-color-fg: var(--gl-color-theme-green-200),
       $accent-color-bg: var(--gl-background-color-subtle),
-      $accent-notification-dot: var(--gl-color-green-200),
+    );
+  }
+}
+
+.ui-light-green {
+  @include super-sidebar-theme(
+    $background: var(--gl-color-theme-green-10),
+    $accent-color-fg: var(--gl-color-theme-green-900),
+    $accent-color-bg: var(--gl-color-theme-green-50),
+  );
+
+  &.gl-dark {
+    @include super-sidebar-theme(
+      $background: var(--gl-background-color-subtle),
+      $accent-color-fg: var(--gl-color-theme-green-200),
+      $accent-color-bg: var(--gl-background-color-subtle),
+      $accent-color-badge: var(--gl-color-theme-green-200),
     );
   }
 }
 
 .ui-red {
   @include super-sidebar-theme(
-    $background: var(--gl-color-red-50),
-    $accent-color-fg: var(--gl-color-red-800),
-    $accent-color-bg: var(--gl-color-red-100),
-    $accent-notification-dot: var(--gl-color-red-600),
+    $background: var(--gl-color-theme-red-50),
+    $accent-color-fg: var(--gl-color-theme-red-800),
+    $accent-color-bg: var(--gl-color-theme-red-100),
   );
 
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-subtle),
-      $accent-color-fg: var(--gl-color-red-200),
+      $accent-color-fg: var(--gl-color-theme-red-200),
       $accent-color-bg: var(--gl-background-color-subtle),
-      $accent-notification-dot: var(--gl-color-red-200),
+    );
+  }
+}
+
+.ui-light-red {
+  @include super-sidebar-theme(
+    $background: var(--gl-color-theme-light-red-50),
+    $accent-color-fg: var(--gl-color-theme-light-red-800),
+    $accent-color-bg: var(--gl-color-theme-light-red-100),
+  );
+
+  &.gl-dark {
+    @include super-sidebar-theme(
+      $background: var(--gl-background-color-subtle),
+      $accent-color-fg: var(--gl-color-theme-light-red-200),
+      $accent-color-bg: var(--gl-background-color-subtle),
+      $accent-color-badge: var(--gl-color-theme-light-red-200),
     );
   }
 }
@@ -163,7 +216,6 @@ $command-palette-spacing: px-to-rem(14px);
     $background: var(--gl-background-color-strong),
     $accent-color-fg: var(--gl-color-neutral-800),
     $accent-color-bg: var(--gl-color-neutral-100),
-    $accent-notification-dot: var(--gl-color-neutral-500),
   );
 
   &.gl-dark {
@@ -171,7 +223,6 @@ $command-palette-spacing: px-to-rem(14px);
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-neutral-100),
       $accent-color-bg: var(--gl-background-color-subtle),
-      $accent-notification-dot: var(--gl-color-neutral-200),
     );
   }
 }
@@ -185,11 +236,8 @@ $command-palette-spacing: px-to-rem(14px);
   left: 0;
   background-color: var(--super-sidebar-bg);
   transform: translate3d(0, 0, 0);
+  width: $super-sidebar-width;
   z-index: $super-sidebar-z-index;
-
-  &:not(.super-sidebar-is-icon-only) {
-    width: $super-sidebar-width;
-  }
 
   @media (forced-colors: active) {
     border-right: 1px solid;
@@ -365,11 +413,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-sidebar-context-header {
   color: var(--super-sidebar-accent-color-fg);
-
-  &::before {
-    content: "\200b"; /* zero-width space to keep take height even when empty; */
-  }
-
 }
 
 .super-sidebar-overlay {
@@ -644,7 +687,7 @@ $scroll-scrim-height: 2.25rem;
     margin-bottom: -$scroll-scrim-height;
 
     .top-scrim {
-      background: linear-gradient(180deg, var(--gl-color-alpha-dark-8) 0%, $transparent-rgba 100%);
+      background: linear-gradient(180deg, var(--super-sidebar-bg, $gray-10) 0%, $transparent-rgba 100%);
     }
   }
 
@@ -653,7 +696,7 @@ $scroll-scrim-height: 2.25rem;
     margin-top: -$scroll-scrim-height;
 
     .bottom-scrim {
-      background: linear-gradient(180deg, $transparent-rgba 0%, var(--gl-background-color-default));
+      background: linear-gradient(180deg, $transparent-rgba 0%, var(--super-sidebar-bg, $gray-10));
     }
   }
 
@@ -698,20 +741,6 @@ $scroll-scrim-height: 2.25rem;
 
 .super-sidebar,
 .super-topbar {
-  .notification-dot {
-    @apply gl-absolute gl-rounded-full;
-    width: 0.375rem;
-    height: 0.375rem;
-    top: 0.375rem;
-    right: 0.375rem;
-    background-color: var(--super-sidebar-user-bar-notification-dot);
-  }
-
-  .notification-dot-mask {
-    mask: linear-gradient(black 0 0) exclude,
-          radial-gradient(50% 50%, black 100%, transparent 100%) top -0.1875rem right -0.25rem / 0.625rem 0.625rem no-repeat;
-  }
-
   .btn-with-notification {
     position: relative;
 
@@ -732,6 +761,64 @@ $scroll-scrim-height: 2.25rem;
   background: linear-gradient(90deg, #ffb177 0%, #936fff 100%);
 }
 
-.super-sidebar {
+.super-topbar,
+.super-sidebar,
+.panels-container {
   background-color: var(--super-sidebar-bg);
+}
+
+.super-topbar {
+  position: fixed;
+  top: $calc-system-headers-height;
+  left: 0;
+  width: 100vw;
+  height: var(--header-height);
+  padding: 0 1rem;
+  z-index: calc($super-sidebar-z-index + 1);
+
+  .topbar-search-button-placeholder {
+    font-weight: 320;
+    line-height: 1.25;
+    color: var(--gl-control-placeholder-color);
+  }
+}
+
+html:not(.gl-dark) .super-topbar .organization-switcher-button.gl-button:not(:hover):not(:focus):not(:active) {
+  background-color: var(--gl-color-alpha-dark-4);
+  @apply gl-border-default;
+}
+
+.with-header #super-sidebar-search-modal {
+  padding-top: 0;
+  background: transparent;
+  transition: none !important;
+
+  .modal-dialog {
+    transition: none !important;
+  }
+}
+
+.with-header .global-search-modal .modal-content {
+  border-radius: 0.75rem !important;
+
+  .gl-search-box-by-type-input-borderless {
+    @apply gl-rounded-lg;
+  }
+}
+
+.with-header .panels-container {
+  position: relative;
+  flex-grow: 1;
+  display: flex;
+  gap: .5rem;
+  height: calc(100vh - #{$calc-application-bars-height});
+  padding-block-end: .5rem;
+  padding-inline-end: .5rem;
+}
+
+.with-header .paneled-view {
+  position: relative;
+  padding: 0;
+  overflow-y: auto;
+  @apply gl-rounded-[1rem];
 }
