@@ -4,6 +4,6 @@ FactoryBot.define do
   factory :raw_usage_data do
     recorded_at { Time.current }
     payload { { test: 'test' } }
-    organization { association :common_organization }
+    association :organization, factory: :organization
   end
 end

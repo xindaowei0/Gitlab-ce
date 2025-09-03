@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', feature_category: :package_registry do
+  RSpec.describe 'Package' do
     describe 'npm Registry project level endpoint', :object_storage, :external_api_calls,
-      feature_category: :package_registry do
+      product_group: :package_registry do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
