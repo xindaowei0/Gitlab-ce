@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueBackfillEvidencesProjectId, migration: :gitlab_main_org,
+RSpec.describe QueueBackfillEvidencesProjectId, migration: :gitlab_main_cell,
   feature_category: :release_evidence do
   let!(:batched_migration) { described_class::MIGRATION }
 
@@ -20,7 +20,7 @@ RSpec.describe QueueBackfillEvidencesProjectId, migration: :gitlab_main_org,
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
           sub_batch_size: described_class::SUB_BATCH_SIZE,
-          gitlab_schema: :gitlab_main_org,
+          gitlab_schema: :gitlab_main_cell,
           job_arguments: [
             :project_id,
             :releases,

@@ -4,7 +4,7 @@ require 'spec_helper'
 
 SLSA_PROVENANCE_V1_SCHEMA = 'app/validators/json_schemas/slsa/in_toto_v1/provenance_v1.json'
 
-RSpec.describe Ci::Slsa::ProvenanceStatement, type: :model, feature_category: :artifact_security do
+RSpec.describe Ci::Slsa::ProvenanceStatement, type: :model, feature_category: :continuous_integration do
   let(:parsed) { Gitlab::Json.parse(subject.to_json) }
 
   describe 'when ProvenanceStatement is correctly instantiated' do
@@ -69,7 +69,22 @@ RSpec.describe Ci::Slsa::ProvenanceStatement, type: :model, feature_category: :a
   describe '#from_build' do
     subject(:provenance_statement) { described_class.from_build(build) }
 
-    include_context 'with build, pipeline and artifacts'
+    let_it_be(:user) { create(:user) }
+    let_it_be(:group, reload: true) { create_default(:group, :allow_runner_registration_token) }
+    let_it_be(:project, reload: true) { create_default(:project, :repository, group: group) }
+
+    let_it_be(:pipeline, reload: true) do
+      create_default(
+        :ci_pipeline,
+        project: project,
+        sha: project.commit.id,
+        ref: project.default_branch,
+        status: 'success'
+      )
+    end
+
+    let_it_be(:runner) { create(:ci_runner, :hosted_runner) }
+    let_it_be(:runner_manager) { create(:ci_runner_machine, runner: runner) }
 
     context 'when a valid build is passed as a parameter' do
       let_it_be(:build) { create(:ci_build, :artifacts, :finished, runner_manager: runner_manager, pipeline: pipeline) }
@@ -91,7 +106,8 @@ RSpec.describe Ci::Slsa::ProvenanceStatement, type: :model, feature_category: :a
         let(:build_definition) { parsed['predicate']['buildDefinition'] }
 
         it 'has the correct predicate build definition' do
-          expect(build_definition['buildType']).to eq('https://docs.gitlab.com/ci/pipeline_security/slsa/provenance_v1')
+          # TODO: update buildType as part of https://gitlab.com/gitlab-org/gitlab/-/issues/426764
+          expect(build_definition['buildType']).to eq('https://gitlab.com/gitlab-org/gitlab/-/issues/546150')
           expect(build_definition['internalParameters']['name']).to start_with("My runner")
           expect(build_definition['resolvedDependencies'].length).to eq(1)
         end

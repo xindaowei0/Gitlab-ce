@@ -7,7 +7,6 @@
 
 @import 'bootstrap_migration';
 @import 'framework/layout';
-@import 'framework/application-chrome';
 
 @import 'framework/animations';
 @import 'framework/vue_transitions';
@@ -58,5 +57,3 @@
 @import 'framework/diffs';
 @import 'framework/duo_chat';
 @import 'framework/crud';
-
-@include make-container-grid-columns;

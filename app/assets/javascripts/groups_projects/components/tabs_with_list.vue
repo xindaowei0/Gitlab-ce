@@ -27,6 +27,8 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   SORT_DIRECTION_ASC,
   SORT_DIRECTION_DESC,
+  PAGINATION_TYPE_KEYSET,
+  PAGINATION_TYPE_OFFSET,
   QUERY_PARAM_PAGE,
   FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
   FILTERED_SEARCH_TOKEN_NAMESPACE,
@@ -133,6 +135,13 @@ export default {
       type: Boolean,
       required: false,
       default: true,
+    },
+    paginationType: {
+      type: String,
+      required: true,
+      validator(value) {
+        return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
+      },
     },
     userPreferencesSortKey: {
       type: String,
@@ -420,19 +429,8 @@ export default {
         property: pagination.startCursor === null ? 'next' : 'previous',
       });
     },
-    async onOffsetPageChange(newPage) {
-      const currentPage = this.$route.query[QUERY_PARAM_PAGE];
-
-      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: newPage });
-
-      if (!this.eventTracking?.pagination) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.pagination, {
-        label: this.activeTab.value,
-        property: newPage > currentPage ? 'next' : 'previous',
-      });
+    async onOffsetPageChange(page) {
+      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: page });
     },
     onRefetch() {
       this.getTabCounts();
@@ -457,10 +455,6 @@ export default {
       }
     },
     skipVariableName(tab) {
-      if (!tab || tab.value === undefined) {
-        return null;
-      }
-
       // Since GraphQL doesn't support string comparison in @skip(if:)
       // we use the naming convention of skip${tabValue} in camelCase (e.g. skipContributed).
       return convertToCamelCase(`skip_${tab.value}`);
@@ -577,6 +571,7 @@ export default {
         :timestamp-type="timestampType"
         :filtered-search-term-key="filteredSearchTermKey"
         :event-tracking="eventTracking"
+        :pagination-type="paginationType"
         @keyset-page-change="onKeysetPageChange"
         @offset-page-change="onOffsetPageChange"
         @refetch="onRefetch"
