@@ -119,6 +119,49 @@ To check indexing status:
 
    {{< /tabs >}}
 
+## Health check
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203671) in GitLab 18.4.
+
+{{< /history >}}
+
+Prerequisites:
+
+- You must have administrator access to the instance.
+
+To check the health of your Zoekt search infrastructure and identify common issues:
+
+```shell
+gitlab-rake gitlab:zoekt:health
+```
+
+This command performs comprehensive health checks including:
+
+- **Node Status**: Online/offline node validation, storage utilization monitoring with watermark alerts
+- **Configuration**: Indexing/search settings validation, namespace and repository indexing status
+- **Connectivity**: JWT token generation testing, node reachability validation, search API endpoint verification
+
+The health check provides:
+
+- **Overall status**: `HEALTHY`, `DEGRADED`, or `UNHEALTHY`
+- **Actionable recommendations** for resolving detected issues
+- **Exit codes** for automation/monitoring integration (0=healthy, 1=degraded, 2=unhealthy)
+
+To have the health data refresh automatically every 10 seconds, run this task instead:
+
+```shell
+gitlab-rake "gitlab:zoekt:health[10]"
+```
+
+The output includes colored status indicators and shows:
+
+- **Node Status section**: Online/offline node counts, storage utilization warnings, connectivity issues
+- **Configuration section**: Core settings validation, namespace/repository indexing status
+- **Overall Status**: Combined health assessment (`HEALTHY`, `DEGRADED`, or `UNHEALTHY`)
+- **Recommendations**: Actionable guidance for resolving any detected issues
+
 ## Pause indexing
 
 Prerequisites:
