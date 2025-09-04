@@ -22,6 +22,8 @@ RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_ac
         expect(new_token.token).not_to eq(token.token)
         expect(new_token.expires_at).to eq(Time.zone.today + 1.week)
         expect(new_token.user).to eq(token.user)
+        expect(new_token.user_type).to eq(token.user_type)
+        expect(new_token.group_id).to eq(token.group_id)
         expect(new_token.user.namespace).to eq(token.user.namespace)
         expect(new_token.organization).to eq(token.organization)
         expect(new_token.description).to eq(token.description)
@@ -153,6 +155,16 @@ RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_ac
           expect { response }.not_to change { membership_with_expiration_date.reload.expires_at }
         end
       end
+    end
+
+    context "for group service account's token" do
+      let_it_be(:group) { create(:group) }
+      let_it_be(:current_user) { create(:user, :service_account, provisioned_by_group: group) }
+      let_it_be(:token, reload: true) do
+        create(:personal_access_token, user: current_user, group: group, expires_at: Time.zone.today + 30.days)
+      end
+
+      it_behaves_like "rotates token successfully"
     end
   end
 end
