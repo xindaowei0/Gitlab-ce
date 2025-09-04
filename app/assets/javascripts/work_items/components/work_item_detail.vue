@@ -16,7 +16,6 @@ import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import toast from '~/vue_shared/plugins/global_toast';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -146,21 +145,7 @@ export default {
     DuoWorkflowAction,
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
-  inject: {
-    groupPath: {
-      from: 'groupPath',
-    },
-    hasSubepicsFeature: {
-      from: 'hasSubepicsFeature',
-    },
-    hasLinkedItemsEpicsFeature: {
-      from: 'hasLinkedItemsEpicsFeature',
-    },
-    duoRemoteFlowsEnabled: {
-      from: 'duoRemoteFlowsEnabled',
-      default: false,
-    },
-  },
+  inject: ['groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
   props: {
     isModal: {
       type: Boolean,
@@ -254,7 +239,7 @@ export default {
         if (this.workItemId) {
           return data.workItem ?? {};
         }
-        return data.workspace?.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
       error() {
         if (this.workItem?.id === this.workItemId || this.workItem?.iid === this.workItemIid) {
@@ -492,7 +477,7 @@ export default {
     },
     modalCloseButtonClass() {
       return {
-        '@sm/panel:gl-hidden': !this.error,
+        'sm:gl-hidden': !this.error,
         'gl-flex': true,
       };
     },
@@ -556,7 +541,7 @@ export default {
         canReportSpam: this.canReportSpam,
         canUpdate: this.canUpdate,
         canUpdateMetadata: this.canUpdateMetadata,
-        canMove: this.canMove && !this.workItem.movedToWorkItemUrl,
+        canMove: this.canMove,
         isConfidential: this.workItem.confidential,
         isDiscussionLocked: this.isDiscussionLocked,
         isParentConfidential: this.parentWorkItemConfidentiality,
@@ -592,7 +577,7 @@ export default {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
     isDuoWorkflowEnabled() {
-      return this.duoRemoteFlowsEnabled && this.glFeatures.duoWorkflowInCi;
+      return this.glFeatures.aiDuoAgentIssueToMr;
     },
     projectIdAsNumber() {
       return getIdFromGraphQLId(this.workItemProjectId);
@@ -602,11 +587,6 @@ export default {
     },
     agentInvokePath() {
       return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
-    },
-    confidentialityToggledText() {
-      return this.workItem.confidential
-        ? s__('WorkItem|Confidentiality turned on.')
-        : s__('WorkItem|Confidentiality turned off.');
     },
   },
   watch: {
@@ -678,7 +658,6 @@ export default {
             this.$emit('workItemUpdated', {
               confidential: workItem?.confidential,
             });
-            toast(this.confidentialityToggledText);
           },
         )
         .catch((error) => {
@@ -932,7 +911,6 @@ export default {
   <work-item-metadata-provider :full-path="workItemFullPath">
     <div
       ref="workItemDetail"
-      class="work-item-detail"
       data-testid="work-item-detail"
       @dragstart.prevent.stop
       @dragend.prevent.stop
@@ -1132,7 +1110,7 @@ export default {
                 />
                 <div
                   v-if="!showSidebar"
-                  class="work-item-container-xs-hidden gl-hidden @md/panel:gl-block"
+                  class="work-item-container-xs-hidden gl-hidden md:gl-block"
                 >
                   <gl-button
                     size="small"
@@ -1183,6 +1161,19 @@ export default {
                     @emoji-updated="$emit('work-item-emoji-updated', $event)"
                   />
                   <div class="gl-mt-2 gl-flex gl-flex-wrap gl-gap-3 gl-gap-y-3">
+                    <div class="sm:gl-ml-auto">
+                      <duo-workflow-action
+                        v-if="isDuoWorkflowEnabled"
+                        :project-id="projectIdAsNumber"
+                        :title="__('Generate MR with Duo')"
+                        :hover-message="__('Generate merge request with Duo')"
+                        :goal="workItem.webUrl"
+                        workflow-definition="issue_to_merge_request"
+                        :agent-privileges="agentPrivileges"
+                        :duo-workflow-invoke-path="agentInvokePath"
+                        size="medium"
+                      />
+                    </div>
                     <gl-intersection-observer
                       v-if="showUploadDesign"
                       @appear="isDesignUploadButtonInViewport = true"
@@ -1204,20 +1195,6 @@ export default {
                       :is-confidential-work-item="workItem.confidential"
                       :project-id="workItemProjectId"
                     />
-                    <div>
-                      <duo-workflow-action
-                        v-if="isDuoWorkflowEnabled"
-                        :project-id="projectIdAsNumber"
-                        :project-path="workItemFullPath"
-                        :title="__('Generate MR with Duo')"
-                        :hover-message="__('Generate merge request with Duo')"
-                        :goal="workItem.webUrl"
-                        workflow-definition="issue_to_merge_request"
-                        :agent-privileges="agentPrivileges"
-                        :duo-workflow-invoke-path="agentInvokePath"
-                        size="medium"
-                      />
-                    </div>
                   </div>
                 </div>
               </section>
@@ -1228,7 +1205,7 @@ export default {
               <section
                 data-testid="work-item-overview-right-sidebar"
                 class="work-item-overview-right-sidebar"
-                :class="{ 'is-modal': isModal, '@md/panel:gl-hidden': !showSidebar }"
+                :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper

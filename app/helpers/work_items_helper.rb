@@ -8,13 +8,7 @@ module WorkItemsHelper
     group = extract_group(resource_parent)
 
     base_data(resource_parent, current_user, group).tap do |data|
-      if resource_parent.is_a?(Project)
-        data[:releases_path] = project_releases_path(resource_parent, format: :json)
-        data[:project_import_jira_path] = project_import_jira_path(resource_parent)
-        data[:rss_path] = project_work_items_path(resource_parent, format: :atom)
-        data[:calendar_path] = project_work_items_path(resource_parent, format: :ics)
-        data[:can_import_work_items] = can?(current_user, :import_work_items, resource_parent).to_s
-      end
+      data[:releases_path] = project_releases_path(resource_parent, format: :json) if resource_parent.is_a?(Project)
     end
   end
 
@@ -41,7 +35,6 @@ module WorkItemsHelper
       autocomplete_award_emojis_path: autocomplete_award_emojis_path,
       can_admin_label: can?(current_user, :admin_label, resource_parent).to_s,
       can_bulk_update: can?(current_user, :admin_issue, resource_parent).to_s,
-      can_edit: can?(current_user, :admin_project, resource_parent).to_s,
       full_path: resource_parent.full_path,
       group_path: group&.full_path,
       issues_list_path: issues_path_for(resource_parent),
@@ -62,7 +55,6 @@ module WorkItemsHelper
       group_id: group&.id,
       time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s,
       can_read_crm_contact: can?(current_user, :read_crm_contact, resource_parent.crm_group).to_s,
-      max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
       can_read_crm_organization: can?(current_user, :read_crm_organization, resource_parent.crm_group).to_s
     }
   end

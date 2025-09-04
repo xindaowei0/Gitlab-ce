@@ -159,8 +159,6 @@ This number remains the same throughout your subscription period unless you purc
 
 The number of maximum users reflects the highest number of billable users on your system for the current license period.
 
-You can view and export your [license usage](../administration/license_usage.md).
-
 ### Users over subscription
 
 A GitLab subscription is valid for a specific number of seats.
@@ -274,6 +272,49 @@ your instance immediately. If you're using a license file, you receive an update
 To add the seats, [add the license file](../administration/license_file.md)
 to your instance.
 
+### Export license usage
+
+Prerequisites:
+
+- You must be an administrator.
+
+You can export your license usage into a CSV file.
+
+This file contains the information GitLab uses to manually process
+[quarterly reconciliations](quarterly_reconciliation.md)
+and [renewals](manage_subscription.md#renew-subscription). If your instance is firewalled or an
+offline environment, you must provide GitLab with this information.
+
+{{< alert type="warning" >}}
+
+Do not open the license usage file. If you open the file, failures might occur when [you submit your license usage data](../administration/license_file.md#submit-license-usage-data).
+
+{{< /alert >}}
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Subscription**.
+1. In the upper-right corner, select **Export license usage file**.
+
+#### License usage file contents
+
+The license usage file includes the following information:
+
+- License key
+- Licensee email
+- License start date (UTC)
+- License end date (UTC)
+- Company
+- Timestamp the file was generated at and exported (UTC)
+- Table of historical user counts for each day in the period:
+  - Timestamp the count was recorded (UTC)
+  - Billable user count
+
+{{< alert type="note" >}}
+
+A custom format is used for [dates](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L7) and [times](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L13) in CSV files.
+
+{{< /alert >}}
+
 ## GitLab.com billing and usage
 
 {{< details >}}
@@ -311,34 +352,6 @@ To prevent charges from seats owed, you can
 [turn on restricted access](../user/group/manage.md#turn-on-restricted-access).
 This setting restricts groups from adding new billable users when there are no seats left in the subscription.
 
-### Seat usage alerts
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348481) in GitLab 15.2 [with a flag](../administration/feature_flags/_index.md) named `seat_flag_alerts`.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/362041) in GitLab 15.4. Feature flag `seat_flag_alerts` removed.
-
-{{< /history >}}
-
-If you have the Owner role for the top-level group, an alert notifies you
-of your total seat usage.
-
-The alert displays on group, subgroup, and project
-pages, and only for top-level groups linked to subscriptions enrolled
-in [quarterly subscription reconciliations](quarterly_reconciliation.md).
-After you dismiss the alert, it doesn't display until another seat is used.
-
-The alert displays based on the following seat usage. You cannot configure the
-amounts at which the alert displays.
-
-| Seats in subscription | Alert displays when |
-|-----------------------|---------------------|
-| 0-15                  | One seat remains.   |
-| 16-25                 | Two seats remain.   |
-| 26-99                 | 10% of seats remain.|
-| 100-999               | 8% of seats remain. |
-| 1000+                 | 5% of seats remain. |
-
 ### View seat usage
 
 To view a list of seats being used:
@@ -367,22 +380,33 @@ To view your subscription information and a summary of seat counts:
 - The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
   when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
 
-### Search seat usage
+### Seat usage alerts
 
-To search seat usage:
+{{< history >}}
 
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
-1. On the **Seats** tab, enter a string in the search field. A minimum of 3 characters are required.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348481) in GitLab 15.2 [with a flag](../administration/feature_flags/_index.md) named `seat_flag_alerts`.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/362041) in GitLab 15.4. Feature flag `seat_flag_alerts` removed.
 
-The search returns users whose first name, last name, or username contain the search string.
+{{< /history >}}
 
-For example:
+If you have the Owner role for the top-level group, an alert notifies you
+of your total seat usage.
 
-| First name | Search string | Match ? |
-|:-----------|:--------------|:--------|
-| Amir       | `ami`         | Yes     |
-| Amir       | `amr`         | No      |
+The alert displays on group, subgroup, and project
+pages, and only for top-level groups linked to subscriptions enrolled
+in [quarterly subscription reconciliations](quarterly_reconciliation.md).
+After you dismiss the alert, it doesn't display until another seat is used.
+
+The alert displays based on the following seat usage. You cannot configure the
+amounts at which the alert displays.
+
+| Seats in subscription | Alert displays when |
+|-----------------------|---------------------|
+| 0-15                  | One seat remains.   |
+| 16-25                 | Two seats remain.   |
+| 26-99                 | 10% of seats remain.|
+| 100-999               | 8% of seats remain. |
+| 1000+                 | 5% of seats remain. |
 
 ### Export seat usage
 

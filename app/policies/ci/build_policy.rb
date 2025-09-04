@@ -6,14 +6,6 @@ module Ci
 
     delegate(:project) { @subject.project }
 
-    condition(:public_project, scope: :subject) do
-      @subject.project.public?
-    end
-
-    condition(:guest) do
-      can?(:guest_access, @subject.project)
-    end
-
     condition(:protected_ref) do
       access = ::Gitlab::UserAccess.new(@user, container: @subject.project)
 
@@ -52,10 +44,6 @@ module Ci
       @subject.artifacts_no_access?
     end
 
-    condition(:artifacts_maintainer_only, scope: :subject) do
-      @subject.needs_maintainer_role_for_artifact_access?
-    end
-
     condition(:terminal, scope: :subject) do
       @subject.has_terminal?
     end
@@ -80,13 +68,6 @@ module Ci
       can?(:developer_access, @subject.project)
     end
 
-    rule { public_project & project_developer }.enable :read_manual_variables
-    rule { ~public_project & guest }.enable :read_manual_variables
-
-    condition(:project_maintainer) do
-      can?(:maintainer_access, @subject.project)
-    end
-
     # Use admin_ci_minutes for detailed quota and usage reporting
     # this is limited to total usage and total quota for a builds namespace
     rule { can_read_project_build }.policy do
@@ -100,8 +81,8 @@ module Ci
     # There is a "jailbreak" mode to exceptionally bypass the authorization,
     # however, you should NEVER allow it, rather suspect it's a wrong feature/product design.
     rule { ~can?(:jailbreak) & (archived | protected_ref) }.policy do
-      prevent(*ProjectPolicy::UPDATE_JOB_PERMISSIONS)
-      prevent(*ProjectPolicy::CLEANUP_JOB_PERMISSIONS)
+      ProjectPolicy::UPDATE_JOB_PERMISSIONS.each { |perm| prevent(perm) }
+      ProjectPolicy::CLEANUP_JOB_PERMISSIONS.each { |perm| prevent(perm) }
     end
 
     rule { can?(:admin_build) | (can?(:update_build) & owner_of_job & unprotected_ref) }.enable :erase_build
@@ -109,7 +90,7 @@ module Ci
     rule { can?(:public_access) & branch_allows_collaboration }.policy do
       enable :cancel_build
 
-      enable(*ProjectPolicy::UPDATE_JOB_PERMISSIONS)
+      ProjectPolicy::UPDATE_JOB_PERMISSIONS.each { |perm| enable(perm) }
     end
 
     rule { can?(:update_build) & terminal & owner_of_job }.enable :create_build_terminal
@@ -134,7 +115,6 @@ module Ci
 
     rule { can_read_project_build & ~artifacts_none }.enable :read_job_artifacts
     rule { ~artifacts_public & ~project_developer }.prevent :read_job_artifacts
-    rule { artifacts_maintainer_only & ~project_maintainer }.prevent :read_job_artifacts
   end
 end
 

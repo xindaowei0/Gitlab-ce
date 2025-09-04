@@ -1,6 +1,5 @@
 <script>
 import { GlLink, GlDrawer, GlButton, GlTooltipDirective, GlOutsideDirective } from '@gitlab/ui';
-import { MountingPortal } from 'portal-vue';
 import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -27,7 +26,6 @@ export default {
     GlLink,
     GlDrawer,
     GlButton,
-    MountingPortal,
     WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
   },
   mixins: [glFeatureFlagMixin()],
@@ -88,9 +86,6 @@ export default {
     },
     getDrawerHeight() {
       return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
-    },
-    paneledViewEnabled() {
-      return this.glFeatures.projectStudioEnabled;
     },
   },
   watch: {
@@ -255,7 +250,6 @@ export default {
     copyTooltipText: __('Copy item URL'),
     copiedTooltipText: __('Copied'),
     openTooltipText: __('Open in full page'),
-    closePanelText: __('Close panel'),
   },
   defaultExcludedSelectors: [
     '#confirmationModal',
@@ -287,21 +281,18 @@ export default {
 
 <template>
   <gl-drawer
-    v-if="!paneledViewEnabled"
     v-gl-outside="handleClickOutside"
     :open="open"
     :z-index="$options.DRAWER_Z_INDEX"
     data-testid="work-item-drawer"
     :header-height="getDrawerHeight"
     header-sticky
-    class="work-item-drawer gl-w-full gl-leading-reset @lg/panel:gl-w-[480px] @xl/panel:gl-w-[768px] min-[1440px]:gl-w-[912px]"
+    class="work-item-drawer gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
     @close="handleClose"
     @opened="$emit('opened')"
   >
     <template #title>
-      <div
-        class="work-item-drawer-header gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 @xl/panel:gl-px-4"
-      >
+      <div class="gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-4">
         <div class="gl-flex gl-grow gl-items-center gl-gap-2">
           <gl-link
             ref="workItemUrl"
@@ -353,66 +344,4 @@ export default {
       />
     </template>
   </gl-drawer>
-  <mounting-portal v-else-if="open" mount-to="#contextual-panel-portal" append>
-    <div data-testid="work-item-drawer" class="work-item-drawer gl-pt-4 gl-leading-reset">
-      <div
-        class="work-item-drawer-header gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 gl-px-4 @xl/panel:gl-px-6"
-      >
-        <div class="gl-flex gl-grow gl-items-center gl-gap-2">
-          <gl-link
-            ref="workItemUrl"
-            data-testid="work-item-drawer-ref-link"
-            :href="activeItem.webUrl"
-            class="gl-text-sm gl-font-bold gl-text-default"
-            @click="redirectToWorkItem"
-          >
-            {{ headerReference }}
-          </gl-link>
-          <gl-button
-            v-gl-tooltip
-            data-testid="work-item-drawer-copy-button"
-            :title="copyTooltipText"
-            category="tertiary"
-            icon="link"
-            size="small"
-            :aria-label="$options.i18n.copyTooltipText"
-            :data-clipboard-text="activeItem.webUrl"
-            @click="handleCopyToClipboard"
-          />
-        </div>
-        <gl-button
-          v-gl-tooltip
-          data-testid="work-item-drawer-link-button"
-          :href="activeItem.webUrl"
-          :title="$options.i18n.openTooltipText"
-          category="tertiary"
-          icon="maximize"
-          size="small"
-          :aria-label="$options.i18n.openTooltipText"
-          @click="redirectToWorkItem"
-        />
-        <gl-button
-          class="gl-drawer-close-button"
-          category="tertiary"
-          icon="close"
-          size="small"
-          :aria-label="$options.i18n.closePanelText"
-          @click="handleClose"
-        />
-      </div>
-      <work-item-detail
-        :key="activeItem.iid"
-        :work-item-iid="activeItem.iid"
-        :work-item-full-path="activeItemFullPath"
-        :modal-is-group="modalIsGroup"
-        :is-board="isBoard"
-        is-drawer
-        class="work-item-drawer-content !gl-pt-0 @xl/panel:!gl-px-6"
-        @deleteWorkItem="deleteWorkItem"
-        @work-item-updated="handleWorkItemUpdated"
-        @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
-        v-on="$listeners"
-      />
-    </div>
-  </mounting-portal>
 </template>

@@ -1,7 +1,6 @@
 import Vue, { nextTick } from 'vue';
-import { GlFormInput, GlIcon, GlTooltip } from '@gitlab/ui';
+import { GlFormInput, GlIcon } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import { PiniaVuePlugin } from 'pinia';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { RecycleScroller } from 'vendor/vue-virtual-scroller';
@@ -13,11 +12,9 @@ import { stubComponent } from 'helpers/stub_component';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { Mousetrap } from '~/lib/mousetrap';
-import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { mockResponse } from '../mock_data';
 
 Vue.use(VueApollo);
-Vue.use(PiniaVuePlugin);
 
 jest.mock('~/repository/utils/ref_type', () => ({ getRefType: jest.fn(() => 'MOCK_REF_TYPE') }));
 jest.mock('~/lib/utils/url_utility', () => ({ joinPaths: jest.fn((...args) => args.join('/')) }));
@@ -28,7 +25,6 @@ const getQueryHandlerSuccess = jest.fn().mockResolvedValue(mockResponse);
 describe('Tree List', () => {
   let wrapper;
   let apolloProvider;
-  let pinia;
 
   const createComponent = async () => {
     apolloProvider = createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]);
@@ -50,7 +46,6 @@ describe('Tree List', () => {
 
     wrapper = shallowMountExtended(TreeList, {
       apolloProvider,
-      pinia,
       propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'branch' },
       mocks: { $route: { params: {}, $apollo: { query: jest.fn() } } },
       stubs: { RecycleScroller: recycleScrollerStub },
@@ -61,15 +56,12 @@ describe('Tree List', () => {
 
   beforeEach(() => createComponent());
 
-  const findFileTreeToggle = () => wrapper.findComponent(FileTreeBrowserToggle);
-
   const findHeader = () => wrapper.find('h3');
   const findRecycleScroller = () => wrapper.findComponent(RecycleScroller);
   const findFileRows = () => wrapper.findAllComponents(FileRow);
   const findFilterInput = () => wrapper.findComponent(GlFormInput);
   const findFilterIcon = () => wrapper.findComponent(GlIcon);
   const findNoFilesMessage = () => wrapper.findByText('No files found');
-  const findTooltip = () => wrapper.findComponent(GlTooltip);
 
   it('calls apollo query with correct parameters', () => {
     expect(getQueryHandlerSuccess).toHaveBeenCalledWith({
@@ -84,10 +76,6 @@ describe('Tree List', () => {
 
   it('renders a title', () => {
     expect(findHeader().text()).toBe('Files');
-  });
-
-  it('renders file tree browser toggle', () => {
-    expect(findFileTreeToggle().exists()).toBe(true);
   });
 
   it('renders recycle-scroller with correct props', () => {
@@ -211,9 +199,10 @@ describe('Tree List', () => {
       expect(mockFocus).toHaveBeenCalled();
     });
 
-    it('displays tooltip', () => {
-      createComponent();
-      expect(findTooltip().exists()).toBe(true);
+    it('displays shortcut in placeholder when shortcuts are enabled', () => {
+      const filterInput = wrapper.findByTestId('ftb-filter-input');
+      const placeholder = filterInput.props('placeholder');
+      expect(placeholder).toContain(`(f)`);
     });
 
     it('binds and unbinds Mousetrap shortcut', () => {
@@ -250,9 +239,13 @@ describe('Tree List', () => {
       expect(mockFocus).not.toHaveBeenCalled();
     });
 
-    it('does not display tooltip', () => {
-      createComponent();
-      expect(findTooltip().exists()).toBe(false);
+    it('does not display shortcut in placeholder when shortcuts are disabled', () => {
+      const filterInput = wrapper.findByTestId('ftb-filter-input');
+      const placeholder = filterInput.props('placeholder');
+      const shortcutKey = keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR)[0];
+
+      expect(placeholder).not.toContain(`(${shortcutKey})`);
+      expect(placeholder).toBe('Filter (e.g. *.vue)');
     });
 
     it('does not bind mousetrap shortcut when shortcuts are disabled', () => {

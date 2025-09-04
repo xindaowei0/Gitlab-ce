@@ -543,7 +543,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       let_it_be(:organization) { create(:organization) }
 
       let(:user) { create(:user, organizations: [organization]) }
-      let(:application) { Authn::OauthApplication.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
+      let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
       let(:scopes) { 'api' }
 
       let(:token) do
@@ -669,6 +669,15 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
         expect(gl_auth.find_for_git_client('ldap_user', pat.token, project: nil, request: request))
+          .to have_attributes(auth_failure)
+      end
+
+      it 'falls back to LDAP authentication when the feature flag is disabled' do
+        pat = create(:personal_access_token, :revoked, scopes: ['read_repository'], user: user)
+        stub_feature_flags(prevent_token_prefixed_password_fallback_sessionless: false)
+
+        expect(Gitlab::Auth::Ldap::Authentication).to receive(:login)
+        expect(gl_auth.find_for_git_client('ldap_user', pat.token, project: project, request: request))
           .to have_attributes(auth_failure)
       end
 
@@ -891,77 +900,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
     end
 
-    describe '#user_with_password_for_git' do
-      let_it_be(:user) { create(:omniauth_user, :ldap) }
-      let_it_be(:ldap_username) { user.username }
-      let_it_be(:password) { user.password }
-
-      subject(:track_event) { gl_auth.find_for_git_client(ldap_username, password, project: nil, request: request) }
-
-      context 'when #password_authentication_enabled_for_git? is false' do
-        before do
-          allow(described_class).to receive(:find_with_user_password).with(ldap_username, password).and_return(user)
-          allow(Gitlab::CurrentSettings).to receive(:password_authentication_enabled_for_git?).and_return(false)
-        end
-
-        context 'when prevent_ldap_sign_in is disabled' do
-          before do
-            allow(Gitlab::Auth::Ldap::Config).to receive(:prevent_ldap_sign_in?).and_return(false) # default
-          end
-
-          it 'does not track the internal event' do
-            expect { track_event }
-              .not_to trigger_internal_events('authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled')
-          end
-        end
-
-        context 'when prevent_ldap_sign_in is enabled' do
-          before do
-            allow(Gitlab::Auth::Ldap::Config).to receive(:prevent_ldap_sign_in?).and_return(true)
-          end
-
-          it 'does not track the internal event' do
-            expect { track_event }
-              .not_to trigger_internal_events('authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled')
-          end
-        end
-      end
-
-      context 'when #password_authentication_enabled_for_git? is true' do
-        before do
-          allow(described_class).to receive(:find_with_user_password).with(ldap_username, password).and_return(user)
-          allow(Gitlab::CurrentSettings).to receive(:password_authentication_enabled_for_git?).and_return(true)
-        end
-
-        context 'when prevent_ldap_sign_in is disabled' do
-          before do
-            allow(Gitlab::Auth::Ldap::Config).to receive(:prevent_ldap_sign_in?).and_return(false) # default
-          end
-
-          it 'does not track the internal event' do
-            expect { track_event }
-              .not_to trigger_internal_events('authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled')
-          end
-        end
-
-        context 'when prevent_ldap_sign_in is enabled' do
-          before do
-            allow(Gitlab::Auth::Ldap::Config).to receive(:prevent_ldap_sign_in?).and_return(true)
-          end
-
-          it 'tracks the internal event & increments its metrics' do
-            expect { track_event }
-              .to trigger_internal_events('authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled')
-                .with(user: user, project: nil, namespace: nil)
-              .and increment_usage_metrics(
-                'counts.count_total_authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled_monthly',
-                'counts.count_total_authenticate_to_ldap_with_git_over_https_when_prevent_ldap_sign_in_is_enabled_weekly'
-              )
-          end
-        end
-      end
-    end
-
     it 'returns double nil for invalid credentials' do
       login = 'foo'
 
@@ -1050,6 +988,15 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           deploy_token.revoke!
 
           expect_any_instance_of(::Gitlab::Auth::Database::Authentication).not_to receive(:login)
+          expect(gl_auth.find_for_git_client(username, deploy_token.token, project: project, request: request))
+            .to have_attributes(auth_failure)
+        end
+
+        it 'falls back to database authentication when the feature flag is disabled' do
+          stub_feature_flags(prevent_token_prefixed_password_fallback_sessionless: false)
+          deploy_token.revoke!
+
+          expect_any_instance_of(::Gitlab::Auth::Database::Authentication).to receive(:login)
           expect(gl_auth.find_for_git_client(username, deploy_token.token, project: project, request: request))
             .to have_attributes(auth_failure)
         end
@@ -1528,30 +1475,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         it "does not find non-ldap user by valid login/password" do
           expect(gl_auth.find_with_user_password(username, user.password)).to be_nil
         end
-      end
-    end
-  end
-
-  describe 'user_with_password_for_git' do
-    let(:user) { create(:user) }
-
-    context 'when password is a recognized token' do
-      it 'returns nil immediately without calling find_with_user_password' do
-        pat = create(:personal_access_token, :revoked, user: user)
-
-        expect(gl_auth).not_to receive(:find_with_user_password)
-
-        result = gl_auth.send(:user_with_password_for_git, user.username, pat.token)
-        expect(result).to be_nil
-      end
-    end
-
-    context 'when password is not a recognized token' do
-      it 'calls find_with_user_password for regular passwords' do
-        expect(gl_auth).to receive(:find_with_user_password).with(user.username, user.password).and_return(user)
-
-        result = gl_auth.send(:user_with_password_for_git, user.username, user.password)
-        expect(result).to have_attributes(actor: user, type: :gitlab_or_ldap)
       end
     end
   end

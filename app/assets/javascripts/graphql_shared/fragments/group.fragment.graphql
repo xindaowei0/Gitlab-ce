@@ -16,16 +16,15 @@ fragment Group on Group {
   createdAt
   updatedAt
   userPermissions {
-    archiveGroup
     canLeave
     removeGroup
     viewEditPage
+    adminAllResources @gl_introduced(version: "18.3.0")
   }
   maxAccessLevel {
     integerValue
   }
   isLinkedToSubscription
-  archived
   markedForDeletion
   isSelfDeletionInProgress
   isSelfDeletionScheduled

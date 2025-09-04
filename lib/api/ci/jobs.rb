@@ -51,8 +51,6 @@ module API
           use :pagination
         end
         # rubocop: disable CodeReuse/ActiveRecord
-        route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs
         get ':id/jobs', urgency: :low, feature_category: :continuous_integration do
           check_rate_limit!(:jobs_index, scope: current_user)
 
@@ -158,8 +156,10 @@ module API
         post ':id/jobs/:job_id/retry', urgency: :low, feature_category: :continuous_integration do
           Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/473419')
 
+          authorize_update_builds!
+
           job = find_job!(params[:job_id])
-          authorize!(:retry_job, job)
+          authorize!(:update_build, job)
 
           response = ::Ci::RetryJobService.new(@project, current_user).execute(job)
 
@@ -183,6 +183,8 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a build', documentation: { example: 88 }
         end
         post ':id/jobs/:job_id/erase', urgency: :low, feature_category: :continuous_integration do
+          authorize_update_builds!
+
           build = find_build!(params[:job_id])
           authorize!(:erase_build, build)
           break forbidden!('Job is not erasable!') unless build.erasable?

@@ -1,4 +1,4 @@
-import { escapeRegExp, kebabCase } from 'lodash';
+import { escapeRegExp } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { joinPaths, queryToObject } from '~/lib/utils/url_utility';
 import AccessorUtilities from '~/lib/utils/accessor';
@@ -46,8 +46,6 @@ export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNE
 export const isMilestoneWidget = (widget) => widget.type === WIDGET_TYPE_MILESTONE;
 
 export const isNotesWidget = (widget) => widget.type === WIDGET_TYPE_NOTES;
-
-export const isStatusWidget = (widget) => widget.type === WIDGET_TYPE_STATUS;
 
 export const findAssigneesWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ASSIGNEES);
@@ -262,7 +260,6 @@ export const autocompleteDataSources = ({
       isGroup,
       workItemTypeId,
     }),
-    statuses: true, // Include `statuses` as a property so GLFM autocompletion is enabled
     ...fetchedPaths,
   };
 
@@ -278,13 +275,6 @@ export const autocompleteDataSources = ({
         }),
         workItems: autocompleteSourcesPath({
           autocompleteType: 'issues',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-        epicsAlternative: autocompleteSourcesPath({
-          autocompleteType: 'epics',
           fullPath,
           iid,
           isGroup,
@@ -337,10 +327,10 @@ export const newWorkItemPath = ({ fullPath, isGroup = false, workItemType, query
 };
 
 export const getDisplayReference = (workItemFullPath, workitemReference) => {
-  // The full reference is replaced by IID reference in case the project and group are same.
+  // The reference is replaced by work item fullpath in case the project and group are same.
   // e.g., gitlab-org/gitlab-test#45 will be shown as #45
-  if (workitemReference.startsWith(`${workItemFullPath}#`)) {
-    return workitemReference.replace(workItemFullPath, '');
+  if (new RegExp(`${workItemFullPath}#`, 'g').test(workitemReference)) {
+    return workitemReference.replace(new RegExp(`${workItemFullPath}`, 'g'), '');
   }
   return workitemReference;
 };
@@ -467,38 +457,41 @@ export const getAutosaveKeyQueryParamString = () => {
   return queryParams.toString();
 };
 
-const getBaseNewWorkItemAutoSaveKey = ({ fullPath, context, relatedItemId }) => {
+export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType, relatedItemId }) => {
+  if (!workItemType || !fullPath) return '';
+
   const relatedId = getIdFromGraphQLId(relatedItemId);
   const queryParamString = getAutosaveKeyQueryParamString();
-
-  let baseKey = `new-${fullPath}-${context}`;
+  let initialKey = `new-${fullPath}-${workItemType.toLowerCase()}`;
 
   if (relatedId) {
-    baseKey += `-related-id-${relatedId}`;
+    initialKey = `${initialKey}-related-${relatedId}`;
   }
+
   if (queryParamString) {
-    baseKey += `-${queryParamString}`;
+    initialKey = `${initialKey}-${queryParamString}`;
   }
 
-  return baseKey;
+  // eslint-disable-next-line @gitlab/require-i18n-strings
+  return `${initialKey}-draft`;
 };
 
-export const getNewWorkItemAutoSaveKey = ({ fullPath, context, workItemType, relatedItemId }) => {
-  if (!(fullPath && context && workItemType)) {
-    throw new Error('Must provide fullPath && context && workItemType');
+export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath, relatedItemId }) => {
+  if (!fullPath) return '';
+
+  const relatedId = getIdFromGraphQLId(relatedItemId);
+  const queryParamString = getAutosaveKeyQueryParamString();
+  let initialKey = `new-${fullPath}`;
+
+  if (relatedId) {
+    initialKey = `${initialKey}-related-${relatedId}`;
   }
 
-  const baseKey = getBaseNewWorkItemAutoSaveKey({ fullPath, context, workItemType, relatedItemId });
-  return `${baseKey}-${kebabCase(workItemType)}-draft`; // eslint-disable-line @gitlab/require-i18n-strings
-};
-
-export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath, context, relatedItemId }) => {
-  if (!(fullPath && context)) {
-    throw new Error('Must provide fullPath && context');
+  if (queryParamString) {
+    initialKey = `${initialKey}-${queryParamString}`;
   }
 
-  const baseKey = getBaseNewWorkItemAutoSaveKey({ fullPath, context, relatedItemId });
-  return `${baseKey}-widgets-draft`;
+  return `${initialKey}-widgets-draft`;
 };
 
 export const getWorkItemWidgets = (draftData) => {
@@ -516,10 +509,9 @@ export const getWorkItemWidgets = (draftData) => {
   return widgets;
 };
 
-export const updateDraftWorkItemType = ({ fullPath, context, workItemType, relatedItemId }) => {
+export const updateDraftWorkItemType = ({ fullPath, workItemType, relatedItemId }) => {
   const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
     fullPath,
-    context,
     relatedItemId,
   });
   const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
@@ -527,10 +519,9 @@ export const updateDraftWorkItemType = ({ fullPath, context, workItemType, relat
   updateDraft(widgetsAutosaveKey, JSON.stringify(sharedCacheWidgets));
 };
 
-export const getDraftWorkItemType = ({ fullPath, context, relatedItemId }) => {
+export const getDraftWorkItemType = ({ fullPath, relatedItemId }) => {
   const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
     fullPath,
-    context,
     relatedItemId,
   });
   const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};

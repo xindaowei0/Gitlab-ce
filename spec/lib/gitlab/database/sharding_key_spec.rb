@@ -10,7 +10,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   let(:allowed_to_be_missing_sharding_key) do
     [
       'web_hook_logs_daily', # temporary copy of web_hook_logs
-      'ci_gitlab_hosted_runner_monthly_usages', # https://gitlab.com/gitlab-org/gitlab/-/issues/553104
+      'ci_gitlab_hosted_runner_monthly_usages', # Dedicated only table, to be sharded
       'uploads_9ba88c4165' # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
     ]
   end
@@ -19,9 +19,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_not_null) do
     [
-      *['badges.project_id', 'badges.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/562439
+      'analytics_devops_adoption_segments.namespace_id',
+      *['badges.project_id', 'badges.group_id'],
+      'ci_sources_pipelines.project_id',
+      *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
-      *['todos.project_id', 'todos.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/562437
+      *['todos.project_id', 'todos.group_id'],
       *uploads_and_partitions
     ]
   end
@@ -102,9 +105,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       # nor being NULL by the definition of a sharding key.
       'packages_nuget_symbols.project_id',
       'packages_package_files.project_id',
-      'merge_request_commits_metadata.project_id',
-      'sbom_vulnerability_scans.project_id',
-      'merge_requests_merge_data.project_id' # This is temporary to fix production incident
+      'merge_request_commits_metadata.project_id'
     ]
   end
 
@@ -299,10 +300,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
       "issue_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549030",
       "jira_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549032",
-      "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043",
-      "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435",
-      "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429"
+      "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043"
     }
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 
@@ -433,7 +431,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       Tables: #{tables_with_sharding_keys_not_in_sharding_key_required_schema.join(',')}
       have a sharding key defined, but does not have a sharding-key-required schema assigned.
       Tables with sharding keys should have a schema where `require_sharding_key` is enabled
-      like `gitlab_main_org` or `gitlab_ci`.
+      like `gitlab_main_cell` or `gitlab_ci`.
       Please change the `gitlab_schema` of these tables accordingly.
     ERROR
   end

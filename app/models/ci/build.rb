@@ -13,7 +13,6 @@ module Ci
     include Ci::TrackEnvironmentUsage
     include EachBatch
     include Ci::Taggable
-    include ChronicDurationAttribute
 
     extend ::Gitlab::Utils::Override
 
@@ -139,7 +138,6 @@ module Ci
 
     accepts_nested_attributes_for :runner_session, update_only: true
     accepts_nested_attributes_for :job_variables
-    accepts_nested_attributes_for :inputs
 
     delegate :url, to: :runner_session, prefix: true, allow_nil: true
     delegate :terminal_specification, to: :runner_session, allow_nil: true
@@ -150,18 +148,10 @@ module Ci
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
+    delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
     serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
-
-    chronic_duration_attr_reader :timeout_human_readable, :timeout
-
-    enum :timeout_source, {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
-    }
 
     delegate :name, to: :project, prefix: true
 
@@ -182,7 +172,6 @@ module Ci
     scope :eager_load_for_api, -> do
       preload(
         :job_artifacts_archive, :ci_stage, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
-        :job_definition,
         pipeline: :project,
         user: [:user_preference, :user_detail, :followees, :followers]
       )
@@ -266,8 +255,7 @@ module Ci
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type
-          timeout timeout_source debug_trace_enabled
-          ci_stage partition_id id_tokens interruptible execution_config_id inputs_attributes].freeze
+          ci_stage partition_id id_tokens interruptible execution_config_id].freeze
       end
 
       def supported_keyset_orderings
@@ -322,12 +310,6 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build|
-        next if Feature.disabled?(:ci_use_new_job_update_timeout_state, build.project)
-
-        build.update_timeout_state
-      end
-
       after_transition created: :scheduled do |build|
         build.run_after_commit do
           Ci::BuildScheduleWorker.perform_at(build.scheduled_at, build.id)
@@ -367,8 +349,6 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
-        next if Feature.enabled?(:ci_use_new_job_update_timeout_state, build.project)
-
         build.ensure_metadata.update_timeout_state
       end
 
@@ -442,12 +422,6 @@ module Ci
       Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
     end
 
-    def needs_maintainer_role_for_artifact_access?
-      return false if job_artifacts_archive.nil?
-
-      job_artifacts_archive.maintainer_access?
-    end
-
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
     end
@@ -479,6 +453,12 @@ module Ci
 
     def auto_retry_allowed?
       auto_retry.allowed?
+    end
+
+    def exit_code=(value)
+      return unless value
+
+      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
     end
 
     def auto_retry_expected?
@@ -829,17 +809,17 @@ module Ci
 
     def artifact_access_setting_in_config
       artifacts_public = options.dig(:artifacts, :public)
-      artifacts_access = options.dig(:artifacts, :access)&.to_s
+      artifacts_access = options.dig(:artifacts, :access)
 
-      if artifacts_public.present? && artifacts_access.present?
+      if !artifacts_public.nil? && !artifacts_access.nil?
         raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive'
       end
 
-      return :public     if artifacts_public == true || artifacts_access == 'all'
-      return :private    if artifacts_public == false || artifacts_access == 'developer'
-      return :maintainer if artifacts_access == 'maintainer'
-      return :none       if artifacts_access == 'none'
+      return :public if artifacts_public == true || artifacts_access == 'all'
+      return :private if artifacts_public == false || artifacts_access == 'developer'
+      return :none if artifacts_access == 'none'
 
+      # default behaviour
       :public
     end
 
@@ -1153,14 +1133,6 @@ module Ci
           variable.attributes.except('id', 'job_id', 'encrypted_value', 'encrypted_value_iv').tap do |attrs|
             attrs[:value] = variable.value
           end
-        end
-      end
-    end
-
-    def inputs_attributes
-      strong_memoize(:inputs_attributes) do
-        inputs.map do |input|
-          input.attributes.except('id', 'job_id', 'created_at', 'updated_at')
         end
       end
     end

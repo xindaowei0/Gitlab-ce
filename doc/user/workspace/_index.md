@@ -214,25 +214,17 @@ You can specify the base image, dependencies, and other settings.
 
 The `container` component type supports the following schema properties only:
 
-| Property             | Description |
-|----------------------|-------------|
-| `image` <sup>1</sup> | Name of the container image to use for the workspace. |
-| `memoryRequest`      | Minimum amount of memory the container can use. |
-| `memoryLimit`        | Maximum amount of memory the container can use. |
-| `cpuRequest`         | Minimum amount of CPU the container can use. |
-| `cpuLimit`           | Maximum amount of CPU the container can use. |
-| `env`                | Environment variables to use in the container. Names must not start with `gl-`. |
-| `endpoints`          | Port mappings to expose from the container. Names must not start with `gl-`. |
-| `volumeMounts`       | Storage volume to mount in the container. |
-| `overrideCommand`    | Override the container entrypoint with a keep-alive command. Defaults vary by component type. |
-
-**Footnotes**:
-
-1. When you create custom container images for the `image` property, you can use the
-   [workspace base image](#workspace-base-image) as your foundation.
-   It includes critical configurations for SSH access, user permissions, and workspace
-   compatibility. If you choose not to use the base image, ensure your custom image meets
-   all workspace requirements.
+| Property          | Description                                                                                                                    |
+|----------------   | -------------------------------------------------------------------------------------------------------------------------------|
+| `image`           | Name of the container image to use for the workspace.                                                                          |
+| `memoryRequest`   | Minimum amount of memory the container can use.                                                                                |
+| `memoryLimit`     | Maximum amount of memory the container can use.                                                                                |
+| `cpuRequest`      | Minimum amount of CPU the container can use.                                                                                   |
+| `cpuLimit`        | Maximum amount of CPU the container can use.                                                                                   |
+| `env`             | Environment variables to use in the container. Names must not start with `gl-`.                                                |
+| `endpoints`       | Port mappings to expose from the container. Names must not start with `gl-`.                                                   |
+| `volumeMounts`    | Storage volume to mount in the container.                                                                                      |
+| `overrideCommand` | Override the container entrypoint with a keep-alive command. Defaults vary by component type.                                  |
 
 #### `overrideCommand` attribute
 
@@ -292,26 +284,6 @@ Use this type of event to:
 
 For an example that shows how to configure `postStart` events,
 see the [example configurations](#example-configurations).
-
-#### Monitor `postStart` event progress
-
-When your workspace runs `postStart` events, you can monitor their progress and check the workspace logs.
-All `postStart` command output is captured in log files located in the [workspace logs directory](#workspace-logs-directory).
-
-To check the progress of your `postStart` scripts:
-
-1. Open a terminal in your workspace.
-1. Go to the workspace logs directory:
-
-   ```shell
-   cd /tmp/workspace-logs/
-   ```
-
-1. View the output logs to see command results:
-
-   ```shell
-   tail -f poststart-stdout.log
-   ```
 
 ### Example configurations
 
@@ -375,60 +347,15 @@ For more information, see the [VS Code documentation](https://code.visualstudio.
 
 {{< alert type="note" >}}
 
-GitLab always pulls the workspace tools injector image from the GitLab registry (`registry.gitlab.com`).
-This image cannot be overridden.
+GitLab always pulls the workspace injector image (`gl-tools-injector`) and project cloner image
+(`gl-project-cloner`) from the GitLab registry (`registry.gitlab.com/gitlab-org/gitlab-web-ide-vscode-fork/web-ide-injector`).
+These images cannot be overridden.
 
-If you use a private container registry for your other images, GitLab fetches these
+If you use a private container registry for your other images, GitLab still needs to fetch these
 specific images from the GitLab registry. This requirement may impact environments with strict network
 controls, such as offline environments.
 
 {{< /alert >}}
-
-## Workspace base image
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-build-images/-/merge_requests/983) in GitLab 18.3.
-
-{{< /history >}}
-
-GitLab provides a workspace base image
-(`registry.gitlab.com/gitlab-org/gitlab-build-images:workspaces-base`)
-that serves as the foundation for all workspace environments. To understand its configuration, view the
-[source Dockerfile](https://gitlab.com/gitlab-org/gitlab-build-images/-/blob/master/Dockerfile.workspaces-base).
-
-The base image includes:
-
-- A stable Linux operating system foundation.
-- Pre-configured user with appropriate permissions for workspace operations.
-- Essential development tools and system libraries.
-- Version management for programming languages and tools.
-- SSH server configuration for remote access.
-- Security configurations for arbitrary user ID support.
-
-If you prefer not to use the workspace base image, you can create a custom workspace
-image. To ensure GitLab can properly initialize and connect to your custom image, copy the
-necessary configuration commands from the [base image Dockerfile](https://gitlab.com/gitlab-org/gitlab-build-images/-/blob/master/Dockerfile.workspaces-base)
-into your own Dockerfile.
-
-### Extend the base image
-
-You can create custom workspace images based on the workspace base image. For example:
-
-```dockerfile
-FROM registry.gitlab.com/gitlab-org/gitlab-build-images:workspaces-base
-
-# Install additional tools
-RUN sudo apt-get update && sudo apt-get install -y \
-    your-additional-package \
-    && sudo rm -rf /var/lib/apt/lists/*
-
-# Install specific language versions
-RUN mise install python@3.11 && mise use python@3.11
-```
-
-For detailed instructions on creating custom images, see
-[Create a custom workspace image](create_image.md).
 
 ## Workspace add-ons
 
@@ -541,36 +468,6 @@ see [Create a custom workspace image that supports arbitrary user IDs](create_im
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).
-
-## Workspace logs directory
-
-When a workspace starts, GitLab creates a logs directory to capture output
-from various initialization and startup processes.
-
-The workspace logs are stored in `/tmp/workspace-logs/`.
-
-This directory helps you monitor workspace startup progress and troubleshoot
-issues with `postStart` events, development tools, and other workspace components.
-For more information, see [Debug `postStart` events](workspaces_troubleshooting.md#debug-poststart-events).
-
-### Available log files
-
-The logs directory contains the following log files:
-
-| Log file               | Purpose                    | Content |
-|------------------------|----------------------------|---------|
-| `poststart-stdout.log` | `postStart` command output | Standard output from all `postStart` commands, including user-defined commands and internal GitLab startup tasks. |
-| `poststart-stderr.log` | `postStart` command errors | Error output and `stderr` from `postStart` commands. You can use these logs to troubleshoot failed startup scripts. |
-| `start-vscode.log`     | VS Code server startup     | Logs from the GitLab VS Code fork server initialization. |
-| `start-sshd.log`       | SSH daemon startup         | Output from SSH daemon initialization, including server startup and configuration details. |
-| `clone-unshallow.log`  | Git repository conversion  | Logs from the background process that converts the shallow clone to a full clone and retrieves the complete Git history for the project. |
-
-{{< alert type="note" >}}
-
-Log files are recreated each time you restart a workspace. Previous log files are not preserved
-when you stop and restart a workspace.
-
-{{< /alert >}}
 
 ## Shallow cloning
 

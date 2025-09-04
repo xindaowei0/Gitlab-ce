@@ -32,7 +32,7 @@ export default {
     privacy: __('Privacy statement'),
     whatsnewToast: __("What's new moved to Help."),
   },
-  inject: ['isSaas', 'isIconOnly'],
+  inject: ['isSaas'],
   props: {
     sidebarData: {
       type: Object,
@@ -166,11 +166,13 @@ export default {
   },
   methods: {
     shouldShowWhatsNewNotification() {
-      if (!localStorage || !this.sidebarData.display_whats_new) {
+      if (
+        !this.sidebarData.display_whats_new ||
+        localStorage.getItem(STORAGE_KEY) === this.sidebarData.whats_new_version_digest
+      ) {
         return false;
       }
-
-      return localStorage.getItem(STORAGE_KEY) !== this.sidebarData.whats_new_version_digest;
+      return true;
     },
 
     async showWhatsNew() {
@@ -181,12 +183,7 @@ export default {
         this.toggleWhatsNewDrawer = toggleWhatsNewDrawer;
 
         this.toggleWhatsNewDrawer(
-          {
-            versionDigest: this.sidebarData.whats_new_version_digest,
-            initialReadArticles: this.sidebarData.whats_new_read_articles,
-            markAsReadPath: this.sidebarData.whats_new_mark_as_read_path,
-            mostRecentReleaseItemsCount: this.sidebarData.whats_new_most_recent_release_items_count,
-          },
+          this.sidebarData.whats_new_version_digest,
           this.hideWhatsNewNotification,
         );
       } else {
@@ -219,7 +216,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-col gl-gap-2">
+  <div class="gl-mr-2 gl-flex gl-flex-col gl-gap-2 gl-pl-2">
     <gl-button
       v-if="showWhatsNewNotification"
       class="super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-pr-3"
@@ -229,11 +226,7 @@ export default {
       data-track-action="click_button"
       data-track-label="whats_new"
       data-track-property="nav_whats_new"
-      :button-text-classes="{
-        'gl-w-full gl-flex gl-items-center gl-justify-between gl-font-semibold !gl-text-default':
-          !isIconOnly,
-        'gl-hidden': isIconOnly,
-      }"
+      button-text-classes="gl-w-full gl-flex gl-items-center gl-justify-between gl-font-semibold !gl-text-default"
       @click="showWhatsNew"
     >
       {{ $options.i18n.whatsnew }}
@@ -256,7 +249,7 @@ export default {
           category="tertiary"
           icon="question-o"
           class="super-sidebar-help-center-toggle !gl-justify-start gl-gap-3 !gl-py-2 gl-font-semibold"
-          :button-text-classes="{ '!gl-text-default': !isIconOnly, 'gl-hidden': isIconOnly }"
+          button-text-classes="!gl-text-default"
           data-testid="sidebar-help-button"
         >
           {{ $options.i18n.help }}

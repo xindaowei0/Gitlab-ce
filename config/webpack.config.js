@@ -119,10 +119,6 @@ const alias = {
   // the following resolves files which are different between CE/EE/JH
   any_else_ce: path.join(ROOT_PATH, 'app/assets/javascripts'),
 
-  // consume @gitlab-ui from source to allow us to compile in either Vue 2 or Vue 3
-  '@gitlab/ui/dist/charts$': '@gitlab/ui/src/charts',
-  '@gitlab/ui$': '@gitlab/ui/src',
-
   // override loader path for icons.svg so we do not duplicate this asset
   '@gitlab/svgs/dist/icons.svg': path.join(
     ROOT_PATH,
@@ -245,6 +241,16 @@ const shouldExcludeFromCompiling = (modulePath) => {
     new RegExp(path.join(ROOT_PATH, 'vendor/assets')).test(modulePath)
   );
 };
+
+// We explicitly set VUE_VERSION
+// Use @gitlab-ui from source to allow us to dig differences
+// between Vue.js 2 and Vue.js 3 while using built gitlab-ui by default
+if (EXPLICIT_VUE_VERSION) {
+  Object.assign(alias, {
+    '@gitlab/ui/dist/charts$': '@gitlab/ui/src/charts',
+    '@gitlab/ui$': '@gitlab/ui/src',
+  });
+}
 
 if (USE_VUE3) {
   Object.assign(alias, {
@@ -604,18 +610,17 @@ module.exports = {
     //
     // See https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20271.
     // This should not be needed with Webpack 5.
-    !DEV_SERVER_LIVERELOAD &&
-      new webpack.NamedChunksPlugin((chunk) => {
-        // Keep named chunks as-is (entries, magic comments)
-        if (chunk.name) return chunk.name;
+    new webpack.NamedChunksPlugin((chunk) => {
+      // Keep named chunks as-is (entries, magic comments)
+      if (chunk.name) return chunk.name;
 
-        // Get all module IDs in this chunk, sorted for stability
-        const ids = Array.from(chunk.modulesIterable, (m) => m.id).sort();
+      // Get all module IDs in this chunk, sorted for stability
+      const ids = Array.from(chunk.modulesIterable, (m) => m.id).sort();
 
-        const hash = crypto.createHash('sha256').update(ids.join('_')).digest('hex');
+      const hash = crypto.createHash('sha256').update(ids.join('_')).digest('hex');
 
-        return hash.slice(0, 8);
-      }),
+      return hash.slice(0, 8);
+    }),
     // manifest filename must match config.webpack.manifest_filename
     // webpack-rails only needs assetsByChunkName to function properly
     new StatsWriterPlugin({

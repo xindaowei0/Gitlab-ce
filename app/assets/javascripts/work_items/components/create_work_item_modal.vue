@@ -37,10 +37,6 @@ export default {
       required: false,
       default: false,
     },
-    creationContext: {
-      type: String,
-      required: true,
-    },
     description: {
       type: String,
       required: false,
@@ -105,7 +101,6 @@ export default {
   data() {
     const draftWorkItemType = getDraftWorkItemType({
       fullPath: this.fullPath,
-      context: this.creationContext,
       relatedItemId: this.relatedItem?.id,
     })?.name;
 
@@ -305,7 +300,7 @@ export default {
     </template>
     <gl-modal
       modal-id="create-work-item-modal"
-      modal-class="create-work-item-modal gl-@container"
+      modal-class="create-work-item-modal"
       :aria-label="newWorkItemText"
       :title="newWorkItemText"
       body-class="!gl-pb-0"
@@ -336,7 +331,6 @@ export default {
       <create-work-item
         :allowed-work-item-types="allowedWorkItemTypes"
         :always-show-work-item-type-select="alwaysShowWorkItemTypeSelect"
-        :creation-context="creationContext"
         :description="description"
         :full-path="fullPath"
         hide-form-title

@@ -319,30 +319,15 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.trigger_status_change_subscriptions' do
+  describe '.trigger_pipeline_status_change_subscription' do
     let(:pipeline) { build(:ci_pipeline, user: user) }
 
     %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
       context "when pipeline receives #{action} event" do
-        context 'without a schedule' do
-          it 'triggers only GraphQL subscription ciPipelineStatusUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-            expect(GraphqlTriggers).not_to receive(:ci_pipeline_schedule_status_updated)
+        it 'triggers GraphQL subscription ciPipelineStatusUpdated' do
+          expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
 
-            pipeline.public_send(action)
-          end
-        end
-
-        context 'with a schedule' do
-          let(:schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
-          let(:pipeline) { build(:ci_pipeline, pipeline_schedule: schedule, project: project, user: user) }
-
-          it 'triggers both GraphQL subscriptions' do
-            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-            expect(GraphqlTriggers).to receive(:ci_pipeline_schedule_status_updated).with(schedule)
-
-            pipeline.public_send(action)
-          end
+          pipeline.public_send(action)
         end
       end
     end
@@ -1026,50 +1011,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
 
       it { expect(pipeline).not_to be_merge_request }
-    end
-  end
-
-  describe '#merge_request_from_forked_project?' do
-    context 'merge request from a forked project' do
-      let(:forked_project) do
-        fork_project(project, nil, repository: true)
-      end
-
-      let(:merge_request_from_forked_project) do
-        create(:merge_request, source_project: forked_project, target_project: project)
-      end
-
-      let(:forked_project_merge_request_pipeline) do
-        create(:ci_pipeline, project: project, merge_request: merge_request_from_forked_project)
-      end
-
-      it 'returns true for pipelines from a forked project' do
-        expect(forked_project_merge_request_pipeline).to be_merge_request_from_forked_project
-      end
-    end
-
-    context 'merge request from the same project' do
-      let(:same_project_merge_request) do
-        create(:merge_request, source_project: project, target_project: project)
-      end
-
-      let(:same_project_merge_request_pipeline) do
-        create(:ci_pipeline, project: project, merge_request: same_project_merge_request)
-      end
-
-      it 'returns false for pipelines from the same project' do
-        expect(same_project_merge_request_pipeline).not_to be_merge_request_from_forked_project
-      end
-    end
-
-    context 'when merge request is nil' do
-      let_it_be(:non_merge_request_pipeline) do
-        create(:ci_pipeline, project: project, merge_request_id: nil)
-      end
-
-      it 'returns false for pipelines without a merge request' do
-        expect(non_merge_request_pipeline).not_to be_merge_request_from_forked_project
-      end
     end
   end
 
@@ -2778,11 +2719,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   describe '#has_exposed_artifacts?' do
-    before do
-      stub_feature_flags(ci_validate_config_options: false)
-      create(:ci_build, pipeline: pipeline) # Job without artifacts
-    end
-
     let(:pipeline) { create(:ci_pipeline, :success) }
     let(:options) { nil }
     let!(:job) do
@@ -2792,6 +2728,10 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     subject { pipeline.has_exposed_artifacts? }
+
+    before do
+      create(:ci_build, pipeline: pipeline) # Job without artifacts
+    end
 
     it { is_expected.to eq(false) }
 
@@ -2822,13 +2762,30 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         end
       end
 
-      context 'when job is degenerated' do
+      context 'when job metadata record is deleted' do
         before do
-          job.degenerate!
-          job.reload
+          job.metadata.delete
         end
 
         it 'reads from job_artifacts_metadata' do
+          is_expected.to eq(true)
+        end
+
+        context 'when FF `ci_use_job_artifacts_table_for_exposed_artifacts` is disabled' do
+          before do
+            stub_feature_flags(ci_use_job_artifacts_table_for_exposed_artifacts: false)
+          end
+
+          it { is_expected.to eq(false) }
+        end
+      end
+
+      context 'when FF `ci_use_job_artifacts_table_for_exposed_artifacts` is disabled' do
+        before do
+          stub_feature_flags(ci_use_job_artifacts_table_for_exposed_artifacts: false)
+        end
+
+        it 'reads from job options' do
           is_expected.to eq(true)
         end
       end
@@ -3322,6 +3279,10 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         sha: '123',
         source: :push
       )
+    end
+
+    before do
+      stub_feature_flags(source_filter_pipelines: true)
     end
 
     it 'returns the newest pipeline by source' do

@@ -156,9 +156,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:merge_request_dashboard_list_type).to(:user_preference) }
     it { is_expected.to delegate_method(:merge_request_dashboard_list_type=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts).to(:user_preference) }
-    it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
 
@@ -250,7 +247,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:award_emoji).dependent(:destroy) }
     it { is_expected.to have_many(:builds) }
     it { is_expected.to have_many(:pipelines) }
-    it { is_expected.to have_many(:pipeline_schedules) }
     it { is_expected.to have_many(:chat_names).dependent(:destroy) }
     it { is_expected.to have_many(:saved_replies).class_name('::Users::SavedReply') }
     it { is_expected.to have_many(:uploads) }
@@ -1931,50 +1927,51 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    context 'when after_update_commit :update_home_organization_user on home organization' do
-      let_it_be(:organization) { create(:organization) }
+    context 'when after_update_commit :update_default_organization_user on default organization' do
+      let_it_be(:default_organization) { create(:organization, :default) }
 
       context 'when user is changed to an instance admin' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user, organization: default_organization) }
 
         it 'changes user to owner in the organization' do
-          expect(organization.owner?(user)).to be(false)
+          expect(default_organization.owner?(user)).to be(false)
 
           user.update!(admin: true)
 
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
 
         context 'when non admin attribute is updated' do
           it 'does not change the organization_user' do
-            expect(organization.owner?(user)).to be(false)
+            expect(default_organization.owner?(user)).to be(false)
 
             expect { user.update!(name: 'Bob') }.not_to change { Organizations::OrganizationUser.count }
-            expect(organization.owner?(user)).to be(false)
+            expect(default_organization.owner?(user)).to be(false)
           end
         end
       end
 
       context 'when user is changed from admin to regular user' do
         # Can't change access of the last organization owner therefore we need to create two admins
-        let_it_be(:user1) { create(:admin, organization: organization) }
-        let_it_be(:user2) { create(:admin, organization: organization) }
+        let_it_be(:user1) { create(:admin) }
+        let_it_be(:user2) { create(:admin) }
 
         it 'changes user to default access_level in organization' do
           user2.update!(admin: false)
 
-          expect(organization.owner?(user2)).to be(false)
-          expect(organization.user?(user2)).to be(true)
+          expect(default_organization.owner?(user2)).to be(false)
+          expect(default_organization.user?(user2)).to be(true)
         end
       end
 
-      context 'when user did not already exist in the organization' do
-        let_it_be(:user) { create(:user, organization: organization, organizations: []) }
+      context 'when user did not already exist in the default organization' do
+        let_it_be(:user) { create(:user, organizations: []) }
 
         it 'changes user to owner in the organization' do
-          expect(organization.user?(user)).to be(false)
+          expect(default_organization.user?(user)).to be(false)
+
           expect { user.update!(admin: true) }.to change { Organizations::OrganizationUser.count }
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
       end
     end
@@ -3160,46 +3157,6 @@ RSpec.describe User, feature_category: :user_profile do
           end
 
           user.deactivate
-        end
-      end
-
-      context 'when deactivating user with active pipeline_schedules' do
-        let(:notification_service) { instance_double(NotificationService) }
-        let!(:pipeline_schedules) { create_list(:ci_pipeline_schedule, 2, active: true, owner: user) }
-
-        before do
-          stub_application_setting(user_deactivation_emails_enabled: false)
-          allow(NotificationService).to receive(:new).and_return(notification_service)
-          allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-        end
-
-        it "deactivates schedules and sends notifications" do
-          expect(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-            .exactly(pipeline_schedules.count).times
-          # check that all user owned schedules are deactivated
-          expect do
-            user.deactivate
-            user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
-          end.to change {
-                   pipeline_schedules.map(&:reload).map(&:active?).uniq
-                 }.from([true]).to([false])
-        end
-
-        context 'when feature flag disabled' do
-          before do
-            stub_feature_flags(notify_pipeline_schedule_owner_unavailable: false)
-            allow(NotificationService).to receive(:new).and_return(notification_service)
-            allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-          end
-
-          it "does not send notifications" do
-            expect(notification_service).not_to receive(:pipeline_schedule_owner_unavailable)
-
-            expect do
-              user.deactivate
-              user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
-            end.not_to change { pipeline_schedules.map(&:reload).map(&:active?) }
-          end
         end
       end
     end
@@ -5911,6 +5868,14 @@ RSpec.describe User, feature_category: :user_profile do
         end
 
         it_behaves_like 'project member'
+
+        context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
+          before do
+            stub_feature_flags(optimize_ci_owned_project_runners_query: false)
+          end
+
+          it_behaves_like 'project member'
+        end
       end
 
       context 'when user is member of non-owner project' do
@@ -5921,6 +5886,14 @@ RSpec.describe User, feature_category: :user_profile do
         end
 
         it_behaves_like 'project member'
+
+        context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
+          before do
+            stub_feature_flags(optimize_ci_owned_project_runners_query: false)
+          end
+
+          it_behaves_like 'project member'
+        end
       end
 
       context 'when group member accesses project runner' do
@@ -5937,6 +5910,63 @@ RSpec.describe User, feature_category: :user_profile do
           end
 
           it_behaves_like 'project member'
+        end
+      end
+    end
+
+    context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
+      before do
+        stub_feature_flags(optimize_ci_owned_project_runners_query: false)
+      end
+
+      it 'returns results from project_members, group_members and group_runners methods' do
+        expect(user).to receive_messages(
+          ci_available_project_runners_from_project_members: [],
+          ci_available_project_runners_from_group_members: [],
+          ci_available_group_runners: []
+        )
+        expect(user).not_to receive(:ci_available_project_runners)
+
+        ci_available_runners
+      end
+
+      context 'with a project runner owned by inaccessible project' do
+        let_it_be(:project) { create(:project, owners: user) }
+        let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+        let_it_be(:another_project) { create(:project) }
+        let_it_be(:another_project_runner) { create(:ci_runner, :project, projects: [another_project, project]) }
+
+        it 'returns runner shared from inaccessible project' do
+          is_expected.to contain_exactly(runner, another_project_runner)
+        end
+      end
+    end
+
+    context 'feature flag behavior' do
+      let(:ff_user) { user }
+
+      before do
+        stub_feature_flags(optimize_ci_owned_project_runners_query: ff_user)
+      end
+
+      it 'respects feature flag scoped to user' do
+        expect(user).to receive(:ci_available_project_runners).and_return([])
+        expect(user).to receive(:ci_available_group_runners).and_return([])
+        expect(user).not_to receive(:ci_available_project_runners_from_project_members)
+        expect(user).not_to receive(:ci_available_project_runners_from_group_members)
+
+        ci_available_runners
+      end
+
+      context 'when feature flag is only enabled for other user' do
+        let(:ff_user) { build(:user, id: 1) }
+
+        it 'uses old behavior' do
+          expect(user).to receive(:ci_available_project_runners_from_project_members).and_return([])
+          expect(user).to receive(:ci_available_project_runners_from_group_members).and_return([])
+          expect(user).to receive(:ci_available_group_runners).and_return([])
+
+          ci_available_runners
         end
       end
     end
@@ -5992,59 +6022,6 @@ RSpec.describe User, feature_category: :user_profile do
             value: project_size
           }
         )
-      end
-    end
-
-    context 'when user has access to many projects' do
-      let_it_be(:projects_with_runners) { [project1, project2, project3] }
-      let_it_be(:runners) { Ci::Runner.belonging_to_project(projects_with_runners.pluck(:id)) } # runners created in parent block
-
-      before_all do
-        projects_with_runners.each { |project| project.add_maintainer(user) }
-      end
-
-      context "when project count within threshold" do
-        before do
-          stub_const("#{described_class.name}::CI_RUNNERS_PROJECT_COUNT_LIMIT", 3)
-        end
-
-        it 'uses the non-batched approach' do
-          expect(Ci::RunnerProject).not_to receive(:existing_project_ids)
-          ci_available_project_runners
-        end
-
-        it 'returns the correct runners' do
-          expect(ci_available_project_runners).to include(runner1, runner2)
-        end
-      end
-
-      context "when project count exceeds threshold" do
-        before do
-          stub_const("#{described_class.name}::CI_RUNNERS_PROJECT_COUNT_LIMIT", 2)
-          stub_const("#{described_class.name}::CI_PROJECT_RUNNERS_BATCH_SIZE", 2)
-        end
-
-        it 'returns only runners for projects that have runners', :aggregate_failures do
-          expect(ci_available_project_runners).to include(*runners)
-          expect(ci_available_project_runners.count).to eq(runners.count)
-        end
-
-        context 'processes the projects in batches' do
-          let(:batch_sizes) { [] }
-
-          before do
-            expect(Ci::RunnerProject).to receive(:existing_project_ids).and_wrap_original do |m, *args|
-              batch_sizes << args.first.size
-              m.call(*args)
-            end.exactly(2)
-          end
-
-          it 'with the correct batch sizes' do
-            ci_available_project_runners
-
-            expect(batch_sizes).to match_array([2, 1])
-          end
-        end
       end
     end
   end
@@ -6282,18 +6259,6 @@ RSpec.describe User, feature_category: :user_profile do
       let(:user) { build_stubbed(:user, :admin) }
 
       it { is_expected.to be_truthy }
-    end
-  end
-
-  describe '#free_or_trial_owned_group_ids' do
-    let(:user) { build_stubbed(:user) }
-    let(:group_ids) { [1, 2, 3] }
-
-    it 'returns ids of user owned group with free or trial plan' do
-      allow(user).to receive_message_chain(:owned_groups, :free_or_trial, :ids)
-          .and_return(group_ids)
-
-      expect(user.free_or_trial_owned_group_ids).to eq(group_ids)
     end
   end
 
