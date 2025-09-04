@@ -531,11 +531,6 @@ msgid_plural "%d to-do items"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d user"
-msgid_plural "%d users"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d vulnerability"
 msgid_plural "%d vulnerabilities"
 msgstr[0] ""
@@ -700,9 +695,6 @@ msgid "%{child_reference} has already been added to parent %{parent_reference}."
 msgstr ""
 
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
-msgstr ""
-
-msgid "%{commitMessage}, by %{authorName}. Opens in a new window."
 msgstr ""
 
 msgid "%{commit_author_link} authored %{commit_authored_timeago}"
@@ -2452,10 +2444,10 @@ msgstr ""
 msgid "AICatalog|AI agents complete specialized tasks. They become active when included in a Flow."
 msgstr ""
 
-msgid "AICatalog|Add this flow to a project"
+msgid "AICatalog|Add this flow to a project or a group"
 msgstr ""
 
-msgid "AICatalog|Add to project"
+msgid "AICatalog|Add to project or group"
 msgstr ""
 
 msgid "AICatalog|Agent created successfully."
@@ -2641,10 +2633,10 @@ msgstr ""
 msgid "AICatalog|Project"
 msgstr ""
 
-msgid "AICatalog|Project ID"
+msgid "AICatalog|Project is required."
 msgstr ""
 
-msgid "AICatalog|Project is required."
+msgid "AICatalog|Project or Group ID"
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -2668,13 +2660,13 @@ msgstr ""
 msgid "AICatalog|Search and select tools for this agent."
 msgstr ""
 
-msgid "AICatalog|Select a project for which you want to enable this flow."
-msgstr ""
-
 msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
+msgstr ""
+
+msgid "AICatalog|Select a project or group for which you want to enable this flow."
 msgstr ""
 
 msgid "AICatalog|Select agent"
@@ -4453,6 +4445,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|GitLab AI vendor model"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|GitLab Default %{defaultModel}"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|GitLab Duo Agent Platform"
 msgstr ""
 
@@ -4463,9 +4458,6 @@ msgid "AdminAIPoweredFeatures|GitLab Duo for issues"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|GitLab Duo for merge requests"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|GitLab default model %{defaultModel}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model"
@@ -9538,6 +9530,9 @@ msgstr ""
 msgid "Authored %{timeago} by %{author}"
 msgstr ""
 
+msgid "Authored by %{authorName}"
+msgstr ""
+
 msgid "Authorization code:"
 msgstr ""
 
@@ -12697,9 +12692,6 @@ msgid "Cannot have multiple unresolved alerts"
 msgstr ""
 
 msgid "Cannot import because issues are not available in this project."
-msgstr ""
-
-msgid "Cannot link more than %{limit} merge requests to a vulnerability"
 msgstr ""
 
 msgid "Cannot load the diagram into the diagrams.net editor"
@@ -23997,9 +23989,6 @@ msgstr ""
 msgid "Do not include the username in the URL, use the username field below if required: %{code_open}https://gitlab.company.com/group/project.git%{code_close}."
 msgstr ""
 
-msgid "Do not show again"
-msgstr ""
-
 msgid "Do you want to remove this deploy key?"
 msgstr ""
 
@@ -25761,12 +25750,6 @@ msgid "Enforce two-factor authentication"
 msgstr ""
 
 msgid "Enforce two-factor authentication for all user sign-ins."
-msgstr ""
-
-msgid "EnforcementAtLimitAlert|To invite more users, you can reduce the number of users in your top-level group to %{pluralized_limit} or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
-msgstr ""
-
-msgid "EnforcementAtLimitAlert|Your top-level group %{namespace_name} has reached the %{free_limit}-user limit"
 msgstr ""
 
 msgid "Engine"
@@ -33042,7 +33025,7 @@ msgstr ""
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr ""
 
-msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in Preferences &gt Behaviour in GitLab."
+msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences."
 msgstr ""
 
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
@@ -37129,7 +37112,7 @@ msgstr ""
 msgid "Joined %{user_created_time}"
 msgstr ""
 
-msgid "Joined projects"
+msgid "Joined projects (%{projects_count})"
 msgstr ""
 
 msgid "Jul"
@@ -41603,12 +41586,6 @@ msgstr ""
 msgid "ModelSelection|An error occurred while updating the feature setting. Please try again."
 msgstr ""
 
-msgid "ModelSelection|GitLab default model"
-msgstr ""
-
-msgid "ModelSelection|If you select a specific model, this feature will continue to use your selection regardless of any changes to GitLab default models."
-msgstr ""
-
 msgid "ModelSelection|Manage GitLab Duo by configuring and assigning models to AI-native features."
 msgstr ""
 
@@ -41628,9 +41605,6 @@ msgid "ModelSelection|Successfully updated all %{mainFeature} features"
 msgstr ""
 
 msgid "ModelSelection|Update profile preferences"
-msgstr ""
-
-msgid "ModelSelection|When you select the %{boldStart}GitLab default model%{boldEnd}, this feature will use the current GitLab managed default model for this feature and automatically updates when GitLab changes this default."
 msgstr ""
 
 msgid "Modified"
@@ -55266,9 +55240,6 @@ msgstr ""
 msgid "Runners|Project › CI/CD Settings › Runners"
 msgstr ""
 
-msgid "Runners|Projects you have access to"
-msgstr ""
-
 msgid "Runners|Protected"
 msgstr ""
 
@@ -66858,6 +66829,11 @@ msgstr ""
 msgid "To get started, use the link below to confirm your account."
 msgstr ""
 
+msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
+msgid_plural "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "To keep this project going, create a new issue"
 msgstr ""
 
@@ -68792,19 +68768,7 @@ msgstr ""
 msgid "Usage trends"
 msgstr ""
 
-msgid "UsageBilling|Current month usage"
-msgstr ""
-
-msgid "UsageBilling|Purchase a monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Usage Billing"
-msgstr ""
-
-msgid "UsageBilling|Usage by user"
-msgstr ""
-
-msgid "UsageBilling|Usage trends"
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -70754,6 +70718,11 @@ msgid_plural "VirtualRegistry|%{hours} hours"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "VirtualRegistry|%{hours} hour cache"
+msgid_plural "VirtualRegistry|%{hours} hours cache"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "VirtualRegistry|-- artifacts"
 msgstr ""
 
@@ -70766,15 +70735,10 @@ msgstr ""
 msgid "VirtualRegistry|Are you sure you want to delete %{strongOpen}%{name}%{strongClose}?"
 msgstr ""
 
-msgid "VirtualRegistry|Artifact cache: %{hours} hour"
-msgid_plural "VirtualRegistry|Artifact cache: %{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|Artifact caching period"
+msgid "VirtualRegistry|Cache: %{size}"
 msgstr ""
 
-msgid "VirtualRegistry|Cache: %{size}"
+msgid "VirtualRegistry|Caching period"
 msgstr ""
 
 msgid "VirtualRegistry|Clear all caches"
@@ -70899,11 +70863,6 @@ msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
-
-msgid "VirtualRegistry|Metadata cache: %{hours} hour"
-msgid_plural "VirtualRegistry|Metadata cache: %{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "VirtualRegistry|Metadata caching period"
 msgstr ""
@@ -75664,6 +75623,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Your subscription with temporary extension expired!"
+msgstr ""
+
+msgid "Your top-level group %{namespace_name} has reached the %{free_limit} user limit"
 msgstr ""
 
 msgid "Your top-level group %{namespace_name} is over the %{free_limit} user limit and has been placed in a read-only state."

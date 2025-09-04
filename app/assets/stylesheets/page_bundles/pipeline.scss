@@ -80,7 +80,7 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include panel-container-width-down(md) {
     td:empty {
       display: none;
     }
@@ -141,7 +141,7 @@
   .pipeline-graph-container & {
     width: 100%;
 
-    @media (min-width: $breakpoint-sm) {
+    @include panel-container-width-up(sm) {
       width: 8rem;
     }
   }
@@ -253,7 +253,7 @@
     height: $gl-spacing-scale-5 * 2;
     background-color: $gray-200;
 
-    @media (min-width: $breakpoint-sm) {
+    @include panel-container-width-up(sm) {
       top: 1.25rem;
       left: 100%;
       width: $gl-spacing-scale-5 * 2;
@@ -265,7 +265,7 @@
   .stage-column.is-stage-view {
     min-width: 1px;
 
-    @media (min-width: $breakpoint-sm) {
+    @include panel-container-width-up(sm) {
       min-width: inherit;
       max-width: $gl-spacing-scale-48;
 
@@ -275,30 +275,16 @@
     }
   }
 
-  .linked-pipeline-container[aria-expanded=true] {
-    @media (max-width: $breakpoint-sm) {
-      width: 100%;
-
-      > div {
-        border-bottom-left-radius: 0;
-      }
-
-      > div > button {
-        border-bottom-right-radius: 0 !important;
-      }
-    }
-  }
-
   .linked-pipelines-column,
   .pipeline-show-container,
   .pipeline-links-container {
-    @media (max-width: $breakpoint-sm) {
+    @include panel-container-width-down(sm) {
       flex-basis: 100%;
     }
   }
 
   .pipeline-graph {
-    @media (max-width: $breakpoint-sm) {
+    @include panel-container-width-down(sm) {
       border-top-left-radius: 0;
       border-top-right-radius: 0;
     }
@@ -338,7 +324,7 @@
   grid-template-columns: 1fr 1fr max-content;
 }
 
-@media (max-width: $breakpoint-sm) {
+@include panel-container-width-down(sm) {
   .scan-reports-summary-grid :nth-child(3n+1) {
     grid-column: 1 / -1;
   }
