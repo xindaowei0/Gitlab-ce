@@ -1873,6 +1873,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryvulnerabilitiesreporttype"></a>`reportType` | [`[VulnerabilityReportType!]`](#vulnerabilityreporttype) | Filter vulnerabilities by report type. |
 | <a id="queryvulnerabilitiesscanner"></a>`scanner` | [`[String!]`](#string) | Filter vulnerabilities by VulnerabilityScanner.externalId. |
 | <a id="queryvulnerabilitiesscannerid"></a>`scannerId` | [`[VulnerabilitiesScannerID!]`](#vulnerabilitiesscannerid) | Filter vulnerabilities by scanner ID. |
+| <a id="queryvulnerabilitiessecuritypolicybypassreason"></a>`securityPolicyBypassReason` | [`[SecurityPolicyBypassReason!]`](#securitypolicybypassreason) | Filter by security policy bypass reason. |
 | <a id="queryvulnerabilitiesseverity"></a>`severity` | [`[VulnerabilitySeverity!]`](#vulnerabilityseverity) | Filter vulnerabilities by severity. |
 | <a id="queryvulnerabilitiessort"></a>`sort` | [`VulnerabilitySort`](#vulnerabilitysort) | List vulnerabilities by sort order. |
 | <a id="queryvulnerabilitiesstate"></a>`state` | [`[VulnerabilityState!]`](#vulnerabilitystate) | Filter vulnerabilities by state. |
@@ -31758,6 +31759,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="groupvulnerabilitiesreporttype"></a>`reportType` | [`[VulnerabilityReportType!]`](#vulnerabilityreporttype) | Filter vulnerabilities by report type. |
 | <a id="groupvulnerabilitiesscanner"></a>`scanner` | [`[String!]`](#string) | Filter vulnerabilities by VulnerabilityScanner.externalId. |
 | <a id="groupvulnerabilitiesscannerid"></a>`scannerId` | [`[VulnerabilitiesScannerID!]`](#vulnerabilitiesscannerid) | Filter vulnerabilities by scanner ID. |
+| <a id="groupvulnerabilitiessecuritypolicybypassreason"></a>`securityPolicyBypassReason` | [`[SecurityPolicyBypassReason!]`](#securitypolicybypassreason) | Filter by security policy bypass reason. |
 | <a id="groupvulnerabilitiesseverity"></a>`severity` | [`[VulnerabilitySeverity!]`](#vulnerabilityseverity) | Filter vulnerabilities by severity. |
 | <a id="groupvulnerabilitiessort"></a>`sort` | [`VulnerabilitySort`](#vulnerabilitysort) | List vulnerabilities by sort order. |
 | <a id="groupvulnerabilitiesstate"></a>`state` | [`[VulnerabilityState!]`](#vulnerabilitystate) | Filter vulnerabilities by state. |
@@ -40412,6 +40414,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="projectvulnerabilitiesreporttype"></a>`reportType` | [`[VulnerabilityReportType!]`](#vulnerabilityreporttype) | Filter vulnerabilities by report type. |
 | <a id="projectvulnerabilitiesscanner"></a>`scanner` | [`[String!]`](#string) | Filter vulnerabilities by VulnerabilityScanner.externalId. |
 | <a id="projectvulnerabilitiesscannerid"></a>`scannerId` | [`[VulnerabilitiesScannerID!]`](#vulnerabilitiesscannerid) | Filter vulnerabilities by scanner ID. |
+| <a id="projectvulnerabilitiessecuritypolicybypassreason"></a>`securityPolicyBypassReason` | [`[SecurityPolicyBypassReason!]`](#securitypolicybypassreason) | Filter by security policy bypass reason. |
 | <a id="projectvulnerabilitiesseverity"></a>`severity` | [`[VulnerabilitySeverity!]`](#vulnerabilityseverity) | Filter vulnerabilities by severity. |
 | <a id="projectvulnerabilitiessort"></a>`sort` | [`VulnerabilitySort`](#vulnerabilitysort) | List vulnerabilities by sort order. |
 | <a id="projectvulnerabilitiesstate"></a>`state` | [`[VulnerabilityState!]`](#vulnerabilitystate) | Filter vulnerabilities by state. |
@@ -49356,6 +49359,13 @@ Template type for predefined security categories.
 | <a id="securitycategorytemplatetypebusiness_impact"></a>`BUSINESS_IMPACT` | Business impact category. |
 | <a id="securitycategorytemplatetypebusiness_unit"></a>`BUSINESS_UNIT` | Business unit category. |
 | <a id="securitycategorytemplatetypeexposure"></a>`EXPOSURE` | Exposure category. |
+
+### `SecurityPolicyBypassReason`
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="securitypolicybypassreasondismissed_in_mr"></a>`DISMISSED_IN_MR` | Dismissed in Merge request bypass reason. |
+| <a id="securitypolicybypassreasonrisk_accepted_in_mr"></a>`RISK_ACCEPTED_IN_MR` | Risk accepted in Merge request bypass reason. |
 
 ### `SecurityPolicyRelationType`
 
