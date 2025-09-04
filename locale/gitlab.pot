@@ -12694,9 +12694,6 @@ msgstr ""
 msgid "Cannot import because issues are not available in this project."
 msgstr ""
 
-msgid "Cannot link more than %{limit} merge requests to a vulnerability"
-msgstr ""
-
 msgid "Cannot load the diagram into the diagrams.net editor"
 msgstr ""
 
@@ -37118,7 +37115,7 @@ msgstr ""
 msgid "Joined %{user_created_time}"
 msgstr ""
 
-msgid "Joined projects"
+msgid "Joined projects (%{projects_count})"
 msgstr ""
 
 msgid "Jul"

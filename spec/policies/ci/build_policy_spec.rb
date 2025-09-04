@@ -294,6 +294,44 @@ RSpec.describe Ci::BuildPolicy, feature_category: :continuous_integration do
       end
     end
 
+    describe 'rules for archived jobs' do
+      let_it_be(:project, reload: true) { create(:project, :repository) }
+
+      let(:build) { create(:ci_build, user: user, pipeline: pipeline, ref: 'feature') }
+
+      before do
+        project.add_developer(user)
+      end
+
+      context 'when job is not archived' do
+        it 'allows update and cleanup job abilities' do
+          described_class.all_job_update_abilities.each do |perm|
+            expect(policy).to be_allowed(perm)
+          end
+
+          described_class.all_job_cleanup_abilities.each do |perm|
+            expect(policy).to be_allowed(perm)
+          end
+        end
+      end
+
+      context 'when job is archived' do
+        before do
+          allow(build).to receive(:archived?).and_return(true)
+        end
+
+        it 'prevents user facing update job abilities while allowing cleanup job abilities' do
+          described_class.job_user_facing_update_abilities.each do |perm|
+            expect(policy).to be_disallowed(perm)
+          end
+
+          described_class.all_job_cleanup_abilities.each do |perm|
+            expect(policy).to be_allowed(perm)
+          end
+        end
+      end
+    end
+
     describe 'rules for protected ref' do
       let(:project) { create(:project, :repository) }
       let(:build) { create(:ci_build, ref: 'some-ref', pipeline: pipeline) }
