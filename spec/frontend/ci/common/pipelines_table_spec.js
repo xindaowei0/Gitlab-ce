@@ -19,6 +19,7 @@ import {
   BUTTON_TOOLTIP_CANCEL,
   TRACKING_CATEGORIES,
 } from '~/ci/constants';
+import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
@@ -32,6 +33,9 @@ describe('Pipelines Table', () => {
   const defaultProvide = {
     fullPath: '/my-project/',
     useFailedJobsWidget: false,
+    glFeatures: {
+      aiDuoAgentFixPipelineButton: true,
+    },
   };
 
   const provideWithFailedJobsWidget = {
@@ -75,6 +79,7 @@ describe('Pipelines Table', () => {
   const findPipelineMiniGraph = () => wrapper.findComponent(PipelineMiniGraph);
   const findTimeAgo = () => wrapper.findComponent(PipelinesTimeago);
   const findActions = () => wrapper.findComponent(PipelineOperations);
+  const findDuoWorkflowAction = () => wrapper.findComponent(DuoWorkflowAction);
 
   const findPipelineFailureWidget = () => wrapper.findComponent(PipelineFailedJobsWidget);
   const findTableRows = () => wrapper.findAllByTestId('pipeline-table-row');
@@ -183,6 +188,126 @@ describe('Pipelines Table', () => {
 
       it('should render cancel action tooltip', () => {
         expect(findCancelBtn().attributes('title')).toBe(BUTTON_TOOLTIP_CANCEL);
+      });
+
+      describe('duo workflow action', () => {
+        const failedPipelineWithMR = {
+          ...firstPipeline,
+          details: {
+            ...firstPipeline.details,
+            status: {
+              ...firstPipeline.details.status,
+              group: 'failed',
+            },
+          },
+          merge_request: {
+            path: '/project/-/merge_requests/123',
+          },
+        };
+
+        const failedPipelineWithoutMR = {
+          ...firstPipeline,
+          details: {
+            ...firstPipeline.details,
+            status: {
+              ...firstPipeline.details.status,
+              group: 'failed',
+            },
+          },
+        };
+
+        it('should render duo-workflow-action for failed pipelines with merge request', () => {
+          window.gon = { gitlab_url: 'https://gitlab.com' };
+
+          createComponent({
+            props: { pipelines: [failedPipelineWithMR] },
+            stubs: {
+              PipelineOperations: false,
+              DuoWorkflowAction: true,
+            },
+          });
+
+          expect(findDuoWorkflowAction().exists()).toBe(true);
+        });
+
+        it('should pass correct props to duo-workflow-action', () => {
+          window.gon = { gitlab_url: 'https://gitlab.com' };
+
+          createComponent({
+            props: { pipelines: [failedPipelineWithMR] },
+            stubs: {
+              PipelineOperations: false,
+              DuoWorkflowAction: true,
+            },
+          });
+
+          expect(findDuoWorkflowAction().props()).toMatchObject({
+            duoWorkflowInvokePath: expect.stringContaining('/ai/duo_workflows/workflows'),
+            projectId: failedPipelineWithMR.project.id,
+            projectPath: 'frontend-fixtures/pipelines-project',
+            goal: 'https://gitlab.com/project/-/merge_requests/123',
+            title: 'Fix with Duo',
+            workflowDefinition: 'fix_pipeline/experimental',
+            size: 'medium',
+          });
+        });
+
+        it('should not render duo-workflow-action for failed pipelines without merge request', () => {
+          createComponent({
+            props: { pipelines: [failedPipelineWithoutMR] },
+            stubs: {
+              PipelineOperations: false,
+              DuoWorkflowAction: true,
+            },
+          });
+
+          expect(findDuoWorkflowAction().exists()).toBe(false);
+        });
+
+        it('should not render duo-workflow-action for successful pipelines', () => {
+          const successPipeline = {
+            ...firstPipeline,
+            details: {
+              ...firstPipeline.details,
+              status: {
+                ...firstPipeline.details.status,
+                group: 'success',
+              },
+            },
+            merge_request: {
+              path: '/project/-/merge_requests/123',
+            },
+          };
+
+          createComponent({
+            props: { pipelines: [successPipeline] },
+            stubs: {
+              PipelineOperations: false,
+              DuoWorkflowAction: true,
+            },
+          });
+
+          expect(findDuoWorkflowAction().exists()).toBe(false);
+        });
+
+        describe('when aiDuoAgentFixPipelineButton feature flag is disabled', () => {
+          it('should not render duo-workflow-action', () => {
+            window.gon = { gitlab_url: 'https://gitlab.com' };
+
+            createComponent({
+              props: { pipelines: [failedPipelineWithMR] },
+              provide: {
+                glFeatures: { aiDuoAgentFixPipelineButton: false },
+              },
+              stubs: {
+                PipelineOperations: false,
+                DuoWorkflowAction: true,
+              },
+            });
+
+            expect(findDuoWorkflowAction().exists()).toBe(false);
+          });
+        });
       });
     });
 
