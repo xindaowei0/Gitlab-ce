@@ -1,11 +1,11 @@
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import waitForPromises from 'helpers/wait_for_promises';
 import CommitListHeader from '~/projects/commits/components/commit_list_header.vue';
 import CommitFilteredSearch from '~/projects/commits/components/commit_filtered_search.vue';
 import CommitListBreadcrumb from '~/projects/commits/components/commit_list_breadcrumb.vue';
 import OpenMrBadge from '~/badges/components/open_mr_badge/open_mr_badge.vue';
 import RefSelector from '~/ref/components/ref_selector.vue';
-import { visitUrl } from '~/lib/utils/url_utility';
 
 jest.mock('~/lib/utils/url_utility', () => ({
   ...jest.requireActual('~/lib/utils/url_utility'),
@@ -30,11 +30,23 @@ describe('CommitListHeader', () => {
     path: './README.md',
   };
 
+  const mockRouter = {
+    push: jest.fn(),
+  };
+
   const createComponent = (provide = {}) => {
     wrapper = shallowMountExtended(CommitListHeader, {
       provide: {
         ...defaultProvide,
         ...provide,
+      },
+      mocks: {
+        $router: mockRouter,
+        $route: {
+          params: {
+            path: 'gitlab-org/gitlab/README.md',
+          },
+        },
       },
     });
   };
@@ -132,9 +144,14 @@ describe('CommitListHeader', () => {
       expect(wrapper.emitted('filter')).toEqual([[filterTokens]]);
     });
 
-    it('calls visitUrl with correct props when ref changes', () => {
+    it('updates router with correct props when ref changes', async () => {
       findRefSelector().vm.$emit('input', 'dev');
-      expect(visitUrl).toHaveBeenCalledWith('http://test.host/gitlab-org/gitlab/-/tree/dev');
+      await waitForPromises();
+
+      expect(mockRouter.push).toHaveBeenCalledWith({
+        path: '/dev/gitlab-org/gitlab/README.md',
+        query: {},
+      });
     });
   });
 });
