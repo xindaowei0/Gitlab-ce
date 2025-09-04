@@ -279,9 +279,17 @@ class IssuableFinder
 
     case params[:scope]
     when 'created_by_me', 'authored'
+      return items.none unless current_user
+
       items.where(author_id: current_user.id)
     when 'assigned_to_me'
+      return items.none unless current_user
+
       items.assigned_to(current_user)
+    when 'reviews_for_me'
+      return items.none unless current_user
+
+      items.review_requested_to(current_user)
     else
       items
     end
