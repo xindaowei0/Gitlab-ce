@@ -10,7 +10,7 @@ require 'gitlab/utils/all'
 # Give CI some extra time
 timeout = ENV['CI'] || ENV['CI_SERVER'] ? 30 : 10
 
-# Support running Capybara on a specific port to allow saving commonly used pages
+# Support running Capybara on a specific port to allow saving commonly used page
 Capybara.server_port = ENV['CAPYBARA_PORT'] if ENV['CAPYBARA_PORT']
 
 CAPYBARA_WINDOW_SIZE = [1366, 768].freeze
