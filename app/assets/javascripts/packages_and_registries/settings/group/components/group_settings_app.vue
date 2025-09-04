@@ -4,6 +4,7 @@ import { __ } from '~/locale';
 import PackagesSettings from '~/packages_and_registries/settings/group/components/packages_settings.vue';
 import PackagesForwardingSettings from '~/packages_and_registries/settings/group/components/packages_forwarding_settings.vue';
 import DependencyProxySettings from '~/packages_and_registries/settings/group/components/dependency_proxy_settings.vue';
+import VirtualRegistriesSetting from '~/packages_and_registries/settings/group/components/virtual_registries_setting.vue';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import getGroupPackagesSettingsQuery from '~/packages_and_registries/settings/group/graphql/queries/get_group_packages_settings.query.graphql';
 
@@ -14,6 +15,7 @@ export default {
     PackagesSettings,
     PackagesForwardingSettings,
     DependencyProxySettings,
+    VirtualRegistriesSetting,
   },
   mixins: [glAbilitiesMixin()],
   inject: ['groupPath'],
@@ -42,6 +44,9 @@ export default {
     },
     dependencyProxyImageTtlPolicy() {
       return this.group?.dependencyProxyImageTtlPolicy || {};
+    },
+    virtualRegistriesSetting() {
+      return this.group?.virtualRegistriesSetting || {};
     },
     isLoading() {
       return this.$apollo.queries.group.loading;
@@ -72,6 +77,15 @@ export default {
     <gl-alert v-if="alertMessage" variant="warning" class="gl-mt-4" @dismiss="dismissAlert">
       {{ alertMessage }}
     </gl-alert>
+
+    <virtual-registries-setting
+      v-if="glAbilities.adminVirtualRegistriesSetting"
+      id="virtual-registries-setting"
+      :virtual-registries-setting="virtualRegistriesSetting"
+      :is-loading="isLoading"
+      @success="handleSuccess"
+      @error="handleError"
+    />
 
     <packages-settings
       id="packages-settings"

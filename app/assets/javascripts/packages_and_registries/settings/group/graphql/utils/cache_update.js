@@ -26,6 +26,11 @@ export const updateGroupPackageSettings =
           ...updatedData.updateDependencyProxyImageTtlGroupPolicy.dependencyProxyImageTtlPolicy,
         };
       }
+      if (updatedData.updateVirtualRegistriesSetting) {
+        draftState.group.virtualRegistriesSetting = {
+          ...updatedData.updateVirtualRegistriesSetting.virtualRegistriesSetting,
+        };
+      }
     });
 
     client.writeQuery({

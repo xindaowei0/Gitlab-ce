@@ -30,3 +30,14 @@ export const updateDependencyProxyImageTtlGroupPolicyOptimisticResponse = (chang
     },
   },
 });
+
+export const updateVirtualRegistriesSettingOptimisticResponse = (changes) => ({
+  __typename: 'Mutation',
+  updateVirtualRegistriesSetting: {
+    __typename: 'UpdateVirtualRegistriesSettingPayload',
+    errors: [],
+    virtualRegistriesSetting: {
+      ...changes,
+    },
+  },
+});

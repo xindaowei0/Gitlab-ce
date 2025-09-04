@@ -19,6 +19,7 @@ export default () => {
     provide: {
       groupPath: el.dataset.groupPath,
       groupDependencyProxyPath: el.dataset.groupDependencyProxyPath,
+      virtualRegistryPath: el.dataset.virtualRegistryPath,
     },
     render(createElement) {
       return createElement(SettingsApp);

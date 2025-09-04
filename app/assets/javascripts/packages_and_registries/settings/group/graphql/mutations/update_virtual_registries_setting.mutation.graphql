@@ -1,0 +1,8 @@
+mutation updateVirtualRegistriesSetting($input: UpdateVirtualRegistriesSettingInput!) {
+  updateVirtualRegistriesSetting(input: $input) {
+    virtualRegistriesSetting {
+      enabled
+    }
+    errors
+  }
+}

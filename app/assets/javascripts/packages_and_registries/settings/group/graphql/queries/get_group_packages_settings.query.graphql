@@ -14,5 +14,8 @@ query getGroupPackagesSettings($fullPath: ID!) {
     packageSettings {
       ...PackageSettingsFields
     }
+    virtualRegistriesSetting {
+      enabled
+    }
   }
 }

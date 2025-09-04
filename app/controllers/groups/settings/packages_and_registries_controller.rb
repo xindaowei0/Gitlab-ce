@@ -10,6 +10,8 @@ module Groups
       before_action do
         push_frontend_feature_flag(:maven_central_request_forwarding, group)
         push_frontend_ability(ability: :admin_dependency_proxy, resource: group, user: current_user)
+        push_frontend_ability(ability: :admin_virtual_registries_setting,
+          resource: ::VirtualRegistries::Packages::Policies::Group.new(group), user: current_user)
       end
 
       feature_category :package_registry
