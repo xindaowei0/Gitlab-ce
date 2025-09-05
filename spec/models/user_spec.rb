@@ -49,6 +49,8 @@ RSpec.describe User, feature_category: :user_profile do
 
   it_behaves_like 'having unique enum values'
 
+  it_behaves_like 'associations with defined deletion strategies'
+
   describe 'modules' do
     subject { described_class }
 
