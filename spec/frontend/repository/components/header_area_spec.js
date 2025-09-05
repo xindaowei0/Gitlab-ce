@@ -150,6 +150,7 @@ describe('HeaderArea', () => {
         },
       );
     });
+
     describe('shortcuts', () => {
       describe('toggle visibility', () => {
         beforeEach(() => {
@@ -161,11 +162,34 @@ describe('HeaderArea', () => {
             },
           });
         });
+
         it('toggles visibility on shortcut trigger', () => {
           shouldDisableShortcuts.mockReturnValue(false);
           createComponent();
           Mousetrap.trigger(toggleHotkeys[0]);
           expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).toHaveBeenCalled();
+        });
+
+        it('triggers a tracking event when the toggle button is clicked', () => {
+          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+          shouldDisableShortcuts.mockReturnValue(false);
+          fileTreeBrowserStore.setFileTreeVisibility(false);
+
+          createComponent();
+          Mousetrap.trigger(toggleHotkeys[0]);
+
+          expect(trackEventSpy).toHaveBeenCalledWith(
+            'expand_file_tree_browser_on_repository_page',
+            { label: 'shortcut' },
+            undefined,
+          );
+
+          Mousetrap.trigger(toggleHotkeys[0]);
+          expect(trackEventSpy).toHaveBeenCalledWith(
+            'collapse_file_tree_browser_on_repository_page',
+            { label: 'shortcut' },
+            undefined,
+          );
         });
 
         it('does not toggle visibility on shortcut trigger after component is destroyed', () => {
@@ -176,6 +200,7 @@ describe('HeaderArea', () => {
           expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).not.toHaveBeenCalled();
         });
       });
+
       describe('toggle visibility when shortcuts are disabled', () => {
         it('does not toggle visibility on shortcut trigger', () => {
           shouldDisableShortcuts.mockReturnValue(true);
@@ -272,7 +297,11 @@ describe('HeaderArea', () => {
 
         findFindFileButton().vm.$emit('click');
 
-        expect(trackEventSpy).toHaveBeenCalledWith('click_find_file_button_on_repository_pages');
+        expect(trackEventSpy).toHaveBeenCalledWith(
+          'click_find_file_button_on_repository_pages',
+          {},
+          undefined,
+        );
       });
     });
 

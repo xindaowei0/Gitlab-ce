@@ -6,6 +6,7 @@ import { RecycleScroller } from 'vendor/vue-virtual-scroller';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { s__, __ } from '~/locale';
+import { InternalEvents } from '~/tracking';
 import { joinPaths } from '~/lib/utils/url_utility';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { TREE_PAGE_SIZE } from '~/repository/constants';
@@ -32,6 +33,7 @@ export default {
     GlTooltip,
     Shortcut,
   },
+  mixins: [InternalEvents.mixin()],
   props: {
     currentRef: {
       type: String,
@@ -273,8 +275,19 @@ export default {
     triggerFocusFilterBar() {
       const filterBar = this.$refs.filterInput;
       if (filterBar && filterBar.$el) {
-        filterBar.focus();
+        this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
+          label: 'shortcut',
+        });
+        filterBar.$el.focus();
       }
+    },
+    onFilterBarClick() {
+      this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
+        label: 'click',
+      });
+    },
+    getFilterInputElement() {
+      return this.$refs.filterInput?.$el;
     },
   },
   filterPlaceholder: s__('Repository|Filter files (*.vue, *.rb...)'),
@@ -301,11 +314,12 @@ export default {
         type="search"
         class="!gl-pl-7"
         :placeholder="$options.filterPlaceholder"
+        @click="onFilterBarClick"
       />
       <gl-tooltip
         v-if="!shortcutsDisabled"
         custom-class="file-browser-filter-tooltip"
-        :target="() => $refs.filterInput.$el"
+        :target="getFilterInputElement"
         trigger="hover focus"
       >
         {{ __('Focus on the filter bar') }}

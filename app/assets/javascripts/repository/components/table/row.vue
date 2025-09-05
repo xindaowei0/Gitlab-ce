@@ -19,6 +19,7 @@ import { TREE_PAGE_SIZE, ROW_APPEAR_DELAY } from '~/repository/constants';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
+import { InternalEvents } from '~/tracking';
 import getRefMixin from '../../mixins/get_ref';
 import { getRefType } from '../../utils/ref_type';
 
@@ -39,7 +40,7 @@ export default {
     GlHoverLoad: GlHoverLoadDirective,
     SafeHtml,
   },
-  mixins: [getRefMixin],
+  mixins: [getRefMixin, InternalEvents.mixin()],
   inject: ['refType'],
   props: {
     commitInfo: {
@@ -208,7 +209,7 @@ export default {
 </script>
 
 <template>
-  <tr class="tree-item">
+  <tr class="tree-item" @click.capture="trackEvent('click_file_list_on_repository_page')">
     <th class="tree-item-file-name gl-relative gl-cursor-default gl-font-normal" scope="row">
       <component
         :is="linkComponent"

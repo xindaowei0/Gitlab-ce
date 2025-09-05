@@ -60,7 +60,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
+  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
   inject: [
     'canCollaborate',
     'canEditTree',
@@ -234,9 +234,21 @@ export default {
       'initFileTreeVisibility',
       'toggleFileTreeVisibility',
     ]),
+    onShortcutToggle() {
+      this.toggleFileTreeVisibility();
+
+      this.trackEvent(
+        this.fileTreeBrowserVisible
+          ? 'expand_file_tree_browser_on_repository_page'
+          : 'collapse_file_tree_browser_on_repository_page',
+        {
+          label: 'shortcut',
+        },
+      );
+    },
     bindShortcuts() {
       if (this.shortcutsEnabled) {
-        Mousetrap.bind(keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY), this.toggleFileTreeVisibility);
+        Mousetrap.bind(keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY), this.onShortcutToggle);
       }
     },
     unbindShortcuts() {
@@ -245,11 +257,11 @@ export default {
       }
     },
     onInput(selectedRef) {
-      InternalEvents.trackEvent(REF_SELECTOR_CLICK);
+      this.trackEvent(REF_SELECTOR_CLICK);
       visitUrl(generateRefDestinationPath(this.projectRootPath, this.originalBranch, selectedRef));
     },
     handleFindFile() {
-      InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
+      this.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
     },
     onLockedDirectory({ isLocked, lockAuthor }) {

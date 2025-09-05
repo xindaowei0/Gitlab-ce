@@ -8,6 +8,7 @@ import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_brow
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
+import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
 
@@ -19,6 +20,7 @@ describe('FileTreeBrowserToggle', () => {
   let fileTreeBrowserStore;
 
   const findToggleButton = () => wrapper.findComponent(GlButton);
+  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = () => {
     wrapper = shallowMount(FileTreeBrowserToggle, { pinia });
@@ -69,6 +71,27 @@ describe('FileTreeBrowserToggle', () => {
       await findToggleButton().vm.$emit('click');
 
       expect(mockToggle).toHaveBeenCalled();
+    });
+
+    it('triggers a tracking event when the button is clicked', async () => {
+      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+      fileTreeBrowserStore.setFileTreeVisibility(false);
+
+      createComponent();
+      await findToggleButton().vm.$emit('click');
+
+      expect(trackEventSpy).toHaveBeenCalledWith(
+        'expand_file_tree_browser_on_repository_page',
+        { label: 'click' },
+        undefined,
+      );
+
+      await findToggleButton().vm.$emit('click');
+      expect(trackEventSpy).toHaveBeenCalledWith(
+        'collapse_file_tree_browser_on_repository_page',
+        { label: 'click' },
+        undefined,
+      );
     });
   });
   describe('tooltip', () => {
