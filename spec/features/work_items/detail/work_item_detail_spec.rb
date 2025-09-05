@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   include ListboxHelpers
 
-  let_it_be_with_reload(:user) { create(:user) }
-  let_it_be_with_reload(:user2) { create(:user, name: 'John') }
+  let_it_be(:user) { create(:user) }
+  let_it_be(:user2) { create(:user, name: 'John') }
 
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :public, :repository, group: group) }
@@ -50,6 +50,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     before do
       stub_feature_flags(notifications_todos_buttons: false, work_item_planning_view: false)
       stub_const("AutocompleteSources::ExpiresIn::AUTOCOMPLETE_EXPIRES_IN", 0)
+      user.reload
       sign_in(user)
       visit work_items_path
     end
@@ -87,6 +88,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     end
 
     before do
+      user.reload
       sign_in(user)
       visit project_work_item_path(project, task.iid)
     end
@@ -107,6 +109,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
 
       before do
         stub_application_setting(akismet_enabled: true)
+        user.reload
         sign_in(admin)
         visit work_items_path
       end
@@ -121,6 +124,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     end
 
     before do
+      user.reload
       sign_in(user)
       visit work_items_path
     end
@@ -138,6 +142,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
       let_it_be(:note) { create(:note, noteable: key_result, project: key_result.project) }
 
       before do
+        user.reload
         sign_in(user)
         visit project_work_item_path(project, key_result.iid)
       end
@@ -147,6 +152,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
 
     context 'for work item not authored by guest user' do
       before do
+        user.reload
         sign_in(user)
         visit work_items_path
       end
@@ -198,6 +204,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
 
     context 'for user signed in' do
       before do
+        user.reload
         sign_in(user)
         visit work_items_path
 
