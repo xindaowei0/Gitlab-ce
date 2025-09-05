@@ -478,8 +478,6 @@ builds:
 - job_artifacts_repository_xray
 - job_definition
 - job_definition_instance
-- job_messages
-- error_job_messages
 - runner_manager
 - runner_manager_build
 - runner_session
@@ -492,7 +490,6 @@ builds:
 - tags
 - simple_tags
 - security_scans
-- security_report_artifacts
 - dast_site_profiles_build
 - dast_site_profile
 - dast_scanner_profiles_build
@@ -513,8 +510,6 @@ bridges:
 - sourced_pipeline
 - deployment
 - job_environment
-- job_messages
-- error_job_messages
 - resource_group
 - metadata
 - trigger
@@ -844,6 +839,7 @@ project:
 - helm_metadata_caches
 - packages_cleanup_policy
 - dependency_proxy_packages_setting
+- alerting_setting
 - project_setting
 - webide_pipelines
 - reviews
@@ -956,7 +952,6 @@ project:
 - project_requirement_compliance_statuses
 - analyzer_statuses
 - configured_ai_catalog_items
-- security_project_tracked_contexts
 award_emoji:
 - awardable
 - user
