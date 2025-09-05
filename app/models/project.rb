@@ -315,6 +315,7 @@ class Project < ApplicationRecord
   has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
   has_one :grafana_integration, inverse_of: :project
   has_one :project_setting, inverse_of: :project, autosave: true
+  has_one :alerting_setting, inverse_of: :project, class_name: 'Alerting::ProjectAlertingSetting'
   has_one :service_desk_setting, class_name: 'ServiceDeskSetting'
   has_one :service_desk_custom_email_verification, class_name: 'ServiceDesk::CustomEmailVerification'
   has_one :service_desk_custom_email_credential, class_name: 'ServiceDesk::CustomEmailCredential'
@@ -565,7 +566,6 @@ class Project < ApplicationRecord
     delegate :restrict_user_defined_variables, :restrict_user_defined_variables=
     delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
-    delegate :resource_group_default_process_mode, :resource_group_default_process_mode=
 
     with_options prefix: :ci do
       delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
@@ -1327,10 +1327,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def resource_parent
-    self
-  end
-
   def parent_loaded?
     association(:namespace).loaded?
   end
@@ -2053,12 +2049,7 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    label_scope = Label.templates
-    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
-      label_scope = label_scope.for_organization(organization)
-    end
-
-    label_scope.each do |label|
+    Label.templates.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -3489,6 +3480,11 @@ class Project < ApplicationRecord
     group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
   end
 
+  def work_item_status_feature_available?
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+      licensed_feature_available?(:work_item_status)
+  end
+
   def glql_load_on_click_feature_flag_enabled?
     group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self, type: :ops)
   end
@@ -3975,8 +3971,8 @@ class Project < ApplicationRecord
   end
 
   # Overriding of Namespaces::AdjournedDeletable method
-  override :ancestors_scheduled_for_deletion
-  def ancestors_scheduled_for_deletion
+  override :all_scheduled_for_deletion_in_hierarchy_chain
+  def all_scheduled_for_deletion_in_hierarchy_chain
     ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end

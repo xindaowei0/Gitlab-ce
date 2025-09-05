@@ -1,9 +1,12 @@
 <script>
 import { GlLink, GlSkeletonLoader } from '@gitlab/ui';
-import { GlSingleStat } from '@gitlab/ui/src/charts';
-import { formatBigInt } from '~/analytics/shared/utils';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { s__ } from '~/locale';
-import { formatPipelineCountPercentage, formatPipelineDuration } from '../format_utils';
+import {
+  formatPipelineCount,
+  formatPipelineCountPercentage,
+  formatPipelineDuration,
+} from '../format_utils';
 
 export default {
   name: 'PipelinesStats',
@@ -44,7 +47,7 @@ export default {
         {
           label: s__('PipelineCharts|Total pipeline runs'),
           identifier: 'total-pipeline-runs',
-          value: formatBigInt(count),
+          value: formatPipelineCount(count),
         },
         {
           label: s__('PipelineCharts|Median duration'),

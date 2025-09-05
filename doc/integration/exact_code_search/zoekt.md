@@ -119,52 +119,6 @@ To check indexing status:
 
    {{< /tabs >}}
 
-## Run a health check
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203671) in GitLab 18.4.
-
-{{< /history >}}
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-Run a health check to understand the status of your Zoekt infrastructure, including:
-
-- Online and offline nodes
-- Indexing and search settings
-- Search API endpoints
-- JSON web token generation
-
-To run a health check, execute the following task:
-
-```shell
-gitlab-rake gitlab:zoekt:health
-```
-
-This task provides:
-
-- The overall status: `HEALTHY`, `DEGRADED`, or `UNHEALTHY`
-- Recommendations for resolving detected issues
-- Exit codes for automation and monitoring integrations: `0=healthy`, `1=degraded`, or `2=unhealthy`
-
-### Run checks automatically
-
-To run health checks automatically every 10 seconds, execute the following task:
-
-```shell
-gitlab-rake "gitlab:zoekt:health[10]"
-```
-
-The output includes colored status indicators and shows:
-
-- Online and offline node counts, storage usage warnings, and connectivity issues
-- Core settings validation and namespace and repository indexing statuses
-- The overall status including a combined health assessment: `HEALTHY`, `DEGRADED`, or `UNHEALTHY`
-- Recommendations for resolving issues
-
 ## Pause indexing
 
 Prerequisites:
@@ -604,7 +558,12 @@ In a [Rails console session](../../administration/operations/rails_console.md#st
   Search::Zoekt::Index.all.pluck(:state, :namespace_id)
   ```
 
-To index a namespace manually, see [set up indexing](https://docs.gitlab.com/charts/charts/gitlab/gitlab-zoekt/#configure-zoekt-in-gitlab).
+To index a namespace manually, run this command:
+
+```ruby
+namespace = Namespace.find_by_full_path('<top-level-group-to-index>')
+Search::Zoekt::EnabledNamespace.find_or_create_by(namespace: namespace)
+```
 
 ### Error: `SilentModeBlockedError`
 

@@ -177,7 +177,10 @@
 
         .btn {
           justify-content: flex-start;
-          box-shadow: none;
+
+          &:not(.btn-dashed) {
+            box-shadow: none;
+          }
         }
       }
 
