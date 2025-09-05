@@ -16,6 +16,7 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { I18N_ERROR_TRACKING_SETTINGS } from '../constants';
+import ErrorTrackingDeprecationBanner from '../../error_tracking/components/error_tracking_deprecation_banner.vue';
 import ErrorTrackingForm from './error_tracking_form.vue';
 import ProjectDropdown from './project_dropdown.vue';
 
@@ -34,6 +35,7 @@ export default {
     GlSprintf,
     ProjectDropdown,
     ClipboardButton,
+    ErrorTrackingDeprecationBanner,
   },
   mixins: [glFeatureFlagsMixin()],
   props: {
@@ -155,6 +157,7 @@ export default {
         </template>
       </gl-sprintf>
     </gl-alert>
+    <error-tracking-deprecation-banner />
 
     <gl-form-group
       :label="s__('ErrorTracking|Enable error tracking')"

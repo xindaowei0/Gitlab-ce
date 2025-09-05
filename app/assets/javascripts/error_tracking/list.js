@@ -1,7 +1,11 @@
 import Vue from 'vue';
+import VueApollo from 'vue-apollo';
+import createDefaultClient from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import ErrorTrackingList from './components/error_tracking_list.vue';
 import store from './store';
+
+Vue.use(VueApollo);
 
 export default () => {
   const selector = '#js-error_tracking';
@@ -15,6 +19,10 @@ export default () => {
     showIntegratedTrackingDisabledAlert,
     integratedErrorTrackingEnabled,
   } = domEl.dataset;
+  const defaultClient = createDefaultClient();
+  const apolloProvider = new VueApollo({
+    defaultClient,
+  });
 
   errorTrackingEnabled = parseBoolean(errorTrackingEnabled);
   userCanEnableErrorTracking = parseBoolean(userCanEnableErrorTracking);
@@ -24,6 +32,7 @@ export default () => {
   // eslint-disable-next-line no-new
   new Vue({
     el: selector,
+    apolloProvider,
     components: {
       ErrorTrackingList,
     },

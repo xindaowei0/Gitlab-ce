@@ -24,6 +24,7 @@ import { severityLevel, severityLevelVariant, errorStatus } from '../constants';
 import Stacktrace from './stacktrace.vue';
 import ErrorDetailsInfo from './error_details_info.vue';
 import TimelineChart from './timeline_chart.vue';
+import ErrorTrackingDeprecationBanner from './error_tracking_deprecation_banner.vue';
 
 const SENTRY_TIMEOUT = 10000;
 
@@ -41,6 +42,7 @@ export default {
     TimeAgoTooltip,
     ErrorDetailsInfo,
     TimelineChart,
+    ErrorTrackingDeprecationBanner,
   },
   props: {
     issueUpdatePath: {
@@ -275,6 +277,7 @@ export default {
 
 <template>
   <div>
+    <error-tracking-deprecation-banner />
     <div v-if="errorLoading" class="gl-py-5">
       <gl-loading-icon size="lg" />
     </div>

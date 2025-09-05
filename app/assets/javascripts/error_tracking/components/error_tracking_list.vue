@@ -33,6 +33,7 @@ import {
 import { I18N_ERROR_TRACKING_LIST } from '../constants';
 import ErrorTrackingActions from './error_tracking_actions.vue';
 import TimelineChart from './timeline_chart.vue';
+import ErrorTrackingDeprecationBanner from './error_tracking_deprecation_banner.vue';
 
 const isValidErrorId = (errorId) => {
   return /^[0-9]+$/.test(errorId);
@@ -110,6 +111,7 @@ export default {
     TimeAgo,
     ErrorTrackingActions,
     TimelineChart,
+    ErrorTrackingDeprecationBanner,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -277,6 +279,7 @@ export default {
 
 <template>
   <div class="gl-mt-5">
+    <error-tracking-deprecation-banner />
     <div v-if="errorTrackingEnabled">
       <!-- Enable ET -->
       <gl-alert

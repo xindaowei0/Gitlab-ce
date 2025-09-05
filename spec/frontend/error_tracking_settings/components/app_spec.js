@@ -9,6 +9,7 @@ import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import ErrorTrackingSettings from '~/error_tracking_settings/components/app.vue';
 import ErrorTrackingForm from '~/error_tracking_settings/components/error_tracking_form.vue';
 import ProjectDropdown from '~/error_tracking_settings/components/project_dropdown.vue';
+import ErrorTrackingDeprecationBanner from '~/error_tracking/components/error_tracking_deprecation_banner.vue';
 import createStore from '~/error_tracking_settings/store';
 
 Vue.use(Vuex);
@@ -59,6 +60,7 @@ describe('error tracking settings app', () => {
   const findSentrySettings = () => wrapper.findByTestId('sentry-setting-form');
   const findDsnSettings = () => wrapper.findByTestId('gitlab-dsn-setting-form');
   const findEnabledCheckbox = () => wrapper.findByTestId('error-tracking-enabled');
+  const findDeprecationBanner = () => wrapper.findComponent(ErrorTrackingDeprecationBanner);
 
   const enableGitLabErrorTracking = async () => {
     findBackendSettingsRadioGroup().vm.$emit('change', true);
@@ -72,6 +74,11 @@ describe('error tracking settings app', () => {
   });
 
   describe('section', () => {
+    it('displays the error tracking deprecation banner', () => {
+      mountComponent();
+      expect(findDeprecationBanner().exists()).toBe(true);
+    });
+
     it('renders the form and dropdown', () => {
       expect(wrapper.findComponent(ErrorTrackingForm).exists()).toBe(true);
       expect(wrapper.findComponent(ProjectDropdown).exists()).toBe(true);

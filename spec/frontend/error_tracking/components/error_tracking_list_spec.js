@@ -18,6 +18,7 @@ import ErrorTrackingActions from '~/error_tracking/components/error_tracking_act
 import ErrorTrackingList from '~/error_tracking/components/error_tracking_list.vue';
 import TimelineChart from '~/error_tracking/components/timeline_chart.vue';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
+import ErrorTrackingDeprecationBanner from '~/error_tracking/components/error_tracking_deprecation_banner.vue';
 import errorsList from './list_mock.json';
 
 Vue.use(Vuex);
@@ -37,6 +38,7 @@ describe('ErrorTrackingList', () => {
   const findPagination = () => wrapper.findComponent(GlPagination);
   const findErrorActions = () => wrapper.findComponent(ErrorTrackingActions);
   const findIntegratedDisabledAlert = () => wrapper.findByTestId('integrated-disabled-alert');
+  const findDeprecationBanner = () => wrapper.findComponent(ErrorTrackingDeprecationBanner);
 
   function mountComponent({
     errorTrackingEnabled = true,
@@ -118,6 +120,11 @@ describe('ErrorTrackingList', () => {
       expect(findLoadingIcon().exists()).toBe(true);
       expect(findErrorListTable().exists()).toBe(false);
     });
+  });
+
+  it('displays the error tracking deprecation banner', () => {
+    mountComponent();
+    expect(findDeprecationBanner().exists()).toBe(true);
   });
 
   describe('results', () => {

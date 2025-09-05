@@ -113,7 +113,8 @@ module Users
       merge_request_dashboard_display_preferences_popover: 109,
       vulnerability_archival: 110, # EE-only
       duo_amazon_q_alert: 111, # EE-only
-      personal_homepage_preferences_banner: 112
+      personal_homepage_preferences_banner: 112,
+      error_tracking_deprecation_banner: 113
     }
 
     validates :feature_name,

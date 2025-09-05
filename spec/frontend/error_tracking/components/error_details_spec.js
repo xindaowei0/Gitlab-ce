@@ -24,6 +24,7 @@ import Stacktrace from '~/error_tracking/components/stacktrace.vue';
 import ErrorDetailsInfo from '~/error_tracking/components/error_details_info.vue';
 import { createAlert, VARIANT_WARNING } from '~/alert';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
+import ErrorTrackingDeprecationBanner from '~/error_tracking/components/error_tracking_deprecation_banner.vue';
 import TimelineChart from '~/error_tracking/components/timeline_chart.vue';
 
 jest.mock('~/alert');
@@ -96,6 +97,7 @@ describe('ErrorDetails', () => {
   const findUpdateResolveStatusButton = () =>
     wrapper.find('[data-testid="update-resolve-status-btn"]');
   const findAlert = () => wrapper.findComponent(GlAlert);
+  const findDeprecationBanner = () => wrapper.findComponent(ErrorTrackingDeprecationBanner);
 
   const createComponent = async ({
     integratedErrorTrackingEnabled = false,
@@ -158,6 +160,11 @@ describe('ErrorDetails', () => {
         },
       },
     });
+  });
+
+  it('displays the error tracking deprecation banner', () => {
+    createComponent();
+    expect(findDeprecationBanner().exists()).toBe(true);
   });
 
   describe('loading', () => {
