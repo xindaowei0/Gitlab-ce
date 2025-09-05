@@ -44,12 +44,28 @@ Capybara.register_driver :chrome do |app|
 
   options.add_argument("disable-search-engine-choice-screen")
 
+  options.add_argument(
+    "--disable-features=Translate,OptimizationHints,MediaRouter," \
+      "CalculateNativeWinOcclusion,InterestFeedContentSuggestions"
+  )
+  options.add_argument("--disable-component-extensions-with-background-pages")
+  options.add_argument("--disable-background-timer-throttling")
+  options.add_argument("--disable-renderer-backgrounding")
+  options.add_argument("--disable-features=PaintHolding")
+  options.add_argument("--disable-blink-features=AutomationControlled")
+  options.add_argument("--disable-hang-monitor")
+  options.add_argument("--disable-ipc-flooding-protection")
+  options.add_argument("--max_old_space_size=4096")
+  options.add_argument("--js-flags=--expose-gc")
+  options.add_argument("--aggressive-cache-discard")
+  options.add_argument("--disable-background-networking")
+
   # Ensure the Chrome locale is `en` so all dates are deterministic regardless of local settings
   options.add_preference('intl.accept_languages', 'en')
 
   unless ENV['WEBDRIVER_HEADLESS'] =~ /^(false|no|0)$/i || ENV['CHROME_HEADLESS'] =~ /^(false|no|0)$/i
     # Run headless by default unless WEBDRIVER_HEADLESS specified
-    options.add_argument("headless")
+    options.add_argument("--headless=new")
 
     # Chrome may not run `requestAnimationFrame` callbacks when running multiple test cases in headless
     # mode due to background tab optimizations. We can disable some troublesome optimizations below.
@@ -62,9 +78,6 @@ Capybara.register_driver :chrome do |app|
 
   # Disable /dev/shm use in CI. See https://gitlab.com/gitlab-org/gitlab/issues/4252
   options.add_argument("disable-dev-shm-usage") if ENV['CI'] || ENV['CI_SERVER']
-
-  # Explicitly set user-data-dir to prevent crashes. See https://gitlab.com/gitlab-org/gitlab-foss/issues/58882#note_179811508
-  options.add_argument("user-data-dir=/tmp/chrome") if ENV['CI'] || ENV['CI_SERVER']
 
   # Set chrome default download path
   if ENV['DEFAULT_CHROME_DOWNLOAD_PATH']
