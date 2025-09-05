@@ -85,7 +85,7 @@ services that you want to use during runtime:
 default:
   image: ruby:2.6
   services:
-    - postgres:16.10
+    - postgres:11.7
   before_script:
     - bundle install
 
@@ -124,7 +124,7 @@ For example, the following two definitions are equal:
   image: "registry.example.com/my/image:latest"
 
   services:
-    - postgresql:16.10
+    - postgresql:14.3
     - redis:latest
   ```
 
@@ -136,7 +136,7 @@ For example, the following two definitions are equal:
     name: "registry.example.com/my/image:latest"
 
   services:
-    - name: postgresql:16.10
+    - name: postgresql:14.3
     - name: redis:latest
   ```
 

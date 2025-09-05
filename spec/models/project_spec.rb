@@ -113,6 +113,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:auto_devops).class_name('ProjectAutoDevops') }
     it { is_expected.to have_one(:error_tracking_setting).class_name('ErrorTracking::ProjectErrorTrackingSetting') }
     it { is_expected.to have_one(:project_setting) }
+    it { is_expected.to have_one(:alerting_setting).class_name('Alerting::ProjectAlertingSetting') }
     it { is_expected.to have_one(:mock_ci_integration) }
     it { is_expected.to have_one(:mock_monitoring_integration) }
     it { is_expected.to have_one(:service_desk_custom_email_verification).class_name('ServiceDesk::CustomEmailVerification') }
@@ -875,26 +876,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it_behaves_like 'includes projects in archived hierarchy'
       it_behaves_like 'includes projects in hierarchy marked for deletion'
-    end
-
-    describe '.last_repository_check_failed' do
-      let_it_be(:project_repository_check_failed) { create(:project, :public, :last_repository_check_failed) }
-      let_it_be(:project_repository_check_success) { create(:project, :public, last_repository_check_failed: false) }
-      let_it_be(:project_repository_check_nil) { create(:project, :public, last_repository_check_failed: nil) }
-
-      subject { described_class.last_repository_check_failed }
-
-      it { is_expected.to contain_exactly(project_repository_check_failed) }
-    end
-
-    describe '.last_repository_check_not_failed' do
-      let_it_be(:project_repository_check_failed) { create(:project, :public, :last_repository_check_failed) }
-      let_it_be(:project_repository_check_success) { create(:project, :public, last_repository_check_failed: false) }
-      let_it_be(:project_repository_check_nil) { create(:project, :public, last_repository_check_failed: nil) }
-
-      subject { described_class.last_repository_check_not_failed }
-
-      it { is_expected.to contain_exactly(project_repository_check_success, project_repository_check_nil) }
     end
   end
 
@@ -1758,8 +1739,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'job_token_scope_enabled' => 'ci_outbound_',
           'id_token_sub_claim_components' => 'ci_',
           'delete_pipelines_in_seconds' => 'ci_',
-          'display_pipeline_variables' => 'ci_',
-          'resource_group_default_process_mode' => ''
+          'display_pipeline_variables' => 'ci_'
         }
       end
 
@@ -1925,25 +1905,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     describe '#group_runners_enabled?' do
       it_behaves_like 'a ci_cd_settings predicate method' do
         let(:delegated_method) { :group_runners_enabled? }
-      end
-    end
-
-    describe '#resource_group_default_process_mode' do
-      let_it_be(:project) { create(:project) }
-
-      it 'delegates to ci_cd_settings' do
-        expect(project.resource_group_default_process_mode).to eq('unordered')
-      end
-
-      it 'can be set through delegation' do
-        project.resource_group_default_process_mode = 'oldest_first'
-        expect(project.resource_group_default_process_mode).to eq('oldest_first')
-        expect(project.ci_cd_settings.resource_group_default_process_mode).to eq('oldest_first')
-      end
-
-      it 'returns nil when ci_cd_settings is nil' do
-        allow(project).to receive(:ci_cd_settings).and_return(nil)
-        expect(project.resource_group_default_process_mode).to be_nil
       end
     end
   end
@@ -8932,14 +8893,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#resource_parent' do
-    let_it_be(:project) { create(:project) }
-
-    it 'returns self' do
-      expect(project.resource_parent).to eq(project)
-    end
-  end
-
   describe '#parent_loaded?' do
     let_it_be(:project) { create(:project) }
 
@@ -9677,6 +9630,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks parent group feature flag' do
       let(:feature_flag_method) { :work_items_project_issues_list_feature_flag_enabled? }
       let(:feature_flag) { :work_items_project_issues_list }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_list_parent_filter_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_list_parent_filter_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_list_parent_filter }
       let(:subject_project) { group_project }
     end
   end

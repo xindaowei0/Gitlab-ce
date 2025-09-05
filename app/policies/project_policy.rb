@@ -5,10 +5,10 @@ class ProjectPolicy < BasePolicy
 
   UPDATE_JOB_PERMISSIONS = [
     :update_build, # TODO: remove usages of this permission
-    :play_job,
-    :retry_job,
-    :unschedule_job,
-    :keep_job_artifacts
+    :play_job
+    # :retry_job,
+    # :unschedule_job,
+    # :manage_job_artifacts
   ].freeze
 
   CLEANUP_JOB_PERMISSIONS = [
@@ -165,9 +165,6 @@ class ProjectPolicy < BasePolicy
   condition(:project_allowed_for_job_token) do
     public_project? || internal_access? || project_allowed_for_job_token_by_scope?
   end
-
-  desc "If the user is via CI job token and project visibility allows access"
-  condition(:job_token_repository) { job_token_access_allowed_to?(:repository) }
 
   desc "If the user is via CI job token and project container registry visibility allows access"
   condition(:job_token_container_registry) { job_token_access_allowed_to?(:container_registry) }
@@ -330,11 +327,6 @@ class ProjectPolicy < BasePolicy
     Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
   end
 
-  condition(:ancestor_scheduled_for_deletion, scope: :subject) do
-    !@subject.self_deletion_scheduled? && @subject.scheduled_for_deletion_in_hierarchy_chain?
-  end
-  condition(:parent_deletion_in_progress, scope: :subject) { @subject.parent.self_deletion_in_progress? }
-
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
   rule { guest | admin | organization_owner }.enable :read_project_for_iids
@@ -454,8 +446,6 @@ class ProjectPolicy < BasePolicy
   rule { guest & can?(:read_container_image) }.enable :build_read_container_image
 
   rule { guest & ~public_project }.enable :read_grafana
-
-  rule { ancestor_scheduled_for_deletion & ~parent_deletion_in_progress }.prevent :remove_project
 
   rule { can?(:reporter_access) }.policy do
     enable :admin_issue_board
@@ -640,6 +630,7 @@ class ProjectPolicy < BasePolicy
     enable :update_deployment
     enable :read_cluster # Deprecated as certificate-based cluster integration (`Clusters::Cluster`).
     enable :read_cluster_agent
+    enable :use_k8s_proxies
     enable :create_release
     enable :update_release
     enable :destroy_release
@@ -658,7 +649,7 @@ class ProjectPolicy < BasePolicy
     enable :read_secure_files
     enable :update_sentry_issue
 
-    enable(*UPDATE_JOB_PERMISSIONS)
+    UPDATE_JOB_PERMISSIONS.each { |perm| enable(perm) }
   end
 
   rule { can?(:developer_access) & user_confirmed? }.policy do
@@ -864,8 +855,8 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { builds_disabled | repository_disabled }.policy do
-    prevent(*UPDATE_JOB_PERMISSIONS)
-    prevent(*CLEANUP_JOB_PERMISSIONS)
+    UPDATE_JOB_PERMISSIONS.each { |perm| prevent(perm) }
+    CLEANUP_JOB_PERMISSIONS.each { |perm| prevent(perm) }
 
     prevent :read_build
     prevent :create_build
@@ -982,10 +973,6 @@ class ProjectPolicy < BasePolicy
 
   rule { public_or_internal & job_token_package_registry }.policy do
     enable :read_package
-    enable :read_project
-  end
-
-  rule { public_or_internal & job_token_repository }.policy do
     enable :read_project
   end
 

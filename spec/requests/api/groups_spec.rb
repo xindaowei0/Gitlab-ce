@@ -2507,7 +2507,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
       it 'returns 403' do
         post api("/groups/#{group.id}/archive", user1)
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
+        expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
   end
@@ -2564,6 +2564,17 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     context 'when authenticated as non-owner' do
       it 'returns 403' do
         post api("/groups/#{group.id}/unarchive", user2)
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(archive_group: false)
+      end
+
+      it 'returns 403' do
+        post api("/groups/#{group.id}/unarchive", user1)
         expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
@@ -2889,13 +2900,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           file_key: :avatar,
           params: params
         )
-      end
-    end
-
-    it_behaves_like 'restricted visibility level for API', 'group' do
-      let(:endpoint) { '/groups' }
-      let(:params_with_public_visibility) do
-        { name: 'test-group', path: 'test-group', visibility: 'public' }
       end
     end
 
@@ -3586,18 +3590,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           make_request(user_without_access_to_new_parent_group)
 
           expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
-
-      context 'when the group is archived' do
-        before do
-          group.update!(archived: true)
-        end
-
-        it 'fails with forbidden' do
-          make_request(user)
-
-          expect(response).to have_gitlab_http_status(:forbidden)
         end
       end
 

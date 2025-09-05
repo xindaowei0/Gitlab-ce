@@ -11,7 +11,7 @@ title: CLI agents
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): No
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
 
@@ -65,6 +65,8 @@ provider, you must:
 - [Turn on GitLab Duo](../gitlab_duo/turn_on_off.md).
 - Have GitLab Duo Enterprise with an [assigned seat](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - Have a project that belongs to a [group namespace](../namespace/_index.md) with an Ultimate subscription.
+- If you are using [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md),
+  your self-hosted models must be [either an Anthropic or OpenAI model](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md).
 
 ### Set up CI/CD
 
@@ -216,7 +218,7 @@ commands:
         echo "Committing changes to branch: $CI_WORKLOAD_REF"
         git commit --message "Claude Code changes"
         echo "Pushing changes up to $CI_WORKLOAD_REF"
-        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/<path_to_repo>/<repo_name> $CI_WORKLOAD_REF
+        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/gl-demo-ultimate-dev-ai-epic-17570/test-java-project.git $CI_WORKLOAD_REF
         echo "Changes successfully pushed"
       fi
     else
@@ -274,7 +276,7 @@ commands:
         echo "Committing changes to branch: $CI_WORKLOAD_REF"
         git commit --message "Codex changes"
         echo "Pushing changes up to $CI_WORKLOAD_REF"
-        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/<path_to_repo>/<repo_name> $CI_WORKLOAD_REF
+        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/gl-demo-ultimate-dev-ai-epic-17570/test-java-project.git $CI_WORKLOAD_REF
         echo "Changes successfully pushed"
       fi
     else
@@ -337,7 +339,7 @@ commands:
         echo "Committing changes to branch: $CI_WORKLOAD_REF"
         git commit --message "Codex changes"
         echo "Pushing changes up to $CI_WORKLOAD_REF"
-        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/<path_to_repo>/<repo_name> $CI_WORKLOAD_REF
+        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/gl-demo-ultimate-dev-ai-epic-17570/test-java-project.git $CI_WORKLOAD_REF
         echo "Changes successfully pushed"
       fi
     else
@@ -502,7 +504,7 @@ commands:
         echo "Committing changes to branch: $CI_WORKLOAD_REF"
         git commit --message "Gemini Code changes"
         echo "Pushing changes up to $CI_WORKLOAD_REF"
-        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/<path_to_repo>/<repo_name> $CI_WORKLOAD_REF
+        git push https://gitlab-ci-token:$GITLAB_TOKEN@$GITLAB_HOST/gl-demo-ultimate-dev-ai-epic-17570/test-java-project.git $CI_WORKLOAD_REF
         echo "Changes successfully pushed"
       fi
     else
@@ -535,7 +537,7 @@ action that the user takes to trigger the CLI agent.
    - **Service account user**: From the **Service account user** dropdown list,
      select the service account user.
    - **Config Path**: Enter the location of the flow configuration file.
-     For example `.gitlab/duo/flows/claude.yaml`.
+     For example `.gitlab/duo/flows/claude.yml`.
 1. Select **Create flow trigger**.
 
 You have created the flow trigger. Check that it appears in **Automate** > **Flow triggers**.

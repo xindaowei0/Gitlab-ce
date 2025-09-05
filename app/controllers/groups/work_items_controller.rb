@@ -17,6 +17,8 @@ module Groups
       push_force_frontend_feature_flag(:glql_load_on_click, !!group&.glql_load_on_click_feature_flag_enabled?)
       push_frontend_feature_flag(:issues_list_drawer, group)
       push_frontend_feature_flag(:work_item_planning_view, group)
+      push_force_frontend_feature_flag(:work_items_list_parent_filter,
+        group&.work_items_list_parent_filter_feature_flag_enabled?)
       push_frontend_feature_flag(:work_items_group_issues_list, group&.root_ancestor)
     end
 
@@ -25,10 +27,9 @@ module Groups
       c.action_name.to_sym == :rss
     end
 
-    prepend_before_action(only: [:calendar]) { authenticate_sessionless_user!(:ics) }
     prepend_before_action(only: [:rss]) { authenticate_sessionless_user!(:rss) }
 
-    urgency :low, [:rss, :calendar]
+    urgency :low, [:rss]
 
     def index
       not_found unless ::Feature.enabled?(:work_item_planning_view, group)
@@ -47,16 +48,6 @@ module Groups
           @work_items = work_items_for_rss.non_archived
 
           render layout: 'xml'
-        end
-      end
-    end
-
-    def calendar
-      @work_items = work_items_for_calendar
-
-      respond_to do |format|
-        format.ics do
-          response.headers['Content-Type'] = 'text/plain' if request.referer&.start_with?(::Settings.gitlab.base_url)
         end
       end
     end

@@ -4,6 +4,13 @@ module SidebarsHelper
   include MergeRequestsHelper
   include Nav::NewDropdownHelper
 
+  def scope_avatar_classes(object)
+    %w[avatar-container rect-avatar s32].tap do |klasses|
+      klass = sidebar_attributes_for_object(object).fetch(:scope_avatar_class, nil)
+      klasses << klass if klass
+    end
+  end
+
   def organization_sidebar_context(organization, user, **args)
     Sidebars::Context.new(container: organization, current_user: user, **args)
   end
@@ -52,7 +59,7 @@ module SidebarsHelper
   def super_sidebar_logged_out_context(panel:, panel_type:)
     sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
 
-    return sidebar_context unless Users::ProjectStudio.new(current_user).enabled?
+    return sidebar_context unless ::Feature.enabled?(:global_topbar, current_user)
 
     sidebar_context.merge({
       sign_in_visible: header_link?(:sign_in).to_s,
@@ -131,9 +138,7 @@ module SidebarsHelper
 
     {
       whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
-      whats_new_version_digest: whats_new_version_digest,
-      whats_new_read_articles: whats_new_read_articles,
-      whats_new_mark_as_read_path: whats_new_mark_as_read_path
+      whats_new_version_digest: whats_new_version_digest
     }
   end
 
@@ -326,6 +331,51 @@ module SidebarsHelper
         ]
       }
     ]
+  end
+
+  def sidebar_attributes_for_object(object)
+    case object
+    when Project
+      sidebar_project_attributes
+    when Group
+      sidebar_group_attributes
+    when User
+      sidebar_user_attributes
+    else
+      {}
+    end
+  end
+
+  def sidebar_project_attributes
+    {
+      tracking_attrs: sidebar_project_tracking_attrs,
+      scope_avatar_class: 'project_avatar'
+    }
+  end
+
+  def sidebar_group_attributes
+    {
+      tracking_attrs: sidebar_group_tracking_attrs,
+      scope_avatar_class: 'group_avatar'
+    }
+  end
+
+  def sidebar_user_attributes
+    {
+      tracking_attrs: sidebar_user_profile_tracking_attrs
+    }
+  end
+
+  def sidebar_project_tracking_attrs
+    tracking_attrs('projects_side_navigation', 'render', 'projects_side_navigation')
+  end
+
+  def sidebar_group_tracking_attrs
+    tracking_attrs('groups_side_navigation', 'render', 'groups_side_navigation')
+  end
+
+  def sidebar_user_profile_tracking_attrs
+    tracking_attrs('user_side_navigation', 'render', 'user_side_navigation')
   end
 
   def project_sidebar_context_data(project, user, current_ref, ref_type: nil)

@@ -172,7 +172,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     shared_examples_for 'projects response without N + 1 queries' do |threshold|
-      let_it_be(:additional_project) { create(:project, :public) }
+      let(:additional_project) { create(:project, :public) }
 
       it 'avoids N + 1 queries', :use_sql_query_cache do
         control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -1353,13 +1353,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    it_behaves_like 'restricted visibility level for API', 'project' do
-      let(:endpoint) { path }
-      let(:params_with_public_visibility) do
-        { name: 'test-project', path: 'test-project', visibility: 'public' }
-      end
-    end
-
     it 'creates new project without path but with name and returns 201' do
       expect { post api(path, user), params: { name: 'Foo Project' } }
         .to change { Project.count }.by(1)
@@ -1811,6 +1804,29 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
+
+    context 'when a visibility level is restricted' do
+      let(:project_param) { attributes_for(:project, visibility: 'public') }
+
+      before do
+        stub_application_setting(restricted_visibility_levels: [Gitlab::VisibilityLevel::PUBLIC])
+      end
+
+      it 'does not allow a non-admin to use a restricted visibility level' do
+        post api(path, user), params: project_param
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['message']['visibility_level'].first).to(
+          match('restricted by your GitLab administrator')
+        )
+      end
+
+      it 'allows an admin to override restricted visibility settings' do
+        post api(path, admin), params: project_param
+
+        expect(json_response['visibility']).to eq('public')
+      end
+    end
   end
 
   describe 'GET /users/:user_id/projects/' do
@@ -2013,11 +2029,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         user3.reload
       end
 
-      after do
-        user3.update!(private_profile: false)
-        user3.reload
-      end
-
       context 'user does not have access to view the private profile' do
         it 'returns no projects' do
           get api(path, user)
@@ -2087,11 +2098,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     context 'with a private profile' do
       before do
         user3.update!(private_profile: true)
-        user3.reload
-      end
-
-      after do
-        user3.update!(private_profile: false)
         user3.reload
       end
 
@@ -2878,7 +2884,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['ci_forward_deployment_rollback_allowed']).to eq(project.ci_forward_deployment_rollback_allowed)
         expect(json_response['ci_allow_fork_pipelines_to_run_in_parent_project']).to eq(project.ci_allow_fork_pipelines_to_run_in_parent_project)
         expect(json_response['ci_separated_caches']).to eq(project.ci_separated_caches)
-        expect(json_response['resource_group_default_process_mode']).to eq(project.resource_group_default_process_mode)
         expect(json_response['merge_method']).to eq(project.merge_method.to_s)
         expect(json_response['squash_option']).to eq(project.squash_option.to_s)
         expect(json_response['readme_url']).to eq(project.readme_url)
@@ -4923,47 +4928,12 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
                           ci_forward_deployment_rollback_allowed: false,
                           ci_allow_fork_pipelines_to_run_in_parent_project: false,
                           ci_separated_caches: false,
-                          resource_group_default_process_mode: 'oldest_first',
                           description: 'new description' }
 
         put api("/projects/#{project3.id}", user4), params: project_param
         expect(response).to have_gitlab_http_status(:ok)
         project_param.each_pair do |k, v|
           expect(json_response[k.to_s]).to eq(v)
-        end
-      end
-
-      context 'when updating resource_group_default_process_mode' do
-        %w[unordered oldest_first newest_first newest_ready_first].each do |mode|
-          it "updates resource_group_default_process_mode to #{mode}" do
-            project_param = { resource_group_default_process_mode: mode }
-
-            put api("/projects/#{project3.id}", user4), params: project_param
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['resource_group_default_process_mode']).to eq(mode)
-            expect(project3.reload.resource_group_default_process_mode).to eq(mode)
-          end
-        end
-
-        it 'returns error for invalid resource_group_default_process_mode' do
-          project_param = { resource_group_default_process_mode: 'invalid_mode' }
-
-          put api("/projects/#{project3.id}", user4), params: project_param
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['error']).to include('resource_group_default_process_mode')
-        end
-
-        it 'does not update resource_group_default_process_mode if not specified' do
-          original_mode = project3.resource_group_default_process_mode
-          project_param = { description: 'updated description' }
-
-          put api("/projects/#{project3.id}", user4), params: project_param
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['resource_group_default_process_mode']).to eq(original_mode)
-          expect(project3.reload.resource_group_default_process_mode).to eq(original_mode)
         end
       end
 
@@ -5582,11 +5552,11 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    shared_examples 'deletes project immediately' do |admin_mode = false|
+    shared_examples 'deletes project immediately' do
       it :aggregate_failures do
         expect(::Projects::DestroyService).to receive(:new).with(project, user, {}).and_call_original
 
-        delete api(path, user, admin_mode: admin_mode), params: params
+        delete api(path, user), params: params
         expect(response).to have_gitlab_http_status(:accepted)
       end
     end
@@ -5636,19 +5606,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           let(:error_message) { '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).' }
 
           it_behaves_like 'immediately delete project error'
-        end
-
-        context 'when current user is an admin' do
-          let_it_be(:user) { admin }
-
-          context 'when project is already marked for deletion' do
-            before do
-              project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
-              params.merge!(full_path: project.full_path)
-            end
-
-            it_behaves_like 'deletes project immediately', true
-          end
         end
 
         context 'when the :disallow_immediate_deletion feature flag is disabled' do
@@ -6172,19 +6129,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         put api(path, user)
 
         expect(response).to have_gitlab_http_status(:bad_request)
-      end
-
-      context 'when the project is archived' do
-        before do
-          project.update!(archived: true)
-          group.add_owner(user)
-        end
-
-        it 'returns forbidden' do
-          put api(path, user), params: { namespace: group.id }
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
       end
     end
 

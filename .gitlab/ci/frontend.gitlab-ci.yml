@@ -103,7 +103,7 @@ build-vite-prod:
   artifacts:
     expire_in: 1h
     paths:
-      - public/assets/vite/
+      - public/vite-dev/
 
 gdk:compile-test-assets:
   extends:
@@ -111,12 +111,14 @@ gdk:compile-test-assets:
     - .assets-compile-cache-pull
     - .build-images:rules:build-gdk-image
 
+# Download fixtures only when a merge request contains changes to only JS files
+# and fixtures are present in the package registry.
 .frontend-fixtures-base:
   extends:
     - .default-retry
     - .default-before_script
     - .base-script
-    - .ruby-cache
+    - .fixtures-ruby-cache
     - .repo-from-artifacts
     - .cache-analytics
   stage: fixtures
@@ -124,6 +126,7 @@ gdk:compile-test-assets:
     - setup-test-env
     - retrieve-tests-metadata
     - compile-test-assets
+    - cache:fixture-hash
     # it's ok to wait for the repo artifact as we're waiting for setup-test-env (which takes longer than clone-gitlab-repo) anyway
     - !reference [.repo-from-artifacts, needs]
   variables:
@@ -163,34 +166,27 @@ rspec-all frontend_fixture clickhouse:
     - !reference [.frontend-fixtures-base, script]
     - rspec_parallelized_job "--tag click_house"
 
-# Uploads fixtures to package registry if running in canonical project
+# Creates fixture cache and uploads fixtures to package registry if running in canonical project
 upload-frontend-fixtures:
   extends:
     - .default-retry
     - .with-ruby-slim-image
-    - .frontend:rules:update-frontend-fixtures
+    - .fixtures-cache
+    - .caching:rules:update-frontend-fixtures
   stage: fixtures
   needs:
+    - job: cache:fixture-hash
     - !reference [.with-fixtures-needs, needs]
   script:
-    - source scripts/gitlab_component_helpers.sh
     - |
-      fixtures_archive_doesnt_exist || { echo "Exiting early as package exists!"; exit 0; }
-      create_fixtures_package
-      upload_fixtures_package
-
-# Cleans up older fixtures packages
-cleanup-frontend-fixtures:
-  extends:
-    - .default-retry
-    - .with-ruby-slim-image
-    - .frontend:rules:fixtures-packages-cleanup
-  stage: fixtures
-  before_script:
-    - source scripts/utils.sh
-    - install_gitlab_gem
-  script:
-    - scripts/packages/automated_cleanup.rb
+      if [[ "$CI_PROJECT_PATH" == "gitlab-org/gitlab" ]]; then
+        source scripts/gitlab_component_helpers.sh
+        fixtures_archive_doesnt_exist || { echo "Exiting early as package exists!"; exit 0; }
+        create_fixtures_package
+        upload_fixtures_package
+      else
+        echo "Fixture upload to package registry is only supported in canonical project"
+      fi
 
 graphql-schema-dump:
   variables:

@@ -2,6 +2,7 @@
   padding: 3px;
   border-radius: 15px;
   width: 100%;
+  max-width: 452px;
   height: 116px;
   transition:
     transform var(--gl-transition-duration-medium) var(--gl-transition-timing-function-default),
@@ -51,11 +52,11 @@
 }
 
 .featured-card--purple {
-  background-image: url('featured-update-headline-purple.svg');
+  background-image: url('../../images/featured-update-headline-purple.svg?url');
 }
 
 .featured-card--red {
-  background-image: url('featured-update-headline-red.svg');
+  background-image: url('../../images/featured-update-headline-red.svg?url');
 }
 
 .featured-card-title {

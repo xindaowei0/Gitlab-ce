@@ -121,7 +121,7 @@ is not used.
 **Supported values**: These keywords can have custom defaults:
 
 - [`after_script`](#after_script)
-- [`artifacts`](#artifacts), though due to [issue 404563](https://gitlab.com/gitlab-org/gitlab/-/issues/404563), the nested keyword `artifacts:expire_in` has no effect.
+- [`artifacts`](#artifacts)
 - [`before_script`](#before_script)
 - [`cache`](#cache)
 - [`hooks`](#hooks)
@@ -2016,8 +2016,9 @@ use the new cache, instead of rebuilding the dependencies.
 
 **Additional details**:
 
-- The cache `key` is computed from the most recent commit that changed a file, not from the actual file content. This can cause unexpected cache misses with rebase-based workflows. [Issue 460235](https://gitlab.com/gitlab-org/gitlab/-/issues/460235) aims to correct this behavior.
+- The cache `key` is computed as a SHA from the most recent commit that changed each listed file. If no commit changed any listed files, the fallback key is `default`.
 - Wildcard patterns like `**/package.json` can be used. Increasing the number of allowed paths is proposed in [issue 301161](https://gitlab.com/gitlab-org/gitlab/-/issues/301161).
+- Cache keys use Git commit history, not file contents. Identical files in different branches may have different cache keys and cannot share caches.
 
 ---
 
@@ -4016,7 +4017,7 @@ Leading and trailing hyphens or periods are not permitted.
 create-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}"
+    - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
   pages:  # specifies that this is a Pages job and publishes the default public directory
     path_prefix: "$CI_COMMIT_BRANCH"
 ```
@@ -5220,8 +5221,8 @@ tests:
 
 In this example:
 
-- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `tests` job needs the `build-dev` job.
-- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `tests` job needs the `build-prod` job.
+- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `specs` job needs the `build-dev` job.
+- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `specs` job needs the `build-prod` job.
 
 **Additional details**:
 
@@ -6075,7 +6076,7 @@ trigger-multi-project-pipeline:
 - [CI/CD variables](#variables) defined in a top-level `variables` section (globally) or in the trigger job are forwarded
   to the downstream pipeline as [trigger variables](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
 - [Pipeline variables](../variables/_index.md#cicd-variable-precedence) are not passed
-  to downstream pipelines by default. Use [`trigger:forward`](#triggerforward) to forward
+  to downstream pipelines by default. Use [trigger:forward](#triggerforward) to forward
   these variables to downstream pipelines.
 - [Job-only variables](../variables/predefined_variables.md#variable-availability)
   are not available in trigger jobs.
@@ -6118,6 +6119,12 @@ trigger:
 Use `trigger:include` to declare that a job is a "trigger job" which starts a
 [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines).
 
+Additionally, use:
+
+- `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
+- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+  uses [`spec:inputs`](#specinputs).
+
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
@@ -6131,31 +6138,6 @@ trigger-child-pipeline:
   trigger:
     include: path/to/child-pipeline.gitlab-ci.yml
 ```
-
-**Additional details**:
-
-Use:
-
-- `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
-- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
-  uses [`spec:inputs`](#specinputs).
-- `trigger:include:local` for a path to a child pipeline configuration file when:
-  - Combining [multiple child pipeline configuration files](../pipelines/downstream_pipelines.md#combine-multiple-child-pipeline-configuration-files).
-  - Combined with `trigger:include:inputs` to pass inputs to the child pipeline. For example:
-
-    ```yaml
-    staging-job:
-      trigger:
-        include:
-          - local: path/to/child-pipeline.yml
-            inputs:
-              environment: staging
-    ```
-
-- `trigger:include:project` to trigger a child pipeline [with a configuration file in a different project](../pipelines/downstream_pipelines.md#use-a-child-pipeline-configuration-file-in-a-different-project).
-  If the file contains additional [`include`](#include) entries, GitLab looks for the files
-  in the project running the pipeline, not the project hosting the file.
-- `trigger:include:template` to trigger a child pipeline with a CI/CD template.
 
 **Related topics**:
 
@@ -6497,8 +6479,8 @@ Variables can be [defined in a CI/CD job](#job-variables), or as a top-level (gl
 - YAML-defined variables are meant for non-sensitive project configuration. Store sensitive information
   in [protected variables](../variables/_index.md#protect-a-cicd-variable) or [CI/CD secrets](../secrets/_index.md).
 - [Manual pipeline variables](../variables/_index.md#use-pipeline-variables)
-  and [scheduled pipeline variables](../pipelines/schedules.md#create-a-pipeline-schedule)
-  are not passed to downstream pipelines by default. Use [`trigger:forward`](#triggerforward)
+  and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
   to forward these variables to downstream pipelines.
 
 **Related topics**:

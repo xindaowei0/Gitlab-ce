@@ -8101,14 +8101,13 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         enum:
         - created-by-me
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -14500,12 +14499,6 @@ paths:
         type: string
         required: true
         example: Hello*
-      - in: query
-        name: ignorecase
-        description: Ignore case when searching (case-insensitive search)
-        type: boolean
-        required: false
-        example: 'False'
       responses:
         '200':
           description: Search for packages
@@ -15583,12 +15576,6 @@ paths:
         type: string
         required: true
         example: Hello*
-      - in: query
-        name: ignorecase
-        description: Ignore case when searching (case-insensitive search)
-        type: boolean
-        required: false
-        example: 'False'
       responses:
         '200':
           description: Search for packages
@@ -17973,14 +17960,13 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         enum:
         - created-by-me
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -26964,14 +26950,13 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         enum:
         - created-by-me
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -27399,12 +27384,6 @@ paths:
         description: The ID or URL-encoded path of the project.
         type: string
         required: true
-      - in: path
-        name: merge_request_iid
-        description: The internal ID of the merge request.
-        type: integer
-        format: int32
-        required: true
       - in: query
         name: page
         description: Current page number
@@ -27421,6 +27400,11 @@ paths:
         default: 20
         required: false
         example: 20
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
       responses:
         '200':
           description: Get single merge request commits
@@ -27574,12 +27558,6 @@ paths:
         description: The ID or URL-encoded path of the project.
         type: string
         required: true
-      - in: path
-        name: merge_request_iid
-        description: The internal ID of the merge request.
-        type: integer
-        format: int32
-        required: true
       - in: query
         name: page
         description: Current page number
@@ -27602,6 +27580,11 @@ paths:
         type: boolean
         default: false
         required: false
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
       responses:
         '200':
           description: Get the merge request diffs
@@ -27655,7 +27638,6 @@ paths:
         required: true
       - in: path
         name: merge_request_iid
-        description: The internal ID of the merge request.
         type: integer
         format: int32
         required: true
@@ -31388,16 +31370,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[resource_group_default_process_mode]
-        description: The process mode of the resource group
-        type: string
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
-        required: false
-      - in: formData
         name: override_params[resolve_outdated_diff_discussions]
         description: Automatically resolve merge request diff threads on lines changed
           with a push
@@ -32067,16 +32039,6 @@ paths:
         name: override_params[group_runners_enabled]
         description: Flag indication if group runners are enabled for that project
         type: boolean
-        required: false
-      - in: formData
-        name: override_params[resource_group_default_process_mode]
-        description: The process mode of the resource group
-        type: string
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
         required: false
       - in: formData
         name: override_params[resolve_outdated_diff_discussions]
@@ -32827,16 +32789,6 @@ paths:
         name: override_params[group_runners_enabled]
         description: Flag indication if group runners are enabled for that project
         type: boolean
-        required: false
-      - in: formData
-        name: override_params[resource_group_default_process_mode]
-        description: The process mode of the resource group
-        type: string
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
         required: false
       - in: formData
         name: override_params[resolve_outdated_diff_discussions]
@@ -40733,12 +40685,6 @@ paths:
         type: string
         required: true
         example: Hello*
-      - in: query
-        name: ignorecase
-        description: Ignore case when searching (case-insensitive search)
-        type: boolean
-        required: false
-        example: 'False'
       responses:
         '200':
           description: Search for packages
@@ -43887,7 +43833,7 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         default: created_by_me
         enum:
@@ -43895,7 +43841,6 @@ paths:
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -47968,9 +47913,6 @@ definitions:
         example: 3600
       group_runners_enabled:
         type: boolean
-      resource_group_default_process_mode:
-        type: string
-        example: unordered
       auto_cancel_pending_pipelines:
         type: string
         example: enabled
@@ -63294,14 +63236,6 @@ definitions:
       group_runners_enabled:
         type: boolean
         description: Flag indication if group runners are enabled for that project
-      resource_group_default_process_mode:
-        type: string
-        description: The process mode of the resource group
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
       resolve_outdated_diff_discussions:
         type: boolean
         description: Automatically resolve merge request diff threads on lines changed
@@ -63721,14 +63655,6 @@ definitions:
       group_runners_enabled:
         type: boolean
         description: Flag indication if group runners are enabled for that project
-      resource_group_default_process_mode:
-        type: string
-        description: The process mode of the resource group
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
       resolve_outdated_diff_discussions:
         type: boolean
         description: Automatically resolve merge request diff threads on lines changed
@@ -64215,9 +64141,6 @@ definitions:
         example: 3600
       group_runners_enabled:
         type: boolean
-      resource_group_default_process_mode:
-        type: string
-        example: unordered
       auto_cancel_pending_pipelines:
         type: string
         example: enabled
@@ -64626,14 +64549,6 @@ definitions:
       group_runners_enabled:
         type: boolean
         description: Flag indication if group runners are enabled for that project
-      resource_group_default_process_mode:
-        type: string
-        description: The process mode of the resource group
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
       resolve_outdated_diff_discussions:
         type: boolean
         description: Automatically resolve merge request diff threads on lines changed

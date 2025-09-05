@@ -25,6 +25,8 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     expect(bridge).to have_one(:sourced_pipeline)
   end
 
+  it_behaves_like 'has ID tokens', :ci_bridge
+
   it_behaves_like 'a retryable job'
 
   it_behaves_like 'a deployable job' do
@@ -77,19 +79,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     it 'returns false' do
       expect(bridge.failure_reason).to eq('reached_max_descendant_pipelines_depth')
       expect(bridge.retryable?).to eq(false)
-    end
-  end
-
-  describe '.clone_accessors' do
-    it 'returns the correct list of attributes to clone' do
-      expected_accessors = %i[
-        pipeline project ref tag options name
-        allow_failure stage_idx
-        yaml_variables when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group
-      ]
-
-      expect(described_class.clone_accessors).to eq(expected_accessors)
     end
   end
 

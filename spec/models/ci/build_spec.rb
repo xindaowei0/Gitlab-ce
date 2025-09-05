@@ -77,8 +77,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to delegate_method(:merge_request_ref?).to(:pipeline) }
   it { is_expected.to delegate_method(:legacy_detached_merge_request_pipeline?).to(:pipeline) }
 
-  it_behaves_like 'having unique enum values'
-
   describe 'partition query' do
     subject { build.reload }
 
@@ -198,29 +196,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     describe 'job status update subscription trigger' do
       %w[cancel! drop! run! skip! success!].each do |action|
-        shared_examples "when build receives #{action} event" do
+        context "when build receives #{action} event" do
           it 'triggers GraphQL subscription ciJobStatusUpdated' do
             expect(GraphqlTriggers).to receive(:ci_job_status_updated).with(build)
 
             build.public_send(action)
-          end
-        end
-
-        it_behaves_like "when build receives #{action} event"
-
-        context 'when FF `stop_writing_builds_metadata` is disabled' do
-          before do
-            stub_feature_flags(stop_writing_builds_metadata: false)
-          end
-
-          it_behaves_like "when build receives #{action} event"
-
-          context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
-            before do
-              stub_feature_flags(ci_use_new_job_update_timeout_state: false)
-            end
-
-            it_behaves_like "when build receives #{action} event"
           end
         end
       end
@@ -240,6 +220,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
   end
+
+  it_behaves_like 'has ID tokens', :ci_build
 
   it_behaves_like 'a retryable job'
 
@@ -2765,7 +2747,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       context 'when the build has ID tokens' do
         before do
-          allow(build).to receive(:id_tokens).and_return({ 'TEST_ID_TOKEN' => { 'aud' => 'https://client.test' } })
+          build.update!(
+            id_tokens: { 'TEST_ID_TOKEN' => { 'aud' => 'https://client.test' } }
+          )
         end
 
         it 'includes the tokens and excludes the predefined JWT variables' do
@@ -3311,12 +3295,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           ci_stage: pipeline.stages.first,
           ref: 'feature',
           project: project,
-          pipeline: pipeline,
-          id_tokens: id_tokens
+          pipeline: pipeline
         )
       end
 
-      let(:id_tokens) { nil }
       let(:pipeline) { create(:ci_pipeline, project: project, ref: 'feature') }
 
       context 'and id_tokens are not present in the build' do
@@ -3327,8 +3309,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       context 'and id_tokens are present in the build' do
-        let(:id_tokens) do
-          {
+        before do
+          build.id_tokens = {
             'ID_TOKEN_1' => { aud: 'developers' },
             'ID_TOKEN_2' => { aud: 'maintainers' }
           }
@@ -3638,9 +3620,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
-        allow(build).to receive(:id_tokens).and_return({
-          'ID_TOKEN_1' => { 'aud' => 'developers' },
-          'ID_TOKEN_2' => { 'aud' => 'maintainers' }
+        build.metadata.update!(id_tokens: {
+          'ID_TOKEN_1' => { aud: 'developers' },
+          'ID_TOKEN_2' => { aud: 'maintainers' }
         })
         build.runner = build_stubbed(:ci_runner)
       end
@@ -3686,10 +3668,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
-        allow(build).to receive(:id_tokens).and_return({
-          'ID_TOKEN_1' => { 'aud' => '$CI_SERVER_URL' },
-          'ID_TOKEN_2' => { 'aud' => 'https://$CI_SERVER_HOST' },
-          'ID_TOKEN_3' => { 'aud' => ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
+        build.metadata.update!(id_tokens: {
+          'ID_TOKEN_1' => { aud: '$CI_SERVER_URL' },
+          'ID_TOKEN_2' => { aud: 'https://$CI_SERVER_HOST' },
+          'ID_TOKEN_3' => { aud: ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
         })
         build.runner = build_stubbed(:ci_runner)
       end
@@ -3728,9 +3710,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         build.update!(environment: 'production')
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
-        allow(build).to receive(:id_tokens).and_return({
-          'ID_TOKEN_1' => { 'aud' => '$ENVIRONMENT_SCOPED_VAR' },
-          'ID_TOKEN_2' => { 'aud' => ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
+        build.metadata.update!(id_tokens: {
+          'ID_TOKEN_1' => { aud: '$ENVIRONMENT_SCOPED_VAR' },
+          'ID_TOKEN_2' => { aud: ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
         })
         build.runner = build_stubbed(:ci_runner)
       end
@@ -4118,44 +4100,24 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     shared_examples 'saves data on transition' do
       it 'saves timeout' do
-        expect { job.run! }.to change { job.reload.timeout_value }.from(nil).to(expected_timeout)
+        expect { job.run! }.to change { job.reload.ensure_metadata.timeout }.from(nil).to(expected_timeout)
       end
 
       it 'saves timeout_source' do
-        expect { job.run! }.to change { job.reload.timeout_source_value }.from('unknown_timeout_source').to(expected_timeout_source)
+        expect { job.run! }.to change { job.reload.ensure_metadata.timeout_source }.from('unknown_timeout_source').to(expected_timeout_source)
       end
 
-      context 'when Ci::Build#update_timeout_state fails update' do
+      context 'when Ci::BuildMetadata#update_timeout_state fails update' do
         before do
-          allow_any_instance_of(described_class).to receive(:update_timeout_state).and_return(false)
+          allow_any_instance_of(Ci::BuildMetadata).to receive(:update_timeout_state).and_return(false)
         end
 
         it "doesn't save timeout" do
-          expect { run_job_without_exception }.not_to change { job.reload.timeout_value }
+          expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout }
         end
 
         it "doesn't save timeout_source" do
-          expect { run_job_without_exception }.not_to change { job.reload.timeout_source_value }
-        end
-      end
-
-      context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
-        before do
-          stub_feature_flags(ci_use_new_job_update_timeout_state: false)
-        end
-
-        context 'when Ci::BuildMetadata#update_timeout_state fails update' do
-          before do
-            allow_any_instance_of(Ci::BuildMetadata).to receive(:update_timeout_state).and_return(false)
-          end
-
-          it "doesn't save timeout" do
-            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout }
-          end
-
-          it "doesn't save timeout_source" do
-            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout_source }
-          end
+          expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout_source }
         end
       end
     end
@@ -4169,22 +4131,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it_behaves_like 'saves data on transition'
-
-      context 'when FF `stop_writing_builds_metadata` is disabled' do
-        before do
-          stub_feature_flags(stop_writing_builds_metadata: false)
-        end
-
-        it_behaves_like 'saves data on transition'
-
-        context 'when FF `read_from_new_ci_destinations` is disabled' do
-          before do
-            stub_feature_flags(read_from_new_ci_destinations: false)
-          end
-
-          it_behaves_like 'saves data on transition'
-        end
-      end
     end
 
     context "when runner timeout doesn't override project timeout" do
@@ -4196,22 +4142,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it_behaves_like 'saves data on transition'
-
-      context 'when FF `stop_writing_builds_metadata` is disabled' do
-        before do
-          stub_feature_flags(stop_writing_builds_metadata: false)
-        end
-
-        it_behaves_like 'saves data on transition'
-
-        context 'when FF `read_from_new_ci_destinations` is disabled' do
-          before do
-            stub_feature_flags(read_from_new_ci_destinations: false)
-          end
-
-          it_behaves_like 'saves data on transition'
-        end
-      end
     end
   end
 
@@ -5026,11 +4956,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     subject { build.send(:read_metadata_attribute, :options, :config_options, :options, default_options) }
 
-    before do
-      # Remove when FF `read_from_new_ci_destinations` is removed
-      build.clear_memoization(:read_from_new_destination?)
-    end
-
     context 'when all destination options are set' do
       before do
         build.write_attribute(:options, build_options)
@@ -5339,7 +5264,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     it 'correctly sets the exit code' do
       expect { drop_with_exit_code }
-        .to change { build.reload.exit_code }.from(nil).to(1)
+        .to change { build.reload.metadata&.exit_code }.from(nil).to(1)
     end
 
     shared_examples 'drops the build without changing allow_failure' do
@@ -5435,7 +5360,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'wraps around to max size of a signed smallint' do
         expect { drop_with_exit_code }
-        .to change { build.reload.exit_code }.from(nil).to(32767)
+        .to change { build.reload.metadata&.exit_code }.from(nil).to(32767)
       end
     end
   end
