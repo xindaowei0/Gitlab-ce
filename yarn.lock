@@ -1387,10 +1387,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@10.18.0":
-  version "10.18.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-10.18.0.tgz#017cda1914d42ede952de20d211f77ae630e581f"
-  integrity sha512-KN2Hg2jKRObkj/mZ7tVacNCPqVwXOsoismQHfA0oJk5In7185LMvU56aQytrYWsNVqdCferm29yKj7X9+vPXjg==
+"@gitlab/duo-ui@10.20.0":
+  version "10.20.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-10.20.0.tgz#d6abafa0c3d682913c919009219e6ddc65c2135a"
+  integrity sha512-q0r0S/w+27TNVn7hhZJ0pd90AnOnGjDEcDBycD/XG6nZWRgYV7mrPUIlQzMHrC/QgUJ0+LHbiO9NHY+3pE/Z4A==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.3.2"
@@ -1430,15 +1430,16 @@
   resolved "https://registry.yarnpkg.com/@gitlab/fonts/-/fonts-1.3.1.tgz#dd335ed25cb33927abc1d80dfbfa31fc93e9bd15"
   integrity sha512-/7Q5Sy9Q3pmutV/1EgURm3iDZtV0HcE4nTwFpHLCrGDdxQ3pNv6SdujzeJExnfiI5Y+1FGfOvKwOlmiVuyDtzA==
 
-"@gitlab/noop@^1.0.1":
+"@gitlab/noop@^1.0.1", jackspeak@^3.1.2, "jackspeak@npm:@gitlab/noop@1.0.1":
+  name jackspeak
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
 
-"@gitlab/query-language-rust@0.20.8":
-  version "0.20.8"
-  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.20.8.tgz#0abf8664cf05a4c0c7f6c21603051f1ab31204bf"
-  integrity sha512-SlQGW0SeB4g5azOH+ABsBP/zrKKZceQcNt/RZBHtyjQvg7zMsM89fpUdbbeLNWnsJFajyovdXlWU8TnKhOi6eQ==
+"@gitlab/query-language-rust@0.20.6":
+  version "0.20.6"
+  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.20.6.tgz#50fcc35bcc57e351a0766bb1a41529e3d0636a29"
+  integrity sha512-IzcFRzvokpybCxcpb8oaDy+xRhVWTu3zsoM7V9OKuCMWDK/bVLpSjZ6ImjyI+VbiF/Ydfol1PZkV/+lj0+OErg==
   dependencies:
     format-graphql "^1.5.0"
     parsimmon "^1.18.1"
@@ -9536,11 +9537,6 @@ istanbul-reports@^3.1.3:
     html-escaper "^2.0.0"
     istanbul-lib-report "^3.0.0"
 
-jackspeak@^3.1.2, "jackspeak@npm:@gitlab/noop@1.0.1":
-  version "1.0.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
-  integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
-
 jed@^1.1.1:
   version "1.1.1"
   resolved "https://registry.yarnpkg.com/jed/-/jed-1.1.1.tgz#7a549bbd9ffe1585b0cd0a191e203055bee574b4"
@@ -10462,10 +10458,15 @@ markdown-table@^3.0.0:
   resolved "https://registry.yarnpkg.com/markdown-table/-/markdown-table-3.0.2.tgz#9b59eb2c1b22fe71954a65ff512887065a7bb57c"
   integrity sha512-y8j3a5/DkJCmS5x4dMCQL+OR0+2EAq3DOtio1COSHsmW2BGXnNCK3v12hJt1LrUz5iZH5g0LmuYOjDdI+czghA==
 
-marked-bidi@^1.0.3, marked-bidi@^1.0.8:
+marked-bidi@^1.0.3:
   version "1.0.9"
   resolved "https://registry.yarnpkg.com/marked-bidi/-/marked-bidi-1.0.9.tgz#16ca7d87f9acc87f8ce1ec34b34c1c20e825720b"
   integrity sha512-nVFPysVKno/KBRF2vPurez/nmN3sdhB+Sm0qBxJgqPkk0ltYUs96SNswE4YcGUcCq8Smk0mHmURM/y15zKt7eA==
+
+marked-bidi@^1.0.8:
+  version "1.0.13"
+  resolved "https://registry.yarnpkg.com/marked-bidi/-/marked-bidi-1.0.13.tgz#ca9e488ee58d52e50d5d0c62358300e3242f4788"
+  integrity sha512-mXCLPK6lPWlJoTqz1tBoVRYafBGMH6R7EbV7YQFifIx4Mxjsivkwb09Tn5nBKVZCR6mYZKCY6/H7hHVqz3mlcw==
 
 marked@^12.0.0:
   version "12.0.0"

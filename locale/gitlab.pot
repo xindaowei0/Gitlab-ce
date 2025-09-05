@@ -531,11 +531,6 @@ msgid_plural "%d to-do items"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d user"
-msgid_plural "%d users"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d vulnerability"
 msgid_plural "%d vulnerabilities"
 msgstr[0] ""
@@ -700,9 +695,6 @@ msgid "%{child_reference} has already been added to parent %{parent_reference}."
 msgstr ""
 
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
-msgstr ""
-
-msgid "%{commitMessage}, by %{authorName}. Opens in a new window."
 msgstr ""
 
 msgid "%{commit_author_link} authored %{commit_authored_timeago}"
@@ -2452,10 +2444,10 @@ msgstr ""
 msgid "AICatalog|AI agents complete specialized tasks. They become active when included in a Flow."
 msgstr ""
 
-msgid "AICatalog|Add this flow to a project"
+msgid "AICatalog|Add this flow to a project or a group"
 msgstr ""
 
-msgid "AICatalog|Add to project"
+msgid "AICatalog|Add to project or group"
 msgstr ""
 
 msgid "AICatalog|Agent created successfully."
@@ -2521,9 +2513,6 @@ msgstr ""
 msgid "AICatalog|Copy flow config"
 msgstr ""
 
-msgid "AICatalog|Copy of"
-msgstr ""
-
 msgid "AICatalog|Copy user prompt"
 msgstr ""
 
@@ -2549,15 +2538,6 @@ msgid "AICatalog|Description"
 msgstr ""
 
 msgid "AICatalog|Description is required."
-msgstr ""
-
-msgid "AICatalog|Duplicate"
-msgstr ""
-
-msgid "AICatalog|Duplicate agent"
-msgstr ""
-
-msgid "AICatalog|Duplicate this agent with all its settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2641,10 +2621,10 @@ msgstr ""
 msgid "AICatalog|Nodes run sequentially."
 msgstr ""
 
-msgid "AICatalog|Only this project can use the agent. Only developers, maintainers and owners of this project can view the agent. Only maintainers and owners of this project can edit or delete the agent."
+msgid "AICatalog|Only developers, maintainers and owners of this project can view and use the agent. Only maintainers and owners of this project can edit or delete the agent."
 msgstr ""
 
-msgid "AICatalog|Only this project can use the flow. Only developers, maintainers and owners of this project can view the flow. Only maintainers and owners of this project can edit or delete the flow."
+msgid "AICatalog|Only developers, maintainers and owners of this project can view and use the flow. Only maintainers and owners of this project can edit or delete the flow."
 msgstr ""
 
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
@@ -2653,10 +2633,10 @@ msgstr ""
 msgid "AICatalog|Project"
 msgstr ""
 
-msgid "AICatalog|Project ID"
+msgid "AICatalog|Project is required."
 msgstr ""
 
-msgid "AICatalog|Project is required."
+msgid "AICatalog|Project or Group ID"
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -2680,13 +2660,13 @@ msgstr ""
 msgid "AICatalog|Search and select tools for this agent."
 msgstr ""
 
-msgid "AICatalog|Select a project for which you want to enable this flow."
-msgstr ""
-
 msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
+msgstr ""
+
+msgid "AICatalog|Select a project or group for which you want to enable this flow."
 msgstr ""
 
 msgid "AICatalog|Select agent"
@@ -2726,9 +2706,6 @@ msgid "AICatalog|The flow could not be enabled. Try again. %{error}"
 msgstr ""
 
 msgid "AICatalog|The flow could not be updated. Try again."
-msgstr ""
-
-msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -2771,12 +2748,6 @@ msgid "AICatalog|cannot be changed from public to private as it has catalog cons
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
-msgstr ""
-
-msgid "AICatalog|is private to another project"
-msgstr ""
-
-msgid "AICatalog|organization must match the item consumer's organization"
 msgstr ""
 
 msgid "AICatalog|unable to validate definition"
@@ -9559,6 +9530,9 @@ msgstr ""
 msgid "Authored %{timeago} by %{author}"
 msgstr ""
 
+msgid "Authored by %{authorName}"
+msgstr ""
+
 msgid "Authorization code:"
 msgstr ""
 
@@ -12718,9 +12692,6 @@ msgid "Cannot have multiple unresolved alerts"
 msgstr ""
 
 msgid "Cannot import because issues are not available in this project."
-msgstr ""
-
-msgid "Cannot link more than %{limit} merge requests to a vulnerability"
 msgstr ""
 
 msgid "Cannot load the diagram into the diagrams.net editor"
@@ -16338,7 +16309,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Set compliance pipeline configuration for projects that use this framework. %{linkStart}How do I create the configuration?%{linkEnd}"
 msgstr ""
 
-msgid "ComplianceFrameworks|Show only currently selected"
+msgid "ComplianceFrameworks|Show only selected"
 msgstr ""
 
 msgid "ComplianceFrameworks|Subgroup"
@@ -24345,7 +24316,13 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
+msgid "DuoAgenticChat|GitLab Duo"
+msgstr ""
+
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
+msgstr ""
+
+msgid "DuoAgenticChat|Your friendly Duo!"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Action"
@@ -25782,12 +25759,6 @@ msgid "Enforce two-factor authentication"
 msgstr ""
 
 msgid "Enforce two-factor authentication for all user sign-ins."
-msgstr ""
-
-msgid "EnforcementAtLimitAlert|To invite more users, you can reduce the number of users in your top-level group to %{pluralized_limit} or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
-msgstr ""
-
-msgid "EnforcementAtLimitAlert|Your top-level group %{namespace_name} has reached the %{free_limit}-user limit"
 msgstr ""
 
 msgid "Engine"
@@ -28375,9 +28346,6 @@ msgid "First name is required."
 msgstr ""
 
 msgid "First seen"
-msgstr ""
-
-msgid "Fix with Duo"
 msgstr ""
 
 msgid "Fixed"
@@ -32919,22 +32887,10 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-msgid "HomepageActivityWidget|Activity from users you follow."
-msgstr ""
-
-msgid "HomepageActivityWidget|Activity in projects you have starred."
-msgstr ""
-
-msgid "HomepageActivityWidget|Filter your activity feed to see different types of events."
-msgstr ""
-
 msgid "HomepageActivityWidget|Followed users"
 msgstr ""
 
 msgid "HomepageActivityWidget|Starred projects"
-msgstr ""
-
-msgid "HomepageActivityWidget|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
 msgstr ""
 
 msgid "HomepageActivityWidget|Your activity"
@@ -32943,10 +32899,10 @@ msgstr ""
 msgid "HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "HomepageActivityWidget|Your contributions, like commits and work on issues and merge requests."
+msgid "Homepage|Go to preferences"
 msgstr ""
 
-msgid "Homepage|Go to preferences"
+msgid "Homepage|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
 msgstr ""
 
 msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can update your user preferences."
@@ -33078,7 +33034,7 @@ msgstr ""
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr ""
 
-msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in Preferences &gt Behaviour in GitLab."
+msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences."
 msgstr ""
 
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
@@ -37165,7 +37121,7 @@ msgstr ""
 msgid "Joined %{user_created_time}"
 msgstr ""
 
-msgid "Joined projects"
+msgid "Joined projects (%{projects_count})"
 msgstr ""
 
 msgid "Jul"
@@ -39213,9 +39169,6 @@ msgstr ""
 msgid "Max size of this project's repository. %{repository_size_limit_link}."
 msgstr ""
 
-msgid "Maximize Duo Panel"
-msgstr ""
-
 msgid "Maximum 20 characters"
 msgstr ""
 
@@ -40936,9 +40889,6 @@ msgstr ""
 msgid "Minimal Access"
 msgstr ""
 
-msgid "Minimize Duo Panel"
-msgstr ""
-
 msgid "Minimum GitLab Language Server client version"
 msgstr ""
 
@@ -42615,9 +42565,6 @@ msgid "Newest first"
 msgstr ""
 
 msgid "Next"
-msgstr ""
-
-msgid "Next card"
 msgstr ""
 
 msgid "Next commit"
@@ -44482,7 +44429,7 @@ msgstr ""
 msgid "Observability|The ID of the group for this o11y service configuration."
 msgstr ""
 
-msgid "Observability|The name of your o11y service instance."
+msgid "Observability|The Name of your o11y service instance."
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
@@ -46983,9 +46930,6 @@ msgstr ""
 msgid "Personal homepage"
 msgstr ""
 
-msgid "Personal homepage (default)"
-msgstr ""
-
 msgid "Personal namespaces"
 msgstr ""
 
@@ -48955,9 +48899,6 @@ msgstr ""
 msgid "Preferences|Select a default Duo namespace..."
 msgstr ""
 
-msgid "Preferences|Select the accent color for the application interface."
-msgstr ""
-
 msgid "Preferences|Show one file at a time on merge request's Changes tab"
 msgstr ""
 
@@ -48977,9 +48918,6 @@ msgid "Preferences|Syntax highlighting"
 msgstr ""
 
 msgid "Preferences|Tab width"
-msgstr ""
-
-msgid "Preferences|Theme"
 msgstr ""
 
 msgid "Preferences|This feature is experimental and translations are not yet complete."
@@ -49076,9 +49014,6 @@ msgid "Preview size limit exceeded, changes collapsed."
 msgstr ""
 
 msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
-msgstr ""
-
-msgid "Previous card"
 msgstr ""
 
 msgid "Previous commit"
@@ -49255,6 +49190,9 @@ msgstr ""
 msgid "ProductAnalytics|GitLab-managed provider"
 msgstr ""
 
+msgid "ProductAnalytics|Help us improve Product Analytics Dashboards by sharing your experience."
+msgstr ""
+
 msgid "ProductAnalytics|I agree to event collection and processing in this region."
 msgstr ""
 
@@ -49292,6 +49230,9 @@ msgid "ProductAnalytics|Set up Product Analytics to track how your product is pe
 msgstr ""
 
 msgid "ProductAnalytics|Snowplow configurator connection string"
+msgstr ""
+
+msgid "ProductAnalytics|Tell us what you think!"
 msgstr ""
 
 msgid "ProductAnalytics|The Product Analytics Beta on GitLab.com is offered only in the Google Cloud Platform zone %{zone}."
@@ -51933,13 +51874,7 @@ msgstr ""
 msgid "Property 'hotReloadCapable' for exec command '%{command}' must be false when specified"
 msgstr ""
 
-msgid "Property 'mountSources' of component '%{component}' is not yet supported"
-msgstr ""
-
 msgid "Property 'overrideCommand' of component '%{name}' must be a boolean (true or false)"
-msgstr ""
-
-msgid "Property 'sourceMapping' of component '%{component}' is not yet supported"
 msgstr ""
 
 msgid "Protect"
@@ -58522,9 +58457,6 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
-msgid "SecurityOrchestration|Gather violation data and developer feedback"
-msgstr ""
-
 msgid "SecurityOrchestration|Group ID: %{id}"
 msgstr ""
 
@@ -58601,9 +58533,6 @@ msgid "SecurityOrchestration|List branches in the format %{boldStart}branch-name
 msgstr ""
 
 msgid "SecurityOrchestration|Logic error"
-msgstr ""
-
-msgid "SecurityOrchestration|Make informed decisions before full enforcement"
 msgstr ""
 
 msgid "SecurityOrchestration|Manual pipeline run"
@@ -58703,9 +58632,6 @@ msgid "SecurityOrchestration|Non-existing tags have been detected in the policy 
 msgstr ""
 
 msgid "SecurityOrchestration|Not enabled"
-msgstr ""
-
-msgid "SecurityOrchestration|Now when you create/edit policies, %{strongStart}Warn Mode%{strongEnd} lets you evaluate policy impact without blocking development teams, reducing friction during policy rollouts:"
 msgstr ""
 
 msgid "SecurityOrchestration|On conflict"
@@ -59202,7 +59128,7 @@ msgstr ""
 msgid "SecurityOrchestration|Unlinking a security project removes all policies stored in the linked security project. Save to confirm this action."
 msgstr ""
 
-msgid "SecurityOrchestration|Update security policies"
+msgid "SecurityOrchestration|Update scan policies"
 msgstr ""
 
 msgid "SecurityOrchestration|Update via merge request"
@@ -66924,6 +66850,11 @@ msgstr ""
 msgid "To get started, use the link below to confirm your account."
 msgstr ""
 
+msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
+msgid_plural "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "To keep this project going, create a new issue"
 msgstr ""
 
@@ -67076,9 +67007,6 @@ msgstr ""
 msgid "Todos|All"
 msgstr ""
 
-msgid "Todos|All your pending to-do items across GitLab."
-msgstr ""
-
 msgid "Todos|Approval required"
 msgstr ""
 
@@ -67124,9 +67052,6 @@ msgstr ""
 msgid "Todos|Filter to-do items"
 msgstr ""
 
-msgid "Todos|Filter your to-do items to focus on what needs your attention."
-msgstr ""
-
 msgid "Todos|For one hour"
 msgstr ""
 
@@ -67152,12 +67077,6 @@ msgid "Todos|Issue"
 msgstr ""
 
 msgid "Todos|It's how you always know what to work on next."
-msgstr ""
-
-msgid "Todos|Items assigned to you."
-msgstr ""
-
-msgid "Todos|Items where you were mentioned (@username)."
 msgstr ""
 
 msgid "Todos|Label priority"
@@ -67193,15 +67112,6 @@ msgid "Todos|Mentioned"
 msgstr ""
 
 msgid "Todos|Merge request"
-msgstr ""
-
-msgid "Todos|Merge requests that cannot be merged due to conflicts or other issues."
-msgstr ""
-
-msgid "Todos|Merge requests that require your review or approval."
-msgstr ""
-
-msgid "Todos|Merge requests with failed pipelines."
 msgstr ""
 
 msgid "Todos|Merge train removed"
@@ -68882,9 +68792,6 @@ msgstr ""
 msgid "UsageBilling|Current month usage"
 msgstr ""
 
-msgid "UsageBilling|Increase monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Purchase a monthly commitment"
 msgstr ""
 
@@ -68895,9 +68802,6 @@ msgid "UsageBilling|Usage by user"
 msgstr ""
 
 msgid "UsageBilling|Usage trends"
-msgstr ""
-
-msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -70847,6 +70751,11 @@ msgid_plural "VirtualRegistry|%{hours} hours"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "VirtualRegistry|%{hours} hour cache"
+msgid_plural "VirtualRegistry|%{hours} hours cache"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "VirtualRegistry|-- artifacts"
 msgstr ""
 
@@ -70859,15 +70768,10 @@ msgstr ""
 msgid "VirtualRegistry|Are you sure you want to delete %{strongOpen}%{name}%{strongClose}?"
 msgstr ""
 
-msgid "VirtualRegistry|Artifact cache: %{hours} hour"
-msgid_plural "VirtualRegistry|Artifact cache: %{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|Artifact caching period"
+msgid "VirtualRegistry|Cache: %{size}"
 msgstr ""
 
-msgid "VirtualRegistry|Cache: %{size}"
+msgid "VirtualRegistry|Caching period"
 msgstr ""
 
 msgid "VirtualRegistry|Clear all caches"
@@ -70992,11 +70896,6 @@ msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
-
-msgid "VirtualRegistry|Metadata cache: %{hours} hour"
-msgid_plural "VirtualRegistry|Metadata cache: %{hours} hours"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "VirtualRegistry|Metadata caching period"
 msgstr ""
@@ -71959,9 +71858,6 @@ msgid "We're sorry, your trial could not be created because our system did not r
 msgstr ""
 
 msgid "We're sorry, your trial could not be created. Please resubmit below to complete your registration."
-msgstr ""
-
-msgid "We've added something new!"
 msgstr ""
 
 msgid "We've detected some unusual activity"
@@ -73008,9 +72904,6 @@ msgstr ""
 msgid "WorkItem|Add status"
 msgstr ""
 
-msgid "WorkItem|Add to"
-msgstr ""
-
 msgid "WorkItem|Add up to 10 items at a time."
 msgstr ""
 
@@ -73345,9 +73238,6 @@ msgid "WorkItem|Failed to load custom fields."
 msgstr ""
 
 msgid "WorkItem|Failed to load default lifecycle"
-msgstr ""
-
-msgid "WorkItem|Failed to load lifecycles."
 msgstr ""
 
 msgid "WorkItem|Failed to load statuses."
@@ -73895,9 +73785,6 @@ msgid "WorkItem|Start from a default configuration"
 msgstr ""
 
 msgid "WorkItem|Starting statuses"
-msgstr ""
-
-msgid "WorkItem|Status name is too long. Use maximum 32 characters."
 msgstr ""
 
 msgid "WorkItem|Statuses"
@@ -75425,9 +75312,6 @@ msgstr ""
 msgid "Your Chain of Custody CSV export for the group %{group_name} has been added to this email as an attachment."
 msgstr ""
 
-msgid "Your Contributed Projects"
-msgstr ""
-
 msgid "Your Contributed Projects (default)"
 msgstr ""
 
@@ -75772,6 +75656,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Your subscription with temporary extension expired!"
+msgstr ""
+
+msgid "Your top-level group %{namespace_name} has reached the %{free_limit} user limit"
 msgstr ""
 
 msgid "Your top-level group %{namespace_name} is over the %{free_limit} user limit and has been placed in a read-only state."
@@ -77851,6 +77738,9 @@ msgstr ""
 msgid "or sign in with"
 msgstr ""
 
+msgid "organization must match the item consumer's organization"
+msgstr ""
+
 msgid "organization must match the item's organization"
 msgstr ""
 
@@ -77875,6 +77765,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "parent already has maximum number of children."
+msgstr ""
+
+msgid "parent must be in the same project or group as child."
 msgstr ""
 
 msgid "password"

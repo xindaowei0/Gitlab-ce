@@ -92,35 +92,6 @@ Returns [`[AddOnPurchase!]`](#addonpurchase).
 | ---- | ---- | ----------- |
 | <a id="queryaddonpurchasesnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-ons were purchased for. |
 
-### `Query.adminGroups`
-
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
-Find groups visible to the current admin.
-
-Returns [`GroupInterfaceConnection`](#groupinterfaceconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryadmingroupsactive"></a>`active` | [`Boolean`](#boolean) | When `nil` (default value), returns all groups. When `true`, returns only groups that are not pending deletion. When `false`, only returns groups that are pending deletion. |
-| <a id="queryadmingroupsallavailable"></a>`allAvailable` | [`Boolean`](#boolean) | When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member. Unauthenticated requests always return all public groups. The `owned_only` argument takes precedence. |
-| <a id="queryadmingroupsids"></a>`ids` | [`[ID!]`](#id) | Filter groups by IDs. |
-| <a id="queryadmingroupsmarkedfordeletionon"></a>`markedForDeletionOn` | [`Date`](#date) | Date when the group was marked for deletion. |
-| <a id="queryadmingroupsownedonly"></a>`ownedOnly` | [`Boolean`](#boolean) | Only include groups where the current user has an owner role. |
-| <a id="queryadmingroupsparentpath"></a>`parentPath` | [`ID`](#id) | Full path of the parent group. |
-| <a id="queryadmingroupssearch"></a>`search` | [`String`](#string) | Search query for group name or group full path. |
-| <a id="queryadmingroupssort"></a>`sort` | [`String`](#string) | Sort order of results. Format: `<field_name>_<sort_direction>`, for example: `id_desc` or `name_asc`. |
-| <a id="queryadmingroupstoplevelonly"></a>`topLevelOnly` | [`Boolean`](#boolean) | Only include top-level groups. |
-
 ### `Query.adminMemberRole`
 
 {{< details >}}
@@ -205,7 +176,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryadminprojectsfullpaths"></a>`fullPaths` | [`[String!]`](#string) | Filter projects by full paths. You cannot provide more than 50 full paths. |
 | <a id="queryadminprojectsids"></a>`ids` | [`[ID!]`](#id) | Filter projects by IDs. |
 | <a id="queryadminprojectsincludehidden"></a>`includeHidden` | [`Boolean`](#boolean) | Include hidden projects. |
-| <a id="queryadminprojectslastrepositorycheckfailed"></a>`lastRepositoryCheckFailed` | [`Boolean`](#boolean) | Return only projects where the last repository check failed. Only available for administrators. |
 | <a id="queryadminprojectsmarkedfordeletionon"></a>`markedForDeletionOn` | [`Date`](#date) | Date when the project was marked for deletion. |
 | <a id="queryadminprojectsmembership"></a>`membership` | [`Boolean`](#boolean) | Return only projects that the current user is a member of. |
 | <a id="queryadminprojectsminaccesslevel"></a>`minAccessLevel` | [`AccessLevelEnum`](#accesslevelenum) | Return only projects where current user has at least the specified access level. |
@@ -1464,7 +1434,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryprojectsfullpaths"></a>`fullPaths` | [`[String!]`](#string) | Filter projects by full paths. You cannot provide more than 50 full paths. |
 | <a id="queryprojectsids"></a>`ids` | [`[ID!]`](#id) | Filter projects by IDs. |
 | <a id="queryprojectsincludehidden"></a>`includeHidden` | [`Boolean`](#boolean) | Include hidden projects. |
-| <a id="queryprojectslastrepositorycheckfailed"></a>`lastRepositoryCheckFailed` | [`Boolean`](#boolean) | Return only projects where the last repository check failed. Only available for administrators. |
 | <a id="queryprojectsmarkedfordeletionon"></a>`markedForDeletionOn` | [`Date`](#date) | Date when the project was marked for deletion. |
 | <a id="queryprojectsmembership"></a>`membership` | [`Boolean`](#boolean) | Return only projects that the current user is a member of. |
 | <a id="queryprojectsminaccesslevel"></a>`minAccessLevel` | [`AccessLevelEnum`](#accesslevelenum) | Return only projects where current user has at least the specified access level. |
@@ -2465,7 +2434,8 @@ Input type: `AiCatalogAgentExecuteInput`
 | <a id="mutationaicatalogagentexecuteagentid"></a>`agentId` | [`AiCatalogItemID!`](#aicatalogitemid) | Global ID of the AI catalog agent to execute. |
 | <a id="mutationaicatalogagentexecuteagentversionid"></a>`agentVersionId` | [`AiCatalogItemVersionID`](#aicatalogitemversionid) | Global ID of the specific agent version to use. If not provided, the latest version will be used. |
 | <a id="mutationaicatalogagentexecuteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationaicatalogagentexecuteuserprompt"></a>`userPrompt` | [`String`](#string) | Optional user prompt. If provided, it will be used for agent execution; otherwise, the database-stored user_prompt will be used. |
+| <a id="mutationaicatalogagentexecuteenvironment"></a>`environment` | [`String`](#string) | Environment to execute the workflow in. Defaults to "remote". |
+| <a id="mutationaicatalogagentexecuteexecuteworkflow"></a>`executeWorkflow` | [`Boolean`](#boolean) | Whether or not to execute the workflow. If false, flow config is still returned. If excluded, workflow is executed. |
 
 #### Fields
 
@@ -2474,7 +2444,6 @@ Input type: `AiCatalogAgentExecuteInput`
 | <a id="mutationaicatalogagentexecuteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaicatalogagentexecuteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationaicatalogagentexecuteflowconfig"></a>`flowConfig` | [`String`](#string) | YAML configuration file that can be used in Duo workflow service for flow execution. |
-| <a id="mutationaicatalogagentexecuteworkflow"></a>`workflow` | [`DuoWorkflow`](#duoworkflow) | Created workflow. |
 
 ### `Mutation.aiCatalogAgentUpdate`
 
@@ -2713,7 +2682,6 @@ Input type: `AiFeatureSettingUpdateInput`
 | <a id="mutationaifeaturesettingupdateaiselfhostedmodelid"></a>`aiSelfHostedModelId` | [`AiSelfHostedModelID`](#aiselfhostedmodelid) | Global ID of the self-hosted model providing the AI setting. |
 | <a id="mutationaifeaturesettingupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaifeaturesettingupdatefeatures"></a>`features` | [`[AiFeatures!]!`](#aifeatures) | Array of AI features being configured (for single or batch update). |
-| <a id="mutationaifeaturesettingupdateofferedmodelref"></a>`offeredModelRef` | [`String`](#string) | Identifier of the selected model for the feature. |
 | <a id="mutationaifeaturesettingupdateprovider"></a>`provider` | [`AiFeatureProviders!`](#aifeatureproviders) | Provider for AI setting. |
 
 #### Fields
@@ -13749,28 +13717,6 @@ Input type: `VulnerabilityIssueLinkCreateInput`
 | <a id="mutationvulnerabilityissuelinkcreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationvulnerabilityissuelinkcreateissuelinks"></a>`issueLinks` | [`[VulnerabilityIssueLink!]`](#vulnerabilityissuelink) | Created issue links. |
 
-### `Mutation.vulnerabilityLinkMergeRequest`
-
-Link a merge request to a vulnerability.
-
-Input type: `VulnerabilityLinkMergeRequestInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvulnerabilitylinkmergerequestclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvulnerabilitylinkmergerequestmergerequestid"></a>`mergeRequestId` | [`MergeRequestID!`](#mergerequestid) | ID of the merge request. |
-| <a id="mutationvulnerabilitylinkmergerequestvulnerabilityid"></a>`vulnerabilityId` | [`VulnerabilityID!`](#vulnerabilityid) | ID of the vulnerability. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvulnerabilitylinkmergerequestclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvulnerabilitylinkmergerequesterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationvulnerabilitylinkmergerequestvulnerability"></a>`vulnerability` | [`Vulnerability`](#vulnerability) | Updated vulnerability. |
-
 ### `Mutation.vulnerabilityResolve`
 
 Input type: `VulnerabilityResolveInput`
@@ -18077,7 +18023,6 @@ The connection type for [`GroupInterface`](#groupinterface).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="groupinterfaceconnectioncount"></a>`count` | [`Int!`](#int) | Total count of collection. |
 | <a id="groupinterfaceconnectionedges"></a>`edges` | [`[GroupInterfaceEdge]`](#groupinterfaceedge) | A list of edges. |
 | <a id="groupinterfaceconnectionnodes"></a>`nodes` | [`[GroupInterface]`](#groupinterface) | A list of nodes. |
 | <a id="groupinterfaceconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
@@ -32220,7 +32165,6 @@ Limited group data accessible to users without full group read access (e.g. non-
 | <a id="groupminimalaccessfullname"></a>`fullName` | [`String!`](#string) | Full name of the group. |
 | <a id="groupminimalaccessid"></a>`id` | [`ID`](#id) | ID of the group. |
 | <a id="groupminimalaccessname"></a>`name` | [`String!`](#string) | Name of the group. |
-| <a id="groupminimalaccessuserpermissions"></a>`userPermissions` | [`GroupPermissions`](#grouppermissions) | Permissions for the current user on the group. |
 | <a id="groupminimalaccessweburl"></a>`webUrl` | [`String`](#string) | Web URL of the group. |
 
 ### `GroupNamespaceLinks`
@@ -36828,7 +36772,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="organizationprojectsfullpaths"></a>`fullPaths` | [`[String!]`](#string) | Filter projects by full paths. You cannot provide more than 50 full paths. |
 | <a id="organizationprojectsids"></a>`ids` | [`[ID!]`](#id) | Filter projects by IDs. |
 | <a id="organizationprojectsincludehidden"></a>`includeHidden` | [`Boolean`](#boolean) | Include hidden projects. |
-| <a id="organizationprojectslastrepositorycheckfailed"></a>`lastRepositoryCheckFailed` | [`Boolean`](#boolean) | Return only projects where the last repository check failed. Only available for administrators. |
 | <a id="organizationprojectsmarkedfordeletionon"></a>`markedForDeletionOn` | [`Date`](#date) | Date when the project was marked for deletion. |
 | <a id="organizationprojectsmembership"></a>`membership` | [`Boolean`](#boolean) | Return only projects that the current user is a member of. |
 | <a id="organizationprojectsminaccesslevel"></a>`minAccessLevel` | [`AccessLevelEnum`](#accesslevelenum) | Return only projects where current user has at least the specified access level. |
@@ -41867,9 +41810,9 @@ Risk score information for a specific project.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="riskscorebyprojectproject"></a>`project` {{< icon name="warning-solid" >}} | [`Project`](#project) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk score belongs to the project. |
-| <a id="riskscorebyprojectrating"></a>`rating` {{< icon name="warning-solid" >}} | [`RiskRating`](#riskrating) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk rating for the project. |
-| <a id="riskscorebyprojectscore"></a>`score` {{< icon name="warning-solid" >}} | [`Float`](#float) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk score for the project. |
+| <a id="riskscorebyprojectproject"></a>`project` {{< icon name="warning-solid" >}} | [`Project!`](#project) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk score belongs to the project. |
+| <a id="riskscorebyprojectrating"></a>`rating` {{< icon name="warning-solid" >}} | [`RiskRating!`](#riskrating) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk rating for the project. |
+| <a id="riskscorebyprojectscore"></a>`score` {{< icon name="warning-solid" >}} | [`Float!`](#float) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk score for the project. |
 
 ### `RootStorageStatistics`
 
@@ -45128,15 +45071,6 @@ Returns [`[WorkItemWidget!]`](#workitemwidget).
 | <a id="workitemclosingmergerequestfrommrdescription"></a>`fromMrDescription` | [`Boolean!`](#boolean) | Whether this merge request link was created by referencing the work item on the merge request description, using the closing pattern. |
 | <a id="workitemclosingmergerequestid"></a>`id` | [`MergeRequestsClosingIssuesID!`](#mergerequestsclosingissuesid) | Global ID of the closing merge request association. |
 | <a id="workitemclosingmergerequestmergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Related merge request. |
-
-### `WorkItemDateFieldValue`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemdatefieldvaluecustomfield"></a>`customField` | [`CustomField!`](#customfield) | Custom field associated with the custom field value. |
-| <a id="workitemdatefieldvaluevalue"></a>`value` | [`Date`](#date) | Date value of the custom field. |
 
 ### `WorkItemDescriptionTemplate`
 
@@ -49751,6 +49685,7 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumpipeline_schedules_inputs_adoption_banner"></a>`PIPELINE_SCHEDULES_INPUTS_ADOPTION_BANNER` | Callout feature name for pipeline_schedules_inputs_adoption_banner. |
 | <a id="usercalloutfeaturenameenumpipl_compliance_alert"></a>`PIPL_COMPLIANCE_ALERT` | Callout feature name for pipl_compliance_alert. |
 | <a id="usercalloutfeaturenameenumpreview_user_over_limit_free_plan_alert"></a>`PREVIEW_USER_OVER_LIMIT_FREE_PLAN_ALERT` | Callout feature name for preview_user_over_limit_free_plan_alert. |
+| <a id="usercalloutfeaturenameenumproduct_analytics_dashboard_feedback"></a>`PRODUCT_ANALYTICS_DASHBOARD_FEEDBACK` | Callout feature name for product_analytics_dashboard_feedback. |
 | <a id="usercalloutfeaturenameenumproduct_usage_data_collection_changes"></a>`PRODUCT_USAGE_DATA_COLLECTION_CHANGES` | Callout feature name for product_usage_data_collection_changes. |
 | <a id="usercalloutfeaturenameenumprofile_personal_access_token_expiry"></a>`PROFILE_PERSONAL_ACCESS_TOKEN_EXPIRY` | Callout feature name for profile_personal_access_token_expiry. |
 | <a id="usercalloutfeaturenameenumproject_repository_limit_alert_warning_threshold"></a>`PROJECT_REPOSITORY_LIMIT_ALERT_WARNING_THRESHOLD` | Callout feature name for project_repository_limit_alert_warning_threshold. |
@@ -52364,7 +52299,6 @@ Implementations:
 | <a id="groupinterfacefullname"></a>`fullName` | [`String`](#string) | Full name of the group. |
 | <a id="groupinterfaceid"></a>`id` | [`ID`](#id) | ID of the group. |
 | <a id="groupinterfacename"></a>`name` | [`String`](#string) | Name of the group. |
-| <a id="groupinterfaceuserpermissions"></a>`userPermissions` | [`GroupPermissions`](#grouppermissions) | Permissions for the current user on the group. |
 | <a id="groupinterfaceweburl"></a>`webUrl` | [`String`](#string) | Web URL of the group. |
 
 #### `LabelInterface`
@@ -53224,7 +53158,6 @@ Implementations:
 
 Implementations:
 
-- [`WorkItemDateFieldValue`](#workitemdatefieldvalue)
 - [`WorkItemNumberFieldValue`](#workitemnumberfieldvalue)
 - [`WorkItemSelectFieldValue`](#workitemselectfieldvalue)
 - [`WorkItemTextFieldValue`](#workitemtextfieldvalue)
@@ -54492,7 +54425,6 @@ Input type for filtering projects by vulnerability count and severity.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="workitemwidgetcustomfieldvalueinputtypecustomfieldid"></a>`customFieldId` | [`IssuablesCustomFieldID!`](#issuablescustomfieldid) | Global ID of the custom field. |
-| <a id="workitemwidgetcustomfieldvalueinputtypedatevalue"></a>`dateValue` | [`Date`](#date) | Value for custom fields with date type. |
 | <a id="workitemwidgetcustomfieldvalueinputtypenumbervalue"></a>`numberValue` | [`Float`](#float) | Value for custom fields with number type. |
 | <a id="workitemwidgetcustomfieldvalueinputtypeselectedoptionids"></a>`selectedOptionIds` | [`[IssuablesCustomFieldSelectOptionID!]`](#issuablescustomfieldselectoptionid) | Global IDs of the selected options for custom fields with select type. |
 | <a id="workitemwidgetcustomfieldvalueinputtypetextvalue"></a>`textValue` | [`String`](#string) | Value for custom fields with text type. |

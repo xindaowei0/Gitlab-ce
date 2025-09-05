@@ -78,25 +78,22 @@ describe('Jobs Table Tabs', () => {
     });
   });
 
-  describe('filters', () => {
-    it('does not display job count with bridge', () => {
-      createComponent({ ...defaultProps, filters: { kind: 'BRIDGE' } });
+  describe('admin mode', () => {
+    it('displays cancel all jobs button', () => {
+      createComponent(adminProps);
 
-      expect(findCountBadge().exists()).toBe(false);
+      expect(findCancelJobsButton().exists()).toBe(true);
     });
   });
 
-  describe('admin mode', () => {
+  describe('with bridge filter', () => {
     beforeEach(() => {
-      createComponent(adminProps);
+      createComponent({ ...defaultProps, filters: { kind: 'BRIDGE' } });
     });
 
-    it('displays cancel all jobs button', () => {
-      expect(findCancelJobsButton().exists()).toBe(true);
-    });
-
-    it('displays job count', () => {
-      expect(findCountBadge().exists()).toBe(true);
+    it('does not display job count', () => {
+      expect(trimText(findAllTab().text())).toBe('All');
+      expect(findCountBadge().exists()).toBe(false);
     });
   });
 });
