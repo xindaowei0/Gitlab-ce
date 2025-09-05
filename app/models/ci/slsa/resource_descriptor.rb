@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module SupplyChain
+module Ci
   module Slsa
     class ResourceDescriptor
       include ActiveModel::Model

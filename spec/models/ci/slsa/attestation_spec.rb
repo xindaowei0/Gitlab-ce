@@ -2,9 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe SupplyChain::Attestation, feature_category: :artifact_security do
+RSpec.describe Ci::Slsa::Attestation, feature_category: :artifact_security do
   describe "validations" do
-    subject { create(:supply_chain_attestation) }
+    subject { create(:slsa_attestation) }
 
     it { is_expected.to belong_to(:project) }
 

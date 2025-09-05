@@ -4,7 +4,7 @@ import store from './store';
 
 let whatsNewApp;
 
-export default (dataset = {}, withClose, updateHelpMenuUnreadBadge) => {
+export default (dataset = {}, withClose) => {
   if (whatsNewApp) {
     store.dispatch('openDrawer');
   } else {
@@ -23,7 +23,6 @@ export default (dataset = {}, withClose, updateHelpMenuUnreadBadge) => {
             markAsReadPath,
             mostRecentReleaseItemsCount,
             withClose,
-            updateHelpMenuUnreadBadge,
           },
         });
       },
