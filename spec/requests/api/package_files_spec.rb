@@ -186,40 +186,6 @@ RSpec.describe API::PackageFiles, feature_category: :package_registry do
       let(:request) { delete api(url), params: { job_token: target_job.token } }
     end
 
-    context 'when package type is helm' do
-      let_it_be(:package) { create(:helm_package, project: project, without_package_files: true) }
-      let_it_be(:channel) { 'stable' }
-      let_it_be(:package_file) { create(:helm_package_file, package: package, channel: channel) }
-      let(:package_file_id) { package_file.id }
-
-      before_all do
-        project.add_maintainer(user)
-      end
-
-      it 'enqueue a worker to sync a helm metadata cache', :aggregate_failures do
-        expect(Packages::Helm::CreateMetadataCacheWorker)
-          .to receive(:perform_async).with(project.id, channel)
-
-        api_request
-
-        expect(response).to have_gitlab_http_status(:success)
-      end
-
-      context 'when package_file does not have helm_file_metadatum' do
-        before do
-          package_file.helm_file_metadatum.destroy!
-        end
-
-        it 'does not enqueue a worker', :aggregate_failures do
-          expect(Packages::Helm::CreateMetadataCacheWorker).not_to receive(:perform_async)
-
-          api_request
-
-          expect(response).to have_gitlab_http_status(:success)
-        end
-      end
-    end
-
     context 'when project is public' do
       context 'without user' do
         let(:user) { nil }

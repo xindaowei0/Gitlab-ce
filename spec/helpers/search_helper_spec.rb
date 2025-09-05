@@ -849,17 +849,31 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   end
 
   describe '#highlight_and_truncate_issuable' do
-    let_it_be(:issue) { create(:issue) }
+    let(:description) { 'hello world' }
+    let(:issue) { create(:issue, description: description) }
+    let(:user) { create(:user) }
     let(:highlight_and_truncate) { highlight_and_truncate_issuable(issue, 'test', {}) }
 
     before do
-      allow(self).to receive(:current_user).and_return(build(:user))
+      allow(self).to receive(:current_user).and_return(user)
     end
 
-    it 'calls simple_search_highlight_and_truncate' do
-      expect(self).to receive(:simple_search_highlight_and_truncate).with(issue.description, 'test')
+    context 'when description is not present' do
+      let(:description) { nil }
 
-      highlight_and_truncate
+      it 'does nothing' do
+        expect(self).not_to receive(:simple_search_highlight_and_truncate)
+
+        highlight_and_truncate
+      end
+    end
+
+    context 'when description present' do
+      it 'calls simple_search_highlight_and_truncate' do
+        expect(self).to receive(:simple_search_highlight_and_truncate).with(description, 'test')
+
+        highlight_and_truncate
+      end
     end
   end
 
@@ -867,9 +881,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     using RSpec::Parameterized::TableSyntax
 
     where(:text, :expected) do
-      '' | nil
-      nil | nil
-      123 | nil
       'test' | '<mark>test</mark>'
       'charset ëòä test' | 'charset ëòä <mark>test</mark>'
       '<span style="color: blue;">this test should not be blue</span>' | 'this <mark>test</mark> should not be blue'

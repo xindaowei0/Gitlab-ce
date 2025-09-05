@@ -7,12 +7,6 @@ module Types
 
       authorize :manage_merge_request_settings
 
-      field :display_pipeline_variables,
-        GraphQL::Types::Boolean,
-        null: true,
-        description: 'Indicates whether pipeline variables can be displayed in the UI.',
-        method: :display_pipeline_variables?,
-        authorize: :admin_project
       field :group_runners_enabled,
         GraphQL::Types::Boolean,
         null: true,
@@ -58,11 +52,6 @@ module Types
         description: 'Indicates the ability to push to the original project ' \
           'repository using a job token',
         method: :push_repository_for_job_token_allowed?,
-        authorize: :admin_project
-      field :resource_group_default_process_mode,
-        Types::Ci::ResourceGroups::ProcessModeEnum,
-        null: true,
-        description: 'Default process mode for resource groups.',
         authorize: :admin_project
     end
   end

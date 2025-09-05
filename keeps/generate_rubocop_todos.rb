@@ -40,13 +40,7 @@ module Keeps
         random ~backend maintainer to review and merge these changes.
       MARKDOWN
 
-    def each_identified_change
-      change = ::Gitlab::Housekeeper::Change.new
-      change.identifiers = change_identifiers
-      yield(change)
-    end
-
-    def make_change!(change)
+    def each_change
       generate_rubocop_todos
 
       if rubocop_todo_files_unchanged?
@@ -54,7 +48,7 @@ module Keeps
         return
       end
 
-      prepare_change(change)
+      yield(prepare_change)
     end
 
     private
@@ -64,14 +58,16 @@ module Keeps
       Rake::Task["rubocop:todo:generate"].invoke
     end
 
-    def prepare_change(change)
-      change.title = TITLE
-      change.description = DESCRIPTION
-      change.labels = labels
-      change.changed_files = [RUBOCOP_TODO_DIR]
-      change.assignees = reviewer('trainee maintainer::backend') || reviewer('reviewer::backend')
-      change.reviewers = reviewer('maintainer::backend')
-      change
+    def prepare_change
+      ::Gitlab::Housekeeper::Change.new.tap do |change|
+        change.title = TITLE
+        change.description = DESCRIPTION
+        change.labels = labels
+        change.identifiers = change_identifiers
+        change.changed_files = [RUBOCOP_TODO_DIR]
+        change.assignees = reviewer('trainee maintainer::backend') || reviewer('reviewer::backend')
+        change.reviewers = reviewer('maintainer::backend')
+      end
     end
 
     def labels

@@ -107,7 +107,7 @@ These visualizations help you understand whether the key DevSecOps metrics impro
 
 - Lifecycle metrics
 - DORA metrics (Ultimate only)
-- Security metrics (Ultimate only, at least the **Developer** role)
+- Security metrics (Ultimate only)
 
 In each comparison panel, you can:
 
@@ -410,7 +410,7 @@ panels:
       filters:
         projectTopics:
           - ruby
-          - javascript
+          - javasript
     gridAttributes:
       yPos: 26
       xPos: 1
