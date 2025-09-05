@@ -51,7 +51,7 @@ export default {
     this.setupFullScreenListeners();
   },
   methods: {
-    ...mapActions(['toggleCollapsibleLine', 'scrollBottom', 'setupFullScreenListeners']),
+    ...mapActions(['toggleCollapsibleLine', 'setupFullScreenListeners']),
     handleOnClickCollapsibleLine(section) {
       this.toggleCollapsibleLine(section);
       this.$emit('toggleCollapsibleLine');

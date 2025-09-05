@@ -12,7 +12,7 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { TYPENAME_CI_BUILD } from '~/graphql_shared/constants';
 import { isGid, getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { glEmojiTag } from '~/emoji';
-import { __, s__, sprintf } from '~/locale';
+import { s__ } from '~/locale';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -122,13 +122,6 @@ export default {
     },
     time() {
       return this.job.startedAt || this.job.createdAt;
-    },
-    userAvatarAltText() {
-      return sprintf(__(`%{username}'s avatar`), { username: this.user.name });
-    },
-    userPath() {
-      // GraphQL returns `webPath` and Rest `path`
-      return this.user?.webPath || this.user?.path;
     },
     avatarUrl() {
       // GraphQL returns `avatarUrl` and Rest `avatar_url`
