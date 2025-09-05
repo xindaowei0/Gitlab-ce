@@ -67,8 +67,16 @@ module SentNotificationsShared # rubocop:disable Gitlab/BoundedContexts -- Tempo
         commit_id: commit_id
       )
 
-      # Non-sticky write is used as `.record` is only used in ActionMailer
-      # where there are no queries to SentNotification.
+      if Feature.enabled?(:insert_into_p_sent_notifications, noteable.project)
+        # Non-sticky write is used as `.record` is only used in ActionMailer
+        # where there are no queries to SentNotification.
+        new_record = ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+          ::PartitionedSentNotification.create(attrs)
+        end
+
+        return new_record
+      end
+
       legacy_record = ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
         create(attrs)
       end
