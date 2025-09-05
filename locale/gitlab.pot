@@ -2452,6 +2452,9 @@ msgstr ""
 msgid "AICatalog|AI agents complete specialized tasks. They become active when included in a Flow."
 msgstr ""
 
+msgid "AICatalog|Add private flow to the project"
+msgstr ""
+
 msgid "AICatalog|Add this flow to a project"
 msgstr ""
 
@@ -2584,6 +2587,9 @@ msgstr ""
 msgid "AICatalog|Failed to execute agent."
 msgstr ""
 
+msgid "AICatalog|Failed to load flow details."
+msgstr ""
+
 msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
@@ -2623,6 +2629,9 @@ msgstr ""
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr ""
 
+msgid "AICatalog|Loading flow details..."
+msgstr ""
+
 msgid "AICatalog|Modify the agent settings and configuration."
 msgstr ""
 
@@ -2651,9 +2660,6 @@ msgid "AICatalog|Please consider my background in... When explaining concepts, u
 msgstr ""
 
 msgid "AICatalog|Project"
-msgstr ""
-
-msgid "AICatalog|Project ID"
 msgstr ""
 
 msgid "AICatalog|Project is required."
@@ -2741,6 +2747,9 @@ msgid "AICatalog|This flow can be made private if it is not used."
 msgstr ""
 
 msgid "AICatalog|This flow specializes in... It can help you with... Best suited for..."
+msgstr ""
+
+msgid "AICatalog|This is a private flow. It can only be added to the project it was created in."
 msgstr ""
 
 msgid "AICatalog|Tools"
