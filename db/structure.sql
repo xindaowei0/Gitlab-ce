@@ -1102,73 +1102,6 @@ RETURN NULL;
 END
 $$;
 
-CREATE FUNCTION table_sync_function_3f39f64fc3() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF (TG_OP = 'DELETE') THEN
-  DELETE FROM merge_request_diff_files_99208b8fac where "merge_request_diff_id" = OLD."merge_request_diff_id" AND "relative_order" = OLD."relative_order";
-ELSIF (TG_OP = 'UPDATE') THEN
-  UPDATE merge_request_diff_files_99208b8fac
-  SET "new_file" = NEW."new_file",
-    "renamed_file" = NEW."renamed_file",
-    "deleted_file" = NEW."deleted_file",
-    "too_large" = NEW."too_large",
-    "a_mode" = NEW."a_mode",
-    "b_mode" = NEW."b_mode",
-    "new_path" = NULLIF(NEW."new_path", NEW."old_path"),
-    "old_path" = NEW."old_path",
-    "diff" = NEW."diff",
-    "binary" = NEW."binary",
-    "external_diff_offset" = NEW."external_diff_offset",
-    "external_diff_size" = NEW."external_diff_size",
-    "generated" = NEW."generated",
-    "encoded_file_path" = NEW."encoded_file_path",
-    "project_id" = COALESCE(NEW."project_id", (SELECT mrd.project_id FROM merge_request_diffs mrd WHERE mrd.id = NEW."merge_request_diff_id"))
-  WHERE merge_request_diff_files_99208b8fac."merge_request_diff_id" = NEW."merge_request_diff_id" AND merge_request_diff_files_99208b8fac."relative_order" = NEW."relative_order";
-ELSIF (TG_OP = 'INSERT') THEN
-  INSERT INTO merge_request_diff_files_99208b8fac ("new_file",
-    "renamed_file",
-    "deleted_file",
-    "too_large",
-    "a_mode",
-    "b_mode",
-    "new_path",
-    "old_path",
-    "diff",
-    "binary",
-    "external_diff_offset",
-    "external_diff_size",
-    "generated",
-    "encoded_file_path",
-    "project_id",
-    "merge_request_diff_id",
-    "relative_order")
-  VALUES (NEW."new_file",
-    NEW."renamed_file",
-    NEW."deleted_file",
-    NEW."too_large",
-    NEW."a_mode",
-    NEW."b_mode",
-    NULLIF(NEW."new_path", NEW."old_path"),
-    NEW."old_path",
-    NEW."diff",
-    NEW."binary",
-    NEW."external_diff_offset",
-    NEW."external_diff_size",
-    NEW."generated",
-    NEW."encoded_file_path",
-    COALESCE(NEW."project_id", (SELECT mrd.project_id FROM merge_request_diffs mrd WHERE mrd.id = NEW."merge_request_diff_id")),
-    NEW."merge_request_diff_id",
-    NEW."relative_order");
-END IF;
-RETURN NULL;
-
-END
-$$;
-
-COMMENT ON FUNCTION table_sync_function_3f39f64fc3() IS 'Partitioning migration: table sync for merge_request_diff_files table';
-
 CREATE FUNCTION table_sync_function_40ecbfb353() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -3086,7 +3019,7 @@ CREATE FUNCTION trigger_8ac78f164b2d() RETURNS trigger
     AS $$
 BEGIN
 IF NEW."namespace_id" IS NULL THEN
-  SELECT "project_namespace_id"
+  SELECT "namespace_id"
   INTO NEW."namespace_id"
   FROM "projects"
   WHERE "projects"."id" = NEW."project_id";
@@ -3230,7 +3163,7 @@ CREATE FUNCTION trigger_8fbb044c64ad() RETURNS trigger
     AS $$
 BEGIN
 IF NEW."namespace_id" IS NULL THEN
-  SELECT "project_namespace_id"
+  SELECT "namespace_id"
   INTO NEW."namespace_id"
   FROM "projects"
   WHERE "projects"."id" = NEW."project_id";
@@ -4651,148 +4584,6 @@ CREATE TABLE audit_events (
 )
 PARTITION BY RANGE (created_at);
 
-CREATE TABLE backup_finding_evidences (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_finding_flags (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_finding_identifiers (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_finding_links (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_finding_remediations (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_finding_signatures (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_findings (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    vulnerability_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_vulnerabilities (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_vulnerability_external_issue_links (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    vulnerability_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_vulnerability_issue_links (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    vulnerability_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_vulnerability_merge_request_links (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    vulnerability_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_vulnerability_state_transitions (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    vulnerability_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
-CREATE TABLE backup_vulnerability_user_mentions (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    original_record_identifier bigint NOT NULL,
-    vulnerability_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    date date NOT NULL,
-    data jsonb NOT NULL
-)
-PARTITION BY RANGE (date);
-
 CREATE TABLE batched_background_migration_job_transition_logs (
     id bigint NOT NULL,
     batched_background_migration_job_id bigint NOT NULL,
@@ -5234,27 +5025,6 @@ CREATE TABLE merge_request_commits_metadata (
     trailers jsonb DEFAULT '{}'::jsonb NOT NULL
 )
 PARTITION BY RANGE (project_id);
-
-CREATE TABLE merge_request_diff_files_99208b8fac (
-    new_file boolean NOT NULL,
-    renamed_file boolean NOT NULL,
-    deleted_file boolean NOT NULL,
-    too_large boolean NOT NULL,
-    a_mode character varying NOT NULL,
-    b_mode character varying NOT NULL,
-    new_path text,
-    old_path text NOT NULL,
-    diff text,
-    "binary" boolean,
-    external_diff_offset integer,
-    external_diff_size integer,
-    generated boolean,
-    encoded_file_path boolean DEFAULT false NOT NULL,
-    project_id bigint,
-    merge_request_diff_id bigint NOT NULL,
-    relative_order integer NOT NULL
-)
-PARTITION BY RANGE (merge_request_diff_id);
 
 CREATE TABLE p_ai_active_context_code_enabled_namespaces (
     id bigint NOT NULL,
@@ -8914,7 +8684,6 @@ CREATE TABLE abuse_report_labels (
     color text,
     description text,
     description_html text,
-    organization_id bigint,
     CONSTRAINT check_034642a23f CHECK ((char_length(description) <= 500)),
     CONSTRAINT check_7957e7e95f CHECK ((char_length(description_html) <= 1000)),
     CONSTRAINT check_c7a15f74dc CHECK ((char_length(color) <= 7)),
@@ -10784,7 +10553,6 @@ CREATE TABLE application_settings (
     resource_access_tokens_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
     lock_auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
-    workspaces_oauth_application_id bigint,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -13618,8 +13386,7 @@ CREATE TABLE ci_sources_pipelines (
     partition_id bigint NOT NULL,
     source_partition_id bigint NOT NULL,
     pipeline_id bigint,
-    source_pipeline_id bigint,
-    CONSTRAINT check_5a76e457e6 CHECK ((project_id IS NOT NULL))
+    source_pipeline_id bigint
 );
 
 CREATE SEQUENCE ci_sources_pipelines_id_seq
@@ -15589,6 +15356,31 @@ CREATE SEQUENCE duo_workflows_checkpoint_writes_id_seq
 
 ALTER SEQUENCE duo_workflows_checkpoint_writes_id_seq OWNED BY duo_workflows_checkpoint_writes.id;
 
+CREATE TABLE duo_workflows_checkpoints (
+    id bigint NOT NULL,
+    workflow_id bigint NOT NULL,
+    project_id bigint,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    thread_ts text NOT NULL,
+    parent_ts text,
+    checkpoint jsonb NOT NULL,
+    metadata jsonb NOT NULL,
+    namespace_id bigint,
+    CONSTRAINT check_3dcc551d16 CHECK ((char_length(parent_ts) <= 255)),
+    CONSTRAINT check_4b59da71b6 CHECK ((num_nonnulls(namespace_id, project_id) = 1)),
+    CONSTRAINT check_5d3139b983 CHECK ((char_length(thread_ts) <= 255))
+);
+
+CREATE SEQUENCE duo_workflows_checkpoints_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE duo_workflows_checkpoints_id_seq OWNED BY duo_workflows_checkpoints.id;
+
 CREATE TABLE duo_workflows_events (
     id bigint NOT NULL,
     workflow_id bigint NOT NULL,
@@ -17538,26 +17330,6 @@ CREATE SEQUENCE instance_integrations_id_seq
 
 ALTER SEQUENCE instance_integrations_id_seq OWNED BY instance_integrations.id;
 
-CREATE TABLE instance_model_selection_feature_settings (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    feature smallint NOT NULL,
-    offered_model_ref text,
-    offered_model_name text,
-    CONSTRAINT check_2d921a9d8a CHECK ((char_length(offered_model_ref) <= 255)),
-    CONSTRAINT check_6159907afe CHECK ((char_length(offered_model_name) <= 255))
-);
-
-CREATE SEQUENCE instance_model_selection_feature_settings_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE instance_model_selection_feature_settings_id_seq OWNED BY instance_model_selection_feature_settings.id;
-
 CREATE TABLE instance_type_ci_runner_machines (
     id bigint NOT NULL,
     runner_id bigint NOT NULL,
@@ -17940,8 +17712,7 @@ CREATE TABLE issue_tracker_data (
     project_id bigint,
     group_id bigint,
     organization_id bigint,
-    CONSTRAINT check_d525c6d20b CHECK ((num_nonnulls(instance_integration_id, integration_id) = 1)),
-    CONSTRAINT check_f02a3f53bf CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1))
+    CONSTRAINT check_d525c6d20b CHECK ((num_nonnulls(instance_integration_id, integration_id) = 1))
 );
 
 CREATE SEQUENCE issue_tracker_data_id_seq
@@ -18738,7 +18509,7 @@ CREATE TABLE merge_request_diff_commit_users (
     id bigint NOT NULL,
     name text,
     email text,
-    organization_id bigint NOT NULL,
+    organization_id bigint DEFAULT 1 NOT NULL,
     CONSTRAINT check_147358fc42 CHECK ((char_length(name) <= 512)),
     CONSTRAINT check_f5fa206cf7 CHECK ((char_length(email) <= 512)),
     CONSTRAINT merge_request_diff_commit_users_name_or_email_existence CHECK (((COALESCE(name, ''::text) <> ''::text) OR (COALESCE(email, ''::text) <> ''::text)))
@@ -19184,25 +18955,6 @@ CREATE SEQUENCE merge_requests_id_seq
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_id_seq OWNED BY merge_requests.id;
-
-CREATE TABLE merge_requests_merge_data (
-    merge_request_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    merge_user_id bigint,
-    merge_params text,
-    merge_error text,
-    merge_jid text,
-    merge_commit_sha bytea,
-    merged_commit_sha bytea,
-    merge_ref_sha bytea,
-    squash_commit_sha bytea,
-    in_progress_merge_commit_sha bytea,
-    merge_status smallint DEFAULT 0 NOT NULL,
-    auto_merge_enabled boolean DEFAULT false NOT NULL,
-    squash boolean DEFAULT false NOT NULL,
-    CONSTRAINT check_d25e93fc19 CHECK ((char_length(merge_jid) <= 255))
-)
-PARTITION BY RANGE (merge_request_id);
 
 CREATE TABLE merge_trains (
     id bigint NOT NULL,
@@ -21768,7 +21520,6 @@ CREATE TABLE personal_access_tokens (
     description text,
     group_id bigint,
     user_type smallint,
-    granular boolean DEFAULT false NOT NULL,
     CONSTRAINT check_6d2ddc9355 CHECK ((char_length(description) <= 255))
 );
 
@@ -22993,6 +22744,15 @@ CREATE TABLE project_incident_management_settings (
     CONSTRAINT pagerduty_token_iv_length_constraint CHECK ((octet_length(encrypted_pagerduty_token_iv) <= 12)),
     CONSTRAINT pagerduty_token_length_constraint CHECK ((octet_length(encrypted_pagerduty_token) <= 255))
 );
+
+CREATE SEQUENCE project_incident_management_settings_project_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE project_incident_management_settings_project_id_seq OWNED BY project_incident_management_settings.project_id;
 
 CREATE TABLE project_metrics_settings (
     project_id bigint NOT NULL,
@@ -26585,6 +26345,15 @@ CREATE TABLE user_statuses (
     clear_status_at timestamp with time zone
 );
 
+CREATE SEQUENCE user_statuses_user_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE user_statuses_user_id_seq OWNED BY user_statuses.user_id;
+
 CREATE TABLE user_synced_attributes_metadata (
     id bigint NOT NULL,
     name_synced boolean DEFAULT false,
@@ -27903,29 +27672,6 @@ CREATE SEQUENCE work_item_custom_lifecycles_id_seq
     CACHE 1;
 
 ALTER SEQUENCE work_item_custom_lifecycles_id_seq OWNED BY work_item_custom_lifecycles.id;
-
-CREATE TABLE work_item_custom_status_mappings (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    old_status_id bigint NOT NULL,
-    new_status_id bigint NOT NULL,
-    work_item_type_id bigint NOT NULL,
-    valid_from timestamp with time zone,
-    valid_until timestamp with time zone,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_34fa9b844a CHECK (((valid_from IS NULL) OR (valid_until IS NULL) OR (valid_from < valid_until))),
-    CONSTRAINT check_a1a8681f3e CHECK ((old_status_id <> new_status_id))
-);
-
-CREATE SEQUENCE work_item_custom_status_mappings_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE work_item_custom_status_mappings_id_seq OWNED BY work_item_custom_status_mappings.id;
 
 CREATE TABLE work_item_custom_statuses (
     id bigint NOT NULL,
@@ -29680,6 +29426,8 @@ ALTER TABLE ONLY draft_notes ALTER COLUMN id SET DEFAULT nextval('draft_notes_id
 
 ALTER TABLE ONLY duo_workflows_checkpoint_writes ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoint_writes_id_seq'::regclass);
 
+ALTER TABLE ONLY duo_workflows_checkpoints ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoints_id_seq'::regclass);
+
 ALTER TABLE ONLY duo_workflows_events ALTER COLUMN id SET DEFAULT nextval('duo_workflows_events_id_seq'::regclass);
 
 ALTER TABLE ONLY duo_workflows_workflows ALTER COLUMN id SET DEFAULT nextval('duo_workflows_workflows_id_seq'::regclass);
@@ -29841,8 +29589,6 @@ ALTER TABLE ONLY insights ALTER COLUMN id SET DEFAULT nextval('insights_id_seq':
 ALTER TABLE ONLY instance_audit_events_streaming_headers ALTER COLUMN id SET DEFAULT nextval('instance_audit_events_streaming_headers_id_seq'::regclass);
 
 ALTER TABLE ONLY instance_integrations ALTER COLUMN id SET DEFAULT nextval('instance_integrations_id_seq'::regclass);
-
-ALTER TABLE ONLY instance_model_selection_feature_settings ALTER COLUMN id SET DEFAULT nextval('instance_model_selection_feature_settings_id_seq'::regclass);
 
 ALTER TABLE ONLY integrations ALTER COLUMN id SET DEFAULT nextval('integrations_id_seq'::regclass);
 
@@ -30238,6 +29984,8 @@ ALTER TABLE ONLY project_group_links ALTER COLUMN id SET DEFAULT nextval('projec
 
 ALTER TABLE ONLY project_import_data ALTER COLUMN id SET DEFAULT nextval('project_import_data_id_seq'::regclass);
 
+ALTER TABLE ONLY project_incident_management_settings ALTER COLUMN project_id SET DEFAULT nextval('project_incident_management_settings_project_id_seq'::regclass);
+
 ALTER TABLE ONLY project_mirror_data ALTER COLUMN id SET DEFAULT nextval('project_mirror_data_id_seq'::regclass);
 
 ALTER TABLE ONLY project_relation_export_uploads ALTER COLUMN id SET DEFAULT nextval('project_relation_export_uploads_id_seq'::regclass);
@@ -30528,6 +30276,8 @@ ALTER TABLE ONLY user_preferences ALTER COLUMN id SET DEFAULT nextval('user_pref
 
 ALTER TABLE ONLY user_project_callouts ALTER COLUMN id SET DEFAULT nextval('user_project_callouts_id_seq'::regclass);
 
+ALTER TABLE ONLY user_statuses ALTER COLUMN user_id SET DEFAULT nextval('user_statuses_user_id_seq'::regclass);
+
 ALTER TABLE ONLY user_synced_attributes_metadata ALTER COLUMN id SET DEFAULT nextval('user_synced_attributes_metadata_id_seq'::regclass);
 
 ALTER TABLE ONLY users ALTER COLUMN id SET DEFAULT nextval('users_id_seq'::regclass);
@@ -30633,8 +30383,6 @@ ALTER TABLE ONLY work_item_current_statuses ALTER COLUMN id SET DEFAULT nextval(
 ALTER TABLE ONLY work_item_custom_lifecycle_statuses ALTER COLUMN id SET DEFAULT nextval('work_item_custom_lifecycle_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY work_item_custom_lifecycles ALTER COLUMN id SET DEFAULT nextval('work_item_custom_lifecycles_id_seq'::regclass);
-
-ALTER TABLE ONLY work_item_custom_status_mappings ALTER COLUMN id SET DEFAULT nextval('work_item_custom_status_mappings_id_seq'::regclass);
 
 ALTER TABLE ONLY work_item_custom_statuses ALTER COLUMN id SET DEFAULT nextval('work_item_custom_statuses_id_seq'::regclass);
 
@@ -31772,45 +31520,6 @@ ALTER TABLE ONLY award_emoji
 ALTER TABLE ONLY aws_roles
     ADD CONSTRAINT aws_roles_pkey PRIMARY KEY (user_id);
 
-ALTER TABLE ONLY backup_finding_evidences
-    ADD CONSTRAINT backup_finding_evidences_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_finding_flags
-    ADD CONSTRAINT backup_finding_flags_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_finding_identifiers
-    ADD CONSTRAINT backup_finding_identifiers_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_finding_links
-    ADD CONSTRAINT backup_finding_links_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_finding_remediations
-    ADD CONSTRAINT backup_finding_remediations_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_finding_signatures
-    ADD CONSTRAINT backup_finding_signatures_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_findings
-    ADD CONSTRAINT backup_findings_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_vulnerabilities
-    ADD CONSTRAINT backup_vulnerabilities_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_vulnerability_external_issue_links
-    ADD CONSTRAINT backup_vulnerability_external_issue_links_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_vulnerability_issue_links
-    ADD CONSTRAINT backup_vulnerability_issue_links_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_vulnerability_merge_request_links
-    ADD CONSTRAINT backup_vulnerability_merge_request_links_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_vulnerability_state_transitions
-    ADD CONSTRAINT backup_vulnerability_state_transitions_pkey PRIMARY KEY (original_record_identifier, date);
-
-ALTER TABLE ONLY backup_vulnerability_user_mentions
-    ADD CONSTRAINT backup_vulnerability_user_mentions_pkey PRIMARY KEY (original_record_identifier, date);
-
 ALTER TABLE ONLY badges
     ADD CONSTRAINT badges_pkey PRIMARY KEY (id);
 
@@ -31939,6 +31648,9 @@ ALTER TABLE vulnerability_scanners
 
 ALTER TABLE push_event_payloads
     ADD CONSTRAINT check_37c617d07d CHECK ((project_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE ci_sources_pipelines
+    ADD CONSTRAINT check_5a76e457e6 CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE ONLY instance_type_ci_runners
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
@@ -32438,6 +32150,9 @@ ALTER TABLE ONLY draft_notes
 ALTER TABLE ONLY duo_workflows_checkpoint_writes
     ADD CONSTRAINT duo_workflows_checkpoint_writes_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY duo_workflows_checkpoints
+    ADD CONSTRAINT duo_workflows_checkpoints_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY duo_workflows_events
     ADD CONSTRAINT duo_workflows_events_pkey PRIMARY KEY (id);
 
@@ -32720,9 +32435,6 @@ ALTER TABLE ONLY instance_audit_events_streaming_headers
 ALTER TABLE ONLY instance_integrations
     ADD CONSTRAINT instance_integrations_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY instance_model_selection_feature_settings
-    ADD CONSTRAINT instance_model_selection_feature_settings_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY instance_type_ci_runner_machines
     ADD CONSTRAINT instance_type_ci_runner_machines_pkey PRIMARY KEY (id, runner_type);
 
@@ -32891,9 +32603,6 @@ ALTER TABLE ONLY merge_request_diff_commits
 ALTER TABLE ONLY merge_request_diff_details
     ADD CONSTRAINT merge_request_diff_details_pkey PRIMARY KEY (merge_request_diff_id);
 
-ALTER TABLE ONLY merge_request_diff_files_99208b8fac
-    ADD CONSTRAINT merge_request_diff_files_99208b8fac_pkey PRIMARY KEY (merge_request_diff_id, relative_order);
-
 ALTER TABLE ONLY merge_request_diff_files
     ADD CONSTRAINT merge_request_diff_files_pkey PRIMARY KEY (merge_request_diff_id, relative_order);
 
@@ -32941,9 +32650,6 @@ ALTER TABLE ONLY merge_requests_closing_issues
 
 ALTER TABLE ONLY merge_requests_compliance_violations
     ADD CONSTRAINT merge_requests_compliance_violations_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY merge_requests_merge_data
-    ADD CONSTRAINT merge_requests_merge_data_pkey PRIMARY KEY (merge_request_id);
 
 ALTER TABLE ONLY merge_requests
     ADD CONSTRAINT merge_requests_pkey PRIMARY KEY (id);
@@ -34237,9 +33943,6 @@ ALTER TABLE ONLY work_item_custom_lifecycle_statuses
 
 ALTER TABLE ONLY work_item_custom_lifecycles
     ADD CONSTRAINT work_item_custom_lifecycles_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY work_item_custom_status_mappings
-    ADD CONSTRAINT work_item_custom_status_mappings_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY work_item_custom_statuses
     ADD CONSTRAINT work_item_custom_statuses_pkey PRIMARY KEY (id);
@@ -37041,8 +36744,6 @@ CREATE INDEX idx_wi_select_field_values_on_custom_field_select_option_id ON work
 
 CREATE UNIQUE INDEX idx_wi_select_values_on_wi_custom_field_id_select_option_id ON work_item_select_field_values USING btree (work_item_id, custom_field_id, custom_field_select_option_id);
 
-CREATE UNIQUE INDEX idx_wi_status_mappings_unique_combo ON work_item_custom_status_mappings USING btree (namespace_id, new_status_id, work_item_type_id, old_status_id);
-
 CREATE UNIQUE INDEX idx_wi_text_values_on_work_item_id_custom_field_id ON work_item_text_field_values USING btree (work_item_id, custom_field_id);
 
 CREATE UNIQUE INDEX idx_wi_type_custom_fields_on_ns_id_wi_type_id_custom_field_id ON work_item_type_custom_fields USING btree (namespace_id, work_item_type_id, custom_field_id);
@@ -37098,8 +36799,6 @@ CREATE INDEX index_abuse_report_label_links_on_abuse_report_label_id ON abuse_re
 CREATE UNIQUE INDEX index_abuse_report_label_links_on_report_id_and_label_id ON abuse_report_label_links USING btree (abuse_report_id, abuse_report_label_id);
 
 CREATE INDEX index_abuse_report_labels_on_description_trigram ON abuse_report_labels USING gin (description gin_trgm_ops);
-
-CREATE INDEX index_abuse_report_labels_on_organization_id ON abuse_report_labels USING btree (organization_id);
 
 CREATE UNIQUE INDEX index_abuse_report_labels_on_title ON abuse_report_labels USING btree (title);
 
@@ -37361,8 +37060,6 @@ CREATE INDEX index_application_settings_on_usage_stats_set_by_user_id ON applica
 
 CREATE INDEX index_application_settings_web_ide_oauth_application_id ON application_settings USING btree (web_ide_oauth_application_id);
 
-CREATE INDEX index_application_settings_workspaces_oauth_application_id ON application_settings USING btree (workspaces_oauth_application_id);
-
 CREATE INDEX index_approval_group_rules_groups_on_group_id ON approval_group_rules_groups USING btree (group_id);
 
 CREATE INDEX index_approval_group_rules_on_approval_policy_rule_id ON approval_group_rules USING btree (approval_policy_rule_id);
@@ -37492,56 +37189,6 @@ CREATE INDEX index_award_emoji_on_awardable_type_and_awardable_id ON award_emoji
 CREATE UNIQUE INDEX index_aws_roles_on_role_external_id ON aws_roles USING btree (role_external_id);
 
 CREATE UNIQUE INDEX index_aws_roles_on_user_id ON aws_roles USING btree (user_id);
-
-CREATE INDEX index_backup_finding_evidences_on_fk ON ONLY backup_finding_evidences USING btree (finding_id);
-
-CREATE INDEX index_backup_finding_evidences_on_project_id ON ONLY backup_finding_evidences USING btree (project_id);
-
-CREATE INDEX index_backup_finding_flags_on_fk ON ONLY backup_finding_flags USING btree (finding_id);
-
-CREATE INDEX index_backup_finding_flags_on_project_id ON ONLY backup_finding_flags USING btree (project_id);
-
-CREATE INDEX index_backup_finding_identifiers_on_fk ON ONLY backup_finding_identifiers USING btree (finding_id);
-
-CREATE INDEX index_backup_finding_identifiers_on_project_id ON ONLY backup_finding_identifiers USING btree (project_id);
-
-CREATE INDEX index_backup_finding_links_on_fk ON ONLY backup_finding_links USING btree (finding_id);
-
-CREATE INDEX index_backup_finding_links_on_project_id ON ONLY backup_finding_links USING btree (project_id);
-
-CREATE INDEX index_backup_finding_remediations_on_fk ON ONLY backup_finding_remediations USING btree (finding_id);
-
-CREATE INDEX index_backup_finding_remediations_on_project_id ON ONLY backup_finding_remediations USING btree (project_id);
-
-CREATE INDEX index_backup_finding_signatures_on_fk ON ONLY backup_finding_signatures USING btree (finding_id);
-
-CREATE INDEX index_backup_finding_signatures_on_project_id ON ONLY backup_finding_signatures USING btree (project_id);
-
-CREATE INDEX index_backup_findings_on_fk ON ONLY backup_findings USING btree (vulnerability_id);
-
-CREATE INDEX index_backup_findings_on_project_id ON ONLY backup_findings USING btree (project_id);
-
-CREATE INDEX index_backup_vulnerabilities_on_project_id ON ONLY backup_vulnerabilities USING btree (project_id);
-
-CREATE INDEX index_backup_vulnerability_external_issue_links_on_fk ON ONLY backup_vulnerability_external_issue_links USING btree (vulnerability_id);
-
-CREATE INDEX index_backup_vulnerability_external_issue_links_on_project_id ON ONLY backup_vulnerability_external_issue_links USING btree (project_id);
-
-CREATE INDEX index_backup_vulnerability_issue_links_on_fk ON ONLY backup_vulnerability_issue_links USING btree (vulnerability_id);
-
-CREATE INDEX index_backup_vulnerability_issue_links_on_project_id ON ONLY backup_vulnerability_issue_links USING btree (project_id);
-
-CREATE INDEX index_backup_vulnerability_merge_request_links_on_fk ON ONLY backup_vulnerability_merge_request_links USING btree (vulnerability_id);
-
-CREATE INDEX index_backup_vulnerability_merge_request_links_on_project_id ON ONLY backup_vulnerability_merge_request_links USING btree (project_id);
-
-CREATE INDEX index_backup_vulnerability_state_transitions_on_fk ON ONLY backup_vulnerability_state_transitions USING btree (vulnerability_id);
-
-CREATE INDEX index_backup_vulnerability_state_transitions_on_project_id ON ONLY backup_vulnerability_state_transitions USING btree (project_id);
-
-CREATE INDEX index_backup_vulnerability_user_mentions_on_fk ON ONLY backup_vulnerability_user_mentions USING btree (vulnerability_id);
-
-CREATE INDEX index_backup_vulnerability_user_mentions_on_project_id ON ONLY backup_vulnerability_user_mentions USING btree (project_id);
 
 CREATE INDEX index_badges_on_group_id ON badges USING btree (group_id);
 
@@ -38399,11 +38046,17 @@ CREATE INDEX index_duo_workflows_checkpoint_writes_on_project_id ON duo_workflow
 
 CREATE INDEX index_duo_workflows_checkpoint_writes_thread_ts ON duo_workflows_checkpoint_writes USING btree (workflow_id, thread_ts);
 
+CREATE INDEX index_duo_workflows_checkpoints_on_namespace_id ON duo_workflows_checkpoints USING btree (namespace_id);
+
+CREATE INDEX index_duo_workflows_checkpoints_on_project_id ON duo_workflows_checkpoints USING btree (project_id);
+
 CREATE INDEX index_duo_workflows_events_on_namespace_id ON duo_workflows_events USING btree (namespace_id);
 
 CREATE INDEX index_duo_workflows_events_on_project_id ON duo_workflows_events USING btree (project_id);
 
 CREATE INDEX index_duo_workflows_events_on_workflow_id ON duo_workflows_events USING btree (workflow_id);
+
+CREATE UNIQUE INDEX index_duo_workflows_workflow_checkpoints_unique_thread ON duo_workflows_checkpoints USING btree (workflow_id, thread_ts);
 
 CREATE INDEX index_duo_workflows_workflows_on_namespace_id ON duo_workflows_workflows USING btree (namespace_id);
 
@@ -38925,8 +38578,6 @@ CREATE INDEX index_inst_type_ci_runner_machines_on_contacted_at_desc_id_desc ON 
 
 CREATE UNIQUE INDEX index_inst_type_ci_runner_machines_on_runner_id_type_system_xid ON instance_type_ci_runner_machines USING btree (runner_id, runner_type, system_xid);
 
-CREATE UNIQUE INDEX index_instance_model_selection_feature_settings_on_feature ON instance_model_selection_feature_settings USING btree (feature);
-
 CREATE INDEX index_instance_type_ci_runner_machines_on_executor_type ON instance_type_ci_runner_machines USING btree (executor_type);
 
 CREATE INDEX index_instance_type_ci_runner_machines_on_ip_address ON instance_type_ci_runner_machines USING btree (ip_address);
@@ -39343,6 +38994,8 @@ CREATE INDEX index_merge_request_context_commit_diff_files_on_project_id ON merg
 
 CREATE INDEX index_merge_request_context_commits_on_project_id ON merge_request_context_commits USING btree (project_id);
 
+CREATE UNIQUE INDEX index_merge_request_diff_commit_users_on_name_and_email ON merge_request_diff_commit_users USING btree (name, email);
+
 CREATE UNIQUE INDEX index_merge_request_diff_commit_users_on_org_id_name_email ON merge_request_diff_commit_users USING btree (organization_id, name, email);
 
 CREATE INDEX index_merge_request_diff_commits_on_project_id ON merge_request_diff_commits USING btree (project_id);
@@ -39436,10 +39089,6 @@ CREATE INDEX index_merge_requests_compliance_violations_on_violating_user_id ON 
 CREATE UNIQUE INDEX index_merge_requests_compliance_violations_unique_columns ON merge_requests_compliance_violations USING btree (merge_request_id, violating_user_id, reason);
 
 CREATE INDEX index_merge_requests_for_latest_diffs_with_state_merged ON merge_requests USING btree (latest_merge_request_diff_id, target_project_id) WHERE (state_id = 3);
-
-CREATE INDEX index_merge_requests_merge_data_on_merge_user_id ON ONLY merge_requests_merge_data USING btree (merge_user_id);
-
-CREATE INDEX index_merge_requests_merge_data_on_project_id ON ONLY merge_requests_merge_data USING btree (project_id);
 
 CREATE INDEX index_merge_requests_on_assignee_id ON merge_requests USING btree (assignee_id);
 
@@ -41718,12 +41367,6 @@ CREATE INDEX index_work_item_custom_lifecycles_on_created_by_id ON work_item_cus
 CREATE UNIQUE INDEX index_work_item_custom_lifecycles_on_namespace_id_and_name ON work_item_custom_lifecycles USING btree (namespace_id, name);
 
 CREATE INDEX index_work_item_custom_lifecycles_on_updated_by_id ON work_item_custom_lifecycles USING btree (updated_by_id);
-
-CREATE INDEX index_work_item_custom_status_mappings_on_new_status_id ON work_item_custom_status_mappings USING btree (new_status_id);
-
-CREATE INDEX index_work_item_custom_status_mappings_on_old_status_id ON work_item_custom_status_mappings USING btree (old_status_id);
-
-CREATE INDEX index_work_item_custom_status_mappings_on_work_item_type_id ON work_item_custom_status_mappings USING btree (work_item_type_id);
 
 CREATE INDEX index_work_item_custom_statuses_on_created_by_id ON work_item_custom_statuses USING btree (created_by_id);
 
@@ -45527,8 +45170,6 @@ CREATE TRIGGER sync_sent_notifications_to_part AFTER INSERT ON sent_notification
 
 CREATE TRIGGER table_sync_trigger_4ea4473e79 AFTER INSERT OR DELETE OR UPDATE ON uploads FOR EACH ROW EXECUTE FUNCTION table_sync_function_40ecbfb353();
 
-CREATE TRIGGER table_sync_trigger_cd362c20e2 AFTER INSERT OR DELETE OR UPDATE ON merge_request_diff_files FOR EACH ROW EXECUTE FUNCTION table_sync_function_3f39f64fc3();
-
 CREATE TRIGGER tags_loose_fk_trigger AFTER DELETE ON tags REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
 CREATE TRIGGER terraform_state_versions_loose_fk_trigger AFTER DELETE ON terraform_state_versions REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
@@ -46063,6 +45704,9 @@ ALTER TABLE ONLY service_desk_settings
 ALTER TABLE ONLY work_item_type_custom_lifecycles
     ADD CONSTRAINT fk_03c6229585 FOREIGN KEY (lifecycle_id) REFERENCES work_item_custom_lifecycles(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY design_management_designs_versions
+    ADD CONSTRAINT fk_03c671965c FOREIGN KEY (design_id) REFERENCES design_management_designs(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY work_item_type_custom_lifecycles
     ADD CONSTRAINT fk_0425cd8e8b FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -46273,9 +45917,6 @@ ALTER TABLE ONLY redirect_routes
 ALTER TABLE ONLY scan_result_policies
     ADD CONSTRAINT fk_159e8f8f79 FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE NOT VALID;
 
-ALTER TABLE ONLY abuse_report_labels
-    ADD CONSTRAINT fk_15a161dfa4 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY protected_branch_push_access_levels
     ADD CONSTRAINT fk_15d2a7a4ae FOREIGN KEY (deploy_key_id) REFERENCES keys(id) ON DELETE CASCADE;
 
@@ -46350,6 +45991,9 @@ ALTER TABLE ONLY design_management_versions
 
 ALTER TABLE ONLY sentry_issues
     ADD CONSTRAINT fk_1df79abe52 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY boards
+    ADD CONSTRAINT fk_1e9a074a35 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY zoekt_enabled_namespaces
     ADD CONSTRAINT fk_1effa65b25 FOREIGN KEY (root_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -46532,7 +46176,7 @@ ALTER TABLE ONLY members
     ADD CONSTRAINT fk_2f85abf8f1 FOREIGN KEY (member_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY push_event_payloads
-    ADD CONSTRAINT fk_2f8fdf5cac FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_2f8fdf5cac FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY group_group_links
     ADD CONSTRAINT fk_2fbc7071a3 FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE SET NULL;
@@ -46601,7 +46245,7 @@ ALTER TABLE ONLY saml_providers
     ADD CONSTRAINT fk_351dde3a84 FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY approval_merge_request_rules_users
-    ADD CONSTRAINT fk_35e88790f5 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_35e88790f5 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY epics
     ADD CONSTRAINT fk_3654b61b03 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -46716,6 +46360,9 @@ ALTER TABLE ONLY geo_event_log
 
 ALTER TABLE ONLY merge_request_predictions
     ADD CONSTRAINT fk_42d3b3824f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY remote_mirrors
+    ADD CONSTRAINT fk_43a9aa4ca8 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY clusters
     ADD CONSTRAINT fk_43af04cf6d FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
@@ -46924,9 +46571,6 @@ ALTER TABLE ONLY dast_scanner_profiles_builds
 ALTER TABLE ONLY protected_environment_deploy_access_levels
     ADD CONSTRAINT fk_5d9b05a7e9 FOREIGN KEY (protected_environment_project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY application_settings
-    ADD CONSTRAINT fk_5d9b886930 FOREIGN KEY (workspaces_oauth_application_id) REFERENCES oauth_applications(id) ON DELETE SET NULL;
-
 ALTER TABLE ONLY merge_requests_approval_rules_merge_requests
     ADD CONSTRAINT fk_5ddc4a2f7b FOREIGN KEY (approval_rule_id) REFERENCES merge_requests_approval_rules(id) ON DELETE CASCADE;
 
@@ -46971,6 +46615,9 @@ ALTER TABLE ONLY deployment_approvals
 
 ALTER TABLE ONLY dast_profile_schedules
     ADD CONSTRAINT fk_61d52aa0e7 FOREIGN KEY (dast_profile_id) REFERENCES dast_profiles(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY events
+    ADD CONSTRAINT fk_61fbf6ca48 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY vulnerability_reads
     ADD CONSTRAINT fk_62736f638f FOREIGN KEY (vulnerability_id) REFERENCES vulnerabilities(id) ON DELETE CASCADE;
@@ -47157,6 +46804,9 @@ ALTER TABLE ONLY scan_result_policy_violations
 
 ALTER TABLE ONLY approval_project_rules
     ADD CONSTRAINT fk_773289d10b FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY duo_workflows_checkpoints
+    ADD CONSTRAINT fk_779e1a4594 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY agent_user_access_project_authorizations
     ADD CONSTRAINT fk_78034b05d8 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -47710,6 +47360,9 @@ ALTER TABLE ONLY issue_tracker_data
 ALTER TABLE ONLY issues
     ADD CONSTRAINT fk_b37be69be6 FOREIGN KEY (work_item_type_id) REFERENCES work_item_types(id);
 
+ALTER TABLE ONLY duo_workflows_checkpoints
+    ADD CONSTRAINT fk_b3d9cea509 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY packages_conan_package_revisions
     ADD CONSTRAINT fk_b482b1a2f8 FOREIGN KEY (package_reference_id) REFERENCES packages_conan_package_references(id) ON DELETE CASCADE;
 
@@ -47977,6 +47630,9 @@ ALTER TABLE ONLY bulk_import_entities
 ALTER TABLE ONLY subscription_user_add_on_assignments
     ADD CONSTRAINT fk_d1074a6e16 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY project_mirror_data
+    ADD CONSTRAINT fk_d1aad367d7 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY environments
     ADD CONSTRAINT fk_d1c8c1da6a FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -48107,7 +47763,7 @@ ALTER TABLE ONLY issues
     ADD CONSTRAINT fk_df75a7c8b8 FOREIGN KEY (promoted_to_epic_id) REFERENCES epics(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY merge_request_cleanup_schedules
-    ADD CONSTRAINT fk_e0655f1a25 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_e0655f1a25 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY approval_project_rules
     ADD CONSTRAINT fk_e1372c912e FOREIGN KEY (scan_result_policy_id) REFERENCES scan_result_policies(id) ON DELETE CASCADE;
@@ -48313,6 +47969,9 @@ ALTER TABLE ONLY approval_policy_merge_request_bypass_events
 ALTER TABLE ONLY user_group_member_roles
     ADD CONSTRAINT fk_f3b8fc5e4e FOREIGN KEY (shared_with_group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY design_management_designs_versions
+    ADD CONSTRAINT fk_f4d25ba00c FOREIGN KEY (version_id) REFERENCES design_management_versions(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY scan_result_policy_violations
     ADD CONSTRAINT fk_f53706dbdd FOREIGN KEY (scan_result_policy_id) REFERENCES scan_result_policies(id) ON DELETE CASCADE;
 
@@ -48480,9 +48139,6 @@ ALTER TABLE p_duo_workflows_checkpoints
 
 ALTER TABLE ONLY incident_management_oncall_participants
     ADD CONSTRAINT fk_rails_032b12996a FOREIGN KEY (oncall_rotation_id) REFERENCES incident_management_oncall_rotations(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY design_management_designs_versions
-    ADD CONSTRAINT fk_rails_03c671965c FOREIGN KEY (design_id) REFERENCES design_management_designs(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY events
     ADD CONSTRAINT fk_rails_0434b48643 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -48706,9 +48362,6 @@ ALTER TABLE ONLY project_ci_feature_usages
 ALTER TABLE ONLY packages_tags
     ADD CONSTRAINT fk_rails_1dfc868911 FOREIGN KEY (package_id) REFERENCES packages_packages(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY boards
-    ADD CONSTRAINT fk_rails_1e9a074a35 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY approval_policy_merge_request_bypass_events
     ADD CONSTRAINT fk_rails_1ebbdcc530 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -48855,6 +48508,9 @@ ALTER TABLE ONLY pm_package_version_licenses
 
 ALTER TABLE ONLY resource_state_events
     ADD CONSTRAINT fk_rails_3112bba7dc FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_request_diff_commits
+    ADD CONSTRAINT fk_rails_316aaceda3 FOREIGN KEY (merge_request_diff_id) REFERENCES merge_request_diffs(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY group_import_states
     ADD CONSTRAINT fk_rails_31c3e0503a FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -49011,9 +48667,6 @@ ALTER TABLE ONLY analytics_cycle_analytics_value_stream_settings
 
 ALTER TABLE ONLY merge_request_assignment_events
     ADD CONSTRAINT fk_rails_4378a2e8d7 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY remote_mirrors
-    ADD CONSTRAINT fk_rails_43a9aa4ca8 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY lfs_file_locks
     ADD CONSTRAINT fk_rails_43df7a0412 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -49281,9 +48934,6 @@ ALTER TABLE ONLY status_page_published_incidents
 
 ALTER TABLE ONLY group_ssh_certificates
     ADD CONSTRAINT fk_rails_61f9eafcdf FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY events
-    ADD CONSTRAINT fk_rails_61fbf6ca48 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY container_repository_states
     ADD CONSTRAINT fk_rails_63436c99ce FOREIGN KEY (container_repository_id) REFERENCES container_repositories(id) ON DELETE CASCADE;
@@ -49945,6 +49595,9 @@ ALTER TABLE ONLY incident_management_escalation_rules
 ALTER TABLE p_ai_active_context_code_repositories
     ADD CONSTRAINT fk_rails_b3d72d06cf FOREIGN KEY (connection_id) REFERENCES ai_active_context_connections(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY duo_workflows_checkpoints
+    ADD CONSTRAINT fk_rails_b4c109b1a4 FOREIGN KEY (workflow_id) REFERENCES duo_workflows_workflows(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY packages_debian_project_component_files
     ADD CONSTRAINT fk_rails_b543a9622b FOREIGN KEY (architecture_id) REFERENCES packages_debian_project_architectures(id) ON DELETE RESTRICT;
 
@@ -50172,9 +49825,6 @@ ALTER TABLE ONLY subscriptions
 
 ALTER TABLE ONLY operations_strategies
     ADD CONSTRAINT fk_rails_d183b6e6dd FOREIGN KEY (feature_flag_id) REFERENCES operations_feature_flags(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY project_mirror_data
-    ADD CONSTRAINT fk_rails_d1aad367d7 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY cluster_agent_tokens
     ADD CONSTRAINT fk_rails_d1d26abc25 FOREIGN KEY (agent_id) REFERENCES cluster_agents(id) ON DELETE CASCADE;
@@ -50473,9 +50123,6 @@ ALTER TABLE ONLY board_group_recent_visits
 ALTER TABLE ONLY incident_management_issuable_escalation_statuses
     ADD CONSTRAINT fk_rails_f4c811fd28 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY design_management_designs_versions
-    ADD CONSTRAINT fk_rails_f4d25ba00c FOREIGN KEY (version_id) REFERENCES design_management_versions(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY vulnerability_export_parts
     ADD CONSTRAINT fk_rails_f50ca1aabf FOREIGN KEY (vulnerability_export_id) REFERENCES vulnerability_exports(id) ON DELETE CASCADE;
 
@@ -50565,18 +50212,6 @@ ALTER TABLE ONLY timelogs
 
 ALTER TABLE ONLY timelogs
     ADD CONSTRAINT fk_timelogs_note_id FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY work_item_custom_status_mappings
-    ADD CONSTRAINT fk_wi_status_mappings_namespace_id FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY work_item_custom_status_mappings
-    ADD CONSTRAINT fk_wi_status_mappings_new_status_id FOREIGN KEY (new_status_id) REFERENCES work_item_custom_statuses(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY work_item_custom_status_mappings
-    ADD CONSTRAINT fk_wi_status_mappings_old_status_id FOREIGN KEY (old_status_id) REFERENCES work_item_custom_statuses(id) ON DELETE RESTRICT;
-
-ALTER TABLE ONLY work_item_custom_status_mappings
-    ADD CONSTRAINT fk_wi_status_mappings_work_item_type_id FOREIGN KEY (work_item_type_id) REFERENCES work_item_types(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY work_item_colors
     ADD CONSTRAINT fk_work_item_colors_on_namespace_id FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;

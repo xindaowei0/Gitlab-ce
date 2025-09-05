@@ -63,7 +63,9 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       context 'when noteable is a DesignManagement::Design' do
         let(:noteable) { create(:design, issue: create(:issue, project: project)).reload }
 
-        it { is_expected.to eq(project.project_namespace_id) }
+        # Using project.namespace_id here instead of project.project_namespace_id as that's the value the trigger
+        # sets for design_management_designs records in the DB. That shouls also be a valid sharding key.
+        it { is_expected.to eq(project.namespace_id) }
       end
 
       context 'when noteable is a Issue' do
@@ -136,6 +138,14 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       let(:reply_key) { sent_notification.reply_key }
 
       it { is_expected.to eq(sent_notification) }
+
+      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
+        before do
+          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
+        end
+
+        it { is_expected.to eq(sent_notification) }
+      end
     end
 
     context 'when reply key uses partitioned table format' do
@@ -145,6 +155,14 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       end
 
       it { is_expected.to eq(sent_notification) }
+
+      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
+        before do
+          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
+        end
+
+        it { is_expected.to eq(sent_notification) }
+      end
     end
   end
 

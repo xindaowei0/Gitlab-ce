@@ -132,14 +132,12 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     Feature.enabled?(:archive_group, @subject.root_ancestor)
   end
 
-  condition(:archived, scope: :subject) { @subject.self_or_ancestors_archived? }
-  condition(:group_scheduled_for_deletion, scope: :subject) { @subject.scheduled_for_deletion_in_hierarchy_chain? }
-  condition(:ancestor_scheduled_for_deletion, scope: :subject) do
-    !@subject.self_deletion_scheduled? && @subject.scheduled_for_deletion_in_hierarchy_chain?
-  end
-  condition(:parent_deletion_in_progress, scope: :subject) { @subject.parent&.self_deletion_in_progress? }
+  rule { (admin | owner) & archive_group_enabled }.enable :archive_group
 
-  rule { archived & archive_group_enabled }.policy do
+  condition(:archived?, scope: :subject) { @subject.self_or_ancestors_archived? }
+  condition(:group_deleted?, scope: :subject) { @subject.scheduled_for_deletion_in_hierarchy_chain? }
+
+  rule { archived? & archive_group_enabled }.policy do
     prevent :activate_group_member
     prevent :add_cluster
     prevent :admin_achievement
@@ -160,7 +158,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :admin_work_item
     prevent :award_achievement
     prevent :award_emoji
-    prevent :change_group
     prevent :change_new_user_signups_cap
     prevent :change_prevent_sharing_groups_outside_hierarchy
     prevent :change_seat_control
@@ -197,7 +194,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :upload_file
   end
 
-  rule { archived & archive_group_enabled & ~group_scheduled_for_deletion }.policy do
+  rule { archived? & archive_group_enabled & ~group_deleted? }.policy do
     prevent :delete_custom_emoji
     prevent :delete_o11y_settings
     prevent :destroy_issue
@@ -205,8 +202,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :destroy_upload
     prevent :destroy_user_achievement
   end
-
-  rule { ancestor_scheduled_for_deletion & ~parent_deletion_in_progress }.prevent :remove_group
 
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
@@ -378,8 +373,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_namespace
     enable :admin_package
     enable :admin_protected_environments
-    enable :archive_group
-    enable :change_group
     enable :change_new_user_signups_cap
     enable :change_prevent_sharing_groups_outside_hierarchy
     enable :change_seat_control

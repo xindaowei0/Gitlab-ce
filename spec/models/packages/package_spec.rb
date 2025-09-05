@@ -100,6 +100,8 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     subject(:for_projects) { described_class.for_projects(projects.select(:id)) }
 
     it 'returns package1 and package2' do
+      expect(projects).not_to receive(:any?)
+
       expect(for_projects).to match_array([package1, package2])
     end
   end
@@ -456,6 +458,20 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
     it 'does not return different packages' do
       expect(package.versions).not_to include(package4)
+    end
+
+    context 'when packages_refactor_versions is disabled' do
+      before do
+        stub_feature_flags(packages_refactor_versions: false)
+      end
+
+      it 'returns other package versions of the same package name belonging to the project' do
+        expect(package.versions).to contain_exactly(package2, package3)
+      end
+
+      it 'does not return different packages' do
+        expect(package.versions).not_to include(package4)
+      end
     end
   end
 

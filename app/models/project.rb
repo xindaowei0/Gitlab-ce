@@ -1327,10 +1327,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def resource_parent
-    self
-  end
-
   def parent_loaded?
     association(:namespace).loaded?
   end
@@ -3975,8 +3971,8 @@ class Project < ApplicationRecord
   end
 
   # Overriding of Namespaces::AdjournedDeletable method
-  override :ancestors_scheduled_for_deletion
-  def ancestors_scheduled_for_deletion
+  override :all_scheduled_for_deletion_in_hierarchy_chain
+  def all_scheduled_for_deletion_in_hierarchy_chain
     ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end

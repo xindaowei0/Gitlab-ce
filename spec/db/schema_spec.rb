@@ -138,16 +138,10 @@ RSpec.describe 'Database schema',
       merge_requests_compliance_violations: %w[target_project_id],
       merge_request_diffs: %w[project_id],
       merge_request_diff_files: %w[project_id],
-      # merge_request_diff_files_99208b8fac is the temporary table for the
-      # merge_request_diff_files partitioning backfill. It will get foreign keys
-      # after the partitioning is finished.
-      #
-      merge_request_diff_files_99208b8fac: %w[merge_request_diff_id project_id],
       merge_request_diff_commits: %w[project_id commit_author_id committer_id merge_request_commits_metadata_id],
       # merge_request_diff_commits_b5377a7a34 is the temporary table for the merge_request_diff_commits partitioning
       # backfill. It will get foreign keys after the partitioning is finished.
       merge_request_diff_commits_b5377a7a34: %w[merge_request_diff_id commit_author_id committer_id project_id],
-      merge_requests_merge_data: %w[merge_request_id project_id merge_user_id],
       namespaces: %w[owner_id parent_id],
       namespace_descendants: %w[namespace_id],
       notes: %w[author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id],
@@ -232,19 +226,6 @@ RSpec.describe 'Database schema',
       security_scans: %w[pipeline_id project_id], # foreign key is not added as ci_pipeline table will be moved into different db soon
       dependency_list_exports: %w[pipeline_id], # foreign key is not added as ci_pipeline table is in different db
       vulnerability_archived_records: %w[archive_id], # having a FK on this table prevents partitions from being detached. See: https://gitlab.com/gitlab-org/gitlab/-/issues/547116
-      backup_finding_evidences: %w[finding_id], # having a FK on this table prevents partitions from being detached
-      backup_finding_flags: %w[finding_id], # having a FK on this table prevents partitions from being detached
-      backup_finding_identifiers: %w[finding_id], # having a FK on this table prevents partitions from being detached
-      backup_finding_links: %w[finding_id], # having a FK on this table prevents partitions from being detached
-      backup_finding_remediations: %w[finding_id], # having a FK on this table prevents partitions from being detached
-      backup_finding_signatures: %w[finding_id], # having a FK on this table prevents partitions from being detached
-      backup_findings: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerabilities: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_external_issue_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_issue_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_merge_request_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_state_transitions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_user_mentions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       vulnerability_reads: %w[cluster_agent_id namespace_id], # namespace_id is a denormalization of `project.namespace`
       # See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/87584
       # Fixes performance issues with the deletion of web-hooks with many log entries

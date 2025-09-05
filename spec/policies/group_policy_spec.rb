@@ -555,6 +555,41 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'archive_group' do
+    context 'when archive_group allowed for owner and admin' do
+      context 'with owner' do
+        let(:current_user) { owner }
+
+        it { is_expected.to be_allowed(:archive_group) }
+      end
+
+      context 'with admin', :enable_admin_mode do
+        let(:current_user) { admin }
+
+        it { is_expected.to be_allowed(:archive_group) }
+      end
+    end
+
+    context 'when archive_group disallowed for non-owner roles' do
+      where(role: %w[maintainer reporter developer guest])
+      with_them do
+        let(:current_user) { public_send role }
+
+        it { is_expected.to be_disallowed(:archive_group) }
+      end
+    end
+
+    context 'when archive_group is disabled' do
+      before do
+        stub_feature_flags(archive_group: false)
+      end
+
+      let(:current_user) { owner }
+
+      it { is_expected.to be_disallowed(:archive_group) }
+    end
+  end
+
   it_behaves_like 'group archiving abilities' do
     let(:archived_abilities) do
       %i[
@@ -578,7 +613,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
         admin_work_item
         award_achievement
         award_emoji
-        change_group
         change_new_user_signups_cap
         change_prevent_sharing_groups_outside_hierarchy
         change_seat_control
@@ -625,70 +659,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
         destroy_upload
         destroy_user_achievement
       ]
-    end
-  end
-
-  describe 'remove_group' do
-    let(:policy) { described_class.new(current_user, group) }
-
-    context 'anonymous user' do
-      let(:current_user) { anonymous }
-
-      it { is_expected.to be_disallowed(:remove_group) }
-    end
-
-    context 'group member' do
-      %w[guest planner reporter developer maintainer].each do |role|
-        context role do
-          let(:current_user) { send(role) }
-
-          it { is_expected.to be_disallowed(:remove_group) }
-        end
-      end
-
-      context 'owner' do
-        let(:current_user) { owner }
-
-        context 'when group is marked for deletion' do
-          let(:group) { create(:group_with_deletion_schedule, organization: organization) }
-
-          before do
-            group.add_owner(owner)
-          end
-
-          it 'allows remove_group action' do
-            expect(policy).to be_allowed(:remove_group)
-          end
-        end
-
-        context 'when group ancestor is marked for deletion' do
-          let(:ancestor) { create(:group_with_deletion_schedule, organization: group.organization) }
-
-          before do
-            group.parent = ancestor
-            group.save!
-          end
-
-          it 'prevents remove_group action' do
-            expect(policy).not_to be_allowed(:remove_group)
-          end
-        end
-
-        context 'when group ancestor is marked for deletion and being deleted' do
-          let(:ancestor) do
-            create(:group_with_deletion_schedule, organization: group.organization, deleted_at: Time.current)
-          end
-
-          before do
-            group.parent = ancestor
-            group.save!
-          end
-
-          it 'allows remove_group action' do
-            expect(policy).to be_allowed(:remove_group)
-          end
-        end
-      end
     end
   end
 

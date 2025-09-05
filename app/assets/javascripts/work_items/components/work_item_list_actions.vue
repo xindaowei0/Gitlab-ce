@@ -45,9 +45,6 @@ export default {
     canImportWorkItems: {
       default: false,
     },
-    canEdit: {
-      default: false,
-    },
   },
   props: {
     workItemCount: {
@@ -115,13 +112,10 @@ export default {
     hasSubscriptionOptions() {
       return this.rssPath || this.calendarPath;
     },
-    isJiraImportVisible() {
-      return Boolean(this.projectImportJiraPath) && this.canEdit;
-    },
     hasImportExportOptions() {
       return (
         this.showImportExportButtons &&
-        (this.isJiraImportVisible || this.showExportButton || this.canImportWorkItems)
+        (Boolean(this.projectImportJiraPath) || this.showExportButton || this.canImportWorkItems)
       );
     },
     shouldShowDropdown() {
@@ -157,7 +151,7 @@ export default {
   >
     <template v-if="hasImportExportOptions">
       <gl-disclosure-dropdown-item
-        v-if="isJiraImportVisible"
+        v-if="projectImportJiraPath"
         data-testid="import-from-jira-link"
         :item="importFromJira"
       />
