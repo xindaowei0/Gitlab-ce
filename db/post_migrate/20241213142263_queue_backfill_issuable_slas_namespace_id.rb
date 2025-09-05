@@ -2,7 +2,7 @@
 
 class QueueBackfillIssuableSlasNamespaceId < Gitlab::Database::Migration[2.2]
   milestone '17.8'
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   MIGRATION = "BackfillIssuableSlasNamespaceId"
   DELAY_INTERVAL = 2.minutes

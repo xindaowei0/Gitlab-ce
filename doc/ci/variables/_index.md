@@ -471,7 +471,7 @@ The order of precedence for variables is (from highest to lowest):
 1. [Pipeline variables](#use-pipeline-variables). These variables all have the same precedence:
    - [Variables passed to downstream pipelines](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
    - [Trigger variables](../triggers/_index.md#pass-cicd-variables-in-the-api-call).
-   - [Scheduled pipeline variables](../pipelines/schedules.md#create-a-pipeline-schedule).
+   - [Scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule).
    - [Manual pipeline variables](../pipelines/_index.md#run-a-pipeline-manually).
    - Variables added when [creating a pipeline with the API](../../api/pipelines.md#create-a-new-pipeline).
    - [Manual job variables](../jobs/job_control.md#specify-variables-when-running-manual-jobs).
@@ -576,35 +576,6 @@ Most jobs can still use the `variables` keyword in the YAML configuration, but n
 jobs that use the `trigger` keyword to trigger downstream pipelines. Trigger jobs
 pass variables to a downstream pipelines as pipeline variables, which is also controlled
 by this setting.
-
-#### Enable pipeline variable restriction for multiple projects
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/514242) in GitLab 18.4.
-
-{{< /history >}}
-
-For groups with many projects, you can disable pipeline variables
-in all projects that don't currently use them. This option sets the
-**Minimum role to use pipeline variables** setting to `no_one_allowed` for projects
-that have never used pipeline variables.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To enable the pipeline variable restriction setting in projects in the group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > CI/CD**.
-1. Expand **Variables**.
-1. In the **Disable pipeline variables in projects that don't use them** section,
-   select **Start migration**.
-
-The migration runs in the background. You receive an email notification
-when the migration is complete. Project maintainers can later change the setting
-for their individual projects if needed.
 
 ## Exporting variables
 

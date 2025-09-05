@@ -9,7 +9,6 @@ import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
 import { generateRefDestinationPath } from '~/repository/utils/ref_switcher_utils';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import { __ } from '~/locale';
-import OpenMrBadge from '~/badges/components/open_mr_badge/open_mr_badge.vue';
 import CommitFilteredSearch from './commit_filtered_search.vue';
 import CommitListBreadcrumb from './commit_list_breadcrumb.vue';
 
@@ -22,21 +21,18 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlIcon,
-    OpenMrBadge,
   },
   directives: {
     GlTooltipDirective,
   },
   inject: [
     'projectRootPath',
-    'projectFullPath',
     'projectId',
     'escapedRef',
     'refType',
     'rootRef',
     'browseFilesPath',
     'commitsFeedPath',
-    'path',
   ],
   computed: {
     dropdownItems() {
@@ -94,36 +90,27 @@ export default {
 
     <div class="gl-flex gl-items-center gl-justify-between">
       <h1 class="gl-text-size-h1">{{ __('Commits') }}</h1>
-
-      <div class="gl-flex gl-items-baseline gl-gap-3">
-        <open-mr-badge
-          v-if="path"
-          :project-path="projectFullPath"
-          :blob-path="path"
-          :current-ref="escapedRef"
-        />
-        <gl-disclosure-dropdown
-          v-gl-tooltip-directive.hover="__('Actions')"
-          no-caret
-          icon="ellipsis_v"
-          :toggle-text="__('Actions')"
-          text-sr-only
-          category="tertiary"
-          placement="bottom-end"
+      <gl-disclosure-dropdown
+        v-gl-tooltip-directive.hover="__('Actions')"
+        no-caret
+        icon="ellipsis_v"
+        :toggle-text="__('Actions')"
+        text-sr-only
+        category="tertiary"
+        placement="bottom-end"
+      >
+        <gl-disclosure-dropdown-item
+          v-for="item in dropdownItems"
+          :key="item.text"
+          :item="item"
+          v-bind="item.extraAttrs"
         >
-          <gl-disclosure-dropdown-item
-            v-for="item in dropdownItems"
-            :key="item.text"
-            :item="item"
-            v-bind="item.extraAttrs"
-          >
-            <template #list-item>
-              <gl-icon :name="item.icon" class="gl-mr-2" variant="subtle" />
-              {{ item.text }}
-            </template>
-          </gl-disclosure-dropdown-item>
-        </gl-disclosure-dropdown>
-      </div>
+          <template #list-item>
+            <gl-icon :name="item.icon" class="gl-mr-2" variant="subtle" />
+            {{ item.text }}
+          </template>
+        </gl-disclosure-dropdown-item>
+      </gl-disclosure-dropdown>
     </div>
 
     <commit-filtered-search @filter="$emit('filter', $event)" />
