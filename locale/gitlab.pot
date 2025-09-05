@@ -4468,6 +4468,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|GitLab default model %{defaultModel}"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|GitLab-managed model"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
@@ -4784,6 +4787,9 @@ msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
 msgid "AdminSelfHostedModels|GitLab Duo Self-Hosted"
+msgstr ""
+
+msgid "AdminSelfHostedModels|GitLab managed models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
@@ -33024,6 +33030,9 @@ msgstr ""
 msgid "I forgot my password"
 msgstr ""
 
+msgid "I understand"
+msgstr ""
+
 msgid "I want to explore GitLab to see if it’s worth switching to"
 msgstr ""
 
@@ -41619,6 +41628,9 @@ msgid "ModelSelection|An error occurred while loading the AI feature settings. P
 msgstr ""
 
 msgid "ModelSelection|An error occurred while updating the feature setting. Please try again."
+msgstr ""
+
+msgid "ModelSelection|By selecting %{selectedGitlabManagedModel}, you consent to using a GitLab supported AI vendor model and sending data to the GitLab AI gateway."
 msgstr ""
 
 msgid "ModelSelection|GitLab default model"
