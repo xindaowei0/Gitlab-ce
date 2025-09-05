@@ -11,6 +11,11 @@ class ProjectRepository < ApplicationRecord
   belongs_to :project, inverse_of: :project_repository
 
   class << self
+    def initialize
+      puts "calling from: #{caller[0]}" # rubocop:disable Rails/Output -- for testing
+      super
+    end
+
     def find_project(disk_path)
       find_by(disk_path: disk_path)&.project
     end
