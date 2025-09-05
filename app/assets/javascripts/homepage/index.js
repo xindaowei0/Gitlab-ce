@@ -21,7 +21,19 @@ export default () => {
     duoCodeReviewBotUsername,
     mergeRequestsReviewRequestedTitle,
     mergeRequestsYourMergeRequestsTitle,
+    lastPushEvent,
   } = el.dataset;
+
+  // Parse lastPushEvent - it's already JSON string from backend
+  let parsedLastPushEvent = null;
+  if (lastPushEvent && lastPushEvent !== 'null') {
+    try {
+      parsedLastPushEvent = JSON.parse(lastPushEvent);
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error('Error parsing lastPushEvent:', e);
+    }
+  }
 
   return new Vue({
     el,
@@ -41,6 +53,7 @@ export default () => {
           assignedMergeRequestsPath,
           assignedWorkItemsPath,
           authoredWorkItemsPath,
+          lastPushEvent: parsedLastPushEvent,
         },
       });
     },

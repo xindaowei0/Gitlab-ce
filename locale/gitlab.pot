@@ -47007,6 +47007,9 @@ msgstr ""
 msgid "PhoneVerification|You've reached the maximum number of tries. Wait %{interval} and try again."
 msgstr ""
 
+msgid "Pick up where you left off"
+msgstr ""
+
 msgid "Pipeline"
 msgstr ""
 
@@ -63938,6 +63941,9 @@ msgstr ""
 msgid "Take a look at the documentation to discover all of GitLab’s capabilities."
 msgstr ""
 
+msgid "Take the next step when you are ready."
+msgstr ""
+
 msgid "Target"
 msgstr ""
 
@@ -75169,6 +75175,9 @@ msgid "You need to upload a GitLab project export archive (ending in .gz)."
 msgstr ""
 
 msgid "You need to verify your primary email first before enabling Two-Factor Authentication."
+msgstr ""
+
+msgid "You pushed branch"
 msgstr ""
 
 msgid "You requested changes"
