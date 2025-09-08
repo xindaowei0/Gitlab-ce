@@ -6271,6 +6271,12 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
+msgid "AiPowered|Allow GitLab Duo agents to execute flows in the entire instance. %{linkStart}What are flows%{linkEnd}?"
+msgstr ""
+
+msgid "AiPowered|Allow GitLab Duo agents to execute flows in the top-level group. %{linkStart}What are flows%{linkEnd}?"
+msgstr ""
+
 msgid "AiPowered|Allow GitLab to process your code and project data for AI-powered features throughout this namespace. Your data will be sent to GitLab Duo for processing. Groups, subgroups, and projects can individually opt out if needed."
 msgstr ""
 
@@ -28446,6 +28452,9 @@ msgstr ""
 msgid "FloC|Participate in FLoC"
 msgstr ""
 
+msgid "Flow execution"
+msgstr ""
+
 msgid "Focus file browser"
 msgstr ""
 
@@ -43083,6 +43092,9 @@ msgid "No status"
 msgstr ""
 
 msgid "No suggestions found"
+msgstr ""
+
+msgid "No suitable runners available for DAST validation"
 msgstr ""
 
 msgid "No template"

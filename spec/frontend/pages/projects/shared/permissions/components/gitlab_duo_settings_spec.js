@@ -17,7 +17,7 @@ const defaultProps = {
   duoContextExclusionSettings: {
     exclusionRules: ['*.log', 'node_modules/'],
   },
-  initialDuoFlowEnabled: false,
+  initialDuoRemoteFlowsEnabled: false,
 };
 
 describe('GitlabDuoSettings', () => {
@@ -132,7 +132,7 @@ describe('GitlabDuoSettings', () => {
           amazonQAvailable: true,
           amazonQAutoReviewEnabled: true,
           duoFeaturesEnabled: true,
-          initialDuoFlowEnabled: false,
+          initialDuoRemoteFlowsEnabled: false,
         });
 
         const findHiddenInput = () =>
@@ -200,9 +200,9 @@ describe('GitlabDuoSettings', () => {
     });
 
     describe('when areDuoSettingsLocked is true', () => {
-      it('shows CascadingLockIcon when cascadingSettingsData is provided', () => {
+      it('shows CascadingLockIcon when duoAvailabilityCascadingSettings is provided', () => {
         wrapper = createWrapper({
-          cascadingSettingsData: {
+          duoAvailabilityCascadingSettings: {
             lockedByAncestor: false,
             lockedByApplicationSetting: false,
             ancestorNamespace: null,
@@ -214,7 +214,7 @@ describe('GitlabDuoSettings', () => {
 
       it('passes correct props to CascadingLockIcon', () => {
         wrapper = createWrapper({
-          cascadingSettingsData: {
+          duoAvailabilityCascadingSettings: {
             lockedByAncestor: false,
             lockedByApplicationSetting: false,
             ancestorNamespace: null,
@@ -228,17 +228,17 @@ describe('GitlabDuoSettings', () => {
         });
       });
 
-      it('does not show CascadingLockIcon when cascadingSettingsData is empty', () => {
+      it('does not show CascadingLockIcon when duoAvailabilityCascadingSettings is empty', () => {
         wrapper = createWrapper({
-          cascadingSettingsData: {},
+          duoAvailabilityCascadingSettings: {},
           duoFeaturesLocked: true,
         });
         expect(findDuoCascadingLockIcon().exists()).toBe(false);
       });
 
-      it('does not show CascadingLockIcon when cascadingSettingsData is null', () => {
+      it('does not show CascadingLockIcon when duoAvailabilityCascadingSettings is null', () => {
         wrapper = createWrapper({
-          cascadingSettingsData: null,
+          duoAvailabilityCascadingSettings: null,
           duoFeaturesLocked: true,
         });
         expect(findDuoCascadingLockIcon().exists()).toBe(false);
