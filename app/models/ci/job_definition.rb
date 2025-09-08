@@ -18,7 +18,8 @@ module Ci
       :yaml_variables,
       :id_tokens,
       :secrets,
-      :interruptible
+      :interruptible,
+      :run_steps
     ].freeze
 
     query_constraints :id, :partition_id

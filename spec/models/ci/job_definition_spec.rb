@@ -48,7 +48,8 @@ RSpec.describe Ci::JobDefinition, feature_category: :continuous_integration do
           :yaml_variables,
           :id_tokens,
           :secrets,
-          :interruptible
+          :interruptible,
+          :run_steps
         ])
       end
     end
@@ -112,7 +113,8 @@ RSpec.describe Ci::JobDefinition, feature_category: :continuous_integration do
           yaml_variables: [{ key: 'VAR', value: 'value' }],
           id_tokens: { TEST_TOKEN: { aud: 'https://gitlab.com' } },
           secrets: { TEST_SECRET: { gitlab_secrets_manager: { name: 'foo' } } },
-          interruptible: true
+          interruptible: true,
+          run_steps: [{ name: 'step1', script: 'echo "step 1"' }]
         }
       end
 
