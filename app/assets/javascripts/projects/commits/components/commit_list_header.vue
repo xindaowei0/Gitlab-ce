@@ -5,8 +5,8 @@ import {
   GlTooltipDirective,
   GlIcon,
 } from '@gitlab/ui';
-import { joinPaths } from '~/lib/utils/url_utility';
-import { generateRouterParams } from '~/repository/utils/ref_switcher_utils';
+import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
+import { generateRefDestinationPath } from '~/repository/utils/ref_switcher_utils';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import { __ } from '~/locale';
 import OpenMrBadge from '~/badges/components/open_mr_badge/open_mr_badge.vue';
@@ -36,11 +36,9 @@ export default {
     'rootRef',
     'browseFilesPath',
     'commitsFeedPath',
+    'path',
   ],
   computed: {
-    currentPath() {
-      return this.$route.params.path || '';
-    },
     dropdownItems() {
       return [
         {
@@ -72,8 +70,7 @@ export default {
   },
   methods: {
     onRefChange(selectedRef) {
-      const { path, query } = generateRouterParams(selectedRef, this.$route);
-      this.$router.push({ path, query });
+      visitUrl(generateRefDestinationPath(this.projectRootPath, this.escapedRef, selectedRef));
     },
   },
 };
@@ -100,9 +97,9 @@ export default {
 
       <div class="gl-flex gl-items-baseline gl-gap-3">
         <open-mr-badge
-          v-if="currentPath"
+          v-if="path"
           :project-path="projectFullPath"
-          :blob-path="currentPath"
+          :blob-path="path"
           :current-ref="escapedRef"
         />
         <gl-disclosure-dropdown
