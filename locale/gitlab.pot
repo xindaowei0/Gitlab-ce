@@ -7214,6 +7214,9 @@ msgstr ""
 msgid "AmazonQ|Amazon Q Settings have been saved."
 msgstr ""
 
+msgid "AmazonQ|Amazon Q failed to disconnect because of a mismatch with the GitLab instance UUID. This issue typically occurs when the GitLab instance has been restored or migrated. %{linkStart}View troubleshooting information%{linkEnd}."
+msgstr ""
+
 msgid "AmazonQ|Amazon Q will be turned off by default, but still be available to any groups or projects that have previously enabled it."
 msgstr ""
 
@@ -59778,6 +59781,9 @@ msgstr ""
 msgid "SecurityReports|Dismissed as…"
 msgstr ""
 
+msgid "SecurityReports|Dismissed in MR"
+msgstr ""
+
 msgid "SecurityReports|Does not have a solution"
 msgstr ""
 
@@ -59971,6 +59977,9 @@ msgid "SecurityReports|Parsing errors in pipeline"
 msgstr ""
 
 msgid "SecurityReports|Parsing warnings in pipeline"
+msgstr ""
+
+msgid "SecurityReports|Policy violations"
 msgstr ""
 
 msgid "SecurityReports|Possibly active secret"
@@ -60981,9 +60990,6 @@ msgid "SessionExpire|Your session has expired"
 msgstr ""
 
 msgid "Sessions"
-msgstr ""
-
-msgid "Sessions content placeholder"
 msgstr ""
 
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
