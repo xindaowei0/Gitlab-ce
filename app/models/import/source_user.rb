@@ -90,6 +90,10 @@ module Import
         transition REASSIGNABLE_STATUSES => :keep_as_placeholder
       end
 
+      event :undo_keep_as_placeholder do
+        transition keep_as_placeholder: :pending_reassignment
+      end
+
       event :accept do
         transition awaiting_approval: :reassignment_in_progress
       end

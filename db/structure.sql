@@ -18235,8 +18235,7 @@ CREATE TABLE label_links (
     target_id bigint,
     target_type character varying,
     created_at timestamp without time zone,
-    updated_at timestamp without time zone,
-    namespace_id bigint
+    updated_at timestamp without time zone
 );
 
 CREATE SEQUENCE label_links_id_seq
@@ -27266,8 +27265,7 @@ CREATE TABLE vulnerability_historical_statistics (
     unknown integer DEFAULT 0 NOT NULL,
     info integer DEFAULT 0 NOT NULL,
     date date NOT NULL,
-    letter_grade smallint NOT NULL,
-    security_project_tracked_context_id bigint
+    letter_grade smallint NOT NULL
 );
 
 CREATE SEQUENCE vulnerability_historical_statistics_id_seq
@@ -27455,7 +27453,6 @@ CREATE TABLE vulnerability_occurrences (
     uuid uuid DEFAULT '00000000-0000-0000-0000-000000000000'::uuid NOT NULL,
     initial_pipeline_id bigint,
     latest_pipeline_id bigint,
-    security_project_tracked_context_id bigint,
     CONSTRAINT check_4a3a60f2ba CHECK ((char_length(solution) <= 7000)),
     CONSTRAINT check_ade261da6b CHECK ((char_length(description) <= 15000)),
     CONSTRAINT check_f602da68dd CHECK ((char_length(cve) <= 48400))
@@ -27503,7 +27500,6 @@ CREATE TABLE vulnerability_reads (
     identifier_names text[] DEFAULT '{}'::text[] NOT NULL,
     has_vulnerability_resolution boolean DEFAULT false,
     auto_resolved boolean DEFAULT false NOT NULL,
-    security_project_tracked_context_id bigint,
     CONSTRAINT check_380451bdbe CHECK ((char_length(location_image) <= 2048)),
     CONSTRAINT check_4b1a1bf5ea CHECK ((has_merge_request IS NOT NULL)),
     CONSTRAINT check_a105eb825a CHECK ((char_length(cluster_agent_id) <= 10)),
@@ -27653,8 +27649,7 @@ CREATE TABLE vulnerability_statistics (
     traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     age_mean double precision DEFAULT 0.0 NOT NULL,
     age_sum_of_squares double precision DEFAULT 0.0 NOT NULL,
-    risk_score double precision DEFAULT 0.0 NOT NULL,
-    security_project_tracked_context_id bigint
+    risk_score double precision DEFAULT 0.0 NOT NULL
 );
 
 CREATE SEQUENCE vulnerability_statistics_id_seq
@@ -39195,8 +39190,6 @@ CREATE UNIQUE INDEX index_kubernetes_namespaces_on_cluster_project_environment_i
 
 CREATE INDEX index_label_links_on_label_id_and_target_type ON label_links USING btree (label_id, target_type);
 
-CREATE INDEX index_label_links_on_namespace_id ON label_links USING btree (namespace_id);
-
 CREATE INDEX index_label_links_on_target_id_and_target_type ON label_links USING btree (target_id, target_type);
 
 CREATE INDEX index_label_priorities_on_label_id ON label_priorities USING btree (label_id);
@@ -47542,9 +47535,6 @@ ALTER TABLE ONLY bulk_import_trackers
 
 ALTER TABLE ONLY user_group_callouts
     ADD CONSTRAINT fk_9dc8b9d4b2 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY label_links
-    ADD CONSTRAINT fk_9de5c65cb0 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY ci_unit_test_failures
     ADD CONSTRAINT fk_9e0fc58930_p FOREIGN KEY (partition_id, build_id) REFERENCES p_ci_builds(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
