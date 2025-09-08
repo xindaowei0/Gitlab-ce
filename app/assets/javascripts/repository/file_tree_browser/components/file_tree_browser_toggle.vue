@@ -6,6 +6,7 @@ import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_brow
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { TOGGLE_FILE_TREE_BROWSER_VISIBILITY } from '~/behaviors/shortcuts/keybindings';
+import { InternalEvents } from '~/tracking';
 
 export default {
   name: 'FileTreeBrowserDrawerToggle',
@@ -15,6 +16,7 @@ export default {
     GlButton,
     GlTooltip,
   },
+  mixins: [InternalEvents.mixin()],
   computed: {
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserVisible']),
     toggleFileBrowserTitle() {
@@ -28,6 +30,18 @@ export default {
   },
   methods: {
     ...mapActions(useFileTreeBrowserVisibility, ['toggleFileTreeVisibility']),
+    onClickToggle() {
+      this.toggleFileTreeVisibility();
+
+      this.trackEvent(
+        this.fileTreeBrowserVisible
+          ? 'expand_file_tree_browser_on_repository_page'
+          : 'collapse_file_tree_browser_on_repository_page',
+        {
+          label: 'click',
+        },
+      );
+    },
   },
 };
 </script>
@@ -39,7 +53,7 @@ export default {
       ref="toggle"
       icon="file-tree"
       :aria-label="toggleFileBrowserTitle"
-      @click="toggleFileTreeVisibility"
+      @click="onClickToggle"
     />
     <gl-tooltip
       custom-class="file-browser-toggle-tooltip"

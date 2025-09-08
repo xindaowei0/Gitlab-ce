@@ -16,12 +16,12 @@
   // Application chrome background
   body {
     background-color: var(--super-sidebar-bg);
-  }
 
-  // Disable global bootstrap modal backdrop when using panels
-  .modal-open:has(.panel-content .modal.show) {
-    .modal-backdrop {
-      display: none;
+    // Disable global bootstrap modal backdrop when using panels
+    &.modal-open {
+      .modal-backdrop {
+        display: none;
+      }
     }
   }
 
@@ -108,8 +108,9 @@
 
   // Organization switcher adjustment (light mode only)
   &:not(.gl-dark) .super-topbar .organization-switcher-button.gl-button:not(:hover):not(:focus):not(:active) {
-    @apply gl-bg-alpha-dark-6 gl-border-default;
+    @apply gl-bg-alpha-dark-8 gl-border-default;
   }
+
 }
 
 /*
@@ -232,7 +233,8 @@
   // Panel header
   .panel-header .top-bar-fixed,
   .work-item-drawer-header {
-    @apply gl-bg-transparent gl-shadow-none gl-relative gl-px-5 #{!important};
+    @apply gl-bg-default gl-shadow-none;
+    @apply gl-relative gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
   }
@@ -246,6 +248,7 @@
   // Panel content
   .panel-content {
     @apply gl-overflow-clip gl-h-full gl-pb-0;
+    clip-path: inset(1px 1px 1px 1px);
     transform: translate3d(0, 0, 0);
   }
 
@@ -263,12 +266,6 @@
   // Work item spacing adjustment
   .vue-portal-target .work-item-drawer-content {
     @apply gl-px-5 #{!important};
-  }
-
-  // Work item modal footer
-  #create-work-item-modal {
-    container-type: inline-size;
-    container-name: panel;
   }
 
   // Content adjustments within panels
@@ -426,10 +423,6 @@
     }
   }
 
-  .right-sidebar.right-sidebar-collapsed.issues-bulk-update {
-    @apply gl-border-l-0;
-  }
-
   :where(.right-sidebar-collapsed:not(.issuable-bulk-update-sidebar)) {
     .content-wrapper {
       @apply gl-pr-0 #{!important};
@@ -476,7 +469,7 @@
  * Themes
  */
 
- .application-chrome {
+ :where(.application-chrome) {
   // Light mode
   &:not(.gl-dark) {
     // default color to mute the gradient
@@ -488,9 +481,7 @@
     // bottom color
     --_shade-4: hsla(from var(--theme-color) calc(h + 30) calc(s + 20) l / 40%);
 
-    // Temporarily unship this change as it introduced some regressions, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204009
-    // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 2%);
-    --theme-background-color: var(--gl-background-color-default);
+    --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 2%);
     --theme-border-color: hsl(from var(--theme-color) h 24 90);
 
     body {
@@ -512,10 +503,6 @@
       --super-sidebar-accent-color-badge: hsl(from var(--theme-accent-color) h s 90);
       --super-sidebar-user-bar-notification-dot: hsl(from var(--theme-notification-color) calc(h - 2) s calc(l + 2));
       --super-sidebar-accent-color-bg: hsla(from var(--theme-accent-color) h s l / 16%);
-    }
-
-    .super-sidebar .super-sidebar-nav-item.super-sidebar-nav-item-current:not(:hover) .badge {
-      background-color: var(--_shade-1);
     }
 
     .ai-panel .ai-nav-icon-active,
@@ -542,9 +529,7 @@
     // bottom color
     --_shade-5: hsla(from var(--theme-color) h s l / 55%);
 
-    // Temporarily unship this change as it introduced some regressions, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204009
-    // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 1%);
-    --theme-background-color: var(--gl-background-color-default);
+    --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 4%);
     --theme-border-color: hsl(from var(--theme-color) h 12 25);
 
     body {
@@ -558,8 +543,7 @@
 
     .ai-panel,
     .super-sidebar,
-    .super-topbar,
-    .application-chrome {
+    .super-topbar {
       --super-sidebar-bg: var(--theme-background-color);
       --super-sidebar-nav-item-current-bg: hsla(from var(--theme-accent-color) h s calc(l + 20) / 26%);
       --super-sidebar-accent-color-fg: hsl(from var(--theme-accent-color) h s 92);
@@ -569,9 +553,8 @@
       --super-sidebar-accent-color-bg: hsla(from var(--theme-accent-color) h s l / 32%);
     }
 
-    .super-sidebar .super-sidebar-nav-item.super-sidebar-nav-item-current:not(:hover) .badge {
-      color: var(--super-sidebar-accent-color-fg);
-      background-color: var(--_shade-1);
+    .super-sidebar .badge {
+      background-color: var(--super-sidebar-accent-color-badge) !important;
     }
 
     .ai-panel .ai-nav-icon-active,
@@ -609,5 +592,4 @@
   .settings-sticky-footer {
     background-color: var(--theme-background-color) !important;
   }
-
  }
