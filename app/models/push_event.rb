@@ -13,11 +13,6 @@ class PushEvent < Event
   # should ensure the ID points to a valid project.
   validates :project_id, presence: true
 
-  # These fields are also not used for push events, thus storing them would be a
-  # waste.
-  validates :target_id, absence: true
-  validates :target_type, absence: true
-
   delegate :branch?, to: :push_event_payload
   delegate :tag?, to: :push_event_payload
   delegate :commit_from, to: :push_event_payload

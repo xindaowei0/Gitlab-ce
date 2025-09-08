@@ -341,7 +341,11 @@ RSpec.describe EventCreateService, :clean_gitlab_redis_cache, :clean_gitlab_redi
       }
     end
 
-    subject { service.push(project, user, push_data) }
+    subject(:push) { service.push(project, user, push_data) }
+
+    it 'creates new project event' do
+      expect { push }.to change { Event.where(target: project).count }.by(1)
+    end
 
     it_behaves_like 'service for creating a push event', PushEventPayloadService
 
@@ -369,7 +373,11 @@ RSpec.describe EventCreateService, :clean_gitlab_redis_cache, :clean_gitlab_redi
       }
     end
 
-    subject { service.bulk_push(project, user, push_data) }
+    subject(:bulk_push) { service.bulk_push(project, user, push_data) }
+
+    it 'creates new project event' do
+      expect { bulk_push }.to change { Event.where(target: project).count }.by(1)
+    end
 
     it_behaves_like 'service for creating a push event', BulkPushEventPayloadService
 

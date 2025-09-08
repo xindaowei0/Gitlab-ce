@@ -238,7 +238,7 @@ class EventCreateService
     # when creating push payload data will result in the event creation being
     # rolled back as well.
     event = Event.transaction do
-      new_event = create_event(project, current_user, :pushed)
+      new_event = create_record_event(project, current_user, :pushed)
 
       service_class.new(new_event, push_data).execute
 
