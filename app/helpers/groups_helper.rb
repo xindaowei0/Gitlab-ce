@@ -132,9 +132,9 @@ module GroupsHelper
     {
       group_id: group.id,
       subgroups_and_projects_endpoint:
-        group_children_path(group, format: :json, active: true),
+        group_children_path(group, format: :json, archived: false, not_aimed_for_deletion: true),
       shared_projects_endpoint: group_shared_projects_path(group, format: :json),
-      inactive_subgroups_and_projects_endpoint: group_children_path(group, format: :json, active: false),
+      inactive_projects_endpoint: group_children_path(group, format: :json, active: false),
       current_group_visibility: group.visibility,
       initial_sort: project_list_sort_by,
       show_schema_markup: 'true',
@@ -146,13 +146,6 @@ module GroupsHelper
       can_create_subgroups: can?(current_user, :create_subgroup, group).to_s,
       can_create_projects: can?(current_user, :create_projects, group).to_s
     }
-  end
-
-  def groups_show_app_data(group)
-    {
-      subgroups_and_projects_endpoint: group_children_path(group, format: :json),
-      initial_sort: project_list_sort_by
-    }.to_json
   end
 
   def group_readme_app_data(group_readme)

@@ -1159,10 +1159,6 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
   end
 
-  def work_items_group_issues_list_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_group_issues_list, type: :beta)
-  end
-
   def work_item_status_mvc2_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_item_status_mvc2, type: :wip)
   end
@@ -1390,9 +1386,9 @@ class Group < Namespace
   end
 
   # Overriding of Namespaces::AdjournedDeletable method
-  override :ancestors_scheduled_for_deletion
-  def ancestors_scheduled_for_deletion
-    ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
+  override :all_scheduled_for_deletion_in_hierarchy_chain
+  def all_scheduled_for_deletion_in_hierarchy_chain
+    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

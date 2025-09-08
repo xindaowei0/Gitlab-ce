@@ -2,7 +2,19 @@
 
 class ProjectPolicy < BasePolicy
   include ArchivedAbilities
-  include ::Ci::JobAbilities
+
+  UPDATE_JOB_PERMISSIONS = [
+    :update_build, # TODO: remove usages of this permission
+    :play_job
+    # :retry_job,
+    # :unschedule_job,
+    # :manage_job_artifacts
+  ].freeze
+
+  CLEANUP_JOB_PERMISSIONS = [
+    :cancel_build,
+    :erase_build
+  ].freeze
 
   # https://docs.gitlab.com/18.2/ci/pipelines/settings/#change-which-users-can-view-your-pipelines
   desc "Project-based pipeline visibility enabled"
@@ -153,9 +165,6 @@ class ProjectPolicy < BasePolicy
   condition(:project_allowed_for_job_token) do
     public_project? || internal_access? || project_allowed_for_job_token_by_scope?
   end
-
-  desc "If the user is via CI job token and project visibility allows access"
-  condition(:job_token_repository) { job_token_access_allowed_to?(:repository) }
 
   desc "If the user is via CI job token and project container registry visibility allows access"
   condition(:job_token_container_registry) { job_token_access_allowed_to?(:container_registry) }
@@ -318,11 +327,6 @@ class ProjectPolicy < BasePolicy
     Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
   end
 
-  condition(:ancestor_scheduled_for_deletion, scope: :subject) do
-    !@subject.self_deletion_scheduled? && @subject.scheduled_for_deletion_in_hierarchy_chain?
-  end
-  condition(:parent_deletion_in_progress, scope: :subject) { @subject.parent.self_deletion_in_progress? }
-
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
   rule { guest | admin | organization_owner }.enable :read_project_for_iids
@@ -442,8 +446,6 @@ class ProjectPolicy < BasePolicy
   rule { guest & can?(:read_container_image) }.enable :build_read_container_image
 
   rule { guest & ~public_project }.enable :read_grafana
-
-  rule { ancestor_scheduled_for_deletion & ~parent_deletion_in_progress }.prevent :remove_project
 
   rule { can?(:reporter_access) }.policy do
     enable :admin_issue_board
@@ -646,7 +648,7 @@ class ProjectPolicy < BasePolicy
     enable :read_secure_files
     enable :update_sentry_issue
 
-    enable(*all_job_update_abilities)
+    enable(*UPDATE_JOB_PERMISSIONS)
   end
 
   rule { can?(:developer_access) & user_confirmed? }.policy do
@@ -852,7 +854,8 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { builds_disabled | repository_disabled }.policy do
-    prevent(*all_job_write_abilities)
+    prevent(*UPDATE_JOB_PERMISSIONS)
+    prevent(*CLEANUP_JOB_PERMISSIONS)
 
     prevent :read_build
     prevent :create_build
@@ -969,10 +972,6 @@ class ProjectPolicy < BasePolicy
 
   rule { public_or_internal & job_token_package_registry }.policy do
     enable :read_package
-    enable :read_project
-  end
-
-  rule { public_or_internal & job_token_repository }.policy do
     enable :read_project
   end
 

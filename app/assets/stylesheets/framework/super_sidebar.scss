@@ -24,7 +24,7 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-topbar,
 .super-sidebar,
-.application-chrome {
+.page-with-panels {
   --super-sidebar-bg: var(--gl-background-color-strong);
   --super-sidebar-accent-color-fg: var(--gl-color-blue-800);
   --super-sidebar-accent-color-bg: var(--gl-color-blue-100);
@@ -44,34 +44,30 @@ $command-palette-spacing: px-to-rem(14px);
   --super-sidebar-nav-item-current-bg: var(--super-sidebar-accent-color-bg);
 
   --super-sidebar-hr-mix-blend-mode: multiply;
-}
 
-.gl-dark .super-topbar,
-.gl-dark .super-sidebar,
-.gl-dark.application-chrome {
-  --super-sidebar-bg: var(--gl-background-color-subtle);
+  .gl-dark & {
+    --super-sidebar-bg: var(--gl-background-color-subtle);
 
-  --super-sidebar-accent-color-fg: var(--gl-color-blue-200);
-  --super-sidebar-accent-color-bg: var(--gl-color-neutral-950);
+    --super-sidebar-accent-color-fg: var(--gl-color-blue-200);
+    --super-sidebar-accent-color-bg: var(--gl-color-neutral-950);
 
-  --super-sidebar-search-bar-button-bg: var(--gl-color-alpha-light-16);
-  --super-sidebar-user-bar-button-bg: var(--gl-color-alpha-light-8);
-  --super-sidebar-user-bar-button-border-color: transparent;
-  --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-light-16);
-  --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-light-24);
-  --super-sidebar-user-bar-notification-dot: var(--gl-color-blue-200);
+    --super-sidebar-search-bar-button-bg: var(--gl-color-alpha-light-16);
+    --super-sidebar-user-bar-button-bg: var(--gl-color-alpha-light-8);
+    --super-sidebar-user-bar-button-border-color: transparent;
+    --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-light-16);
+    --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-light-24);
+    --super-sidebar-user-bar-notification-dot: var(--gl-color-blue-200);
 
-  --super-sidebar-nav-item-hover-bg: var(--gl-color-alpha-light-16);
-  --super-sidebar-nav-item-active-bg: var(--gl-color-alpha-light-24);
-  --super-sidebar-nav-item-current-bg: rgb(from var(--super-sidebar-accent-color-fg) r g b / 15%);
+    --super-sidebar-nav-item-hover-bg: var(--gl-color-alpha-light-16);
+    --super-sidebar-nav-item-active-bg: var(--gl-color-alpha-light-24);
+    --super-sidebar-nav-item-current-bg: rgb(from var(--super-sidebar-accent-color-fg) r g b / 15%);
 
-  --super-sidebar-hr-mix-blend-mode: color-dodge;
+    --super-sidebar-hr-mix-blend-mode: color-dodge;
+
+  }
 }
 
 @mixin super-sidebar-theme(
-  $theme-color,
-  $theme-accent-color,
-  $theme-notification-color,
   $background,
   $accent-color-fg,
   $accent-color-bg,
@@ -80,10 +76,7 @@ $command-palette-spacing: px-to-rem(14px);
 ) {
   .super-topbar,
   .super-sidebar,
-  &.application-chrome {
-    --theme-color: #{$theme-color};
-    --theme-accent-color: #{$theme-accent-color};
-    --theme-notification-color: #{$theme-notification-color};
+  &.page-with-panels {
     --super-sidebar-bg: #{$background};
     --super-sidebar-accent-color-fg: #{$accent-color-fg};
     --super-sidebar-accent-color-bg: #{$accent-color-bg};
@@ -94,9 +87,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .ui-indigo {
   @include super-sidebar-theme(
-    $theme-color: var(--gl-color-purple-500),
-    $theme-accent-color: var(--gl-color-purple-500),
-    $theme-notification-color: var(--gl-color-purple-500),
     $background: var(--gl-color-purple-50),
     $accent-color-fg: var(--gl-color-purple-800),
     $accent-color-bg: var(--gl-color-purple-100),
@@ -105,9 +95,6 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $theme-color: var(--gl-color-purple-500),
-      $theme-accent-color: var(--gl-color-purple-500),
-      $theme-notification-color: var(--gl-color-purple-500),
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-purple-200),
       $accent-color-bg: var(--gl-background-color-subtle),
@@ -118,9 +105,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .ui-blue {
   @include super-sidebar-theme(
-    $theme-color: var(--gl-color-blue-500),
-    $theme-accent-color: var(--gl-color-blue-500),
-    $theme-notification-color: var(--gl-color-blue-500),
     $background: var(--gl-color-blue-50),
     $accent-color-fg: var(--gl-color-blue-900),
     $accent-color-bg: var(--gl-color-blue-100),
@@ -129,9 +113,6 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $theme-color: var(--gl-color-blue-500),
-      $theme-accent-color: var(--gl-color-blue-500),
-      $theme-notification-color: var(--gl-color-blue-500),
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-blue-100),
       $accent-color-bg: var(--gl-background-color-subtle),
@@ -143,9 +124,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .ui-green {
   @include super-sidebar-theme(
-    $theme-color: var(--gl-color-green-500),
-    $theme-accent-color: var(--gl-color-green-500),
-    $theme-notification-color: var(--gl-color-green-500),
     $background: var(--gl-color-green-50),
     $accent-color-fg: var(--gl-color-green-900),
     $accent-color-bg: var(--gl-color-green-100),
@@ -154,9 +132,6 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $theme-color: var(--gl-color-green-500),
-      $theme-accent-color: var(--gl-color-green-500),
-      $theme-notification-color: var(--gl-color-green-500),
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-green-200),
       $accent-color-bg: var(--gl-background-color-subtle),
@@ -167,9 +142,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .ui-red {
   @include super-sidebar-theme(
-    $theme-color: var(--gl-color-red-500),
-    $theme-accent-color: var(--gl-color-red-500),
-    $theme-notification-color: var(--gl-color-red-500),
     $background: var(--gl-color-red-50),
     $accent-color-fg: var(--gl-color-red-800),
     $accent-color-bg: var(--gl-color-red-100),
@@ -178,9 +150,6 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $theme-color: var(--gl-color-red-500),
-      $theme-accent-color: var(--gl-color-red-500),
-      $theme-notification-color: var(--gl-color-red-500),
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-red-200),
       $accent-color-bg: var(--gl-background-color-subtle),
@@ -191,9 +160,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .ui-gray {
   @include super-sidebar-theme(
-    $theme-color: var(--gl-color-neutral-500),
-    $theme-accent-color: var(--gl-color-neutral-500),
-    $theme-notification-color: var(--gl-color-neutral-500),
     $background: var(--gl-background-color-strong),
     $accent-color-fg: var(--gl-color-neutral-800),
     $accent-color-bg: var(--gl-color-neutral-100),
@@ -202,21 +168,12 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $theme-color: var(--gl-color-neutral-500),
-      $theme-accent-color: var(--gl-color-neutral-500),
-      $theme-notification-color: var(--gl-color-blue-500),
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-neutral-100),
       $accent-color-bg: var(--gl-background-color-subtle),
       $accent-notification-dot: var(--gl-color-neutral-200),
     );
   }
-}
-
-.ui-neutral {
-  --theme-color: var(--gl-color-neutral-500);
-  --theme-accent-color: var(--gl-color-blue-500);
-  --theme-notification-color: var(--gl-color-blue-500);
 }
 
 .super-sidebar {
@@ -228,11 +185,8 @@ $command-palette-spacing: px-to-rem(14px);
   left: 0;
   background-color: var(--super-sidebar-bg);
   transform: translate3d(0, 0, 0);
+  width: $super-sidebar-width;
   z-index: $super-sidebar-z-index;
-
-  &:not(.super-sidebar-is-icon-only) {
-    width: $super-sidebar-width;
-  }
 
   @media (forced-colors: active) {
     border-right: 1px solid;
@@ -408,11 +362,6 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-sidebar-context-header {
   color: var(--super-sidebar-accent-color-fg);
-
-  &::before {
-    content: "\200b"; /* zero-width space to keep take height even when empty; */
-  }
-
 }
 
 .super-sidebar-overlay {
@@ -516,10 +465,6 @@ $command-palette-spacing: px-to-rem(14px);
 .global-search-modal {
   padding: 3rem 0.5rem 0;
 
-  .modal-content {
-    border-radius: 0.5rem !important;
-  }
-
   &.gl-modal .modal-dialog {
     align-items: flex-start;
   }
@@ -553,6 +498,10 @@ $command-palette-spacing: px-to-rem(14px);
   // see in Figma: https://www.figma.com/file/qEddyqCrI7kPSBjGmwkZzQ/Component-library?node-id=43905%3A45540
   .gl-search-box-by-type-clear.btn-sm {
     padding: 0.5rem !important;
+  }
+
+  .modal-content {
+    border-radius: $gl-border-radius-large !important;
   }
 
   .gl-search-box-by-type-input-borderless {
@@ -687,7 +636,7 @@ $scroll-scrim-height: 2.25rem;
     margin-bottom: -$scroll-scrim-height;
 
     .top-scrim {
-      background: linear-gradient(180deg, var(--gl-color-alpha-dark-8) 0%, $transparent-rgba 100%);
+      background: linear-gradient(180deg, var(--super-sidebar-bg, $gray-10) 0%, $transparent-rgba 100%);
     }
   }
 
@@ -696,7 +645,7 @@ $scroll-scrim-height: 2.25rem;
     margin-top: -$scroll-scrim-height;
 
     .bottom-scrim {
-      background: linear-gradient(180deg, $transparent-rgba 0%, var(--gl-background-color-default));
+      background: linear-gradient(180deg, $transparent-rgba 0%, var(--super-sidebar-bg, $gray-10));
     }
   }
 
@@ -775,6 +724,416 @@ $scroll-scrim-height: 2.25rem;
   background: linear-gradient(90deg, #ffb177 0%, #936fff 100%);
 }
 
-.super-sidebar {
+.super-topbar,
+.super-sidebar,
+.application-chrome body,
+.page-with-panels body {
   background-color: var(--super-sidebar-bg);
+}
+
+.super-topbar {
+  position: fixed;
+  top: $calc-system-headers-height;
+  left: 0;
+  width: 100vw;
+  height: var(--header-height);
+  padding: 0 1rem;
+  z-index: calc($super-sidebar-z-index + 1);
+
+  .topbar-search-button-placeholder {
+    font-weight: 320;
+    line-height: 1.25;
+    color: var(--gl-control-placeholder-color);
+  }
+}
+
+.gl-dark .super-topbar .topbar-search-button:not(:hover):not(:focus):not(:active) {
+  @apply gl-bg-alpha-light-8;
+}
+
+html:not(.gl-dark) .super-topbar .organization-switcher-button.gl-button:not(:hover):not(:focus):not(:active) {
+  background-color: var(--gl-color-alpha-dark-4);
+  @apply gl-border-default;
+}
+
+.application-chrome {
+  // Quick search overlay
+  #super-sidebar-search-modal {
+    padding-top: 0;
+    background: transparent;
+    transition: none !important;
+
+    .modal-dialog {
+      transition: none !important;
+    }
+  }
+
+  &.with-performance-bar #super-sidebar-search-modal {
+    padding-top: $performance-bar-height;
+  }
+
+  // Quick search overlay search input
+  .global-search-modal .modal-content {
+    border-radius: 0.75rem !important;
+
+    .gl-search-box-by-type-input-borderless {
+      @apply gl-rounded-lg;
+    }
+  }
+
+  // Panel container
+  .panels-container {
+    position: relative;
+    flex-grow: 1;
+    display: flex;
+    gap: .5rem;
+    height: calc(100vh - #{$calc-application-bars-height});
+    padding-block-end: .5rem;
+    padding-inline-end: .5rem;
+    overflow: clip;
+
+    .content-wrapper,
+    .vue-portal-target [data-testid="work-item-panel"] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar-fixed {
+      box-shadow: none;
+    }
+
+    .panel-header .top-bar-fixed,
+    .work-item-drawer-header {
+      position: static !important;
+      @apply gl-px-6 gl-bg-default;
+      border-bottom: 1px solid var(--super-sidebar-bg);
+    }
+
+    .work-item-drawer-header {
+      @apply -gl-mx-3;
+      width: calc(100% + 1rem);
+    }
+
+    .panel-content-inner,
+    .vue-portal-target .work-item-drawer-content {
+      height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-color: var(--gl-color-neutral-400) var(--gl-background-color-default);
+      scrollbar-width: thin;
+
+      .container-fluid {
+        @apply gl-px-4 gl-pb-3;
+      }
+    }
+
+    .panel-content {
+      overflow: clip;
+      clip-path: inset(1px 1px 1px 1px);
+      transform: translate3d(0, 0, 0);
+      @apply gl-h-full gl-pb-0;
+    }
+  }
+
+  .panel-content-inner,
+  .vue-portal-target .work-item-drawer {
+    @apply gl-mx-3;
+  }
+
+  .vue-portal-target .work-item-drawer-content {
+    @apply gl-px-5 #{!important};
+  }
+
+  .work-item-drawer-header {
+    @apply gl-py-4;
+  }
+
+  .vue-portal-target {
+    @apply gl-h-full;
+  }
+
+  // Panel
+  .paneled-view {
+    overflow: clip;
+    @apply gl-p-0 gl-rounded-[1rem];
+
+    // Work item drawer
+    .work-item-drawer {
+      @apply gl-h-full gl-pt-0;
+    }
+
+    .work-item-drawer .work-item-drawer-content > div,
+    .work-item-router-view > .work-item-detail > div {
+      // «Hack» for nested sticky elements to work
+      // Needed so the nested element can be sticky to the
+      // parent panel container
+      // Once refactored and moved up in hierarchy this can be removed.
+      display: ruby;
+    }
+
+    // Issue sticky header
+    .issue-sticky-header:not(.merge-request-sticky-header) {
+      position: sticky;
+      top: -1px !important;
+      width: 100%;
+      @apply gl-border-b-subtle;
+      @include translucent-glass-background;
+
+      .work-item-sticky-header-text {
+        @apply gl-px-0 gl-py-2;
+      }
+    }
+
+    .merge-request-sticky-header {
+      position: sticky;
+      width: 100%;
+      @apply gl-bg-default;
+
+      .issue-sticky-header-text {
+        padding-inline: 0;
+      }
+    }
+
+    // Issue boards height
+    .boards-app {
+      height: calc(#{$calc-application-viewport-height} - 1.25rem);
+    }
+
+    // MR file change header
+    .diff-file .file-title, .diff-file .file-title-flex-parent {
+      @media (min-width: map-get($grid-breakpoints, md)) {
+        top: calc(#{$mr-sticky-header-height} - 1px);
+      }
+    }
+
+    // MR sidebar
+    .work-item-attributes-wrapper,
+    .issuable-sidebar.is-merge-request .issuable-context-form {
+      @include media-breakpoint-up(lg) {
+        top: calc(#{$mr-sticky-header-height} - 1px);
+        @apply gl-pr-4 #{!important};
+      }
+    }
+
+    // Issue sidebar
+    @include media-breakpoint-up(md) {
+      .work-item-attributes-wrapper {
+        top: calc(#{$work-item-sticky-header-height});
+      }
+    }
+
+    // Project sidebar
+    @include media-breakpoint-up(lg) {
+      .project-page-indicator:not(.hidden) + .project-page-layout .project-page-sidebar {
+        top: calc(#{$gl-spacing-scale-4});
+      }
+    }
+
+    // User profile sidebar
+    @include media-breakpoint-up(lg) {
+      .merge-request-sticky-header::after,
+      .user-profile .profile-header {
+        top: -1px;
+      }
+    }
+
+    // Sticky headers below top bar
+    .right-sidebar,
+    .issue-sticky-header:not(.merge-request-sticky-header),
+    .merge-request-sticky-header,
+    .settings-sticky-header,
+    .build-page .top-bar {
+      top: -1px;
+    }
+
+    // Sticky flash alert
+    .flash-container:has(.gl-alert) {
+      top: auto;
+    }
+  }
+
+  // Fixes for Firefox as it doesn't support (container-type: scroll-state)
+  // see https://caniuse.com/?search=scroll-state
+  .gl-browser-firefox .paneled-view {
+    .merge-request-sticky-header-wrapper {
+      // «Hack» for nested sticky elements to work
+      // Needed so the nested element can be sticky to the
+      // parent panel container
+      // Once refactored and moved up in hierarchy this can be removed.
+      display: ruby;
+    }
+
+    .merge-request-details {
+      margin-top: -#{$mr-sticky-header-height}; // Height of sticky header
+    }
+
+    .merge-request-sticky-header:not(.issue-sticky-header) {
+      position: static;
+    }
+  }
+}
+
+.application-chrome .gl-platform-linux .panels-container {
+  .panel-content-inner,
+  .vue-portal-target [data-testid="work-item-detail"] {
+    scrollbar-width: auto;
+  }
+}
+
+.application-chrome .global-search-modal .modal-content {
+  border-radius: 0.75rem !important;
+
+  .gl-search-box-by-type-input-borderless {
+    @apply gl-rounded-lg;
+  }
+}
+
+.page-with-panels {
+  :where(.right-sidebar-expanded) {
+    .content-wrapper {
+      padding-right: 0 !important;
+    }
+
+    .panel-content-inner {
+      @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
+        padding-right: $right-sidebar-width;
+      }
+    }
+  }
+
+  // Position fixed sidebar fix
+  .right-sidebar:not(.right-sidebar-merge-requests):not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) {
+    @apply gl-hidden #{!important};
+
+    &.right-sidebar-expanded {
+      @apply gl-block #{!important};
+    }
+
+    @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
+      @apply gl-block #{!important};
+    }
+  }
+
+  :where(.right-sidebar-collapsed:not(.issuable-bulk-update-sidebar)) {
+    .content-wrapper {
+      padding-right: 0 !important;
+    }
+
+    .panel-content-inner {
+      @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
+        padding-right: $right-sidebar-collapsed-width;
+      }
+    }
+  }
+
+  // Layout
+  .layout-page {
+    display: flex;
+    @apply gl-gap-3;
+    align-items: stretch;
+    justify-content: center;
+    @apply gl-pl-0 gl-py-3 gl-pr-3;
+    height: calc(100vh - var(--system-header-height) - var(--performance-bar-height) - var(--header-height));
+
+    // Temporarily solution to hide empty AI Chat divs
+    // empty:gl-hidden and :empty doesn't work because these empty divs have comment blocks
+    > div:not(:has(*)) {
+      display: none;
+    }
+
+    .panels-container {
+      @apply gl-pr-0;
+      height: calc(100vh - #{$calc-application-bars-height} - 1rem);
+    }
+  }
+
+  .ai-panel {
+    @apply gl-px-2 -gl-mx-2;
+  }
+
+  .panels-container {
+    position: relative;
+    flex-grow: 1;
+    display: flex;
+    gap: .5rem;
+  }
+
+  #js-peek,
+  .super-topbar,
+  #super-sidebar,
+  .header-logged-out {
+    position: relative !important;
+    top: 0;
+  }
+
+  #super-sidebar {
+    height: 100%;
+  }
+
+  &.application-chrome .layout-page {
+    padding-top: 0;
+
+    .panels-container {
+      height: calc(100vh - #{$calc-application-bars-height} - 0.5rem);
+    }
+  }
+
+  // Super sidebar
+  .page-with-super-sidebar-collapsed .super-sidebar-wrapper {
+    width: 0;
+  }
+
+  .page-with-super-sidebar-collapsed .super-sidebar {
+    margin: 0;
+  }
+}
+
+// Experiment
+// Increased border radii for form elements and buttons
+:where(.application-chrome),
+:where(.page-with-panels) {
+  .gl-button,
+  .gl-button.gl-button,
+  .form-control,
+  .gl-form-input,
+  .gl-form-input.form-control,
+  .gl-form-select {
+    @apply gl-rounded-lg;
+  }
+
+  // Increased border radii for other elements
+  .info-well,
+  .file-holder,
+  .table-holder {
+    @apply gl-rounded-lg #{!important};
+  }
+
+  .file-title-flex-parent, .file-holder .file-title-flex-parent {
+    border-top-left-radius: #{$gl-border-radius-lg - 1px};
+    border-top-right-radius: #{$gl-border-radius-lg - 1px};
+  }
+}
+
+:where(.application-chrome) .topbar-signup-button {
+  --gl-button-confirm-primary-background-color-default: var(--gl-color-neutral-800);
+  --gl-button-confirm-primary-background-color-hover: var(--gl-color-neutral-950);
+  --gl-button-confirm-primary-background-color-focus: var(--gl-color-neutral-1000);
+  --gl-button-confirm-primary-background-color-active: var(--gl-color-neutral-1000);
+
+  --gl-button-confirm-primary-border-color-default: var(--gl-color-neutral-800);
+  --gl-button-confirm-primary-border-color-hover: var(--gl-color-neutral-950);
+  --gl-button-confirm-primary-border-color-focus: var(--gl-color-neutral-1000);
+  --gl-button-confirm-primary-border-color-active: var(--gl-color-neutral-1000);
+}
+
+:where(.gl-dark.application-chrome) .topbar-signup-button  {
+  --gl-button-confirm-primary-background-color-default: var(--gl-color-neutral-50);
+  --gl-button-confirm-primary-background-color-hover: var(--gl-color-neutral-10);
+  --gl-button-confirm-primary-background-color-focus: var(--gl-color-neutral-0);
+  --gl-button-confirm-primary-background-color-active: var(--gl-color-neutral-0);
+
+  --gl-button-confirm-primary-border-color-default: var(--gl-color-neutral-50);
+  --gl-button-confirm-primary-border-color-hover: var(--gl-color-neutral-10);
+  --gl-button-confirm-primary-border-color-focus: var(--gl-color-neutral-0);
+  --gl-button-confirm-primary-border-color-active: var(--gl-color-neutral-0);
 }

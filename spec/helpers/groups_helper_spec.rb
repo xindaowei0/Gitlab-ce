@@ -525,9 +525,9 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
         {
           group_id: group.id,
           subgroups_and_projects_endpoint:
-            including("/groups/#{group.path}/-/children.json?active=true"),
+            including("/groups/#{group.path}/-/children.json?archived=false&not_aimed_for_deletion=true"),
           shared_projects_endpoint: including("/groups/#{group.path}/-/shared_projects.json"),
-          inactive_subgroups_and_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
+          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
           current_group_visibility: group.visibility,
           initial_sort: initial_sort,
           show_schema_markup: 'true',
@@ -538,24 +538,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           render_empty_state: 'true',
           can_create_subgroups: 'true',
           can_create_projects: 'true'
-        }
-      )
-    end
-  end
-
-  describe '#groups_show_app_data' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:initial_sort) { 'created_asc' }
-
-    before do
-      allow(helper).to receive(:project_list_sort_by).and_return(initial_sort)
-    end
-
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.groups_show_app_data(group))).to eq(
-        {
-          'subgroups_and_projects_endpoint' => group_children_path(group, format: :json),
-          'initial_sort' => initial_sort
         }
       )
     end

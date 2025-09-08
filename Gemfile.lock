@@ -111,7 +111,7 @@ PATH
 PATH
   remote: gems/gitlab-utils
   specs:
-    gitlab-utils (0.2.0)
+    gitlab-utils (0.1.0)
       actionview (>= 6.1.7.2)
       activesupport (>= 6.1.7.2)
       addressable (~> 2.8)
@@ -146,7 +146,7 @@ PATH
 PATH
   remote: vendor/gems/gitlab-duo-workflow-service-client
   specs:
-    gitlab-duo-workflow-service-client (0.3)
+    gitlab-duo-workflow-service-client (0.2)
       grpc
 
 PATH
@@ -333,7 +333,7 @@ GEM
     awrence (1.2.1)
     aws-eventstream (1.3.0)
     aws-partitions (1.1001.0)
-    aws-sdk-cloudformation (1.134.0)
+    aws-sdk-cloudformation (1.133.0)
       aws-sdk-core (~> 3, >= 3.225.0)
       aws-sigv4 (~> 1.5)
     aws-sdk-core (3.226.3)
@@ -733,7 +733,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.32.0)
+    gitlab-cloud-connector (1.31.0)
       activesupport (~> 7.0)
       jwt (~> 2.9)
     gitlab-crystalball (1.1.1)
@@ -832,7 +832,7 @@ GEM
       i18n (>= 0.7)
       multi_json
       request_store (>= 1.0)
-    google-apis-androidpublisher_v3 (0.86.0)
+    google-apis-androidpublisher_v3 (0.85.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-apis-bigquery_v2 (0.90.0)
       google-apis-core (>= 0.15.0, < 2.a)
@@ -2169,7 +2169,7 @@ DEPENDENCIES
   gitlab-cloud-connector (~> 1.26)
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.10.0)
-  gitlab-duo-workflow-service-client (~> 0.3)!
+  gitlab-duo-workflow-service-client (~> 0.2)!
   gitlab-experiment (~> 0.9.1)
   gitlab-fog-azure-rm (~> 2.2.0)
   gitlab-glfm-markdown (~> 0.0.33)
@@ -2196,7 +2196,7 @@ DEPENDENCIES
   gitlab_omniauth-ldap (~> 2.3.0)
   gitlab_quality-test_tooling (~> 2.20.0)
   gon (~> 6.5.0)
-  google-apis-androidpublisher_v3 (~> 0.86.0)
+  google-apis-androidpublisher_v3 (~> 0.85.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
   google-apis-cloudresourcemanager_v1 (~> 0.31.0)
   google-apis-compute_v1 (~> 0.129.0)
@@ -2441,4 +2441,4 @@ DEPENDENCIES
   yard (~> 0.9)
 
 BUNDLED WITH
-   2.6.5
+   2.7.1

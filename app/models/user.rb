@@ -402,7 +402,7 @@ class User < ApplicationRecord
   after_commit(on: :update) do
     update_invalid_gpg_signatures if previous_changes.key?('email')
   end
-  after_update_commit :update_home_organization_user, if: -> { saved_change_to_admin }
+  after_update_commit :update_default_organization_user, if: -> { saved_change_to_admin }
 
   # User's Layout preference
   enum :layout, { fixed: 0, fluid: 1 }
@@ -423,45 +423,6 @@ class User < ApplicationRecord
     followed_user_activity: 9,
     homepage: 12
   }
-
-  # Override enum setter for `dashboard` to support flipped mapping for rollout
-  def dashboard=(value)
-    if should_use_flipped_dashboard_mapping_for_rollout?
-      numeric_value = dashboard_enum_mapping[value.to_s]
-      super(numeric_value)
-    else
-      super(value)
-    end
-  end
-
-  # Returns the effective dashboard value for routing purposes
-  # For GitLab team members with feature flag enabled, flips homepage/projects values
-  def effective_dashboard_for_routing
-    return dashboard unless should_use_flipped_dashboard_mapping_for_rollout?
-
-    case dashboard
-    when 'projects'
-      'homepage'
-    when 'homepage'
-      'projects'
-    else
-      dashboard
-    end
-  end
-
-  def dashboard_enum_mapping
-    return self.class.dashboards unless should_use_flipped_dashboard_mapping_for_rollout?
-
-    self.class.dashboards.dup.merge(
-      projects: self.class.dashboards[:homepage],
-      homepage: self.class.dashboards[:projects]
-    ).with_indifferent_access
-  end
-
-  # Determines if this user should use flipped dashboard enum mapping
-  def should_use_flipped_dashboard_mapping_for_rollout?
-    Feature.enabled?(:personal_homepage, self)
-  end
 
   # User's Project preference
   enum :project_view, { readme: 0, activity: 1, files: 2, wiki: 3 }
@@ -2844,8 +2805,8 @@ class User < ApplicationRecord
     errors.add(:notification_email, _("must be an email you have verified")) unless verified_emails.include?(notification_email_or_default)
   end
 
-  def update_home_organization_user
-    Organizations::OrganizationUser.update_home_organization_record_for(self, user_is_admin: admin?)
+  def update_default_organization_user
+    Organizations::OrganizationUser.update_default_organization_record_for(id, user_is_admin: admin?)
   end
 
   def public_email_verified

@@ -7,7 +7,7 @@ export default {
     GlBanner,
     UserCalloutDismisser,
   },
-  preferencesLink: '/-/profile/preferences#behavior',
+  preferencesLink: '/-/profile/preferences',
 };
 </script>
 

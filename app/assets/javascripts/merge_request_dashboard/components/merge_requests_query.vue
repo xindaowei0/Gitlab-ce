@@ -59,6 +59,22 @@ export default {
         return this.hideCount;
       },
     },
+    draftsCount: {
+      fetchPolicy: fetchPolicies.NO_CACHE,
+      query() {
+        return QUERIES[this.query].countQuery;
+      },
+      update: (d) => d.currentUser?.mergeRequests?.count,
+      skip() {
+        return this.variables.draft == null || this.variables.draft === true;
+      },
+      variables() {
+        return {
+          ...this.variables,
+          draft: true,
+        };
+      },
+    },
   },
   props: {
     query: {
@@ -90,6 +106,7 @@ export default {
       currentMergeRequestIds: [],
       newMergeRequestIds: [],
       fromSubscription: false,
+      draftsCount: null,
     };
   },
   computed: {
@@ -162,6 +179,7 @@ export default {
       loading: this.loading,
       error: this.error,
       resetNewMergeRequestIds: this.resetNewMergeRequestIds,
+      draftsCount: this.draftsCount,
     });
   },
 };

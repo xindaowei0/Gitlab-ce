@@ -29,11 +29,7 @@ export const availableGraphQLGroupActions = ({
   }
 
   if (userPermissions.archiveGroup) {
-    if (archived) {
-      availableActions.push(ACTION_UNARCHIVE);
-    } else if (gon.features?.archiveGroup) {
-      availableActions.push(ACTION_ARCHIVE);
-    }
+    availableActions.push(archived ? ACTION_UNARCHIVE : ACTION_ARCHIVE);
   }
 
   if (userPermissions.removeGroup && isSelfDeletionScheduled) {

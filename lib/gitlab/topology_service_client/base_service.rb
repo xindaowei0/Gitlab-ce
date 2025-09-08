@@ -12,8 +12,7 @@ module Gitlab
       def client
         @client ||= service_class.new(
           topology_service_address,
-          service_credentials,
-          interceptors: [MetadataInterceptor.new]
+          service_credentials
         )
       end
 
