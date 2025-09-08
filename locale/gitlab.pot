@@ -2350,6 +2350,9 @@ msgstr ""
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
+msgid "AI Chat Panel"
+msgstr ""
+
 msgid "AI Gateway"
 msgstr ""
 
@@ -2471,9 +2474,6 @@ msgid "AICatalog|Agent updated successfully."
 msgstr ""
 
 msgid "AICatalog|Agents"
-msgstr ""
-
-msgid "AICatalog|Always use latest version"
 msgstr ""
 
 msgid "AICatalog|Anyone can view and use the agent without authorization. Only maintainers and owners of this project can edit or delete the agent."
@@ -2756,9 +2756,6 @@ msgid "AICatalog|User prompt"
 msgstr ""
 
 msgid "AICatalog|User prompt is required."
-msgstr ""
-
-msgid "AICatalog|Version"
 msgstr ""
 
 msgid "AICatalog|Visibility level is required."
@@ -5044,13 +5041,7 @@ msgstr ""
 msgid "AdminSettings|Enable Sentry for Rails and Browser JavaScript"
 msgstr ""
 
-msgid "AdminSettings|Enable Service Ping Generation"
-msgstr ""
-
-msgid "AdminSettings|Enable Service Ping. When disabled, Service Ping data will not be automatically sent"
-msgstr ""
-
-msgid "AdminSettings|Enable automatic generation of Service Ping data. When disabled, Service Ping data will not be automatically generated."
+msgid "AdminSettings|Enable Service Ping"
 msgstr ""
 
 msgid "AdminSettings|Enable collection of application metrics. Restart required. %{link_start}Learn how to export metrics to Prometheus%{link_end}."
@@ -13026,9 +13017,6 @@ msgstr ""
 msgid "Characters over limit"
 msgstr ""
 
-msgid "Chat content placeholder"
-msgstr ""
-
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr ""
 
@@ -15427,7 +15415,7 @@ msgstr ""
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
-msgid "Collapse GitLab Duo Panel"
+msgid "Collapse GitLab Duo Chat"
 msgstr ""
 
 msgid "Collapse all files"
@@ -17229,9 +17217,6 @@ msgid "ComplianceStandardsAdherence|Fuzz testing running"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|GitLab license level Ultimate"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Go to project settings"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
@@ -24303,9 +24288,6 @@ msgstr ""
 msgid "Duo Agent Platform Service URL %{host} is not reachable.."
 msgstr ""
 
-msgid "Duo Agent Platform is on"
-msgstr ""
-
 msgid "Duo Agent Platform|Duo Agent Platform Settings have been saved"
 msgstr ""
 
@@ -24315,22 +24297,10 @@ msgstr ""
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
-msgid "DuoAgentPlatform|%{pStart}Access GitLab Duo features throughout this instance by turning on the GitLab Duo Agent Platform.%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
-msgstr ""
-
-msgid "DuoAgentPlatform|Access the latest GitLab Duo features"
-msgstr ""
-
 msgid "DuoAgentPlatform|Action"
 msgstr ""
 
 msgid "DuoAgentPlatform|Activity"
-msgstr ""
-
-msgid "DuoAgentPlatform|Agent Platform Off"
-msgstr ""
-
-msgid "DuoAgentPlatform|Agent Platform On"
 msgstr ""
 
 msgid "DuoAgentPlatform|Agent reasoning"
@@ -24343,9 +24313,6 @@ msgid "DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project
 msgstr ""
 
 msgid "DuoAgentPlatform|Allow flow execution"
-msgstr ""
-
-msgid "DuoAgentPlatform|By turning on these features, you accept the %{termsStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
 msgid "DuoAgentPlatform|Details"
@@ -24373,12 +24340,6 @@ msgid "DuoAgentPlatform|Session ID"
 msgstr ""
 
 msgid "DuoAgentPlatform|Session triggered"
-msgstr ""
-
-msgid "DuoAgentPlatform|Start using the Agent Platform"
-msgstr ""
-
-msgid "DuoAgentPlatform|Turn on Feature Preview"
 msgstr ""
 
 msgid "DuoAgentPlatform|User messaged agent"
@@ -24511,9 +24472,6 @@ msgid "DuoAgentsPlatform|Full"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Get issue"
-msgstr ""
-
-msgid "DuoAgentsPlatform|GitLab Duo can autonomously change code. Responses and changes can be inaccurate. Review carefully."
 msgstr ""
 
 msgid "DuoAgentsPlatform|List comments"
@@ -27902,9 +27860,6 @@ msgstr ""
 msgid "Feature preview"
 msgstr ""
 
-msgid "Feature preview is on"
-msgstr ""
-
 msgid "FeatureFlags|%d user"
 msgid_plural "FeatureFlags|%d users"
 msgstr[0] ""
@@ -29850,12 +29805,6 @@ msgid "GitLab Duo Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
-msgstr ""
-
-msgid "GitLab Duo Sessions"
-msgstr ""
-
-msgid "GitLab Duo Suggestions"
 msgstr ""
 
 msgid "GitLab Duo code features"
@@ -47034,9 +46983,6 @@ msgstr ""
 msgid "Personal homepage"
 msgstr ""
 
-msgid "Personal homepage (default)"
-msgstr ""
-
 msgid "Personal namespaces"
 msgstr ""
 
@@ -53478,9 +53424,6 @@ msgstr ""
 msgid "Remove parent item"
 msgstr ""
 
-msgid "Remove permission"
-msgstr ""
-
 msgid "Remove priority"
 msgstr ""
 
@@ -57302,9 +57245,6 @@ msgstr ""
 msgid "Secrets|Are you sure you want to delete secret %{secretName}? This action cannot be undone, and the secret cannot be recovered."
 msgstr ""
 
-msgid "Secrets|Are you sure you want to remove permissions for %{principalName}?"
-msgstr ""
-
 msgid "Secrets|Are you sure you want to update secret %{secretName}? Saving these changes can cause disruptions, such as loss of access to connected services or failed deployments."
 msgstr ""
 
@@ -57350,9 +57290,6 @@ msgstr ""
 msgid "Secrets|Failed to create Secrets manager permission. Please try again."
 msgstr ""
 
-msgid "Secrets|Failed to delete secrets manager permission. Please try again."
-msgstr ""
-
 msgid "Secrets|Failed to fetch secrets manager permissions. Please try again later."
 msgstr ""
 
@@ -57374,16 +57311,10 @@ msgstr ""
 msgid "Secrets|New secret"
 msgstr ""
 
-msgid "Secrets|Permissions for secrets manager removed."
-msgstr ""
-
 msgid "Secrets|Please wait while we provision the Secrets Manager for you. Refresh at will."
 msgstr ""
 
 msgid "Secrets|Provisioning in progress"
-msgstr ""
-
-msgid "Secrets|Remove secrets manager permission?"
 msgstr ""
 
 msgid "Secrets|Rotation period"
@@ -60977,12 +60908,6 @@ msgstr ""
 msgid "SessionExpire|Your session has expired"
 msgstr ""
 
-msgid "Sessions"
-msgstr ""
-
-msgid "Sessions content placeholder"
-msgstr ""
-
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
 msgstr ""
 
@@ -63597,9 +63522,6 @@ msgid "Suggestions are not applicable as one or more suggestions were not found.
 msgstr ""
 
 msgid "Suggestions are not applicable as their lines cannot overlap."
-msgstr ""
-
-msgid "Suggestions content placeholder"
 msgstr ""
 
 msgid "Suggestions must all be on the same branch."
@@ -73083,9 +73005,6 @@ msgstr ""
 msgid "WorkItem|Add status"
 msgstr ""
 
-msgid "WorkItem|Add to"
-msgstr ""
-
 msgid "WorkItem|Add up to 10 items at a time."
 msgstr ""
 
@@ -73420,9 +73339,6 @@ msgid "WorkItem|Failed to load custom fields."
 msgstr ""
 
 msgid "WorkItem|Failed to load default lifecycle"
-msgstr ""
-
-msgid "WorkItem|Failed to load lifecycles."
 msgstr ""
 
 msgid "WorkItem|Failed to load statuses."
@@ -73970,9 +73886,6 @@ msgid "WorkItem|Start from a default configuration"
 msgstr ""
 
 msgid "WorkItem|Starting statuses"
-msgstr ""
-
-msgid "WorkItem|Status name is too long. Use maximum 32 characters."
 msgstr ""
 
 msgid "WorkItem|Statuses"
@@ -75498,9 +75411,6 @@ msgid "Your Chain of Custody CSV export for the group %{group_link} has been add
 msgstr ""
 
 msgid "Your Chain of Custody CSV export for the group %{group_name} has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your Contributed Projects"
 msgstr ""
 
 msgid "Your Contributed Projects (default)"
