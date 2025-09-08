@@ -332,7 +332,7 @@ These languages are supported by standard analyzers (all tiers) but not by GitLa
 1. Including Android.
 
 The SAST CI/CD template also includes an analyzer job that can scan Kubernetes manifests and Helm charts; this job is off by default.
-See [Enabling Kubesec analyzer](#enabling-kubesec-analyzer) or consider [IaC scanning](../iac_scanning/_index.md), which supports additional platforms, instead.
+See [Enabling Kubesec analyzer](#enabling-kubesec-analyzer) or consider [IaC Scanning](../iac_scanning/_index.md), which supports additional platforms, instead.
 
 To learn more about SAST analyzers that are no longer supported, see [Analyzers that have reached End of Support](analyzers.md#analyzers-that-have-reached-end-of-support).
 
@@ -857,18 +857,6 @@ The following are Docker image-related CI/CD variables.
     <tr>
       <td>
         All other SAST analyzers<sup><b><a href="#sast-excluded-paths-all-other-sast-analyzers">3</a></b></sup>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>SAST_SEMGREP_EXCLUDED_PATHS</code>
-      </td>
-      <td>
-        Comma-separated list of paths that are excluded specifically for the Semgrep analyzer when the GitLab Advanced SAST analyzer runs at the same time. This prevents duplicate vulnerabilities by excluding files already scanned by GitLab Advanced SAST. This list is merged with <code>SAST_EXCLUDED_PATHS</code>.
-      </td>
-      <td>None</td>
-      <td>
-        <a href="https://gitlab.com/gitlab-org/security-products/analyzers/semgrep">Semgrep</a>
       </td>
     </tr>
     <tr>

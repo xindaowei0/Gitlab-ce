@@ -185,6 +185,7 @@ module Repositories
     def process_ref_changes(project, user, params = {})
       return unless params[:changes].any?
 
+      puts "DEBUG: process_ref_changes called for project #{project.id}"
       Git::ProcessRefChangesService.new(project, user, params).execute
     end
 

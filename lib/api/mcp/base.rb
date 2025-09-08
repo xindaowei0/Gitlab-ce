@@ -44,7 +44,15 @@ module API
       before do
         authenticate!
         not_found! unless Feature.enabled?(:mcp_server, current_user)
-        forbidden! unless access_token&.scopes == [Gitlab::Auth::MCP_SCOPE]
+
+        # In development, allow any valid token (including PATs with 'api' scope)
+        # to simplify local testing. In other environments, require 'mcp' scope.
+        if Rails.env.development?
+          forbidden! unless access_token.present?
+        else
+          allowed_scopes = Array(access_token&.scopes).map(&:to_s)
+          forbidden! unless allowed_scopes.include?(Gitlab::Auth::MCP_SCOPE.to_s)
+        end
       end
 
       helpers do

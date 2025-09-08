@@ -22,6 +22,7 @@ module Git
     def execute
       return unless Gitlab::Git.branch_ref?(ref)
 
+      puts "DEBUG: BranchPushService#execute called for ref #{ref}"
       enqueue_update_mrs
       enqueue_detect_repository_languages
       enqueue_record_project_target_platforms

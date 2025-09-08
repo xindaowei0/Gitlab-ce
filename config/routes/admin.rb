@@ -142,6 +142,14 @@ namespace :admin do
   get 'dev_ops_report', to: redirect('admin/dev_ops_reports')
   resources :cohorts, only: :index
 
+  # Knowledge Graph admin UI (EE)
+  resource :knowledge_graph, only: [:show], controller: 'knowledge_graph' do
+    post :provision
+    post :trigger
+    get :tasks
+    post :toggle
+  end
+
   scope(
     path: 'projects/*namespace_id',
     as: :namespace,
