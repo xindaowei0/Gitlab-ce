@@ -287,11 +287,11 @@ module Ci
       else
         @metrics.increment_queue_operation(:runner_pre_assign_checks_success)
 
-        @logger.instrument(:assign_runner_run) do
-          build.run!
+        if supports_two_phase_commit?(build, params)
+          assign_job_to_waiting_state(build, runner_manager)
+        else
+          assign_job_to_running_state(build, runner_manager)
         end
-
-        build.runner_manager = runner_manager if runner_manager
       end
 
       !failure_reason
@@ -364,6 +364,35 @@ module Ci
         builds_disabled: ->(build, _) { !build.project.builds_enabled? },
         user_blocked: ->(build, _) { build.user&.blocked? }
       }
+    end
+
+    def supports_two_phase_commit?(build, params)
+      return if Feature.disabled?(:allow_runner_job_acknowledgement, build.project.root_namespace)
+
+      !!params.dig(:info, :features, :two_phase_commit)
+    end
+
+    def assign_job_to_waiting_state(build, runner_manager)
+      # The runner supports two-phase commit. Let's remove the build from the `ci_pending_builds` table so that it
+      # won't be assigned to other runners, while we wait for the runner to accept or decline the job.
+      # In the meantime, the build/runner manager association will live in Redis.
+      @logger.instrument(:assign_runner_two_phase_commit) do
+        build.set_waiting_for_runner_ack(runner_manager.id)
+        Ci::UpdateBuildQueueService.new.remove!(build)
+        build.save!
+      end
+
+      @metrics.increment_queue_operation(:runner_two_phase_commit_assigned)
+    end
+
+    def assign_job_to_running_state(build, runner_manager)
+      # The runner does not support two-phase commit. Let's move the job to `running` state immediately.
+      @logger.instrument(:assign_runner_run) do
+        build.run!
+      end
+
+      build.runner_manager = runner_manager if runner_manager
+      @metrics.increment_queue_operation(:runner_legacy_assigned)
     end
   end
 end

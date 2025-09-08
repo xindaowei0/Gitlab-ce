@@ -33,6 +33,8 @@ module Gitlab
           :runner_pre_assign_checks_failed,
           :runner_pre_assign_checks_success,
           :runner_queue_tick,
+          :runner_legacy_assigned,
+          :runner_two_phase_commit_assigned,
           :shared_runner_build_new,
           :shared_runner_build_done
         ].to_set.freeze

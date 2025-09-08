@@ -19,6 +19,12 @@ module Ci
     end
 
     def execute
+      # Handle two-phase commit workflow for jobs waiting for runner acknowledgment
+      if build.waiting_for_runner_ack?
+        result = handle_runner_ack_workflow
+        return result unless result.status == 100 # Continue processing if returned HTTP 100 Continue
+      end
+
       unless accept_available?
         return update_build_state!
       end
@@ -31,6 +37,37 @@ module Ci
     end
 
     private
+
+    def handle_runner_ack_workflow
+      case build_state
+      when 'pending'
+        # Check if job is already assigned to a runner (conflict case)
+        if build.runner_manager.present?
+          return Result.new(status: 409) # Conflict: Job is already assigned to a runner
+        end
+
+        # Keep-alive signal during preparation
+        # The runner is still preparing and confirming it can handle the job
+        build.heartbeat_on_runner_ack_wait(build.runner_manager_id_waiting_for_ack)
+        Result.new(status: 200)
+      when 'running'
+        # Runner is ready to start execution - transition job to running state
+        runner_manager = ::Ci::RunnerManager.find_by_id(build.runner_manager_id_waiting_for_ack)
+
+        if runner_manager.nil?
+          return Result.new(status: 409) # Conflict: Job is not in pending state or not assigned to a runner
+        end
+
+        # Transition job to running state and assign the runner manager
+        build.run!
+        build.runner_manager = runner_manager
+
+        Result.new(status: 100)
+      else
+        # Invalid state for two-phase commit workflow
+        Result.new(status: 400)
+      end
+    end
 
     def ensure_pending_state!
       pending_state.created_at
