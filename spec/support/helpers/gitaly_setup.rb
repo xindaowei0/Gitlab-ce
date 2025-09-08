@@ -245,6 +245,8 @@ module GitalySetup
       build_gitaly
     end
 
+    gitaly_logging_level = ENV['GITALY_TESTING_LOG_LEVEL'] || 'warn'
+
     [
       {
         storages: { 'default' => storage_path },
@@ -252,7 +254,8 @@ module GitalySetup
           runtime_dir: runtime_dir,
           prometheus_listen_addr: 'localhost:9236',
           config_filename: config_name(:gitaly),
-          transactions_enabled: false
+          transactions_enabled: false,
+          logging_level: gitaly_logging_level
         }
       },
       {
@@ -261,7 +264,8 @@ module GitalySetup
           runtime_dir: runtime_dir,
           gitaly_socket: "gitaly2.socket",
           config_filename: config_name(:gitaly2),
-          transactions_enabled: false
+          transactions_enabled: false,
+          logging_level: gitaly_logging_level
         }
       }
     ].each do |params|
@@ -298,7 +302,10 @@ module GitalySetup
       Gitlab::SetupHelper::Praefect.create_configuration(
         gitaly_dir,
         nil,
-        force: true
+        force: true,
+        options: {
+          logging_level: gitaly_logging_level
+        }
       )
     end
 
@@ -312,7 +319,8 @@ module GitalySetup
           config_filename: 'praefect-db.config.toml',
           pghost: ENV['CI'] ? 'postgres' : ENV.fetch('PGHOST'),
           pgport: ENV['CI'] ? 5432 : ENV.fetch('PGPORT').to_i,
-          pguser: ENV['CI'] ? 'postgres' : ENV.fetch('USER')
+          pguser: ENV['CI'] ? 'postgres' : ENV.fetch('USER'),
+          logging_level: gitaly_logging_level
         }
       )
     end
