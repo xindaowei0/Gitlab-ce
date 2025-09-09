@@ -157,6 +157,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.gitlab_kas_secret',
         '.gitlab_shell_secret',
         '.gitlab_workhorse_secret',
+        '.gitlab_suggested_reviewers_secret',
         '.gitlab/agents/review-apps/config.yaml',
         '.gitlab/changelog_config.yml',
         '.gitlab/CODEOWNERS',
@@ -175,6 +176,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.test_license_encryption_key.pub',
         '.vale.ini',
         '.vscode/extensions.json',
+        'vue3-apps/.vscode/extensions.json',
         'ee/lib/ee/gitlab/background_migration/.rubocop.yml',
         'ee/LICENSE',
         'gems/error_tracking_open_api/.openapi-generator/FILES',
@@ -206,6 +208,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       Dir.glob('changelogs/*') +
       Dir.glob('doc/.{markdownlint,vale}/**/*', File::FNM_DOTMATCH) +
       Dir.glob('node_modules/**/*', File::FNM_DOTMATCH) +
+      Dir.glob('vue3-apps/node_modules/**/*', File::FNM_DOTMATCH) +
       Dir.glob('patches/*') +
       Dir.glob('public/assets/**/.*') +
       Dir.glob('qa/{,**/}.*') +
@@ -222,7 +225,8 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       ] +
       Dir.glob('{auto_explain,crystalball,knapsack,rspec}/**/*') +
       Dir.glob('coverage/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('vendor/ruby/**/*', File::FNM_DOTMATCH)
+      Dir.glob('vendor/ruby/**/*', File::FNM_DOTMATCH) +
+      Dir.glob('builds/**/*', File::FNM_DOTMATCH)
     ).freeze
     all_files = Dir.glob('{,**/}*', File::FNM_DOTMATCH) -
       no_matching_needed_files -

@@ -397,6 +397,8 @@
   - "babel.config.js"
   - "vite.config.js"
   - "config/webpack.config.js"
+  - "**/tsconfig*.json"
+  - "**/*.config.{js,ts,cjs}"
   - "config/**/*.js"
   - "{,ee/,jh/}app/assets/**/*"
   - "vendor/assets/**/*"
@@ -546,10 +548,15 @@
 # for the reasons why we only match those patterns.
 .frontend-predictive-patterns: &frontend-predictive-patterns
   - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
+  - "vue3-apps/**/*"
 
 .frontend-code-patterns: &frontend-code-patterns
   - "**/{package.json,yarn.lock}"
-  - "**/*.{js,cjs,mjs,vue,graphql}"
+  - "**/*.{js,cjs,mjs,ts,tsx,vue,graphql}"
+  - "**/*.{css,scss,sass}"
+  - "**/*.html"
+  - "**/tsconfig*.json"
+  - "**/*.config.{js,ts,cjs}"
   - ".eslint_todo/*.mjs"
   # match the .rc config files like .browserslistrc, .stylelintrc etc.,
   - "{.,}*rc"

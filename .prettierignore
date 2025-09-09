@@ -5,6 +5,7 @@
 /vendor/
 /tmp/
 /sitespeed-result/
+/vue3-apps/dist
 
 # ignore stylesheets for now as this clashes with our linter
 *.css

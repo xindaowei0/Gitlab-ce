@@ -34,6 +34,9 @@ module.exports = (path, options = {}) => {
   };
   const globals = {};
 
+  const customElements = ['duo-next'];
+  const isCE = (tag) => customElements.includes(tag);
+
   if (USE_VUE_3) {
     setupFilesAfterEnv.unshift('<rootDir>/spec/frontend/vue_compat_test_setup.js');
     Object.assign(vueModuleNameMappers, {
@@ -54,6 +57,7 @@ module.exports = (path, options = {}) => {
           compatConfig: {
             MODE: 2,
           },
+          isCustomElement: isCE,
         },
       },
     });

@@ -114,6 +114,7 @@ export default [
       'fixtures/**/*.graphql',
       'storybook/public',
       'spec/fixtures/**/*.graphql',
+      'vue3-apps/',
     ],
   },
   ...compat.extends(...extendConfigs),

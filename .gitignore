@@ -130,3 +130,6 @@ config/helpers/tailwind/css_in_js.js
 
 # Rubocop cop documentation generation
 .yardoc
+
+# Vue 3 injection point
+vue3-apps/node_modules

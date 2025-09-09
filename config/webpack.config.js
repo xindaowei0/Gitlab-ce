@@ -146,6 +146,7 @@ const alias = {
   public: path.join(ROOT_PATH, 'public'),
   storybook_addons: path.resolve(ROOT_PATH, 'storybook/config/addons'),
   storybook_helpers: path.resolve(ROOT_PATH, 'storybook/helpers'),
+  vue3_apps: path.resolve(ROOT_PATH, 'vue3-apps'),
 };
 
 if (IS_EE) {
