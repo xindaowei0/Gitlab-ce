@@ -5,7 +5,11 @@ query rebaseQuery($projectPath: ID!, $iid: String!) {
     mergeRequest(iid: $iid) {
       id
       rebaseInProgress
-      pipelines(first: 1) {
+      targetBranch
+      userPermissions {
+        pushToSourceBranch
+      }
+      pipelines {
         nodes {
           id
           project {

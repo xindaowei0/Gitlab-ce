@@ -10,7 +10,7 @@ module Integrations
       end
 
       def installation_alias
-        SlackIntegration::INSTANCE_ALIAS
+        '_gitlab-instance'
       end
 
       def authorized?
