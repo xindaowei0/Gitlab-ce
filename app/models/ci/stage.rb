@@ -224,7 +224,7 @@ module Ci
       relations = [:metadata, :job_definition, :error_job_messages, :pipeline,
         { downstream_pipeline: [:user, { project: [:route, { namespace: :route }] }] }]
 
-      ::Ci::Preloaders::CommitStatusPreloader.new(statuses).execute(relations)
+      Preloaders::CommitStatusPreloader.new(statuses).execute(relations)
 
       statuses
     end

@@ -132,14 +132,12 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     Feature.enabled?(:archive_group, @subject.root_ancestor)
   end
 
-  condition(:archived, scope: :subject) { @subject.self_or_ancestors_archived? }
-  condition(:group_scheduled_for_deletion, scope: :subject) { @subject.scheduled_for_deletion_in_hierarchy_chain? }
-  condition(:ancestor_scheduled_for_deletion, scope: :subject) do
-    !@subject.self_deletion_scheduled? && @subject.scheduled_for_deletion_in_hierarchy_chain?
-  end
-  condition(:parent_deletion_in_progress, scope: :subject) { @subject.parent&.self_deletion_in_progress? }
+  rule { (admin | owner) & archive_group_enabled }.enable :archive_group
 
-  rule { archived & archive_group_enabled }.policy do
+  condition(:archived?, scope: :subject) { @subject.self_or_ancestors_archived? }
+  condition(:group_deleted?, scope: :subject) { @subject.scheduled_for_deletion_in_hierarchy_chain? }
+
+  rule { archived? & archive_group_enabled }.policy do
     prevent :activate_group_member
     prevent :add_cluster
     prevent :admin_achievement
@@ -160,7 +158,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :admin_work_item
     prevent :award_achievement
     prevent :award_emoji
-    prevent :change_group
     prevent :change_new_user_signups_cap
     prevent :change_prevent_sharing_groups_outside_hierarchy
     prevent :change_seat_control
@@ -195,62 +192,9 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :update_o11y_settings
     prevent :update_runners_registration_token
     prevent :upload_file
-    prevent :admin_tag
-    prevent :push_code
-    prevent :push_to_delete_protected_branch
-    prevent :request_access
-    prevent :upload_file
-    prevent :resolve_note
-    prevent :create_merge_request_from
-    prevent :create_merge_request_in
-    prevent :award_emoji
-    prevent :create_incident
-    prevent :admin_software_license_policy
-    prevent :create_test_case
-    prevent :admin_ai_catalog_item
-    prevent :set_issue_created_at
-    prevent :set_issue_updated_at
-    prevent :set_epic_created_at
-    prevent :set_epic_updated_at
-    prevent :set_note_created_at
-    prevent :admin_namespace
-    prevent :change_visibility_level
-    prevent :admin_integrations
-    prevent :admin_cicd_variables
-    prevent :admin_protected_environments
-    prevent :manage_merge_request_settings
-    prevent :create_deploy_token
-    prevent :destroy_deploy_token
-    prevent :register_group_runners
-    prevent :update_runners_registration_token
-    prevent :admin_runners
-    prevent :admin_package
-    prevent :admin_push_rules
-    prevent :admin_cluster
-    prevent :add_cluster
-    prevent :create_cluster
-    prevent :update_cluster
-    prevent :create_jira_connect_subscription
-    prevent :create_epic
-    prevent :update_epic
-    prevent :admin_epic
-    prevent :destroy_epic
-    prevent :create_iteration
-    prevent :admin_iteration
-    prevent :create_iteration_cadence
-    prevent :admin_iteration_cadence
-    prevent :rollover_issues
-    prevent :admin_custom_field
-    prevent :create_wiki
-    prevent :admin_wiki
-    prevent :admin_merge_request
-    prevent :admin_vulnerability
-    prevent :modify_security_policy
-    prevent :admin_compliance_framework
-    prevent :admin_compliance_pipeline_configuration
   end
 
-  rule { archived & archive_group_enabled & ~group_scheduled_for_deletion }.policy do
+  rule { archived? & archive_group_enabled & ~group_deleted? }.policy do
     prevent :delete_custom_emoji
     prevent :delete_o11y_settings
     prevent :destroy_issue
@@ -258,8 +202,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :destroy_upload
     prevent :destroy_user_achievement
   end
-
-  rule { ancestor_scheduled_for_deletion & ~parent_deletion_in_progress }.prevent :remove_group
 
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
@@ -431,8 +373,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_namespace
     enable :admin_package
     enable :admin_protected_environments
-    enable :archive_group
-    enable :change_group
     enable :change_new_user_signups_cap
     enable :change_prevent_sharing_groups_outside_hierarchy
     enable :change_seat_control

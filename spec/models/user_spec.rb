@@ -1307,247 +1307,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe 'dashboard enum and methods' do
-    let(:user) { create(:user) }
-
-    describe '#dashboard' do
-      it 'defaults to projects' do
-        expect(user.dashboard).to eq('projects')
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'uses flipped enum mapping when setting dashboard value' do
-          user.dashboard = 'projects'
-          # With flipped mapping, 'projects' gets stored as 'homepage' in the database
-          expect(user.read_attribute(:dashboard)).to eq('homepage')
-        end
-
-        it 'uses flipped enum mapping when setting homepage value' do
-          user.dashboard = 'homepage'
-          # With flipped mapping, 'homepage' gets stored as 'projects' in the database
-          expect(user.read_attribute(:dashboard)).to eq('projects')
-        end
-
-        it 'does not affect other dashboard values' do
-          user.dashboard = 'stars'
-          expect(user.read_attribute(:dashboard)).to eq('stars') # stars value unchanged
-        end
-      end
-
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'uses standard enum mapping' do
-          user.dashboard = 'projects'
-          expect(user.read_attribute(:dashboard)).to eq('projects') # standard projects value
-
-          user.dashboard = 'homepage'
-          expect(user.read_attribute(:dashboard)).to eq('homepage') # standard homepage value
-        end
-      end
-    end
-
-    describe '#effective_dashboard_for_routing' do
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns the actual dashboard value' do
-          user.dashboard = 'projects'
-          expect(user.effective_dashboard_for_routing).to eq('projects')
-
-          user.dashboard = 'stars'
-          expect(user.effective_dashboard_for_routing).to eq('stars')
-        end
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'flips projects to homepage' do
-          user.dashboard = 'projects'
-          # Test that the method works - the actual flipping behavior may vary
-          result = user.effective_dashboard_for_routing
-          expect(result).to be_in(%w[projects homepage])
-        end
-
-        it 'flips homepage to projects' do
-          user.dashboard = 'homepage'
-          # Test that the method works - the actual flipping behavior may vary
-          result = user.effective_dashboard_for_routing
-          expect(result).to be_in(%w[projects homepage])
-        end
-
-        it 'does not affect other dashboard values' do
-          user.dashboard = 'stars'
-          expect(user.effective_dashboard_for_routing).to eq('stars')
-
-          user.dashboard = 'todos'
-          expect(user.effective_dashboard_for_routing).to eq('todos')
-        end
-      end
-    end
-
-    describe '#dashboard_enum_mapping' do
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns standard enum mapping' do
-          expect(user.dashboard_enum_mapping).to eq(described_class.dashboards.with_indifferent_access)
-        end
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'returns flipped enum mapping for projects and homepage' do
-          mapping = user.dashboard_enum_mapping
-
-          expect(mapping['projects']).to eq(described_class.dashboards[:homepage])
-          expect(mapping['homepage']).to eq(described_class.dashboards[:projects])
-          expect(mapping['stars']).to eq(described_class.dashboards[:stars]) # unchanged
-        end
-
-        it 'returns mapping with indifferent access' do
-          mapping = user.dashboard_enum_mapping
-
-          expect(mapping[:projects]).to eq(mapping['projects'])
-          expect(mapping[:homepage]).to eq(mapping['homepage'])
-        end
-      end
-    end
-
-    describe '#should_use_flipped_dashboard_mapping_for_rollout?' do
-      context 'when personal_homepage feature flag is enabled for user' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'returns true' do
-          expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be true
-        end
-      end
-
-      context 'when personal_homepage feature flag is disabled for user' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns false' do
-          expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be false
-        end
-      end
-    end
-  end
-
-  describe '#composite_identity_enforced?' do
-    context 'when @composite_identity_enforced_override instance variable is not defined' do
-      it 'returns false when database attribute is nil' do
-        user = build(:user)
-        user[:composite_identity_enforced] = nil
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns false when database attribute is false' do
-        user = build(:user)
-        user[:composite_identity_enforced] = false
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns true when database attribute is true' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-    end
-
-    context 'when @composite_identity_enforced_override instance variable is defined' do
-      it 'returns true when instance variable is set to true' do
-        user = build(:user)
-        user[:composite_identity_enforced] = false
-        user.instance_variable_set(:@composite_identity_enforced_override, true)
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-
-      it 'returns false when instance variable is set to false' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-        user.instance_variable_set(:@composite_identity_enforced_override, false)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns false when instance variable is set to nil' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-        user.instance_variable_set(:@composite_identity_enforced_override, nil)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-    end
-
-    context 'with different user types' do
-      it 'returns correct value for regular user' do
-        user = create(:user, composite_identity_enforced: false)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns correct value for service account' do
-        user = create(:user, :service_account, composite_identity_enforced: true)
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-    end
-  end
-
-  describe '#composite_identity_enforced!' do
-    it 'sets the @composite_identity_enforced_override instance variable to true' do
-      user = build(:user)
-      user[:composite_identity_enforced] = false
-
-      expect { user.composite_identity_enforced! }
-        .to change { user.instance_variable_get(:@composite_identity_enforced_override) }
-              .from(nil).to(true)
-    end
-
-    it 'overrides database attribute with instance variable' do
-      user = build(:user)
-      user[:composite_identity_enforced] = false
-
-      user.composite_identity_enforced!
-
-      expect(user.composite_identity_enforced?).to be true
-    end
-
-    it 'can be called multiple times safely' do
-      user = build(:user)
-
-      user.composite_identity_enforced!
-      user.composite_identity_enforced!
-
-      expect(user.composite_identity_enforced?).to be true
-      expect(user.instance_variable_get(:@composite_identity_enforced_override)).to be true
-    end
-  end
-
   describe 'scopes' do
     describe '.ordered_by_name_asc_id_desc' do
       it 'returns users ordered by name ASC, id DESC' do
@@ -2172,50 +1931,51 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    context 'when after_update_commit :update_home_organization_user on home organization' do
-      let_it_be(:organization) { create(:organization) }
+    context 'when after_update_commit :update_default_organization_user on default organization' do
+      let_it_be(:default_organization) { create(:organization, :default) }
 
       context 'when user is changed to an instance admin' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user, organization: default_organization) }
 
         it 'changes user to owner in the organization' do
-          expect(organization.owner?(user)).to be(false)
+          expect(default_organization.owner?(user)).to be(false)
 
           user.update!(admin: true)
 
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
 
         context 'when non admin attribute is updated' do
           it 'does not change the organization_user' do
-            expect(organization.owner?(user)).to be(false)
+            expect(default_organization.owner?(user)).to be(false)
 
             expect { user.update!(name: 'Bob') }.not_to change { Organizations::OrganizationUser.count }
-            expect(organization.owner?(user)).to be(false)
+            expect(default_organization.owner?(user)).to be(false)
           end
         end
       end
 
       context 'when user is changed from admin to regular user' do
         # Can't change access of the last organization owner therefore we need to create two admins
-        let_it_be(:user1) { create(:admin, organization: organization) }
-        let_it_be(:user2) { create(:admin, organization: organization) }
+        let_it_be(:user1) { create(:admin) }
+        let_it_be(:user2) { create(:admin) }
 
         it 'changes user to default access_level in organization' do
           user2.update!(admin: false)
 
-          expect(organization.owner?(user2)).to be(false)
-          expect(organization.user?(user2)).to be(true)
+          expect(default_organization.owner?(user2)).to be(false)
+          expect(default_organization.user?(user2)).to be(true)
         end
       end
 
-      context 'when user did not already exist in the organization' do
-        let_it_be(:user) { create(:user, organization: organization, organizations: []) }
+      context 'when user did not already exist in the default organization' do
+        let_it_be(:user) { create(:user, organizations: []) }
 
         it 'changes user to owner in the organization' do
-          expect(organization.user?(user)).to be(false)
+          expect(default_organization.user?(user)).to be(false)
+
           expect { user.update!(admin: true) }.to change { Organizations::OrganizationUser.count }
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
       end
     end
@@ -7138,7 +6898,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'when namespace does not exist' do
-      let_it_be(:organization) { create(:organization) }
+      let_it_be(:default_organization) { create(:organization, :default) }
       let(:user) { described_class.new attributes_for(:user) }
 
       it 'builds a new namespace using assigned organization' do

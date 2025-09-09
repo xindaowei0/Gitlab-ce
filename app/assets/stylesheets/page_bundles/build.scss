@@ -42,13 +42,42 @@
       @include build-controllers(15px, center, false, 0, inline, 0);
     }
   }
+
+  .build-loader-animation {
+    @include build-loader-animation;
+    float: left;
+    padding-left: $gl-padding-8;
+  }
+}
+
+.build-header {
+  .page-content-header {
+    padding: 10px 0 9px;
+  }
+
+  .header-content {
+    a {
+      color: var(--gl-text-color-default);
+
+      &:hover {
+        color: var(--blue-600, $blue-600);
+        text-decoration: none;
+      }
+    }
+  }
+
+  .avatar {
+    float: none;
+    margin-right: 2px;
+    margin-left: 2px;
+  }
 }
 
 .right-sidebar.build-sidebar {
   padding: 0;
   top: $calc-application-header-height;
 
-  @include panel-container-width-up(lg) {
+  @include media-breakpoint-up(lg) {
     border-left-width: 0;
   }
 
@@ -188,7 +217,7 @@
   flex-shrink: 0;
 
   display: none;
-  @include panel-container-width-up(sm) {
+  @include media-breakpoint-up(sm) {
     display: block;
   }
 }

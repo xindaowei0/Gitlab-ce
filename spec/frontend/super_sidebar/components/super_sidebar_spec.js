@@ -9,7 +9,6 @@ import SidebarPeekBehavior from '~/super_sidebar/components/sidebar_peek_behavio
 import SidebarHoverPeekBehavior from '~/super_sidebar/components/sidebar_hover_peek_behavior.vue';
 import SidebarPortalTarget from '~/super_sidebar/components/sidebar_portal_target.vue';
 import SidebarMenu from '~/super_sidebar/components/sidebar_menu.vue';
-import IconOnlyToggle from '~/super_sidebar/components/icon_only_toggle.vue';
 import {
   sidebarState,
   SUPER_SIDEBAR_PEEK_STATE_CLOSED as STATE_CLOSED,
@@ -37,8 +36,6 @@ jest.mock('~/super_sidebar/utils', () => ({
 
 const trialWidgetStubTestId = 'trial-widget';
 const TrialWidgetStub = { template: `<div data-testid="${trialWidgetStubTestId}" />` };
-const dapWidgetStubTestId = 'dap-widget';
-const DapWidgetStub = { template: `<div data-testid="${dapWidgetStubTestId}" />` };
 const UserBarStub = {
   template: `<div><a href="#">link</a></div>`,
 };
@@ -59,11 +56,9 @@ describe('SuperSidebar component', () => {
   const findPeekBehavior = () => wrapper.findComponent(SidebarPeekBehavior);
   const findHoverPeekBehavior = () => wrapper.findComponent(SidebarHoverPeekBehavior);
   const findTrialWidget = () => wrapper.findByTestId(trialWidgetStubTestId);
-  const findDapWidget = () => wrapper.findByTestId(dapWidgetStubTestId);
-  const findIconOnlyToggle = () => wrapper.findComponent(IconOnlyToggle);
   const findSidebarMenu = () => wrapper.findComponent(SidebarMenu);
   const findAdminLink = () => wrapper.findByTestId('sidebar-admin-link');
-  const findContextHeader = () => wrapper.find('#super-sidebar-context-header');
+  const findContextHeader = () => wrapper.findComponent('#super-sidebar-context-header');
   let trackingSpy = null;
 
   const createWrapper = ({
@@ -77,7 +72,6 @@ describe('SuperSidebar component', () => {
       provide: {
         showTrialWidget: false,
         projectStudioEnabled: false,
-        showDuoAgentPlatformWidget: false,
         ...provide,
       },
       propsData: {
@@ -85,7 +79,6 @@ describe('SuperSidebar component', () => {
       },
       stubs: {
         TrialWidget: TrialWidgetStub,
-        DuoAgentPlatformWidget: DapWidgetStub,
         UserBar: stubComponent(UserBar, UserBarStub),
       },
       attachTo: document.body,
@@ -205,17 +198,6 @@ describe('SuperSidebar component', () => {
       expect(findTrialWidget().exists()).toBe(false);
     });
 
-    it('does not render Duo agent platform widget', () => {
-      createWrapper();
-
-      expect(findDapWidget().exists()).toBe(false);
-    });
-
-    it('does not render icon-only toggle', () => {
-      createWrapper();
-      expect(findIconOnlyToggle().exists()).toBe(false);
-    });
-
     it('does not have peek behaviors', () => {
       createWrapper();
 
@@ -322,20 +304,6 @@ describe('SuperSidebar component', () => {
     });
   });
 
-  describe('when the icon-only behavior is available', () => {
-    beforeEach(() => {
-      createWrapper({ provide: { projectStudioEnabled: true } });
-    });
-
-    it('renders the icon-only toggle', () => {
-      expect(findIconOnlyToggle().exists()).toBe(true);
-    });
-
-    it('does not render the context header text when in icon-only mode', () => {
-      expect(findContextHeader().element.textContent.trim()).toBe('');
-    });
-  });
-
   describe('nav container', () => {
     beforeEach(() => {
       createWrapper();
@@ -353,16 +321,6 @@ describe('SuperSidebar component', () => {
 
     it('renders trial widget', () => {
       expect(findTrialWidget().exists()).toBe(true);
-    });
-  });
-
-  describe('when a Duo agent platform widget is active', () => {
-    beforeEach(() => {
-      createWrapper({ provide: { showDuoAgentPlatformWidget: true } });
-    });
-
-    it('renders Duo agent platform widget', () => {
-      expect(findDapWidget().exists()).toBe(true);
     });
   });
 
