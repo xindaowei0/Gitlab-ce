@@ -19,6 +19,7 @@ title: Fine-grained permissions for CI/CD job tokens
 
 - Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -26,12 +27,13 @@ title: Fine-grained permissions for CI/CD job tokens
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15234) as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.10.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/16199) from experiment to beta in GitLab 18.0.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/15258) in GitLab 18.3.
 
 {{< /history >}}
 
 You can use fine-grained permissions to explicitly allow access to a limited set of API endpoints.
 These permissions are applied to the CI/CD job tokens in a specified project.
+
+This feature is in [beta](../../policy/development_stages_support.md#beta).
 
 ## Add fine-grained permissions to the job token allowlist
 
@@ -89,10 +91,6 @@ The following endpoints are available for CI/CD job tokens.
 | Jobs: Read | `READ_JOBS` | `GET /projects/:id/jobs/artifacts/:ref_name/raw/*artifact_path` | Download a specific file from artifacts archive from a ref |
 | Jobs: Read | `READ_JOBS` | `GET /projects/:id/jobs` | Get a projects jobs |
 | Jobs: Read | `READ_JOBS` | `GET /projects/:id/pipelines/:pipeline_id/jobs` | Get pipeline jobs |
-| Merge requests: Read | `READ_MERGE_REQUESTS` | `GET /projects/:id/merge_requests/:merge_request_iid` | Get single merge request |
-| Merge requests: Read | `READ_MERGE_REQUESTS` | `GET /projects/:id/merge_requests/:noteable_id/notes/:note_id` | Get a single merge request note |
-| Merge requests: Read | `READ_MERGE_REQUESTS` | `GET /projects/:id/merge_requests/:noteable_id/notes` | Get a list of merge request notes |
-| Merge requests: Read | `READ_MERGE_REQUESTS` | `GET /projects/:id/merge_requests` | List project merge requests |
 | None |  | `DELETE /projects/:id/registry/repositories/:repository_id/tags/:tag_name` | Delete repository tag |
 | None |  | `DELETE /projects/:id/registry/repositories/:repository_id/tags` | Delete repository tags (in bulk) |
 | None |  | `DELETE /projects/:id/registry/repositories/:repository_id` | Delete repository |
@@ -232,11 +230,6 @@ The following endpoints are available for CI/CD job tokens.
 | Releases: Read | `READ_RELEASES` | `GET /projects/:id/releases/permalink/latest(/)(*suffix_path)` | Get the latest project release |
 | Releases: Read | `READ_RELEASES` | `GET /projects/:id/releases` | List Releases |
 | Releases: Read | `READ_RELEASES` | `GET /projects/:id/repository/changelog` | Generates a changelog section for a release and returns it |
-| Repositories: Read | `READ_REPOSITORIES` | `GET /projects/:id/repository/branches` | Get a project repository branches |
-| Repositories: Read | `READ_REPOSITORIES` | `GET /projects/:id/repository/commits/:sha/merge_requests` | Get Merge Requests associated with a commit |
-| Repositories: Read | `READ_REPOSITORIES` | `GET /projects/:id/repository/commits/:sha` | Get a specific commit of a project |
-| Repositories: Read | `READ_REPOSITORIES` | `GET /projects/:id/repository/files/:file_path/raw` | Get raw file contents from the repository |
-| Repositories: Read | `READ_REPOSITORIES` | `GET /projects/:id/repository/tags` | Get a project repository tags |
 | Secure files: Read and write | `ADMIN_SECURE_FILES` | `DELETE /projects/:id/secure_files/:secure_file_id` | Remove a secure file |
 | Secure files: Read and write | `ADMIN_SECURE_FILES` | `POST /projects/:id/secure_files` | Create a secure file |
 | Secure files: Read | `READ_SECURE_FILES` | `GET /projects/:id/secure_files/:secure_file_id/download` | Download secure file |
