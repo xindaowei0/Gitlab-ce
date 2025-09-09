@@ -24,7 +24,7 @@ commits directly in the GitLab UI. Unlike the [Web Editor](../repository/web_edi
 IDE provides a full-featured development environment with source control management.
 
 Support for [GitLab Flavored Markdown](../../markdown.md) preview in the Web IDE is proposed in
-[epic 15810](https://gitlab.com/groups/gitlab-org/-/epics/15810).
+[issue 645](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/645).
 
 ## Open the Web IDE
 
@@ -141,28 +141,7 @@ To create a branch from the current branch in the Web IDE:
 1. From the dropdown list, select **Create new branch**.
 1. Enter the new branch name.
 
-The Web IDE creates a branch using the checked out branch as base. Alternatively, you can follow
-these steps to create a branch from a different base:
-
-1. On the left side of the Web IDE, select **Source Control** ({{< icon name="branch" >}}), or
-   press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>.
-1. Select the ellipsis menu ({{< icon name="ellipsis_h" >}}) on the top-right side of the
-   Source Control panel.
-1. From the dropdown list, select **Branch** -> **Create branch from...**.
-1. From the dropdown list, select the branch that you want to use as base.
-
 If you do not have write access to the repository, **Create new branch** is not visible.
-
-### Delete a branch
-
-1. On the left side of the Web IDE, select **Source Control** ({{< icon name="branch" >}}), or
-   press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>.
-1. Select the ellipsis menu ({{< icon name="ellipsis_h" >}}) on the top-right side of the
-   Source Control panel.
-1. From the dropdown list, select **Branch** -> **Delete branch**.
-1. From the dropdown list, select the branch that you want to delete.
-
-You can't delete protected branches from the Web IDE.
 
 ### Commit changes
 
@@ -171,33 +150,9 @@ To commit changes in the Web IDE:
 1. On the left side of the Web IDE, select **Source Control** ({{< icon name="branch" >}}), or
    press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>.
 1. Enter your commit message.
-1. Select one of the following commit options:
-   - **Commit to current branch** - Commits changes to the current branch
-   - **[Create a new branch](#create-a-branch)** - Creates a new branch and commits changes
-   - **[Commit and force push](#commit-and-force-push)** - Force pushes changes to the remote branch
-   - **[Amend commit and force push](#amend-commit-and-force-push)** - Modifies the last commit and force pushes
+1. Commit to the current branch or [create a new branch](#create-a-branch).
 
-### Commit and force push
-
-To commit and force push your changes:
-
-1. Select the action button menu or select the ellipsis ({{< icon name="ellipsis_h" >}}).
-1. Select **Commit and Force push**.
-
-{{< alert type="warning" >}}
-This action overwrites the remote history of the current branch. Use with caution.
-{{< /alert >}}
-
-### Amend commit and force push
-
-To amend the last commit and force push:
-
-1. Select the action button menu or select the ellipsis ({{< icon name="ellipsis_h" >}}).
-1. Select **Amend commit and Force push**.
-
-This updates the last commit and force pushes it to the remote repository. Use this to fix recent commits without creating new ones.
-
-## Create a merge request
+### Create a merge request
 
 To create a [merge request](../merge_requests/_index.md) in the Web IDE:
 
@@ -297,11 +252,11 @@ To view any notification you might have missed:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../../policy/development_stages_support.md#beta) in GitLab 17.0 [with flags](../../../administration/feature_flags/_index.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../../policy/development_stages_support.md#beta) in GitLab 17.0 [with flags](../../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
 - `web_ide_oauth` [enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163181) in GitLab 17.4.
 - `web_ide_extensions_marketplace` [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.4.
 - `web_ide_oauth` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167464) in GitLab 17.5.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/508996) the `vscode_extension_marketplace_settings` [feature flag](../../../administration/feature_flags/_index.md) in GitLab 17.10. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/508996) the `vscode_extension_marketplace_settings` [feature flag](../../../administration/feature_flags.md) in GitLab 17.10. Disabled by default.
 - `web_ide_extensions_marketplace` [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184662), and `vscode_extension_marketplace_settings` [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184662) in GitLab 17.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192659) in GitLab 18.1. Feature flags `web_ide_extensions_marketplace` and `vscode_extension_marketplace_settings` removed.
 
@@ -310,12 +265,6 @@ To view any notification you might have missed:
 The VS Code Extension Marketplace provides you with access to extensions that enhance the
 functionality of the Web IDE. By default, the GitLab Web IDE instance is configured to use the
 [Open VSX Registry](https://open-vsx.org/).
-
-{{< alert type="note" >}}
-
-To access the VS Code Extension Marketplace, your web browser must have access to the `.cdn.web-ide.gitlab-static.net` assets host. This security requirement ensures that third-party extensions run in isolation, and cannot access your account.
-
-{{< /alert >}}
 
 Before you can manage and use extensions in the Web IDE:
 
@@ -357,10 +306,6 @@ With the Extensions Marketplace, you can add Vim keybindings to the Web IDE.
 
 To enable Vim keybindings, install the [Vim](https://open-vsx.org/extension/vscodevim/vim)
 extension. For more information, see [install an extension](#install-an-extension).
-
-#### AsciiDoc Support
-
-The [AsciiDoc](https://open-vsx.org/extension/asciidoctor/asciidoctor-vscode) extension provides live preview, syntax highlighting, and snippets for AsciiDoc files in the Web IDE. To use AsciiDoc markup preview in the Web IDE, you must install the AsciiDoc extension. For more information, see [install an extension](#install-an-extension).
 
 ## Related topics
 
@@ -447,48 +392,6 @@ For security, some parts of the Web IDE must run in a separate origin. To suppor
 approach, the Web IDE uses Workhorse to route requests appropriately to and from Web IDE
 assets. The Web IDE assets are static frontend assets, so it's unnecessary overhead to rely
 on Rails for this effort.
-
-### CORS issues
-
-The Web IDE requires specific Cross-Origin Resource Sharing (CORS) configuration to function properly on GitLab Self-Managed instances.
-GitLab API endpoints (`/api/*`) must include the following HTTP response headers to support the Web IDE:
-
-| Header | Value | Description |
-|--------|-------|-------------|
-| `Access-Control-Allow-Origin` | `https://[subdomain].cdn.web-ide.gitlab-static.net` | Allows requests from the Web IDE origin. The `[subdomain]` is a dynamically generated alphanumeric string (max 52 characters). |
-| `Access-Control-Allow-Headers` | `Authorization` | Permits the Authorization header in cross-origin requests. |
-| `Access-Control-Allow-Methods` | `GET, POST, PUT, DELETE, OPTIONS` | Specifies allowed HTTP methods (recommended). |
-| `Access-Control-Allow-Credentials` | `false` | The Web IDE does not need to include credentials controlled by this [header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Credentials) in HTTP requests. |
-| `Access-Control-Expose-Headers` | `Link, X-Total, X-Total-Pages, X-Per-Page, X-Page, X-Next-Page, X-Prev-Page, X-Gitlab-Blob-Id, X-Gitlab-Commit-Id, X-Gitlab-Content-Sha256, X-Gitlab-Encoding, X-Gitlab-File-Name, X-Gitlab-File-Path, X-Gitlab-Last-Commit-Id X-Gitlab-Ref, X-Gitlab-Size, X-Request-Id, ETag` | Headers used by GitLab Rest and GraphQL APIs. |
-| `Vary` | `Origin` | Ensures proper caching behavior for CORS responses. |
-
-Since the subdomain portion of the Web IDE origin is dynamically generated, your CORS configuration must:
-
-- **Pattern matching**: Accept origins matching the pattern `https://*.cdn.web-ide.gitlab-static.net`.
-- **Validation**: Ensure the subdomain contains only alphanumeric characters and is ≤52 characters.
-- **Security**: Never use wildcard (*) for Access-Control-Allow-Origin as this poses security risks.
-
-A GitLab instance default CORS configuration satisfies these requirements. You might find issues when the GitLab Self-Managed
-instance is behind an HTTP reverse proxy server or it uses a custom CORS policy configuration.
-
-{{< alert type="note" >}}
-
-If these headers are not provided, the Web IDE will still work on GitLab Self-Managed although
-features such as Extension Marketplace will be disabled for security reasons. The Web IDE uses
-the `https://*.cdn.web-ide.gitlab-static.net` origin to run third-party extensions in a sandboxed
-environment.
-
-{{< /alert >}}
-
-### Air-gapped or offline environments
-
-The Web IDE disables the Extension Marketplace and Web Views in air-gapped or offline environments where a
-user's web browser can't connect to the `https://*.cdn.web-ide.gitlab-static.net` external assets host.
-The Web IDE uses the external assets host to run third-party code coming from VSCode Extensions and Web Views
-in a sandboxed environment to secure user data.
-
-The Web IDE engineering team will provide better support for air-gapped environments in the future.
-You can keep track of the latest developments in this [epic](https://gitlab.com/groups/gitlab-org/-/epics/15146).
 
 ### Report a problem
 

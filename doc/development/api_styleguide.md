@@ -34,7 +34,7 @@ Always use an [Entity](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/ap
 
 ## Documentation
 
-Each new or updated API endpoint must come with documentation.
+Each new or updated API endpoint must come with documentation, unless it is internal or behind a feature flag.
 The docs should be in the same merge request, or, if strictly necessary,
 in a follow-up with the same milestone as the original merge request.
 
@@ -48,7 +48,7 @@ for a good example):
 
 - `desc` for the method summary. You should pass it a block for additional
   details such as:
-  - The GitLab version when the endpoint was added. If it is behind a feature flag, mention that instead: `This feature is gated by the :feature\_flag\_symbol feature flag.`
+  - The GitLab version when the endpoint was added. If it is behind a feature flag, mention that instead: _This feature is gated by the :feature\_flag\_symbol feature flag._
   - If the endpoint is deprecated, and if so, its planned removal date
 
 - `params` for the method parameters. This acts as description,
@@ -183,7 +183,7 @@ allowed. For more details, see the Ruby Grape [documentation for `declared()`](h
 ### Exclude parameters from parent namespaces
 
 By default `declared(params)` includes parameters that were defined in all
-parent namespaces. For more details, see the Ruby Grape [documentation for `include_parent_namespaces`](https://github.com/ruby-grape/grape#include-parent-namespaces).
+parent namespaces. For more details, see the Ruby Grape [documetation for `include_parent_namespaces`](https://github.com/ruby-grape/grape#include-parent-namespaces).
 
 In most cases you should exclude parameters from the parent namespaces:
 

@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Search admin API
@@ -93,7 +93,7 @@ Parameters:
 
 | Attribute         | Type           | Required | Description                          |
 |-------------------|----------------|----------|--------------------------------------|
-| `version_or_name` | integer or string | Yes      | The version or name of the migration. |
+| `version_or_name` | integer/string | Yes      | The version or name of the migration. |
 
 Example request:
 

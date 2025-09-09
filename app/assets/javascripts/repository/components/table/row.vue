@@ -239,23 +239,20 @@ export default {
         />
       </component>
       <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
-      <gl-badge v-if="lfsOid" variant="neutral" data-testid="label-lfs">LFS</gl-badge>
+      <gl-badge v-if="lfsOid" variant="muted" data-testid="label-lfs">LFS</gl-badge>
       <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
       <template v-if="isSubmodule">
         @ <gl-link :href="submoduleTreeUrl" class="commit-sha">{{ shortSha }}</gl-link>
       </template>
-      <!-- The z-index of the lock must be the same (or higher) as tree-item-link::before in files.scss -->
       <gl-icon
         v-if="hasLockLabel"
         v-gl-tooltip
-        class="gl-relative gl-z-1"
         :title="commitData.lockLabel"
-        :aria-label="commitData.lockLabel"
         name="lock"
         :size="12"
       />
     </th>
-    <td class="tree-commit cursor-default gl-hidden @sm/panel:gl-table-cell">
+    <td class="tree-commit cursor-default gl-hidden sm:gl-table-cell">
       <gl-link
         v-if="commitData"
         v-safe-html:[$options.safeHtmlConfig]="commitData.titleHtml"

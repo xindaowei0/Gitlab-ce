@@ -22,7 +22,7 @@ While any events could trigger an audit event, not all events should. In general
 - Are tracking information for product feature adoption.
 - Are covered in the direction page's discussion on [what is not planned](https://about.gitlab.com/direction/govern/compliance/audit-events/#what-is-not-planned-right-now).
 
-If you have any questions, reach out to `@gitlab-org/software-supply-chain-security/compliance` to see if an audit event, or some other approach, may be best for your event.
+If you have any questions, reach out to `@gitlab-org/govern/compliance` to see if an audit event, or some other approach, may be best for your event.
 
 ## Audit event schemas
 
@@ -252,7 +252,7 @@ bundle exec rake gitlab:audit_event_types:check_docs
 ## Event streaming
 
 All events where the entity is a `Group` or `Project` are recorded in the audit log, and also streamed to one or more
-[event streaming destinations](../../administration/compliance/audit_event_streaming.md). When the entity is a:
+[event streaming destinations](../../administration/audit_event_streaming/_index.md). When the entity is a:
 
 - `Group`, events are streamed to the group's root ancestor's event streaming destinations.
 - `Project`, events are streamed to the project's root ancestor's event streaming destinations.

@@ -348,13 +348,13 @@ module Types
 
     def commits
       object.commits(
-        load_from_gitaly: true
+        load_from_gitaly: Feature.enabled?(:commits_from_gitaly, object.target_project)
       ).commits
     end
 
     def commits_without_merge_commits
       object.commits(
-        load_from_gitaly: true
+        load_from_gitaly: Feature.enabled?(:commits_from_gitaly, object.target_project)
       ).without_merge_commits
     end
 
@@ -376,7 +376,7 @@ module Types
 
     # This is temporary to fix a bug where `committers` is already loaded and memoized
     # and calling it again with a certain GraphQL query can cause the Rails to to throw
-    # a ActiveRecord::UnmodifiableRelation error
+    # a ActiveRecord::ImmutableRelation error
     def committers
       object.commits.committers
     end

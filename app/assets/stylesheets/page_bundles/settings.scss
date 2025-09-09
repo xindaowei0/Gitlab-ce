@@ -1,4 +1,3 @@
-@use "sass:map";
 @import 'mixins_and_variables_and_functions';
 
 @keyframes expandMaxHeight {
@@ -42,6 +41,15 @@
 
   &.animating {
     overflow: hidden;
+  }
+
+  .settings-toggle svg {
+    @include gl-prefers-reduced-motion-transition;
+    @apply gl-transition;
+  }
+
+  &.expanded .settings-toggle svg {
+    transform: rotate(90deg);
   }
 }
 
@@ -107,7 +115,7 @@
     animation: none;
   }
 
-  @media(max-width: map.get($grid-breakpoints, md)-1) {
+  @media(max-width: map-get($grid-breakpoints, md)-1) {
     padding-right: 20px;
   }
 
@@ -142,7 +150,6 @@
   .instance-runners-info {
     // stylelint-disable-next-line gitlab/no-gl-class
     .gl-alert-body {
-      // selector-max-compound-selectors
       p:last-child {
         margin-bottom: 0;
       }

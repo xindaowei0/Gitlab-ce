@@ -5,7 +5,6 @@ class WikiPage
     include Gitlab::Utils::StrongMemoize
     include Mentionable
     include Noteable
-    include Participable
     include Subscribable
     include Todoable
 
@@ -26,8 +25,6 @@ class WikiPage
     validates :title, length: { maximum: 255 }, allow_nil: false
     validate :no_two_metarecords_in_same_container_can_have_same_canonical_slug
     validate :project_or_namespace_present?
-
-    participant :notes_with_associations
 
     scope :with_canonical_slug, ->(slug) do
       slug_table_name = klass.reflect_on_association(:slugs).table_name
@@ -197,14 +194,6 @@ class WikiPage
       'wiki_page'
     end
 
-    def notes_with_associations
-      notes.includes(:author)
-    end
-
-    def subscribed_without_subscriptions?(user, _project)
-      participant?(user)
-    end
-
     private
 
     def project_or_namespace_present?
@@ -252,7 +241,7 @@ class WikiPage
       return unless container_id.present? && canonical_slug.present?
 
       offending = self.class.with_canonical_slug(canonical_slug).where(container_key => container_id)
-      offending = offending.id_not_in(id) if persisted?
+      offending = offending.where.not(id: id) if persisted?
 
       return unless offending.exists?
 

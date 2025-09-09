@@ -21,7 +21,7 @@ title: Connect existing clusters through cluster certificates (deprecated)
 {{< alert type="warning" >}}
 
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To connect your cluster to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md)
+To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md)
 instead.
 
 {{< /alert >}}
@@ -231,7 +231,7 @@ checkbox at creation time, GitLab assumes RBAC is disabled for your cluster
 when interacting with it. If so, you must disable RBAC on your cluster for the
 integration to work properly.
 
-![GitLab Kubernetes cluster integration settings for enabling RBAC.](img/rbac_v13_1.png)
+![RBAC](img/rbac_v13_1.png)
 
 {{< alert type="warning" >}}
 

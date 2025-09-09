@@ -73,7 +73,6 @@ module Groups
       end
 
       transfer_labels
-      transfer_status_data(old_root_ancestor_id)
       remove_paid_features_for_projects(old_root_ancestor_id)
       post_update_hooks(@updated_project_ids, old_root_ancestor_id)
       propagate_integrations
@@ -89,9 +88,6 @@ module Groups
         end
       end
     end
-
-    # Overridden in EE
-    def transfer_status_data(old_root_ancestor_id); end
 
     # Overridden in EE
     def post_update_hooks(updated_project_ids, old_root_ancestor_id)
@@ -158,7 +154,7 @@ module Groups
     end
 
     def valid_policies?
-      return false unless can?(current_user, :change_group, @group)
+      return false unless can?(current_user, :admin_group, @group)
 
       if @new_parent_group
         can?(current_user, :create_subgroup, @new_parent_group)

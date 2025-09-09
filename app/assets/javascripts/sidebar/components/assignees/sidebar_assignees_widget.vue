@@ -255,8 +255,7 @@ export default {
     showError() {
       createAlert({ message: __('An error occurred while fetching participants.') });
     },
-    onInput($event) {
-      this.selected = $event;
+    setDirtyState() {
       this.isDirty = true;
       if (!this.allowMultipleAssignees) {
         this.collapseWidget();
@@ -304,7 +303,7 @@ export default {
       <template #default="{ edit }">
         <user-select
           ref="userSelect"
-          :value="selected"
+          v-model="selected"
           :text="$options.i18n.assignees"
           :header-text="$options.i18n.assignTo"
           :iid="iid"
@@ -318,7 +317,7 @@ export default {
           class="dropdown-menu-user -gl-mt-3 gl-w-full"
           @toggle="collapseWidget"
           @error="showError"
-          @input="onInput"
+          @input="setDirtyState"
         >
           <template #footer>
             <gl-dropdown-item v-if="directlyInviteMembers">

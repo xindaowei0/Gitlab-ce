@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project relations export API
-description: "Export project relations with the REST API."
 ---
 
 {{< details >}}
@@ -12,6 +11,12 @@ description: "Export project relations with the REST API."
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
+
+{{< history >}}
+
+- New application setting `bulk_import_enabled` introduced in GitLab 15.8. `bulk_import` feature flag removed.
+
+{{< /history >}}
 
 The project relations export API partially exports a project's structure as separate files for each
 top-level
@@ -30,15 +35,13 @@ Start a new project relations export:
 POST /projects/:id/export_relations
 ```
 
-| Attribute | Type              | Required | Description                                        |
-|-----------|-------------------|----------|----------------------------------------------------|
-| `id`      | integer or string | Yes      | ID of the project.                                 |
-| `batched` | boolean           | No       | Whether to export in batches.                      |
+| Attribute | Type           | Required | Description                                        |
+|-----------|----------------|----------|----------------------------------------------------|
+| `id`      | integer/string | yes      | ID of the project.                                 |
+| `batched` | boolean        | no       | Whether to export in batches.                      |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/export_relations"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/export_relations"
 ```
 
 ```json
@@ -55,22 +58,21 @@ View the status of the relations export:
 GET /projects/:id/export_relations/status
 ```
 
-| Attribute  | Type              | Required | Description                                        |
-|------------|-------------------|----------|----------------------------------------------------|
-| `id`       | integer or string | Yes      | ID of the project.                                 |
-| `relation` | string            | No       | Name of the project top-level relation to view.    |
+| Attribute  | Type           | Required | Description                                        |
+|------------|----------------|----------|----------------------------------------------------|
+| `id`       | integer/string | yes      | ID of the project.                                 |
+| `relation` | string         | no       | Name of the project top-level relation to view.    |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/export_relations/status"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/projects/1/export_relations/status"
 ```
 
 The status can be one of the following:
 
-- `0`: `started`
-- `1`: `finished`
-- `-1`: `failed`
+- `0` - `started`
+- `1` - `finished`
+- `-1` - `failed`
 
 ```json
 [
@@ -110,19 +112,16 @@ Download the finished relations export:
 GET /projects/:id/export_relations/download
 ```
 
-| Attribute      | Type              | Required | Description |
-|----------------|-------------------|----------|-------------|
-| `id`           | integer or string | Yes      | ID of the project. |
-| `relation`     | string            | Yes      | Name of the project top-level relation to download. |
-| `batched`      | boolean           | No       | Whether the export is batched. |
-| `batch_number` | integer           | No       | Number of export batch to download. |
+| Attribute      | Type           | Required | Description                                         |
+|----------------|----------------|----------|-----------------------------------------------------|
+| `id`           | integer/string | yes      | ID of the project.                                  |
+| `relation`     | string         | yes      | Name of the project top-level relation to download. |
+| `batched`      | boolean        | no       | Whether the export is batched.                      |
+| `batch_number` | integer        | no       | Number of export batch to download.                 |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --remote-header-name \
-  --remote-name \
-  --url "https://gitlab.example.com/api/v4/projects/1/export_relations/download?relation=labels"
+curl --header "PRIVATE-TOKEN: <your_access_token>" --remote-header-name \
+     --remote-name "https://gitlab.example.com/api/v4/projects/1/export_relations/download?relation=labels"
 ```
 
 ```shell

@@ -12,11 +12,26 @@ export default class GroupsStore {
     this.showSchemaMarkup = showSchemaMarkup;
   }
 
-  setGroups(rawGroups, isOpenOverride) {
+  setGroups(rawGroups) {
     if (rawGroups && rawGroups.length) {
-      this.state.groups = rawGroups.map((rawGroup) =>
-        this.formatGroupItem(rawGroup, isOpenOverride),
-      );
+      this.state.groups = rawGroups.map((rawGroup) => this.formatGroupItem(rawGroup));
+    } else {
+      this.state.groups = [];
+    }
+  }
+
+  setSearchedGroups(rawGroups) {
+    const formatGroups = (groups) =>
+      groups.map((group) => {
+        const formattedGroup = this.formatGroupItem(group);
+        if (formattedGroup.children && formattedGroup.children.length) {
+          formattedGroup.children = formatGroups(formattedGroup.children);
+        }
+        return formattedGroup;
+      });
+
+    if (rawGroups && rawGroups.length) {
+      this.state.groups = formatGroups(rawGroups);
     } else {
       this.state.groups = [];
     }
@@ -50,9 +65,9 @@ export default class GroupsStore {
     return this.state.pageInfo;
   }
 
-  formatGroupItem(rawGroupItem, isOpenOverride) {
+  formatGroupItem(rawGroupItem) {
     const groupChildren = rawGroupItem.children || [];
-    const groupIsOpen = isOpenOverride !== undefined ? isOpenOverride : groupChildren.length > 0;
+    const groupIsOpen = groupChildren.length > 0 || false;
     const childrenCount = this.hideProjects
       ? rawGroupItem.subgroup_count
       : rawGroupItem.children_count;
@@ -75,7 +90,7 @@ export default class GroupsStore {
       canRemove: rawGroupItem.can_remove,
       type: rawGroupItem.type,
       permission: rawGroupItem.permission,
-      children: groupChildren.map((child) => this.formatGroupItem(child, isOpenOverride)),
+      children: groupChildren,
       isOpen: groupIsOpen,
       isChildrenLoading: false,
       isBeingRemoved: false,
@@ -87,8 +102,7 @@ export default class GroupsStore {
       memberCount: rawGroupItem.number_users_with_delimiter,
       starCount: rawGroupItem.star_count,
       updatedAt: rawGroupItem.updated_at,
-      markedForDeletion: rawGroupItem.marked_for_deletion,
-      isSelfDeletionInProgress: rawGroupItem.is_self_deletion_in_progress,
+      pendingRemoval: rawGroupItem.marked_for_deletion,
       microdata: this.showSchemaMarkup ? getGroupItemMicrodata(rawGroupItem) : {},
       lastActivityAt: rawGroupItem.last_activity_at
         ? rawGroupItem.last_activity_at
