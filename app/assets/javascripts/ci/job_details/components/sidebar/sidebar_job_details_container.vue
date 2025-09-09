@@ -128,7 +128,7 @@ export default {
       api: s__('JobSource|API'),
       chat: s__('JobSource|Chat'),
       container_registry_push: s__('JobSource|Container Registry Push'),
-      duo_workflow: s__('JobSource|Duo Agent Platform'),
+      duo_workflow: s__('JobSource|Duo Workflow'),
       external: s__('JobSource|External'),
       external_pull_request_event: s__('JobSource|External Pull Request'),
       merge_request_event: s__('JobSource|Merge Request'),
@@ -189,7 +189,7 @@ export default {
     />
 
     <p v-if="hasTags" class="build-detail-row" data-testid="job-tags">
-      <span class="gl-font-bold">{{ $options.i18n.TAGS }}:</span>
+      <span class="font-weight-bold">{{ $options.i18n.TAGS }}:</span>
       <gl-badge v-for="(tag, i) in job.tags" :key="i" variant="info">{{ tag }}</gl-badge>
     </p>
   </div>

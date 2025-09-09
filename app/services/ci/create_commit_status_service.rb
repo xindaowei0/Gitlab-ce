@@ -6,8 +6,6 @@ module Ci
     include ::Gitlab::Utils::StrongMemoize
     include ::Services::ReturnServiceResponses
 
-    InvalidState = Class.new(StandardError)
-
     delegate :sha, to: :commit
 
     # Default number of pipelines to return
@@ -177,7 +175,7 @@ module Ci
       when 'skipped'
         job.skip!
       else
-        raise InvalidState, 'invalid state'
+        raise('invalid state')
       end
     end
 

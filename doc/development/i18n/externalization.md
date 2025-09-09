@@ -550,25 +550,6 @@ To define the context of use, always add a namespace to UI text in English.
 
 Namespaces should be PascalCase.
 
-When choosing namespaces, prefer granular subcategories over broad categories to provide
-better context.
-Instead of using generic namespaces like `Feature|`, consider more specific subcategories that
-describe the feature area or action context.
-This is especially important for generic-looking strings that could be ambiguous without
-proper context.
-
-For example:
-
-- Use `WorkItemsStatusConfigure|Add to` instead of `WorkItems|Add to`.
-- Use `MergeRequestReviewActions|Approve` instead of `MergeRequest|Approve`.
-- Use `ProjectSettingsGeneral|Delete` instead of `Project|Delete`.
-
-This approach helps translators understand:
-
-- The specific UI context where the string appears.
-- The intended action or purpose.
-- How the string relates to other similar strings in the same feature area.
-
 - In Ruby/HAML:
 
   ```ruby
@@ -963,17 +944,6 @@ When using variables to add text into translatable strings, several localization
 
    # Use topic-comment structure:
    s_('WorkItem|Related items: %{workItemType} → %{relatedWorkItemType}')
-```
-
-### Combining patterns
-
-You can combine translation helper functions to handle complex scenarios that require
-multiple features like namespacing, pluralization, and parameter substitution.
-
-For example:
-
-```ruby
-   ns_('BulkImport|%{count} placeholder user has been created.', 'BulkImport|%{count} placeholder users have been created.', @success_count)
 ```
 
 ## Case transformation in translatable strings

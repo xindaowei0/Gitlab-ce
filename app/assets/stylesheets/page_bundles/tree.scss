@@ -15,7 +15,7 @@ $bottom-padding: $gl-spacing-scale-6;
   --file-tree-min-height: 300px;
   --file-tree-bottom-padding: #{rem-to-px($bottom-padding)};
   position: sticky;
-  top: calc(var(--application-header-height) + #{$gl-spacing-scale-4});
+  top: calc(var(--application-header-height) + #{$gl-spacing-scale-5});
   min-height: var(--file-tree-min-height);
   flex: none;
 
@@ -140,7 +140,7 @@ $bottom-padding: $gl-spacing-scale-6;
 
       &:hover:not(.tree-truncated-warning) {
         td, th {
-          @apply gl-bg-blue-50 dark:gl-bg-neutral-800;
+          @apply gl-bg-blue-50 dark:gl-bg-neutral-800 gl-bg-clip-padding;
           border-top: 1px solid var(--gl-action-selected-border-color-default);
           border-bottom: 1px solid var(--gl-action-selected-border-color-default);
 

@@ -48,11 +48,11 @@ Migration/UpdateLargeTable:
   - :packages_package_files
   - :personal_access_tokens
   - :projects
-  - :resource_state_events
   - :sbom_occurrences
   - :security_scans
   - :uploads
   - :vulnerabilities
+  - :vulnerability_occurrence_identifiers
   DeniedMethods:
   - :change_column_type_concurrently
   - :rename_column_concurrently

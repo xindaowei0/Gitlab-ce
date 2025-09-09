@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Audit events administration
-description: View, export, and manage audit events for the GitLab instance, including CSV encoding and user impersonation.
 ---
 
 In addition to [audit events](../../user/compliance/audit_events.md), as an administrator, you can access additional
@@ -29,7 +28,7 @@ To view instance audit events:
    - Project
    - Date Range
 
-Instance audit events can also be accessed using the [instance audit events API](../../api/audit_events.md#instance-audit-events).
+Instance audit events can also be accessed using the [instance audit events API](../../api/audit_events.md#instance-audit-events). Instance audit event queries are limited to a maximum of 30 days.
 
 ## Exporting audit events
 
