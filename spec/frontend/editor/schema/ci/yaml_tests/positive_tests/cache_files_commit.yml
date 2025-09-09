@@ -1,0 +1,21 @@
+build:
+  stage: build
+  script: echo "Building..."
+  cache:
+    key:
+      files_commit:
+        - package.json
+        - yarn.lock
+    paths:
+      - node_modules/
+
+test:
+  stage: test
+  script: echo "Testing..."
+  cache:
+    key:
+      files_commit:
+        - Gemfile
+      prefix: "test-cache"
+    paths:
+      - vendor/
