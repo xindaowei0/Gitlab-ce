@@ -10,22 +10,22 @@ RSpec.describe RuboCop::Cop::Migration::AddIndex do
     end
 
     it 'registers an offense when add_index is used' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         def change
           add_index :table, :column
           ^^^^^^^^^ `add_index` requires downtime, use `add_concurrent_index` instead
         end
-      RUBY
+      PATTERN
     end
   end
 
   context 'outside of migration' do
     it 'registers no offense' do
-      expect_no_offenses(<<~RUBY)
+      expect_no_offenses(<<~PATTERN)
         def change
           add_index :table, :column
         end
-      RUBY
+      PATTERN
     end
   end
 end

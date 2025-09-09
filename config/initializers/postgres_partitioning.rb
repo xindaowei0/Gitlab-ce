@@ -25,25 +25,18 @@ Gitlab::Database::Partitioning.register_models(
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::JobArtifactReport,
-    Ci::JobDefinition,
-    Ci::JobDefinitionInstance,
-    Ci::JobInput,
-    Ci::JobMessage,
     Ci::Pipeline,
     Ci::PipelineVariable,
     Ci::RunnerManagerBuild,
     Ci::Stage,
     Ci::Workloads::Workload,
-    Ci::Workloads::VariableInclusions,
     CommitStatus,
     Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
     LooseForeignKeys::DeletedRecord,
-    PartitionedSentNotification,
     Users::GroupVisit,
     Users::ProjectVisit,
     MergeRequest::CommitsMetadata,
-    WebHookLog,
-    MergeRequests::GeneratedRefCommit
+    WebHookLog
   ])
 
 if Gitlab.ee?
@@ -62,19 +55,6 @@ if Gitlab.ee?
       Vulnerabilities::Archive,
       Vulnerabilities::ArchivedRecord,
       Vulnerabilities::ArchiveExport,
-      Vulnerabilities::Backups::Vulnerability,
-      Vulnerabilities::Backups::Finding,
-      Vulnerabilities::Backups::FindingEvidence,
-      Vulnerabilities::Backups::FindingFlag,
-      Vulnerabilities::Backups::FindingIdentifier,
-      Vulnerabilities::Backups::FindingLink,
-      Vulnerabilities::Backups::FindingRemediation,
-      Vulnerabilities::Backups::FindingSignature,
-      Vulnerabilities::Backups::VulnerabilityExternalIssueLink,
-      Vulnerabilities::Backups::VulnerabilityIssueLink,
-      Vulnerabilities::Backups::VulnerabilityMergeRequestLink,
-      Vulnerabilities::Backups::VulnerabilityStateTransition,
-      Vulnerabilities::Backups::VulnerabilityUserMention,
       Ai::ActiveContext::Code::EnabledNamespace,
       Ai::ActiveContext::Code::Repository,
       Ai::KnowledgeGraph::EnabledNamespace,
@@ -112,16 +92,13 @@ unless Gitlab.jh?
     ])
 end
 
-# Enable partition management for the backfill table during merge_request_diff_files
-# partitioning. This way new partitions will be created as the trigger syncs new
-# rows across to this table.
-#
+# The following table will not be used with a model yet. Will just be backfilled for now.
 Gitlab::Database::Partitioning.register_tables(
   [
     {
       limit_connection_names: %i[main],
-      table_name: 'merge_request_diff_files_99208b8fac',
-      partitioned_column: :merge_request_diff_id, strategy: :int_range, partition_size: 200_000_000
+      table_name: 'sent_notifications_7abbf02cb6',
+      partitioned_column: :created_at, strategy: :monthly, retain_for: 1.year
     }
   ]
 )

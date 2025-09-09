@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Reduce container registry storage
-description: Tips for monitoring and reducing storage usage for GitLab container registries.
 ---
 
 {{< details >}}
@@ -49,7 +48,7 @@ To view storage usage for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - To view total storage usage, select **Settings > Usage quotas**.
+   - To view total storage usage, select **Settings > Usage Quotas**.
     Under **Namespace entities**, select **Container Registry** to view individual repositories.
    - To view storage usage by repository directly, select **Deploy > Container Registry**.
 

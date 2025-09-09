@@ -18,7 +18,9 @@ Doorkeeper.configure do
       # Ensure user is redirected to redirect_uri after login
       session[:user_return_to] = request.fullpath
 
-      resolver = Gitlab::Auth::OAuth::OauthResourceOwnerRedirectResolver.new(request, session)
+      root_namespace_id = request.query_parameters['root_namespace_id']
+
+      resolver = Gitlab::Auth::OAuth::OauthResourceOwnerRedirectResolver.new(root_namespace_id)
       redirect_to(resolver.resolve_redirect_url)
       nil
     end
@@ -37,17 +39,9 @@ Doorkeeper.configure do
   allow_grant_flow_for_client do |grant_flow, client|
     next true unless client
     next true unless grant_flow == 'password'
+    next true unless Applications::CreateService.disable_ropc_available?
 
-    if ::Gitlab::Saas.feature_available?(:disable_ropc_for_all_applications) &&
-        ::Feature.enabled?(:disable_ropc_for_all_applications, :instance)
-      next false
-    end
-
-    if Applications::CreateService.disable_ropc_available?
-      next client.ropc_enabled?
-    end
-
-    true
+    client.ropc_enabled?
   end
 
   # If you want to restrict access to the web interface for adding oauth authorized applications, you need to declare the block below.
@@ -109,9 +103,9 @@ Doorkeeper.configure do
   # Check out the wiki for more information on customization
   access_token_methods :from_access_token_param, :from_bearer_authorization, :from_bearer_param
 
-  hash_token_secrets using: '::Gitlab::DoorkeeperSecretStoring::Sha512Hash'
+  hash_token_secrets using: '::Gitlab::DoorkeeperSecretStoring::Token::Pbkdf2Sha512', fallback: :plain
 
-  hash_application_secrets using: '::Gitlab::DoorkeeperSecretStoring::Sha512Hash'
+  hash_application_secrets using: '::Gitlab::DoorkeeperSecretStoring::Secret::Pbkdf2Sha512', fallback: :plain
 
   # Specify what grant flows are enabled in array of Strings. The valid
   # strings and the flows they enable are:
@@ -213,7 +207,4 @@ Doorkeeper.configure do
       )
     end
   end
-
-  application_class "Authn::OauthApplication"
-  access_token_class "OauthAccessToken"
 end

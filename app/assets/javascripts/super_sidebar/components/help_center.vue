@@ -4,6 +4,7 @@ import GitlabVersionCheckBadge from 'jh_else_ce/gitlab_version_check/components/
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
 import { __ } from '~/locale';
+import { STORAGE_KEY } from '~/whats_new/utils/notification';
 import Tracking from '~/tracking';
 import { DROPDOWN_Y_OFFSET, HELP_MENU_TRACKING_DEFAULTS } from '../constants';
 
@@ -31,7 +32,7 @@ export default {
     privacy: __('Privacy statement'),
     whatsnewToast: __("What's new moved to Help."),
   },
-  inject: ['isSaas', 'isIconOnly'],
+  inject: ['isSaas'],
   props: {
     sidebarData: {
       type: Object,
@@ -41,7 +42,6 @@ export default {
   data() {
     return {
       showWhatsNewNotification: this.shouldShowWhatsNewNotification(),
-      whatsNewMostRecentReleaseUnreadCount: this.calculateWhatsNewMostRecentReleaseUnreadCount(),
       toggleWhatsNewDrawer: null,
     };
   },
@@ -166,20 +166,13 @@ export default {
   },
   methods: {
     shouldShowWhatsNewNotification() {
-      return (
-        this.sidebarData.display_whats_new &&
-        this.calculateWhatsNewMostRecentReleaseUnreadCount() > 0
-      );
-    },
-    calculateWhatsNewMostRecentReleaseUnreadCount() {
-      if (!this.sidebarData.display_whats_new) {
-        return 0;
+      if (
+        !this.sidebarData.display_whats_new ||
+        localStorage.getItem(STORAGE_KEY) === this.sidebarData.whats_new_version_digest
+      ) {
+        return false;
       }
-
-      return (
-        this.sidebarData.whats_new_most_recent_release_items_count -
-        this.sidebarData.whats_new_read_articles.length
-      );
+      return true;
     },
 
     async showWhatsNew() {
@@ -190,14 +183,8 @@ export default {
         this.toggleWhatsNewDrawer = toggleWhatsNewDrawer;
 
         this.toggleWhatsNewDrawer(
-          {
-            versionDigest: this.sidebarData.whats_new_version_digest,
-            initialReadArticles: this.sidebarData.whats_new_read_articles,
-            markAsReadPath: this.sidebarData.whats_new_mark_as_read_path,
-            mostRecentReleaseItemsCount: this.sidebarData.whats_new_most_recent_release_items_count,
-          },
+          this.sidebarData.whats_new_version_digest,
           this.hideWhatsNewNotification,
-          this.updateWhatsNewNotificationBadge,
         );
       } else {
         this.toggleWhatsNewDrawer();
@@ -205,14 +192,10 @@ export default {
     },
 
     hideWhatsNewNotification() {
-      if (this.showWhatsNewNotification && this.whatsNewMostRecentReleaseUnreadCount === 0) {
+      if (this.showWhatsNewNotification) {
         this.showWhatsNewNotification = false;
         this.$toast.show(this.$options.i18n.whatsnewToast);
       }
-    },
-
-    updateWhatsNewNotificationBadge(unreadCount) {
-      this.whatsNewMostRecentReleaseUnreadCount = unreadCount;
     },
 
     trackingAttrs(label) {
@@ -233,34 +216,29 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-col gl-gap-2">
+  <div>
     <gl-button
       v-if="showWhatsNewNotification"
-      class="super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-pr-3"
+      class="gl-w-full !gl-justify-start"
       category="tertiary"
       icon="compass"
       data-testid="sidebar-whatsnew-button"
       data-track-action="click_button"
       data-track-label="whats_new"
       data-track-property="nav_whats_new"
-      :button-text-classes="{
-        'gl-w-full gl-flex gl-items-center gl-justify-between gl-font-semibold !gl-text-default':
-          !isIconOnly,
-        'gl-hidden': isIconOnly,
-      }"
+      button-text-classes="gl-w-full gl-flex gl-items-center gl-justify-between"
       @click="showWhatsNew"
     >
       {{ $options.i18n.whatsnew }}
 
-      <gl-badge variant="neutral" aria-hidden="true" data-testid="notification-count">
+      <gl-badge aria-hidden="true" data-testid="notification-count">
         <span class="gl-m-1 gl-min-w-3">
-          {{ whatsNewMostRecentReleaseUnreadCount }}
+          {{ sidebarData.whats_new_most_recent_release_items_count }}
         </span>
       </gl-badge>
     </gl-button>
 
     <gl-disclosure-dropdown
-      class="super-sidebar-help-center-dropdown"
       :dropdown-offset="$options.dropdownOffset"
       @shown="trackDropdownToggle(true)"
       @hidden="trackDropdownToggle(false)"
@@ -269,8 +247,7 @@ export default {
         <gl-button
           category="tertiary"
           icon="question-o"
-          class="super-sidebar-help-center-toggle !gl-justify-start gl-gap-3 !gl-py-2 gl-font-semibold"
-          :button-text-classes="{ '!gl-text-default': !isIconOnly, 'gl-hidden': isIconOnly }"
+          class="super-sidebar-help-center-toggle"
           data-testid="sidebar-help-button"
         >
           {{ $options.i18n.help }}

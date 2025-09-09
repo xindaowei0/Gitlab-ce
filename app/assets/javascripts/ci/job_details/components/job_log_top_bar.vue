@@ -3,7 +3,7 @@ import { GlTooltipDirective, GlLink, GlButton, GlSearchBoxByClick, GlSprintf } f
 import { scrollToElement, backOff } from '~/lib/utils/common_utils';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { s__, n__, sprintf } from '~/locale';
-import { compactJobLog, getLineText } from '~/ci/job_details/utils';
+import { compactJobLog } from '~/ci/job_details/utils';
 
 export default {
   i18n: {
@@ -152,7 +152,7 @@ export default {
       const compactedLog = compactJobLog(this.jobLog);
 
       compactedLog.forEach((line) => {
-        const lineText = getLineText(line);
+        const lineText = line.content[0].text;
 
         if (lineText.toLocaleLowerCase().includes(this.searchTerm.toLocaleLowerCase())) {
           this.searchResults.push(line);
@@ -194,7 +194,7 @@ export default {
 </script>
 <template>
   <div class="top-bar gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-3">
-    <div class="gl-hidden gl-truncate @sm/panel:gl-block">
+    <div class="gl-hidden gl-truncate sm:gl-block">
       <!-- truncated log information -->
       <span data-testid="showing-last">
         <template v-if="isJobLogSizeVisible">

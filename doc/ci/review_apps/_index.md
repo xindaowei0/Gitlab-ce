@@ -56,8 +56,7 @@ flowchart TD
         ReviewApp["Review app deployed"]
         Testing["Review and testing"]
         Feedback["Feedback provided"]
-        NewCommits["Address feedback
-        with new commits"]
+        NewCommits["Address feedback\nwith new commits"]
     end
 
     subgraph Deployment["Deployment"]
