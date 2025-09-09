@@ -16437,6 +16437,9 @@ msgstr ""
 msgid "ComplianceFramework|Import framework"
 msgstr ""
 
+msgid "ComplianceFramework|Instance level compliance framework"
+msgstr ""
+
 msgid "ComplianceFramework|Looking for a template? Need an example JSON schema? Look through our %{linkStart}examples here.%{linkEnd}"
 msgstr ""
 
@@ -73549,6 +73552,9 @@ msgstr ""
 msgid "WorkItem|Lifecycle name cannot be empty"
 msgstr ""
 
+msgid "WorkItem|Lifecycle:"
+msgstr ""
+
 msgid "WorkItem|Lifecycles"
 msgstr ""
 
@@ -73711,6 +73717,9 @@ msgid "WorkItem|None"
 msgstr ""
 
 msgid "WorkItem|Not in use"
+msgstr ""
+
+msgid "WorkItem|Not used on any items."
 msgstr ""
 
 msgid "WorkItem|Notifications"
@@ -74131,6 +74140,9 @@ msgid "WorkItem|Usage"
 msgstr ""
 
 msgid "WorkItem|Usage:"
+msgstr ""
+
+msgid "WorkItem|Usage: %{workItemTypes}."
 msgstr ""
 
 msgid "WorkItem|Use for items that are actively being worked on."
