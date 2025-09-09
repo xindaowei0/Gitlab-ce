@@ -595,7 +595,6 @@ p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
     on_delete: async_delete
-    delete_limit: 100
   - table: users
     column: user_id
     on_delete: async_nullify
@@ -673,10 +672,6 @@ project_authorizations_for_migration:
     column: user_id
     on_delete: async_delete
 project_repositories:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_repository_states:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -769,10 +764,6 @@ security_finding_token_statuses:
     column: project_id
     on_delete: async_delete
 security_inventory_filters:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-security_project_tracked_contexts:
   - table: projects
     column: project_id
     on_delete: async_delete
