@@ -2455,12 +2455,6 @@ msgstr ""
 msgid "AICatalog|Add to project"
 msgstr ""
 
-msgid "AICatalog|Agent added successfully to %{name}."
-msgstr ""
-
-msgid "AICatalog|Agent could not be added: %{agentName}"
-msgstr ""
-
 msgid "AICatalog|Agent created successfully."
 msgstr ""
 
@@ -2576,9 +2570,6 @@ msgid "AICatalog|Edit flow"
 msgstr ""
 
 msgid "AICatalog|Explore AI Catalog flows"
-msgstr ""
-
-msgid "AICatalog|Failed to add agent to target. Agent not found."
 msgstr ""
 
 msgid "AICatalog|Failed to add flow to target. Flow not found."
@@ -2723,9 +2714,6 @@ msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
 msgid "AICatalog|The agent could not be added. Try again."
-msgstr ""
-
-msgid "AICatalog|The agent could not be enabled. Try again. %{error}"
 msgstr ""
 
 msgid "AICatalog|The agent could not be updated. Try again."
@@ -4820,6 +4808,9 @@ msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
 msgid "AdminSelfHostedModels|GitLab Duo Self-Hosted"
+msgstr ""
+
+msgid "AdminSelfHostedModels|GitLab managed models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
@@ -11764,9 +11755,6 @@ msgstr ""
 msgid "Browse files at this commit"
 msgstr ""
 
-msgid "Browse your repository files and folders with the tree view sidebar."
-msgstr ""
-
 msgid "Build a new repository or import existing work."
 msgstr ""
 
@@ -16452,9 +16440,6 @@ msgstr ""
 msgid "ComplianceFramework|Import framework"
 msgstr ""
 
-msgid "ComplianceFramework|Instance level compliance framework"
-msgstr ""
-
 msgid "ComplianceFramework|Looking for a template? Need an example JSON schema? Look through our %{linkStart}examples here.%{linkEnd}"
 msgstr ""
 
@@ -17690,9 +17675,6 @@ msgstr ""
 msgid "ComplianceViolation|Audit event captured"
 msgstr ""
 
-msgid "ComplianceViolation|Comment deleted successfully."
-msgstr ""
-
 msgid "ComplianceViolation|Control"
 msgstr ""
 
@@ -17727,9 +17709,6 @@ msgid "ComplianceViolation|Requirement"
 msgstr ""
 
 msgid "ComplianceViolation|Resolved"
-msgstr ""
-
-msgid "ComplianceViolation|Something went wrong when deleting the comment. Please try again."
 msgstr ""
 
 msgid "ComplianceViolation|Something went wrong while trying to unlink the issue. Please try again later."
@@ -20612,6 +20591,9 @@ msgstr ""
 msgid "DORA4Metrics|Filtered by"
 msgstr ""
 
+msgid "DORA4Metrics|Forecast"
+msgstr ""
+
 msgid "DORA4Metrics|Go to docs"
 msgstr ""
 
@@ -20722,6 +20704,9 @@ msgstr ""
 msgid "DORA4Metrics|Percentage of failed deployments"
 msgstr ""
 
+msgid "DORA4Metrics|Show forecast"
+msgstr ""
+
 msgid "DORA4Metrics|Some metric charts failed to load"
 msgstr ""
 
@@ -20762,6 +20747,9 @@ msgid "DORA4Metrics|Time to restore service (Quality)"
 msgstr ""
 
 msgid "DORA4Metrics|Time to restore service (median days)"
+msgstr ""
+
+msgid "DORA4Metrics|To help us improve the Show forecast feature, please share feedback about your experience in %{linkStart}this issue%{linkEnd}."
 msgstr ""
 
 msgid "DORA4Metrics|To help us improve the Value Stream Management Dashboard, please share feedback about your experience in this %{linkStart}survey%{linkEnd}."
@@ -25844,7 +25832,7 @@ msgstr ""
 msgid "EnforcementAtLimitAlert|To invite more users, you can reduce the number of users in your top-level group to %{pluralized_limit} or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free %{duration}-day trial which includes unlimited users."
 msgstr ""
 
-msgid "EnforcementAtLimitAlert|Your top-level group %{namespace_name} has reached the %{free_limit} user limit"
+msgid "EnforcementAtLimitAlert|Your top-level group %{namespace_name} has reached the %{free_limit}-user limit"
 msgstr ""
 
 msgid "Engine"
@@ -28252,9 +28240,6 @@ msgid "File too large. Secure files must be less than %{limit} MB."
 msgstr ""
 
 msgid "File tree"
-msgstr ""
-
-msgid "File tree navigation"
 msgstr ""
 
 msgid "File upload error."
@@ -41733,9 +41718,6 @@ msgid "ModelSelection|Model Selection"
 msgstr ""
 
 msgid "ModelSelection|Model Selection is enabled for GitLab Duo, which requires a default namespace to be set. You must select a default namespace in profile preferences to continue using GitLab Duo features."
-msgstr ""
-
-msgid "ModelSelection|Select a model"
 msgstr ""
 
 msgid "ModelSelection|Select default namespace for GitLab Duo"
