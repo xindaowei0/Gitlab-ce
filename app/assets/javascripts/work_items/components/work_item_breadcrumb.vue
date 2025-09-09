@@ -24,6 +24,9 @@ export default {
     isGroup: {
       default: false,
     },
+    isWorkItemProjectIssuesList: {
+      default: false,
+    },
   },
   props: {
     staticBreadcrumbs: {
@@ -51,7 +54,9 @@ export default {
     },
     issueAsWorkItem() {
       return (
-        !this.isGroup && this.glFeatures.workItemViewForIssues && this.glFeatures.workItemsAlpha
+        !this.isGroup &&
+        this.glFeatures.workItemViewForIssues &&
+        Boolean(this.isWorkItemProjectIssuesList)
       );
     },
     crumbs() {

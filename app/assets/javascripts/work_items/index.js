@@ -77,13 +77,14 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     canImportWorkItems,
     isGroupIssuesList,
     canEdit,
+    isWorkItemProjectIssuesList,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
   const router = createRouter({ fullPath, workspaceType, defaultBranch });
   let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType, isGroup };
+  const breadcrumbParams = { workItemType, isGroup, isWorkItemProjectIssuesList };
 
   if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
     listPath = epicsListPath;
