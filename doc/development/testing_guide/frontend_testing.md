@@ -392,7 +392,7 @@ const doSomethingLater = () => {
 };
 ```
 
-**In Jest**:
+**in Jest:**
 
 ```javascript
 it('does something', () => {
@@ -524,7 +524,7 @@ const askTheServer = () => {
 };
 ```
 
-**In Jest**:
+**in Jest:**
 
 ```javascript
 it('waits for an Ajax call', async () => {
@@ -535,7 +535,7 @@ it('waits for an Ajax call', async () => {
 
 If you cannot register handlers to the `Promise`, for example because it is executed in a synchronous Vue lifecycle hook, take a look at the [`waitFor`](#wait-until-axios-requests-finish) helpers or flush all pending `Promise`s with:
 
-**In Jest**:
+**in Jest:**
 
 ```javascript
 it('waits for an Ajax call', async () => {
@@ -552,7 +552,7 @@ it('waits for an Ajax call', async () => {
 Use [`nextTick()`](https://v2.vuejs.org/v2/api/#Vue-nextTick) to wait until a Vue component is
 re-rendered.
 
-**In Jest**:
+**in Jest:**
 
 ```javascript
 import { nextTick } from 'vue';
@@ -784,7 +784,7 @@ the I/O completes. And it's not part of the Web API, hence, we target NodeJS env
 unit tests.
 
 Instead of `setImmediate`, use `jest.runAllTimers` or `jest.runOnlyPendingTimers` to run pending timers.
-The latter is useful when you have `setInterval` in the code. **Remember**: our Jest configuration uses fake timers.
+The latter is useful when you have `setInterval` in the code. **Remember:** our Jest configuration uses fake timers.
 
 ## Avoid non-deterministic specs
 
@@ -1031,18 +1031,6 @@ You can generate fixtures by running:
 - `bin/rspec spec/frontend/fixtures/merge_requests.rb` to generate specific fixtures (in this case for `merge_request.rb`)
 
 You can find generated fixtures are in `tmp/tests/frontend/fixtures-ee`.
-
-To generate a single fixture for a _spec.js file identify the import from `test_fixtures/` directory:
-
-```javascript
-// spec/frontend/authentication/webauthn/authenticate_spec.js
-
-import htmlWebauthnAuthenticate from 'test_fixtures/webauthn/authenticate.html';
-```
-
-The corresponding fixture file is `spec/frontend/fixtures/webauthn.rb`
-
-To generate the single fixture from the command line run `bin/rspec spec/frontend/fixtures/webauthn.rb`
 
 ### Download fixtures
 

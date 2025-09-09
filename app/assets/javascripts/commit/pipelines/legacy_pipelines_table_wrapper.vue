@@ -228,7 +228,7 @@ export default {
       v-if="isLoading"
       :label="s__('Pipelines|Loading pipelines')"
       size="lg"
-      class="gl-mt-5"
+      class="prepend-top-20"
     />
 
     <gl-empty-state
@@ -287,7 +287,7 @@ export default {
       <gl-button
         v-if="canRenderPipelineButton"
         block
-        class="gl-mb-3 gl-mt-3 @lg/panel:gl-hidden"
+        class="gl-mb-3 gl-mt-3 lg:gl-hidden"
         variant="confirm"
         data-testid="run_pipeline_button_mobile"
         :loading="state.isRunningMergeRequestPipeline"

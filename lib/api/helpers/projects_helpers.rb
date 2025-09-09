@@ -50,7 +50,6 @@ module API
         optional :enforce_auth_checks_on_uploads, type: Boolean, desc: 'Enforce auth check on uploads'
         optional :shared_runners_enabled, type: Boolean, desc: 'Flag indication if shared runners are enabled for that project'
         optional :group_runners_enabled, type: Boolean, desc: 'Flag indication if group runners are enabled for that project'
-        optional :resource_group_default_process_mode,  type: String, desc: 'The process mode of the resource group', values: ProjectCiCdSetting.resource_group_default_process_modes.keys
         optional :resolve_outdated_diff_discussions, type: Boolean, desc: 'Automatically resolve merge request diff threads on lines changed with a push'
         optional :remove_source_branch_after_merge, type: Boolean, desc: 'Remove the source branch by default after merge'
         optional :container_registry_enabled, type: Boolean, desc: 'Deprecated: Use :container_registry_access_level instead. Flag indication if the container registry is enabled for that project'
@@ -83,7 +82,6 @@ module API
         optional :mr_default_target_self, type: Boolean, desc: 'Merge requests of this forked project targets itself by default'
         optional :warn_about_potentially_unwanted_characters, type: Boolean, desc: 'Warn about potentially unwanted characters'
         optional :merge_request_title_regex, type: String, desc: 'The regex the Merge Request must adhere to'
-        optional :merge_request_title_regex_description, type: String, desc: 'The description for the regex the Merge Request must adhere to'
       end
 
       params :optional_project_params_ee do
@@ -180,7 +178,6 @@ module API
           :merge_trains_enabled,
           :merge_method,
           :merge_request_title_regex,
-          :merge_request_title_regex_description,
           :name,
           :only_allow_merge_if_all_discussions_are_resolved,
           :only_allow_merge_if_pipeline_succeeds,
@@ -199,7 +196,6 @@ module API
           :squash_option,
           :shared_runners_enabled,
           :group_runners_enabled,
-          :resource_group_default_process_mode,
           :snippets_access_level,
           :tag_list,
           :topics,

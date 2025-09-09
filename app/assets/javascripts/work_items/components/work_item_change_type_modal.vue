@@ -162,6 +162,9 @@ export default {
       });
       return selectOptions;
     },
+    workItemEpicMilestonesEnabled() {
+      return this.glFeatures.workItemEpicMilestones;
+    },
     isSelectedWorkItemTypeEpic() {
       return this.selectedWorkItemType?.name === WORK_ITEM_TYPE_NAME_EPIC;
     },
@@ -224,7 +227,11 @@ export default {
     widgetsWithExistingData() {
       return this.widgetsWithExistingDataList.reduce((widgets, item) => {
         // Skip adding milestone to widget difference if upgrading to epic
-        if (this.isSelectedWorkItemTypeEpic && item.type === WIDGET_TYPE_MILESTONE) {
+        if (
+          this.workItemEpicMilestonesEnabled &&
+          this.isSelectedWorkItemTypeEpic &&
+          item.type === WIDGET_TYPE_MILESTONE
+        ) {
           return widgets;
         }
         widgets.push({
@@ -237,6 +244,7 @@ export default {
     noValuePresentWidgets() {
       return this.widgetsWithExistingDataList.reduce((acc, item) => {
         if (
+          this.workItemEpicMilestonesEnabled &&
           this.isSelectedWorkItemTypeEpic &&
           this.milestoneWidget?.projectMilestone &&
           item.type === WIDGET_TYPE_MILESTONE
@@ -427,7 +435,6 @@ export default {
     modal-id="work-item-change-type"
     :title="s__('WorkItem|Change type')"
     size="sm"
-    modal-class="gl-@container"
     :action-primary="actionPrimary"
     :action-cancel="$options.actionCancel"
     @primary="changeType"

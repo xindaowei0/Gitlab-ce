@@ -7,7 +7,7 @@ title: SBoM dependency graph ingestion overview
 
 ## Overview
 
-The process starts after all `SBoM::Occurrence` models have been ingested because we ingest them in slices and it would be tricky to process that in slices as well.
+The process starts after all `SBoM::Occurence` models have been ingested because we ingest them in slices and it would be tricky to process that in slices as well.
 
 All work happens in a background worker which will be added in a subsequent MR so that we do not increase the time it takes to ingest an SBoM report. This means that there will be a delay between when the SBoM report is ingested and before the dependency graph is updated.
 
@@ -15,11 +15,8 @@ All record pertaining to dependency graphs are stored in `sbom_graph_paths` data
 
 ## Implementation details
 
-{{< alert type="note" >}}
-
-This feature is a work in progress so this document can get out of date
-
-{{< /alert >}}
+> [!note]
+> This feature is a work in progress so this document can get out of date
 
 1. [Sbom::Ingestion::IngestReportService](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/services/sbom/ingestion/ingest_report_service.rb#L5) is responsible for consuming the SBoM report.
 1. After it's done, we fire off [Sbom::BuildDependencyGraphWorker](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/sbom/build_dependency_graph_worker.rb) which kicks off the dependency graph calculation to a background worker.
@@ -30,7 +27,7 @@ This feature is a work in progress so this document can get out of date
 ## Details
 
 1. The database table is designed as a [closure table](https://www.slideshare.net/slideshow/models-for-hierarchical-data/4179181)
-1. The [database table structure](https://gitlab.com/gitlab-org/gitlab/-/blob/master/db/structure.sql#L22509) is available.
+1. The database table structure is available [here](https://gitlab.com/gitlab-org/gitlab/-/blob/master/db/structure.sql#L22509).
 1. When a dependency is transitive then the corresponding `Sbom::Occurrence#ancestors` will contain entries.
 1. When a dependency is a direct dependency then the corresponding `Sbom::Occurrence#ancestors` will contain an `{}`.
 1. Dependencies can be both direct and transitive.

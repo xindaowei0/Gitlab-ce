@@ -24,11 +24,6 @@ query getWorkItemStateCounts(
   $types: [IssueType!]
   $updatedAfter: Time
   $updatedBefore: Time
-  $crmOrganizationId: String
-  $crmContactId: String
-  $releaseTag: [String!]
-  $releaseTagWildcardId: ReleaseTagWildcardId
-  $hierarchyFilters: HierarchyFilterInput
   $in: [IssuableSearchableField!]
   $not: NegatedWorkItemFilterInput
   $or: UnionedWorkItemFilterInput
@@ -59,9 +54,6 @@ query getWorkItemStateCounts(
       types: $types
       updatedAfter: $updatedAfter
       updatedBefore: $updatedBefore
-      crmOrganizationId: $crmOrganizationId
-      crmContactId: $crmContactId
-      hierarchyFilters: $hierarchyFilters
       in: $in
       not: $not
       or: $or
@@ -95,11 +87,6 @@ query getWorkItemStateCounts(
       types: $types
       updatedAfter: $updatedAfter
       updatedBefore: $updatedBefore
-      crmOrganizationId: $crmOrganizationId
-      crmContactId: $crmContactId
-      releaseTag: $releaseTag
-      releaseTagWildcardId: $releaseTagWildcardId
-      hierarchyFilters: $hierarchyFilters
       in: $in
       not: $not
       or: $or

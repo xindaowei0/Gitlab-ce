@@ -1,4 +1,3 @@
-@use "sass:map";
 @import 'mixins_and_variables_and_functions';
 
 $design-pin-diameter: 28px;
@@ -204,7 +203,7 @@ $design-pin-diameter-sm: 24px;
   }
 }
 
-@media (max-width: map.get($grid-breakpoints, lg)) {
+@media (max-width: map-get($grid-breakpoints, lg)) {
   .design-detail {
     overflow-y: scroll;
   }

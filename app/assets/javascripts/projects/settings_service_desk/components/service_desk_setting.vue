@@ -34,7 +34,7 @@ export default {
           'ServiceDesk|On public projects, tickets are always confidential by default.',
         ),
         confidential: s__(
-          'ServiceDesk|Only project members with at least the Planner role can view new tickets.',
+          'ServiceDesk|Only project members with at least the Reporter role can view new tickets.',
         ),
         nonConfidential: s__('ServiceDesk|Any project member can view new tickets.'),
       },
@@ -295,7 +295,7 @@ export default {
           </template>
           <template v-if="!email">
             <gl-loading-icon size="sm" :inline="true" />
-            <span class="gl-sr-only">{{ __('Fetching incoming email') }}</span>
+            <span class="sr-only">{{ __('Fetching incoming email') }}</span>
           </template>
         </gl-form-group>
 

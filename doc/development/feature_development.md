@@ -38,7 +38,6 @@ Consult these topics for information on contributing to specific GitLab features
   possible
 - [Guidelines for reusing abstractions](reusing_abstractions.md)
 - [Ruby 3 gotchas](ruby3_gotchas.md)
-- [Development Considerations and Caveats](rollbacks.md)
 
 ### Rails Framework related
 
@@ -109,7 +108,6 @@ Consult these topics for information on contributing to specific GitLab features
 - [Test Import Project](import_project.md)
 - [Group migration](bulk_import.md)
 - [Export to CSV](export_csv.md)
-- [User contribution mapping](user_contribution_mapping.md)
 
 ### Integrations
 

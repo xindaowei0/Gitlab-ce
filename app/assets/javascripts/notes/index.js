@@ -66,7 +66,7 @@ export default ({ editorAiActions = [] } = {}) => {
       reportAbusePath: notesDataset.reportAbusePath,
       newCommentTemplatePaths: JSON.parse(notesDataset.newCommentTemplatePaths),
       resourceGlobalId: convertToGraphQLId(noteableData.noteableType, noteableData.id),
-      legacyEditorAiActions: editorAiActions.map((factory) => factory(noteableData)),
+      editorAiActions: editorAiActions.map((factory) => factory(noteableData)),
       newCustomEmojiPath: notesDataset.newCustomEmojiPath,
     },
     data() {

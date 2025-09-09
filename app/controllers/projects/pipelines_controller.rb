@@ -23,6 +23,9 @@ class Projects::PipelinesController < Projects::ApplicationController
   before_action :authorize_cancel_pipeline!, only: [:cancel]
   before_action :ensure_pipeline, only: [:show, :downloadable_artifacts]
   before_action :reject_if_build_artifacts_size_refreshing!, only: [:destroy]
+  before_action only: [:show, :builds, :failures, :test_report, :manual_variables] do
+    push_frontend_feature_flag(:ci_show_manual_variables_in_pipeline, project)
+  end
 
   # Will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/225596
   before_action :redirect_for_legacy_scope_filter, only: [:index], if: -> { request.format.html? }
@@ -204,7 +207,7 @@ class Projects::PipelinesController < Projects::ApplicationController
   end
 
   def manual_variables
-    return render_404 unless can?(current_user, :update_pipeline, pipeline)
+    return render_404 unless ::Feature.enabled?(:ci_show_manual_variables_in_pipeline, project)
 
     render_show
   end
@@ -227,7 +230,6 @@ class Projects::PipelinesController < Projects::ApplicationController
         disable_coverage: true,
         disable_failed_builds: true,
         disable_manual_and_scheduled_actions: true,
-        disable_stage_actions: true,
         preload: true,
         preload_statuses: false,
         preload_downstream_statuses: false

@@ -8,6 +8,8 @@ module Types
 
     implements ::Types::Namespaces::GroupInterface
 
+    connection_type_class Types::CountableConnectionType
+
     authorize :read_group
 
     expose_permissions Types::PermissionTypes::Group
@@ -239,20 +241,10 @@ module Types
       complexity: 5,
       resolver: Resolvers::NestedGroupsResolver
 
-    field :shared_groups, Types::GroupType.connection_type,
-      null: true,
-      description: 'List of shared groups this group was invited to.',
-      resolver: Resolvers::Namespaces::SharedGroupsResolver
-
     field :descendant_groups_count,
       GraphQL::Types::Int,
       null: false,
       description: 'Count of direct descendant groups of the group.'
-
-    field :shared_projects, Types::ProjectType.connection_type,
-      null: true,
-      description: 'List of shared projects this group was invited to.',
-      resolver: Resolvers::Projects::SharedProjectsResolver
 
     field :group_members_count,
       GraphQL::Types::Int,
@@ -366,17 +358,6 @@ module Types
       description: 'Cluster agents associated with projects in the group and its subgroups.',
       resolver: ::Resolvers::Clusters::AgentsResolver
 
-    field :archived, GraphQL::Types::Boolean,
-      description: 'Indicates the archived status of the group.',
-      experiment: { milestone: '18.3' },
-      method: :self_or_ancestors_archived?
-
-    field :marked_for_deletion, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if group or any ancestor is scheduled to be deleted.',
-      method: :scheduled_for_deletion_in_hierarchy_chain?,
-      experiment: { milestone: '18.2' }
-
     field :marked_for_deletion_on, ::Types::TimeType,
       null: true,
       description: 'Date when group was scheduled to be deleted.',
@@ -388,24 +369,6 @@ module Types
         'For groups not pending deletion, returns a theoretical date based on current settings ' \
         'if marked for deletion today.',
       experiment: { milestone: '16.11' }
-
-    field :is_self_deletion_in_progress, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if group deletion is in progress.',
-      method: :self_deletion_in_progress?,
-      experiment: { milestone: '18.2' }
-
-    field :is_self_deletion_scheduled, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if group deletion is scheduled.',
-      method: :self_deletion_scheduled?,
-      experiment: { milestone: '18.2' }
-
-    field :project_statistics, Types::Namespaces::ProjectStatisticsType,
-      method: :itself,
-      null: true,
-      description: 'Statistics of the projects in the group. Only available from [Query.groups](#querygroups).',
-      experiment: { milestone: '18.2' }
 
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|

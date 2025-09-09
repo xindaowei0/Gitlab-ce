@@ -49,7 +49,7 @@ RSpec.describe Namespaces::AdjournedDeletable, feature_category: :groups_and_pro
     context 'when self_deletion_scheduled_deletion_created_on is nil' do
       it 'returns false' do
         expect(record.self_deletion_scheduled?).to be(false)
-        expect(record.self_deletion_scheduled?).to be(false)
+        expect(record.marked_for_deletion?).to be(false)
       end
     end
 
@@ -60,7 +60,7 @@ RSpec.describe Namespaces::AdjournedDeletable, feature_category: :groups_and_pro
 
       it 'returns true' do
         expect(record.self_deletion_scheduled?).to be(true)
-        expect(record.self_deletion_scheduled?).to be(true)
+        expect(record.marked_for_deletion?).to be(true)
       end
     end
   end
@@ -185,14 +185,6 @@ RSpec.describe Namespaces::AdjournedDeletable, feature_category: :groups_and_pro
     end
 
     describe '#first_scheduled_for_deletion_in_hierarchy_chain' do
-      context 'when the project has been marked for deletion' do
-        let_it_be(:project) { create(:project, :aimed_for_deletion) }
-
-        it 'returns the project' do
-          expect(project.first_scheduled_for_deletion_in_hierarchy_chain).to eq(project)
-        end
-      end
-
       context 'when the parent group has been marked for deletion' do
         let_it_be(:parent_group) do
           create(:group_with_deletion_schedule, marked_for_deletion_on: 1.day.ago)

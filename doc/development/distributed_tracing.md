@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Distributed tracing development guidelines
@@ -215,7 +215,7 @@ This configuration string uses the Jaeger driver `opentracing://jaeger` with the
 | `sampler` | `const` | Configures Jaeger to use the constant sampler (either on or off). |
 | `sampler_param` | `1` | Configures the `const` sampler to sample all traces. Using `0` would sample no traces. |
 
-**Other parameter values are also possible**:
+**Other parameter values are also possible:**
 
 | Name | Example | Description |
 |------|-------|-------------|

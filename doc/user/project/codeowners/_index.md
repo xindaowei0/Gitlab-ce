@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Code Owners to define experts for your codebase, and set review requirements based on file type or location.
+description: Use Code Owners to define experts for your code base, and set review requirements based on file type or location.
 title: Code Owners
 ---
 
@@ -51,8 +51,6 @@ For example:
   <iframe src="https://www.youtube-nocookie.com/embed/RoyBySTUSB0" frameborder="0" allowfullscreen> </iframe>
 </figure>
 
-For information about who is eligible to approve merge requests as either an approver or Code Owner, see [Approver by membership type](../merge_requests/approvals/rules.md#approver-by-membership-type).
-
 ## Code Owners and protected branches
 
 To ensure merge request changes are reviewed and approved by Code Owners, specified in the
@@ -78,19 +76,6 @@ Your project contains sensitive and important information in a `config/` directo
 With this configuration, merge requests that change files in the `config/`directory and target the `main` branch
 require approval from the designated Code Owners before merging.
 
-### Allowed to push and merge to a protected branch
-
-Users who are **Allowed to push and merge** can choose to create a merge request
-for their changes, or push the changes directly to a branch. If the user
-skips the merge request process, the protected branch features
-and Code Owner approvals built into merge requests are also skipped.
-
-This permission is often granted to accounts associated with
-automation ([internal users](../../../administration/internal_users.md))
-and release tooling.
-
-All changes from users without the **Allowed to push** permission must be routed through a merge request.
-
 ## View Code Owners of a file or directory
 
 To view the Code Owners of a file or directory:
@@ -111,7 +96,7 @@ Prerequisites:
 1. Create a `CODEOWNERS` file in your [preferred location](#codeowners-file).
 1. Define some rules in the file following the [`CODEOWNERS` syntax](reference.md).
    Some suggestions:
-   - Configure [All eligible approvers](../merge_requests/approvals/rules.md#code-owners-as-approvers) approval rule.
+   - Configure [All eligible approvers](../merge_requests/approvals/rules.md#code-owners-as-eligible-approvers) approval rule.
    - [Require Code Owner approval](../repository/branches/protected.md#require-code-owner-approval) on a protected branch.
 1. Commit your changes, and push them up to GitLab.
 
@@ -137,10 +122,22 @@ all others are ignored:
 
 For more information, see [`CODEOWNERS` syntax](reference.md) and [Advanced `CODEOWNERS` configuration](advanced.md).
 
+## Allowed to push
+
+Users who are **Allowed to push** can choose to create a merge request
+for their changes, or push the changes directly to a branch. If the user
+skips the merge request process, the protected branch features
+and Code Owner approvals built into merge requests are also skipped.
+
+This permission is often granted to accounts associated with
+automation ([internal users](../../../administration/internal_users.md))
+and release tooling.
+
+All changes from users without the **Allowed to push** permission must be routed through a merge request.
+
 ## Related topics
 
 - [`CODEOWNERS` syntax](reference.md)
 - [Advanced `CODEOWNERS` configuration](advanced.md)
-- [Troubleshooting Code Owners](troubleshooting.md)
-- [Protect your repository](../repository/protect.md)
 - [Protected branches](../repository/branches/protected.md)
+- [Troubleshooting Code Owners](troubleshooting.md)

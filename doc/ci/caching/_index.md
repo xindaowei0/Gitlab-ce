@@ -71,7 +71,7 @@ For runners to work with caches efficiently, you must do one of the following:
 
 ## Use multiple caches
 
-You can have a maximum of four caches, per job:
+You can have a maximum of four caches:
 
 ```yaml
 test-job:
@@ -360,33 +360,6 @@ job:
       - .yarn-cache/
 ```
 
-### Cache C/C++ compilation using Ccache
-
-If you are compiling C/C++ projects, you can use [Ccache](https://ccache.dev/) to
-speed up your build times. Ccache speeds up recompilation by caching previous compilations
-and detecting when the same compilation is being done again. When building big projects like the Linux kernel,
-you can expect significantly faster compilations.
-
-Use `cache` to reuse the created cache between jobs, for example:
-
-```yaml
-job:
-  cache:
-    paths:
-      - ccache
-  before_script:
-    - export PATH="/usr/lib/ccache:$PATH"  # Override compiler path with ccache (this example is for Debian)
-    - export CCACHE_DIR="${CI_PROJECT_DIR}/ccache"
-    - export CCACHE_BASEDIR="${CI_PROJECT_DIR}"
-    - export CCACHE_COMPILERCHECK=content  # Compiler mtime might change in the container, use checksums instead
-  script:
-    - ccache --zero-stats || true
-    - time make                            # Actually build your code while measuring time and cache efficiency.
-    - ccache --show-stats || true
-```
-
-If you have multiple projects in a single repository you do not need a separate `CCACHE_BASEDIR` for each of them.
-
 ### Cache PHP dependencies
 
 If your project uses [Composer](https://getcomposer.org/) to install
@@ -579,25 +552,10 @@ A suffix is added to the cache key, with the exception of the [global fallback c
 As an example, assuming that `cache.key` is set to `$CI_COMMIT_REF_SLUG`, and that we have two branches `main`
 and `feature`, then the following table represents the resulting cache keys:
 
-| Branch name | Cache key               |
-|-------------|-------------------------|
-| `main`      | `main-protected`        |
+| Branch name | Cache key |
+|-------------|-----------|
+| `main`      | `main-protected` |
 | `feature`   | `feature-non_protected` |
-
-##### Cache suffix with tag triggers
-
-When a pipeline is triggered by a tag (like `$CI_COMMIT_TAG`), the cache suffix (`-protected` or `-non_protected`)
-is determined by the tag's protection status, not the branch where the pipeline executes.
-
-This behavior ensures consistent security boundaries, because the triggering reference determines cache access permissions.
-
-As an example, assuming that we have tags triggering pipelines on different branches, then the following table represents the cache suffix:
-
-| Trigger type                | Tag protection | Branch                  | Cache suffix applied |
-|-----------------------------|----------------|-------------------------|----------------------|
-| Tag `0.26.1` (unprotected)  | Unprotected    | `main` (protected)      | `-non_protected`     |
-| Tag `1.0.0` (protected)     | Protected      | `main` (protected)      | `-protected`         |
-| Tag `dev-123` (unprotected) | Unprotected    | `feature` (unprotected) | `-non_protected`     |
 
 ##### Use the same cache for all branches
 
