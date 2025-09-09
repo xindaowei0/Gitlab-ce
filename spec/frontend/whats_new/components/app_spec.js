@@ -24,7 +24,6 @@ describe('App', () => {
   let trackingSpy;
 
   const withClose = jest.fn();
-  const updateHelpMenuUnreadBadge = jest.fn();
 
   const createWrapper = (options = {}) => {
     const {
@@ -60,8 +59,6 @@ describe('App', () => {
       propsData: {
         versionDigest: 'version-digest',
         initialReadArticles: [1, 2],
-        mostRecentReleaseItemsCount: 3,
-        updateHelpMenuUnreadBadge,
         ...(includeWithClose && { withClose }),
       },
       ...(Object.keys(glFeatures).length > 0 && { provide: { glFeatures } }),
@@ -150,14 +147,6 @@ describe('App', () => {
 
       it('sets readArticles from initialReadArticles', () => {
         expect(actions.setReadArticles).toHaveBeenCalledWith(expect.any(Object), [1, 2]);
-      });
-
-      it('calls updateHelpMenuUnreadBadge when readArticles is updated', async () => {
-        store.state.readArticles = [1, 2, 3];
-
-        await nextTick();
-
-        expect(updateHelpMenuUnreadBadge).toHaveBeenCalledWith(0);
       });
 
       it('dispatches closeDrawer when clicking close', () => {
