@@ -42,6 +42,25 @@ Capybara.register_driver :chrome do |app|
   # Chrome won't work properly in a Docker container in sandbox mode
   options.add_argument("no-sandbox")
 
+  # Limit renderer processes without breaking WebDriver
+  options.add_argument('--renderer-process-limit=3')
+
+  # Reduce memory allocation
+  options.add_argument('--memory-pressure-off')
+  options.add_argument('--max_old_space_size=512')
+  options.add_argument('--js-flags=--max-old-space-size=512')
+
+  # Disable features that spawn extra processes
+  options.add_argument('--disable-features=IsolateOrigins,site-per-process')
+  options.add_argument('--disable-site-isolation-trials')
+
+  # Run GPU in-process (less breaking than full single-process)
+  options.add_argument('--in-process-gpu')
+
+  # Limit virtual memory pre-allocation
+  options.add_argument('--disable-gpu-memory-buffer-video-frames')
+  options.add_argument('--disable-gpu-memory-buffer-compositor-resources')
+
   options.add_argument("disable-search-engine-choice-screen")
 
   # Ensure the Chrome locale is `en` so all dates are deterministic regardless of local settings
