@@ -263,12 +263,9 @@ module Gitlab
           end
 
           def remove_ci_builds_metadata_attributes(attrs)
-            attrs
+            return attrs if ::Feature.disabled?(:stop_writing_builds_metadata, @pipeline.project)
 
-            # This change would make this MR too big since it also requires lots of test changes as the FFs are
-            # enabled by default. So, this will be a part of https://gitlab.com/gitlab-org/gitlab/-/issues/561405.
-            # return attrs if ::Feature.disabled?(:stop_writing_builds_metadata, @pipeline.project)
-            # attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES)
+            attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES)
           end
         end
       end
