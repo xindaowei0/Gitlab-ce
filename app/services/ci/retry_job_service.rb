@@ -42,10 +42,6 @@ module Ci
         ::MergeRequests::AddTodoWhenBuildFailsService
           .new(project: project)
           .close(new_job)
-
-        if Feature.enabled?(:persisted_job_environment_relationship, project) && job.persisted_environment.present?
-          new_job.link_to_environment(job.persisted_environment)
-        end
       end
 
       add_job = -> do
@@ -84,7 +80,7 @@ module Ci
     end
 
     def check_access!(job)
-      unless can?(current_user, :retry_job, job)
+      unless can?(current_user, :update_build, job)
         raise Gitlab::Access::AccessDeniedError, '403 Forbidden'
       end
     end

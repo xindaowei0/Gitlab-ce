@@ -98,7 +98,7 @@ module Gitlab
       end
 
       def version
-        Gitaly::Server.all.first.git_binary_version
+        Gitlab::Git::Version.git_version
       end
 
       def check_namespace!(*objects)
