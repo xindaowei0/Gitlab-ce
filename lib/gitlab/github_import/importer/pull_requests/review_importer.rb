@@ -52,9 +52,7 @@ module Gitlab
 
             note_body = MarkdownText.format(
               review_note_content,
-              review.author,
-              project: project,
-              client: client
+              review.author
             )
 
             add_note!(author_id, note_body)

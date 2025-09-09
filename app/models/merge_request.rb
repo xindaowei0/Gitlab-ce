@@ -173,8 +173,6 @@ class MergeRequest < ApplicationRecord
   after_commit :ensure_metrics!, on: [:create, :update], unless: :importing?
   after_commit :expire_etag_cache, unless: :importing?
 
-  after_find :preload_branches
-
   # When this attribute is true some MR validation is ignored
   # It allows us to close or modify broken merge requests
   attr_accessor :allow_broken
@@ -603,9 +601,13 @@ class MergeRequest < ApplicationRecord
   end
 
   scope :without_hidden, -> {
-    # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-    # loading of all banned user IDs for certain queries
-    where_not_exists(Users::BannedUser.where('banned_users.user_id = (merge_requests.author_id + 0)'))
+    if Feature.enabled?(:optimize_merge_requests_banned_users_query, :instance)
+      # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
+      # loading of all banned user IDs for certain queries
+      where_not_exists(Users::BannedUser.where('banned_users.user_id = (merge_requests.author_id + 0)'))
+    else
+      where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
+    end
   }
 
   scope :merged_without_state_event_source, -> {
@@ -737,7 +739,7 @@ class MergeRequest < ApplicationRecord
 
   def merge_pipeline
     if sha = merged_commit_sha
-      target_project.latest_unscheduled_pipeline(target_branch, sha)
+      target_project.latest_pipeline(target_branch, sha, :push)
     end
   end
 
@@ -1759,17 +1761,6 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def preload_branches
-    # There are cases when MergeRequest object is only partially loaded
-    # Skip preloading if required fields are missing
-    return unless has_attribute?(:source_project_id) && has_attribute?(:target_project_id)
-
-    Gitlab::Git::RefPreloader.collect_ref(source_project_id, Gitlab::Git::BRANCH_REF_PREFIX + self.source_branch)
-    Gitlab::Git::RefPreloader.collect_ref(target_project_id, Gitlab::Git::BRANCH_REF_PREFIX + self.target_branch)
-
-    nil
-  end
-
   def source_branch_exists?
     return false unless self.source_project
 
@@ -2645,13 +2636,6 @@ class MergeRequest < ApplicationRecord
       .to_i
 
     total_commits_count >= DIFF_COMMITS_LIMIT
-  end
-
-  def diffs_batch_cache_key
-    return unless diffs_batch_cache_with_max_age?
-    return latest_merge_request_diff&.patch_id_sha if cannot_be_merged?
-
-    merge_head_diff&.patch_id_sha
   end
 
   private
