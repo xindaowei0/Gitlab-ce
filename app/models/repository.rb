@@ -1408,6 +1408,24 @@ class Repository
       end
   end
 
+  def granular_ref_name_update(ref)
+    if Gitlab::Git.tag_ref?(ref)
+      redis_key = 'tag_names'
+    elsif Gitlab::Git.branch_ref?(ref)
+      redis_key = 'branch_names'
+    else
+      return
+    end
+
+    redis_value = Gitlab::Git.ref_name(ref)
+
+    exists = ref_exists?(ref)
+    operation = exists ? :add : :remove
+
+    redis_set_cache.granular_update(redis_key, redis_value, operation)
+    clear_memoization(memoizable_name(redis_key))
+  end
+
   private
 
   # Increase the limit by number of excluded refs
