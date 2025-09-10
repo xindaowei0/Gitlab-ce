@@ -34,6 +34,11 @@ export default {
       treeWidth: TREE_WIDTH,
     };
   },
+  computed: {
+    isProjectOverview() {
+      return this.$route.name === 'projectRoot';
+    },
+  },
   created() {
     this.restoreTreeWidthUserPreference();
   },
@@ -59,8 +64,9 @@ export default {
 
 <template>
   <file-browser-height
+    v-if="!isProjectOverview"
     :style="{ '--tree-width': `${treeWidth}px` }"
-    class="repository-tree-list repository-tree-list-responsive gl-mt-4 gl-px-4"
+    class="repository-tree-list repository-tree-list-responsive gl-mt-5 gl-px-5"
   >
     <panel-resizer
       class="max-lg:gl-hidden"
