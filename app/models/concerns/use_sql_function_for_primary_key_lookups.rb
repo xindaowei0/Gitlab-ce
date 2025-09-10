@@ -4,12 +4,20 @@ module UseSqlFunctionForPrimaryKeyLookups
   extend ActiveSupport::Concern
 
   class_methods do
-    def _query_by_sql(sql, ...)
+    def _query_by_sql(*args, **kwargs, &block)
+      sql = Gitlab.next_rails? ? args[1] : args[0]
+
       replaced = try_replace_with_function_call(sql)
 
       return super unless replaced
 
-      super(replaced.arel, ...)
+      if Gitlab.next_rails?
+        args[1] = replaced.arel
+      else
+        args[0] = replaced.arel
+      end
+
+      super
     end
 
     def cached_find_by_statement(*args, **kwargs, &_block)
