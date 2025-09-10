@@ -60,9 +60,6 @@ Capybara.register_driver :chrome do |app|
     options.add_argument("disable-backgrounding-occluded-windows")
   end
 
-  # Disable /dev/shm use in CI. See https://gitlab.com/gitlab-org/gitlab/issues/4252
-  options.add_argument("disable-dev-shm-usage") if ENV['CI'] || ENV['CI_SERVER']
-
   # Set chrome default download path
   if ENV['DEFAULT_CHROME_DOWNLOAD_PATH']
     options.add_preference("download.default_directory", ENV['DEFAULT_CHROME_DOWNLOAD_PATH'])
@@ -83,6 +80,9 @@ Capybara.register_driver :chrome do |app|
   bypass_list = ['127.0.0.1', 'localhost', Gitlab.config.gitlab.host, hmr_host].compact.join(',')
   options.add_argument("--proxy-server=http://127.0.0.1:#{@blackhole_tcp_server.addr[1]}")
   options.add_argument("--proxy-bypass-list=#{bypass_list}")
+
+  options.add_argument('--disable-gpu')
+  options.add_argument('--no-sandbox')
 
   Capybara::Selenium::Driver.new(
     app,

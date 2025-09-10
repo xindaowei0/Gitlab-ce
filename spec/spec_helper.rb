@@ -73,6 +73,8 @@ Dir[Rails.root.join("spec/support/**/*.rb")].each { |f| require f }
 
 require_relative '../tooling/quality/test_level'
 
+require Rails.root.join("spec/support/patches/selenium_chrome_patch.rb")
+
 quality_level = Quality::TestLevel.new
 
 RSpec.configure do |config|

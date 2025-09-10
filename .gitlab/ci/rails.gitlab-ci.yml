@@ -212,6 +212,8 @@ rspec integration pg16 praefect:
     - .rails:rules:praefect-with-db
 
 rspec system pg16:
+  tags:
+    - e2e
   extends:
     - .rspec-base-pg16
     - .rspec-system-parallel
@@ -956,6 +958,8 @@ rspec-ee integration pg16 single-db-sec-connection:
     - .rails:rules:single-db-sec-connection-ee
 
 rspec-ee system pg16:
+  tags:
+    - e2e
   extends:
     - .rspec-ee-base-pg16
     - .rspec-ee-system-parallel
@@ -1338,6 +1342,8 @@ rspec fail-fast:
     MATCHING_TESTS_PATH: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_FOSS_PATH}"
 
 rspec-ee fail-fast:
+  tags:
+    - e2e
   extends:
     - .rspec-ee-base-pg16
     - .rspec-fail-fast  # extends from .rspec-fail-fast last to override script from .rspec-ee-base-pg16
