@@ -84,6 +84,9 @@ Capybara.register_driver :chrome do |app|
   options.add_argument("--proxy-server=http://127.0.0.1:#{@blackhole_tcp_server.addr[1]}")
   options.add_argument("--proxy-bypass-list=#{bypass_list}")
 
+  options.add_argument('--disable-gpu')
+  options.add_argument('--no-sandbox')
+
   Capybara::Selenium::Driver.new(
     app,
     browser: :chrome,
