@@ -167,6 +167,7 @@ class User < ApplicationRecord
   has_many :expired_today_and_unnotified_keys, -> { expired_today_and_not_notified }, class_name: 'Key'
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
   has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :group_deploy_keys
   has_many :gpg_keys
 
   has_many :emails
@@ -2692,16 +2693,6 @@ class User < ApplicationRecord
 
   def free_or_trial_owned_group_ids
     @free_or_trial_owned_group_ids ||= owned_groups.free_or_trial.ids
-  end
-
-  def composite_identity_enforced?
-    return !!@composite_identity_enforced_override if defined?(@composite_identity_enforced_override)
-
-    !!self[:composite_identity_enforced]
-  end
-
-  def composite_identity_enforced!
-    @composite_identity_enforced_override = true
   end
 
   protected
