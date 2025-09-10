@@ -2470,6 +2470,9 @@ msgstr ""
 msgid "AICatalog|Agent not found."
 msgstr ""
 
+msgid "AICatalog|Agent removed successfully from this project."
+msgstr ""
+
 msgid "AICatalog|Agent updated successfully."
 msgstr ""
 
@@ -2491,7 +2494,13 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr ""
 
+msgid "AICatalog|Are you sure you want to remove agent %{name}?"
+msgstr ""
+
 msgid "AICatalog|Are you sure you want to remove flow %{name}?"
+msgstr ""
+
+msgid "AICatalog|Automate tasks and processes using AI Agents."
 msgstr ""
 
 msgid "AICatalog|Automate tasks and processes using AI Flows."
@@ -2569,6 +2578,9 @@ msgstr ""
 msgid "AICatalog|Edit flow"
 msgstr ""
 
+msgid "AICatalog|Explore AI Catalog agents"
+msgstr ""
+
 msgid "AICatalog|Explore AI Catalog flows"
 msgstr ""
 
@@ -2576,6 +2588,9 @@ msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to delete flow. %{error}"
+msgstr ""
+
+msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to remove flow. %{error}"
@@ -2657,6 +2672,9 @@ msgid "AICatalog|Provide default instructions or context that will be included w
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
+msgstr ""
+
+msgid "AICatalog|Remove agent from this project"
 msgstr ""
 
 msgid "AICatalog|Remove flow from this project"
@@ -2747,6 +2765,9 @@ msgid "AICatalog|This flow specializes in... It can help you with... Best suited
 msgstr ""
 
 msgid "AICatalog|Tools"
+msgstr ""
+
+msgid "AICatalog|Use AI Agents in your project."
 msgstr ""
 
 msgid "AICatalog|Use AI Flows in your project."
@@ -76373,9 +76394,6 @@ msgid "cannot have more than %{count} frameworks"
 msgstr ""
 
 msgid "cannot have more than %{count} requirements"
-msgstr ""
-
-msgid "cannot have more than 50 attributes per category"
 msgstr ""
 
 msgid "cannot include leading slash or directory traversal."
