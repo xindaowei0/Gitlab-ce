@@ -37,19 +37,20 @@ Capybara.register_driver :chrome do |app|
   # Force the browser's scale factor to prevent inconsistencies on high-res devices
   options.add_argument('--force-device-scale-factor=1')
 
-  options.add_argument("window-size=#{CAPYBARA_WINDOW_SIZE.join(',')}")
+  options.add_argument("--window-size=#{CAPYBARA_WINDOW_SIZE.join(',')}")
 
   # Chrome won't work properly in a Docker container in sandbox mode
-  options.add_argument("no-sandbox")
+  options.add_argument("--no-sandbox")
 
-  options.add_argument("disable-search-engine-choice-screen")
+  options.add_argument("--disable-search-engine-choice-screen")
 
   # Ensure the Chrome locale is `en` so all dates are deterministic regardless of local settings
   options.add_preference('intl.accept_languages', 'en')
 
   unless ENV['WEBDRIVER_HEADLESS'] =~ /^(false|no|0)$/i || ENV['CHROME_HEADLESS'] =~ /^(false|no|0)$/i
     # Run headless by default unless WEBDRIVER_HEADLESS specified
-    options.add_argument("headless")
+    options.add_argument('--headless=new')
+    options.add_argument('--disable-gpu')
 
     # Chrome may not run `requestAnimationFrame` callbacks when running multiple test cases in headless
     # mode due to background tab optimizations. We can disable some troublesome optimizations below.
@@ -61,7 +62,7 @@ Capybara.register_driver :chrome do |app|
   end
 
   # Disable /dev/shm use in CI. See https://gitlab.com/gitlab-org/gitlab/issues/4252
-  options.add_argument("disable-dev-shm-usage") if ENV['CI'] || ENV['CI_SERVER']
+  options.add_argument("--disable-dev-shm-usage") if ENV['CI'] || ENV['CI_SERVER']
 
   # Set chrome default download path
   if ENV['DEFAULT_CHROME_DOWNLOAD_PATH']
