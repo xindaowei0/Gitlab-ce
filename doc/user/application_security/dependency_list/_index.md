@@ -145,6 +145,9 @@ If a dependency has known vulnerabilities, view them by selecting the arrow next
 dependency's name or the badge that indicates how many known vulnerabilities exist. For each
 vulnerability, its severity and description appears below it. To view more details of a vulnerability,
 select the vulnerability's description. The [vulnerability's details](../vulnerabilities/_index.md) page is opened.
+Only vulnerabilities in the `detected` and `confirmed` states are shown on the dependency list.
+When a vulnerability's status is changed, the changes will not be reflected on the dependency list
+until a new pipeline runs on the default branch containing an SBoM.
 
 ## Dependency paths
 
