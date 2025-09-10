@@ -68,7 +68,7 @@ export default {
     },
     showRebaseWithoutPipeline() {
       return (
-        this.mr.canPushToSourceBranch &&
+        this.mergeRequest.userPermissions.pushToSourceBranch &&
         (!this.mr.onlyAllowMergeIfPipelineSucceeds ||
           (this.mr.onlyAllowMergeIfPipelineSucceeds && this.state.allowMergeOnSkippedPipeline))
       );
@@ -90,7 +90,7 @@ export default {
     },
     tertiaryActionsButtons() {
       return [
-        this.mr.canPushToSourceBranch && {
+        this.mergeRequest.userPermissions.pushToSourceBranch && {
           text: s__('mrWidget|Rebase'),
           loading: this.isMakingRequest || this.rebaseInProgress,
           testId: 'standard-rebase-button',
