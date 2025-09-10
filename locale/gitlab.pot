@@ -2647,9 +2647,6 @@ msgstr ""
 msgid "AICatalog|Project"
 msgstr ""
 
-msgid "AICatalog|Project ID"
-msgstr ""
-
 msgid "AICatalog|Project is required."
 msgstr ""
 
@@ -2732,6 +2729,9 @@ msgid "AICatalog|The item consumer must belong to only one organization, group, 
 msgstr ""
 
 msgid "AICatalog|The test run failed. %{error}"
+msgstr ""
+
+msgid "AICatalog|This %{itemType} is private and can only be added to the project it was created in."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
