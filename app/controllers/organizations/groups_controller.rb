@@ -30,24 +30,18 @@ module Organizations
     def destroy
       if group.self_deletion_scheduled? &&
           ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
-
-        return access_denied! if Feature.enabled?(:disallow_immediate_deletion, current_user)
-
         return destroy_immediately
       end
 
       result = ::Groups::MarkForDeletionService.new(group, current_user).execute
 
-      if result.success?
-        render json: {
-          message: format(
-            _("'%{group_name}' has been scheduled for deletion and will be deleted on %{date}."),
-            group_name: group.name,
-            date: helpers.permanent_deletion_date_formatted(group)
-          )
-        }
+      if result[:status] == :success
+        removal_time = helpers.permanent_deletion_date_formatted
+        message = _("'%{group_name}' has been scheduled for removal on %{removal_time}.")
+
+        render json: { message: format(message, group_name: group.name, removal_time: removal_time) }
       else
-        render json: { message: result.message }, status: :unprocessable_entity
+        render json: { message: result[:message] }, status: :unprocessable_entity
       end
     end
 

@@ -187,10 +187,7 @@ class Event < ApplicationRecord
   end
 
   def created_project_action?
-    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/565789 is complete
-    no_target_type = !target && target_type.nil?
-
-    (project? || no_target_type) && created_action?
+    created_action? && !target && target_type.nil?
   end
 
   def created_wiki_page?
@@ -231,10 +228,6 @@ class Event < ApplicationRecord
 
   def work_item?
     target_type == 'WorkItem'
-  end
-
-  def project?
-    target_type == 'Project'
   end
 
   def milestone
@@ -397,7 +390,7 @@ class Event < ApplicationRecord
       .where('last_activity_at <= ?', RESET_PROJECT_ACTIVITY_INTERVAL.ago)
       .touch_all(:last_activity_at, time: created_at)
 
-    Gitlab::DormantProjectsDeletionWarningTracker.new(project_id).reset
+    Gitlab::InactiveProjectsDeletionWarningTracker.new(project_id).reset
   end
 
   def authored_by?(user)

@@ -5,7 +5,7 @@ import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import { mergeUrlParams, getParameterByName } from '~/lib/utils/url_utility';
 import { __, s__, sprintf } from '~/locale';
 
-import { COMMON_STR, ACTIVE_TAB_INACTIVE } from '../constants';
+import { COMMON_STR } from '../constants';
 import eventHub from '../event_hub';
 import GroupsComponent from './groups.vue';
 
@@ -213,9 +213,11 @@ export default {
     updateGroups(groups, fromSearch) {
       this.fromSearch = fromSearch;
 
-      const isOpenOverride = this.action === ACTIVE_TAB_INACTIVE ? false : undefined;
-
-      this.store.setGroups(groups, isOpenOverride);
+      if (fromSearch) {
+        this.store.setSearchedGroups(groups);
+      } else {
+        this.store.setGroups(groups);
+      }
     },
   },
 };
@@ -227,7 +229,7 @@ export default {
       v-if="isLoading"
       :label="s__('GroupsTree|Loading groups')"
       size="lg"
-      class="loading-animation gl-mt-5"
+      class="loading-animation prepend-top-20"
     />
     <template v-else>
       <groups-component v-if="hasGroups" :groups="groups" :page-info="pageInfo" :action="action" />

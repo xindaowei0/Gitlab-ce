@@ -9,14 +9,13 @@ import membershipProjectsGraphQlResponse from 'test_fixtures/graphql/projects/yo
 import contributedProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/contributed_projects.query.graphql.json';
 import dashboardGroupsResponse from 'test_fixtures/groups/dashboard/index.json';
 import dashboardGroupsWithChildrenResponse from 'test_fixtures/groups/dashboard/index_with_children.json';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import TabView from '~/groups_projects/components/tab_view.vue';
 import { formatProjects } from '~/projects/your_work/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
-import NestedGroupsProjectsListItem from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list_item.vue';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { createAlert } from '~/alert';
 import {
@@ -30,13 +29,14 @@ import { MEMBER_TAB as MEMBER_TAB_GROUPS } from '~/groups/your_work/constants';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
+  PAGINATION_TYPE_KEYSET,
+  PAGINATION_TYPE_OFFSET,
 } from '~/groups_projects/constants';
 import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
 import { ACCESS_LEVEL_OWNER_INTEGER, ACCESS_LEVEL_OWNER_STRING } from '~/access_level/constants';
 import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { resolvers } from '~/groups/your_work/graphql/resolvers';
-import { markRaw } from '~/lib/utils/vue3compat/mark_raw';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { pageInfoMultiplePages, programmingLanguages } from './mock_data';
@@ -77,16 +77,13 @@ describe('TabView', () => {
       clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
       clickTopic: 'click_topic_on_your_work_projects',
     },
+    paginationType: PAGINATION_TYPE_KEYSET,
   };
 
-  const createComponent = ({
-    handlers = [],
-    propsData = {},
-    mountFn = shallowMountExtended,
-  } = {}) => {
+  const createComponent = ({ handlers = [], propsData = {} } = {}) => {
     mockApollo = createMockApollo(handlers, resolvers(endpoint));
 
-    wrapper = mountFn(TabView, {
+    wrapper = shallowMountExtended(TabView, {
       apolloProvider: mockApollo,
       propsData: { ...defaultPropsData, ...propsData },
     });
@@ -227,58 +224,23 @@ describe('TabView', () => {
   });
 
   describe('when tab.listComponent is NestedGroupsProjectsList', () => {
-    describe('when search is defined', () => {
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
-        createComponent({
-          propsData: { tab: MEMBER_TAB_GROUPS },
-        });
-        await waitForPromises();
-      });
-
-      it('passes expandedOverride prop as true', () => {
-        expect(wrapper.findComponent(NestedGroupsProjectsList).props('expandedOverride')).toBe(
-          true,
-        );
-      });
+    beforeEach(() => {
+      mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
     });
 
-    describe('when GraphQL query is cached and search is cleared', () => {
-      // We need to globally render components to avoid circular references
-      // https://v2.vuejs.org/v2/guide/components-edge-cases.html#Circular-References-Between-Components
-      Vue.component('NestedGroupsProjectsList', NestedGroupsProjectsList);
-      Vue.component('NestedGroupsProjectsListItem', NestedGroupsProjectsListItem);
-
+    describe('when search is defined', () => {
       beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsWithChildrenResponse);
-        createComponent({
-          propsData: {
-            tab: { ...MEMBER_TAB_GROUPS, listComponent: markRaw(NestedGroupsProjectsList) },
-            search: '',
-          },
-          mountFn: mountExtended,
-        });
+        createComponent({ propsData: { tab: MEMBER_TAB_GROUPS } });
         await waitForPromises();
-
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsWithChildrenResponse);
-        await wrapper.setProps({ search: 'foo' });
-        await waitForPromises();
-
-        await wrapper.setProps({ search: '' });
       });
 
-      it('collapses groups that were expanded due to searching', () => {
-        expect(
-          wrapper
-            .findByTestId('nested-groups-project-list-item-toggle-button')
-            .attributes('aria-expanded'),
-        ).toBe('false');
+      it('passes initialExpanded prop as true', () => {
+        expect(wrapper.findComponent(NestedGroupsProjectsList).props('initialExpanded')).toBe(true);
       });
     });
 
     describe('when search is empty', () => {
       beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
         createComponent({
           propsData: {
             tab: MEMBER_TAB_GROUPS,
@@ -290,8 +252,8 @@ describe('TabView', () => {
         await waitForPromises();
       });
 
-      it('passes expandedOverride prop as false', () => {
-        expect(wrapper.findComponent(NestedGroupsProjectsList).props('expandedOverride')).toBe(
+      it('passes initialExpanded prop as false', () => {
+        expect(wrapper.findComponent(NestedGroupsProjectsList).props('initialExpanded')).toBe(
           false,
         );
       });
@@ -300,10 +262,6 @@ describe('TabView', () => {
     describe('when load-children event is fired', () => {
       const [group] = dashboardGroupsResponse;
       const [{ children }] = dashboardGroupsWithChildrenResponse;
-
-      beforeEach(() => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
-      });
 
       describe('when API request is loading', () => {
         beforeEach(async () => {
@@ -497,7 +455,7 @@ describe('TabView', () => {
   });
 
   describe('offset pagination', () => {
-    const propsData = { tab: MEMBER_TAB_GROUPS };
+    const propsData = { tab: MEMBER_TAB_GROUPS, paginationType: PAGINATION_TYPE_OFFSET };
 
     describe('when there is one page', () => {
       beforeEach(async () => {

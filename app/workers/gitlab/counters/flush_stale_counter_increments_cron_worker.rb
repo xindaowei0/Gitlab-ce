@@ -16,7 +16,9 @@ module Gitlab
       idempotent!
 
       def perform
-        # noop - we'll remove this worker
+        return unless ::Gitlab.com_except_jh? # rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- we need to check on which instance this happens
+
+        FlushStaleCounterIncrementsWorker.perform_with_capacity
       end
     end
   end

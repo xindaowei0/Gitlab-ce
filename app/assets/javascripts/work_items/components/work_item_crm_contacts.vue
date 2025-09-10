@@ -210,7 +210,11 @@ export default {
       }
 
       if (this.createFlow) {
-        this.$emit('updateWidgetDraft', { crmContacts: newSelectedItems });
+        this.$emit('updateWidgetDraft', {
+          workItemType: this.workItemType,
+          fullPath: this.fullPath,
+          crmContacts: newSelectedItems,
+        });
         this.updateInProgress = false;
         return;
       }
