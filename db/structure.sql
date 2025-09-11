@@ -13290,6 +13290,7 @@ CREATE TABLE ci_pipeline_schedules (
     active boolean DEFAULT true,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
+    last_scheduled_run_at timestamp without time zone,
     CONSTRAINT check_4a0f7b994d CHECK ((project_id IS NOT NULL))
 );
 
@@ -19946,6 +19947,7 @@ CREATE TABLE notes (
     id bigint NOT NULL,
     namespace_id bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_1244cbd7d0 CHECK ((noteable_type IS NOT NULL))
 );
 
