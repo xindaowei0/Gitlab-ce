@@ -35,7 +35,7 @@ RSpec.describe Gitlab::Database::WithLockRetriesOutsideTransaction, feature_cate
       end
     end
 
-    context 'when lock retry is enabled' do
+    context 'when lock retry is enabled', :delete do
       let(:lock_fiber) do
         Fiber.new do
           # Initiating a separate DB connection for the lock
