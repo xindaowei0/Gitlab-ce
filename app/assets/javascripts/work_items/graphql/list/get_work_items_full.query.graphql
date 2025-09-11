@@ -3,6 +3,7 @@
 
 query getWorkItemsFull(
   $excludeProjects: Boolean = false
+  $excludeGroupWorkItems: Boolean = false
   $includeDescendants: Boolean = true
   $fullPath: ID!
   $search: String
@@ -45,6 +46,7 @@ query getWorkItemsFull(
     workItems(
       excludeProjects: $excludeProjects
       includeDescendants: $includeDescendants
+      excludeGroupWorkItems: $excludeGroupWorkItems
       search: $search
       sort: $sort
       state: $state

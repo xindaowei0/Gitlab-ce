@@ -5,6 +5,7 @@
 query getWorkItemsSlim(
   $excludeProjects: Boolean = false
   $includeDescendants: Boolean = true
+  $excludeGroupWorkItems: Boolean = false
   $fullPath: ID!
   $search: String
   $sort: WorkItemSort
@@ -46,6 +47,7 @@ query getWorkItemsSlim(
     workItems(
       excludeProjects: $excludeProjects
       includeDescendants: $includeDescendants
+      excludeGroupWorkItems: $excludeGroupWorkItems
       search: $search
       sort: $sort
       state: $state
