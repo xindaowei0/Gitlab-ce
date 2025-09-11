@@ -227,6 +227,18 @@ export const contentTop = () => {
   }, 0);
 };
 
+export const findParentPanelScrollingEl = (element) => {
+  const staticPanel = element.closest('.js-static-panel');
+  if (staticPanel) {
+    return staticPanel.querySelector('.js-static-panel-inner');
+  }
+  const dynamicPanel = element.closest('.js-dynamic-panel');
+  if (dynamicPanel) {
+    return dynamicPanel.querySelector('.js-dynamic-panel-inner');
+  }
+  return null;
+};
+
 /**
  * Scrolls to the top of a particular element.
  *
@@ -239,6 +251,9 @@ export const contentTop = () => {
  */
 export const scrollToElement = (element, options = {}) => {
   let scrollingEl = window;
+  if (window.gon?.features?.projectStudioEnabled) {
+    scrollingEl = findParentPanelScrollingEl(element) || window;
+  }
   let el = element;
   if (element instanceof $) {
     // eslint-disable-next-line prefer-destructuring
