@@ -9,7 +9,6 @@ import {
   GlDisclosureDropdownGroup,
   GlFormCheckbox,
   GlLoadingIcon,
-  GlAnimatedChevronRightDownIcon,
 } from '@gitlab/ui';
 import { escape } from 'lodash';
 import { mapActions, mapState } from 'pinia';
@@ -45,7 +44,6 @@ export default {
     GlButtonGroup,
     GlFormCheckbox,
     GlLoadingIcon,
-    GlAnimatedChevronRightDownIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -126,10 +124,10 @@ export default {
         const truncatedOldSha = escape(truncateSha(this.diffFile.submodule_compare.old_sha));
         const truncatedNewSha = escape(truncateSha(this.diffFile.submodule_compare.new_sha));
         return sprintf(
-          __('Compare %{old_commit} to %{new_commit}'),
+          __('Compare %{oldCommitId}…%{newCommitId}'),
           {
-            old_commit: `<span class="commit-sha">${truncatedOldSha}</span>`,
-            new_commit: `<span class="commit-sha">${truncatedNewSha}</span>`,
+            oldCommitId: `<span class="commit-sha">${truncatedOldSha}</span>`,
+            newCommitId: `<span class="commit-sha">${truncatedNewSha}</span>`,
           },
           false,
         );
@@ -152,6 +150,9 @@ export default {
     },
     isCollapsed() {
       return isCollapsed(this.diffFile, { fileByFile: this.viewDiffsFileByFile });
+    },
+    collapseIcon() {
+      return this.expanded ? 'chevron-down' : 'chevron-right';
     },
     viewFileButtonText() {
       const truncatedContentSha = escape(truncateSha(this.diffFile.content_sha));
@@ -347,14 +348,13 @@ export default {
       <gl-button
         v-if="collapsible"
         ref="collapseButton"
-        class="btn-icon gl-mr-2"
+        class="gl-mr-2"
         category="tertiary"
         size="small"
+        :icon="collapseIcon"
         :aria-label="labelToggleFile"
         @click.stop="handleToggleFile"
-      >
-        <gl-animated-chevron-right-down-icon :is-on="expanded" />
-      </gl-button>
+      />
       <a
         :v-once="!viewDiffsFileByFile"
         class="gl-mr-2 gl-break-all !gl-no-underline"
@@ -528,7 +528,7 @@ export default {
 
     <div
       v-if="diffFile.submodule_compare"
-      class="file-actions gl-hidden gl-flex-wrap gl-items-center @sm/panel:gl-flex"
+      class="file-actions gl-hidden gl-flex-wrap gl-items-center sm:gl-flex"
     >
       <gl-button
         v-gl-tooltip.hover

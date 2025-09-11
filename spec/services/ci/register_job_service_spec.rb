@@ -4,10 +4,6 @@ require 'spec_helper'
 
 module Ci
   RSpec.describe RegisterJobService, feature_category: :continuous_integration do
-    before do
-      stub_feature_flags(ci_validate_config_options: false)
-    end
-
     let_it_be(:group) { create(:group) }
     let_it_be_with_reload(:project) { create(:project, :repository, group: group, shared_runners_enabled: false, group_runners_enabled: false) }
     let_it_be_with_reload(:pipeline) { create(:ci_pipeline, project: project) }
@@ -778,9 +774,10 @@ module Ci
           subject { build_on(project_runner) }
 
           it 'does drop the build and logs both failures' do
-            expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
+            expect(Gitlab::ErrorTracking).to receive(:track_exception)
               .with(anything, a_hash_including(build_id: pending_job.id))
               .twice
+              .and_call_original
 
             expect(subject).to be_nil
 
@@ -801,9 +798,10 @@ module Ci
             allow(pending_job).to receive(:run!).and_raise(RuntimeError, 'scheduler error')
             allow(Ci::Build).to receive(:find_by!).and_return(pending_job)
 
-            expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
+            expect(Gitlab::ErrorTracking).to receive(:track_exception)
               .with(anything, a_hash_including(build_id: pending_job.id))
               .once
+              .and_call_original
 
             expect(subject).to be_nil
 

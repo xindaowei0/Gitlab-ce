@@ -76,7 +76,7 @@ RSpec.describe Projects::UpdatePagesService, feature_category: :pages do
     it 'assigns the deploy stage' do
       expect { service.execute }
         .to change(GenericCommitStatus, :count).by(1)
-        .and not_change(Ci::Stage.where(name: 'deploy'), :count)
+        .and change(Ci::Stage.where(name: 'deploy'), :count).by(0)
 
       status = GenericCommitStatus.last
 
@@ -102,10 +102,6 @@ RSpec.describe Projects::UpdatePagesService, feature_category: :pages do
   end
 
   context 'for new artifacts' do
-    before do
-      stub_feature_flags(ci_validate_config_options: false)
-    end
-
     context "for a valid job" do
       let!(:artifacts_archive) { create(:ci_job_artifact, :correct_checksum, file: file, job: build) }
 
@@ -128,6 +124,16 @@ RSpec.describe Projects::UpdatePagesService, feature_category: :pages do
         expect { expect(service.execute[:status]).to eq(:success) }
           .to change { project.pages_deployed? }
           .from(false).to(true)
+      end
+
+      it 'publishes a PageDeployedEvent event with project id and namespace id' do
+        expected_data = {
+          project_id: project.id,
+          namespace_id: project.namespace_id,
+          root_namespace_id: project.root_namespace.id
+        }
+
+        expect { service.execute }.to publish_event(Pages::PageDeployedEvent).with(expected_data)
       end
 
       it 'creates pages_deployment' do
@@ -185,13 +191,13 @@ RSpec.describe Projects::UpdatePagesService, feature_category: :pages do
         end
 
         context 'when the directory specified with `publish` is included in the artifacts' do
-          let(:options) { { pages: { publish: 'foo' } } }
+          let(:options) { { publish: 'foo' } }
 
           it 'creates pages_deployment and saves it in the metadata' do
             expect(service.execute[:status]).to eq(:success)
 
             deployment = project.pages_deployments.last
-            expect(deployment.root_directory).to eq(options[:pages][:publish])
+            expect(deployment.root_directory).to eq(options[:publish])
           end
         end
 

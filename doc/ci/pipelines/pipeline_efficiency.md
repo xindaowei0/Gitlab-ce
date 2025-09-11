@@ -113,7 +113,7 @@ be embedded into incidents making problem resolving easier. Additionally, it can
 
 If you use the GitLab CI Pipelines Exporter, you should start with the [example configuration](https://github.com/mvisonneau/gitlab-ci-pipelines-exporter/blob/main/docs/configuration_syntax.md).
 
-![Grafana Dashboard showing CI run statuses and historical statistics including frequency and fail rate.](img/ci_efficiency_pipeline_health_grafana_dashboard_v13_7.png)
+![Grafana Dashboard for GitLab CI Pipelines Prometheus Exporter](img/ci_efficiency_pipeline_health_grafana_dashboard_v13_7.png)
 
 Alternatively, you can use a monitoring tool that can execute scripts, like
 [`check_gitlab`](https://gitlab.com/6uellerBpanda/check_gitlab) for example.
@@ -168,7 +168,7 @@ to stop them from running:
 - Use [`rules`](../yaml/_index.md#rules) to skip tests that aren't needed. For example,
   skip backend tests when only the frontend code is changed.
 - Run non-essential [scheduled pipelines](schedules.md) less frequently.
-- Distribute [`cron` schedules](schedules.md#distribute-pipeline-schedules-to-prevent-system-load) evenly across time.
+- Distribute [`cron` schedules](schedules.md#view-and-optimize-pipeline-schedules) evenly across time.
 
 ### Fail fast
 

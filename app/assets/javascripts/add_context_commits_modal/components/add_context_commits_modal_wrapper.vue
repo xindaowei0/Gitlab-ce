@@ -105,7 +105,6 @@ export default {
       'contextCommits',
       'contextCommitsLoadingError',
       'selectedCommits',
-      // eslint-disable-next-line vue/no-unused-properties -- searchText is mapped from Vuex and used in handleSearchCommits(),
       'searchText',
       'toRemoveCommits',
     ]),
@@ -282,6 +281,9 @@ export default {
     handleModalHide() {
       this.resetModalState();
     },
+    shouldShowInputDateFormat(value) {
+      return ['Committed-before', 'Committed-after'].indexOf(value) !== -1;
+    },
   },
 };
 </script>
@@ -293,7 +295,7 @@ export default {
     size="md"
     no-focus-on-show
     modal-class="add-review-item-modal"
-    body-class="add-review-item !gl-pt-0"
+    body-class="add-review-item pt-0"
     :scrollable="true"
     :ok-title="__('Save changes')"
     modal-id="add-review-item"
@@ -304,7 +306,7 @@ export default {
     @close="handleModalClose"
     @hide="handleModalHide"
   >
-    <gl-tabs v-model="currentTabIndex" content-class="!gl-pt-0">
+    <gl-tabs v-model="currentTabIndex" content-class="pt-0">
       <gl-tab>
         <template #title>
           <gl-sprintf :message="__('Commits in %{branchName}')">
@@ -316,7 +318,7 @@ export default {
         <div class="gl-mt-3">
           <gl-filtered-search
             ref="filteredSearchInput"
-            class="!gl-grow"
+            class="flex-grow-1"
             :placeholder="__(`Search or filter commits`)"
             :available-tokens="availableTokens"
             @clear="handleSearchCommits"

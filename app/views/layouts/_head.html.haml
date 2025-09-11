@@ -45,20 +45,13 @@
     = universal_stylesheet_link_tag "application"
     = yield :page_specific_styles
     = universal_stylesheet_link_tag 'application_utilities'
-  - if Feature.enabled?(:tailwind_container_queries, current_user)
-    = universal_stylesheet_link_tag 'tailwind_cqs'
-  - else
-    = universal_stylesheet_link_tag 'tailwind'
+  = universal_stylesheet_link_tag 'tailwind'
   = universal_stylesheet_link_tag "disable_animations", media: "all" if Rails.env.test? || Gitlab.config.gitlab['disable_animations']
   = universal_stylesheet_link_tag "test_environment", media: "all" if Rails.env.test?
 
   = universal_stylesheet_link_tag "fonts"
 
-  - if user_application_system_mode?
-    = universal_stylesheet_link_tag "highlight/themes/#{user_light_color_scheme}", media: "(prefers-color-scheme: light)"
-    = universal_stylesheet_link_tag "highlight/themes/#{user_dark_color_scheme}", media: "(prefers-color-scheme: dark)"
-  - else
-    = universal_stylesheet_link_tag "highlight/themes/#{user_color_scheme}"
+  = universal_stylesheet_link_tag "highlight/themes/#{user_color_scheme}"
 
   = universal_stylesheet_link_tag 'performance_bar' if performance_bar_enabled?
 

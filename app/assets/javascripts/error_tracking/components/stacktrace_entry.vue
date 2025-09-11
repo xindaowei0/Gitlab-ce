@@ -74,19 +74,20 @@ export default {
       return line[1] ?? line.line;
     },
   },
+  userColorScheme: window.gon.user_color_scheme,
 };
 </script>
 
 <template>
   <div class="file-holder">
     <div ref="header" class="file-title file-title-flex-parent">
-      <div class="file-header-content gl-flex gl-flex-wrap !gl-content-center !gl-overflow-hidden">
+      <div class="file-header-content align-content-center overflow-hidden gl-flex gl-flex-wrap">
         <div v-if="hasCode" class="cursor-pointer gl-inline-block" @click="toggle()">
           <gl-icon :name="collapseIcon" :size="16" class="gl-mr-2" />
         </div>
         <template v-if="filePath">
           <file-icon :file-name="filePath" :size="16" aria-hidden="true" css-classes="gl-mr-2" />
-          <strong class="file-title-name limited-width gl-inline-block !gl-overflow-hidden">
+          <strong class="file-title-name overflow-hidden limited-width gl-inline-block">
             <gl-truncate with-tooltip :text="filePath" position="middle" />
           </strong>
           <clipboard-button
@@ -121,7 +122,7 @@ export default {
       </div>
     </div>
 
-    <table v-if="isExpanded" class="code code-syntax-highlight-theme js-syntax-highlight">
+    <table v-if="isExpanded" :class="$options.userColorScheme" class="code js-syntax-highlight">
       <tbody>
         <tr v-for="(line, index) in lines" :key="`stacktrace-line-${index}`" class="line_holder">
           <td class="diff-line-num" :class="{ old: isHighlighted(lineNum(line)) }">

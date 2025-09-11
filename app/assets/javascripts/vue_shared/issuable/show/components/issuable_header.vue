@@ -157,7 +157,7 @@ export default {
 </script>
 
 <template>
-  <div class="detail-page-header gl-flex-col @md/panel:gl-flex-row">
+  <div class="detail-page-header gl-flex-col md:gl-flex-row">
     <div class="detail-page-header-body gl-flex-wrap gl-gap-x-2 gl-text-subtle">
       <gl-badge :variant="badgeVariant" :icon="statusIcon" data-testid="issue-state-badge">
         <slot name="status-badge">{{ badgeText }}</slot>
@@ -168,8 +168,8 @@ export default {
         :workspace-type="workspaceType"
       />
       <locked-badge v-if="blocked" :issuable-type="issuableType" />
-      <hidden-badge v-if="isHidden" />
-      <imported-badge v-if="isImported" />
+      <hidden-badge v-if="isHidden" :issuable-type="issuableType" />
+      <imported-badge v-if="isImported" :importable-type="issuableType" />
 
       <work-item-type-icon
         v-if="shouldShowWorkItemTypeIcon"
@@ -191,7 +191,7 @@ export default {
             :data-user-id="authorId"
             data-testid="issue-author"
           >
-            <span :class="[{ 'gl-hidden': !isAuthorExternal }, '@sm/panel:gl-inline']">
+            <span :class="[{ 'gl-hidden': !isAuthorExternal }, 'sm:gl-inline']">
               {{ author.name }}
             </span>
             <gl-icon
@@ -199,7 +199,7 @@ export default {
               name="external-link"
               :aria-label="__('external link')"
             />
-            <strong v-if="author.username" class="author gl-inline @sm/panel:!gl-hidden"
+            <strong v-if="author.username" class="author gl-inline sm:!gl-hidden"
               >@{{ author.username }}</strong
             >
           </gl-link>
@@ -214,12 +214,12 @@ export default {
       />
       <span
         v-if="taskCompletionStatus && hasTasks"
-        class="gl-hidden @md/panel:gl-block @lg/panel:gl-inline-block"
+        class="gl-hidden md:gl-block lg:gl-inline-block"
         >{{ taskStatusString }}</span
       >
       <gl-button
         icon="chevron-double-lg-left"
-        class="js-sidebar-toggle gl-ml-auto gl-block @sm/panel:!gl-hidden"
+        class="js-sidebar-toggle gl-ml-auto gl-block sm:!gl-hidden"
         :aria-label="__('Expand sidebar')"
         @click="handleRightSidebarToggleClick"
       />

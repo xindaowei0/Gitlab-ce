@@ -17,7 +17,6 @@ import RunnerGroups from './runner_groups.vue';
 import RunnerProjects from './runner_projects.vue';
 import RunnerTags from './runner_tags.vue';
 import RunnerManagers from './runner_managers.vue';
-import RunnerJobs from './runner_jobs.vue';
 
 export default {
   components: {
@@ -31,23 +30,13 @@ export default {
     RunnerProjects,
     RunnerTags,
     RunnerManagers,
-    RunnerJobs,
     TimeAgo,
   },
   props: {
-    runnerId: {
-      type: String,
-      required: true,
-    },
     runner: {
       type: Object,
       required: false,
       default: null,
-    },
-    showAccessHelp: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   computed: {
@@ -98,10 +87,8 @@ export default {
 
 <template>
   <div v-if="runner">
-    <div class="@md/panel:gl-columns-2">
-      <dl
-        class="gl-mb-0 gl-flex gl-flex-col gl-gap-x-5 gl-gap-y-1 @md/panel:gl-grid @md/panel:gl-grid-cols-[auto_1fr] @md/panel:gl-gap-y-3"
-      >
+    <div class="gl-pt-4">
+      <dl class="gl-mb-0 gl-grid gl-grid-cols-[auto_1fr]">
         <runner-detail :label="s__('Runners|Description')" :value="runner.description" />
         <runner-detail
           :label="s__('Runners|Last contact')"
@@ -150,17 +137,15 @@ export default {
 
         <runner-maintenance-note-detail
           class="gl-border-t-1 gl-border-t-default gl-pt-4 gl-border-t-solid"
-          :runner="runner"
           :value="runner.maintenanceNoteHtml"
         />
       </dl>
     </div>
 
-    <div class="gl-mt-6 gl-flex gl-flex-col gl-gap-5">
-      <runner-groups v-if="isGroupRunner" :runner="runner" />
-      <runner-projects v-if="isProjectRunner" :show-access-help="showAccessHelp" :runner="runner" />
+    <div class="gl-mt-3 gl-flex gl-flex-col gl-gap-5">
       <runner-managers :runner="runner" />
-      <runner-jobs :runner-id="runnerId" :show-access-help="showAccessHelp" />
+      <runner-groups v-if="isGroupRunner" :runner="runner" />
+      <runner-projects v-if="isProjectRunner" :runner="runner" />
     </div>
   </div>
 </template>

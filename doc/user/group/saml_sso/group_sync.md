@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Seat Management
+group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: SAML Group Sync
 ---
@@ -291,8 +291,8 @@ To link the SAML groups:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480766) for GitLab.com in GitLab 17.8 [with a flag](../../../administration/feature_flags/_index.md) named `saml_groups_duo_pro_add_on_assignment`. Disabled by default.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512141) for Self-Managed in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480766) for GitLab.com in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `saml_groups_duo_pro_add_on_assignment`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512141) for Self-Managed in GitLab 17.11.
 {{< /history >}}
 
 Prerequisites:
@@ -470,10 +470,10 @@ To configure for GitLab Self-Managed:
 
 You can enforce a global lock on SAML group memberships. This lock limits who can invite new members to subgroups where membership is synchronized with SAML Group Links.
 
-When global group memberships lock is enabled:
+When you lock group memberships:
 
 - You cannot set a group or subgroup as a [Code Owner](../../project/codeowners/_index.md).
-  For more information, see [Incompatibility with Global group memberships locks](../../project/codeowners/troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+  For more information, see [Incompatibility with Global SAML group memberships lock](../../project/codeowners/troubleshooting.md#incompatibility-with-global-saml-group-memberships-lock).
 - Only administrators can manage group members and change their access levels.
 - Group members cannot:
   - Share a project with other groups.

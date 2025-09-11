@@ -52,6 +52,49 @@ job1:
 
 The script in this example outputs `The job's stage is 'test'`.
 
+## CI/CD configuration variables
+
+GitLab CI/CD also makes configuration CI/CD variables available for use in pipeline configuration and job scripts.
+You can use GitLab CI/CD configuration variables in pipeline configuration and job scripts to configure runner
+and the job execution environment.
+
+You cannot directly define configuration variables in a `.gitlab-ci.yml` file.
+Runner administrators can define these variables indirectly as settings in a
+[`.config.toml`](https://docs.gitlab.com/runner/configuration/advanced-configuration/) file.
+
+For example, when you configure TLS certificate settings for HTTPS communication:
+
+```toml
+[[runners]]
+  name = "gl-docker-runner"
+  url = "https://gitlab.com/example/url"
+  token = "user-token"
+  executor = "docker"
+
+  tls-ca-file = "/example/gl-runner/certs/ca.crt"
+  tls-cert-file = "/example/gl-runner/certs/cert.crt"
+  tls-key-file = "/example/gl-runner/certs/key.key"
+```
+
+The primary purpose of the `tls-ca-file` setting is to specify the certificate authority file for HTTPS verification.
+As a byproduct of this configuration, GitLab Runner automatically creates the `CI_SERVER_TLS_CA_FILE` configuration variable,
+which becomes available to your CI/CD jobs.
+
+Configuration variables are only available under certain conditions.
+For example, the configuration variable `CI_SERVER_TLS_CA_FILE` (which configures the custom
+Certificate Authority file) is only available when:
+
+- You configure it in the `config.toml` file by using the `tls-ca-file` setting.
+- The job instance uses HTTPS, which prompts the runner to automatically build a CA verification chain.
+
+To summarize, the following are the differences between predefined and configuration variables:
+
+|                | Predefined variables      | Configuration variables                            |
+|----------------|---------------------------|----------------------------------------------------|
+| Purpose        | Supports script logic     | Configure runner and the job execution environment |
+| Availability   | Always available          | Available only under specific conditions           |
+| Defined by     | Users in `.gitlab-ci.yml` | Administrators in `config.toml`                    |
+
 ## Define a CI/CD variable in the `.gitlab-ci.yml` file
 
 To create a CI/CD variable in the `.gitlab-ci.yml` file, define the variable and
@@ -135,7 +178,14 @@ all variables become available to the pipeline.
 
 ### For a project
 
-You can add CI/CD variables to a project's settings. Projects can have a maximum of 8000 CI/CD variables.
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7, projects can have a maximum of 200 CI/CD variables.
+- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/373289) in GitLab 15.9, projects can have a maximum of 8000 CI/CD variables.
+
+{{< /history >}}
+
+You can add CI/CD variables to a project's settings.
 
 Prerequisites:
 
@@ -163,7 +213,14 @@ or in [job scripts](job_scripts.md).
 
 ### For a group
 
-You can make a CI/CD variable available to all projects in a group. Groups can have a maximum of 30000 CI/CD variables.
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7, groups can have a maximum of 200 CI/CD variables.
+- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/373289) in GitLab 15.9, groups can have a maximum of 30000 CI/CD variables.
+
+{{< /history >}}
+
+You can make a CI/CD variable available to all projects in a group.
 
 Prerequisites:
 
@@ -294,10 +351,9 @@ to prevent commands such as `env`/`printenv` from printing secret variables.
 
 {{< /alert >}}
 
-You can mask a CI/CD variable for a project, group, or instance to prevent
-its value from appearing in job logs. When a job outputs the value of a
-masked variable, the value is replaced with `[MASKED]` in the job log.
-In some cases, the `[MASKED]` value could be followed by `x` characters as well.
+You can mask a project, group, or instance CI/CD variable so the value of the variable
+does not display in job logs. When a masked CI/CD variable would be displayed in a job log,
+the value is replaced with `[masked]` to prevent the value from being exposed.
 
 Prerequisites:
 
@@ -317,21 +373,32 @@ The value of the variable must:
 - Be a single line with no spaces.
 - Be 8 characters or longer.
 - Not match the name of an existing predefined or custom CI/CD variable.
+- Not include non-alphanumeric characters other than `@`, `_`, `-`, `:`, or `+`.
 
-If a process outputs the value in a slightly modified way, the value can't be masked.
-For example, if the shell adds ` \ ` to escape special characters, the value isn't masked:
+Additionally, if [variable expansion](#prevent-cicd-variable-expansion) is enabled,
+the value can contain only:
 
-- Example masked variable value: `My[value]`
-- This output would not be masked: `My\[value\]`
+- Characters from the Base64 alphabet (RFC4648).
+- The `@`, `:`, `.`, or `~` characters.
 
-When `CI_DEBUG_SERVICES` is enabled, secrets might be revealed. For more information, see
-[service container logging](../services/_index.md#capturing-service-container-logs).
+Masking a variable automatically masks the value anywhere in a job log. If another
+variable has the same value, that value is also masked, including when a variable
+references a masked variable. The string `[MASKED]` is shown instead of the value,
+possibly with some trailing `x` characters.
+
+Different versions of [GitLab Runner](../runners/_index.md) have different masking limitations:
+
+| Version             | Limitations |
+| ------------------- | ----------- |
+| v14.1.0 and earlier | Masking of large secrets (greater than 4 KiB) could potentially be [revealed](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/28128). No sensitive URL parameter masking. |
+| v14.2.0 to v15.3.0  | The tail of a large secret (greater than 4 KiB) could potentially be [revealed](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/28128). No sensitive URL parameter masking. |
+| v15.7.0 and later   | Secrets could be revealed when `CI_DEBUG_SERVICES` is enabled. For details, read about [service container logging](../services/_index.md#capturing-service-container-logs). |
 
 ### Hide a CI/CD variable
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29674) in GitLab 17.4 [with a flag](../../administration/feature_flags/_index.md) named `ci_hidden_variables`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29674) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `ci_hidden_variables`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165843) in GitLab 17.6. Feature flag `ci_hidden_variables` removed.
 
 {{< /history >}}
@@ -409,6 +476,14 @@ as a `--certificate-authority` option, which accepts a path to a file:
 kubectl config set-cluster e2e --server="$KUBE_URL" --certificate-authority="$KUBE_CA_PEM"
 ```
 
+{{< alert type="warning" >}}
+
+Be careful when assigning the value of a file variable to another variable in GitLab 15.6 or older.
+The other variable takes the content of the file as its value, **not** the path to the file.
+In GitLab 15.7 and later, this behavior [was fixed](https://gitlab.com/gitlab-org/gitlab/-/issues/29407) and the other variable now takes the path to the file as the value.
+
+{{< /alert >}}
+
 #### Use a `.gitlab-ci.yml` variable as a file type variable
 
 You cannot set a CI/CD variable [defined in the `.gitlab-ci.yml` file](#define-a-cicd-variable-in-the-gitlab-ciyml-file)
@@ -432,9 +507,15 @@ job:
 
 ## Prevent CI/CD variable expansion
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217309) in GitLab 15.7.
+
+{{< /history >}}
+
 Expanded variables treat values with the `$` character as a reference to another variable.
 CI/CD variables are expanded by default. To treat variables with a `$` character as raw strings,
-disable variable expansion for the variable.
+disable variable expansion for the variable
 
 Prerequisites:
 
@@ -448,14 +529,11 @@ To disable variable expansion for the variable:
 1. Clear the **Expand variable** checkbox.
 1. Select **Update variable**.
 
-If the variable is also [masked](#mask-a-cicd-variable), the value cannot contain the `$` character,
-so variable expansion is not possible with masked variables.
-
 ## CI/CD variable precedence
 
 {{< history >}}
 
-- Scan Execution Policies variable precedence was [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/424028) in GitLab 16.7 [with a flag](../../administration/feature_flags/_index.md) named `security_policies_variables_precedence`. Enabled by default. [Feature flag removed in GitLab 16.8](https://gitlab.com/gitlab-org/gitlab/-/issues/435727).
+- Scan Execution Policies variable precedence was [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/424028) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `security_policies_variables_precedence`. Enabled by default. [Feature flag removed in GitLab 16.8](https://gitlab.com/gitlab-org/gitlab/-/issues/435727).
 
 {{< /history >}}
 
@@ -470,8 +548,8 @@ The order of precedence for variables is (from highest to lowest):
 1. [Pipeline variables](#use-pipeline-variables). These variables all have the same precedence:
    - [Variables passed to downstream pipelines](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
    - [Trigger variables](../triggers/_index.md#pass-cicd-variables-in-the-api-call).
-   - [Scheduled pipeline variables](../pipelines/schedules.md#create-a-pipeline-schedule).
-   - [Manual pipeline variables](../pipelines/_index.md#run-a-pipeline-manually).
+   - [Scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule).
+   - [Manual pipeline run variables](../pipelines/_index.md#run-a-pipeline-manually).
    - Variables added when [creating a pipeline with the API](../../api/pipelines.md#create-a-new-pipeline).
    - [Manual job variables](../jobs/job_control.md#specify-variables-when-running-manual-jobs).
 1. Project [variables](#for-a-project).
@@ -518,6 +596,7 @@ You can specify a pipeline variable when you:
 - Use [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd).
 - Pass variables to a downstream pipeline by using either the [`variables` keyword](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline),
   [`trigger:forward` keyword](../yaml/_index.md#triggerforward) or [`dotenv` variables](../pipelines/downstream_pipelines.md#pass-dotenv-variables-created-in-a-job).
+- Specify variables when [running a manual job](../pipelines/_index.md#run-a-pipeline-manually).
 
 These variables have [higher precedence](#cicd-variable-precedence) and can override
 other defined variables, including [predefined variables](predefined_variables.md).
@@ -575,35 +654,6 @@ Most jobs can still use the `variables` keyword in the YAML configuration, but n
 jobs that use the `trigger` keyword to trigger downstream pipelines. Trigger jobs
 pass variables to a downstream pipelines as pipeline variables, which is also controlled
 by this setting.
-
-#### Enable pipeline variable restriction for multiple projects
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/514242) in GitLab 18.4.
-
-{{< /history >}}
-
-For groups with many projects, you can disable pipeline variables
-in all projects that don't currently use them. This option sets the
-**Minimum role to use pipeline variables** setting to `no_one_allowed` for projects
-that have never used pipeline variables.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To enable the pipeline variable restriction setting in projects in the group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > CI/CD**.
-1. Expand **Variables**.
-1. In the **Disable pipeline variables in projects that don't use them** section,
-   select **Start migration**.
-
-The migration runs in the background. You receive an email notification
-when the migration is complete. Project maintainers can later change the setting
-for their individual projects if needed.
 
 ## Exporting variables
 

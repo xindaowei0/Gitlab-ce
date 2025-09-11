@@ -1,5 +1,3 @@
-@use "sass:map";
-
 .content-wrapper {
   width: 100%;
 
@@ -27,8 +25,6 @@
 
   &:not(.is-merge-request) {
     @include media-breakpoint-up(sm) {
-      @apply gl-border-l;
-
       &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) .content-wrapper {
         padding-right: $right-sidebar-collapsed-width;
       }
@@ -104,9 +100,7 @@
 }
 
 .right-sidebar {
-  &:where(.right-sidebar-expanded) {
-    @apply gl-border-l;
-  }
+  @apply gl-border-l;
 
   &.right-sidebar-merge-requests {
     @include media-breakpoint-up(lg) {
@@ -215,18 +209,18 @@
       position: absolute;
       top: $gl-padding;
       bottom: $gl-padding;
-      left: map.get($spacers, 2) - px-to-rem(1px);
+      left: map-get($spacers, 2) - px-to-rem(1px);
     }
 
     &-row {
-      margin-top: map.get($spacers, 3);
+      margin-top: map-get($spacers, 3);
 
       &:nth-child(1) {
         margin-top: 0;
       }
     }
 
-    $line-height: map.get($spacers, 4);
+    $line-height: map-get($spacers, 4);
 
     &-icon {
       height: $line-height;
@@ -312,7 +306,7 @@
 
 @mixin right-sidebar {
   position: fixed;
-  bottom: $calc-application-footer-height;
+  bottom: calc(#{$calc-application-footer-height} + var(--mr-review-bar-height));
   right: 0;
   @apply gl-bg-default;
   z-index: 200;
@@ -490,10 +484,10 @@
 
           .issuable-context-form {
             top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height});
-            height: calc(#{$calc-application-viewport-height} - #{$mr-sticky-header-height});
+            height: calc(#{$calc-application-viewport-height} - #{$mr-sticky-header-height} - var(--mr-review-bar-height));
             position: sticky;
             padding: 0 $gl-spacing-scale-3;
-            margin-bottom: calc((#{$content-wrapper-padding} * -1));
+            margin-bottom: calc((#{$content-wrapper-padding} * -1) + var(--mr-review-bar-height));
             overflow-y: auto;
             overscroll-behavior: contain;
           }
@@ -768,10 +762,7 @@
   position: absolute;
   bottom: -3px;
   right: -3px;
-  filter: drop-shadow(1px 0 0 var(--gl-background-color-default))
-          drop-shadow(-1px 0 0 var(--gl-background-color-default))
-          drop-shadow(0 -1px 0 var(--gl-background-color-default))
-          drop-shadow(0 1px 0 var(--gl-background-color-default));
+  filter: drop-shadow(0 0 0.5px $white) drop-shadow(0 0 1px $white) drop-shadow(0 0 2px $white);
 }
 
 .sidebar-help-wrap {
@@ -826,4 +817,3 @@
     font-size: 13px;
   }
 }
-

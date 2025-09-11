@@ -165,13 +165,13 @@ curl --request POST \
 CI/CD variables in triggered pipelines display on each job's page, but only
 users with the Owner and Maintainer role can view the values.
 
-![A configuration panel for a CI trigger for token 4e19 showing UPLOAD_TO_CI set to true](img/trigger_variables_v11_6.png)
+![Job variables in UI](img/trigger_variables_v11_6.png)
 
 Using inputs to control pipeline behavior offers improved security and flexibility over CI/CD variables.
 
 ### Pass pipeline inputs in the API call
 
-You can pass pipeline inputs in the trigger API call. [Inputs](../inputs/_index.md)
+You can pass pipeline inputs in the trigger API call. [Inputs](../yaml/inputs.md)
 provide a structured way to parameterize your pipelines with built-in validation and documentation.
 
 The parameter format is `inputs[name]=value`, for example:
@@ -213,7 +213,7 @@ A revoked trigger token cannot be added back.
 To [configure when to run jobs](../jobs/job_control.md) in triggered pipelines, you can:
 
 - Use [`rules`](../yaml/_index.md#rules) with the `$CI_PIPELINE_SOURCE` [predefined CI/CD variable](../variables/predefined_variables.md).
-- Use [`only`/`except`](../yaml/deprecated_keywords.md#onlyrefs--exceptrefs) keywords, though `rules`
+- Use [`only`/`except`](../yaml/_index.md#onlyrefs--exceptrefs) keywords, though `rules`
   is the preferred keyword.
 
 | `$CI_PIPELINE_SOURCE` value | `only`/`except` keywords | Trigger method      |
@@ -245,9 +245,6 @@ A response of `{"message":"404 Not Found"}` when triggering a pipeline might be 
 by using a [personal access token](../../user/profile/personal_access_tokens.md)
 instead of a pipeline trigger token. [Create a new trigger token](#create-a-pipeline-trigger-token)
 and use it instead of the personal access token.
-
-A response of `{"message":"404 Not Found"}` when triggering a pipeline might also be caused
-by using a `GET` request. Pipelines can only be triggered using a `POST` request.
 
 ### `The requested URL returned error: 400` when triggering a pipeline
 

@@ -32,13 +32,13 @@ describe('ImportHistoryTableRowStats component', () => {
     });
 
     it('renders status icon for each stat', () => {
-      expect(findStats()).toHaveLength(findIcons().length);
+      expect(findStats().length).toEqual(findIcons().length);
     });
     it('renders name of stat', () => {
-      expect(findStats()).toHaveLength(findStatNames().length);
+      expect(findStats().length).toEqual(findStatNames().length);
     });
     it('renders count of stats remaining', () => {
-      expect(findStats()).toHaveLength(findStatCounts().length);
+      expect(findStats().length).toEqual(findStatCounts().length);
     });
   });
   describe('errors', () => {

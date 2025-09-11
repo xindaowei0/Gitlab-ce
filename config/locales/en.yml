@@ -25,8 +25,6 @@ en:
         invite_email: "The member's email address"
       personal_access_token:
         expires_at: "Expiration date"
-      project:
-        unsafe_import_url: "Import URL"
       project/error_tracking_setting:
         token: "Auth Token"
         project: "Project"
@@ -56,6 +54,7 @@ en:
         bio: 'Bio'
         linkedin: 'Linkedin'
         twitter: 'Twitter'
+        skype: 'Skype'
         location: 'Location'
         organization: 'Organization'
         website_url: 'Website url'

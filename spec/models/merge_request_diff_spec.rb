@@ -129,26 +129,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         ])
       end
     end
-
-    context 'when the gitaly data is preloaded' do
-      let(:merge_request) { create(:merge_request) }
-
-      subject(:diff) do
-        mr_diff = merge_request.merge_request_diffs.build
-        mr_diff.preload_gitaly_data
-        mr_diff.save!
-        mr_diff
-      end
-
-      it { expect(subject).to be_valid }
-      it { expect(subject).to be_persisted }
-      it { expect(subject.commits.count).to eq(29) }
-      it { expect(subject.diffs.count).to eq(20) }
-      it { expect(subject.head_commit_sha).to eq('b83d6e391c22777fca1ed3012fce84f633d7fed0') }
-      it { expect(subject.base_commit_sha).to eq('ae73cb07c9eeaf35924a10f713b364d32b2dd34f') }
-      it { expect(subject.start_commit_sha).to eq('0b4bc9a49b562e85de7cc9e834518ea6828729b9') }
-      it { expect(subject.reload.patch_id_sha).to eq('f14ae956369247901117b8b7d237c9dc605898c5') }
-    end
   end
 
   describe '.by_head_commit_sha' do
@@ -1043,14 +1023,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         expect(mr_diff.empty?).to be_truthy
       end
 
-      it 'sets project_id on created diff files correctly' do
-        mr_diff = create(:merge_request).merge_request_diff
-
-        mr_diff.merge_request_diff_files.each do |mrdf|
-          expect(mrdf.project_id).to eq(mr_diff.project_id)
-        end
-      end
-
       it 'persists diff files sorted directory first' do
         mr_diff = create(:merge_request).merge_request_diff
         diff_files_paths = mr_diff.merge_request_diff_files.map { |file| file.new_path.presence || file.old_path }
@@ -1373,11 +1345,31 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
     it 'returns first commit' do
       expect(diff_with_commits.first_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.last.sha)
     end
+
+    context 'when "commits_from_gitaly" feature flag is disabled' do
+      before do
+        stub_feature_flags(commits_from_gitaly: false)
+      end
+
+      it 'returns first commit' do
+        expect(diff_with_commits.first_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.last.sha)
+      end
+    end
   end
 
   describe '#last_commit' do
     it 'returns last commit' do
       expect(diff_with_commits.last_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.first.sha)
+    end
+
+    context 'when "commits_from_gitaly" feature flag is disabled' do
+      before do
+        stub_feature_flags(commits_from_gitaly: false)
+      end
+
+      it 'returns last commit' do
+        expect(diff_with_commits.last_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.first.sha)
+      end
     end
   end
 
@@ -1498,10 +1490,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         expect { |b| diff.opening_external_diff(&b) }.to yield_with_args(File)
       end
 
-      it 'sets external_diff_store to local' do
-        expect(diff.external_diff_store).to eq(ObjectStorage::Store::LOCAL)
-      end
-
       it 'is re-entrant' do
         outer_file_a =
           diff.opening_external_diff do |outer_file|
@@ -1514,24 +1502,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
         diff.opening_external_diff do |outer_file_b|
           expect(outer_file_a).not_to eq(outer_file_b)
-        end
-      end
-
-      context 'object storage' do
-        before do
-          stub_external_diffs_object_storage(ExternalDiffUploader)
-        end
-
-        context 'when diff storage is local' do
-          before do
-            diff_with_commits.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-          end
-
-          it 'updates value to remote' do
-            diff.opening_external_diff do
-              expect(diff.external_diff_store).to eq(ObjectStorage::Store::REMOTE)
-            end
-          end
         end
       end
     end
@@ -1748,10 +1718,5 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
       merge_request_diff
     end
-  end
-
-  it_behaves_like 'it has loose foreign keys' do
-    let(:factory_name) { :merge_request_diff }
-    let(:worker_class) { LooseForeignKeys::MergeRequestDiffCommitCleanupWorker }
   end
 end
