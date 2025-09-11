@@ -45,6 +45,10 @@ module Gitlab
           }
         }
 
+        # Git audit events through /shellhorse endpoint need to identify
+        # if the Git action over HTTP was performed using a deploy token.
+        attrs[:GLDeployTokenID] = user.id.to_s if need_audit && user.is_a?(DeployToken)
+
         if authentication_context[:authentication_method] == :ci_job_token
           attrs[:GlBuildID] = authentication_context[:authentication_method_id].to_s
         end

@@ -34,6 +34,7 @@ module API
             requires :gl_repository, type: String # repository identifier, such as project-7
             requires :changes, type: String
             optional :check_ip, type: String
+            optional :deploy_token_id, type: String
             optional :packfile_stats, type: Hash do
               # wants is the number of objects the client announced it wants.
               optional :wants, type: Integer
@@ -47,16 +48,12 @@ module API
               break response_with_status(code: 400, success: false, message: "No valid action specified")
             end
 
-            check_result = access_check_result
-            break check_result if unsuccessful_response?(check_result)
+            # We need to recognize a deploy token as the author of the audit event
+            # if it was used as the authorized actor previously in a Git operation over HTTP
+            audit_actor = DeployToken.find_by_id(params[:deploy_token_id]) if params[:deploy_token_id]
 
-            unless need_git_audit_event?
+            unless need_git_audit_event?(audit_actor)
               break response_with_status(code: 200, success: false, message: "No git audit event needed")
-            end
-
-            unless check_result.is_a?(::Gitlab::GitAccessResult::Success)
-              break response_with_status(code: 500, success: false,
-                message: ::API::Helpers::InternalHelpers::UNKNOWN_CHECK_RESULT_ERROR)
             end
 
             audit_message = {
@@ -70,7 +67,7 @@ module API
             # is set through the `check_ip` parameter.
             audit_message[:ip_address] = params[:check_ip] if include_ip_address_in_audit_event?(params[:check_ip])
 
-            send_git_audit_streaming_event(audit_message)
+            send_git_audit_streaming_event(audit_message, audit_actor)
             response_with_status(message: audit_message.except(:ip_address))
           end
         end

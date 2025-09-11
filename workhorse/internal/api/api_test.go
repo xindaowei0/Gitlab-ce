@@ -197,43 +197,74 @@ func TestPreAuthorizeFixedPath(t *testing.T) {
 func TestSendGitAuditEvent(t *testing.T) {
 	testhelper.ConfigureSecret()
 
-	var (
-		requestHeaders http.Header
-		requestBody    GitAuditEventRequest
-	)
-
-	ts := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/v4/internal/shellhorse/git_audit_event" {
-			return
-		}
-
-		requestHeaders = r.Header
-		defer r.Body.Close()
-		b, err := io.ReadAll(r.Body)
-		assert.NoError(t, err)
-		err = json.Unmarshal(b, &requestBody)
-		assert.NoError(t, err)
-	}))
-	defer ts.Close()
-
-	api := NewAPI(helper.URLMustParse(ts.URL), "123", http.DefaultTransport)
-	auditRequest := GitAuditEventRequest{
-		Action:   "git-receive-request",
-		Protocol: "http",
-		Repo:     "project-1",
-		Username: "GitLab-Shell",
-		Changes:  "_any",
-		PackfileStats: &gitalypb.PackfileNegotiationStatistics{
-			Wants: 3,
-			Haves: 23,
+	testCases := []struct {
+		name          string
+		deployTokenID string
+		username      string
+	}{
+		{
+			name:     "with user",
+			username: "GitLab-Shell",
+		},
+		{
+			name:          "with deploy token",
+			username:      "gitlab-token-test",
+			deployTokenID: "3",
 		},
 	}
-	err := api.SendGitAuditEvent(context.Background(), auditRequest)
-	require.NoError(t, err)
 
-	require.NotEmpty(t, requestHeaders)
-	require.NotEmpty(t, requestHeaders["Gitlab-Workhorse-Api-Request"])
-	require.Equal(t, auditRequest, requestBody)
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			var (
+				requestHeaders http.Header
+				requestBody    GitAuditEventRequest
+			)
+
+			ts := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/api/v4/internal/shellhorse/git_audit_event" {
+					return
+				}
+
+				requestHeaders = r.Header
+				defer r.Body.Close()
+				b, err := io.ReadAll(r.Body)
+				assert.NoError(t, err)
+				err = json.Unmarshal(b, &requestBody)
+				assert.NoError(t, err)
+			}))
+			defer ts.Close()
+
+			api := NewAPI(helper.URLMustParse(ts.URL), "123", http.DefaultTransport)
+			auditRequest := GitAuditEventRequest{
+				Action:   "git-receive-request",
+				Protocol: "http",
+				Repo:     "project-1",
+				Username: tc.username,
+				Changes:  "_any",
+				PackfileStats: &gitalypb.PackfileNegotiationStatistics{
+					Wants: 3,
+					Haves: 23,
+				},
+			}
+
+			if tc.deployTokenID != "" {
+				auditRequest.DeployTokenID = tc.deployTokenID
+			}
+
+			err := api.SendGitAuditEvent(context.Background(), auditRequest)
+			require.NoError(t, err)
+
+			require.NotEmpty(t, requestHeaders)
+			require.NotEmpty(t, requestHeaders["Gitlab-Workhorse-Api-Request"])
+			require.Equal(t, auditRequest, requestBody)
+
+			if tc.deployTokenID != "" {
+				require.Equal(t, tc.deployTokenID, requestBody.DeployTokenID)
+			} else {
+				require.Empty(t, requestBody.DeployTokenID)
+			}
+		})
+	}
 }
 
 func Test_passResponseBack(t *testing.T) {

@@ -162,6 +162,9 @@ type Response struct {
 	// 'git push' and 'git pull'
 	GL_REPOSITORY string // nolint:revive // used as env variable
 
+	// GLDeployTokenID holds the already authenticated deploy token after a Git over HTTP operation
+	GLDeployTokenID string
+
 	// Id of the pipeline build
 	GLBuildID string
 
@@ -319,6 +322,7 @@ type GitAuditEventRequest struct {
 	Protocol      string                                  `json:"protocol"`
 	Repo          string                                  `json:"gl_repository"`
 	Username      string                                  `json:"username"`
+	DeployTokenID string                                  `json:"deploy_token_id,omitempty"`
 	PackfileStats *gitalypb.PackfileNegotiationStatistics `json:"packfile_stats,omitempty"`
 	Changes       string                                  `json:"changes"`
 }

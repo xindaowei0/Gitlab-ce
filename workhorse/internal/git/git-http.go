@@ -114,6 +114,7 @@ func sendGitAuditEvent(action string) func(*api.API, *http.Request, *api.Respons
 			Protocol:      "http",
 			Repo:          response.GL_REPOSITORY,
 			Username:      response.GL_USERNAME,
+			DeployTokenID: response.GLDeployTokenID,
 			PackfileStats: stats,
 			Changes:       "_any",
 		})

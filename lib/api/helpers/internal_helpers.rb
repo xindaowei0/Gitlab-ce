@@ -132,11 +132,11 @@ module API
         Gitlab::Auth::CurrentUserMode.bypass_session!(actor_id, &block)
       end
 
-      def send_git_audit_streaming_event(msg)
+      def send_git_audit_streaming_event(_msg, _audit_actor = nil)
         # Defined in EE
       end
 
-      def need_git_audit_event?
+      def need_git_audit_event?(_audit_actor = nil)
         false
       end
 

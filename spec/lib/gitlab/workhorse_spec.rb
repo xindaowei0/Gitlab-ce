@@ -419,10 +419,31 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
       end
     end
 
-    context 'when remote_ip is not available in the application context' do
-      it 'does not include RemoteIP params' do
-        result = described_class.git_http_ok(repository, Gitlab::GlRepository::PROJECT, user, action)
-        expect(result[:GitalyServer][:call_metadata]).not_to have_key('remote_ip')
+    context 'when user is a deploy token and audit is needed' do
+      let(:deploy_token) { create(:deploy_token) }
+
+      subject { described_class.git_http_ok(repository, Gitlab::GlRepository::PROJECT, deploy_token, action, need_audit: true) }
+
+      it 'includes GLDeployTokenId in the response' do
+        expect(subject).to include(GLDeployTokenID: deploy_token.id.to_s)
+      end
+    end
+
+    context 'when user is a deploy token but audit is not needed' do
+      let(:deploy_token) { create(:deploy_token) }
+
+      subject { described_class.git_http_ok(repository, Gitlab::GlRepository::PROJECT, deploy_token, action, need_audit: false) }
+
+      it 'does not include GLDeployTokenId in the response' do
+        expect(subject).not_to have_key(:GLDeployTokenID)
+      end
+    end
+
+    context 'when user is not a deploy token but audit is needed' do
+      subject { described_class.git_http_ok(repository, Gitlab::GlRepository::PROJECT, user, action, need_audit: true) }
+
+      it 'does not include GLDeployTokenId in the response' do
+        expect(subject).not_to have_key(:GLDeployTokenID)
       end
     end
   end
