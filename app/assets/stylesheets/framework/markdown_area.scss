@@ -88,7 +88,7 @@
 
 .md-suggestion-diff {
   display: table !important;
-  @apply gl-border gl-border-section #{!important};
+  @apply gl-border #{!important};
 
   td {
     border: 0 !important;
@@ -102,7 +102,7 @@
 }
 
 .suggestions.md > .markdown-code-block {
-  position: relative;
+  position: static;
 }
 
 .md-suggestion-header {

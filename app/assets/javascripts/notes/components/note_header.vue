@@ -1,6 +1,7 @@
 <script>
 import { GlBadge, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
-import { getActivePinia } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ACTIVITY, TYPE_COMMENT } from '~/import/constants';
 import { s__ } from '~/locale';
@@ -128,10 +129,11 @@ export default {
     },
   },
   methods: {
-    async updateTargetNoteHash() {
-      if (!getActivePinia()) return;
-      const { useNotes } = await import('~/notes/store/legacy_notes');
-      useNotes().setTargetNoteHash(this.noteTimestampLink);
+    ...mapActions(['setTargetNoteHash']),
+    updateTargetNoteHash() {
+      if (this.$store) {
+        this.setTargetNoteHash(this.noteTimestampLink);
+      }
     },
     handleUsernameMouseEnter() {
       this.$refs.authorNameLink.dispatchEvent(new Event('mouseenter'));
@@ -170,7 +172,7 @@ export default {
       </a>
       <span
         v-if="!isSystemNote && !emailParticipant"
-        class="author-username -gl-m-2 gl-mr-0 gl-hidden gl-truncate !gl-whitespace-nowrap gl-p-2 @md/panel:gl-inline"
+        class="text-nowrap author-username -gl-m-2 gl-mr-0 gl-hidden gl-truncate gl-p-2 md:gl-inline"
       >
         <a
           ref="authorUsernameLink"
@@ -200,21 +202,21 @@ export default {
         <span ref="actionText" class="system-note-separator">
           <template v-if="actionText">{{ actionText }}</template>
         </span>
-        <time-ago-tooltip
+        <a
           v-if="noteTimestampLink"
           ref="noteTimestampLink"
           :href="noteTimestampLink"
           class="note-timestamp system-note-separator"
-          :time="createdAt"
-          tooltip-placement="bottom"
           @click="updateTargetNoteHash"
-        />
+        >
+          <time-ago-tooltip :time="createdAt" tooltip-placement="bottom" />
+        </a>
         <time-ago-tooltip v-else ref="noteTimestamp" :time="createdAt" tooltip-placement="bottom" />
       </template>
 
       <template v-if="isImported">
         <span v-if="isSystemNote">&middot;</span>
-        <imported-badge :text-only="isSystemNote" />
+        <imported-badge :text-only="isSystemNote" :importable-type="importableType" />
       </template>
 
       <gl-badge

@@ -11,12 +11,9 @@ class UserDetail < ApplicationRecord
   validates :job_title, length: { maximum: 200 }
   validates :bio, length: { maximum: 255 }, allow_blank: true
 
-  validates :email_otp, length: { is: 64 }, allow_nil: true
-  validates :email_otp_last_sent_to, length: { maximum: 511 }, allow_nil: true
-
   validate :bot_namespace_user_type, if: :bot_namespace_id_changed?
 
-  ignore_column :skype, remove_after: '2025-09-18', remove_with: '18.4'
+  ignore_column :registration_objective, remove_after: '2025-07-17', remove_with: '18.2'
 
   DEFAULT_FIELD_LENGTH = 500
 
@@ -65,6 +62,7 @@ class UserDetail < ApplicationRecord
   validates :orcid, length: { maximum: DEFAULT_FIELD_LENGTH }, allow_blank: true
   validate :orcid_format
   validates :organization, length: { maximum: DEFAULT_FIELD_LENGTH }, allow_blank: true
+  validates :skype, length: { maximum: DEFAULT_FIELD_LENGTH }, allow_blank: true
   validates :twitter, length: { maximum: DEFAULT_FIELD_LENGTH }, allow_blank: true
   validates :website_url, length: { maximum: DEFAULT_FIELD_LENGTH }, url: true, allow_blank: true, if: :website_url_changed?
   validates :onboarding_status, json_schema: { filename: 'user_detail_onboarding_status' }
@@ -74,7 +72,7 @@ class UserDetail < ApplicationRecord
   before_save :prevent_nil_fields
 
   def sanitize_attrs
-    %i[bluesky discord linkedin mastodon orcid twitter website_url github].each do |attr|
+    %i[bluesky discord linkedin mastodon orcid skype twitter website_url github].each do |attr|
       value = self[attr]
       self[attr] = Sanitize.clean(value) if value.present?
     end
@@ -82,15 +80,6 @@ class UserDetail < ApplicationRecord
       value = self[attr]
       self[attr] = Sanitize.clean(value).gsub('&amp;', '&') if value.present?
     end
-  end
-
-  # Exclude the hashed email_otp attribute
-  def serializable_hash(options = nil)
-    options = options.try(:dup) || {}
-    options[:except] = Array(options[:except]).dup
-    options[:except].concat [:email_otp]
-
-    super
   end
 
   private
@@ -104,6 +93,7 @@ class UserDetail < ApplicationRecord
     self.mastodon = '' if mastodon.nil?
     self.organization = '' if organization.nil?
     self.orcid = '' if orcid.nil?
+    self.skype = '' if skype.nil?
     self.twitter = '' if twitter.nil?
     self.website_url = '' if website_url.nil?
     self.github = '' if github.nil?

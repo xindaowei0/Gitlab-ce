@@ -24,25 +24,32 @@ For more information, see also [Sharing projects and groups](../project/members/
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Moved to Settings/Repository](https://gitlab.com/gitlab-org/gitlab/-/issues/220365) in GitLab 15.4.
+
+{{< /history >}}
+
 Group push rules allow group maintainers to set
 [push rules](../project/repository/push_rules.md) for newly created projects in the specific group.
 
-To configure push rules for a group:
+In GitLab 15.4 and later, to configure push rules for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Repository**.
+1. On the left sidebar, select **Settings > Repository**.
 1. Expand the **Pre-defined push rules** section.
 1. Select the settings you want.
 1. Select **Save push rules**.
 
-New projects inherit push rules from:
+In GitLab 15.3 and earlier, to configure push rules for a group:
+
+1. On the left sidebar, select **Push rules**.
+1. Select the settings you want.
+1. Select **Save push rules**.
+
+The group's new subgroups have push rules set for them based on either:
 
 - The closest parent group with push rules defined.
 - Push rules set for the entire instance, if no parent groups have push rules defined.
-
-Only projects inherit push rules. Subgroups don't inherit push
-rules from parent groups. To verify which push rules apply to new projects,
-create a project in the subgroup and check the project's push rules.
 
 ## Restrict Git access protocols
 
@@ -79,7 +86,7 @@ address. This top-level group setting applies to:
 
 - The GitLab UI, including subgroups, projects, and issues. It does not apply to GitLab Pages.
 - The API.
-- On GitLab Self-Managed you can also configure
+- On GitLab Self-Managed, in 15.1 and later, you can also configure
   [globally-allowed IP address ranges](../../administration/settings/visibility_and_access_controls.md#configure-globally-allowed-ip-address-ranges)
   for the group.
 
@@ -88,24 +95,13 @@ Administrators can combine restricted access by IP address with
 
 {{< alert type="warning" >}}
 
-IP restriction requires proper configuration of the `X-Forwarded-For` header. To limit the risk
-of IP spoofing, you must overwrite, and not append, any `X-Forwarded-For` headers sent by clients.
+The server that receives direct requests from users must use the
+`X-Forwarded-For` header to correctly capture the user's original IP address.
 
-For deployments without an upstream proxy or load balancer, configure the server that receives direct
-requests from users to preserve the original client IP address and overwrite any `X-Forwarded-For` headers.
-In NGINX, for example, modify your configuration file to include:
+In NGINX, you can modify your configuration file to include:
 
 ```plaintext
 proxy_set_header X-Forwarded-For $remote_addr;
-```
-
-For deployments with an upstream proxy or load balancer, configure the proxy or load balancer to
-preserve the original client IP address and overwrite any `X-Forwarded-For` headers. This approach ensures that
-GitLab receives the full chain of IPs, starting from the original client, and can correctly evaluate
-the IP restrictions. In NGINX, for example, modify your configuration file to include:
-
-```plaintext
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
 {{< /alert >}}
@@ -257,7 +253,7 @@ Existing forks are not removed.
 As a group Owner, you can prevent any new project membership for all
 projects in a group, allowing tighter control over project membership.
 
-For example, if you want to lock the group for an [audit event](../../administration/compliance/audit_event_reports.md),
+For example, if you want to lock the group for an [audit event](../../administration/audit_event_reports.md),
 you can guarantee that project membership cannot be modified during the audit.
 
 If group membership lock is enabled, the group Owner can still:
@@ -358,25 +354,6 @@ To create group links with an LDAP user filter:
 1. In the **LDAP Access** section, choose a [default role](../permissions.md) or [custom role](../custom_roles/_index.md) for users synced in this group.
 1. Select **Add Synchronization**.
 
-### Remove group links
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Active synchronization**.
-1. Identify the group link you want to remove and select **Remove**.
-
-{{< alert type="note" >}}
-
-When you remove LDAP group syncing, the existing memberships and role assignment are retained.
-
-{{< /alert >}}
-
 ### Override user permissions
 
 {{< details >}}
@@ -411,13 +388,16 @@ Now you can edit the user's permissions from the **Members** page.
 
 {{< /history >}}
 
-This group setting controls the default value of the [minimum role allowed to run a new pipeline with pipeline variables](../../ci/variables/_index.md#restrict-pipeline-variables)
-project setting. New projects created in the group have this value selected by default.
+This setting controls the default value of the [minimum role allowed to run a new pipeline with pipeline variables](../../ci/variables/_index.md#restrict-pipeline-variables)
+project setting, for new projects created in the group.
+
+This setting is not an enforced option. After the project is created, the project setting
+can be changed by a Maintainer or Owner.
 
 Prerequisites:
 
-- You must have at least the Maintainer role in the group.
-- The group must be the top-level group, not a subgroup.
+- You must be a maintainer in the group.
+- The group must be the top level group, not a subgroup.
 
 To set the default minimum role:
 
@@ -426,9 +406,6 @@ To set the default minimum role:
 1. Under **Default role to use pipeline variables** select a minimum role, or select
    **No one allowed** to prevent any user from using pipeline variables.
 1. Select **Save changes**.
-
-After a new project is created, project members with at least the Maintainer role
-can change the project setting to another value if needed.
 
 ## Troubleshooting
 

@@ -78,9 +78,10 @@ describe('Markdown field header component', () => {
     ${9}  | ${'Add a checklist'}              | ${'Add a checklist'}                       | ${'taskList'}
     ${10} | ${'Indent line (⌘])'}             | ${'Indent line (Ctrl+])'}                  | ${'indent'}
     ${11} | ${'Outdent line (⌘[)'}            | ${'Outdent line (Ctrl+[)'}                 | ${'outdent'}
-    ${12} | ${'Attach a file or image'}       | ${'Attach a file or image'}                | ${'upload'}
-    ${13} | ${'Go full screen'}               | ${'Go full screen'}                        | ${'fullScreen'}
-    ${14} | ${'Find and replace'}             | ${'Find and replace'}                      | ${null}
+    ${12} | ${'Add a collapsible section'}    | ${'Add a collapsible section'}             | ${'details'}
+    ${13} | ${'Attach a file or image'}       | ${'Attach a file or image'}                | ${'upload'}
+    ${14} | ${'Go full screen'}               | ${'Go full screen'}                        | ${'fullScreen'}
+    ${15} | ${'Find and replace'}             | ${'Find and replace'}                      | ${null}
   `('markdown header buttons', ({ i, buttonTitle, nonMacTitle, buttonType }) => {
     it('renders the buttons with the correct title', () => {
       expect(findToolbarButtons().wrappers[i].props('buttonTitle')).toBe(buttonTitle);
@@ -146,19 +147,19 @@ describe('Markdown field header component', () => {
   it('hides divider in preview mode', () => {
     createWrapper({ props: { previewMarkdown: true } });
 
-    expect(findDividers()).toHaveLength(0);
+    expect(findDividers().length).toBe(0);
   });
 
   it('emits toggle markdown event when clicking preview toggle', async () => {
     findPreviewToggle().vm.$emit('click', true);
 
     await nextTick();
-    expect(wrapper.emitted('showPreview')).toHaveLength(1);
+    expect(wrapper.emitted('showPreview').length).toEqual(1);
 
     findPreviewToggle().vm.$emit('click', false);
 
     await nextTick();
-    expect(wrapper.emitted('showPreview')).toHaveLength(2);
+    expect(wrapper.emitted('showPreview').length).toEqual(2);
   });
 
   it('does not emit toggle markdown event when triggered from another form', () => {
@@ -216,6 +217,14 @@ describe('Markdown field header component', () => {
     );
   });
 
+  it('renders collapsible section template', () => {
+    const detailsBlockButton = findToolbarButtonByProp('icon', 'details-block');
+
+    expect(detailsBlockButton.props('tag')).toEqual(
+      '<details><summary>Click to expand</summary>\n{text}\n</details>',
+    );
+  });
+
   it('does not render suggestion button if `canSuggest` is set to false', () => {
     createWrapper({
       props: {
@@ -250,11 +259,11 @@ describe('Markdown field header component', () => {
         },
       });
 
-      expect(findToolbarButtons()).toHaveLength(defaultCount - 1);
+      expect(findToolbarButtons().length).toBe(defaultCount - 1);
     });
 
     it('shows all items by default', () => {
-      expect(findToolbarButtons()).toHaveLength(defaultCount);
+      expect(findToolbarButtons().length).toBe(defaultCount);
     });
 
     it("doesn't render dividers when toolbar buttons past them are restricted", () => {
@@ -268,6 +277,7 @@ describe('Markdown field header component', () => {
             'bullet-list',
             'numbered-list',
             'task-list',
+            'collapsible-section',
             'table',
             'attach-file',
             'full-screen',
@@ -276,7 +286,7 @@ describe('Markdown field header component', () => {
           ],
         },
       });
-      expect(findDividers()).toHaveLength(2);
+      expect(findDividers().length).toBe(1);
     });
   });
 
@@ -370,7 +380,6 @@ describe('Markdown field header component', () => {
     const findFindAndReplaceBar = () => wrapper.findByTestId('find-and-replace');
     const findNextButton = () => wrapper.findByTestId('find-next');
     const findPrevButton = () => wrapper.findByTestId('find-prev');
-    const findCloseButton = () => wrapper.findByTestId('find-and-replace-close');
 
     const showFindAndReplace = async () => {
       $(document).triggerHandler('markdown-editor:find-and-replace:show', [$('form')]);
@@ -457,7 +466,7 @@ describe('Markdown field header component', () => {
       await nextTick();
 
       expect(findCloneDiv().element.innerHTML).toBe(
-        'lorem ipsum dolor sit amet lorem &lt;img src="<span class="js-highlight js-highlight-active" style="background-color: rgb(233, 190, 116); display: inline-block;">prompt</span>"&gt;',
+        'lorem ipsum dolor sit amet lorem &lt;img src="<span class="js-highlight js-highlight-active" style="background-color: rgb(230, 228, 242); display: inline-block;">prompt</span>"&gt;',
       );
     });
 
@@ -484,7 +493,7 @@ describe('Markdown field header component', () => {
       await findFindInput().vm.$emit('keyup', { target: { value: 'lorem' } });
       await nextTick();
 
-      expect(findCloneDiv().element.querySelectorAll('.js-highlight-active')).toHaveLength(1);
+      expect(findCloneDiv().element.querySelectorAll('.js-highlight-active').length).toBe(1);
     });
 
     it('allows navigating between matches through next and prev buttons', async () => {
@@ -496,7 +505,7 @@ describe('Markdown field header component', () => {
 
       const matches = findCloneDiv().element.querySelectorAll('.js-highlight');
 
-      expect(matches).toHaveLength(2);
+      expect(matches.length).toBe(2);
       expect(Array.from(matches[0].classList)).toEqual(['js-highlight', 'js-highlight-active']);
       expect(Array.from(matches[1].classList)).toEqual(['js-highlight']);
 
@@ -525,25 +534,6 @@ describe('Markdown field header component', () => {
 
       expect(Array.from(matches[0].classList)).toEqual(['js-highlight', 'js-highlight-active']);
       expect(Array.from(matches[1].classList)).toEqual(['js-highlight']);
-    });
-
-    it('is case insensitive', async () => {
-      await showFindAndReplace();
-
-      // Text that matches
-      await findFindInput().vm.$emit('keyup', { target: { value: 'LoReM' } });
-      await nextTick();
-
-      const matches = findCloneDiv().element.querySelectorAll('.js-highlight');
-      expect(matches).toHaveLength(2);
-    });
-
-    it('should have a close button', async () => {
-      await showFindAndReplace();
-      expect(findFindInput().exists()).toBe(true);
-      findCloseButton().vm.$emit('click', true);
-      await nextTick();
-      expect(findFindInput().exists()).toBe(false);
     });
   });
 });

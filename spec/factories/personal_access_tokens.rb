@@ -3,17 +3,13 @@
 FactoryBot.define do
   factory :personal_access_token do
     user
-    organization { user&.organization || association(:common_organization) }
+    organization
     sequence(:name) { |n| "PAT #{n}" }
     description { "Token description" }
     revoked { false }
     expires_at { 30.days.from_now }
     scopes { ['api'] }
     impersonation { false }
-
-    after(:build) do |token|
-      token.user_type = token.user.user_type
-    end
 
     trait :impersonation do
       impersonation { true }
@@ -45,27 +41,6 @@ FactoryBot.define do
       before(:create) do |personal_access_token|
         personal_access_token.scopes = (personal_access_token.scopes + Gitlab::Auth::REPOSITORY_SCOPES).uniq
       end
-    end
-  end
-
-  factory :granular_pat, parent: :personal_access_token do
-    transient do
-      namespace { nil }
-      permissions { nil }
-    end
-
-    granular { true }
-
-    after(:create) do |token, evaluator|
-      granular_scope = Authz::GranularScope.create!(
-        namespace: evaluator.namespace,
-        permissions: Array(evaluator.permissions),
-        organization_id: token.organization_id
-      )
-      token.personal_access_token_granular_scopes.create!(
-        granular_scope: granular_scope,
-        organization_id: token.organization_id
-      )
     end
   end
 

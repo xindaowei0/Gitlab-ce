@@ -44,11 +44,6 @@ export default {
       required: false,
       default: undefined,
     },
-    projectNamespaceFullPath: {
-      required: false,
-      type: String,
-      default: '',
-    },
   },
   data() {
     return {
@@ -65,9 +60,7 @@ export default {
       },
       variables() {
         return {
-          // The `projectNamespaceFullPath` is available in case
-          // project belongs to user's personal namespace.
-          fullPath: this.projectNamespaceFullPath || this.fullPath,
+          fullPath: this.fullPath,
           projectSearch: this.searchKey,
         };
       },
@@ -76,9 +69,7 @@ export default {
       },
       result() {
         this.selectedProject =
-          this.frequentProjects?.at(0) ||
-          this.findSelectedProject(this.selectedProjectFullPath) ||
-          this.projects?.at(0);
+          this.findSelectedProject(this.selectedProjectFullPath) || this.projects?.at(0);
         this.$emit('selectProject', this.selectedProject?.fullPath);
       },
     },
@@ -148,7 +139,6 @@ export default {
   },
   created() {
     this.debouncedSearch = debounce(this.handleSearch, SEARCH_DEBOUNCE);
-    this.setFrequentProjects();
   },
   beforeDestroy() {
     this.debouncedSearch?.cancel();

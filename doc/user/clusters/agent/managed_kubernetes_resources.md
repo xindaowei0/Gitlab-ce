@@ -14,7 +14,7 @@ title: GitLab-managed Kubernetes resources
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16130) in GitLab 17.9 [with a flag](../../../administration/feature_flags/_index.md) named `gitlab_managed_cluster_resources`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16130) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `gitlab_managed_cluster_resources`. Disabled by default.
 - Feature flag `gitlab_managed_cluster_resources` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/520042) in GitLab 18.1.
 
 {{< /history >}}
@@ -217,29 +217,6 @@ The value of the annotation is a JSON object with the following keys:
 | `project_path` | The full GitLab project path.                    |
 | `project_url` | The link to the GitLab project.                  |
 | `template_name` | The name of the template used.                   |
-
-### Disable GitLab-managed Kubernetes resources
-
-You can disable GitLab-managed Kubernetes resources for specific environments while still
-using other Kubernetes features like the dashboard. Disabling managed resources helps when
-working with global agents that have managed resources enabled by default, but you need to
-opt out specific projects or environments.
-
-To disable managed resources for an environment, add the `managed_resources.enabled: false`
-configuration:
-
-```yaml
-deploy_review:
-  stage: deploy
-  script:
-    - echo "Deploy a review app"
-  environment:
-    name: review/$CI_COMMIT_REF_SLUG
-    kubernetes:
-      agent: path/to/agent/project:agent-name
-      managed_resources:
-        enabled: false
-```
 
 ## Troubleshooting
 

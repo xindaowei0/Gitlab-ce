@@ -2,12 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_category: :system_access do
+RSpec.describe 'Two factor auths', feature_category: :system_access do
   include Spec::Support::Helpers::ModalHelpers
-  include Features::TwoFactorHelpers
 
   context 'when signed in' do
-    let(:current_organization) { user.organization }
     let(:invalid_current_pwd_msg) { 'You must provide a valid current password' }
 
     before do
@@ -20,11 +18,11 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
       it 'requires the current password to set up two factor authentication', :js do
         visit profile_two_factor_auth_path
 
-        otp_authenticator_registration(user.current_otp, '123')
+        register_2fa(user.current_otp, '123')
 
         expect(page).to have_selector('.gl-alert-title', text: invalid_current_pwd_msg, count: 1)
 
-        otp_authenticator_registration(user.reload.current_otp, user.password)
+        register_2fa(user.reload.current_otp, user.password)
 
         expect(page).to have_content('Please copy, download, or print your recovery codes before proceeding.')
 
@@ -40,7 +38,8 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
         it 'does not require the current password to set up two factor authentication', :js do
           visit profile_two_factor_auth_path
 
-          otp_authenticator_registration(user.current_otp)
+          fill_in 'pin_code', with: user.current_otp
+          click_button 'Register with two-factor app'
 
           expect(page).to have_content('Please copy, download, or print your recovery codes before proceeding.')
 
@@ -57,7 +56,8 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
         it 'renders a error alert with a link to the troubleshooting section' do
           visit profile_two_factor_auth_path
 
-          otp_authenticator_registration('123')
+          fill_in 'pin_code', with: '123'
+          click_button 'Register with two-factor app'
 
           expect(page).to have_link('Try the troubleshooting steps here.', href: help_page_path('user/profile/account/two_factor_authentication_troubleshooting.md'))
         end
@@ -119,7 +119,8 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
           it 'renders alert for global settings' do
             visit profile_two_factor_auth_path
 
-            otp_authenticator_registration('123')
+            fill_in 'pin_code', with: '123'
+            click_button 'Register with two-factor app'
 
             expect(page).to have_content('The global settings require you to enable Two-Factor Authentication for your account. You need to do this before ')
           end
@@ -131,25 +132,9 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
           it 'renders a error alert with a link to the troubleshooting section' do
             visit profile_two_factor_auth_path
 
-            otp_authenticator_registration(user.current_otp, 'abc')
+            register_2fa(user.current_otp, 'abc')
             click_button 'Register with two-factor app'
 
-            expect(page).to have_content(
-              'The global settings require you to enable Two-Factor Authentication for your account'
-            )
-          end
-        end
-
-        context 'when only email-based OTP is enabled' do
-          let(:user) { create(:user, email_otp_required_after: 1.day.ago) }
-
-          it 'does not accept it as 2FA' do
-            visit root_path
-
-            # to confirm that the user has enabled email_otp
-            expect(user.user_detail.email_otp_required_after).not_to be_nil
-
-            expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
             expect(page).to have_content(
               'The global settings require you to enable Two-Factor Authentication for your account'
             )
@@ -164,12 +149,12 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
       it 'requires the current_password to delete the OTP authenticator', :js do
         visit profile_two_factor_auth_path
 
-        find_button(_('Delete one-time password authenticator')).click
+        click_button _('Delete one-time password authenticator')
         modal_submit('wrong_password')
 
         expect(page).to have_selector('.gl-alert-title', text: invalid_current_pwd_msg, count: 1)
 
-        find_button(_('Delete one-time password authenticator')).click
+        click_button _('Delete one-time password authenticator')
         modal_submit(user.password)
 
         expect(page).to have_content(_('One-time password authenticator has been deleted!'))
@@ -178,12 +163,12 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
       it 'requires the current_password to disable two-factor authentication', :js do
         visit profile_two_factor_auth_path
 
-        click_button _('Disable 2FA')
+        click_button _('Disable two-factor authentication')
         modal_submit('wrong_password')
 
         expect(page).to have_selector('.gl-alert-title', text: invalid_current_pwd_msg, count: 1)
 
-        click_button _('Disable 2FA')
+        click_button _('Disable two-factor authentication')
         modal_submit(user.password)
 
         expect(page).to have_content('Two-factor authentication has been disabled successfully!')
@@ -210,7 +195,7 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
         it 'does not require the current_password to delete the OTP authenticator', :js do
           visit profile_two_factor_auth_path
 
-          find_button(_('Delete one-time password authenticator')).click
+          click_button _('Delete one-time password authenticator')
           modal_submit_without_password
 
           expect(page).to have_content(_('One-time password authenticator has been deleted!'))
@@ -219,7 +204,7 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
         it 'does not require the current_password to disable two-factor authentication', :js do
           visit profile_two_factor_auth_path
 
-          click_button _('Disable 2FA')
+          click_button _('Disable two-factor authentication')
           modal_submit_without_password
 
           expect(page).to have_content('Two-factor authentication has been disabled successfully!')
@@ -237,54 +222,11 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
       end
     end
 
-    context 'when group requires 2FA', :js do
-      let(:group_require_2fa) { create(:group, require_two_factor_authentication: true) }
-      let(:group_name) { group_require_2fa.name }
+    def register_2fa(pin, password)
+      fill_in 'pin_code', with: pin
+      fill_in 'current_password', with: password
 
-      before do
-        group_require_2fa.add_developer(user)
-
-        sign_in(user)
-      end
-
-      context 'when user has no OTP enabled' do
-        let(:user) { create(:user) }
-
-        it 'does not allow user to access the group without setting up MFA' do
-          visit profile_two_factor_auth_path
-
-          expect_user_cannot_visit_group_path_without_enabling_2fa(group_name)
-        end
-      end
-
-      context 'when user only has email-based otp' do
-        let(:user) { create(:user, email_otp_required_after: 1.day.ago) }
-
-        context 'when user only belongs to the group which enforces MFA' do
-          it 'does not allow user to access the group without setting up a non-email-based OTP' do
-            visit profile_two_factor_auth_path
-
-            expect_user_cannot_visit_group_path_without_enabling_2fa(group_name)
-          end
-        end
-      end
-
-      context 'when user has both app-based and email-based 2FA' do
-        let(:user) { create(:user, :two_factor_via_otp, email_otp_required_after: 1.day.ago) }
-
-        it 'restricts access when app-based TOTP is removed' do
-          # Can access group resources with both OTP methods enabled
-          visit group_path(group_require_2fa)
-          expect(page).to have_current_path(group_path(group_require_2fa))
-
-          # Remove app-based TOTP
-          visit profile_two_factor_auth_path
-          find_button(_('Delete one-time password authenticator')).click
-          modal_submit(user.password)
-
-          expect_user_cannot_visit_group_path_without_enabling_2fa(group_name)
-        end
-      end
+      click_button 'Register with two-factor app'
     end
 
     def modal_submit(password)
@@ -298,14 +240,6 @@ RSpec.describe 'Two factor auths', :with_organization_url_helpers, feature_categ
       within_modal do
         find_by_testid('2fa-action-primary').click
       end
-    end
-
-    def expect_user_cannot_visit_group_path_without_enabling_2fa(group_name)
-      visit group_path(group_name)
-      expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
-      expect(page).to have_content(
-        "The group settings for #{group_name} require you to enable Two-Factor Authentication for your account"
-      )
     end
   end
 end

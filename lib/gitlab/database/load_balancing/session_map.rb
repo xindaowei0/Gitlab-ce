@@ -14,7 +14,7 @@ module Gitlab
         end
 
         # models - Array<ActiveRecord::Base>
-        def self.with_sessions(models = Gitlab::Database::LoadBalancing.base_models)
+        def self.with_sessions(models)
           dbs = models.map { |m| m.load_balancer.name }.uniq
           dbs.each { |db| cached_instance.validate_db_name(db) }
           ScopedSessions.new(dbs, cached_instance.session_map)
@@ -28,8 +28,8 @@ module Gitlab
           with_sessions(Gitlab::Database::LoadBalancing.base_models).ignore_writes(&)
         end
 
-        def self.use_replica_if_available(sessions = Gitlab::Database::LoadBalancing.base_models, &)
-          with_sessions(sessions).use_replicas_for_read_queries(&)
+        def self.use_replica_if_available(&)
+          with_sessions(Gitlab::Database::LoadBalancing.base_models).use_replicas_for_read_queries(&)
         end
 
         def self.cached_instance

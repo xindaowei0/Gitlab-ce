@@ -48,7 +48,7 @@ Info level severity vulnerabilities contain information that may have value, but
 
 ## Unknown severity
 
-Issues identified at this level do not have enough context to clearly demonstrate severity.
+Issues identified at this level do not have enough context to clearly demonstrate severity.  
 
 GitLab vulnerability analyzers include popular open source scanning tools. Each
 open source scanning tool provides their own native vulnerability severity level value. These values
@@ -107,7 +107,7 @@ All fuzz testing results are reported as Unknown. They should be reviewed and tr
 | [`sobelow`](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow)   | {{< icon name="check-circle" >}} Yes   | Not applicable             | Hardcodes all severity levels to `Unknown` |
 | [`SpotBugs`](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs) | {{< icon name="check-circle" >}} Yes   | Integer                    | `1`, `2`, `3`, `11`, `12`, `18`    |
 
-## IaC scanning
+## IaC Scanning
 
 |  GitLab analyzer                                                                                         | Outputs severity levels? | Native severity level type | Native severity level example      |
 |----------------------------------------------------------------------------------------------------------|--------------------------|----------------------------|------------------------------------|

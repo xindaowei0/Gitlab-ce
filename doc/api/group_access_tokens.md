@@ -86,7 +86,7 @@ curl --request GET \
 
 ## Get details on a group access token
 
-Gets details on a group access token.
+Gets details on a group access token. You can reference a specific group access token, or use the keyword `self` to return details on the authenticating group access token.
 
 ```plaintext
 GET /groups/:id/access_tokens/:token_id
@@ -95,7 +95,7 @@ GET /groups/:id/access_tokens/:token_id
 | Attribute  | Type              | required | Description |
 | ---------- | ----------------- | -------- | ----------- |
 | `id`       | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
-| `token_id` | integer or string | yes      | ID |
+| `token_id` | integer or string | yes      | ID of a group access token or the keyword `self`. |
 
 ```shell
 curl --request GET \
@@ -190,8 +190,7 @@ token family are revoked. For more information, see [Automatic reuse detection](
 
 Prerequisites:
 
-- To rotate another group access token, you must have a personal access token with the [`api` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes).
-- To [self-rotate](#self-rotate) a group access token, the token must have the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes).
+- A personal access token with the [`api` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes) or a group access token with the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes). See [Self-rotate](#self-rotate).
 
 ```plaintext
 POST /groups/:id/access_tokens/:token_id/rotate

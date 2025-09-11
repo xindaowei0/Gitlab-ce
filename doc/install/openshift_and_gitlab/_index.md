@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: OpenShift support
 ---
@@ -23,8 +23,7 @@ The GitLab Operator does not include the GitLab Runner. To install and manage a 
 
 ### Deploy to and integrate with OpenShift from GitLab
 
-Deploying custom or COTS applications on top of OpenShift from GitLab is supported using the
-[GitLab agent for Kubernetes](../../user/clusters/agent/_index.md).
+Deploying custom or COTS applications on top of OpenShift from GitLab is supported using [the GitLab agent](../../user/clusters/agent/_index.md).
 
 ### Unsupported GitLab features
 

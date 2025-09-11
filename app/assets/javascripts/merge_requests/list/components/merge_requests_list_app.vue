@@ -52,8 +52,6 @@ import {
   TOKEN_TITLE_ENVIRONMENT,
   TOKEN_TYPE_SUBSCRIBED,
   TOKEN_TITLE_SUBSCRIBED,
-  TOKEN_TYPE_SEARCH_WITHIN,
-  TOKEN_TITLE_SEARCH_WITHIN,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -130,8 +128,6 @@ export default {
   },
   inject: {
     autocompleteAwardEmojisPath: { default: '' },
-    mergeRequestTargetBranchesPath: { default: '' },
-    mergeRequestSourceBranchesPath: { default: '' },
     fullPath: { default: '' },
     hasAnyMergeRequests: { default: false },
     hasScopedLabelsFeature: { default: false },
@@ -292,7 +288,6 @@ export default {
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-author`,
           preloadedUsers,
           multiselect: false,
-          unique: true,
         },
         {
           type: TOKEN_TYPE_ASSIGNEE,
@@ -474,22 +469,6 @@ export default {
             },
           ],
         },
-        {
-          type: TOKEN_TYPE_SEARCH_WITHIN,
-          title: TOKEN_TITLE_SEARCH_WITHIN,
-          icon: 'search',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            { icon: 'title', value: 'TITLE', title: __('Titles') },
-            {
-              icon: 'text-description',
-              value: 'DESCRIPTION',
-              title: __('Descriptions'),
-            },
-          ],
-        },
       ].filter(Boolean);
     },
     showPaginationControls() {
@@ -576,8 +555,8 @@ export default {
   methods: {
     getBranchPath(branchType = 'other') {
       const typeUrls = {
-        source: this.mergeRequestSourceBranchesPath,
-        target: this.mergeRequestTargetBranchesPath,
+        source: '/-/autocomplete/merge_request_source_branches.json',
+        target: '/-/autocomplete/merge_request_target_branches.json',
         other: Api.buildUrl(Api.createBranchPath).replace(':id', encodeURIComponent(this.fullPath)),
       };
       const url = typeUrls[branchType];
@@ -900,10 +879,7 @@ export default {
       </template>
 
       <template #discussions="{ issuable = {} }">
-        <li
-          v-if="issuable.resolvableDiscussionsCount"
-          class="!gl-mr-0 gl-hidden @sm/panel:gl-inline-flex"
-        >
+        <li v-if="issuable.resolvableDiscussionsCount" class="!gl-mr-0 gl-hidden sm:gl-inline-flex">
           <discussions-badge :merge-request="issuable" />
         </li>
       </template>
@@ -911,7 +887,7 @@ export default {
       <template #statistics="{ issuable = {} }">
         <li
           v-if="issuable.upvotes || issuable.downvotes"
-          class="!gl-mr-0 gl-hidden @sm/panel:gl-inline-flex"
+          class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
         >
           <merge-request-statistics :merge-request="issuable" class="gl-flex" />
         </li>
@@ -931,7 +907,7 @@ export default {
       <template #pipeline-status="{ issuable = {} }">
         <li
           v-if="issuable.headPipeline && issuable.headPipeline.detailedStatus"
-          class="issuable-pipeline-status !gl-mr-0 gl-hidden @sm/panel:gl-flex"
+          class="issuable-pipeline-status !gl-mr-0 gl-hidden sm:gl-flex"
         >
           <ci-icon :status="issuable.headPipeline.detailedStatus" use-link show-tooltip />
         </li>

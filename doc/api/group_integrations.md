@@ -1,9 +1,8 @@
 ---
-stage: none
-group: unassigned
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group integrations API
-description: "Set up and manage integrations for a group with the REST API."
 ---
 
 {{< details >}}
@@ -694,7 +693,7 @@ GET /groups/:id/integrations/external-wiki
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags/_index.md) named `git_guardian_integration`.
+On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags.md) named `git_guardian_integration`.
 On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
 
 {{< /alert >}}
@@ -1182,45 +1181,6 @@ Get the Jira integration settings for a group.
 
 ```plaintext
 GET /groups/:id/integrations/jira
-```
-
-## Linear
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198297) in GitLab 18.3.
-
-{{< /history >}}
-
-### Set up Linear
-
-Set up the Linear integration for a group.
-
-```plaintext
-PUT /groups/:id/integrations/linear
-```
-
-Parameters:
-
-| Parameter     | Type   | Required | Description    |
-| ------------- | ------ | -------- | -------------- |
-| `workspace_url`  | string | yes     | URL of the issue.     |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
-
-### Disable Linear
-
-Disable the Linear integration for a group. Integration settings are reset.
-
-```plaintext
-DELETE /groups/:id/integrations/linear
-```
-
-### Get Linear settings
-
-Get the Linear integration settings for a group.
-
-```plaintext
-GET /groups/:id/integrations/linear
 ```
 
 ## Matrix notifications

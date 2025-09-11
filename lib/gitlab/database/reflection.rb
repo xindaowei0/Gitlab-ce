@@ -49,15 +49,19 @@ module Gitlab
         adapter_name.casecmp('postgresql') == 0
       end
 
-      # Check whether the server is in recovery mode (recovering from a backup or archive)
-      def recovery?
-        recovery = connection.select_value('SELECT pg_is_in_recovery()')
+      # Check whether the underlying database is in read-only mode
+      def db_read_only?
+        pg_is_in_recovery =
+          connection
+            .execute('SELECT pg_is_in_recovery()')
+            .first
+            .fetch('pg_is_in_recovery')
 
-        Gitlab::Utils.to_boolean(recovery)
+        Gitlab::Utils.to_boolean(pg_is_in_recovery)
       end
 
-      def primary?
-        !recovery?
+      def db_read_write?
+        !db_read_only?
       end
 
       def version
@@ -65,7 +69,7 @@ module Gitlab
       end
 
       def database_version
-        connection.select_value("SELECT VERSION()").to_s
+        connection.execute("SELECT VERSION()").first['version']
       end
 
       def postgresql_minimum_supported_version?
@@ -87,14 +91,18 @@ module Gitlab
         # point to a `ConnectionProxy`, and obtaining those doesn't involve any
         # database queries. So instead we obtain the database version, which is
         # cached after the first call.
-        connection.database_version
+        connection.schema_cache.database_version
         true
       rescue StandardError
         false
       end
 
       def system_id
-        connection.select_value('SELECT system_identifier FROM pg_control_system()')
+        row = connection
+          .execute('SELECT system_identifier FROM pg_control_system()')
+          .first
+
+        row['system_identifier']
       end
 
       def flavor

@@ -39,7 +39,7 @@ together with the other GitLab security tools to provide a comprehensive securit
 applications.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Dynamic Application Security Testing (DAST) - Advanced Security Testing](https://www.youtube.com/watch?v=nbeDUoLZJTo).
+For an overview, see [Dynamic Application Security Testing (DAST)](https://www.youtube.com/watch?v=nbeDUoLZJTo).
 
 ## GitLab DAST
 
@@ -62,7 +62,7 @@ target branches.
 
 ## View scan results
 
-Detected vulnerabilities appear in [merge requests](../detect/security_scanning_results.md), the [pipeline security tab](../detect/security_scanning_results.md),
+Detected vulnerabilities appear in [merge requests](../detect/security_scan_results.md#merge-request), the [pipeline security tab](../vulnerability_report/pipeline.md),
 and the [vulnerability report](../vulnerability_report/_index.md).
 
 {{< alert type="note" >}}

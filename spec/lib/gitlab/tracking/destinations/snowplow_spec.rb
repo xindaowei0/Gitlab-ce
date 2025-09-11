@@ -2,22 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_by_default, feature_category: :application_instrumentation do
+RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_by_default do
   let(:emitter) { SnowplowTracker::Emitter.new(endpoint: 'localhost', options: { buffer_size: 1 }) }
   let(:event_eligibility_checker) { instance_double(Gitlab::Tracking::EventEligibilityChecker) }
   let(:event_eligible) { true }
-  let(:track_struct_event_logger) { false }
-  let(:snowplow_sync_emitter) { false }
   let(:tracker) do
     SnowplowTracker::Tracker.new(emitters: [emitter], subject: SnowplowTracker::Subject.new, namespace: 'namespace',
       app_id: 'app_id')
   end
 
   before do
-    stub_feature_flags(
-      track_struct_event_logger: track_struct_event_logger,
-      snowplow_sync_emitter: snowplow_sync_emitter
-    )
     stub_application_setting(
       snowplow_enabled?: true,
       snowplow_collector_hostname: 'gitfoo.com',
@@ -49,10 +43,6 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     describe '#event' do
       context 'when event is eligible' do
         before do
-          allow_next_instance_of(Gitlab::Tracking::Destinations::DestinationConfiguration) do |config|
-            allow(config).to receive_messages(hostname: 'gitfoo.com', protocol: 'https')
-          end
-
           expect(SnowplowTracker::AsyncEmitter)
             .to receive(:new)
                   .with(endpoint: 'gitfoo.com',
@@ -125,10 +115,6 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
       allow(SnowplowTracker::Tracker).to receive(:new).and_return(tracker)
       allow(tracker).to receive(:track_struct_event).and_call_original
 
-      allow_next_instance_of(Gitlab::Tracking::Destinations::DestinationConfiguration) do |config|
-        allow(config).to receive_messages(hostname: 'gitfoo.com', protocol: 'https')
-      end
-
       expect(SnowplowTracker::AsyncEmitter)
         .to receive(:new)
         .with(endpoint: 'gitfoo.com',
@@ -146,85 +132,6 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
       expect(Kernel).not_to receive(:at_exit)
 
       subject
-    end
-  end
-
-  context "when in staging" do
-    before do
-      allow(Gitlab).to receive(:staging?).and_return(true)
-      allow(Rails.env).to receive(:test?).and_return(false)
-
-      allow(SnowplowTracker::Tracker).to receive(:new).and_return(tracker)
-      allow(tracker).to receive(:track_struct_event).and_call_original
-
-      allow_next_instance_of(Gitlab::Tracking::Destinations::DestinationConfiguration) do |config|
-        allow(config).to receive_messages(hostname: 'gitfoo.com', protocol: 'https')
-      end
-    end
-
-    it "initializes POST emitter with buffer_size 1" do
-      options = {
-        protocol: 'https',
-        method: 'post',
-        buffer_size: 1,
-        on_success: subject.method(:increment_successful_events_emissions),
-        on_failure: subject.method(:failure_callback)
-      }
-      expect(SnowplowTracker::AsyncEmitter)
-        .to receive(:new).with(endpoint: 'gitfoo.com', options: options).and_return(emitter)
-
-      subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
-    end
-
-    it "doesn't add Kernel.at_exit hook" do
-      expect(Kernel).not_to receive(:at_exit)
-
-      subject
-    end
-
-    context 'when snowplow_emitter_batching_off feature flag is disabled' do
-      before do
-        stub_feature_flags(snowplow_emitter_batching_off: false)
-      end
-
-      it "initializes POST emitter with buffer_size 10" do
-        options = {
-          protocol: 'https',
-          method: 'post',
-          buffer_size: 10,
-          on_success: subject.method(:increment_successful_events_emissions),
-          on_failure: subject.method(:failure_callback)
-        }
-        expect(SnowplowTracker::AsyncEmitter)
-          .to receive(:new).with(endpoint: 'gitfoo.com', options: options).and_return(emitter)
-
-        subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
-      end
-
-      it "adds Kernel.at_exit hook" do
-        expect(Kernel).to receive(:at_exit)
-
-        subject
-      end
-    end
-
-    context "when track_struct_event_logger flag is enabled" do
-      let(:track_struct_event_logger) { true }
-
-      it "initializes the emitter with a custom logger" do
-        options = {
-          protocol: 'https',
-          method: 'post',
-          buffer_size: 1,
-          on_success: subject.method(:increment_successful_events_emissions),
-          on_failure: subject.method(:failure_callback),
-          logger: Gitlab::AppLogger
-        }
-        expect(SnowplowTracker::AsyncEmitter)
-          .to receive(:new).with(endpoint: 'gitfoo.com', options: options).and_return(emitter)
-
-        subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
-      end
     end
   end
 
@@ -326,6 +233,40 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     end
   end
 
+  describe '#enabled?' do
+    context 'when snowplow is enabled' do
+      before do
+        stub_application_setting(snowplow_enabled?: true)
+      end
+
+      it 'returns true' do
+        expect(subject.enabled?).to be_truthy
+      end
+    end
+
+    context 'when snowplow is disabled' do
+      before do
+        stub_application_setting(snowplow_enabled?: false)
+      end
+
+      context 'and collect_product_usage_events is enabled' do
+        it 'returns true' do
+          expect(subject.enabled?).to be_truthy
+        end
+      end
+
+      context 'and collect_product_usage_events is disabled' do
+        before do
+          stub_feature_flags(collect_product_usage_events: false)
+        end
+
+        it 'returns false' do
+          expect(subject.enabled?).to be_falsey
+        end
+      end
+    end
+  end
+
   describe '#hostname' do
     context 'when snowplow is enabled' do
       before do
@@ -340,72 +281,54 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     context 'when snowplow is disabled' do
       before do
         stub_application_setting(snowplow_enabled?: false)
+        stub_feature_flags(use_staging_endpoint_for_product_usage_events: enable_stg_events)
       end
 
-      shared_examples 'hostname with staging' do |staging_env, host, expected_endpoint|
-        context "when staging_env=#{staging_env}, host=#{host}" do
-          before do
-            allow(Gitlab).to receive(:staging?).and_return(staging_env)
-            stub_config_setting(host: host) if host
-          end
+      context "with use_staging_endpoint_for_product_usage_events FF disabled" do
+        let(:enable_stg_events) { false }
 
-          it "returns #{expected_endpoint}" do
-            expect(subject.hostname).to eq(expected_endpoint)
-          end
+        it 'returns product usage event collection hostname' do
+          expect(subject.hostname).to eq('events.gitlab.net')
         end
       end
 
-      it_behaves_like 'hostname with staging', true, nil, 'events-stg.gitlab.net'
-      it_behaves_like 'hostname with staging', false, 'gitlab-test.example.test', 'events-stg.gitlab.net'
-      it_behaves_like 'hostname with staging', false, 'example.com', 'events.gitlab.net'
-    end
-  end
+      context "with use_staging_endpoint_for_product_usage_events FF enabled" do
+        let(:enable_stg_events) { true }
 
-  describe '#app_id' do
-    subject { described_class.new.app_id }
-
-    context 'when snowplow is enabled' do
-      before do
-        stub_application_setting(snowplow_enabled?: true)
-      end
-
-      it { is_expected.to eq('_abc123_') }
-    end
-
-    context 'when snowplow is disabled' do
-      before do
-        stub_application_setting(snowplow_enabled?: false)
-        stub_application_setting(gitlab_dedicated_instance?: dedicated_instance)
-      end
-
-      shared_examples 'app_id with staging' do |instance_type, staging_env, host, expected_app_id|
-        context "when #{instance_type}, staging_env=#{staging_env}, host=#{host}" do
-          let(:dedicated_instance) { instance_type == 'dedicated' }
-
-          before do
-            allow(Gitlab).to receive(:staging?).and_return(staging_env)
-            stub_config_setting(host: host) if host
-          end
-
-          it { is_expected.to eq(expected_app_id) }
+        it 'returns product usage event collection hostname' do
+          expect(subject.hostname).to eq('events-stg.gitlab.net')
         end
       end
+    end
 
-      # Dedicated instance tests
-      it_behaves_like 'app_id with staging', 'dedicated', false, 'example.com', 'gitlab_dedicated'
-      it_behaves_like 'app_id with staging', 'dedicated', true, nil, 'gitlab_dedicated_staging'
-      it_behaves_like 'app_id with staging', 'dedicated', false, 'gitlab-test.example.test',
-        'gitlab_dedicated_staging'
+    describe '#app_id' do
+      subject { described_class.new.app_id }
 
-      # Self-hosted instance tests
-      it_behaves_like 'app_id with staging', 'self-hosted', false, 'example.com', 'gitlab_sm'
-      it_behaves_like 'app_id with staging', 'self-hosted', true, nil, 'gitlab_sm_staging'
-      it_behaves_like 'app_id with staging', 'self-hosted', false, 'gitlab-test.example.test', 'gitlab_sm_staging'
+      context 'when snowplow is enabled' do
+        before do
+          stub_application_setting(snowplow_enabled?: true)
+        end
 
-      context 'when self-hosted instance' do
-        let(:dedicated_instance) { false }
+        it { is_expected.to eq('_abc123_') }
+      end
 
-        it { is_expected.to eq('gitlab_sm') }
+      context 'when snowplow is disabled' do
+        before do
+          stub_application_setting(snowplow_enabled?: false)
+          stub_application_setting(gitlab_dedicated_instance?: dedicated_instance)
+        end
+
+        context 'when dedicated instance' do
+          let(:dedicated_instance) { true }
+
+          it { is_expected.to eq('gitlab_dedicated') }
+        end
+
+        context 'when self-hosted instance' do
+          let(:dedicated_instance) { false }
+
+          it { is_expected.to eq('gitlab_sm') }
+        end
       end
     end
   end
@@ -423,29 +346,6 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
 
         subject.send(:emitter)
       end
-
-      context 'when snowplow_sync_emitter flag is enabled' do
-        let(:snowplow_sync_emitter) { true }
-
-        it 'uses AsyncEmitter' do
-          expect(SnowplowTracker::AsyncEmitter).to receive(:new)
-          expect(Gitlab::Tracking::SnowplowLoggingEmitter).not_to receive(:new)
-
-          subject.send(:emitter)
-        end
-
-        context "when on staging" do
-          it 'uses a synchronous Emitter' do
-            allow(Gitlab).to receive(:staging?).and_return(true)
-
-            expect(SnowplowTracker::AsyncEmitter).not_to receive(:new)
-            expect(Gitlab::Tracking::SnowplowLoggingEmitter).not_to receive(:new)
-            expect(SnowplowTracker::Emitter).to receive(:new)
-
-            subject.send(:emitter)
-          end
-        end
-      end
     end
 
     context 'when snowplow is disabled' do
@@ -462,29 +362,6 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
           expect(Gitlab::Tracking::SnowplowLoggingEmitter).not_to receive(:new)
 
           subject.send(:emitter)
-        end
-      end
-
-      context 'when snowplow_sync_emitter flag is enabled' do
-        let(:snowplow_sync_emitter) { true }
-
-        it 'uses SnowplowLoggingEmitter' do
-          expect(SnowplowTracker::AsyncEmitter).not_to receive(:new)
-          expect(Gitlab::Tracking::SnowplowLoggingEmitter).to receive(:new)
-
-          subject.send(:emitter)
-        end
-
-        context "when on staging" do
-          it 'uses a synchronous Emitter' do
-            allow(Gitlab).to receive(:staging?).and_return(true)
-
-            expect(SnowplowTracker::AsyncEmitter).not_to receive(:new)
-            expect(Gitlab::Tracking::SnowplowLoggingEmitter).not_to receive(:new)
-            expect(SnowplowTracker::Emitter).to receive(:new)
-
-            subject.send(:emitter)
-          end
         end
       end
 

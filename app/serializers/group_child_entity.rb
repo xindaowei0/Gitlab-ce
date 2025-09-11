@@ -6,7 +6,7 @@ class GroupChildEntity < Grape::Entity
   include MarkupHelper
   include Namespaces::DeletableHelper
 
-  expose :id, :name, :description, :visibility, :full_name, :full_path,
+  expose :id, :name, :description, :visibility, :full_name,
     :created_at, :updated_at, :avatar_url
 
   expose :type do |instance|
@@ -15,10 +15,6 @@ class GroupChildEntity < Grape::Entity
 
   expose :can_edit do |instance|
     can_edit?
-  end
-
-  expose :can_archive do |_instance|
-    can_archive?
   end
 
   expose :edit_path do |instance|
@@ -39,10 +35,6 @@ class GroupChildEntity < Grape::Entity
     membership&.human_access
   end
 
-  expose :permission_integer do |instance|
-    membership&.access_level
-  end
-
   expose :marked_for_deletion_on
 
   # It is always enabled since 18.0
@@ -55,9 +47,7 @@ class GroupChildEntity < Grape::Entity
   # Project only attributes
   expose :last_activity_at, if: ->(instance) { project? }
 
-  expose :star_count, if: ->(_instance, _options) { project? }
-
-  expose :self_or_ancestors_archived?, as: :archived
+  expose :star_count, :archived, if: ->(_instance, _options) { project? }
 
   # Group only attributes
   expose :children_count, :parent_id, unless: ->(_instance, _options) { project? }
@@ -82,7 +72,9 @@ class GroupChildEntity < Grape::Entity
     end
   end
 
-  expose :can_remove?, as: :can_remove
+  expose :can_remove, unless: ->(_instance, _options) { project? } do |group|
+    can?(request.current_user, :admin_group, group)
+  end
 
   expose :number_users_with_delimiter, unless: ->(_instance, _options) { project? } do |instance|
     number_with_delimiter(instance.member_count)
@@ -98,12 +90,6 @@ class GroupChildEntity < Grape::Entity
   expose :marked_for_deletion do |instance| # rubocop:disable Style/SymbolProc -- Avoid a `ArgumentError: wrong number of arguments (given 1, expected 0)` error
     instance.scheduled_for_deletion_in_hierarchy_chain?
   end
-
-  # For both group and project
-  expose :self_deletion_in_progress?, as: :is_self_deletion_in_progress
-
-  # For both group and project
-  expose :self_deletion_scheduled?, as: :is_self_deletion_scheduled
 
   private
 
@@ -140,23 +126,6 @@ class GroupChildEntity < Grape::Entity
       # user cannot read cross project.
       can?(request.current_user, :read_cross_project) &&
         can?(request.current_user, :admin_project, object)
-    else
-      can?(request.current_user, :admin_group, object)
-    end
-  end
-
-  def can_archive?
-    return false unless request.try(:current_user)
-
-    ability = project? ? :archive_project : :archive_group
-    can?(request.current_user, ability, object)
-  end
-
-  def can_remove?
-    return false unless request.try(:current_user)
-
-    if project?
-      can?(request.current_user, :remove_project, object)
     else
       can?(request.current_user, :admin_group, object)
     end
