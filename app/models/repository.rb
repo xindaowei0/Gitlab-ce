@@ -329,6 +329,9 @@ class Repository
       return false unless exists?
       return false if branch_name.blank?
 
+      # Optimization: Use a root_ref cache to check the presence of the default branch
+      return true if branch_name == root_ref
+
       Gitlab::Git::RefPreloader.preload_refs_for_project(project)
 
       return lazy_ref_exists?(Gitlab::Git::BRANCH_REF_PREFIX + branch_name).itself
