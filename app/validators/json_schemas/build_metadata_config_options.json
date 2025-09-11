@@ -763,7 +763,8 @@
         "archived_failure",
         "unmet_prerequisites",
         "scheduler_failure",
-        "data_integrity_failure"
+        "data_integrity_failure",
+        "runner_provisioning_timeout"
       ]
     },
     "scriptArray": {

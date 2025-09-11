@@ -287,11 +287,11 @@ module Ci
       else
         @metrics.increment_queue_operation(:runner_pre_assign_checks_success)
 
-        @logger.instrument(:assign_runner_run) do
-          build.run!
+        if runner_supports_job_acknowledgment?(build, params)
+          assign_job_to_waiting_state(build, runner_manager)
+        else
+          assign_job_to_running_state(build, runner_manager)
         end
-
-        build.runner_manager = runner_manager if runner_manager
       end
 
       !failure_reason
@@ -364,6 +364,40 @@ module Ci
         builds_disabled: ->(build, _) { !build.project.builds_enabled? },
         user_blocked: ->(build, _) { build.user&.blocked? }
       }
+    end
+
+    def runner_supports_job_acknowledgment?(build, params)
+      return if Feature.disabled?(:allow_runner_job_acknowledgement, build.project.root_namespace)
+
+      !!params.dig(:info, :features, :two_phase_job_commit)
+    end
+
+    def assign_job_to_waiting_state(build, runner_manager)
+      # The runner supports two-phase commit. Let's remove the build from the `ci_pending_builds` table so that it
+      # won't be assigned to other runners, while we wait for the runner to accept or decline the job.
+      # In the meantime, the build/runner manager association will live in Redis.
+      @logger.instrument(:assign_runner_waiting) do
+        Ci::RetryStuckWaitingCiJobWorker.perform_in(Ci::Build::RUNNER_ACK_QUEUE_EXPIRY_TIME, build.id)
+
+        # Remove pending job from db
+        Ci::UpdateBuildQueueService.new.remove!(build)
+        build.save!
+
+        # Add pending job to Redis after successful removal from db
+        build.set_waiting_for_runner_ack(runner_manager.id)
+      end
+
+      @metrics.increment_queue_operation(:runner_assigned_waiting)
+    end
+
+    def assign_job_to_running_state(build, runner_manager)
+      # The runner does not support two-phase commit. Let's move the job to `running` state immediately.
+      @logger.instrument(:assign_runner_run) do
+        build.run!
+      end
+
+      build.runner_manager = runner_manager if runner_manager
+      @metrics.increment_queue_operation(:runner_assigned_run)
     end
   end
 end
