@@ -2467,6 +2467,9 @@ msgstr ""
 msgid "AICatalog|Agent deleted successfully."
 msgstr ""
 
+msgid "AICatalog|Agent executed successfully."
+msgstr ""
+
 msgid "AICatalog|Agent not found."
 msgstr ""
 
@@ -2519,6 +2522,9 @@ msgid "AICatalog|Choose who can view and interact with this flow after it is pub
 msgstr ""
 
 msgid "AICatalog|Connect AI agents to automate complicated tasks."
+msgstr ""
+
+msgid "AICatalog|Copy flow config"
 msgstr ""
 
 msgid "AICatalog|Copy of"
@@ -2576,6 +2582,9 @@ msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to delete flow. %{error}"
+msgstr ""
+
+msgid "AICatalog|Failed to execute agent."
 msgstr ""
 
 msgid "AICatalog|Failed to remove flow. %{error}"
@@ -2707,9 +2716,6 @@ msgstr ""
 msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
-msgid "AICatalog|Test run executed successfully, see %{linkStart}Session %{formattedId}%{linkEnd}."
-msgstr ""
-
 msgid "AICatalog|The agent could not be added to the project. Try again. %{error}"
 msgstr ""
 
@@ -2731,9 +2737,6 @@ msgstr ""
 msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
 msgstr ""
 
-msgid "AICatalog|The test run failed. %{error}"
-msgstr ""
-
 msgid "AICatalog|This agent can be made private if it is not used."
 msgstr ""
 
@@ -2750,6 +2753,9 @@ msgid "AICatalog|Tools"
 msgstr ""
 
 msgid "AICatalog|Use AI Flows in your project."
+msgstr ""
+
+msgid "AICatalog|User Prompt is required."
 msgstr ""
 
 msgid "AICatalog|User prompt"
@@ -6395,9 +6401,6 @@ msgid "AiPowered|Failed to disable GitLab Duo Agent Platform."
 msgstr ""
 
 msgid "AiPowered|Failed to enable GitLab Duo Agent Platform."
-msgstr ""
-
-msgid "AiPowered|Failed to enable GitLab Duo Core."
 msgstr ""
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
@@ -19640,6 +19643,9 @@ msgstr ""
 msgid "Create label"
 msgstr ""
 
+msgid "Create lifecycle"
+msgstr ""
+
 msgid "Create lists from labels. Issues with that label appear in that list."
 msgstr ""
 
@@ -20177,6 +20183,9 @@ msgstr ""
 msgid "Current Project"
 msgstr ""
 
+msgid "Current lifecycle"
+msgstr ""
+
 msgid "Current node must be the primary node or you will be locking yourself out"
 msgstr ""
 
@@ -20250,9 +20259,6 @@ msgid "Custom emoji"
 msgstr ""
 
 msgid "Custom emoji will be available to use in every project in the group."
-msgstr ""
-
-msgid "Custom headers validation failed: %{errors}"
 msgstr ""
 
 msgid "Custom hostname (for private commit emails)"
@@ -24330,6 +24336,9 @@ msgstr ""
 msgid "Duo Agent Platform Service URL %{host} is not reachable.."
 msgstr ""
 
+msgid "Duo Agent Platform is on"
+msgstr ""
+
 msgid "Duo Agent Platform|Duo Agent Platform Settings have been saved"
 msgstr ""
 
@@ -24339,7 +24348,7 @@ msgstr ""
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
-msgid "DuoAgentPlatform|%{pStart}Access GitLab Duo features throughout this instance by turning on GitLab Duo Core.%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
+msgid "DuoAgentPlatform|%{pStart}Access GitLab Duo features throughout this instance by turning on the GitLab Duo Agent Platform.%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
 msgstr ""
 
 msgid "DuoAgentPlatform|%{pStart}Get early access to new GitLab Duo features before they're generally available. Help improve your development workflow and get started now.%{pEnd} By turning on these features, you accept the %{termsStart}GitLab Testing Agreement%{linkEnd}."
@@ -24352,6 +24361,12 @@ msgid "DuoAgentPlatform|Action"
 msgstr ""
 
 msgid "DuoAgentPlatform|Activity"
+msgstr ""
+
+msgid "DuoAgentPlatform|Agent Platform Off"
+msgstr ""
+
+msgid "DuoAgentPlatform|Agent Platform On"
 msgstr ""
 
 msgid "DuoAgentPlatform|Agent reasoning"
@@ -24384,12 +24399,6 @@ msgstr ""
 msgid "DuoAgentPlatform|Flow started successfully. To view progress, see %{linkStart}Session %{id}%{linkEnd}."
 msgstr ""
 
-msgid "DuoAgentPlatform|GitLab Duo Core Off"
-msgstr ""
-
-msgid "DuoAgentPlatform|GitLab Duo Core On"
-msgstr ""
-
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
 msgstr ""
 
@@ -24399,7 +24408,7 @@ msgstr ""
 msgid "DuoAgentPlatform|Session triggered"
 msgstr ""
 
-msgid "DuoAgentPlatform|Start using GitLab Duo Core"
+msgid "DuoAgentPlatform|Start using the Agent Platform"
 msgstr ""
 
 msgid "DuoAgentPlatform|Turn on Feature Preview"
@@ -28215,9 +28224,6 @@ msgstr ""
 msgid "File deleted."
 msgstr ""
 
-msgid "File exceeds 10MB and can't be edited in the browser. Edit locally and push your changes."
-msgstr ""
-
 msgid "File hooks are similar to system hooks but are executed as files instead of sending data to a URL."
 msgstr ""
 
@@ -28432,6 +28438,9 @@ msgid "Fingerprint (SHA256)"
 msgstr ""
 
 msgid "Fingerprints"
+msgstr ""
+
+msgid "Finish"
 msgstr ""
 
 msgid "Finish editing this message first!"
@@ -29886,9 +29895,6 @@ msgid "GitLab Duo Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
-msgstr ""
-
-msgid "GitLab Duo Core is on"
 msgstr ""
 
 msgid "GitLab Duo Sessions"
@@ -47091,12 +47097,6 @@ msgstr ""
 msgid "Personal projects limit:"
 msgstr ""
 
-msgid "PersonalAccessToken|The token cannot have multiple granular scopes for the same namespace"
-msgstr ""
-
-msgid "PersonalAccessToken|The token cannot have multiple instance-level granular scopes"
-msgstr ""
-
 msgid "PersonalProject|Learn to move a project to a group"
 msgstr ""
 
@@ -48630,9 +48630,6 @@ msgid "Please fill in a title for your topic."
 msgstr ""
 
 msgid "Please fill out this field."
-msgstr ""
-
-msgid "Please fix the following errors: %{errors}"
 msgstr ""
 
 msgid "Please follow the %{link_start}Let's Encrypt troubleshooting instructions%{link_end} to re-obtain your Let's Encrypt certificate."
@@ -55367,7 +55364,7 @@ msgstr ""
 msgid "Runners|Online"
 msgstr ""
 
-msgid "Runners|Only the users with the update permission for this runner can view the note."
+msgid "Runners|Only administrators can view this."
 msgstr ""
 
 msgid "Runners|Operating System"
@@ -60371,6 +60368,9 @@ msgstr ""
 msgid "Select a repository containing templates for common files."
 msgstr ""
 
+msgid "Select a status to use for each current status. Items using these statuses will automatically be updated to the new status."
+msgstr ""
+
 msgid "Select a template repository"
 msgstr ""
 
@@ -60467,6 +60467,9 @@ msgstr ""
 msgid "Select milestone"
 msgstr ""
 
+msgid "Select new lifecycle"
+msgstr ""
+
 msgid "Select private project"
 msgstr ""
 
@@ -60534,6 +60537,9 @@ msgid "Select target branch or tag"
 msgstr ""
 
 msgid "Select target project"
+msgstr ""
+
+msgid "Select the lifecycle you'd like to use for items with type: %{workItemType}. Next, you'll define how to map existing work items to the new lifecycle."
 msgstr ""
 
 msgid "Select timezone"
@@ -71029,9 +71035,6 @@ msgstr[1] ""
 msgid "VirtualRegistry|Artifact caching period"
 msgstr ""
 
-msgid "VirtualRegistry|Cache revalidation is disabled. Upstream URL is known to have immutable responses."
-msgstr ""
-
 msgid "VirtualRegistry|Cache: %{size}"
 msgstr ""
 
@@ -73307,6 +73310,12 @@ msgstr ""
 msgid "WorkItem|Change lifecycle"
 msgstr ""
 
+msgid "WorkItem|Change lifecycle: "
+msgstr ""
+
+msgid "WorkItem|Change lifecycle: %{workItemType}"
+msgstr ""
+
 msgid "WorkItem|Change type"
 msgstr ""
 
@@ -73621,6 +73630,9 @@ msgstr ""
 msgid "WorkItem|Lifecycle name cannot be empty"
 msgstr ""
 
+msgid "WorkItem|Lifecycle selection"
+msgstr ""
+
 msgid "WorkItem|Lifecycle:"
 msgstr ""
 
@@ -73776,6 +73788,9 @@ msgstr ""
 msgid "WorkItem|No milestone"
 msgstr ""
 
+msgid "WorkItem|No other lifecycles exist. Create a new lifecycle to use."
+msgstr ""
+
 msgid "WorkItem|No parent"
 msgstr ""
 
@@ -73920,10 +73935,19 @@ msgstr ""
 msgid "WorkItem|Select destination"
 msgstr ""
 
+msgid "WorkItem|Select lifecycle"
+msgstr ""
+
+msgid "WorkItem|Select new status"
+msgstr ""
+
 msgid "WorkItem|Select parent"
 msgstr ""
 
 msgid "WorkItem|Select project"
+msgstr ""
+
+msgid "WorkItem|Select status"
 msgstr ""
 
 msgid "WorkItem|Select template"
@@ -74203,6 +74227,9 @@ msgid "WorkItem|Unarchive %{itemName}"
 msgstr ""
 
 msgid "WorkItem|Undo"
+msgstr ""
+
+msgid "WorkItem|Update work items"
 msgstr ""
 
 msgid "WorkItem|Usage"
@@ -76376,6 +76403,9 @@ msgid "cannot have more than %{count} frameworks"
 msgstr ""
 
 msgid "cannot have more than %{count} requirements"
+msgstr ""
+
+msgid "cannot have more than 50 attributes per category"
 msgstr ""
 
 msgid "cannot include leading slash or directory traversal."
