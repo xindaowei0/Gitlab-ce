@@ -228,7 +228,6 @@ Limitations:
 - Single-region deployment only.
 - No SLA commitment.
 - Cannot run newer versions than production.
-- GitLab Duo Core is not available.
 
 ## Unavailable features
 
@@ -347,27 +346,6 @@ To migrate your data to GitLab Dedicated:
   - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
 - For complex migrations:
   - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
-
-## Expired subscriptions
-
-Before your subscription expires, you receive a notification that the end date is approaching.
-
-When your subscription expires, you can access your instance for 30 days.
-
-To preserve your data, contact your account team or email Support within 15 days
-of expiration to request data preservation.
-
-During this 30-day period, you can:
-
-- Email Support to request additional time to retrieve data.
-- Engage Professional Services for migration assistance or offboarding support.
-
-After 30 days, if your data is not archived or migrated to another instance,
-your instance is terminated and all Customer Content is deleted.
-This includes all projects, repositories, issues, merge requests, and other data.
-
-You can request confirmation of account removal 90 days after instance termination.
-Confirmation is provided as an email from AWS stating that your account is closed.
 
 ## Get started
 

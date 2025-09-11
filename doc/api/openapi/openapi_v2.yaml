@@ -19286,7 +19286,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19315,7 +19315,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19357,7 +19357,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19395,7 +19395,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19424,7 +19424,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19455,7 +19455,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19485,7 +19485,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19513,7 +19513,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -33980,7 +33980,7 @@ paths:
         required: true
       - in: path
         name: file_path
-        description: The URL-encoded path to the file, like lib%2Fclass%2Erb
+        description: The url encoded path to the file, e.g. lib%2Fclass%2Erb
         type: string
         required: true
       - in: path
@@ -37889,7 +37889,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: submodule
-        description: URL-encoded full path to submodule.
+        description: Url encoded full path to submodule.
         type: string
         required: true
         example: gitlab-org/gitlab-shell
@@ -38331,8 +38331,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       responses:
         '200':
@@ -38361,8 +38361,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       responses:
         '204':
@@ -38392,8 +38392,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       - name: postApiV4ProjectsIdTerraformStateNameLock
         in: body
@@ -38425,16 +38425,16 @@ paths:
         description: The ID or URL-encoded path of the project
         type: string
         required: true
-      - in: path
-        name: name
-        description: The name of a Terraform state
-        type: string
-        required: true
       - in: query
         name: ID
         description: Terraform state lock ID
         type: string
         required: false
+      - in: path
+        name: name
+        type: integer
+        format: int32
+        required: true
       responses:
         '204':
           description: Unlock a Terraform state of a certain name
@@ -44986,7 +44986,7 @@ paths:
       parameters:
       - in: path
         name: file_path
-        description: The URL-encoded path to the file, like lib%2Fclass%2Erb
+        description: The url encoded path to the file, e.g. lib%2Fclass%2Erb
         type: string
         required: true
       - in: path
@@ -54511,10 +54511,6 @@ definitions:
       diff:
         type: string
         example: "@@ -71,6 +71,8 @@\\n..."
-      collapsed:
-        type: boolean
-      too_large:
-        type: boolean
       new_path:
         type: string
         example: doc/update/5.4-to-6.0.md
@@ -65618,18 +65614,9 @@ definitions:
       auth_method:
         type: string
         example: password
-      host_keys:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_MirrorHostKey"
       mirror_branch_regex:
         type: string
     description: API_Entities_RemoteMirror model
-  API_Entities_MirrorHostKey:
-    type: object
-    properties:
-      fingerprint_sha256:
-        type: string
   postApiV4ProjectsIdRemoteMirrors:
     type: object
     properties:
