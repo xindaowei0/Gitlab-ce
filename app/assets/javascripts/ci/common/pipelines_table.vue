@@ -135,9 +135,6 @@ export default {
     agentInvokePath() {
       return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
-    agentPrivileges() {
-      return [1, 2, 3, 5];
-    },
   },
   methods: {
     displayFailedJobsWidget(item) {
@@ -270,8 +267,7 @@ export default {
               :project-id="item.project.id"
               :project-path="getProjectPath(item)"
               :goal="mergeRequestPath(item)"
-              :hover-message="__('Fix pipeline with Duo')"
-              :agent-privileges="agentPrivileges"
+              :title="__('Fix with Duo')"
               workflow-definition="fix_pipeline/experimental"
               size="medium"
             />
