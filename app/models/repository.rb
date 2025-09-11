@@ -329,9 +329,6 @@ class Repository
       return false unless exists?
       return false if branch_name.blank?
 
-      # Optimization: Use a root_ref cache to check the presence of the default branch
-      return true if branch_name == root_ref
-
       Gitlab::Git::RefPreloader.preload_refs_for_project(project)
 
       return lazy_ref_exists?(Gitlab::Git::BRANCH_REF_PREFIX + branch_name).itself
@@ -580,10 +577,7 @@ class Repository
 
   # Runs code after an existing branch has been removed.
   def after_remove_branch(expire_cache: true)
-    if expire_cache
-      expire_branches_cache
-      expire_root_ref_cache
-    end
+    expire_branches_cache if expire_cache
   end
 
   def lookup(sha)
