@@ -27,10 +27,6 @@ For additional information for Helm chart installations, see
 
 ## Issues to be aware of when upgrading from 17.11
 
-- From September 29th, 2025 Bitnami will stop providing tagged PostgreSQL and Redis images. If you deploy GitLab 17.11 or earlier using the
-  GitLab chart with bundled Redis or Postgres, you must manually update your values to use the legacy repository to prevent unexpected
-  downtime. For more information, see [issue 6089](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/6089).
-
 - **Known issue:** The feature flag `ci_only_one_persistent_ref_creation` causes pipeline failures during zero-downtime upgrades when Rails is upgraded but Sidekiq remains on version 17.11 (see details in [issue 558808](https://gitlab.com/gitlab-org/gitlab/-/issues/558808)).
 
   **Prevention:** Open the Rails console and enable the feature flag before upgrading:
@@ -60,12 +56,6 @@ GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 a
 - The [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/545533) that caused `rake gitlab:geo:check` to incorrectly report a failure when installing a Geo secondary site has been fixed in 18.3.0.
 
 ## 18.2.0
-
-### Zero-downtime upgrades
-
-- Upgrades between 18.1.x and 18.2.x are affected by [known issue 567543](https://gitlab.com/gitlab-org/gitlab/-/issues/567543),
-  which causes errors with pushing code to existing projects during an upgrade. To ensure no downtime during the
-  upgrade between versions 18.1.x and 18.2.x, upgrade directly to version 18.2.6, which includes a fix.
 
 ### Geo installations 18.2.0
 

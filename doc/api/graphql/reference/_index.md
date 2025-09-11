@@ -223,25 +223,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryadminprojectswithissuesenabled"></a>`withIssuesEnabled` | [`Boolean`](#boolean) | Return only projects with issues enabled. |
 | <a id="queryadminprojectswithmergerequestsenabled"></a>`withMergeRequestsEnabled` | [`Boolean`](#boolean) | Return only projects with merge requests enabled. |
 
-### `Query.aiCatalogAgentFlowConfig`
-
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
-Get flow configuration for an AI Catalog agent.
-
-Returns [`String`](#string).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryaicatalogagentflowconfigagentid"></a>`agentId` | [`AiCatalogItemID!`](#aicatalogitemid) | Global ID of the AI catalog agent. |
-| <a id="queryaicatalogagentflowconfigagentversionid"></a>`agentVersionId` | [`AiCatalogItemVersionID`](#aicatalogitemversionid) | Global ID of the specific agent version to use. If not provided, the latest version will be used. |
-| <a id="queryaicatalogagentflowconfigflowconfigtype"></a>`flowConfigType` | [`AiCatalogFlowConfigType!`](#aicatalogflowconfigtype) | Type of flow configuration to generate. |
-
 ### `Query.aiCatalogBuiltInTools`
 
 {{< details >}}
@@ -320,23 +301,6 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="queryaicatalogitemsitemtype"></a>`itemType` | [`AiCatalogItemType`](#aicatalogitemtype) | Type of items to retrieve. |
 | <a id="queryaicatalogitemssearch"></a>`search` | [`String`](#string) | Search items by name and description. |
-
-### `Query.aiChatAvailableModels`
-
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
-Get available models for Duo Agentic Chat.
-
-Returns [`AvailableModels`](#availablemodels).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryaichatavailablemodelsrootnamespaceid"></a>`rootNamespaceId` | [`GroupID!`](#groupid) | Global ID of the namespace the user is acting on. |
 
 ### `Query.aiChatContextPresets`
 
@@ -1980,21 +1944,6 @@ Returns [`WorkItem`](#workitem).
 | ---- | ---- | ----------- |
 | <a id="queryworkitemid"></a>`id` | [`WorkItemID!`](#workitemid) | Global ID of the work item. |
 
-### `Query.workItemAllowedStatuses`
-
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
-Allowed work item statuses from the root groups the current user belongs to.
-
-Returns [`WorkItemStatusConnection`](#workitemstatusconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
 ### `Query.workItemDescriptionTemplateContent`
 
 {{< details >}}
@@ -2549,7 +2498,6 @@ Input type: `AiCatalogAgentUpdateInput`
 | <a id="mutationaicatalogagentupdatesystemprompt"></a>`systemPrompt` | [`String`](#string) | System prompt for the agent. |
 | <a id="mutationaicatalogagentupdatetools"></a>`tools` | [`[AiCatalogBuiltInToolID!]`](#aicatalogbuiltintoolid) | List of GitLab tools enabled for the agent. |
 | <a id="mutationaicatalogagentupdateuserprompt"></a>`userPrompt` | [`String`](#string) | User prompt for the agent. |
-| <a id="mutationaicatalogagentupdateversionbump"></a>`versionBump` | [`AiCatalogVersionBump`](#aicatalogversionbump) | Bump version, calculated from the last released version name. |
 
 #### Fields
 
@@ -8571,33 +8519,6 @@ Input type: `LdapAdminRoleLinkDestroyInput`
 | <a id="mutationldapadminrolelinkdestroyerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationldapadminrolelinkdestroyldapadminrolelink"></a>`ldapAdminRoleLink` | [`LdapAdminRoleLink`](#ldapadminrolelink) | Deleted instance-level LDAP link. |
 
-### `Mutation.lifecycleAttachWorkItemType`
-
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `LifecycleAttachWorkItemTypeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationlifecycleattachworkitemtypeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationlifecycleattachworkitemtypelifecycleid"></a>`lifecycleId` | [`WorkItemsStatusesLifecycleID!`](#workitemsstatuseslifecycleid) | Global ID of the lifecycle to attach the work item type to. |
-| <a id="mutationlifecycleattachworkitemtypenamespacepath"></a>`namespacePath` | [`ID!`](#id) | Namespace path where the lifecycle exists. |
-| <a id="mutationlifecycleattachworkitemtypestatusmappings"></a>`statusMappings` | [`[StatusMappingInput!]`](#statusmappinginput) | Status mappings from the old lifecycle to the new lifecycle. |
-| <a id="mutationlifecycleattachworkitemtypeworkitemtypeid"></a>`workItemTypeId` | [`WorkItemsTypeID!`](#workitemstypeid) | Global ID of the work item type to attach to the lifecycle. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationlifecycleattachworkitemtypeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationlifecycleattachworkitemtypeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationlifecycleattachworkitemtypelifecycle"></a>`lifecycle` | [`WorkItemLifecycle`](#workitemlifecycle) | Lifecycle after attaching the work item type. |
-
 ### `Mutation.lifecycleCreate`
 
 {{< details >}}
@@ -8627,31 +8548,6 @@ Input type: `LifecycleCreateInput`
 | <a id="mutationlifecyclecreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationlifecyclecreatelifecycle"></a>`lifecycle` | [`WorkItemLifecycle`](#workitemlifecycle) | Lifecycle created. |
 
-### `Mutation.lifecycleDelete`
-
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `LifecycleDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationlifecycledeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationlifecycledeleteid"></a>`id` | [`WorkItemsStatusesLifecycleID!`](#workitemsstatuseslifecycleid) | Global ID of the lifecycle to delete. |
-| <a id="mutationlifecycledeletenamespacepath"></a>`namespacePath` | [`ID!`](#id) | Namespace path where the lifecycle exists. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationlifecycledeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationlifecycledeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationlifecycledeletelifecycle"></a>`lifecycle` | [`WorkItemLifecycle`](#workitemlifecycle) | Deleted lifecycle. |
-
 ### `Mutation.lifecycleUpdate`
 
 {{< details >}}
@@ -8672,7 +8568,6 @@ Input type: `LifecycleUpdateInput`
 | <a id="mutationlifecycleupdateid"></a>`id` | [`WorkItemsStatusesLifecycleID!`](#workitemsstatuseslifecycleid) | Global ID of the lifecycle to be updated. |
 | <a id="mutationlifecycleupdatename"></a>`name` | [`String`](#string) | Name of the lifecycle. |
 | <a id="mutationlifecycleupdatenamespacepath"></a>`namespacePath` | [`ID!`](#id) | Namespace path where the lifecycle exists. |
-| <a id="mutationlifecycleupdatestatusmappings"></a>`statusMappings` | [`[StatusMappingInput!]`](#statusmappinginput) | Mappings for statuses being removed from the lifecycle. Maps old status to replacement status. |
 | <a id="mutationlifecycleupdatestatuses"></a>`statuses` | [`[WorkItemStatusInput!]`](#workitemstatusinput) | Statuses of the lifecycle. Can be existing (with id) or new (without id). |
 
 #### Fields
@@ -8982,7 +8877,6 @@ Input type: `MergeRequestCreateInput`
 | <a id="mutationmergerequestcreatelabels"></a>`labels` | [`[String!]`](#string) | Labels of the merge request. |
 | <a id="mutationmergerequestcreatemergeafter"></a>`mergeAfter` | [`Time`](#time) | Date after which the merge request can be merged. |
 | <a id="mutationmergerequestcreateprojectpath"></a>`projectPath` | [`ID!`](#id) | Project full path the merge request is associated with. |
-| <a id="mutationmergerequestcreateremovesourcebranch"></a>`removeSourceBranch` | [`Boolean`](#boolean) | Indicates if the source branch of the merge request will be deleted after merge. |
 | <a id="mutationmergerequestcreatesourcebranch"></a>`sourceBranch` | [`String!`](#string) | Source branch of the merge request. |
 | <a id="mutationmergerequestcreatetargetbranch"></a>`targetBranch` | [`String!`](#string) | Target branch of the merge request. |
 | <a id="mutationmergerequestcreatetitle"></a>`title` | [`String!`](#string) | Title of the merge request. |
@@ -9202,7 +9096,6 @@ Input type: `MergeRequestUpdateInput`
 | <a id="mutationmergerequestupdatemergeafter"></a>`mergeAfter` | [`Time`](#time) | Date after which the merge request can be merged. |
 | <a id="mutationmergerequestupdateoverriderequestedchanges"></a>`overrideRequestedChanges` | [`Boolean`](#boolean) | Override all requested changes. Can only be set by users who have permissionto merge this merge request. |
 | <a id="mutationmergerequestupdateprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the merge request to mutate is in. |
-| <a id="mutationmergerequestupdateremovesourcebranch"></a>`removeSourceBranch` | [`Boolean`](#boolean) | Indicates if the source branch of the merge request will be deleted after merge. |
 | <a id="mutationmergerequestupdatestate"></a>`state` | [`MergeRequestNewState`](#mergerequestnewstate) | Action to perform to change the state. |
 | <a id="mutationmergerequestupdatetargetbranch"></a>`targetBranch` | [`String`](#string) | Target branch of the merge request. |
 | <a id="mutationmergerequestupdatetimeestimate"></a>`timeEstimate` | [`String`](#string) | Estimated time to complete the merge request. Use `null` or `0` to remove the current estimate. |
@@ -10423,7 +10316,7 @@ Input type: `ProjectSecretUpdateInput`
 | <a id="mutationprojectsecretupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationprojectsecretupdatedescription"></a>`description` | [`String`](#string) | New description of the project secret. |
 | <a id="mutationprojectsecretupdateenvironment"></a>`environment` | [`String`](#string) | New environments that can access the secret. |
-| <a id="mutationprojectsecretupdatemetadatacas"></a>`metadataCas` | [`Int!`](#int) | This should match the current metadata version of the project secret being updated. |
+| <a id="mutationprojectsecretupdatemetadatacas"></a>`metadataCas` | [`Int`](#int) | This should match the current metadata version of the project secret being updated. |
 | <a id="mutationprojectsecretupdatename"></a>`name` | [`String!`](#string) | Name of the project secret to update. |
 | <a id="mutationprojectsecretupdateprojectpath"></a>`projectPath` | [`ID!`](#id) | Project of the secret. |
 | <a id="mutationprojectsecretupdatesecret"></a>`secret` | [`String`](#string) | New value of the project secret. |
@@ -11558,50 +11451,6 @@ Input type: `SecretPermissionUpdateInput`
 | <a id="mutationsecretpermissionupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationsecretpermissionupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationsecretpermissionupdatesecretpermission"></a>`secretPermission` | [`SecretPermission`](#secretpermission) | Secret Permission that was created. |
-
-### `Mutation.securityAttributeCreate`
-
-Input type: `SecurityAttributeCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributecreateattributes"></a>`attributes` | [`[SecurityAttributeInput!]!`](#securityattributeinput) | Attributes to create. |
-| <a id="mutationsecurityattributecreatecategoryid"></a>`categoryId` | [`SecurityCategoryID`](#securitycategoryid) | Global ID of the security category. |
-| <a id="mutationsecurityattributecreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributecreatenamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | Global ID of the namespace. Will be used if no Category ID is given. |
-| <a id="mutationsecurityattributecreatetemplatetype"></a>`templateType` | [`SecurityCategoryTemplateType`](#securitycategorytemplatetype) | Template type for predefined categories. Will be used if no Category ID is given. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributecreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributecreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationsecurityattributecreatesecurityattributes"></a>`securityAttributes` | [`[SecurityAttribute!]`](#securityattribute) | Created security attributes. |
-
-### `Mutation.securityAttributeUpdate`
-
-Input type: `SecurityAttributeUpdateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributeupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributeupdatecolor"></a>`color` | [`Color`](#color) | Color of the security attribute. |
-| <a id="mutationsecurityattributeupdatedescription"></a>`description` | [`String`](#string) | Description of the security attribute. |
-| <a id="mutationsecurityattributeupdateid"></a>`id` | [`SecurityAttributeID!`](#securityattributeid) | Global ID of the security attribute. |
-| <a id="mutationsecurityattributeupdatename"></a>`name` | [`String`](#string) | Name of the security attribute. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributeupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributeupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationsecurityattributeupdatesecurityattribute"></a>`securityAttribute` | [`SecurityAttribute`](#securityattribute) | Updated security attribute. |
 
 ### `Mutation.securityCategoryCreate`
 
@@ -15136,29 +14985,6 @@ The edge type for [`AiModelSelectionNamespaceFeatureSetting`](#aimodelselectionn
 | ---- | ---- | ----------- |
 | <a id="aimodelselectionnamespacefeaturesettingedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="aimodelselectionnamespacefeaturesettingedgenode"></a>`node` | [`AiModelSelectionNamespaceFeatureSetting`](#aimodelselectionnamespacefeaturesetting) | The item at the end of the edge. |
-
-#### `AiModelSelectionOfferedModelConnection`
-
-The connection type for [`AiModelSelectionOfferedModel`](#aimodelselectionofferedmodel).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aimodelselectionofferedmodelconnectionedges"></a>`edges` | [`[AiModelSelectionOfferedModelEdge]`](#aimodelselectionofferedmodeledge) | A list of edges. |
-| <a id="aimodelselectionofferedmodelconnectionnodes"></a>`nodes` | [`[AiModelSelectionOfferedModel]`](#aimodelselectionofferedmodel) | A list of nodes. |
-| <a id="aimodelselectionofferedmodelconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `AiModelSelectionOfferedModelEdge`
-
-The edge type for [`AiModelSelectionOfferedModel`](#aimodelselectionofferedmodel).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aimodelselectionofferedmodeledgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="aimodelselectionofferedmodeledgenode"></a>`node` | [`AiModelSelectionOfferedModel`](#aimodelselectionofferedmodel) | The item at the end of the edge. |
 
 #### `AiSelfHostedModelConnection`
 
@@ -23264,15 +23090,12 @@ Duo Chat feature setting.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="aifeaturesettingcompatiblellms"></a>`compatibleLlms` | [`[String!]`](#string) | LLMs Compatible with the feature. |
-| <a id="aifeaturesettingdefaultgitlabmodel"></a>`defaultGitlabModel` | [`AiModelSelectionOfferedModel`](#aimodelselectionofferedmodel) | GitLab model selected for use with the AI feature. |
 | <a id="aifeaturesettingfeature"></a>`feature` | [`String!`](#string) | Identifier for the AI feature. |
-| <a id="aifeaturesettinggitlabmodel"></a>`gitlabModel` | [`AiModelSelectionOfferedModel`](#aimodelselectionofferedmodel) | GitLab model selected for use with the AI feature. |
 | <a id="aifeaturesettingmainfeature"></a>`mainFeature` | [`String`](#string) | Displayed name of the main feature. |
 | <a id="aifeaturesettingprovider"></a>`provider` | [`String!`](#string) | Humanized name for the AI feature, e.g "Code Completion". |
 | <a id="aifeaturesettingreleasestate"></a>`releaseState` | [`String`](#string) | Current release state of the feature. |
 | <a id="aifeaturesettingselfhostedmodel"></a>`selfHostedModel` | [`AiSelfHostedModel`](#aiselfhostedmodel) | Self-hosted model selected for use with the AI feature. |
 | <a id="aifeaturesettingtitle"></a>`title` | [`String`](#string) | Displayed AI feature name. |
-| <a id="aifeaturesettingvalidgitlabmodels"></a>`validGitlabModels` | [`AiModelSelectionOfferedModelConnection!`](#aimodelselectionofferedmodelconnection) | Valid GitLab managed models for the feature. (see [Connections](#connections)) |
 | <a id="aifeaturesettingvalidmodels"></a>`validModels` | [`AiSelfHostedModelConnection!`](#aiselfhostedmodelconnection) | Compatible self-hosted models for the feature. (see [Connections](#connections)) |
 
 ### `AiFlowTriggerType`
@@ -24333,17 +24156,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="autocompleteduserworkspacesids"></a>`ids` | [`[RemoteDevelopmentWorkspaceID!]`](#remotedevelopmentworkspaceid) | Filter workspaces by workspace GlobalIDs. For example, `["gid://gitlab/RemoteDevelopment::Workspace/1"]`. |
 | <a id="autocompleteduserworkspacesincludeactualstates"></a>`includeActualStates` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Deprecated** in GitLab 16.7. Use actual_states instead. |
 | <a id="autocompleteduserworkspacesprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Filter workspaces by project GlobalIDs. |
-
-### `AvailableModels`
-
-Available models for Duo Agentic Chat.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="availablemodelsdefaultmodel"></a>`defaultModel` | [`AiModelSelectionOfferedModel`](#aimodelselectionofferedmodel) | Default LLM for Duo Agentic Chat. |
-| <a id="availablemodelsselectablemodels"></a>`selectableModels` | [`[AiModelSelectionOfferedModel!]`](#aimodelselectionofferedmodel) | LLMs compatible with Duo Agentic Chat. |
 
 ### `AwardEmoji`
 
@@ -28733,14 +28545,12 @@ Snapshot.
 | ---- | ---- | ----------- |
 | <a id="diffamode"></a>`aMode` | [`String`](#string) | Old file mode of the file. |
 | <a id="diffbmode"></a>`bMode` | [`String`](#string) | New file mode of the file. |
-| <a id="diffcollapsed"></a>`collapsed` | [`String`](#string) | File diffs are excluded but can be fetched on request. |
 | <a id="diffdeletedfile"></a>`deletedFile` | [`String`](#string) | Indicates if the file has been removed. |
 | <a id="diffdiff"></a>`diff` | [`String`](#string) | Diff representation of the changes made to the file. |
 | <a id="diffnewfile"></a>`newFile` | [`String`](#string) | Indicates if the file has just been added. |
 | <a id="diffnewpath"></a>`newPath` | [`String`](#string) | New path of the file. |
 | <a id="diffoldpath"></a>`oldPath` | [`String`](#string) | Old path of the file. |
 | <a id="diffrenamedfile"></a>`renamedFile` | [`String`](#string) | Indicates if the file has been renamed. |
-| <a id="difftoolarge"></a>`tooLarge` | [`String`](#string) | File diffs are excluded and cannot be retrieved. |
 
 ### `DiffPosition`
 
@@ -28899,7 +28709,6 @@ GitLab Duo Agent Platform session.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="duoworkflowagentprivilegesnames"></a>`agentPrivilegesNames` | [`[String!]`](#string) | Privileges granted to the agent during execution. |
-| <a id="duoworkflowaicatalogitemversionid"></a>`aiCatalogItemVersionId` {{< icon name="warning-solid" >}} | [`AiCatalogItemVersionID`](#aicatalogitemversionid) | **Introduced** in GitLab 18.4. **Status**: Experiment. ID of the AI catalog item version that triggered the workflow. |
 | <a id="duoworkflowallowagenttorequestuser"></a>`allowAgentToRequestUser` | [`Boolean`](#boolean) | Allow the agent to request user input. |
 | <a id="duoworkflowarchived"></a>`archived` | [`Boolean`](#boolean) | Archived due to retention policy. |
 | <a id="duoworkflowcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the session was created. |
@@ -30335,7 +30144,7 @@ GPG signature for a signed commit.
 | <a id="groupexternalauditeventstreamingdestinations"></a>`externalAuditEventStreamingDestinations` {{< icon name="warning-solid" >}} | [`GroupAuditEventStreamingDestinationConnection`](#groupauditeventstreamingdestinationconnection) | **Introduced** in GitLab 16.11. **Status**: Experiment. External destinations that receive audit events belonging to the group. |
 | <a id="groupflowmetrics"></a>`flowMetrics` {{< icon name="warning-solid" >}} | [`GroupValueStreamAnalyticsFlowMetrics`](#groupvaluestreamanalyticsflowmetrics) | **Introduced** in GitLab 15.10. **Status**: Experiment. Flow metrics for value stream analytics. |
 | <a id="groupfullname"></a>`fullName` | [`String`](#string) | Full name of the group. |
-| <a id="groupfullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the group. |
+| <a id="groupfullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the namespace. |
 | <a id="groupgooglecloudloggingconfigurations"></a>`googleCloudLoggingConfigurations` | [`GoogleCloudLoggingConfigurationTypeConnection`](#googlecloudloggingconfigurationtypeconnection) | Google Cloud logging configurations that receive audit events belonging to the group. (see [Connections](#connections)) |
 | <a id="groupgroupmemberscount"></a>`groupMembersCount` | [`Int!`](#int) | Count of direct members of the group. |
 | <a id="groupid"></a>`id` | [`ID`](#id) | ID of the group. |
@@ -32409,10 +32218,9 @@ Limited group data accessible to users without full group read access (e.g. non-
 | ---- | ---- | ----------- |
 | <a id="groupminimalaccessavatarurl"></a>`avatarUrl` | [`String`](#string) | Avatar URL of the group. |
 | <a id="groupminimalaccessfullname"></a>`fullName` | [`String!`](#string) | Full name of the group. |
-| <a id="groupminimalaccessfullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the group. |
-| <a id="groupminimalaccessid"></a>`id` | [`ID!`](#id) | ID of the group. |
+| <a id="groupminimalaccessid"></a>`id` | [`ID`](#id) | ID of the group. |
 | <a id="groupminimalaccessname"></a>`name` | [`String!`](#string) | Name of the group. |
-| <a id="groupminimalaccessuserpermissions"></a>`userPermissions` | [`GroupPermissions!`](#grouppermissions) | Permissions for the current user on the resource. |
+| <a id="groupminimalaccessuserpermissions"></a>`userPermissions` | [`GroupPermissions`](#grouppermissions) | Permissions for the current user on the group. |
 | <a id="groupminimalaccessweburl"></a>`webUrl` | [`String`](#string) | Web URL of the group. |
 
 ### `GroupNamespaceLinks`
@@ -45361,7 +45169,6 @@ Represents a lifecycle for work items.
 | <a id="workitemlifecycledefaultopenstatus"></a>`defaultOpenStatus` {{< icon name="warning-solid" >}} | [`WorkItemStatus`](#workitemstatus) | **Introduced** in GitLab 18.1. **Status**: Experiment. Default open status of the lifecycle. |
 | <a id="workitemlifecycleid"></a>`id` {{< icon name="warning-solid" >}} | [`GlobalID`](#globalid) | **Introduced** in GitLab 18.1. **Status**: Experiment. ID of the lifecycle. |
 | <a id="workitemlifecyclename"></a>`name` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Name of the lifecycle. |
-| <a id="workitemlifecyclestatuscounts"></a>`statusCounts` {{< icon name="warning-solid" >}} | [`[WorkItemStatusCount!]`](#workitemstatuscount) | **Introduced** in GitLab 18.4. **Status**: Experiment. Work item counts by status for the lifecycle. |
 | <a id="workitemlifecyclestatuses"></a>`statuses` {{< icon name="warning-solid" >}} | [`[WorkItemStatus!]`](#workitemstatus) | **Introduced** in GitLab 18.1. **Status**: Experiment. All available statuses of the lifecycle. |
 | <a id="workitemlifecycleworkitemtypes"></a>`workItemTypes` {{< icon name="warning-solid" >}} | [`[WorkItemType!]`](#workitemtype) | **Introduced** in GitLab 18.1. **Status**: Experiment. Work item types associated to the lifecycle. |
 
@@ -45451,17 +45258,6 @@ Represents status.
 | <a id="workitemstatusid"></a>`id` {{< icon name="warning-solid" >}} | [`GlobalID`](#globalid) | **Introduced** in GitLab 17.11. **Status**: Experiment. ID of the status. |
 | <a id="workitemstatusname"></a>`name` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.11. **Status**: Experiment. Name of the status. |
 | <a id="workitemstatusposition"></a>`position` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.11. **Status**: Experiment. Position of the status within its category. |
-
-### `WorkItemStatusCount`
-
-Represents a status with its work item count.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemstatuscountcount"></a>`count` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.4. **Status**: Experiment. Work item count for the status. Shows "999+" when count exceeds 999. |
-| <a id="workitemstatuscountstatus"></a>`status` {{< icon name="warning-solid" >}} | [`WorkItemStatus!`](#workitemstatus) | **Introduced** in GitLab 18.4. **Status**: Experiment. Status of the work items. |
 
 ### `WorkItemTextFieldValue`
 
@@ -46364,7 +46160,6 @@ The category of the additional context.
 | ----- | ----------- |
 | <a id="aiadditionalcontextcategoryagent_user_environment"></a>`AGENT_USER_ENVIRONMENT` | Agent_user_environment content category. |
 | <a id="aiadditionalcontextcategorydependency"></a>`DEPENDENCY` | Dependency content category. |
-| <a id="aiadditionalcontextcategorydirectory"></a>`DIRECTORY` | Directory content category. |
 | <a id="aiadditionalcontextcategoryfile"></a>`FILE` | File content category. |
 | <a id="aiadditionalcontextcategoryissue"></a>`ISSUE` | Issue content category. |
 | <a id="aiadditionalcontextcategorylocal_git"></a>`LOCAL_GIT` | Local_git content category. |
@@ -46374,14 +46169,6 @@ The category of the additional context.
 | <a id="aiadditionalcontextcategoryterminal"></a>`TERMINAL` | Terminal content category. |
 | <a id="aiadditionalcontextcategoryuser_rule"></a>`USER_RULE` | User_rule content category. |
 
-### `AiCatalogFlowConfigType`
-
-Possible flow configuration types for AI Catalog agents.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="aicatalogflowconfigtypechat"></a>`CHAT` | Chat flow configuration. |
-
 ### `AiCatalogItemType`
 
 Possible item types for AI items.
@@ -46390,16 +46177,6 @@ Possible item types for AI items.
 | ----- | ----------- |
 | <a id="aicatalogitemtypeagent"></a>`AGENT` | Agent. |
 | <a id="aicatalogitemtypeflow"></a>`FLOW` | Flow. |
-
-### `AiCatalogVersionBump`
-
-Possible version bumps for AI catalog items.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="aicatalogversionbumpmajor"></a>`MAJOR` | Major version bump. |
-| <a id="aicatalogversionbumpminor"></a>`MINOR` | Minor version bump. |
-| <a id="aicatalogversionbumppatch"></a>`PATCH` | Patch version bump. |
 
 ### `AiConversationsThreadsConversationType`
 
@@ -48247,8 +48024,6 @@ Values for sorting issues.
 | <a id="issuesortseverity_desc"></a>`SEVERITY_DESC` | Severity from more critical to less critical. |
 | <a id="issuesortsla_due_at_asc"></a>`SLA_DUE_AT_ASC` | Issues with earliest SLA due time shown first. |
 | <a id="issuesortsla_due_at_desc"></a>`SLA_DUE_AT_DESC` | Issues with latest SLA due time shown first. |
-| <a id="issuesortstatus_asc"></a>`STATUS_ASC` {{< icon name="warning-solid" >}} | **Introduced** in GitLab 18.4. **Status**: Experiment. Status by ascending order. |
-| <a id="issuesortstatus_desc"></a>`STATUS_DESC` {{< icon name="warning-solid" >}} | **Introduced** in GitLab 18.4. **Status**: Experiment. Status by descending order. |
 | <a id="issuesorttitle_asc"></a>`TITLE_ASC` | Title by ascending order. |
 | <a id="issuesorttitle_desc"></a>`TITLE_DESC` | Title by descending order. |
 | <a id="issuesortupdated_asc"></a>`UPDATED_ASC` | Updated at ascending order. |
@@ -50523,7 +50298,6 @@ The environment of a workflow.
 
 | Value | Description |
 | ----- | ----------- |
-| <a id="workflowenvironmentchat_partial"></a>`CHAT_PARTIAL` | Chat Partial environment. |
 | <a id="workflowenvironmentide"></a>`IDE` | Ide environment. |
 | <a id="workflowenvironmentweb"></a>`WEB` | Web environment. |
 
@@ -52596,7 +52370,6 @@ Implementations:
 | ---- | ---- | ----------- |
 | <a id="groupinterfaceavatarurl"></a>`avatarUrl` | [`String`](#string) | Avatar URL of the group. |
 | <a id="groupinterfacefullname"></a>`fullName` | [`String`](#string) | Full name of the group. |
-| <a id="groupinterfacefullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the group. |
 | <a id="groupinterfaceid"></a>`id` | [`ID`](#id) | ID of the group. |
 | <a id="groupinterfacename"></a>`name` | [`String`](#string) | Name of the group. |
 | <a id="groupinterfaceuserpermissions"></a>`userPermissions` | [`GroupPermissions`](#grouppermissions) | Permissions for the current user on the group. |
@@ -54440,18 +54213,6 @@ Represents a CI configuration of SAST.
 | <a id="sastciconfigurationinputglobal"></a>`global` | [`[SastCiConfigurationEntityInput!]`](#sastciconfigurationentityinput) | List of global entities related to SAST configuration. |
 | <a id="sastciconfigurationinputpipeline"></a>`pipeline` | [`[SastCiConfigurationEntityInput!]`](#sastciconfigurationentityinput) | List of pipeline entities related to SAST configuration. |
 
-### `SecurityAttributeInput`
-
-Input type for security attribute.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityattributeinputcolor"></a>`color` | [`Color!`](#color) | Color of the security attribute. |
-| <a id="securityattributeinputdescription"></a>`description` | [`String!`](#string) | Description of the security attribute. |
-| <a id="securityattributeinputname"></a>`name` | [`String!`](#string) | Name of the security attribute. |
-
 ### `SnippetBlobActionInputType`
 
 Represents an action to perform over a snippet file.
@@ -54464,17 +54225,6 @@ Represents an action to perform over a snippet file.
 | <a id="snippetblobactioninputtypecontent"></a>`content` | [`String`](#string) | Snippet file content. |
 | <a id="snippetblobactioninputtypefilepath"></a>`filePath` | [`String!`](#string) | Path of the snippet file. |
 | <a id="snippetblobactioninputtypepreviouspath"></a>`previousPath` | [`String`](#string) | Previous path of the snippet file. |
-
-### `StatusMappingInput`
-
-Input for mapping a removed status to a replacement status.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="statusmappinginputnewstatusid"></a>`newStatusId` | [`GlobalID!`](#globalid) | Global ID of the replacement status. |
-| <a id="statusmappinginputoldstatusid"></a>`oldStatusId` | [`GlobalID!`](#globalid) | Global ID of the status being removed/replaced. |
 
 ### `Timeframe`
 

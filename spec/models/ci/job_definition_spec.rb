@@ -48,9 +48,7 @@ RSpec.describe Ci::JobDefinition, feature_category: :continuous_integration do
           :yaml_variables,
           :id_tokens,
           :secrets,
-          :interruptible,
-          :tag_list,
-          :run_steps
+          :interruptible
         ])
       end
     end
@@ -107,20 +105,6 @@ RSpec.describe Ci::JobDefinition, feature_category: :continuous_integration do
       end
     end
 
-    context 'with tag_list' do
-      let(:config) do
-        {
-          options: { script: ['echo test'] },
-          tag_list: ['build'],
-          extra_field: 'should be ignored'
-        }
-      end
-
-      it 'sets the correct config' do
-        expect(fabricate.config).to include(tag_list: ['build'])
-      end
-    end
-
     context 'with all CONFIG_ATTRIBUTES specified' do
       let(:config) do
         {
@@ -128,8 +112,7 @@ RSpec.describe Ci::JobDefinition, feature_category: :continuous_integration do
           yaml_variables: [{ key: 'VAR', value: 'value' }],
           id_tokens: { TEST_TOKEN: { aud: 'https://gitlab.com' } },
           secrets: { TEST_SECRET: { gitlab_secrets_manager: { name: 'foo' } } },
-          interruptible: true, tag_list: %w[ruby postgresql],
-          run_steps: [{ 'name' => 'step1', 'step' => 'echo', 'inputs' => { 'message' => 'Hello, World!' } }]
+          interruptible: true
         }
       end
 
