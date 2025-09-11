@@ -2,7 +2,7 @@
 
 class BackfillIntegrationsOrganizationId < Gitlab::Database::Migration[2.3]
   milestone '18.0'
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
   disable_ddl_transaction!
 
   def up

@@ -8,6 +8,7 @@ import {
   getEndLineNumber,
   getLineClasses,
 } from '~/notes/components/multiline_comment_utils';
+import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
 import resolvedStatusMixin from '../mixins/resolved_status';
 
@@ -26,6 +27,7 @@ export default {
     },
   },
   computed: {
+    ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
     ...mapState(useNotes, ['getDiscussion']),
     iconName() {
       return this.isDiffDiscussion || this.draft.line_code ? 'doc-text' : 'comment';
@@ -55,7 +57,6 @@ export default {
 
       return __('Your new comment');
     },
-    // eslint-disable-next-line vue/no-unused-properties -- linePosition() was used prior to a feature flag removal and may be used again.
     linePosition() {
       if (this.position?.position_type === IMAGE_DIFF_POSITION_TYPE) {
         // eslint-disable-next-line @gitlab/require-i18n-strings
@@ -102,7 +103,7 @@ export default {
     <div
       class="review-comment-icon gl-inline-flex gl-items-center gl-justify-center gl-self-baseline gl-rounded-full gl-bg-strong"
     >
-      <gl-icon class="!gl-shrink-0" :name="iconName" :size="14" />
+      <gl-icon class="flex-shrink-0" :name="iconName" :size="14" />
     </div>
 
     <div class="gl-mt-2 gl-flex gl-flex-col gl-gap-2">
