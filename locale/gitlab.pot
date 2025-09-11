@@ -6471,7 +6471,7 @@ msgstr ""
 msgid "AiPowered|Local AI gateway URL"
 msgstr ""
 
-msgid "AiPowered|Local Duo Agent Platform Service URL"
+msgid "AiPowered|Local URL for the GitLab Duo Agent Platform service"
 msgstr ""
 
 msgid "AiPowered|Lock tooltip icon"
@@ -36992,6 +36992,9 @@ msgid "JobToken|Select resources and scope"
 msgstr ""
 
 msgid "JobToken|Terraform state"
+msgstr ""
+
+msgid "JobToken|Work items"
 msgstr ""
 
 msgid "Jobs"
