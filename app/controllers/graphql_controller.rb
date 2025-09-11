@@ -4,6 +4,37 @@ class GraphqlController < ApplicationController
   include Gitlab::Auth::AuthFinders
   extend ::Gitlab::Utils::Override
 
+  ERROR_STATUS_MAP = {
+    StandardError => :internal,
+
+    # ApplicationController has similar rescues but we declare these again here because the
+    # `rescue_from StandardError` above would prevent these from bubbling up to ApplicationController.
+    # These also return errors in a JSON format similar to GraphQL errors.
+    ActionController::InvalidAuthenticityToken => :unprocessable_entity,
+
+    # Domain errors -> 422
+    Gitlab::Graphql::Variables::Invalid => :unprocessable_entity,
+    Gitlab::Graphql::Errors::ArgumentError => :unprocessable_entity,
+    Issuables::GroupMembersFilterable::TooManyGroupMembersError => :unprocessable_entity,
+    Issuables::GroupMembersFilterable::TooManyAssignedIssuesError => :unprocessable_entity,
+
+    # Auth errors
+    Gitlab::Auth::RestrictedLanguageServerClientError => :unauthorized,
+    Gitlab::Auth::DpopValidationError => :unauthorized,
+
+    # # Other errors
+    Gitlab::Auth::TooManyIps => :forbidden,
+    RateLimitedService::RateLimitedError => :too_many_requests,
+    Gitlab::Git::ResourceExhaustedError => :service_unavailable,
+    ActiveRecord::QueryAborted => :service_unavailable,
+    ActiveRecord::QueryCanceled => :service_unavailable
+  }.freeze
+
+  # Used to override exception error message
+  ERROR_MESSAGE_MAP = {
+    ActiveRecord::QueryCanceled => 'Request timed out. Please try a less complex query or a smaller set of records.'
+  }.freeze
+
   # Unauthenticated users have access to the API for public data
   skip_before_action :authenticate_user!
   # This is already handled by authorize_access_api!
@@ -69,69 +100,31 @@ class GraphqlController < ApplicationController
     render json: result
   end
 
-  rescue_from StandardError do |exception|
+  rescue_from(*ERROR_STATUS_MAP.keys, with: :handle_exception)
+
+  def handle_exception(exception)
     @exception_object = exception
+    http_status = ERROR_STATUS_MAP[exception.class]
+    custom_message = ERROR_MESSAGE_MAP[exception.class]
+
+    response.headers.merge!(exception.headers) if exception.respond_to?(:headers)
+
+    # For exceptions that support logging of the request
+    exception.try(:log_request, request, current_user)
 
     log_exception(exception)
 
+    return handle_internal_error(exception) if http_status == :internal
+
+    render_error(custom_message || exception.message, status: http_status)
+  end
+
+  def handle_internal_error(exception)
     if Rails.env.test? || Rails.env.development?
       render_error("Internal server error: #{exception.message}", raised_at: exception.backtrace[0..10].join(' <-- '))
     else
       render_error("Internal server error")
     end
-  end
-
-  rescue_from Gitlab::Auth::RestrictedLanguageServerClientError do |exception|
-    log_exception(exception)
-
-    render_error(exception.message, status: :unauthorized)
-  end
-
-  rescue_from Gitlab::Auth::DpopValidationError do |exception|
-    log_exception(exception)
-
-    render_error(exception.message, status: :unauthorized)
-  end
-
-  # ApplicationController has similar rescues but we declare these again here because the
-  # `rescue_from StandardError` above would prevent these from bubbling up to ApplicationController.
-  # These also return errors in a JSON format similar to GraphQL errors.
-  rescue_from ActionController::InvalidAuthenticityToken do |exception|
-    render_error(exception.message, status: :unprocessable_entity)
-  end
-
-  rescue_from RateLimitedService::RateLimitedError do |e|
-    e.log_request(request, current_user)
-
-    render_error(e.message, status: :too_many_requests)
-  end
-
-  rescue_from Gitlab::Auth::TooManyIps do |exception|
-    log_exception(exception)
-
-    render_error(exception.message, status: :forbidden)
-  end
-
-  rescue_from Gitlab::Git::ResourceExhaustedError do |exception|
-    log_exception(exception)
-
-    response.headers.merge!(exception.headers)
-    render_error(exception.message, status: :service_unavailable)
-  end
-
-  rescue_from Gitlab::Graphql::Variables::Invalid do |exception|
-    render_error(exception.message, status: :unprocessable_entity)
-  end
-
-  rescue_from Gitlab::Graphql::Errors::ArgumentError do |exception|
-    render_error(exception.message, status: :unprocessable_entity)
-  end
-
-  rescue_from ActiveRecord::QueryAborted do |exception|
-    log_exception(exception)
-
-    error = "Request timed out. Please try a less complex query or a smaller set of records."
-    render_error(error, status: :service_unavailable)
   end
 
   override :feature_category
