@@ -67,6 +67,17 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     end
   end
 
+  describe 'callbacks' do
+    describe 'after_save' do
+      subject(:work_item_type) { build(:work_item_type) }
+
+      it 'calls #clear_reactive_cache!' do
+        is_expected.to receive(:clear_reactive_cache!)
+        work_item_type.save!(name: 'foo')
+      end
+    end
+  end
+
   describe 'scopes' do
     describe 'order_by_name_asc' do
       subject { described_class.order_by_name_asc.pluck(:name) }
@@ -241,10 +252,31 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     let_it_be(:epic_type) { described_class.find_by(base_type: :epic) }
     let_it_be(:issue_type) { described_class.find_by(base_type: :issue) }
 
-    subject { epic_type.allowed_child_types }
+    subject { epic_type.allowed_child_types(cache: cached) }
 
-    it 'returns queried data' do
-      is_expected.to include(issue_type) # Changed from expect(subject)
+    context 'when cache is true' do
+      let(:cached) { true }
+
+      before do
+        allow(epic_type).to receive(:with_reactive_cache).and_call_original
+      end
+
+      it 'returns the cached data' do
+        expect(epic_type).to receive(:with_reactive_cache)
+        expect(Rails.cache).to receive(:exist?).with("work_items_type:#{epic_type.id}:alive")
+
+        is_expected.to include(issue_type)  # Changed from expect(subject)
+      end
+    end
+
+    context 'when cache is false' do
+      let(:cached) { false }
+
+      it 'returns queried data' do
+        expect(epic_type).not_to receive(:with_reactive_cache)
+
+        is_expected.to include(issue_type)  # Changed from expect(subject)
+      end
     end
   end
 
@@ -252,10 +284,31 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     let_it_be(:issue_type) { described_class.find_by(base_type: :issue) }
     let_it_be(:epic_type) { described_class.find_by(base_type: :epic) }
 
-    subject { issue_type.allowed_parent_types }
+    subject { issue_type.allowed_parent_types(cache: cached) }
 
-    it 'returns queried data' do
-      is_expected.to include(epic_type)
+    context 'when cache is true' do
+      let(:cached) { true }
+
+      before do
+        allow(issue_type).to receive(:with_reactive_cache).and_call_original
+      end
+
+      it 'returns the cached data' do
+        expect(issue_type).to receive(:with_reactive_cache)
+        expect(Rails.cache).to receive(:exist?).with("work_items_type:#{issue_type.id}:alive")
+
+        is_expected.to include(epic_type)
+      end
+    end
+
+    context 'when cache is false' do
+      let(:cached) { false }
+
+      it 'returns queried data' do
+        expect(issue_type).not_to receive(:with_reactive_cache)
+
+        is_expected.to include(epic_type)
+      end
     end
   end
 
@@ -272,6 +325,22 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
     it 'handles circular dependencies correctly' do
       expect { descendant_types }.not_to raise_error
+    end
+  end
+
+  describe '#calculate_reactive_cache' do
+    let(:work_item_type) { described_class.find_by(base_type: :issue) }
+
+    subject { work_item_type.calculate_reactive_cache }
+
+    it 'returns cache data for allowed child and parent types' do
+      child_types = work_item_type.allowed_child_types_by_name
+      parent_types = work_item_type.allowed_parent_types_by_name
+
+      is_expected.to eq({
+        allowed_child_types_by_name: child_types,
+        allowed_parent_types_by_name: parent_types
+      })
     end
   end
 

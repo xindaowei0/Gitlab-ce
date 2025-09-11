@@ -19,7 +19,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
   describe '#execute' do
     let(:tag) { nil }
     let(:branch) { nil }
-    let(:created_package) { ::Packages::Composer::Sti::Package.last }
+    let(:created_package) { ::Packages::Composer::Package.last }
 
     subject { described_class.new(project, user, params).execute }
 
@@ -29,13 +29,30 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'creates the package' do
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+            .to change { ::Packages::Composer::Package.count }.by(1)
             .and change { Packages::Composer::Metadatum.count }.by(1)
 
           expect(created_package.name).to eq package_name
           expect(created_package.version).to eq 'dev-master'
           expect(created_package.target_sha).to eq branch.target
           expect(created_package.composer_json.to_json).to eq json
+        end
+
+        context 'when packages_create_package_service_refactor is disabled' do
+          before do
+            stub_feature_flags(packages_create_package_service_refactor: false)
+          end
+
+          it 'creates the package' do
+            expect { subject }
+              .to change { ::Packages::Composer::Package.count }.by(1)
+              .and change { Packages::Composer::Metadatum.count }.by(1)
+
+            expect(created_package.name).to eq package_name
+            expect(created_package.version).to eq 'dev-master'
+            expect(created_package.target_sha).to eq branch.target
+            expect(created_package.composer_json.to_json).to eq json
+          end
         end
 
         it_behaves_like 'assigns the package creator' do
@@ -55,7 +72,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'creates the package' do
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+            .to change { ::Packages::Composer::Package.count }.by(1)
             .and change { Packages::Composer::Metadatum.count }.by(1)
 
           expect(created_package.name).to eq package_name
@@ -81,7 +98,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'does not create a new package' do
           expect { subject }
-            .to not_change { ::Packages::Composer::Sti::Package.count }
+            .to not_change { ::Packages::Composer::Package.count }
             .and not_change { Packages::Composer::Metadatum.count }
         end
       end
@@ -100,7 +117,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
           it 'creates the package' do
             expect { subject }
-              .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+              .to change { ::Packages::Composer::Package.count }.by(1)
               .and change { Packages::Composer::Metadatum.count }.by(1)
           end
         end
@@ -112,7 +129,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'creates the package' do
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+            .to change { ::Packages::Composer::Package.count }.by(1)
             .and change { Packages::Composer::Metadatum.count }.by(1)
         end
       end

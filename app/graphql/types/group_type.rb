@@ -8,6 +8,8 @@ module Types
 
     implements ::Types::Namespaces::GroupInterface
 
+    connection_type_class Types::CountableConnectionType
+
     authorize :read_group
 
     expose_permissions Types::PermissionTypes::Group
@@ -238,11 +240,6 @@ module Types
       description: 'List of descendant groups of this group.',
       complexity: 5,
       resolver: Resolvers::NestedGroupsResolver
-
-    field :shared_groups, Types::GroupType.connection_type,
-      null: true,
-      description: 'List of shared groups this group was invited to.',
-      resolver: Resolvers::Namespaces::SharedGroupsResolver
 
     field :descendant_groups_count,
       GraphQL::Types::Int,

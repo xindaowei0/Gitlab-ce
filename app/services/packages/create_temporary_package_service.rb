@@ -4,8 +4,9 @@ module Packages
   class CreateTemporaryPackageService < ::Packages::CreatePackageService
     PACKAGE_VERSION = '0.0.0'
 
-    def execute(packages_class, name: 'Temporary.Package')
+    def execute(package_type, packages_class, name: 'Temporary.Package')
       create_package!(
+        package_type,
         packages_class,
         name: name,
         version: "#{PACKAGE_VERSION}-#{uuid}",

@@ -16,7 +16,6 @@ import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import toast from '~/vue_shared/plugins/global_toast';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -55,7 +54,7 @@ import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
-import { findHierarchyWidgetDefinition, activeWorkItemIds } from '../utils';
+import { findHierarchyWidgetDefinition } from '../utils';
 import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
 
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
@@ -324,9 +323,6 @@ export default {
     workItemType() {
       return this.workItem.workItemType?.name;
     },
-    workItemTypeId() {
-      return this.workItem.workItemType?.id;
-    },
     workItemAuthorId() {
       return getIdFromGraphQLId(this.workItem.author?.id);
     },
@@ -495,7 +491,7 @@ export default {
     },
     modalCloseButtonClass() {
       return {
-        '@sm/panel:gl-hidden': !this.error,
+        'sm:gl-hidden': !this.error,
         'gl-flex': true,
       };
     },
@@ -581,6 +577,10 @@ export default {
         truncationEnabled: this.truncationEnabled,
       };
     },
+    uploadsPath() {
+      const rootPath = this.workItem?.namespace?.webUrl || '';
+      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
+    },
     canAddDesign() {
       return this.workspacePermissions.createDesign;
     },
@@ -602,19 +602,11 @@ export default {
     agentInvokePath() {
       return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
-    confidentialityToggledText() {
-      return this.workItem.confidential
-        ? s__('WorkItem|Confidentiality turned on.')
-        : s__('WorkItem|Confidentiality turned off.');
-    },
   },
   watch: {
     'workItem.id': {
       immediate: true,
       async handler(newId) {
-        if (newId) {
-          activeWorkItemIds.value.push(newId);
-        }
         // Update allowedChildTypes using manual query instead of a smart query to prevent cache inconsistency (issue: #521771)
         const { workItem } = await this.fetchAllowedChildTypes(newId);
         this.allowedChildTypes = workItem
@@ -625,7 +617,6 @@ export default {
   },
   beforeDestroy() {
     document.removeEventListener('actioncable:reconnected', this.refetchIfStale);
-    activeWorkItemIds.value = activeWorkItemIds.value.filter((id) => id !== this.workItem.id);
   },
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
@@ -681,7 +672,6 @@ export default {
             this.$emit('workItemUpdated', {
               confidential: workItem?.confidential,
             });
-            toast(this.confidentialityToggledText);
           },
         )
         .catch((error) => {
@@ -935,7 +925,6 @@ export default {
   <work-item-metadata-provider :full-path="workItemFullPath">
     <div
       ref="workItemDetail"
-      class="work-item-detail"
       data-testid="work-item-detail"
       @dragstart.prevent.stop
       @dragend.prevent.stop
@@ -1135,7 +1124,7 @@ export default {
                 />
                 <div
                   v-if="!showSidebar"
-                  class="work-item-container-xs-hidden gl-hidden @md/panel:gl-block"
+                  class="work-item-container-xs-hidden gl-hidden md:gl-block"
                 >
                   <gl-button
                     size="small"
@@ -1231,7 +1220,7 @@ export default {
               <section
                 data-testid="work-item-overview-right-sidebar"
                 class="work-item-overview-right-sidebar"
-                :class="{ 'is-modal': isModal, '@md/panel:gl-hidden': !showSidebar }"
+                :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
@@ -1346,7 +1335,6 @@ export default {
                 :work-item-id="workItem.id"
                 :work-item-iid="workItem.iid"
                 :work-item-type="workItemType"
-                :work-item-type-id="workItemTypeId"
                 :is-modal="isModal"
                 :is-drawer="isDrawer"
                 :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
@@ -1361,6 +1349,7 @@ export default {
                 :small-header-style="isModal"
                 :parent-id="parentWorkItemId"
                 :hide-fullscreen-markdown-button="isDrawer"
+                :uploads-path="uploadsPath"
                 @error="updateError = $event"
                 @openReportAbuse="openReportAbuseModal"
                 @startEditing="isAddingNotes = true"

@@ -57,8 +57,6 @@ module QA
 
       def initialize(file_pattern = nil)
         @file_pattern = file_pattern
-        # Default to true to keep the existing behavior when $PERMANENTLY_DELETE isn't set
-        @permanently_delete = Gitlab::Utils.to_boolean(ENV['PERMANENTLY_DELETE'], default: true)
       end
 
       def run_delete
@@ -169,11 +167,7 @@ module QA
       # @param [Boolean] permanent Permanently delete resources instead of marking for deletion. Defaults to true
       # @param [Boolean] skip_verification Skip verification of deletion for time constraint purposes. Defaults to false
       # @return [Array<Array<String, Hash>>] Array of deletion results
-      def delete_resources(
-        resources_hash,
-        delayed_verification = false,
-        permanent = @permanently_delete,
-        skip_verification = false)
+      def delete_resources(resources_hash, delayed_verification = false, permanent = true, skip_verification = false)
         unverified_deletions = []
         results = []
 
@@ -254,7 +248,6 @@ module QA
 
         transformed_values = resources.transform_values! do |v|
           v.reject do |attributes|
-            # We don't want to delete sandbox groups
             attributes['info']&.match(/with full_path 'gitlab-e2e-sandbox-group(-\d)?'/) ||
               (attributes['http_method'] == 'get' && !attributes['info']&.include?("with username 'qa-")) ||
               attributes['api_path'] == 'Cannot find resource API path' ||
@@ -320,8 +313,7 @@ module QA
 
         organized_resources['QA::Resource::Sandbox'] = sandboxes if sandboxes
         organized_resources['QA::Resource::Group'] = groups if groups
-        # Don't try to delete projects when we're soft-deleting resources as it would result in 403 API responses
-        organized_resources['QA::Resource::Project'] = projects if projects && @permanently_delete
+        organized_resources['QA::Resource::Project'] = projects if projects
         organized_resources.merge!(filtered_resources) unless filtered_resources.empty?
         organized_resources['QA::Resource::User'] = users if users
 

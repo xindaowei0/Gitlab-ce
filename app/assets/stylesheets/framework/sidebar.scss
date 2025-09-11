@@ -27,8 +27,6 @@
 
   &:not(.is-merge-request) {
     @include media-breakpoint-up(sm) {
-      @apply gl-border-l;
-
       &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) .content-wrapper {
         padding-right: $right-sidebar-collapsed-width;
       }
@@ -104,9 +102,7 @@
 }
 
 .right-sidebar {
-  &:where(.right-sidebar-expanded) {
-    @apply gl-border-l;
-  }
+  @apply gl-border-l;
 
   &.right-sidebar-merge-requests {
     @include media-breakpoint-up(lg) {
@@ -729,6 +725,11 @@
   }
 }
 
+.paneled-view .right-sidebar {
+  position: absolute;
+  top: 0;
+}
+
 .issuable-show-labels {
   .gl-label {
     margin-bottom: $gl-spacing-scale-2;
@@ -826,4 +827,3 @@
     font-size: 13px;
   }
 }
-

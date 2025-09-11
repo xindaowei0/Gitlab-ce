@@ -126,10 +126,10 @@ export default {
         const truncatedOldSha = escape(truncateSha(this.diffFile.submodule_compare.old_sha));
         const truncatedNewSha = escape(truncateSha(this.diffFile.submodule_compare.new_sha));
         return sprintf(
-          __('Compare %{old_commit} to %{new_commit}'),
+          __('Compare %{oldCommitId}…%{newCommitId}'),
           {
-            old_commit: `<span class="commit-sha">${truncatedOldSha}</span>`,
-            new_commit: `<span class="commit-sha">${truncatedNewSha}</span>`,
+            oldCommitId: `<span class="commit-sha">${truncatedOldSha}</span>`,
+            newCommitId: `<span class="commit-sha">${truncatedNewSha}</span>`,
           },
           false,
         );
@@ -528,7 +528,7 @@ export default {
 
     <div
       v-if="diffFile.submodule_compare"
-      class="file-actions gl-hidden gl-flex-wrap gl-items-center @sm/panel:gl-flex"
+      class="file-actions gl-hidden gl-flex-wrap gl-items-center sm:gl-flex"
     >
       <gl-button
         v-gl-tooltip.hover

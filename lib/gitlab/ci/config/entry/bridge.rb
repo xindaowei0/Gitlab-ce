@@ -27,7 +27,7 @@ module Gitlab
 
             validate on: :composed do
               unless trigger_defined? || bridge_needs.present?
-                errors.add(:config, 'should contain either a trigger or a needs:pipeline')
+                errors.add(:config, 'should contain either a trigger, a needs:pipeline or a script')
               end
             end
 

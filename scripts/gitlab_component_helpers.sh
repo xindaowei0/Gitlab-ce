@@ -54,11 +54,6 @@ if [[ "${CI_SERVER_HOST}" = "jihulab.com" ]]; then
   export GITLAB_EDITION="jh"
 fi
 
-# Fixtures constants
-export FIXTURES_PATH="tmp/tests/frontend/**/*"
-export FIXTURES_PACKAGE="fixtures-${GLCI_FIXTURES_HASH:-$CI_COMMIT_SHA}.tar.gz"
-export FIXTURES_PACKAGE_URL="${API_PACKAGES_BASE_URL}/fixtures/${GLCI_FIXTURES_HASH:-$CI_COMMIT_SHA}/${FIXTURES_PACKAGE}"
-
 function setup_test_env() {
   mkdir -p ${GLCI_CACHED_SERVICES_FOLDER} ${TMP_TEST_FOLDER}
 
@@ -91,46 +86,9 @@ function strip_executable_binaries() {
   echo "done!"
 }
 
-# Fixtures functions
-function check_fixtures_download() {
-  if [[ "${REUSE_FRONTEND_FIXTURES_ENABLED}" != "true" ]]; then
-    echoinfo "INFO: Reusing frontend fixtures is disabled due to REUSE_FRONTEND_FIXTURES_ENABLED=${REUSE_FRONTEND_FIXTURES_ENABLED}."
-    return 1
-  fi
-
-  if [[ "${CI_PROJECT_NAME}" != "gitlab" ]] || [[ "${CI_JOB_NAME}" =~ "foss" ]]; then
-    echoinfo "INFO: Reusing frontend fixtures is only supported in EE."
-    return 1
-  fi
-
-  if [[ -z "${CI_MERGE_REQUEST_IID:-}" ]]; then
-    return 1
-  else
-    if tooling/bin/find_only_allowed_files_changes && ! fixtures_archive_doesnt_exist; then
-      return 0
-    else
-      return 1
-    fi
-  fi
-}
-
 function create_and_upload_graphql_schema_package() {
   create_package "${GRAPHQL_SCHEMA_PACKAGE}" "${GRAPHQL_SCHEMA_PATH}"
   upload_package "${GRAPHQL_SCHEMA_PACKAGE}" "${GRAPHQL_SCHEMA_PACKAGE_URL}"
-}
-
-function fixtures_archive_doesnt_exist() {
-  echoinfo "Checking if the package is available at ${FIXTURES_PACKAGE_URL} ..."
-
-  archive_doesnt_exist "${FIXTURES_PACKAGE_URL}"
-}
-
-function create_fixtures_package() {
-  create_package "${FIXTURES_PACKAGE}" "${FIXTURES_PATH}"
-}
-
-function upload_fixtures_package() {
-  upload_package "${FIXTURES_PACKAGE}" "${FIXTURES_PACKAGE_URL}"
 }
 
 # Dump auto-explain logs fingerprints

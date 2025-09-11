@@ -170,7 +170,7 @@ The following are examples of valid sharding keys:
 
   ```yaml
   sharding_key:
-    user_id: users
+    user_id: user
   ```
 
 #### The sharding key must be immutable

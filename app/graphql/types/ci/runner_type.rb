@@ -75,8 +75,7 @@ module Types
       field :locked, GraphQL::Types::Boolean, null: true,
         description: 'Indicates the runner is locked.'
       field :maintenance_note, GraphQL::Types::String, null: true,
-        authorize: :update_runner,
-        description: "Runner's maintenance notes."
+        description: 'Runner\'s maintenance notes.'
       field :managers, ::Types::Ci::RunnerManagerType.connection_type, null: true,
         description: 'Runner managers associated with the runner configuration.',
         resolver: Resolvers::Ci::RunnerManagersResolver
@@ -88,7 +87,7 @@ module Types
       field :paused, GraphQL::Types::Boolean, null: false,
         description: 'Indicates the runner is paused and not available to run jobs.'
       field :project_count, GraphQL::Types::Int, null: true,
-        description: 'Number of projects that the runner is associated with. The count includes projects that might not be visible to the current user.'
+        description: 'Number of projects that the runner is associated with.'
       field :projects,
         ::Types::ProjectType.connection_type,
         null: true,
@@ -112,7 +111,7 @@ module Types
         description: 'Runner token expiration time.',
         authorize: :read_runner_sensitive_data
 
-      markdown_field :maintenance_note_html, null: true, authorize: :update_runner
+      markdown_field :maintenance_note_html, null: true
 
       def maintenance_note_html_resolver
         ::MarkupHelper.markdown(object.maintenance_note, context.to_h.dup)

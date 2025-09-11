@@ -376,6 +376,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
       end
+
+      context 'when optimize_merge_requests_banned_users_query is disabled' do
+        before do
+          stub_feature_flags(optimize_merge_requests_banned_users_query: false)
+        end
+
+        it 'only returns public issuables' do
+          expect(described_class.without_hidden).not_to include(hidden_merge_request)
+        end
+      end
     end
 
     describe '.merged_without_state_event_source' do
@@ -2922,6 +2932,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let(:schedule_pipeline) { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project, source: :schedule) }
 
       before do
+        stub_feature_flags(source_filter_pipelines: true)
         subject.mark_as_merged!
       end
 
@@ -6607,11 +6618,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let!(:parent) { create(:ci_pipeline) }
       let!(:model) { create(:merge_request, head_pipeline: parent) }
     end
-  end
-
-  it_behaves_like 'loose foreign key with custom delete limit' do
-    let(:from_table) { "p_ci_pipelines" }
-    let(:delete_limit) { 100 }
   end
 
   describe '#merge_blocked_by_other_mrs?' do

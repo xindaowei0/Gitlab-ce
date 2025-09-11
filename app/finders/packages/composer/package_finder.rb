@@ -28,7 +28,7 @@ module Packages
 
       override :packages_class
       def packages_class
-        ::Packages::Composer::Sti::Package
+        ::Packages::Composer::Package
       end
     end
   end
