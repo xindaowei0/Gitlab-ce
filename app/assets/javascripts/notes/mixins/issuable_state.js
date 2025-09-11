@@ -1,10 +1,10 @@
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   computed: {
-    ...mapState(useNotes, ['getNoteableDataByProp']),
+    ...mapGetters(['getNoteableDataByProp']),
     isProjectArchived() {
       return this.getNoteableDataByProp('is_project_archived');
     },

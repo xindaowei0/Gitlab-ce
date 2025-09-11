@@ -1,7 +1,7 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlButton } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { GlSkeletonLoader, GlButton } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import Table from '~/repository/components/table/index.vue';
 import TableRow from '~/repository/components/table/row.vue';
 import refQuery from '~/repository/queries/ref.query.graphql';
@@ -91,7 +91,7 @@ function factory({
   commits = [],
   ref = 'main',
 }) {
-  wrapper = shallowMountExtended(Table, {
+  wrapper = shallowMount(Table, {
     propsData: {
       path,
       isLoading,
@@ -100,17 +100,10 @@ function factory({
       commits,
     },
     apolloProvider: createMockApolloProvider(ref),
-    data() {
-      return {
-        ref,
-      };
-    },
   });
 }
 
 const findTableRows = () => wrapper.findAllComponents(TableRow);
-const findShowMoreButton = () => wrapper.findComponent(GlButton);
-const findLoadingIndicators = () => wrapper.findAllByTestId('loader');
 
 describe('Repository table component', () => {
   it.each`
@@ -127,10 +120,10 @@ describe('Repository table component', () => {
     );
   });
 
-  it('shows 3 loading indicators while loading', () => {
+  it('shows loading icon', () => {
     factory({ path: '/', isLoading: true });
 
-    expect(findLoadingIndicators()).toHaveLength(3);
+    expect(wrapper.findComponent(GlSkeletonLoader).exists()).toBe(true);
   });
 
   it('renders table rows', () => {
@@ -144,7 +137,7 @@ describe('Repository table component', () => {
 
     const rows = findTableRows();
 
-    expect(rows).toHaveLength(3);
+    expect(rows.length).toEqual(3);
     expect(rows.at(2).attributes().mode).toEqual('120000');
     expect(rows.at(2).props().rowNumber).toBe(2);
     expect(rows.at(2).props().commitInfo).toEqual(MOCK_COMMITS[2]);
@@ -184,20 +177,14 @@ describe('Repository table component', () => {
       expect(showMoreButton().exists()).toBe(expectButtonToExist);
     });
 
-    it('when is clicked, emits showMore event after a delay for better INP', async () => {
+    it('when is clicked, emits showMore event', async () => {
       factory({ path: '/' });
 
       showMoreButton().vm.$emit('click');
+
       await nextTick();
 
-      expect(findShowMoreButton().props('loading')).toBe(true); // Show loader immediately
-      expect(wrapper.emitted('showMore')).toBeUndefined(); // Event should not be emitted immediately
-
-      jest.runAllTimers(); // Wait for the setTimeout to execute
-      await nextTick();
-
-      expect(wrapper.emitted('showMore')).toHaveLength(1); // Now the event should be emitted
-      expect(findShowMoreButton().props('loading')).toBe(false); // Hide loader
+      expect(wrapper.emitted('showMore')).toHaveLength(1);
     });
   });
 });

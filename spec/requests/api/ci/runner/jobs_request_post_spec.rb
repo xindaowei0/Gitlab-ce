@@ -9,7 +9,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
   before do
     stub_application_setting(ci_job_live_trace_enabled: true)
-    stub_feature_flags(ci_validate_config_options: false)
     stub_gitlab_calls
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
     allow(Ci::Build).to receive(:find_by!).and_call_original
@@ -212,19 +211,18 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               'refspecs' => ["+refs/pipelines/#{pipeline.id}:refs/pipelines/#{pipeline.id}",
                              "+refs/heads/#{job.ref}:refs/remotes/origin/#{job.ref}"],
               'depth' => project.ci_default_git_depth,
-              'repo_object_format' => 'sha1',
-              'protected' => job.protected }
+              'repo_object_format' => 'sha1' }
           end
 
           let(:expected_steps) do
             [{ 'name' => 'script',
                'script' => %w[echo],
-               'timeout' => job.timeout_value,
+               'timeout' => job.metadata_timeout,
                'when' => 'on_success',
                'allow_failure' => false },
              { 'name' => 'after_script',
                'script' => %w[ls date],
-               'timeout' => job.timeout_value,
+               'timeout' => job.metadata_timeout,
                'when' => 'always',
                'allow_failure' => true }]
           end
@@ -354,8 +352,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               end
 
               it 'fails the job as a scheduler failure' do
-                allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-
                 request_job
 
                 expect(response).to have_gitlab_http_status(:no_content)
@@ -453,6 +449,36 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                     }
                   ])
               end
+
+              context 'when the FF ci_glab_for_release is disabled' do
+                before do
+                  stub_feature_flags(ci_glab_for_release: false)
+                end
+
+                it 'exposes release info' do
+                  request_job info: { features: { multi_build_steps: true } }
+
+                  expect(response).to have_gitlab_http_status(:created)
+                  expect(response.headers).not_to have_key('X-GitLab-Last-Update')
+                  expect(json_response['steps']).to match_array(
+                    [
+                      {
+                        "name" => "script",
+                        "script" => ["make changelog | tee release_changelog.txt"],
+                        "timeout" => 3600,
+                        "when" => "on_success",
+                        "allow_failure" => false
+                      },
+                      {
+                        "name" => "release",
+                        "script" => [a_string_including("release-cli create --name ")],
+                        "timeout" => 3600,
+                        "when" => "on_success",
+                        "allow_failure" => false
+                      }
+                    ])
+                end
+              end
             end
 
             context 'when `multi_build_steps` is not passed by the runner' do
@@ -489,33 +515,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                 expect(response).to have_gitlab_http_status(:created)
                 expect(json_response['git_info']['depth']).to eq(1)
               end
-            end
-          end
-
-          context 'when job is on a protected branch' do
-            before do
-              create(:protected_branch, project: project, name: job.ref)
-              job.update!(protected: true)
-            end
-
-            it 'includes protected status in git_info' do
-              request_job
-
-              expect(response).to have_gitlab_http_status(:created)
-              expect(json_response['git_info']['protected']).to be true
-            end
-          end
-
-          context 'when job is not on a protected branch' do
-            before do
-              job.update!(protected: false)
-            end
-
-            it 'includes protected status in git_info' do
-              request_job
-
-              expect(response).to have_gitlab_http_status(:created)
-              expect(json_response['git_info']['protected']).to be false
             end
           end
 
@@ -1334,10 +1333,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
 
         before do
-          # WebIde Terminal features to be removed in https://gitlab.com/gitlab-org/gitlab/-/issues/568849.
-          # We stub this FF for now to pass the test.
-          stub_feature_flags(stop_writing_builds_metadata: false)
-
           stub_webide_config_file(config_content)
           project.add_maintainer(user)
 

@@ -42,16 +42,16 @@ describe('NoteBody', () => {
         expect(renderGFM).toHaveBeenCalled();
       });
 
-      it('should not render "Edited" text when lastEditedBy is not present', () => {
+      it('should not render "Edited" text when lastEdited is the same as createdAt', () => {
         const editedComponent = wrapper.findComponent(NoteEditedText);
 
         expect(editedComponent.exists()).toBe(false);
       });
 
-      it('should render "Edited" text when lastEditedBy is present', () => {
+      it('should render "Edited" text when lastEditedAt is not the same as createdAt', () => {
         // remounting to trigger mounted function
         wrapper = createWrapper({
-          note: { ...note, lastEditedBy: { name: 'user', webPath: '/user' } },
+          note: { ...note, lastEditedAt: '2024-11-11T08:11:34Z' },
           noteableId,
         });
 

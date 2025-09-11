@@ -41,12 +41,9 @@ module PersonalAccessTokens
       @lease_key ||= "pat:last_used_update_lock:#{@personal_access_token.id}"
     end
 
-    def lease_taken_log_level
-      :info
-    end
-
     def needs_update?
       return false if ::Gitlab::Database.read_only?
+      return true unless Feature.enabled?(:pat_last_used_at_optimization, :request)
 
       last_used_ip_needs_update? || last_used_at_needs_update?
     end

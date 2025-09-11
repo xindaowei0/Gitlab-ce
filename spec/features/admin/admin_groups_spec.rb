@@ -19,28 +19,8 @@ RSpec.describe 'Admin Groups', :with_current_organization, feature_category: :gr
     stub_application_setting(default_group_visibility: internal)
   end
 
-  it 'pushes `archive_group` feature flag' do
-    stub_feature_flags(archive_group: true)
-
-    visit admin_groups_path
-
-    expect(page).to have_pushed_frontend_feature_flags(archiveGroup: true)
-  end
-
   describe 'list' do
-    context 'when admin_groups_vue feature flag is disabled' do
-      before do
-        stub_feature_flags(admin_groups_vue: false)
-      end
-
-      it 'renders groups' do
-        visit admin_groups_path
-
-        expect(page).to have_content(group.name)
-      end
-    end
-
-    it 'renders groups', :js do
+    it 'renders groups' do
       visit admin_groups_path
 
       expect(page).to have_content(group.name)

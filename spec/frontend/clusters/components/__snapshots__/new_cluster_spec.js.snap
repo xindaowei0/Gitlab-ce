@@ -7,9 +7,7 @@ exports[`NewCluster renders the cluster component correctly 1`] = `
   <h4>
     Enter your Kubernetes cluster certificate details
   </h4>
-  <p
-    data-testid="description"
-  >
+  <p>
     Enter details about your cluster.
     <a
       class="gl-link"

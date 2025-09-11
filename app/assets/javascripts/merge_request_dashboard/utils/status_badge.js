@@ -53,13 +53,13 @@ export function waitingForAssigneeBadge({ currentUserAsReviewer }) {
     return {
       icon: 'status-alert',
       text: __('You requested changes'),
-      variant: 'neutral',
+      variant: 'muted',
       iconOpticallyAligned: true,
     };
   }
 
   if (currentUserAsReviewer?.mergeRequestInteraction.reviewState === 'REVIEWED') {
-    return { icon: 'comment-lines', text: __('You commented'), variant: 'neutral' };
+    return { icon: 'comment-lines', text: __('You commented'), variant: 'muted' };
   }
 
   return null;
@@ -81,7 +81,7 @@ export function approvalBadge({ mergeRequest, currentUserId }) {
         '%d approvals required',
         mergeRequest.approvalsLeft || reviewersNotApproved.length,
       ),
-      variant: 'neutral',
+      variant: 'muted',
     };
   }
 
@@ -92,12 +92,12 @@ export function approvalBadge({ mergeRequest, currentUserId }) {
     return {
       icon: 'check-circle-filled',
       text: __('Approved'),
-      variant: 'neutral',
+      variant: 'muted',
       iconOpticallyAligned: true,
     };
   }
 
-  return { icon: 'hourglass', text: __('Waiting for approval'), variant: 'neutral' };
+  return { icon: 'hourglass', text: __('Waiting for approval'), variant: 'muted' };
 }
 
 export function mergedBadge({ mergeRequest }) {

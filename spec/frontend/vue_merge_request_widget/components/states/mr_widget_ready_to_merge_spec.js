@@ -531,13 +531,13 @@ describe('ReadyToMerge', () => {
 
       await triggerEditCommitInput();
 
-      expect(wrapper.findByTestId('edit_commit_message').exists()).toBe(true);
+      expect(wrapper.findComponent('[data-testid="edit_commit_message"]').exists()).toBe(true);
 
       findMergeButton().vm.$emit('click');
 
       await waitForPromises();
 
-      expect(wrapper.findByTestId('edit_commit_message').exists()).toBe(false);
+      expect(wrapper.findComponent('[data-testid="edit_commit_message"]').exists()).toBe(false);
     });
   });
 
@@ -644,7 +644,7 @@ describe('ReadyToMerge', () => {
       });
 
       it('isRemoveSourceBranchButtonDisabled should be false', () => {
-        expect(findDeleteSourceBranchCheckbox().props('disabled')).toBe(false);
+        expect(findDeleteSourceBranchCheckbox().props('disabled')).toBe(undefined);
       });
     });
   });

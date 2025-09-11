@@ -2,15 +2,14 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: ClickHouse integration guidelines
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta on GitLab Self-Managed and GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Beta on GitLab Self-Managed
 
 {{< /details >}}
 
@@ -20,15 +19,9 @@ For more information on plans for ClickHouse support for GitLab Self-Managed, se
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-For more information about ClickHouse support for GitLab Dedicated, see [ClickHouse for GitLab Dedicated](../subscriptions/gitlab_dedicated/_index.md#clickhouse).
-
-{{< /alert >}}
-
 [ClickHouse](https://clickhouse.com) is an open-source column-oriented database management system. It can efficiently filter, aggregate, and query across large data sets.
 
-ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for advanced analytical features such as [GitLab Duo and SDLC trends](../user/analytics/duo_and_sdlc_trends.md) and [CI Analytics](../ci/runners/runner_fleet_dashboard.md#enable-more-ci-analytics-features-with-clickhouse).
+ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for advanced analytical features such as [AI impact analytics](../user/analytics/ai_impact_analytics.md) and [CI Analytics](../ci/runners/runner_fleet_dashboard.md#enable-more-ci-analytics-features-with-clickhouse).
 
 You can connect ClickHouse to GitLab either:
 
@@ -38,9 +31,9 @@ You can connect ClickHouse to GitLab either:
 ## Supported ClickHouse versions
 
 | First GitLab version | ClickHouse versions | Comment |
-|----------------------|---------------------|---------|
-| 17.7.0               | 23.x (24.x, 25.x)   | For using ClickHouse 24.x and 25.x see the [workaround section](#database-schema-migrations-on-gitlab-1800-and-earlier). |
-| 18.1.0               | 23.x, 24.x, 25.x    |         |
+|-|-|-|
+|17.7.0 | 23.x (24.x, 25.x) | For using ClickHouse 24.x and 25.x see the [workaround section](#database-schema-migrations-on-gitlab-1800-and-earlier). |
+|18.1.0 | 23.x, 24.x, 25.x | |
 
 {{< alert type="note" >}}
 

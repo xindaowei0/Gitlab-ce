@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Deploy', feature_category: :environment_management do
-    describe 'AutoDevOps Templates', only: { pipeline: %i[staging staging-canary] },
+  RSpec.describe 'Deploy' do
+    describe 'AutoDevOps Templates', only: { pipeline: %i[staging staging-canary] }, product_group: :environments,
       quarantine: {
         issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/432409',
         type: :test_environment
