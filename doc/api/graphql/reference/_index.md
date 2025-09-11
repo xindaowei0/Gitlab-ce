@@ -1995,6 +1995,12 @@ This field returns a [connection](#connections). It accepts the
 four standard [pagination arguments](#pagination-arguments):
 `before: String`, `after: String`, `first: Int`, and `last: Int`.
 
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="queryworkitemallowedstatusesname"></a>`name` | [`String`](#string) | Filter statuses by name. |
+
 ### `Query.workItemDescriptionTemplateContent`
 
 {{< details >}}
@@ -48129,6 +48135,7 @@ Import source.
 | <a id="importsourcegitlab_group"></a>`GITLAB_GROUP` | Gitlab Group. |
 | <a id="importsourcegitlab_migration"></a>`GITLAB_MIGRATION` | Gitlab Migration. |
 | <a id="importsourcegitlab_project"></a>`GITLAB_PROJECT` | Gitlab Project. |
+| <a id="importsourcejira"></a>`JIRA` | Jira. |
 | <a id="importsourcemanifest"></a>`MANIFEST` | Manifest. |
 | <a id="importsourcenone"></a>`NONE` | Not imported. |
 
