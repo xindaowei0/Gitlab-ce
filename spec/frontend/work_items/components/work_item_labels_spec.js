@@ -311,7 +311,13 @@ describe('WorkItemLabels component', () => {
     await nextTick();
 
     expect(wrapper.emitted('updateWidgetDraft')).toEqual([
-      [{ labels: [mockLabels[1], mockLabels[2]] }],
+      [
+        {
+          workItemType: mockWorkItemType,
+          fullPath: mockFullPath,
+          labels: [mockLabels[1], mockLabels[2]],
+        },
+      ],
     ]);
     expect(successRemoveLabelWorkItemMutationHandler).not.toHaveBeenCalled();
   });

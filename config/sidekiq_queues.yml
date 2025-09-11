@@ -119,12 +119,14 @@
   - 1
 - - authz_user_group_member_roles_update_for_group
   - 1
-- - authz_user_group_member_roles_update_for_shared_group
-  - 1
 - - auto_devops
   - 2
 - - auto_merge
   - 3
+- - background_migration
+  - 1
+- - background_migration_ci_database
+  - 1
 - - batched_background_migrations
   - 1
 - - batched_git_ref_updates_project_cleanup
@@ -233,9 +235,11 @@
   - 1
 - - ci_runners_process_runner_version_update
   - 1
+- - ci_runners_update_project_runners_owner
+  - 1
 - - ci_safe_disable_pipeline_variables
   - 1
-- - ci_slsa_publish_provenance
+- - ci_slsa_publish_statement
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
@@ -283,8 +287,6 @@
   - 1
 - - compliance_management_framework_export_mailer
   - 1
-- - compliance_management_groups_compliance_violations_export_mailer
-  - 1
 - - compliance_management_merge_requests_compliance_violations
   - 1
 - - compliance_management_pending_status_check
@@ -296,8 +298,6 @@
 - - compliance_management_project_compliance_evaluator
   - 1
 - - compliance_management_project_framework_export_mailer
-  - 1
-- - compliance_management_project_settings_destroy
   - 1
 - - compliance_management_standards_adherence_export_mailer
   - 1
@@ -353,11 +353,7 @@
   - 1
 - - cronjob
   - 1
-- - database_collation_checker
-  - 1
 - - database_lock_tables
-  - 1
-- - database_schema_checker
   - 1
 - - default
   - 1
@@ -482,10 +478,6 @@
 - - gitlab_subscriptions_refresh_seats
   - 1
 - - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
-  - 1
-- - gitlab_subscriptions_seat_assignments_member_transfers_create_group_seats
-  - 1
-- - gitlab_subscriptions_seat_assignments_member_transfers_create_project_seats
   - 1
 - - gitlab_subscriptions_self_managed_duo_core_todo_notification
   - 1
@@ -625,7 +617,7 @@
   - 1
 - - merge_requests_approval_metrics_event
   - 1
-- - merge_requests_audit_update_status_check_response
+- - merge_requests_capture_suggested_reviewers_accepted
   - 1
 - - merge_requests_cleanup_ref
   - 1
@@ -642,6 +634,8 @@
 - - merge_requests_duo_code_review_chat
   - 1
 - - merge_requests_execute_approval_hooks
+  - 1
+- - merge_requests_fetch_suggested_reviewers
   - 1
 - - merge_requests_handle_assignees_change
   - 1
@@ -693,6 +687,8 @@
   - 1
 - - namespaces_update_root_statistics
   - 1
+- - new_epic
+  - 2
 - - new_issue
   - 2
 - - new_merge_request
@@ -765,6 +761,8 @@
   - 1
 - - projects_delete_branch
   - 1
+- - projects_deregister_suggested_reviewers_project
+  - 1
 - - projects_finalize_project_statistics_refresh
   - 1
 - - projects_forks_sync
@@ -794,6 +792,8 @@
 - - projects_record_target_platforms
   - 1
 - - projects_refresh_build_artifacts_size_statistics
+  - 1
+- - projects_register_suggested_reviewers_project
   - 1
 - - projects_repository_destroy
   - 1
@@ -901,19 +901,11 @@
   - 1
 - - search_zoekt_orphaned_repo_event
   - 1
-- - search_zoekt_project_features_changed_event
-  - 1
-- - search_zoekt_project_marked_as_archived_event
-  - 1
 - - search_zoekt_project_transfer
-  - 1
-- - search_zoekt_project_visibility_changed_event
   - 1
 - - search_zoekt_repo_marked_as_to_delete_event
   - 1
 - - search_zoekt_repo_to_index_event
-  - 1
-- - search_zoekt_repo_to_reindex_event
   - 1
 - - search_zoekt_saas_rollout_event
   - 1
@@ -969,21 +961,15 @@
   - 1
 - - security_pipeline_execution_policies_run_schedule
   - 1
-- - security_policies_failed_pipelines_audit
-  - 1
-- - security_policies_group_project_transfer
-  - 1
-- - security_policies_group_transfer
-  - 1
 - - security_policies_project_transfer
-  - 1
-- - security_policies_scheduled_scans_not_enforced_audit
   - 1
 - - security_policies_skip_pipelines_audit
   - 1
 - - security_process_scan_result_policy
   - 1
 - - security_recreate_orchestration_configuration
+  - 1
+- - security_refresh_compliance_framework_security_policies
   - 1
 - - security_refresh_project_policies
   - 1
@@ -1011,13 +997,9 @@
   - 1
 - - security_scans
   - 2
-- - security_scans_ingest_reports
-  - 1
 - - security_scans_purge_by_job_id
   - 1
-- - security_secret_detection_gitlab_token_verification
-  - 1
-- - security_secret_detection_partner_token_verification
+- - security_secret_detection_update_token_status
   - 1
 - - security_sync_linked_pipeline_execution_policy_configs
   - 1
@@ -1040,10 +1022,6 @@
 - - security_unenforceable_policy_rules_notification
   - 1
 - - security_unenforceable_policy_rules_pipeline_notification
-  - 1
-- - security_vulnerability_scanning_process_sbom_scan
-  - 1
-- - security_vulnerability_scanning_process_sbom_scan_throttled
   - 1
 - - service_desk_email_receiver
   - 2
@@ -1158,6 +1136,8 @@
 - - work_items_update_parent_objectives_progress
   - 1
 - - work_items_user_preferences_destroy
+  - 1
+- - work_items_validate_epic_work_item_sync
   - 1
 - - work_items_weights_update_rolled_up_weights_event_handler
   - 1

@@ -42,11 +42,10 @@ module Ci
       end
 
       def compute_authorized_runners
-        limited_runners = runners.limit(RUNNER_LIMIT)
-        ::Ci::Preloaders::RunnerPolicyPreloader.new(limited_runners, current_user).execute
+        current_user.ci_available_runners.load # preload the available runners to avoid an N+1
 
         authorized_runners, unauthorized_runners =
-          limited_runners
+          runners.limit(RUNNER_LIMIT)
             .partition { |runner| Ability.allowed?(current_user, :update_runner, runner) }
         [authorized_runners.map(&:id), unauthorized_runners.map(&:id)]
       end
