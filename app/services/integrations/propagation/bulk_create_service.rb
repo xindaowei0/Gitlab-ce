@@ -2,7 +2,7 @@
 
 module Integrations
   module Propagation
-    class BulkCreateService
+    class BulkCreateService < BaseService
       include BulkOperationHashes
 
       def initialize(integration, batch, association)
@@ -27,13 +27,6 @@ module Integrations
       private
 
       attr_reader :integration, :batch, :association
-
-      def bulk_insert_new(model, items_to_insert)
-        model.insert_all(
-          items_to_insert,
-          returning: [:id]
-        ).rows.flatten
-      end
 
       def bulk_insert_integrations
         attributes = integration_hash(:create)
@@ -71,21 +64,6 @@ module Integrations
         end
 
         bulk_insert_new(SlackIntegration, items_to_insert)
-      end
-
-      def bulk_insert_slack_integration_scopes(inserted_slack_ids)
-        scopes = integration.slack_integration.slack_api_scopes
-
-        items_to_insert = scopes.flat_map do |scope|
-          inserted_slack_ids.map do |record_id|
-            {
-              'slack_integration_id' => record_id,
-              'slack_api_scope_id' => scope.id
-            }
-          end
-        end
-
-        bulk_insert_new(SlackWorkspace::IntegrationApiScope, items_to_insert)
       end
     end
   end
