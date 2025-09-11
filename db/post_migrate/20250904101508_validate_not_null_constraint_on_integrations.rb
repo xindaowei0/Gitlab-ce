@@ -6,7 +6,11 @@ class ValidateNotNullConstraintOnIntegrations < Gitlab::Database::Migration[2.3]
   CONSTRAINT_NAME = 'check_2aae034509'
 
   def up
-    # no-op
+    validate_multi_column_not_null_constraint :integrations,
+      :project_id,
+      :group_id,
+      :organization_id,
+      constraint_name: CONSTRAINT_NAME
   end
 
   def down
