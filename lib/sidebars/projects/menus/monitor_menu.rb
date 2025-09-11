@@ -49,10 +49,9 @@ module Sidebars
         end
 
         def error_tracking_menu_item
-          should_hide_menu = Feature.enabled?(:hide_error_tracking_features, context.project) ||
-            !can?(context.current_user, :read_sentry_issue, context.project)
-
-          return ::Sidebars::NilMenuItem.new(item_id: :error_tracking) if should_hide_menu
+          unless can?(context.current_user, :read_sentry_issue, context.project)
+            return ::Sidebars::NilMenuItem.new(item_id: :error_tracking)
+          end
 
           ::Sidebars::MenuItem.new(
             title: _('Error Tracking'),

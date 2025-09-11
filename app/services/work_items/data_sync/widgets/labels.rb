@@ -37,15 +37,11 @@ module WorkItems
               # Epic Work Item(i.e. target_type=Issue) and some to the legacy Epic(i.e target_type=Epic)
               ep["target_type"] = target_work_item.class.base_class.name
               ep["label_id"] = cloneable_labels[label_link.label.title]
-              ep["namespace_id"] = target_work_item.namespace_id
             end
           end
         end
 
         def handle_changed_labels_system_notes(label_links_batch)
-          # When promoting a work item to an epic, we already copy the notes for added/removed labels from the issue.
-          return if params[:operation] == :promote
-
           added_labels_ids = []
           removed_labels_ids = []
 

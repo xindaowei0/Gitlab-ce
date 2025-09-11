@@ -187,34 +187,25 @@ class Repository
 
   # Gitaly migration: https://gitlab.com/gitlab-org/gitaly/issues/384
   def find_commits_by_message(query, ref = nil, path = nil, limit = 1000, offset = 0)
-    return [] unless exists? && has_visible_content? && query.present?
+    unless exists? && has_visible_content? && query.present?
+      return []
+    end
 
-    raw_commits = raw_repository.find_commits_by_message(query.strip, ref, path, limit, offset)
-    commits = raw_commits.map { |c| commit(c) }
+    commits = raw_repository.find_commits_by_message(query.strip, ref, path, limit, offset).map do |c|
+      commit(c)
+    end
     CommitCollection.new(container, commits, ref)
   end
 
-  def list_commits(
-    ref:,
-    query: nil,
-    author: nil,
-    committed_before: nil,
-    committed_after: nil,
-    pagination_params: { page_token: nil, limit: 1000 }
-  )
-    return [] unless exists? && has_visible_content? && ref.present?
+  def list_commits_by(query, ref, author: nil, before: nil, after: nil, limit: 1000)
+    return [] unless exists?
+    return [] unless has_visible_content?
+    return [] unless ref.present?
 
-    pagination_params[:limit] ||= 1000
-
-    raw_commits = raw_repository.list_commits(
-      ref: ref,
-      query: query,
-      author: author,
-      committed_before: committed_before,
-      committed_after: committed_after,
-      pagination_params: pagination_params
-    )
-    commits = raw_commits.map { |c| commit(c) }
+    commits = raw_repository.list_commits_by(
+      query, ref, author: author, before: before, after: after, limit: limit).map do |c|
+      commit(c)
+    end
     CommitCollection.new(container, commits, ref)
   end
 
@@ -310,42 +301,14 @@ class Repository
     branch_names + tag_names
   end
 
-  def lazy_ref_exists?(ref_name)
-    BatchLoader.for(ref_name).batch(key: self) do |ref_names, loader, _args|
-      # Make a single Gitaly call to check all refs at once
-      existing_refs = list_refs(ref_names).to_h { |r| [r.name, true] }
-
-      # Load results for each requested ref
-      ref_names.each do |ref|
-        loader.call(ref, existing_refs.key?(ref))
-      end
-    end
-  end
-
   def branch_exists?(branch_name)
     return false unless raw_repository
-
-    if Feature.enabled?(:ref_existence_check_gitaly, project)
-      return false unless exists?
-      return false if branch_name.blank?
-
-      Gitlab::Git::RefPreloader.preload_refs_for_project(project)
-
-      return lazy_ref_exists?(Gitlab::Git::BRANCH_REF_PREFIX + branch_name).itself
-    end
 
     branch_names_include?(branch_name)
   end
 
   def tag_exists?(tag_name)
     return false unless raw_repository
-
-    if Feature.enabled?(:ref_existence_check_gitaly, project)
-      return false unless exists?
-      return false if tag_name.blank?
-
-      return lazy_ref_exists?(Gitlab::Git::TAG_REF_PREFIX + tag_name).itself
-    end
 
     tag_names_include?(tag_name)
   end
@@ -395,14 +358,12 @@ class Repository
 
   def expire_tags_cache
     expire_method_caches(%i[tag_names tag_count has_ambiguous_refs?])
-    BatchLoader::Executor.clear_current if Feature.enabled?(:ref_existence_check_gitaly, project)
     @tags = nil
     @tag_names_include = nil
   end
 
   def expire_branches_cache
     expire_method_caches(%i[branch_names merged_branch_names branch_count has_visible_content? has_ambiguous_refs?])
-    BatchLoader::Executor.clear_current if Feature.enabled?(:ref_existence_check_gitaly, project)
     expire_protected_branches_cache
 
     @local_branches = nil
@@ -787,14 +748,6 @@ class Repository
     end
   end
 
-  def git_content_hash_for_path(sha, path)
-    key = "git_content_hash_for_path:#{sha}:#{Digest::SHA1.hexdigest(path)}"
-
-    cache.fetch(key) do
-      blob_at(sha, path)&.id
-    end
-  end
-
   def next_branch(name, opts = {})
     branch_ids = self.branch_names.map do |n|
       next 1 if n == name
@@ -1065,16 +1018,16 @@ class Repository
 
   # If this method is not provided a set of branch names to check merge status,
   # it fetches all branches.
-  def merged_branch_names(branch_names = [], include_identical: false)
+  def merged_branch_names(branch_names = [])
     # Currently we should skip caching if requesting all branch names
     # This is only used in a few places, notably app/services/branches/delete_merged_service.rb,
     # and it could potentially result in a very large cache.
-    return raw_repository.merged_branch_names(branch_names, include_identical: include_identical) if branch_names.empty? || include_identical
+    return raw_repository.merged_branch_names(branch_names) if branch_names.empty?
 
     cache = redis_hash_cache
 
     merged_branch_names_hash = cache.fetch_and_add_missing(:merged_branch_names, branch_names) do |missing_branch_names, hash|
-      merged = raw_repository.merged_branch_names(missing_branch_names, include_identical: include_identical)
+      merged = raw_repository.merged_branch_names(missing_branch_names)
 
       missing_branch_names.each do |bn|
         # Redis only stores strings in hset keys, use a fancy encoder
@@ -1406,24 +1359,6 @@ class Repository
       .diffs_by_changed_paths(diff_refs, offset, batch_size) do |diff_files|
         yield diff_files
       end
-  end
-
-  def granular_ref_name_update(ref)
-    if Gitlab::Git.tag_ref?(ref)
-      cache_key = 'tag_names'
-    elsif Gitlab::Git.branch_ref?(ref)
-      cache_key = 'branch_names'
-    else
-      return
-    end
-
-    cache_value = Gitlab::Git.ref_name(ref)
-
-    exists = ref_exists?(ref)
-    operation = exists ? :add : :remove
-
-    redis_set_cache.granular_update(cache_key, cache_value, operation)
-    clear_memoization(memoizable_name(cache_key))
   end
 
   private

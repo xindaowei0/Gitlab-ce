@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Steps after installing GitLab
 ---
@@ -21,12 +21,6 @@ installation.
   for proper email notifications support.
 - [Incoming email](../administration/incoming_email.md): Configure incoming email
   so that users can use email to reply to comments, create new issues and merge requests, etc.
-
-## GitLab Duo
-
-- [GitLab Duo](../user/gitlab_duo/_index.md): Learn about the AI-native features that GitLab offers and how to enable them.
-- [GitLab Duo Self-Hosted](../administration/gitlab_duo_self_hosted/_index.md): Deploy GitLab Duo Self-Hosted to use your preferred GitLab-supported LLM.
-- [GitLab Duo data usage](../user/gitlab_duo/data_usage.md): Learn how GitLab handles AI data privacy.
 
 ## CI/CD (Runner)
 

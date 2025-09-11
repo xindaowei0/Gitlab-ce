@@ -1,8 +1,8 @@
 import jsYaml from 'js-yaml';
 import { glql } from '@gitlab/query-language-rust';
-import { DEFAULT_DISPLAY_FIELDS, DEFAULT_DISPLAY_TYPE } from '../constants';
+import { DEFAULT_DISPLAY_FIELDS, DEFAULT_DISPLAY_TYPE, REQUIRED_QUERY_FIELDS } from '../constants';
 import { extractGroupOrProject } from '../utils/common';
-import { glqlAggregationEnabled, glqlFeatureFlags } from '../utils/feature_flags';
+import { glqlFeatureFlags } from '../utils/feature_flags';
 
 const isValidYAML = (text) => typeof jsYaml.safeLoad(text) === 'object';
 
@@ -24,18 +24,18 @@ export const parseQueryTextWithFrontmatter = (text) => {
   };
 };
 
-export const parseQuery = async (query, { groupBy, aggregate, ...config }) => {
-  const { output, success, variables, fields } = await glql.compile(query, {
+export const parseQuery = async (query, config) => {
+  const { output, success, variables } = await glql.compile(query, {
     ...config,
     ...extractGroupOrProject(),
-    ...(glqlAggregationEnabled() ? { groupBy, aggregate } : {}),
     username: gon.current_username,
+    fields: `${REQUIRED_QUERY_FIELDS}, ${config.fields}`,
     featureFlags: glqlFeatureFlags(),
   });
 
   if (!success) throw new Error(output);
 
-  return { query: output, variables, config, fields };
+  return { query: output, variables, config };
 };
 
 export const parseYAML = (yaml) => {

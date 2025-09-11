@@ -53,15 +53,10 @@ module Gitlab
 
       def trusted_ips
         strong_memoize(:trusted_ips) do
-          trusted = config.ip_whitelist.filter_map do |proxy|
+          config.ip_whitelist.map do |proxy|
             IPAddr.new(proxy)
           rescue IPAddr::InvalidAddressError
-            nil
-          end
-
-          trusted += trusted.select(&:ipv4?).map(&:ipv4_mapped)
-
-          trusted.uniq
+          end.compact
         end
       end
     end

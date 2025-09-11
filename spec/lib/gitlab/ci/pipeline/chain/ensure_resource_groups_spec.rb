@@ -32,12 +32,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EnsureResourceGroups do
 
         expect(project.resource_groups.find_by_key('production')).to be_present
         expect(job.resource_group.key).to eq('production')
-      end
-
-      it 'deletes :resource_group_key from options when FF `read_from_new_ci_destinations` is disabled' do
-        stub_feature_flags(read_from_new_ci_destinations: false)
-        subject
-
         expect(job.options[:resource_group_key]).to be_nil
       end
 
@@ -51,12 +45,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EnsureResourceGroups do
 
           expect(project.resource_groups.find_by_key('production')).to be_present
           expect(job.resource_group.key).to eq('production')
-        end
-
-        it 'deletes :resource_group_key from options when FF `read_from_new_ci_destinations` is disabled' do
-          stub_feature_flags(read_from_new_ci_destinations: false)
-          subject
-
           expect(job.options[:resource_group_key]).to be_nil
         end
       end
@@ -85,12 +73,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EnsureResourceGroups do
           it 'always expands the single layer of variables' do
             expect { subject }.to change { Ci::ResourceGroup.count }.by(1)
             expect(project.resource_groups.find_by_key('TE_GROUP')).to be_present
-          end
-
-          it 'deletes :resource_group_key from options when FF `read_from_new_ci_destinations` is disabled' do
-            stub_feature_flags(read_from_new_ci_destinations: false)
-            subject
-
             expect(job.options[:resource_group_key]).to be_nil
           end
         end
@@ -101,12 +83,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EnsureResourceGroups do
           it 'expands all of the nested variables before creating the group' do
             expect { subject }.to change { Ci::ResourceGroup.count }.by(1)
             expect(project.resource_groups.find_by_key('TEST_GROUP')).to be_present
-          end
-
-          it 'deletes :resource_group_key from options when FF `read_from_new_ci_destinations` is disabled' do
-            stub_feature_flags(read_from_new_ci_destinations: false)
-            subject
-
             expect(job.options[:resource_group_key]).to be_nil
           end
         end

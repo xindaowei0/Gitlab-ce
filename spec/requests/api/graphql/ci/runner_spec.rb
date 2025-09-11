@@ -19,16 +19,14 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       locked: true,
       maximum_timeout: 600,
       access_level: 0,
-      maintenance_note: '**Test maintenance note**',
-      token_expires_at: 1.week.from_now)
+      maintenance_note: '**Test maintenance note**')
   end
 
   let_it_be(:paused_instance_runner) do
     create(:ci_runner, :instance, :offline, :paused, :tagged_only,
       description: 'Runner 2',
       creator: another_admin,
-      access_level: 1,
-      token_expires_at: 1.week.from_now)
+      access_level: 1)
   end
 
   let_it_be(:active_group_runner) do
@@ -37,14 +35,11 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       description: 'Group runner 1',
       maintenance_note: '**Test maintenance note**',
       maximum_timeout: 600,
-      access_level: 0,
-      token_expires_at: 1.week.from_now)
+      access_level: 0)
   end
 
   let_it_be(:project1) { create(:project) }
-  let_it_be(:active_project_runner) do
-    create(:ci_runner, :project, :with_runner_manager, projects: [project1], token_expires_at: 1.week.from_now)
-  end
+  let_it_be(:active_project_runner) { create(:ci_runner, :project, :with_runner_manager, projects: [project1]) }
 
   shared_examples 'runner details fetch' do
     let(:query) do
@@ -83,7 +78,6 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
         runner_type: runner.instance_type? ? 'INSTANCE_TYPE' : 'PROJECT_TYPE',
         creation_method: runner.authenticated_user_registration_type? ? 'AUTHENTICATED_USER' : 'REGISTRATION_TOKEN',
         ephemeral_authentication_token: nil,
-        token_expires_at: runner.token_expires_at&.iso8601,
         maintenance_note: runner.maintenance_note,
         maintenance_note_html:
           runner.maintainer_note.present? ? a_string_including('<strong>Test maintenance note</strong>') : '',
@@ -170,28 +164,6 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
     let(:runner) { active_instance_runner }
 
     it_behaves_like 'runner details fetch'
-
-    context 'when user is not admin' do
-      let_it_be(:user) { create(:user) }
-
-      let(:query) { wrap_fields(query_graphql_path(query_path, 'id maintenanceNote maintenanceNoteHtml')) }
-      let(:query_path) do
-        [
-          [:runner, { id: runner.to_global_id.to_s }]
-        ]
-      end
-
-      it 'does not retrieve maintenance note fields' do
-        stub_commonmark_sourcepos_disabled
-
-        post_graphql(query, current_user: user)
-
-        runner_data = graphql_data_at(:runner)
-        expect(runner_data).not_to be_nil
-
-        expect(runner_data).to match a_graphql_entity_for(runner, maintenance_note: nil, maintenance_note_html: nil)
-      end
-    end
 
     context 'when tagList is not requested' do
       let(:query) do
@@ -633,7 +605,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
 
   describe 'for creation method' do
     context 'when created with registration token' do
-      let_it_be(:runner) do
+      let(:runner) do
         create(:ci_runner, registration_type: :registration_token)
       end
 
@@ -641,7 +613,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
     end
 
     context 'when created by authenticated user' do
-      let_it_be(:runner) do
+      let(:runner) do
         create(:ci_runner, registration_type: :authenticated_user)
       end
 
@@ -905,30 +877,12 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
   end
 
   describe 'by regular user' do
-    let_it_be(:user) { create(:user) }
+    let(:user) { create(:user) }
 
     context 'on instance runner' do
       let(:runner) { active_instance_runner }
 
-      let(:query) do
-        wrap_fields(query_graphql_path(query_path, all_graphql_fields_for('CiRunner')))
-      end
-
-      let(:query_path) do
-        [
-          [:runner, { id: runner.to_global_id.to_s }]
-        ]
-      end
-
-      it 'retrieves expected fields' do
-        post_graphql(query, current_user: user)
-
-        runner_data = graphql_data_at(:runner)
-        expect(runner_data).not_to be_nil
-
-        expect(runner_data).to match a_graphql_entity_for(runner, admin_url: nil, edit_admin_url: nil, token_expires_at: nil)
-        expect(runner_data['tagList']).to match_array runner.tag_list
-      end
+      it_behaves_like 'retrieval by unauthorized user'
     end
 
     context 'on group runner' do
@@ -945,7 +899,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
   end
 
   describe 'by non-admin user' do
-    let_it_be(:user) { create(:user, owner_of: group) }
+    let(:user) { create(:user, owner_of: group) }
 
     it_behaves_like 'retrieval with no admin url' do
       let(:runner) { active_group_runner }
@@ -1059,7 +1013,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
     end
 
     context 'when request is made by non-creator of the runner' do
-      let_it_be(:user) { create(:admin) }
+      let(:user) { create(:admin) }
 
       context 'with runner created in UI' do
         let(:registration_type) { :authenticated_user }
@@ -1080,7 +1034,8 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
     let_it_be(:merge_request1) { create(:merge_request, source_project: project1) }
     let_it_be(:merge_request2) { create(:merge_request, source_project: project3) }
 
-    let_it_be(:project_runner2) { create(:ci_runner, :project, projects: [project1, project2]) }
+    let(:project_runner2) { create(:ci_runner, :project, projects: [project1, project2]) }
+    let!(:build1) { create(:ci_build, :success, name: 'Build One', runner: project_runner2, pipeline: pipeline1) }
     let_it_be(:pipeline1) do
       create(
         :ci_pipeline,
@@ -1091,8 +1046,6 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
         target_sha: 'xxx'
       )
     end
-
-    let!(:build1) { create(:ci_build, :success, name: 'Build One', runner: project_runner2, pipeline: pipeline1) }
 
     let(:query) do
       <<~QUERY

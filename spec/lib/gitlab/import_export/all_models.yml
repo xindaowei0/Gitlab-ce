@@ -144,7 +144,6 @@ label_links:
 - target
 - label
 - own_label
-- namespace
 label:
 - subscriptions
 - project
@@ -156,8 +155,6 @@ label:
 - priorities
 - epic_board_labels
 - epic_lists
-- group
-- organization
 milestone:
 - group
 - project
@@ -228,7 +225,6 @@ merge_requests:
 - todos
 - target_project
 - source_project
-- merge_data
 - merge_user
 - merge_request_diffs
 - merge_request_diff
@@ -291,15 +287,8 @@ merge_requests:
 - running_scan_result_policy_violations
 - failed_scan_result_policy_violations
 - approval_metrics
-- approval_policy_merge_request_bypass_events
-- generated_ref_commits
-- policy_dismissals
 external_pull_requests:
 - project
-merge_data:
-- merge_request
-- project
-- merge_user
 merge_request_diff:
 - merge_request
 - merge_request_diff_commits
@@ -310,11 +299,6 @@ merge_request_diff_commits:
 - merge_request_diff
 - commit_author
 - committer
-- merge_request_commits_metadata
-merge_request_commits_metadata:
-- commit_author
-- committer
-- merge_request_diff_commits
 merge_request_diff_detail:
 - merge_request_diff
 merge_request_diff_files:
@@ -362,7 +346,6 @@ ci_pipelines: &pipeline_definition
 - external_pull_request
 - deployments
 - environments
-- job_environments
 - chat_data
 - source_pipeline
 - ref_status
@@ -440,14 +423,12 @@ builds:
 - trigger
 - erased_by
 - deployment
-- job_environment
 - pending_state
 - queuing_entry
 - runtime_metadata
 - trace_chunks
 - report_results
 - namespace
-- inputs
 - job_artifacts
 - job_variables
 - sourced_pipelines
@@ -483,10 +464,6 @@ builds:
 - job_artifacts_cyclonedx
 - job_artifacts_requirements_v2
 - job_artifacts_repository_xray
-- job_definition
-- job_definition_instance
-- job_messages
-- error_job_messages
 - runner_manager
 - runner_manager_build
 - runner_session
@@ -499,7 +476,6 @@ builds:
 - tags
 - simple_tags
 - security_scans
-- security_report_artifacts
 - dast_site_profiles_build
 - dast_site_profile
 - dast_scanner_profiles_build
@@ -513,15 +489,10 @@ bridges:
 - pipeline
 - auto_canceled_by
 - ci_stage
-- job_definition
-- job_definition_instance
 - needs
 - resource
 - sourced_pipeline
 - deployment
-- job_environment
-- job_messages
-- error_job_messages
 - resource_group
 - metadata
 - trigger
@@ -602,7 +573,6 @@ container_repositories:
 - project
 - name
 project:
-- ai_flow_triggers
 - instance_runner_monthly_usages
 - hosted_runner_monthly_usages
 - catalog_resource
@@ -648,7 +618,6 @@ project:
 - alert_hooks_integrations
 - incident_hooks_integrations
 - vulnerability_hooks_integrations
-- ready_active_context_code_repository
 - apple_app_store_integration
 - google_cloud_platform_artifact_registry_integration
 - google_cloud_platform_workload_identity_federation_integration
@@ -696,7 +665,6 @@ project:
 - ewm_integration
 - clickup_integration
 - external_wiki_integration
-- linear_integration
 - mock_ci_integration
 - mock_monitoring_integration
 - squash_tm_integration
@@ -745,7 +713,6 @@ project:
 - stages
 - ci_refs
 - builds
-- bridges
 - processables
 - runner_projects
 - runners
@@ -848,9 +815,9 @@ project:
 - package_protection_rules
 - rpm_repository_files
 - npm_metadata_caches
-- helm_metadata_caches
 - packages_cleanup_policy
 - dependency_proxy_packages_setting
+- alerting_setting
 - project_setting
 - webide_pipelines
 - reviews
@@ -963,8 +930,6 @@ project:
 - project_requirement_compliance_statuses
 - analyzer_statuses
 - configured_ai_catalog_items
-- security_project_tracked_contexts
-- policy_dismissals
 award_emoji:
 - awardable
 - user
@@ -1006,7 +971,6 @@ resource_label_events:
 - merge_request
 - epic
 - label
-- namespace
 error_tracking_setting:
 - project
 suggestions:
