@@ -42345,6 +42345,9 @@ msgstr ""
 msgid "Navigation|Code"
 msgstr ""
 
+msgid "Navigation|Collapse sidebar"
+msgstr ""
+
 msgid "Navigation|Deploy"
 msgstr ""
 
@@ -42421,9 +42424,6 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
-msgstr ""
-
-msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
@@ -70271,6 +70271,9 @@ msgstr ""
 msgid "UserProfile|Retry"
 msgstr ""
 
+msgid "UserProfile|Set status"
+msgstr ""
+
 msgid "UserProfile|Snippets"
 msgstr ""
 
@@ -76215,6 +76218,9 @@ msgid "attach a new file"
 msgstr ""
 
 msgid "authored"
+msgstr ""
+
+msgid "avatar for %{name}"
 msgstr ""
 
 msgid "banned user already exists"
