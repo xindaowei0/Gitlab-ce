@@ -8,7 +8,6 @@ import appComponent from '~/groups/components/app.vue';
 import eventHub from '~/groups/event_hub';
 import GroupsService from '~/groups/service/groups_service';
 import GroupsStore from '~/groups/store/groups_store';
-import { ACTIVE_TAB_INACTIVE } from '~/groups/constants';
 import axios from '~/lib/utils/axios_utils';
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -195,15 +194,15 @@ describe('AppComponent', () => {
             expect.any(String),
           );
 
-          expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups, undefined);
+          expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups);
         });
       });
 
-      it('with filter should fetch groups for provided page details, update window state, and call setGroups', () => {
+      it('with filter should fetch groups for provided page details, update window state, and call setSearchedGroups', () => {
         jest.spyOn(urlUtilities, 'mergeUrlParams');
         jest.spyOn(window.history, 'replaceState').mockImplementation(() => {});
         jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
-        jest.spyOn(vm.store, 'setGroups').mockImplementation(() => {});
+        jest.spyOn(vm.store, 'setSearchedGroups').mockImplementation(() => {});
 
         const fetchPagePromise = vm.fetchPage({
           page: 2,
@@ -231,7 +230,7 @@ describe('AppComponent', () => {
             expect.any(String),
           );
 
-          expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups, undefined);
+          expect(vm.store.setSearchedGroups).toHaveBeenCalledWith(mockGroups);
         });
       });
     });
@@ -398,15 +397,15 @@ describe('AppComponent', () => {
 
         vm.updateGroups(mockGroups);
 
-        expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups, undefined);
+        expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups);
       });
 
-      it('should call setGroups on store if method was called with fromSearch param', () => {
-        jest.spyOn(vm.store, 'setGroups').mockImplementation(() => {});
+      it('should call setSearchedGroups on store if method was called with fromSearch param', () => {
+        jest.spyOn(vm.store, 'setSearchedGroups').mockImplementation(() => {});
 
         vm.updateGroups(mockGroups, true);
 
-        expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups, undefined);
+        expect(vm.store.setSearchedGroups).toHaveBeenCalledWith(mockGroups);
       });
 
       describe.each`
@@ -497,17 +496,6 @@ describe('AppComponent', () => {
       emitFetchFilteredAndSortedGroups();
 
       expect(setPaginationInfoSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('when on the inactive tab', () => {
-    it('renders as collapsed', async () => {
-      const setGroupsSpy = jest.spyOn(store, 'setGroups');
-      createShallowComponent({ propsData: { action: ACTIVE_TAB_INACTIVE } });
-
-      await waitForPromises();
-
-      expect(setGroupsSpy).toHaveBeenCalledWith(mockGroups, false);
     });
   });
 

@@ -49,7 +49,7 @@ export default {
   statusVariants: {
     running: 'success',
     scheduled: 'info',
-    finished: 'neutral',
+    finished: 'muted',
     failed: 'warning',
     killed: 'danger',
   },
