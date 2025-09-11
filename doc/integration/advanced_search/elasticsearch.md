@@ -533,8 +533,8 @@ To monitor the status of background jobs:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Monitoring > Background jobs**.
-1. On the Sidekiq dashboard, select **Busy** and wait for all of the indexing jobs to complete.
-   These jobs index code and wiki data for projects and groups.
+1. On the Sidekiq dashboard, select **Queues** and wait for the `elastic_commit_indexer` and `elastic_wiki_indexer` queues to drop to `0`.
+   These queues contain jobs to index code and wiki data for projects and groups.
 
 ### Enable search with advanced search
 
@@ -1402,7 +1402,8 @@ To create both an indexing and a non-indexing Sidekiq process in one node:
       "default,mailers" # process that listens to default and mailers queue
    ]
 
-   sidekiq['concurrency'] = 20
+   sidekiq['min_concurrency'] = 20
+   sidekiq['max_concurrency'] = 20
    ```
 
    If you are using GitLab 16.11 and earlier, explicitly disable any
@@ -1442,7 +1443,8 @@ To handle these queue groups on two nodes:
      "global_search", # process that listens to global_search queue
    ]
 
-   sidekiq['concurrency'] = 20
+   sidekiq['min_concurrency'] = 20
+   sidekiq['max_concurrency'] = 20
    ```
 
    If you are using GitLab 16.11 and earlier, explicitly disable any
@@ -1469,7 +1471,8 @@ To handle these queue groups on two nodes:
       "default,mailers" # process that listens to default and mailers queue
    ]
 
-   sidekiq['concurrency'] = 20
+   sidekiq['min_concurrency'] = 20
+   sidekiq['max_concurrency'] = 20
    ```
 
    If you are using GitLab 16.11 and earlier, explicitly disable any

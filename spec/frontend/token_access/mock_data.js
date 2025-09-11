@@ -395,17 +395,6 @@ export const POLICIES_BY_RESOURCE = [
     ],
   },
   {
-    resource: { value: 'MERGE_REQUESTS', text: 'Merge requests' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_MERGE_REQUESTS',
-        text: 'Read',
-        resource: { value: 'MERGE_REQUESTS', text: 'Merge requests' },
-      },
-    ],
-  },
-  {
     resource: { value: 'PACKAGES', text: 'Packages' },
     policies: [
       { value: '', text: 'None' },
@@ -450,17 +439,6 @@ export const POLICIES_BY_RESOURCE = [
         value: 'ADMIN_RELEASES',
         text: 'Read and write',
         resource: { value: 'RELEASES', text: 'Releases' },
-      },
-    ],
-  },
-  {
-    resource: { value: 'REPOSITORIES', text: 'Repositories' },
-    policies: [
-      { value: '', text: 'None' },
-      {
-        value: 'READ_REPOSITORIES',
-        text: 'Read',
-        resource: { value: 'REPOSITORIES', text: 'Repositories' },
       },
     ],
   },

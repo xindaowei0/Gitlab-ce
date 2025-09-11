@@ -11,7 +11,7 @@ export default {
     GlLoadingIcon,
     VariableTable,
   },
-  inject: ['manualVariablesCount', 'projectPath', 'pipelineIid'],
+  inject: ['manualVariablesCount', 'projectPath', 'pipelineIid', 'displayPipelineVariables'],
   apollo: {
     variables: {
       query: getManualVariablesQuery,
@@ -42,7 +42,7 @@ export default {
       return Boolean(this.manualVariablesCount > 0);
     },
     shouldShowManualVariables() {
-      return this.hasManualVariables;
+      return this.hasManualVariables && this.displayPipelineVariables;
     },
   },
 };

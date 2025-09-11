@@ -750,7 +750,6 @@ When rendered, the example looks similar to:
 
 - Ability to reference issues, epics, and work items with `[work_item:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
 - Ability to reference issues, epics, and work items with `[work_item:123]` syntax [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
-- Ability to reference epics with `[epic:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352864) in GitLab 18.4.
 
 {{< /history >}}
 
@@ -774,7 +773,7 @@ GitLab Flavored Markdown recognizes the following:
 | [Work item](work_items/_index.md)                                                    | `[work_item:123]` | `[work_item:namespace/project/123]` | `[work_item:project/123]` |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
-| [Epic](group/epics/_index.md)                                                        | `#123`, `&123`, `[work_item:123]`, or `[epic:123]` | `group1/subgroup#123`, `group1/subgroup&123`, `[work_item:group1/subgroup/123]`, or `[epic:group1/subgroup/123]` | |
+| [Epic](group/epics/_index.md)                                                        | `#123` or `&123` or `[work_item:123]` | `group1/subgroup#123` or `group1/subgroup&123` or `[work_item:group1/subgroup/123]` | |
 | [Iteration](group/iterations/_index.md)                                              | `*iteration:"iteration title"`                        |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by ID<sup>1</sup>                    | `[cadence:123]`                                       |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by title (one word)<sup>1</sup>      | `[cadence:plan]`                                      |                                                |                                    |
@@ -794,7 +793,7 @@ GitLab Flavored Markdown recognizes the following:
 | Repository file reference (specific line)                                            | `[README](doc/README.md#L13)`                         |                                                |                                    |
 | [Alert](../operations/incident_management/alerts.md)                                 | `^alert#123`                                          | `namespace/project^alert#123`                  | `project^alert#123`                |
 | [Contact](crm/_index.md#contacts)                                                    | `[contact:test@example.com]`                          |                                                |                                    |
-| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]` or `[wiki_page:Home]`                     | `[wiki_page:namespace/project:Home]` or `[wiki_page:group1/subgroup:Home]` | |
+| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
 | [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 
 **Footnotes**:
@@ -1356,55 +1355,47 @@ To create a code block:
 
 For example:
 
-````markdown
-Python code block:
+- ````markdown
+  ```python
+  def function():
+      #indenting works just fine in the fenced code block
+      s = "Python code"
+      print s
+  ```
+  ````
 
-```python
-def function():
-    #indenting works just fine in the fenced code block
-    s = "Python code"
-    print s
-```
+- ```markdown
+      Using 4 spaces
+      is like using
+      3-backtick fences.
+  ```
 
-Markdown code block using 4 spaces:
-
-    Using 4 spaces
-    is like using
-    3-backtick fences.
-
-JavaScript code block using tildes:
-
-~~~javascript
-var s = "JavaScript syntax highlighting";
-alert(s);
-~~~
-````
+- ```markdown
+  ~~~javascript
+  var s = "JavaScript syntax highlighting";
+  alert(s);
+  ~~~
+  ```
 
 The three previous examples render as:
 
-> Python code block:
->
-> ```python
-> def function():
->     #indenting works just fine in the fenced code block
->     s = "Python code"
->     print s
-> ```
->
-> Markdown code block using 4 spaces:
->
-> ```plaintext
-> Using 4 spaces
-> is like using
-> 3-backtick fences.
-> ```
->
-> JavaScript code block using tildes:
->
-> ```javascript
-> var s = "JavaScript syntax highlighting";
-> alert(s);
-> ```
+- > ```python
+  > def function():
+  >     #indenting works just fine in the fenced code block
+  >     s = "Python code"
+  >     print s
+  > ```
+
+- > ```plaintext
+  > Using 4 spaces
+  > is like using
+  > 3-backtick fences.
+  > ```
+
+- > ```javascript
+  > var s = "JavaScript syntax highlighting";
+  > alert(s);
+  > ```
 
 ### Syntax highlighting
 
@@ -1636,7 +1627,7 @@ For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/
 {{< /alert >}}
 
 ```markdown
-This is an intro sentence to my wiki page.
+This sentence introduces my wiki page.
 
 [[_TOC_]]
 
@@ -1725,7 +1716,7 @@ You should consider the following ramifications:
 
 The alerts render as:
 
-![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v18_3.png)
+![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v17_10.png)
 
 ## Colors
 

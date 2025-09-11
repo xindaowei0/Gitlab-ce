@@ -9,7 +9,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
   before do
     stub_application_setting(ci_job_live_trace_enabled: true)
-    stub_feature_flags(ci_validate_config_options: false)
     stub_gitlab_calls
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
     allow(Ci::Build).to receive(:find_by!).and_call_original
@@ -452,6 +451,36 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                       "allow_failure" => false
                     }
                   ])
+              end
+
+              context 'when the FF ci_glab_for_release is disabled' do
+                before do
+                  stub_feature_flags(ci_glab_for_release: false)
+                end
+
+                it 'exposes release info' do
+                  request_job info: { features: { multi_build_steps: true } }
+
+                  expect(response).to have_gitlab_http_status(:created)
+                  expect(response.headers).not_to have_key('X-GitLab-Last-Update')
+                  expect(json_response['steps']).to match_array(
+                    [
+                      {
+                        "name" => "script",
+                        "script" => ["make changelog | tee release_changelog.txt"],
+                        "timeout" => 3600,
+                        "when" => "on_success",
+                        "allow_failure" => false
+                      },
+                      {
+                        "name" => "release",
+                        "script" => [a_string_including("release-cli create --name ")],
+                        "timeout" => 3600,
+                        "when" => "on_success",
+                        "allow_failure" => false
+                      }
+                    ])
+                end
               end
             end
 
@@ -1334,10 +1363,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
 
         before do
-          # WebIde Terminal features to be removed in https://gitlab.com/gitlab-org/gitlab/-/issues/568849.
-          # We stub this FF for now to pass the test.
-          stub_feature_flags(stop_writing_builds_metadata: false)
-
           stub_webide_config_file(config_content)
           project.add_maintainer(user)
 

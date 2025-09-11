@@ -110,7 +110,7 @@ module Gitlab
         end
 
         def note_body
-          @note_body ||= MarkdownText.format(note.note, note.author, author_found, project: project, client: client)
+          @note_body ||= MarkdownText.format(note.note, note.author, author_found)
         end
 
         def author
