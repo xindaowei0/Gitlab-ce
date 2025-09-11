@@ -1368,6 +1368,11 @@ class User < ApplicationRecord
     self.otp_secret_expires_at = Time.current + OTP_SECRET_TTL
   end
 
+  def email_based_otp_required?
+    Feature.enabled?(:email_based_mfa, self) &&
+      self.email_otp_required_after&.past?
+  end
+
   def namespace_move_dir_allowed
     if namespace&.any_project_has_container_registry_tags?
       errors.add(:username, _('cannot be changed if a personal project has container registry tags.'))

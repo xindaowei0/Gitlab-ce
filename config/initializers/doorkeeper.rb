@@ -30,6 +30,7 @@ Doorkeeper.configure do
 
     next if user.password_automatically_set? && !user.password_based_omniauth_user?
     next if user.two_factor_enabled? || Gitlab::Auth::TwoFactorAuthVerifier.new(user).two_factor_authentication_enforced?
+    next if user.email_based_otp_required?
 
     Gitlab::Auth.find_with_user_password(params[:username], params[:password], increment_failed_attempts: true)
   end
