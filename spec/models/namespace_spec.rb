@@ -46,6 +46,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
     it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
     it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
+    it { is_expected.to have_many(:custom_lifecycles).class_name('WorkItems::Statuses::Custom::Lifecycle') }
+    it { is_expected.to have_many(:custom_statuses).class_name('WorkItems::Statuses::Custom::Status') }
+    it { is_expected.to have_many(:converted_statuses).class_name('WorkItems::Statuses::Custom::Status') }
+    it { is_expected.to have_many(:custom_status_mappings).class_name('WorkItems::Statuses::Custom::Mapping') }
 
     it do
       is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
