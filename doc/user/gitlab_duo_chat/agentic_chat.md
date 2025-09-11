@@ -12,7 +12,7 @@ title: GitLab Duo Chat (Agentic)
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 - LLM: Anthropic [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
+- Available on GitLab Duo with self-hosted models: Not supported
 
 {{< /details >}}
 
@@ -27,7 +27,6 @@ title: GitLab Duo Chat (Agentic)
 - Visual Studio for Windows [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/245) in GitLab 18.3.
 - [Added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201721) to GitLab Duo Core in GitLab 18.3.
 - Feature flags `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198487) in GitLab 18.4.
-- For [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md), [introduced](https://gitlab.com/groups/gitlab-org/-/epics/19213) in GitLab 18.4, as an [experiment](../../policy/development_stages_support.md#experiment) with a [feature flag](../../administration/feature_flags/_index.md) named `self_hosted_agent_platform`. Disabled by default.
 
 {{< /history >}}
 
@@ -71,12 +70,6 @@ You can use GitLab Duo Chat in:
 
 ### Use GitLab Duo Chat in the GitLab UI
 
-{{< history >}}
-
-- Ability for Chat to remember your most recent conversation [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203653) in GitLab 18.4.
-
-{{< /history >}}
-
 Prerequisites:
 
 - Ensure you meet [the prerequisites](../duo_agent_platform/_index.md#prerequisites).
@@ -89,9 +82,6 @@ To use Chat in the GitLab UI:
 1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
    It may take a few seconds to produce an answer.
 1. Optional. Ask a follow-up question.
-
-If you reload the webpage you are on, or go to another webpage, Chat remembers your
-most recent conversation, and that conversation is still active in the Chat drawer.
 
 ### Use GitLab Duo Chat in VS Code
 

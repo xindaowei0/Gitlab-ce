@@ -1,6 +1,6 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_security_api_discovery
-description: Count of distinct projects that included the Security/API-Discovery.gitlab-ci.yml template in a pipeline
+description: Counts for API Discovery CI template
 product_group: dynamic_analysis
 value_type: number
 status: active

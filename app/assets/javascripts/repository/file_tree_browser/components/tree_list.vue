@@ -6,7 +6,6 @@ import { RecycleScroller } from 'vendor/vue-virtual-scroller';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { s__, __ } from '~/locale';
-import { InternalEvents } from '~/tracking';
 import { joinPaths } from '~/lib/utils/url_utility';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { TREE_PAGE_SIZE } from '~/repository/constants';
@@ -15,15 +14,7 @@ import { FOCUS_FILE_TREE_BROWSER_FILTER_BAR, keysFor } from '~/behaviors/shortcu
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
-import {
-  normalizePath,
-  dedupeByFlatPathAndId,
-  generateShowMoreItem,
-  directoryContainsChild,
-  shouldStopPagination,
-  hasMorePages,
-  isExpandable,
-} from '../utils';
+import { normalizePath, dedupeByFlatPathAndId, generateShowMoreItem } from '../utils';
 
 export default {
   ROW_HEIGHT: 32,
@@ -41,7 +32,6 @@ export default {
     GlTooltip,
     Shortcut,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     currentRef: {
       type: String,
@@ -252,44 +242,21 @@ export default {
     },
 
     // Expand all parent directories leading to a path
-    async expandPathAncestors(path) {
-      await this.fetchDirectory('/');
-      const segments = (path || '').split('/').filter(Boolean);
-      if (!isExpandable(segments)) return;
+    expandPathAncestors(path) {
+      this.fetchDirectory('/');
 
-      const expand = async (index = 0, currentPath = '', page = 0) => {
-        if (index >= segments.length) return;
+      const segments = path.split('/').filter(Boolean);
+      let currentPath = '';
 
-        const parent = currentPath || '/';
-        const segment = segments[index];
-        const parentContents = this.getDirectoryContents(parent);
-
-        // Check if segment exists in parent directory
-        if (!directoryContainsChild(parentContents, segment)) {
-          if (shouldStopPagination(page, this.loadingPathsMap[parent])) return;
-
-          await this.fetchDirectory(parent);
-
-          // Check if found after fetch
-          const updatedContents = this.getDirectoryContents(parent);
-          if (!directoryContainsChild(updatedContents, segment)) {
-            // If more pages exist, try next page
-            if (hasMorePages(updatedContents)) {
-              await expand(index, currentPath, page + 1);
-              return;
-            }
-            return; // Not found
-          }
-        }
-
-        // Expand and move to next segment
-        const next = `${currentPath}/${segment}`;
-        this.expandedPathsMap = { ...this.expandedPathsMap, [next]: true };
-        if (!this.directoriesCache[next]) await this.fetchDirectory(next);
-        await expand(index + 1, next);
-      };
-
-      await expand();
+      // For each segment of the path, expand the parent directory
+      segments.forEach((segment) => {
+        currentPath += `/${segment}`;
+        this.expandedPathsMap = {
+          ...this.expandedPathsMap,
+          [currentPath]: true,
+        };
+        this.fetchDirectory(currentPath);
+      });
     },
 
     toggleDirectory(normalizedPath) {
@@ -326,16 +293,8 @@ export default {
     triggerFocusFilterBar() {
       const filterBar = this.$refs.filterInput;
       if (filterBar && filterBar.$el) {
-        this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
-          label: 'shortcut',
-        });
         filterBar.focus();
       }
-    },
-    onFilterBarClick() {
-      this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
-        label: 'click',
-      });
     },
     filterInputTooltipTarget() {
       // The input might not always be available (i.e. when the FTB is in collapsed state)
@@ -360,12 +319,12 @@ export default {
       <gl-form-input
         ref="filterInput"
         v-model="filter"
+        data-testid="ftb-filter-input"
         :aria-label="__('Filter input')"
         :aria-keyshortcuts="filterSearchShortcutKey"
         type="search"
         class="!gl-pl-7"
         :placeholder="$options.filterPlaceholder"
-        @click="onFilterBarClick"
       />
       <gl-tooltip
         v-if="!shortcutsDisabled"

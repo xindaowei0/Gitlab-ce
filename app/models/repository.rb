@@ -787,14 +787,6 @@ class Repository
     end
   end
 
-  def git_content_hash_for_path(sha, path)
-    key = "git_content_hash_for_path:#{sha}:#{Digest::SHA1.hexdigest(path)}"
-
-    cache.fetch(key) do
-      blob_at(sha, path)&.id
-    end
-  end
-
   def next_branch(name, opts = {})
     branch_ids = self.branch_names.map do |n|
       next 1 if n == name
@@ -1406,24 +1398,6 @@ class Repository
       .diffs_by_changed_paths(diff_refs, offset, batch_size) do |diff_files|
         yield diff_files
       end
-  end
-
-  def granular_ref_name_update(ref)
-    if Gitlab::Git.tag_ref?(ref)
-      cache_key = 'tag_names'
-    elsif Gitlab::Git.branch_ref?(ref)
-      cache_key = 'branch_names'
-    else
-      return
-    end
-
-    cache_value = Gitlab::Git.ref_name(ref)
-
-    exists = ref_exists?(ref)
-    operation = exists ? :add : :remove
-
-    redis_set_cache.granular_update(cache_key, cache_value, operation)
-    clear_memoization(memoizable_name(cache_key))
   end
 
   private
