@@ -2463,7 +2463,13 @@ msgstr ""
 msgid "AICatalog|Agent added successfully to %{name}."
 msgstr ""
 
+msgid "AICatalog|Agent added successfully."
+msgstr ""
+
 msgid "AICatalog|Agent could not be added: %{agentName}"
+msgstr ""
+
+msgid "AICatalog|Agent created successfully, adding to project..."
 msgstr ""
 
 msgid "AICatalog|Agent created successfully."
@@ -2499,7 +2505,10 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Automate tasks and processes using AI Flows."
+msgid "AICatalog|Automate tasks and processes using agents."
+msgstr ""
+
+msgid "AICatalog|Automate tasks and processes using flows."
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
@@ -2574,6 +2583,9 @@ msgstr ""
 msgid "AICatalog|Edit flow"
 msgstr ""
 
+msgid "AICatalog|Explore AI Catalog agents"
+msgstr ""
+
 msgid "AICatalog|Explore AI Catalog flows"
 msgstr ""
 
@@ -2620,6 +2632,9 @@ msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
+msgstr ""
+
+msgid "AICatalog|Let us open the Duo Chat and test run the agent!"
 msgstr ""
 
 msgid "AICatalog|Modify the agent settings and configuration."
@@ -2674,6 +2689,9 @@ msgid "AICatalog|Run agent"
 msgstr ""
 
 msgid "AICatalog|Save changes"
+msgstr ""
+
+msgid "AICatalog|Save your configuration changes before running tests. The Test Run button will be enabled after saving."
 msgstr ""
 
 msgid "AICatalog|Search and select tools for this agent."
@@ -2736,6 +2754,9 @@ msgstr ""
 msgid "AICatalog|The test run failed. %{error}"
 msgstr ""
 
+msgid "AICatalog|These settings will be applied when you click \"Test Run\" to deploy and test your agent"
+msgstr ""
+
 msgid "AICatalog|This %{itemType} is private and can only be added to the project it was created in. Duplicate the agent to use the same configuration in other projects."
 msgstr ""
 
@@ -2754,7 +2775,10 @@ msgstr ""
 msgid "AICatalog|Tools"
 msgstr ""
 
-msgid "AICatalog|Use AI Flows in your project."
+msgid "AICatalog|Use agents in your project."
+msgstr ""
+
+msgid "AICatalog|Use flows in your project."
 msgstr ""
 
 msgid "AICatalog|User prompt"
@@ -2764,6 +2788,9 @@ msgid "AICatalog|User prompt is required."
 msgstr ""
 
 msgid "AICatalog|Version"
+msgstr ""
+
+msgid "AICatalog|View agent"
 msgstr ""
 
 msgid "AICatalog|Visibility level is required."
@@ -60089,6 +60116,9 @@ msgstr ""
 msgid "SecurityReports|New status must be different than current status."
 msgstr ""
 
+msgid "SecurityReports|No grouping"
+msgstr ""
+
 msgid "SecurityReports|No identifiers found."
 msgstr ""
 
@@ -69148,6 +69178,9 @@ msgstr ""
 msgid "UsageBilling|Daily usage"
 msgstr ""
 
+msgid "UsageBilling|Export usage data"
+msgstr ""
+
 msgid "UsageBilling|Increase monthly commitment"
 msgstr ""
 
@@ -69155,6 +69188,9 @@ msgid "UsageBilling|Last 3 months"
 msgstr ""
 
 msgid "UsageBilling|Last month"
+msgstr ""
+
+msgid "UsageBilling|Last updated:"
 msgstr ""
 
 msgid "UsageBilling|No user data available"
