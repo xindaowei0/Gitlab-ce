@@ -478,9 +478,6 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   - "{,ee/,jh/}spec/**/*"
 
-.search-migration-patterns: &search-migration-patterns
-  - "{ee/,jh/}{,spec/}elastic/migrate/**/*"
-
 .search-version-patterns: &search-version-patterns
   - "GITLAB_ELASTICSEARCH_INDEXER_VERSION"
   - "GITLAB_ZOEKT_VERSION"
@@ -877,8 +874,6 @@
       changes: *search-backend-patterns
     - <<: *if-merge-request
       changes: *search-version-patterns
-    - <<: *if-merge-request
-      changes: *search-migration-patterns
 
 .rails:rules:ee-and-foss-default-rules:
   rules:
@@ -1301,13 +1296,6 @@
 
 .docs:rules:docs-i18n-lint:
   rules:
-    - <<: *if-tech-docs-localization
-      changes: *docs-i18n-patterns
-
-.docs:rules:docs-all-lint:
-  rules:
-    - <<: *if-default-refs
-      changes: *docs-patterns
     - <<: *if-tech-docs-localization
       changes: *docs-i18n-patterns
 
@@ -2704,20 +2692,7 @@
       variables:
         RUN_ALL_RUBOCOP: "true"
     - <<: *if-default-refs
-      # this is a combination of ruby-patterns and additional paths that contain ruby scripts without extension
-      changes:
-        - "**/Rakefile"
-        - "**/Dangerfile"
-        - "**/Gemfile"
-        - "**/Gemfile.next"
-        - "**/Guardfile"
-        - "**/*.rake"
-        - "**/*.rb"
-        - "**/*.ru"
-        - "**/*.haml"
-        - "**/*.builder"
-        - "scripts/**/*"
-        - "bin/*"
+      changes: *code-backstage-qa-patterns
 
 .static-analysis:rules:ensure-application-settings-have-definition-file:
   rules:

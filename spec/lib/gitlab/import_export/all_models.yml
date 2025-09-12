@@ -106,7 +106,6 @@ notes:
 - award_emoji
 - project
 - namespace
-- organization
 - noteable
 - author
 - updated_by
@@ -126,7 +125,6 @@ note_metadata:
   - email_participant
 commit_notes:
 - namespace
-- organization
 - award_emoji
 - noteable
 - author
@@ -954,7 +952,6 @@ project:
 - approval_policy_rules
 - security_pipeline_execution_config_links
 - secrets_manager
-- secret_rotation_infos
 - observability_metrics
 - observability_traces
 - observability_logs
@@ -967,8 +964,6 @@ project:
 - analyzer_statuses
 - configured_ai_catalog_items
 - security_project_tracked_contexts
-- security_attributes
-- project_to_security_attributes
 - policy_dismissals
 award_emoji:
 - awardable

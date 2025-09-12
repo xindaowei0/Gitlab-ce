@@ -271,11 +271,6 @@ msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d draft hidden"
-msgid_plural "%d drafts hidden"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d environment found"
 msgid_plural "%d environments found"
 msgstr[0] ""
@@ -2652,10 +2647,10 @@ msgstr ""
 msgid "AICatalog|Project"
 msgstr ""
 
-msgid "AICatalog|Project is required."
+msgid "AICatalog|Project ID"
 msgstr ""
 
-msgid "AICatalog|Project members will be able to run this %{itemType}."
+msgid "AICatalog|Project is required."
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -2683,6 +2678,9 @@ msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
+msgstr ""
+
+msgid "AICatalog|Select a project to which you want to add this %{itemType}."
 msgstr ""
 
 msgid "AICatalog|Select agent"
@@ -2734,9 +2732,6 @@ msgid "AICatalog|The item consumer must belong to only one organization, group, 
 msgstr ""
 
 msgid "AICatalog|The test run failed. %{error}"
-msgstr ""
-
-msgid "AICatalog|This %{itemType} is private and can only be added to the project it was created in. Duplicate the agent to use the same configuration in other projects."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -4503,9 +4498,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|GitLab default model %{defaultModel}"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|GitLab default model (%{defaultModel})"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
@@ -4824,16 +4816,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|Endpoint"
 msgstr ""
 
-msgid "AdminSelfHostedModels|GitLab managed models"
+msgid "AdminSelfHostedModels|GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-native features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model configuration"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model family"
@@ -6408,9 +6397,6 @@ msgstr ""
 msgid "AiPowered|Failed to enable GitLab Duo Agent Platform."
 msgstr ""
 
-msgid "AiPowered|Failed to enable GitLab Duo Core."
-msgstr ""
-
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
 msgstr ""
 
@@ -6474,7 +6460,7 @@ msgstr ""
 msgid "AiPowered|Local AI gateway URL"
 msgstr ""
 
-msgid "AiPowered|Local URL for the GitLab Duo Agent Platform service"
+msgid "AiPowered|Local Duo Agent Platform Service URL"
 msgstr ""
 
 msgid "AiPowered|Lock tooltip icon"
@@ -8039,7 +8025,7 @@ msgstr ""
 msgid "Analytics|Last updated: %{recordedAt}"
 msgstr ""
 
-msgid "Analytics|Learn more about %{docsLinkStart}Duo and SDLC trends%{docsLinkEnd} and %{subscriptionLinkStart}Duo seats%{subscriptionLinkEnd}."
+msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo seats%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|No dashboard matches the specified URL path."
@@ -12726,9 +12712,6 @@ msgid "Cannot assign this child type to parent type."
 msgstr ""
 
 msgid "Cannot be merged automatically"
-msgstr ""
-
-msgid "Cannot create organization. The `o` namespace is a reserved path. Please rename the group or user before creating an organization."
 msgstr ""
 
 msgid "Cannot create the abuse report. The reported user was invalid. Please try again or contact support."
@@ -24344,6 +24327,9 @@ msgstr ""
 msgid "Duo Agent Platform Service URL %{host} is not reachable.."
 msgstr ""
 
+msgid "Duo Agent Platform is on"
+msgstr ""
+
 msgid "Duo Agent Platform|Duo Agent Platform Settings have been saved"
 msgstr ""
 
@@ -24353,7 +24339,7 @@ msgstr ""
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
-msgid "DuoAgentPlatform|%{pStart}Access GitLab Duo features throughout this instance by turning on GitLab Duo Core.%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
+msgid "DuoAgentPlatform|%{pStart}Access GitLab Duo features throughout this instance by turning on the GitLab Duo Agent Platform.%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
 msgstr ""
 
 msgid "DuoAgentPlatform|%{pStart}Get early access to new GitLab Duo features before they're generally available. Help improve your development workflow and get started now.%{pEnd} By turning on these features, you accept the %{termsStart}GitLab Testing Agreement%{linkEnd}."
@@ -24366,6 +24352,12 @@ msgid "DuoAgentPlatform|Action"
 msgstr ""
 
 msgid "DuoAgentPlatform|Activity"
+msgstr ""
+
+msgid "DuoAgentPlatform|Agent Platform Off"
+msgstr ""
+
+msgid "DuoAgentPlatform|Agent Platform On"
 msgstr ""
 
 msgid "DuoAgentPlatform|Agent reasoning"
@@ -24398,12 +24390,6 @@ msgstr ""
 msgid "DuoAgentPlatform|Flow started successfully. To view progress, see %{linkStart}Session %{id}%{linkEnd}."
 msgstr ""
 
-msgid "DuoAgentPlatform|GitLab Duo Core Off"
-msgstr ""
-
-msgid "DuoAgentPlatform|GitLab Duo Core On"
-msgstr ""
-
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
 msgstr ""
 
@@ -24413,7 +24399,7 @@ msgstr ""
 msgid "DuoAgentPlatform|Session triggered"
 msgstr ""
 
-msgid "DuoAgentPlatform|Start using GitLab Duo Core"
+msgid "DuoAgentPlatform|Start using the Agent Platform"
 msgstr ""
 
 msgid "DuoAgentPlatform|Turn on Feature Preview"
@@ -27285,12 +27271,6 @@ msgstr ""
 msgid "Explore"
 msgstr ""
 
-msgid "Explore / AI Catalog (Agents)"
-msgstr ""
-
-msgid "Explore / AI Catalog (Flows)"
-msgstr ""
-
 msgid "Explore groups"
 msgstr ""
 
@@ -27859,9 +27839,6 @@ msgstr ""
 msgid "Failed to sign in using smart card authentication."
 msgstr ""
 
-msgid "Failed to submit access request"
-msgstr ""
-
 msgid "Failed to toggle the to-do status for the design."
 msgstr ""
 
@@ -28175,10 +28152,10 @@ msgstr ""
 msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
 msgstr ""
 
-msgid "FeaturedUpdate|Explore GitLab Duo Core"
+msgid "FeaturedUpdate|Featured updates"
 msgstr ""
 
-msgid "FeaturedUpdate|Featured updates"
+msgid "FeaturedUpdate|GitLab Premium and Ultimate with Duo"
 msgstr ""
 
 msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
@@ -29452,12 +29429,6 @@ msgstr ""
 msgid "Geo|Resync all %{type}"
 msgstr ""
 
-msgid "Geo|Resync all failed"
-msgstr ""
-
-msgid "Geo|Resync all failed %{type}"
-msgstr ""
-
 msgid "Geo|Reverify"
 msgstr ""
 
@@ -29473,13 +29444,7 @@ msgstr ""
 msgid "Geo|Scheduled %{name} for %{actionName}."
 msgstr ""
 
-msgid "Geo|Scheduled all %{replicableType} for resynchronization."
-msgstr ""
-
-msgid "Geo|Scheduled all %{replicableType} for reverification."
-msgstr ""
-
-msgid "Geo|Scheduled all %{replicableType} with a failed replication status for resynchronization."
+msgid "Geo|Scheduled all %{replicableType} for %{actionName}."
 msgstr ""
 
 msgid "Geo|Secondary"
@@ -29620,16 +29585,10 @@ msgstr ""
 msgid "Geo|There was an error saving this Geo Site"
 msgstr ""
 
+msgid "Geo|There was an error scheduling %{actionName} for all %{replicableType}."
+msgstr ""
+
 msgid "Geo|There was an error scheduling %{name} for %{actionName}."
-msgstr ""
-
-msgid "Geo|There was an error scheduling all %{replicableType} for resynchronization."
-msgstr ""
-
-msgid "Geo|There was an error scheduling all %{replicableType} for reverification."
-msgstr ""
-
-msgid "Geo|There was an error scheduling all %{replicableType} with a failed replication status for resynchronization."
 msgstr ""
 
 msgid "Geo|There was an error updating the Geo Settings"
@@ -29639,9 +29598,6 @@ msgid "Geo|This GitLab instance is subscribed to the %{insufficient_license} tie
 msgstr ""
 
 msgid "Geo|This will schedule a future job to retry the secondary verification process for all %{type}. It may take some time to complete. Are you sure you want to continue?"
-msgstr ""
-
-msgid "Geo|This will schedule a future job to retry the synchronization process for all %{type} that have a failed replication status. It may take some time to complete. Are you sure you want to continue?"
 msgstr ""
 
 msgid "Geo|This will schedule a future job to retry the synchronization process for all %{type}. It may take some time to complete. Are you sure you want to continue?"
@@ -29930,9 +29886,6 @@ msgid "GitLab Duo Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
-msgstr ""
-
-msgid "GitLab Duo Core is on"
 msgstr ""
 
 msgid "GitLab Duo Sessions"
@@ -33210,9 +33163,6 @@ msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo
 msgstr ""
 
 msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in Preferences &gt Behaviour in GitLab."
-msgstr ""
-
-msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in User Preferences - Behaviour in GitLab."
 msgstr ""
 
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
@@ -36995,9 +36945,6 @@ msgid "JobToken|Select resources and scope"
 msgstr ""
 
 msgid "JobToken|Terraform state"
-msgstr ""
-
-msgid "JobToken|Work items"
 msgstr ""
 
 msgid "Jobs"
@@ -42386,9 +42333,6 @@ msgstr ""
 msgid "Navigation|Code"
 msgstr ""
 
-msgid "Navigation|Collapse sidebar"
-msgstr ""
-
 msgid "Navigation|Deploy"
 msgstr ""
 
@@ -42465,6 +42409,9 @@ msgid "Navigation|Repository settings"
 msgstr ""
 
 msgid "Navigation|Secure"
+msgstr ""
+
+msgid "Navigation|Shrink sidebar"
 msgstr ""
 
 msgid "Navigation|Unpin %{title}"
@@ -42926,6 +42873,9 @@ msgid "No data available."
 msgstr ""
 
 msgid "No data found for this query."
+msgstr ""
+
+msgid "No default Duo group found. Select a default Duo group in your user preferences and try again."
 msgstr ""
 
 msgid "No deployments found"
@@ -47181,9 +47131,6 @@ msgid "PhoneVerification|You've reached the maximum number of tries. Request a n
 msgstr ""
 
 msgid "PhoneVerification|You've reached the maximum number of tries. Wait %{interval} and try again."
-msgstr ""
-
-msgid "Pick up where you left off"
 msgstr ""
 
 msgid "Pipeline"
@@ -54222,9 +54169,6 @@ msgstr ""
 msgid "Request details"
 msgstr ""
 
-msgid "Request has been sent to the instance Admin"
-msgstr ""
-
 msgid "Request queued for administrator approval."
 msgstr ""
 
@@ -57712,12 +57656,6 @@ msgstr ""
 msgid "SecurityAttributes|Description is required"
 msgstr ""
 
-msgid "SecurityAttributes|Edit project attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Edit project security attributes"
-msgstr ""
-
 msgid "SecurityAttributes|Edit security attribute"
 msgstr ""
 
@@ -57746,9 +57684,6 @@ msgid "SecurityAttributes|Security attributes for %{projectName}"
 msgstr ""
 
 msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level. You can add or remove attributes to this project as needed."
-msgstr ""
-
-msgid "SecurityAttributes|Select security attributes"
 msgstr ""
 
 msgid "SecurityAttributes|Selection type"
@@ -58770,9 +58705,6 @@ msgstr ""
 msgid "SecurityOrchestration|Invalid policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Invalid security report time window"
-msgstr ""
-
 msgid "SecurityOrchestration|Invalid syntax"
 msgstr ""
 
@@ -59522,9 +59454,6 @@ msgstr ""
 msgid "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
 msgstr ""
 
-msgid "SecurityOrchestration|You do not have the permission required to edit policies"
-msgstr ""
-
 msgid "SecurityOrchestration|You don't have any security policies yet"
 msgstr ""
 
@@ -59541,9 +59470,6 @@ msgid "SecurityOrchestration|You must select one or more projects to be excluded
 msgstr ""
 
 msgid "SecurityOrchestration|You must select one or more projects to which this policy should apply."
-msgstr ""
-
-msgid "SecurityOrchestration|You need the Developer, Maintainer, or Owner role in the project or group. You also need one one of these roles in the security policy project."
 msgstr ""
 
 msgid "SecurityOrchestration|You've reached the maximum limit of %{max} %{type} policies allowed. Policies are disabled when added."
@@ -59915,6 +59841,9 @@ msgstr ""
 msgid "SecurityReports|Dismissed as…"
 msgstr ""
 
+msgid "SecurityReports|Dismissed in MR"
+msgstr ""
+
 msgid "SecurityReports|Does not have a solution"
 msgstr ""
 
@@ -60117,6 +60046,9 @@ msgid "SecurityReports|Parsing errors in pipeline"
 msgstr ""
 
 msgid "SecurityReports|Parsing warnings in pipeline"
+msgstr ""
+
+msgid "SecurityReports|Policy violations"
 msgstr ""
 
 msgid "SecurityReports|Possibly active secret"
@@ -61640,9 +61572,6 @@ msgid "Show whitespace changes"
 msgstr ""
 
 msgid "Show wikis in global search results"
-msgstr ""
-
-msgid "Show your drafts"
 msgstr ""
 
 msgid "Showing %d project."
@@ -64318,9 +64247,6 @@ msgstr ""
 msgid "Team domain"
 msgstr ""
 
-msgid "Team requests"
-msgstr ""
-
 msgid "TeamCityIntegration|A user with permissions to trigger a manual build."
 msgstr ""
 
@@ -64871,9 +64797,6 @@ msgstr ""
 msgid "The `/merge` quick action requires the SHA of the head of the branch."
 msgstr ""
 
-msgid "The `version` attribute is required."
-msgstr ""
-
 msgid "The adjacent work item's parent must match the moving work item's parent."
 msgstr ""
 
@@ -65254,9 +65177,6 @@ msgid "The number of merge requests merged by month."
 msgstr ""
 
 msgid "The number of times an upload record could not find its file"
-msgstr ""
-
-msgid "The number of users in your instance who have requested access to GitLab Duo Core."
 msgstr ""
 
 msgid "The only thread is resolved"
@@ -65813,9 +65733,6 @@ msgstr ""
 msgid "There was an error updating your display preferences."
 msgstr ""
 
-msgid "There was an error updating your show drafts preference."
-msgstr ""
-
 msgid "There was an error when reseting email token."
 msgstr ""
 
@@ -66134,6 +66051,9 @@ msgstr ""
 msgid "This group does not have any group runners yet."
 msgstr ""
 
+msgid "This group has been scheduled for deletion and cannot be commented on."
+msgstr ""
+
 msgid "This group has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this group, including all its resources."
 msgstr ""
 
@@ -66141,9 +66061,6 @@ msgid "This group has no active access tokens."
 msgstr ""
 
 msgid "This group has no inactive access tokens."
-msgstr ""
-
-msgid "This group is archived and cannot be commented on."
 msgstr ""
 
 msgid "This group is archived. Its subgroups, projects, and data are %{strong_open}read-only%{strong_close}."
@@ -69118,46 +69035,19 @@ msgstr ""
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
-msgid "UsageBilling|Current month"
-msgstr ""
-
 msgid "UsageBilling|Current month usage"
-msgstr ""
-
-msgid "UsageBilling|Custom dates"
-msgstr ""
-
-msgid "UsageBilling|Daily average use"
-msgstr ""
-
-msgid "UsageBilling|Daily usage"
 msgstr ""
 
 msgid "UsageBilling|Increase monthly commitment"
 msgstr ""
 
-msgid "UsageBilling|Last 3 months"
-msgstr ""
-
-msgid "UsageBilling|Last month"
-msgstr ""
-
-msgid "UsageBilling|Peak daily use"
-msgstr ""
-
 msgid "UsageBilling|Purchase a monthly commitment"
-msgstr ""
-
-msgid "UsageBilling|Tokens"
 msgstr ""
 
 msgid "UsageBilling|Usage Billing"
 msgstr ""
 
 msgid "UsageBilling|Usage by user"
-msgstr ""
-
-msgid "UsageBilling|Usage trend"
 msgstr ""
 
 msgid "UsageBilling|Usage trends"
@@ -70352,9 +70242,6 @@ msgid "UserProfile|Pronouns:"
 msgstr ""
 
 msgid "UserProfile|Retry"
-msgstr ""
-
-msgid "UserProfile|Set status"
 msgstr ""
 
 msgid "UserProfile|Snippets"
@@ -75517,9 +75404,6 @@ msgstr ""
 msgid "You need to verify your primary email first before enabling Two-Factor Authentication."
 msgstr ""
 
-msgid "You published branch %{branchName}. Take the next step when you are ready."
-msgstr ""
-
 msgid "You requested changes"
 msgstr ""
 
@@ -76306,9 +76190,6 @@ msgstr ""
 msgid "authored"
 msgstr ""
 
-msgid "avatar for %{name}"
-msgstr ""
-
 msgid "banned user already exists"
 msgstr ""
 
@@ -76492,6 +76373,9 @@ msgid "cannot have more than %{count} frameworks"
 msgstr ""
 
 msgid "cannot have more than %{count} requirements"
+msgstr ""
+
+msgid "cannot have more than 50 attributes per category"
 msgstr ""
 
 msgid "cannot include leading slash or directory traversal."

@@ -120,22 +120,22 @@ describe('HeaderArea', () => {
       // Reset stores to default state for each test
       const viewportStore = useViewport();
       // For composition API stores, we need to directly modify the internal refs
-      viewportStore.updateIsCompact(false);
+      viewportStore.updateIsNarrow(false);
     });
 
     describe('when repositoryFileTreeBrowser is enabled', () => {
       it.each`
-        fileTreeVisible | isCompactViewport | isProjectOverview | expectedToggleVisible
-        ${false}        | ${false}          | ${false}          | ${true}
-        ${true}         | ${false}          | ${false}          | ${false}
-        ${false}        | ${true}           | ${false}          | ${false}
-        ${false}        | ${false}          | ${true}           | ${false}
+        fileTreeVisible | isNarrowScreen | isProjectOverview | expectedToggleVisible
+        ${false}        | ${false}       | ${false}          | ${true}
+        ${true}         | ${false}       | ${false}          | ${false}
+        ${false}        | ${true}        | ${false}          | ${false}
+        ${false}        | ${false}       | ${true}           | ${false}
       `(
         'toggles file tree visibility',
-        ({ fileTreeVisible, isCompactViewport, isProjectOverview, expectedToggleVisible }) => {
+        ({ fileTreeVisible, isNarrowScreen, isProjectOverview, expectedToggleVisible }) => {
           const viewportStore = useViewport();
           fileTreeBrowserStore.setFileTreeVisibility(fileTreeVisible);
-          viewportStore.updateIsCompact(isCompactViewport);
+          viewportStore.updateIsNarrow(isNarrowScreen);
 
           const route = isProjectOverview ? { name: 'projectRoot' } : { name: 'blobPathDecoded' };
           wrapper = createComponent({
@@ -224,7 +224,7 @@ describe('HeaderArea', () => {
     it('does not render the toggle', () => {
       const viewportStore = useViewport();
       fileTreeBrowserStore.setFileTreeVisibility(true);
-      viewportStore.updateIsCompact(true);
+      viewportStore.updateIsNarrow(false);
 
       wrapper = createComponent({
         provided: {

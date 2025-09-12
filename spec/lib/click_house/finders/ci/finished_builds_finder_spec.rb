@@ -3,58 +3,20 @@
 require 'spec_helper'
 
 RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feature_category: :fleet_visibility do
-  let_it_be(:project) { create(:project) }
-  let_it_be(:project2) { create(:project) }
-  let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
-  let_it_be(:pipeline1) { create(:ci_pipeline, project: project2) }
-  let_it_be(:stage1) { create(:ci_stage, pipeline: pipeline, project: project, name: 'build') }
-  let_it_be(:stage2) { create(:ci_stage, pipeline: pipeline, project: project, name: 'test') }
-  let_it_be(:stage3) { create(:ci_stage, pipeline: pipeline1, project: project2, name: 'deploy') }
-  let_it_be(:base_time) { Time.current }
-
-  let_it_be(:successful_fast_builds) do
-    create_builds(count: 3, status: :success, stage: stage1, name: 'compile', duration_seconds: 1)
-  end
-
-  let_it_be(:successful_slow_builds) do
-    create_builds(count: 2, status: :success, stage: stage1, name: 'compile-slow', duration_seconds: 5)
-  end
-
-  let_it_be(:failed_builds) do
-    create_builds(count: 2, status: :failed, stage: stage2, name: 'rspec', duration_seconds: 3)
-  end
-
-  let_it_be(:canceled_builds) do
-    create_builds(count: 1, status: :canceled, stage: stage2, name: 'rspec', duration_seconds: 2)
-  end
-
-  let_it_be(:skipped_builds) do
-    create_builds(count: 1, status: :skipped, stage: stage2, name: 'lint', duration_seconds: 0.5)
-  end
-
-  let_it_be(:other_project_builds) do
-    create_builds(count: 2, status: :success, stage: stage3, name: 'deploy', duration_seconds: 10)
-  end
+  include_context 'with CI job analytics test data'
 
   let(:instance) { described_class.new }
-
-  before do
-    insert_ci_builds_to_click_house(
-      successful_fast_builds + successful_slow_builds + failed_builds +
-      canceled_builds + skipped_builds + other_project_builds
-    )
-  end
 
   describe '#for_project' do
     it 'returns builds only for the specified project' do
       result = instance.for_project(project.id).execute
 
-      expect(result.size).to eq(9) # All builds except other_project_builds
+      expect(result.size).to eq(13) # All builds except other_project_builds
       expect(result.pluck('project_id').uniq).to eq([project.id])
     end
 
     it 'returns empty result for non-existent project' do
-      result = instance.for_project(999999).execute
+      result = instance.for_project(non_existing_record_id).execute
 
       expect(result).to be_empty
     end
@@ -65,9 +27,9 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
       it 'returns only the selected columns grouped appropriately' do
         result = instance.for_project(project.id).select(:name).execute
 
-        expect(result.size).to eq(4)
+        expect(result.size).to eq(6)
         expect(result.first.keys).to eq(['name'])
-        expect(result.pluck('name')).to match_array(%w[compile compile-slow lint rspec])
+        expect(result.pluck('name')).to match_array(%w[compile compile-slow lint rspec ref-build source-build])
       end
 
       it 'handles multiple columns selection' do
@@ -94,22 +56,42 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
       it 'loads * when selecting empty array' do
         result = instance.for_project(project.id).select([]).execute
 
-        expect(result.size).to eq(9)
+        expect(result.size).to eq(13)
         expect(result.first.keys).to include('name', 'stage_id', 'status', 'project_id')
       end
 
       it 'loads * when nil is passed' do
         result = instance.for_project(project.id).select(nil).execute
 
-        expect(result.size).to eq(9)
+        expect(result.size).to eq(13)
         expect(result.first.keys).to include('name', 'stage_id', 'status', 'project_id')
       end
 
       it 'handles duplicates properly' do
         result = instance.for_project(project.id).select(:name, :name).execute
 
-        expect(result.size).to eq(4)
+        expect(result.size).to eq(6)
         expect(result.first.keys).to eq(['name'])
+      end
+    end
+  end
+
+  describe '#select_aggregations' do
+    context 'with valid aggregations' do
+      it 'applies multiple aggregations' do
+        result = instance.for_project(project.id)
+                         .select_aggregations(:mean_duration_in_seconds, :rate_of_success)
+                         .execute
+
+        expect(result.first.keys).to include('mean_duration_in_seconds', 'rate_of_success')
+      end
+    end
+
+    context 'with invalid aggregations' do
+      it 'raises ArgumentError' do
+        expect do
+          instance.select_aggregations(:invalid_aggregation).execute
+        end.to raise_error(ArgumentError, /Cannot aggregate columns/)
       end
     end
   end
@@ -126,6 +108,15 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
         a_hash_including('name' => 'compile-slow', 'mean_duration_in_seconds' => 5.0),
         a_hash_including('name' => 'rspec', 'mean_duration_in_seconds' => be_within(0.01).of(2.67))
       )
+    end
+
+    it 'rounds the result to 2 decimal places' do
+      result = instance.for_project(project.id)
+                       .select(:name)
+                       .mean_duration_in_seconds
+                       .execute
+
+      expect(result.all? { |r| r['mean_duration_in_seconds'].to_s.split('.').last.size <= 2 }).to be true
     end
   end
 
@@ -156,6 +147,14 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
       # p95 of 100ms, 200ms, ..., 2000ms should be 1900ms = 1.9 seconds
       expect(percentile_result['p95_duration_in_seconds']).to be_within(0.1).of(1.9)
     end
+
+    it 'rounds the result to 2 decimal places' do
+      result = instance.for_project(project.id)
+                       .p95_duration_in_seconds
+                       .execute
+
+      expect(result.first['p95_duration_in_seconds'].to_s.split('.').last.size <= 2).to be true
+    end
   end
 
   describe '#rate_of_status' do
@@ -182,6 +181,14 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
 
         # rspec: 2 failed out of 3 = 66.67%
         expect(rspec_result['rate_of_failed']).to be_within(0.01).of(66.67)
+      end
+
+      it 'rounds off the result to 2 decimal places' do
+        result = instance.for_project(project.id)
+                         .rate_of_status('failed')
+                         .execute
+
+        expect(result.first['rate_of_failed'].to_s.split('.').last.size <= 2).to be true
       end
     end
 
@@ -269,8 +276,8 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
                        .select(:stage_id)
                        .execute
 
-      expect(result.size).to eq(2) # stage1 and stage2
-      expect(result.pluck('stage_id')).to match_array([stage1.id, stage2.id])
+      expect(result.size).to eq(4) # stage1, stage2, ref_stage, source_stage
+      expect(result.pluck('stage_id')).to match_array([stage1.id, stage2.id, ref_stage.id, source_stage.id])
     end
 
     it 'groups by multiple columns correctly' do
@@ -278,7 +285,7 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
                        .select(:name, :stage_id)
                        .execute
 
-      expect(result.size).to eq(4) # Each unique name-stage combination
+      expect(result.size).to eq(6) # Each unique name-stage combination
     end
 
     it 'handles duplicates in grouping' do
@@ -287,7 +294,7 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
                        .execute
 
       # Should group by name only once
-      expect(result.pluck('name')).to match_array(%w[compile compile-slow lint rspec])
+      expect(result.pluck('name')).to match_array(%w[compile compile-slow lint rspec ref-build source-build])
     end
 
     it 'raises error for invalid columns' do
@@ -346,7 +353,6 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
       stage2_result = result.find { |r| r['stage_id'] == stage2.id }
 
       # Stage1 has only successful builds
-
       expect(stage1_result['rate_of_success']).to eq(100.0)
       expect(stage1_result['rate_of_failed']).to eq(0.0)
 
@@ -361,11 +367,11 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
       result = instance.for_project(project.id).execute
 
       expect(result).to be_a(Array)
-      expect(result.size).to eq(9)
+      expect(result.size).to eq(13)
     end
 
     it 'returns empty array for queries with no matches' do
-      result = instance.for_project(999999).execute
+      result = instance.for_project(non_existing_record_id).execute
 
       expect(result).to be_a(Array)
       expect(result).to be_empty
@@ -395,6 +401,128 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
     end
   end
 
+  describe '#filter_by_job_name' do
+    context 'with exact match' do
+      it 'returns builds with matching name' do
+        result = instance.for_project(project.id)
+                         .filter_by_job_name('compile')
+                         .execute
+
+        expect(result.size).to eq(5) # 3 successful_fast_builds + 2 successful_slow_builds
+        expect(result.pluck('name').uniq).to match_array(%w[compile compile-slow])
+      end
+    end
+
+    context 'with partial match' do
+      it 'returns builds with partially matching name' do
+        result = instance.for_project(project.id)
+                         .filter_by_job_name('comp')
+                         .execute
+
+        expect(result.size).to eq(5) # 3 successful_fast_builds + 2 successful_slow_builds
+        expect(result.pluck('name').uniq).to match_array(%w[compile compile-slow])
+      end
+    end
+
+    context 'with case-insensitive match' do
+      it 'returns builds regardless of case' do
+        result = instance.for_project(project.id)
+                         .filter_by_job_name('COMPILE')
+                         .execute
+
+        expect(result.size).to eq(5) # 3 successful_fast_builds + 2 successful_slow_builds
+        expect(result.pluck('name').uniq).to match_array(%w[compile compile-slow])
+      end
+    end
+
+    context 'with no match' do
+      it 'returns empty result' do
+        result = instance.for_project(project.id)
+                         .filter_by_job_name('nonexistent')
+                         .execute
+
+        expect(result).to be_empty
+      end
+    end
+  end
+
+  describe '#filter_by_pipeline_attrs', :freeze_time do
+    subject(:filter_by_pipeline_attrs) do
+      instance.filter_by_pipeline_attrs(**attrs).execute
+    end
+
+    context 'with project only' do
+      let(:attrs) { { project: project } }
+
+      it 'filters builds by pipeline project' do
+        expect(filter_by_pipeline_attrs).not_to be_empty
+        expect(filter_by_pipeline_attrs.pluck('pipeline_id')).to include(ref_pipeline.id, source_pipeline.id)
+      end
+    end
+
+    context 'with time range' do
+      let(:from_time) { 1.day.ago }
+      let(:to_time) { Time.current }
+      let(:attrs) do
+        {
+          project: project,
+          from_time: from_time,
+          to_time: to_time
+        }
+      end
+
+      it 'filters builds by time range' do
+        expect(filter_by_pipeline_attrs).not_to be_empty
+        expect(filter_by_pipeline_attrs.pluck('pipeline_id')).to include(ref_pipeline.id, source_pipeline.id)
+      end
+    end
+
+    context 'with source' do
+      let(:attrs) do
+        {
+          project: project,
+          source: 'web'
+        }
+      end
+
+      it 'filters builds by pipeline source' do
+        expect(filter_by_pipeline_attrs).not_to be_empty
+        expect(filter_by_pipeline_attrs.pluck('pipeline_id')).to include(source_pipeline.id)
+      end
+    end
+
+    context 'with ref' do
+      let(:attrs) do
+        {
+          project: project,
+          ref: 'feature-branch'
+        }
+      end
+
+      it 'filters builds by pipeline ref' do
+        expect(filter_by_pipeline_attrs).not_to be_empty
+        expect(filter_by_pipeline_attrs.pluck('pipeline_id')).to include(ref_pipeline.id)
+      end
+    end
+
+    context 'with multiple filters' do
+      let(:attrs) do
+        {
+          project: project,
+          from_time: 1.day.ago,
+          to_time: Time.current,
+          source: 'push',
+          ref: 'feature-branch'
+        }
+      end
+
+      it 'combines all filters correctly' do
+        expect(filter_by_pipeline_attrs).not_to be_empty
+        expect(filter_by_pipeline_attrs.pluck('pipeline_id')).to include(ref_pipeline.id)
+      end
+    end
+  end
+
   describe 'edge cases and error handling' do
     it 'handles empty results gracefully' do
       result = instance.for_project(project.id)
@@ -411,20 +539,7 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, feat
                        .select(:name)
                        .execute
 
-      expect(result.pluck('name')).to match_array(%w[compile compile-slow])
+      expect(result.pluck('name')).to match_array(%w[compile compile-slow ref-build source-build])
     end
-  end
-
-  private
-
-  def create_builds(count:, status:, stage:, name:, duration_seconds:)
-    create_list(:ci_build, count, status,
-      project: stage.project,
-      pipeline: stage.pipeline,
-      ci_stage: stage,
-      name: name,
-      started_at: base_time,
-      finished_at: base_time + duration_seconds.seconds
-    )
   end
 end
