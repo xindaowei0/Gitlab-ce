@@ -17,14 +17,29 @@ module Mcp
 
       def build_tools
         api_tools = {}
+        aggregated_api_tools = {}
+
         ::API::API.routes.each do |route|
           settings = route.app.route_setting(:mcp)
           next if settings.blank?
 
-          api_tools[settings[:tool_name].to_s] = Mcp::Tools::ApiTool.new(route)
+          tool = Mcp::Tools::ApiTool.new(route)
+          api_tools[settings[:tool_name].to_s] = tool
+
+          aggregators = settings[:aggregators]
+          next if aggregators.blank?
+
+          aggregators.each do |aggregator|
+            aggregated_api_tools[aggregator] ||= []
+            aggregated_api_tools[aggregator] << tool
+          end
         end
 
-        { **api_tools, **CUSTOM_TOOLS }
+        aggregated_tools = aggregated_api_tools.to_h do |klass, tools|
+          [klass.tool_name, klass.new(tools)]
+        end
+
+        { **api_tools, **CUSTOM_TOOLS, **aggregated_tools }
       end
     end
   end

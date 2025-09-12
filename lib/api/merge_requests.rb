@@ -401,7 +401,7 @@ module API
         ]
         tags %w[merge_requests]
       end
-      route_setting :mcp, tool_name: :get_merge_request, params: [:id, :merge_request_iid]
+      route_setting :mcp, tool_name: :get_merge_request, params: [:id, :merge_request_iid], aggregators: [::Mcp::Tools::FetchGitlabResource]
       route_setting :authentication, job_token_allowed: true
       route_setting :authorization, job_token_policies: :read_merge_requests,
         allow_public_access_for_enabled_project_features: [:repository, :merge_requests]

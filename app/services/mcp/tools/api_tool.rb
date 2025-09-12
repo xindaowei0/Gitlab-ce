@@ -23,6 +23,10 @@ module Mcp
         @settings = route.app.route_setting(:mcp)
       end
 
+      def name
+        settings[:tool_name]
+      end
+
       def description
         route.description
       end
