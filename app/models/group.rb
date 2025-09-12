@@ -123,6 +123,8 @@ class Group < Namespace
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :group
   has_many :bulk_import_entities, class_name: 'BulkImports::Entity', foreign_key: :namespace_id, inverse_of: :group
 
+  has_many :group_deploy_keys_groups, inverse_of: :group
+  has_many :group_deploy_keys, through: :group_deploy_keys_groups
   has_many :group_deploy_tokens
   has_many :deploy_tokens, through: :group_deploy_tokens
   has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -180,8 +182,6 @@ class Group < Namespace
     :require_dpop_for_manage_api_endpoints=,
     :seat_control,
     :setup_for_company,
-    :step_up_auth_required_oauth_provider,
-    :step_up_auth_required_oauth_provider=,
     to: :namespace_settings
   )
 
@@ -396,26 +396,6 @@ class Group < Namespace
     order.apply_cursor_conditions(reorder(order))
   end
 
-  scope :order_storage_size_keyset, ->(direction) do
-    order = Gitlab::Pagination::Keyset::Order.build([
-      Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-        attribute_name: 'storage_size',
-        column_expression: Arel.sql('storage_size'),
-        order_expression: Arel.sql("storage_size #{direction == :desc ? 'DESC' : 'ASC'}"),
-        reversed_order_expression: Arel.sql("storage_size #{direction == :desc ? 'ASC' : 'DESC'}"),
-        nullable: direction == :desc ? :nulls_last : :nulls_first,
-        order_direction: direction,
-        add_to_projections: true
-      ),
-      Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-        attribute_name: 'id',
-        order_expression: direction == :desc ? Namespace.arel_table['id'].desc : Namespace.arel_table['id'].asc
-      )
-    ])
-
-    with_statistics.order(order)
-  end
-
   scope :order_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :order_path_desc, -> { reorder(self.arel_table['path'].desc) }
   scope :in_organization, ->(organization) { where(organization: organization) }
@@ -424,10 +404,6 @@ class Group < Namespace
   class << self
     def sort_by_attribute(method)
       case method.to_s
-      when 'storage_size_keyset_asc'
-        order_storage_size_keyset(:asc)
-      when 'storage_size_keyset_desc'
-        order_storage_size_keyset(:desc)
       when 'storage_size_desc'
         # storage_size is a virtual column so we need to
         # pass a string to avoid AR adding the table name
@@ -1157,12 +1133,8 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
   end
 
-  def work_items_group_issues_list_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_group_issues_list, type: :beta)
-  end
-
-  def work_item_status_mvc2_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_mvc2, type: :wip)
+  def work_items_list_parent_filter_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_list_parent_filter, type: :beta)
   end
 
   def markdown_placeholders_feature_flag_enabled?
@@ -1274,6 +1246,10 @@ class Group < Namespace
   end
   strong_memoize_attr :crm_group?
 
+  def duo_remote_flows_enabled
+    false
+  end
+
   def has_issues_with_contacts?
     CustomerRelations::IssueContact.joins(:issue).where(issue: { project_id: Project.where(namespace_id: self_and_descendant_ids) }).exists?
   end
@@ -1384,9 +1360,9 @@ class Group < Namespace
   end
 
   # Overriding of Namespaces::AdjournedDeletable method
-  override :ancestors_scheduled_for_deletion
-  def ancestors_scheduled_for_deletion
-    ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
+  override :all_scheduled_for_deletion_in_hierarchy_chain
+  def all_scheduled_for_deletion_in_hierarchy_chain
+    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

@@ -69,7 +69,7 @@ module Types
         ]
         preloaded_relations << :needs if include_needs
 
-        ::Ci::Preloaders::CommitStatusPreloader.new(jobs).execute(preloaded_relations)
+        Preloaders::CommitStatusPreloader.new(jobs).execute(preloaded_relations)
 
         jobs.group_by(&:stage_id)
       end

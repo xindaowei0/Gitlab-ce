@@ -11,10 +11,6 @@ module Authz
         all[name]
       end
 
-      def defined?(name)
-        all.key?(name.to_sym)
-      end
-
       private
 
       def load_definitions
@@ -40,8 +36,6 @@ module Authz
       end
     end
 
-    attr_reader :definition
-
     def initialize(definition)
       @definition = definition
     end
@@ -61,5 +55,9 @@ module Authz
     def feature_category
       definition[:feature_category]
     end
+
+    private
+
+    attr_reader :definition
   end
 end

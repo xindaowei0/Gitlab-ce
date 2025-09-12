@@ -474,15 +474,9 @@ module Ci
       where_exists(Ci::Build.latest.scoped_pipeline.with_artifacts(reports_scope))
     end
 
-    scope :legacy_conservative_interruptible, -> do
-      where_not_exists(
-        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).with_metadata_interruptible_false
-      )
-    end
-
     scope :conservative_interruptible, -> do
       where_not_exists(
-        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).with_interruptible_false
+        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).not_interruptible
       )
     end
 
@@ -518,7 +512,9 @@ module Ci
       relation = order(id: :desc)
       relation = relation.where(ref: ref) if ref
       relation = relation.where(sha: sha) if sha
-      relation = relation.where(source: source) if source
+      if source && Feature.enabled?(:source_filter_pipelines, :current_request)
+        relation = relation.where(source: source)
+      end
 
       if limit
         ids = relation.limit(limit).select(:id)
@@ -526,10 +522,6 @@ module Ci
       end
 
       relation
-    end
-
-    def self.newest_without_schedules(ref: nil, sha: nil)
-      newest_first(ref: ref, sha: sha).where.not(source: :schedule)
     end
 
     def self.latest_status(ref = nil)

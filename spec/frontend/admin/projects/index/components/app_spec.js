@@ -3,7 +3,6 @@ import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import { GlKeysetPagination } from '@gitlab/ui';
 import adminProjectsGraphQlResponse from 'test_fixtures/graphql/admin/projects.query.graphql.json';
-import adminInactiveProjectsGraphQlResponse from 'test_fixtures/graphql/admin/inactive_projects.query.graphql.json';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
 import AdminProjectsApp from '~/admin/projects/index/components/app.vue';
@@ -30,10 +29,8 @@ import {
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
   ADMIN_PROJECTS_ROUTE_NAME,
-  INACTIVE_TAB,
 } from '~/admin/projects/index/constants';
-import adminProjectsQuery from '~/admin/projects/index/graphql/queries/admin_projects.query.graphql';
-import projectsQuery from '~/admin/projects/index/graphql/queries/projects.query.graphql';
+import adminProjectsQuery from '~/admin/projects/index/graphql/queries/projects.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
@@ -57,7 +54,6 @@ describe('AdminProjectsApp', () => {
     mountFn = shallowMountExtended,
     handlers = [],
     route = defaultRoute,
-    features = {},
   } = {}) => {
     const apolloProvider = createMockApollo(handlers);
     const router = createRouter();
@@ -67,7 +63,6 @@ describe('AdminProjectsApp', () => {
       propsData: defaultPropsData,
       apolloProvider,
       router,
-      provide: { glFeatures: { customAbilityReadAdminProjects: false, ...features } },
     });
   };
 
@@ -103,45 +98,12 @@ describe('AdminProjectsApp', () => {
     });
   });
 
-  describe('when customAbilityReadAdminProjects feature flag is enabled', () => {
-    it('uses getAdminProjectsNew query', async () => {
-      const adminProjectsQueryHandler = jest
-        .fn()
-        .mockResolvedValue({ projects: { count: 0, nodes: [], pageInfo: {} } });
-
-      await createComponent({
-        mountFn: mountExtended,
-        features: { customAbilityReadAdminProjects: true },
-        handlers: [[adminProjectsQuery, adminProjectsQueryHandler]],
-      });
-
-      await waitForPromises();
-
-      expect(adminProjectsQueryHandler).toHaveBeenCalled();
-    });
-  });
-
-  it('allows deleting immediately on Inactive tab', async () => {
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [
-        [projectsQuery, jest.fn().mockResolvedValue(adminInactiveProjectsGraphQlResponse)],
-      ],
-      route: { name: INACTIVE_TAB.value },
-    });
-
-    await waitForPromises();
-    await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-    expect(wrapper.findByRole('button', { name: 'Delete' }).exists()).toBe(true);
-  });
-
   it('renders relative URL that supports relative_url_root', async () => {
     window.gon = { relative_url_root: '/gitlab' };
 
     await createComponent({
       mountFn: mountExtended,
-      handlers: [[projectsQuery, jest.fn().mockResolvedValue(adminProjectsGraphQlResponse)]],
+      handlers: [[adminProjectsQuery, jest.fn().mockResolvedValue(adminProjectsGraphQlResponse)]],
     });
     await waitForPromises();
 
@@ -163,7 +125,7 @@ describe('AdminProjectsApp', () => {
       mountFn: mountExtended,
       handlers: [
         [
-          projectsQuery,
+          adminProjectsQuery,
           jest.fn().mockResolvedValue({
             data: {
               projects: {

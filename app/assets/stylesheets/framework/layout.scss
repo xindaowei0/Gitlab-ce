@@ -31,6 +31,19 @@ html {
   padding-bottom: $content-wrapper-padding;
 }
 
+.content-wrapper.paneled-view {
+  padding-top: 0;
+}
+
+/* Hide all .paneled-view elements when the last .paneled-view contains .fullscreen */
+.content-panels:has(~ .paneled-view .fullscreen) {
+  display: none;
+}
+
+.paneled-view:has(.fullscreen) {
+  flex-grow: 1;
+}
+
 .container {
   padding-top: 0;
   z-index: 5;
@@ -148,6 +161,7 @@ html {
     padding-right: 0;
   }
 }
+
 
 /*
  * These are used by the `Tab width` user preference in

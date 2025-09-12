@@ -149,7 +149,7 @@ export default {
       required: false,
       default: false,
     },
-    canManageSecretsManager: {
+    canManageSecretManager: {
       type: Boolean,
       required: false,
       default: false,
@@ -578,9 +578,8 @@ export default {
               type="hidden"
               name="project[request_access_enabled]"
             />
-            <gl-form-checkbox v-model="requestAccessEnabled">
-              {{ s__('ProjectSettings|Users can request access') }}
-            </gl-form-checkbox>
+            <input v-model="requestAccessEnabled" type="checkbox" />
+            {{ s__('ProjectSettings|Users can request access') }}
           </label>
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PUBLIC_INTEGER"
@@ -1114,7 +1113,7 @@ export default {
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
       <secret-manager-settings
         v-if="isSecretsManagerAvailable"
-        :can-manage-secrets-manager="canManageSecretsManager"
+        :can-manage-secrets-manager="canManageSecretManager"
         :project-id="projectId"
         :full-path="confirmationPhrase"
       />

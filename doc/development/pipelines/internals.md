@@ -476,9 +476,8 @@ On GitLab.com, both unprivileged and privileged runners are
 available. For projects in the `gitlab-org` group and forks of those
 projects, only one of the following tags should be added to a job:
 
-- `gitlab-org`: by default but only if the job doesn't need to be run in privileged mode.
-- `gitlab-org-docker`: when job needs to be run in privileged mode. If you need
-  [Docker-in-Docker support](../../ci/docker/using_docker_build.md#use-docker-in-docker),
+- `gitlab-org`: Jobs randomly use privileged and unprivileged runners.
+- `gitlab-org-docker`: Jobs must use a privileged runner. If you need [Docker-in-Docker support](../../ci/docker/using_docker_build.md#use-docker-in-docker),
   use `gitlab-org-docker` instead of `gitlab-org`.
 
 The `gitlab-org-docker` tag is added by the `.use-docker-in-docker` job
@@ -585,6 +584,6 @@ We now have RSpec tests to verify changes to the CI configuration by simulating 
 
 With the help of `Ci::CreatePipelineService`, we are able to simulate pipeline creation with different attributes such as branch name, MR labels, pipeline source (scheduled v.s push), pipeline type (merge train v.s merged results), etc. This is the same service utilized by the GitLab CI Lint API for validating CI/CD configurations.
 
-These tests will automatically run for merge requests that update CI configurations. However, team members can opt to skip these tests by adding the label `~"pipeline:skip-ci-validation"` to their merge requests.
+These tests will automatically run for merge requests that update CI configurations. However, team members can opt to skip these tests by adding the label ~"pipeline:skip-ci-validation" to their merge requests.
 
 Running these tests locally is encouraged, as it provides the fastest feedback.

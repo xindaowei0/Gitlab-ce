@@ -276,7 +276,6 @@ delete_conversation_thread
 delete_custom_emoji
 delete_group_stage
 delete_merge_train_car
-delete_o11y_settings
 delete_pipl_user
 delete_project_secrets
 delete_project_subscription
@@ -481,6 +480,7 @@ read_cluster_agent
 read_cluster_environments
 read_code
 read_code_review_analytics
+read_combined_project_analytics_dashboards
 read_commit
 read_commit_committer_check
 read_commit_committer_name_check
@@ -822,7 +822,6 @@ update_merge_request
 update_milestone
 update_name
 update_note
-update_o11y_settings
 update_organization_user
 update_owned_user_achievement
 update_package
@@ -864,6 +863,7 @@ update_workspace
 upload_alert_management_metric_image
 upload_file
 upload_issuable_metric_image
+use_k8s_proxies
 use_project_statistics_filters
 use_quick_actions
 use_slash_commands

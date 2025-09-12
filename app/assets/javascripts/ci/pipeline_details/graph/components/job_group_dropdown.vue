@@ -127,7 +127,7 @@ export default {
             :stage-name="stageName"
             hide-tooltip
           />
-          <gl-badge variant="neutral">
+          <gl-badge variant="muted">
             {{ group.size }}
           </gl-badge>
         </div>

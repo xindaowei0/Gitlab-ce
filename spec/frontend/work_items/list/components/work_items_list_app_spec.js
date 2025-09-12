@@ -1,10 +1,10 @@
 import { GlLoadingIcon } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import MockAdapter from 'axios-mock-adapter';
 import VueRouter from 'vue-router';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
@@ -58,10 +58,8 @@ import {
   TOKEN_TYPE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
-import IssuableItem from '~/vue_shared/issuable/list/components/issuable_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemUserPreferences from '~/work_items/components/shared/work_item_user_preferences.vue';
-import WorkItemByEmail from '~/work_items/components/work_item_by_email.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
 import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsFullQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
@@ -87,7 +85,6 @@ import {
   workItemsQueryResponseNoAssignees,
   groupWorkItemStateCountsQueryResponse,
   combinedQueryResultExample,
-  workItemsWithSubChildQueryResponse,
 } from '../../mock_data';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
@@ -112,9 +109,6 @@ describeSkipVue3(skipReason, () => {
   Vue.use(VueRouter);
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(workItemsQueryResponseNoLabels);
-  const workItemsSubChildQueryHandler = jest
-    .fn()
-    .mockResolvedValue(workItemsWithSubChildQueryResponse);
   const defaultSlimQueryHandler = jest.fn().mockResolvedValue(workItemsQueryResponseNoAssignees);
   const defaultCountsQueryHandler = jest
     .fn()
@@ -133,15 +127,10 @@ describeSkipVue3(skipReason, () => {
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
   const findEmptyStateWithoutAnyIssues = () => wrapper.findComponent(EmptyStateWithoutAnyIssues);
   const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
-  const findBulkEditStartButton = () => wrapper.findByTestId('bulk-edit-start-button');
+  const findBulkEditStartButton = () => wrapper.find('[data-testid="bulk-edit-start-button"]');
   const findBulkEditSidebar = () => wrapper.findComponent(WorkItemBulkEditSidebar);
   const findWorkItemListHeading = () => wrapper.findComponent(WorkItemListHeading);
   const findWorkItemUserPreferences = () => wrapper.findComponent(WorkItemUserPreferences);
-  const findWorkItemByEmail = () => wrapper.findComponent(WorkItemByEmail);
-  const findChildItem1 = () => wrapper.findAllComponents(IssuableItem).at(0);
-  const findChildItem2 = () => wrapper.findAllComponents(IssuableItem).at(1);
-  const findSubChildIndicator = (item) =>
-    item.find('[data-testid="sub-child-work-item-indicator"]');
 
   const mountComponent = ({
     provide = {},
@@ -156,7 +145,7 @@ describeSkipVue3(skipReason, () => {
     additionalHandlers = [],
     canReadCrmOrganization = true,
     canReadCrmContact = true,
-    stubs = {},
+    workItemsListParentFilter = false,
   } = {}) => {
     window.gon = {
       ...window.gon,
@@ -165,7 +154,7 @@ describeSkipVue3(skipReason, () => {
         workItemViewForIssues: workItemsToggleEnabled,
       },
     };
-    wrapper = shallowMountExtended(WorkItemsListApp, {
+    wrapper = shallowMount(WorkItemsListApp, {
       router: createRouter({ fullPath: '/work_item' }),
       apolloProvider: createMockApollo([
         [getWorkItemsFullQuery, queryHandler],
@@ -179,6 +168,7 @@ describeSkipVue3(skipReason, () => {
         glFeatures: {
           okrsMvc: true,
           workItemPlanningView,
+          workItemsListParentFilter,
         },
         canReadCrmOrganization,
         canReadCrmContact,
@@ -199,19 +189,9 @@ describeSkipVue3(skipReason, () => {
         isSignedIn: true,
         showNewWorkItem: true,
         workItemType: null,
-        canCreateWorkItem: false,
-        newWorkItemEmailAddress: null,
-        emailsHelpPagePath: '/help/development/emails.md#email-namespace',
-        markdownHelpPath: '/help/user/markdown.md',
-        quickActionsHelpPath: '/help/user/project/quick_actions.md',
         hasStatusFeature: true,
         releasesPath: RELEASES_ENDPOINT,
         metadataLoading: false,
-        email: '',
-        hasAnyWorkItems: false,
-        projectImportJiraPath: '/project/import/jira',
-        isGroupIssuesList: false,
-        groupId: 'gid://gitlab/Group/1',
         ...provide,
       },
       propsData: {
@@ -220,7 +200,6 @@ describeSkipVue3(skipReason, () => {
       },
       stubs: {
         WorkItemBulkEditSidebar: true,
-        ...stubs,
       },
       mocks: {
         $toast: {
@@ -334,26 +313,6 @@ describeSkipVue3(skipReason, () => {
 
     it('calls `getParameterByName` to get the `show` param', () => {
       expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
-    });
-
-    it('does not show tree icon if not searched parent', async () => {
-      mountComponent({ queryHandler: workItemsSubChildQueryHandler, stubs: { IssuableList } });
-
-      await waitForPromises();
-
-      expect(findSubChildIndicator(findChildItem1()).exists()).toBe(false);
-      expect(findSubChildIndicator(findChildItem2()).exists()).toBe(false);
-    });
-
-    it('shows tree icon based on a sub child of the searched parent', async () => {
-      setWindowLocation('?parent_id=1');
-
-      mountComponent({ queryHandler: workItemsSubChildQueryHandler, stubs: { IssuableList } });
-
-      await waitForPromises();
-
-      expect(findSubChildIndicator(findChildItem1()).exists()).toBe(true);
-      expect(findSubChildIndicator(findChildItem2()).exists()).toBe(false);
     });
   });
 
@@ -574,7 +533,6 @@ describeSkipVue3(skipReason, () => {
         TOKEN_TYPE_MILESTONE,
         TOKEN_TYPE_MY_REACTION,
         TOKEN_TYPE_ORGANIZATION,
-        TOKEN_TYPE_PARENT,
         TOKEN_TYPE_SEARCH_WITHIN,
         TOKEN_TYPE_SUBSCRIBED,
         TOKEN_TYPE_TYPE,
@@ -614,7 +572,6 @@ describeSkipVue3(skipReason, () => {
           TOKEN_TYPE_MILESTONE,
           TOKEN_TYPE_MY_REACTION,
           TOKEN_TYPE_ORGANIZATION,
-          TOKEN_TYPE_PARENT,
           TOKEN_TYPE_SEARCH_WITHIN,
           TOKEN_TYPE_SUBSCRIBED,
           TOKEN_TYPE_TYPE,
@@ -647,7 +604,6 @@ describeSkipVue3(skipReason, () => {
           TOKEN_TYPE_MILESTONE,
           TOKEN_TYPE_MY_REACTION,
           TOKEN_TYPE_ORGANIZATION,
-          TOKEN_TYPE_PARENT,
           TOKEN_TYPE_SEARCH_WITHIN,
           TOKEN_TYPE_SUBSCRIBED,
           TOKEN_TYPE_TYPE,
@@ -742,24 +698,47 @@ describeSkipVue3(skipReason, () => {
     });
 
     describe('Parent filter token', () => {
-      beforeEach(async () => {
-        mountComponent({ provide: { isGroup: false } });
-        await waitForPromises();
+      describe('when workItemsListParentFilter is true', () => {
+        beforeEach(async () => {
+          mountComponent({ workItemsListParentFilter: true, provide: { isGroup: false } });
+          await waitForPromises();
+        });
+
+        it('configures parent token with correct properties', () => {
+          const parentToken = findIssuableList()
+            .props('searchTokens')
+            .find((token) => token.type === TOKEN_TYPE_PARENT);
+
+          expect(parentToken).toMatchObject({
+            fullPath: 'full/path',
+            isProject: true,
+            recentSuggestionsStorageKey: 'full/path-issues-recent-tokens-parent',
+            operators: [
+              { description: 'is', value: '=' },
+              { description: 'is not one of', value: '!=' },
+            ],
+          });
+        });
       });
 
-      it('configures parent token with correct properties', () => {
-        const parentToken = findIssuableList()
-          .props('searchTokens')
-          .find((token) => token.type === TOKEN_TYPE_PARENT);
+      describe('when workItemsListParentFilter is false', () => {
+        beforeEach(async () => {
+          mountComponent({ workItemsListParentFilter: false, provide: { isGroup: false } });
+          await waitForPromises();
+        });
 
-        expect(parentToken).toMatchObject({
-          fullPath: 'full/path',
-          isProject: true,
-          recentSuggestionsStorageKey: 'full/path-issues-recent-tokens-parent',
-          operators: [
-            { description: 'is', value: '=' },
-            { description: 'is not one of', value: '!=' },
-          ],
+        it('does not include parent token in available tokens', () => {
+          const tokens = findIssuableList()
+            .props('searchTokens')
+            .map((token) => token.type);
+
+          expect(tokens).not.toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({
+                type: TOKEN_TYPE_PARENT,
+              }),
+            ]),
+          );
         });
       });
     });
@@ -1631,6 +1610,7 @@ describeSkipVue3(skipReason, () => {
       expect(defaultSlimQueryHandler).not.toHaveBeenCalled();
     });
   });
+
   describe('when "reorder" event is emitted by IssuableList', () => {
     beforeEach(async () => {
       mountComponent({
@@ -1679,51 +1659,6 @@ describeSkipVue3(skipReason, () => {
           });
         },
       );
-    });
-  });
-  describe('WorkItemByEmail component', () => {
-    describe.each`
-      canCreateWorkItem | isGroup  | newWorkItemEmailAddress | exists
-      ${false}          | ${true}  | ${null}                 | ${false}
-      ${false}          | ${true}  | ${'test@example.com'}   | ${false}
-      ${true}           | ${true}  | ${null}                 | ${false}
-      ${true}           | ${true}  | ${'test@example.com'}   | ${false}
-      ${false}          | ${false} | ${null}                 | ${false}
-      ${false}          | ${false} | ${'test@example.com'}   | ${false}
-      ${true}           | ${false} | ${null}                 | ${false}
-      ${true}           | ${false} | ${'test@example.com'}   | ${true}
-    `(
-      'when canCreateWorkItem=$canCreateWorkItem, isGroup=$isGroup, newWorkItemEmailAddress=$newWorkItemEmailAddress',
-      ({ canCreateWorkItem, isGroup, newWorkItemEmailAddress, exists }) => {
-        it(`${exists ? 'renders' : 'does not render'}`, async () => {
-          mountComponent({
-            provide: {
-              canCreateWorkItem,
-              isGroup,
-              newWorkItemEmailAddress,
-            },
-          });
-          await waitForPromises();
-
-          expect(findWorkItemByEmail().exists()).toBe(exists);
-        });
-      },
-    );
-
-    it('passes correct tracking attributes when rendered', async () => {
-      mountComponent({
-        provide: {
-          canCreateWorkItem: true,
-          isGroup: false,
-          newWorkItemEmailAddress: 'test@example.com',
-        },
-      });
-      await waitForPromises();
-
-      expect(findWorkItemByEmail().attributes()).toMatchObject({
-        'data-track-action': 'click_email_work_item_project_work_items_empty_list_page',
-        'data-track-label': 'email_work_item_project_work_items_empty_list',
-      });
     });
   });
 });

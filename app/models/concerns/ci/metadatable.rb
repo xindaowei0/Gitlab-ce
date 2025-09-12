@@ -20,6 +20,10 @@ module Ci
 
       accepts_nested_attributes_for :metadata
 
+      delegate :interruptible, to: :metadata, prefix: false, allow_nil: true
+      delegate :id_tokens, to: :metadata, allow_nil: true
+      delegate :exit_code, to: :metadata, allow_nil: true
+
       before_validation :ensure_metadata, on: :create
 
       scope :with_project_and_metadata, -> do
@@ -76,7 +80,6 @@ module Ci
         self.update!(options: nil, yaml_variables: nil)
         self.needs.all.delete_all
         self.metadata&.destroy
-        self.job_definition_instance&.destroy
         yield if block_given?
       end
     end
@@ -98,66 +101,32 @@ module Ci
     end
 
     def interruptible
-      return job_definition.interruptible if read_from_new_destination? && job_definition
-
-      metadata&.read_attribute(:interruptible)
+      metadata&.interruptible
     end
 
     def interruptible=(value)
-      ensure_metadata.interruptible = value if can_write_metadata?
-    end
-
-    def id_tokens
-      read_metadata_attribute(nil, :id_tokens, :id_tokens, {}).deep_stringify_keys
+      ensure_metadata.interruptible = value
     end
 
     def id_tokens?
-      id_tokens.present?
+      metadata&.id_tokens.present?
     end
 
     def id_tokens=(value)
-      ensure_metadata.id_tokens = value if can_write_metadata?
+      ensure_metadata.id_tokens = value
     end
 
     def debug_trace_enabled?
-      return debug_trace_enabled if read_from_new_destination? && !debug_trace_enabled.nil?
+      return debug_trace_enabled unless debug_trace_enabled.nil?
       return true if degenerated?
 
-      !!metadata&.debug_trace_enabled?
-    end
-
-    def enable_debug_trace!
-      update!(debug_trace_enabled: true)
-      ensure_metadata.enable_debug_trace! if can_write_metadata?
-    end
-
-    def timeout_human_readable_value
-      (read_from_new_destination? && timeout_human_readable) || metadata&.timeout_human_readable
+      metadata&.debug_trace_enabled?
     end
 
     def timeout_value
-      (read_from_new_destination? && timeout) || metadata&.timeout
-    end
-
-    # This method is called from within a Ci::Build state transition;
-    # it returns nil/true (success) or false (failure)
-    def update_timeout_state
-      timeout = ::Ci::Builds::TimeoutCalculator.new(self).applicable_timeout
-      return unless timeout
-
-      if can_write_metadata?
-        success = ensure_metadata.update(timeout: timeout.value, timeout_source: timeout.source)
-        return false unless success
-      end
-
-      # We don't use update because we're already in a Ci::Build transaction
-      write_attribute(:timeout, timeout.value)
-      write_attribute(:timeout_source, timeout.source)
-      valid?
-    end
-
-    def timeout_source_value
-      (read_from_new_destination? && timeout_source) || metadata&.timeout_source
+      # TODO: need to add the timeout to p_ci_builds later
+      # See https://gitlab.com/gitlab-org/gitlab/-/work_items/538183#note_2542611159
+      try(:timeout) || metadata&.timeout
     end
 
     def artifacts_exposed_as
@@ -169,44 +138,22 @@ module Ci
     end
 
     def downstream_errors
+      return options[:downstream_errors] if ::Feature.disabled?(:ci_new_downstream_errors_location, project)
+
       error_job_messages.map(&:content).presence || options[:downstream_errors]
     end
     strong_memoize_attr :downstream_errors
 
-    def scoped_user_id
-      (read_from_new_destination? && read_attribute(:scoped_user_id)) || options[:scoped_user_id]
-    end
-
-    def exit_code
-      (read_from_new_destination? && read_attribute(:exit_code)) || metadata&.exit_code
-    end
-
-    def exit_code=(value)
-      return unless value
-
-      safe_value = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
-
-      write_attribute(:exit_code, safe_value)
-      ensure_metadata.exit_code = safe_value if can_write_metadata?
-    end
-
     private
 
     def read_metadata_attribute(legacy_key, metadata_key, job_definition_key, default_value = nil)
-      result = read_attribute(legacy_key) if legacy_key
-      return result if result
-
-      if read_from_new_destination?
-        result = job_definition&.config&.dig(job_definition_key) || temp_job_definition&.config&.dig(job_definition_key)
-        return result if result
-      end
-
-      metadata&.read_attribute(metadata_key) || default_value
+      (legacy_key && read_attribute(legacy_key)) ||
+        (read_from_new_destination? && job_definition && job_definition.config[job_definition_key]) ||
+        metadata&.read_attribute(metadata_key) ||
+        default_value
     end
 
     def write_metadata_attribute(legacy_key, metadata_key, value)
-      return unless can_write_metadata?
-
       ensure_metadata.write_attribute(metadata_key, value)
       write_attribute(legacy_key, nil)
     end
@@ -215,11 +162,6 @@ module Ci
       Feature.enabled?(:read_from_new_ci_destinations, project)
     end
     strong_memoize_attr :read_from_new_destination?
-
-    def can_write_metadata?
-      Feature.disabled?(:stop_writing_builds_metadata, project)
-    end
-    strong_memoize_attr :can_write_metadata?
   end
 end
 

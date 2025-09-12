@@ -41,14 +41,6 @@ describe('migrateCSSUtils', () => {
     expect(migrateCSSUtils(input)).toBe(output);
   });
 
-  it('replaces Tailwind media query utils with important modifier', () => {
-    const input = '<div class="sm:!gl-flex-row md:!gl-items-center lg:gl-hidden">';
-    const output =
-      '<div class="@sm/panel:!gl-flex-row @md/panel:!gl-items-center @lg/panel:gl-hidden">';
-
-    expect(migrateCSSUtils(input)).toBe(output);
-  });
-
   // These aren't very relevant anymore as we have disabled the related migrations for now.
   it.each([
     '{ visible: true }',
@@ -69,12 +61,12 @@ describe('migrateCSSUtils', () => {
 describe('migrateMediaQueries', () => {
   it.each`
     input                                      | output
-    ${'@include media-breakpoint-up(md)'}      | ${'@include gl-container-width-up(md, panel)'}
-    ${'@include media-breakpoint-down(md)'}    | ${'@include gl-container-width-down(lg, panel)'}
-    ${'@include gl-media-breakpoint-up(md)'}   | ${'@include gl-container-width-up(md, panel)'}
-    ${'@include gl-media-breakpoint-down(md)'} | ${'@include gl-container-width-down(md, panel)'}
-    ${'@media (min-width: $breakpoint-md)'}    | ${'@include gl-container-width-up(md, panel)'}
-    ${'@media (max-width: $breakpoint-md)'}    | ${'@include gl-container-width-down(md, panel)'}
+    ${'@include media-breakpoint-up(md)'}      | ${'@include panel-container-width-up(md)'}
+    ${'@include media-breakpoint-down(md)'}    | ${'@include panel-container-width-down(lg)'}
+    ${'@include gl-media-breakpoint-up(md)'}   | ${'@include panel-container-width-up(md)'}
+    ${'@include gl-media-breakpoint-down(md)'} | ${'@include panel-container-width-down(md)'}
+    ${'@media (min-width: $breakpoint-md)'}    | ${'@include panel-container-width-up(md)'}
+    ${'@media (max-width: $breakpoint-md)'}    | ${'@include panel-container-width-down(md)'}
     ${'@media (min-width: 420px)'}             | ${'@container panel (width >= 420px)'}
     ${'@media (max-width: 420px)'}             | ${'@container panel (width <= 420px)'}
   `('rewrites $input to $output', ({ input, output }) => {

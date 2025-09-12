@@ -134,12 +134,12 @@ production: &base
     ##   4 - Blue
     ##   5 - Green
     ##   9 - Red
-    # default_theme: 3 # default: 3
+    # default_theme: 1 # default: 1
     ## Default color mode ID
     ##   1 - Light
     ##   2 - Dark
     ##   3 - Automatic
-    # default_color_mode: 3 # default: 3
+    # default_color_mode: 1 # default: 1
 
     ## Custom html header tags
     # In some cases some custom header tags are needed
@@ -675,6 +675,11 @@ production: &base
     # NOTE: This will only take effect if Geo is enabled (primary node only)
     geo_prune_event_log_worker:
       cron: "*/5 * * * *"
+
+    # GitLab Geo repository sync worker
+    # NOTE: This will only take effect if Geo is enabled (secondary nodes only)
+    geo_repository_sync_worker:
+      cron: "*/1 * * * *"
 
     # GitLab Geo registry backfill worker
     # NOTE: This will only take effect if Geo is enabled (secondary nodes only)
@@ -1314,15 +1319,6 @@ production: &base
     # File that contains the secret key for verifying access for gitlab-workhorse.
     # Default is '.gitlab_workhorse_secret' relative to Rails.root (i.e. root of the GitLab app).
     # secret_file: /home/git/gitlab/.gitlab_workhorse_secret
-
-  database_traffic_capture:
-    config:
-      storage:
-        connector:
-          provider: Gcs
-          project_id: 'my-project'
-          credentials: '/path/to/keyfile.json'
-          bucket: 'my-bucket'
 
   cell:
     # enabled: false

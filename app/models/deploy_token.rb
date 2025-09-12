@@ -43,7 +43,6 @@ class DeployToken < ApplicationRecord
       with: /\A[a-zA-Z0-9\.\+_-]+\z/,
       message: "can contain only letters, digits, '_', '-', '+', and '.'"
     }
-  validates :name, length: { maximum: 255 }, if: :name_changed?
 
   validates :expires_at, iso8601_date: true, on: :create
   validates :deploy_token_type, presence: true
@@ -67,6 +66,8 @@ class DeployToken < ApplicationRecord
   end
 
   def self.prefix_for_deploy_token
+    return DEPLOY_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
+
     ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(DEPLOY_TOKEN_PREFIX)
   end
 

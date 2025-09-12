@@ -79,13 +79,16 @@ module Integrations
       super
     end
 
-    def after_build_from_integration(new_integration)
-      return unless slack_integration
+    override :dup
+    def dup
+      new_integration = super
 
-      new_integration.slack_integration = slack_integration.dup.tap do |entity|
-        entity.alias = new_integration.parent&.full_path || SlackIntegration::INSTANCE_ALIAS
-        entity.authorized_scope_names = slack_integration.authorized_scope_names
-      end
+      new_slack_integration = slack_integration.dup
+      new_slack_integration.alias = new_integration.parent.full_path
+      new_slack_integration.authorized_scope_names = slack_integration.authorized_scope_names
+      new_integration.slack_integration = new_slack_integration
+
+      new_integration
     end
 
     override :requires_webhook?

@@ -2,7 +2,7 @@
 stage: GitLab Dedicated
 group: Switchboard
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Discover available features and benefits of a single-tenant SaaS solution.
+description: Available features and benefits.
 title: GitLab Dedicated
 ---
 
@@ -228,7 +228,6 @@ Limitations:
 - Single-region deployment only.
 - No SLA commitment.
 - Cannot run newer versions than production.
-- GitLab Duo Core is not available.
 
 ## Unavailable features
 
@@ -347,27 +346,6 @@ To migrate your data to GitLab Dedicated:
   - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
 - For complex migrations:
   - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
-
-## Expired subscriptions
-
-Before your subscription expires, you receive a notification that the end date is approaching.
-
-When your subscription expires, you can access your instance for 30 days.
-
-To preserve your data, contact your account team or email Support within 15 days
-of expiration to request data preservation.
-
-During this 30-day period, you can:
-
-- Email Support to request additional time to retrieve data.
-- Engage Professional Services for migration assistance or offboarding support.
-
-After 30 days, if your data is not archived or migrated to another instance,
-your instance is terminated and all Customer Content is deleted.
-This includes all projects, repositories, issues, merge requests, and other data.
-
-You can request confirmation of account removal 90 days after instance termination.
-Confirmation is provided as an email from AWS stating that your account is closed.
 
 ## Get started
 

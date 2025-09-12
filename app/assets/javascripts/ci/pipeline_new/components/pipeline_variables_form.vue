@@ -189,10 +189,7 @@ export default {
       }
     },
     createListItemsFromVariableOptions(key) {
-      const options = this.configVariablesWithDescription?.options?.[key] || [];
-      const uniqueOptions = [...new Set(options)];
-
-      return uniqueOptions.map((option) => ({
+      return (this.configVariablesWithDescription?.options?.[key] || []).map((option) => ({
         text: option,
         value: option,
       }));

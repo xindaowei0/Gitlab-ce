@@ -29,8 +29,7 @@ module QA
 
         @delete_before = Time.parse(ENV['DELETE_BEFORE'] || (Time.now - (24 * 3600)).to_s).utc.iso8601(3)
         @dry_run = dry_run
-        @permanently_delete = Gitlab::Utils.to_boolean(ENV['PERMANENTLY_DELETE'], default: false)
-        @skip_verification = Gitlab::Utils.to_boolean(ENV['SKIP_VERIFICATION'], default: false)
+        @permanently_delete = !!(ENV['PERMANENTLY_DELETE'].to_s =~ /true|1|y/i)
         @type = nil
       end
 
@@ -50,24 +49,15 @@ module QA
       # @param [Hash] API call options
       # @return [Array<String, Hash>] results
       def delete_resources(
-        resources, delayed_verification = false, permanent = @permanently_delete,
-        skip_verification = @skip_verification, **options
-      )
+        resources, delayed_verification = false, permanent = @permanently_delete, skip_verification = false, **options)
         logger.info("Deleting #{resources.length} #{@type}s...\n")
 
         unverified_deletions = []
         results = []
 
         resources.each do |resource|
+          path = resource_path(resource)
           resource[:type] = @type
-
-          # Get updated group or project path and skip if parent has been marked for deletion
-          path = group_or_project?(resource) ? resource_path(get_resource(resource)) : resource_path(resource)
-          if path.include?('deletion_scheduled')
-            logger.info("Skipping #{@type} #{path}, parent marked for deletion")
-            next
-          end
-
           logger.info("Deleting #{@type} #{path}...")
 
           result = delete_resource(resource, delayed_verification, permanent, skip_verification, **options)

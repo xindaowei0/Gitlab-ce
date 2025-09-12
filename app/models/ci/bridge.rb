@@ -100,7 +100,7 @@ module Ci
       %i[pipeline project ref tag options name
         allow_failure stage_idx
         yaml_variables when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group].freeze
+        scheduling_type ci_stage partition_id].freeze
     end
 
     def retryable?
@@ -311,7 +311,7 @@ module Ci
     end
 
     def inherit_status_from_downstream(pipeline)
-      if mirrored?
+      if pipeline.source_bridge.mirrored?
         inherit_mirrored_status_from_downstream!(pipeline)
       else
         inherit_dependent_status_from_downstream!(pipeline)

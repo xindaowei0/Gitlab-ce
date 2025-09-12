@@ -40,15 +40,14 @@ Do not use Latin abbreviations. Use **and** instead, unless you are documenting 
 
 ## `@mention`
 
-Try to avoid **@mention**. Say **mention** instead, and consider linking to the
+Try to avoid **`@mention`**. Say **mention** instead, and consider linking to the
 [mentions topic](../../../user/discussions/_index.md#mentions).
 Don't use backticks.
 
 ## 2FA, two-factor authentication
 
 Spell out **two-factor authentication** in sentence case for the first use and in topic titles, and **2FA**
-thereafter. If the first word in a sentence, do not capitalize **factor** or **authentication**.
-For example:
+thereafter. If the first word in a sentence, do not capitalize `factor` or `authentication`. For example:
 
 - Two-factor authentication (2FA) helps secure your account. Set up 2FA when you first sign in.
 
@@ -227,6 +226,13 @@ One or more AI agents can be part of a [**flow**](#flows), where they are orches
 ## AI gateway
 
 Use lowercase for **AI gateway** and do not hyphenate.
+
+## AI Impact Dashboard
+
+Use title case for **AI Impact Dashboard**.
+
+On first mention on a page, use **GitLab Duo AI Impact Dashboard**.
+Thereafter, use **AI Impact Dashboard** by itself.
 
 ## AI-powered, AI-native
 
@@ -633,7 +639,7 @@ Use **compute** for the resources used by runners to run CI/CD jobs.
 
 Related terms:
 
-- [**compute minutes**](#compute-minutes): How compute usage is calculated. For example, 400 compute minutes.
+- [**compute minutes**](#compute-minutes): How compute usage is calculated. For example, `400 compute minutes`.
 - [**compute quota**](../../../ci/pipelines/compute_minutes.md): The limit of compute minutes that a namespace can use each month.
 - **compute usage**: The number of compute minutes that the namespace has used from the monthly quota.
 
@@ -671,7 +677,7 @@ Do not use **confirmation box** or **confirmation dialog box**. See also [**dial
 
 ## container registry
 
-When documenting the GitLab **container registry** features and functionality, use lowercase.
+When documenting the GitLab container registry features and functionality, use lowercase.
 
 Use:
 
@@ -1173,6 +1179,7 @@ Do not use **Duo** by itself. Always use **GitLab Duo**.
 On first use on a page, use **GitLab Duo `<featurename>`**. As of Aug, 2024,
 the following are the names of GitLab Duo features:
 
+- GitLab Duo AI Impact Dashboard
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
 - GitLab Duo Code Review
@@ -1183,7 +1190,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Issue Discussion Summary
 - GitLab Duo Merge Commit Message Generation
 - GitLab Duo Merge Request Summary
-- GitLab Duo and SDLC trends
 - GitLab Duo Product Analytics
 - GitLab Duo Root Cause Analysis
 - GitLab Duo Self-Hosted
@@ -1526,7 +1532,7 @@ Instead of:
 
 ## level
 
-If you can, avoid **level** in the context of an instance, project, or group.
+If you can, avoid `level` in the context of an instance, project, or group.
 
 Use:
 
@@ -1715,7 +1721,7 @@ Do not use **merge request branch**. See [branch](#branch).
 
 ## merge requests
 
-Use lowercase for **merge requests**. Avoid the acronym **MR**, but if you must use it, spell it out on first use.
+Use lowercase for **merge requests**. If you use **MR** as the acronym, spell it out on first use.
 
 ## Merge Request Summary
 
@@ -1810,14 +1816,6 @@ Instead of:
 - In GitLab 14.4 and higher...
 - In GitLab 14.4 and above...
 - In GitLab 14.4 and newer...
-
-## node
-
-An individual server in a GitLab site. A single site can contain multiple nodes. Do not use
-**primary** or **secondary** to describe a node. Use **primary site** or **secondary site** instead.
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
-See also [**primary, secondary**](#primary-secondary).
 
 ## normal, normally
 
@@ -1927,8 +1925,8 @@ like deleting private projects, or adding users to them.
 ## optional
 
 If something is optional, such as a command argument, parameter value,
-or a file, use **Optional** followed by a period. For optional topics,
-append **(optional)** to the topic title.
+or a file, use `Optional` followed by a period. For optional topics,
+append `(optional)` to the topic title.
 
 For example:
 
@@ -1939,20 +1937,6 @@ For example:
 ```
 
 Follow the same guidance for [optional task steps](_index.md#optional-steps).
-
-## organizations
-
-When referring to the **organizations** top-level entity:
-
-- Use lowercase.
-- Use the plural form of the word.
-
-Use **organization** when referring to an individual organization.
-
-For example:
-
-- Use organizations to manage users, projects, and groups.
-- Add users to your organization.
 
 ## override
 
@@ -2093,15 +2077,6 @@ For tutorial page types, use [**before you begin**](#before-you-begin) instead.
 Use **press** when talking about keyboard keys. For example:
 
 - To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
-
-## primary, secondary
-
-Use as adjectives, not as nouns, to reduce confusion. For example:
-
-- primary database, secondary database
-- primary site, secondary site (for Geo)
-
-See [**primary node** or **secondary node**](#node).
 
 ## profanity
 
@@ -2472,7 +2447,7 @@ Instead of:
 
 ## slashes
 
-Instead of **and/or**, use **or** or re-write the sentence. This rule also applies to other slashes, like **follow/unfollow**. Some exceptions (like **CI/CD**) are allowed. ([Vale](../testing/vale.md) rule: [`WordSlashWord.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/WordSlashWord.yml))
+Instead of **and/or**, use **or** or re-write the sentence. This rule also applies to other slashes, like **follow/unfollow**. Some exceptions (like **CI/CD**) are allowed.
 
 ## slave
 

@@ -59,7 +59,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
-    duoRemoteFlowsAvailability,
+    duoRemoteFlowsEnabled,
     canCreateProjects,
     newProjectPath,
     projectNamespaceFullPath,
@@ -73,10 +73,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     projectImportJiraPath,
     rssPath,
     calendarPath,
-    maxAttachmentSize,
-    canImportWorkItems,
-    isGroupIssuesList,
-    canEdit,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -113,11 +109,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     provide: {
       canAdminLabel: parseBoolean(canAdminLabel),
       canBulkUpdate: parseBoolean(canBulkUpdate),
-      duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
+      duoRemoteFlowsEnabled: parseBoolean(duoRemoteFlowsEnabled),
       fullPath,
       isGroup,
       isProject: !isGroup,
-      isGroupIssuesList: parseBoolean(isGroupIssuesList),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
@@ -161,9 +156,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       projectImportJiraPath,
       rssPath,
       calendarPath,
-      maxAttachmentSize,
-      canImportWorkItems: parseBoolean(canImportWorkItems),
-      canEdit: parseBoolean(canEdit),
     },
     mounted() {
       performanceMarkAndMeasure({

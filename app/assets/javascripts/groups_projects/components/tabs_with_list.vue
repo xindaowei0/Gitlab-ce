@@ -339,17 +339,7 @@ export default {
       this.activeTabIndex = index;
 
       const tab = this.tabs[index] || this.tabs[0];
-
-      // Group and project paths can have `/` in them but Vue router converts them to %2F
-      // Resolve the route then convert back to `/` before pushing
-      const resolvedRoute = this.$router.resolve({
-        name: tab.value,
-        params: this.$route.params,
-      });
-      // Vue router 3 and Vue router 4 have different formats for resolved routes
-      const path = resolvedRoute.route ? resolvedRoute.route.path : resolvedRoute.path;
-
-      this.$router.push(decodeURIComponent(path));
+      this.$router.push({ name: tab.value });
 
       if (!this.eventTracking?.tabs) {
         return;
@@ -430,19 +420,8 @@ export default {
         property: pagination.startCursor === null ? 'next' : 'previous',
       });
     },
-    async onOffsetPageChange(newPage) {
-      const currentPage = this.$route.query[QUERY_PARAM_PAGE];
-
-      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: newPage });
-
-      if (!this.eventTracking?.pagination) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.pagination, {
-        label: this.activeTab.value,
-        property: newPage > currentPage ? 'next' : 'previous',
-      });
+    async onOffsetPageChange(page) {
+      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: page });
     },
     onRefetch() {
       this.getTabCounts();

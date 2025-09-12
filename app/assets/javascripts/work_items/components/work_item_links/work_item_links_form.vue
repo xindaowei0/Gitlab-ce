@@ -33,14 +33,7 @@ export default {
     WorkItemGroupsListbox,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: {
-    hasIterationsFeature: {
-      default: false,
-    },
-    projectNamespaceFullPath: {
-      default: '',
-    },
-  },
+  inject: ['hasIterationsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -458,7 +451,6 @@ export default {
             :full-path="fullPath"
             :current-project-name="fullName"
             :is-group="isGroup"
-            :project-namespace-full-path="projectNamespaceFullPath"
           />
         </gl-form-group>
         <gl-form-group

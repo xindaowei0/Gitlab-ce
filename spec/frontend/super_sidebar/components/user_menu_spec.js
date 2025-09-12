@@ -46,9 +46,8 @@ describe('UserMenu component', () => {
         ...stubs,
       },
       provide: {
+        glFeatures: { globalTopbar: false },
         isImpersonating: false,
-        projectStudioAvailable: false,
-        projectStudioEnabled: false,
         ...provide,
       },
     });
@@ -104,28 +103,14 @@ describe('UserMenu component', () => {
   describe('Impersonate', () => {
     describe('when not impersonating another user', () => {
       it('does not render the "Stop impersonation" button', () => {
-        createWrapper(
-          {},
-          {},
-          {
-            isImpersonating: false,
-            projectStudioEnabled: true,
-          },
-        );
+        createWrapper({}, {}, { isImpersonating: false, glFeatures: { globalTopbar: true } });
         expect(findStopImpersonationButton().exists()).toBe(false);
       });
     });
 
     describe('when impersonating another user', () => {
       it('renders the "Stop impersonation" button', () => {
-        createWrapper(
-          {},
-          {},
-          {
-            isImpersonating: true,
-            projectStudioEnabled: true,
-          },
-        );
+        createWrapper({}, {}, { isImpersonating: true, glFeatures: { globalTopbar: true } });
         expect(findStopImpersonationButton().exists()).toBe(true);
       });
     });
@@ -584,14 +569,14 @@ describe('UserMenu component', () => {
     const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
 
     it.each`
-      projectStudioEnabled | isAdmin  | isRendered
-      ${false}             | ${false} | ${false}
-      ${false}             | ${true}  | ${false}
-      ${true}              | ${false} | ${false}
-      ${true}              | ${true}  | ${true}
+      globalTopbar | isAdmin  | isRendered
+      ${false}     | ${false} | ${false}
+      ${false}     | ${true}  | ${false}
+      ${true}      | ${false} | ${false}
+      ${true}      | ${true}  | ${true}
     `(
-      'admin link item rendered is $isRendered when project studio is $projectStudioEnabled and isAdmin is $isAdmin',
-      ({ projectStudioEnabled, isAdmin, isRendered }) => {
+      'admin link item rendered is $isRendered when global top bar feature flag is $globalTopbar and isAdmin is $isAdmin',
+      ({ globalTopbar, isAdmin, isRendered }) => {
         createWrapper(
           {
             admin_mode: {
@@ -599,7 +584,7 @@ describe('UserMenu component', () => {
             },
           },
           {},
-          { projectStudioEnabled },
+          { glFeatures: { globalTopbar } },
         );
         expect(findAdminLinkItem().exists()).toBe(isRendered);
       },
