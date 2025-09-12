@@ -56,6 +56,41 @@ RSpec.describe Ci::JobDefinition, feature_category: :continuous_integration do
     end
   end
 
+  describe 'read only' do
+    let(:job_definition) { build(:ci_job_definition, project: project) }
+    let(:first_config_value) { { options: { script: 'first change' } } }
+    let(:second_config_value) { { options: { script: 'second change' } } }
+
+    before do
+      job_definition.config = first_config_value
+    end
+
+    it 'allows the record to be persisted for the first time' do
+      expect { job_definition.save! }.to change { Ci::JobDefinition.count }.by(1)
+      expect(job_definition.reload.config).to eq(first_config_value)
+    end
+
+    context 'when the job definition is already persisted' do
+      before do
+        job_definition.save!
+        job_definition.config = second_config_value
+      end
+
+      it 'does not allow record to be updated', :aggregate_failures do
+        expect { job_definition.save! }.to raise_error(ActiveRecord::ReadOnlyRecord)
+
+        expect { job_definition.update!(config: second_config_value) }
+          .to raise_error(ActiveRecord::ReadOnlyRecord)
+
+        expect { job_definition.update_column(:config, second_config_value) }
+          .to raise_error(ActiveRecord::ReadOnlyRecord)
+
+        expect { job_definition.update_columns(config: second_config_value) }
+          .to raise_error(ActiveRecord::ReadOnlyRecord)
+      end
+    end
+  end
+
   describe '.fabricate' do
     let(:config) do
       {
