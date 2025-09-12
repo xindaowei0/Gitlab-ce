@@ -33,7 +33,7 @@ module Packages
 
       def create_terraform_module_package!
         package = create_package!(
-          ::Packages::TerraformModule::Package,
+          :terraform_module,
           name: name,
           version: params[:module_version],
           terraform_module_metadatum_attributes: {

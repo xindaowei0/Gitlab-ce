@@ -1,4 +1,4 @@
-import { GlBreakpointInstance as bp, breakpoints } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp, breakpoints } from '@gitlab/ui/dist/utils';
 import { debounce } from 'lodash';
 import { setCookie, getCookie } from '~/lib/utils/common_utils';
 import Tracking from '~/tracking';
@@ -30,7 +30,6 @@ export const toggleSuperSidebarCollapsed = (collapsed, saveCookie) => {
   sidebarState.isHoverPeek = false;
   sidebarState.wasHoverPeek = false;
   sidebarState.isCollapsed = collapsed;
-  sidebarState.isMobile = !isDesktopBreakpoint();
 
   if (saveCookie && isDesktopBreakpoint()) {
     setCookie(SIDEBAR_COLLAPSED_COOKIE, collapsed, {

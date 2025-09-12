@@ -5,11 +5,6 @@ export default {
   name: 'BubbleMenu',
   inject: ['tiptapEditor'],
   props: {
-    ariaLabel: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
     pluginKey: {
       type: String,
       required: true,
@@ -63,7 +58,7 @@ export default {
 };
 </script>
 <template>
-  <div :aria-label="ariaLabel">
+  <div>
     <slot v-if="menuVisible"></slot>
   </div>
 </template>
