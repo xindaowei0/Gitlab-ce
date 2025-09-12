@@ -58,13 +58,14 @@ module Gitlab
 
             def enforce_throttle?
               strong_memoize(:enforce_throttle) do
-                !throttle_override?
+                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation, project) &&
+                  !throttle_override?
               end
             end
 
             def throttle_override?
               strong_memoize(:throttle_override) do
-                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation_override, project, type: :ops)
+                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation_override, project)
               end
             end
           end

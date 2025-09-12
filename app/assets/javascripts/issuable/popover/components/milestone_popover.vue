@@ -88,7 +88,7 @@ export default {
       }
       if (upcoming) {
         return {
-          variant: 'neutral',
+          variant: 'muted',
           text: issuableStatusText[STATUS_UPCOMING],
         };
       }
