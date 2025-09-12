@@ -6291,6 +6291,12 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
+msgid "AiPowered|Allow GitLab Duo agents to execute flows for the instance. %{linkStart}What are flows%{linkEnd}?"
+msgstr ""
+
+msgid "AiPowered|Allow GitLab Duo agents to execute flows in this group and its subgroups and projects. %{linkStart}What are flows%{linkEnd}?"
+msgstr ""
+
 msgid "AiPowered|Allow GitLab to process your code and project data for AI-powered features throughout this namespace. Your data will be sent to GitLab Duo for processing. Groups, subgroups, and projects can individually opt out if needed."
 msgstr ""
 
@@ -28497,6 +28503,9 @@ msgid "FloC|Federated Learning of Cohorts (FLoC)"
 msgstr ""
 
 msgid "FloC|Participate in FLoC"
+msgstr ""
+
+msgid "Flow execution"
 msgstr ""
 
 msgid "Focus file browser"
@@ -73378,6 +73387,9 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to remove the %{statusName} status?"
 msgstr ""
 
+msgid "WorkItem|Are you sure you want to remove this lifecycle? This action cannot be undone."
+msgstr ""
+
 msgid "WorkItem|Assignee"
 msgstr ""
 
@@ -73537,6 +73549,9 @@ msgstr ""
 msgid "WorkItem|Delete %{workItemType}"
 msgstr ""
 
+msgid "WorkItem|Delete Lifecycle Confirmation"
+msgstr ""
+
 msgid "WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed."
 msgstr ""
 
@@ -73619,6 +73634,9 @@ msgid "WorkItem|Failed to archive custom field %{fieldName}."
 msgstr ""
 
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
+msgstr ""
+
+msgid "WorkItem|Failed to delete lifecycle. %{error}"
 msgstr ""
 
 msgid "WorkItem|Failed to fetch namespace metadata."
@@ -73723,6 +73741,9 @@ msgid "WorkItem|Lavender"
 msgstr ""
 
 msgid "WorkItem|Lifecycle created."
+msgstr ""
+
+msgid "WorkItem|Lifecycle deleted."
 msgstr ""
 
 msgid "WorkItem|Lifecycle name"
@@ -73974,6 +73995,9 @@ msgid "WorkItem|Remove"
 msgstr ""
 
 msgid "WorkItem|Remove lifecycle"
+msgstr ""
+
+msgid "WorkItem|Remove lifecycle: \"%{lifecycleName}\""
 msgstr ""
 
 msgid "WorkItem|Remove status"
