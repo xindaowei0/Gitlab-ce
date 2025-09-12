@@ -29,10 +29,6 @@ import FileIcon from '~/vue_shared/components/file_icon.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { useViewport } from '~/pinia/global_stores/viewport';
 import { Mousetrap } from '~/lib/mousetrap';
-import {
-  EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
-  EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
-} from '~/repository/constants';
 
 export default {
   name: 'HeaderArea',
@@ -40,6 +36,7 @@ export default {
     compare: __('Compare'),
     findFile: __('Find file'),
   },
+  TOGGLE_FILE_TREE_BROWSER_VISIBILITY,
   components: {
     GlButton,
     FileIcon,
@@ -63,7 +60,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin()],
   inject: [
     'canCollaborate',
     'canEditTree',
@@ -139,7 +136,7 @@ export default {
   },
   computed: {
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserVisible']),
-    ...mapState(useViewport, ['isCompactViewport']),
+    ...mapState(useViewport, ['isNarrowScreen']),
     isTreeView() {
       return this.$route.name !== 'blobPathDecoded';
     },
@@ -213,7 +210,7 @@ export default {
         this.glFeatures.repositoryFileTreeBrowser &&
         !this.isProjectOverview &&
         !this.fileTreeBrowserVisible &&
-        !this.isCompactViewport
+        !this.isNarrowScreen
       );
     },
     toggleFileBrowserShortcutKey() {
@@ -237,21 +234,9 @@ export default {
       'initFileTreeVisibility',
       'toggleFileTreeVisibility',
     ]),
-    onShortcutToggle() {
-      this.toggleFileTreeVisibility();
-
-      this.trackEvent(
-        this.fileTreeBrowserVisible
-          ? EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE
-          : EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
-        {
-          label: 'shortcut',
-        },
-      );
-    },
     bindShortcuts() {
       if (this.shortcutsEnabled) {
-        Mousetrap.bind(keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY), this.onShortcutToggle);
+        Mousetrap.bind(keysFor(TOGGLE_FILE_TREE_BROWSER_VISIBILITY), this.toggleFileTreeVisibility);
       }
     },
     unbindShortcuts() {
@@ -260,11 +245,11 @@ export default {
       }
     },
     onInput(selectedRef) {
-      this.trackEvent(REF_SELECTOR_CLICK);
+      InternalEvents.trackEvent(REF_SELECTOR_CLICK);
       visitUrl(generateRefDestinationPath(this.projectRootPath, this.originalBranch, selectedRef));
     },
     handleFindFile() {
-      this.trackEvent(FIND_FILE_BUTTON_CLICK);
+      InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
     },
     onLockedDirectory({ isLocked, lockAuthor }) {
@@ -413,7 +398,7 @@ export default {
         <!-- web ide -->
         <web-ide-link
           :class="[
-            'gl-w-full @sm/panel:!gl-ml-0',
+            'gl-w-full sm:!gl-ml-0',
             glFeatures.repositoryFileTreeBrowser ? '@md/panel:gl-w-auto' : '@sm/panel:gl-w-auto',
           ]"
           data-testid="js-tree-web-ide-link"

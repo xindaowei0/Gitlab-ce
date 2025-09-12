@@ -67,31 +67,13 @@ module Ci
       where('NOT EXISTS (?)', needs)
     end
 
-    scope :with_metadata_interruptible_true, -> do
+    scope :interruptible, -> do
       joins(:metadata).merge(Ci::BuildMetadata.with_interruptible)
     end
 
-    scope :with_interruptible_true, -> do
-      where_exists(
-        Ci::JobDefinitionInstance
-          .joins(:job_definition)
-          .scoped_job
-          .merge(Ci::JobDefinition.with_interruptible_true)
-      )
-    end
-
-    scope :with_metadata_interruptible_false, -> do
+    scope :not_interruptible, -> do
       joins(:metadata).where.not(
         Ci::BuildMetadata.table_name => { id: Ci::BuildMetadata.scoped_build.with_interruptible.select(:id) }
-      )
-    end
-
-    scope :with_interruptible_false, -> do
-      where_not_exists(
-        Ci::JobDefinitionInstance
-           .joins(:job_definition)
-           .scoped_job
-           .merge(Ci::JobDefinition.with_interruptible_true)
       )
     end
 
@@ -191,6 +173,31 @@ module Ci
       to: :pipeline
 
     delegate :short_token, to: :trigger, prefix: true, allow_nil: true
+
+    def clone(current_user:, new_job_variables_attributes: [])
+      new_attributes = self.class.clone_accessors.index_with do |attribute|
+        public_send(attribute) # rubocop:disable GitlabSecurity/PublicSend
+      end
+
+      if persisted_environment.present?
+        new_attributes[:metadata_attributes] ||= {}
+        new_attributes[:metadata_attributes][:expanded_environment_name] = expanded_environment_name
+      end
+
+      # We don't check for job_definition because loading the jsonb field from the database is expensive
+      if job_definition_instance
+        new_attributes[:job_definition_instance_attributes] ||= {}
+        new_attributes[:job_definition_instance_attributes].merge!(
+          project_id: project_id,
+          job_definition_id: job_definition_instance.job_definition_id,
+          partition_id: job_definition_instance.partition_id
+        )
+      end
+
+      new_attributes[:user] = current_user
+
+      self.class.new(new_attributes)
+    end
 
     # Scoped user is present when the user creating the pipeline supports composite identity.
     # For example: a service account like GitLab Duo. The scoped user is used to further restrict

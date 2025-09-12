@@ -18,9 +18,7 @@ module Ci
       :yaml_variables,
       :id_tokens,
       :secrets,
-      :interruptible,
-      :tag_list,
-      :run_steps
+      :interruptible
     ].freeze
 
     query_constraints :id, :partition_id
@@ -38,7 +36,6 @@ module Ci
 
     scope :for_project, ->(project_id) { where(project_id: project_id) }
     scope :for_checksum, ->(checksum) { where(checksum: checksum) }
-    scope :with_interruptible_true, -> { where(interruptible: true) }
 
     def self.fabricate(config:, project_id:, partition_id:)
       sanitized_config, checksum = sanitize_and_checksum(config)

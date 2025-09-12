@@ -716,8 +716,7 @@ CREATE TABLE siphon_label_links
     `created_at` DateTime64(6, 'UTC') DEFAULT now(),
     `updated_at` DateTime64(6, 'UTC') DEFAULT now(),
     `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false,
-    `namespace_id` Int64
+    `_siphon_deleted` Bool DEFAULT false
 )
 ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id
@@ -963,8 +962,7 @@ CREATE TABLE siphon_notes
     `namespace_id` Nullable(Int64),
     `imported_from` Int8 DEFAULT 0,
     `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false,
-    `organization_id` Nullable(Int64)
+    `_siphon_deleted` Bool DEFAULT false
 )
 ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id

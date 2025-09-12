@@ -478,9 +478,6 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   - "{,ee/,jh/}spec/**/*"
 
-.search-migration-patterns: &search-migration-patterns
-  - "{ee/,jh/}{,spec/}elastic/migrate/**/*"
-
 .search-version-patterns: &search-version-patterns
   - "GITLAB_ELASTICSEARCH_INDEXER_VERSION"
   - "GITLAB_ZOEKT_VERSION"
@@ -877,8 +874,6 @@
       changes: *search-backend-patterns
     - <<: *if-merge-request
       changes: *search-version-patterns
-    - <<: *if-merge-request
-      changes: *search-migration-patterns
 
 .rails:rules:ee-and-foss-default-rules:
   rules:
@@ -1217,6 +1212,25 @@
 #################
 # Caching rules #
 #################
+# rules for updating unprotected caches via maintenance schedule pipelines
+.caching:rules:update-master-based-caches:
+  rules:
+    - <<: *if-schedule-maintenance
+    - <<: *if-security-schedule
+    - <<: *if-foss-schedule
+    - <<: *if-merge-request-labels-update-caches
+
+.caching:rules:rubocop-cache-update:
+  rules:
+    - !reference [.caching:rules:update-master-based-caches, rules]
+    - *if-rails-next-branch
+    - <<: *if-default-branch-push
+      changes:
+        - '**/*.rb'
+        - '**/*.rake'
+        - '.rubocop_todo/**/*.yml'
+        - '.rubocop.yml'
+
 # This rule is used by pull-push cache jobs to ensure pipeline always has cache populated
 # All caches are generally related to app code, so limit cache jobs to code-backstage-patterns
 .caching:rules:update-cache-on-code-changes:
@@ -1301,13 +1315,6 @@
 
 .docs:rules:docs-i18n-lint:
   rules:
-    - <<: *if-tech-docs-localization
-      changes: *docs-i18n-patterns
-
-.docs:rules:docs-all-lint:
-  rules:
-    - <<: *if-default-refs
-      changes: *docs-patterns
     - <<: *if-tech-docs-localization
       changes: *docs-i18n-patterns
 
@@ -2704,20 +2711,7 @@
       variables:
         RUN_ALL_RUBOCOP: "true"
     - <<: *if-default-refs
-      # this is a combination of ruby-patterns and additional paths that contain ruby scripts without extension
-      changes:
-        - "**/Rakefile"
-        - "**/Dangerfile"
-        - "**/Gemfile"
-        - "**/Gemfile.next"
-        - "**/Guardfile"
-        - "**/*.rake"
-        - "**/*.rb"
-        - "**/*.ru"
-        - "**/*.haml"
-        - "**/*.builder"
-        - "scripts/**/*"
-        - "bin/*"
+      changes: *code-backstage-qa-patterns
 
 .static-analysis:rules:ensure-application-settings-have-definition-file:
   rules:

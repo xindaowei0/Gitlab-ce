@@ -41,23 +41,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     it { is_expected.to have_many(:created_environments).class_name('Environment').inverse_of(:merge_request) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent').inverse_of(:merge_request) }
 
-    if ::Gitlab.next_rails?
-      it 'has many generated_ref_commits' do
-        is_expected.to have_many(:generated_ref_commits)
-          .with_primary_key(%i[iid target_project_id])
-          .with_query_constraints(%i[merge_request_iid project_id])
-          .inverse_of(:merge_request)
-      end
-    else
-      it 'has many generated_ref_commits' do
-        is_expected.to have_many(:generated_ref_commits)
-          .with_primary_key(%i[iid target_project_id])
-          .with_foreign_key(:merge_request_iid)
-          .inverse_of(:merge_request)
-          .with_query_constraints(%i[merge_request_iid project_id])
-      end
-    end
-
     context 'for forks' do
       let!(:project) { create(:project) }
       let!(:fork) { fork_project(project) }
@@ -392,6 +375,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
+      end
+
+      context 'when optimize_merge_requests_banned_users_query is disabled' do
+        before do
+          stub_feature_flags(optimize_merge_requests_banned_users_query: false)
+        end
+
+        it 'only returns public issuables' do
+          expect(described_class.without_hidden).not_to include(hidden_merge_request)
+        end
       end
     end
 
@@ -6624,11 +6617,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let!(:parent) { create(:ci_pipeline) }
       let!(:model) { create(:merge_request, head_pipeline: parent) }
     end
-  end
-
-  it_behaves_like 'loose foreign key with custom delete limit' do
-    let(:from_table) { "p_ci_pipelines" }
-    let(:delete_limit) { 100 }
   end
 
   describe '#merge_blocked_by_other_mrs?' do

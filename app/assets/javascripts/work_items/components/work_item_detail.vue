@@ -26,6 +26,7 @@ import { sanitize } from '~/lib/dompurify';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { keysFor, ISSUABLE_EDIT_DESCRIPTION } from '~/behaviors/shortcuts/keybindings';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
+import { buildApiUrl } from '~/api/api_utils';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -54,7 +55,7 @@ import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
-import { findHierarchyWidgetDefinition, activeWorkItemIds } from '../utils';
+import { findHierarchyWidgetDefinition } from '../utils';
 import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
 
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
@@ -155,8 +156,8 @@ export default {
     hasLinkedItemsEpicsFeature: {
       from: 'hasLinkedItemsEpicsFeature',
     },
-    duoRemoteFlowsAvailability: {
-      from: 'duoRemoteFlowsAvailability',
+    duoRemoteFlowsEnabled: {
+      from: 'duoRemoteFlowsEnabled',
       default: false,
     },
   },
@@ -322,9 +323,6 @@ export default {
     },
     workItemType() {
       return this.workItem.workItemType?.name;
-    },
-    workItemTypeId() {
-      return this.workItem.workItemType?.id;
     },
     workItemAuthorId() {
       return getIdFromGraphQLId(this.workItem.author?.id);
@@ -580,6 +578,10 @@ export default {
         truncationEnabled: this.truncationEnabled,
       };
     },
+    uploadsPath() {
+      const rootPath = this.workItem?.namespace?.webUrl || '';
+      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
+    },
     canAddDesign() {
       return this.workspacePermissions.createDesign;
     },
@@ -590,10 +592,16 @@ export default {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
     isDuoWorkflowEnabled() {
-      return this.duoRemoteFlowsAvailability && this.glFeatures.duoWorkflowInCi;
+      return this.duoRemoteFlowsEnabled && this.glFeatures.duoWorkflowInCi;
+    },
+    projectIdAsNumber() {
+      return getIdFromGraphQLId(this.workItemProjectId);
     },
     agentPrivileges() {
       return [1, 2, 3, 4, 5];
+    },
+    agentInvokePath() {
+      return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
     confidentialityToggledText() {
       return this.workItem.confidential
@@ -605,9 +613,6 @@ export default {
     'workItem.id': {
       immediate: true,
       async handler(newId) {
-        if (newId) {
-          activeWorkItemIds.value.push(newId);
-        }
         // Update allowedChildTypes using manual query instead of a smart query to prevent cache inconsistency (issue: #521771)
         const { workItem } = await this.fetchAllowedChildTypes(newId);
         this.allowedChildTypes = workItem
@@ -618,7 +623,6 @@ export default {
   },
   beforeDestroy() {
     document.removeEventListener('actioncable:reconnected', this.refetchIfStale);
-    activeWorkItemIds.value = activeWorkItemIds.value.filter((id) => id !== this.workItem.id);
   },
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
@@ -1203,12 +1207,14 @@ export default {
                     <div>
                       <duo-workflow-action
                         v-if="isDuoWorkflowEnabled"
+                        :project-id="projectIdAsNumber"
                         :project-path="workItemFullPath"
                         :title="__('Generate MR with Duo')"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"
                         workflow-definition="issue_to_merge_request"
                         :agent-privileges="agentPrivileges"
+                        :duo-workflow-invoke-path="agentInvokePath"
                         size="medium"
                       />
                     </div>
@@ -1337,7 +1343,6 @@ export default {
                 :work-item-id="workItem.id"
                 :work-item-iid="workItem.iid"
                 :work-item-type="workItemType"
-                :work-item-type-id="workItemTypeId"
                 :is-modal="isModal"
                 :is-drawer="isDrawer"
                 :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
@@ -1352,6 +1357,7 @@ export default {
                 :small-header-style="isModal"
                 :parent-id="parentWorkItemId"
                 :hide-fullscreen-markdown-button="isDrawer"
+                :uploads-path="uploadsPath"
                 @error="updateError = $event"
                 @openReportAbuse="openReportAbuseModal"
                 @startEditing="isAddingNotes = true"

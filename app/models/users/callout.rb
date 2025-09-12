@@ -82,7 +82,7 @@ module Users
       # 79 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143862
       duo_chat_callout: 80, # EE-only
       # 81 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146322
-      # 82 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203697
+      product_analytics_dashboard_feedback: 82, # EE-only
       joining_a_project_alert: 83, # EE-only
       transition_to_jihu_callout: 84,
       # 85 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169248
@@ -113,8 +113,7 @@ module Users
       merge_request_dashboard_display_preferences_popover: 109,
       vulnerability_archival: 110, # EE-only
       duo_amazon_q_alert: 111, # EE-only
-      personal_homepage_preferences_banner: 112,
-      duo_agent_platform_requested: 113 # EE-only
+      personal_homepage_preferences_banner: 112
     }
 
     validates :feature_name,

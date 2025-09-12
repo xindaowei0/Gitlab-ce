@@ -876,26 +876,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'includes projects in archived hierarchy'
       it_behaves_like 'includes projects in hierarchy marked for deletion'
     end
-
-    describe '.last_repository_check_failed' do
-      let_it_be(:project_repository_check_failed) { create(:project, :public, :last_repository_check_failed) }
-      let_it_be(:project_repository_check_success) { create(:project, :public, last_repository_check_failed: false) }
-      let_it_be(:project_repository_check_nil) { create(:project, :public, last_repository_check_failed: nil) }
-
-      subject { described_class.last_repository_check_failed }
-
-      it { is_expected.to contain_exactly(project_repository_check_failed) }
-    end
-
-    describe '.last_repository_check_not_failed' do
-      let_it_be(:project_repository_check_failed) { create(:project, :public, :last_repository_check_failed) }
-      let_it_be(:project_repository_check_success) { create(:project, :public, last_repository_check_failed: false) }
-      let_it_be(:project_repository_check_nil) { create(:project, :public, last_repository_check_failed: nil) }
-
-      subject { described_class.last_repository_check_not_failed }
-
-      it { is_expected.to contain_exactly(project_repository_check_success, project_repository_check_nil) }
-    end
   end
 
   describe 'modules' do
@@ -1110,21 +1090,21 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project = build(:project, import_url: 'http://localhost:9000/t.git')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Requests to localhost are not allowed')
+        expect(project.errors[:import_url].first).to include('Requests to localhost are not allowed')
       end
 
       it 'does not allow import_url pointing to the local network' do
         project = build(:project, import_url: 'https://192.168.1.1')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Requests to the local network are not allowed')
+        expect(project.errors[:import_url].first).to include('Requests to the local network are not allowed')
       end
 
       it "does not allow import_url with invalid ports for new projects" do
         project = build(:project, import_url: 'http://github.com:25/t.git')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Only allowed ports are 80, 443, and any over 1024')
+        expect(project.errors[:import_url].first).to include('Only allowed ports are 80, 443')
       end
 
       it "does not allow import_url with invalid ports for persisted projects" do
@@ -1132,14 +1112,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project.import_url = 'http://github.com:25/t.git'
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Only allowed ports are 22, 80, 443, and any over 1024')
+        expect(project.errors[:import_url].first).to include('Only allowed ports are 22, 80, 443')
       end
 
       it "does not allow import_url with invalid user" do
         project = build(:project, import_url: 'http://$user:password@github.com/t.git')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Username needs to start with an alphanumeric character')
+        expect(project.errors[:import_url].first).to include('Username needs to start with an alphanumeric character')
       end
 
       include_context 'invalid urls'
@@ -4036,7 +4016,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       project.import_state.finish
 
-      expect(project.reload.unsafe_import_url).to eq('http://test.com')
+      expect(project.reload.import_url).to eq('http://test.com')
     end
 
     it 'saves the url credentials percent decoded' do
@@ -4044,7 +4024,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       project = build(:project, import_url: url)
 
       # When the credentials are not decoded this expectation fails
-      expect(project.unsafe_import_url).to eq(url)
+      expect(project.import_url).to eq(url)
       expect(project.import_data.credentials).to eq(user: 'user', password: 'pass!?@')
     end
 
@@ -4052,7 +4032,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       url = 'http://github.com/t.git'
       project = build(:project, import_url: url)
 
-      expect(project.unsafe_import_url).to eq(url)
+      expect(project.import_url).to eq(url)
       expect(project.import_data.credentials).to eq(user: nil, password: nil)
     end
   end
@@ -4374,51 +4354,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'always returns nil despite a pipeline exists' do
         expect(subject).to be_nil
       end
-    end
-  end
-
-  describe '#latest_unscheduled_pipelines' do
-    let_it_be(:project) { create(:project, :repository) }
-
-    let_it_be(:push_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :push)
-    end
-
-    let_it_be(:scheduled_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :schedule)
-    end
-
-    context 'when retrieving the latest_unscheduled_pipelines' do
-      subject { project.latest_unscheduled_pipelines(ref: project.default_branch, sha: project.commit.id) }
-
-      it 'should not contain scheduled pipelines' do
-        expect(subject.length).to eq(1)
-        expect(subject).to include(push_pipeline)
-      end
-    end
-  end
-
-  describe '#latest_unscheduled_pipeline' do
-    let_it_be(:project) { create(:project, :repository) }
-
-    let_it_be(:push_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :push)
-    end
-
-    let_it_be(:scheduled_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :schedule)
-    end
-
-    context 'when retrieving the latest_pipeline the pipeline should not be a scheduled one' do
-      subject { project.latest_unscheduled_pipeline(project.default_branch) }
-
-      it { is_expected.to eq(push_pipeline) }
-    end
-
-    context 'with provided sha' do
-      subject { project.latest_unscheduled_pipeline(project.default_branch, project.commit.id) }
-
-      it { is_expected.to eq(push_pipeline) }
     end
   end
 
@@ -9020,6 +8955,49 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it { is_expected.to contain_exactly(project_bot) }
     it { is_expected.not_to include(user) }
+  end
+
+  describe '#enabled_group_deploy_keys' do
+    let_it_be(:project) { create(:project) }
+
+    subject { project.enabled_group_deploy_keys }
+
+    context 'when a project does not have a group' do
+      it { is_expected.to be_empty }
+    end
+
+    context 'when a project has a parent group' do
+      let!(:group) { create(:group, projects: [project]) }
+
+      context 'and this group has a group deploy key enabled' do
+        let!(:group_deploy_key) { create(:group_deploy_key, groups: [group]) }
+
+        it { is_expected.to contain_exactly(group_deploy_key) }
+
+        context 'and this group has parent group which also has a group deploy key enabled' do
+          let(:super_group) { create(:group) }
+
+          it 'returns both group deploy keys' do
+            super_group = create(:group)
+            super_group_deploy_key = create(:group_deploy_key, groups: [super_group])
+            group.update!(parent: super_group)
+
+            expect(subject).to contain_exactly(group_deploy_key, super_group_deploy_key)
+          end
+        end
+      end
+
+      context 'and another group has a group deploy key enabled' do
+        let_it_be(:group_deploy_key) { create(:group_deploy_key) }
+
+        it 'does not return this group deploy key' do
+          another_group = create(:group)
+          create(:group_deploy_key, groups: [another_group])
+
+          expect(subject).to be_empty
+        end
+      end
+    end
   end
 
   describe '#default_branch_or_main' do

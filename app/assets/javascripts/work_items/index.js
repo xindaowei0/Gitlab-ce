@@ -59,7 +59,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
-    duoRemoteFlowsAvailability,
+    duoRemoteFlowsEnabled,
     canCreateProjects,
     newProjectPath,
     projectNamespaceFullPath,
@@ -113,7 +113,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     provide: {
       canAdminLabel: parseBoolean(canAdminLabel),
       canBulkUpdate: parseBoolean(canBulkUpdate),
-      duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
+      duoRemoteFlowsEnabled: parseBoolean(duoRemoteFlowsEnabled),
       fullPath,
       isGroup,
       isProject: !isGroup,

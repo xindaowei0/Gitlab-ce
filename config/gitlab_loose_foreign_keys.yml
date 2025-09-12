@@ -42,58 +42,6 @@ approval_merge_request_rules:
   - table: approval_policy_rules
     column: approval_policy_rule_id
     on_delete: async_nullify
-backup_finding_evidences:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_finding_flags:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_finding_identifiers:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_finding_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_finding_remediations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_finding_signatures:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_findings:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerabilities:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_external_issue_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_issue_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_merge_request_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_state_transitions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_user_mentions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 chat_names:
   - table: users
     column: user_id
@@ -595,7 +543,6 @@ p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
     on_delete: async_delete
-    delete_limit: 100
   - table: users
     column: user_id
     on_delete: async_nullify
@@ -652,10 +599,6 @@ packages_npm_metadata_caches:
     on_delete: update_column_to
     target_column: status
     target_value: 2
-packages_nuget_symbol_states:
-  - table: packages_nuget_symbols
-    column: packages_nuget_symbol_id
-    on_delete: async_delete
 packages_package_file_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -677,10 +620,6 @@ project_authorizations_for_migration:
     column: user_id
     on_delete: async_delete
 project_repositories:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_repository_states:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -773,10 +712,6 @@ security_finding_token_statuses:
     column: project_id
     on_delete: async_delete
 security_inventory_filters:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-security_project_tracked_contexts:
   - table: projects
     column: project_id
     on_delete: async_delete

@@ -302,7 +302,6 @@ module MergeRequestsHelper
   def sticky_header_data(project, merge_request)
     data = {
       iid: merge_request.iid,
-      canResolveDiscussion: merge_request.resolvable_discussions.first&.can_resolve_discussion?(current_user).to_s,
       defaultBranchName: project.default_branch,
       projectPath: project.full_path,
       sourceProjectPath: merge_request.source_project_path,
@@ -347,12 +346,6 @@ module MergeRequestsHelper
 
   def merge_request_squash_option?(merge_request)
     merge_request.persisted? ? merge_request.squash : merge_request.squash_enabled_by_default?
-  end
-
-  def merge_request_dashboard_show_drafts?
-    return true if Feature.disabled?(:mr_dashboard_drafts_toggle, current_user)
-
-    current_user.merge_request_dashboard_show_drafts
   end
 
   private
@@ -495,7 +488,6 @@ module MergeRequestsHelper
                 helpContent: _("Your merge requests"),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {
-                  draft: merge_request_dashboard_show_drafts?,
                   perPage: 10
                 }
               },
@@ -582,7 +574,6 @@ module MergeRequestsHelper
                 helpContent: _("Merge requests you authored or are assigned to, without reviewers."),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {
-                  draft: merge_request_dashboard_show_drafts?,
                   or: {
                     reviewerWildcard: 'NONE',
                     onlyReviewerUsername: duo_code_review_bot.username

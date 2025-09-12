@@ -37,8 +37,6 @@ export default {
     SidebarPortalTarget,
     ScrollScrim,
     TrialWidget: () => import('jh_else_ee/contextual_sidebar/components/trial_widget.vue'),
-    DuoAgentPlatformWidget: () =>
-      import('jh_else_ee/contextual_sidebar/components/duo_agent_platform_widget.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -49,7 +47,7 @@ export default {
     primaryNavigation: s__('Navigation|Primary navigation'),
     adminArea: s__('Navigation|Admin'),
   },
-  inject: ['showTrialWidget', 'projectStudioEnabled', 'showDuoAgentPlatformWidget'],
+  inject: ['showTrialWidget', 'projectStudioEnabled'],
   provide() {
     return {
       isIconOnly: computed(() => this.canIconOnly && this.isIconOnly),
@@ -66,6 +64,7 @@ export default {
       sidebarState,
       showPeekHint: false,
       isMouseover: false,
+      canIconOnly: this.projectStudioEnabled,
       isIconOnly: this.projectStudioEnabled,
     };
   },
@@ -82,14 +81,10 @@ export default {
         'super-sidebar-peek': this.showOverlay,
         'super-sidebar-has-peeked': this.sidebarState.hasPeeked,
         'super-sidebar-is-icon-only': this.canIconOnly && this.isIconOnly,
-        'super-sidebar-is-mobile': this.sidebarState.isMobile,
       };
     },
     isAdmin() {
       return this.sidebarData?.admin_mode?.user_is_admin;
-    },
-    canIconOnly() {
-      return this.projectStudioEnabled && !this.sidebarState.isMobile;
     },
   },
   watch: {
@@ -255,11 +250,11 @@ export default {
       />
       <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-overflow-hidden">
         <div
-          v-if="sidebarData.current_context_header && !isIconOnly"
+          v-if="sidebarData.current_context_header"
           id="super-sidebar-context-header"
           class="super-sidebar-context-header gl-m-0 gl-px-5 gl-py-3 gl-font-bold gl-leading-reset"
         >
-          {{ sidebarData.current_context_header }}
+          {{ isIconOnly ? '' : sidebarData.current_context_header }}
         </div>
         <scroll-scrim class="gl-grow" data-testid="nav-container">
           <sidebar-menu
@@ -278,16 +273,12 @@ export default {
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
-        <div v-if="showDuoAgentPlatformWidget" class="gl-p-2">
-          <duo-agent-platform-widget
-            class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
-          />
-        </div>
+
         <help-center
           v-if="canIconOnly"
           ref="helpCenter"
           :sidebar-data="sidebarData"
-          class="gl-p-3"
+          class="gl-p-2"
         />
         <div v-else class="gl-p-2">
           <div class="gl-flex gl-flex-col gl-justify-end">

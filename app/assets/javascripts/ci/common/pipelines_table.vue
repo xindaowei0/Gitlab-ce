@@ -1,6 +1,5 @@
 <script>
 import { GlTableLite, GlTooltipDirective } from '@gitlab/ui';
-import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
@@ -8,14 +7,12 @@ import { PIPELINE_ID_KEY, PIPELINE_IID_KEY, TRACKING_CATEGORIES } from '~/ci/con
 import { keepLatestDownstreamPipelines } from '~/ci/pipeline_details/utils/parsing_utils';
 import PipelineFailedJobsWidget from '~/ci/pipelines_page/components/failure_widget/pipeline_failed_jobs_widget.vue';
 import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PipelineOperations from '../pipelines_page/components/pipeline_operations.vue';
 import PipelineTriggerer from '../pipelines_page/components/pipeline_triggerer.vue';
 import PipelineUrl from '../pipelines_page/components/pipeline_url.vue';
 import PipelineStatusBadge from '../pipelines_page/components/pipeline_status_badge.vue';
 
-// Query should correspond to the `stacked` value of this table: `lg`.
-const HIDE_WHEN_STACKED = '@max-lg/panel:!gl-hidden';
+const HIDE_TD_ON_MOBILE = '!gl-hidden lg:!gl-table-cell';
 
 /**
  * Pipelines Table
@@ -44,12 +41,11 @@ export default {
     PipelineStatusBadge,
     PipelineTriggerer,
     PipelineUrl,
-    DuoWorkflowAction,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin(), Tracking.mixin()],
+  mixins: [Tracking.mixin()],
   inject: {
     useFailedJobsWidget: {
       default: false,
@@ -94,7 +90,7 @@ export default {
         {
           key: 'triggerer',
           label: s__('Pipeline|Created by'),
-          tdClass: [this.tdClasses, HIDE_WHEN_STACKED],
+          tdClass: `${this.tdClasses} ${HIDE_TD_ON_MOBILE}`,
           columnClass: 'gl-w-3/20',
           thAttr: { 'data-testid': 'triggerer-th' },
         },
@@ -131,9 +127,6 @@ export default {
 
       return pipelines;
     },
-    agentPrivileges() {
-      return [1, 2, 3, 5];
-    },
   },
   methods: {
     displayFailedJobsWidget(item) {
@@ -168,40 +161,6 @@ export default {
     },
     trackPipelineMiniGraph() {
       this.track('click_minigraph', { label: TRACKING_CATEGORIES.table });
-    },
-    isFailed(item) {
-      return item.details.status.group === 'failed';
-    },
-    getPipelinePath(item) {
-      if (item.path) {
-        return `${gon.gitlab_url}${item.path}`;
-      }
-      return null;
-    },
-    mergeRequestPath(item) {
-      if (item.merge_request?.path) {
-        return `${gon.gitlab_url}${item.merge_request.path}`;
-      }
-      return null;
-    },
-    currentBranch(item) {
-      return item.ref?.name;
-    },
-    showDuoWorkflowAction(item) {
-      return (
-        this.isFailed(item) &&
-        this.mergeRequestPath(item) &&
-        this.glFeatures.aiDuoAgentFixPipelineButton
-      );
-    },
-    getAdditionalContext(item) {
-      return [
-        {
-          Category: 'agent_user_environment',
-          Content: JSON.stringify({ merge_request_url: this.mergeRequestPath(item) }),
-          Metadata: '{}',
-        },
-      ];
     },
   },
   TBODY_TR_ATTR: {
@@ -276,21 +235,7 @@ export default {
           @cancel-pipeline="onCancelPipeline"
           @refresh-pipelines-table="onRefreshPipelinesTable"
           @retry-pipeline="onRetryPipeline"
-        >
-          <template #duo-workflow-action>
-            <duo-workflow-action
-              v-if="showDuoWorkflowAction(item)"
-              :project-path="getProjectPath(item)"
-              :goal="getPipelinePath(item)"
-              :hover-message="__('Fix pipeline with Duo')"
-              :agent-privileges="agentPrivileges"
-              :source-branch="currentBranch(item)"
-              :additional-context="getAdditionalContext(item)"
-              workflow-definition="fix_pipeline/experimental"
-              size="medium"
-            />
-          </template>
-        </pipeline-operations>
+        />
       </template>
 
       <template #row-details="{ item }">

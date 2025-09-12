@@ -642,9 +642,9 @@ class Project < ApplicationRecord
   validates :project_namespace, presence: true, on: :create, if: -> { self.namespace }
   validates :project_namespace, presence: true, on: :update, if: -> { self.project_namespace_id_changed?(to: nil) }
   validates :name, uniqueness: { scope: :namespace_id }
-  validates :unsafe_import_url, public_url: { schemes: ->(project) { project.persisted? ? VALID_MIRROR_PROTOCOLS : VALID_IMPORT_PROTOCOLS },
-                                              ports: ->(project) { project.persisted? ? VALID_MIRROR_PORTS : VALID_IMPORT_PORTS },
-                                              enforce_user: true }, if: :validate_unsafe_import_url?
+  validates :import_url, public_url: { schemes: ->(project) { project.persisted? ? VALID_MIRROR_PROTOCOLS : VALID_IMPORT_PROTOCOLS },
+                                       ports: ->(project) { project.persisted? ? VALID_MIRROR_PORTS : VALID_IMPORT_PORTS },
+                                       enforce_user: true }, if: [:external_import?, :import_url_changed?]
   validates :star_count, numericality: { greater_than_or_equal_to: 0 }
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
@@ -990,9 +990,6 @@ class Project < ApplicationRecord
   scope :not_a_fork, -> {
     left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
   }
-
-  scope :last_repository_check_failed, -> { where(last_repository_check_failed: true) }
-  scope :last_repository_check_not_failed, -> { where(last_repository_check_failed: [false, nil]) }
 
   enum :auto_cancel_pending_pipelines, { disabled: 0, enabled: 1 }
 
@@ -1592,18 +1589,6 @@ class Project < ApplicationRecord
     ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit, source: source)
   end
 
-  def latest_unscheduled_pipelines(ref: default_branch, sha: nil)
-    ref = ref.presence || default_branch
-    sha ||= commit(ref)&.sha
-    return ci_pipelines.none unless sha
-
-    ci_pipelines.newest_without_schedules(ref: ref, sha: sha)
-  end
-
-  def latest_unscheduled_pipeline(ref = default_branch, sha = nil)
-    latest_unscheduled_pipelines(ref: ref, sha: sha).take
-  end
-
   def latest_pipeline(ref = default_branch, sha = nil, source = nil)
     latest_pipelines(ref: ref, sha: sha, source: source).take
   end
@@ -1706,7 +1691,7 @@ class Project < ApplicationRecord
   #
   # @return [String] Sanitized import URL.
   def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(unsafe_import_url)
+    url = Gitlab::UrlSanitizer.new(import_url)
     masked ? url.masked_url : url.sanitized_url
   end
 
@@ -1732,17 +1717,18 @@ class Project < ApplicationRecord
   #
   # @see #safe_import_url
   #
-  # @example project.unsafe_import_url #=> "https://user:secretpassword@example.com"
+  # @example project.import_url #=> "https://user:secretpassword@example.com"
   #
   # @return [String] Unsanitized import URL.
-  def unsafe_import_url
-    if import_data && import_url.present?
-      Gitlab::UrlSanitizer.new(import_url, credentials: import_data.credentials).full_url
+  def import_url
+    if import_data && super.present?
+      import_url = Gitlab::UrlSanitizer.new(super, credentials: import_data.credentials)
+      import_url.full_url
     else
-      import_url
+      super
     end
   rescue StandardError
-    import_url
+    super
   end
 
   def build_or_assign_import_data(data: nil, credentials: nil)
@@ -1759,7 +1745,7 @@ class Project < ApplicationRecord
   end
 
   def external_import?
-    safe_import_url.present?
+    import_url.present?
   end
 
   def notify_project_import_complete?
@@ -3328,6 +3314,12 @@ class Project < ApplicationRecord
     repository.blob_data_at(sha, ci_config_path_or_default)
   end
 
+  def enabled_group_deploy_keys
+    return GroupDeployKey.none unless group
+
+    GroupDeployKey.for_groups(group.self_and_ancestors_ids)
+  end
+
   def feature_flags_client_token
     instance = operations_feature_flags_client || create_operations_feature_flags_client!
     instance.token
@@ -3986,10 +3978,6 @@ class Project < ApplicationRecord
   override :ancestors_scheduled_for_deletion
   def ancestors_scheduled_for_deletion
     ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
-  end
-
-  def validate_unsafe_import_url?
-    import_url.present? && import_url_changed?
   end
 end
 

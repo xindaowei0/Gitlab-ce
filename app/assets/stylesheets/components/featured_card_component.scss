@@ -2,6 +2,7 @@
   padding: 3px;
   border-radius: 15px;
   width: 100%;
+  max-width: 452px;
   height: 116px;
   transition:
     transform var(--gl-transition-duration-medium) var(--gl-transition-timing-function-default),
@@ -59,7 +60,7 @@
 }
 
 .featured-card-title {
-  font-size: var(--gl-font-size-lg, 1rem);
+  font-size: var(--gl-font-size-lg, 1.125rem);
   line-height: var(--gl-line-height-24, 1.5);
   letter-spacing: -0.01em;
   color: var(--gl-text-color-heading, #18171d);
