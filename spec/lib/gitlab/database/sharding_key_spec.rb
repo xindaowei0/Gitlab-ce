@@ -254,7 +254,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
       "bulk_import_configurations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/536521",
-      "integrations" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186439",
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
@@ -304,8 +303,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
       "abuse_report_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553434",
       "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429",
-      "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521"
+      "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427"
     }
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 

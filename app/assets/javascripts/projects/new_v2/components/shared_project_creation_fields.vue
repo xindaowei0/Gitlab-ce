@@ -45,8 +45,7 @@ export default {
   props: {
     namespace: {
       type: Object,
-      required: false,
-      default: () => ({}),
+      required: true,
     },
   },
   data() {
