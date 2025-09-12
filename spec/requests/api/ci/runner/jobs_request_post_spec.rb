@@ -1334,10 +1334,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
 
         before do
-          # WebIde Terminal features to be removed in https://gitlab.com/gitlab-org/gitlab/-/issues/568849.
-          # We stub this FF for now to pass the test.
-          stub_feature_flags(stop_writing_builds_metadata: false)
-
           stub_webide_config_file(config_content)
           project.add_maintainer(user)
 

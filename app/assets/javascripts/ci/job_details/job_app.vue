@@ -73,7 +73,6 @@ export default {
   },
   data() {
     return {
-      contentPanelWrapper: document.querySelector('.js-static-panel-inner'),
       searchResults: [],
       showUpdateVariablesState: false,
     };
@@ -168,12 +167,7 @@ export default {
   created() {
     this.throttleToggleScrollButtons = throttle(this.toggleScrollButtons, 100);
 
-    if (this.contentPanelWrapper) {
-      this.contentPanelWrapper.addEventListener('scroll', this.updateScroll);
-    } else {
-      // This can be removed when `projectStudioEnabled` is removed
-      window.addEventListener('scroll', this.updateScroll);
-    }
+    window.addEventListener('scroll', this.updateScroll);
   },
   mounted() {
     this.updateSidebar();
@@ -182,12 +176,7 @@ export default {
     this.stopPollingJobLog();
     this.stopPolling();
 
-    if (this.contentPanelWrapper) {
-      this.contentPanelWrapper.removeEventListener('scroll', this.updateScroll);
-    } else {
-      // This can be removed when `projectStudioEnabled` is removed
-      window.removeEventListener('scroll', this.updateScroll);
-    }
+    window.removeEventListener('scroll', this.updateScroll);
   },
   methods: {
     ...mapActions([
@@ -325,7 +314,7 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
 
-          <log :search-results="searchResults" />
+          <log :search-results="searchResults" @toggleCollapsibleLine="updateScroll" />
 
           <nav
             v-if="displayStickyFooter"

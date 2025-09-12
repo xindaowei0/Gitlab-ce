@@ -23,7 +23,6 @@ import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/fil
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, TOGGLE_FILE_TREE_BROWSER_VISIBILITY } from '~/behaviors/shortcuts/keybindings';
-import { EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE } from '~/repository/constants';
 
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
 
@@ -120,22 +119,22 @@ describe('HeaderArea', () => {
       // Reset stores to default state for each test
       const viewportStore = useViewport();
       // For composition API stores, we need to directly modify the internal refs
-      viewportStore.updateIsCompact(false);
+      viewportStore.updateIsNarrow(false);
     });
 
     describe('when repositoryFileTreeBrowser is enabled', () => {
       it.each`
-        fileTreeVisible | isCompactViewport | isProjectOverview | expectedToggleVisible
-        ${false}        | ${false}          | ${false}          | ${true}
-        ${true}         | ${false}          | ${false}          | ${false}
-        ${false}        | ${true}           | ${false}          | ${false}
-        ${false}        | ${false}          | ${true}           | ${false}
+        fileTreeVisible | isNarrowScreen | isProjectOverview | expectedToggleVisible
+        ${false}        | ${false}       | ${false}          | ${true}
+        ${true}         | ${false}       | ${false}          | ${false}
+        ${false}        | ${true}        | ${false}          | ${false}
+        ${false}        | ${false}       | ${true}           | ${false}
       `(
         'toggles file tree visibility',
-        ({ fileTreeVisible, isCompactViewport, isProjectOverview, expectedToggleVisible }) => {
+        ({ fileTreeVisible, isNarrowScreen, isProjectOverview, expectedToggleVisible }) => {
           const viewportStore = useViewport();
           fileTreeBrowserStore.setFileTreeVisibility(fileTreeVisible);
-          viewportStore.updateIsCompact(isCompactViewport);
+          viewportStore.updateIsNarrow(isNarrowScreen);
 
           const route = isProjectOverview ? { name: 'projectRoot' } : { name: 'blobPathDecoded' };
           wrapper = createComponent({
@@ -151,7 +150,6 @@ describe('HeaderArea', () => {
         },
       );
     });
-
     describe('shortcuts', () => {
       describe('toggle visibility', () => {
         beforeEach(() => {
@@ -163,34 +161,11 @@ describe('HeaderArea', () => {
             },
           });
         });
-
         it('toggles visibility on shortcut trigger', () => {
           shouldDisableShortcuts.mockReturnValue(false);
           createComponent();
           Mousetrap.trigger(toggleHotkeys[0]);
           expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).toHaveBeenCalled();
-        });
-
-        it('triggers a tracking event when the toggle button is clicked', () => {
-          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-          shouldDisableShortcuts.mockReturnValue(false);
-          fileTreeBrowserStore.setFileTreeVisibility(false);
-
-          createComponent();
-          Mousetrap.trigger(toggleHotkeys[0]);
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
-            { label: 'shortcut' },
-            undefined,
-          );
-
-          Mousetrap.trigger(toggleHotkeys[0]);
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'collapse_file_tree_browser_on_repository_page',
-            { label: 'shortcut' },
-            undefined,
-          );
         });
 
         it('does not toggle visibility on shortcut trigger after component is destroyed', () => {
@@ -201,7 +176,6 @@ describe('HeaderArea', () => {
           expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).not.toHaveBeenCalled();
         });
       });
-
       describe('toggle visibility when shortcuts are disabled', () => {
         it('does not toggle visibility on shortcut trigger', () => {
           shouldDisableShortcuts.mockReturnValue(true);
@@ -224,7 +198,7 @@ describe('HeaderArea', () => {
     it('does not render the toggle', () => {
       const viewportStore = useViewport();
       fileTreeBrowserStore.setFileTreeVisibility(true);
-      viewportStore.updateIsCompact(true);
+      viewportStore.updateIsNarrow(false);
 
       wrapper = createComponent({
         provided: {
@@ -298,11 +272,7 @@ describe('HeaderArea', () => {
 
         findFindFileButton().vm.$emit('click');
 
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_find_file_button_on_repository_pages',
-          {},
-          undefined,
-        );
+        expect(trackEventSpy).toHaveBeenCalledWith('click_find_file_button_on_repository_pages');
       });
     });
 

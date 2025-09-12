@@ -320,16 +320,18 @@ This setting restricts groups from adding new billable users when there are no s
 
 {{< /history >}}
 
-If you have the Owner role for a top-level group that is linked to a subscription enrolled in
-[quarterly subscription reconciliations](quarterly_reconciliation.md),
-you receive alerts about the seat usage in the subscription.
+If you have the Owner role for the top-level group, an alert notifies you
+of your total seat usage.
 
-The alert displays on group, subgroup, and project pages.
-After you dismiss the alert, it doesn't display again until another seat is used.
+The alert displays on group, subgroup, and project
+pages, and only for top-level groups linked to subscriptions enrolled
+in [quarterly subscription reconciliations](quarterly_reconciliation.md).
+After you dismiss the alert, it doesn't display until another seat is used.
 
-The alert displays at the following intervals:
+The alert displays based on the following seat usage. You cannot configure the
+amounts at which the alert displays.
 
-| Seats in subscription | Alert               |
+| Seats in subscription | Alert displays when |
 |-----------------------|---------------------|
 | 0-15                  | One seat remains.   |
 | 16-25                 | Two seats remain.   |
@@ -365,22 +367,24 @@ To view your subscription information and a summary of seat counts:
 - The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
   when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
 
-### Search users' seat usage
+### Search seat usage
 
-You can view the users that use seats on your subscription.
-To search for a user's seat usage:
+To search seat usage:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Usage quotas**.
-1. On the **Seats** tab, in the search field, enter the user's name or username.
-   The search string must have minimum three characters.
+1. On the **Seats** tab, enter a string in the search field. A minimum of 3 characters are required.
 
-The search returns a list of users whose first name, last name, or username match the search string.
+The search returns users whose first name, last name, or username contain the search string.
 
-For example, for a user with the first name Amir,
-the search string `ami` results in a match, but `amr` does not.
+For example:
 
-### Export seat usage data
+| First name | Search string | Match ? |
+|:-----------|:--------------|:--------|
+| Amir       | `ami`         | Yes     |
+| Amir       | `amr`         | No      |
+
+### Export seat usage
 
 To export seat usage data as a CSV file:
 

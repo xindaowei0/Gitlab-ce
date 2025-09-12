@@ -150,10 +150,7 @@ RSpec.describe 'Database schema',
       merge_requests_merge_data: %w[merge_request_id project_id merge_user_id],
       namespaces: %w[owner_id parent_id],
       namespace_descendants: %w[namespace_id],
-      # adding FK for organization_id after the index is created
-      notes: %w[
-        author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id organization_id
-      ],
+      notes: %w[author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id],
       notification_settings: %w[source_id],
       oauth_access_grants: %w[resource_owner_id application_id],
       oauth_access_tokens: %w[resource_owner_id application_id],
@@ -303,7 +300,7 @@ RSpec.describe 'Database schema',
       group_type_ci_runners: 17,
       instance_type_ci_runners: 17,
       issues: 32,
-      members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
+      members: 20, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200163
       merge_requests: 29,
       namespaces: 26,
       notes: 16,
