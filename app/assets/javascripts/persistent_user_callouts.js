@@ -35,6 +35,7 @@ const PERSISTENT_USER_CALLOUTS = [
   '.gcp-signup-offer',
   '.js-gold-trial-callout',
   '.js-data-collection-callout',
+  '.js-email-otp-enrollment-callout',
 ];
 
 const initCallouts = () => {

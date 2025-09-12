@@ -1,0 +1,15 @@
+- return unless show_email_otp_enrollment_callout?
+
+= render Pajamas::AlertComponent.new(variant: :info,
+    dismissible: true,
+    alert_options: { class: 'js-email-otp-enrollment-callout',
+                     data: { feature_id: Users::CalloutsHelper::EMAIL_OTP_ENROLLMENT_CALLOUT,
+                             dismiss_endpoint: callouts_path,
+                             defer_links: 'true' }}) do |c|
+  = c.with_body do
+    %strong= s_('EmailOTP|Enhanced authentication coming soon.')
+    %br
+    = s_("EmailOTP|On %{date}, GitLab will begin requiring email one-time passcodes for your account. To avoid being locked out, make sure you can access your primary email address before this date.") % { date: l(current_user.email_otp_required_after.to_date, format: :long) }
+  = c.with_actions do
+    = render Pajamas::ButtonComponent.new(variant: :confirm, href: profile_emails_path, button_options: { class: 'deferred-link', data: { testid: 'email-otp-callout-confirmation-link' }}) do
+      = s_('EmailOTP|Review email addresses')
