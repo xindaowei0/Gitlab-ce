@@ -68,7 +68,7 @@ describe('Package Files', () => {
   const findFirstToggleDetailsButton = () => findFirstRow().findByTestId('toggle-details-button');
   const findFirstRowShaComponent = (id) => wrapper.findByTestId(id);
   const findCheckAllCheckbox = () => wrapper.findByTestId('package-files-checkbox-all');
-  const findAllRowCheckboxes = () => wrapper.find('tbody').findAllComponents(GlFormCheckbox);
+  const findAllRowCheckboxes = () => wrapper.findAllByTestId('package-files-checkbox');
 
   const files = packageFilesMock();
   const [file] = files;
@@ -281,7 +281,7 @@ describe('Package Files', () => {
         createComponent({ canDelete });
         await waitForPromises();
 
-        expect(findFirstRow().findComponent(GlDisclosureDropdown).exists()).toBe(false);
+        expect(findFirstActionMenu().exists()).toBe(false);
       });
     });
   });
@@ -311,15 +311,14 @@ describe('Package Files', () => {
 
         const first = findAllRowCheckboxes().at(0);
 
-        await first.find('input').setChecked(true);
+        await first.setChecked(true);
 
         expect(findDeleteSelectedButton().props('disabled')).toBe(false);
       });
 
       describe('select all checkbox', () => {
         it('will toggle between selecting all and deselecting all files', async () => {
-          const getChecked = () =>
-            findAllRowCheckboxes().filter((x) => x.props('checked') === true);
+          const getChecked = () => findAllRowCheckboxes().filter((x) => x.element.checked === true);
 
           createComponent({ resolver: jest.fn().mockResolvedValue(packageFilesQuery()) });
           await waitForPromises();
@@ -371,7 +370,7 @@ describe('Package Files', () => {
 
         const first = findAllRowCheckboxes().at(0);
 
-        await first.find('input').setChecked(true);
+        await first.setChecked(true);
 
         await findDeleteSelectedButton().trigger('click');
 
@@ -417,7 +416,7 @@ describe('Package Files', () => {
             await waitForPromises();
             const first = findAllRowCheckboxes().at(0);
 
-            await first.find('input').setChecked(true);
+            await first.setChecked(true);
 
             await findDeleteSelectedButton().trigger('click');
 
@@ -477,7 +476,7 @@ describe('Package Files', () => {
             await waitForPromises();
             const first = findAllRowCheckboxes().at(0);
 
-            await first.find('input').setChecked(true);
+            await first.setChecked(true);
 
             await findDeleteSelectedButton().trigger('click');
 
@@ -603,7 +602,7 @@ describe('Package Files', () => {
     const doDeleteFile = async () => {
       const first = findAllRowCheckboxes().at(0);
 
-      await first.find('input').setChecked(true);
+      await first.setChecked(true);
 
       await findDeleteSelectedButton().trigger('click');
 

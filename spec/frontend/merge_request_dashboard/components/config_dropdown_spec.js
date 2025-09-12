@@ -1,5 +1,5 @@
 import Vue, { nextTick } from 'vue';
-import { GlCollapsibleListbox, GlPopover } from '@gitlab/ui';
+import { GlToggle, GlCollapsibleListbox, GlPopover } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -28,12 +28,7 @@ describe('Merge request dashboard config dropdown component', () => {
     setIsShowingLabelsMutationMock = jest.fn();
     updatePreferencesMutationMock = jest.fn().mockResolvedValue({
       data: {
-        userPreferencesUpdate: {
-          userPreferences: {
-            mergeRequestDashboardListType: 'ROLE_BASED',
-            mergeRequestDashboardShowDrafts: true,
-          },
-        },
+        userPreferencesUpdate: { userPreferences: { mergeRequestDashboardListType: 'ROLE_BASED' } },
       },
     });
     const resolvers = {
@@ -51,7 +46,7 @@ describe('Merge request dashboard config dropdown component', () => {
             data: {
               currentUser: {
                 id: 1,
-                userPreferences: { listType: 'role_based', showDrafts: true },
+                userPreferences: { listType: 'role_based' },
               },
             },
           }),
@@ -76,9 +71,6 @@ describe('Merge request dashboard config dropdown component', () => {
           dismiss: userCalloutDismissSpy,
           shouldShowCallout,
         }),
-      },
-      provide: {
-        glFeatures: { mrDashboardDraftsToggle: true },
       },
     });
   }
@@ -127,7 +119,7 @@ describe('Merge request dashboard config dropdown component', () => {
 
       createComponent({ isShowingLabels });
 
-      wrapper.findByTestId('show-labels-toggle').vm.$emit('change');
+      wrapper.findComponent(GlToggle).vm.$emit('change');
 
       await waitForPromises();
 
@@ -151,7 +143,7 @@ describe('Merge request dashboard config dropdown component', () => {
     async ({ isShowingLabels, mutationValue }) => {
       createComponent({ isShowingLabels });
 
-      wrapper.findByTestId('show-labels-toggle').vm.$emit('change');
+      wrapper.findComponent(GlToggle).vm.$emit('change');
 
       await nextTick();
 
@@ -165,18 +157,6 @@ describe('Merge request dashboard config dropdown component', () => {
       );
     },
   );
-
-  it('triggers mutation when toggling show drafts toggle', async () => {
-    createComponent();
-
-    wrapper.findByTestId('show-drafts-toggle').vm.$emit('change', false);
-
-    await nextTick();
-
-    expect(updatePreferencesMutationMock).toHaveBeenCalledWith({
-      mergeRequestDashboardShowDrafts: false,
-    });
-  });
 
   it.each`
     mergeRequestDashboardListType

@@ -23,7 +23,6 @@ Merge requests containing changes to Markdown (`.md`) files run these CI/CD jobs
 - `docs-lint redirects`: Checks for deleted or renamed documentation files without [redirects](../redirects.md).
 - `docs code_quality` and `code_quality cache`: Runs [code quality](../../../ci/testing/code_quality.md)
   to add Vale [warnings and errors into the MR changes tab (diff view)](../../../ci/testing/code_quality.md#merge-request-changes-view).
-- `docs hugo_build`: Runs a partial build of the Hugo website using [test-specific configuration](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/config/test/hugo.yaml?ref_type=heads) to validate [shortcodes](../styleguide/_index.md#shortcodes) and filenames.
 
 A few files are generated from scripts. A CI/CD job fails when either the source code files
 or the documentation files are updated without following the correct process:
@@ -359,5 +358,5 @@ We also run some documentation tests in these projects:
 - GitLab Language Server: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/.gitlab-ci.yml>
 - GitLab Extension for Visual Studio: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/blob/main/.gitlab-ci.yml>
 - AI gateway: <https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/.gitlab/ci/lint.gitlab-ci.yml>
-- Centralized Evaluation Framework: <https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/.gitlab-ci.yml>
+- Prompt Library: <https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/.gitlab-ci.yml>
 - GitLab Container Registry: <https://gitlab.com/gitlab-org/container-registry/-/blob/master/.gitlab/ci/validate.yml>

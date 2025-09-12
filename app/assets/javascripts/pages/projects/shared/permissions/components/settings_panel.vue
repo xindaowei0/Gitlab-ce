@@ -149,7 +149,7 @@ export default {
       required: false,
       default: false,
     },
-    canManageSecretsManager: {
+    canManageSecretManager: {
       type: Boolean,
       required: false,
       default: false,
@@ -310,11 +310,6 @@ export default {
       required: false,
       default: false,
     },
-    projectId: {
-      type: Number,
-      required: false,
-      default: null,
-    },
   },
   data() {
     const defaults = {
@@ -387,6 +382,14 @@ export default {
       return options;
     },
 
+    environmentsEnabled() {
+      return this.environmentsAccessLevel > featureAccessLevel.NOT_ENABLED;
+    },
+
+    monitorEnabled() {
+      return this.monitorAccessLevel > featureAccessLevel.NOT_ENABLED;
+    },
+
     repositoryEnabled() {
       return this.repositoryAccessLevel > featureAccessLevel.NOT_ENABLED;
     },
@@ -432,6 +435,9 @@ export default {
         this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER
       );
     },
+    monitorOperationsFeatureAccessLevelOptions() {
+      return this.featureAccessLevelOptions.filter(({ value }) => value <= this.monitorAccessLevel);
+    },
     findDiffPreviewValue: {
       get() {
         return this.emailsEnabled && this.showDiffPreviewInEmail;
@@ -439,6 +445,9 @@ export default {
       set(newValue) {
         this.showDiffPreviewInEmail = newValue;
       },
+    },
+    wasProjectInitiallyPrivate() {
+      return this.currentSettings.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
     },
   },
   watch: {
@@ -578,9 +587,8 @@ export default {
               type="hidden"
               name="project[request_access_enabled]"
             />
-            <gl-form-checkbox v-model="requestAccessEnabled">
-              {{ s__('ProjectSettings|Users can request access') }}
-            </gl-form-checkbox>
+            <input v-model="requestAccessEnabled" type="checkbox" />
+            {{ s__('ProjectSettings|Users can request access') }}
           </label>
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PUBLIC_INTEGER"
@@ -1114,8 +1122,7 @@ export default {
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
       <secret-manager-settings
         v-if="isSecretsManagerAvailable"
-        :can-manage-secrets-manager="canManageSecretsManager"
-        :project-id="projectId"
+        :can-manage-secrets-manager="canManageSecretManager"
         :full-path="confirmationPhrase"
       />
       <other-project-settings />

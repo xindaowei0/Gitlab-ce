@@ -36,29 +36,14 @@ const initRefSwitcher = () => {
 initRefSwitcher();
 
 (() => {
-  let networkGraph = null;
+  if (!$('.network-graph').length) return;
 
-  const initNetworkGraph = () => {
-    if (!$('.network-graph').length) return;
+  const networkGraph = new Network({
+    url: $('.network-graph').attr('data-url'),
+    commit_url: $('.network-graph').attr('data-commit-url'),
+    ref: $('.network-graph').attr('data-ref'),
+    commit_id: $('.network-graph').attr('data-commit-id'),
+  });
 
-    networkGraph = new Network({
-      url: $('.network-graph').attr('data-url'),
-      commit_url: $('.network-graph').attr('data-commit-url'),
-      ref: $('.network-graph').attr('data-ref'),
-      commit_id: $('.network-graph').attr('data-commit-id'),
-    });
-
-    addShortcutsExtension(ShortcutsNetwork, networkGraph.branch_graph);
-  };
-
-  const cleanupNetworkGraph = () => {
-    if (networkGraph) {
-      networkGraph.destroy();
-      networkGraph = null;
-    }
-  };
-
-  initNetworkGraph();
-
-  window.addEventListener('beforeunload', cleanupNetworkGraph);
+  addShortcutsExtension(ShortcutsNetwork, networkGraph.branch_graph);
 })();

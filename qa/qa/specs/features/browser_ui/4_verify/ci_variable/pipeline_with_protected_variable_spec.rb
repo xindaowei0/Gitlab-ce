@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', :requires_admin, feature_category: :pipeline_composition do
+  RSpec.describe 'Verify', :requires_admin, product_group: :pipeline_authoring do
     describe 'Pipeline with protected variable' do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:protected_value) { Faker::Alphanumeric.alphanumeric(number: 8) }
@@ -81,7 +81,7 @@ module QA
           sleep_interval: 2,
           message: "Waiting for protected branch #{branch_name} to be effective"
         ) do
-          project.branch_is_protected?(branch_name)
+          project.protected_branches.find { |pb| pb[:name] == branch_name }.present?
         end
 
         protected_branch
