@@ -11,11 +11,13 @@ import {
   I18N_EMAIL_INVALID_CODE,
   I18N_SUBMIT_BUTTON,
   I18N_RESEND_LINK,
+  I18N_SKIP_FOR_NOW_BUTTON,
   I18N_EMAIL_RESEND_SUCCESS,
   I18N_GENERIC_ERROR,
   I18N_HELP_TEXT,
   I18N_SEND_TO_SECONDARY_EMAIL_BUTTON_TEXT,
   I18N_SEND_TO_SECONDARY_EMAIL_GUIDE,
+  I18N_DIDNT_GET_CODE,
   SUPPORT_URL,
   VERIFICATION_CODE_REGEX,
   SUCCESS_RESPONSE,
@@ -55,6 +57,15 @@ export default {
       type: String,
       required: true,
     },
+    skipPath: {
+      type: String,
+      required: true,
+    },
+    permittedToSkipEmailOtpInGracePeriod: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
   },
   data() {
     return {
@@ -86,6 +97,9 @@ export default {
       }
 
       return this.verifyError;
+    },
+    showSkipButton() {
+      return this.permittedToSkipEmailOtpInGracePeriod;
     },
   },
   watch: {
@@ -123,6 +137,20 @@ export default {
     sendToSecondaryEmail(email) {
       this.verifyToken(email);
       this.resend(email);
+    },
+    skip() {
+      if (!this.skipPath) return;
+
+      axios.post(this.skipPath).then(this.handleSkipResponse).catch(this.handleError);
+    },
+    handleSkipResponse(response) {
+      if (response.data.status === undefined) {
+        this.handleError();
+      } else if (response.data.status === SUCCESS_RESPONSE) {
+        visitUrl(response.data.redirect_path);
+      } else if (response.data.status === FAILURE_RESPONSE) {
+        createAlert({ message: response.data.message });
+      }
     },
     handleResendResponse(response) {
       if (response.data.status === undefined) {
@@ -162,7 +190,9 @@ export default {
     helpText: I18N_HELP_TEXT,
     sendToSecondaryEmailButtonText: I18N_SEND_TO_SECONDARY_EMAIL_BUTTON_TEXT,
     sendToSecondaryEmailGuide: I18N_SEND_TO_SECONDARY_EMAIL_GUIDE,
+    skipForNowButton: I18N_SKIP_FOR_NOW_BUTTON,
     supportUrl: SUPPORT_URL,
+    didntGetCode: I18N_DIDNT_GET_CODE,
   },
   forms: {
     verifyTokenForm: VERIFY_TOKEN_FORM,
@@ -194,6 +224,7 @@ export default {
         label-for="verification-code"
         :state="inputValidation.state"
         :invalid-feedback="inputValidation.message"
+        class="gl-mb-1"
       >
         <gl-form-input
           id="verification-code"
@@ -206,14 +237,26 @@ export default {
           :state="inputValidation.state"
         />
       </gl-form-group>
+
+      <!-- Resend button -->
+      <div class="gl-mt-3 gl-text-left">
+        <span class="gl-text-sm gl-text-subtle">{{ $options.i18n.didntGetCode }}</span>
+        <gl-button variant="link" class="gl-p-0 gl-align-baseline" @click="() => resend()">{{
+          $options.i18n.resendLink
+        }}</gl-button>
+      </div>
+
       <section class="gl-mt-5">
         <gl-button block variant="confirm" type="submit" :disabled="!inputValidation.state">{{
           $options.i18n.submitButton
         }}</gl-button>
-        <gl-button block variant="link" class="gl-mt-3 gl-h-7" @click="() => resend()">{{
-          $options.i18n.resendLink
-        }}</gl-button>
+
+        <!-- Skip button -->
+        <gl-button v-if="showSkipButton" block variant="link" class="gl-mt-3 gl-h-7" @click="skip">
+          {{ $options.i18n.skipForNowButton }}
+        </gl-button>
       </section>
+
       <p class="gl-mt-3 gl-text-subtle">
         <gl-sprintf :message="$options.i18n.helpText">
           <template #sendToSecondaryEmailButton>

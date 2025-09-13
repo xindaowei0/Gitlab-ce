@@ -26,11 +26,11 @@ describe('IconOnlyToggle', () => {
     });
 
     it('renders button with correct icon', () => {
-      expect(findButton().props('icon')).toBe('sidebar');
+      expect(findButton().props('icon')).toBe('collapse-left');
     });
 
     it('displays shrink text', () => {
-      expect(findButton().text()).toBe('Collapse sidebar');
+      expect(findButton().text()).toBe('Shrink sidebar');
     });
 
     it('does not show tooltip', () => {
@@ -44,12 +44,11 @@ describe('IconOnlyToggle', () => {
     });
 
     it('renders button with correct icon', () => {
-      expect(findButton().props('icon')).toBe('sidebar');
+      expect(findButton().props('icon')).toBe('expand-left');
     });
 
     it('does not display text content', () => {
-      expect(findButton().text()).toBe('Expand sidebar');
-      expect(findButton().props('buttonTextClasses')).toBe('gl-hidden');
+      expect(findButton().text()).toBe('');
     });
 
     it('shows tooltip with expand text', () => {

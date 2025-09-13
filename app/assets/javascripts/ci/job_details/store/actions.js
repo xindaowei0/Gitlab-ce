@@ -5,6 +5,7 @@ import { setFaviconOverlay, resetFavicon } from '~/lib/utils/favicon';
 import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import Poll from '~/lib/utils/poll';
 import {
+  canScroll,
   isScrolledToBottom,
   isScrolledToTop,
   scrollDown,
@@ -173,28 +174,34 @@ export const receiveJobError = ({ commit }) => {
 /**
  * Job Log
  */
-export const scrollTop = () => {
+export const scrollTop = ({ dispatch }) => {
   scrollUp();
+  dispatch('toggleScrollButtons');
 };
 
-export const scrollBottom = () => {
+export const scrollBottom = ({ dispatch }) => {
   scrollDown();
+  dispatch('toggleScrollButtons');
 };
 
 /**
  * Responsible for toggling the disabled state of the scroll buttons
  */
 export const toggleScrollButtons = ({ dispatch }) => {
-  if (isScrolledToTop()) {
-    dispatch('disableScrollTop');
+  if (canScroll()) {
+    if (isScrolledToTop()) {
+      dispatch('disableScrollTop');
+      dispatch('enableScrollBottom');
+    } else if (isScrolledToBottom()) {
+      dispatch('disableScrollBottom');
+      dispatch('enableScrollTop');
+    } else {
+      dispatch('enableScrollTop');
+      dispatch('enableScrollBottom');
+    }
   } else {
-    dispatch('enableScrollTop');
-  }
-
-  if (isScrolledToBottom()) {
     dispatch('disableScrollBottom');
-  } else {
-    dispatch('enableScrollBottom');
+    dispatch('disableScrollTop');
   }
 };
 

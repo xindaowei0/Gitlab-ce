@@ -43,8 +43,7 @@ Gitlab::Database::Partitioning.register_models(
     Users::ProjectVisit,
     MergeRequest::CommitsMetadata,
     WebHookLog,
-    MergeRequests::GeneratedRefCommit,
-    MergeRequests::MergeData
+    MergeRequests::GeneratedRefCommit
   ])
 
 if Gitlab.ee?
@@ -74,7 +73,6 @@ if Gitlab.ee?
       Vulnerabilities::Backups::VulnerabilityExternalIssueLink,
       Vulnerabilities::Backups::VulnerabilityIssueLink,
       Vulnerabilities::Backups::VulnerabilityMergeRequestLink,
-      Vulnerabilities::Backups::VulnerabilitySeverityOverride,
       Vulnerabilities::Backups::VulnerabilityStateTransition,
       Vulnerabilities::Backups::VulnerabilityUserMention,
       Ai::ActiveContext::Code::EnabledNamespace,

@@ -5,7 +5,6 @@ import Tracking from '~/tracking';
 import { __ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { updateText } from '~/lib/utils/text_markdown';
-import { formatMarkdownTable } from '~/lib/utils/markdown_table_cleanup';
 import { DEFAULT_GLQL_VIEW_CONTENT } from '~/content_editor/extensions/code_block_highlight';
 import {
   DEFAULT_MERMAID_CONTENT,
@@ -43,17 +42,17 @@ export default {
         {
           text: __('Bullet list'),
           action: () => this.insertMarkdown('- {text}', 'bulletList'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Ordered list'),
           action: () => this.insertMarkdown('1. {text}', 'orderedList'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Task list'),
           action: () => this.insertMarkdown('- [ ] {text}', 'taskList'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Horizontal rule'),
@@ -85,10 +84,6 @@ export default {
           text: __('Table of contents'),
           action: () => this.insertMarkdown('[[_TOC_]]', 'tableOfContents'),
         },
-        {
-          text: __('Reformat table'),
-          action: () => this.reformatTable('reformatTable'),
-        },
       ],
     };
   },
@@ -105,27 +100,6 @@ export default {
         tag: markdownText,
         cursorOffset: 0,
         wrap: false,
-      });
-
-      Tracking.event(undefined, TOOLBAR_CONTROL_TRACKING_ACTION, {
-        label: MARKDOWN_EDITOR_TRACKING_LABEL,
-        property: trackingProperty,
-      });
-    },
-    reformatTable(trackingProperty) {
-      const textArea = this.getCurrentTextArea();
-      if (!textArea) return;
-
-      const text = textArea.value;
-      const selectedText = text.substring(textArea.selectionStart, textArea.selectionEnd);
-      const reformattedText = formatMarkdownTable(selectedText);
-
-      updateText({
-        textArea,
-        tag: reformattedText,
-        cursorOffset: 0,
-        wrap: false,
-        replaceText: true,
       });
 
       Tracking.event(undefined, TOOLBAR_CONTROL_TRACKING_ACTION, {

@@ -1,0 +1,10 @@
+= content_for :meta_tags do
+  %meta{ 'http-equiv': 'refresh', content: "5; url=#{redirect_url}" }
+
+.gl-text-center.gl-max-w-62.gl-mx-auto{ data: local_assigns.fetch(:data, {}) }
+  .svg-content.svg-80
+    = image_tag 'illustrations/gitlab_logo.svg'
+  %h2
+    = s_('IdentityVerification|You will be automatically redirected')
+  %p.gl-pt-2
+    = html_escape(s_("IdentityVerification|You can skip email verification for now. Starting on %{date}, email verification will be mandatory.")) % { date: email_otp_required_after.strftime('%B %d, %Y') }

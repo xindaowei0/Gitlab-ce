@@ -6,7 +6,7 @@
 module VerifiesWithEmail
   extend ActiveSupport::Concern
   include ActionView::Helpers::DateHelper
-  include SessionsHelper
+  include EmailOtpHelper
 
   VERIFICATION_REASON_UNTRUSTED_IP = 'sign in from untrusted IP address'
   VERIFICATION_REASON_NEW_TOKEN_NEEDED = 'new unlock token needed'
@@ -87,6 +87,31 @@ module VerifiesWithEmail
     render layout: 'minimal'
   end
 
+  def skip_verification_for_now
+    return unless user = find_verification_user
+    return unless permitted_to_skip_email_otp_in_grace_period?(user)
+
+    session.delete(:verification_user_id)
+    sign_in(user)
+    user.update(email_otp: nil) if user.email_otp.present?
+
+    log_verification(user, :skipped, 'user chose to skip verification in grace period')
+    log_user_activity(user)
+
+    render json: { status: :success, redirect_path: users_skip_verification_confirmation_path }
+  end
+
+  def skip_verification_confirmation
+    return unless current_user && permitted_to_skip_email_otp_in_grace_period?(current_user)
+
+    render 'skip_verification',
+      layout: 'minimal',
+      locals: {
+        redirect_url: after_sign_in_path_for(current_user),
+        email_otp_required_after: current_user.email_otp_required_after
+      }
+  end
+
   private
 
   def skip_verify_with_email?
@@ -142,15 +167,6 @@ module VerifiesWithEmail
   # log in if the VerifiesWithEmail is required
   def requires_verify_email?(user)
     treat_as_locked?(user) || !trusted_ip_address?(user) || require_email_based_otp?(user)
-  end
-
-  def treat_as_locked?(user)
-    # A user can have #access_locked? return false, but we still want
-    # to treat as locked during sign in if they were sent an unlock
-    # token in the past.
-    # See https://docs.gitlab.com/security/unlock_user/#gitlabcom-users
-    # and https://gitlab.com/gitlab-org/gitlab/-/issues/560080.
-    user.access_locked? || user.unlock_token
   end
 
   def verify_email(user)
@@ -209,7 +225,7 @@ module VerifiesWithEmail
       # Devise::Confirmable
       user.last_sign_in_at.present? &&
       user.email_otp_required_after.present? &&
-      user.email_otp_required_after <= Time.zone.now
+      (user.email_otp_required_after <= Time.zone.now || in_email_otp_grace_period?(user))
   end
 
   def verify_token(user, token)
@@ -276,10 +292,6 @@ module VerifiesWithEmail
     log_audit_event(current_user, user, with: authentication_method)
     log_user_activity(user)
     verify_known_sign_in
-  end
-
-  def trusted_ip_address?(user)
-    AuthenticationEvent.initial_login_or_known_ip_address?(user, request.ip)
   end
 
   def prompt_for_email_verification(user)

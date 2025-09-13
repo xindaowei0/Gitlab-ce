@@ -72,6 +72,14 @@ The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
 {{< /alert >}}
+You must provide a URL to access the Agent Platform service from your GitLab instance.
+
+- The URL for the Agent Platform service cannot start with `http://` or `https://`.
+
+- If the URL for the Agent Platform service is not set up with TLS, you must set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable in your GitLab instance:
+
+  - For Linux package installations, in `gitlab_rails['env']`, set `'DUO_AGENT_PLATFORM_SERVICE_SECURE' => false`
+  - For self-compiled installations, in `/etc/default/gitlab` set `export DUO_AGENT_PLATFORM_SERVICE_SECURE=false`
 
 You must provide a URL to access the Agent Platform service from your GitLab instance.
 
@@ -167,6 +175,8 @@ To enable self-hosted [beta](../../policy/development_stages_support.md#beta) mo
 Turning on beta self-hosted models and features also accepts the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
 {{< /alert >}}
+
+For more information, see the [list of available beta models](supported_models_and_hardware_requirements.md#experimental-and-beta-models) under evaluation.
 
 ## Configure GitLab Duo features to use self-hosted models
 

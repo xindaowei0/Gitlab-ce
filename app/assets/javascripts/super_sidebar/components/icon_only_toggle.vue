@@ -11,12 +11,10 @@ export default {
   inject: ['isIconOnly'],
   computed: {
     icon() {
-      return 'sidebar';
+      return this.isIconOnly ? 'expand-left' : 'collapse-left';
     },
     text() {
-      return this.isIconOnly
-        ? s__('Navigation|Expand sidebar')
-        : s__('Navigation|Collapse sidebar');
+      return this.isIconOnly ? s__('Navigation|Expand sidebar') : s__('Navigation|Shrink sidebar');
     },
   },
   methods: {
@@ -35,15 +33,13 @@ export default {
   >
     <gl-button
       v-gl-tooltip.right="isIconOnly ? text : ''"
-      :class="[
-        'super-sidebar-nav-item !gl-mx-3 !-gl-mt-2 !gl-mb-2 !gl-justify-start !gl-px-[0.375rem] !gl-py-2 gl-font-semibold',
-        { 'gl-gap-3': !isIconOnly },
-      ]"
-      :button-text-classes="isIconOnly ? 'gl-hidden' : null"
+      class="gl-mx-3 gl-my-2"
       :icon="icon"
+      size="small"
       category="tertiary"
+      button-text-classes="gl-text-sm"
       @click="emitToggle"
-      >{{ text }}</gl-button
+      >{{ isIconOnly ? '' : text }}</gl-button
     >
   </local-storage-sync>
 </template>
