@@ -185,19 +185,12 @@ export default {
       return null;
     },
     currentBranch(item) {
-      if (item.source === 'push') {
-        return item.ref?.name;
-      }
-      if (item.source === 'merge_request_event') {
-        return item.merge_request?.source_branch;
-      }
-      return null;
+      return item.ref?.name;
     },
     showDuoWorkflowAction(item) {
       return (
         this.isFailed(item) &&
         this.mergeRequestPath(item) &&
-        this.currentBranch(item) &&
         this.glFeatures.aiDuoAgentFixPipelineButton
       );
     },
@@ -205,10 +198,7 @@ export default {
       return [
         {
           Category: 'agent_user_environment',
-          Content: JSON.stringify({
-            merge_request_url: this.mergeRequestPath(item),
-            source_branch: this.currentBranch(item),
-          }),
+          Content: JSON.stringify({ merge_request_url: this.mergeRequestPath(item) }),
           Metadata: '{}',
         },
       ];

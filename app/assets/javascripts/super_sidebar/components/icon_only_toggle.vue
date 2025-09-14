@@ -35,15 +35,11 @@ export default {
   >
     <gl-button
       v-gl-tooltip.right="isIconOnly ? text : ''"
-      :class="[
-        'super-sidebar-nav-item !gl-mx-3 !-gl-mt-2 !gl-mb-2 !gl-justify-start !gl-px-[0.375rem] !gl-py-2 gl-font-semibold',
-        { 'gl-gap-3': !isIconOnly },
-      ]"
-      :button-text-classes="isIconOnly ? 'gl-hidden' : null"
+      :class="['gl-mx-2 gl-my-2 !gl-justify-start gl-font-semibold', { 'gl-gap-3': !isIconOnly }]"
       :icon="icon"
       category="tertiary"
       @click="emitToggle"
-      >{{ text }}</gl-button
+      >{{ isIconOnly ? '' : text }}</gl-button
     >
   </local-storage-sync>
 </template>

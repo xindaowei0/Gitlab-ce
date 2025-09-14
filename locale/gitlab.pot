@@ -2475,9 +2475,6 @@ msgstr ""
 msgid "AICatalog|Agent not found."
 msgstr ""
 
-msgid "AICatalog|Agent removed successfully from this project."
-msgstr ""
-
 msgid "AICatalog|Agent updated successfully."
 msgstr ""
 
@@ -2499,16 +2496,10 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to remove agent %{name}?"
-msgstr ""
-
 msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Automate tasks and processes using agents."
-msgstr ""
-
-msgid "AICatalog|Automate tasks and processes using flows."
+msgid "AICatalog|Automate tasks and processes using AI Flows."
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
@@ -2583,9 +2574,6 @@ msgstr ""
 msgid "AICatalog|Edit flow"
 msgstr ""
 
-msgid "AICatalog|Explore AI Catalog agents"
-msgstr ""
-
 msgid "AICatalog|Explore AI Catalog flows"
 msgstr ""
 
@@ -2593,9 +2581,6 @@ msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to delete flow. %{error}"
-msgstr ""
-
-msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to remove flow. %{error}"
@@ -2677,9 +2662,6 @@ msgid "AICatalog|Provide default instructions or context that will be included w
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
-msgstr ""
-
-msgid "AICatalog|Remove agent from this project"
 msgstr ""
 
 msgid "AICatalog|Remove flow from this project"
@@ -2772,10 +2754,7 @@ msgstr ""
 msgid "AICatalog|Tools"
 msgstr ""
 
-msgid "AICatalog|Use agents in your project."
-msgstr ""
-
-msgid "AICatalog|Use flows in your project."
+msgid "AICatalog|Use AI Flows in your project."
 msgstr ""
 
 msgid "AICatalog|User prompt"
@@ -4476,7 +4455,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that helps users accelerate software development using real-time conversational AI. This setting is for regular Duo Chat only. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI assistant that helps users accelerate software development using real-time conversational AI. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An AI-native feature that generates a summary of discussions on an issue. %{linkStart}Learn more.%{linkEnd}"
@@ -6162,22 +6141,7 @@ msgstr ""
 msgid "Advanced export options"
 msgstr ""
 
-msgid "Advanced search"
-msgstr ""
-
 msgid "Advanced search indexing in progress. It might take a few minutes to create indices and initiate indexing.Please use gitlab:elastic:info rake task to check progress."
-msgstr ""
-
-msgid "Advanced search indexing restrictions"
-msgstr ""
-
-msgid "Advanced search indexing status"
-msgstr ""
-
-msgid "Advanced search migration halted"
-msgstr ""
-
-msgid "Advanced search zero-downtime reindexing"
 msgstr ""
 
 msgid "AdvancedSearch|Could not fetch index entities. Please try again later."
@@ -11856,13 +11820,13 @@ msgstr ""
 msgid "Bulk update"
 msgstr ""
 
-msgid "BulkImports|The date must be in the future."
+msgid "BulkImports|end date is required when bypass is enabled."
 msgstr ""
 
-msgid "BulkImports|The date must not be more than one year in the future."
+msgid "BulkImports|end date must be a future date."
 msgstr ""
 
-msgid "BulkImports|You must enter a date when user confirmation is bypassed."
+msgid "BulkImports|end date must not be more than a year in the future."
 msgstr ""
 
 msgid "BulkImport|%{count} placeholder user has been matched to a user."
@@ -17695,9 +17659,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|The following features help satisfy this requirement."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|This control has passed successfully. No action is required."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|This is an external control for %{link}"
 msgstr ""
 
@@ -18001,7 +17962,7 @@ msgstr ""
 msgid "Configure search access and visibility settings for search scopes."
 msgstr ""
 
-msgid "Configure settings for Advanced search with Elasticsearch or OpenSearch."
+msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
@@ -24467,12 +24428,6 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
-msgid "DuoAgenticChat|Duo is your general development assistant"
-msgstr ""
-
-msgid "DuoAgenticChat|GitLab Duo Agent"
-msgstr ""
-
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
@@ -24633,9 +24588,6 @@ msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
 msgid "DuoAgentsPlatform|No flow triggers yet"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Once the service account is configured for use with flow triggers, it cannot be used for other things."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
@@ -25474,7 +25426,13 @@ msgstr ""
 msgid "Elapsed time"
 msgstr ""
 
-msgid "Elasticsearch or OpenSearch HTTP client timeout value in seconds."
+msgid "Elasticsearch HTTP client timeout value in seconds."
+msgstr ""
+
+msgid "Elasticsearch indexing restrictions"
+msgstr ""
+
+msgid "Elasticsearch migration halted"
 msgstr ""
 
 msgid "Elasticsearch reindexing is already in progress"
@@ -25484,6 +25442,9 @@ msgid "Elasticsearch reindexing triggered"
 msgstr ""
 
 msgid "Elasticsearch reindexing was not started: %{errors}"
+msgstr ""
+
+msgid "Elasticsearch zero-downtime reindexing"
 msgstr ""
 
 msgid "Email"
@@ -26014,10 +25975,10 @@ msgstr ""
 msgid "Enter the following to confirm:"
 msgstr ""
 
-msgid "Enter the password for password-protected Elasticsearch or OpenSearch servers."
+msgid "Enter the password for password-protected Elasticsearch servers."
 msgstr ""
 
-msgid "Enter the username for password-protected Elasticsearch or OpenSearch servers."
+msgid "Enter the username for password-protected Elasticsearch servers."
 msgstr ""
 
 msgid "Enter values to populate the .gitlab-ci.yml configuration file."
@@ -29423,9 +29384,6 @@ msgid "Geo|Project Wiki Repository"
 msgstr ""
 
 msgid "Geo|Projects in certain groups"
-msgstr ""
-
-msgid "Geo|Projects in certain organizations"
 msgstr ""
 
 msgid "Geo|Projects in certain storage shards"
@@ -33209,7 +33167,7 @@ msgstr ""
 msgid "How is progress calculated?"
 msgstr ""
 
-msgid "How many code indexing jobs are allowed to run concurrently. A higher value improves repository indexing performance by increasing Sidekiq and Elasticsearch or OpenSearch load. Setting it to 0 allows an unlimited number of indexing jobs."
+msgid "How many code indexing jobs are allowed to run concurrently. A higher value improves repository indexing performance by increasing Sidekiq and Elasticsearch load. Setting it to 0 allows an unlimited number of indexing jobs."
 msgstr ""
 
 msgid "How many seconds an IP counts toward the IP address limit."
@@ -34637,6 +34595,9 @@ msgid "Indexed documents: %{processed_documents}/%{expected_documents}"
 msgstr ""
 
 msgid "Indexing CPU to tasks multiplier"
+msgstr ""
+
+msgid "Indexing status"
 msgstr ""
 
 msgid "Indexing timeout per project"
@@ -39467,7 +39428,7 @@ msgstr ""
 msgid "Maximum character limit - %{limit}"
 msgstr ""
 
-msgid "Maximum concurrency of bulk requests per indexing operation."
+msgid "Maximum concurrency of Elasticsearch bulk requests per indexing operation."
 msgstr ""
 
 msgid "Maximum delay (Minutes)"
@@ -39572,7 +39533,7 @@ msgstr ""
 msgid "Maximum number of pipeline execution policies allowed per security policy configuration"
 msgstr ""
 
-msgid "Maximum number of possible retries for Elasticsearch or OpenSearch search requests."
+msgid "Maximum number of possible retries for Elasticsearch search requests."
 msgstr ""
 
 msgid "Maximum number of projects."
@@ -39671,7 +39632,7 @@ msgstr ""
 msgid "Maximum size limit for each repository."
 msgstr ""
 
-msgid "Maximum size of bulk indexing requests."
+msgid "Maximum size of Elasticsearch bulk indexing requests."
 msgstr ""
 
 msgid "Maximum size of export files."
@@ -44118,6 +44079,9 @@ msgstr ""
 msgid "Now, personalize your GitLab experience"
 msgstr ""
 
+msgid "Number of Elasticsearch shards and replicas per index"
+msgstr ""
+
 msgid "Number of Git pushes after which Gitaly is asked to optimize a repository."
 msgstr ""
 
@@ -44149,9 +44113,6 @@ msgid "Number of replicas"
 msgstr ""
 
 msgid "Number of shards"
-msgstr ""
-
-msgid "Number of shards and replicas per index"
 msgstr ""
 
 msgid "Number of shards for non-code indexing"
@@ -53161,9 +53122,6 @@ msgstr ""
 msgid "References should be in the form of path/to/project!merge_request_id"
 msgstr ""
 
-msgid "Reformat table"
-msgstr ""
-
 msgid "Refresh"
 msgstr ""
 
@@ -60131,9 +60089,6 @@ msgstr ""
 msgid "SecurityReports|New status must be different than current status."
 msgstr ""
 
-msgid "SecurityReports|No grouping"
-msgstr ""
-
 msgid "SecurityReports|No identifiers found."
 msgstr ""
 
@@ -61183,6 +61138,9 @@ msgstr ""
 msgid "Sessions"
 msgstr ""
 
+msgid "Sessions content placeholder"
+msgstr ""
+
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
 msgstr ""
 
@@ -61273,7 +61231,7 @@ msgstr ""
 msgid "Set the iteration to %{iteration_reference}."
 msgstr ""
 
-msgid "Set the maximum number of slices allowed to run concurrently during reindexing. Learn more about %{max_slices_running_link_start}maximum running slices configuration%{max_slices_link_end}."
+msgid "Set the maximum number of slices allowed to run concurrently during Elasticsearch reindexing. Learn more about %{max_slices_running_link_start}maximum running slices configuration%{max_slices_link_end}."
 msgstr ""
 
 msgid "Set the maximum session time for a web terminal."
@@ -64910,7 +64868,7 @@ msgstr ""
 msgid "The URL should start with http:// or https://"
 msgstr ""
 
-msgid "The URLs for connecting to Elasticsearch or OpenSearch. For clustering, add the URLs separated by commas."
+msgid "The URLs for connecting to Elasticsearch. For clustering, add the URLs separated by commas."
 msgstr ""
 
 msgid "The Unify Circuit webhook (for example, `https://circuit.com/rest/v2/webhooks/incoming/...`)."
@@ -69190,9 +69148,6 @@ msgstr ""
 msgid "UsageBilling|Daily usage"
 msgstr ""
 
-msgid "UsageBilling|Export usage data"
-msgstr ""
-
 msgid "UsageBilling|Increase monthly commitment"
 msgstr ""
 
@@ -69200,9 +69155,6 @@ msgid "UsageBilling|Last 3 months"
 msgstr ""
 
 msgid "UsageBilling|Last month"
-msgstr ""
-
-msgid "UsageBilling|Last updated:"
 msgstr ""
 
 msgid "UsageBilling|No user data available"
