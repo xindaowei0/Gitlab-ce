@@ -1,16 +1,13 @@
 <script>
-import { GlBanner, GlLink, GlSprintf } from '@gitlab/ui';
+import { GlBanner } from '@gitlab/ui';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 
 export default {
   components: {
     GlBanner,
-    GlLink,
-    GlSprintf,
     UserCalloutDismisser,
   },
   preferencesLink: '/-/profile/preferences#behavior',
-  buttonAttributes: { hidden: true },
 };
 </script>
 
@@ -22,23 +19,17 @@ export default {
           v-if="shouldShowCallout"
           :title="s__('Homepage|Welcome to the new homepage')"
           class="homepage-duo-core-banner gl-mb-5 gl-bg-white"
-          button-text=""
-          :button-attributes="$options.buttonAttributes"
+          :button-text="s__('Homepage|Go to preferences')"
+          :button-link="$options.preferencesLink"
           @close="dismiss"
         >
-          <gl-sprintf
-            :message="
+          <p>
+            {{
               s__(
-                `Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can %{linkStart}update your user preferences%{linkEnd}.`,
+                "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can update your user preferences.",
               )
-            "
-          >
-            <template #link="{ content }">
-              <gl-link :href="$options.preferencesLink" data-testid="go-to-preferences-link">{{
-                content
-              }}</gl-link>
-            </template>
-          </gl-sprintf>
+            }}
+          </p>
         </gl-banner>
       </template>
     </user-callout-dismisser>

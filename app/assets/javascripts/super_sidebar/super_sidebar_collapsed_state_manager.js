@@ -30,7 +30,6 @@ export const toggleSuperSidebarCollapsed = (collapsed, saveCookie) => {
   sidebarState.isHoverPeek = false;
   sidebarState.wasHoverPeek = false;
   sidebarState.isCollapsed = collapsed;
-  sidebarState.isMobile = !isDesktopBreakpoint();
 
   if (saveCookie && isDesktopBreakpoint()) {
     setCookie(SIDEBAR_COLLAPSED_COOKIE, collapsed, {
@@ -42,12 +41,7 @@ export const toggleSuperSidebarCollapsed = (collapsed, saveCookie) => {
 export const initSuperSidebarCollapsedState = (forceDesktopExpandedSidebar = false) => {
   let collapsed = true;
   if (isDesktopBreakpoint()) {
-    if (gon?.features?.projectStudioEnabled) {
-      // In the "Project Studio" layout, the left sidebar can never be fully collapsed on desktop.
-      collapsed = false;
-    } else {
-      collapsed = forceDesktopExpandedSidebar ? false : getCollapsedCookie();
-    }
+    collapsed = forceDesktopExpandedSidebar ? false : getCollapsedCookie();
   }
   toggleSuperSidebarCollapsed(collapsed, false);
 };

@@ -253,6 +253,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517823",
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
+      "merge_request_diff_commit_users" => "https://gitlab.com/gitlab-org/gitlab/-/issues/526725",
       "bulk_import_configurations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/536521",
       "integrations" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186439",
       # All the tables below related to uploads are part of the same work to
@@ -298,13 +299,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ci_runner_taggings_group_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549027",
       "ci_runner_taggings_project_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549028",
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
+      "issue_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549030",
       "jira_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549032",
+      "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043",
       "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435",
       "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "abuse_report_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553434",
-      "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429",
-      "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521"
+      "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429"
     }
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 

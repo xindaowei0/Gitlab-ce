@@ -27,7 +27,7 @@ module Ci
       check_access!(job)
       variables = ensure_project_id!(variables)
 
-      new_job = Ci::CloneJobService.new(job, current_user: current_user).execute(new_job_variables: variables)
+      new_job = job.clone(current_user: current_user, new_job_variables_attributes: variables)
       if enqueue_if_actionable && new_job.action?
         new_job.set_enqueue_immediately!
       end
@@ -35,10 +35,6 @@ module Ci
       start_pipeline_proc = -> { start_pipeline(job, new_job) } if start_pipeline
 
       new_job.run_after_commit do
-        if Feature.enabled?(:persisted_job_environment_relationship, project) && job.persisted_environment.present?
-          new_job.link_to_environment(job.persisted_environment)
-        end
-
         start_pipeline_proc&.call
 
         ::Ci::CopyCrossDatabaseAssociationsService.new.execute(job, new_job)
@@ -46,6 +42,10 @@ module Ci
         ::MergeRequests::AddTodoWhenBuildFailsService
           .new(project: project)
           .close(new_job)
+
+        if Feature.enabled?(:persisted_job_environment_relationship, project) && job.persisted_environment.present?
+          new_job.link_to_environment(job.persisted_environment)
+        end
       end
 
       add_job = -> do

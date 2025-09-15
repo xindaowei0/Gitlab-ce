@@ -28,7 +28,7 @@
               = render "layouts/nav/top_bar", paneled_view: true
 
           .panel-content
-            .panel-content-inner.js-static-panel-inner
+            .panel-content-inner
               -# Alerts
               = render 'layouts/alerts', alert_class: alert_class, context: context
 
@@ -45,7 +45,7 @@
 
 
         #contextual-panel-portal.paneled-view.contextual-panel{
-          class: 'gl-@container/panel !gl-absolute gl-shadow-lg @xl/content-panels:gl-w-1/2 @xl/content-panels:gl-shadow-none @xl/content-panels:!gl-relative'
+          class: 'gl-@container/panel'
         }
 
     .paneled-view.ai-panels

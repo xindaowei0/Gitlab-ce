@@ -181,11 +181,7 @@ export default {
             s__('Runners|Add notes such as the runner owner or what it should be used for.')
           "
           :optional="true"
-          :description="
-            s__(
-              'Runners|Only the users with the update permission for this runner can view the note.',
-            )
-          "
+          :description="s__('Runners|Only administrators can view this.')"
         >
           <gl-form-textarea
             id="runner-maintenance-note"

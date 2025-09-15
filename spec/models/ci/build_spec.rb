@@ -214,54 +214,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
 
           it_behaves_like "when build receives #{action} event"
-        end
-      end
-    end
 
-    describe 'job creation subscription trigger' do
-      context 'with rate limiting enabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_created_subscription, scope: build.project)
-                                                     .and_return(true)
-        end
+          context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
+            before do
+              stub_feature_flags(ci_use_new_job_update_timeout_state: false)
+            end
 
-        it 'does not trigger GraphQL subscription when rate limited' do
-          expect_next(described_class).to receive(:execute_hooks)
-          expect(GraphqlTriggers).not_to receive(:ci_job_created)
-
-          create(:ci_build, pipeline: pipeline)
-        end
-      end
-
-      context 'without rate limiting enabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_created_subscription, scope: build.project)
-                                                     .and_return(false)
-        end
-
-        context 'with feature flag enabled' do
-          it 'triggers GraphQL subscription ciJobCreated' do
-            expect_next(described_class).to receive(:execute_hooks)
-
-            expect(GraphqlTriggers).to receive(:ci_job_created).with(instance_of(described_class))
-
-            create(:ci_build, pipeline: pipeline)
-          end
-        end
-
-        context 'with feature flag turned off' do
-          before do
-            stub_feature_flags(ci_job_created_subscription: false)
-          end
-
-          it 'does not trigger GraphQL subscription ciJobCreated' do
-            expect_next(described_class).to receive(:execute_hooks)
-
-            expect(GraphqlTriggers).not_to receive(:ci_job_created).with(instance_of(described_class))
-
-            create(:ci_build, pipeline: pipeline)
+            it_behaves_like "when build receives #{action} event"
           end
         end
       end
@@ -4179,6 +4138,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           expect { run_job_without_exception }.not_to change { job.reload.timeout_source_value }
         end
       end
+
+      context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
+        before do
+          stub_feature_flags(ci_use_new_job_update_timeout_state: false)
+        end
+
+        context 'when Ci::BuildMetadata#update_timeout_state fails update' do
+          before do
+            allow_any_instance_of(Ci::BuildMetadata).to receive(:update_timeout_state).and_return(false)
+          end
+
+          it "doesn't save timeout" do
+            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout }
+          end
+
+          it "doesn't save timeout_source" do
+            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout_source }
+          end
+        end
+      end
     end
 
     context 'when runner timeout overrides project timeout' do
@@ -5038,6 +5017,94 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     subject(:job) { create(:ci_build, pipeline: pipeline) }
   end
 
+  describe '#read_metadata_attribute' do
+    let(:build) { create(:ci_build, :degenerated, pipeline: pipeline) }
+    let(:build_options) { { key: 'build' } }
+    let(:job_definition_options) { { key: 'definition' } }
+    let(:metadata_options) { { key: 'metadata' } }
+    let(:default_options) { { key: 'default' } }
+
+    subject { build.send(:read_metadata_attribute, :options, :config_options, :options, default_options) }
+
+    before do
+      # Remove when FF `read_from_new_ci_destinations` is removed
+      build.clear_memoization(:read_from_new_destination?)
+    end
+
+    context 'when all destination options are set' do
+      before do
+        build.write_attribute(:options, build_options)
+        build.ensure_metadata.write_attribute(:config_options, metadata_options)
+        build.build_job_definition.write_attribute(:config, { options: job_definition_options })
+      end
+
+      it 'prefers build options' do
+        is_expected.to eq(build_options)
+      end
+    end
+
+    context 'when only job definition and metadata options are set' do
+      before do
+        build.ensure_metadata.write_attribute(:config_options, metadata_options)
+        build.build_job_definition.write_attribute(:config, { options: job_definition_options })
+      end
+
+      it 'returns job definition options' do
+        is_expected.to eq(job_definition_options)
+      end
+
+      context 'when FF `read_from_new_ci_destinations` is disabled' do
+        before do
+          stub_feature_flags(read_from_new_ci_destinations: false)
+        end
+
+        it 'returns metadata options' do
+          is_expected.to eq(metadata_options)
+        end
+      end
+    end
+
+    context 'when only metadata options is set' do
+      before do
+        build.write_attribute(:options, nil)
+        build.ensure_metadata.write_attribute(:config_options, metadata_options)
+      end
+
+      it 'returns metadata options' do
+        is_expected.to eq(metadata_options)
+      end
+    end
+
+    context 'when none is set' do
+      it 'returns default value' do
+        is_expected.to eq(default_options)
+      end
+    end
+  end
+
+  describe '#write_metadata_attribute' do
+    let(:options) { { key: "new options" } }
+    let(:existing_options) { { key: "existing options" } }
+
+    subject { build.send(:write_metadata_attribute, :options, :config_options, options) }
+
+    context 'when data in build is already set' do
+      let(:build) { create(:ci_build, pipeline: pipeline, options: existing_options) }
+
+      it 'does set metadata options' do
+        subject
+
+        expect(build.metadata.read_attribute(:config_options)).to eq(options)
+      end
+
+      it 'does reset build options' do
+        subject
+
+        expect(build.read_attribute(:options)).to be_nil
+      end
+    end
+  end
+
   describe '#invalid_dependencies' do
     let!(:pre_stage_job_valid) { create(:ci_build, :manual, pipeline: pipeline, name: 'test1', stage_idx: 0) }
     let!(:pre_stage_job_invalid) { create(:ci_build, :success, :expired, pipeline: pipeline, name: 'test2', stage_idx: 1) }
@@ -5743,6 +5810,90 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       it_behaves_like 'cleanup by a loose foreign key' do
         let!(:model) { create(:ci_build, runner: create(:ci_runner), pipeline: pipeline) }
         let!(:parent) { model.runner }
+      end
+    end
+  end
+
+  describe '#clone' do
+    let_it_be(:user) { create(:user) }
+
+    context 'when build execution config is given' do
+      let(:build_execution_config) { create(:ci_builds_execution_configs, pipeline: pipeline) }
+
+      it 'clones the config id' do
+        build = create(:ci_build, pipeline: pipeline, execution_config: build_execution_config)
+
+        new_build = build.clone(current_user: user)
+        new_build.save!
+
+        expect(new_build.execution_config_id).to eq(build_execution_config.id)
+      end
+    end
+
+    context 'when the build has inputs' do
+      it 'clones job inputs' do
+        build = create(:ci_build, pipeline: pipeline)
+        create(:ci_job_input, job: build, name: 'test_input', value: { 'key' => 'value' }, project: project)
+
+        new_build = build.clone(current_user: user)
+
+        new_build.save!
+
+        expect(new_build.inputs.count).to eq(build.inputs.count)
+        expect(new_build.inputs.first.name).to eq('test_input')
+        expect(new_build.inputs.first.value).to eq({ 'key' => 'value' })
+      end
+    end
+
+    context 'when given new job variables' do
+      context 'when the cloned build has an action' do
+        it 'applies the new job variables' do
+          build = create(:ci_build, :actionable, pipeline: pipeline)
+          create(:ci_job_variable, job: build, key: 'TEST_KEY', value: 'old value')
+          create(:ci_job_variable, job: build, key: 'OLD_KEY', value: 'i will not live for long')
+
+          new_build = build.clone(current_user: user, new_job_variables_attributes:
+            [
+              { key: 'TEST_KEY', value: 'new value' },
+              { key: 'NEW_KEY', value: 'exciting new value' }
+            ])
+          new_build.save!
+
+          expect(new_build.job_variables.count).to be(2)
+          expect(new_build.job_variables.pluck(:key)).to contain_exactly('TEST_KEY', 'NEW_KEY')
+          expect(new_build.job_variables.map(&:value)).to contain_exactly('new value', 'exciting new value')
+        end
+      end
+
+      context 'when the cloned build does not have an action' do
+        it 'applies the old job variables' do
+          build = create(:ci_build, pipeline: pipeline)
+          create(:ci_job_variable, job: build, key: 'TEST_KEY', value: 'old value')
+
+          new_build = build.clone(
+            current_user: user,
+            new_job_variables_attributes: [{ key: 'TEST_KEY', value: 'new value' }]
+          )
+          new_build.save!
+
+          expect(new_build.job_variables.count).to be(1)
+          expect(new_build.job_variables.pluck(:key)).to contain_exactly('TEST_KEY')
+          expect(new_build.job_variables.map(&:value)).to contain_exactly('old value')
+        end
+      end
+    end
+
+    context 'when not given new job variables' do
+      it 'applies the old job variables' do
+        build = create(:ci_build, pipeline: pipeline)
+        create(:ci_job_variable, job: build, key: 'TEST_KEY', value: 'old value')
+
+        new_build = build.clone(current_user: user)
+        new_build.save!
+
+        expect(new_build.job_variables.count).to be(1)
+        expect(new_build.job_variables.pluck(:key)).to contain_exactly('TEST_KEY')
+        expect(new_build.job_variables.map(&:value)).to contain_exactly('old value')
       end
     end
   end

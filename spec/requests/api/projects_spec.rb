@@ -1416,7 +1416,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         merge_requests_enabled: false,
         forking_access_level: 'disabled',
         analytics_access_level: 'disabled',
-        package_registry_access_level: 'disabled',
         wiki_enabled: false,
         resolve_outdated_diff_discussions: false,
         remove_source_branch_after_merge: true,
@@ -1431,7 +1430,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       }).tap do |attrs|
         attrs[:analytics_access_level] = 'disabled'
         attrs[:container_registry_access_level] = 'private'
-        attrs[:package_registry_access_level] = 'disabled'
         attrs[:security_and_compliance_access_level] = 'private'
         attrs[:releases_access_level] = 'disabled'
         attrs[:environments_access_level] = 'disabled'
@@ -1456,7 +1454,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           has_external_issue_tracker has_external_wiki issues_enabled merge_requests_enabled wiki_enabled storage_version
           container_registry_access_level releases_access_level environments_access_level feature_flags_access_level
           infrastructure_access_level monitor_access_level model_experiments_access_level model_registry_access_level
-          package_registry_access_level namespace
+          namespace
         ].include?(k)
 
         expect(json_response[k.to_s]).to eq(v)
@@ -1469,7 +1467,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       expect(project.project_feature.wiki_access_level).to eq(ProjectFeature::DISABLED)
       expect(project.project_feature.analytics_access_level).to eq(ProjectFeature::DISABLED)
       expect(project.project_feature.container_registry_access_level).to eq(ProjectFeature::PRIVATE)
-      expect(project.project_feature.package_registry_access_level).to eq(ProjectFeature::PRIVATE)
       expect(project.project_feature.security_and_compliance_access_level).to eq(ProjectFeature::PRIVATE)
       expect(project.project_feature.releases_access_level).to eq(ProjectFeature::DISABLED)
       expect(project.project_feature.environments_access_level).to eq(ProjectFeature::DISABLED)
@@ -2834,7 +2831,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['jobs_enabled']).to be_present
         expect(json_response['snippets_enabled']).to be_present
         expect(json_response['snippets_access_level']).to be_present
-        expect(json_response['package_registry_access_level']).to be_present
         expect(json_response['pages_access_level']).to be_present
         expect(json_response['repository_access_level']).to be_present
         expect(json_response['issues_access_level']).to be_present
@@ -4254,14 +4250,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    it 'sets package_registry_access_level' do
-      put api(path, user), params: { package_registry_access_level: 'public' }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['package_registry_access_level']).to eq('public')
-      expect(Project.find_by(path: project[:path]).package_registry_access_level).to eq(ProjectFeature::PUBLIC)
-    end
-
     it 'sets container_registry_access_level' do
       put api(path, user), params: { container_registry_access_level: 'private' }
 
@@ -5603,14 +5591,14 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    shared_examples 'immediately delete project error' do |admin_mode = false, expected_http_status = :bad_request|
+    shared_examples 'immediately delete project error' do
       it :aggregate_failures do
         expect(::Projects::DestroyService).not_to receive(:new)
         expect(::Projects::MarkForDeletionService).not_to receive(:new)
 
-        delete api(path, user, admin_mode: admin_mode), params: params
+        delete api(path, user), params: params
 
-        expect(response).to have_gitlab_http_status(expected_http_status)
+        expect(response).to have_gitlab_http_status(:bad_request)
         expect(Gitlab::Json.parse(response.body)['message']).to eq(error_message)
       end
     end
@@ -5660,12 +5648,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             end
 
             it_behaves_like 'deletes project immediately', true
-
-            context 'when admin_mode is false' do
-              let(:error_message) { '404 Project Not Found' }
-
-              it_behaves_like 'immediately delete project error', false, :not_found
-            end
           end
         end
 

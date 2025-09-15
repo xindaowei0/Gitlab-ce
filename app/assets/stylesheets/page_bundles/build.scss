@@ -42,13 +42,19 @@
       @include build-controllers(15px, center, false, 0, inline, 0);
     }
   }
+
+  .build-loader-animation {
+    @include build-loader-animation;
+    float: left;
+    padding-left: $gl-padding-8;
+  }
 }
 
 .right-sidebar.build-sidebar {
   padding: 0;
   top: $calc-application-header-height;
 
-  @include panel-container-width-up(lg) {
+  @include media-breakpoint-up(lg) {
     border-left-width: 0;
   }
 
@@ -188,7 +194,7 @@
   flex-shrink: 0;
 
   display: none;
-  @include panel-container-width-up(sm) {
+  @include media-breakpoint-up(sm) {
     display: block;
   }
 }
@@ -242,7 +248,9 @@
 }
 
 .rca-bar-component {
+  left: var(--application-bar-left);
   bottom: $calc-application-footer-height;
+  width: calc(100% - var(--application-bar-left));
   z-index: $zindex-dropdown-menu;
   background: var(--gl-background-color-default);
   border-top: 1px solid var(--gl-border-color-default);
@@ -250,6 +258,10 @@
 
   @media (prefers-reduced-motion: no-preference) {
     @apply gl-transition-[width,left,right];
+  }
+
+  @media (max-width: map.get($grid-breakpoints, lg)) {
+    padding-left: 1rem;
   }
 }
 

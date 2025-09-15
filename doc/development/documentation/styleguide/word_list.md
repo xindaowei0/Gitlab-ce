@@ -141,14 +141,12 @@ Use title case for **Admin Mode**. The UI uses title case.
 
 ## administrator
 
-Use **administrator access** instead of **admin** when talking about a user's access level
-to instance-wide settings on GitLab Self-Managed or GitLab Dedicated.
+Use **administrator access** instead of **admin** when talking about a user's access level.
 
-For GitLab.com, instead of **administrator** use [**Owner**](#owner) to refer to the highest permission level of a user for groups or projects.
+![admin access level](img/admin_access_level_v15_9.png)
 
 An **administrator** is not a [role](#roles) or [permission](#permissions).
 
-On GitLab Self-Managed and GitLab Dedicated, users can be administrators and modify instance-wide settings.
 Use:
 
 - To do this thing, you must be an administrator.
@@ -229,6 +227,13 @@ One or more AI agents can be part of a [**flow**](#flows), where they are orches
 ## AI gateway
 
 Use lowercase for **AI gateway** and do not hyphenate.
+
+## AI Impact Dashboard
+
+Use title case for **AI Impact Dashboard**.
+
+On first mention on a page, use **GitLab Duo AI Impact Dashboard**.
+Thereafter, use **AI Impact Dashboard** by itself.
 
 ## AI-powered, AI-native
 
@@ -760,8 +765,8 @@ Do not use **grandchild**.
 
 Examples:
 
-- A descendant project, a project in the group's hierarchy.
-- A descendant issue, an issue in the epic's hierarchy.
+- An descendant project, a project in the group's hierarchy.
+- An descendant issue, an issue in the epic's hierarchy.
 - A group and all its descendants.
 
 See also: [ancestor](#ancestor), [child](#child), and [subgroup](#subgroup).
@@ -1175,6 +1180,7 @@ Do not use **Duo** by itself. Always use **GitLab Duo**.
 On first use on a page, use **GitLab Duo `<featurename>`**. As of Aug, 2024,
 the following are the names of GitLab Duo features:
 
+- GitLab Duo AI Impact Dashboard
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
 - GitLab Duo Code Review
@@ -1185,7 +1191,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Issue Discussion Summary
 - GitLab Duo Merge Commit Message Generation
 - GitLab Duo Merge Request Summary
-- GitLab Duo and SDLC trends
 - GitLab Duo Product Analytics
 - GitLab Duo Root Cause Analysis
 - GitLab Duo Self-Hosted
@@ -1765,19 +1770,6 @@ For usage, see [language models](#language-model-large-language-model).
 When possible, use **not applicable**. Spelling out the phrase helps non-English speaking users and avoids
 capitalization inconsistencies.
 
-## namespace
-
-Use **namespace** when distinguishing between personal and group namespaces.
-Don't use **namespace** as a synonym for **group** or **top-level group**.
-
-On GitLab.com, top-level group Owners have full control over their groups and projects. 
-Regular users can't have administrator access, as GitLab.com is managed by the GitLab team.
-
-For example:
-
-- You can do this thing in a personal namespace or a group namespace.
-- You must have the Owner role for the top-level group.
-
 ## navigate
 
 Do not use **navigate**. Use **go** instead. For example:
@@ -1825,14 +1817,6 @@ Instead of:
 - In GitLab 14.4 and higher...
 - In GitLab 14.4 and above...
 - In GitLab 14.4 and newer...
-
-## node
-
-An individual server in a GitLab site. A single site can contain multiple nodes. Do not use
-**primary** or **secondary** to describe a node. Use **primary site** or **secondary site** instead.
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
-See also [**primary, secondary**](#primary-secondary).
 
 ## normal, normally
 
@@ -2108,15 +2092,6 @@ For tutorial page types, use [**before you begin**](#before-you-begin) instead.
 Use **press** when talking about keyboard keys. For example:
 
 - To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
-
-## primary, secondary
-
-Use as adjectives, not as nouns, to reduce confusion. For example:
-
-- primary database, secondary database
-- primary site, secondary site (for Geo)
-
-See [**primary node** or **secondary node**](#node).
 
 ## profanity
 

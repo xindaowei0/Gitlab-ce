@@ -1068,7 +1068,7 @@
   :queue_namespace: :cronjob
 - :name: cronjob:remove_expired_group_links
   :worker_name: RemoveExpiredGroupLinksWorker
-  :feature_category: :user_management
+  :feature_category: :system_access
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3531,7 +3531,7 @@
 - :name: ci_slsa_publish_provenance
   :worker_name: Ci::Slsa::PublishProvenanceWorker
   :feature_category: :artifact_security
-  :has_external_dependencies: true
+  :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
@@ -4362,16 +4362,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: merge_requests_refresh_web_hooks
-  :worker_name: MergeRequests::Refresh::WebHooksWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace:
 - :name: merge_requests_resolve_todos
   :worker_name: MergeRequests::ResolveTodosWorker
   :feature_category: :code_review_workflow
@@ -5113,36 +5103,6 @@
 - :name: work_items_import_work_items_csv
   :worker_name: WorkItems::ImportWorkItemsCsvWorker
   :feature_category: :team_planning
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_process_group_transfer_events
-  :worker_name: WorkItems::ProcessGroupTransferEventsWorker
-  :feature_category: :portfolio_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_process_project_transfer_events
-  :worker_name: WorkItems::ProcessProjectTransferEventsWorker
-  :feature_category: :portfolio_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_update_namespace_traversal_ids
-  :worker_name: WorkItems::UpdateNamespaceTraversalIdsWorker
-  :feature_category: :portfolio_management
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

@@ -65,11 +65,7 @@ RSpec.describe Gitlab::Database::SchemaMigrations::Context do
 
   describe '#versions_to_create' do
     before do
-      if ::Gitlab.next_rails?
-        allow(connection).to receive_message_chain(:pool, :schema_migration, :versions).and_return(migrated_versions)
-      else
-        allow(connection).to receive_message_chain(:schema_migration, :versions).and_return(migrated_versions)
-      end
+      allow(connection).to receive_message_chain(:schema_migration, :versions).and_return(migrated_versions)
 
       migrations_struct = Struct.new(:version)
       migrations = file_versions.map { |version| migrations_struct.new(version) }

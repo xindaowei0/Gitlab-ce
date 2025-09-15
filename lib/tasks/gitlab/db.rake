@@ -500,6 +500,10 @@ namespace :gitlab do
       # Specs verify that a task exists for each entry in that array.
       all_databases = %i[main ci sec]
 
+      task up: :environment do
+        Gitlab::Database::Migrations::Runner.up(database: 'main', legacy_mode: true).run
+      end
+
       namespace :up do
         all_databases.each do |db|
           desc "Run migrations on #{db} with instrumentation"
@@ -535,6 +539,15 @@ namespace :gitlab do
                                                 .run_jobs(for_duration: duration)
           end
         end
+      end
+
+      desc "Sample batched background migrations with instrumentation (legacy)"
+      task :sample_batched_background_migrations, [:database, :duration_s] => [:environment] do |_t, args|
+        duration = args[:duration_s]&.to_i&.seconds || 30.minutes # Default of 30 minutes
+
+        database = args[:database] || 'main'
+        Gitlab::Database::Migrations::Runner.batched_background_migrations(for_database: database, legacy_mode: true)
+                                            .run_jobs(for_duration: duration)
       end
     end
 
@@ -645,32 +658,21 @@ namespace :gitlab do
 
     desc 'GitLab | DB | Repair database indexes according to fixed configuration'
     task repair_index: :environment do
-      Gitlab::Database::EachDatabase.each_connection do |_, database_name|
-        backup_database_connection = Backup::DatabaseConnection.new(database_name)
-
-        Gitlab::Database::RepairIndex.new(
-          backup_database_connection.connection,
-          database_name,
-          Gitlab::Database::RepairIndex::INDEXES_TO_REPAIR,
-          Logger.new($stdout),
-          ENV['DRY_RUN'] == 'true'
-        ).run
-      end
+      Gitlab::Database::RepairIndex.run(
+        logger: Logger.new($stdout),
+        dry_run: ENV['DRY_RUN'] == 'true'
+      )
     end
 
     namespace :repair_index do
       each_database(databases) do |database_name|
         desc "GitLab | DB | Repair database indexes on the #{database_name} database"
         task database_name => :environment do
-          backup_database_connection = Backup::DatabaseConnection.new(database_name)
-
-          Gitlab::Database::RepairIndex.new(
-            backup_database_connection.connection,
-            database_name,
-            Gitlab::Database::RepairIndex::INDEXES_TO_REPAIR,
-            Logger.new($stdout),
-            ENV['DRY_RUN'] == 'true'
-          ).run
+          Gitlab::Database::RepairIndex.run(
+            database_name: database_name,
+            logger: Logger.new($stdout),
+            dry_run: ENV['DRY_RUN'] == 'true'
+          )
         end
       end
     end
