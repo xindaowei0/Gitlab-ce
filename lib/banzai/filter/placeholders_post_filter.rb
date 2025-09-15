@@ -203,10 +203,7 @@ module Banzai
 
       # The action param represents the Proc to call in order to retrieve the value
       def replace_placeholder_action(action)
-        replacement = action.call(context) || ''
-
-        node = Banzai::Filter::SanitizationFilter.new(replacement).call
-        CGI.escapeHTML(node.text)
+        CGI.escapeHTML(action.call(context) || '')
       end
 
       def sanitize_link(node)

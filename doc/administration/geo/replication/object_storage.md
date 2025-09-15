@@ -40,6 +40,8 @@ To have:
 - GitLab manage replication, follow [Enabling GitLab replication](#enabling-gitlab-managed-object-storage-replication).
 - Third-party services manage replication, follow [Third-party replication services](#third-party-replication-services).
 
+See [Object storage replication tests](geo_validation_tests.md#object-storage-replication-tests) for comparisons between GitLab-managed replication and third-party replication.
+
 [Read more about using object storage with GitLab](../../object_storage.md).
 
 ## Enabling GitLab-managed object storage replication
@@ -56,7 +58,7 @@ In case of issues, avoid manually deleting individual files as that can lead to 
 
 {{< /alert >}}
 
-**Secondary** sites can replicate files stored by the **primary** site regardless of
+**Secondary** sites can replicate files stored on the **primary** site regardless of
 whether they are stored on the local file system or in object storage.
 
 To enable GitLab replication:
@@ -83,10 +85,6 @@ configure the **secondary** in a few ways:
   replication.
 - Use a separate object store and enable the **Allow this secondary node to replicate
   content on Object Storage** setting.
-
-If the **Allow this secondary node to replicate content on Object Storage** setting
-is disabled, and if you have migrated all your files from local storage to object storage,
-then many **Admin** > **Geo** > **Sites** progress bars display **Nothing to synchronize**.
 
 {{< alert type="warning" >}}
 

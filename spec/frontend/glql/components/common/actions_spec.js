@@ -8,10 +8,14 @@ describe('GlqlActions', () => {
 
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
 
-  const createComponent = (props = {}) => {
+  const createComponent = (props = {}, provide = {}) => {
     wrapper = mountExtended(GlqlActions, {
       propsData: {
         ...props,
+      },
+      provide: {
+        queryKey: 'test-key',
+        ...provide,
       },
     });
   };

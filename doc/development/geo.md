@@ -450,8 +450,6 @@ By default, Geo does not replicate objects that are stored in object storage. De
 - Use their cloud provider's built-in services to replicate object storage across Geo sites.
 - Configure secondary Geo sites to access the same object storage endpoint as the primary site.
 
-Read more about [Object Storage replication tests](geo/geo_validation_tests.md#object-storage-replication-tests).
-
 ## Verification
 
 ### Verification states
@@ -657,9 +655,9 @@ on, check out our [self-service framework](geo/framework.md).
 
 ## Geo development workflow
 
-### `GET:Geo` pipeline
+### GET:Geo pipeline
 
-After triggering a successful [`e2e:test-on-omnibus-ee`](testing_guide/end_to_end/_index.md#using-the-test-on-omnibus-job) pipeline, you can manually trigger a job named `GET:Geo`:
+After triggering a successful [e2e:test-on-omnibus-ee](testing_guide/end_to_end/_index.md#using-the-test-on-omnibus-job) pipeline, you can manually trigger a job named `GET:Geo`:
 
 1. In the [GitLab project](https://gitlab.com/gitlab-org/gitlab), select the **Pipelines** tab of a merge request.
 1. Select the `Stage: qa` stage on the latest pipeline to expand and list all the related jobs.

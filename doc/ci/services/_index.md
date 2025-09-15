@@ -218,7 +218,7 @@ end-to-end-tests:
       alias: firefox
     - name: registry.gitlab.com/organization/private-api:latest
       alias: backend-api
-    - name: postgres:16.10
+    - name: postgres:14.3
       alias: db postgres db
   variables:
     FF_NETWORK_PER_BUILD: 1
@@ -495,7 +495,7 @@ access-service:
 For this solution to work, you must:
 
 - Use [the networking mode that creates a new network for each job](https://docs.gitlab.com/runner/executors/docker.html#create-a-network-for-each-job).
-- [Not use the Docker executor with Docker socket binding](../docker/using_docker_build.md#use-docker-socket-binding).
+- [Not use the Docker executor with Docker socket binding](../docker/using_docker_build.md#use-the-docker-executor-with-docker-socket-binding).
   If you must, then in the previous example, instead of `host`, use the dynamic network name created for this job.
 
 ## How Docker integration works

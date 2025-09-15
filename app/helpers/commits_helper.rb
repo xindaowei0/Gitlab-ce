@@ -36,21 +36,6 @@ module CommitsHelper
     }
   end
 
-  def commit_list_app_data
-    {
-      'project_full_path' => @project.full_path,
-      'project_root_path' => project_path(@project),
-      'project_path' => @project.path,
-      'project_id' => @project.id.to_s,
-      'escaped_ref' => ActionDispatch::Journey::Router::Utils.escape_path(@ref),
-      'ref_type' => @ref_type.to_s,
-      'root_ref' => @project.default_branch,
-      'browse_files_path' => path_to_browse_file_or_directory(@project, @ref, @path),
-      'commits_feed_path' => project_commits_path(@project, @id, rss_url_options),
-      'base_path' => project_commits_root_path(@project)
-    }
-  end
-
   # Breadcrumb links for a Project and, if applicable, a tree path
   def commits_breadcrumbs
     return unless @project && @ref
@@ -82,6 +67,31 @@ module CommitsHelper
     end
 
     crumbs.html_safe
+  end
+
+  # Returns a link formatted as a commit branch link
+  def commit_branch_link(url, text)
+    gl_badge_tag(text, { variant: :info, icon: 'branch' }, { href: url, class: 'gl-font-monospace gl-mb-1' })
+  end
+
+  # Returns the sorted alphabetically links to branches, separated by a comma
+  def commit_branches_links(project, branches)
+    branches.sort.map do |branch|
+      commit_branch_link(project_ref_path(project, branch), branch)
+    end.join(' ').html_safe
+  end
+
+  # Returns a link formatted as a commit tag link
+  def commit_tag_link(url, text)
+    gl_badge_tag(text, { variant: :info, icon: 'tag' }, { href: url, class: 'gl-font-monospace' })
+  end
+
+  # Returns the sorted links to tags, separated by a comma
+  def commit_tags_links(project, tags)
+    sorted = VersionSorter.rsort(tags)
+    sorted.map do |tag|
+      commit_tag_link(project_ref_path(project, tag), tag)
+    end.join(' ').html_safe
   end
 
   def commit_blob

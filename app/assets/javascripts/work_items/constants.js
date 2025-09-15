@@ -3,12 +3,6 @@ import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 
 export const BULK_EDIT_NO_VALUE = 'no-value';
 
-export const CREATION_CONTEXT_DESCRIPTION_CHECKLIST = 'description-checklist';
-export const CREATION_CONTEXT_LIST_ROUTE = 'list-route';
-export const CREATION_CONTEXT_NEW_ROUTE = 'new-route';
-export const CREATION_CONTEXT_RELATED_ITEM = 'related-item';
-export const CREATION_CONTEXT_SUPER_SIDEBAR = 'super-sidebar';
-
 export const STATE_OPEN = 'OPEN';
 export const STATE_CLOSED = 'CLOSED';
 
@@ -154,7 +148,7 @@ export const WORK_ITEM_TO_ISSUABLE_MAP = {
   [WIDGET_TYPE_START_AND_DUE_DATE]: 'dueDate',
   [WIDGET_TYPE_HEALTH_STATUS]: 'healthStatus',
   [WIDGET_TYPE_AWARD_EMOJI]: 'awardEmoji',
-  [WIDGET_TYPE_TIME_TRACKING]: 'humanTimeEstimate',
+  [WIDGET_TYPE_TIME_TRACKING]: 'timeEstimate',
   [WIDGET_TYPE_COLOR]: 'color',
   [WIDGET_TYPE_STATUS]: 'status',
 };

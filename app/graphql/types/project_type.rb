@@ -122,15 +122,6 @@ module Types
       description: 'Web URL of the project.',
       scopes: [:api, :read_api, :ai_workflows]
 
-    field :web_path,
-      GraphQL::Types::String,
-      null: false,
-      description: 'Web path of the project.'
-
-    field :edit_path, GraphQL::Types::String,
-      null: false,
-      description: 'Path for editing project.'
-
     field :forks_count, GraphQL::Types::Int,
       null: false,
       calls_gitaly: true, # 4 times
@@ -931,8 +922,8 @@ module Types
       field "#{feature}_enabled", GraphQL::Types::Boolean, null: true,
         description: "Indicates if #{name_string} enabled for the current user"
 
-      define_method "#{feature}_enabled" do # rubocop:disable Performance/StringIdentifierArgument
-        object.feature_available?(feature, context[:current_user]) # rubocop:disable Gitlab/FeatureAvailableUsage
+      define_method "#{feature}_enabled" do
+        object.feature_available?(feature, context[:current_user])
       end
     end
 
@@ -1095,14 +1086,6 @@ module Types
 
     def permanent_deletion_date
       permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
-    end
-
-    def web_path
-      ::Gitlab::Routing.url_helpers.project_path(project)
-    end
-
-    def edit_path
-      ::Gitlab::Routing.url_helpers.edit_project_path(project)
     end
 
     private

@@ -9,12 +9,6 @@ title: Manage subscription
 ## Buy a subscription
 
 You can buy a subscription for GitLab.com or GitLab Self-Managed.
-The subscription determines which features are available for your private projects.
-
-After you subscribe to GitLab, you can manage the details of your subscription.
-If you experience any issues, see the [troubleshooting GitLab subscription](gitlab_com/gitlab_subscription_troubleshooting.md).
-
-Organizations with public open source projects can apply to the [GitLab for Open Source program](community_programs.md#gitlab-for-open-source).
 
 ### For GitLab.com
 
@@ -24,13 +18,6 @@ Organizations with public open source projects can apply to the [GitLab for Open
 - Offering: GitLab.com
 
 {{< /details >}}
-
-GitLab.com is the GitLab multi-tenant software-as-a-service (SaaS) offering.
-You don't need to install anything to use GitLab.com, you only need to [sign up](https://gitlab.com/users/sign_up).
-When you sign up, you choose:
-
-- [A subscription](https://about.gitlab.com/pricing/).
-- The number of seats you want.
 
 A GitLab.com subscription applies to a top-level group.
 Members of every subgroup and project in the group:
@@ -133,32 +120,6 @@ The **Subscription** page includes the following information:
 - Maximum users
 - Number of users over subscription
 
-## Review your account
-
-You should regularly review your billing account settings and purchasing information.
-
-To review your billing account settings:
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Billing account settings**.
-1. Verify or update:
-   - Under **Payment methods**, the credit card on file.
-   - Under **Company information**, the subscription and billing contact details.
-1. Save any changes.
-
-You should also regularly review your user accounts to make sure that you are only
-renewing for the correct number of active billable users. Inactive user accounts:
-
-- Might count as billable users. You pay more than
-  you should if you renew inactive user accounts.
-- Can be a security risk. A regular review helps reduce this risk.
-
-For more information, see the documentation on:
-
-- [User statistics](../administration/admin_area.md#users-statistics).
-- [License usage](../administration/license_usage.md).
-- [Managing users and subscription seats](manage_users_and_seats.md#manage-users-and-subscription-seats).
-
 ## Upgrade subscription tier
 
 {{< details >}}
@@ -230,7 +191,7 @@ expires. To check when you can renew:
 
 Prerequisites:
 
-- For GitLab Self-Managed, you must [synchronize subscription data](#subscription-data-synchronization) and review your account at least two days before renewal to ensure your changes are synchronized.
+- For GitLab Self-Managed, you must [synchronize subscription data](#subscription-data-synchronization) and [review your account](self_managed/_index.md#review-your-account) at least two days before renewal to ensure your changes are synchronized.
 
 When a subscription is set to auto-renew, it renews automatically at midnight UTC on the expiration date without a gap in available service.
 You receive [email notifications](#renewal-notifications) before a subscription automatically renews.
@@ -343,6 +304,7 @@ For example, if a subscription is valid from January 1, 2024 until January 1, 20
 
 - It expires at 11:59:59 PM UTC December 31, 2024.
 - It is considered expired from 12:00:00 AM UTC January 1, 2025.
+- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
 
 ### For GitLab.com
 
@@ -353,9 +315,9 @@ For example, if a subscription is valid from January 1, 2024 until January 1, 20
 
 {{< /details >}}
 
-When your subscription expires, paid features are no longer available.
-However, you can continue to use free features.
-To resume paid feature functionality, renew your subscription.
+When your subscription expires, you can continue to use paid features of GitLab for 14 days.
+After 14 days, paid features are no longer available, but you can continue to use free features.
+To resume paid feature functionality, purchase a new subscription.
 
 ### For GitLab Self-Managed
 
@@ -366,7 +328,7 @@ To resume paid feature functionality, renew your subscription.
 
 {{< /details >}}
 
-When your license expires:
+When your license expires, after a 14 day grace period:
 
 - Your instance becomes read-only.
 - GitLab locks features, such as Git pushes and issue creation.

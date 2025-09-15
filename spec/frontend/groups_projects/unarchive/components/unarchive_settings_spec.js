@@ -1,4 +1,4 @@
-import { GlButton, GlCard, GlIcon, GlLink } from '@gitlab/ui';
+import { GlButton, GlCard, GlIcon } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import UnarchiveSettings from '~/groups_projects/unarchive/components/unarchive_settings.vue';
@@ -9,7 +9,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
 jest.mock('~/lib/utils/url_utility');
 jest.mock('~/alert');
@@ -18,8 +17,6 @@ jest.mock('~/api/projects_api');
 
 describe('UnarchiveSettings', () => {
   let wrapper;
-
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const unarchiveFuncByType = {
     [RESOURCE_TYPES.GROUP]: unarchiveGroup,
@@ -31,7 +28,6 @@ describe('UnarchiveSettings', () => {
     resourcePath: '/groups/test-group',
     resourceId: '123',
     ancestorsArchived: false,
-    helpPath: '/help-path',
   };
 
   const createComponent = ({ props = {} } = {}) => {
@@ -46,7 +42,6 @@ describe('UnarchiveSettings', () => {
   const findGlCard = () => wrapper.findComponent(GlCard);
   const findGlButton = () => wrapper.findComponent(GlButton);
   const findGlIcon = () => wrapper.findComponent(GlIcon);
-  const findGlLink = () => wrapper.findComponent(GlLink);
 
   describe.each(Object.values(RESOURCE_TYPES))('for %s', (resourceType) => {
     it('renders card header', () => {
@@ -63,22 +58,6 @@ describe('UnarchiveSettings', () => {
       );
     });
 
-    describe('when helpPath is provided', () => {
-      it('renders helpLink', () => {
-        createComponent({ props: { resourceType } });
-
-        expect(findGlLink().text()).toBe(`How do I unarchive a ${resourceType}?`);
-      });
-    });
-
-    describe('when helpPath is not provided', () => {
-      it('does not render helpLink', () => {
-        createComponent({ props: { resourceType, helpPath: null } });
-
-        expect(findGlLink().exists()).toBe(false);
-      });
-    });
-
     describe('when ancestorsArchived is false', () => {
       it('renders unarchive button', () => {
         createComponent({ props: { resourceType } });
@@ -92,17 +71,6 @@ describe('UnarchiveSettings', () => {
 
         beforeEach(() => {
           createComponent({ props: { resourceType } });
-        });
-
-        it('tracks internal event', () => {
-          const { triggerEvent, trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-          triggerEvent(findGlButton().element);
-
-          expect(trackEventSpy).toHaveBeenCalledWith('archive_namespace_in_settings', {
-            label: resourceType,
-            property: 'unarchive',
-          });
         });
 
         it('calls unarchiveFunc', () => {
@@ -127,10 +95,6 @@ describe('UnarchiveSettings', () => {
 
           it('does not create alert', () => {
             expect(createAlert).not.toHaveBeenCalled();
-          });
-
-          it('trigger stays in loading state', () => {
-            expect(findGlButton().props('loading')).toBe(true);
           });
 
           it('visits resourcePath', () => {

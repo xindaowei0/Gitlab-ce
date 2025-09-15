@@ -1,29 +1,24 @@
 import Vue from 'vue';
-import CombinedDiagnostics from './components/combined_diagnostics.vue';
+import CollationChecker from './components/collation_checker.vue';
 
 export const initDatabaseDiagnosticsApp = () => {
   const el = document.getElementById('js-database-diagnostics');
 
-  if (!el) return false;
+  if (!el) {
+    return false;
+  }
 
-  const {
-    runCollationCheckUrl,
-    collationCheckResultsUrl,
-    runSchemaCheckUrl,
-    schemaCheckResultsUrl,
-  } = el.dataset;
+  const { runCollationCheckUrl, collationCheckResultsUrl } = el.dataset;
 
   return new Vue({
     el,
-    name: 'DatabaseDiagnosticsView',
-    provide: {
-      runCollationCheckUrl,
-      collationCheckResultsUrl,
-      runSchemaCheckUrl,
-      schemaCheckResultsUrl,
-    },
-    render(createElement) {
-      return createElement(CombinedDiagnostics);
+    render(h) {
+      return h(CollationChecker, {
+        props: {
+          runCollationCheckUrl,
+          collationCheckResultsUrl,
+        },
+      });
     },
   });
 };

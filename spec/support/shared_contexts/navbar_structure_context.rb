@@ -37,9 +37,7 @@ RSpec.shared_context 'project navbar structure' do
         {
           nav_item: _('Automate'),
           nav_sub_items: [
-            _('Agent sessions'),
-            s_('AICatalog|Agents'),
-            s_('AICatalog|Flows')
+            _('Agent sessions')
           ]
         }
       end,
@@ -193,7 +191,7 @@ RSpec.shared_context 'group navbar structure' do
   let(:observability_nav_item) do
     {
       nav_item: _("Observability"),
-      nav_sub_items: [_("O11y Service Settings"), _('Request Access')]
+      nav_sub_items: [_("O11y Service Settings")]
     }
   end
 

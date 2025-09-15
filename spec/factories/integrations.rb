@@ -92,9 +92,6 @@ FactoryBot.define do
 
   factory :prometheus_integration, class: 'Integrations::Prometheus' do
     project
-    active { true }
-    api_url { 'https://prometheus.example.com/' }
-    manual_configuration { true }
   end
 
   factory :bamboo_integration, class: 'Integrations::Bamboo' do
@@ -535,6 +532,6 @@ FactoryBot.define do
   trait :instance do
     project { nil }
     instance { true }
-    organization { association(:common_organization) }
+    organization { association(:organization) }
   end
 end

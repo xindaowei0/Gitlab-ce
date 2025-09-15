@@ -17,7 +17,8 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
   let(:worker) { described_class.new }
 
   it_behaves_like 'worker with data consistency', described_class, {
-    data_consistency: :sticky
+    data_consistency: :sticky,
+    feature_flag: :process_commit_worker_sticky
   }
 
   it "is deduplicated" do
@@ -718,7 +719,7 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
   end
 
   it 'has a concurrency limit' do
-    expect(described_class.get_concurrency_limit).to eq(1000)
+    expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(1000)
   end
 
   describe '#perform' do
@@ -813,8 +814,26 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
               project.id,
               issue.id,
               issue.class.to_s,
-              hash_including('user_id' => user.id)
+              hash_including('closed_by' => user.id, 'user_id' => user.id)
             )
+          end
+
+          context 'when auto_close_issues_stop_using_commit_author FF is disabled' do
+            before do
+              stub_feature_flags(auto_close_issues_stop_using_commit_author: false)
+            end
+
+            it 'passes both author and user_id to CloseWorker' do
+              expect { perform }.to change { Issues::CloseWorker.jobs.size }.by(1)
+
+              last_job = Issues::CloseWorker.jobs.last
+              expect(last_job['args']).to include(
+                project.id,
+                issue.id,
+                issue.class.to_s,
+                hash_including('closed_by' => commit.author.id, 'user_id' => user.id)
+              )
+            end
           end
 
           it 'creates cross references' do

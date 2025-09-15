@@ -582,6 +582,12 @@ module ProjectsHelper
     project.persisted? && !project.self_deletion_scheduled? && can?(current_user, :archive_project, project)
   end
 
+  def show_archived_project_banner?(project)
+    return false unless project
+
+    project.persisted? && project.archived?
+  end
+
   def show_inactive_project_deletion_banner?(project)
     return false unless project
     return false unless delete_inactive_projects?
@@ -735,31 +741,6 @@ module ProjectsHelper
       blank_option + domain_options + gitlab_default_option,
       selected: @project.project_setting.pages_primary_domain
     )
-  end
-
-  def project_archive_settings_app_data(project)
-    {
-      resource_type: 'project',
-      resource_id: project.id,
-      resource_path: project_path(project),
-      help_path: help_page_path('user/project/working_with_projects.md', anchor: 'archive-a-project')
-    }
-  end
-
-  def project_unarchive_settings_app_data(project)
-    {
-      resource_type: 'project',
-      resource_id: project.id,
-      resource_path: project_path(project),
-      ancestors_archived: project.ancestors_archived?.to_s,
-      help_path: help_page_path('user/project/working_with_projects.md', anchor: 'unarchive-a-project')
-    }
-  end
-
-  def show_archived_badge?(project)
-    return true if project.archived?
-
-    Feature.enabled?(:archive_group, project.root_ancestor) && project.ancestors_archived?
   end
 
   private
@@ -1027,13 +1008,8 @@ module ProjectsHelper
 
   def gitlab_duo_settings_data(project)
     {
-      duo_availability_cascading_settings: project_cascading_namespace_settings_tooltip_data(
+      cascadingSettingsData: project_cascading_namespace_settings_tooltip_data(
         :duo_features_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_remote_flows_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_remote_flows_enabled,
         project,
         method(:edit_group_path)
       )

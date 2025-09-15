@@ -13,6 +13,7 @@ import IssueMilestone from '~/issuable/components/issue_milestone.vue';
 import { WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
 import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 import { ListType } from '../constants';
+import { setError } from '../graphql/cache_updates';
 import IssueDueDate from './issue_due_date.vue';
 import IssueTimeEstimate from './issue_time_estimate.vue';
 
@@ -63,6 +64,10 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    index: {
+      type: Number,
+      required: true,
     },
     showWorkItemTypeIcon: {
       type: Boolean,
@@ -200,13 +205,17 @@ export default {
       return this.item?.status?.id !== this.list?.status?.id;
     },
     showStatus() {
-      return this.hasStatus && this.isNotListStatus;
+      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag && this.isNotListStatus;
     },
     hasStatus() {
       return Boolean(this.item.status);
     },
   },
   methods: {
+    setError,
+    isIndexLessThanlimit(index) {
+      return index < this.limitBeforeCounter;
+    },
     assigneeUrl(assignee) {
       if (!assignee) return '';
       return `${this.rootPath}${assignee.username}`;
@@ -309,7 +318,7 @@ export default {
       class="board-card-footer gl-mt-3 gl-flex gl-flex-wrap gl-items-end gl-justify-between gl-gap-y-3"
     >
       <div
-        class="board-card-number-container gl-flex gl-flex-wrap-reverse gl-items-start gl-overflow-hidden"
+        class="align-items-start board-card-number-container gl-flex gl-flex-wrap-reverse gl-overflow-hidden"
       >
         <span class="board-info-items gl-inline-block gl-leading-20">
           <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />

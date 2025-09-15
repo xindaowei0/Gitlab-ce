@@ -3,7 +3,7 @@ import { mount, shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
-import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
+import { mockTracking, unmockTracking, triggerEvent } from 'helpers/tracking_helper';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import App from '~/whats_new/components/app.vue';
 import FeaturedCarousel from '~/whats_new/components/featured_carousel.vue';
@@ -24,7 +24,6 @@ describe('App', () => {
   let trackingSpy;
 
   const withClose = jest.fn();
-  const updateHelpMenuUnreadBadge = jest.fn();
 
   const createWrapper = (options = {}) => {
     const {
@@ -39,7 +38,6 @@ describe('App', () => {
       closeDrawer: jest.fn(),
       fetchItems: jest.fn(),
       setDrawerBodyHeight: jest.fn(),
-      setReadArticles: jest.fn(),
     };
 
     store = new Vuex.Store({
@@ -50,7 +48,6 @@ describe('App', () => {
         drawerBodyHeight: MOCK_DRAWER_BODY_HEIGHT,
         fetching: false,
         pageInfo: {},
-        readArticles: [],
         ...stateOverrides,
       },
     });
@@ -59,9 +56,6 @@ describe('App', () => {
       store,
       propsData: {
         versionDigest: 'version-digest',
-        initialReadArticles: [1, 2],
-        mostRecentReleaseItemsCount: 3,
-        updateHelpMenuUnreadBadge,
         ...(includeWithClose && { withClose }),
       },
       ...(Object.keys(glFeatures).length > 0 && { provide: { glFeatures } }),
@@ -148,18 +142,6 @@ describe('App', () => {
         });
       });
 
-      it('sets readArticles from initialReadArticles', () => {
-        expect(actions.setReadArticles).toHaveBeenCalledWith(expect.any(Object), [1, 2]);
-      });
-
-      it('calls updateHelpMenuUnreadBadge when readArticles is updated', async () => {
-        store.state.readArticles = [1, 2, 3];
-
-        await nextTick();
-
-        expect(updateHelpMenuUnreadBadge).toHaveBeenCalledWith(0);
-      });
-
       it('dispatches closeDrawer when clicking close', () => {
         getDrawer().vm.$emit('close');
         expect(actions.closeDrawer).toHaveBeenCalled();
@@ -181,7 +163,23 @@ describe('App', () => {
 
       it('renders features when provided via ajax', () => {
         expect(actions.fetchItems).toHaveBeenCalled();
-        expect(wrapper.find('[data-testid="toggle-feature-name"]').text()).toBe('Whats New Drawer');
+        expect(wrapper.find('[data-testid="feature-name"]').text()).toBe('Whats New Drawer');
+      });
+
+      it('send an event when feature item is clicked', () => {
+        trackingSpy = mockTracking('_category_', wrapper.element, jest.spyOn);
+
+        const link = wrapper.find('[data-testid="whats-new-item-link"]');
+        triggerEvent(link.element);
+
+        expect(trackingSpy.mock.calls[1]).toMatchObject([
+          '_category_',
+          'click_whats_new_item',
+          {
+            label: 'Whats New Drawer',
+            property: 'www.url.com',
+          },
+        ]);
       });
 
       it('calls getDrawerBodyHeight and setDrawerBodyHeight when resize directive is triggered', () => {

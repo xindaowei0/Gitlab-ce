@@ -75,13 +75,12 @@ The `description` tag:
 - Is shown when the page is included in a [`cards` shortcode](styleguide/_index.md#cards).
 
 For the top-level pages, like **Use GitLab** and one level underneath,
-the description should be a short sentence that starts with an active verb.
-The description should give users a clear idea of the information they will find
-on the page and the value of visiting the page.
+the descriptions are lists of nouns. For example, for **Set up your organization**,
+the description is `Users, groups, namespaces, SSH keys.`
 
 For other pages, descriptions are not actively maintained. However, if you want to add one,
 use a short description of what the page is about.
-For guidance, see the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions).
+See the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions) for tips.
 
 ## Avoid pages being added to global navigation
 
@@ -139,6 +138,7 @@ The following metadata is optional and is not actively maintained.
 - `feedback`: Set to `false` to not include the "Help & Feedback" footer.
 - `noindex`: Set to `true` to prevent the page from being indexed by search engines.
 - `redirect_to`: Used to control redirects. For more information, see [Redirects in GitLab documentation](redirects.md).
+- `searchbar`: Set to `false` to not include the search bar in the page header.
 - `toc`: Set to `false` to not include the "On this page" navigation.
 
 ## Batch updates for TW metadata

@@ -3,13 +3,8 @@
 require "spec_helper"
 
 # rubocop:disable RSpec/SpecFilePathFormat -- JSON-RPC has single path for method invocation
-RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
+RSpec.describe API::Mcp, 'List tools request', feature_category: :api do
   let_it_be(:user) { create(:user) }
-  let_it_be(:access_token) { create(:oauth_access_token, user: user, scopes: [:mcp]) }
-
-  before do
-    stub_feature_flags(mcp_server_new_implementation: false)
-  end
 
   describe 'POST /mcp with tools/list method' do
     let(:params) do
@@ -21,7 +16,7 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
     end
 
     before do
-      post api('/mcp', user, oauth_access_token: access_token), params: params
+      post api('/mcp', user), params: params
     end
 
     it 'returns success' do
@@ -40,7 +35,7 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
 
       expect(mock_tool).to include(
         'name' => 'get_mcp_server_version',
-        'description' => 'Get the current version of MCP server.',
+        'description' => 'Get the current version of MCP server',
         'inputSchema' => {
           'type' => 'object',
           'properties' => {},

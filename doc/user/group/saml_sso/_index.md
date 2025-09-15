@@ -372,16 +372,6 @@ On subsequent visits, you should be able to [sign in to GitLab.com with SAML](#s
 or by visiting links directly. If the **enforce SSO** option is turned on, you
 are then redirected to sign in through the identity provider.
 
-#### Automatic identity linking for enterprise users
-
-If an enterprise user is removed from the group and then returns, they can sign in
-with their enterprise SSO account.
-As long as the user's email address in the identity provider remains the same as the
-email address on the existing GitLab account, the SSO identity is automatically linked
-to the account and the user can sign in without any issues.
-This functionality also applies to existing users that have been claimed as an
-enterprise user but who may not have yet signed into the group.
-
 ### Sign in to GitLab.com with SAML
 
 1. Sign in to your identity provider.
@@ -502,9 +492,9 @@ the `SessionNotOnOrAfter` attribute in the SAML2 AuthnStatement. This attribute 
 ISO 8601 timestamp value that indicates when to end the user session. When specified this
 value overrides the default SAML session timeout of 24 hours.
 
-By default, GitLab ends sessions after seven days (10080 minutes) of inactivity. If the
-`SessionNotOnOrAfter` timestamp is after this time, users must re-authenticate when their
-session ends.
+If the instance has a custom [session duration](../../../administration/settings/account_and_limit_settings.md#session-duration) configured
+that is earlier than the `SessionNotOnOrAfter` timestamp, users must re-authenticate
+when their GitLab user session ends.
 
 #### Example response
 
@@ -525,7 +515,7 @@ session ends.
 {{< /history >}}
 
 By default, users provisioned with SAML or SCIM are sent a verification email to verify their identity. Instead, you can
-[configure GitLab with a custom domain](../../enterprise_user/_index.md#add-group-domains) and GitLab
+[configure GitLab with a custom domain](../../enterprise_user/_index.md#set-up-a-verified-domain) and GitLab
 automatically confirms user accounts. Users still receive an
 [enterprise user](../../enterprise_user/_index.md) welcome email. Confirmation is bypassed if both of the following are true:
 
@@ -556,6 +546,13 @@ To disable password authentication for enterprise users:
 1. Select **Settings > SAML SSO**.
 1. Under **Configuration**, select **Disable password authentication for enterprise users**.
 1. Select **Save changes**.
+
+#### Automatic Identity Linking for enterprise users
+
+If an enterprise user is removed from the group and then returns, they can sign in with their enterprise SSO account.
+As long as the user's email address in the identity provider remains the same as the email address on the existing GitLab account, the SSO identity is automatically linked to the account and the user can sign in without any issues.
+
+This functionality also applies to existing users that have been claimed as an enterprise user but who may not have yet signed into the group.
 
 ### Block user access
 

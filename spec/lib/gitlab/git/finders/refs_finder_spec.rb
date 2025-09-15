@@ -25,8 +25,8 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
 
         ref = subject.first
 
-        expect(ref).to be_a(Gitlab::Git::Ref)
-        expect(ref.name).to eq("master")
+        expect(ref).to be_a(Gitaly::ListRefsResponse::Reference)
+        expect(ref.name).to eq("refs/heads/master")
         expect(ref.target).to be_a(String)
       end
     end
@@ -43,8 +43,8 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
 
         ref = subject.first
 
-        expect(ref).to be_a(Gitlab::Git::Ref)
-        expect(ref.name).to eq("v1.0.0")
+        expect(ref).to be_a(Gitaly::ListRefsResponse::Reference)
+        expect(ref.name).to eq("refs/tags/v1.0.0")
         expect(ref.target).to be_a(String)
       end
     end
@@ -59,64 +59,6 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
       end
     end
 
-    describe 'Search' do
-      context 'when searching by postfix' do
-        let(:params) do
-          { search: "aster", ref_type: :branches }
-        end
-
-        it "returns matching ref object" do
-          expect(subject.length).to eq(1)
-
-          expect(subject.first.name).to eq("master")
-        end
-      end
-
-      context 'when searching by scoped branch' do
-        let(:params) do
-          { search: "awesome", ref_type: :branches }
-        end
-
-        it "returns matching ref object" do
-          expect(subject.length).to eq(1)
-
-          expect(subject.first.name).to eq("improve/awesome")
-        end
-
-        context 'when mixed part is provided' do
-          let(:params) do
-            { search: "prove/awe", ref_type: :branches }
-          end
-
-          it "returns matching ref object" do
-            expect(subject.length).to eq(1)
-
-            expect(subject.first.name).to eq("improve/awesome")
-          end
-        end
-
-        context 'when branch has deeply nested name' do
-          before do
-            project.repository.create_branch('some/branch/deep')
-          end
-
-          after do
-            project.repository.delete_branch('some/branch/deep')
-          end
-
-          let(:params) do
-            { search: "deep", ref_type: :branches }
-          end
-
-          it "returns matching ref object" do
-            expect(subject.length).to eq(1)
-
-            expect(subject.first.name).to eq("some/branch/deep")
-          end
-        end
-      end
-    end
-
     describe 'Sort' do
       context 'without sort' do
         let(:params) do
@@ -126,7 +68,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns refs sorted by name in ascending order" do
           refs = subject
 
-          expect(refs.map(&:name)).to eq(['v1.0.0', 'v1.1.0', 'v1.1.1'])
+          expect(refs.map(&:name)).to eq(['refs/tags/v1.0.0', 'refs/tags/v1.1.0', 'refs/tags/v1.1.1'])
         end
       end
 
@@ -138,7 +80,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns refs sorted by name in descending order" do
           refs = subject
 
-          expect(refs.map(&:name)).to eq(['v1.1.1', 'v1.1.0', 'v1.0.0'])
+          expect(refs.map(&:name)).to eq(['refs/tags/v1.1.1', 'refs/tags/v1.1.0', 'refs/tags/v1.0.0'])
         end
       end
 
@@ -150,7 +92,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns refs sorted by created timestamp in descending order" do
           refs = subject
 
-          expect(refs.map(&:name)).to eq(['v1.1.1', 'v1.1.0', 'v1.0.0'])
+          expect(refs.map(&:name)).to eq(['refs/tags/v1.1.1', 'refs/tags/v1.1.0', 'refs/tags/v1.0.0'])
         end
       end
     end
@@ -165,7 +107,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           refs = subject
 
           expect(refs.length).to eq(2)
-          expect(refs.map(&:name)).to match_array(["v1.0.0", "v1.1.0"])
+          expect(refs.map(&:name)).to match_array(["refs/tags/v1.0.0", "refs/tags/v1.1.0"])
         end
       end
 
@@ -178,7 +120,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           refs = subject
 
           expect(refs.length).to eq(1)
-          expect(refs.map(&:name)).to match_array(["v1.1.1"])
+          expect(refs.map(&:name)).to match_array(["refs/tags/v1.1.1"])
         end
       end
 
@@ -187,11 +129,11 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           { ref_type: :tags, page_token: 'refs/tags/v1.1.0' }
         end
 
-        it "returns all records" do
+        it "returns next page of limited results with default limit" do
           refs = subject
 
-          expect(refs.length).to eq(3)
-          expect(refs.map(&:name)).to match_array(['v1.0.0', 'v1.1.0', 'v1.1.1'])
+          expect(refs.length).to eq(1)
+          expect(refs.map(&:name)).to match_array(["refs/tags/v1.1.1"])
         end
       end
 
