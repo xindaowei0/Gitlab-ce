@@ -110,19 +110,11 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
       describe('actions', () => {
         describe('"New project" link', () => {
-          describe('when can create projects and not in project context', () => {
+          describe('when can create projects', () => {
             it('renders', () => {
-              mountComponent({ provide: { canCreateProjects: true, isProject: false } });
+              mountComponent({ provide: { canCreateProjects: true } });
 
               expect(findNewProjectLink().attributes('href')).toBe(defaultProvide.newProjectPath);
-            });
-          });
-
-          describe('when can create projects but in project context', () => {
-            it('does not render', () => {
-              mountComponent({ provide: { canCreateProjects: true, isProject: true } });
-
-              expect(findNewProjectLink().exists()).toBe(false);
             });
           });
 

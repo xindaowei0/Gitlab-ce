@@ -2451,7 +2451,7 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|AI agents complete specialized tasks."
+msgid "AICatalog|AI agents complete specialized tasks. They become active when included in a Flow."
 msgstr ""
 
 msgid "AICatalog|Add this %{itemType} to a project"
@@ -2653,9 +2653,6 @@ msgid "AICatalog|New flow"
 msgstr ""
 
 msgid "AICatalog|Nodes run sequentially."
-msgstr ""
-
-msgid "AICatalog|Only public agents can be used in public flows."
 msgstr ""
 
 msgid "AICatalog|Only this project can use the agent. Only developers, maintainers and owners of this project can view the agent. Only maintainers and owners of this project can edit or delete the agent."
@@ -4479,7 +4476,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that helps users accelerate software development using real-time conversational AI. This setting is for regular Duo Chat only. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI assistant that helps users accelerate software development using real-time conversational AI. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An AI-native feature that generates a summary of discussions on an issue. %{linkStart}Learn more.%{linkEnd}"
@@ -6165,22 +6162,7 @@ msgstr ""
 msgid "Advanced export options"
 msgstr ""
 
-msgid "Advanced search"
-msgstr ""
-
 msgid "Advanced search indexing in progress. It might take a few minutes to create indices and initiate indexing.Please use gitlab:elastic:info rake task to check progress."
-msgstr ""
-
-msgid "Advanced search indexing restrictions"
-msgstr ""
-
-msgid "Advanced search indexing status"
-msgstr ""
-
-msgid "Advanced search migration halted"
-msgstr ""
-
-msgid "Advanced search zero-downtime reindexing"
 msgstr ""
 
 msgid "AdvancedSearch|Could not fetch index entities. Please try again later."
@@ -11859,13 +11841,13 @@ msgstr ""
 msgid "Bulk update"
 msgstr ""
 
-msgid "BulkImports|The date must be in the future."
+msgid "BulkImports|end date is required when bypass is enabled."
 msgstr ""
 
-msgid "BulkImports|The date must not be more than one year in the future."
+msgid "BulkImports|end date must be a future date."
 msgstr ""
 
-msgid "BulkImports|You must enter a date when user confirmation is bypassed."
+msgid "BulkImports|end date must not be more than a year in the future."
 msgstr ""
 
 msgid "BulkImport|%{count} placeholder user has been matched to a user."
@@ -17698,9 +17680,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|The following features help satisfy this requirement."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|This control has passed successfully. No action is required."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|This is an external control for %{link}"
 msgstr ""
 
@@ -18004,7 +17983,7 @@ msgstr ""
 msgid "Configure search access and visibility settings for search scopes."
 msgstr ""
 
-msgid "Configure settings for Advanced search with Elasticsearch or OpenSearch."
+msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
@@ -24470,12 +24449,6 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
-msgid "DuoAgenticChat|Duo is your general development assistant"
-msgstr ""
-
-msgid "DuoAgenticChat|GitLab Duo Agent"
-msgstr ""
-
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
@@ -24636,9 +24609,6 @@ msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
 msgid "DuoAgentsPlatform|No flow triggers yet"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Once the service account is configured for use with flow triggers, it cannot be used for other things."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
@@ -25477,7 +25447,13 @@ msgstr ""
 msgid "Elapsed time"
 msgstr ""
 
-msgid "Elasticsearch or OpenSearch HTTP client timeout value in seconds."
+msgid "Elasticsearch HTTP client timeout value in seconds."
+msgstr ""
+
+msgid "Elasticsearch indexing restrictions"
+msgstr ""
+
+msgid "Elasticsearch migration halted"
 msgstr ""
 
 msgid "Elasticsearch reindexing is already in progress"
@@ -25487,6 +25463,9 @@ msgid "Elasticsearch reindexing triggered"
 msgstr ""
 
 msgid "Elasticsearch reindexing was not started: %{errors}"
+msgstr ""
+
+msgid "Elasticsearch zero-downtime reindexing"
 msgstr ""
 
 msgid "Email"
@@ -26017,10 +25996,10 @@ msgstr ""
 msgid "Enter the following to confirm:"
 msgstr ""
 
-msgid "Enter the password for password-protected Elasticsearch or OpenSearch servers."
+msgid "Enter the password for password-protected Elasticsearch servers."
 msgstr ""
 
-msgid "Enter the username for password-protected Elasticsearch or OpenSearch servers."
+msgid "Enter the username for password-protected Elasticsearch servers."
 msgstr ""
 
 msgid "Enter values to populate the .gitlab-ci.yml configuration file."
@@ -29426,9 +29405,6 @@ msgid "Geo|Project Wiki Repository"
 msgstr ""
 
 msgid "Geo|Projects in certain groups"
-msgstr ""
-
-msgid "Geo|Projects in certain organizations"
 msgstr ""
 
 msgid "Geo|Projects in certain storage shards"
@@ -33134,7 +33110,7 @@ msgstr ""
 msgid "HomepageActivityWidget|Your contributions, like commits and work on issues and merge requests."
 msgstr ""
 
-msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for you. If you prefer to change your default homepage, you can %{linkStart}update your user preferences%{linkEnd}."
+msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can %{linkStart}update your user preferences%{linkEnd}."
 msgstr ""
 
 msgid "Homepage|Welcome to the new homepage"
@@ -33212,7 +33188,7 @@ msgstr ""
 msgid "How is progress calculated?"
 msgstr ""
 
-msgid "How many code indexing jobs are allowed to run concurrently. A higher value improves repository indexing performance by increasing Sidekiq and Elasticsearch or OpenSearch load. Setting it to 0 allows an unlimited number of indexing jobs."
+msgid "How many code indexing jobs are allowed to run concurrently. A higher value improves repository indexing performance by increasing Sidekiq and Elasticsearch load. Setting it to 0 allows an unlimited number of indexing jobs."
 msgstr ""
 
 msgid "How many seconds an IP counts toward the IP address limit."
@@ -34640,6 +34616,9 @@ msgid "Indexed documents: %{processed_documents}/%{expected_documents}"
 msgstr ""
 
 msgid "Indexing CPU to tasks multiplier"
+msgstr ""
+
+msgid "Indexing status"
 msgstr ""
 
 msgid "Indexing timeout per project"
@@ -39470,7 +39449,7 @@ msgstr ""
 msgid "Maximum character limit - %{limit}"
 msgstr ""
 
-msgid "Maximum concurrency of bulk requests per indexing operation."
+msgid "Maximum concurrency of Elasticsearch bulk requests per indexing operation."
 msgstr ""
 
 msgid "Maximum delay (Minutes)"
@@ -39575,7 +39554,7 @@ msgstr ""
 msgid "Maximum number of pipeline execution policies allowed per security policy configuration"
 msgstr ""
 
-msgid "Maximum number of possible retries for Elasticsearch or OpenSearch search requests."
+msgid "Maximum number of possible retries for Elasticsearch search requests."
 msgstr ""
 
 msgid "Maximum number of projects."
@@ -39674,7 +39653,7 @@ msgstr ""
 msgid "Maximum size limit for each repository."
 msgstr ""
 
-msgid "Maximum size of bulk indexing requests."
+msgid "Maximum size of Elasticsearch bulk indexing requests."
 msgstr ""
 
 msgid "Maximum size of export files."
@@ -44121,6 +44100,9 @@ msgstr ""
 msgid "Now, personalize your GitLab experience"
 msgstr ""
 
+msgid "Number of Elasticsearch shards and replicas per index"
+msgstr ""
+
 msgid "Number of Git pushes after which Gitaly is asked to optimize a repository."
 msgstr ""
 
@@ -44152,9 +44134,6 @@ msgid "Number of replicas"
 msgstr ""
 
 msgid "Number of shards"
-msgstr ""
-
-msgid "Number of shards and replicas per index"
 msgstr ""
 
 msgid "Number of shards for non-code indexing"
@@ -53164,9 +53143,6 @@ msgstr ""
 msgid "References should be in the form of path/to/project!merge_request_id"
 msgstr ""
 
-msgid "Reformat table"
-msgstr ""
-
 msgid "Refresh"
 msgstr ""
 
@@ -61186,6 +61162,9 @@ msgstr ""
 msgid "Sessions"
 msgstr ""
 
+msgid "Sessions content placeholder"
+msgstr ""
+
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
 msgstr ""
 
@@ -61276,7 +61255,7 @@ msgstr ""
 msgid "Set the iteration to %{iteration_reference}."
 msgstr ""
 
-msgid "Set the maximum number of slices allowed to run concurrently during reindexing. Learn more about %{max_slices_running_link_start}maximum running slices configuration%{max_slices_link_end}."
+msgid "Set the maximum number of slices allowed to run concurrently during Elasticsearch reindexing. Learn more about %{max_slices_running_link_start}maximum running slices configuration%{max_slices_link_end}."
 msgstr ""
 
 msgid "Set the maximum session time for a web terminal."
@@ -61949,7 +61928,7 @@ msgstr ""
 msgid "SlackIntegration|Access request canceled"
 msgstr ""
 
-msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration? All projects inheriting these settings will also be unlinked. Groups and projects using custom settings will not be affected."
+msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration?"
 msgstr ""
 
 msgid "SlackIntegration|Client ID"
@@ -64913,7 +64892,7 @@ msgstr ""
 msgid "The URL should start with http:// or https://"
 msgstr ""
 
-msgid "The URLs for connecting to Elasticsearch or OpenSearch. For clustering, add the URLs separated by commas."
+msgid "The URLs for connecting to Elasticsearch. For clustering, add the URLs separated by commas."
 msgstr ""
 
 msgid "The Unify Circuit webhook (for example, `https://circuit.com/rest/v2/webhooks/incoming/...`)."
@@ -73477,9 +73456,6 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to remove the %{statusName} status?"
 msgstr ""
 
-msgid "WorkItem|Are you sure you want to remove this lifecycle? This action cannot be undone."
-msgstr ""
-
 msgid "WorkItem|Assignee"
 msgstr ""
 
@@ -73639,9 +73615,6 @@ msgstr ""
 msgid "WorkItem|Delete %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|Delete Lifecycle Confirmation"
-msgstr ""
-
 msgid "WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed."
 msgstr ""
 
@@ -73724,9 +73697,6 @@ msgid "WorkItem|Failed to archive custom field %{fieldName}."
 msgstr ""
 
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
-msgstr ""
-
-msgid "WorkItem|Failed to delete lifecycle. %{error}"
 msgstr ""
 
 msgid "WorkItem|Failed to fetch namespace metadata."
@@ -73831,9 +73801,6 @@ msgid "WorkItem|Lavender"
 msgstr ""
 
 msgid "WorkItem|Lifecycle created."
-msgstr ""
-
-msgid "WorkItem|Lifecycle deleted."
 msgstr ""
 
 msgid "WorkItem|Lifecycle name"
@@ -74085,9 +74052,6 @@ msgid "WorkItem|Remove"
 msgstr ""
 
 msgid "WorkItem|Remove lifecycle"
-msgstr ""
-
-msgid "WorkItem|Remove lifecycle: \"%{lifecycleName}\""
 msgstr ""
 
 msgid "WorkItem|Remove status"

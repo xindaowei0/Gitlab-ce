@@ -32,6 +32,12 @@ If you select a specific LLM for a feature, the feature uses that LLM until you 
 
 ### On GitLab.com
 
+{{< details >}}
+
+- Available on GitLab Duo with self-hosted models: Not supported
+
+{{< /details >}}
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17570) for top-level groups in GitLab 18.1 with a [flag](../../administration/feature_flags/_index.md) named `ai_model_switching`. Disabled by default.
@@ -155,9 +161,9 @@ If you are assigned a seat in a project that has a specific LLM selected for [co
 
 This might cause increased latency with code completion requests.
 
-### Agentic Chat compatibility
+### Agentic Chat incompatibility
 
-[Agentic Chat](../gitlab_duo_chat/agentic_chat.md) continues to use the default model regardless of the model you select for [Classic Duo Chat](../gitlab_duo_chat/_index.md) or its sub-features.
+When a specific LLM is selected for GitLab Duo Chat or its sub-features, [GitLab Duo Agentic Chat](../gitlab_duo_chat/agentic_chat.md) is not available in that namespace.
 
 ### No default GitLab Duo namespace
 
