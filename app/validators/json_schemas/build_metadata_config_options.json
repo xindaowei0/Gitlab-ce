@@ -1,10 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "description": "CI builds metadata config_options with recursive support",
-  "type": [
-    "object",
-    "null"
-  ],
+  "type": "object",
   "additionalProperties": false,
   "properties": {
     "after_script": {
@@ -62,7 +59,10 @@
       "$ref": "#/definitions/hooksDefinition"
     },
     "identity": {
-      "type": "string"
+      "type": "string",
+      "enum": [
+        "google_cloud"
+      ]
     },
     "image": {
       "$ref": "#/definitions/imageDefinition"
@@ -70,7 +70,9 @@
     "instance": {
       "type": "integer"
     },
-    "job_timeout": true,
+    "job_timeout": {
+      "type": "string"
+    },
     "manual_confirmation": {
       "type": "string"
     },
@@ -80,7 +82,6 @@
     "parallel": {
       "$ref": "#/definitions/parallelDefinition"
     },
-    "publish": true,
     "release": {
       "$ref": "#/definitions/releaseDefinition"
     },
@@ -114,6 +115,15 @@
     }
   },
   "definitions": {
+    "accessEnum": {
+      "type": "string",
+      "enum": [
+        "all",
+        "developer",
+        "none",
+        "maintainer"
+      ]
+    },
     "allowFailureCriteria": {
       "type": "object",
       "additionalProperties": false,
@@ -228,18 +238,37 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "access": true,
-        "exclude": true,
-        "expire_in": true,
-        "expose_as": true,
-        "name": true,
-        "paths": true,
-        "public": true,
+        "access": {
+          "$ref": "#/definitions/accessEnum"
+        },
+        "exclude": {
+          "$ref": "#/definitions/stringArray"
+        },
+        "expire_in": {
+          "type": "string"
+        },
+        "expose_as": {
+          "type": "string",
+          "pattern": "^\\w[-\\w ]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "paths": {
+          "$ref": "#/definitions/stringArray"
+        },
+        "public": {
+          "type": "boolean"
+        },
         "reports": {
           "$ref": "#/definitions/artifactReports"
         },
-        "untracked": true,
-        "when": true
+        "untracked": {
+          "type": "boolean"
+        },
+        "when": {
+          "$ref": "#/definitions/whenEnum"
+        }
       }
     },
     "bridgeNeedsDefinition": {
@@ -281,7 +310,9 @@
         "untracked": {
           "type": "boolean"
         },
-        "when": true
+        "when": {
+          "$ref": "#/definitions/whenEnum"
+        }
       }
     },
     "cacheDefinition": {
@@ -346,8 +377,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "scanner_profile": true,
-        "site_profile": true
+        "scanner_profile": {
+          "type": "string"
+        },
+        "site_profile": {
+          "type": "string"
+        }
       }
     },
     "dockerOptions": {
@@ -542,8 +577,12 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "expire_in": true,
-            "path_prefix": true,
+            "expire_in": {
+              "type": "string"
+            },
+            "path_prefix": {
+              "type": "string"
+            },
             "publish": {
               "type": "string"
             }
@@ -691,10 +730,14 @@
             },
             "when": {
               "oneOf": [
-                true,
+                {
+                  "$ref": "#/definitions/retryWhenEnum"
+                },
                 {
                   "type": "array",
-                  "items": true
+                  "items": {
+                    "$ref": "#/definitions/retryWhenEnum"
+                  }
                 }
               ]
             }
@@ -703,6 +746,24 @@
             "max"
           ]
         }
+      ]
+    },
+    "retryWhenEnum": {
+      "type": "string",
+      "enum": [
+        "always",
+        "unknown_failure",
+        "script_failure",
+        "api_failure",
+        "stuck_or_timeout_failure",
+        "runner_system_failure",
+        "runner_unsupported",
+        "stale_schedule",
+        "job_execution_timeout",
+        "archived_failure",
+        "unmet_prerequisites",
+        "scheduler_failure",
+        "data_integrity_failure"
       ]
     },
     "scriptArray": {
@@ -859,6 +920,14 @@
             }
           }
         }
+      ]
+    },
+    "whenEnum": {
+      "type": "string",
+      "enum": [
+        "on_success",
+        "on_failure",
+        "always"
       ]
     }
   }

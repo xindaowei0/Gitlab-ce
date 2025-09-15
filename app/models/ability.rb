@@ -188,12 +188,14 @@ class Ability
     end
 
     def find_user_for_composite_identity_check(user)
-      return Gitlab::Auth::Identity.find_primary_user_by_scoped_user_id(user.id) unless user.service_account?
+      if user.service_account? # for composite identity check
+        identity = ::Gitlab::Auth::Identity.fabricate(user)
+        return if !identity.present? || !identity.valid?
 
-      identity = ::Gitlab::Auth::Identity.fabricate(user)
-      return unless identity&.valid?
-
-      identity.scoped_user
+        identity.scoped_user
+      else # for inverted composite identity check
+        Gitlab::Auth::Identity.find_primary_user_by_scoped_user_id(user.id)
+      end
     end
   end
 end
