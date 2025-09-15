@@ -2451,7 +2451,7 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|AI agents complete specialized tasks."
+msgid "AICatalog|AI agents complete specialized tasks. They become active when included in a Flow."
 msgstr ""
 
 msgid "AICatalog|Add this %{itemType} to a project"
@@ -61946,7 +61946,7 @@ msgstr ""
 msgid "SlackIntegration|Access request canceled"
 msgstr ""
 
-msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration? All projects inheriting these settings will also be unlinked. Groups and projects using custom settings will not be affected."
+msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration?"
 msgstr ""
 
 msgid "SlackIntegration|Client ID"
@@ -73474,9 +73474,6 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to remove the %{statusName} status?"
 msgstr ""
 
-msgid "WorkItem|Are you sure you want to remove this lifecycle? This action cannot be undone."
-msgstr ""
-
 msgid "WorkItem|Assignee"
 msgstr ""
 
@@ -73636,9 +73633,6 @@ msgstr ""
 msgid "WorkItem|Delete %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|Delete Lifecycle Confirmation"
-msgstr ""
-
 msgid "WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed."
 msgstr ""
 
@@ -73721,9 +73715,6 @@ msgid "WorkItem|Failed to archive custom field %{fieldName}."
 msgstr ""
 
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
-msgstr ""
-
-msgid "WorkItem|Failed to delete lifecycle. %{error}"
 msgstr ""
 
 msgid "WorkItem|Failed to fetch namespace metadata."
@@ -73828,9 +73819,6 @@ msgid "WorkItem|Lavender"
 msgstr ""
 
 msgid "WorkItem|Lifecycle created."
-msgstr ""
-
-msgid "WorkItem|Lifecycle deleted."
 msgstr ""
 
 msgid "WorkItem|Lifecycle name"
@@ -74082,9 +74070,6 @@ msgid "WorkItem|Remove"
 msgstr ""
 
 msgid "WorkItem|Remove lifecycle"
-msgstr ""
-
-msgid "WorkItem|Remove lifecycle: \"%{lifecycleName}\""
 msgstr ""
 
 msgid "WorkItem|Remove status"
