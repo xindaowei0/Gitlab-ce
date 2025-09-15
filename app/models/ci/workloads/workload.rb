@@ -30,3 +30,4 @@ module Ci
     end
   end
 end
+Ci::Workloads::Workload.prepend_mod_with('Ci::Workloads::Workload')

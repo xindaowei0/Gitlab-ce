@@ -262,6 +262,22 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
     end
 
+    describe 'to completed statuses or manual' do
+      let_it_be_with_reload(:pipeline) { create(:ci_empty_pipeline) }
+
+      { success: :succeed!, failed: :drop!, canceled: :cancel!, skipped: :skip!, manual: :block! }.each do |status, event|
+        context "for transition to #{status}" do
+          let(:transition_pipeline) { pipeline.public_send(event) }
+
+          it 'publishes PipelineFinishedEvent with pipeline_id and status' do
+            data = { pipeline_id: pipeline.id, status: status.to_s }
+            expect { transition_pipeline }.to publish_event(Ci::PipelineFinishedEvent).with(data)
+            expect(pipeline.reload.status).to eq status.to_s
+          end
+        end
+      end
+    end
+
     context 'from running to manual' do
       let_it_be(:pipeline) { create(:ci_pipeline, :running) }
 

@@ -352,9 +352,12 @@ module Ci
         end
       end
 
+      # completed statuses or manual
       after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
         pipeline.run_after_commit do
           ::Ci::PipelineArtifacts::CoverageReportWorker.perform_async(pipeline.id)
+          event = ::Ci::PipelineFinishedEvent.new(data: { pipeline_id: pipeline.id, status: pipeline.status })
+          ::Gitlab::EventStore.publish(event)
         end
       end
 
