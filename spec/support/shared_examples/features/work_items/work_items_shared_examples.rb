@@ -200,6 +200,30 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
     end
   end
 
+  it 'shows default state with no labels' do
+    within_testid 'work-item-labels' do
+      expect(page).to have_css('.gl-text-subtle', text: 'None')
+      expect(page).not_to have_css('.gl-label')
+    end
+  end
+
+  it 'removes labels using x button' do
+    within_testid 'work-item-labels' do
+      click_button 'Edit'
+      select_listbox_item(label2.title)
+      click_button 'Apply'
+
+      expect(page).to have_css '.gl-label', text: label2.title
+
+      within('.gl-label', text: label2.title) do
+        find('button.gl-label-close[aria-label="Remove label"]').click
+      end
+
+      expect(page).not_to have_css '.gl-label', text: label2.title
+      expect(page).to have_text('None')
+    end
+  end
+
   it 'updates the assigned labels in real-time', :aggregate_failures do
     using_session :other_session do
       visit work_items_path
