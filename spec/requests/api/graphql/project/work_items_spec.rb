@@ -9,11 +9,14 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
   let_it_be(:label2) { create(:label, project: project) }
   let_it_be(:milestone1) { create(:milestone, project: project, due_date: 5.days.ago) }
   let_it_be(:milestone2) { create(:milestone, project: project, due_date: 3.days.from_now) }
+  let_it_be(:status1) { build(:work_item_system_defined_status, :to_do) }
+  let_it_be(:status2) { build(:work_item_system_defined_status, :in_progress) }
 
   let_it_be_with_reload(:item1) do
     create(
       :work_item, project: project, discussion_locked: true,
-      title: 'item1', milestone: milestone2, labels: [label1]
+      title: 'item1', milestone: milestone2, labels: [label1],
+      system_defined_status_id: status1.id
     )
   end
 
@@ -25,11 +28,16 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       last_edited_by: current_user,
       last_edited_at: 1.day.ago,
       labels: [label2],
-      milestone: milestone1
+      milestone: milestone1,
+      system_defined_status_id: status2.id
     )
   end
 
-  let_it_be_with_reload(:confidential_item) { create(:work_item, confidential: true, project: project, title: 'item3') }
+  let_it_be_with_reload(:confidential_item) do
+    create(:work_item, confidential: true, project: project,
+      title: 'item3', system_defined_status_id: status1.id)
+  end
+
   let_it_be(:other_item) { create(:work_item) }
 
   let(:items_data) { graphql_data['project']['workItems']['nodes'] }
@@ -389,6 +397,22 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
         let(:sort_param) { :MILESTONE_DUE_ASC }
         let(:first_param) { 2 }
         let(:all_records) { [item2, item1, confidential_item].map { |item| item.to_global_id.to_s } }
+      end
+    end
+
+    context 'when sorting by STATUS_ASC' do
+      it_behaves_like 'sorted paginated query' do
+        let(:sort_param) { :STATUS_ASC }
+        let(:first_param) { 2 }
+        let(:all_records) { [confidential_item, item1, item2].map { |item| item.to_global_id.to_s } }
+      end
+    end
+
+    context 'when sorting by STATUS_DESC' do
+      it_behaves_like 'sorted paginated query' do
+        let(:sort_param) { :STATUS_DESC }
+        let(:first_param) { 2 }
+        let(:all_records) { [item2, confidential_item, item1].map { |item| item.to_global_id.to_s } }
       end
     end
   end
