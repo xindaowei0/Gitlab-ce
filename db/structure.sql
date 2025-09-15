@@ -701,6 +701,41 @@ RETURN OLD;
 END
 $$;
 
+CREATE FUNCTION record_claim_deletion() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  v_deleted_row_data JSONB;
+  v_deleted_row_identifier BIGINT;
+BEGIN
+  v_deleted_row_data := to_jsonb(OLD);
+
+  BEGIN
+    v_deleted_row_identifier := OLD.id;
+  EXCEPTION WHEN OTHERS THEN
+    v_deleted_row_identifier := NULL;
+  END;
+
+  IF v_deleted_row_identifier IS NOT NULL THEN
+    INSERT INTO cells_deleted_claims (
+      deleted_row_identifier,
+      source_table,
+      deleted_row_data,
+      created_at,
+      updated_at
+    ) VALUES (
+      v_deleted_row_identifier,
+      TG_TABLE_NAME,
+      v_deleted_row_data,
+      CURRENT_TIMESTAMP,
+      CURRENT_TIMESTAMP
+    );
+  END IF;
+
+  RETURN OLD;
+END;
+$$;
+
 CREATE FUNCTION set_has_external_issue_tracker() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -11790,6 +11825,25 @@ CREATE SEQUENCE catalog_verified_namespaces_id_seq
     CACHE 1;
 
 ALTER SEQUENCE catalog_verified_namespaces_id_seq OWNED BY catalog_verified_namespaces.id;
+
+CREATE TABLE cells_deleted_claims (
+    id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    deleted_row_identifier bigint NOT NULL,
+    source_table text NOT NULL,
+    deleted_row_data jsonb NOT NULL,
+    CONSTRAINT check_1d15f820fa CHECK ((char_length(source_table) <= 63))
+);
+
+CREATE SEQUENCE cells_deleted_claims_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE cells_deleted_claims_id_seq OWNED BY cells_deleted_claims.id;
 
 CREATE TABLE cells_outstanding_leases (
     uuid uuid NOT NULL,
@@ -28607,6 +28661,8 @@ ALTER TABLE ONLY catalog_resources ALTER COLUMN id SET DEFAULT nextval('catalog_
 
 ALTER TABLE ONLY catalog_verified_namespaces ALTER COLUMN id SET DEFAULT nextval('catalog_verified_namespaces_id_seq'::regclass);
 
+ALTER TABLE ONLY cells_deleted_claims ALTER COLUMN id SET DEFAULT nextval('cells_deleted_claims_id_seq'::regclass);
+
 ALTER TABLE ONLY chat_names ALTER COLUMN id SET DEFAULT nextval('chat_names_id_seq'::regclass);
 
 ALTER TABLE ONLY chat_teams ALTER COLUMN id SET DEFAULT nextval('chat_teams_id_seq'::regclass);
@@ -30881,6 +30937,9 @@ ALTER TABLE ONLY catalog_resources
 
 ALTER TABLE ONLY catalog_verified_namespaces
     ADD CONSTRAINT catalog_verified_namespaces_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY cells_deleted_claims
+    ADD CONSTRAINT cells_deleted_claims_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY cells_outstanding_leases
     ADD CONSTRAINT cells_outstanding_leases_pkey PRIMARY KEY (uuid);
@@ -36688,6 +36747,8 @@ CREATE INDEX index_dast_site_validations_on_url_base_and_state ON dast_site_vali
 CREATE INDEX index_dast_sites_on_dast_site_validation_id ON dast_sites USING btree (dast_site_validation_id);
 
 CREATE UNIQUE INDEX index_dast_sites_on_project_id_and_url ON dast_sites USING btree (project_id, url);
+
+CREATE UNIQUE INDEX index_deleted_claims_on_deleted_row_id_and_source_table ON cells_deleted_claims USING btree (deleted_row_identifier, source_table);
 
 CREATE UNIQUE INDEX index_dep_prox_manifests_on_group_id_file_name_and_status ON dependency_proxy_manifests USING btree (group_id, file_name, status);
 
@@ -43342,6 +43403,10 @@ CREATE TRIGGER ci_triggers_loose_fk_trigger AFTER DELETE ON ci_triggers REFERENC
 CREATE TRIGGER cluster_agents_loose_fk_trigger AFTER DELETE ON cluster_agents REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
 CREATE TRIGGER clusters_loose_fk_trigger AFTER DELETE ON clusters REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
+
+CREATE TRIGGER emails_deletion_audit BEFORE DELETE ON emails FOR EACH ROW EXECUTE FUNCTION record_claim_deletion();
+
+CREATE TRIGGER gpg_key_subkeys_deletion_audit BEFORE DELETE ON gpg_key_subkeys FOR EACH ROW EXECUTE FUNCTION record_claim_deletion();
 
 CREATE TRIGGER group_type_ci_runner_machines_loose_fk_trigger AFTER DELETE ON group_type_ci_runner_machines REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records_override_table('ci_runner_machines');
 

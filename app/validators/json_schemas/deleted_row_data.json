@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Deleted Claims Data",
+  "description": "Schema for deleted row data captured by deletion triggers",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Primary key of the deleted record"
+    },
+    "user_id": {
+      "type": "integer",
+      "description": "Foreign key to users table"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email address"
+    },
+    "gpg_key_id": {
+      "type": "integer",
+      "description": "Foreign key to gpg_keys table"
+    },
+    "keyid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(\\\\x[0-9a-fA-F]*|[0-9a-fA-F]*)?$",
+      "description": "Key ID in bytea hex format"
+    },
+    "fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(\\\\x[0-9a-fA-F]*|[0-9a-fA-F]*)?$",
+      "description": "Key fingerprint in bytea hex format"
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confirmation_token": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confirmed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confirmation_sent_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "detumbled_email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    }
+  },
+  "additionalProperties": true
+}
