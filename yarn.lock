@@ -1431,6 +1431,7 @@
   integrity sha512-/7Q5Sy9Q3pmutV/1EgURm3iDZtV0HcE4nTwFpHLCrGDdxQ3pNv6SdujzeJExnfiI5Y+1FGfOvKwOlmiVuyDtzA==
 
 "@gitlab/noop@^1.0.1", jackspeak@^3.1.2, "jackspeak@npm:@gitlab/noop@1.0.1":
+  name jackspeak
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
@@ -1457,10 +1458,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.146.0.tgz#9d2005978252296cbff9bf47f7f2c0f29c7d35e2"
   integrity sha512-KEPhXsRQkaWjyApjk71t8aIKgMjqZ+QtgRe2H82vXsj+G17XoDDXAHl7Zw00PLf4IrJjn6ur6aS2A6CmTVHDLA==
 
-"@gitlab/ui@122.7.0":
-  version "122.7.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-122.7.0.tgz#8ae9f1c10e37c5b8e3627c588cff58b75a9a3dd5"
-  integrity sha512-hxTmn/gaMtYo8EYQsWhs/nDIewuz3wQVWspC1F4I5Bsv+BcYu0Ee7qQB1h9Cah9E0SFAyg5nyZBJhhfsMvW4Kw==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/11370394179/artifacts/raw/packages/gitlab-ui/gitlab-ui.portal-fixed-dropdowns.tgz":
+  version "122.8.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/11370394179/artifacts/raw/packages/gitlab-ui/gitlab-ui.portal-fixed-dropdowns.tgz#45aa2b54af628a98c7f2efc01285551b682a04f5"
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
