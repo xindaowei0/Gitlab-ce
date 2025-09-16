@@ -13433,7 +13433,9 @@ CREATE TABLE ci_runner_taggings (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    name text,
+    CONSTRAINT ci_runner_taggings_name_length CHECK ((char_length(name) <= 1000))
 )
 PARTITION BY LIST (runner_type);
 
@@ -13443,7 +13445,9 @@ CREATE TABLE ci_runner_taggings_group_type (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    name text,
+    CONSTRAINT ci_runner_taggings_name_length CHECK ((char_length(name) <= 1000))
 );
 
 CREATE SEQUENCE ci_runner_taggings_id_seq
@@ -13461,7 +13465,9 @@ CREATE TABLE ci_runner_taggings_instance_type (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    name text,
+    CONSTRAINT ci_runner_taggings_name_length CHECK ((char_length(name) <= 1000))
 );
 
 CREATE TABLE ci_runner_taggings_project_type (
@@ -13470,7 +13476,9 @@ CREATE TABLE ci_runner_taggings_project_type (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    name text,
+    CONSTRAINT ci_runner_taggings_name_length CHECK ((char_length(name) <= 1000))
 );
 
 CREATE TABLE ci_runner_versions (
@@ -19716,6 +19724,7 @@ CREATE TABLE namespace_settings (
     step_up_auth_required_oauth_provider text,
     duo_remote_flows_enabled boolean,
     lock_duo_remote_flows_enabled boolean DEFAULT false NOT NULL,
+    duo_agent_platform_request_count integer DEFAULT 0 NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_d9644d516f CHECK ((char_length(step_up_auth_required_oauth_provider) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
