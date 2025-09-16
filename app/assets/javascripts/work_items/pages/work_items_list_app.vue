@@ -39,7 +39,6 @@ import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_wit
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   CREATED_DESC,
-  ISSUE_REFERENCE,
   PARAM_FIRST_PAGE_SIZE,
   PARAM_LAST_PAGE_SIZE,
   PARAM_PAGE_AFTER,
@@ -208,7 +207,6 @@ export default {
     'hasCustomFieldsFeature',
     'initialSort',
     'isGroup',
-    'isProject',
     'isSignedIn',
     'showNewWorkItem',
     'workItemType',
@@ -216,7 +214,6 @@ export default {
     'hasStatusFeature',
     'canReadCrmContact',
     'releasesPath',
-    'exportCsvPath',
     'metadataLoading',
     'projectImportJiraPath',
     'newWorkItemEmailAddress',
@@ -458,15 +455,13 @@ export default {
     queryVariables() {
       const hasGroupFilter = Boolean(this.urlFilterParams.group_path);
       const singleWorkItemType = this.workItemType ? NAME_TO_ENUM_MAP[this.workItemType] : null;
-      const isIidSearch = ISSUE_REFERENCE.test(this.searchQuery);
       return {
         fullPath: this.rootPageFullPath,
         sort: this.sortKey,
         state: this.state,
         ...this.apiFilterParams,
         ...this.pageParams,
-        iid: isIidSearch ? this.searchQuery.slice(1) : undefined,
-        search: isIidSearch ? undefined : this.searchQuery,
+        search: this.searchQuery,
         excludeProjects: hasGroupFilter || this.isEpicsList,
         includeDescendants: !hasGroupFilter,
         types: this.apiFilterParams.types || singleWorkItemType || this.defaultWorkItemTypes,
@@ -837,15 +832,6 @@ export default {
       return {
         fullPath: this.rootPageFullPath,
       };
-    },
-    exportCsvPathWithQuery() {
-      if (!this.isGroup) {
-        return `${this.exportCsvPath}${window.location.search}`;
-      }
-      return null;
-    },
-    showCsvButtons() {
-      return this.isProject && this.isSignedIn;
     },
   },
   watch: {
@@ -1526,10 +1512,7 @@ export default {
 
   <div v-else>
     <slot name="page-empty-state">
-      <empty-state-without-any-issues
-        :export-csv-path-with-query="exportCsvPathWithQuery"
-        :show-csv-buttons="showCsvButtons"
-      >
+      <empty-state-without-any-issues>
         <template #new-issue-button>
           <create-work-item-modal
             :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"

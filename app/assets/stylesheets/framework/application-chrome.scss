@@ -234,7 +234,7 @@
     .ai-panel-header {
       z-index: $top-bar-z-index;
       @apply gl-sticky #{!important};
-      @apply gl-top-0 gl-py-3 gl-px-3;
+      @apply gl-top-0 gl-py-3 gl-pl-5 gl-pr-3;
     }
 
     .ai-nav-icon-active,
@@ -243,10 +243,6 @@
       background-color: var(--super-sidebar-nav-item-current-bg);
       color: var(--super-sidebar-accent-color-fg);
     }
-  }
-
-  .ai-panel-body{
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-8});
   }
 
   .ai-panel-header-actions {
@@ -387,7 +383,6 @@
     @include media-breakpoint-up(md) {
       .work-item-attributes-wrapper {
         top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
-        height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height} - #{$gl-spacing-scale-6});
       }
     }
 
@@ -446,7 +441,7 @@
       @apply gl-pr-0 #{!important};
     }
 
-    &:not(.wiki-sidebar):not(.build-sidebar) .panel-content-inner {
+    &:not(.wiki-sidebar) .panel-content-inner {
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-width;
       }
