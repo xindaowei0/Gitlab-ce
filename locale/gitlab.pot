@@ -736,6 +736,9 @@ msgstr ""
 msgid "%{completed} of %{total} weight completed"
 msgstr ""
 
+msgid "%{completed}/%{total} completed"
+msgstr ""
+
 msgid "%{component} is not an allowed sub claim component"
 msgstr ""
 
@@ -1316,7 +1319,7 @@ msgstr[1] ""
 msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
 msgstr ""
 
-msgid "%{reference} %{author} %{stats} %{milestone} %{target}"
+msgid "%{reference} %{author} %{stats} %{milestone}"
 msgstr ""
 
 msgid "%{ref} cannot be added: %{error}"
@@ -2650,9 +2653,6 @@ msgid "AICatalog|New flow"
 msgstr ""
 
 msgid "AICatalog|Nodes run sequentially."
-msgstr ""
-
-msgid "AICatalog|Only public agents can be used in public flows."
 msgstr ""
 
 msgid "AICatalog|Only this project can use the agent. Only developers, maintainers and owners of this project can view the agent. Only maintainers and owners of this project can edit or delete the agent."
@@ -15591,9 +15591,6 @@ msgstr ""
 msgid "Colorize messages"
 msgstr ""
 
-msgid "Columns charts require an aggregation to be defined"
-msgstr ""
-
 msgid "Comma-separated list of branches to be automatically inspected. Leave blank to include all branches."
 msgstr ""
 
@@ -23589,9 +23586,6 @@ msgstr ""
 msgid "DevopsAdoption|%{adoptedCount}/%{featuresCount} %{title} features adopted"
 msgstr ""
 
-msgid "DevopsAdoption|Actions"
-msgstr ""
-
 msgid "DevopsAdoption|Add a group to get started"
 msgstr ""
 
@@ -28508,9 +28502,6 @@ msgstr ""
 msgid "Fingerprints"
 msgstr ""
 
-msgid "Finish"
-msgstr ""
-
 msgid "Finish editing this message first!"
 msgstr ""
 
@@ -33140,7 +33131,7 @@ msgstr ""
 msgid "HomepageActivityWidget|Your contributions, like commits and work on issues and merge requests."
 msgstr ""
 
-msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for you. If you prefer to change your default homepage, you can %{linkStart}update your user preferences%{linkEnd}."
+msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for everyone. If you prefer to change your default homepage, you can %{linkStart}update your user preferences%{linkEnd}."
 msgstr ""
 
 msgid "Homepage|Welcome to the new homepage"
@@ -38167,6 +38158,11 @@ msgstr ""
 msgid "Learn what Duo Chat can do."
 msgstr ""
 
+msgid "LearnGitLab|%d task to go"
+msgid_plural "LearnGitLab|%d tasks to go"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "LearnGitLab|%{percentage}%{percentSymbol} completed"
 msgstr ""
 
@@ -38330,6 +38326,9 @@ msgid "LearnGitLab|Uses open files in your IDE, content before and after the cur
 msgstr ""
 
 msgid "LearnGitLab|Works with various programming languages supported by your development environment."
+msgstr ""
+
+msgid "LearnGitLab|You completed all tasks!"
 msgstr ""
 
 msgid "LearnGitLab|You don't have sufficient access to perform this action"
@@ -47298,9 +47297,6 @@ msgstr ""
 msgid "Pipeline status emails"
 msgstr ""
 
-msgid "Pipeline status: %{status}"
-msgstr ""
-
 msgid "Pipeline subscriptions"
 msgstr ""
 
@@ -48462,9 +48458,6 @@ msgid "Pipeline|Stages"
 msgstr ""
 
 msgid "Pipeline|Status"
-msgstr ""
-
-msgid "Pipeline|Status: %{status}"
 msgstr ""
 
 msgid "Pipeline|Stop pipeline"
@@ -51621,9 +51614,6 @@ msgstr ""
 msgid "ProjectsNew|Bitbucket Server URL"
 msgstr ""
 
-msgid "ProjectsNew|Both project name and project path are already taken. Please choose different values for both."
-msgstr ""
-
 msgid "ProjectsNew|Choose a group"
 msgstr ""
 
@@ -51787,12 +51777,6 @@ msgid "ProjectsNew|Project description %{tag_start}(optional)%{tag_end}"
 msgstr ""
 
 msgid "ProjectsNew|Project name"
-msgstr ""
-
-msgid "ProjectsNew|Project name is already taken. Please choose a different project name."
-msgstr ""
-
-msgid "ProjectsNew|Project path is already taken. Please choose a different project path."
 msgstr ""
 
 msgid "ProjectsNew|Project slug"
@@ -63290,9 +63274,6 @@ msgstr ""
 msgid "Step 1."
 msgstr ""
 
-msgid "Step 2"
-msgstr ""
-
 msgid "Step 2."
 msgstr ""
 
@@ -64290,9 +64271,6 @@ msgid "Target branch"
 msgstr ""
 
 msgid "Target branch (%{branch}): %{pipelines}"
-msgstr ""
-
-msgid "Target branch: %{targetBranch}"
 msgstr ""
 
 msgid "Target branch: %{target_branch}"
@@ -71594,9 +71572,6 @@ msgstr ""
 msgid "Visual Studio Code (SSH)"
 msgstr ""
 
-msgid "Volume's name must be less than %{character_limit} characters"
-msgstr ""
-
 msgid "VsdContributorCount|the ClickHouse data store is not available for this namespace"
 msgstr ""
 
@@ -73541,9 +73516,6 @@ msgstr ""
 msgid "WorkItem|Change lifecycle"
 msgstr ""
 
-msgid "WorkItem|Change lifecycle: %{workItemType}"
-msgstr ""
-
 msgid "WorkItem|Change type"
 msgstr ""
 
@@ -73644,9 +73616,6 @@ msgid "WorkItem|Creating this %{workItemType} will resolve all threads in"
 msgstr ""
 
 msgid "WorkItem|Creating this %{workItemType} will resolve the thread in"
-msgstr ""
-
-msgid "WorkItem|Current lifecycle"
 msgstr ""
 
 msgid "WorkItem|Custom fields"
@@ -73870,9 +73839,6 @@ msgstr ""
 msgid "WorkItem|Lifecycle name cannot be empty"
 msgstr ""
 
-msgid "WorkItem|Lifecycle selection"
-msgstr ""
-
 msgid "WorkItem|Lifecycle:"
 msgstr ""
 
@@ -74028,9 +73994,6 @@ msgstr ""
 msgid "WorkItem|No milestone"
 msgstr ""
 
-msgid "WorkItem|No other lifecycles exist. Create a new lifecycle to use."
-msgstr ""
-
 msgid "WorkItem|No parent"
 msgstr ""
 
@@ -74178,12 +74141,6 @@ msgstr ""
 msgid "WorkItem|Select destination"
 msgstr ""
 
-msgid "WorkItem|Select lifecycle"
-msgstr ""
-
-msgid "WorkItem|Select new lifecycle"
-msgstr ""
-
 msgid "WorkItem|Select parent"
 msgstr ""
 
@@ -74191,9 +74148,6 @@ msgid "WorkItem|Select project"
 msgstr ""
 
 msgid "WorkItem|Select template"
-msgstr ""
-
-msgid "WorkItem|Select the lifecycle you'd like to use for items with type: %{workItemType}. Next, you'll define how to map existing work items to the new lifecycle."
 msgstr ""
 
 msgid "WorkItem|Select type"
@@ -74470,9 +74424,6 @@ msgid "WorkItem|Unarchive %{itemName}"
 msgstr ""
 
 msgid "WorkItem|Undo"
-msgstr ""
-
-msgid "WorkItem|Update work items"
 msgstr ""
 
 msgid "WorkItem|Usage"

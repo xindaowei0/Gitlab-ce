@@ -277,7 +277,7 @@
   // Panel header
   .panel-header .top-bar-fixed,
   .work-item-drawer-header {
-    @apply gl-bg-default gl-shadow-none gl-relative gl-px-5 #{!important};
+    @apply gl-bg-transparent gl-shadow-none gl-relative gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
   }
@@ -387,7 +387,6 @@
     @include media-breakpoint-up(md) {
       .work-item-attributes-wrapper {
         top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
-        height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height} - #{$gl-spacing-scale-6});
       }
     }
 
@@ -446,7 +445,7 @@
       @apply gl-pr-0 #{!important};
     }
 
-    &:not(.wiki-sidebar):not(.build-sidebar) .panel-content-inner {
+    &:not(.wiki-sidebar) .panel-content-inner {
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-width;
       }

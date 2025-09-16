@@ -94,7 +94,7 @@
   }
 
   // Discussion file comment
-  .discussion-body .diff-file .file-title.file-title-flex-parent {
+  .discussion-body .diff-file .file-title {
     @apply gl-rounded-none #{!important};
   }
 
@@ -171,24 +171,6 @@
   // Readme
   .read-more-trigger.gl-rounded-b-base {
     @apply gl-rounded-b-lg;
-  }
-
-}
-
-// GlBadge within GlButton variants
-
-:where(.application-chrome) {
-
-  // Primary confirm variant
-
-  .gl-button.btn-confirm:not(.btn-confirm-secondary) .gl-badge {
-    @apply gl-text-default gl-bg-default;
-  }
-
-  // Secondary confirm variant
-
-  .gl-button.btn-confirm.btn-confirm-secondary .gl-badge {
-    @apply gl-text-default gl-bg-neutral-100 dark:gl-bg-neutral-800;
   }
 
 }
