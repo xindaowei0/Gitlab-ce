@@ -51,15 +51,27 @@ const getTrialStatusWidgetData = (sidebarData) => {
 
 const getDuoAgentPlatformWidgetData = (sidebarData) => {
   if (sidebarData.duoAgentWidgetProvide) {
-    const { actionPath, stateProgression, initialState, contextualAttributes } =
-      sidebarData.duoAgentWidgetProvide;
+    const {
+      actionPath,
+      stateProgression,
+      featurePreviewAttribute,
+      initialState,
+      isAuthorized,
+      showRequestAccess,
+      hasRequested,
+      requestCount,
+    } = sidebarData.duoAgentWidgetProvide;
 
     return {
       showDuoAgentPlatformWidget: true,
       actionPath,
       stateProgression,
+      featurePreviewAttribute,
       initialState,
-      contextualAttributes,
+      isAuthorized,
+      showRequestAccess,
+      hasRequested,
+      requestCount,
     };
   }
 

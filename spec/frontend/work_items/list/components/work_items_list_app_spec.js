@@ -212,8 +212,6 @@ describeSkipVue3(skipReason, () => {
         projectImportJiraPath: '/project/import/jira',
         isGroupIssuesList: false,
         groupId: 'gid://gitlab/Group/1',
-        isProject: false,
-        exportCsvPath: '/export/csv',
         ...provide,
       },
       propsData: {
@@ -1391,55 +1389,12 @@ describeSkipVue3(skipReason, () => {
           queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
           slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
           countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
-          provide: {
-            isProject: false,
-          },
         });
         await waitForPromises();
       });
 
       it('renders the list empty state', () => {
         expect(findEmptyStateWithoutAnyIssues().exists()).toBe(true);
-      });
-
-      it('passes correct props to empty state component for groups', () => {
-        expect(findEmptyStateWithoutAnyIssues().props()).toMatchObject({
-          exportCsvPathWithQuery: null,
-          showCsvButtons: false,
-          showNewIssueDropdown: false,
-        });
-      });
-    });
-
-    describe('when there are no work items in project context', () => {
-      it('passes correct props to empty state component for projects', async () => {
-        const projectEmptyCountsResponse = cloneDeep(groupWorkItemStateCountsQueryResponse);
-        projectEmptyCountsResponse.data.project = {
-          id: 'gid://gitlab/Project/1',
-          workItemStateCounts: {
-            all: 0,
-            closed: 0,
-            opened: 0,
-          },
-        };
-        mountComponent({
-          provide: {
-            isGroup: false,
-            isProject: true,
-            exportCsvPath: '/export/csv',
-          },
-          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
-          slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
-          countsQueryHandler: jest.fn().mockResolvedValue(projectEmptyCountsResponse),
-        });
-
-        await waitForPromises();
-
-        expect(findEmptyStateWithoutAnyIssues().props()).toMatchObject({
-          exportCsvPathWithQuery: '/export/csv',
-          showCsvButtons: true,
-          showNewIssueDropdown: false,
-        });
       });
     });
   });
@@ -1676,7 +1631,6 @@ describeSkipVue3(skipReason, () => {
       expect(defaultSlimQueryHandler).not.toHaveBeenCalled();
     });
   });
-
   describe('when "reorder" event is emitted by IssuableList', () => {
     beforeEach(async () => {
       mountComponent({
@@ -1727,7 +1681,6 @@ describeSkipVue3(skipReason, () => {
       );
     });
   });
-
   describe('WorkItemByEmail component', () => {
     describe.each`
       canCreateWorkItem | isGroup  | newWorkItemEmailAddress | exists
@@ -1771,40 +1724,6 @@ describeSkipVue3(skipReason, () => {
         'data-track-action': 'click_email_work_item_project_work_items_empty_list_page',
         'data-track-label': 'email_work_item_project_work_items_empty_list',
       });
-    });
-  });
-
-  describe('iid filter search', () => {
-    it('when user enters a number with #', async () => {
-      mountComponent();
-      await waitForPromises();
-
-      findIssuableList().vm.$emit('filter', [
-        { type: FILTERED_SEARCH_TERM, value: { data: '#23', operator: 'undefined' } },
-      ]);
-      await nextTick();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          iid: '23',
-        }),
-      );
-    });
-
-    it('when user enters a number without #', async () => {
-      mountComponent();
-      await waitForPromises();
-
-      findIssuableList().vm.$emit('filter', [
-        { type: FILTERED_SEARCH_TERM, value: { data: '23', operator: 'undefined' } },
-      ]);
-      await nextTick();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          search: '23',
-        }),
-      );
     });
   });
 });

@@ -129,8 +129,6 @@ This ensures that your instance or group has the correct licenses, settings, and
   the network inspector instead of the Sidekiq logs. To do that, temporarily alter
   the `perform_for` method in `Llm::CompletionWorker` class by changing
   `perform_async` to `perform_inline`.
-1. When testing model selection, add `export FETCH_MODEL_SELECTION_DATA_FROM_LOCAL=1` to your `env.runit` file, so that
-   your GDK fetches model information from your local AI Gateway rather than cloud-connected AIGW.
 
 ## Feature development (Abstraction Layer)
 
@@ -174,7 +172,7 @@ If you clean up the flag in GitLab-Rails repository at first, the feature flag i
 
 - When `push_feature_flag` runs on an enabled feature flag, the name of the flag is cached in the current context,
   which is later attached to the `x-gitlab-enabled-feature-flags` HTTP header when `GitLab-Sidekiq/Rails` sends requests to AI gateway.
-- When frontend clients (for example, VS Code Extension or LSP) request a [User JWT](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cloud_connector/authentication/architecture/#terms) (UJWT)
+- When frontend clients (for example, VS Code Extension or LSP) request a [User JWT](../cloud_connector/architecture.md#ai-gateway) (UJWT)
   for direct AI gateway communication, GitLab returns:
 
   - Public headers (including `x-gitlab-enabled-feature-flags`).

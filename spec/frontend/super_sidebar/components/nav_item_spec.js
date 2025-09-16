@@ -4,13 +4,14 @@ import { RouterLinkStub } from '@vue/test-utils';
 import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import NavItem from '~/super_sidebar/components/nav_item.vue';
+import NavItemRouterLink from '~/super_sidebar/components/nav_item_router_link.vue';
 import NavItemLink from '~/super_sidebar/components/nav_item_link.vue';
 import {
-  NAV_ITEM_LINK_ACTIVE_CLASS,
   CLICK_MENU_ITEM_ACTION,
   TRACKING_UNKNOWN_ID,
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
+import eventHub from '~/super_sidebar/event_hub';
 
 describe('NavItem component', () => {
   let wrapper;
@@ -19,6 +20,7 @@ describe('NavItem component', () => {
   const findLink = () => wrapper.findByTestId('nav-item-link');
   const findPill = () => wrapper.findComponent(GlBadge);
   const findPinButton = () => wrapper.findComponent(GlButton);
+  const findNavItemRouterLink = () => extendedWrapper(wrapper.findComponent(NavItemRouterLink));
   const findNavItemLink = () => extendedWrapper(wrapper.findComponent(NavItemLink));
 
   const createWrapper = ({
@@ -71,6 +73,39 @@ describe('NavItem component', () => {
     it('does not render a pill when in icon-only mode', () => {
       createWrapper({ item: { title: 'Foo', pill_count: 123 }, provide: { isIconOnly: true } });
       expect(findPill().exists()).toBe(false);
+    });
+
+    describe('updating pill value', () => {
+      const initialPillValue = '20%';
+      const updatedPillValue = '50%';
+      const itemIdForUpdate = '_some_item_id_';
+      const triggerPillValueUpdate = async ({
+        value = updatedPillValue,
+        itemId = itemIdForUpdate,
+      } = {}) => {
+        eventHub.$emit('updatePillValue', { value, itemId });
+        await nextTick();
+      };
+
+      it('updates the pill count', async () => {
+        createWrapper({
+          item: { id: itemIdForUpdate, pill_count: initialPillValue, pill_count_dynamic: true },
+        });
+
+        await triggerPillValueUpdate();
+
+        expect(findPill().text()).toBe(updatedPillValue);
+      });
+
+      it('does not update the pill count for non matching item id', async () => {
+        createWrapper({
+          item: { id: '_non_matching_id_', pill_count: initialPillValue, pill_count_dynamic: true },
+        });
+
+        await triggerPillValueUpdate();
+
+        expect(findPill().text()).toBe(initialPillValue);
+      });
     });
 
     describe('async updating pill prop', () => {
@@ -140,6 +175,17 @@ describe('NavItem component', () => {
 
         expect(findPill().text()).toBe('10');
       });
+    });
+  });
+
+  describe('destroyed', () => {
+    it('should unbind event listeners on eventHub', async () => {
+      jest.spyOn(eventHub, '$off');
+
+      createWrapper({ item: {} });
+      await wrapper.destroy();
+
+      expect(eventHub.$off).toHaveBeenCalledWith('updatePillValue', expect.any(Function));
     });
   });
 
@@ -260,20 +306,49 @@ describe('NavItem component', () => {
     );
   });
 
+  describe('when `item` prop has `to` attribute', () => {
+    describe('when `RouterLink` is not active', () => {
+      it('renders `NavItemRouterLink` with active indicator hidden', () => {
+        createWrapper({ item: { title: 'Foo', to: { name: 'foo' } } });
+
+        expect(findNavItemRouterLink().findByTestId('active-indicator').classes()).toContain(
+          'gl-opacity-0',
+        );
+      });
+    });
+
+    describe('when `RouterLink` is active', () => {
+      it('renders `NavItemRouterLink` with active indicator shown', () => {
+        createWrapper({
+          item: { title: 'Foo', to: { name: 'foo' } },
+          routerLinkSlotProps: { isActive: true },
+        });
+
+        expect(findNavItemRouterLink().findByTestId('active-indicator').classes()).toContain(
+          'gl-opacity-10',
+        );
+      });
+    });
+  });
+
   describe('when `item` prop has `link` attribute', () => {
     describe('when `item` has `is_active` set to `false`', () => {
-      it('renders `NavItemLink` with no active class', () => {
+      it('renders `NavItemLink` with active indicator hidden', () => {
         createWrapper({ item: { title: 'Foo', link: '/foo', is_active: false } });
 
-        expect(findNavItemLink().classes()).not.toContain(NAV_ITEM_LINK_ACTIVE_CLASS);
+        expect(findNavItemLink().findByTestId('active-indicator').classes()).toContain(
+          'gl-opacity-0',
+        );
       });
     });
 
     describe('when `item` has `is_active` set to `true`', () => {
-      it('renders `NavItemLink` with active class', () => {
+      it('renders `NavItemLink` with active indicator shown', () => {
         createWrapper({ item: { title: 'Foo', link: '/foo', is_active: true } });
 
-        expect(findNavItemLink().classes()).toContain(NAV_ITEM_LINK_ACTIVE_CLASS);
+        expect(findNavItemLink().findByTestId('active-indicator').classes()).toContain(
+          'gl-opacity-10',
+        );
       });
     });
   });
