@@ -62,16 +62,10 @@ RSpec.describe Ci::CreatePipelineService, :aggregate_failures,
     expect(processables_partition_ids).to eq([current_partition_id])
   end
 
-  context 'when the FF stop_writing_builds_metadata is disabled' do
-    before do
-      stub_feature_flags(stop_writing_builds_metadata: false)
-    end
+  it 'assigns partition_id to metadata' do
+    metadata_partition_ids = pipeline.processables.map { |job| job.metadata.partition_id }.uniq
 
-    it 'assigns partition_id to metadata' do
-      metadata_partition_ids = pipeline.processables.map { |job| job.metadata.partition_id }.uniq
-
-      expect(metadata_partition_ids).to eq([current_partition_id])
-    end
+    expect(metadata_partition_ids).to eq([current_partition_id])
   end
 
   it 'correctly assigns partition and environment' do

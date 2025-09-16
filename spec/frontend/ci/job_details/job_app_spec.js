@@ -3,8 +3,6 @@ import Vue, { nextTick } from 'vue';
 import Vuex from 'vuex';
 import { GlLoadingIcon } from '@gitlab/ui';
 import MockAdapter from 'axios-mock-adapter';
-import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import EmptyState from '~/ci/job_details/components/empty_state.vue';
@@ -114,102 +112,25 @@ describe('Job App', () => {
     });
   });
 
-  describe('when resizing', () => {
+  describe('while resizing', () => {
     beforeEach(async () => {
-      await setupAndMount();
+      await setupAndMount({
+        directives: {
+          GlResizeObserver: createMockDirective('gl-resize-observer'),
+        },
+      });
 
       jest.spyOn(store, 'dispatch');
     });
 
     it('shows sidebar', async () => {
-      expect(store.dispatch).not.toHaveBeenCalledWith('showSidebar');
-
       store.state.isSidebarOpen = false;
-      window.dispatchEvent(new Event('resize'));
+      // Mock trigger resize
+      getBinding(wrapper.element, 'gl-resize-observer').value();
+
       await waitForPromises();
 
       expect(store.dispatch).toHaveBeenCalledWith('showSidebar');
-    });
-
-    it('hides sidebar on mobile', () => {
-      expect(store.dispatch).not.toHaveBeenCalledWith('hideSidebar');
-
-      jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
-
-      store.state.isSidebarOpen = true;
-      window.dispatchEvent(new Event('resize'));
-
-      expect(store.dispatch).toHaveBeenCalledWith('hideSidebar');
-    });
-  });
-
-  describe('while scrolling', () => {
-    beforeEach(async () => {
-      await setupAndMount({
-        directives: {
-          GlResizeObserver: createMockDirective('gl-resize-observer'),
-        },
-      });
-
-      jest.spyOn(store, 'dispatch');
-    });
-
-    it('should update scrolling when window scrolls', async () => {
-      expect(store.dispatch).not.toHaveBeenCalledWith('toggleScrollButtons');
-
-      window.dispatchEvent(new Event('scroll'));
-      await waitForPromises();
-
-      expect(store.dispatch).toHaveBeenCalledWith('toggleScrollButtons');
-    });
-
-    it('should update scrolling when resized', async () => {
-      expect(store.dispatch).not.toHaveBeenCalledWith('toggleScrollButtons');
-
-      getBinding(wrapper.element, 'gl-resize-observer').value();
-      await waitForPromises();
-
-      expect(store.dispatch).toHaveBeenCalledWith('toggleScrollButtons');
-    });
-  });
-
-  describe('while scrolling inside a content panel', () => {
-    let contentPanelWrapper;
-
-    beforeEach(async () => {
-      setHTMLFixture('<div class="js-static-panel-inner"></div>');
-      contentPanelWrapper = document.querySelector('.js-static-panel-inner');
-
-      await setupAndMount({
-        directives: {
-          GlResizeObserver: createMockDirective('gl-resize-observer'),
-        },
-        attachTo: document.body,
-      });
-
-      jest.spyOn(store, 'dispatch');
-    });
-
-    afterEach(() => {
-      resetHTMLFixture();
-    });
-
-    it('should update scrolling when content panel is scrolled', async () => {
-      expect(store.dispatch).not.toHaveBeenCalledWith('toggleScrollButtons');
-
-      contentPanelWrapper.dispatchEvent(new Event('scroll'));
-      await waitForPromises();
-
-      expect(store.dispatch).toHaveBeenCalledWith('toggleScrollButtons');
-    });
-
-    it('should update scrolling when resized', async () => {
-      expect(store.dispatch).not.toHaveBeenCalledWith('toggleScrollButtons');
-
-      getBinding(wrapper.element, 'gl-resize-observer').value();
-      await waitForPromises();
-
-      expect(store.dispatch).toHaveBeenCalledWith('toggleScrollButtons');
     });
   });
 
@@ -474,6 +395,12 @@ describe('Job App', () => {
       expect(findJobLog().exists()).toBe(true);
 
       expect(findJobLog().props()).toEqual({ searchResults: [] });
+    });
+
+    it('should toggle scroll buttons when line is toggled', () => {
+      findJobLog().vm.$emit('toggleCollapsibleLine');
+
+      expect(store.dispatch).toHaveBeenCalledWith('toggleScrollButtons');
     });
   });
 

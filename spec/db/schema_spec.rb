@@ -150,10 +150,7 @@ RSpec.describe 'Database schema',
       merge_requests_merge_data: %w[merge_request_id project_id merge_user_id],
       namespaces: %w[owner_id parent_id],
       namespace_descendants: %w[namespace_id],
-      # adding FK for organization_id after the index is created
-      notes: %w[
-        author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id organization_id
-      ],
+      notes: %w[author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id],
       notification_settings: %w[source_id],
       oauth_access_grants: %w[resource_owner_id application_id],
       oauth_access_tokens: %w[resource_owner_id application_id],
@@ -197,7 +194,7 @@ RSpec.describe 'Database schema',
       subscriptions: %w[user_id subscribable_id],
       suggestions: %w[commit_id],
       timelogs: %w[user_id],
-      todos: %w[target_id commit_id organization_id], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204559
+      todos: %w[target_id commit_id],
       uploads: %w[model_id organization_id namespace_id project_id],
       uploads_9ba88c4165: %w[model_id],
       abuse_report_uploads: %w[model_id],
@@ -249,7 +246,6 @@ RSpec.describe 'Database schema',
       backup_vulnerability_external_issue_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_issue_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_merge_request_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_severity_overrides: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_state_transitions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_user_mentions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       vulnerability_reads: %w[cluster_agent_id namespace_id security_project_tracked_context_id], # namespace_id is a denormalization of `project.namespace`. tracked_contexts cannot be a foreign key yet

@@ -32,9 +32,10 @@
 
   // Super topbar
   .super-topbar {
-    @apply gl-fixed gl-w-screen gl-left-0 gl-py-0 gl-pl-4 gl-pr-5 sm:gl-pr-3;
+    @apply gl-fixed gl-w-screen gl-left-0 gl-py-0 gl-pl-5 gl-pr-5 sm:gl-pr-3;
     top: $calc-system-headers-height;
     height: var(--header-height);
+    z-index: calc($super-sidebar-z-index + 1);
 
     // Placeholder styles
     .topbar-search-button-placeholder {
@@ -59,11 +60,21 @@
     .super-sidebar {
       @apply gl-m-0;
     }
+
+    .panels-container {
+      // When the sidebar is fully collapsed out of view, some margin is needed to not touch the window edge.
+      @apply gl-ml-3;
+    }
   }
 
   // Super sidebar active item
   .super-sidebar-nav-item {
     @apply gl-rounded-lg #{!important};
+
+    // Hide indicator
+    .active-indicator {
+      display: none;
+    }
   }
 
   // Search button
@@ -151,7 +162,7 @@
 
   // Layout
   &.page-with-panels .layout-page {
-    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row gl-pl-3 lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3;
+    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3;
     height: calc(100vh - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height));
 
     // Temporarily solution to hide empty AI Chat divs
@@ -172,22 +183,11 @@
 
   // Super sidebar height
   #super-sidebar {
-    @apply gl-h-full lg:-gl-mr-3;
-
-    @include media-breakpoint-down(lg) {
-      @apply gl-fixed #{!important};
-      @apply gl-rounded-r-[1rem];
-    }
+    @apply gl-h-full -gl-mr-3;
 
     .contextual-nav {
       @apply gl-pt-2;
     }
-  }
-
-  // Super sidebar scollbar.
-  .super-sidebar-inner-scrollbar {
-    scrollbar-color: var(--gl-color-neutral-400) transparent;
-    scrollbar-width: thin;
   }
 
   // Panels container
@@ -200,7 +200,7 @@
       height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
 
       @apply gl-overflow-y-auto gl-overflow-x-hidden;
-      scrollbar-color: var(--gl-color-neutral-400) transparent;
+      scrollbar-color: var(--gl-color-neutral-400) var(--gl-background-color-default);
       scrollbar-width: thin;
 
       .container-fluid {
@@ -208,8 +208,7 @@
       }
 
       // Hide alert wrapper if it's empty
-      > .alert-wrapper:not(:has(*)),
-      > .alert-wrapper:not(:has(.container-fluid *)) {
+      > .alert-wrapper:not(:has(*)) {
         @apply gl-hidden;
       }
     }
@@ -234,7 +233,7 @@
     .ai-panel-header {
       z-index: $top-bar-z-index;
       @apply gl-sticky #{!important};
-      @apply gl-top-0 gl-py-3 gl-px-3;
+      @apply gl-top-0 gl-py-3 gl-pl-5 gl-pr-3;
     }
 
     .ai-nav-icon-active,
@@ -243,10 +242,6 @@
       background-color: var(--super-sidebar-nav-item-current-bg);
       color: var(--super-sidebar-accent-color-fg);
     }
-  }
-
-  .ai-panel-body{
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-8});
   }
 
   .ai-panel-header-actions {
@@ -387,7 +382,6 @@
     @include media-breakpoint-up(md) {
       .work-item-attributes-wrapper {
         top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
-        height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height} - #{$gl-spacing-scale-6});
       }
     }
 
@@ -446,7 +440,7 @@
       @apply gl-pr-0 #{!important};
     }
 
-    &:not(.wiki-sidebar):not(.build-sidebar) .panel-content-inner {
+    &:not(.wiki-sidebar) .panel-content-inner {
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-width;
       }
@@ -546,7 +540,7 @@
 
     body {
       background:
-        linear-gradient(var(--_shade-1), var(--_shade-1)),
+        linear-gradient(var(--_shade-1)),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 50vw),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-2), transparent 70vw),
         linear-gradient(-10deg, var(--_shade-4), transparent 70%),
@@ -604,7 +598,7 @@
 
     body {
       background:
-        linear-gradient(var(--_shade-1), var(--_shade-1)),
+        linear-gradient(var(--_shade-1)),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-4), transparent 50vw),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 65vw),
         linear-gradient(-10deg, var(--_shade-5), transparent),
