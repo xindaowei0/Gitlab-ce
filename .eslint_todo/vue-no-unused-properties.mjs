@@ -3,9 +3,6 @@
  */
 export default {
   files: [
-    'app/assets/javascripts/behaviors/components/json_table.vue',
-    'app/assets/javascripts/behaviors/components/sandboxed_mermaid.vue',
-    'app/assets/javascripts/behaviors/shortcuts/shortcut.vue',
     'app/assets/javascripts/ci/jobs_page/components/job_cells/actions_cell.vue',
     'app/assets/javascripts/ci/jobs_page/components/job_cells/status_cell.vue',
     'app/assets/javascripts/ci/merge_requests/components/pipelines_table_wrapper.vue',
@@ -14,11 +11,6 @@ export default {
     'app/assets/javascripts/ci/pipeline_details/graph/components/stage_column_component.vue',
     'app/assets/javascripts/commit/pipelines/legacy_pipelines_table_wrapper.vue',
     'app/assets/javascripts/contribution_events/components/contribution_event/contribution_event_closed.vue',
-    'app/assets/javascripts/design_management/components/design_description/description_form.vue',
-    'app/assets/javascripts/design_management/components/design_notes/design_discussion.vue',
-    'app/assets/javascripts/design_management/components/design_notes/design_note.vue',
-    'app/assets/javascripts/design_management/components/design_sidebar.vue',
-    'app/assets/javascripts/design_management/pages/index.vue',
     'app/assets/javascripts/diffs/components/diff_file.vue',
     'app/assets/javascripts/diffs/components/diff_file_header.vue',
     'app/assets/javascripts/diffs/components/diff_line_note_form.vue',
