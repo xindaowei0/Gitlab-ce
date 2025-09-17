@@ -604,7 +604,11 @@ group :test do
   # Moved in `test` because https://gitlab.com/gitlab-org/gitlab/-/issues/217527
   gem 'derailed_benchmarks', require: false, feature_category: :shared
 
-  gem 'gitlab_quality-test_tooling', '~> 2.20.0', require: false, feature_category: :tooling
+  gem 'gitlab_quality-test_tooling', '~> 2.20.0',
+    require: false,
+    feature_category: :tooling,
+    git: "https://gitlab.com/gitlab-org/ruby/gems/gitlab_quality-test_tooling.git", # rubocop:disable Cop/GemFetcher -- draft
+    ref: "875eb2c2d11d695059a9377a80e18ac6c0c48a39"
 end
 
 gem 'octokit', '~> 9.0', feature_category: :importers
