@@ -6768,7 +6768,7 @@ RSpec.describe User, feature_category: :user_profile do
     it 'invalidates cache for merge request counters' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false, false])
       expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
@@ -6878,9 +6878,7 @@ RSpec.describe User, feature_category: :user_profile do
     context 'when merge_request_dashboard_author_or_assignee feature flag is enabled' do
       before do
         stub_feature_flags(merge_request_dashboard: true)
-      end
 
-      it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
         create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
         create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
         create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
@@ -6891,8 +6889,20 @@ RSpec.describe User, feature_category: :user_profile do
 
         mr.merge_request_reviewers.update_all(state: :reviewed)
         mr2.merge_request_reviewers.update_all(state: :requested_changes)
+      end
 
+      it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
         is_expected.to eq 3
+      end
+
+      context 'when merge_request_dashboard_list_type is role_based' do
+        before do
+          user.user_preference.update!(merge_request_dashboard_list_type: 'role_based')
+        end
+
+        it 'returns number of open merge requests from non-archived projects' do
+          is_expected.to eq 4
+        end
       end
     end
 
