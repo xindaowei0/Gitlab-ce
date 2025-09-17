@@ -38,8 +38,7 @@ Doorkeeper.configure do
     next true unless client
     next true unless grant_flow == 'password'
 
-    if ::Gitlab::Saas.respond_to?(:feature_available?) &&
-        ::Gitlab::Saas.feature_available?(:disable_ropc_for_all_applications) &&
+    if ::Gitlab::Saas.feature_available?(:disable_ropc_for_all_applications) &&
         ::Feature.enabled?(:disable_ropc_for_all_applications, :instance)
       next false
     end

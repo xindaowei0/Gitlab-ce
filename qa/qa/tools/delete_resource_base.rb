@@ -61,7 +61,6 @@ module QA
         resources.each do |resource|
           path = resource_path(resource)
           resource[:type] = @type
-
           logger.info("Deleting #{@type} #{path}...")
 
           result = delete_resource(resource, delayed_verification, permanent, skip_verification, **options)

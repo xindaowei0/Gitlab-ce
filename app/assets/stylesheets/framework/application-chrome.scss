@@ -32,9 +32,10 @@
 
   // Super topbar
   .super-topbar {
-    @apply gl-fixed gl-w-full gl-left-0 gl-py-0 gl-pl-4 gl-pr-5 sm:gl-pr-3;
+    @apply gl-fixed gl-w-screen gl-left-0 gl-py-0 gl-pl-5 gl-pr-5 sm:gl-pr-3;
     top: $calc-system-headers-height;
     height: var(--header-height);
+    z-index: calc($super-sidebar-z-index + 1);
 
     // Placeholder styles
     .topbar-search-button-placeholder {
@@ -50,26 +51,8 @@
   }
 
   @media (min-width: $breakpoint-xl) {
-    $icon-sidebar-width: 48px;
-
     .super-sidebar-wrapper {
       width: auto;
-    }
-
-    .super-sidebar.super-sidebar-loading {
-      position: relative;
-
-      &:not(.super-sidebar-is-icon-only) {
-        width: calc(#{$super-sidebar-width} - 8px);
-      }
-
-      &.super-sidebar-is-icon-only {
-        width: calc(#{$icon-sidebar-width} - 8px);
-      }
-    }
-
-    .ai-panels {
-      min-width: calc(#{$icon-sidebar-width} - 8px);
     }
   }
 
@@ -77,11 +60,21 @@
     .super-sidebar {
       @apply gl-m-0;
     }
+
+    .panels-container {
+      // When the sidebar is fully collapsed out of view, some margin is needed to not touch the window edge.
+      @apply gl-ml-3;
+    }
   }
 
   // Super sidebar active item
   .super-sidebar-nav-item {
     @apply gl-rounded-lg #{!important};
+
+    // Hide indicator
+    .active-indicator {
+      display: none;
+    }
   }
 
   // Search button
@@ -91,50 +84,13 @@
 
   // Quick search overlay
   #super-sidebar-search-modal {
-    @apply gl-pt-0;
+    @apply gl-pt-0 gl-bg-transparent;
 
-    /* stylelint-disable scss/at-rule-no-unknown */
-    @media (prefers-reduced-motion: no-preference) {
-      transition-property: opacity;
-      transition-timing-function: $gl-easing-out-cubic;
-
-      &.show {
-        opacity: 1;
-        transition-duration: 0.2s;
-
-        .modal-dialog {
-          scale: 1;
-          transition-duration: 0.2s;
-        }
-      }
-
-      &:not(.show) {
-        opacity: 0;
-        transition-duration: 0.1s;
-
-        .modal-dialog {
-          scale: 0.8;
-          transition-duration: 0.1s;
-        }
-      }
-
-      @starting-style {
-        opacity: 0;
-      }
-
-      .modal-dialog {
-        transform-origin: top center;
-        transform: none !important;
-        transition-property: scale;
-        transition-timing-function: $gl-easing-out-cubic;
-
-        @starting-style {
-          scale: 0.8;
-        }
-      }
+    &,
+    .modal-dialog {
+      transition: none !important;
     }
   }
-
 
   // Position for search overlay when Performance bar is visible
   &.with-performance-bar #super-sidebar-search-modal {
@@ -169,7 +125,7 @@
 
   // Layout
   &.page-with-panels .layout-page {
-    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row gl-pl-3 lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3;
+    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3;
     height: calc(100vh - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height));
 
     // Temporarily solution to hide empty AI Chat divs
@@ -190,22 +146,11 @@
 
   // Super sidebar height
   #super-sidebar {
-    @apply gl-h-full lg:-gl-mr-3;
-
-    @include media-breakpoint-down(lg) {
-      @apply gl-fixed #{!important};
-      @apply gl-rounded-r-[1rem];
-    }
+    @apply gl-h-full -gl-mr-3;
 
     .contextual-nav {
       @apply gl-pt-2;
     }
-  }
-
-  // Super sidebar scollbar.
-  .super-sidebar-inner-scrollbar {
-    scrollbar-color: var(--gl-color-neutral-400) transparent;
-    scrollbar-width: thin;
   }
 
   // Panels container
@@ -218,7 +163,7 @@
       height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
 
       @apply gl-overflow-y-auto gl-overflow-x-hidden;
-      scrollbar-color: var(--gl-color-neutral-400) transparent;
+      scrollbar-color: var(--gl-color-neutral-400) var(--gl-background-color-default);
       scrollbar-width: thin;
 
       .container-fluid {
@@ -226,8 +171,7 @@
       }
 
       // Hide alert wrapper if it's empty
-      > .alert-wrapper:not(:has(*)),
-      > .alert-wrapper:not(:has(.container-fluid *)) {
+      > .alert-wrapper:not(:has(*)) {
         @apply gl-hidden;
       }
     }
@@ -252,7 +196,7 @@
     .ai-panel-header {
       z-index: $top-bar-z-index;
       @apply gl-sticky #{!important};
-      @apply gl-top-0 gl-py-3 gl-px-3;
+      @apply gl-top-0 gl-py-3 gl-pl-5 gl-pr-3;
     }
 
     .ai-nav-icon-active,
@@ -261,10 +205,6 @@
       background-color: var(--super-sidebar-nav-item-current-bg);
       color: var(--super-sidebar-accent-color-fg);
     }
-  }
-
-  .ai-panel-body{
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-8});
   }
 
   .ai-panel-header-actions {
@@ -295,7 +235,7 @@
   // Panel header
   .panel-header .top-bar-fixed,
   .work-item-drawer-header {
-    @apply gl-bg-default gl-shadow-none gl-relative gl-px-5 #{!important};
+    @apply gl-bg-transparent gl-shadow-none gl-relative gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
   }
@@ -309,7 +249,7 @@
   // Panel content
   .panel-content {
     @apply gl-overflow-clip gl-h-full gl-pb-0;
-    contain: strict;
+    transform: translate3d(0, 0, 0);
   }
 
   // Vue portal height
@@ -405,7 +345,6 @@
     @include media-breakpoint-up(md) {
       .work-item-attributes-wrapper {
         top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
-        height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height} - #{$gl-spacing-scale-6});
       }
     }
 
@@ -464,7 +403,7 @@
       @apply gl-pr-0 #{!important};
     }
 
-    &:not(.wiki-sidebar):not(.build-sidebar) .panel-content-inner {
+    &:not(.wiki-sidebar) .panel-content-inner {
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-width;
       }
@@ -545,7 +484,7 @@
  * Themes
  */
 
- .application-chrome.page-with-panels {
+ .application-chrome {
   // Light mode
   &:not(.gl-dark) {
     // default color to mute the gradient
@@ -564,27 +503,23 @@
 
     body {
       background:
-        linear-gradient(var(--_shade-1), var(--_shade-1)),
+        linear-gradient(var(--_shade-1)),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 50vw),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-2), transparent 70vw),
         linear-gradient(-10deg, var(--_shade-4), transparent 70%),
         var(--gl-background-color-default);
     }
 
-    .ai-panels,
+    .ai-panel,
     .super-sidebar,
     .super-topbar {
       --super-sidebar-bg: var(--theme-background-color);
-      --super-sidebar-accent-color-fg: hsl(from var(--theme-accent-color) h calc(s - 20) 20);
+      --super-sidebar-accent-color-fg: hsl(from var(--theme-accent-color) h calc(s - 20) 24);
       --super-sidebar-nav-item-current-bg: hsla(from var(--theme-accent-color) h s l / 16%);
       --super-sidebar-nav-item-hover-bg: hsla(from var(--theme-accent-color) h s l / 16%);
       --super-sidebar-accent-color-badge: hsl(from var(--theme-accent-color) h s 90);
       --super-sidebar-user-bar-notification-dot: hsl(from var(--theme-notification-color) calc(h - 2) s calc(l + 2));
       --super-sidebar-accent-color-bg: hsla(from var(--theme-accent-color) h s l / 16%);
-    }
-
-    .super-sidebar hr {
-      border-color: var(--gl-color-alpha-dark-8);
     }
 
     .super-sidebar .super-sidebar-nav-item.super-sidebar-nav-item-current:not(:hover) .badge {
@@ -622,27 +557,24 @@
 
     body {
       background:
-        linear-gradient(var(--_shade-1), var(--_shade-1)),
+        linear-gradient(var(--_shade-1)),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-4), transparent 50vw),
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 65vw),
         linear-gradient(-10deg, var(--_shade-5), transparent),
         var(--_shade-2);
     }
 
-    .ai-panels,
+    .ai-panel,
     .super-sidebar,
-    .super-topbar {
+    .super-topbar,
+    .application-chrome {
       --super-sidebar-bg: var(--theme-background-color);
-      --super-sidebar-nav-item-current-bg: hsla(from var(--theme-accent-color) h s calc(l + 20) / 25%);
-      --super-sidebar-accent-color-fg: hsl(from var(--theme-accent-color) h s 88);
+      --super-sidebar-nav-item-current-bg: hsla(from var(--theme-accent-color) h s calc(l + 20) / 26%);
+      --super-sidebar-accent-color-fg: hsl(from var(--theme-accent-color) h s 92);
       --super-sidebar-nav-item-hover-bg: hsla(from var(--theme-accent-color) h calc(s - 30) l / 16%);
       --super-sidebar-accent-color-badge: hsl(from var(--theme-accent-color) h s 85);
       --super-sidebar-user-bar-notification-dot: hsl(from var(--theme-notification-color) calc(h - 2) s calc(l + 20));
       --super-sidebar-accent-color-bg: hsla(from var(--theme-accent-color) h s l / 32%);
-    }
-
-    .super-sidebar hr {
-      border-color: var(--gl-color-alpha-light-16);
     }
 
     .super-sidebar .super-sidebar-nav-item.super-sidebar-nav-item-current:not(:hover) .badge {
@@ -685,19 +617,5 @@
   .settings-sticky-footer {
     background-color: var(--theme-background-color) !important;
   }
+
  }
-
-/*
- * Animations
- */
-
-:where(.application-chrome) {
-  .nav-flyout-menu {
-    @include gl-prefers-reduced-motion-transition;
-    transition: opacity .2s .1s $gl-easing-out-cubic;
-
-    @starting-style {
-      opacity: 0;
-    }
-  }
-}

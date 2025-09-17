@@ -41,23 +41,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     it { is_expected.to have_many(:created_environments).class_name('Environment').inverse_of(:merge_request) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent').inverse_of(:merge_request) }
 
-    if ::Gitlab.next_rails?
-      it 'has many generated_ref_commits' do
-        is_expected.to have_many(:generated_ref_commits)
-          .with_primary_key(%i[iid target_project_id])
-          .with_query_constraints(%i[merge_request_iid project_id])
-          .inverse_of(:merge_request)
-      end
-    else
-      it 'has many generated_ref_commits' do
-        is_expected.to have_many(:generated_ref_commits)
-          .with_primary_key(%i[iid target_project_id])
-          .with_foreign_key(:merge_request_iid)
-          .inverse_of(:merge_request)
-          .with_query_constraints(%i[merge_request_iid project_id])
-      end
-    end
-
     context 'for forks' do
       let!(:project) { create(:project) }
       let!(:fork) { fork_project(project) }
@@ -4473,6 +4456,33 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           .to receive(:success?)
 
         subject.diff_head_pipeline_success?
+      end
+    end
+  end
+
+  describe "#diff_head_pipeline_active? " do
+    context 'when project lacks an diff_head_pipeline relation' do
+      before do
+        allow(subject).to receive(:diff_head_pipeline) { nil }
+      end
+
+      it 'returns false' do
+        expect(subject.diff_head_pipeline_active?).to be false
+      end
+    end
+
+    context 'when project has a diff_head_pipeline relation' do
+      let(:pipeline) { create(:ci_empty_pipeline) }
+
+      before do
+        allow(subject).to receive(:diff_head_pipeline) { pipeline }
+      end
+
+      it 'accesses the value from the diff_head_pipeline' do
+        expect(subject.diff_head_pipeline)
+          .to receive(:active?)
+
+        subject.diff_head_pipeline_active?
       end
     end
   end

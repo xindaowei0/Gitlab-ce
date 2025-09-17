@@ -66,7 +66,7 @@ const MEDIA_QUERIES_REPLACEMENTS = [
   (content) => {
     return content.replace(
       /@include media-breakpoint-up\((?<breakpoint>sm|md|lg|xl)\)/g,
-      '@include gl-container-width-up($<breakpoint>, panel)',
+      '@include panel-container-width-up($<breakpoint>)',
     );
   },
   /**
@@ -78,7 +78,7 @@ const MEDIA_QUERIES_REPLACEMENTS = [
     const replacer = (_match, breakpoint) => {
       const breakpointIndex = BREAKPOINTS.findIndex((value) => value === breakpoint);
       const nextBreakpoint = BREAKPOINTS?.[breakpointIndex + 1];
-      return `@include gl-container-width-down(${nextBreakpoint}, panel)`;
+      return `@include panel-container-width-down(${nextBreakpoint})`;
     };
 
     return content.replace(
@@ -89,25 +89,37 @@ const MEDIA_QUERIES_REPLACEMENTS = [
   (content) => {
     return content.replace(
       /@include gl-media-breakpoint-up\((?<breakpoint>sm|md|lg|xl)\)/g,
-      '@include gl-container-width-up($<breakpoint>, panel)',
+      '@include panel-container-width-up($<breakpoint>)',
     );
   },
   (content) => {
     return content.replace(
       /@include gl-media-breakpoint-down\((?<breakpoint>sm|md|lg|xl)\)/g,
-      '@include gl-container-width-down($<breakpoint>, panel)',
+      '@include panel-container-width-down($<breakpoint>)',
     );
   },
   (content) => {
     return content.replace(
       /@media \(min-width: \$breakpoint-(?<breakpoint>sm|md|lg|xl)\)/g,
-      '@include gl-container-width-up($<breakpoint>, panel)',
+      '@include panel-container-width-up($<breakpoint>)',
     );
   },
   (content) => {
     return content.replace(
       /@media \(max-width: \$breakpoint-(?<breakpoint>sm|md|lg|xl)\)/g,
-      '@include gl-container-width-down($<breakpoint>, panel)',
+      '@include panel-container-width-down($<breakpoint>)',
+    );
+  },
+  (content) => {
+    return content.replace(
+      /@media \(min-width: (?<width>\d+px)\)/g,
+      '@container panel (width >= $<width>)',
+    );
+  },
+  (content) => {
+    return content.replace(
+      /@media \(max-width: (?<width>\d+px)\)/g,
+      '@container panel (width <= $<width>)',
     );
   },
   /**
@@ -116,12 +128,11 @@ const MEDIA_QUERIES_REPLACEMENTS = [
    * how to handle.
    */
   (content) => {
-    const matches = content.match(/(@media \((min|max)-width.+)/g);
-    if (matches) {
+    if (content.match(/@media \((min|max)-width/)) {
       console.warn(
         "Detected a media query that can't be migrated automatically. Please review the following code and proceed to the migration manually if needed.",
       );
-      console.warn(matches);
+      console.log(content);
     }
     return content;
   },

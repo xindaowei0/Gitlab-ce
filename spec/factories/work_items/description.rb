@@ -36,6 +36,7 @@ FactoryBot.define do
         description.work_item = create(:work_item) # rubocop:disable RSpec/FactoryBot/StrategyInCallback-- this is needed for the association
 
         description.namespace = description.work_item.namespace
+        description.root_namespace = description.namespace.root_ancestor
       end
     end
   end

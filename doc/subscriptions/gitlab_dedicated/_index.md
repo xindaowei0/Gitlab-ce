@@ -21,8 +21,8 @@ GitLab Dedicated is a single-tenant SaaS solution that is:
 
 Each instance provides:
 
-- [High availability](../../administration/dedicated/create_instance/data_residency_high_availability.md) with disaster recovery.
-- [Regular updates](../../administration/dedicated/maintenance.md) with the latest features.
+- [High availability](data_residency_and_high_availability.md) with disaster recovery.
+- [Regular updates](maintenance.md) with the latest features.
 - Enterprise-grade security measures.
 
 With GitLab Dedicated, you can:
@@ -53,7 +53,7 @@ Two connectivity options are available:
 - Public connectivity with IP allowlists: By default, your instance is publicly accessible. You can [configure an IP allowlist](../../administration/dedicated/configure_instance/network_security.md#ip-allowlist) to restrict access to specified IP addresses.
 - Private connectivity with AWS PrivateLink: You can configure [AWS PrivateLink](https://aws.amazon.com/privatelink/) for [inbound](../../administration/dedicated/configure_instance/network_security.md#inbound-private-link) and [outbound](../../administration/dedicated/configure_instance/network_security.md#outbound-private-link) connections.
 
-For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificate-authority).
+For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificates).
 
 ##### Private connectivity for webhooks and integrations
 
@@ -347,27 +347,6 @@ To migrate your data to GitLab Dedicated:
   - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
 - For complex migrations:
   - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
-
-## Expired subscriptions
-
-Before your subscription expires, you receive a notification that the end date is approaching.
-
-When your subscription expires, you can access your instance for 30 days.
-
-To preserve your data, contact your account team or email Support within 15 days
-of expiration to request data preservation.
-
-During this 30-day period, you can:
-
-- Email Support to request additional time to retrieve data.
-- Engage Professional Services for migration assistance or offboarding support.
-
-After 30 days, if your data is not archived or migrated to another instance,
-your instance is terminated and all Customer Content is deleted.
-This includes all projects, repositories, issues, merge requests, and other data.
-
-You can request confirmation of account removal 90 days after instance termination.
-Confirmation is provided as an email from AWS stating that your account is closed.
 
 ## Get started
 

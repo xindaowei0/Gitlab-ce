@@ -239,6 +239,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:expired_today_and_unnotified_keys) }
     it { is_expected.to have_many(:expiring_soon_and_unnotified_personal_access_tokens) }
     it { is_expected.to have_many(:deploy_keys).dependent(:nullify) }
+    it { is_expected.to have_many(:group_deploy_keys) }
     it { is_expected.to have_many(:events).dependent(:delete_all) }
     it { is_expected.to have_many(:issues).dependent(:destroy) }
     it { is_expected.to have_many(:notes).dependent(:destroy) }
@@ -7483,7 +7484,6 @@ RSpec.describe User, feature_category: :user_profile do
             expect { delete_async }.to change { AbuseReport.count }.from(0).to(1)
             expect(AbuseReport.last.attributes).to include({
               reporter_id: Users::Internal.security_bot.id,
-              organization_id: Users::Internal.security_bot.organization_id,
               user_id: user.id,
               category: "spam",
               message: 'Potential spammer account deletion'
@@ -8806,7 +8806,8 @@ RSpec.describe User, feature_category: :user_profile do
             { user_type: :support_bot },
             { user_type: :security_bot },
             { user_type: :automation_bot },
-            { user_type: :admin_bot }
+            { user_type: :admin_bot },
+            { user_type: :llm_bot }
           ]
         end
 

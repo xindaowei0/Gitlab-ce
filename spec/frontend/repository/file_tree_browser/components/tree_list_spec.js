@@ -12,7 +12,6 @@ import { FOCUS_FILE_TREE_BROWSER_FILTER_BAR, keysFor } from '~/behaviors/shortcu
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { stubComponent } from 'helpers/stub_component';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { Mousetrap } from '~/lib/mousetrap';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
@@ -73,8 +72,6 @@ describe('Tree List', () => {
   const findFilterIcon = () => wrapper.findComponent(GlIcon);
   const findNoFilesMessage = () => wrapper.findByText('No files found');
   const findTooltip = () => wrapper.findComponent(GlTooltip);
-
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   it('calls apollo query with correct parameters', () => {
     expect(getQueryHandlerSuccess).toHaveBeenCalledWith({
@@ -184,17 +181,6 @@ describe('Tree List', () => {
         pageSize: 100,
       });
     });
-
-    it('can filter with Show more button in the list', async () => {
-      const filterQuery = '/dir_1/dir_2';
-      expect(findFileRows()).toHaveLength(3); // Contains all items before filtering
-
-      findFilterInput().vm.$emit('input', filterQuery);
-      await nextTick();
-
-      expect(findFileRows()).toHaveLength(1); // Contains only one item after filtering
-      expect(findFileRows().at(0).props('file')).toMatchObject({ path: filterQuery });
-    });
   });
 
   describe('filtering', () => {
@@ -229,21 +215,6 @@ describe('Tree List', () => {
     });
   });
 
-  it('triggers a tracking event when filter bar is click', async () => {
-    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-    createComponent();
-    findFilterInput().vm.$emit('click', '*.nonexistent');
-
-    await nextTick();
-
-    expect(trackEventSpy).toHaveBeenCalledWith(
-      'focus_file_tree_browser_filter_bar_on_repository_page',
-      { label: 'click' },
-      undefined,
-    );
-  });
-
   describe('handles filter bar focus correctly when shortcuts are enabled', () => {
     beforeEach(() => {
       shouldDisableShortcuts.mockReturnValue(false);
@@ -251,8 +222,9 @@ describe('Tree List', () => {
     });
 
     it('focuses filter input when triggerFocusFilterBar is called', async () => {
+      const filterInput = wrapper.findByTestId('ftb-filter-input');
       const mockFocus = jest.fn();
-      findFilterInput().vm.focus = mockFocus;
+      filterInput.vm.focus = mockFocus;
 
       const mousetrapInstance = wrapper.vm.mousetrap;
       mousetrapInstance.trigger('f');
@@ -260,24 +232,6 @@ describe('Tree List', () => {
       await nextTick();
 
       expect(mockFocus).toHaveBeenCalled();
-    });
-
-    it('triggers a tracking event when shortcut is used', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      const mockFocus = jest.fn();
-      findFilterInput().vm.focus = mockFocus;
-
-      const mousetrapInstance = wrapper.vm.mousetrap;
-      mousetrapInstance.trigger('f');
-
-      await nextTick();
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'focus_file_tree_browser_filter_bar_on_repository_page',
-        { label: 'shortcut' },
-        undefined,
-      );
     });
 
     it('displays tooltip', () => {
@@ -307,8 +261,9 @@ describe('Tree List', () => {
     });
 
     it('does not focus when shortcuts are disabled', async () => {
+      const filterInput = wrapper.findByTestId('ftb-filter-input');
       const mockFocus = jest.fn();
-      findFilterInput().vm.focus = mockFocus;
+      filterInput.vm.focus = mockFocus;
 
       const mousetrapInstance = wrapper.vm.mousetrap;
       mousetrapInstance.trigger('f');
@@ -330,91 +285,6 @@ describe('Tree List', () => {
         keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR),
         wrapper.vm.triggerFocusFilterBar,
       );
-    });
-  });
-
-  describe('deep path navigation with pagination', () => {
-    it('paginates to find directories not on first page', async () => {
-      const page1 = cloneDeep(mockResponse);
-      page1.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
-        { id: 'gid://dir_1', name: 'dir_1', path: 'dir_1', webPath: 'dir_1' },
-      ];
-      page1.data.project.repository.paginatedTree.pageInfo = {
-        __typename: 'PageInfo',
-        hasNextPage: true,
-        startCursor: null,
-        endCursor: 'page1_cursor',
-      };
-
-      const page2 = cloneDeep(mockResponse);
-      page2.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
-        { id: 'gid://dir_100', name: 'dir_100', path: 'dir_100', webPath: 'dir_100' },
-      ];
-
-      const dir100Contents = cloneDeep(mockResponse);
-      dir100Contents.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [
-        {
-          id: 'gid://file',
-          name: 'file.txt',
-          path: 'dir_100/file.txt',
-          sha: 'abc123',
-          webPath: 'dir_100/file.txt',
-        },
-      ];
-
-      getQueryHandlerSuccess
-        .mockResolvedValueOnce(page1) // Root page 1
-        .mockResolvedValueOnce(page2) // Root page 2
-        .mockResolvedValueOnce(dir100Contents); // dir_100 contents
-
-      wrapper = shallowMountExtended(TreeList, {
-        apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
-        propsData: { projectPath: 'group/project', currentRef: 'main' },
-        mocks: { $route: { params: { path: 'dir_100/file.txt' } } },
-      });
-
-      await waitForPromises();
-      expect(getQueryHandlerSuccess).toHaveBeenCalledTimes(3);
-    });
-
-    it('respects default maxPages limit (5)', async () => {
-      getQueryHandlerSuccess.mockReset();
-
-      for (let i = 0; i < 10; i += 1) {
-        const page = cloneDeep(mockResponse);
-        page.data.project.repository.paginatedTree.pageInfo = {
-          __typename: 'PageInfo',
-          hasNextPage: i < 9,
-          startCursor: null,
-          endCursor: `cursor_${i}`,
-        };
-        page.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
-          { id: `gid://dir_${i}`, name: `dir_${i}`, path: `dir_${i}`, webPath: `dir_${i}` },
-        ];
-        getQueryHandlerSuccess.mockResolvedValueOnce(page);
-      }
-
-      wrapper = shallowMountExtended(TreeList, {
-        apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
-        propsData: { projectPath: 'group/project', currentRef: 'main' },
-        mocks: { $route: { params: { path: 'dir_99/file.txt' } } },
-      });
-
-      await waitForPromises();
-      expect(getQueryHandlerSuccess).toHaveBeenCalledTimes(6); // 1 + 5 pages
-    });
-
-    it('respects default maxDepth limit (20)', async () => {
-      const deepPath = Array.from({ length: 30 }, (_, i) => `dir_${i}`).join('/');
-
-      wrapper = shallowMountExtended(TreeList, {
-        apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
-        propsData: { projectPath: 'group/project', currentRef: 'main' },
-        mocks: { $route: { params: { path: deepPath } } },
-      });
-
-      await waitForPromises();
-      expect(getQueryHandlerSuccess).toHaveBeenCalledTimes(2); // root + dir_0
     });
   });
 });

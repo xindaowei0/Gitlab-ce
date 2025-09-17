@@ -26,6 +26,7 @@ import { sanitize } from '~/lib/dompurify';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { keysFor, ISSUABLE_EDIT_DESCRIPTION } from '~/behaviors/shortcuts/keybindings';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
+import { buildApiUrl } from '~/api/api_utils';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -155,8 +156,8 @@ export default {
     hasLinkedItemsEpicsFeature: {
       from: 'hasLinkedItemsEpicsFeature',
     },
-    duoRemoteFlowsAvailability: {
-      from: 'duoRemoteFlowsAvailability',
+    duoRemoteFlowsEnabled: {
+      from: 'duoRemoteFlowsEnabled',
       default: false,
     },
   },
@@ -466,16 +467,16 @@ export default {
     },
     titleClassHeader() {
       return {
-        '@sm/panel:!gl-hidden !gl-mt-3': this.shouldShowAncestors,
-        '@sm/panel:!gl-block': !this.shouldShowAncestors,
+        'sm:!gl-hidden !gl-mt-3': this.shouldShowAncestors,
+        'sm:!gl-block': !this.shouldShowAncestors,
         'gl-w-full': !this.shouldShowAncestors && !this.editMode,
         'editable-wi-title': this.editMode && !this.shouldShowAncestors,
       };
     },
     titleClassComponent() {
       return {
-        '@sm/panel:!gl-block': !this.shouldShowAncestors,
-        'gl-hidden @sm/panel:!gl-block !gl-mt-3': this.shouldShowAncestors,
+        'sm:!gl-block': !this.shouldShowAncestors,
+        'gl-hidden sm:!gl-block !gl-mt-3': this.shouldShowAncestors,
         'editable-wi-title': this.workItemsAlphaEnabled,
       };
     },
@@ -590,10 +591,16 @@ export default {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
     isDuoWorkflowEnabled() {
-      return this.duoRemoteFlowsAvailability && this.glFeatures.duoWorkflowInCi;
+      return this.duoRemoteFlowsEnabled && this.glFeatures.duoWorkflowInCi;
+    },
+    projectIdAsNumber() {
+      return getIdFromGraphQLId(this.workItemProjectId);
     },
     agentPrivileges() {
       return [1, 2, 3, 4, 5];
+    },
+    agentInvokePath() {
+      return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
     confidentialityToggledText() {
       return this.workItem.confidential
@@ -1034,7 +1041,7 @@ export default {
             :svg-path="$options.noAccessSvg"
           />
           <div v-else data-testid="detail-wrapper">
-            <div class="gl-block gl-flex-row gl-items-start gl-gap-3 @sm/panel:!gl-flex">
+            <div class="gl-block gl-flex-row gl-items-start gl-gap-3 sm:!gl-flex">
               <work-item-ancestors
                 v-if="shouldShowAncestors"
                 :work-item="workItem"
@@ -1098,7 +1105,7 @@ export default {
               </div>
               <gl-button
                 v-if="isModal"
-                class="gl-hidden @sm/panel:!gl-block"
+                class="gl-hidden sm:!gl-block"
                 category="tertiary"
                 data-testid="work-item-close"
                 icon="close"
@@ -1156,7 +1163,6 @@ export default {
                   v-if="hasDescriptionWidget"
                   :edit-mode="editMode"
                   :full-path="workItemFullPath"
-                  :is-group="isGroupWorkItem"
                   :work-item-id="workItem.id"
                   :work-item-iid="workItem.iid"
                   :update-in-progress="updateInProgress"
@@ -1204,12 +1210,14 @@ export default {
                     <div>
                       <duo-workflow-action
                         v-if="isDuoWorkflowEnabled"
+                        :project-id="projectIdAsNumber"
                         :project-path="workItemFullPath"
                         :title="__('Generate MR with Duo')"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"
                         workflow-definition="issue_to_merge_request"
                         :agent-privileges="agentPrivileges"
+                        :duo-workflow-invoke-path="agentInvokePath"
                         size="medium"
                       />
                     </div>

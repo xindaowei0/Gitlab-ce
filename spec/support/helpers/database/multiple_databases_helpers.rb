@@ -104,27 +104,11 @@ module Database
       new_handler = ActiveRecord::ConnectionAdapters::ConnectionHandler.new
       ActiveRecord::Base.connection_handler = new_handler
 
-      if reconnect
-        # Schema validation requires all connections to be established so we skip this validator
-        # while we re-establish each connection class.
-        Gitlab::Database::QueryAnalyzers::GitlabSchemasValidateConnection.with_suppressed do
-          connection_class_to_config.each { |klass, db_config| klass.establish_connection(db_config) }
-        end
-      end
+      connection_class_to_config.each { |klass, db_config| klass.establish_connection(db_config) } if reconnect
 
       yield
     ensure
       ActiveRecord::Base.connection_handler = original_handler
-
-      # Prevent connections from leaking by unpinning the connection before clearing.
-      # We also need to remove the pool from `@fixture_connection_pools` so that Rails
-      # does not try to unpin the connection again at the end of the test.
-      if @fixture_connection_pools
-        new_handler.each_connection_pool do |pool|
-          @fixture_connection_pools.delete(pool)&.unpin_connection!
-        end
-      end
-
       new_handler&.clear_all_connections!
     end
 

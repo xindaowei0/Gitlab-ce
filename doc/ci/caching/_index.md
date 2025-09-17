@@ -596,13 +596,13 @@ is determined by the tag's protection status, not the branch where the pipeline 
 
 This behavior ensures consistent security boundaries, because the triggering reference determines cache access permissions.
 
-For example, with tags that trigger pipelines on different branches:
+As an example, assuming that we have tags triggering pipelines on different branches, then the following table represents the cache suffix:
 
-| Trigger type                | Tag protection | Branch                  | Cache suffix     |
-|-----------------------------|----------------|-------------------------|------------------|
-| Tag `0.26.1` (unprotected)  | Unprotected    | `main` (protected)      | `-non_protected` |
-| Tag `1.0.0` (protected)     | Protected      | `main` (protected)      | `-protected`     |
-| Tag `dev-123` (unprotected) | Unprotected    | `feature` (unprotected) | `-non_protected` |
+| Trigger type                | Tag protection | Branch                  | Cache suffix applied |
+|-----------------------------|----------------|-------------------------|----------------------|
+| Tag `0.26.1` (unprotected)  | Unprotected    | `main` (protected)      | `-non_protected`     |
+| Tag `1.0.0` (protected)     | Protected      | `main` (protected)      | `-protected`         |
+| Tag `dev-123` (unprotected) | Unprotected    | `feature` (unprotected) | `-non_protected`     |
 
 ##### Use the same cache for all branches
 
@@ -824,6 +824,5 @@ instance.
 To share the cache between concurrent runners, you can either:
 
 - Use the `[runners.docker]` section of the runners' `config.toml` to configure a single mount point on the host that
-  is mapped to `/cache` in each container, such as `volumes = ["/mnt/gitlab-runner/cache-for-all-concurrent-jobs:/cache"]`.
-  This approach prevents the runner from creating unique volume names for concurrent jobs.
+  is mapped to `/cache` in each container, preventing the runner from creating unique volume names.
 - Use a distributed cache.
