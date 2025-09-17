@@ -52,7 +52,7 @@ internal/git/format-patch.go:22:5: exported: exported var SendPatch should have 
 internal/git/git-http.go:21:2: exported: comment on exported const GitConfigShowAllRefs should be of the form "GitConfigShowAllRefs ..." (revive)
 internal/git/git-http.go:28:1: exported: exported function ReceivePack should have comment or be unexported (revive)
 internal/git/git-http.go:32:1: exported: exported function UploadPack should have comment or be unexported (revive)
-internal/git/info-refs.go:20:1: exported: exported function GetInfoRefsHandler should have comment or be unexported (revive)
+internal/git/info-refs.go:25:1: exported: exported function GetInfoRefsHandler should have comment or be unexported (revive)
 internal/git/responsewriter.go:41:6: exported: exported type HTTPResponseWriter should have comment or be unexported (revive)
 internal/git/responsewriter.go:45:1: exported: exported function NewHTTPResponseWriter should have comment or be unexported (revive)
 internal/git/responsewriter.go:52:1: exported: exported method HTTPResponseWriter.Log should have comment or be unexported (revive)

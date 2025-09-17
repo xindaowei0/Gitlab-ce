@@ -38,6 +38,11 @@ import (
 	grpctracing "gitlab.com/gitlab-org/labkit/tracing/grpc"
 )
 
+// Define a custom type for context keys to avoid collisions
+type contextKey string
+
+const gitalyCorrelationIDKey contextKey = "gitaly_correlation_id"
+
 type cacheKey struct {
 	address, token string
 }
@@ -93,6 +98,12 @@ func withOutgoingMetadata(ctx context.Context, gs api.GitalyServer) context.Cont
 			md.Set(k, v)
 		}
 	}
+
+	// Extract correlation ID from context and add to gRPC metadata
+	if correlationID, ok := ctx.Value(gitalyCorrelationIDKey).(string); ok && correlationID != "" {
+		md.Set("x-gitlab-correlation-id", correlationID)
+	}
+
 	return metadata.NewOutgoingContext(ctx, md)
 }
 
