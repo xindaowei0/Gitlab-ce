@@ -6486,8 +6486,6 @@ Input type: `DismissPolicyViolationsInput`
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="mutationdismisspolicyviolationsclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdismisspolicyviolationscomment"></a>`comment` | [`String!`](#string) | Comment explaining the dismissal of the policy violations. |
-| <a id="mutationdismisspolicyviolationsdismissaltypes"></a>`dismissalTypes` | [`[DismissalType!]!`](#dismissaltype) | Type of dismissal for the policy violations. |
 | <a id="mutationdismisspolicyviolationsiid"></a>`iid` | [`String!`](#string) | IID of the merge request to mutate. |
 | <a id="mutationdismisspolicyviolationsprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the merge request to mutate is in. |
 | <a id="mutationdismisspolicyviolationssecuritypolicyids"></a>`securityPolicyIds` | [`[ID!]!`](#id) | IDs of warn mode policies with violations to dismiss. |
@@ -23570,9 +23568,7 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="aiusagedataallenddate"></a>`endDate` | [`Date`](#date) | End date for the date range. Default is the current day. |
-| <a id="aiusagedataallevents"></a>`events` | [`[AiUsageEventType!]`](#aiusageeventtype) | Filters by events. |
 | <a id="aiusagedataallstartdate"></a>`startDate` | [`Date`](#date) | Start date for the date range. Default is 7 days before the current date. |
-| <a id="aiusagedataalluserids"></a>`userIds` | [`[UserID!]`](#userid) | Filters by users. |
 
 ##### `AiUsageData.codeSuggestionEvents`
 
@@ -23589,9 +23585,7 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="aiusagedatacodesuggestioneventsenddate"></a>`endDate` | [`Date`](#date) | End date for the date range. Default is the current day. |
-| <a id="aiusagedatacodesuggestioneventsevents"></a>`events` | [`[AiUsageEventType!]`](#aiusageeventtype) | Filters by events. |
 | <a id="aiusagedatacodesuggestioneventsstartdate"></a>`startDate` | [`Date`](#date) | Start date for the date range. Default is 7 days before the current date. |
-| <a id="aiusagedatacodesuggestioneventsuserids"></a>`userIds` | [`[UserID!]`](#userid) | Filters by users. |
 
 ### `AiUsageEvent`
 
@@ -47953,17 +47947,6 @@ Type of file the position refers to.
 | <a id="diffpositiontypeimage"></a>`image` | An image. |
 | <a id="diffpositiontypetext"></a>`text` | Text file. |
 
-### `DismissalType`
-
-Represents the different dismissal types for security policy violations.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="dismissaltypeemergency_hot_fix"></a>`EMERGENCY_HOT_FIX` | Dismissal due to emergency hot fix. |
-| <a id="dismissaltypeother"></a>`OTHER` | Dismissal due to other reasons. |
-| <a id="dismissaltypepolicy_false_positive"></a>`POLICY_FALSE_POSITIVE` | Dismissal due to policy false positive. |
-| <a id="dismissaltypescanner_false_positive"></a>`SCANNER_FALSE_POSITIVE` | Dismissal due to scanner false positive. |
-
 ### `DoraMetricBucketingInterval`
 
 All possible ways that DORA metrics can be aggregated.
@@ -50284,6 +50267,7 @@ Possible types of user.
 | <a id="usertypeghost"></a>`GHOST` | Ghost. |
 | <a id="usertypehuman"></a>`HUMAN` | Human. |
 | <a id="usertypeimport_user"></a>`IMPORT_USER` | Import user. |
+| <a id="usertypellm_bot"></a>`LLM_BOT` | Llm bot. |
 | <a id="usertypemigration_bot"></a>`MIGRATION_BOT` | Migration bot. |
 | <a id="usertypeplaceholder"></a>`PLACEHOLDER` | Placeholder. |
 | <a id="usertypeproject_bot"></a>`PROJECT_BOT` | Project bot. |
