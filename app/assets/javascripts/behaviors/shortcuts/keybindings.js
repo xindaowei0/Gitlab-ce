@@ -138,12 +138,6 @@ export const DUO_CHAT = {
   defaultKeys: ['d'],
 };
 
-export const GO_TO_HOMEPAGE = {
-  id: 'globalShortcuts.goToHomepage',
-  description: __('Go to homepage'),
-  defaultKeys: ['shift+h'],
-};
-
 export const BOLD_TEXT = {
   id: 'editing.boldText',
   description: __('Bold text'),
@@ -424,12 +418,6 @@ export const FOCUS_FILE_TREE_BROWSER_FILTER_BAR = {
   overrideGlobalHotkey: true,
 };
 
-export const TOGGLE_FILE_TREE_BROWSER_VISIBILITY = {
-  id: 'projectFiles.toggleFTBVisibility',
-  description: __('Toggle file tree browser visibility'),
-  defaultKeys: ['shift+f'],
-};
-
 export const ISSUABLE_COMMENT_OR_REPLY = {
   id: 'issuables.commentReply',
   description: __('Comment/Reply (quoting selected text)'),
@@ -628,7 +616,6 @@ const GLOBAL_SHORTCUTS_GROUP = {
   name: __('Global Shortcuts'),
   keybindings: [
     TOGGLE_KEYBOARD_SHORTCUTS_DIALOG,
-    GO_TO_HOMEPAGE,
     GO_TO_YOUR_PROJECTS,
     GO_TO_YOUR_GROUPS,
     GO_TO_ACTIVITY_FEED,

@@ -148,13 +148,10 @@ export default {
       );
     },
     hasTopics() {
-      return Boolean(this.project.topics?.length);
-    },
-    hasStarData() {
-      return Number.isInteger(this.project.starCount);
+      return this.project.topics.length;
     },
     starCount() {
-      return this.hasStarData ? numberToMetricPrefix(this.project.starCount) : undefined;
+      return numberToMetricPrefix(this.project.starCount);
     },
     openMergeRequestsCount() {
       if (!this.isMergeRequestsEnabled) {
@@ -304,7 +301,6 @@ export default {
       <list-item-inactive-badge :resource="project" />
       <gl-badge v-if="hasStatistics" data-testid="storage-size">{{ storageSize }}</gl-badge>
       <list-item-stat
-        v-if="hasStarData"
         :href="starsHref"
         :tooltip-text="$options.i18n.stars"
         :a11y-text="starA11yText"

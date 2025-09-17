@@ -2,7 +2,7 @@
 import { TRACKING_CATEGORIES } from '~/ci/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import Tracking from '~/tracking';
-import PipelinesTimeago from './pipelines_timeago.vue';
+import PipelinesTimeago from './time_ago.vue';
 
 export default {
   components: {

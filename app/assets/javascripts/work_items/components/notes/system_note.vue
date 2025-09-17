@@ -116,7 +116,7 @@ export default {
     :id="noteAnchorId"
     :class="{
       target: isTargetNote,
-      '!gl-pr-0': shouldShowDescriptionVersion,
+      'pr-0': shouldShowDescriptionVersion,
     }"
     class="system-note"
   >

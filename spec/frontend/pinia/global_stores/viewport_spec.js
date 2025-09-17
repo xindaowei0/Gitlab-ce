@@ -1,57 +1,50 @@
 import { createTestingPinia } from '@pinia/testing';
 import { useViewport } from '~/pinia/global_stores/viewport';
-import { getPageBreakpoints } from '~/lib/utils/css_utils';
+import { isNarrowScreenMediaQuery } from '~/lib/utils/css_utils';
+import waitForPromises from 'helpers/wait_for_promises';
 
 jest.mock('~/lib/utils/css_utils');
 
 describe('Viewport store', () => {
-  let mockBreakpoints;
-
   beforeEach(() => {
     createTestingPinia({ stubActions: false });
-    jest.clearAllMocks();
+  });
 
-    mockBreakpoints = {
-      compact: { matches: false, addEventListener: jest.fn() },
-      intermediate: { matches: false, addEventListener: jest.fn() },
-      wide: { matches: false, addEventListener: jest.fn() },
-      narrow: { matches: false, addEventListener: jest.fn() },
+  describe('isNarrowScreen', () => {
+    let handler;
+
+    const setNarrowScreen = (isNarrow) => {
+      isNarrowScreenMediaQuery.mockReturnValue({
+        matches: isNarrow,
+        addEventListener: jest.fn((_, fn) => {
+          handler = fn;
+        }),
+      });
+    };
+    const triggerChange = (isNarrow) => {
+      handler({ matches: isNarrow });
     };
 
-    getPageBreakpoints.mockReturnValue(mockBreakpoints);
-  });
-
-  describe('viewport detection', () => {
-    it.each([
-      ['compact', 'isCompactViewport'],
-      ['intermediate', 'isIntermediateViewport'],
-      ['wide', 'isWideViewport'],
-      ['narrow', 'isNarrowScreen'],
-    ])('detects %s viewport correctly', (breakpoint, property) => {
-      mockBreakpoints[breakpoint].matches = true;
-
-      const viewport = useViewport();
-      expect(viewport[property]).toBe(true);
+    beforeEach(() => {
+      isNarrowScreenMediaQuery.mockReset();
     });
-  });
 
-  it('updates narrow screen with updateIsNarrow', () => {
-    const viewport = useViewport();
+    it('returns true if screen is narrow', () => {
+      setNarrowScreen(true);
+      expect(useViewport().isNarrowScreen).toBe(true);
+    });
 
-    viewport.updateIsNarrow(true);
-    expect(viewport.isNarrowScreen).toBe(true);
+    it('returns false if screen is not narrow', () => {
+      setNarrowScreen(false);
+      expect(useViewport().isNarrowScreen).toBe(false);
+    });
 
-    viewport.updateIsNarrow(false);
-    expect(viewport.isNarrowScreen).toBe(false);
-  });
-
-  it('updates compact viewport with updateIsCompact', () => {
-    const viewport = useViewport();
-
-    viewport.updateIsCompact(true);
-    expect(viewport.isCompactViewport).toBe(true);
-
-    viewport.updateIsCompact(false);
-    expect(viewport.isCompactViewport).toBe(false);
+    it('updates value if screen changes', async () => {
+      setNarrowScreen(true);
+      useViewport();
+      triggerChange(false);
+      await waitForPromises();
+      expect(useViewport().isNarrowScreen).toBe(false);
+    });
   });
 });
