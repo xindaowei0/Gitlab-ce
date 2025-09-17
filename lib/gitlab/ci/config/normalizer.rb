@@ -69,8 +69,14 @@ module Gitlab
           @jobs_config.each_with_object({}) do |(job_name, config), hash|
             if parallelized_jobs.key?(job_name)
               parallelized_jobs[job_name].each do |job|
-                hash[job.name.to_sym] =
-                  yield(job.name, config.deep_merge(job.attributes))
+                merged_config = config.deep_merge(job.attributes)
+
+                if job.attributes[:job_variables] && merged_config[:needs]
+                  interpolator = Interpolation::MatrixInterpolator.new(job.attributes[:job_variables])
+                  merged_config[:needs] = interpolator.interpolate(merged_config[:needs])
+                end
+
+                hash[job.name.to_sym] = yield(job.name, merged_config)
               end
             else
               hash[job_name] = yield(job_name, config)
