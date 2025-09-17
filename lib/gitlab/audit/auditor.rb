@@ -157,12 +157,19 @@ module Gitlab
           user_name: @author.name,
           ip_address: Gitlab::RequestContext.instance.client_ip || @author.current_sign_in_ip,
           result: AuthenticationEvent.results[:success],
-          provider: @authentication_provider
+          provider: @authentication_provider,
+          organization: organization_for_author
         }
       end
 
       def author_if_user
         @author if @author.is_a?(User)
+      end
+
+      def organization_for_author
+        return unless @author.is_a?(User)
+
+        @author.organization
       end
 
       def send_to_stream(events)

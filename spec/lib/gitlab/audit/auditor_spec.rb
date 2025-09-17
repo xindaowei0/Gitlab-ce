@@ -65,7 +65,8 @@ RSpec.describe Gitlab::Audit::Auditor, feature_category: :audit_events do
             user_name: author.name,
             ip_address: author.current_sign_in_ip,
             result: AuthenticationEvent.results[:success],
-            provider: provider
+            provider: provider,
+            organization: author.organization
           }
         ).and_call_original
 

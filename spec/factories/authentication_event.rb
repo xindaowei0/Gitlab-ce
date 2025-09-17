@@ -3,6 +3,7 @@
 FactoryBot.define do
   factory :authentication_event do
     user
+    organization
     provider { :standard }
     user_name { 'Jane Doe' }
     ip_address { '127.0.0.1' }

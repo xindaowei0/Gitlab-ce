@@ -106,7 +106,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'packages_package_files.project_id',
       'merge_request_commits_metadata.project_id',
       'sbom_vulnerability_scans.project_id',
-      'merge_requests_merge_data.project_id' # This is temporary to fix production incident
+      'merge_requests_merge_data.project_id', # This is temporary to fix production incident
+      'authentication_events.organization_id' # Adding new entries to this table requires db excption process
     ]
   end
 
@@ -305,7 +306,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "abuse_report_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553434",
       "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429",
       "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "abuse_report_assignees" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553428",
+      "authentication_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569684",
       "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521"
     }
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }

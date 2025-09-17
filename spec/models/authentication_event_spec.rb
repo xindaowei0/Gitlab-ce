@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe AuthenticationEvent do
   describe 'associations' do
     it { is_expected.to belong_to(:user).optional }
+    it { is_expected.to belong_to(:organization) }
   end
 
   describe 'validations' do

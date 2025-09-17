@@ -103,12 +103,19 @@ class AuditEventService
       user_name: @author.name,
       ip_address: ip_address,
       result: AuthenticationEvent.results[:success],
-      provider: @details[:with]
+      provider: @details[:with],
+      organization: organization_for_author
     }
   end
 
   def author_if_user
     @author if @author.is_a?(User)
+  end
+
+  def organization_for_author
+    return unless @author.is_a?(User)
+
+    @author.organization
   end
 
   def file_logger
