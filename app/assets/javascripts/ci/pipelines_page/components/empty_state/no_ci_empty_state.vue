@@ -12,7 +12,7 @@ export default {
     GlEmptyState,
     PipelinesCiTemplates,
   },
-  inject: ['canCreatePipeline'],
+  inject: ['canCreatePipeline', 'usesExternalConfig'],
   props: {
     emptyStateSvgPath: {
       type: String,

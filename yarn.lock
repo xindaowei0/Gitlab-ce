@@ -1452,15 +1452,15 @@
     stylelint-declaration-strict-value "1.10.4"
     stylelint-scss "6.0.0"
 
-"@gitlab/svgs@3.147.0":
-  version "3.147.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.147.0.tgz#94317211774a720accee80de448606d28e8f008f"
-  integrity sha512-SrewOFmd9pXSRxXKL2eqAzI9aRf9I1rnUUyJZwsRSnFOirMICTUqZ0bAwwqfIkDlABmfVpBIyLyj7OXn6bx98Q==
+"@gitlab/svgs@3.146.0":
+  version "3.146.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.146.0.tgz#9d2005978252296cbff9bf47f7f2c0f29c7d35e2"
+  integrity sha512-KEPhXsRQkaWjyApjk71t8aIKgMjqZ+QtgRe2H82vXsj+G17XoDDXAHl7Zw00PLf4IrJjn6ur6aS2A6CmTVHDLA==
 
-"@gitlab/ui@122.8.0":
-  version "122.8.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-122.8.0.tgz#3eb07a0cad7c27bed95b60aef0b2010ccdc66162"
-  integrity sha512-laMeKTf3RhRQe5/DJ51Oo02AIFQDMvBRpflOzhsuAxW09vFF7DJzY7IRnXsJuD01s/4Bi+XmElyvljAOjPWf6g==
+"@gitlab/ui@122.6.1":
+  version "122.6.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-122.6.1.tgz#2e83e8e68f19d45d0b6c0ac68cf7c01d84edc90a"
+  integrity sha512-gUcnm3Ilbts34ad27XcpEmpDuxSc6c7MPi6R//bD4FD/GmbYQDVMG2bES/oKXKo+SADQwzRX1QePIxVIEY2Nlw==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"

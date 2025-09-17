@@ -747,8 +747,8 @@ describe('TabsWithList', () => {
         await nextTick();
       });
 
-      it('decodes URI', () => {
-        expect(router.push).toHaveBeenCalledWith('/groups/foo/bar/baz/-/shared');
+      it('converts route param to an array', () => {
+        expect(router.push).toHaveBeenCalledWith('/groups/foo/bar/baz/-/inactive');
       });
     });
   });

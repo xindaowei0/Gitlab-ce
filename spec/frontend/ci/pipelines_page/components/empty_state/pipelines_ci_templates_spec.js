@@ -6,8 +6,14 @@ import CiTemplates from '~/ci/pipelines_page/components/empty_state/ci_templates
 describe('Pipelines CI Templates', () => {
   let wrapper;
 
-  const createWrapper = () => {
-    return shallowMountExtended(PipelinesCiTemplates, {});
+  const createWrapper = (provide = {}) => {
+    wrapper = shallowMountExtended(PipelinesCiTemplates, {
+      provide: {
+        usesExternalConfig: false,
+        emptyStateIllustrationPath: 'illustrations/empty-state/empty-pipeline-md.svg',
+        ...provide,
+      },
+    });
   };
 
   const findCiCards = () => wrapper.findComponent(CiCards);
@@ -16,7 +22,7 @@ describe('Pipelines CI Templates', () => {
 
   describe('on mount', () => {
     beforeEach(() => {
-      wrapper = createWrapper();
+      createWrapper();
     });
 
     it('renders title', () => {
@@ -26,7 +32,7 @@ describe('Pipelines CI Templates', () => {
 
   describe('cards', () => {
     beforeEach(() => {
-      wrapper = createWrapper();
+      createWrapper();
     });
 
     it('renders CiCards component', () => {
@@ -36,7 +42,7 @@ describe('Pipelines CI Templates', () => {
 
   describe('templates', () => {
     beforeEach(() => {
-      wrapper = createWrapper();
+      createWrapper();
     });
 
     it('renders CiTemplates component', () => {

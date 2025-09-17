@@ -543,7 +543,6 @@ Dangerfile
 /workhorse/
 
 [Application Security] @gitlab-com/gl-security/appsec
-/doc/development/application_secrets.md
 /app/assets/javascripts/lib/dompurify.js
 /app/assets/javascripts/gfm_auto_complete.js
 /ee/app/assets/javascripts/gfm_auto_complete.js
@@ -705,10 +704,12 @@ lib/gitlab/checks/
 /doc/administration/settings/slack_app.md @msedlakjakubowski
 /doc/administration/settings/third_party_offers.md @z_painter
 /doc/administration/settings/visibility_and_access_controls.md @brendan777
+/doc/administration/settings/vscode_extension_marketplace.md @brendan777
 /doc/administration/sidekiq/ @axil
 /doc/administration/silent_mode/ @axil
 /doc/administration/smime_signing_email.md @axil @eread
 /doc/administration/snippets/ @brendan777
+/doc/administration/static_objects_external_storage.md @brendan777
 /doc/administration/system_hooks.md @ashrafkhamis
 /doc/administration/timezone.md @axil @eread
 /doc/administration/troubleshooting/ @axil @eread
@@ -769,6 +770,7 @@ lib/gitlab/checks/
 /doc/api/group_protected_branches.md @brendan777
 /doc/api/group_push_rules.md @brendan777
 /doc/api/group_relations_export.md @ashrafkhamis
+/doc/api/group_repository_storage_moves.md @brendan777
 /doc/api/group_security_settings.md @rlehmann1
 /doc/api/group_ssh_certificates.md @brendan777
 /doc/api/group_webhooks.md @ashrafkhamis
@@ -981,6 +983,7 @@ lib/gitlab/checks/
 /doc/integration/diffblue_cover.md @lyspin
 /doc/integration/elasticsearch/troubleshooting/ @ashrafkhamis
 /doc/integration/external-issue-tracker.md @msedlakjakubowski
+/doc/integration/gitpod.md @brendan777
 /doc/integration/gmail_action_buttons_for_gitlab.md @ashrafkhamis
 /doc/integration/jenkins.md @lyspin
 /doc/integration/jira/ @msedlakjakubowski
@@ -992,7 +995,6 @@ lib/gitlab/checks/
 /doc/security/ @idurham
 /doc/security/asset_proxy.md @msedlakjakubowski
 /doc/security/compliance_security_policy_management.md @rlehmann1
-/doc/security/hardening_nist_800_53.md @lyspin
 /doc/security/user_file_uploads.md @msedlakjakubowski
 /doc/solutions/ @jfullam @Darwinjs @sbrightwell
 /doc/solutions/integrations/servicenow.md @ashrafkhamis
@@ -1000,7 +1002,6 @@ lib/gitlab/checks/
 /doc/subscriptions/gitlab_com/compute_minutes.md @lyspin
 /doc/subscriptions/gitlab_com/gitlab_subscription_troubleshooting.md @lciutacu
 /doc/subscriptions/gitlab_dedicated/ @lyspin
-/doc/subscriptions/gitlab_dedicated_for_government/ @lyspin
 /doc/topics/ @msedlakjakubowski
 /doc/topics/git/ @brendan777
 /doc/topics/git/project.md @z_painter
@@ -1163,6 +1164,7 @@ lib/gitlab/checks/
 /doc/user/project/project_topics.md @z_painter
 /doc/user/project/protected_tags.md @brendan777
 /doc/user/project/quick_actions.md @msedlakjakubowski
+/doc/user/project/remote_development/ @brendan777
 /doc/user/project/repository/ @brendan777
 /doc/user/project/repository/code_explain.md @scawood
 /doc/user/project/repository/code_suggestions/ @scawood
@@ -1177,6 +1179,7 @@ lib/gitlab/checks/
 /doc/user/project/time_tracking.md @msedlakjakubowski
 /doc/user/project/troubleshooting.md @z_painter
 /doc/user/project/use_project_as_go_package.md @z_painter
+/doc/user/project/web_ide/ @brendan777
 /doc/user/project/wiki/ @msedlakjakubowski
 /doc/user/project/working_with_projects.md @z_painter
 /doc/user/public_access.md @z_painter
@@ -1194,6 +1197,7 @@ lib/gitlab/checks/
 /doc/user/tasks.md @msedlakjakubowski
 /doc/user/todos.md @kpaizee
 /doc/user/work_items/ @msedlakjakubowski
+/doc/user/workspace/ @brendan777
 # End rake-managed-docs-block
 
 # i18n Docs
@@ -1203,37 +1207,23 @@ lib/gitlab/checks/
 /argo_translation.yml
 
 [Authorization] @gitlab-org/software-supply-chain-security/authorization/approvers
-/app/**/authz/
-/app/models/ability.rb
-/app/policies/
-/config/authz/
-/config/initializers/declarative_policy_cached_attributes.rb
 /config/initializers/declarative_policy.rb
-/ee/app/**/authz/
-/ee/app/graphql/**/member_roles/
-/ee/app/models/auth/member_role_ability_loader.rb
+/config/initializers/declarative_policy_cached_attributes.rb
+/app/policies/
+/ee/app/policies/
+/ee/app/policies/remote_development/ @gitlab-org/maintainers/workspaces/backend
+/ee/app/policies/clusters/ @gitlab-org/maintainers/workspaces/backend
+/ee/spec/policies/remote_development/ @gitlab-org/maintainers/workspaces/backend
 /ee/app/models/members/member_role.rb
+/ee/app/models/auth/member_role_ability_loader.rb
 /ee/app/models/preloaders/user_member_roles_in_groups_preloader.rb
 /ee/app/models/preloaders/user_member_roles_in_projects_preloader.rb
-/ee/app/policies/
 /ee/app/services/member_roles/
-/ee/config/custom_abilities/
-/ee/lib/api/member_roles.rb
-/ee/lib/**/authz/
-/ee/spec/**/authz/
-/ee/spec/graphql/**/member_roles/
-/ee/spec/models/auth/member_role_ability_loader_spec.rb
-/ee/spec/models/members/member_role_spec.rb
-/ee/spec/models/preloaders/user_member_roles_in_groups_preloader_spec.rb
-/ee/spec/models/preloaders/user_member_roles_in_projects_preloader_spec.rb
-/ee/spec/policies/
-/ee/spec/requests/api/member_roles_spec.rb
+/ee/app/graphql/types/member_roles/
+/ee/app/graphql/mutations/member_roles/
+/ee/app/graphql/resolvers/member_roles/
 /ee/spec/requests/custom_roles/
-/ee/spec/services/member_roles/
-/lib/**/authz/
-/spec/**/authz/
-/spec/models/ability.rb
-/spec/policies/
+/ee/lib/api/member_roles.rb
 
 [Container registry] @gitlab-org/ci-cd/package-stage/container-registry-group
 /app/assets/javascripts/packages_and_registries/container_registry/

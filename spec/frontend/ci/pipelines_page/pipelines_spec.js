@@ -112,6 +112,8 @@ describeSkipVue3(skipReason, () => {
           showJenkinsCiPrompt: false,
           identityVerificationRequired: false,
           identityVerificationPath: '#',
+          usesExternalConfig: false,
+          emptyStateIllustrationPath: 'illustrations/empty-state/empty-pipeline-md.svg',
         },
         propsData: {
           ...defaultProps,

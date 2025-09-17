@@ -19,6 +19,8 @@ describe('Pipelines Empty State', () => {
         anyRunnersAvailable: true,
         ciRunnerSettingsPath: '',
         canCreatePipeline: true,
+        usesExternalConfig: false,
+        emptyStateIllustrationPath: 'illustrations/empty-state/empty-pipeline-md.svg',
         ...provide,
       },
       propsData: {
