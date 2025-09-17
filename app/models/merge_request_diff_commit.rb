@@ -147,6 +147,16 @@ class MergeRequestDiffCommit < ApplicationRecord
       .group(:sha)
   end
 
+  # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- we limit the number of commits in MergeRequestDiff
+  def self.metadata_shas
+    joins(
+      'INNER JOIN merge_request_commits_metadata metadata ' \
+        'ON metadata.id = merge_request_diff_commits.merge_request_commits_metadata_id ' \
+        'AND metadata.project_id = merge_request_diff_commits.project_id'
+    ).pluck('metadata.sha') # rubocop:disable Database/AvoidUsingPluckWithoutLimit
+  end
+  # rubocop:enable Database/AvoidUsingPluckWithoutLimit
+
   def author_name
     commit_author&.name
   end
@@ -178,13 +188,33 @@ class MergeRequestDiffCommit < ApplicationRecord
     project.id
   end
 
+  def authored_date
+    has_commit_metadata? ? merge_request_commits_metadata.authored_date : super
+  end
+
+  def committed_date
+    has_commit_metadata? ? merge_request_commits_metadata.committed_date : super
+  end
+
+  def sha
+    has_commit_metadata? ? merge_request_commits_metadata.sha : super
+  end
+
+  def commit_author
+    has_commit_metadata? ? merge_request_commits_metadata.commit_author : super
+  end
+
+  def committer
+    has_commit_metadata? ? merge_request_commits_metadata.committer : super
+  end
+
   private
 
   def fetch_message
     if ::Feature.enabled?(:disable_message_attribute_on_mr_diff_commits, project)
       ""
     else
-      read_attribute("message")
+      has_commit_metadata? ? merge_request_commits_metadata.message : read_attribute("message")
     end
   end
 
@@ -193,5 +223,9 @@ class MergeRequestDiffCommit < ApplicationRecord
   #
   def project
     @_project ||= merge_request_diff.project
+  end
+
+  def has_commit_metadata?
+    merge_request_commits_metadata_id.present? && Feature.enabled?(:merge_request_diff_commits_dedup, project)
   end
 end

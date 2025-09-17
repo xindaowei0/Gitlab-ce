@@ -399,7 +399,7 @@ class MergeRequestDiff < ApplicationRecord
       sorted_diff_commits = sorted_diff_commits.take(limit) if limit
       sorted_diff_commits.map(&:sha)
     else
-      merge_request_diff_commits.limit(limit).pluck(:sha)
+      commit_shas_for(merge_request_diff_commits.limit(limit))
     end
   end
 
@@ -999,6 +999,17 @@ class MergeRequestDiff < ApplicationRecord
       Dir.tmpdir,
       EXTERNAL_DIFFS_CACHE_TMPDIR % { project_id: project.id, mr_id: merge_request_id, id: id }
     )
+  end
+
+  def commit_shas_for(commits)
+    legacy_shas = commits.pluck(:sha)
+    return legacy_shas if Feature.disabled?(:merge_request_diff_commits_dedup, project)
+
+    # The table `merge_request_commits_metadata` might not contain data for these commits if
+    # they have not been backfilled yet. In that case we revert to querying SHAs from
+    # the table `merge_request_diff_commits`
+    metadata_shas = commits.metadata_shas
+    metadata_shas.any? ? metadata_shas : legacy_shas
   end
 end
 

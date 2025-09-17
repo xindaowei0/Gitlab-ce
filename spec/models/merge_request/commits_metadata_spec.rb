@@ -10,6 +10,18 @@ RSpec.describe MergeRequest::CommitsMetadata, feature_category: :code_review_wor
     it { is_expected.to have_many(:merge_request_diff_commits) }
   end
 
+  describe 'scopes' do
+    describe 'for_project' do
+      it 'returns records filtered by project_id' do
+        project = create(:project)
+        commit_metadata = create(:merge_request_commits_metadata, project: project)
+        create(:merge_request_commits_metadata, project: create(:project))
+
+        expect(described_class.for_project(project)).to eq([commit_metadata])
+      end
+    end
+  end
+
   describe '.find_or_create' do
     let_it_be(:project) { create(:project) }
     let_it_be(:commit_author) { create(:merge_request_diff_commit_user) }

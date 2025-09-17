@@ -1330,6 +1330,8 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
   end
 
   describe '#commit_shas' do
+    let_it_be(:diff_with_commits) { create(:merge_request).merge_request_diff }
+
     it 'returns all commit SHAs using commits from the DB' do
       expect(diff_with_commits.commit_shas).not_to be_empty
       expect(diff_with_commits.commit_shas).to all(match(/\h{40}/))
@@ -1355,10 +1357,60 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
       it_behaves_like 'limited number of shas'
 
-      it 'does not trigger any query' do
+      it 'triggers a limited number of queries' do
         count = ActiveRecord::QueryRecorder.new { diff_with_commits.commit_shas(limit: 2) }.count
 
-        expect(count).to eq(0)
+        # Temporarily executes 2 queries to check if data in this table exists
+        # `SELECT "merge_request_commits_metadata".*
+        # FROM "merge_request_commits_metadata"
+        # WHERE "merge_request_commits_metadata"."id" = $ID
+        # AND "merge_request_commits_metadata"."project_id" = $PROJECT_ID
+        # LIMIT 1`
+        expect(count).to eq(2)
+      end
+    end
+
+    context 'when commits metadata is available' do
+      let_it_be(:project) { diff_with_commits.merge_request.project }
+      let_it_be(:commits_metadata) { create(:merge_request_commits_metadata, project: project, sha: 'abc123') }
+
+      before do
+        diff_with_commits.merge_request_diff_commits.each do |commit|
+          commit.update_columns(project_id: project.id, merge_request_commits_metadata_id: commits_metadata.id)
+        end
+      end
+
+      shared_examples 'with data in merge_request_commits_metadata' do
+        it 'returns all commit SHAs from the merge_request_commits_metadata table' do
+          expect(diff_with_commits.commit_shas).not_to be_empty
+          expect(diff_with_commits.commit_shas).to all(start_with('abc'))
+        end
+
+        context 'with limit attribute' do
+          it_behaves_like 'limited number of shas'
+        end
+
+        context 'when merge_request_diff_commits_dedup feature flag is disabled' do
+          before do
+            stub_feature_flags(merge_request_diff_commits_dedup: false)
+          end
+
+          it 'returns all commit SHAs using commits from the DB' do
+            expect(diff_with_commits.commit_shas).not_to be_empty
+            expect(diff_with_commits.commit_shas).to all(match(/\h{40}/))
+          end
+        end
+      end
+
+      it_behaves_like 'with data in merge_request_commits_metadata'
+
+      context 'with preloaded diff commits' do
+        before do
+          # preloads the merge_request_diff_commits association
+          diff_with_commits.merge_request_diff_commits.load
+        end
+
+        it_behaves_like 'limited number of shas'
       end
     end
   end
