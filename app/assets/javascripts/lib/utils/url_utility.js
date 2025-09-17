@@ -805,7 +805,7 @@ export function visitUrlWithAlerts(destination, alerts) {
 }
 
 export function refreshCurrentPage() {
-  window.location.reload();
+  visitUrl(window.location.href);
 }
 
 // Adds a ref_type param to the path if refType is available
