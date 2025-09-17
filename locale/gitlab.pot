@@ -736,6 +736,9 @@ msgstr ""
 msgid "%{completed} of %{total} weight completed"
 msgstr ""
 
+msgid "%{completed}/%{total} completed"
+msgstr ""
+
 msgid "%{component} is not an allowed sub claim component"
 msgstr ""
 
@@ -1316,7 +1319,7 @@ msgstr[1] ""
 msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
 msgstr ""
 
-msgid "%{reference} %{author} %{stats} %{milestone} %{target}"
+msgid "%{reference} %{author} %{stats} %{milestone}"
 msgstr ""
 
 msgid "%{ref} cannot be added: %{error}"
@@ -2809,9 +2812,6 @@ msgid "AICatalog|flow"
 msgstr ""
 
 msgid "AICatalog|is private to another project"
-msgstr ""
-
-msgid "AICatalog|must have at least one node"
 msgstr ""
 
 msgid "AICatalog|organization must match the item consumer's organization"
@@ -15594,9 +15594,6 @@ msgstr ""
 msgid "Colorize messages"
 msgstr ""
 
-msgid "Columns charts require an aggregation to be defined"
-msgstr ""
-
 msgid "Comma-separated list of branches to be automatically inspected. Leave blank to include all branches."
 msgstr ""
 
@@ -17956,9 +17953,6 @@ msgstr ""
 msgid "Configure Sentry integration for error tracking"
 msgstr ""
 
-msgid "Configure a pipeline to automate your builds, tests, and deployments"
-msgstr ""
-
 msgid "Configure advanced permissions"
 msgstr ""
 
@@ -19609,9 +19603,6 @@ msgstr ""
 msgid "Create %{workspace} label"
 msgstr ""
 
-msgid "Create a %{codeStart}.gitlab-ci.yml%{codeEnd} file in your repository to configure and run your first pipeline."
-msgstr ""
-
 msgid "Create a Kubernetes cluster"
 msgstr ""
 
@@ -19634,6 +19625,9 @@ msgid "Create a merge request for this change"
 msgstr ""
 
 msgid "Create a merge request, or edit your criteria and try again."
+msgstr ""
+
+msgid "Create a new %{codeStart}.gitlab-ci.yml%{codeEnd} file at the root of the repository to get started."
 msgstr ""
 
 msgid "Create a new fork"
@@ -23011,13 +23005,7 @@ msgstr ""
 msgid "DeploymentApprovals|Maintainers"
 msgstr ""
 
-msgid "DeploymentApprovals|Private group"
-msgstr ""
-
 msgid "DeploymentApprovals|Set how approval rules are applied to deployments in protected environments."
-msgstr ""
-
-msgid "DeploymentApprovals|You do not have access to this group, but members of this group can approve this rule."
 msgstr ""
 
 msgid "DeploymentApproval|Approval options"
@@ -23599,9 +23587,6 @@ msgid "Devices (optional)"
 msgstr ""
 
 msgid "DevopsAdoption|%{adoptedCount}/%{featuresCount} %{title} features adopted"
-msgstr ""
-
-msgid "DevopsAdoption|Actions"
 msgstr ""
 
 msgid "DevopsAdoption|Add a group to get started"
@@ -24470,12 +24455,6 @@ msgstr ""
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
 msgstr ""
 
-msgid "DuoAgentPlatform|Request has been sent to the group Owner"
-msgstr ""
-
-msgid "DuoAgentPlatform|Request has been sent to the instance Admin"
-msgstr ""
-
 msgid "DuoAgentPlatform|Session ID"
 msgstr ""
 
@@ -24483,12 +24462,6 @@ msgid "DuoAgentPlatform|Session triggered"
 msgstr ""
 
 msgid "DuoAgentPlatform|Start using GitLab Duo Core"
-msgstr ""
-
-msgid "DuoAgentPlatform|The number of users in your group who have requested access to GitLab Duo Core."
-msgstr ""
-
-msgid "DuoAgentPlatform|The number of users in your instance who have requested access to GitLab Duo Core."
 msgstr ""
 
 msgid "DuoAgentPlatform|Turn on Feature Preview"
@@ -25604,15 +25577,6 @@ msgid "EmailError|You are not allowed to perform this action. If you believe thi
 msgstr ""
 
 msgid "EmailError|Your account has been blocked. If you believe this is in error, contact a staff member."
-msgstr ""
-
-msgid "EmailOTP|Enhanced authentication coming soon"
-msgstr ""
-
-msgid "EmailOTP|On %{date}, GitLab will begin requiring email one-time passcodes for your account. To avoid being locked out, make sure you can access your primary email address before this date."
-msgstr ""
-
-msgid "EmailOTP|Review email addresses"
 msgstr ""
 
 msgid "EmailParticipantsWarning|%{emails} will be notified of your comment."
@@ -31038,9 +31002,6 @@ msgid "Go to files"
 msgstr ""
 
 msgid "Go to find file"
-msgstr ""
-
-msgid "Go to homepage"
 msgstr ""
 
 msgid "Go to issue boards"
@@ -38203,6 +38164,11 @@ msgstr ""
 msgid "Learn what Duo Chat can do."
 msgstr ""
 
+msgid "LearnGitLab|%d task to go"
+msgid_plural "LearnGitLab|%d tasks to go"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "LearnGitLab|%{percentage}%{percentSymbol} completed"
 msgstr ""
 
@@ -38366,6 +38332,9 @@ msgid "LearnGitLab|Uses open files in your IDE, content before and after the cur
 msgstr ""
 
 msgid "LearnGitLab|Works with various programming languages supported by your development environment."
+msgstr ""
+
+msgid "LearnGitLab|You completed all tasks!"
 msgstr ""
 
 msgid "LearnGitLab|You don't have sufficient access to perform this action"
@@ -45499,6 +45468,9 @@ msgstr ""
 msgid "Optimize repository period"
 msgstr ""
 
+msgid "Optimize your workflow with CI/CD Pipelines"
+msgstr ""
+
 msgid "Optional"
 msgstr ""
 
@@ -47331,9 +47303,6 @@ msgstr ""
 msgid "Pipeline status emails"
 msgstr ""
 
-msgid "Pipeline status: %{status}"
-msgstr ""
-
 msgid "Pipeline subscriptions"
 msgstr ""
 
@@ -48495,9 +48464,6 @@ msgid "Pipeline|Stages"
 msgstr ""
 
 msgid "Pipeline|Status"
-msgstr ""
-
-msgid "Pipeline|Status: %{status}"
 msgstr ""
 
 msgid "Pipeline|Stop pipeline"
@@ -51654,9 +51620,6 @@ msgstr ""
 msgid "ProjectsNew|Bitbucket Server URL"
 msgstr ""
 
-msgid "ProjectsNew|Both project name and project path are already taken. Please choose different values for both."
-msgstr ""
-
 msgid "ProjectsNew|Choose a group"
 msgstr ""
 
@@ -51820,12 +51783,6 @@ msgid "ProjectsNew|Project description %{tag_start}(optional)%{tag_end}"
 msgstr ""
 
 msgid "ProjectsNew|Project name"
-msgstr ""
-
-msgid "ProjectsNew|Project name is already taken. Please choose a different project name."
-msgstr ""
-
-msgid "ProjectsNew|Project path is already taken. Please choose a different project path."
 msgstr ""
 
 msgid "ProjectsNew|Project slug"
@@ -54320,6 +54277,9 @@ msgid "Request data is too large"
 msgstr ""
 
 msgid "Request details"
+msgstr ""
+
+msgid "Request has been sent to the instance Admin"
 msgstr ""
 
 msgid "Request queued for administrator approval."
@@ -61556,9 +61516,6 @@ msgstr ""
 msgid "Shared projects"
 msgstr ""
 
-msgid "Shared projects could not be loaded. Refresh the page to try again."
-msgstr ""
-
 msgid "Shared runners enabled cannot be enabled until identity verification is completed"
 msgstr ""
 
@@ -64325,9 +64282,6 @@ msgstr ""
 msgid "Target branch (%{branch}): %{pipelines}"
 msgstr ""
 
-msgid "Target branch: %{targetBranch}"
-msgstr ""
-
 msgid "Target branch: %{target_branch}"
 msgstr ""
 
@@ -65360,6 +65314,9 @@ msgid "The number of merge requests merged by month."
 msgstr ""
 
 msgid "The number of times an upload record could not find its file"
+msgstr ""
+
+msgid "The number of users in your instance who have requested access to GitLab Duo Core."
 msgstr ""
 
 msgid "The only thread is resolved"
@@ -69282,12 +69239,6 @@ msgid "UsageBilling|Total units used"
 msgstr ""
 
 msgid "UsageBilling|Total users (active users)"
-msgstr ""
-
-msgid "UsageBilling|Units used from pool this month"
-msgstr ""
-
-msgid "UsageBilling|Units used this month"
 msgstr ""
 
 msgid "UsageBilling|Unknown"
@@ -73873,9 +73824,6 @@ msgstr ""
 msgid "WorkItem|It must have a header row and at least two columns: the first column is the work item title and the second column is the work item description. The separator is automatically detected."
 msgstr ""
 
-msgid "WorkItem|Items from archived projects will not be shown."
-msgstr ""
-
 msgid "WorkItem|Iteration"
 msgstr ""
 
@@ -74542,9 +74490,6 @@ msgid "WorkItem|Used on types: %{workItemTypes}. Changes affect all items in all
 msgstr ""
 
 msgid "WorkItem|View current version"
-msgstr ""
-
-msgid "WorkItem|View items"
 msgstr ""
 
 msgid "WorkItem|View on a roadmap"
@@ -76848,9 +76793,6 @@ msgstr ""
 msgid "ciReport|Detects secrets and credentials vulnerabilities in your source code."
 msgstr ""
 
-msgid "ciReport|Diff-based"
-msgstr ""
-
 msgid "ciReport|Download Patch"
 msgstr ""
 
@@ -76888,12 +76830,6 @@ msgid "ciReport|Found %{issuesWithCount}"
 msgstr ""
 
 msgid "ciReport|Full report"
-msgstr ""
-
-msgid "ciReport|Full scan"
-msgstr ""
-
-msgid "ciReport|Full scan is not enabled for this project."
 msgstr ""
 
 msgid "ciReport|Generic Report"
@@ -76941,9 +76877,6 @@ msgid "ciReport|New vulnerabilities are vulnerabilities that the security scan d
 msgstr ""
 
 msgid "ciReport|No code quality issues found"
-msgstr ""
-
-msgid "ciReport|No new vulnerabilities were found."
 msgstr ""
 
 msgid "ciReport|Parsing schema failed. Check the validity of your .gitlab-ci.yml content."
@@ -77004,9 +76937,6 @@ msgid "ciReport|TTFB P95"
 msgstr ""
 
 msgid "ciReport|There was an error creating the merge request. Please try again."
-msgstr ""
-
-msgid "ciReport|This project uses diff-based scanning for GitLab Advanced SAST. For quicker results, GitLab scans only modified files. The results exclude any fixed findings. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ciReport|This report contains all Code Quality issues in the source branch."
