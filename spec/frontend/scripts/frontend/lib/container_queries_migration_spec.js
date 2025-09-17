@@ -1,8 +1,26 @@
 /* eslint-disable import/extensions */
 import {
+  isFileExcluded,
   migrateCSSUtils,
   migrateMediaQueries,
 } from '../../../../../scripts/frontend/lib/container_queries_migration.mjs';
+
+jest.mock('node:fs', () => ({
+  readFileSync: () => 'app/assets/javascripts/super_sidebar/\nfoo(bar|baz)',
+}));
+
+describe('isFileExcluded', () => {
+  it.each(['app/assets/javascripts/super_sidebar/components/counter.vue', 'foobar'])(
+    'returns true if the file "%s" matches an exclusion pattern',
+    (file) => {
+      expect(isFileExcluded(file)).toBe(true);
+    },
+  );
+
+  it('returns false if the file does not match any exclusion pattern', () => {
+    expect(isFileExcluded('migrate_me')).toBe(false);
+  });
+});
 
 describe('migrateCSSUtils', () => {
   it('replaces Bootstrap responsive column utils with their container queries equivalent', () => {

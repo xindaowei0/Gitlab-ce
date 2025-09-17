@@ -1,6 +1,16 @@
+import { readFileSync } from 'node:fs';
+import memoize from 'lodash/memoize.js';
 import { BOOTSTRAP_MIGRATIONS } from './bootstrap_tailwind_equivalents.mjs';
 
 const BREAKPOINTS = ['sm', 'md', 'lg', 'xl'];
+
+const getExclusionList = memoize(() => {
+  const exclusionListRaw = readFileSync('scripts/frontend/lib/cqs_exclusion_list.txt', 'utf-8');
+  return exclusionListRaw
+    .split('\n')
+    .filter(Boolean)
+    .map((pattern) => new RegExp(pattern));
+});
 
 function addFromRegExps(rawMigrations) {
   const classChars = ['-', '\\w', '!', ':', 'gl-'].join('|');
@@ -126,6 +136,11 @@ const MEDIA_QUERIES_REPLACEMENTS = [
     return content;
   },
 ];
+
+export function isFileExcluded(file) {
+  const exclusionPatterns = getExclusionList();
+  return exclusionPatterns.some((pattern) => file.match(pattern));
+}
 
 export function migrateCSSUtils(contents) {
   let contentsCopy = contents;

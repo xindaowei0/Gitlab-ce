@@ -1,0 +1,2 @@
+app/assets/javascripts/super_sidebar/
+app/assets/stylesheets/framework/application-chrome.scss

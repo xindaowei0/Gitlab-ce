@@ -34,7 +34,7 @@ export default {
 <template>
   <gl-empty-state :svg-path="image" :svg-height="null" :title="$options.i18n.title">
     <template #actions>
-      <gl-button variant="confirm" :href="$options.docsUrl" class="gl-mx-2 gl-mb-3">
+      <gl-button variant="confirm" :href="$options.docsUrl" class="gl-mx-2 gl-mb-3 sm:gl-hidden">
         {{ $options.i18n.buttonDoc }}</gl-button
       >
       <gl-button

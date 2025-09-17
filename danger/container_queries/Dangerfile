@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+
+def get_files_with_unexpected_cqs(files, exclusion_list)
+  files.select do |file|
+    file_is_excluded = exclusion_list.any? do |pattern|
+      file.match pattern
+    end
+
+    file.end_with?('.vue', '.js', '.haml', '.rb') &&
+      file_is_excluded &&
+      File.read(file) =~ %r{@(max-)?(xs|sm|md|lg|xl)(/\w+)?:gl-}
+  end
+end
+
+def get_files_with_unexpected_mqs(files, exclusion_list)
+  files.select do |file|
+    file_is_not_excluded = exclusion_list.all? do |pattern|
+      !file.match pattern
+    end
+
+    file.end_with?('.vue', '.js', '.haml', '.rb') &&
+      file_is_not_excluded &&
+      File.read(file) =~ /[^@]?(max-)?(xs|sm|md|lg|xl):gl-/
+  end
+end
+
+exclusion_list = File.read(File.expand_path("../../scripts/frontend/lib/cqs_exclusion_list.txt", __dir__)).split("\n")
+files_with_unexpected_cqs = get_files_with_unexpected_cqs(helper.all_changed_files, exclusion_list)
+files_with_unexpected_mqs = get_files_with_unexpected_mqs(helper.all_changed_files, exclusion_list)
+
+if files_with_unexpected_cqs.any?
+  warn "This merge request changed files which contain container queries and probably shouldn't."
+
+  if helper.ci?
+    markdown(<<~MARKDOWN)
+      ## Unexpected container queries
+
+      The following files contain container queries despite being flagged as not needing them.
+      Please make sure you haven't wrongfully added container queries in those:
+
+      * #{files_with_unexpected_cqs.map { |path| "`#{path}`" }.join("\n* ")}
+    MARKDOWN
+  end
+end
+
+if files_with_unexpected_mqs.any?
+  warn "This merge request changed files which contain media queries and probably shouldn't."
+
+  if helper.ci?
+    markdown(<<~MARKDOWN)
+      ## Unexpected media queries
+
+      The following files contain media queries despite being flagged as not needing them.
+      Please make sure you haven't wrongfully added media queries in those:
+
+      * #{files_with_unexpected_mqs.map { |path| "`#{path}`" }.join("\n* ")}
+    MARKDOWN
+  end
+end
