@@ -71,6 +71,8 @@ FactoryBot.define do
 
   factory :resource_access_token, parent: :personal_access_token do
     user { association :user, :project_bot }
+    user_type { user.user_type }
+    group { resource.root_ancestor.is_a?(Group) ? resource.root_ancestor : nil }
 
     transient do
       rotated_at { 6.months.ago }
@@ -80,6 +82,9 @@ FactoryBot.define do
 
     after(:create) do |token, evaluator|
       evaluator.resource.add_member(token.user, evaluator.access_level)
+
+      bot_namespace = evaluator.resource.is_a?(Group) ? evaluator.resource : evaluator.resource.project_namespace
+      token.user.update!(bot_namespace: bot_namespace)
     end
 
     trait :with_rotated_token do
