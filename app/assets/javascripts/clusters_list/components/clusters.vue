@@ -322,7 +322,7 @@ export default {
       </template>
 
       <template #cell(cluster_type)="{ value }">
-        <gl-badge variant="neutral">
+        <gl-badge variant="muted">
           {{ value }}
         </gl-badge>
       </template>
