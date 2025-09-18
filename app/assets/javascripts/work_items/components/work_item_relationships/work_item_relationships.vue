@@ -354,7 +354,7 @@ export default {
       <gl-badge
         :aria-label="countBadgeAriaLabel"
         data-testid="linked-items-count-bage"
-        variant="neutral"
+        variant="muted"
       >
         {{ linkedWorkItemsCount }}
       </gl-badge>
@@ -411,7 +411,6 @@ export default {
         :relationship-type="$options.linkedCategories.BLOCKS"
         :heading="$options.i18n.blockingTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
@@ -433,7 +432,6 @@ export default {
         :relationship-type="$options.linkedCategories.IS_BLOCKED_BY"
         :heading="$options.i18n.blockedByTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
@@ -455,7 +453,6 @@ export default {
         :relationship-type="$options.linkedCategories.RELATES_TO"
         :heading="$options.i18n.relatedToTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
