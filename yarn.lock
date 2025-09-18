@@ -1457,10 +1457,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.147.0.tgz#94317211774a720accee80de448606d28e8f008f"
   integrity sha512-SrewOFmd9pXSRxXKL2eqAzI9aRf9I1rnUUyJZwsRSnFOirMICTUqZ0bAwwqfIkDlABmfVpBIyLyj7OXn6bx98Q==
 
-"@gitlab/ui@122.8.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/11392886502/artifacts/raw/packages/gitlab-ui/gitlab-ui.set-inheritattrs-as-false-avatar-labeled.tgz":
   version "122.8.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-122.8.0.tgz#3eb07a0cad7c27bed95b60aef0b2010ccdc66162"
-  integrity sha512-laMeKTf3RhRQe5/DJ51Oo02AIFQDMvBRpflOzhsuAxW09vFF7DJzY7IRnXsJuD01s/4Bi+XmElyvljAOjPWf6g==
+  resolved "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/11392886502/artifacts/raw/packages/gitlab-ui/gitlab-ui.set-inheritattrs-as-false-avatar-labeled.tgz#441504db22e4c94296a5cc8d12ae334d43ad868f"
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
