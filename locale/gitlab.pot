@@ -21192,9 +21192,6 @@ msgstr ""
 msgid "DastProfiles|Generate graph"
 msgstr ""
 
-msgid "DastProfiles|Grouped URLs"
-msgstr ""
-
 msgid "DastProfiles|Hide debug messages"
 msgstr ""
 
@@ -21436,9 +21433,6 @@ msgid "DastProfiles|Set to a comma-separated list of cookie names to specify whi
 msgstr ""
 
 msgid "DastProfiles|Set to a comma-separated list of request header names and values. The following headers are not supported: `content-length`, `cookie2`, `keep-alive`, `hosts`, `trailer`, `transfer-encoding`, and all headers with a `proxy-` prefix."
-msgstr ""
-
-msgid "DastProfiles|Set to a comma-separated list of wildcard URL patterns with at least one `*`. To reduce scan time, the scanner groups and analyzes only one matched URL per pattern."
 msgstr ""
 
 msgid "DastProfiles|Set to log protocol messages between DAST and the Chromium browser."
@@ -44482,6 +44476,9 @@ msgstr ""
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr ""
 
+msgid "Observability|Created at"
+msgstr ""
+
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr ""
 
@@ -44501,6 +44498,12 @@ msgid "Observability|Distributed Tracing"
 msgstr ""
 
 msgid "Observability|Dive deep into your data with comprehensive analytics, custom visualizations, and intelligent insights for better decision-making."
+msgstr ""
+
+msgid "Observability|Edit"
+msgstr ""
+
+msgid "Observability|Edit O11y service settings"
 msgstr ""
 
 msgid "Observability|Email Notification"
@@ -44554,6 +44557,9 @@ msgstr ""
 msgid "Observability|Failed to load related issues. Try reloading the page."
 msgstr ""
 
+msgid "Observability|Failed to update O11y service settings"
+msgstr ""
+
 msgid "Observability|Filter data by month:"
 msgstr ""
 
@@ -44573,6 +44579,9 @@ msgid "Observability|Group ID"
 msgstr ""
 
 msgid "Observability|Group is required"
+msgstr ""
+
+msgid "Observability|Group name"
 msgstr ""
 
 msgid "Observability|Group not found"
@@ -44629,6 +44638,9 @@ msgstr ""
 msgid "Observability|Loading metrics..."
 msgstr ""
 
+msgid "Observability|Manage your o11y service connection settings."
+msgstr ""
+
 msgid "Observability|Message validation failed"
 msgstr ""
 
@@ -44638,6 +44650,9 @@ msgstr ""
 msgid "Observability|Native Kubernetes monitoring with pod-level metrics and cluster health insights"
 msgstr ""
 
+msgid "Observability|New O11y service setting"
+msgstr ""
+
 msgid "Observability|No Cost"
 msgstr ""
 
@@ -44645,6 +44660,9 @@ msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|O11y service configuration"
+msgstr ""
+
+msgid "Observability|O11y service configurations"
 msgstr ""
 
 msgid "Observability|O11y service settings"
@@ -44669,6 +44687,9 @@ msgid "Observability|Observability service settings updated successfully."
 msgstr ""
 
 msgid "Observability|Observability settings for group ID %{group_id} created successfully."
+msgstr ""
+
+msgid "Observability|Observability settings for group ID %{group_id} updated successfully."
 msgstr ""
 
 msgid "Observability|OpenTelemetry Native"
@@ -44737,6 +44758,9 @@ msgstr ""
 msgid "Observability|The ID of the group for this o11y service configuration."
 msgstr ""
 
+msgid "Observability|The name of the group for this o11y service configuration."
+msgstr ""
+
 msgid "Observability|The name of your o11y service instance."
 msgstr ""
 
@@ -44753,6 +44777,9 @@ msgid "Observability|Unified Platform"
 msgstr ""
 
 msgid "Observability|Up to one business day"
+msgstr ""
+
+msgid "Observability|Update your o11y service connection settings."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -48269,9 +48296,6 @@ msgstr ""
 msgid "Pipelines|Time"
 msgstr ""
 
-msgid "Pipelines|To enable automatic pipeline execution for composite identities, visit %{link_start}CI/CD Settings.%{link_end}"
-msgstr ""
-
 msgid "Pipelines|To run new jobs and pipelines in this namespace's projects, %{link_start}buy additional compute minutes%{link_end}."
 msgstr ""
 
@@ -48324,9 +48348,6 @@ msgid "Pipelines|Validate"
 msgstr ""
 
 msgid "Pipelines|Validating GitLab CI configuration…"
-msgstr ""
-
-msgid "Pipelines|Verify changes"
 msgstr ""
 
 msgid "Pipelines|View analytics"
