@@ -26,6 +26,11 @@ $bottom-padding: $gl-spacing-scale-6;
   }
 }
 
+// When using the panelled design, exclude application header height
+.page-with-panels .repository-tree-list {
+  top: #{$gl-spacing-scale-4};
+}
+
 .repository-tree-list-responsive {
   width: var(--tree-width);
 
