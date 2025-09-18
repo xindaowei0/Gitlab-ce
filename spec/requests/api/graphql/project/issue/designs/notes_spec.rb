@@ -2,7 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Getting designs related to an issue', feature_category: :design_management do
+RSpec.describe 'Getting designs related to an issue',
+  :with_current_organization, feature_category: :design_management do
   include GraphqlHelpers
   include DesignManagementTestHelpers
 

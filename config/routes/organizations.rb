@@ -12,16 +12,20 @@ scope(
   resources :projects, only: [:new, :create]
   resources :groups, only: [:new, :create]
 
-  scope path: :dashboard, module: :dashboard, as: :dashboard do
-    resources :projects, only: [:index] do
-      collection do
-        get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
-      end
-    end
+  resource :dashboard, controller: 'dashboard', only: [] do
+    get :issues
 
-    resources :groups, only: [:index] do
-      collection do
-        get :member, :inactive, to: 'groups#index'
+    scope module: :dashboard do
+      resources :projects, only: [:index] do
+        collection do
+          get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
+        end
+      end
+
+      resources :groups, only: [:index] do
+        collection do
+          get :member, :inactive, to: 'groups#index'
+        end
       end
     end
   end

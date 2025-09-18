@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 # rubocop:disable RSpec/MultipleMemoizedHelpers
-RSpec.describe 'getting an issue list at root level', feature_category: :team_planning do
+RSpec.describe 'getting an issue list at root level', :with_current_organization, feature_category: :team_planning do
   include GraphqlHelpers
 
   let_it_be(:developer) { create(:user) }

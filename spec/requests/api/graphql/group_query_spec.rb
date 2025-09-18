@@ -4,7 +4,8 @@ require 'spec_helper'
 
 # Based on spec/requests/api/groups_spec.rb
 # Should follow closely in order to ensure all situations are covered
-RSpec.describe 'getting group information', :with_license, feature_category: :groups_and_projects do
+RSpec.describe 'getting group information',
+  :with_license, :with_current_organization, feature_category: :groups_and_projects do
   include GraphqlHelpers
   include UploadHelpers
 

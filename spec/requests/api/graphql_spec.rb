@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe 'GraphQL', feature_category: :shared do
+RSpec.describe 'GraphQL', :with_current_organization, feature_category: :shared do
   include GraphqlHelpers
   include AfterNextHelpers
 
@@ -19,6 +19,7 @@ RSpec.describe 'GraphQL', feature_category: :shared do
           "meta.client_id" => kind_of(String),
           "meta.feature_category" => "not_owned",
           "meta.remote_ip" => kind_of(String),
+          "meta.organization_id" => user.organization.id,
           "query_analysis.duration_s" => kind_of(Numeric),
           "query_analysis.depth" => 1,
           "query_analysis.complexity" => 1,

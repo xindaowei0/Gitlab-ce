@@ -82,6 +82,96 @@ RSpec.describe IssuesFinder, feature_category: :team_planning do
     end
   end
 
+  context 'when filtering by organization_id' do
+    include_context '{Issues|WorkItems}Finder#execute context', :issue
+
+    let_it_be(:organization1) { create(:organization) }
+    let_it_be(:organization2) { create(:organization) }
+    let_it_be(:org1_project1) { create(:project, organization: organization1) }
+    let_it_be(:org1_project2) { create(:project, organization: organization1) }
+    let_it_be(:org2_project1) { create(:project, organization: organization2) }
+    let_it_be(:org1_issue1) { create(:issue, project: org1_project1) }
+    let_it_be(:org1_issue2) { create(:issue, project: org1_project1) }
+    let_it_be(:org1_issue3) { create(:issue, project: org1_project2) }
+    let_it_be(:org2_issue1) { create(:issue, project: org2_project1) }
+
+    let(:scope) { 'all' }
+
+    before_all do
+      org1_project1.add_maintainer(user)
+      org1_project2.add_maintainer(user)
+      org2_project1.add_maintainer(user)
+    end
+
+    context 'when filtering by organization1' do
+      let(:params) { { organization_id: organization1.id } }
+
+      it 'returns only issues from projects within organization1' do
+        expect(items).to contain_exactly(org1_issue1, org1_issue2, org1_issue3)
+      end
+    end
+
+    context 'when filtering by organization2' do
+      let(:params) { { organization_id: organization2.id } }
+
+      it 'returns only issues from projects within organization2' do
+        expect(items).to contain_exactly(org2_issue1)
+      end
+    end
+
+    context 'when organization_id is provided as an Organization object' do
+      let(:params) { { organization_id: organization1 } }
+
+      it 'returns only issues from projects within the organization' do
+        expect(items).to contain_exactly(org1_issue1, org1_issue2, org1_issue3)
+      end
+    end
+
+    context 'when organization_id is invalid' do
+      let(:params) { { organization_id: non_existing_record_id } }
+
+      it 'raises ActiveRecord::RecordNotFound' do
+        expect { items }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+    end
+
+    context 'when combining organization_id with other filters' do
+      let_it_be(:org1_labeled_issue) { create(:issue, project: org1_project1) }
+      let_it_be(:org1_label) { create(:label, project: org1_project1) }
+      let_it_be(:org1_label_link) { create(:label_link, label: org1_label, target: org1_labeled_issue) }
+
+      let(:params) { { organization_id: organization1.id, label_name: org1_label.title } }
+
+      it 'returns issues that match both organization and other filters' do
+        expect(items).to contain_exactly(org1_labeled_issue)
+      end
+    end
+
+    context 'when organization_id is combined with project_id' do
+      let(:params) { { organization_id: organization1.id, project_id: org1_project1.id } }
+
+      it 'returns issues from the specific project within the organization' do
+        expect(items).to contain_exactly(org1_issue1, org1_issue2)
+      end
+    end
+
+    context 'when organization_id is combined with group_id' do
+      let_it_be(:org1_group) { create(:group, organization: organization1) }
+      let_it_be(:org1_group_project) { create(:project, group: org1_group, organization: organization1) }
+      let_it_be(:org1_group_issue) { create(:issue, project: org1_group_project) }
+
+      let(:params) { { organization_id: organization1.id, group_id: org1_group.id } }
+
+      before_all do
+        org1_group_project.add_maintainer(user)
+      end
+
+      it 'returns issues from projects within both the organization and group' do
+        expect(items).to contain_exactly(org1_group_issue)
+      end
+    end
+  end
+
   context 'when filtering by a date' do
     let_it_be(:item_due_2_weeks_ago) { create(:issue, project: project1, due_date: 2.weeks.ago) }
     let_it_be(:item_due_yesterday) { create(:issue, project: project1, due_date: 1.day.ago) }

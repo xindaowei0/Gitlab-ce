@@ -91,6 +91,10 @@ class IssuableFinder
       group_id.present?
     end
 
+    def organization?
+      organization_id.present?
+    end
+
     def related_groups
       if project? && project&.group && Ability.allowed?(current_user, :read_group, project.group)
         project.group.self_and_ancestors
@@ -114,6 +118,17 @@ class IssuableFinder
       end
     end
 
+    def organization
+      organization = if organization_id.is_a?(::Organizations::Organization)
+                       organization_id
+                     else
+                       Organizations::Organization.find(organization_id)
+                     end
+
+      organization if Ability.allowed?(current_user, :read_organization, organization)
+    end
+    strong_memoize_attr :organization
+
     def group
       strong_memoize(:group) do
         next nil unless group?
@@ -133,13 +148,19 @@ class IssuableFinder
       params[:group_id]
     end
 
+    def organization_id
+      params[:organization_id]
+    end
+
     def projects
       strong_memoize(:projects) do
         next Array.wrap(project) if project?
 
-        projects_public_or_visible_to_user
+        projects = projects_public_or_visible_to_user
           .with_feature_available_for_user(klass.base_class, current_user)
           .without_order
+
+        organization? ? projects.in_organization(organization) : projects
       end
     end
 

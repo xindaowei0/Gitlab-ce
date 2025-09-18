@@ -120,6 +120,8 @@ module Resolvers
         params[:or] = params[:or].to_h if params[:or]
         params[:iids] ||= [params.delete(:iid)].compact if params[:iid]
 
+        params[:organization_id] = Current.organization.id if Current.organization_assigned
+
         rewrite_param_name(params[:or], :author_usernames, :author_username)
         rewrite_param_name(params[:or], :label_names, :label_name)
         prepare_assignee_username_params(params)
