@@ -1,19 +1,25 @@
 <script>
-import { GlIcon } from '@gitlab/ui';
-import { __ } from '~/locale';
+import { GlLink, GlIcon } from '@gitlab/ui';
+import { __, sprintf } from '~/locale';
 
 export default {
   name: 'WikiDiscussionLocked',
   components: {
     GlIcon,
+    GlLink,
   },
-  inject: ['containerType', 'isContainerArchived'],
+  inject: ['containerType', 'isContainerArchived', 'archivedProjectDocsPath', 'lockedWikiDocsPath'],
   computed: {
     archivedContainerWarning() {
       if (this.containerType === 'group') {
-        return __('This group is archived and cannot be commented on.');
+        return __('This group has been scheduled for deletion and cannot be commented on.');
       }
       return __('This project is archived and cannot be commented on.');
+    },
+    lockedDiscussionWarning() {
+      return sprintf(
+        __('The discussion in this Wiki is locked. Only project members can comment.'),
+      );
     },
   },
 };
@@ -25,10 +31,16 @@ export default {
       <gl-icon :size="16" name="lock" class="icon" />
       <span v-if="isContainerArchived">
         {{ archivedContainerWarning }}
+        <gl-link :href="archivedProjectDocsPath" target="_blank" class="learn-more">
+          {{ __('Learn more') }}
+        </gl-link>
       </span>
 
       <span v-else>
-        {{ __('The discussion in this Wiki is locked. Only project members can comment.') }}
+        {{ lockedDiscussionWarning }}
+        <gl-link :href="lockedWikiDocsPath" target="_blank" class="learn-more">
+          {{ __('Learn more') }}
+        </gl-link>
       </span>
     </span>
   </div>

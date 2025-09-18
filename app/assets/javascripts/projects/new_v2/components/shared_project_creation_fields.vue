@@ -13,11 +13,11 @@ import {
   VISIBILITY_LEVEL_PUBLIC_STRING,
   VISIBILITY_TYPE_ICON,
   PROJECT_VISIBILITY_LEVEL_DESCRIPTIONS,
+  VISIBILITY_LEVELS_INTEGER_TO_STRING,
   VISIBILITY_LEVELS_STRING_TO_INTEGER,
 } from '~/visibility_level/constants';
 import { K8S_OPTION, DEPLOYMENT_TARGET_SELECTIONS } from '../form_constants';
 import NewProjectDestinationSelect from './project_destination_select.vue';
-import ProjectNameValidator from './project_name_validator.vue';
 
 export default {
   components: {
@@ -28,7 +28,6 @@ export default {
     GlLink,
     GlIcon,
     NewProjectDestinationSelect,
-    ProjectNameValidator,
     SingleChoiceSelector,
     SingleChoiceSelectorItem,
   },
@@ -46,8 +45,7 @@ export default {
   props: {
     namespace: {
       type: Object,
-      required: false,
-      default: () => ({}),
+      required: true,
     },
   },
   data() {
@@ -67,6 +65,9 @@ export default {
   computed: {
     isK8sOptionSelected() {
       return this.selectedTarget === K8S_OPTION.value;
+    },
+    defaultVisibilityLevel() {
+      return VISIBILITY_LEVELS_INTEGER_TO_STRING[this.defaultProjectVisibility];
     },
   },
   mounted() {
@@ -96,8 +97,7 @@ export default {
           'VisibilityLevel|This visibility level has been restricted by your administrator.',
         );
       } else if (
-        visibilityLevelInteger >
-        VISIBILITY_LEVELS_STRING_TO_INTEGER[this.selectedNamespace.visibility]
+        visibilityLevelInteger > VISIBILITY_LEVELS_STRING_TO_INTEGER[this.namespace.visibility]
       ) {
         disableMessage = s__(
           'VisibilityLevel|This visibility level is not allowed because the parent group has a more restrictive visibility level.',
@@ -108,15 +108,11 @@ export default {
         title: VISIBILITY_LEVEL_LABELS[visibilityLevelString],
         description: PROJECT_VISIBILITY_LEVEL_DESCRIPTIONS[visibilityLevelString],
         icon: VISIBILITY_TYPE_ICON[visibilityLevelString],
-        value: String(visibilityLevelInteger),
-        name: visibilityLevelString,
+        value: visibilityLevelString,
         disabled: disableMessage !== '',
         disabledMessage: disableMessage,
         id: 1,
       };
-    },
-    updateProjectNameValidationStatus(status) {
-      this.$emit('onValidateForm', status && this.form.state);
     },
   },
   helpPageK8s: helpPagePath('user/clusters/agent/_index'),
@@ -151,9 +147,9 @@ export default {
       />
     </gl-form-group>
 
-    <div class="gl-flex gl-flex-col gl-gap-4 @sm/panel:gl-flex-row">
+    <div class="gl-flex gl-flex-col gl-gap-4 sm:gl-flex-row">
       <gl-form-group
-        class="@sm/panel:gl-w-1/2"
+        class="sm:gl-w-1/2"
         :invalid-feedback="
           s__('ProjectsNew|Pick a group or namespace where you want to create this project.')
         "
@@ -174,12 +170,12 @@ export default {
         />
       </gl-form-group>
 
-      <div class="gl-mt-2 gl-hidden gl-pt-6 @sm/panel:gl-block">/</div>
+      <div class="gl-mt-2 gl-hidden gl-pt-6 sm:gl-block">/</div>
 
       <gl-form-group
         :label="s__('ProjectsNew|Project slug')"
         label-for="project[path]"
-        class="@sm/panel:gl-w-1/2"
+        class="sm:gl-w-1/2"
         :invalid-feedback="form.fields['project[path]'].feedback"
         data-testid="project-slug-group"
       >
@@ -196,13 +192,6 @@ export default {
         />
       </gl-form-group>
     </div>
-
-    <project-name-validator
-      :namespace-full-path="selectedNamespace.fullPath"
-      :project-path="form.fields['project[path]'].value"
-      :project-name="form.fields['project[name]'].value"
-      @onValidation="updateProjectNameValidationStatus"
-    />
 
     <gl-form-group
       :label="s__('Deployment Target|Project deployment target (optional)')"
@@ -244,14 +233,13 @@ export default {
     </gl-form-group>
 
     <gl-form-group :label="s__('ProjectsNew|Visibility Level')">
-      <single-choice-selector :checked="defaultProjectVisibility" name="project[visibility_level]">
+      <single-choice-selector :checked="defaultVisibilityLevel" name="project[visibility_level]">
         <single-choice-selector-item
           v-for="{
             title,
             description,
             icon,
             value,
-            name,
             disabled,
             disabledMessage,
             id,
@@ -262,7 +250,7 @@ export default {
           :description="description"
           :disabled-message="disabledMessage"
           :disabled="disabled"
-          :data-testid="`${name}-visibility-level`"
+          :data-testid="`${value}-visibility-level`"
         >
           <gl-icon :name="icon" />
           {{ title }}
