@@ -60,11 +60,10 @@ module Ci
           subject.success! unless subject.has_strategy?
           ServiceResponse.success(payload: pipeline)
         else
-          messages = pipeline.errors.full_messages
-
+          message = pipeline.errors.full_messages
+          subject.options[:downstream_errors] = message
           subject.drop!(:downstream_pipeline_creation_failed)
-          create_downstream_error_messages(subject, messages)
-          ServiceResponse.error(payload: pipeline, message: messages)
+          ServiceResponse.error(payload: pipeline, message: message)
         end
       end
     rescue StateMachines::InvalidTransition => e
@@ -75,13 +74,6 @@ module Ci
         bridge_id: bridge.id,
         downstream_pipeline_id: pipeline.id)
       ServiceResponse.error(payload: pipeline, message: e.message)
-    end
-
-    def create_downstream_error_messages(bridge, messages)
-      messages.each do |message|
-        attributes = { content: message, project_id: bridge.project_id }
-        bridge.job_messages.error.create!(attributes)
-      end
     end
 
     def ensure_preconditions!(target_ref)

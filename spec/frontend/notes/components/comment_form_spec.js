@@ -730,7 +730,8 @@ describe('issue_comment_form component', () => {
           const checkbox = findConfidentialNoteCheckbox();
 
           // check checkbox
-          checkbox.setChecked(shouldCheckboxBeChecked);
+          checkbox.element.checked = shouldCheckboxBeChecked;
+          checkbox.trigger('change');
           await nextTick();
 
           // submit comment

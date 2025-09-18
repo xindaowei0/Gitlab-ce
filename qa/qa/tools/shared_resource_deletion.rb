@@ -292,16 +292,6 @@ module QA
             unassign_security_policy_project(subgroup[:fullPath])
           end
         end
-
-        attempt = 0
-        wait_until(max_duration: 10, sleep_interval: 2, raise_on_failure: false) do
-          attempt += 1
-          logger.info("Waiting for security policy unassignment - attempt #{attempt}/5")
-
-          !has_security_policy_project?(resource) &&
-            projects_with_security_policy_projects(resource).blank? &&
-            subgroups_with_security_policy_projects(resource).blank?
-        end
       end
 
       private
@@ -338,7 +328,7 @@ module QA
       # @param [Hash] response
       # @return [Boolean]
       def deletion_successful?(response)
-        success?(response&.code) || response.include?("already been marked for deletion")
+        success?(response&.code) || response.include?("already marked for deletion")
       end
 
       # Handles successful deletion
@@ -369,7 +359,7 @@ module QA
         return log_failure(resource, response) unless mark_for_deletion_possible?(resource)
 
         if permanent && resource[:type] != 'sandbox'
-          delete_permanently(resource, delayed_verification, skip_verification)
+          delete_permanently(resource, delayed_verification)
         else
           log_marked_for_deletion(resource)
         end

@@ -225,7 +225,7 @@ RSpec.describe Gitlab::MarkdownCache::ActiveRecord::Extension, feature_category:
       end
     end
 
-    let(:thing) { klass.new(note: markdown, project_id: project.id) }
+    let(:thing) { klass.new(note: markdown) }
 
     before do
       thing.note = "hello world"
