@@ -50,6 +50,37 @@ RSpec.describe 'Compare diffs stream', feature_category: :source_code_management
       end
     end
 
+    describe 'proper components integration' do
+      it 'uses CompareRevisionsDiffFileComponent for diff files' do
+        go
+
+        expect(response.body).to include('rd-diff-file-options-menu')
+        expect(response.body).to include('Show options')
+        expect(response.body).to include('data-click="toggleOptionsMenu"')
+
+        expect(response.body).to include('View file @')
+        expect(response.body).to include('application/json')
+      end
+
+      it 'renders view file menu items with correct paths' do
+        go
+
+        doc = Nokogiri::HTML(response.body)
+        script_tags = doc.css('script[type="application/json"]')
+
+        expect(script_tags).not_to be_empty
+
+        script_tags.each do |script|
+          menu_items = Gitlab::Json.parse(script.content)
+          menu_items.each do |item|
+            expect(item['text']).to match(/View file @ \w{8}/)
+            expect(item['href']).to include('/-/blob/')
+            expect(item['extraAttrs']['target']).to eq('_blank')
+          end
+        end
+      end
+    end
+
     include_examples 'diffs stream tests'
 
     include_examples 'with diffs_blobs param'
