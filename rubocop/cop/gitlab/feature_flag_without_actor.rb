@@ -19,7 +19,7 @@ module RuboCop
         def on_send(node)
           return unless using_feature_flag_without_actor?(node)
 
-          add_offense(node)
+          add_offense(node, message: MSG)
         end
       end
     end

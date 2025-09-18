@@ -158,7 +158,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       context 'authentication via primary', :skip_before_request do
         it 'targets the primary' do
           expect(Gitlab::Database::LoadBalancing::SessionMap)
-            .to receive(:with_sessions).and_call_original
+            .to receive(:with_sessions).with([::ApplicationRecord, ::Ci::ApplicationRecord]).and_call_original
 
           expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
             expect(session).to receive(:use_primary).and_call_original
@@ -269,24 +269,20 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       ]
     end
 
+    before_all do
+      project.update!(group: group)
+    end
+
     let(:headers) { { API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.token } }
     let(:job) { create(:ci_build, :artifacts, pipeline: pipeline, user: api_user, status: job_status) }
     let(:job_status) { 'running' }
     let(:params) { {} }
-
-    before_all do
-      project.update!(group: group)
-    end
 
     subject do
       get api('/job/allowed_agents'), headers: headers, params: params
     end
 
     before do |example|
-      allow(::Feature::Kas).to receive(:server_feature_flags_for_http_response).and_return(
-        { 'feature_flag_a' => 'true', 'feature_flag_b' => 'false' }
-      )
-
       unless example.metadata[:skip_before_request]
         subject
       end
@@ -318,10 +314,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
           expect(json_response['allowed_agents']).to match_array expected_allowed_agents
         end
-
-        it 'returns feature flags in response header' do
-          expect(response.headers.to_h).to include({ 'Gitlab-Feature-Flag' => 'feature_flag_a=true, feature_flag_b=false' })
-        end
       end
 
       shared_examples_for 'valid allowed_agents request for a job with environment' do
@@ -339,10 +331,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
           expect(json_response['allowed_agents']).to match_array(expected_allowed_agents)
         end
-
-        it 'returns feature flags in response header' do
-          expect(response.headers.to_h).to include({ 'Gitlab-Feature-Flag' => 'feature_flag_a=true, feature_flag_b=false' })
-        end
       end
 
       it_behaves_like 'valid allowed_agents request'
@@ -350,7 +338,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       context 'authentication via primary', :skip_before_request do
         it 'targets the primary' do
           expect(Gitlab::Database::LoadBalancing::SessionMap)
-            .to receive(:with_sessions).and_call_original
+            .to receive(:with_sessions).with([::ApplicationRecord, ::Ci::ApplicationRecord]).and_call_original
 
           expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
             expect(session).to receive(:use_primary).and_call_original
@@ -552,12 +540,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
     def go
       get api("/projects/#{project.id}/jobs", api_user), params: query
-    end
-
-    it_behaves_like 'enforcing job token policies', :read_jobs do
-      let(:request) do
-        get api("/projects/#{project.id}/jobs"), params: { job_token: target_job.token }
-      end
     end
   end
 
@@ -827,9 +809,9 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       end
     end
 
-    describe 'when debug_trace_enabled is true' do
+    describe 'when metadata debug_trace_enabled is set to true' do
       before do
-        job.enable_debug_trace!
+        job.metadata.update!(debug_trace_enabled: true)
       end
 
       it_behaves_like "additional access criteria"
@@ -925,7 +907,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     end
 
     shared_examples 'job retry API call handler' do
-      context 'authorized user with :retry_job permission' do
+      context 'authorized user with :update_build permission' do
         context 'when the job is a build' do
           it 'retries non-running job' do
             expect(response).to have_gitlab_http_status(:created)
@@ -1018,7 +1000,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       context "when credit card validation is needed" do
         let_it_be(:subscription) { create(:gitlab_subscription, namespace: namespace, hosted_plan: free_plan) }
 
-        context 'user with :retry_job permission' do
+        context 'user with :update_build permission' do
           it "can't retry non-running job" do
             call_retry_job
 

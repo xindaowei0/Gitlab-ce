@@ -2,8 +2,6 @@
 
 module WorkItems
   module DataSync
-    Error = Class.new(StandardError)
-
     # This is a altered version of the WorkItem::CreateService. This overwrites the `initialize_callbacks!`
     # and replaces the callbacks called by `WorkItem::CreateService` to setup data sync related callbacks which
     # are used to copy data from the original work item to the target work item.
@@ -15,12 +13,6 @@ module WorkItems
 
         @original_work_item = original_work_item
         @operation = operation
-      end
-
-      def execute(...)
-        super
-      rescue ::WorkItems::DataSync::Error => e
-        error(e.message, :unprocessable_entity)
       end
 
       def initialize_callbacks!(work_item)
@@ -70,9 +62,6 @@ module WorkItems
 
           if operation == :move
             ::WorkItems::DataSync::MoveService.transaction_callback(new_work_item, original_work_item, current_user)
-          elsif operation == :promote
-            ::WorkItems::LegacyEpics::IssuePromoteService.transaction_callback(new_work_item, original_work_item,
-              current_user)
           else
             ::WorkItems::DataSync::CloneService.transaction_callback(new_work_item, original_work_item, current_user)
           end

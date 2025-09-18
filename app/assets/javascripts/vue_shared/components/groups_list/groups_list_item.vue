@@ -24,7 +24,7 @@ import { renderDeleteSuccessToast, deleteParams } from '~/vue_shared/components/
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import GroupListItemInactiveBadge from './group_list_item_inactive_badge.vue';
 
 export default {
   i18n: {
@@ -44,7 +44,7 @@ export default {
     GroupListItemLeaveModal,
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
-    ListItemInactiveBadge,
+    GroupListItemInactiveBadge,
     GroupsListItemPlanBadge: () =>
       import('ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue'),
   },
@@ -73,11 +73,6 @@ export default {
       validator(value) {
         return TIMESTAMP_TYPES.includes(value);
       },
-    },
-    includeMicrodata: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -111,17 +106,6 @@ export default {
     },
     groupIconName() {
       return this.group.parent ? 'subgroup' : 'group';
-    },
-    microdataAttributes() {
-      if (!this.includeMicrodata) return {};
-
-      return {
-        itemprop: 'subOrganization',
-        itemtype: 'https://schema.org/Organization',
-        itemscope: true,
-        avatarAttrs: { itemprop: 'logo', labelLinkAttrs: { itemprop: 'name' } },
-        descriptionAttrs: { itemprop: 'description' },
-      };
     },
     descendantGroupsCount() {
       return numberToMetricPrefix(this.group.descendantGroupsCount);
@@ -204,7 +188,6 @@ export default {
 
 <template>
   <list-item
-    v-bind="microdataAttributes"
     :resource="group"
     :show-icon="showGroupIcon"
     :icon-name="groupIconName"
@@ -228,7 +211,7 @@ export default {
     </template>
 
     <template #stats>
-      <list-item-inactive-badge :resource="group" />
+      <group-list-item-inactive-badge :group="group" />
       <gl-badge v-if="hasStorageSize" data-testid="storage-size">{{ storageSize }}</gl-badge>
       <groups-list-item-plan-badge :group="group" />
       <list-item-stat

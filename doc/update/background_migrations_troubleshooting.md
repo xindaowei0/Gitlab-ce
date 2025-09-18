@@ -3,7 +3,6 @@ stage: Data Access
 group: Database Frameworks
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting background migrations
-description: Solutions for problems with background migrations.
 ---
 
 {{< details >}}
@@ -120,7 +119,7 @@ sudo gitlab-rails c
 
 # Execute the following in the rails console
 scheduled_queue = Sidekiq::ScheduledSet.new
-pending_job_classes = scheduled_queue.select { |job| job["class"] == "Database::BatchedBackgroundMigrationWorker" }.map { |job| job["args"].first }.uniq
+pending_job_classes = scheduled_queue.select { |job| job["class"] == "BackgroundMigrationWorker" }.map { |job| job["args"].first }.uniq
 pending_job_classes.each { |job_class| Gitlab::BackgroundMigration.steal(job_class) }
 ```
 
@@ -134,7 +133,7 @@ sudo -u git -H bundle exec rails RAILS_ENV=production
 
 # Execute the following in the rails console
 scheduled_queue = Sidekiq::ScheduledSet.new
-pending_job_classes = scheduled_queue.select { |job| job["class"] == "Database::BatchedBackgroundMigrationWorker" }.map { |job| job["args"].first }.uniq
+pending_job_classes = scheduled_queue.select { |job| job["class"] == "BackgroundMigrationWorker" }.map { |job| job["args"].first }.uniq
 pending_job_classes.each { |job_class| Gitlab::BackgroundMigration.steal(job_class) }
 ```
 

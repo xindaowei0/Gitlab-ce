@@ -6,7 +6,7 @@ module API
 
     before { authenticate! }
     before { authorize! :admin_cicd_variables, user_group }
-    feature_category :pipeline_composition
+    feature_category :ci_variables
 
     helpers ::API::Helpers::VariablesHelpers
 
@@ -25,9 +25,6 @@ module API
       end
       get ':id/variables', urgency: :low do
         variables = user_group.variables
-
-        audit_all_variables_access(user_group)
-
         present paginate(variables), with: Entities::Ci::Variable
       end
 
@@ -39,12 +36,10 @@ module API
       params do
         requires :key, type: String, desc: 'The key of the variable'
       end
-      get ':id/variables/:key', urgency: :low do
+      get ':id/variables/:key' do
         variable = find_variable(user_group, params)
 
         break not_found!('GroupVariable') unless variable
-
-        audit_single_variable_access(variable, user_group)
 
         present variable, with: Entities::Ci::Variable
       end
@@ -59,10 +54,10 @@ module API
         requires :key, type: String, desc: 'The ID of a group or URL-encoded path of the group owned by the
         authenticated user'
         requires :value, type: String, desc: 'The value of a variable'
-        optional :protected, type: Boolean, desc: 'Whether the variable is protected'
-        optional :masked_and_hidden, type: Boolean, desc: 'Whether the variable is masked and hidden'
-        optional :masked, type: Boolean, desc: 'Whether the variable is masked'
-        optional :raw, type: Boolean, desc: 'Whether the variable will be expanded'
+        optional :protected, type: String, desc: 'Whether the variable is protected'
+        optional :masked_and_hidden, type: String, desc: 'Whether the variable is masked and hidden'
+        optional :masked, type: String, desc: 'Whether the variable is masked'
+        optional :raw, type: String, desc: 'Whether the variable will be expanded'
         optional :variable_type, type: String, values: ::Ci::GroupVariable.variable_types.keys, desc: 'The type of the variable. Default: env_var'
         optional :environment_scope, type: String, desc: 'The environment scope of a variable'
         optional :description, type: String, desc: 'The description of the variable'
@@ -97,9 +92,9 @@ module API
       params do
         optional :key, type: String, desc: 'The key of a variable'
         optional :value, type: String, desc: 'The value of a variable'
-        optional :protected, type: Boolean, desc: 'Whether the variable is protected'
-        optional :masked, type: Boolean, desc: 'Whether the variable is masked'
-        optional :raw, type: Boolean, desc: 'Whether the variable will be expanded'
+        optional :protected, type: String, desc: 'Whether the variable is protected'
+        optional :masked, type: String, desc: 'Whether the variable is masked'
+        optional :raw, type: String, desc: 'Whether the variable will be expanded'
         optional :variable_type, type: String, values: ::Ci::GroupVariable.variable_types.keys, desc: 'The type of the variable. Default: env_var'
         optional :environment_scope, type: String, desc: 'The environment scope of a variable'
         optional :description, type: String, desc: 'The description of the variable'

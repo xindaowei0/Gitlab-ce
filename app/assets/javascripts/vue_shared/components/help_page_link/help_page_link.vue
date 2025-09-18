@@ -7,7 +7,7 @@ import { helpPagePath } from '~/helpers/help_page_helper';
  *
  * @example
  * <help-page-link href="user/storage_usage_quotas">
- *   Usage quotas help.
+ *   Usage Quotas help.
  * <help-page-link>
  */
 export default {
