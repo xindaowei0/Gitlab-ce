@@ -54,7 +54,7 @@
 .top-area {
   @apply gl-flex gl-border-b;
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(md) {
     flex-flow: column-reverse wrap;
   }
 
@@ -65,7 +65,11 @@
     display: inline-block;
     line-height: 28px;
     white-space: normal;
-    width: 100%;
+
+    /* Small devices (phones, 768px and lower) */
+    @include media-breakpoint-down(xs) {
+      width: 100%;
+    }
   }
 
   .nav-links {
@@ -81,7 +85,8 @@
       float: left;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    /* Small devices (phones, 768px and lower) */
+    @include media-breakpoint-down(sm) {
       width: 100%;
     }
   }
@@ -118,17 +123,17 @@
       position: relative;
     }
 
-    @include gl-container-width-up(md, panel) {
+    @include media-breakpoint-up(md) {
       display: flex;
       align-items: center;
     }
 
-    @include gl-container-width-down(md, panel) {
+    @include media-breakpoint-down(md) {
       flex: 0 0 100%;
       margin-top: $gl-padding-8;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(sm) {
       padding-bottom: 0;
       width: 100%;
 
@@ -187,7 +192,11 @@
   &.adjust {
     .nav-text,
     .nav-controls {
-      width: 100%;
+      width: auto;
+
+      @include media-breakpoint-down(xs) {
+        width: 100%;
+      }
     }
   }
 
@@ -319,13 +328,17 @@
   }
 
   &.activities {
+    display: flex;
     @apply gl-border-b;
     align-items: center;
-    display: block;
-    overflow: visible;
 
     .nav-links {
       border-bottom: 0;
+    }
+
+    @include media-breakpoint-down(xs) {
+      display: block;
+      overflow: visible;
     }
   }
 }
