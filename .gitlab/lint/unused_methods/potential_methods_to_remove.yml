@@ -429,8 +429,6 @@ saved_change_to_path_or_parent?:
   file: app/models/namespace.rb
 normal_select:
   file: app/models/namespaces/traversal/linear_scopes.rb
-attribute_names_for_serialization:
-  file: app/models/note.rb
 user_admin?:
   file: app/models/personal_access_token.rb
 import_scheduled?:
@@ -487,8 +485,6 @@ expire_avatar_cache:
   file: app/models/repository.rb
 blobs_metadata:
   file: app/models/repository.rb
-from_merge_request_author?:
-  file: app/models/review.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
 valid_secret_token?:
