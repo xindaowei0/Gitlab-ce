@@ -25,7 +25,6 @@ import {
 import BaseWidget from './base_widget.vue';
 
 const N_TODOS = 5;
-const N_TODOS_FETCH = 15;
 
 const FILTER_OPTIONS = [
   {
@@ -98,16 +97,13 @@ export default {
       const selectedOption = FILTER_OPTIONS.find((option) => option.value === this.filter);
       return selectedOption ? selectedOption.text : s__('Todos|All');
     },
-    displayedTodos() {
-      return this.todos.slice(0, N_TODOS);
-    },
   },
   apollo: {
     todos: {
       query: getTodosQuery,
       variables() {
         return {
-          first: N_TODOS_FETCH,
+          first: N_TODOS,
           state: ['pending'],
           action: this.filter ? this.filter.split(';') : null,
         };
@@ -154,7 +150,8 @@ export default {
           v-gl-tooltip.hover
           :title="s__('Todos|Filter your to-do items to focus on what needs your attention.')"
           name="information-o"
-          class="gl-text-subtle"
+          class="gl-text-gray-400"
+          :size="14"
         />
       </div>
 
@@ -210,7 +207,7 @@ export default {
       </div>
       <ol v-else class="gl-m-0 gl-list-none gl-p-0">
         <todo-item
-          v-for="todo in displayedTodos"
+          v-for="todo in todos"
           :key="todo.id"
           class="-gl-mx-3 gl-rounded-lg gl-border-b-0 !gl-px-3 gl-py-4"
           :todo="todo"

@@ -32,7 +32,7 @@
 
   // Super topbar
   .super-topbar {
-    @apply gl-fixed gl-w-full gl-left-0 gl-py-0 gl-pl-4 gl-pr-5 sm:gl-pr-3;
+    @apply gl-fixed gl-w-screen gl-left-0 gl-py-0 gl-pl-4 gl-pr-5 sm:gl-pr-3;
     top: $calc-system-headers-height;
     height: var(--header-height);
 
@@ -50,26 +50,8 @@
   }
 
   @media (min-width: $breakpoint-xl) {
-    $icon-sidebar-width: 48px;
-
     .super-sidebar-wrapper {
       width: auto;
-    }
-
-    .super-sidebar.super-sidebar-loading {
-      position: relative;
-
-      &:not(.super-sidebar-is-icon-only) {
-        width: calc(#{$super-sidebar-width} - 8px);
-      }
-
-      &.super-sidebar-is-icon-only {
-        width: calc(#{$icon-sidebar-width} - 8px);
-      }
-    }
-
-    .ai-panels {
-      min-width: calc(#{$icon-sidebar-width} - 8px);
     }
   }
 
@@ -295,7 +277,7 @@
   // Panel header
   .panel-header .top-bar-fixed,
   .work-item-drawer-header {
-    @apply gl-bg-default gl-shadow-none gl-relative gl-px-5 #{!important};
+    @apply gl-bg-transparent gl-shadow-none gl-relative gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
   }
@@ -309,7 +291,7 @@
   // Panel content
   .panel-content {
     @apply gl-overflow-clip gl-h-full gl-pb-0;
-    contain: strict;
+    transform: translate3d(0, 0, 0);
   }
 
   // Vue portal height
@@ -545,7 +527,7 @@
  * Themes
  */
 
-.application-chrome.page-with-panels {
+ .application-chrome.page-with-panels {
   // Light mode
   &:not(.gl-dark) {
     // default color to mute the gradient
@@ -685,72 +667,5 @@
   .settings-sticky-footer {
     background-color: var(--theme-background-color) !important;
   }
-}
 
-/*
- * Animations
- */
-
-:where(.application-chrome) {
-  .nav-flyout-menu {
-    @include gl-prefers-reduced-motion-transition;
-    transition: opacity .2s .1s $gl-easing-out-cubic;
-
-    @starting-style {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .super-sidebar-nav-item {
-      transition-duration: .2s;
-      transition-timing-function: $gl-easing-out-cubic;
-      transition-property: color, background-color;
-    }
-
-    .super-sidebar-animatable {
-      .nav-item-link-label,
-      .menu-section-button-label {
-        transition-duration: .15s;
-        transition-timing-function: $gl-easing-out-cubic;
-        transition-property: opacity, translate;
-
-        @starting-style {
-          opacity: 0;
-          translate: -30% 0;
-        }
-      }
-
-      .super-sidebar-context-header {
-        transition-duration: .15s;
-        transition-timing-function: $gl-easing-out-cubic;
-        transition-property: opacity, translate;
-
-        @starting-style {
-          opacity: 0;
-          translate: 0 -30%;
-        }
-      }
-
-      .nav-item-link-badge {
-        transition-duration: .15s;
-        transition-timing-function: $gl-easing-out-cubic;
-        transition-property: opacity;
-
-        @starting-style {
-          opacity: 0;
-        }
-      }
-    }
-  }
-
-  @supports (width: calc-size(auto, size)) {
-    .super-sidebar,
-    .panels-container {
-      width: calc-size(auto, size);
-      /* stylelint-disable-next-line property-no-unknown */
-      interpolate-size: allow-keywords;
-      transition: width .25s $gl-easing-out-cubic !important;
-    }
-  }
-}
+ }
