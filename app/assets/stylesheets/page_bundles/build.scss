@@ -1,4 +1,3 @@
-@use "sass:map";
 @import 'mixins_and_variables_and_functions';
 
 .build-page {
@@ -42,13 +41,42 @@
       @include build-controllers(15px, center, false, 0, inline, 0);
     }
   }
+
+  .build-loader-animation {
+    @include build-loader-animation;
+    float: left;
+    padding-left: $gl-padding-8;
+  }
+}
+
+.build-header {
+  .page-content-header {
+    padding: 10px 0 9px;
+  }
+
+  .header-content {
+    a {
+      color: var(--gl-text-color-default);
+
+      &:hover {
+        color: var(--blue-600, $blue-600);
+        text-decoration: none;
+      }
+    }
+  }
+
+  .avatar {
+    float: none;
+    margin-right: 2px;
+    margin-left: 2px;
+  }
 }
 
 .right-sidebar.build-sidebar {
   padding: 0;
   top: $calc-application-header-height;
 
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     border-left-width: 0;
   }
 
@@ -70,6 +98,10 @@
 
   .blocks-container {
     width: 289px;
+  }
+
+  .block {
+    width: 262px;
   }
 
   .builds-container {
@@ -115,21 +147,6 @@
   }
 }
 
-// Project studio overrides, should become the default.
-.page-with-panels  {
-  .with-job-sidebar-expanded {
-    padding-right: 0;
-  }
-}
-
-@include gl-container-width-up(lg, panel) {
-  &.page-with-panels {
-    .with-job-sidebar-expanded {
-      padding-right: $right-sidebar-width;
-    }
-  }
-}
-
 .job-log {
   font-family: $monospace-font;
   padding: $gl-padding-8 $input-horizontal-padding;
@@ -163,7 +180,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300 gl-relative;
+  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -176,19 +193,6 @@
     text-decoration: underline;
     @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   }
-
-  &::before {
-    content: ' ';
-    display: block;
-    // min accessibility height for the touch target
-    height: 24px;
-    position: absolute;
-    left: 0;
-    right: 0;
-    // this transform is used to center the line number in the line
-    transform: translateY(-2.25px);
-  }
-
 }
 
 .job-log-time {
@@ -199,7 +203,7 @@
   flex-shrink: 0;
 
   display: none;
-  @include gl-container-width-up(sm, panel){
+  @include media-breakpoint-up(sm) {
     display: block;
   }
 }
@@ -253,7 +257,9 @@
 }
 
 .rca-bar-component {
+  left: var(--application-bar-left);
   bottom: $calc-application-footer-height;
+  width: calc(100% - var(--application-bar-left));
   z-index: $zindex-dropdown-menu;
   background: var(--gl-background-color-default);
   border-top: 1px solid var(--gl-border-color-default);
@@ -261,6 +267,10 @@
 
   @media (prefers-reduced-motion: no-preference) {
     @apply gl-transition-[width,left,right];
+  }
+
+  @media (max-width: map-get($grid-breakpoints, lg)) {
+    padding-left: 1rem;
   }
 }
 

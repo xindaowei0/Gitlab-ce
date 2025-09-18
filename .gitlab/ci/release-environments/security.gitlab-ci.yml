@@ -33,11 +33,6 @@ variables:
 
 release-environments-build-cng-env:
   extends: .build-cng-env
-  before_script:
-    - !reference [.build-cng-env, before_script]
-    - define_trigger_branch_in_build_env
-    - export CNG_BRANCH=$TRIGGER_BRANCH
-    - unset CI_COMMIT_TAG # Do not use tag for CNG build
 
 release-environments-build-cng:
   extends: .build-cng
@@ -185,8 +180,7 @@ release-environments-get-qa:
     QA_SCENARIO: "Test::Instance::Smoke"
     RELEASE: "${CI_REGISTRY}/${CI_PROJECT_PATH}/gitlab-ee-qa:${CI_COMMIT_SHA}"
     GITLAB_QA_OPTS: --address "https://gitlab.${ENVIRONMENT}-get.env.release.gitlab.net"
-    GITLAB_ADMIN_USERNAME: "${RELEASE_ENVIRONMENTS_GET_QA_ADMIN_USER}"
-    GITLAB_ADMIN_PASSWORD: "${RELEASE_ENVIRONMENTS_GET_QA_ADMIN_PASSWORD}"
+    GITLAB_ADMIN_PASSWORD: "${RELEASE_ENVIRONMENTS_GET_ROOT_PASSWORD}"
     QA_PRAEFECT_REPOSITORY_STORAGE: "default"
     SIGNUP_DISABLED: "true"
   before_script:

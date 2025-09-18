@@ -12,8 +12,6 @@ module Ci
     self.table_name = 'ci_runner_machines'
     self.primary_key = :id
 
-    ignore_column :sharding_key_id, remove_with: '18.6', remove_after: '2025-10-22'
-
     AVAILABLE_STATUSES = %w[online offline never_contacted stale].freeze
     AVAILABLE_STATUSES_INCL_DEPRECATED = AVAILABLE_STATUSES
 
@@ -54,10 +52,12 @@ module Ci
     belongs_to :runner_version, inverse_of: :runner_managers, primary_key: :version, foreign_key: :version,
       class_name: 'Ci::RunnerVersion'
 
+    before_validation :ensure_organization_id, on: :update, if: :runner
+
     validates :runner, presence: true
     validates :runner_type, presence: true, on: :create
     validates :system_xid, presence: true, length: { maximum: 64 }
-    validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
+    validates :sharding_key_id, presence: true, on: :create, unless: :instance_type?
     validates :version, length: { maximum: 2048 }
     validates :revision, length: { maximum: 255 }
     validates :platform, length: { maximum: 255 }
@@ -65,9 +65,8 @@ module Ci
     validates :ip_address, length: { maximum: 1024 }
     validates :config, json_schema: { filename: 'ci_runner_config' }
     validates :runtime_features, json_schema: { filename: 'ci_runner_runtime_features' }
-    validates :labels, json_schema: { filename: 'ci_runner_labels' }
 
-    validate :no_organization_id, if: :instance_type?
+    validate :no_sharding_key_id, if: :instance_type?
 
     cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at,
       :executor_type, :creation_state
@@ -143,17 +142,6 @@ module Ci
       exists?(ip_address:)
     end
 
-    def self.version_regex_expression_for_version(version)
-      case version
-      when /\d+\.\d+\.\d+/
-        '^\d+\.\d+\.\d+'
-      when /\d+\.\d+(\.)?/
-        '^\d+\.\d+\.'
-      else
-        '^\d+\.'
-      end
-    end
-
     def uncached_contacted_at
       read_attribute(:contacted_at)
     end
@@ -166,7 +154,7 @@ module Ci
       #
       ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
         values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config,
-          :executor, :runtime_features, :labels) || {}
+          :executor, :runtime_features) || {}
 
         values.merge!(contacted_at: Time.current, creation_state: :finished)
 
@@ -205,8 +193,23 @@ module Ci
       Ci::Runners::ProcessRunnerVersionUpdateWorker.perform_async(new_version)
     end
 
-    def no_organization_id
-      errors.add(:runner_manager, 'cannot have organization_id assigned') if organization_id
+    def no_sharding_key_id
+      errors.add(:runner_manager, 'cannot have sharding_key_id assigned') if sharding_key_id
+    end
+
+    def ensure_organization_id
+      self.organization_id = runner.organization_id
+    end
+
+    def self.version_regex_expression_for_version(version)
+      case version
+      when /\d+\.\d+\.\d+/
+        '^\d+\.\d+\.\d+'
+      when /\d+\.\d+(\.)?/
+        '^\d+\.\d+\.'
+      else
+        '^\d+\.'
+      end
     end
   end
 end

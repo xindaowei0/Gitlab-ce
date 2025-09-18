@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Code Owners to define experts for your codebase, and set review requirements based on file type or location.
+description: Use Code Owners to define experts for your code base, and set review requirements based on file type or location.
 title: Troubleshooting Code Owners
 ---
 
@@ -21,9 +21,8 @@ For more information about how the Code Owners feature handles errors, see [Erro
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15598) in GitLab 17.11 [with a flag](../../../administration/feature_flags/_index.md) named `accessible_code_owners_validation`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15598) in GitLab 17.11 [with a flag](../../../administration/feature_flags.md) named `accessible_code_owners_validation`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/524437) in GitLab 18.1.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/549626) in GitLab 18.2. Feature flag `accessible_code_owners_validation` removed.
 
 {{< /history >}}
 
@@ -133,17 +132,15 @@ To enter the new names, you must edit the file.
 Organizations using SAML SSO can [set usernames](../../../integration/saml.md#set-a-username) to
 prevent users from changing their usernames.
 
-## Incompatibility with Global group memberships locks
+## Incompatibility with Global SAML group memberships lock
 
 The Code Owners feature requires direct group memberships to projects.
-When Global group memberships locks are enabled, they prevent groups from being invited as direct members to projects.
+When the [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock)
+is enabled, it prevents groups from being invited as direct members to projects.
 This creates an incompatibility between the two features.
 
-When the Global [SAML](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) or [LDAP](../../../administration/auth/ldap/ldap_synchronization.md#global-ldap-group-memberships-lock) group memberships lock is enabled, you can't use groups or subgroups as Code Owners.
-
-If you enabled either Global SAML or LDAP group memberships lock, you have the following options:
+If you enabled Global SAML group memberships lock, you can't use groups or subgroups as Code Owners.
+In this case, you have the following options:
 
 - Use individual users as Code Owners instead of groups.
-- If using group-based Code Owners is a higher priority, disable the Global group memberships lock.
-
-Support for inherited group members is proposed in [issue 288851](https://gitlab.com/gitlab-org/gitlab/-/issues/288851).
+- If using group-based Code Owners is a higher priority, disable the Global SAML group memberships lock.

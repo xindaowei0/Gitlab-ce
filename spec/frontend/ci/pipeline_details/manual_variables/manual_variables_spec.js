@@ -21,7 +21,7 @@ describe('ManualVariableApp', () => {
     return createMockApollo(requestHandlers);
   };
 
-  const createComponent = ({ variables = [] } = {}) => {
+  const createComponent = (variables = []) => {
     mockResolver.mockResolvedValue(mockManualVariableConnection(variables));
     wrapper = shallowMount(ManualVariablesApp, {
       provide: {
@@ -49,7 +49,7 @@ describe('ManualVariableApp', () => {
     });
 
     it('renders loading state when variables were found', () => {
-      createComponent({ variables: generateVariablePairs(1) });
+      createComponent(generateVariablePairs(1));
 
       expect(findEmptyState().exists()).toBe(false);
       expect(findLoadingIcon().exists()).toBe(true);
@@ -57,7 +57,7 @@ describe('ManualVariableApp', () => {
     });
 
     it('renders variable table when variables were retrieved', async () => {
-      createComponent({ variables: generateVariablePairs(1) });
+      createComponent(generateVariablePairs(1));
       await waitForPromises();
 
       expect(findLoadingIcon().exists()).toBe(false);

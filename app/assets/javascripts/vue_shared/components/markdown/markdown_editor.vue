@@ -143,11 +143,6 @@ export default {
       required: false,
       default: () => [],
     },
-    editorAiActions: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     let editingMode;
@@ -374,7 +369,7 @@ export default {
 };
 </script>
 <template>
-  <div class="js-editor md-area-wrapper gl-relative gl-rounded-lg !gl-px-0">
+  <div class="js-editor md-area-wrapper gl-rounded-lg !gl-px-0">
     <local-storage-sync
       v-if="!isDefaultEditorEnabled"
       :value="editingMode"
@@ -404,7 +399,6 @@ export default {
       :new-comment-template-paths="newCommentTemplatePaths"
       :can-attach-file="!disableAttachments"
       :can-suggest="codeSuggestionsConfig.canSuggest"
-      :editor-ai-actions="editorAiActions"
       :line="codeSuggestionsConfig.line"
       :lines="codeSuggestionsConfig.lines"
       :show-suggest-popover="codeSuggestionsConfig.showPopover"

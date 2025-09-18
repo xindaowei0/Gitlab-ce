@@ -120,12 +120,12 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: project-{{ .project.id }}-{{ .environment.slug }}
+         name: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
          name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
-         namespace: project-{{ .project.id }}-{{ .environment.slug }}
+         namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
@@ -143,12 +143,12 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: project-{{ .project.id }}
+         name: {{ .project.slug }}-{{ .project.id }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
          name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
-         namespace: project-{{ .project.id }}
+         namespace: {{ .project.slug }}-{{ .project.id }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
@@ -166,7 +166,7 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
 
 ## Migrate from Auto DevOps
 
-In your Auto DevOps project, you can use the GitLab agent for Kubernetes to connect with your Kubernetes cluster.
+In your Auto DevOps project, you can use the GitLab agent to connect with your Kubernetes cluster.
 
 Prerequisites
 
@@ -183,22 +183,12 @@ To migrate from Auto DevOps:
      If you are not sure what your agent's context is, edit your `.gitlab-ci.yml` file and add a job to see the available contexts:
 
      ```yaml
-     deploy:
-       image: debian:13-slim
-       variables:
-         KUBECTL_VERSION: v1.34
-         DEBIAN_FRONTEND: noninteractive
+      deploy:
+       image:
+         name: bitnami/kubectl:latest
+         entrypoint: [""]
        script:
-         # Follows https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management
-         - apt-get update
-         - apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl gnupg
-         - curl --fail --silent --show-error --location "https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/Release.key" | gpg --dearmor --output /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-         - chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-         - echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/ /" | tee /etc/apt/sources.list.d/kubernetes.list
-         - chmod 644 /etc/apt/sources.list.d/kubernetes.list
-         - apt-get update
-         - apt-get install -y --no-install-recommends kubectl
-         - kubectl config get-contexts
+       - kubectl config get-contexts
       ```
 
    - Add a key called `KUBE_NAMESPACE` with a value of the Kubernetes namespace for your deployments to target. Set the same environment scope.
@@ -233,7 +223,7 @@ agent, go through the following steps:
 
 ## Migrate a cluster management project
 
-See [how to use a cluster management project with the GitLab agent for Kubernetes](../../clusters/management_project_template.md).
+See [how to use a cluster management project with the GitLab agent](../../clusters/management_project_template.md).
 
 ## Migrate cluster monitoring features
 

@@ -31,8 +31,6 @@ merge request, authored by the user who suggested the changes.
         ![Comment on any diff file line](img/comment_on_any_diff_line_v16_6.png)
      1. Select and drag your selection to include all desired lines. To
         learn more, see [Multi-line suggestions](#multi-line-suggestions).
-   - To comment on an entire file instead of specific lines, in the header for the file,
-     select **Comment on this file** ({{< icon name="comment" >}}).
 1. In the comment toolbar, select **Insert suggestion** ({{< icon name="doc-code" >}}). GitLab
    inserts a pre-populated code block into your comment, like this:
 
@@ -95,7 +93,7 @@ Multi-line comments display the comment's line numbers above the body of the com
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1 [with a flag](../../../../administration/feature_flags/_index.md) named `content_editor_on_issues`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1 [with a flag](../../../../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375172) in GitLab 16.2.
 - Feature flag `content_editor_on_issues` removed in GitLab 16.5.
 

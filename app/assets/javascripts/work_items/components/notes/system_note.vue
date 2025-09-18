@@ -108,6 +108,7 @@ export default {
   safeHtmlConfig: {
     ADD_TAGS: ['use'], // to support icon SVGs
   },
+  userColorSchemeClass: window.gon.user_color_scheme,
 };
 </script>
 
@@ -116,7 +117,7 @@ export default {
     :id="noteAnchorId"
     :class="{
       target: isTargetNote,
-      '!gl-pr-0': shouldShowDescriptionVersion,
+      'pr-0': shouldShowDescriptionVersion,
     }"
     class="system-note"
   >

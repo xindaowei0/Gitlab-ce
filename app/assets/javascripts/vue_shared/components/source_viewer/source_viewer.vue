@@ -74,9 +74,6 @@ export default {
     showBlame: {
       handler(isVisible) {
         toggleBlameClasses(this.blameData, isVisible);
-
-        if (!isVisible) this.blameData = [];
-
         this.requestBlameInfo(this.renderedChunks[0]);
       },
       immediate: true,
@@ -139,6 +136,7 @@ export default {
       this.lineHighlighter.highlightHash(this.$route.hash);
     },
   },
+  userColorScheme: window.gon.user_color_scheme,
 };
 </script>
 
@@ -147,7 +145,8 @@ export default {
     <blame v-if="showBlame && blameInfo.length" :blame-info="blameInfo" />
 
     <div
-      class="file-content code code-syntax-highlight-theme js-syntax-highlight blob-content blob-viewer gl-flex gl-w-full gl-flex-col gl-overflow-auto"
+      class="file-content code js-syntax-highlight blob-content blob-viewer gl-flex gl-w-full gl-flex-col gl-overflow-auto"
+      :class="$options.userColorScheme"
       data-type="simple"
       :data-path="blob.path"
       data-testid="blob-viewer-file-content"

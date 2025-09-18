@@ -44,9 +44,6 @@ Capybara.register_driver :chrome do |app|
 
   options.add_argument("disable-search-engine-choice-screen")
 
-  # Ensure the Chrome locale is `en` so all dates are deterministic regardless of local settings
-  options.add_preference('intl.accept_languages', 'en')
-
   unless ENV['WEBDRIVER_HEADLESS'] =~ /^(false|no|0)$/i || ENV['CHROME_HEADLESS'] =~ /^(false|no|0)$/i
     # Run headless by default unless WEBDRIVER_HEADLESS specified
     options.add_argument("headless")
@@ -62,6 +59,9 @@ Capybara.register_driver :chrome do |app|
 
   # Disable /dev/shm use in CI. See https://gitlab.com/gitlab-org/gitlab/issues/4252
   options.add_argument("disable-dev-shm-usage") if ENV['CI'] || ENV['CI_SERVER']
+
+  # Explicitly set user-data-dir to prevent crashes. See https://gitlab.com/gitlab-org/gitlab-foss/issues/58882#note_179811508
+  options.add_argument("user-data-dir=/tmp/chrome") if ENV['CI'] || ENV['CI_SERVER']
 
   # Set chrome default download path
   if ENV['DEFAULT_CHROME_DOWNLOAD_PATH']
@@ -112,7 +112,6 @@ Capybara.default_max_wait_time = timeout
 Capybara.ignore_hidden_elements = true
 Capybara.default_normalize_ws = true
 Capybara.enable_aria_label = true
-Capybara.default_set_options = { clear: :backspace }
 
 Capybara::Screenshot.append_timestamp = false
 

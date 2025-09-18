@@ -35,6 +35,7 @@ module Ci
 
     DEFAULT_CONFIG_PATH = '.gitlab-ci.yml'
 
+    CANCELABLE_STATUSES = (Ci::HasStatus::CANCELABLE_STATUSES + ['manual']).freeze
     UNLOCKABLE_STATUSES = (Ci::Pipeline.completed_statuses + [:manual]).freeze
     # UI only shows 100+. TODO: pass constant to UI for SSoT
     COUNT_FAILED_JOBS_LIMIT = 101
@@ -155,6 +156,8 @@ module Ci
     has_one :source_job, through: :source_pipeline, source: :source_job
     has_one :source_bridge, through: :source_pipeline, source: :source_bridge
 
+    has_one :pipeline_config, class_name: 'Ci::PipelineConfig', inverse_of: :pipeline
+
     has_one :pipeline_metadata, class_name: 'Ci::PipelineMetadata', inverse_of: :pipeline
 
     has_many :daily_build_group_report_results, class_name: 'Ci::DailyBuildGroupReportResult',
@@ -162,8 +165,6 @@ module Ci
 
     has_many :latest_builds_report_results, through: :latest_builds, source: :report_results
     has_many :pipeline_artifacts, class_name: 'Ci::PipelineArtifact', inverse_of: :pipeline, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-
-    has_many :job_environments, class_name: 'Environments::Job', inverse_of: :pipeline
 
     accepts_nested_attributes_for :variables, reject_if: :persisted?
 
@@ -191,7 +192,7 @@ module Ci
     validates :yaml_errors, bytesize: { maximum: -> { YAML_ERRORS_MAX_LENGTH } }, if: :yaml_errors_changed?
 
     after_create :keep_around_commits, unless: :importing?
-    after_commit :trigger_status_change_subscriptions, if: :saved_change_to_status?
+    after_commit :trigger_pipeline_status_change_subscription, if: :saved_change_to_status?
     after_commit :track_ci_pipeline_created_event, on: :create, if: :internal_pipeline?
     after_find :observe_age_in_minutes, unless: :importing?
 
@@ -342,14 +343,6 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
-        pipeline.run_after_commit do
-          Gitlab::EventStore.publish(
-            ::Ci::PipelineFinishedEvent.new(data: { pipeline_id: pipeline.id, status: pipeline.status })
-          )
-        end
-      end
-
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
           AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
@@ -360,13 +353,14 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
           ::Ci::PipelineArtifacts::CoverageReportWorker.perform_async(pipeline.id)
+          ::Ci::PipelineArtifacts::CreateQualityReportWorker.perform_async(pipeline.id)
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         next unless pipeline.bridge_waiting?
 
         pipeline.run_after_commit do
@@ -376,7 +370,6 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          ::Ci::PipelineArtifacts::CreateQualityReportWorker.perform_async(pipeline.id)
           ::Ci::TestFailureHistoryService.new(pipeline).async.perform_if_needed # rubocop: disable CodeReuse/ServiceClass
         end
       end
@@ -472,7 +465,6 @@ module Ci
     scope :with_pipeline_source, ->(source) { where(source: source) }
     scope :preload_pipeline_metadata, -> { preload(:pipeline_metadata) }
     scope :not_ref_protected, -> { where("#{quoted_table_name}.protected IS NOT true") }
-    scope :unlocked, -> { where(locked: :unlocked) }
 
     scope :outside_pipeline_family, ->(pipeline) do
       where.not(id: pipeline.same_family_pipeline_ids)
@@ -482,15 +474,9 @@ module Ci
       where_exists(Ci::Build.latest.scoped_pipeline.with_artifacts(reports_scope))
     end
 
-    scope :legacy_conservative_interruptible, -> do
-      where_not_exists(
-        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).with_metadata_interruptible_false
-      )
-    end
-
     scope :conservative_interruptible, -> do
       where_not_exists(
-        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).with_interruptible_false
+        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).not_interruptible
       )
     end
 
@@ -508,12 +494,6 @@ module Ci
     scope :order_id_asc, -> { order(id: :asc) }
     scope :order_id_desc, -> { order(id: :desc) }
 
-    scope :not_archived, -> do
-      archive_cutoff = Gitlab::CurrentSettings.archive_builds_older_than
-
-      archive_cutoff ? created_after(archive_cutoff) : all
-    end
-
     # Returns the pipelines in descending order (= newest first), optionally
     # limited to a number of references.
     #
@@ -526,7 +506,9 @@ module Ci
       relation = order(id: :desc)
       relation = relation.where(ref: ref) if ref
       relation = relation.where(sha: sha) if sha
-      relation = relation.where(source: source) if source
+      if source && Feature.enabled?(:source_filter_pipelines, :current_request)
+        relation = relation.where(source: source)
+      end
 
       if limit
         ids = relation.limit(limit).select(:id)
@@ -534,10 +516,6 @@ module Ci
       end
 
       relation
-    end
-
-    def self.newest_without_schedules(ref: nil, sha: nil)
-      newest_first(ref: ref, sha: sha).where.not(source: :schedule)
     end
 
     def self.latest_status(ref = nil)
@@ -563,16 +541,6 @@ module Ci
         .from("(VALUES #{refs_values}) refs_values (ref)")
         .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE")
         .index_by(&:ref)
-    end
-
-    def self.latest_pipelines_for_ref_by_statuses(ref, statuses = AVAILABLE_STATUSES)
-      status_values = Arel::Nodes::ValuesList.new(statuses.map { |s| [s] }).to_sql
-      query = Arel.sql("status_values.status = #{quoted_table_name}.status")
-      join_query = for_ref(ref).where(query).order(id: :desc).limit(1)
-
-      Ci::Pipeline
-        .from(sanitize_sql_array(["(#{status_values}) AS status_values(status)"]))
-        .joins(sanitize_sql_array(["INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE"]))
     end
 
     def self.latest_running_for_ref(ref)
@@ -652,12 +620,8 @@ module Ci
       :ci_pipelines
     end
 
-    def trigger_status_change_subscriptions
+    def trigger_pipeline_status_change_subscription
       GraphqlTriggers.ci_pipeline_status_updated(self)
-
-      return unless self.pipeline_schedule_id.present?
-
-      GraphqlTriggers.ci_pipeline_schedule_status_updated(self.pipeline_schedule)
     end
 
     def uses_needs?
@@ -772,17 +736,9 @@ module Ci
       retryable_builds.any?
     end
 
-    def archived?(log: false)
+    def archived?
       archive_builds_older_than = Gitlab::CurrentSettings.current_application_settings.archive_builds_older_than
-      is_archived = archive_builds_older_than.present? && created_at < archive_builds_older_than
-
-      if log
-        ::Gitlab::Ci::Pipeline::AccessLogger
-          .new(pipeline: self, archived: is_archived)
-          .log
-      end
-
-      is_archived
+      archive_builds_older_than.present? && created_at < archive_builds_older_than
     end
 
     def cancelable?
@@ -1069,13 +1025,7 @@ module Ci
     end
 
     def builds_in_self_and_project_descendants
-      latest_pipelines = self_and_project_descendants.preload(:source_bridge)
-
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        latest_pipelines = latest_pipelines.reject { |pipeline| pipeline&.source_bridge&.retried? }
-      end
-
-      Ci::Build.in_partition(self).latest.where(pipeline: latest_pipelines)
+      Ci::Build.in_partition(self).latest.where(pipeline: self_and_project_descendants)
     end
 
     def bridges_in_self_and_project_descendants
@@ -1129,6 +1079,10 @@ module Ci
       object_hierarchy(project_condition: :same).descendants
     end
 
+    def self_and_project_descendants_complete?
+      self_and_project_descendants.all?(&:complete?)
+    end
+
     # Follow the parent-child relationships and return the top-level parent
     def root_ancestor
       return self unless child?
@@ -1154,7 +1108,7 @@ module Ci
     end
 
     def bridge_waiting?
-      source_bridge&.has_strategy?
+      source_bridge&.dependent?
     end
 
     def child?
@@ -1195,35 +1149,12 @@ module Ci
       builds.latest.with_artifacts(reports_scope)
     end
 
-    def latest_test_report_builds_in_self_and_project_descendants
-      latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:test)).preload(:project, :metadata, :job_definition, job_artifacts: :artifact_report)
-    end
-
     def latest_test_report_builds
-      latest_report_builds(Ci::JobArtifact.of_report_type(:test)).preload(:project, :metadata, :job_definition, job_artifacts: :artifact_report)
+      latest_report_builds(Ci::JobArtifact.of_report_type(:test)).preload(:project, :metadata, job_artifacts: :artifact_report)
     end
 
     def latest_report_builds_in_self_and_project_descendants(reports_scope = ::Ci::JobArtifact.all_reports)
       builds_in_self_and_project_descendants.with_artifacts(reports_scope)
-    end
-
-    # Expired artifacts are still valid if
-    # "Keep artifacts from most recent successful jobs" is enabled
-    def downloadable_artifacts_in_self_and_project_descendants
-      hierarchy_builds = builds_in_self_and_project_descendants
-
-      artifacts = Ci::JobArtifact
-        .with_job
-        .where(job_id: hierarchy_builds.select(:id))
-        .downloadable
-        .in_partition(self)
-
-      non_expired = artifacts.not_expired
-
-      locked_pipeline_ids = self_and_project_descendants.artifacts_locked.select(:id)
-      from_locked_pipelines = artifacts.joins(:job).where(p_ci_builds: { commit_id: locked_pipeline_ids })
-
-      non_expired.or(from_locked_pipelines).distinct
     end
 
     def builds_with_coverage
@@ -1268,26 +1199,14 @@ module Ci
 
     def test_report_summary
       strong_memoize(:test_report_summary) do
-        if Feature.enabled?(:show_child_reports_in_mr_page, project)
-          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results_in_self_and_descendants)
-        else
-          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results)
-        end
+        Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results)
       end
     end
 
     def test_reports
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
-          latest_test_report_builds_in_self_and_project_descendants.find_each do |build|
-            build.collect_test_reports!(test_reports)
-          end
-        end
-      else
-        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
-          latest_test_report_builds.find_each do |build|
-            build.collect_test_reports!(test_reports)
-          end
+      Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
+        latest_test_report_builds.find_each do |build|
+          build.collect_test_reports!(test_reports)
         end
       end
     end
@@ -1337,7 +1256,7 @@ module Ci
     end
 
     def has_exposed_artifacts?
-      complete? && builds.latest.any_with_exposed_artifacts?
+      complete? && builds.latest.with_exposed_artifacts.exists?
     end
 
     def has_erasable_artifacts?
@@ -1539,11 +1458,7 @@ module Ci
 
     def has_test_reports?
       strong_memoize(:has_test_reports) do
-        if Feature.enabled?(:show_child_reports_in_mr_page, project)
-          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:test)).exists?
-        else
-          has_reports?(::Ci::JobArtifact.of_report_type(:test))
-        end
+        has_reports?(::Ci::JobArtifact.of_report_type(:test))
       end
     end
 
@@ -1636,10 +1551,6 @@ module Ci
         .observe({}, age_in_minutes)
     end
 
-    def latest_builds_report_results_in_self_and_descendants
-      Ci::BuildReportResult.where(build_id: latest_test_report_builds_in_self_and_project_descendants.ids)
-    end
-
     def age_metric_enabled?
       ::Gitlab::SafeRequestStore.fetch(:age_metric_enabled) do
         ::Feature.enabled?(:ci_pipeline_age_histogram, type: :ops)
@@ -1670,10 +1581,7 @@ module Ci
     end
 
     def protected_for_merge_request?
-      # we do not allow exposing protected variables to merge request pipelines that run against source branches and not merge request refs
-      # see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196304#note_2611964312
-
-      return false unless merge_request? && merge_request_ref?
+      return false unless merge_request?
       return false unless project.protect_merge_request_pipelines?
 
       # Exposing protected variables to MR Pipelines is explicitly prohibited for cross-project MRs

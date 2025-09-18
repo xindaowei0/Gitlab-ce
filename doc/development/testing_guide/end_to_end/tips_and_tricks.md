@@ -1,9 +1,6 @@
 ---
-stage: none
-group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-description: "This page lists a number of tips and tricks we have found useful in day to day end-to-end test level related tasks."
 title: "Test Governance Tips and Tricks"
+description: "This page lists a number of tips and tricks we have found useful in day to day end-to-end test level related tasks."
 ---
 
 ## Overview
@@ -87,7 +84,7 @@ After you install the extension you can use VS Code to debug end-to-end specs ru
       "program": "${workspaceRoot}/qa/bin/qa",
       "env": {
         "CHROME_HEADLESS": "false",
-        "QA_LOG_LEVEL": "debug"
+        "QA_DEBUG": "true"
       },
       "args": [
           "Test::Instance::All",
@@ -113,7 +110,7 @@ You can include multiple configurations, and any environment variables or comman
   "program": "${workspaceRoot}/qa/bin/qa",
   "env": {
     "CHROME_HEADLESS": "false",
-    "QA_LOG_LEVEL": "debug",
+    "QA_DEBUG": "true",
     "GITLAB_USERNAME": "gitlab-qa",
     "GITLAB_PASSWORD": "from 1Password",
     "GITLAB_QA_ACCESS_TOKEN": "from 1Password"

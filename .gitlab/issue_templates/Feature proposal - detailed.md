@@ -91,8 +91,8 @@ Test Planning: https://handbook.gitlab.com/handbook/engineering/infrastructure/t
 <!-- This section should be used for setting the appropriate tier that this feature will belong to. Pricing can be found here: https://about.gitlab.com/pricing/
 
 * Free
-* Premium
-* Ultimate
+* Premium/Silver
+* Ultimate/Gold
 -->
 
 ### Feature Usage Metrics
@@ -134,4 +134,4 @@ Examples:
 /label ~"GitLab Free" ~"GitLab Premium" ~"GitLab Ultimate"
 
 -->
-/label ~"type::feature" ~"feature::addition"
+/label ~"type::feature"

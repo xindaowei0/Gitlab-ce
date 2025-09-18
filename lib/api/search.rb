@@ -52,13 +52,20 @@ module API
       end
 
       def search_params
-        keys = Helpers::SearchHelpers.search_param_keys
-        params_hash = keys.filter_map do |key|
-          [key, params[key]] if params.key?(key)
-        end.to_h
-        params_hash[:snippets] = snippets?
-        params_hash[:source] = 'api'
-        params_hash
+        {
+          scope: params[:scope],
+          search: params[:search],
+          state: params[:state],
+          confidential: params[:confidential],
+          snippets: snippets?,
+          num_context_lines: params[:num_context_lines],
+          search_type: params[:search_type],
+          page: params[:page],
+          per_page: params[:per_page],
+          order_by: params[:order_by],
+          sort: params[:sort],
+          source: 'api'
+        }
       end
 
       def search(additional_params = {})
@@ -174,7 +181,6 @@ module API
         use :search_params_ee
         use :pagination
       end
-      route_setting :mcp, tool_name: :gitlab_search, params: Helpers::SearchHelpers.gitlab_search_mcp_params
       get do
         verify_search_scope!(resource: nil)
 

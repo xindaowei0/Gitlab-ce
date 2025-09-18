@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Elasticsearch indexing and searching
@@ -282,7 +282,7 @@ To adjust worker settings:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
-1. Expand **Advanced search**.
+1. Expand **Advanced Search**.
 1. Select the **Requeue indexing workers** checkbox.
 1. In the **Number of shards for non-code indexing** text box, enter a value higher than `2`.
 1. Select **Save changes**.

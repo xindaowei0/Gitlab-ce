@@ -14,9 +14,6 @@ export const pageInfo = {
   markdownHelpPath: '/help/user/markdown.md',
   markdownPreviewPath: '/flightjs/Flight/-/wikis/home/preview_markdown',
   createPath: '/flightjs/Flight/-/wikis',
-  userPermissions: {
-    markNoteAsInternal: true,
-  },
 };
 const registerPath = '/users/sign_up?redirect_to_referer=yes';
 const signInPath = '/users/sign_in?redirect_to_referer=yes';
@@ -67,13 +64,12 @@ export const note = {
   createdAt: '2024-11-10T14:19:58Z',
   lastEditedAt: '2024-11-10T14:19:58Z',
   url: 'http://127.0.0.1:3000/flightjs/Flight/-/wikis/home#note_1524',
-  internal: false,
   userPermissions: {
     __typename: 'NotePermissions',
     adminNote: false,
     awardEmoji: false,
     createNote: true,
-    resolveNote: true,
+    resolveNote: false,
   },
   discussion: {
     __typename: 'Discussion',
@@ -81,9 +77,6 @@ export const note = {
     resolved: false,
     resolvable: true,
     resolvedBy: null,
-    userPermissions: {
-      resolveNote: false,
-    },
   },
   awardEmoji: {
     nodes: [],
@@ -102,14 +95,6 @@ export const awardEmoji = {
 export const noteableId = '7';
 
 export const queryVariables = { slug: 'home', projectId: 'gid://gitlab/Group/7' };
-export const wikiPageQueryMockData = {
-  title: 'home',
-  id: 'gid://gitlab/WikiPage/1',
-  subscribed: false,
-  userPermissions: {
-    markNoteAsInternal: false,
-  },
-};
 
 export const wikiCommentFormProvideData = {
   pageInfo,
@@ -120,19 +105,4 @@ export const wikiCommentFormProvideData = {
   noteableType,
   markdownDocsPath,
   isContainerArchived,
-};
-
-export const discussion = {
-  __typename: 'Discussion',
-  id: 'gid://gitlab/Discussion/1',
-  resolvable: true,
-  resolved: false,
-  resolvedAt: null,
-  resolvedBy: null,
-  userPermissions: {
-    resolveNote: true,
-  },
-  notes: {
-    nodes: [note],
-  },
 };

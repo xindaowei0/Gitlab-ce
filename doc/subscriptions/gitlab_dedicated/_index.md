@@ -2,7 +2,7 @@
 stage: GitLab Dedicated
 group: Switchboard
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Discover available features and benefits of a single-tenant SaaS solution.
+description: Available features and benefits.
 title: GitLab Dedicated
 ---
 
@@ -21,8 +21,8 @@ GitLab Dedicated is a single-tenant SaaS solution that is:
 
 Each instance provides:
 
-- [High availability](../../administration/dedicated/create_instance/data_residency_high_availability.md) with disaster recovery.
-- [Regular updates](../../administration/dedicated/maintenance.md) with the latest features.
+- [High availability](data_residency_and_high_availability.md) with disaster recovery.
+- [Regular updates](maintenance.md) with the latest features.
 - Enterprise-grade security measures.
 
 With GitLab Dedicated, you can:
@@ -42,9 +42,9 @@ GitLab Dedicated provides the following security features to protect your data a
 
 #### Authentication and authorization
 
-GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/openid_connect.md) providers for single sign-on (SSO).
+You can configure [SAML single sign-on (SSO)](../../integration/saml.md) using any number of SAML providers for authentication. Your instance acts as the service provider, and you provide the necessary configuration for GitLab to communicate with your Identity Providers (IdPs). SAML request signing, group sync, and SAML groups are supported.
 
-You can configure single sign-on (SSO) using the supported providers for authentication. Your instance acts as the service provider, and you provide the necessary configuration for GitLab to communicate with your Identity Providers (IdPs).
+For more information, see how to configure [SAML](../../administration/dedicated/configure_instance/saml.md) for your instance.
 
 #### Secure networking
 
@@ -53,22 +53,7 @@ Two connectivity options are available:
 - Public connectivity with IP allowlists: By default, your instance is publicly accessible. You can [configure an IP allowlist](../../administration/dedicated/configure_instance/network_security.md#ip-allowlist) to restrict access to specified IP addresses.
 - Private connectivity with AWS PrivateLink: You can configure [AWS PrivateLink](https://aws.amazon.com/privatelink/) for [inbound](../../administration/dedicated/configure_instance/network_security.md#inbound-private-link) and [outbound](../../administration/dedicated/configure_instance/network_security.md#outbound-private-link) connections.
 
-For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificate-authority).
-
-##### Private connectivity for webhooks and integrations
-
-If your webhooks and integrations need to connect to services that are not accessible from the public internet,
-you can use AWS PrivateLink for private connectivity. Because GitLab Dedicated is a SaaS service,
-it cannot directly connect to local IP addresses in your network.
-
-To set up private connectivity for your internal services:
-
-1. Assign hostnames to your internal services.
-1. Configure your Private Hosted Zone (PHZ) records to route to these hostnames through outbound private links.
-1. Plan for the 10-endpoint limit on outbound private links.
-
-If you need to connect to more than 10 endpoints, implement a reverse proxy or TLS passthrough on your infrastructure.
-This approach routes multiple services through fewer private link connections.
+For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificates).
 
 #### Data encryption
 
@@ -149,26 +134,6 @@ GitLab Dedicated comes with the self-managed [Ultimate feature set](https://abou
 
 GitLab Dedicated uses the [advanced search functionality](../../integration/advanced_search/elasticsearch.md).
 
-#### ClickHouse
-
-You can access [advanced analytical features](../../integration/clickhouse.md) through the ClickHouse integration,
-which is enabled by default for eligible customers. You are eligible if:
-
-- Your GitLab Dedicated tenant is deployed to a commercial AWS region. GitLab Dedicated for Government is not supported.
-- Your tenant's primary region is supported by ClickHouse Cloud. For a list of supported regions, see [supported regions for ClickHouse Cloud](https://clickhouse.com/docs/cloud/reference/supported-regions#aws-regions).
-
-ClickHouse serves as a secondary data store for your GitLab Dedicated instance, enabling advanced analytics capabilities.
-
-Your GitLab Dedicated instance includes a ClickHouse Cloud database deployed in your tenant's primary region.
-The database is not publicly accessible and connects through AWS PrivateLink.
-Your data is encrypted in transit and at rest using cloud provider-managed AES 256 keys and transparent data encryption.
-The ClickHouse endpoint address is automatically added to the allowlist when you have configured your GitLab Dedicated instance to [filter outbound requests](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
-
-ClickHouse on GitLab Dedicated has the following limitations:
-
-- [Bring your own key (BYOK)](../../administration/dedicated/encryption.md#bring-your-own-key-byok) is not supported.
-- No SLAs apply. Recovery Time Objective (RTO) and Recovery Point Objective (RPO) are best efforts.
-
 #### GitLab Pages
 
 You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicated to host your static website. The domain name is `tenant_name.gitlab-dedicated.site`, where `tenant_name` is the same as your instance URL.
@@ -189,6 +154,15 @@ GitLab Pages for Dedicated:
 - Is enabled by default.
 - Only works in the primary site if [Geo](../../administration/geo/_index.md) is enabled.
 - Is not included as part of instance migrations to GitLab Dedicated.
+
+The following GitLab Pages features are not available for GitLab Dedicated:
+
+- Custom domains
+- PrivateLink access
+- Namespaces in URL path
+- Let's Encrypt integration
+- Reduced authentication scope
+- Running Pages behind a proxy
 
 #### Hosted runners
 
@@ -228,64 +202,37 @@ Limitations:
 - Single-region deployment only.
 - No SLA commitment.
 - Cannot run newer versions than production.
-- GitLab Duo Core is not available.
 
 ## Unavailable features
 
 This section lists the features that are not available for GitLab Dedicated.
 
-### Authentication, security, and networking
+### Application features
 
-| Feature                                       | Description                                                           | Impact                                                         |
-| --------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------- |
-| LDAP authentication                           | Authentication using corporate LDAP/Active Directory credentials.     | Must use GitLab-specific passwords or access tokens instead.   |
-| Smart card authentication                     | Authentication using smart cards for enhanced security.               | Cannot use existing smart card infrastructure.                 |
-| Kerberos authentication                       | Single sign-on authentication using Kerberos protocol.                | Must authenticate separately to GitLab.                        |
-| Multiple login providers                      | Configuration of multiple OAuth/SAML providers (Google, GitHub).      | Limited to a single identity provider.                         |
-| FortiAuthenticator/FortiToken 2FA             | Two-factor authentication using Fortinet security solutions.          | Cannot integrate existing Fortinet 2FA infrastructure.         |
-| Git clone using HTTPS with username/password  | Git operations using username and password authentication over HTTPS. | Must use access tokens for Git operations.                     |
-| [Sigstore](../../ci/yaml/signing_examples.md) | Keyless signing and verification for software supply chain security.  | Must use traditional code signing methods.                     |
-| Port remapping                                | Remap ports like SSH (22) to different inbound ports.     | GitLab Dedicated only uses default communication ports. |
+The following GitLab application features are not available:
 
-### Communication and collaboration
+- LDAP, smart card, or Kerberos authentication
+- Multiple login providers
+- FortiAuthenticator or FortiToken 2FA
+- Reply by email
+- Service Desk
+- Some GitLab Duo AI capabilities
+  - View the [list of supported AI features](../../user/ai_features.md)
+  - For more information, see the [Supporting AI Features on GitLab Dedicated](https://about.gitlab.com/direction/platforms/dedicated/#supporting-ai-features-on-gitlab-dedicated)
+- Features other than [available features](#available-features) that must be configured outside of the GitLab user interface
+- Any functionality or feature behind a feature flag that is turned `off` by default
+- [Sigstore for keyless signing and verification](../../ci/yaml/signing_examples.md)
 
-| Feature        | Description                                                         | Impact                                                     |
-| -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Reply by email | Respond to GitLab notifications and discussions through email.      | Must use GitLab web interface to respond.                  |
-| Service Desk   | Ticketing system for external users to create issues through email. | External users must have GitLab accounts to create issues. |
+The following features are not supported:
 
-### Development and AI features
+- [Mattermost](../../integration/mattermost/_index.md)
+- [Server-side Git hooks](../../administration/server_hooks.md)
 
-| Feature                                | Description                                                                          | Impact                                       |
-| -------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
-| Some GitLab Duo AI capabilities        | AI-powered features for code suggestions, vulnerability detection, and productivity. | Limited AI assistance for development tasks. |
-| Features behind disabled feature flags | Experimental or unreleased features disabled by default.                             | Cannot access features in development.       |
+{{< alert type="note" >}}
 
-For more information about AI features, see [GitLab Duo](../../user/gitlab_duo/_index.md).
+Access to the underlying infrastructure is only available to GitLab team members. Due to the server-side configuration, there is a security concern with running arbitrary code on services, and the possible impact on the service SLA. As an alternative, use [push rules](../../user/project/repository/push_rules.md) or [webhooks](../../user/project/integrations/webhooks.md) instead.
 
-#### Feature flags
-
-GitLab uses [feature flags](../../administration/feature_flags/_index.md) to support the
-development and rollout of new or experimental features. In GitLab Dedicated:
-
-- Features behind feature flags that are enabled by default are available.
-- Features behind feature flags that are disabled by default are not available and
-  cannot be enabled by administrators.
-
-Features behind flags that are disabled by default are not ready for production use and
-therefore unsafe for GitLab Dedicated.
-
-When a feature becomes generally available and the flag is enabled or removed, the feature
-becomes available in GitLab Dedicated in the same GitLab version. GitLab Dedicated follows
-its own [release schedule](maintenance.md) for version deployments.
-
-### GitLab Pages
-
-| Feature                      | Description                                                     | Impact                                                                 |
-| ---------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Custom domains               | Host GitLab Pages sites on custom domain names.                 | Pages sites accessible only using `tenant_name.gitlab-dedicated.site`. |
-| PrivateLink access           | Private network access to GitLab Pages through AWS PrivateLink. | Pages sites are accessible over the public internet only. You can configure IP allowlists to restrict access to specific IP addresses. |
-| Namespaces in URL path       | Organize Pages sites with namespace-based URL structure.        | Limited URL organization options.                                      |
+{{< /alert >}}
 
 ### Operational features
 
@@ -297,22 +244,19 @@ The following operational features are not available:
 - Support for deploying to non-AWS cloud providers, such as GCP or Azure
 - Observability dashboard in Switchboard
 
-### Features that require server access
+### Feature flags
 
-The following features require direct server access and cannot be configured:
+GitLab uses [feature flags](../../user/feature_flags.md) to support the development and rollout of new or experimental features.
+In GitLab Dedicated:
 
-| Feature                                                       | Description                                                        | Impact                                                                                                                    |
-| ------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| [Mattermost](../../integration/mattermost/_index.md)          | Integrated team chat and collaboration platform.                   | Use external chat solutions.                                                                                              |
-| [Server-side Git hooks](../../administration/server_hooks.md) | Custom scripts that run on Git events (pre-receive, post-receive). | Use [push rules](../../user/project/repository/push_rules.md) or [webhooks](../../user/project/integrations/webhooks.md). |
+- Features behind feature flags that are **enabled by default** are available.
+- Features behind feature flags that are **disabled by default** are not available and cannot be enabled by administrators.
 
-{{< alert type="note" >}}
+Features behind flags that are disabled by default are not ready for production use and therefore unsafe for GitLab Dedicated.
 
-Server-side Git hooks are not supported for security and performance reasons.
-Instead, use [push rules](../../user/project/repository/push_rules.md) to enforce repository policies
-or [webhooks](../../user/project/integrations/webhooks.md) to trigger external actions on Git events.
-
-{{< /alert >}}
+When a feature becomes generally available and the flag is enabled or removed, the feature becomes available in
+GitLab Dedicated in the same GitLab version. GitLab Dedicated follows its own
+[release schedule](maintenance.md) for version deployments.
 
 ## Service level availability
 
@@ -320,11 +264,11 @@ GitLab Dedicated maintains a monthly service level objective of 99.5% availabili
 
 Service level availability measures the percentage of time that GitLab Dedicated is available for use during a calendar month. GitLab calculates availability based on the following core services:
 
-| Service area       | Included features                                                                 |
-| ------------------ | --------------------------------------------------------------------------------- |
-| Web interface      | GitLab issues, merge requests, CI job logs, GitLab API, Git operations over HTTPS |
-| Container Registry | Registry HTTPS requests                                                           |
-| Git operations     | Git push, pull, and clone operations over SSH                                     |
+| Service area | Included features |
+|--|--|
+| Web interface | GitLab issues, merge requests, CI job logs, GitLab API, Git operations over HTTPS |
+| Container Registry | Registry HTTPS requests |
+| Git operations | Git push, pull, and clone operations over SSH |
 
 ### Service level exclusions
 
@@ -334,7 +278,8 @@ The following are not included in service level availability calculations:
 - Issues with customer or cloud provider infrastructure outside of GitLab control
 - Scheduled maintenance windows
 - Emergency maintenance for critical security or data issues
-- Service disruptions caused by natural disasters, widespread internet outages, datacenter failures, or other events outside of GitLab control.
+- Service disruptions caused by natural disasters, widespread internet outages, 
+  datacenter failures, or other events outside of GitLab control.
 
 ## Migrate to GitLab Dedicated
 
@@ -347,27 +292,6 @@ To migrate your data to GitLab Dedicated:
   - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
 - For complex migrations:
   - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
-
-## Expired subscriptions
-
-Before your subscription expires, you receive a notification that the end date is approaching.
-
-When your subscription expires, you can access your instance for 30 days.
-
-To preserve your data, contact your account team or email Support within 15 days
-of expiration to request data preservation.
-
-During this 30-day period, you can:
-
-- Email Support to request additional time to retrieve data.
-- Engage Professional Services for migration assistance or offboarding support.
-
-After 30 days, if your data is not archived or migrated to another instance,
-your instance is terminated and all Customer Content is deleted.
-This includes all projects, repositories, issues, merge requests, and other data.
-
-You can request confirmation of account removal 90 days after instance termination.
-Confirmation is provided as an email from AWS stating that your account is closed.
 
 ## Get started
 

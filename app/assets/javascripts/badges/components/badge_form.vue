@@ -1,6 +1,6 @@
 <script>
 import { GlButton, GlForm, GlFormFields, GlSprintf, GlLoadingIcon } from '@gitlab/ui';
-import { formValidators } from '@gitlab/ui/src/utils';
+import { formValidators } from '@gitlab/ui/dist/utils';
 import { debounce } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState } from 'vuex';
@@ -65,7 +65,7 @@ export default {
     }, badgePreviewDelayInMilliseconds);
   },
   methods: {
-    ...mapActions(['addBadge', 'renderBadge', 'saveBadge', 'updateBadgeInForm']),
+    ...mapActions(['addBadge', 'renderBadge', 'saveBadge', 'stopEditing', 'updateBadgeInForm']),
     onFormFieldsInput(fieldValues) {
       const badge = this.badge || createEmptyBadge();
       this.updateBadgeInForm({

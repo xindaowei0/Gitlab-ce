@@ -29,7 +29,6 @@ export function initNewProjectForm() {
     canSelectNamespace,
     canCreateProject,
     userProjectLimit,
-    displaySha256Repository,
     restrictedVisibilityLevels,
     defaultProjectVisibility,
     importHistoryPath,
@@ -51,7 +50,6 @@ export function initNewProjectForm() {
     importManifestEnabled,
     importManifestImportPath,
     importByUrlValidatePath,
-    formPath,
   } = el.dataset;
 
   const provide = {
@@ -72,7 +70,6 @@ export function initNewProjectForm() {
     canSelectNamespace: parseBoolean(canSelectNamespace),
     canCreateProject: parseBoolean(canCreateProject),
     userProjectLimit: parseInt(userProjectLimit, 10),
-    displaySha256Repository: parseBoolean(displaySha256Repository),
     restrictedVisibilityLevels: JSON.parse(restrictedVisibilityLevels),
     defaultProjectVisibility,
     importHistoryPath,
@@ -94,7 +91,6 @@ export function initNewProjectForm() {
     importManifestEnabled: parseBoolean(importManifestEnabled),
     importManifestImportPath,
     importByUrlValidatePath,
-    formPath,
   };
 
   return new Vue({

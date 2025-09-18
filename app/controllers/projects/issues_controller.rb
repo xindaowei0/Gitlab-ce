@@ -48,21 +48,26 @@ class Projects::IssuesController < Projects::ApplicationController
 
   before_action do
     push_frontend_feature_flag(:preserve_markdown, project)
+    push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:service_desk_ticket)
-    push_frontend_feature_flag(:issues_list_create_modal, project)
     push_frontend_feature_flag(:issues_list_drawer, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_frontend_feature_flag(:work_item_planning_view, project&.group)
+    push_force_frontend_feature_flag(:glql_integration, !!project&.glql_integration_feature_flag_enabled?)
     push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
-    push_frontend_feature_flag(:work_items_project_issues_list, project)
-    push_frontend_feature_flag(:hide_incident_management_features, project)
+    push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
   end
 
   before_action only: [:index, :show] do
     push_force_frontend_feature_flag(:work_items, project&.work_items_feature_flag_enabled?)
+  end
+
+  before_action only: [:index, :service_desk] do
+    push_frontend_feature_flag(:frontend_caching, project&.group)
   end
 
   before_action only: :show do
@@ -97,8 +102,6 @@ class Projects::IssuesController < Projects::ApplicationController
   attr_accessor :vulnerability_id
 
   def index
-    redirect_if_epic_params
-
     if index_html_request?
       set_sort_order
     else
@@ -389,10 +392,6 @@ class Projects::IssuesController < Projects::ApplicationController
       perform_spam_check: true)
   end
 
-  def destroy_service
-    Issues::DestroyService.new(container: project, current_user: current_user)
-  end
-
   def finder_type
     IssuesFinder
   end
@@ -409,7 +408,7 @@ class Projects::IssuesController < Projects::ApplicationController
   private
 
   def disable_show_query_limit!
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 130)
+    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 120)
   end
 
   def disable_create_query_limit!
@@ -422,7 +421,8 @@ class Projects::IssuesController < Projects::ApplicationController
     # Service Desk issues and incidents should not use the work item view
     !issue.from_service_desk? &&
       !issue.work_item_type&.incident? &&
-      Feature.enabled?(:work_item_view_for_issues, project&.group)
+      (Feature.enabled?(:work_item_view_for_issues, project&.group) ||
+      current_user&.user_preference&.use_work_items_view)
   end
 
   def work_item_redirect_except_actions
@@ -455,7 +455,6 @@ class Projects::IssuesController < Projects::ApplicationController
     options = super
 
     options[:issue_types] = Issue::TYPES_FOR_LIST
-    options[:include_subepics] = true if action_name == 'export_csv'
 
     if service_desk?
       options.reject! { |key| key == 'author_username' || key == 'author_id' }
@@ -498,9 +497,6 @@ class Projects::IssuesController < Projects::ApplicationController
     # issue type changes
     redirect_to project_issue_path(project, issue)
   end
-
-  # Overridden in EE
-  def redirect_if_epic_params; end
 end
 
 Projects::IssuesController.prepend_mod_with('Projects::IssuesController')

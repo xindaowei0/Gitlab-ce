@@ -10,14 +10,8 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
   let(:user) { create(:user) }
   let(:service) { described_class }
 
-  let(:webhook_ff) { false }
-
   describe '#execute' do
     before do
-      stub_feature_flags(
-        split_refresh_worker_web_hooks: webhook_ff
-      )
-
       @user = create(:user)
       group = create(:group)
       group.add_owner(@user)
@@ -123,29 +117,6 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         expect(@fork_merge_request.notes).to be_empty
         expect(@build_failed_todo).to be_done
         expect(@fork_build_failed_todo).to be_done
-      end
-
-      context 'when split_refresh_worker_web_hooks is on' do
-        let(:webhook_ff) { true }
-
-        it 'calls the web hooks worker async' do
-          expect(MergeRequests::Refresh::WebHooksWorker).to receive(:perform_async)
-            .with(
-              @project.id,
-              @user.id,
-              @oldrev,
-              @newrev,
-              'refs/heads/master'
-            )
-
-          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
-        end
-
-        it 'does not execute the web hooks' do
-          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
-
-          expect(refresh_service).not_to have_received(:execute_hooks)
-        end
       end
 
       it 'triggers mergeRequestMergeStatusUpdated GraphQL subscription conditionally' do
@@ -269,7 +240,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         it 'create detached merge request pipeline with commits' do
           expect { subject }
             .to change { @merge_request.pipelines_for_merge_request.count }.by(1)
-            .and not_change { @another_merge_request.pipelines_for_merge_request.count }
+            .and change { @another_merge_request.pipelines_for_merge_request.count }.by(0)
 
           expect(@merge_request.has_commits?).to be_truthy
           expect(@another_merge_request.has_commits?).to be_falsy
@@ -295,7 +266,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           it 'creates a detached merge request pipeline with commits' do
             expect { subject }
               .to change { @merge_request.pipelines_for_merge_request.count }.by(1)
-              .and not_change { @another_merge_request.pipelines_for_merge_request.count }
+              .and change { @another_merge_request.pipelines_for_merge_request.count }.by(0)
 
             expect(@merge_request.has_commits?).to be_truthy
             expect(@another_merge_request.has_commits?).to be_falsy
@@ -311,7 +282,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           it 'creates a skipped detached merge request pipeline with commits' do
             expect { subject }
               .to change { @merge_request.pipelines_for_merge_request.count }.by(1)
-              .and not_change { @another_merge_request.pipelines_for_merge_request.count }
+              .and change { @another_merge_request.pipelines_for_merge_request.count }.by(0)
 
             expect(@merge_request.has_commits?).to be_truthy
             expect(@another_merge_request.has_commits?).to be_falsy

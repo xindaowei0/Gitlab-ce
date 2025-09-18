@@ -111,7 +111,7 @@ when you view that file in your project's Git repository:
 
 When you cherry-pick a merge commit in the GitLab UI or API, GitLab adds a [system note](../system_notes.md)
 to the related merge request thread. The format is {{< icon name="cherry-pick-commit" >}}
-`[USER]` **picked the changes into the branch** `[BRANCHNAME]` with commit `[SHA]` `[DATE]`:
+`[USER]` **picked the changes into the branch** `[BRANCHNAME]` with commit** `[SHA]` `[DATE]`:
 
 ![Cherry-pick tracking in merge request timeline](img/cherry_pick_mr_timeline_v15_4.png)
 
@@ -129,4 +129,4 @@ first parent. Use the command line to cherry-pick with a different mainline. For
 ## Related topics
 
 - [Commits API](../../../api/commits.md#cherry-pick-a-commit)
-- [Cherry-pick changes with Git](../../../topics/git/cherry_pick.md)
+- [Cheery-pick changes with Git](../../../topics/git/cherry_pick.md)
