@@ -287,6 +287,46 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
             expect(metadata_artifact.expire_at).to eq(expected_expire_at)
           end
         end
+
+        context 'when expire_in is set in job options' do
+          let_it_be(:job) do
+            create(:ci_build, project: project,
+              options: { artifacts: { expire_in: '3 hours', paths: ['path1'] } })
+          end
+
+          it 'sets expiration date according to the job options' do
+            expected_expire_at = 3.hours.from_now
+
+            expect(execute).to match(a_hash_including(status: :success, artifact: anything))
+            archive_artifact, metadata_artifact = job.job_artifacts.last(2)
+
+            expect(job.artifacts_expire_at).to be_within(1.minute).of(expected_expire_at)
+            expect(archive_artifact.expire_at).to be_within(1.minute).of(expected_expire_at)
+            expect(metadata_artifact.expire_at).to be_within(1.minute).of(expected_expire_at)
+          end
+        end
+
+        context 'when `expire_in` is set in both params and job options' do
+          let(:job) do
+            create(:ci_build, project: project,
+              options: { artifacts: { expire_in: '3 hours', paths: ['path1'] } })
+          end
+
+          before do
+            params.merge!('expire_in' => '1 day')
+          end
+
+          it 'prioritizes params `expire_in` over job options `expire_in`' do
+            expected_expire_at = 1.day.from_now
+
+            expect(execute).to match(a_hash_including(status: :success, artifact: anything))
+            archive_artifact, metadata_artifact = job.job_artifacts.last(2)
+
+            expect(job.artifacts_expire_at).to be_within(1.minute).of(expected_expire_at)
+            expect(archive_artifact.expire_at).to be_within(1.minute).of(expected_expire_at)
+            expect(metadata_artifact.expire_at).to be_within(1.minute).of(expected_expire_at)
+          end
+        end
       end
     end
 

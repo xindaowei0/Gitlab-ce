@@ -127,7 +127,9 @@ module Ci
       end
 
       def expire_in(params)
-        params['expire_in'] || Gitlab::CurrentSettings.current_application_settings.default_artifacts_expire_in
+        params['expire_in'] ||
+          job.options.dig(:artifacts, :expire_in) ||
+          Gitlab::CurrentSettings.current_application_settings.default_artifacts_expire_in
       end
 
       def accessibility(params)
