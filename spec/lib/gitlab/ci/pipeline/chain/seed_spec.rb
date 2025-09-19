@@ -190,13 +190,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Seed do
         {
           variables: { VAR1: 'var 1' },
           workflow: {
-            rules: [
-              {
-                if: '$CI_PIPELINE_SOURCE',
-                variables: { VAR1: 'overridden var 1' }
-              },
-              { when: 'always' }
-            ]
+            rules: [{ if: '$CI_PIPELINE_SOURCE',
+                      variables: { VAR1: 'overridden var 1' } },
+                    { when: 'always' }]
           },
           rspec: { script: 'rake' }
         }
@@ -205,6 +201,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Seed do
       let(:rspec_variables) { command.pipeline_seed.stages[0].statuses[0].variables.to_hash }
 
       it 'sends root variable with overridden by rules' do
+        # TODO: Remove this stub when resolving https://gitlab.com/gitlab-org/gitlab/-/issues/567952
+        stub_feature_flags(stop_writing_builds_metadata: false)
+
         run_chain
 
         expect(rspec_variables['VAR1']).to eq('overridden var 1')
@@ -216,13 +215,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Seed do
         {
           variables: { VAR1: 11 },
           workflow: {
-            rules: [
-              {
-                if: '$CI_PIPELINE_SOURCE',
-                variables: { SYMBOL: :symbol, STRING: "string", INTEGER: 1 }
-              },
-              { when: 'always' }
-            ]
+            rules: [{ if: '$CI_PIPELINE_SOURCE',
+                      variables: { SYMBOL: :symbol, STRING: "string", INTEGER: 1 } },
+                    { when: 'always' }]
           },
           rspec: { script: 'rake' }
         }
@@ -231,6 +226,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Seed do
       let(:rspec_variables) { command.pipeline_seed.stages[0].statuses[0].variables.to_hash }
 
       it 'correctly parses rule variables' do
+        # TODO: Remove this stub when resolving https://gitlab.com/gitlab-org/gitlab/-/issues/567952
+        stub_feature_flags(stop_writing_builds_metadata: false)
+
         run_chain
 
         expect(rspec_variables['SYMBOL']).to eq("symbol")

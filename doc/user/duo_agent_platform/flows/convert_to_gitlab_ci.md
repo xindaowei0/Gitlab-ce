@@ -40,11 +40,13 @@ This flow is available in the GitLab UI only.
 
 ## Prerequisites
 
-To convert a Jenkinsfile, you must:
+Before you can convert a Jenkinsfile, you must have:
 
-- Have access to your Jenkins pipeline configuration.
-- Have at least the Developer role in the target GitLab project.
-- Meet [the other prerequisites](../../duo_agent_platform/_index.md#prerequisites).
+- Access to your Jenkins pipeline configuration.
+- At least Developer role in the target GitLab project.
+- GitLab Duo [turned on for your group or project](../../gitlab_duo/turn_on_off.md).
+- GitLab Duo [allowed to execute flows for your project](_index.md#turn-on-flows-for-your-project).
+- Feature flags [`duo_workflow` and `duo_workflow_in_ci` enabled](../../../administration/feature_flags/_index.md).
 
 ## Use the flow
 

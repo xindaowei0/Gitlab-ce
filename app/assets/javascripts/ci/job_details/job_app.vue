@@ -1,13 +1,14 @@
 <script>
 import { GlResizeObserverDirective, GlLoadingIcon, GlIcon, GlAlert } from '@gitlab/ui';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
 import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
+import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
 import Log from '~/ci/job_details/components/log/log.vue';
@@ -19,8 +20,6 @@ import JobHeader from './components/job_header.vue';
 import StuckBlock from './components/stuck_block.vue';
 import UnmetPrerequisitesBlock from './components/unmet_prerequisites_block.vue';
 import Sidebar from './components/sidebar/sidebar.vue';
-
-const STATIC_PANEL_WRAPPER_SELECTOR = '.js-static-panel-inner';
 
 export default {
   name: 'JobPageApp',
@@ -74,7 +73,6 @@ export default {
   },
   data() {
     return {
-      staticPanelWrapper: document.querySelector(STATIC_PANEL_WRAPPER_SELECTOR),
       searchResults: [],
       showUpdateVariablesState: false,
     };
@@ -101,6 +99,7 @@ export default {
       'shouldRenderSharedRunnerLimitWarning',
       'hasJobLog',
       'emptyStateIllustration',
+      'isScrollingDown',
       'emptyStateAction',
       'hasOfflineRunnersForProject',
       'fullScreenAPIAndContainerAvailable',
@@ -168,14 +167,7 @@ export default {
   created() {
     this.throttleToggleScrollButtons = throttle(this.toggleScrollButtons, 100);
 
-    if (this.staticPanelWrapper) {
-      this.staticPanelWrapper.addEventListener('scroll', this.updateScroll);
-    } else {
-      // This can be removed when `projectStudioEnabled` is removed
-      window.addEventListener('scroll', this.updateScroll);
-    }
-
-    PanelBreakpointInstance.addResizeListener(this.updateSidebar);
+    window.addEventListener('scroll', this.updateScroll);
   },
   mounted() {
     this.updateSidebar();
@@ -184,14 +176,7 @@ export default {
     this.stopPollingJobLog();
     this.stopPolling();
 
-    if (this.staticPanelWrapper) {
-      this.staticPanelWrapper.removeEventListener('scroll', this.updateScroll);
-    } else {
-      // This can be removed when `projectStudioEnabled` is removed
-      window.removeEventListener('scroll', this.updateScroll);
-    }
-
-    PanelBreakpointInstance.removeResizeListener(this.updateSidebar);
+    window.removeEventListener('scroll', this.updateScroll);
   },
   methods: {
     ...mapActions([
@@ -205,23 +190,35 @@ export default {
       'stopPollingJobLog',
       'stopPolling',
       'toggleScrollButtons',
+      'toggleScrollAnimation',
       'enterFullscreen',
       'exitFullscreen',
     ]),
     onHideManualVariablesForm() {
       this.showUpdateVariablesState = false;
     },
+    onResize() {
+      this.updateSidebar();
+      this.updateScroll();
+    },
     onUpdateVariables() {
       this.showUpdateVariablesState = true;
     },
     updateSidebar() {
-      if (PanelBreakpointInstance.isDesktop()) {
-        this.showSidebar();
-      } else if (this.isSidebarOpen) {
+      const breakpoint = bp.getBreakpointSize();
+      if (breakpoint === 'xs' || breakpoint === 'sm' || breakpoint === 'md') {
         this.hideSidebar();
+      } else if (!this.isSidebarOpen) {
+        this.showSidebar();
       }
     },
     updateScroll() {
+      if (!isScrolledToBottom()) {
+        this.toggleScrollAnimation(false);
+      } else if (this.isScrollingDown) {
+        this.toggleScrollAnimation(true);
+      }
+
       this.throttleToggleScrollButtons();
     },
     setSearchResults(searchResults) {
@@ -231,7 +228,7 @@ export default {
 };
 </script>
 <template>
-  <div v-gl-resize-observer="updateScroll" :class="{ 'with-job-sidebar-expanded': isSidebarOpen }">
+  <div v-gl-resize-observer="onResize">
     <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-6" />
 
     <template v-else-if="shouldRenderContent">
@@ -305,6 +302,7 @@ export default {
             :is-scroll-bottom-disabled="isScrollBottomDisabled"
             :is-scroll-top-disabled="isScrollTopDisabled"
             :is-job-log-size-visible="isJobLogSizeVisible"
+            :is-scrolling-down="isScrollingDown"
             :is-complete="isJobLogComplete"
             :job-log="jobLog"
             :full-screen-mode-available="fullScreenAPIAndContainerAvailable"
@@ -316,12 +314,12 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
 
-          <log :search-results="searchResults" />
+          <log :search-results="searchResults" @toggleCollapsibleLine="updateScroll" />
 
           <nav
             v-if="displayStickyFooter"
             :class="[
-              'rca-bar-component gl-sticky gl-z-200 gl-bg-default gl-py-3',
+              'rca-bar-component gl-fixed gl-px-5 gl-py-2',
               { 'rca-bar-component-fullscreen': fullScreenEnabled },
             ]"
             data-testid="rca-bar-component"
@@ -360,6 +358,7 @@ export default {
           :class="{
             'right-sidebar-expanded': isSidebarOpen,
             'right-sidebar-collapsed': !isSidebarOpen,
+            '!gl-bottom-8': displayStickyFooter,
           }"
           :artifact-help-url="artifactHelpUrl"
           data-testid="job-sidebar"

@@ -53,7 +53,8 @@ RSpec.describe 'OAuth Tokens requests', feature_category: :system_access do
     end
 
     it 'allows cross origin for token info' do
-      request_token_info(existing_token.plaintext_token, headers: { 'Origin' => 'http://notgitlab.example.com' })
+      request_token_info(existing_token.plaintext_token, headers: { 'Origin' => 'http://notgitlab.example.com',
+                                                                    'x-gitlab-language-server-version' => '1.0.0' })
 
       expect(response.headers['Access-Control-Allow-Origin']).to eq '*'
       expect(response.headers['Access-Control-Allow-Methods']).to eq 'GET, HEAD, OPTIONS'

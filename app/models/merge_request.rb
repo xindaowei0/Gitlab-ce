@@ -74,22 +74,12 @@ class MergeRequest < ApplicationRecord
     -> { regular }, inverse_of: :merge_request
   has_many :merge_request_context_commits, inverse_of: :merge_request
   has_many :merge_request_context_commit_diff_files, through: :merge_request_context_commits, source: :diff_files
-
-  if Gitlab.next_rails?
-    has_many :generated_ref_commits,
-      primary_key: [:iid, :target_project_id],
-      class_name: 'MergeRequests::GeneratedRefCommit',
-      foreign_key: [:merge_request_iid, :project_id],
-      inverse_of: :merge_request
-  else
-    has_many :generated_ref_commits,
-      primary_key: [:iid, :target_project_id],
-      class_name: 'MergeRequests::GeneratedRefCommit',
-      foreign_key: :merge_request_iid,
-      inverse_of: :merge_request,
-      query_constraints: [:merge_request_iid, :project_id]
-  end
-
+  has_many :generated_ref_commits,
+    primary_key: [:iid, :target_project_id],
+    class_name: 'MergeRequests::GeneratedRefCommit',
+    foreign_key: :merge_request_iid,
+    inverse_of: :merge_request,
+    query_constraints: [:merge_request_iid, :project_id]
   has_one :merge_request_diff,
     -> { regular.order('merge_request_diffs.id DESC') }, inverse_of: :merge_request
   has_one :merge_head_diff,
@@ -473,21 +463,7 @@ class MergeRequest < ApplicationRecord
   scope :preload_approved_by_users, -> { preload(:approved_by_users) }
   scope :preload_metrics, ->(relation) { preload(metrics: relation) }
   scope :preload_project_and_latest_diff, -> { preload(:source_project, :latest_merge_request_diff) }
-
-  scope :preload_latest_diff_commit, -> do
-    if Feature.enabled?(:merge_request_diff_commits_dedup)
-      preload(latest_merge_request_diff: {
-        merge_request_diff_commits: [{
-          merge_request_commits_metadata: [:commit_author, :committer]
-        }]
-      })
-    else
-      preload(latest_merge_request_diff: {
-        merge_request_diff_commits: [:commit_author, :committer]
-      })
-    end
-  end
-
+  scope :preload_latest_diff_commit, -> { preload(latest_merge_request_diff: { merge_request_diff_commits: [:commit_author, :committer] }) }
   scope :preload_milestoneish_associations, -> { preload_routables.preload(:assignees, :labels) }
 
   scope :with_web_entity_associations, -> do
@@ -768,6 +744,10 @@ class MergeRequest < ApplicationRecord
 
   def head_pipeline_active?
     !!head_pipeline&.active?
+  end
+
+  def diff_head_pipeline_active?
+    !!diff_head_pipeline&.active?
   end
 
   def diff_head_pipeline_success?

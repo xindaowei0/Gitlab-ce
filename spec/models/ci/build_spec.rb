@@ -214,54 +214,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
 
           it_behaves_like "when build receives #{action} event"
-        end
-      end
-    end
 
-    describe 'job creation subscription trigger' do
-      context 'with rate limiting enabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_created_subscription, scope: build.project)
-                                                     .and_return(true)
-        end
+          context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
+            before do
+              stub_feature_flags(ci_use_new_job_update_timeout_state: false)
+            end
 
-        it 'does not trigger GraphQL subscription when rate limited' do
-          expect_next(described_class).to receive(:execute_hooks)
-          expect(GraphqlTriggers).not_to receive(:ci_job_created)
-
-          create(:ci_build, pipeline: pipeline)
-        end
-      end
-
-      context 'without rate limiting enabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_created_subscription, scope: build.project)
-                                                     .and_return(false)
-        end
-
-        context 'with feature flag enabled' do
-          it 'triggers GraphQL subscription ciJobCreated' do
-            expect_next(described_class).to receive(:execute_hooks)
-
-            expect(GraphqlTriggers).to receive(:ci_job_created).with(instance_of(described_class))
-
-            create(:ci_build, pipeline: pipeline)
-          end
-        end
-
-        context 'with feature flag turned off' do
-          before do
-            stub_feature_flags(ci_job_created_subscription: false)
-          end
-
-          it 'does not trigger GraphQL subscription ciJobCreated' do
-            expect_next(described_class).to receive(:execute_hooks)
-
-            expect(GraphqlTriggers).not_to receive(:ci_job_created).with(instance_of(described_class))
-
-            create(:ci_build, pipeline: pipeline)
+            it_behaves_like "when build receives #{action} event"
           end
         end
       end
@@ -4179,6 +4138,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           expect { run_job_without_exception }.not_to change { job.reload.timeout_source_value }
         end
       end
+
+      context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
+        before do
+          stub_feature_flags(ci_use_new_job_update_timeout_state: false)
+        end
+
+        context 'when Ci::BuildMetadata#update_timeout_state fails update' do
+          before do
+            allow_any_instance_of(Ci::BuildMetadata).to receive(:update_timeout_state).and_return(false)
+          end
+
+          it "doesn't save timeout" do
+            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout }
+          end
+
+          it "doesn't save timeout_source" do
+            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout_source }
+          end
+        end
+      end
     end
 
     context 'when runner timeout overrides project timeout' do
@@ -5861,10 +5840,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
     let(:build) { FactoryBot.build(:ci_build, pipeline: pipeline, ci_stage: ci_stage) }
-
-    before do
-      stub_feature_flags(stop_writing_builds_metadata: false)
-    end
 
     it 'creates the metadata record and assigns its partition' do
       # The record is initialized by the factory calling metadatable setters

@@ -4,11 +4,10 @@
   width: 100%;
 
   .container-fluid {
-    --container-padding-x: #{$container-margin};
-    padding: 0 var(--container-padding-x);
+    padding: 0 $container-margin;
 
     @include media-breakpoint-up(xl) {
-      --container-padding-x: #{$container-margin-xl};
+      padding: 0 $container-margin-xl;
     }
 
     &.container-blank {

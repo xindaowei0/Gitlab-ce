@@ -114,7 +114,7 @@ For more examples of a question you can ask, see
 | [GitLab Duo for the CLI](../../editor_extensions/gitlab_cli/_index.md#gitlab-duo-for-the-cli)                  | {{< icon name="check-circle-filled" >}} Yes | GitLab 18.1.2 and later | Beta |
 | [GitLab Duo Agent Platform](../../user/duo_agent_platform/_index.md)                                                       | {{< icon name="check-circle-filled" >}} Yes  | GitLab 18.4 and later | Experiment |
 | [Vulnerability Resolution](../../user/application_security/vulnerabilities/_index.md#vulnerability-resolution) | {{< icon name="check-circle-filled" >}} Yes | GitLab 18.1.2 and later | Beta |
-| [GitLab Duo and SDLC trends Dashboard](../../user/analytics/duo_and_sdlc_trends.md)                                             | {{< icon name="check-circle-filled" >}} Yes | GitLab 17.9 and later  | Beta |
+| [AI Impact Dashboard](../../user/analytics/ai_impact_analytics.md)                                             | {{< icon name="check-circle-filled" >}} Yes | GitLab 17.9 and later  | Beta |
 
 ## Configuration types
 
@@ -196,26 +196,6 @@ For more information, see:
 
 - [Configure GitLab AI vendor models](configure_duo_features.md#configure-the-feature-to-use-a-gitlab-ai-vendor-model)
 
-#### GitLab managed models
-
-Use GitLab managed models to connect to AI models without the need to self-host infrastructure. These models are managed entirely by GitLab.
-
-You can select the default GitLab model to use with an AI-native feature. For the default model, GitLab uses the best model based on availability, quality, and reliability. The model used for a feature can change without notice.
-
-When you select a specific GitLab managed model, all requests for that feature use that model exclusively. If the model becomes unavailable, requests to the AI gateway fail and users cannot use that feature until another model is selected.
-
-{{< alert type="note" >}}
-
-When you configure a feature to use GitLab managed models:
-
-- Calls to those features use the GitLab-hosted AI gateway, not the self-hosted AI gateway.
-- Internet connectivity is required for these features.
-- The configuration is not fully self-hosted or isolated.
-
-{{< /alert >}}
-
-For more information, see [Model selection](../../user/gitlab_duo/model_selection.md#on-gitlab-self-managed).
-
 ### GitLab.com AI gateway with default GitLab external vendor LLMs
 
 If you do not meet the use case criteria for GitLab Duo Self-Hosted, you can use the
@@ -250,7 +230,7 @@ To set up a fully isolated GitLab Duo Self-Hosted infrastructure:
    - GitLab provides a matrix of supported models with their specific features and hardware requirements. For more information,
    see the [supported models and hardware requirements documentation](supported_models_and_hardware_requirements.md).
 
-1. [Install the AI gateway](../../install/install_ai_gateway.md) to access AI-native GitLab Duo features.
+1. Install the AI gateway to access AI-native GitLab Duo features.
 
 1. [Configure your GitLab instance](configure_duo_features.md) for features to access self-hosted models.
 

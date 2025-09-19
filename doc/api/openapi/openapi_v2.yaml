@@ -99,8 +99,6 @@ tags:
   description: Operations about namespaces
 - name: organizations
   description: Operations about organizations
-- name: search
-  description: Operations about searches
 - name: snippets
   description: Operations about snippets
 - name: hooks
@@ -8940,84 +8938,6 @@ paths:
       tags:
       - personal_access_tokens
       operationId: postApiV4GroupsIdAccessTokensSelfRotate
-  "/api/v4/groups/{id}/(-/)search":
-    get:
-      summary: Search on GitLab
-      description: This feature was introduced in GitLab 10.5.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      - in: query
-        name: search
-        description: The expression it should be searched for
-        type: string
-        required: true
-      - in: query
-        name: scope
-        description: The scope of the search
-        type: string
-        enum:
-        - wiki_blobs
-        - blobs
-        - commits
-        - notes
-        - projects
-        - issues
-        - merge_requests
-        - milestones
-        - users
-        required: true
-      - in: query
-        name: state
-        description: Filter results by state
-        type: string
-        enum:
-        - all
-        - opened
-        - closed
-        - merged
-        required: false
-      - in: query
-        name: confidential
-        description: Filter results by confidentiality
-        type: boolean
-        required: false
-      - in: query
-        name: fields
-        description: Array of fields you wish to search
-        type: array
-        items:
-          type: string
-          enum:
-          - title
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Search on GitLab
-      tags:
-      - groups
-      operationId: getApiV4GroupsId(-)search
   "/api/v4/groups/{id}/wikis":
     get:
       description: Get a list of wiki pages
@@ -19366,7 +19286,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19395,7 +19315,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19437,7 +19357,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19475,7 +19395,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19504,7 +19424,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19535,7 +19455,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19565,7 +19485,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19593,7 +19513,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -29201,42 +29121,6 @@ paths:
       tags:
       - package_files
       operationId: deleteApiV4ProjectsIdPackagesPackageIdPackageFilesPackageFileId
-  "/api/v4/projects/{id}/packages/{package_id}/package_files/{package_file_id}/download":
-    get:
-      summary: Download a package file
-      description: This feature was introduced in GitLab 18.4
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_id
-        description: ID of a package
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: package_file_id
-        description: ID of a package file
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Download a package file
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - package_files
-      operationId: getApiV4ProjectsIdPackagesPackageIdPackageFilesPackageFileIdDownload
   "/api/v4/projects/{id}/pages":
     delete:
       summary: Unpublish pages
@@ -31355,21 +31239,6 @@ paths:
         - enabled
         required: false
       - in: formData
-        name: override_params[package_registry_access_level]
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        type: string
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
-        required: false
-      - in: formData
         name: override_params[pages_access_level]
         description: Pages access level. One of `disabled`, `private`, `enabled` or
           `public`
@@ -31540,12 +31409,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[packages_enabled]
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
-        type: boolean
-        required: false
-      - in: formData
         name: override_params[container_registry_enabled]
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
           indication if the container registry is enabled for that project'
@@ -31703,6 +31566,11 @@ paths:
         name: override_params[repository_storage]
         description: Which storage shard the repository is on. Available only to admins
         type: string
+        required: false
+      - in: formData
+        name: override_params[packages_enabled]
+        description: Enable project packages feature
+        type: boolean
         required: false
       - in: formData
         name: override_params[squash_option]
@@ -32052,21 +31920,6 @@ paths:
         - enabled
         required: false
       - in: formData
-        name: override_params[package_registry_access_level]
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        type: string
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
-        required: false
-      - in: formData
         name: override_params[pages_access_level]
         description: Pages access level. One of `disabled`, `private`, `enabled` or
           `public`
@@ -32237,12 +32090,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[packages_enabled]
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
-        type: boolean
-        required: false
-      - in: formData
         name: override_params[container_registry_enabled]
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
           indication if the container registry is enabled for that project'
@@ -32400,6 +32247,11 @@ paths:
         name: override_params[repository_storage]
         description: Which storage shard the repository is on. Available only to admins
         type: string
+        required: false
+      - in: formData
+        name: override_params[packages_enabled]
+        description: Enable project packages feature
+        type: boolean
         required: false
       - in: formData
         name: override_params[squash_option]
@@ -32828,21 +32680,6 @@ paths:
         - enabled
         required: false
       - in: formData
-        name: override_params[package_registry_access_level]
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        type: string
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
-        required: false
-      - in: formData
         name: override_params[pages_access_level]
         description: Pages access level. One of `disabled`, `private`, `enabled` or
           `public`
@@ -33013,12 +32850,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[packages_enabled]
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
-        type: boolean
-        required: false
-      - in: formData
         name: override_params[container_registry_enabled]
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
           indication if the container registry is enabled for that project'
@@ -33176,6 +33007,11 @@ paths:
         name: override_params[repository_storage]
         description: Which storage shard the repository is on. Available only to admins
         type: string
+        required: false
+      - in: formData
+        name: override_params[packages_enabled]
+        description: Enable project packages feature
+        type: boolean
         required: false
       - in: formData
         name: override_params[squash_option]
@@ -34144,7 +33980,7 @@ paths:
         required: true
       - in: path
         name: file_path
-        description: The URL-encoded path to the file, like lib%2Fclass%2Erb
+        description: The url encoded path to the file, e.g. lib%2Fclass%2Erb
         type: string
         required: true
       - in: path
@@ -38037,89 +37873,6 @@ paths:
       tags:
       - rubygem_packages
       operationId: getApiV4ProjectsIdPackagesRubygemsApiV1Dependencies
-  "/api/v4/projects/{id}/(-/)search":
-    get:
-      summary: Search on GitLab
-      description: This feature was introduced in GitLab 10.5.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: query
-        name: search
-        description: The expression it should be searched for
-        type: string
-        required: true
-      - in: query
-        name: scope
-        description: The scope of the search
-        type: string
-        enum:
-        - issues
-        - merge_requests
-        - milestones
-        - notes
-        - wiki_blobs
-        - commits
-        - blobs
-        - users
-        required: true
-      - in: query
-        name: ref
-        description: The name of a repository branch or tag. If not given, the default
-          branch is used
-        type: string
-        required: false
-      - in: query
-        name: state
-        description: Filter results by state
-        type: string
-        enum:
-        - all
-        - opened
-        - closed
-        - merged
-        required: false
-      - in: query
-        name: confidential
-        description: Filter results by confidentiality
-        type: boolean
-        required: false
-      - in: query
-        name: fields
-        description: Array of fields you wish to search
-        type: array
-        items:
-          type: string
-          enum:
-          - title
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Search on GitLab
-      tags:
-      - projects
-      operationId: getApiV4ProjectsId(-)search
   "/api/v4/projects/{id}/repository/submodules/{submodule}":
     put:
       description: Update existing submodule reference in repository
@@ -38136,7 +37889,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: submodule
-        description: URL-encoded full path to submodule.
+        description: Url encoded full path to submodule.
         type: string
         required: true
         example: gitlab-org/gitlab-shell
@@ -44951,80 +44704,6 @@ paths:
       tags:
       - personal_access_tokens
       operationId: postApiV4PersonalAccessTokensIdRotate
-  "/api/v4/search":
-    get:
-      summary: Search on GitLab
-      description: This feature was introduced in GitLab 10.5.
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: search
-        description: The expression it should be searched for
-        type: string
-        required: true
-      - in: query
-        name: scope
-        description: The scope of the search
-        type: string
-        enum:
-        - wiki_blobs
-        - blobs
-        - commits
-        - notes
-        - projects
-        - issues
-        - merge_requests
-        - milestones
-        - snippet_titles
-        - users
-        required: true
-      - in: query
-        name: state
-        description: Filter results by state
-        type: string
-        enum:
-        - all
-        - opened
-        - closed
-        - merged
-        required: false
-      - in: query
-        name: confidential
-        description: Filter results by confidentiality
-        type: boolean
-        required: false
-      - in: query
-        name: fields
-        description: Array of fields you wish to search
-        type: array
-        items:
-          type: string
-          enum:
-          - title
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Search on GitLab
-      tags:
-      - search
-      operationId: getApiV4Search
   "/api/v4/snippets":
     get:
       summary: Get a snippets list for an authenticated user
@@ -45307,7 +44986,7 @@ paths:
       parameters:
       - in: path
         name: file_path
-        description: The URL-encoded path to the file, like lib%2Fclass%2Erb
+        description: The url encoded path to the file, e.g. lib%2Fclass%2Erb
         type: string
         required: true
       - in: path
@@ -47563,9 +47242,6 @@ definitions:
         - default_on
         - default_off
         - never_on
-      duo_remote_flows_availability:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -47763,9 +47439,6 @@ definitions:
         - default_on
         - default_off
         - never_on
-      duo_remote_flows_availability:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -48218,9 +47891,6 @@ definitions:
         type: string
         example: enabled
       model_registry_access_level:
-        type: string
-        example: enabled
-      package_registry_access_level:
         type: string
         example: enabled
       emails_disabled:
@@ -54841,10 +54511,6 @@ definitions:
       diff:
         type: string
         example: "@@ -71,6 +71,8 @@\\n..."
-      collapsed:
-        type: boolean
-      too_large:
-        type: boolean
       new_path:
         type: string
         example: doc/update/5.4-to-6.0.md
@@ -61006,10 +60672,6 @@ definitions:
     properties:
       user:
         "$ref": "#/definitions/API_Entities_UserBasic"
-      approved_at:
-        type: string
-        format: date-time
-        example: '2025-01-01T10:00:00Z'
   postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove:
     type: object
     properties:
@@ -63521,19 +63183,6 @@ definitions:
         - disabled
         - private
         - enabled
-      package_registry_access_level:
-        type: string
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
       pages_access_level:
         type: string
         description: Pages access level. One of `disabled`, `private`, `enabled` or
@@ -63660,10 +63309,6 @@ definitions:
       remove_source_branch_after_merge:
         type: boolean
         description: Remove the source branch by default after merge
-      packages_enabled:
-        type: boolean
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
       container_registry_enabled:
         type: boolean
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
@@ -63770,6 +63415,9 @@ definitions:
       repository_storage:
         type: string
         description: Which storage shard the repository is on. Available only to admins
+      packages_enabled:
+        type: boolean
+        description: Enable project packages feature
       squash_option:
         type: string
         description: Squash default for project. One of `never`, `always`, `default_on`,
@@ -63962,19 +63610,6 @@ definitions:
         - disabled
         - private
         - enabled
-      package_registry_access_level:
-        type: string
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
       pages_access_level:
         type: string
         description: Pages access level. One of `disabled`, `private`, `enabled` or
@@ -64101,10 +63736,6 @@ definitions:
       remove_source_branch_after_merge:
         type: boolean
         description: Remove the source branch by default after merge
-      packages_enabled:
-        type: boolean
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
       container_registry_enabled:
         type: boolean
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
@@ -64211,6 +63842,9 @@ definitions:
       repository_storage:
         type: string
         description: Which storage shard the repository is on. Available only to admins
+      packages_enabled:
+        type: boolean
+        description: Enable project packages feature
       squash_option:
         type: string
         description: Squash default for project. One of `never`, `always`, `default_on`,
@@ -64504,9 +64138,6 @@ definitions:
         type: string
         example: enabled
       model_registry_access_level:
-        type: string
-        example: enabled
-      package_registry_access_level:
         type: string
         example: enabled
       emails_disabled:
@@ -64884,19 +64515,6 @@ definitions:
         - disabled
         - private
         - enabled
-      package_registry_access_level:
-        type: string
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
       pages_access_level:
         type: string
         description: Pages access level. One of `disabled`, `private`, `enabled` or
@@ -65023,10 +64641,6 @@ definitions:
       remove_source_branch_after_merge:
         type: boolean
         description: Remove the source branch by default after merge
-      packages_enabled:
-        type: boolean
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
       container_registry_enabled:
         type: boolean
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
@@ -65133,6 +64747,9 @@ definitions:
       repository_storage:
         type: string
         description: Which storage shard the repository is on. Available only to admins
+      packages_enabled:
+        type: boolean
+        description: Enable project packages feature
       squash_option:
         type: string
         description: Squash default for project. One of `never`, `always`, `default_on`,
@@ -65997,18 +65614,9 @@ definitions:
       auth_method:
         type: string
         example: password
-      host_keys:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_MirrorHostKey"
       mirror_branch_regex:
         type: string
     description: API_Entities_RemoteMirror model
-  API_Entities_MirrorHostKey:
-    type: object
-    properties:
-      fingerprint_sha256:
-        type: string
   postApiV4ProjectsIdRemoteMirrors:
     type: object
     properties:
@@ -67460,9 +67068,6 @@ definitions:
               gpus:
                 type: string
                 description: GPUs enabled
-          labels:
-            type: object
-            description: Runner's labels
       session:
         type: object
         description: Runner's session data

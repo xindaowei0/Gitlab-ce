@@ -1,5 +1,5 @@
 <script>
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 
@@ -31,7 +31,7 @@ export default {
     // screens to  ensure that element gets `padding-right`
     // set on it for form elements to align properly
     // when inside paneled container.
-    if (GlBreakpointInstance.isDesktop()) {
+    if (bp.isDesktop()) {
       this.$nextTick(() => {
         this.updateWidths();
       });
@@ -98,7 +98,7 @@ export default {
   },
   sidebar: document.querySelector('.js-wiki-sidebar'),
   contentWrapper: document.querySelector('.content-wrapper'),
-  contentPanelWrapper: document.querySelector('.js-static-panel-inner'),
+  contentPanelWrapper: document.querySelector('#static-panel-portal .panel-content-inner'),
 };
 </script>
 <template>

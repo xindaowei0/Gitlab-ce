@@ -252,8 +252,8 @@ module InternalEventsCli
           #{format_warning('const trackingMixin = InternalEvents.mixin();')}
 
           export default {
-            components: { GlButton },
             #{format_warning('mixins: [trackingMixin]')},
+            components: { GlButton },
             methods: {
               performAction() {
                 #{format_warning("this.trackEvent#{args}")}

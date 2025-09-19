@@ -92,31 +92,20 @@ The monthly release week is the week containing the third Thursday of the month.
 
 Non-critical patches are included in the next scheduled maintenance window.
 
-## Internal releases
+## Request a backport
 
-Internal releases are private releases used to remediate critical security vulnerabilities and high-severity bugs on GitLab
-Dedicated instances before public disclosure. These releases are deployed through
-[emergency maintenance procedures](maintenance.md#emergency-maintenance).
+If you need a specific fix that hasn't been backported to your version,
+you can request a backport of the change.
 
-Critical fixes that can't wait for the next scheduled patch are delivered through internal releases to ensure your
-instance remains secure and stable.
+To request a backport:
 
-## Bug fixes
+1. Submit a support ticket with:
+   - A link to the merge request or issue containing the fix.
+   - The business justification for the backport request.
+   - A description of the impact if the fix is not available.
+1. Wait for a response about whether the backport is approved.
 
-GitLab engineering teams work to include bug fixes and performance improvements
-in your version during scheduled maintenance windows.
-These fixes are included proactively without action required from you.
-
-### Request a bug fix
-
-You can request a specific bug fix if it hasn't been included in your version.
-
-To request a bug fix:
-
-1. Submit a support ticket with a link to the merge request or issue that contains the fix.
-1. Wait for a response about whether the request is approved.
-
-If approved, the fix is included in your next scheduled maintenance window.
+If approved, the backport is included in your next scheduled maintenance window.
 
 {{< alert type="note" >}}
 

@@ -190,22 +190,21 @@
   }
 }
 
-@mixin job-log-top-bar {
+// Used in EE for Web Terminal
+@mixin build-log-bar($height) {
   height: auto;
-  min-height: 50px;
+  min-height: $height;
   padding: $grid-size;
   @apply gl-bg-section gl-border gl-border-section gl-text-default;
   box-shadow: 0 -6px 0 0 var(--gl-background-color-default);
+}
+
+@mixin job-log-top-bar {
+  @include build-log-bar(50px);
   z-index: 2;
   position: sticky;
-  @apply gl-rounded-t-lg;
-
   top: calc(#{$calc-application-header-height} - 1px);
-
-  .page-with-panels & {
-    // Project studio overrides, should become the default.
-    top: -1px;
-  }
+  @apply gl-rounded-t-lg;
 }
 
 /*
@@ -461,6 +460,33 @@
     .gl-dark & {
       background-color: rgb(from #{$bgcolor} r g b / 84%) !important;
     }
+  }
+}
+
+@mixin panel-container-width-up($name) {
+  $min: map.get($breakpoints, $name);
+  @if $min == null {
+    @error "#{$name} is not a valid breakpoint for this @container query.";
+  }
+  @container panel (width >= #{$min}) {
+    @content;
+  }
+}
+
+@mixin panel-container-width-down($name) {
+  $max: map.get($breakpoints, $name);
+  @if ($max == null or $max == 0) {
+    @error "#{$name} is not a valid breakpoint for this @media query.";
+  }
+  // The maximum value is reduced by 0.02px to work around the limitations of
+  // `min-` and `max-` prefixes and with fractional viewport sizes.
+  // See: https://www.w3.org/TR/mediaqueries-4/#mq-min-max
+  // Use 0.02px rather than 0.01px to work around a current rounding bug in Safari.
+  // See https://bugs.webkit.org/show_bug.cgi?id=178261
+  $breakpoint-max-range-precision: 0.02px;
+
+  @container panel (width <= #{$max - $breakpoint-max-range-precision}) {
+    @content;
   }
 }
 
