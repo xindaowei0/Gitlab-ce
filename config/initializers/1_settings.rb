@@ -1093,7 +1093,7 @@ Gitlab.ee do
       'ComplianceManagement::Pipl::DeletePiplUsersWorker'
 
     Settings.cron_jobs['cleanup_build_name_worker'] ||= {}
-    Settings.cron_jobs['cleanup_build_name_worker']['cron'] ||= '0 1 * * 1'
+    Settings.cron_jobs['cleanup_build_name_worker']['cron'] ||= '0 1 * * *'
     Settings.cron_jobs['cleanup_build_name_worker']['job_class'] = 'Ci::CleanupBuildNameWorker'
   end
 
@@ -1173,15 +1173,6 @@ Settings.gitlab_kas['external_url'] ||= 'wss://kas.example.com'
 Settings.gitlab_kas['internal_url'] ||= 'grpc://localhost:8153'
 Settings.gitlab_kas['client_timeout_seconds'] ||= 5
 # Settings.gitlab_kas['external_k8s_proxy_url'] ||= 'grpc://localhost:8154' # NOTE: Do not set a default until all distributions have been updated with a correct value
-
-#
-# Workspaces
-#
-Gitlab.ee do
-  Settings['workspaces'] ||= {}
-  Settings.workspaces['enabled'] ||= false
-  Settings.workspaces['host'] ||= nil
-end
 
 #
 # Suggested Reviewers

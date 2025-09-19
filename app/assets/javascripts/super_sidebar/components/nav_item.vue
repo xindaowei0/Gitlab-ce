@@ -7,6 +7,7 @@ import {
   TRACKING_UNKNOWN_ID,
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
+import eventHub from '../event_hub';
 import NavItemLink from './nav_item_link.vue';
 import NavItemRouterLink from './nav_item_router_link.vue';
 
@@ -75,6 +76,7 @@ export default {
     return {
       isMouseIn: false,
       canClickPinButton: false,
+      localPillCount: this.item.pill_count,
     };
   },
   computed: {
@@ -82,6 +84,11 @@ export default {
       if (this.item.pill_count_field) {
         return this.asyncCount[this.item.pill_count_field];
       }
+
+      if (this.item.pill_count_dynamic) {
+        return this.localPillCount;
+      }
+
       return this.item.pill_count;
     },
     hasPill() {
@@ -179,6 +186,11 @@ export default {
         inline: 'nearest',
       });
     }
+
+    eventHub.$on('updatePillValue', this.updatePillValue);
+  },
+  destroyed() {
+    eventHub.$off('updatePillValue', this.updatePillValue);
   },
   methods: {
     pinAdd() {
@@ -189,6 +201,11 @@ export default {
     },
     togglePointerEvents() {
       this.canClickPinButton = this.isMouseIn;
+    },
+    updatePillValue({ value, itemId }) {
+      if (this.item.id === itemId) {
+        this.localPillCount = value;
+      }
     },
   },
 };
@@ -241,7 +258,7 @@ export default {
       <div
         v-show="!isIconOnly"
         class="gl-grow gl-text-default gl-break-anywhere"
-        :class="{ 'gl-w-max': isFlyout, 'nav-item-link-label': !isFlyout }"
+        :class="{ 'gl-w-max': isFlyout }"
         data-testid="nav-item-link-label"
       >
         {{ item.title }}
@@ -252,7 +269,7 @@ export default {
       <slot name="actions"></slot>
       <span
         v-if="hasEndSpace && !isIconOnly"
-        class="nav-item-link-badge gl-flex gl-min-w-6 gl-items-start gl-justify-end"
+        class="gl-flex gl-min-w-6 gl-items-start gl-justify-end"
       >
         <gl-badge
           v-if="hasPill"
