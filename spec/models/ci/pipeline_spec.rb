@@ -3329,36 +3329,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     it 'returns empty when a specified source has no pipelines' do
-      expect(described_class.newest_first(source: :api)).to be_empty
-    end
-  end
-
-  describe '.newest_without_schedules' do
-    let_it_be(:merged_commit_pipeline) do
-      create(
-        :ci_pipeline,
-        status: 'success',
-        ref: 'master',
-        sha: '123',
-        source: :push
-      )
-    end
-
-    let_it_be(:schedule_pipeline) do
-      create(
-        :ci_pipeline,
-        status: 'success',
-        ref: 'master',
-        sha: '123',
-        source: :schedule
-      )
-    end
-
-    it 'does not return pipelines ran by pipeline schedules' do
-      pipelines = described_class.newest_without_schedules
-
-      expect(pipelines.length).to eq(1)
-      expect(pipelines).not_to include(schedule_pipeline)
+      expect(described_class.newest_first(source: :schedule)).to be_empty
     end
   end
 
@@ -6935,33 +6906,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let!(:lfk_column) { :trigger_id }
       let!(:parent) { create(:ci_trigger, project: create(:project, maintainers: [user])) }
       let!(:model) { create(:ci_pipeline, trigger: parent) }
-    end
-  end
-
-  describe 'pipeline finished events' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be_with_reload(:pipeline) do
-      create(:ci_pipeline, project: project)
-    end
-
-    where(:status, :transition) do
-      'success'  | :succeed!
-      'failed'   | :drop!
-      'canceled' | :cancel!
-      'skipped'  | :skip!
-      'manual'   | :block!
-    end
-
-    with_them do
-      it 'publishes a PipelineFinishedEvent' do
-        expect(::Gitlab::EventStore).to receive(:publish) do |event|
-          expect(event).to be_an_instance_of(::Ci::PipelineFinishedEvent)
-          expect(event.data).to eq({ 'pipeline_id' => pipeline.id, 'status' => pipeline.status })
-        end
-
-        pipeline.public_send(transition)
-      end
     end
   end
 end

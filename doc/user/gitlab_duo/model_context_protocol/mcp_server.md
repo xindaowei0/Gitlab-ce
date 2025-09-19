@@ -48,9 +48,6 @@ your GitLab MCP server for the first time, it:
 1. Requests authorization to access your GitLab data.
 1. Receives an access token for secure API access.
 
-For a click-through demo, see [Duo Agent Platform - MCP server](https://gitlab.navattic.com/gitlab-mcp-server).
-<!-- Demo published on 2025-09-11 -->
-
 ## Connect Cursor to a GitLab MCP server
 
 Prerequisites:
@@ -282,21 +279,6 @@ Retrieves the pipelines for a specific merge request.
 
 ```plaintext
 Show me all pipelines for merge request 42 in project gitlab-org/gitlab
-```
-
-### `gitlab_search`
-
-Performs a search on a term across the entire GitLab instance using the Search API.
-
-Parameters:
-
-- `search` (required): The expression to search for
-- `scope` (required): The search scope (for example, `issues`, `merge_requests`, `projects`)
-
-**Example usage in AI tool**:
-
-```plaintext
-Search issues for "flaky test" across GitLab
 ```
 
 ## Feedback

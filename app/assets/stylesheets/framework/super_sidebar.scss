@@ -154,8 +154,8 @@ $command-palette-spacing: px-to-rem(14px);
 
   &.gl-dark {
     @include super-sidebar-theme(
-      $theme-color: var(--gl-color-green-400),
-      $theme-accent-color: var(--gl-color-green-400),
+      $theme-color: var(--gl-color-green-500),
+      $theme-accent-color: var(--gl-color-green-500),
       $theme-notification-color: var(--gl-color-green-500),
       $background: var(--gl-background-color-subtle),
       $accent-color-fg: var(--gl-color-green-200),
@@ -347,10 +347,6 @@ $command-palette-spacing: px-to-rem(14px);
       background-color: var(--super-sidebar-nav-item-hover-bg);
     }
 
-    &:has(.gl-button-text.gl-hidden) .gl-button-icon {
-      @apply gl-mr-0 #{!important};
-    }
-
     .badge {
       font-size: 10px;
       @apply gl-font-semibold;
@@ -396,6 +392,10 @@ $command-palette-spacing: px-to-rem(14px);
     mix-blend-mode: var(--super-sidebar-hr-mix-blend-mode);
   }
 
+  .active-indicator {
+    background-color: var(--super-sidebar-accent-color-fg);
+  }
+
   .super-sidebar-help-center-toggle[aria-expanded='true'] {
     background-color: $gray-50 !important;
   }
@@ -408,6 +408,11 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-sidebar-context-header {
   color: var(--super-sidebar-accent-color-fg);
+
+  &::before {
+    content: "\200b"; /* zero-width space to keep take height even when empty; */
+  }
+
 }
 
 .super-sidebar-overlay {

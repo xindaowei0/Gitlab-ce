@@ -106,7 +106,6 @@ notes:
 - award_emoji
 - project
 - namespace
-- organization
 - noteable
 - author
 - updated_by
@@ -126,7 +125,6 @@ note_metadata:
   - email_participant
 commit_notes:
 - namespace
-- organization
 - award_emoji
 - noteable
 - author
@@ -146,7 +144,6 @@ label_links:
 - target
 - label
 - own_label
-- namespace
 label:
 - subscriptions
 - project
@@ -230,7 +227,6 @@ merge_requests:
 - todos
 - target_project
 - source_project
-- merge_data
 - merge_user
 - merge_request_diffs
 - merge_request_diff
@@ -295,13 +291,8 @@ merge_requests:
 - approval_metrics
 - approval_policy_merge_request_bypass_events
 - generated_ref_commits
-- policy_dismissals
 external_pull_requests:
 - project
-merge_data:
-- merge_request
-- project
-- merge_user
 merge_request_diff:
 - merge_request
 - merge_request_diff_commits
@@ -954,7 +945,6 @@ project:
 - approval_policy_rules
 - security_pipeline_execution_config_links
 - secrets_manager
-- secret_rotation_infos
 - observability_metrics
 - observability_traces
 - observability_logs
@@ -967,9 +957,6 @@ project:
 - analyzer_statuses
 - configured_ai_catalog_items
 - security_project_tracked_contexts
-- security_attributes
-- project_to_security_attributes
-- policy_dismissals
 award_emoji:
 - awardable
 - user
@@ -1288,7 +1275,6 @@ vulnerability_finding:
   - finding_evidence
   - security_findings
   - finding_token_status
-  - finding_risk_score
 scanner:
   - findings
   - security_findings

@@ -44,7 +44,6 @@ module Gitlab
       gon.secure                 = Gitlab.config.gitlab.https
       gon.sprite_icons           = IconsHelper.sprite_icon_path
       gon.sprite_file_icons      = IconsHelper.sprite_file_icons_path
-      gon.illustrations_path     = IconsHelper.illustrations_path
       gon.emoji_sprites_css_path = universal_path_to_stylesheet('emoji_sprites')
       gon.emoji_backend_version  = Gitlab::Emoji::EMOJI_VERSION
       gon.gridstack_css_path     = universal_path_to_stylesheet('lazy_bundles/gridstack')
@@ -106,6 +105,7 @@ module Gitlab
       push_frontend_feature_flag(:glql_typescript, current_user, type: :wip)
       push_frontend_feature_flag(:whats_new_featured_carousel)
       push_frontend_feature_flag(:extensible_reference_filters, current_user)
+      push_frontend_feature_flag(:global_topbar, current_user)
       push_frontend_feature_flag(:paneled_view, current_user)
       push_frontend_feature_flag(:disallow_immediate_deletion, current_user)
 

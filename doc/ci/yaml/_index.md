@@ -1166,9 +1166,6 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 - Do not enclose the regular expression with the `/` character. For example, use `regex.*`,
   not `/regex.*/`.
 - `inputs:regex` uses [RE2](https://github.com/google/re2/wiki/Syntax) to parse regular expressions.
-- Validation of the input against the regular expression happens before variable expansion.
-  If the input text includes a variable name, the raw value of the input (the variable name)
-  is validated, not the variable value.
 
 ---
 
@@ -1983,9 +1980,9 @@ cache-job:
 
 ##### `cache:key:files`
 
-Use `cache:key:files` to generate a new cache key when the content of the specified files change.
-If the content remains unchanged, the cache key remains consistent across branches and pipelines.
-You can reuse caches and rebuild them less often, which speeds up subsequent pipeline runs.
+Use the `cache:key:files` keyword to generate a new key when files matching either of the defined paths or patterns
+change. `cache:key:files` lets you reuse some caches, and rebuild them less often,
+which speeds up subsequent pipeline runs.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2020,50 +2017,8 @@ use the new cache, instead of rebuilding the dependencies.
 
 **Additional details**:
 
-- The cache `key` is a SHA computed from the content of the listed files. If a file doesn't exist, it's ignored in the key calculation.
-  If none of the specified files exist, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
-  exists to increase the number of paths or patterns allowed for a cache key.
-
----
-
-##### `cache:key:files_commits`
-
-Use `cache:key:files_commits` to generate a new cache key when the latest commit changes
-for the specified files. `cache:key:files_commits` cache keys change whenever
-the specified files have a new commit, even if the file content remains identical.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-- An array of up to two file paths or patterns.
-
-**Example of `cache:key:files_commits`**:
-
-```yaml
-cache-job:
-  script:
-    - echo "This job uses a commit-based cache."
-  cache:
-    key:
-      files_commits:
-        - package.json
-        - yarn.lock
-    paths:
-      - node_modules
-```
-
-This example creates a cache based on the commit history of `package.json` and `yarn.lock`.
-If the commit history changes for these files, a new cache key is computed and a new cache is created.
-
-**Additional details**:
-
-- The cache `key` is a SHA computed from the most recent commit for each specified file.
-- If a file doesn't exist, it's ignored in the key calculation.
-- If none of the specified files exist, the fallback key is `default`.
-- Cannot be used together with [`cache:key:files`](#cachekeyfiles) in the same cache configuration.
+- The cache `key` is computed from the most recent commit that changed a file, not from the actual file content. This can cause unexpected cache misses with rebase-based workflows. [Issue 460235](https://gitlab.com/gitlab-org/gitlab/-/issues/460235) aims to correct this behavior.
+- Wildcard patterns like `**/package.json` can be used. Increasing the number of allowed paths is proposed in [issue 301161](https://gitlab.com/gitlab-org/gitlab/-/issues/301161).
 
 ---
 
@@ -2976,7 +2931,7 @@ job_with_workload_identity:
 
 {{< /history >}}
 
-Use `id_tokens` to create [ID tokens](../secrets/id_token_authentication.md) to authenticate with third party services. All
+Use `id_tokens` to create [JSON web tokens (JWT)](https://www.rfc-editor.org/rfc/rfc7519) to authenticate with third party services. All
 JWTs created this way support OIDC authentication. The required `aud` sub-keyword is used to configure the `aud` claim for the JWT.
 
 **Supported values**:
@@ -4062,7 +4017,7 @@ Leading and trailing hyphens or periods are not permitted.
 create-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
+    - echo "Pages accessible through ${CI_PAGES_URL}"
   pages:  # specifies that this is a Pages job and publishes the default public directory
     path_prefix: "$CI_COMMIT_BRANCH"
 ```
@@ -4878,8 +4833,6 @@ In this example:
 - You can use the `$` character for both variables and paths. For example, if the
   `$VAR` variable exists, its value is used. If it does not exist, the `$` is interpreted
   as being part of a path.
-- Do not use `./`, double slashes (`//`), or any other kind of relative path.
-  Paths are matched with exact string comparison, they are not evaluated like in a shell.
 
 **Related topics**:
 
@@ -5268,8 +5221,8 @@ tests:
 
 In this example:
 
-- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `specs` job needs the `build-dev` job.
-- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `specs` job needs the `build-prod` job.
+- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `tests` job needs the `build-dev` job.
+- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `tests` job needs the `build-prod` job.
 
 **Additional details**:
 
@@ -6295,8 +6248,8 @@ This setting makes your pipeline execution linear rather than parallel.
 **Supported values**:
 
 - `mirror`: Mirrors the status of the downstream pipeline exactly.
-- `depend`: Not recommended, use `mirror` instead. The trigger job status shows **failed**, **success**,
-  or **running**, depending on the downstream pipeline status. See additional details.
+- `depend`: The trigger job status shows **failed**, **success** or **running**,
+  depending on the downstream pipeline status. See additional details.
 
 **Example of `trigger:strategy`**:
 
@@ -6318,7 +6271,7 @@ successfully complete before starting.
 - By default, jobs in later stages do not start until the trigger job completes.
 - [Blocking manual jobs](../jobs/job_control.md#types-of-manual-jobs) in the downstream pipeline
   must run before the trigger job is marked as successful or failed.
-- When using `strategy:depend` (no longer recommended, use `strategy:mirror` instead):
+- When using `stratgy:depend`:
   - The trigger job shows **running** ({{< icon name="status_running" >}}) if the downstream pipeline status is
     **waiting for manual action** ({{< icon name="status_manual" >}}) due to manual jobs.
   - If the downstream pipeline has a failed job, but the job uses [`allow_failure: true`](#allow_failure),

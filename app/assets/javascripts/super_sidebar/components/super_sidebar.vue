@@ -14,11 +14,7 @@ import {
   SUPER_SIDEBAR_PEEK_STATE_WILL_OPEN as STATE_WILL_OPEN,
   SUPER_SIDEBAR_PEEK_STATE_OPEN as STATE_OPEN,
 } from '../constants';
-import {
-  isCollapsed,
-  toggleSuperSidebarCollapsed,
-  toggleSuperSidebarIconOnly,
-} from '../super_sidebar_collapsed_state_manager';
+import { isCollapsed, toggleSuperSidebarCollapsed } from '../super_sidebar_collapsed_state_manager';
 import { trackContextAccess } from '../utils';
 import UserBar from './user_bar.vue';
 import SidebarPortalTarget from './sidebar_portal_target.vue';
@@ -56,7 +52,7 @@ export default {
   inject: ['showTrialWidget', 'projectStudioEnabled', 'showDuoAgentPlatformWidget'],
   provide() {
     return {
-      isIconOnly: computed(() => this.isIconOnly),
+      isIconOnly: computed(() => this.canIconOnly && this.isIconOnly),
     };
   },
   props: {
@@ -70,7 +66,8 @@ export default {
       sidebarState,
       showPeekHint: false,
       isMouseover: false,
-      isAnimatable: false,
+      canIconOnly: this.projectStudioEnabled,
+      isIconOnly: this.projectStudioEnabled,
     };
   },
   computed: {
@@ -85,19 +82,11 @@ export default {
         'super-sidebar-peek-hint': this.showPeekHint,
         'super-sidebar-peek': this.showOverlay,
         'super-sidebar-has-peeked': this.sidebarState.hasPeeked,
-        'super-sidebar-is-icon-only': this.isIconOnly,
-        'super-sidebar-is-mobile': this.sidebarState.isMobile,
-        'super-sidebar-animatable': this.isAnimatable,
+        'super-sidebar-is-icon-only': this.canIconOnly && this.isIconOnly,
       };
     },
     isAdmin() {
       return this.sidebarData?.admin_mode?.user_is_admin;
-    },
-    canIconOnly() {
-      return this.projectStudioEnabled && !this.sidebarState.isMobile;
-    },
-    isIconOnly() {
-      return this.canIconOnly && this.sidebarState.isIconOnly;
     },
   },
   watch: {
@@ -127,10 +116,6 @@ export default {
   mounted() {
     this.setupFocusTrapListener();
     Mousetrap.bind(keysFor(TOGGLE_SUPER_SIDEBAR), this.toggleSidebar);
-
-    this.$nextTick(() => {
-      this.isAnimatable = true;
-    });
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.focusTrap);
@@ -139,7 +124,7 @@ export default {
   methods: {
     toggleSidebar() {
       if (this.canIconOnly) {
-        toggleSuperSidebarIconOnly();
+        this.isIconOnly = !this.isIconOnly;
         return;
       }
 
@@ -267,11 +252,11 @@ export default {
       />
       <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-overflow-hidden">
         <div
-          v-if="sidebarData.current_context_header && !isIconOnly"
+          v-if="sidebarData.current_context_header"
           id="super-sidebar-context-header"
           class="super-sidebar-context-header gl-m-0 gl-px-5 gl-py-3 gl-font-bold gl-leading-reset"
         >
-          {{ sidebarData.current_context_header }}
+          {{ isIconOnly ? '' : sidebarData.current_context_header }}
         </div>
         <scroll-scrim class="gl-grow" data-testid="nav-container">
           <sidebar-menu
@@ -285,12 +270,12 @@ export default {
           />
           <sidebar-portal-target />
         </scroll-scrim>
-        <div v-if="showTrialWidget && !isIconOnly" class="gl-p-2">
+        <div v-if="showTrialWidget" class="gl-p-2">
           <trial-widget
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
-        <div v-if="showDuoAgentPlatformWidget && !isIconOnly" class="gl-p-2">
+        <div v-if="showDuoAgentPlatformWidget" class="gl-p-2">
           <duo-agent-platform-widget
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
@@ -299,7 +284,7 @@ export default {
           v-if="canIconOnly"
           ref="helpCenter"
           :sidebar-data="sidebarData"
-          class="gl-p-3"
+          class="gl-p-2"
         />
         <div v-else class="gl-p-2">
           <div class="gl-flex gl-flex-col gl-justify-end">
@@ -318,7 +303,11 @@ export default {
             </gl-button>
           </div>
         </div>
-        <icon-only-toggle v-if="canIconOnly" class="gl-hidden xl:gl-flex" @toggle="toggleSidebar" />
+        <icon-only-toggle
+          v-if="canIconOnly"
+          class="gl-hidden xl:gl-flex"
+          @toggle="isIconOnly = !isIconOnly"
+        />
       </div>
     </nav>
     <a

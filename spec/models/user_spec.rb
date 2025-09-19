@@ -239,6 +239,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:expired_today_and_unnotified_keys) }
     it { is_expected.to have_many(:expiring_soon_and_unnotified_personal_access_tokens) }
     it { is_expected.to have_many(:deploy_keys).dependent(:nullify) }
+    it { is_expected.to have_many(:group_deploy_keys) }
     it { is_expected.to have_many(:events).dependent(:delete_all) }
     it { is_expected.to have_many(:issues).dependent(:destroy) }
     it { is_expected.to have_many(:notes).dependent(:destroy) }
@@ -1449,101 +1450,6 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be false
         end
       end
-    end
-  end
-
-  describe '#composite_identity_enforced?' do
-    context 'when @composite_identity_enforced_override instance variable is not defined' do
-      it 'returns false when database attribute is nil' do
-        user = build(:user)
-        user[:composite_identity_enforced] = nil
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns false when database attribute is false' do
-        user = build(:user)
-        user[:composite_identity_enforced] = false
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns true when database attribute is true' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-    end
-
-    context 'when @composite_identity_enforced_override instance variable is defined' do
-      it 'returns true when instance variable is set to true' do
-        user = build(:user)
-        user[:composite_identity_enforced] = false
-        user.instance_variable_set(:@composite_identity_enforced_override, true)
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-
-      it 'returns false when instance variable is set to false' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-        user.instance_variable_set(:@composite_identity_enforced_override, false)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns false when instance variable is set to nil' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-        user.instance_variable_set(:@composite_identity_enforced_override, nil)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-    end
-
-    context 'with different user types' do
-      it 'returns correct value for regular user' do
-        user = create(:user, composite_identity_enforced: false)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns correct value for service account' do
-        user = create(:user, :service_account, composite_identity_enforced: true)
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-    end
-  end
-
-  describe '#composite_identity_enforced!' do
-    it 'sets the @composite_identity_enforced_override instance variable to true' do
-      user = build(:user)
-      user[:composite_identity_enforced] = false
-
-      expect { user.composite_identity_enforced! }
-        .to change { user.instance_variable_get(:@composite_identity_enforced_override) }
-              .from(nil).to(true)
-    end
-
-    it 'overrides database attribute with instance variable' do
-      user = build(:user)
-      user[:composite_identity_enforced] = false
-
-      user.composite_identity_enforced!
-
-      expect(user.composite_identity_enforced?).to be true
-    end
-
-    it 'can be called multiple times safely' do
-      user = build(:user)
-
-      user.composite_identity_enforced!
-      user.composite_identity_enforced!
-
-      expect(user.composite_identity_enforced?).to be true
-      expect(user.instance_variable_get(:@composite_identity_enforced_override)).to be true
     end
   end
 
@@ -7483,7 +7389,6 @@ RSpec.describe User, feature_category: :user_profile do
             expect { delete_async }.to change { AbuseReport.count }.from(0).to(1)
             expect(AbuseReport.last.attributes).to include({
               reporter_id: Users::Internal.security_bot.id,
-              organization_id: Users::Internal.security_bot.organization_id,
               user_id: user.id,
               category: "spam",
               message: 'Potential spammer account deletion'
@@ -8806,7 +8711,8 @@ RSpec.describe User, feature_category: :user_profile do
             { user_type: :support_bot },
             { user_type: :security_bot },
             { user_type: :automation_bot },
-            { user_type: :admin_bot }
+            { user_type: :admin_bot },
+            { user_type: :llm_bot }
           ]
         end
 

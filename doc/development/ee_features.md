@@ -79,7 +79,7 @@ a YAML definition in `ee/config/saas_features`.
 Only SaaS features that have a YAML definition file can be used when running the development or testing environments.
 
 ```shell
-❯ bin/saas-feature.rb my_saas_feature
+❯ bin/saas-feature my_saas_feature
 You picked the group 'group::acquisition'
 
 >> URL of the MR introducing the SaaS feature (enter to skip and let Danger provide a suggestion directly in the MR):
@@ -191,7 +191,7 @@ version of the product:
    only if the project namespace's plan includes the feature.
 
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. On the left sidebar, select **Settings** > **General**.
+   1. On the left sidebar, select **Settings > General**.
    1. Expand **Account and limit**.
    1. Select the **Allow use of licensed EE features** checkbox.
    1. Select **Save changes**.

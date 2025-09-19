@@ -14,7 +14,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Default do
     # that we know that we don't want to inherit
     # as they do not have sense in context of Default
     let(:ignored_inheritable_columns) do
-      %i[default include variables stages types workflow]
+      %i[default include variables stages types workflow artifacts]
     end
   end
 
@@ -27,7 +27,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Default do
       it 'contains the expected node names' do
         expect(described_class.nodes.keys)
           .to match_array(%i[before_script after_script hooks cache image services
-            interruptible timeout retry tags artifacts id_tokens])
+                             interruptible timeout retry tags artifacts id_tokens])
       end
     end
   end
@@ -118,6 +118,22 @@ RSpec.describe Gitlab::Ci::Config::Entry::Default do
       it 'inherits non-defined configuration entries' do
         expect(entry[:image].value).to eq(name: 'some_image')
         expect(entry[:after_script].value).to eq('specified')
+      end
+    end
+
+    context 'when default entry has artifacts defined' do
+      let(:config) do
+        { artifacts: { expire_in: '1 week', paths: ['default.txt'] } }
+      end
+
+      before do
+        entry.compose!
+      end
+
+      it 'creates artifacts that can be inherited' do
+        expect(entry).to be_valid
+        expect(entry[:artifacts]).to be_valid
+        expect(entry[:artifacts].value).to include(expire_in: '1 week', paths: ['default.txt'])
       end
     end
   end

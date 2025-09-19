@@ -67,7 +67,6 @@ module Gitlab
           def attributes
             @seed_attributes
               .deep_merge(pipeline_attributes)
-              .deep_merge(metadata_attributes)
               .deep_merge(rules_attributes)
               .deep_merge(allow_failure_criteria_attributes)
               .deep_merge(@cache.cache_attributes)
@@ -164,14 +163,9 @@ module Gitlab
               ref: @pipeline.ref,
               tag: @pipeline.tag,
               protected: @pipeline.protected_ref?,
-              partition_id: @pipeline.partition_id
+              partition_id: @pipeline.partition_id,
+              metadata_attributes: { partition_id: @pipeline.partition_id }
             }
-          end
-
-          def metadata_attributes
-            return {} unless can_write_metadata?
-
-            { metadata_attributes: { partition_id: @pipeline.partition_id } }
           end
 
           # Scoped user is present when the user creating the pipeline supports composite identity.
@@ -247,37 +241,21 @@ module Gitlab
           def apply_job_definition_attributes(attrs)
             return attrs if ::Feature.disabled?(:write_to_new_ci_destinations, @pipeline.project)
 
-            attrs.merge(temp_job_definition: build_temp_job_definition(attrs))
-          end
-
-          def build_temp_job_definition(attrs)
-            ::Ci::JobDefinition.fabricate(
-              config: build_job_definition_config(attrs), project_id: @pipeline.project.id, partition_id: @pipeline.partition_id
+            temp_job_definition = ::Ci::JobDefinition.fabricate(
+              config: attrs, project_id: @pipeline.project.id, partition_id: @pipeline.partition_id
             )
-          end
 
-          def build_job_definition_config(attrs)
-            return attrs unless @execution_config_attribute
-
-            # Currently, `execution_config` is passed from `lib/gitlab/ci/yaml_processor/result.rb` and deleted
-            # in the `initialize` method of this class and assigned to `@execution_config_attribute`.
-            # Today, we don't want to make a huge change in the process; we only want to save the data to the
-            # `p_ci_job_definitions` table. In the future (https://gitlab.com/groups/gitlab-org/-/epics/19262), we'll
-            # remove the `build_execution_config_attribute` method and splat the `execution_config` to
-            # `build_attributes` in `lib/gitlab/ci/yaml_processor/result.rb`.
-            attrs.merge(@execution_config_attribute)
+            attrs.merge(temp_job_definition: temp_job_definition)
           end
 
           def remove_ci_builds_metadata_attributes(attrs)
-            return attrs if can_write_metadata?
+            attrs
 
-            attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES_FROM_METADATA)
+            # This change would make this MR too big since it also requires lots of test changes as the FFs are
+            # enabled by default. So, this will be a part of https://gitlab.com/gitlab-org/gitlab/-/issues/561405.
+            # return attrs if ::Feature.disabled?(:stop_writing_builds_metadata, @pipeline.project)
+            # attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES)
           end
-
-          def can_write_metadata?
-            Feature.disabled?(:stop_writing_builds_metadata, @pipeline.project)
-          end
-          strong_memoize_attr :can_write_metadata?
         end
       end
     end

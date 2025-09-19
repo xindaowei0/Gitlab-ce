@@ -245,9 +245,9 @@ module Ci
       run_after_commit { build.execute_hooks }
     end
 
-    after_commit :trigger_job_create_subscription, on: :create
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
+    after_commit :trigger_job_status_change_subscription, if: :saved_change_to_status?
 
     class << self
       # This is needed for url_for to work,
@@ -322,7 +322,9 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
+      before_transition pending: :running do |build|
+        next if Feature.disabled?(:ci_use_new_job_update_timeout_state, build.project)
+
         build.update_timeout_state
       end
 
@@ -365,6 +367,12 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
+        next if Feature.enabled?(:ci_use_new_job_update_timeout_state, build.project)
+
+        build.ensure_metadata.update_timeout_state
+      end
+
+      after_transition pending: :running do |build|
         build.run_after_commit do
           build.ensure_persistent_ref
 
@@ -401,12 +409,6 @@ module Ci
               Gitlab::AppLogger.error "Unable to auto-retry job #{build.id}: #{e}"
             end
           end
-        end
-      end
-
-      after_transition any => any do |build|
-        build.run_after_commit do
-          trigger_job_status_change_subscription
         end
       end
     end
@@ -448,17 +450,6 @@ module Ci
 
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def trigger_job_create_subscription
-      return unless Feature.enabled?(:ci_job_created_subscription, project)
-
-      return if Gitlab::ApplicationRateLimiter.throttled?(
-        :ci_job_created_subscription,
-        scope: project
-      )
-
-      GraphqlTriggers.ci_job_created(self)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -1189,6 +1180,17 @@ module Ci
           yield report_artifact.file_type, blob, report_artifact
         end
       end
+    end
+
+    def clone(current_user:, new_job_variables_attributes: [])
+      new_build = super
+
+      if action? && new_job_variables_attributes.any?
+        new_build.job_variables = []
+        new_build.job_variables_attributes = new_job_variables_attributes
+      end
+
+      new_build
     end
 
     def job_artifact_types

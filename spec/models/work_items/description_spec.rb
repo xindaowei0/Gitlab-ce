@@ -7,11 +7,13 @@ RSpec.describe WorkItems::Description, feature_category: :team_planning do
     it { is_expected.to belong_to(:work_item) }
     it { is_expected.to belong_to(:namespace) }
 
+    it { is_expected.to belong_to(:root_namespace).class_name('Namespace') }
     it { is_expected.to belong_to(:last_editing_user).class_name('User') }
   end
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:namespace) }
+    it { is_expected.to validate_presence_of(:root_namespace) }
     it { is_expected.to validate_presence_of(:work_item) }
 
     it 'ensures to use work_item namespace' do

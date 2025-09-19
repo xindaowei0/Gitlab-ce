@@ -78,67 +78,58 @@ RSpec.describe Ci::BuildFinishedWorker, feature_category: :continuous_integratio
         end
       end
 
-      context 'and all conditions are correct for publishing provenance' do
-        include_context 'with build, pipeline and artifacts'
+      context 'when artifacts do not exist' do
+        let(:yaml_variables) { [{ key: 'GENERATE_PROVENANCE', value: 'true', public: true }] }
 
-        it 'calls PublishProvenanceWorker when build is successful' do
-          expect(Ci::Slsa::PublishProvenanceWorker).to receive(:perform_async).with(build.id)
+        before do
+          allow(build).to receive(:yaml_variables).and_return(yaml_variables)
+        end
+
+        it 'does not call PublishProvenanceWorker when build does not have artifacts' do
+          expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
 
           subject
         end
+      end
 
-        context 'and the build fails' do
-          let_it_be(:status) { :failed }
+      context 'when artifacts exist and the build has the required flag' do
+        include_context 'with build, pipeline and artifacts'
 
-          it 'still calls PublishProvenanceWorker' do
+        context 'and flag is enabled' do
+          it 'calls PublishProvenanceWorker when build is successful' do
             expect(Ci::Slsa::PublishProvenanceWorker).to receive(:perform_async).with(build.id)
 
             subject
           end
-        end
 
-        context 'without build artifacts' do
-          let(:build) do
-            create(:ci_build, :finished, project: project)
+          context 'when the build fails' do
+            let_it_be(:status) { :failed }
+
+            it 'still calls PublishProvenanceWorker' do
+              expect(Ci::Slsa::PublishProvenanceWorker).to receive(:perform_async).with(build.id)
+
+              subject
+            end
           end
 
-          it 'does not call PublishProvenanceWorker' do
-            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
+          context 'when the yaml_variable is not set' do
+            let(:yaml_variables) { [] }
 
-            subject
+            it 'does not call PublishProvenanceWorker when build does not have artifacts' do
+              expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
+
+              subject
+            end
           end
         end
 
-        context 'without slsa_provenance_statement feature flag' do
+        context 'and flag is disabled' do
           before do
             stub_feature_flags(slsa_provenance_statement: false)
           end
 
           it 'does not call PublishProvenanceWorker' do
             expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async).with(build.id)
-
-            subject
-          end
-        end
-
-        context 'without the GENERATE_PROVENANCE yaml variable' do
-          let(:yaml_variables) { [] }
-
-          it 'does not call PublishProvenanceWorker' do
-            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
-
-            subject
-          end
-        end
-
-        context 'without a public project' do
-          let(:project) { create_default(:project, :private, :repository, group: group) }
-          let(:build) do
-            create(:ci_build, project: project)
-          end
-
-          it 'does not call PublishProvenanceWorker' do
-            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
 
             subject
           end

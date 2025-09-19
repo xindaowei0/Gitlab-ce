@@ -214,7 +214,6 @@ module ApplicationSettingImplementation
         spam_check_api_key: nil,
         suggest_pipeline_enabled: true,
         terminal_max_session_time: 0,
-        terraform_state_encryption_enabled: true,
         throttle_authenticated_api_enabled: false,
         throttle_authenticated_api_period_in_seconds: 3600,
         throttle_authenticated_api_requests_per_period: 7200,
@@ -351,7 +350,7 @@ module ApplicationSettingImplementation
         reindexing_minimum_relative_bloat_size: 0.2,
         git_push_pipeline_limit: 4,
         disable_invite_members: false,
-        enforce_pipl_compliance: false,
+        enforce_pipl_compliance: true,
         model_prompt_cache_enabled: true,
         lock_model_prompt_cache_enabled: false
       }.tap do |hsh|

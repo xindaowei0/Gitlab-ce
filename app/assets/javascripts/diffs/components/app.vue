@@ -1,6 +1,6 @@
 <script>
 import { GlLoadingIcon, GlPagination, GlSprintf, GlAlert } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import { debounce, throttle } from 'lodash';
 import { mapState, mapActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
@@ -243,8 +243,8 @@ export default {
       'isBatchLoading',
       'isBatchLoadingError',
       'flatBlobsList',
+      'diffFiles',
     ]),
-    ...mapState(useLegacyDiffs, { diffFiles: 'diffFilesFiltered' }),
     ...mapState(useNotes, ['discussions', 'isNotesFetched', 'getNoteableData']),
     ...mapState(useFileBrowser, ['fileBrowserVisible']),
     ...mapState(useFindingsDrawer, ['activeDrawer']),
@@ -689,8 +689,7 @@ export default {
         this.setFileBrowserVisibility(parseBoolean(hideBrowserPreference));
       } else {
         const shouldHide =
-          !GlBreakpointInstance.isDesktop() ||
-          (!this.isBatchLoading && this.flatBlobsList.length <= 1);
+          !bp.isDesktop() || (!this.isBatchLoading && this.flatBlobsList.length <= 1);
         this.setFileBrowserVisibility(!shouldHide);
       }
     },

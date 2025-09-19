@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:common_organization) }
+  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
 
   before do
     Current.organization = current_organization
@@ -103,7 +103,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         is_admin: false,
         name: user.name,
         username: user.username,
-        admin_url: admin_root_path,
+        admin_url: admin_root_url,
         admin_mode: {
           admin_mode_feature_enabled: true,
           admin_mode_active: false,

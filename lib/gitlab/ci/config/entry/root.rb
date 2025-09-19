@@ -12,7 +12,7 @@ module Gitlab
           include ::Gitlab::Config::Entry::Configurable
 
           ALLOWED_KEYS = %i[default include before_script image services
-            after_script variables stages cache workflow].freeze
+                            after_script variables stages cache workflow artifacts].freeze
 
           validations do
             validates :config, allowed_keys: ALLOWED_KEYS
@@ -64,6 +64,10 @@ module Gitlab
           entry :workflow, Entry::Workflow,
             description: 'List of evaluable rules to determine Pipeline status',
             default: {}
+
+          entry :artifacts, Entry::Artifacts,
+            description: 'Default artifacts configuration.',
+            reserved: true
 
           dynamic_helpers :jobs
 
