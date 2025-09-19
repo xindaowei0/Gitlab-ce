@@ -123,7 +123,7 @@ module QA
       end
 
       def default_branch
-        'main'
+        ENV['QA_DEFAULT_BRANCH'] || 'main'
       end
 
       def colorized_logs?
@@ -184,14 +184,6 @@ module QA
 
       def qa_cookies
         ENV['QA_COOKIES'] && ENV['QA_COOKIES'].split(';')
-      end
-
-      def running_against_cell?
-        return false unless qa_cookies
-
-        qa_cookies.any? do |cookie|
-          cookie.start_with?("_gitlab_session=cell-")
-        end
       end
 
       def signup_disabled?

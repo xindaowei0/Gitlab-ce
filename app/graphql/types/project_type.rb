@@ -122,15 +122,6 @@ module Types
       description: 'Web URL of the project.',
       scopes: [:api, :read_api, :ai_workflows]
 
-    field :web_path,
-      GraphQL::Types::String,
-      null: false,
-      description: 'Web path of the project.'
-
-    field :edit_path, GraphQL::Types::String,
-      null: false,
-      description: 'Path for editing project.'
-
     field :forks_count, GraphQL::Types::Int,
       null: false,
       calls_gitaly: true, # 4 times
@@ -154,20 +145,7 @@ module Types
 
     field :archived, GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates the archived status of the project.',
-      method: :self_or_ancestors_archived?
-
-    field :is_self_deletion_in_progress, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if project deletion is in progress.',
-      method: :self_deletion_in_progress?,
-      experiment: { milestone: '18.3' }
-
-    field :is_self_deletion_scheduled, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if project deletion is scheduled.',
-      method: :self_deletion_scheduled?,
-      experiment: { milestone: '18.3' }
+      description: 'Indicates the archived status of the project.'
 
     field :marked_for_deletion, GraphQL::Types::Boolean,
       null: true,
@@ -316,7 +294,6 @@ module Types
     field :statistics_details_paths, Types::ProjectStatisticsRedirectType,
       null: true,
       description: 'Redirects for Statistics of the project.',
-      scopes: [:api, :read_api, :ai_workflows],
       calls_gitaly: true
 
     field :repository, Types::RepositoryType,
@@ -500,10 +477,7 @@ module Types
     field :grafana_integration, Types::GrafanaIntegrationType,
       null: true,
       description: 'Grafana integration details for the project.',
-      deprecated: {
-        reason: 'Feature was removed in 16.0. Always returns null',
-        milestone: '18.3'
-      }
+      resolver: Resolvers::Projects::GrafanaIntegrationResolver
 
     field :snippets, Types::SnippetType.connection_type,
       null: true,
@@ -934,8 +908,8 @@ module Types
       field "#{feature}_enabled", GraphQL::Types::Boolean, null: true,
         description: "Indicates if #{name_string} enabled for the current user"
 
-      define_method "#{feature}_enabled" do # rubocop:disable Performance/StringIdentifierArgument
-        object.feature_available?(feature, context[:current_user]) # rubocop:disable Gitlab/FeatureAvailableUsage
+      define_method "#{feature}_enabled" do
+        object.feature_available?(feature, context[:current_user])
       end
     end
 
@@ -1098,18 +1072,6 @@ module Types
 
     def permanent_deletion_date
       permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
-    end
-
-    def web_path
-      ::Gitlab::Routing.url_helpers.project_path(project)
-    end
-
-    def edit_path
-      ::Gitlab::Routing.url_helpers.edit_project_path(project)
-    end
-
-    def grafana_integration
-      nil
     end
 
     private

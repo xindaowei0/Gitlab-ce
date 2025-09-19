@@ -110,7 +110,7 @@ To change who can create subgroups on a group:
 
 - As a user with the Owner role on the group:
   1. On the left sidebar, select **Search or go to** and find your group.
-  1. Select **Settings** > **General**.
+  1. Select **Settings > General**.
   1. Expand **Permissions and group features**.
   1. From **Roles allowed to create subgroups**, select an option.
   1. Select **Save changes**.
@@ -153,10 +153,10 @@ accDescr: How users become members of a subgroup - through direct, indirect, or 
     A(Direct member)
     B{{Shared member}}
     subgraph Subgroup A
-      H(1#46; Direct member)
-      C{{2#46; Inherited member}}
+      H(1. Direct member)
+      C{{2. Inherited member}}
       D{{Inherited member}}
-      E{{3#46; Shared member}}
+      E{{3. Shared member}}
     end
     A-->|Direct membership of Group A\nInherited membership of Subgroup A|C
   end

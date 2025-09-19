@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Alerts
@@ -72,7 +72,7 @@ The **Alert details** tab has two sections. The top section provides a short lis
 
 ### Metrics tab
 
-In many cases, alerts are associated to metrics. You can upload screenshots of metric charts in the **Metrics** tab.
+This tab shows a metrics chart for alerts coming from Prometheus. In many cases, alerts are associated to metrics. You can upload screenshots of metric charts in the **Metrics** tab.
 
 To do so, either:
 
@@ -205,7 +205,7 @@ Prerequisites:
 To configure the actions:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Monitor**.
+1. Select **Settings > Monitor**.
 1. Expand the **Alerts** section, then select the **Alert settings** tab.
 1. Select the **Create an incident** checkbox.
 1. Optional. To customize the incident, from the **Incident template**, select a template to be

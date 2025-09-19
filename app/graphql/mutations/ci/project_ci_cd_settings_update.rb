@@ -41,19 +41,10 @@ module Mutations
         description: 'Indicates the ability to push to the original project ' \
           'repository using a job token'
 
-      argument :display_pipeline_variables, GraphQL::Types::Boolean,
-        required: false,
-        description: 'Indicates whether pipeline variables can be displayed in the UI.'
-
       argument :pipeline_variables_minimum_override_role,
         GraphQL::Types::String,
         required: false,
         description: 'Minimum role required to set variables when creating a pipeline or running a job.'
-
-      argument :resource_group_default_process_mode,
-        Types::Ci::ResourceGroups::ProcessModeEnum,
-        required: false,
-        description: 'Default process mode for resource groups in the project.'
 
       field :ci_cd_settings,
         Types::Ci::CiCdSettingType,
@@ -98,9 +89,7 @@ module Mutations
           ci_inbound_job_token_scope_enabled: args[:inbound_job_token_scope_enabled],
           ci_push_repository_for_job_token_allowed: args[:push_repository_for_job_token_allowed],
           restrict_user_defined_variables: args[:restrict_user_defined_variables],
-          ci_pipeline_variables_minimum_override_role: args[:pipeline_variables_minimum_override_role],
-          ci_display_pipeline_variables: args[:display_pipeline_variables],
-          resource_group_default_process_mode: args[:resource_group_default_process_mode]
+          ci_pipeline_variables_minimum_override_role: args[:pipeline_variables_minimum_override_role]
         }.compact
       end
     end

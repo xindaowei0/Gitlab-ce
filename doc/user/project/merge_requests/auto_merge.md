@@ -110,7 +110,7 @@ To do this:
 1. Scroll to the merge request reports section.
 1. Select **Cancel auto-merge**.
 
-![The cancel merge when pipeline succeeds option](img/cancel-mwps_v15_4.png)
+![Status](img/cancel-mwps_v15_4.png)
 
 ## Pipeline success for auto-merge
 
@@ -146,7 +146,7 @@ Prerequisites:
 To enable this setting:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. Scroll to **Merge checks**, and select **Pipelines must succeed**.
    This setting also prevents merge requests from merging if there is no pipeline,
    which can [conflict with some rules](#merge-request-cant-merge-despite-no-failed-pipeline).
@@ -170,7 +170,7 @@ Prerequisites:
 To change this behavior:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. Under **Merge checks**:
    - Select **Pipelines must succeed**.
    - Select **Skipped pipelines are considered successful**.
@@ -184,7 +184,7 @@ To change this behavior:
 
 {{< /history >}}
 
-If your merge request should not merge before a specific date and time, set a **Merge can start** date.
+If your merge request should not merge before a specific date and time, set a **Merge after** date.
 This value sets when the merge (or merge train) can start. The exact time of merge can vary,
 however, depending on the satisfaction of other merge checks or the length of your merge train.
 
@@ -198,7 +198,7 @@ To do this:
 1. Select **Code > Merge requests**.
 1. Select the merge request to edit.
 1. Select **Edit**.
-1. From the **Merge can start** dropdown list, select `After scheduled date`, then select a date and time.
+1. Find the **Merge after** input and select a date and time.
 1. Select **Save changes**.
 
 ## Troubleshooting
