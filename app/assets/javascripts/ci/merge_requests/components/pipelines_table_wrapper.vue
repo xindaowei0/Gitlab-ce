@@ -55,7 +55,6 @@ export default {
       hasError: false,
       isInitialLoading: true,
       isRunningMergeRequestPipeline: false,
-      page: 1,
       pageInfo: {},
       pipelines: [],
     };
