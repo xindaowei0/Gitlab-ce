@@ -57,7 +57,7 @@ With this integration, your GitLab project can interact with all Jira projects o
 To configure your project settings in GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Jira issues**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Provide connection details:
@@ -142,7 +142,7 @@ You can enable Jira issues for a specific group or project, but you can view the
 To view issues from one or more Jira projects in a GitLab project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Jira issues**.
+1. Select **Plan > Jira issues**.
 
 By default, the issues are sorted by **Created date**.
 The most recently created issues appear at the top.
@@ -215,7 +215,7 @@ You can set up verification rules to ensure Jira issues referenced in commit mes
 To configure Jira verification:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Jira issues**.
 1. Go to the **Jira verification** section.
 1. Configure the following verification checks:

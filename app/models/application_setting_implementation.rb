@@ -214,7 +214,6 @@ module ApplicationSettingImplementation
         spam_check_api_key: nil,
         suggest_pipeline_enabled: true,
         terminal_max_session_time: 0,
-        terraform_state_encryption_enabled: true,
         throttle_authenticated_api_enabled: false,
         throttle_authenticated_api_period_in_seconds: 3600,
         throttle_authenticated_api_requests_per_period: 7200,
@@ -265,7 +264,6 @@ module ApplicationSettingImplementation
         unique_ips_limit_per_user: 10,
         unique_ips_limit_time_window: 3600,
         usage_ping_enabled: Settings.gitlab['usage_ping_enabled'],
-        usage_ping_generation_enabled: true,
         usage_ping_features_enabled: false,
         usage_stats_set_by_user_id: nil,
         user_default_external: false,
@@ -323,8 +321,6 @@ module ApplicationSettingImplementation
         project_api_limit: 400,
         project_invited_groups_api_limit: 60,
         projects_api_limit: 2000,
-        runner_jobs_request_api_limit: 2000,
-        runner_jobs_endpoints_api_limit: 200,
         user_contributed_projects_api_limit: 100,
         user_projects_api_limit: 300,
         user_starred_projects_api_limit: 100,
@@ -353,7 +349,7 @@ module ApplicationSettingImplementation
         reindexing_minimum_relative_bloat_size: 0.2,
         git_push_pipeline_limit: 4,
         disable_invite_members: false,
-        enforce_pipl_compliance: false,
+        enforce_pipl_compliance: true,
         model_prompt_cache_enabled: true,
         lock_model_prompt_cache_enabled: false
       }.tap do |hsh|
@@ -606,12 +602,6 @@ module ApplicationSettingImplementation
   end
 
   alias_method :usage_ping_enabled?, :usage_ping_enabled
-
-  def usage_ping_generation_enabled
-    Gitlab::Utils.to_boolean(usage_ping_enabled?) || Gitlab::Utils.to_boolean(super)
-  end
-
-  alias_method :usage_ping_generation_enabled?, :usage_ping_generation_enabled
 
   def allowed_key_types
     Gitlab::SSHPublicKey.supported_types.select do |type|

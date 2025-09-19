@@ -37,9 +37,9 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
       end
 
       it 'shows elements' do
-        within_testid('create-options-dropdown') do
-          click_button "More options"
+        click_button 'More options'
 
+        within_testid('create-options-dropdown') do
           expect(page).to have_button('Create merge request')
           expect(page).to have_button('Create branch')
 
@@ -83,9 +83,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
         end
 
         it 'creates a branch' do
-          within_testid('create-options-dropdown') do
-            click_button "More options"
-          end
+          click_button 'More options'
           click_button 'Create branch'
           within_modal do
             click_button 'Create branch'
@@ -115,9 +113,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
         end
 
         it 'creates a branch' do
-          within_testid('create-options-dropdown') do
-            click_button "More options"
-          end
+          click_button 'More options'
           click_button 'Create branch'
           within_modal do
             fill_in 'Branch name', with: branch_name
@@ -131,9 +127,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
           let(:source_branch) { 'feature' }
 
           it 'creates a branch' do
-            within_testid('create-options-dropdown') do
-              click_button "More options"
-            end
+            click_button 'More options'
             click_button 'Create branch'
             within_modal do
               fill_in 'Source (branch or tag)', with: source_branch
@@ -160,9 +154,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
 
         context 'when creating a branch' do
           it 'has error message' do
-            within_testid('create-options-dropdown') do
-              click_button "More options"
-            end
+            click_button 'More options'
             click_button 'Create branch'
             within_modal do
               fill_in 'Branch name', with: 'custom-branch-name w~th ^bad chars?'
@@ -176,6 +168,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
 
     context 'when merge requests are disabled' do
       before do
+        stub_feature_flags(work_item_view_for_issues: false)
         project.project_feature.update!(merge_requests_access_level: 0)
 
         visit project_issue_path(project, issue)
