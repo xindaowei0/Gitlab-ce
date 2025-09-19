@@ -192,6 +192,21 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION bulk_import_trackers_sharding_key() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF num_nonnulls(NEW.namespace_id, NEW.organization_id, NEW.project_id) != 1 THEN
+    SELECT "organization_id", "namespace_id", "project_id"
+    INTO NEW."organization_id", NEW."namespace_id", NEW."project_id"
+    FROM "bulk_import_entities"
+    WHERE "bulk_import_entities"."id" = NEW."bulk_import_entity_id";
+  END IF;
+
+  RETURN NEW;
+END
+$$;
+
 CREATE FUNCTION delete_associated_project_namespace() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -16981,6 +16996,31 @@ CREATE SEQUENCE gpg_signatures_id_seq
 
 ALTER SEQUENCE gpg_signatures_id_seq OWNED BY gpg_signatures.id;
 
+CREATE TABLE gpg_tag_signatures (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    gpg_key_id bigint,
+    gpg_key_subkey_id bigint,
+    verification_status smallint DEFAULT 0 NOT NULL,
+    object_name bytea NOT NULL,
+    gpg_key_primary_keyid bytea NOT NULL,
+    gpg_key_user_name text,
+    gpg_key_user_email text,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_732c00a101 CHECK ((char_length(gpg_key_user_email) <= 255)),
+    CONSTRAINT check_ce740b8e74 CHECK ((char_length(gpg_key_user_name) <= 255))
+);
+
+CREATE SEQUENCE gpg_tag_signatures_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE gpg_tag_signatures_id_seq OWNED BY gpg_tag_signatures.id;
+
 CREATE TABLE grafana_integrations (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
@@ -30429,6 +30469,8 @@ ALTER TABLE ONLY gpg_keys ALTER COLUMN id SET DEFAULT nextval('gpg_keys_id_seq':
 
 ALTER TABLE ONLY gpg_signatures ALTER COLUMN id SET DEFAULT nextval('gpg_signatures_id_seq'::regclass);
 
+ALTER TABLE ONLY gpg_tag_signatures ALTER COLUMN id SET DEFAULT nextval('gpg_tag_signatures_id_seq'::regclass);
+
 ALTER TABLE ONLY grafana_integrations ALTER COLUMN id SET DEFAULT nextval('grafana_integrations_id_seq'::regclass);
 
 ALTER TABLE ONLY granular_scopes ALTER COLUMN id SET DEFAULT nextval('granular_scopes_id_seq'::regclass);
@@ -32682,6 +32724,9 @@ ALTER TABLE push_event_payloads
 ALTER TABLE ONLY instance_type_ci_runners
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
 
+ALTER TABLE bulk_import_trackers
+    ADD CONSTRAINT check_5f034e7cad CHECK ((num_nonnulls(namespace_id, organization_id, project_id) = 1)) NOT VALID;
+
 ALTER TABLE ONLY project_type_ci_runners
     ADD CONSTRAINT check_619c71f3a2 UNIQUE (id);
 
@@ -33314,6 +33359,9 @@ ALTER TABLE ONLY gpg_keys
 
 ALTER TABLE ONLY gpg_signatures
     ADD CONSTRAINT gpg_signatures_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY gpg_tag_signatures
+    ADD CONSTRAINT gpg_tag_signatures_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY grafana_integrations
     ADD CONSTRAINT grafana_integrations_pkey PRIMARY KEY (id);
@@ -39318,6 +39366,12 @@ CREATE INDEX index_gpg_signatures_on_gpg_key_primary_keyid ON gpg_signatures USI
 CREATE INDEX index_gpg_signatures_on_gpg_key_subkey_id ON gpg_signatures USING btree (gpg_key_subkey_id);
 
 CREATE INDEX index_gpg_signatures_on_project_id ON gpg_signatures USING btree (project_id);
+
+CREATE INDEX index_gpg_tag_signatures_on_gpg_key_id ON gpg_tag_signatures USING btree (gpg_key_id);
+
+CREATE INDEX index_gpg_tag_signatures_on_gpg_key_subkey_id ON gpg_tag_signatures USING btree (gpg_key_subkey_id);
+
+CREATE INDEX index_gpg_tag_signatures_on_project_id ON gpg_tag_signatures USING btree (project_id);
 
 CREATE INDEX index_grafana_integrations_on_enabled ON grafana_integrations USING btree (enabled) WHERE (enabled IS TRUE);
 
@@ -46429,6 +46483,8 @@ CREATE TRIGGER trigger_b83b7e51e2f5 BEFORE INSERT OR UPDATE ON scan_result_polic
 
 CREATE TRIGGER trigger_b8eecea7f351 BEFORE INSERT OR UPDATE ON dependency_proxy_manifest_states FOR EACH ROW EXECUTE FUNCTION trigger_b8eecea7f351();
 
+CREATE TRIGGER trigger_bulk_import_trackers_sharding_key BEFORE INSERT OR UPDATE ON bulk_import_trackers FOR EACH ROW EXECUTE FUNCTION bulk_import_trackers_sharding_key();
+
 CREATE TRIGGER trigger_c17a166692a2 BEFORE INSERT OR UPDATE ON audit_events_streaming_headers FOR EACH ROW EXECUTE FUNCTION trigger_c17a166692a2();
 
 CREATE TRIGGER trigger_c52d215d50a1 BEFORE INSERT OR UPDATE ON incident_management_pending_issue_escalations FOR EACH ROW EXECUTE FUNCTION trigger_c52d215d50a1();
@@ -46844,6 +46900,9 @@ ALTER TABLE ONLY ci_runner_namespaces
 
 ALTER TABLE ONLY incident_management_timeline_event_tag_links
     ADD CONSTRAINT fk_152216ca4f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY gpg_tag_signatures
+    ADD CONSTRAINT fk_15271fe8d0 FOREIGN KEY (gpg_key_id) REFERENCES projects(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY catalog_resource_versions
     ADD CONSTRAINT fk_15376d917e FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE;
@@ -48471,6 +48530,9 @@ ALTER TABLE ONLY design_management_versions
 ALTER TABLE ONLY packages_packages
     ADD CONSTRAINT fk_c188f0dba4 FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY gpg_tag_signatures
+    ADD CONSTRAINT fk_c1d5a722a2 FOREIGN KEY (gpg_key_subkey_id) REFERENCES projects(id) ON DELETE SET NULL;
+
 ALTER TABLE ONLY security_policy_dismissals
     ADD CONSTRAINT fk_c2379f1e97 FOREIGN KEY (security_policy_id) REFERENCES security_policies(id) ON DELETE CASCADE;
 
@@ -48626,6 +48688,9 @@ ALTER TABLE ONLY user_admin_roles
 
 ALTER TABLE ONLY resource_iteration_events
     ADD CONSTRAINT fk_d405f1c11a FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY gpg_tag_signatures
+    ADD CONSTRAINT fk_d49190c27e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY ci_sources_pipelines
     ADD CONSTRAINT fk_d4e29af7d7_p FOREIGN KEY (source_partition_id, source_pipeline_id) REFERENCES p_ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
