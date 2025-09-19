@@ -13909,7 +13909,9 @@ CREATE TABLE ci_runner_taggings (
     tag_id bigint NOT NULL,
     runner_id bigint NOT NULL,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    tag_name text,
+    CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 )
 PARTITION BY LIST (runner_type);
 
@@ -13918,7 +13920,9 @@ CREATE TABLE ci_runner_taggings_group_type (
     tag_id bigint NOT NULL,
     runner_id bigint NOT NULL,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    tag_name text,
+    CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 );
 
 CREATE SEQUENCE ci_runner_taggings_id_seq
@@ -13935,7 +13939,9 @@ CREATE TABLE ci_runner_taggings_instance_type (
     tag_id bigint NOT NULL,
     runner_id bigint NOT NULL,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    tag_name text,
+    CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 );
 
 CREATE TABLE ci_runner_taggings_project_type (
@@ -13943,7 +13949,9 @@ CREATE TABLE ci_runner_taggings_project_type (
     tag_id bigint NOT NULL,
     runner_id bigint NOT NULL,
     runner_type smallint NOT NULL,
-    organization_id bigint
+    organization_id bigint,
+    tag_name text,
+    CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 );
 
 CREATE TABLE ci_runner_versions (
@@ -38558,6 +38566,8 @@ CREATE INDEX index_ci_subscriptions_projects_author_id ON ci_subscriptions_proje
 CREATE INDEX index_ci_subscriptions_projects_on_upstream_project_id ON ci_subscriptions_projects USING btree (upstream_project_id);
 
 CREATE UNIQUE INDEX index_ci_subscriptions_projects_unique_subscription ON ci_subscriptions_projects USING btree (downstream_project_id, upstream_project_id);
+
+CREATE INDEX index_ci_triggers_on_expires_at ON ci_triggers USING btree (expires_at);
 
 CREATE INDEX index_ci_triggers_on_owner_id ON ci_triggers USING btree (owner_id);
 
