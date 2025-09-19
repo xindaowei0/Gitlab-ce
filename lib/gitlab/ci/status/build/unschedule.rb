@@ -10,7 +10,7 @@ module Gitlab
           end
 
           def has_action?
-            can?(user, :unschedule_job, subject)
+            can?(user, :update_build, subject)
           end
 
           def action_icon

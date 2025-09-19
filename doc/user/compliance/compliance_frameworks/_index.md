@@ -66,7 +66,7 @@ or deleted by using subgroups or projects. Project owners can choose a framework
 You can apply multiple compliance frameworks to a project but cannot apply compliance frameworks to projects in personal namespaces.
 
 To apply a compliance framework to a project, apply the compliance framework through the
-[compliance projects report](../compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
+[Compliance projects report](../compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
 
 You can use the [GraphQL API](../../../api/graphql/reference/_index.md#mutationprojectupdatecomplianceframeworks) to apply one or many
 compliance frameworks to a project.
@@ -77,7 +77,7 @@ has the correct permissions. The GitLab UI presents a read-only view to discoura
 To apply a compliance framework to a project through a compliance framework:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Projects** tab.
 1. Hover over a compliance framework, select the **Edit Framework** tab.
 1. Select **Projects** section.
@@ -96,14 +96,14 @@ Group owners can set a default compliance framework. The default framework is ap
 projects that are created in that group. It does not affect the framework applied to the existing projects. The
 default framework cannot be deleted.
 
-A compliance framework that is set to default has a `default` label.
+A compliance framework that is set to default has a **default** label.
 
 ### Set and remove a default by using the compliance center
 
 To set as default (or remove the default) from [compliance projects report](../compliance_center/compliance_projects_report.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Projects** tab.
 1. Hover over a compliance framework, select the **Edit Framework** tab.
 1. Select **Set as default**.
@@ -112,7 +112,7 @@ To set as default (or remove the default) from [compliance projects report](../c
 To set as default (or remove the default) from [compliance framework report](../compliance_center/compliance_frameworks_report.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Hover over a compliance framework, select the **Edit Framework** tab.
 1. Select **Set as default**.
@@ -121,7 +121,7 @@ To set as default (or remove the default) from [compliance framework report](../
 ## Remove a compliance framework from a project
 
 To remove a compliance framework from one or multiple project in a group, remove the compliance framework through the
-[compliance projects report](../compliance_center/compliance_projects_report.md#remove-a-compliance-framework-from-projects-in-a-group).
+[Compliance projects report](../compliance_center/compliance_projects_report.md#remove-a-compliance-framework-from-projects-in-a-group).
 
 ## Import and export compliance frameworks
 
@@ -144,7 +144,7 @@ With this feature, you can share and back up compliance frameworks.
 To export a compliance framework from the compliance center:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Locate the compliance framework you wish to export.
 1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
@@ -159,96 +159,13 @@ With this feature, you can use shared or backed up compliance frameworks. The JS
 To import a compliance framework by using a JSON template:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Select **New framework**.
 1. Select **Import framework**.
 1. In the dialog that appears, select the JSON file from your local system.
 
 If the import is successful, the new compliance framework appears in the list. Any errors are displayed for correction.
-
-### JSON template structure and schema
-
-Compliance framework JSON templates follow a specific schema structure that defines the framework metadata, requirements, and associated controls. Understanding this structure helps you create custom templates or modify existing ones to meet your organization's specific compliance needs.
-
-#### Framework properties
-
-Each JSON template contains the following top-level properties:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | String | Yes | The display name of the compliance framework. |
-| `description` | String | Yes | A detailed description of the framework's purpose. |
-| `color` | String | Yes | Hexadecimal color code for the framework (for example, `#1f75cb`). |
-| `requirements` | Array | No | Array of requirement objects that define the compliance controls. |
-
-#### Requirements structure
-
-Each requirement in the `requirements` array contains:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | String | Yes | The name of the compliance requirement. |
-| `description` | String | Yes | Detailed description of what the requirement enforces. |
-| `controls` | Array | Yes | Array of control objects that implement the requirement. |
-
-#### Control structure
-
-Each control in the `controls` array defines a specific check:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | String | Yes | The GitLab control ID (for example, `scanner_sast_running`). |
-| `control_type` | String | Yes | Always `"internal"` for GitLab controls. |
-| `expression` | Object | Yes | Defines the evaluation logic for the control. |
-
-#### Expression object
-
-The `expression` object defines how the control is evaluated:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `field` | String | Yes | The field name to evaluate (matches the control name). |
-| `operator` | String | Yes | Comparison operator (`=`, `>=`, `<=`, `>`, `<`). |
-| `value` | Mixed | Yes | Expected value (boolean, number, or string). |
-
-#### Example JSON template structure
-
-Here's a simplified example that shows the complete structure:
-
-```json
-{
-  "name": "Example Compliance Framework",
-  "description": "Example framework demonstrating JSON structure",
-  "color": "#1f75cb",
-  "requirements": [
-    {
-      "name": "Security Scanning Requirement",
-      "description": "Ensure security scanning is enabled for all projects",
-      "controls": [
-        {
-          "name": "scanner_sast_running",
-          "control_type": "internal",
-          "expression": {
-            "field": "scanner_sast_running",
-            "operator": "=",
-            "value": true
-          }
-        },
-        {
-          "name": "minimum_approvals_required_2",
-          "control_type": "internal",
-          "expression": {
-            "field": "minimum_approvals_required",
-            "operator": ">=",
-            "value": 2
-          }
-        }
-      ]
-    }
-  ]
-}
-```
 
 ## Requirements
 
@@ -267,7 +184,7 @@ Here's a simplified example that shows the complete structure:
 {{< /history >}}
 
 In GitLab Ultimate, you can define specific **requirements** for a compliance framework. Requirements are made up of one
-or more controls, which are checks against the configuration or behavior of projects that are assigned the framework. Each requirement has a maximum of five controls.
+or more **controls**, which are checks against the configuration or behavior of projects that are assigned the framework. There is maximum of 5 controls per requirement.
 
 Each control includes logic that GitLab uses during scheduled or triggered scans to evaluate a project's adherence. For
 more details on how adherence is tracked, see [Compliance status report](../compliance_center/compliance_status_report.md).
@@ -374,7 +291,7 @@ Status checks fail if an external control stays in the pending state for more th
 To add an external control when creating or editing a framework:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Select **New framework** or edit an existing one.
 1. In the **Requirements** section, select **New requirement**.
@@ -411,7 +328,7 @@ If something changes outside of GitLab, you can set the [status of an external c
 To add a requirement when creating or editing a framework:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Select **New framework** or edit an existing one.
 1. In the **Requirements** section, select **New requirement**.
@@ -425,7 +342,7 @@ To add a requirement when creating or editing a framework:
 To edit a requirement when creating or editing a framework:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Select **New framework** or edit an existing one.
 1. In the **Requirements** section, select **Action** > **Edit**.

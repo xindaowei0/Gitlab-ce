@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Use GitLab Observability with a NodeJS application'
@@ -33,7 +33,7 @@ This tutorial uses the project name `nodejs-O11y-tutorial`.
 1. Enter the project details.
    - In the **Project name** field, enter `nodejs-O11y-tutorial`.
 1. Select **Create project**.
-1. In the `nodejs-O11y-tutorial` project, on the left sidebar, select **Settings** > **Access tokens**.
+1. In the `nodejs-O11y-tutorial` project, on the left sidebar, select **Settings > Access tokens**.
 1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe because you need it later.
 
 ## Instrument your NodeJS application

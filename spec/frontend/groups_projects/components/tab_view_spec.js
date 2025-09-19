@@ -12,7 +12,7 @@ import dashboardGroupsWithChildrenResponse from 'test_fixtures/groups/dashboard/
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import TabView from '~/groups_projects/components/tab_view.vue';
-import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
+import { formatProjects } from '~/projects/your_work/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
@@ -30,6 +30,8 @@ import { MEMBER_TAB as MEMBER_TAB_GROUPS } from '~/groups/your_work/constants';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
+  PAGINATION_TYPE_KEYSET,
+  PAGINATION_TYPE_OFFSET,
 } from '~/groups_projects/constants';
 import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
 import { ACCESS_LEVEL_OWNER_INTEGER, ACCESS_LEVEL_OWNER_STRING } from '~/access_level/constants';
@@ -77,6 +79,7 @@ describe('TabView', () => {
       clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
       clickTopic: 'click_topic_on_your_work_projects',
     },
+    paginationType: PAGINATION_TYPE_KEYSET,
   };
 
   const createComponent = ({
@@ -159,7 +162,7 @@ describe('TabView', () => {
         });
 
         it('passes items to `ProjectsList` component', () => {
-          expect(findProjectsList().props('items')).toEqual(formatGraphQLProjects(nodes));
+          expect(findProjectsList().props('items')).toEqual(formatProjects(nodes));
         });
 
         it('passes `timestampType` prop to `ProjectsList` component', () => {
@@ -497,7 +500,7 @@ describe('TabView', () => {
   });
 
   describe('offset pagination', () => {
-    const propsData = { tab: MEMBER_TAB_GROUPS };
+    const propsData = { tab: MEMBER_TAB_GROUPS, paginationType: PAGINATION_TYPE_OFFSET };
 
     describe('when there is one page', () => {
       beforeEach(async () => {
