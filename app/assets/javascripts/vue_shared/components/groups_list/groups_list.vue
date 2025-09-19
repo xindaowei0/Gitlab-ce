@@ -31,11 +31,6 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    includeMicrodata: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
 };
 </script>
@@ -49,7 +44,6 @@ export default {
       :show-group-icon="showGroupIcon"
       :list-item-class="listItemClass"
       :timestamp-type="timestampType"
-      :include-microdata="includeMicrodata"
       @refetch="$emit('refetch')"
     />
   </ul>
