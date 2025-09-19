@@ -4,8 +4,7 @@ import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vu
 import ResourceListsEmptyState, {
   TYPES,
 } from '~/vue_shared/components/resource_lists/empty_state.vue';
-import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
-import { PAGINATION_TYPE_KEYSET } from '~/groups_projects/constants';
+import { formatProjects } from '~/projects/your_work/utils';
 import projectsQuery from './graphql/queries/projects.query.graphql';
 import userProjectsQuery from './graphql/queries/user_projects.query.graphql';
 
@@ -15,7 +14,6 @@ const transformSortToUpperCase = (variables) => ({
 });
 
 const baseTab = {
-  paginationType: PAGINATION_TYPE_KEYSET,
   listComponent: ProjectsList,
   listComponentProps: {
     listItemClass: 'gl-px-5',
@@ -27,7 +25,7 @@ const baseTab = {
     searchMinimumLength: 3,
     type: TYPES.filter,
   },
-  formatter: formatGraphQLProjects,
+  formatter: formatProjects,
   queryErrorMessage: __("Your projects couldn't be loaded. Refresh the page to try again."),
 };
 
@@ -118,8 +116,7 @@ export const PROJECT_DASHBOARD_TABS = [
   INACTIVE_TAB,
 ];
 
-const organizationPath = gon?.current_organization?.full_path || '';
-export const BASE_ROUTE = `${organizationPath}/dashboard/projects`;
+export const BASE_ROUTE = '/dashboard/projects';
 
 export const ROOT_ROUTE_NAME = 'root';
 

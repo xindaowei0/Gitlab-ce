@@ -63,7 +63,8 @@ squash the commits as part of the merge process:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
-1. In the merge request widget, ensure the **Squash commits** checkbox is selected. This checkbox doesn't display
+1. Scroll to the merge request reports section that contains the **Merge** button.
+1. Ensure the **Squash commits** checkbox is selected. This checkbox doesn't display
    if the project's squashing option is set to either **Do not allow** or **Require**.
 1. Optional. To modify either the squash commit message or the merge commit message
    (depending on your project configuration), select **Modify commit messages**.
@@ -78,7 +79,7 @@ Prerequisites:
 To configure the default squashing behavior for all merge requests in your project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. In the **Squash commits when merging** section, select your desired behavior:
    - **Do not allow**: Squashing is never performed, and the option is not displayed.
    - **Allow**: Squashing is allowed, but cleared by default.

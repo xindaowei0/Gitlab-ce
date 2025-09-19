@@ -862,11 +862,6 @@ combining it with other operations that don't require `disable_ddl_transaction!`
 
 Before adding an index, consider if one is necessary. The [Adding Database indexes](database/adding_database_indexes.md) guide contains more details to help you decide if an index is necessary and provides best practices for adding indexes.
 
-## Unique indexes
-
-For more information about unique index requirements in a Cells architecture,
-see [Unique constraints in Cells](cells/_index.md#unique-constraints).
-
 ## Testing for existence of indexes
 
 If a migration requires conditional logic based on the absence or presence of an index, you must test for existence of that index using its name. This helps avoids problems with how Rails compares index definitions, which can lead to unexpected results.
@@ -1280,7 +1275,7 @@ By default hash keys will be strings. Optionally you can add a custom data type 
 
 ```ruby
 class BuildMetadata
-  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent access or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
+  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent accesss or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
 end
 ```
 
@@ -1350,42 +1345,36 @@ class AddSecretToSomething < Gitlab::Database::Migration[2.1]
 end
 ```
 
-When storing encrypted attributes in a JSONB column, it's good to add a length validation that
-[follows the Active Record Encryption recommendations](https://guides.rubyonrails.org/active_record_encryption.html#important-about-storage-and-column-size).
-For most encrypted attributes, a 510 max length should be enough.
+When storing encrypted attributes in a JSONB column, you need to:
+
+1. Add JSON schema validation
+1. Add length validation following [Active Record Encryption recommendations](https://guides.rubyonrails.org/active_record_encryption.html#important-about-storage-and-column-size)
+1. Allow `nil` values if the attribute is optional
+
+### Model Configuration
 
 ```ruby
 class Something < ApplicationRecord
   encrypts :secret
-  validates :secret, length: { maximum: 510 }
-end
-```
-
-## Enhanced validation with type safety
-
-For additional data integrity, validate both the format and type of the plain value before encryption:
-
-```ruby
-class Something < ApplicationRecord
-  encrypts :secret
-
   validates :secret,
-            length: { maximum: 510 },
-            format: { with: /\A[a-zA-Z]+\z/, allow_nil: true }
-
-  validate :ensure_string_type
-
-  private
-
-  def ensure_string_type
-    unless secret.is_a?(String) || secret.nil?
-      errors.add(:secret, "must be a string")
-    end
-  end
+            json_schema: { filename: 'something_secret' },
+            allow_nil: true,
+            length: { maximum: 510 }
 end
 ```
 
-This approach validates the plain value (not the underlying JSONB value) using Rails' format validator and ensures type safety by asserting that the attribute is a `String` or `nil`.
+### JSON Schema
+
+Create a JSON schema file at `config/json_schemas/something_secret.json`:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Secret Configuration",
+  "type": "string",
+  "description": "Encrypted secret value"
+}
+```
 
 ## Testing
 

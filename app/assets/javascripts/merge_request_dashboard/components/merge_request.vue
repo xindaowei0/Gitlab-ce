@@ -1,12 +1,5 @@
 <script>
-import {
-  GlLink,
-  GlSprintf,
-  GlIcon,
-  GlTooltipDirective,
-  GlLabel,
-  GlSkeletonLoader,
-} from '@gitlab/ui';
+import { GlLink, GlSprintf, GlIcon, GlTooltipDirective, GlLabel } from '@gitlab/ui';
 import ApprovalCount from 'ee_else_ce/merge_requests/components/approval_count.vue';
 import { __, n__, sprintf } from '~/locale';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
@@ -17,7 +10,6 @@ import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import UserAvatarImage from '~/vue_shared/components/user_avatar/user_avatar_image.vue';
 import DiscussionsBadge from '~/merge_requests/list/components/discussions_badge.vue';
 import { isScopedLabel } from '~/lib/utils/common_utils';
-import diffStatsQuery from '../queries/diff_stats.query.graphql';
 import AssignedUsers from './assigned_users.vue';
 import StatusBadge from './status_badge.vue';
 
@@ -27,25 +19,12 @@ export default {
       query: isShowingLabelsQuery,
       update: (data) => data.isShowingLabels,
     },
-    diffStats: {
-      query: diffStatsQuery,
-      variables() {
-        return {
-          id: this.mergeRequest.id,
-        };
-      },
-      update: (d) => d.mergeRequest?.diffStatsSummary,
-      context() {
-        return { batchKey: `MergeRequestDiffStats_${this.listId}` };
-      },
-    },
   },
   components: {
     GlLink,
     GlSprintf,
     GlIcon,
     GlLabel,
-    GlSkeletonLoader,
     UserAvatarImage,
     CiIcon,
     TimeAgoTooltip,
@@ -76,18 +55,23 @@ export default {
   data() {
     return {
       isShowingLabels: null,
-      diffStats: null,
     };
   },
   computed: {
     statsAriaLabel() {
-      if (!this.diffStats) return null;
-
-      const fileAdditions = n__('%d file addition', '%d file additions', this.diffStats.additions);
-      const fileDeletions = n__('%d file deletion', '%d file deletions', this.diffStats.deletions);
+      const fileAdditions = n__(
+        '%d file addition',
+        '%d file additions',
+        this.mergeRequest.diffStatsSummary.additions,
+      );
+      const fileDeletions = n__(
+        '%d file deletion',
+        '%d file deletions',
+        this.mergeRequest.diffStatsSummary.deletions,
+      );
 
       return sprintf(__('%{filesChanged}, %{fileAdditions}, %{fileDeletions}'), {
-        filesChanged: n__('%d file', '%d files', this.diffStats.fileCount),
+        filesChanged: n__('%d file', '%d files', this.mergeRequest.diffStatsSummary.fileCount),
         fileAdditions,
         fileDeletions,
       });
@@ -106,14 +90,6 @@ export default {
     },
     authorId() {
       return getIdFromGraphQLId(this.mergeRequest.author.id);
-    },
-    nonDefaultTarget() {
-      return this.mergeRequest.targetBranch !== this.mergeRequest.project.repository.rootRef;
-    },
-    targetBranchTooltip() {
-      return sprintf(__('Target branch: %{targetBranch}'), {
-        targetBranch: this.mergeRequest.targetBranch,
-      });
     },
   },
   methods: {
@@ -135,7 +111,7 @@ export default {
         {{ mergeRequest.title }}
       </gl-link>
       <div class="gl-text-sm gl-text-subtle">
-        <gl-sprintf :message="__('%{reference} %{author} %{stats} %{milestone} %{target}')">
+        <gl-sprintf :message="__('%{reference} %{author} %{stats} %{milestone}')">
           <template #reference>{{ mergeRequest.reference }}</template>
           <template #author>
             <gl-link
@@ -160,43 +136,24 @@ export default {
               {{ mergeRequest.milestone.title }}
             </template>
           </template>
-          <template #target>
-            <gl-link
-              v-if="nonDefaultTarget"
-              v-gl-tooltip
-              class="ref-name gl-ml-2 gl-inline-block gl-max-w-26 gl-truncate gl-align-bottom !gl-text-subtle hover:gl-text-default"
-              :href="mergeRequest.targetBranchPath"
-              :title="targetBranchTooltip"
-            >
-              <gl-icon :size="16" name="branch" class="gl-mr-1" />{{ mergeRequest.targetBranch }}
-            </gl-link>
-          </template>
           <template #stats>
-            <div class="gl-mr-2 gl-inline-flex">
-              <gl-skeleton-loader
-                v-if="$apollo.queries.diffStats.loading"
-                :lines="1"
-                :width="100"
-                equal-width-lines
-              />
-              <div
-                v-else-if="diffStats"
-                class="gl-inline-flex gl-gap-2"
-                :aria-label="statsAriaLabel"
-                :title="statsAriaLabel"
-              >
-                <div class="gl-whitespace-nowrap">
-                  <gl-icon name="doc-new" />
-                  <span>{{ diffStats.fileCount }}</span>
-                </div>
-                <div class="gl-flex gl-items-center gl-text-success">
-                  <span>+</span>
-                  <span>{{ diffStats.additions }}</span>
-                </div>
-                <div class="gl-flex gl-items-center gl-text-danger">
-                  <span>−</span>
-                  <span>{{ diffStats.deletions }}</span>
-                </div>
+            <div
+              v-if="mergeRequest.diffStatsSummary.fileCount"
+              class="gl-mr-2 gl-inline-flex gl-gap-2"
+              :aria-label="statsAriaLabel"
+              :title="statsAriaLabel"
+            >
+              <div class="gl-whitespace-nowrap">
+                <gl-icon name="doc-new" />
+                <span>{{ mergeRequest.diffStatsSummary.fileCount }}</span>
+              </div>
+              <div class="gl-flex gl-items-center gl-text-success">
+                <span>+</span>
+                <span>{{ mergeRequest.diffStatsSummary.additions }}</span>
+              </div>
+              <div class="gl-flex gl-items-center gl-text-danger">
+                <span>−</span>
+                <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
               </div>
             </div>
           </template>
@@ -257,9 +214,3 @@ export default {
     </div>
   </div>
 </template>
-
-<style scoped>
-.gl-skeleton-loader-default-container svg {
-  display: block;
-}
-</style>

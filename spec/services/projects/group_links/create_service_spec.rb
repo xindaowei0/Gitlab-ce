@@ -63,7 +63,7 @@ RSpec.describe Projects::GroupLinks::CreateService, '#execute', feature_category
           group.add_developer(other_user)
         end
 
-        it 'schedules authorization update for users with access to group', :sidekiq_inline do
+        it 'schedules authorization update for users with access to group' do
           stub_feature_flags(do_not_run_safety_net_auth_refresh_jobs: false)
 
           expect(AuthorizedProjectsWorker).not_to(

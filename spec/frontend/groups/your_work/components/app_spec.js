@@ -2,7 +2,6 @@ import Vue from 'vue';
 import MockAdapter from 'axios-mock-adapter';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
-import { GlPagination } from '@gitlab/ui';
 import dashboardGroupsResponse from 'test_fixtures/groups/dashboard/index.json';
 import YourWorkGroupsApp from '~/groups/your_work/components/app.vue';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
@@ -24,6 +23,7 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
+import { PAGINATION_TYPE_OFFSET } from '~/groups_projects/constants';
 import axios from '~/lib/utils/axios_utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { resolvers } from '~/groups/your_work/graphql/resolvers';
@@ -50,7 +50,6 @@ describe('YourWorkGroupsApp', () => {
   const defaultRoute = {
     name: GROUPS_DASHBOARD_ROUTE_NAME,
   };
-  const mockGroup = dashboardGroupsResponse[1];
 
   const createComponent = async ({
     mountFn = shallowMountExtended,
@@ -66,6 +65,7 @@ describe('YourWorkGroupsApp', () => {
 
   beforeEach(() => {
     mockAxios = new MockAdapter(axios);
+    mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
   });
 
   afterEach(() => {
@@ -74,7 +74,6 @@ describe('YourWorkGroupsApp', () => {
   });
 
   it('renders TabsWithList component and passes correct props', async () => {
-    mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
     await createComponent();
 
     expect(wrapper.findComponent(TabsWithList).props()).toEqual({
@@ -93,24 +92,17 @@ describe('YourWorkGroupsApp', () => {
       firstTabRouteNames: [],
       initialSort: defaultPropsData.initialSort,
       programmingLanguages: [],
-      eventTracking: {
-        filteredSearch: {
-          [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_groups',
-        },
-        pagination: 'click_pagination_on_your_work_groups',
-        tabs: 'click_tab_on_your_work_groups',
-        sort: 'click_sort_on_your_work_groups',
-      },
+      eventTracking: {},
       tabCountsQuery: groupCountsQuery,
       tabCountsQueryErrorMessage: 'An error occurred loading the group counts.',
       shouldUpdateActiveTabCountFromTabQuery: false,
+      paginationType: PAGINATION_TYPE_OFFSET,
       userPreferencesSortKey: null,
     });
   });
 
   it('renders relative URL that supports relative_url_root', async () => {
     window.gon = { relative_url_root: '/gitlab' };
-    mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
 
     await createComponent({ mountFn: mountExtended });
     await waitForPromises();
@@ -123,7 +115,6 @@ describe('YourWorkGroupsApp', () => {
   });
 
   it('correctly renders `Edit` action', async () => {
-    mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
     await createComponent({ mountFn: mountExtended });
 
     await waitForPromises();
@@ -131,36 +122,7 @@ describe('YourWorkGroupsApp', () => {
     await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
 
     expect(wrapper.findByRole('link', { name: 'Edit' }).attributes('href')).toBe(
-      mockGroup.edit_path,
+      dashboardGroupsResponse[1].edit_path,
     );
-  });
-
-  describe('when user does not have permission to edit', () => {
-    beforeEach(async () => {
-      mockAxios.onGet(endpoint).replyOnce(200, [{ ...mockGroup, can_edit: false, children: [] }]);
-      await createComponent({ mountFn: mountExtended });
-      await waitForPromises();
-    });
-
-    it('does not render `Edit` action', async () => {
-      await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-      expect(wrapper.findByRole('link', { name: 'Edit' }).exists()).toBe(false);
-    });
-  });
-
-  it('uses offset pagination', async () => {
-    mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse, {
-      'X-PER-PAGE': 20,
-      'X-PAGE': 1,
-      'X-TOTAL': 25,
-      'X-TOTAL-PAGES': 2,
-      'X-NEXT-PAGE': 2,
-      'X-PREV-PAGE': null,
-    });
-    await createComponent({ mountFn: mountExtended });
-    await waitForPromises();
-
-    expect(wrapper.findComponent(GlPagination).exists()).toBe(true);
   });
 });

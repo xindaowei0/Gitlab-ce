@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Manage incidents
@@ -36,7 +36,7 @@ You can create an incident manually or automatically.
 To add an incident to an [iteration](../../user/group/iterations/_index.md):
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues** or **Monitor > Incidents**, then select your incident to view it.
+1. Select **Plan > Issues** or **Monitor > Incidents**, then select your incident to view it.
 1. On the right sidebar, in the **Iteration** section, select **Edit**.
 1. From the dropdown list, select the iteration to add this incident to.
 1. Select any area outside the dropdown list.
@@ -64,7 +64,7 @@ Prerequisites:
 To create an incident from the **Issues** page:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, and select **New issue**.
+1. Select **Plan > Issues**, and select **New issue**.
 1. From the **Type** dropdown list, select **Incident**. Only fields relevant to
    incidents are available on the page.
 1. Select **Create issue**.
@@ -122,7 +122,7 @@ Prerequisites:
 To set up a webhook with PagerDuty:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Monitor**
+1. Select **Settings > Monitor**
 1. Expand **Incidents**.
 1. Select the **PagerDuty integration** tab.
 1. Turn on the **Active** toggle.
@@ -271,7 +271,7 @@ You are then credited with the alert's status change.
 ### Automatically close incidents via recovery alerts
 
 Turn on closing an incident automatically when GitLab receives a recovery alert
-from an HTTP or Prometheus webhook.
+from a HTTP or Prometheus webhook.
 
 Prerequisites:
 
@@ -280,7 +280,7 @@ Prerequisites:
 To configure the setting:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Monitor**.
+1. Select **Settings > Monitor**.
 1. Expand the **Incidents** section.
 1. Select the **Automatically close associated incident** checkbox.
 1. Select **Save changes**.

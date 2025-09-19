@@ -43,7 +43,6 @@ module Ci
     validates :description, presence: true
     validates :variables, nested_attributes_duplicates: true
     validates :inputs, nested_attributes_duplicates: { child_attributes: %i[name] }
-    validates :project, presence: true
 
     validates :inputs, length: {
       maximum: Ci::Pipeline::INPUTS_LIMIT,
@@ -57,7 +56,6 @@ module Ci
     scope :preloaded, -> { preload(:owner, project: [:route]) }
     scope :owned_by, ->(user) { where(owner: user) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
-    scope :with_project_path, -> { includes(project: [:route, { namespace: :route }]) }
 
     accepts_nested_attributes_for :inputs, allow_destroy: true
     accepts_nested_attributes_for :variables, allow_destroy: true
