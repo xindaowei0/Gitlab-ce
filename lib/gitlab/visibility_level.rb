@@ -76,9 +76,7 @@ module Gitlab
       end
 
       def allowed_for?(user, level)
-        return true if user.can_admin_all_resources?
-
-        allowed_level?(level.to_i)
+        user.admin? || allowed_level?(level.to_i)
       end
 
       # Level should be a numeric value, e.g. `20`

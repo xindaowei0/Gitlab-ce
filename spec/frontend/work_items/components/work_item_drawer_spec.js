@@ -76,7 +76,7 @@ describe('WorkItemDrawer', () => {
         isGroup,
         glFeatures: {
           workItemViewForIssues,
-          projectStudioEnabled: false,
+          paneledView: false,
         },
       },
       mocks: {

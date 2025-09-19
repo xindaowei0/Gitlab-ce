@@ -1,14 +1,8 @@
-query namespacePaths(
-  $fullPath: ID!
-  $iidForAutocompleteSources: String
-  $iidForMarkdownPreview: String
-  $workItemTypeId: String
-) {
+query namespacePaths($fullPath: ID!) {
   namespace(fullPath: $fullPath) {
     id
     markdownPaths {
-      autocompleteSourcesPath(iid: $iidForAutocompleteSources, workItemTypeId: $workItemTypeId)
-      markdownPreviewPath(iid: $iidForMarkdownPreview)
+      markdownPreviewPath
       uploadsPath
     }
   }

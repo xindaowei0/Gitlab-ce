@@ -40,13 +40,6 @@ InitializerConnections.raise_if_new_database_connection do
       controllers discovery: 'jwks'
     end
 
-    # MCP OAuth Discovery Support - Add path insertion endpoints
-    # MCP-Remote contrustcts well-known path for auth-related metadata discovery
-    # https://modelcontextprotocol.io/specification/draft/basic/authorization#server-metadata-discovery
-    # https://github.com/mcp-auth/mcp-typescript-sdk/blob/31acdcbb189056ec83d14a4f7a37ae2b1c67680e/src/client/auth.ts#L697-L702
-    get '/.well-known/oauth-authorization-server/api/v4/mcp', to: 'jwks#provider'
-    get '/.well-known/openid-configuration/api/v4/mcp', to: 'jwks#provider'
-
     use_doorkeeper_device_authorization_grant do
       controller device_authorizations: 'oauth/device_authorizations'
     end
@@ -57,8 +50,6 @@ InitializerConnections.raise_if_new_database_connection do
     match '/.well-known/openid-configuration' => 'jwks#provider', via: :options
     match '/.well-known/oauth-protected-resource' => 'oauth_protected_resource_metadata#show', via: :options
     match '/.well-known/webfinger' => 'jwks#webfinger', via: :options
-    match '/.well-known/oauth-authorization-server/api/v4/mcp', to: 'jwks#provider', via: :options
-    match '/.well-known/openid-configuration/api/v4/mcp', to: 'jwks#provider', via: :options
 
     match '/oauth/token' => 'oauth/tokens#create', via: :options
     match '/oauth/revoke' => 'oauth/tokens#revoke', via: :options
@@ -132,7 +123,6 @@ InitializerConnections.raise_if_new_database_connection do
         as: 'banzai_upload'
 
       get '/whats_new' => 'whats_new#index'
-      post '/whats_new/mark_as_read' => 'whats_new#mark_as_read'
 
       get 'offline' => "pwa#offline"
       get 'manifest' => "pwa#manifest", constraints: ->(req) { req.format == :json }
@@ -225,7 +215,7 @@ InitializerConnections.raise_if_new_database_connection do
         end
       end
 
-      resources :sent_notifications, only: [], constraints: { id: /[A-Za-z0-9\-_]{1,32}/ } do
+      resources :sent_notifications, only: [], constraints: { id: /[A-Za-z0-9\-_]{32,78}/ } do
         member do
           match :unsubscribe, via: [:get, :post]
         end
@@ -262,10 +252,6 @@ InitializerConnections.raise_if_new_database_connection do
 
       if Gitlab::Utils.to_boolean(ENV['COVERBAND_ENABLED'], default: false)
         mount Coverband::Reporters::Web.new, at: '/coverage'
-      end
-
-      namespace :experimental do
-        resources :o11y_service_settings, only: [:new, :create]
       end
     end
     # End of the /-/ scope.
