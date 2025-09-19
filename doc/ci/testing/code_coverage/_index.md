@@ -98,8 +98,8 @@ See: https://docs.gitlab.com/user/markdown/#tables
 | Tool | Command                              | Regex pattern |
 |------|--------------------------------------|---------------|
 | tap  | `tap --coverage-report=text-summary` | `/^Statements\s*:\s*([^%]+)/` |
-| nyc  | `nyc npm test`                       | `/All files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
-| jest | `jest --ci --coverage`               | `/All files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
+| nyc  | `nyc npm test`                       | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
+| jest | `jest --ci --coverage`               | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
 
 {{< /tab >}}
 
@@ -212,7 +212,7 @@ Prerequisites:
 
 To add a `Coverage-Check` approval rule:
 
-1. Go to your project and select **Settings** > **Merge requests**.
+1. Go to your project and select **Settings > Merge requests**.
 1. Under **Merge request approvals**, do one of the following:
    - Next to the `Coverage-Check` approval rule, select **Enable**.
    - For manual setup, select **Add approval rule**, then enter `Coverage-Check` as the **Rule name**.
