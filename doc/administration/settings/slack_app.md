@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab for Slack app administration
-description: "Administer, configure, and troubleshoot the GitLab for Slack app on GitLab Self-Managed instances."
 ---
 
 {{< details >}}

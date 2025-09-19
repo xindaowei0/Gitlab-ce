@@ -18,7 +18,7 @@ module HasUserType
     admin_bot: 11,
     suggested_reviewers_bot: 12,
     service_account: 13,
-    # 14: Deprecated llm_bot type (removed)
+    llm_bot: 14,
     placeholder: 15,
     duo_code_review_bot: 16,
     import_user: 17
@@ -36,6 +36,7 @@ module HasUserType
     admin_bot
     suggested_reviewers_bot
     service_account
+    llm_bot
     duo_code_review_bot
   ].freeze
 
@@ -58,7 +59,6 @@ module HasUserType
     scope :human_or_service_user, -> { where(user_type: %i[human service_user]) }
     scope :resource_access_token_bot, -> { where(user_type: 'project_bot') }
     scope :service_accounts, -> { where(user_type: 'service_account') }
-    scope :with_user_types, ->(user_types) { where(user_type: user_types) }
     scope :without_placeholders, -> { where.not(user_type: 'placeholder') }
 
     validates :user_type, presence: true

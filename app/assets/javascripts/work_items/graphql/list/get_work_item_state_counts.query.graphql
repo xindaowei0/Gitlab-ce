@@ -2,7 +2,6 @@ query getWorkItemStateCounts(
   $excludeProjects: Boolean = false
   $includeDescendants: Boolean = true
   $isGroup: Boolean = true
-  $iid: String
   $fullPath: ID!
   $search: String
   $sort: WorkItemSort
@@ -25,11 +24,6 @@ query getWorkItemStateCounts(
   $types: [IssueType!]
   $updatedAfter: Time
   $updatedBefore: Time
-  $crmOrganizationId: String
-  $crmContactId: String
-  $releaseTag: [String!]
-  $releaseTagWildcardId: ReleaseTagWildcardId
-  $hierarchyFilters: HierarchyFilterInput
   $in: [IssuableSearchableField!]
   $not: NegatedWorkItemFilterInput
   $or: UnionedWorkItemFilterInput
@@ -37,7 +31,6 @@ query getWorkItemStateCounts(
   group(fullPath: $fullPath) @include(if: $isGroup) {
     id
     workItemStateCounts(
-      iid: $iid
       excludeProjects: $excludeProjects
       includeDescendants: $includeDescendants
       search: $search
@@ -61,9 +54,6 @@ query getWorkItemStateCounts(
       types: $types
       updatedAfter: $updatedAfter
       updatedBefore: $updatedBefore
-      crmOrganizationId: $crmOrganizationId
-      crmContactId: $crmContactId
-      hierarchyFilters: $hierarchyFilters
       in: $in
       not: $not
       or: $or
@@ -76,7 +66,6 @@ query getWorkItemStateCounts(
   project(fullPath: $fullPath) @skip(if: $isGroup) {
     id
     workItemStateCounts(
-      iid: $iid
       search: $search
       sort: $sort
       state: $state
@@ -98,11 +87,6 @@ query getWorkItemStateCounts(
       types: $types
       updatedAfter: $updatedAfter
       updatedBefore: $updatedBefore
-      crmOrganizationId: $crmOrganizationId
-      crmContactId: $crmContactId
-      releaseTag: $releaseTag
-      releaseTagWildcardId: $releaseTagWildcardId
-      hierarchyFilters: $hierarchyFilters
       in: $in
       not: $not
       or: $or

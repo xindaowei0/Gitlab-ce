@@ -1,10 +1,4 @@
-@use "sass:color";
 @use 'constants';
-
-.rd-diff-file[data-virtual="text_parallel"],
-.rd-diff-file[data-virtual="text_inline"] {
-  --rd-body-intrinsic-height: calc(#{constants.$code-row-height-target} * var(--virtual-total-rows));
-}
 
 .rd-text-view-root {
   --rd-code-border-adjust: var(--code-border-lightness-adjust, -0.075);
@@ -179,12 +173,12 @@
 }
 
 .rd-line-number[data-change=removed] {
-  --rd-line-link-color: var(--code-old-diff-line-number-color, #{color.scale($gl-color-neutral-300, $red: -30%, $green: -30%, $blue: -30%)});
+  --rd-line-link-color: var(--code-old-diff-line-number-color, #{scale-color($gl-color-neutral-300, $red: -30%, $green: -30%, $blue: -30%)});
   --rd-line-background-color: var(--custom-diff-deletion-color, var(--code-old-diff-line-number-background-color));
 }
 
 .rd-line-number[data-change=added] {
-  --rd-line-link-color: var(--code-new-diff-line-number-color, #{color.scale($gl-color-neutral-200, $red: -30%, $green: -30%, $blue: -30%)});
+  --rd-line-link-color: var(--code-new-diff-line-number-color, #{scale-color($gl-color-neutral-200, $red: -30%, $green: -30%, $blue: -30%)});
   --rd-line-background-color: var(--custom-diff-addition-color, var(--code-new-diff-line-number-background-color));
 }
 
@@ -207,10 +201,6 @@
   --background-color: var(--rd-line-background-color-override, var(--rd-line-background-color));
   --rd-line-border-color: oklch(from var(--background-color) calc(l + var(--rd-code-border-adjust)) c h);
   background-color: var(--background-color);
-}
-
-.rd-line-number-empty {
-  --rd-line-background-color: var(--code-empty-background);
 }
 
 .rd-line-content[data-change=removed] + .rd-line-number[data-change=added] {
@@ -301,7 +291,7 @@
   &::before {
     // / "" allows us to not announce this with screen readers
     content: "−" / "";
-    color: var(--code-old-diff-sign-color, color.scale($line-number-old, $red: -30%, $green: -30%, $blue: -30%));
+    color: var(--code-old-diff-sign-color, scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%));
   }
 }
 
@@ -311,7 +301,7 @@
   &::before {
     // / "" allows us to not announce this with screen readers
     content: "+" / "";
-    color: var(--code-new-diff-sign-color, color.scale($line-number-new, $red: -30%, $green: -30%, $blue: -30%));
+    color: var(--code-new-diff-sign-color, scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%));
   }
 }
 

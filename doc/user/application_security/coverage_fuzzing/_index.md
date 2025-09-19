@@ -34,7 +34,7 @@ and your own test processes. If you're using [GitLab CI/CD](../../../ci/_index.m
 you can run your coverage-guided fuzz testing as part your CI/CD workflow.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Coverage-guided Fuzzing - Advanced Security Testing](https://www.youtube.com/watch?v=bbIenVVcjW0).
+For an overview, see [Coverage Fuzzing](https://www.youtube.com/watch?v=bbIenVVcjW0).
 
 ### Confirm status of coverage-guided fuzz testing
 
@@ -221,6 +221,8 @@ Example coverage-guided fuzzing report:
 After a vulnerability is found, you can [address it](../vulnerabilities/_index.md).
 The merge request widget lists the vulnerability and contains a button for downloading the fuzzing
 artifacts. By selecting one of the detected vulnerabilities, you can see its details.
+
+![Coverage Fuzzing Security Report](img/coverage_fuzzing_report_v13_6.png)
 
 You can also view the vulnerability from the [Security Dashboard](../security_dashboard/_index.md),
 which shows an overview of all the security vulnerabilities in your groups, projects, and pipelines.

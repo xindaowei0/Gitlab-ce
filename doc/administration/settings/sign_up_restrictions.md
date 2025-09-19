@@ -1,6 +1,6 @@
 ---
-stage: Software Supply Chain Security
-group: Authentication
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: Sign-up restrictions
@@ -129,7 +129,7 @@ To turn on restricted access:
 When you turn on restricted access, the following known issues might occur and result in overages:
 
 - The number of billable users can still be exceeded if:
-  - You use SAML, SCIM, or LDAP to add new members, and have exceeded the number of seats in the subscription.
+  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
   - Multiple users with administrator access add members simultaneously.
   - New billable users delay accepting an invitation.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
@@ -167,7 +167,7 @@ You can set a user cap to enforce approvals for new users.
 
 Set a user cap to restrict the number of users who can sign up without administrator approval.
 
-The number of [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) is updated once a day.
+The number of [billable users](../../subscriptions/self_managed/_index.md#billable-users) is updated once a day.
 The user cap might apply only retrospectively after the cap has already been exceeded.
 If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
 
@@ -300,7 +300,7 @@ turn on administrator approval for role promotions. You can then approve or reje
 that are [pending administrator approval](../moderate_users.md#view-users-pending-role-promotion).
 
 - If an administrator adds a user to a group or project:
-  - If the new user role is [billable](../../subscriptions/manage_users_and_seats.md#billable-users),
+  - If the new user role is [billable](../../subscriptions/self_managed/_index.md#billable-users),
   all other membership requests for that user are automatically approved.
   - If the new user role is not billable, other requests for that user remain pending until administrator
   approval.
