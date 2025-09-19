@@ -31,7 +31,7 @@
     @apply gl-rounded-l-lg #{!important};
   }
 
-  .input-group-append .btn:not(.gl-rounded-full):not(.\!gl-rounded-full) {
+  .input-group-append .btn {
     @apply gl-rounded-r-lg #{!important};
   }
 

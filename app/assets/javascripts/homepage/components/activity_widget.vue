@@ -130,8 +130,8 @@ export default {
          * a proper GraphQL endpoint here.
          */
         const url = this.filter
-          ? `${gon.relative_url_root || ''}/dashboard/activity?limit=${MAX_EVENTS}&offset=0&filter=${this.filter}`
-          : `${gon.relative_url_root || ''}/users/${encodeURIComponent(gon.current_username)}/activity?limit=${MAX_EVENTS}&is_personal_homepage=1`;
+          ? `/dashboard/activity?limit=${MAX_EVENTS}&offset=0&filter=${this.filter}`
+          : `/users/${encodeURIComponent(gon.current_username)}/activity?limit=${MAX_EVENTS}&is_personal_homepage=1`;
         const { data } = await axios.get(url);
         if (data?.html) {
           const parser = new DOMParser();
@@ -168,6 +168,7 @@ export default {
           "
           name="information-o"
           class="gl-text-subtle"
+          :size="14"
         />
       </div>
 
@@ -238,8 +239,8 @@ export default {
 }
 
 ::v-deep .user-profile-activity svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 ::v-deep .user-profile-activity:not(:last-child)::before {
