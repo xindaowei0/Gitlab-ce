@@ -382,10 +382,10 @@ RSpec.describe UserPreference, feature_category: :user_profile do
   end
 
   describe '#project_studio_enabled' do
-    it 'is set to false by default' do
+    it 'is set to true by default' do
       pref = described_class.new
 
-      expect(pref.project_studio_enabled).to eq(false)
+      expect(pref.project_studio_enabled).to eq(true)
     end
 
     it 'returns assigned value' do

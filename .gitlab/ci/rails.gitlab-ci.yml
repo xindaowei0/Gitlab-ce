@@ -212,6 +212,9 @@ rspec integration pg16 praefect:
     - .rails:rules:praefect-with-db
 
 rspec system pg16:
+
+  tags:
+    - saas-linux-medium-amd64
   extends:
     - .rspec-base-pg16
     - .rspec-system-parallel
@@ -220,6 +223,8 @@ rspec system pg16:
     DEBUG_GITLAB_TRANSACTION_STACK: "true"
 
 rspec system pg16 vue3:
+  tags:
+    - saas-linux-medium-amd64
   extends:
     - rspec system pg16
     - .rails:rules:ee-and-foss-system-vue3
@@ -956,6 +961,8 @@ rspec-ee integration pg16 single-db-sec-connection:
     - .rails:rules:single-db-sec-connection-ee
 
 rspec-ee system pg16:
+  tags:
+    - saas-linux-medium-amd64
   extends:
     - .rspec-ee-base-pg16
     - .rspec-ee-system-parallel
@@ -1323,6 +1330,8 @@ rspec-ee system pg16 opensearch-latest:
 ##################################################
 # EE: Canonical MR pipelines
 .rspec-fail-fast:
+  tags:
+    - saas-linux-medium-amd64
   extends:
     - .rails:rules:rspec fail-fast
   stage: test
@@ -1360,6 +1369,8 @@ fail-pipeline-early:
     - fail_pipeline_early
 
 .base-rspec-pg16-rerun-previous-failed-tests:
+  tags:
+    - saas-linux-medium-amd64
   extends:
     - .rails:rules:rerun-previous-failed-tests
   stage: test

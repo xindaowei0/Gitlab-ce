@@ -53,7 +53,7 @@ class UserPreference < ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :dpop_enabled, default: false
-  attribute :project_studio_enabled, default: false
+  attribute :project_studio_enabled, default: true
   attribute :text_editor_type, default: 2
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false

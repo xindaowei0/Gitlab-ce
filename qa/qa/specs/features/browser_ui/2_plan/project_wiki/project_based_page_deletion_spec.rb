@@ -13,7 +13,7 @@ module QA
       before do
         # We need to keep this feature flag disabled for now until Chrome has been updated in CI,
         # which should resolve some related failures.
-        Runtime::Feature.disable(:tailwind_container_queries)
+        Runtime::Feature.disable(:tailwind_container_queries) unless Runtime::Env.project_studio_enabled?
         Flow::Login.sign_in
       end
 

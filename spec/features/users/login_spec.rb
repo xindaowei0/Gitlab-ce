@@ -216,6 +216,8 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
       fill_in _('Enter verification code'), with: code
       click_button _('Verify code')
+      # In Chrome 138, without this sleep the test immediately proceeds and fails the assertions
+      sleep 2
     end
 
     shared_examples_for 'can login with recovery codes' do |only_two_factor_webauthn_enabled: false|
@@ -315,9 +317,10 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
         expect_single_session_with_authenticated_ttl
       end
 
-      it 'does not allow sign-in if the user password is updated before entering a one-time code' do
+      # Quarantined with Chrome 138
+      it 'does not allow sign-in if the user password is updated before entering a one-time code',
+        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/569358' do
         user.update!(password: User.random_password)
-
         enter_code(user.current_otp)
 
         expect(page).to have_content('An error occurred. Please sign in again.')
@@ -336,9 +339,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
         end
 
         it 'persists remember_me value via hidden field' do
-          field = first('input#user_remember_me', visible: false)
-
-          expect(field.value).to eq '1'
+          expect(page).to have_field('user_remember_me', type: :hidden, with: '1')
         end
 
         it 'blocks login with invalid code' do
@@ -467,6 +468,9 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
       def sign_in_using_saml!
         gitlab_sign_in_via('saml', user, 'my-uid', mock_saml_response)
+
+        # In Chrome 138, without this sleep the test immediately proceeds and fails the assertions
+        sleep 2
       end
     end
   end
