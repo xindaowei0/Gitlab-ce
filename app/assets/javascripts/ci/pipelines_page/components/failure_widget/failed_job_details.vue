@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlLink, GlTooltip, GlTooltipDirective } from '@gitlab/ui';
 import { createAlert } from '~/alert';
-import { __, s__ } from '~/locale';
+import { __, s__, sprintf } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -60,6 +60,9 @@ export default {
         ? this.$options.i18n.cannotRetryTrigger
         : this.$options.i18n.cannotRetry;
     },
+    tooltipText() {
+      return sprintf(this.$options.i18n.jobActionTooltipText, { jobName: this.job.name });
+    },
     isBuildJob() {
       return this.job.kind === BUILD_KIND;
     },
@@ -94,6 +97,7 @@ export default {
     cannotReadBuild: s__("Job|You do not have permission to read this job's log."),
     cannotRetry: s__('Job|You do not have permission to run this job again.'),
     cannotRetryTrigger: s__('Job|You cannot rerun trigger jobs from this list.'),
+    jobActionTooltipText: s__('Pipelines|Retry %{jobName} Job'),
     retry: __('Run again'),
     retryError: __('There was an error while running this job again'),
   },
@@ -105,7 +109,7 @@ export default {
       class="row gl-my-3 gl-flex gl-flex-wrap gl-items-center gl-gap-y-4"
       data-testid="widget-row"
     >
-      <div class="gl-col-4 gl-flex gl-items-center gl-text-default">
+      <div class="align-items-center col-4 gl-flex gl-text-default">
         <ci-icon :status="job.detailedStatus" />
         <gl-link
           class="gl-ml-2 !gl-text-default !gl-no-underline"
@@ -114,16 +118,16 @@ export default {
           >{{ job.name }}</gl-link
         >
       </div>
-      <div class="gl-col-2 gl-flex gl-items-center" data-testid="job-stage-name">
+      <div class="col-2 gl-flex gl-items-center" data-testid="job-stage-name">
         {{ job.stage.name }}
       </div>
-      <div class="gl-col-2 gl-flex gl-items-center">
+      <div class="col-2 gl-flex gl-items-center">
         <gl-link :href="detailsPath" data-testid="job-id-link">#{{ parsedJobId }}</gl-link>
       </div>
       <gl-tooltip v-if="!canRetryJob" :target="() => $refs.retryBtn" placement="top">
         {{ tooltipErrorText }}
       </gl-tooltip>
-      <div class="gl-col-4 gl-flex gl-max-w-full gl-flex-grow gl-justify-end gl-gap-3">
+      <div class="col-4 gl-flex gl-max-w-full gl-flex-grow gl-justify-end gl-gap-3">
         <root-cause-analysis-button
           :job-gid="job.id"
           :job-status-group="statusGroup"

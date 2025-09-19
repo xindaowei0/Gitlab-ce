@@ -215,12 +215,7 @@ export default {
       return !this.isCollapsed || this.automaticallyCollapsed;
     },
     showWarning() {
-      return (
-        !this.reviewed &&
-        this.isCollapsed &&
-        this.automaticallyCollapsed &&
-        !this.viewDiffsFileByFile
-      );
+      return this.isCollapsed && this.automaticallyCollapsed && !this.viewDiffsFileByFile;
     },
     expandableWarning() {
       return this.file.viewer?.generated
@@ -459,7 +454,7 @@ export default {
     'gl-py-4',
     'gl-flex',
     'gl-flex-col',
-    '@sm/panel:gl-items-start',
+    'sm:gl-items-start',
     'gl-gap-3',
   ],
   CONFLICT_TEXT,
@@ -489,7 +484,7 @@ export default {
       variant="danger"
       :dismissible="false"
       data-testid="conflictsAlert"
-      class="gl-rounded-b-none gl-rounded-t-base"
+      class="gl-rounded-t-base"
     >
       {{ $options.CONFLICT_TEXT[file.conflict_type] }}
       <template v-if="!canMerge">
@@ -634,7 +629,7 @@ export default {
           <div v-else v-safe-html="errorMessage" class="nothing-here-block"></div>
         </div>
         <template v-else>
-          <div v-if="showWarning" :class="$options.warningClasses" data-testid="diff-file-warning">
+          <div v-if="showWarning" :class="$options.warningClasses">
             <p class="!gl-mb-0">
               <gl-sprintf :message="expandableWarning">
                 <template #tag="{ content }">

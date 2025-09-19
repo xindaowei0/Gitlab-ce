@@ -10,7 +10,6 @@
 # `DashboardController#show`, which is the default.
 class RootController < Dashboard::ProjectsController
   include HomepageData
-  include ::Gitlab::InternalEventsTracking
 
   skip_before_action :authenticate_user!, only: [:index]
 
@@ -25,10 +24,7 @@ class RootController < Dashboard::ProjectsController
 
   def index
     @homepage_app_data = homepage_app_data(current_user)
-    if Feature.enabled?(:personal_homepage, current_user)
-      track_internal_event('user_views_homepage', user: current_user)
-      render('root/index') && return
-    end
+    render('root/index') && return if Feature.enabled?(:personal_homepage, current_user)
 
     super
   end
@@ -48,7 +44,7 @@ class RootController < Dashboard::ProjectsController
   end
 
   def redirect_logged_user
-    case current_user.effective_dashboard_for_routing
+    case current_user.dashboard
     when 'projects'
       redirect_to(dashboard_projects_path) if Feature.enabled?(:personal_homepage, current_user)
     when 'stars'

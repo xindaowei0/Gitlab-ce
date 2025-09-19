@@ -10,7 +10,7 @@ module.exports = {
     './{ee,jh,}/app/helpers/**/*.rb',
     './{ee,jh,}/app/components/**/*.{haml,rb}',
     './{ee,jh,}/app/views/**/*.haml',
-    './node_modules/@gitlab/ui/src/**/*.{vue,js}',
+    './node_modules/@gitlab/ui/dist/**/*.{vue,js}',
     './node_modules/@gitlab/duo-ui/dist/**/*.{vue,js}',
   ],
   blocklist: [
@@ -21,15 +21,5 @@ module.exports = {
   ],
   corePlugins: {
     container: false,
-  },
-  theme: {
-    extend: {
-      containers: {
-        sm: '576px',
-        md: '768px',
-        lg: '992px',
-        xl: '1200px',
-      },
-    },
   },
 };

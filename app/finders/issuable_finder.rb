@@ -282,8 +282,6 @@ class IssuableFinder
       items.where(author_id: current_user.id)
     when 'assigned_to_me'
       items.assigned_to(current_user)
-    when 'reviews_for_me'
-      items.review_requested_to(current_user)
     else
       items
     end
@@ -426,7 +424,6 @@ class IssuableFinder
   def assignee_filter
     strong_memoize(:assignee_filter) do
       Issuables::AssigneeFilter.new(
-        current_user: current_user,
         params: original_params
       )
     end
