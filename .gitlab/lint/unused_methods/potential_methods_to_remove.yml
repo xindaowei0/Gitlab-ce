@@ -429,6 +429,8 @@ saved_change_to_path_or_parent?:
   file: app/models/namespace.rb
 normal_select:
   file: app/models/namespaces/traversal/linear_scopes.rb
+attribute_names_for_serialization:
+  file: app/models/note.rb
 user_admin?:
   file: app/models/personal_access_token.rb
 import_scheduled?:
@@ -482,6 +484,8 @@ mark_for_retry!:
 mirror_url_changed?:
   file: app/models/remote_mirror.rb
 expire_avatar_cache:
+  file: app/models/repository.rb
+move_dir_files:
   file: app/models/repository.rb
 blobs_metadata:
   file: app/models/repository.rb

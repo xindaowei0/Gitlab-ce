@@ -23,7 +23,7 @@ import getDesignQuery from '../../graphql/queries/get_design.query.graphql';
 import updateNoteMutation from '../../graphql/mutations/update_note.mutation.graphql';
 import designNoteAwardEmojiToggleMutation from '../../graphql/mutations/design_note_award_emoji_toggle.mutation.graphql';
 import { hasErrors } from '../../utils/cache_update';
-import { findNoteId } from '../../utils/design_management_utils';
+import { findNoteId, extractDesignNoteId } from '../../utils/design_management_utils';
 import DesignNoteAwardsList from './design_note_awards_list.vue';
 import DesignReplyForm from './design_reply_form.vue';
 
@@ -79,6 +79,7 @@ export default {
   data() {
     return {
       isEditing: false,
+      isError: true,
     };
   },
   computed: {
@@ -113,6 +114,9 @@ export default {
     },
     noteAnchorId() {
       return findNoteId(this.note.id);
+    },
+    isNoteLinked() {
+      return extractDesignNoteId(this.$route.hash) === this.noteAnchorId;
     },
     mutationVariables() {
       return {

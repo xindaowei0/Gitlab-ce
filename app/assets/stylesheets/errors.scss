@@ -64,7 +64,7 @@ a {
     flex-grow: 1;
   }
 
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     flex-direction: row;
   }
 }
@@ -79,7 +79,7 @@ a {
     padding-bottom: 1em;
   }
 
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     li {
       display: inline-block;
       padding-bottom: 0;

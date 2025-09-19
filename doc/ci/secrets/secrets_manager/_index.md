@@ -23,7 +23,7 @@ ignore_in_report: true
 {{< alert type="warning" >}}
 
 This feature is an [experiment](../../../policy/development_stages_support.md#experiment) and subject to change without
-notice. This feature is not ready for public testing or production use.
+notice. This feature is not ready for production use.
 
 {{< /alert >}}
 
@@ -43,7 +43,7 @@ Prerequisites:
 To enable the secrets manager:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Turn on the **Secrets Manager** toggle and wait for the secrets manager to be provisioned.
 

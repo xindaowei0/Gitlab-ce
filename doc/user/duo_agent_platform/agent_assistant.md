@@ -76,12 +76,12 @@ If you are on GitLab Self-Managed or GitLab Dedicated, you must
 ### AI model provider credentials
 
 To integrate your CLI agent with a third-party AI model provider, you must have access credentials.
-You can use either an API key for that model provider or GitLab-managed credentials.
+You can use an AI model provider API key or GitLab-managed credentials.
 
-#### API keys
+#### AI model provider API key
 
-To integrate your CLI agent with a third-party AI model provider,
-you can use an API key for that model provider:
+To integrate your CLI agent with a third-party AI model provider, you need an API key
+for that model provider:
 
 - For Anthropic Claude and Opencode, use an [Anthropic API key](https://docs.anthropic.com/en/api/admin-api/apikeys/get-api-key).
 - For OpenAI Codex, use an [OpenAI API key](https://platform.openai.com/docs/api-reference/authentication).
@@ -305,7 +305,7 @@ commands:
     You don't need to commit or push up changes, those will be done automatically based on the file changes you make.
     </important>
     "
-  - git checkout -b $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
+  - git checkout --branch $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
   - echo "Checking for git changes and pushing if any exist"
   - |
     if ! git diff --quiet || ! git diff --cached --quiet || [ --not --zero "$(git ls-files --others --exclude-standard)" ]; then
@@ -368,7 +368,7 @@ commands:
     You don't need to commit or push up changes, those will be done automatically based on the file changes you make.
     </important>
     "
-  - git checkout -b $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
+  - git checkout --branch $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
   - echo "Checking for git changes and pushing if any exist"
   - |
     if ! git diff --quiet || ! git diff --cached --quiet || [ --not --zero "$(git ls-files --others --exclude-standard)" ]; then
@@ -533,7 +533,7 @@ commands:
     When generating the shell commands, avoid using $(), <(), or >(), so you don't raise: Error executing tool run_shell_command: Command substitution using $(), <(), or >() is not allowed for security reasons
     </important>
     "
-  - git checkout -b $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
+  - git checkout --branch $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
   - echo "Checking for git changes and pushing if any exist"
   - |
     if ! git diff --quiet || ! git diff --cached --quiet || [ --not --zero "$(git ls-files --others --exclude-standard)" ]; then
