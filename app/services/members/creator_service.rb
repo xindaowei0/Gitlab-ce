@@ -176,7 +176,7 @@ module Members
 
       assign_member_attributes
 
-      return add_member_role_error if member_role_too_high?
+      return add_member_role_error if role_too_high?
 
       commit_changes
     end
@@ -192,9 +192,11 @@ module Members
       end
     end
 
-    # overridden in EE:Members::Groups::CreatorService
-    def member_role_too_high?
-      false
+    def role_too_high?
+      return false if skip_authorization?
+      return false if member_attributes[:access_level].blank?
+
+      member.prevent_role_assignement?(current_user, member_attributes)
     end
 
     def can_create_new_member?
