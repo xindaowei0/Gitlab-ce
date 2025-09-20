@@ -34,6 +34,7 @@ module API
       logger: LOGGER,
       formatter: LOG_FORMATTER,
       include: [
+        Gitlab::GrapeLogging::Loggers::TruncateParameters.new,
         Gitlab::GrapeLogging::Loggers::FilterParameters.new(LOG_FILTERS),
         Gitlab::GrapeLogging::Loggers::ClientEnvLogger.new,
         Gitlab::GrapeLogging::Loggers::RouteLogger.new,
