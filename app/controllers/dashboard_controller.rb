@@ -9,6 +9,10 @@ class DashboardController < Dashboard::ApplicationController
   prepend_before_action(only: [:issues]) { authenticate_sessionless_user!(:rss) }
   prepend_before_action(only: [:issues_calendar]) { authenticate_sessionless_user!(:ics) }
 
+  before_action only: :issues do
+    push_frontend_feature_flag(:work_item_status_mvc2, current_user, type: :wip)
+  end
+
   before_action only: :merge_requests do
     push_frontend_feature_flag(:mr_dashboard_drafts_toggle, current_user, type: :beta)
   end
