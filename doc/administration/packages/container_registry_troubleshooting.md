@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting the container registry
-description: Troubleshoot common problems with your GitLab container registry.
 ---
 
 Before investigating specific issues, try these troubleshooting steps:
@@ -85,15 +84,9 @@ Error response from daemon: login attempt to https://gitlab.company.com:4567/v2/
 And more specifically, this appears in the `/var/log/gitlab/registry/current` log file:
 
 ```plaintext
-level=info
-msg="token signed by untrusted key with ID: "TOKE:NL6Q:7PW6:EXAM:PLET:OKEN:BG27:RCIB:D2S3:EXAM:PLET:OKEN""
-level=warning msg="error authorizing context: invalid token" go.version=go1.12.7 http.request.host="gitlab.company.com:4567"
-http.request.id=74613829-2655-4f96-8991-1c9fe33869b8 http.request.method=GET http.request.remoteaddr=10.72.11.20
-http.request.uri="/v2/" http.request.useragent="docker/19.03.2 go/go1.12.8 git-commit/6a30dfc
-kernel/3.10.0-693.2.2.el7.x86_64 os/linux arch/amd64 UpstreamClient(Docker-Client/19.03.2 \(linux\))"
+level=info msg="token signed by untrusted key with ID: "TOKE:NL6Q:7PW6:EXAM:PLET:OKEN:BG27:RCIB:D2S3:EXAM:PLET:OKEN""
+level=warning msg="error authorizing context: invalid token" go.version=go1.12.7 http.request.host="gitlab.company.com:4567" http.request.id=74613829-2655-4f96-8991-1c9fe33869b8 http.request.method=GET http.request.remoteaddr=10.72.11.20 http.request.uri="/v2/" http.request.useragent="docker/19.03.2 go/go1.12.8 git-commit/6a30dfc kernel/3.10.0-693.2.2.el7.x86_64 os/linux arch/amd64 UpstreamClient(Docker-Client/19.03.2 \(linux\))"
 ```
-
-(Line breaks added for legibility.)
 
 GitLab uses the contents of the certificate key pair's two sides to encrypt the authentication token
 for the Registry. This message means that those contents do not align.
@@ -432,8 +425,8 @@ such files as a tag that appears with no name in the GitLab UI and API. For more
 To fix this you can do one of two things:
 
 - Use the AWS CLI [`rm`](https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/rm.html)
-  command to remove the empty objects from the root of each affected repository. Pay special
-  attention to the trailing `/` and make sure not to use the `--recursive` option:
+  command to remove the empty objects from the root of **each** affected repository. Pay special
+  attention to the trailing `/` and make sure **not** to use the `--recursive` option:
 
   ```shell
   aws s3 rm s3://<bucket>/docker/registry/v2/repositories/<path to repository>/
@@ -554,7 +547,7 @@ Running hooks in /etc/ca-certificates/update.d....done.
 To verify that the certificates are properly installed, run:
 
 ```shell
-mitmproxy --listen-port 9000
+mitmproxy --port 9000
 ```
 
 This command runs mitmproxy on port `9000`. In another window, run:
@@ -575,7 +568,7 @@ and then run Docker by hand. As root, run:
 ```shell
 export HTTP_PROXY="http://localhost:9000"
 export HTTPS_PROXY="http://localhost:9000"
-docker daemon --debug # or dockerd --debug
+docker daemon --debug
 ```
 
 This command launches the Docker daemon and proxies all connections through mitmproxy.

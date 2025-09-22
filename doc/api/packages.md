@@ -35,7 +35,7 @@ GET /projects/:id/packages
 
 | Attribute             | Type           | Required | Description |
 |:----------------------|:---------------|:---------|:------------|
-| `id`                  | integer or string | yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`                  | integer/string | yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `order_by`            | string         | no       | The field to use as order. One of `created_at` (default), `name`, `version`, or `type`. |
 | `sort`                | string         | no       | The direction of the order, either `asc` (default) for ascending order or `desc` for descending order. |
 | `package_type`        | string         | no       | Filter the returned packages by type. One of `composer`, `conan`, `generic`, `golang`, `helm`, `maven`, `npm`, `nuget`, `pypi`, or `terraform_module`. |
@@ -49,7 +49,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/:id/packages"
 ```
 
-Deprecation: The `pipelines` attribute in the response is deprecated in favor of the
+**Deprecation**: The `pipelines` attribute in the response is deprecated in favor of the
 [list package pipelines endpoint](#list-package-pipelines), which was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/341950)
 in GitLab 16.0. If the package does not have any pipelines, the `pipelines` attribute is not included in the response.
 Otherwise, the `pipelines` attribute returns an empty array.
@@ -106,7 +106,7 @@ GET /groups/:id/packages
 
 | Attribute             | Type           | Required | Description |
 |:----------------------|:---------------|:---------|:------------|
-| `id`                  | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`                  | integer/string | yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `exclude_subgroups`   | boolean        | no       | If the parameter is included as true, packages from projects from subgroups are not listed. Default is `false`. |
 | `order_by`            | string         | no       | The field to use as order. One of `created_at` (default), `name`, `version`, `type`, or `project_path`. |
 | `sort`                | string         | no       | The direction of the order, either `asc` (default) for ascending order or `desc` for descending order. |
@@ -121,7 +121,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/groups/:id/packages?exclude_subgroups=false"
 ```
 
-Deprecation: The `pipelines` attribute in the response is deprecated in favor of the
+**Deprecation**: The `pipelines` attribute in the response is deprecated in favor of the
 [list package pipelines endpoint](#list-package-pipelines), which was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/341950)
 in GitLab 16.0. If the package does not have any pipelines, the `pipelines` attribute is not included in the response.
 Otherwise, the `pipelines` attribute returns an empty array.
@@ -205,7 +205,7 @@ GET /projects/:id/packages/:package_id
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | integer or string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `package_id`      | integer | yes | ID of a package. |
 
 ```shell
@@ -213,7 +213,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/:id/packages/:package_id"
 ```
 
-Deprecation: The `pipelines` attribute in the response is deprecated in favor of the
+**Deprecation**: The `pipelines` attribute in the response is deprecated in favor of the
 [list package pipelines endpoint](#list-package-pipelines), which was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/341950)
 in GitLab 16.0. If the package does not have any pipelines, the `pipelines` attribute is not included in the response.
 Otherwise, the `pipelines` attribute returns an empty array.
@@ -287,7 +287,7 @@ GET /projects/:id/packages/:package_id/package_files
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | integer or string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `package_id`      | integer | yes | ID of a package. |
 | `order_by`            | string         | no       | The field to use as order. One of `id` (default), `file_name`, `created_at`. |
 | `sort`                | string         | no       | The direction of the order, either `asc` (default) for ascending order or `desc` for descending order. |
@@ -369,7 +369,7 @@ GET /projects/:id/packages/:package_id/pipelines
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | integer or string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `package_id`      | integer | yes | ID of a package. |
 
 ```shell
@@ -434,7 +434,7 @@ DELETE /projects/:id/packages/:package_id
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | integer or string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `package_id`      | integer | yes | ID of a package. |
 
 ```shell
@@ -471,7 +471,7 @@ DELETE /projects/:id/packages/:package_id/package_files/:package_file_id
 
 | Attribute         | Type           | Required | Description |
 | ----------------- | -------------- | -------- | ----------- |
-| `id`              | integer or string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`              | integer/string | yes | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `package_id`      | integer        | yes | ID of a package. |
 | `package_file_id` | integer        | yes | ID of a package file. |
 

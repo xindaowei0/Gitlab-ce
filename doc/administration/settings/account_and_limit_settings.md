@@ -342,25 +342,17 @@ When you require expiration dates for new access tokens:
 
 ## Personal access token prefix
 
-You can specify a prefix for personal access tokens. Benefits of using a custom prefix include:
+You can specify a prefix for personal access tokens. You might use a prefix
+to find tokens more quickly, or for use with automation tools.
 
-- Tokens are distinct and identifiable.
-- Leaked tokens are more easily identifiable during security scans.
-- Reduces the risk of token confusion between different instances.
+The default prefix is `glpat-` but administrators can change it.
 
-The default prefix for personal access tokens is `glpat-` but administrators can change it.
 [Project access tokens](../../user/project/settings/project_access_tokens.md) and
 [group access tokens](../../user/group/settings/group_access_tokens.md) also inherit this prefix.
 
-{{< alert type="warning" >}}
-
-By default, client-side secret detection, secret push protection, and pipeline secret detection do
-not detect tokens that have a custom prefix. This might result in an increase in false negatives.
-However, you can
-[customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
-to detect these tokens.
-
-{{< /alert >}}
+By default, [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) and
+[pipeline secret detection](../../user/application_security/secret_detection/pipeline/_index.md#detected-secrets) do not detect custom prefixes.
+Custom prefixes might cause an increase in false negatives. To use custom instance prefixes with your pipeline secret detection ruleset, consider [extending the pipeline configuration](../../user/application_security/secret_detection/pipeline/configure.md#ignore-patterns-and-paths).
 
 ### Set a prefix
 
@@ -391,29 +383,13 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-You can set a custom prefix that is prepended to all tokens generated on your instance. Benefits of
-using a custom prefix include:
-
-- Tokens are distinct and identifiable.
-- Leaked tokens are more easily identifiable during security scans.
-- Reduces the risk of token confusion between different instances.
-
-{{< alert type="warning" >}}
-
-By default, client-side secret detection, secret push protection, and pipeline secret detection do
-not detect tokens that have a custom prefix. This might result in an increase in false negatives.
-However, you can
-[customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
-to detect these tokens.
-
-{{< /alert >}}
+You can set a custom prefix that is prepended to all tokens generated on your instance.
 
 Custom token prefixes apply only to the following tokens:
 
-- [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)
+- [Feed tokens](../../security/tokens/_index.md#feed-token)
 - [Deploy tokens](../../user/project/deploy_tokens/_index.md)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
-- [Feed tokens](../../security/tokens/_index.md#feed-token)
 - [Incoming email tokens](../../security/tokens/_index.md#incoming-email-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
 - [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
@@ -429,6 +405,21 @@ To set a custom token prefix:
 1. Expand the **Account and limit** section.
 1. In the **Instance token prefix** field, enter your custom prefix.
 1. Select **Save changes**.
+
+{{< alert type="note" >}}
+
+By default, [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md), [client-side secret detection](../../user/application_security/secret_detection/client/_index.md) and
+[pipeline secret detection](../../user/application_security/secret_detection/pipeline/_index.md#detected-secrets) do not detect custom instance token prefixes. This may result in an increase in false negatives. To use custom instance prefixes with your pipeline secret detection ruleset, consider [extending the pipeline configuration](../../user/application_security/secret_detection/pipeline/configure.md#ignore-patterns-and-paths).
+
+{{< /alert >}}
+
+### Token prefix benefits
+
+Using custom token prefixes provides the following benefits:
+
+- Makes your tokens distinct and identifiable.
+- Helps identify leaked tokens during security scans.
+- Reduces the risk of token confusion between different instances.
 
 ## Limit the lifetime of access tokens
 
@@ -670,13 +661,6 @@ By default, new users can create top-level groups. GitLab administrators can pre
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allow new users to create top-level groups** checkbox.
-
-{{< alert type="note" >}}
-
-This setting applies only to users added after you turn off the setting. Existing users
-can still create top-level groups.
-
-{{< /alert >}}
 
 ## Prevent non-members from creating projects and groups
 

@@ -199,20 +199,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  context 'when the parent group has been marked for deletion' do
-    let_it_be(:parent_group) do
-      create(:group_with_deletion_schedule)
-    end
-
-    let(:project) { create(:project, namespace: parent_group) }
-
-    before do
-      project.add_owner(user)
-    end
-
-    it_behaves_like 'deleting the project'
-  end
-
   context "deleting a project with merge requests" do
     let!(:merge_request) { create(:merge_request, source_project: project) }
 

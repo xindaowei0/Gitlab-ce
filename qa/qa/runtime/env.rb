@@ -123,7 +123,7 @@ module QA
       end
 
       def default_branch
-        'main'
+        ENV['QA_DEFAULT_BRANCH'] || 'main'
       end
 
       def colorized_logs?

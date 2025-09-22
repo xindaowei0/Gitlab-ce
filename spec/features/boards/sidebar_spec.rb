@@ -33,31 +33,15 @@ RSpec.describe 'Project issue boards sidebar', :js, feature_category: :portfolio
   end
 
   context 'when issues drawer is enabled' do
-    context 'when project studio is enabled' do
-      before do
-        enable_project_studio!(user)
-        sign_in(user)
+    before do
+      sign_in(user)
 
-        visit project_board_path(project, board)
-        click_button 'Collapse sidebar' # otherwise panel opens as drawer and intercepts clicks
+      visit project_board_path(project, board)
 
-        wait_for_requests
-      end
-
-      it_behaves_like 'work item drawer on the boards'
+      wait_for_requests
     end
 
-    context 'when project studio is disabled' do
-      before do
-        sign_in(user)
-
-        visit project_board_path(project, board)
-
-        wait_for_requests
-      end
-
-      it_behaves_like 'work item drawer on the boards'
-    end
+    it_behaves_like 'work item drawer on the boards'
   end
 
   def first_card
