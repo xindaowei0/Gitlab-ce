@@ -18099,6 +18099,7 @@ CREATE TABLE integrations (
     group_mention_events boolean DEFAULT false NOT NULL,
     group_confidential_mention_events boolean DEFAULT false NOT NULL,
     organization_id bigint,
+    CONSTRAINT check_2aae034509 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)),
     CONSTRAINT check_a948a0aa7e CHECK ((char_length(type_new) <= 255))
 );
 
@@ -25589,10 +25590,11 @@ ALTER SEQUENCE security_training_providers_id_seq OWNED BY security_training_pro
 CREATE TABLE security_trainings (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
-    provider_id bigint NOT NULL,
+    provider_id bigint,
     is_primary boolean DEFAULT false NOT NULL,
     created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
+    updated_at timestamp with time zone NOT NULL,
+    training_provider_id bigint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE security_trainings_id_seq
@@ -32697,9 +32699,6 @@ ALTER TABLE epic_issues
 
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
-
-ALTER TABLE integrations
-    ADD CONSTRAINT check_2aae034509 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
 
 ALTER TABLE security_scans
     ADD CONSTRAINT check_2d56d882f6 CHECK ((project_id IS NOT NULL)) NOT VALID;
