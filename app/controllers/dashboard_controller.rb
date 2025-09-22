@@ -13,17 +13,13 @@ class DashboardController < Dashboard::ApplicationController
     push_frontend_feature_flag(:mr_dashboard_drafts_toggle, current_user, type: :beta)
   end
 
-  before_action only: :issues do
-    push_frontend_feature_flag(:work_item_status_mvc2, current_user)
-  end
-
   before_action :event_filter, only: :activity
   before_action :projects, only: [:issues, :merge_requests, :search_merge_requests]
   before_action :set_show_full_reference, only: [:issues, :merge_requests, :search_merge_requests]
   before_action :check_filters_presence!, only: [:issues, :merge_requests, :search_merge_requests]
 
   before_action only: [:merge_requests] do
-    if request.query_string.present?
+    if request.query_string.present? && current_user.merge_request_dashboard_enabled?
       redirect_to merge_requests_search_dashboard_path(params: request.query_parameters), status: :moved_permanently
     end
   end

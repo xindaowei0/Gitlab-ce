@@ -185,7 +185,7 @@ Next, submit your review.
 
 ### Resolve or reopen thread with a comment
 
-Review comments can also resolve or reopen comment threads.
+Review comments can also resolve or reopen [resolvable threads](../_index.md#resolve-a-thread).
 To resolve or reopen a thread when replying to a comment:
 
 1. In the comment text area, write your comment.
