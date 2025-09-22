@@ -27,23 +27,23 @@ export default {
           action: () => this.insert('codeBlock'),
         },
         {
-          text: __('Collapsible section'),
+          text: __('Details block'),
           action: () => this.insertList('details', 'detailsContent'),
         },
         {
           text: __('Bullet list'),
           action: () => this.insertList('bulletList', 'listItem'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Ordered list'),
           action: () => this.insertList('orderedList', 'listItem'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Task list'),
           action: () => this.insertList('taskList', 'taskItem'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Horizontal rule'),
@@ -62,11 +62,11 @@ export default {
         },
         {
           text: __('Mermaid diagram'),
-          action: () => this.execute('insertMermaid', 'diagram'),
+          action: () => this.insert('diagram', { language: 'mermaid' }),
         },
         {
           text: __('PlantUML diagram'),
-          action: () => this.execute('insertPlantUML', 'diagram'),
+          action: () => this.insert('diagram', { language: 'plantuml' }),
         },
         ...(this.contentEditor.drawioEnabled
           ? [

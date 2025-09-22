@@ -146,7 +146,7 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 		handler,
 		log.WithAccessLogger(u.accessLogger),
 		log.WithTrustedProxies(u.TrustedCIDRsForXForwardedFor),
-		log.WithExtraFields(func(r *http.Request) log.Fields {
+		log.WithExtraFields(func(_ *http.Request) log.Fields {
 			fields := log.Fields{
 				"route":      metadata.regexpStr, // This field matches the `route` label in Prometheus metrics
 				"route_id":   metadata.routeID,
@@ -155,10 +155,6 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 
 			if opts != nil {
 				fields["body_limit"] = opts.bodyLimit
-			}
-
-			if correlationID := r.Header.Get(git.XGitalyCorrelationID); correlationID != "" {
-				fields["gitaly_correlation_id"] = correlationID
 			}
 
 			return fields
@@ -505,10 +501,6 @@ func configureRoutes(u *upstream) {
 			newRoute(apiPattern+`v4/users\z`, "api_users", railsBackend), tempfileMultipartProxy),
 		u.route("PUT",
 			newRoute(apiPattern+`v4/users/[0-9]+\z`, "api_users", railsBackend), tempfileMultipartProxy),
-
-		// SBOM Vulnerability Scans
-		u.route("POST",
-			newRoute(apiPattern+`v4/jobs/[0-9]+/sbom_scans\z`, "api_jobs_sbom_scans", railsBackend), mimeMultipartUploader),
 
 		// GitLab Observability Backend (GOB). Write paths are versioned with v1 to align with
 		// OpenTelemetry compatibility, where SDKs POST to /v1/traces, /v1/logs and /v1/metrics.
