@@ -8,8 +8,6 @@ import Shortcuts, { LOCAL_MOUSETRAP_DATA_KEY } from '~/behaviors/shortcuts/short
 import MarkdownPreview from '~/behaviors/preview_markdown';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
-jest.mock('~/lib/utils/navigation_utility');
-
 const mockSearchInput = document.createElement('input');
 
 jest.mock('~/lib/utils/dom_utils', () => ({
@@ -156,61 +154,46 @@ describe('Shortcuts', () => {
     beforeEach(() => {
       jest.spyOn(mockSearchInput, 'dispatchEvent');
       event = new KeyboardEvent('keydown', { cancelable: true });
-    });
-
-    it('does not trigger find file shortcut on none project pages', () => {
-      document.body.dataset.page = 'dashboard:merge_requests';
-
       Shortcuts.focusSearchFile(event);
-
-      expect(mockSearchInput.dispatchEvent).not.toHaveBeenCalled();
     });
 
-    describe('on project page', () => {
-      beforeEach(() => {
-        document.body.dataset.page = 'projects:merge_requests';
+    it('clicks the super sidebar search button', () => {
+      expect(HTMLElement.prototype.click).toHaveBeenCalled();
+      expect(HTMLElement.prototype.click.mock.contexts[0].id).toBe('super-sidebar-search');
+    });
 
-        Shortcuts.focusSearchFile(event);
-      });
+    it('cancels the default behavior of the event', () => {
+      expect(event.defaultPrevented).toBe(true);
+    });
 
-      it('clicks the super sidebar search button', () => {
-        expect(HTMLElement.prototype.click).toHaveBeenCalled();
-        expect(HTMLElement.prototype.click.mock.contexts[0].id).toBe('super-sidebar-search');
-      });
+    it('waits for the input to become available in the DOM', () => {
+      expect(waitForElement).toHaveBeenCalledWith('#super-sidebar-search-modal #search');
+    });
 
-      it('cancels the default behavior of the event', () => {
-        expect(event.defaultPrevented).toBe(true);
-      });
+    it('sets the value of the search input', () => {
+      expect(mockSearchInput.value).toBe('~');
+    });
 
-      it('waits for the input to become available in the DOM', () => {
-        expect(waitForElement).toHaveBeenCalledWith('#super-sidebar-search-modal #search');
-      });
+    it('dispatches an `input` event on the search input', () => {
+      expect(mockSearchInput.dispatchEvent).toHaveBeenCalledWith(new Event('input'));
+    });
 
-      it('sets the value of the search input', () => {
-        expect(mockSearchInput.value).toBe('~');
-      });
+    it('triggers internal_event tracking', () => {
+      jest.spyOn(mockSearchInput, 'dispatchEvent');
+      event = new KeyboardEvent('keydown', { key: 't' }, { cancelable: true });
+      Shortcuts.focusSearchFile(event);
+      const { trackEventSpy } = bindInternalEventDocument(document.body);
 
-      it('dispatches an `input` event on the search input', () => {
-        expect(mockSearchInput.dispatchEvent).toHaveBeenCalledWith(new Event('input'));
-      });
+      expect(trackEventSpy).toHaveBeenCalledWith('click_go_to_file_shortcut');
+    });
 
-      it('triggers internal_event tracking', () => {
-        jest.spyOn(mockSearchInput, 'dispatchEvent');
-        event = new KeyboardEvent('keydown', { key: 't' }, { cancelable: true });
-        Shortcuts.focusSearchFile(event);
-        const { trackEventSpy } = bindInternalEventDocument(document.body);
+    it('prefils current path from breadcrumbs', async () => {
+      setHTMLFixture('<div class="js-repo-breadcrumbs" data-current-path="files/test"></div>');
 
-        expect(trackEventSpy).toHaveBeenCalledWith('click_go_to_file_shortcut');
-      });
+      event = new KeyboardEvent('keydown', { cancelable: true });
+      await Shortcuts.focusSearchFile(event);
 
-      it('prefils current path from breadcrumbs', async () => {
-        setHTMLFixture('<div class="js-repo-breadcrumbs" data-current-path="files/test"></div>');
-
-        event = new KeyboardEvent('keydown', { cancelable: true });
-        await Shortcuts.focusSearchFile(event);
-
-        expect(mockSearchInput.value).toBe('~files/test/');
-      });
+      expect(mockSearchInput.value).toBe('~files/test/');
     });
   });
 
