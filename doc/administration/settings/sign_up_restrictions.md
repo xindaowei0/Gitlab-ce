@@ -1,6 +1,6 @@
 ---
-stage: Software Supply Chain Security
-group: Authentication
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: Sign-up restrictions
@@ -30,7 +30,7 @@ disabled by default when your instance is provisioned.
 To disable sign ups:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Clear the **Sign-up enabled** checkbox, then select **Save changes**.
 
@@ -50,7 +50,7 @@ administrator before they can start using their account. It is only applicable i
 To require administrator approval for new sign ups:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Select the **Require admin approval for new sign-ups** checkbox, then select **Save changes**.
 
@@ -81,7 +81,7 @@ their email address before they are allowed to sign in.
 To enforce confirmation of the email address used for new sign ups:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Email confirmation settings**, select **Hard**.
 
@@ -120,7 +120,7 @@ Prerequisites:
 
 To turn on restricted access:
 
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Seat control**, select **Restricted access**.
 
@@ -129,7 +129,7 @@ To turn on restricted access:
 When you turn on restricted access, the following known issues might occur and result in overages:
 
 - The number of billable users can still be exceeded if:
-  - You use SAML, SCIM, or LDAP to add new members, and have exceeded the number of seats in the subscription.
+  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
   - Multiple users with administrator access add members simultaneously.
   - New billable users delay accepting an invitation.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
@@ -167,7 +167,7 @@ You can set a user cap to enforce approvals for new users.
 
 Set a user cap to restrict the number of users who can sign up without administrator approval.
 
-The number of [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) is updated once a day.
+The number of [billable users](../../subscriptions/self_managed/_index.md#billable-users) is updated once a day.
 The user cap might apply only retrospectively after the cap has already been exceeded.
 If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
 
@@ -178,7 +178,7 @@ Prerequisites:
 To set a user cap:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. In the **User cap** field, enter a number or leave blank for unlimited.
 1. Select **Save changes**.
@@ -197,7 +197,7 @@ Prerequisites:
 To remove the user cap:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Remove the number from **User cap**.
 1. Select **Save changes**.
@@ -231,7 +231,7 @@ You can add additional complexity requirements. Changes to password complexity r
 Existing passwords are unaffected. To change password complexity requirements:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Minimum password length (number of characters)**, select additional password complexity requirements. You can require numbers, uppercase letters, lowercase letters,
    and symbols.
@@ -260,7 +260,7 @@ reduce the risk of malicious users creating spam accounts with disposable email 
 To create an email domain allowlist or denylist:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. For the allowlist, you must enter the list manually. For the denylist, you can enter the list
    manually or upload a `.txt` file that contains list entries.
@@ -300,7 +300,7 @@ turn on administrator approval for role promotions. You can then approve or reje
 that are [pending administrator approval](../moderate_users.md#view-users-pending-role-promotion).
 
 - If an administrator adds a user to a group or project:
-  - If the new user role is [billable](../../subscriptions/manage_users_and_seats.md#billable-users),
+  - If the new user role is [billable](../../subscriptions/self_managed/_index.md#billable-users),
   all other membership requests for that user are automatically approved.
   - If the new user role is not billable, other requests for that user remain pending until administrator
   approval.
@@ -317,6 +317,6 @@ Prerequisites:
 To turn on approvals for role promotions:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. In the **Seat control** section, select **Approve role promotions**.

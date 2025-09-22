@@ -4,7 +4,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { ERROR_POLICY_ALL } from '~/lib/graphql';
 import { s__, __, sprintf } from '~/locale';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import namespaceMergeRequestsEnabledQuery from '~/work_items/graphql/namespace_merge_requests_enabled.query.graphql';
 import workItemDevelopmentQuery from '~/work_items/graphql/work_item_development.query.graphql';
 import workItemDevelopmentUpdatedSubscription from '~/work_items/graphql/work_item_development.subscription.graphql';
 import {
@@ -53,12 +52,11 @@ export default {
   data() {
     return {
       error: undefined,
-      mergeRequestsEnabled: false,
       workItem: {},
       workItemDevelopment: {},
-      showModal: false,
+      showCreateBranchAndMrModal: false,
       showBranchFlow: true,
-      canCreateBranch: true,
+      showCreateOptions: true,
     };
   },
   computed: {
@@ -135,7 +133,7 @@ export default {
       return this.workItemState === STATE_OPEN ? this.openStateText : this.closedStateText;
     },
     showAddButton() {
-      return this.canUpdate && this.canCreateBranch;
+      return this.canUpdate && this.showCreateOptions;
     },
     isConfidentialWorkItem() {
       return this.workItem?.confidential;
@@ -144,10 +142,8 @@ export default {
       return this.workItem?.project?.id;
     },
     addItemsActions() {
-      const actions = [];
-
-      if (this.mergeRequestsEnabled) {
-        actions.push({
+      return [
+        {
           name: __('Merge request'),
           items: [
             {
@@ -158,21 +154,20 @@ export default {
               },
             },
           ],
-        });
-      }
-
-      return actions.concat({
-        name: __('Branch'),
-        items: [
-          {
-            text: __('Create branch'),
-            action: this.openModal.bind(this, true, false),
-            extraAttrs: {
-              'data-testid': 'create-branch-dropdown-button',
+        },
+        {
+          name: __('Branch'),
+          items: [
+            {
+              text: __('Create branch'),
+              action: this.openModal.bind(this, true, false),
+              extraAttrs: {
+                'data-testid': 'create-branch-dropdown-button',
+              },
             },
-          },
-        ],
-      });
+          ],
+        },
+      ];
     },
   },
   apollo: {
@@ -229,34 +224,17 @@ export default {
         },
       },
     },
-    mergeRequestsEnabled: {
-      query: namespaceMergeRequestsEnabledQuery,
-      variables() {
-        return {
-          fullPath: this.workItemFullPath,
-        };
-      },
-      update(data) {
-        return data.workspace?.mergeRequestsEnabled ?? false;
-      },
-      skip() {
-        return !this.workItemFullPath;
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
   },
   methods: {
     openModal(createBranch = true) {
       this.toggleCreateModal(true);
       this.showBranchFlow = createBranch;
     },
-    toggleCreateModal(showModal) {
-      this.showModal = showModal;
+    toggleCreateModal(showOrhide) {
+      this.showCreateBranchAndMrModal = showOrhide;
     },
     updatePermissions(canCreateBranch) {
-      this.canCreateBranch = canCreateBranch;
+      this.showCreateOptions = canCreateBranch;
     },
   },
   DEVELOPMENT_ITEMS_ANCHOR,
@@ -319,7 +297,7 @@ export default {
     </crud-component>
     <work-item-create-branch-merge-request-modal
       v-if="!isLoading"
-      :show-modal="showModal"
+      :show-modal="showCreateBranchAndMrModal"
       :show-branch-flow="showBranchFlow"
       :work-item-iid="workItemIid"
       :work-item-type="workItemType"

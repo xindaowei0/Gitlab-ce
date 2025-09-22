@@ -44,7 +44,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     hasSubepicsFeature,
     hasIssuableHealthStatusFeature,
     hasCustomFieldsFeature,
-    newTrialPath,
+    newCommentTemplatePaths,
     reportAbusePath,
     defaultBranch,
     initialSort,
@@ -59,7 +59,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
-    duoRemoteFlowsAvailability,
     canCreateProjects,
     newProjectPath,
     projectNamespaceFullPath,
@@ -67,17 +66,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     timeTrackingLimitToHours,
     hasStatusFeature,
     workItemPlanningViewEnabled,
-    canReadCrmOrganization,
-    canReadCrmContact,
-    releasesPath,
-    projectImportJiraPath,
-    rssPath,
-    calendarPath,
-    maxAttachmentSize,
-    canImportWorkItems,
-    isGroupIssuesList,
-    canEdit,
-    exportCsvPath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -114,11 +102,9 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     provide: {
       canAdminLabel: parseBoolean(canAdminLabel),
       canBulkUpdate: parseBoolean(canBulkUpdate),
-      duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
       fullPath,
       isGroup,
       isProject: !isGroup,
-      isGroupIssuesList: parseBoolean(isGroupIssuesList),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
@@ -132,7 +118,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
-      newTrialPath,
       reportAbusePath,
       groupPath,
       groupId,
@@ -156,18 +141,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
       hasStatusFeature: parseBoolean(hasStatusFeature),
       workItemPlanningViewEnabled: parseBoolean(workItemPlanningViewEnabled),
-      canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
-      canReadCrmContact: parseBoolean(canReadCrmContact),
-      releasesPath,
-      projectImportJiraPath,
-      rssPath,
-      calendarPath,
-      maxAttachmentSize,
-      canImportWorkItems: parseBoolean(canImportWorkItems),
-      showImportButton: parseBoolean(canImportWorkItems),
-      canEdit: parseBoolean(canEdit),
-      exportCsvPath,
-      showNewIssueLink: parseBoolean(showNewWorkItem),
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -182,6 +155,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     render(createElement) {
       return createElement(App, {
         props: {
+          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
           rootPageFullPath: fullPath,
           withTabs,
         },

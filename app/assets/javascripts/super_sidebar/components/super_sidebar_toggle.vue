@@ -2,7 +2,6 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
-import { hasTouchCapability } from '~/lib/utils/touch_detection';
 import { JS_TOGGLE_EXPAND_CLASS, JS_TOGGLE_COLLAPSE_CLASS, sidebarState } from '../constants';
 import { toggleSuperSidebarCollapsed } from '../super_sidebar_collapsed_state_manager';
 
@@ -19,11 +18,6 @@ export default {
       type: String,
       required: false,
       default: 'expand',
-    },
-    icon: {
-      type: String,
-      required: false,
-      default: 'sidebar',
     },
   },
   i18n: {
@@ -49,10 +43,6 @@ export default {
       return this.type === 'expand';
     },
     tooltip() {
-      if (hasTouchCapability()) {
-        return null;
-      }
-
       return this.isTypeExpand ? this.$options.tooltipExpand : this.$options.tooltipCollapse;
     },
     ariaExpanded() {
@@ -79,7 +69,7 @@ export default {
         if (!this.isTypeExpand) {
           document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`).focus();
         } else {
-          document.querySelector(`.${JS_TOGGLE_COLLAPSE_CLASS}`)?.focus();
+          document.querySelector(`.${JS_TOGGLE_COLLAPSE_CLASS}`).focus();
         }
       });
     },
@@ -105,7 +95,7 @@ export default {
     aria-controls="super-sidebar"
     :aria-expanded="ariaExpanded"
     :aria-label="$options.i18n.primaryNavigationSidebar"
-    :icon="icon"
+    icon="sidebar"
     category="tertiary"
     @click="toggle"
   />

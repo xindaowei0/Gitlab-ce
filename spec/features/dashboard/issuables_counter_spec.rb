@@ -55,7 +55,7 @@ RSpec.describe 'Navigation bar counter', :use_clean_rails_memory_store_caching, 
     expect(dashboard_count).to have_content(count)
 
     within_testid('super-sidebar') do
-      expect(page).to have_link("#{count} assigned issue")
+      expect(page).to have_link("Assigned issues #{count}")
     end
   end
 
@@ -64,7 +64,7 @@ RSpec.describe 'Navigation bar counter', :use_clean_rails_memory_store_caching, 
     expect(dashboard_count).to have_content(count)
 
     within_testid('super-sidebar') do
-      expect(page).to have_button("#{count} merge request")
+      expect(page).to have_button("Merge requests #{count}")
     end
   end
 end

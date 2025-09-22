@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
-import { GlKeysetPagination } from '@gitlab/ui';
 import contributedProjectsQueryResponse from 'test_fixtures/graphql/projects/your_work/contributed_projects.query.graphql.json';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import YourWorkProjectsApp from '~/projects/your_work/components/app.vue';
@@ -15,6 +14,7 @@ import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
+  PAGINATION_TYPE_KEYSET,
 } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import {
@@ -49,16 +49,6 @@ describe('YourWorkProjectsApp', () => {
   const defaultRoute = {
     name: PROJECTS_DASHBOARD_ROUTE_NAME,
   };
-
-  const {
-    data: {
-      currentUser: {
-        contributedProjects: {
-          nodes: [mockProject],
-        },
-      },
-    },
-  } = contributedProjectsQueryResponse;
 
   const createComponent = async ({
     mountFn = shallowMountExtended,
@@ -117,58 +107,8 @@ describe('YourWorkProjectsApp', () => {
       tabCountsQuery: projectCountsQuery,
       tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
       shouldUpdateActiveTabCountFromTabQuery: true,
+      paginationType: PAGINATION_TYPE_KEYSET,
       userPreferencesSortKey: 'projectsSort',
-    });
-  });
-
-  it('correctly renders `Edit` action', async () => {
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [
-        [userProjectsQuery, jest.fn().mockResolvedValue(contributedProjectsQueryResponse)],
-      ],
-    });
-    await waitForPromises();
-
-    await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-    expect(wrapper.findByRole('link', { name: 'Edit' }).attributes('href')).toBe(
-      mockProject.editPath,
-    );
-  });
-
-  describe('when user does not have permission to edit', () => {
-    beforeEach(async () => {
-      await createComponent({
-        mountFn: mountExtended,
-        handlers: [
-          [
-            userProjectsQuery,
-            jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  ...contributedProjectsQueryResponse.data.currentUser,
-                  contributedProjects: {
-                    ...contributedProjectsQueryResponse.data.currentUser.contributedProjects,
-                    nodes: [
-                      {
-                        ...mockProject,
-                        userPermissions: { ...mockProject.userPermissions, viewEditPage: false },
-                      },
-                    ],
-                  },
-                },
-              },
-            }),
-          ],
-        ],
-      });
-
-      await waitForPromises();
-    });
-
-    it('does not render `Edit` action', () => {
-      expect(wrapper.findByRole('button', { name: 'Actions' }).exists()).toBe(false);
     });
   });
 
@@ -183,40 +123,18 @@ describe('YourWorkProjectsApp', () => {
     });
     await waitForPromises();
 
+    const {
+      data: {
+        currentUser: {
+          contributedProjects: {
+            nodes: [expectedProject],
+          },
+        },
+      },
+    } = contributedProjectsQueryResponse;
+
     expect(
-      wrapper.findByRole('link', { name: mockProject.nameWithNamespace }).attributes('href'),
-    ).toBe(`/gitlab/${mockProject.fullPath}`);
-  });
-
-  it('uses keyset pagination', async () => {
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [
-        [
-          userProjectsQuery,
-          jest.fn().mockResolvedValue({
-            data: {
-              currentUser: {
-                ...contributedProjectsQueryResponse.data.currentUser,
-                contributedProjects: {
-                  ...contributedProjectsQueryResponse.data.currentUser.contributedProjects,
-                  nodes:
-                    contributedProjectsQueryResponse.data.currentUser.contributedProjects.nodes,
-                  pageInfo: {
-                    ...contributedProjectsQueryResponse.data.currentUser.contributedProjects
-                      .pageInfo,
-                    hasNextPage: true,
-                  },
-                },
-              },
-            },
-          }),
-        ],
-      ],
-    });
-
-    await waitForPromises();
-
-    expect(wrapper.findComponent(GlKeysetPagination).exists()).toBe(true);
+      wrapper.findByRole('link', { name: expectedProject.nameWithNamespace }).attributes('href'),
+    ).toBe(`/gitlab/${expectedProject.fullPath}`);
   });
 });

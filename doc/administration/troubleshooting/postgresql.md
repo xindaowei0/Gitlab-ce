@@ -62,7 +62,7 @@ docker exec -it <container-id> gitlab-psql
 
 {{< tab title="Self-compiled (source)" >}}
 
-Use the `psql` command that's part of [your PostgreSQL installation](../../install/self_compiled/_index.md#7-database).
+Use the `psql` command that's part of [your PostgreSQL installation](../../install/installation.md#7-database).
 
 ```shell
 sudo -u git -H psql -d gitlabhq_production
@@ -76,7 +76,7 @@ sudo -u git -H psql -d gitlabhq_production
   the recommended approach is to use the database console locally on those servers. Refer to the details
   for Linux package.
 - Use the console that's part of your external third-party PostgreSQL service.
-- Run `gitlab-rails dbconsole` in the toolbox pod.
+- Run `gitlab-rails db-console` in the toolbox pod.
   - Refer to our [Kubernetes cheat sheet](https://docs.gitlab.com/charts/troubleshooting/kubernetes_cheat_sheet.html#gitlab-specific-kubernetes-information) for details.
 
 {{< /tab >}}
@@ -285,7 +285,7 @@ connection to server at "xxx.xxx.xxx.xxx", port 5432 failed: Connection refused
 ```
 
 ```shell
-psql: error: connection to server on socket "/var/opt/gitlab/postgresql/.s.PGSQL.5432" failed:
+psql: error: connection to server on socket "/var/opt/gitlab/postgresql/.s.PGSQL.5432" failed: 
 FATAL:  sorry, too many clients already
 ```
 

@@ -120,12 +120,12 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: project-{{ .project.id }}-{{ .environment.slug }}
+         name: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
          name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
-         namespace: project-{{ .project.id }}-{{ .environment.slug }}
+         namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
@@ -143,12 +143,12 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: project-{{ .project.id }}
+         name: {{ .project.slug }}-{{ .project.id }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
          name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
-         namespace: project-{{ .project.id }}
+         namespace: {{ .project.slug }}-{{ .project.id }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
@@ -176,29 +176,19 @@ Prerequisites
 To migrate from Auto DevOps:
 
 1. In GitLab, go to the project where you use Auto DevOps.
-1. Add three variables. On the left sidebar, select **Settings** > **CI/CD** and expand **Variables**.
+1. Add three variables. On the left sidebar, select **Settings > CI/CD** and expand **Variables**.
    - Add a key called `KUBE_INGRESS_BASE_DOMAIN` with the application deployment domain as the value.
    - Add a key called `KUBE_CONTEXT` with a value like `path/to/agent/project:agent-name`.
      Select the environment scope of your choice.
      If you are not sure what your agent's context is, edit your `.gitlab-ci.yml` file and add a job to see the available contexts:
 
      ```yaml
-     deploy:
-       image: debian:13-slim
-       variables:
-         KUBECTL_VERSION: v1.34
-         DEBIAN_FRONTEND: noninteractive
+      deploy:
+       image:
+         name: bitnami/kubectl:latest
+         entrypoint: [""]
        script:
-         # Follows https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management
-         - apt-get update
-         - apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl gnupg
-         - curl --fail --silent --show-error --location "https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/Release.key" | gpg --dearmor --output /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-         - chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-         - echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/ /" | tee /etc/apt/sources.list.d/kubernetes.list
-         - chmod 644 /etc/apt/sources.list.d/kubernetes.list
-         - apt-get update
-         - apt-get install -y --no-install-recommends kubectl
-         - kubectl config get-contexts
+       - kubectl config get-contexts
       ```
 
    - Add a key called `KUBE_NAMESPACE` with a value of the Kubernetes namespace for your deployments to target. Set the same environment scope.
@@ -218,7 +208,7 @@ To migrate from Auto DevOps:
      KUBE_NAMESPACE: "demo-agent"
    ```
 
-1. To test your pipeline, on the left sidebar, select **Build** > **Pipelines** and then **New pipeline**.
+1. To test your pipeline, on the left sidebar, select **Build > Pipelines** and then **New pipeline**.
 
 For an example, [view this project](https://gitlab.com/gitlab-examples/ops/gitops-demo/hello-world-service).
 
