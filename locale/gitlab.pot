@@ -37152,9 +37152,6 @@ msgstr ""
 msgid "Jobs|Create CI/CD configuration file"
 msgstr ""
 
-msgid "Jobs|Filter jobs"
-msgstr ""
-
 msgid "Jobs|Finished"
 msgstr ""
 
@@ -57269,9 +57266,6 @@ msgstr ""
 msgid "Search for this text"
 msgstr ""
 
-msgid "Search for this text (experiment)"
-msgstr ""
-
 msgid "Search forks"
 msgstr ""
 
@@ -71606,6 +71600,12 @@ msgstr ""
 msgid "VirtualRegistry|Maven"
 msgstr ""
 
+msgid "VirtualRegistry|Maven registries"
+msgstr ""
+
+msgid "VirtualRegistry|Maven registries and upstreams"
+msgstr ""
+
 msgid "VirtualRegistry|Maven upstream"
 msgstr ""
 
@@ -71613,6 +71613,9 @@ msgid "VirtualRegistry|Maven upstream has been deleted."
 msgstr ""
 
 msgid "VirtualRegistry|Maven upstream has been updated."
+msgstr ""
+
+msgid "VirtualRegistry|Maven upstreams"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registries"
