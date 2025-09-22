@@ -1,21 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { styleText } from 'node:util';
-import memoize from 'lodash/memoize.js';
 import { BOOTSTRAP_MIGRATIONS } from './bootstrap_tailwind_equivalents.mjs';
 
 const BREAKPOINTS = ['sm', 'md', 'lg', 'xl'];
-
-const getExclusionPatterns = memoize(() => {
-  const exclusions = readFileSync(
-    'scripts/frontend/lib/container_queries_migration_exclusions.txt',
-    'utf-8',
-  );
-  return exclusions
-    .split('\n')
-    .map((s) => s.split('#')[0])
-    .filter(Boolean)
-    .map((pattern) => new RegExp(pattern));
-});
 
 function addFromRegExps(rawMigrations) {
   const classChars = ['-', '\\w', '!', ':', 'gl-'].join('|');
@@ -125,29 +110,35 @@ const MEDIA_QUERIES_REPLACEMENTS = [
       '@include gl-container-width-down($<breakpoint>, panel)',
     );
   },
+  (content) => {
+    return content.replace(
+      /@media \(min-width: (?<width>\d+px)\)/g,
+      '@container panel (width >= $<width>)',
+    );
+  },
+  (content) => {
+    return content.replace(
+      /@media \(max-width: (?<width>\d+px)\)/g,
+      '@container panel (width <= $<width>)',
+    );
+  },
   /**
    * This function doesn't do any replacements. It only serves as some sort of fallback
    * to warn about code that might need to be migrated but that this script doesn't know
    * how to handle.
    */
-  (content, file) => {
-    const matches = content.match(/(@media \((min|max)-width.+)/g);
-    if (matches) {
-      console.warn(styleText('red', `\`${file}\`: contains media queries that can't be migrated automatically...`));
-      matches.forEach((m, index) => {
-        console.warn(styleText('red', `\`${file}\`:   query #${index}: \`${m}\``));
-      });
+  (content) => {
+    if (content.match(/@media \((min|max)-width/)) {
+      console.warn(
+        "Detected a media query that can't be migrated automatically. Please review the following code and proceed to the migration manually if needed.",
+      );
+      console.log(content);
     }
     return content;
   },
 ];
 
-export function isFileExcluded(file) {
-  const exclusionPatterns = getExclusionPatterns();
-  return exclusionPatterns.some((pattern) => file.match(pattern));
-}
-
-export function migrateCSSUtils(file, contents) {
+export function migrateCSSUtils(contents) {
   let contentsCopy = contents;
   UTILS_REPLACEMENTS.forEach((replacer) => {
     contentsCopy = replacer(contentsCopy);
@@ -155,10 +146,10 @@ export function migrateCSSUtils(file, contents) {
   return contentsCopy;
 }
 
-export function migrateMediaQueries(file, contents) {
+export function migrateMediaQueries(contents) {
   let contentsCopy = contents;
   MEDIA_QUERIES_REPLACEMENTS.forEach((replacer) => {
-    contentsCopy = replacer(contentsCopy, file);
+    contentsCopy = replacer(contentsCopy);
   });
   return contentsCopy;
 }
