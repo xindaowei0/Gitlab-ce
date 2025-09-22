@@ -61,8 +61,7 @@ module Banzai
           Filter::References::MilestoneReferenceFilter,
           Filter::References::AlertReferenceFilter,
           Filter::References::FeatureFlagReferenceFilter,
-          Filter::References::CommitReferenceFilter,
-          Filter::References::WikiPageReferenceFilter
+          Filter::References::CommitReferenceFilter
         ]
       end
 
