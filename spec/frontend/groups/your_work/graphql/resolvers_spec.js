@@ -42,6 +42,7 @@ describe('your work groups resolver', () => {
     await makeQuery();
 
     expect(mockAxios.history.get[0].params).toEqual({
+      active: true,
       filter: 'foo',
       sort: 'created_desc',
       page: 2,
@@ -79,7 +80,6 @@ describe('your work groups resolver', () => {
       isLinkedToSubscription: mockGroup.is_linked_to_subscription,
       permanentDeletionDate: mockGroup.permanent_deletion_date,
       userPermissions: {
-        archiveGroup: true,
         canLeave: false,
         removeGroup: true,
         viewEditPage: true,
@@ -100,7 +100,6 @@ describe('your work groups resolver', () => {
         },
       ],
       childrenCount: 1,
-      hasChildren: true,
     });
 
     expect(pageInfo).toEqual({

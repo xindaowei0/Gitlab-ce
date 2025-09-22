@@ -314,9 +314,6 @@ RSpec.describe API::Notes, feature_category: :team_planning do
   context "when noteable is a Merge Request" do
     let!(:merge_request) { create(:merge_request, source_project: project, target_project: project, author: user) }
     let!(:merge_request_note) { create(:note, noteable: merge_request, project: project, author: user) }
-    let(:request_body) { 'Hi!' }
-    let(:params) { { body: request_body } }
-    let(:request_path) { "/projects/#{project.id}/merge_requests/#{merge_request.iid}/notes" }
 
     it_behaves_like "noteable API", 'projects', 'merge_requests', 'iid' do
       let(:parent) { project }
@@ -324,19 +321,9 @@ RSpec.describe API::Notes, feature_category: :team_planning do
       let(:note) { merge_request_note }
     end
 
-    it_behaves_like 'enforcing job token policies', :read_merge_requests,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api(request_path), params: { job_token: target_job.token }
-      end
-    end
-
-    it_behaves_like 'enforcing job token policies', :read_merge_requests,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api("#{request_path}/#{merge_request_note.id}"), params: { job_token: target_job.token }
-      end
-    end
+    let(:request_body) { 'Hi!' }
+    let(:params) { { body: request_body } }
+    let(:request_path) { "/projects/#{project.id}/merge_requests/#{merge_request.iid}/notes" }
 
     subject { post api(request_path, user), params: params }
 

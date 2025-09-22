@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Rake tasks
 ---
@@ -20,7 +20,7 @@ All Rake tasks must be run on a Rails node unless the documentation for a task s
 You can perform GitLab Rake tasks by using:
 
 - `gitlab-rake <raketask>` for [Linux package](https://docs.gitlab.com/omnibus/) and [GitLab Helm chart](https://docs.gitlab.com/charts/troubleshooting/kubernetes_cheat_sheet.html#gitlab-specific-kubernetes-information) installations.
-- `bundle exec rake <raketask>` for [self-compiled](../../install/self_compiled/_index.md) installations.
+- `bundle exec rake <raketask>` for [self-compiled](../../install/installation.md) installations.
 
 ## Available Rake tasks
 
@@ -38,7 +38,6 @@ The following Rake tasks are available for use with GitLab:
 | [Import large project exports](project_import_export.md#import-large-projects)                        | Import large GitLab [project exports](../../user/project/settings/import_export.md). |
 | [Incoming email](incoming_email.md)                                                                   | Incoming email-related tasks. |
 | [Integrity checks](check.md)                                                                          | Check the integrity of repositories, files, LDAP, and more. |
-| [Keep-around references](keep_around.md)                                                              | Find all orphaned keep-around references for a project. |
 | [LDAP maintenance](ldap.md)                                                                           | [LDAP](../auth/ldap/_index.md)-related tasks. |
 | [Password](password.md)                                                                               | Password management tasks. |
 | [Praefect Rake tasks](praefect.md)                                                                    | [Praefect](../gitaly/praefect/_index.md)-related tasks. |

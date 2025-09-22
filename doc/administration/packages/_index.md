@@ -3,7 +3,6 @@ stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab package registry administration
-description: Administer the package registry.
 ---
 
 {{< details >}}
@@ -242,7 +241,7 @@ For more information, see how to use the
 
 ### Migrate packages between object storage and local storage
 
-After configuring object storage, you can use the following tasks to migrate packages between local and remote storage. The processing is done in a background worker and requires no downtime.
+After configuring object storage, you can use the following tasks to migrate packages between local and remote storage. The processing is done in a background worker and requires **no downtime**.
 
 #### Migrate to object storage
 
@@ -294,9 +293,9 @@ After configuring object storage, you can use the following tasks to migrate pac
 1. Verify that all packages migrated to object storage with the following SQL query. The number of `objectstg` should be the same as `total`:
 
    ```sql
-   SELECT count(*) AS total,
-          sum(case when file_store = '1' then 1 else 0 end) AS filesystem,
-          sum(case when file_store = '2' then 1 else 0 end) AS objectstg
+   SELECT count(*) AS total, 
+          sum(case when file_store = '1' then 1 else 0 end) AS filesystem, 
+          sum(case when file_store = '2' then 1 else 0 end) AS objectstg 
    FROM packages_package_files;
    ```
 
@@ -377,9 +376,9 @@ After configuring object storage, you can use the following tasks to migrate pac
 1. Verify that all packages migrated to local storage with the following SQL query. The number of `filesystem` should be the same as `total`:
 
    ```sql
-   SELECT count(*) AS total,
-          sum(case when file_store = '1' then 1 else 0 end) AS filesystem,
-          sum(case when file_store = '2' then 1 else 0 end) AS objectstg
+   SELECT count(*) AS total, 
+          sum(case when file_store = '1' then 1 else 0 end) AS filesystem, 
+          sum(case when file_store = '2' then 1 else 0 end) AS objectstg 
    FROM packages_package_files;
    ```
 

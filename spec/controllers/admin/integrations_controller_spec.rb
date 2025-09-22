@@ -12,7 +12,7 @@ RSpec.describe Admin::IntegrationsController, :with_current_organization, featur
   end
 
   it_behaves_like Integrations::Actions do
-    let(:integration_attributes) { { instance: true, project: nil, organization: organization } }
+    let(:integration_attributes) { { instance: true, project: nil } }
 
     let(:routing_params) do
       { id: integration.to_param }
@@ -45,7 +45,7 @@ RSpec.describe Admin::IntegrationsController, :with_current_organization, featur
   describe '#update' do
     include JiraIntegrationHelpers
 
-    let(:integration) { create(:jira_integration, :instance, organization: create(:organization)) }
+    let(:integration) { create(:jira_integration, :instance) }
     let(:integration_name) { integration.class.to_param }
 
     before do

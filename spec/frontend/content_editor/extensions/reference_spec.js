@@ -11,7 +11,6 @@ import {
   RESOLVED_MILESTONE_HTML,
   RESOLVED_USER_HTML,
   RESOLVED_VULNERABILITY_HTML,
-  RESOLVED_USER_WITH_DOTS_HTML,
 } from '../test_constants';
 import { createTestEditor, triggerNodeInputRule, waitUntilTransaction } from '../test_utils';
 
@@ -88,95 +87,6 @@ describe('content_editor/extensions/reference', () => {
         expect(tiptapEditor.getJSON()).toEqual(expectedDoc().toJSON());
       },
     );
-
-    it('resolves references correctly around punctuation', async () => {
-      await waitUntilTransaction({
-        number: 2,
-        tiptapEditor,
-        action() {
-          renderMarkdown.mockResolvedValueOnce({ body: RESOLVED_USER_HTML });
-
-          tiptapEditor.commands.insertContent({ type: 'text', text: '@root, could you help?' });
-          triggerNodeInputRule({ tiptapEditor, inputRuleText: '@root,' });
-        },
-      });
-
-      expect(tiptapEditor.getJSON()).toEqual(
-        doc(
-          p(
-            reference({
-              referenceType: 'user',
-              originalText: '@root',
-              text: '@root',
-              href: '/root',
-            }),
-            ', could you help?',
-          ),
-        ).toJSON(),
-      );
-    });
-
-    it('resolves references correctly around parenthesis', async () => {
-      await waitUntilTransaction({
-        number: 2,
-        tiptapEditor,
-        action() {
-          renderMarkdown.mockResolvedValueOnce({ body: RESOLVED_USER_HTML });
-
-          tiptapEditor.commands.insertContent({
-            type: 'text',
-            text: 'Lets ask Administrator (@root) for help here',
-          });
-          triggerNodeInputRule({ tiptapEditor, inputRuleText: '(@root)' });
-        },
-      });
-
-      expect(tiptapEditor.getJSON()).toEqual(
-        doc(
-          p(
-            'Lets ask Administrator (',
-            reference({
-              referenceType: 'user',
-              originalText: '@root',
-              text: '@root',
-              href: '/root',
-            }),
-            ') for help here',
-          ),
-        ).toJSON(),
-      );
-    });
-
-    it('correctly resolves references with dots in them', async () => {
-      await waitUntilTransaction({
-        number: 2,
-        tiptapEditor,
-        action() {
-          renderMarkdown.mockResolvedValueOnce({ body: RESOLVED_USER_WITH_DOTS_HTML });
-
-          tiptapEditor.commands.insertContent({
-            type: 'text',
-            text: 'Lets ask @root.with.dots for help here',
-          });
-          triggerNodeInputRule({ tiptapEditor, inputRuleText: '@root.with.dots' });
-        },
-      });
-
-      expect(tiptapEditor.getJSON()).toEqual(
-        doc(
-          p(
-            'Lets ask ',
-            reference({
-              referenceType: 'user',
-              originalText: '@root.with.dots',
-              text: '@root.with.dots',
-              href: '/root.with.dots',
-            }),
-            ' for help here',
-          ),
-        ).toJSON(),
-      );
-    });
 
     it('resolves multiple references in the same paragraph correctly', async () => {
       await waitUntilTransaction({

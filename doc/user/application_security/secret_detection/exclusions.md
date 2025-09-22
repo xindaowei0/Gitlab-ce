@@ -41,7 +41,7 @@ The following restrictions apply:
 - The maximum depth for path-based exclusions is 20.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Secret Detection Exclusions - Demo](https://www.youtube.com/watch?v=vh_Uh4_4aoc).
+For an overview, see [Secret Detection Exclusions - Demonstration](https://www.youtube.com/watch?v=vh_Uh4_4aoc).
 <!-- Video published on 2024-10-12 -->
 
 ## Add an exclusion
@@ -60,7 +60,7 @@ Prerequisites:
 To define an exclusion:
 
 1. In the left sidebar, select **Search or go to** and go to your project or group.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. Scroll down to **Secret push protection**.
 1. Turn on the **Secret push protection** toggle.
 1. Select **Configure Secret Detection** ({{< icon name="settings" >}}).

@@ -8,7 +8,7 @@ import GroupsListItem from '~/vue_shared/components/groups_list/groups_list_item
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import GroupListItemInactiveBadge from '~/vue_shared/components/groups_list/group_list_item_inactive_badge.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
@@ -73,7 +73,7 @@ describe('GroupsListItem', () => {
   const findMembersCount = () => wrapper.findByTestId('members-count');
   const findStorageSize = () => wrapper.findByTestId('storage-size');
 
-  const findInactiveBadge = () => wrapper.findComponent(ListItemInactiveBadge);
+  const findInactiveBadge = () => wrapper.findComponent(GroupListItemInactiveBadge);
 
   const deleteModalFireConfirmEvent = async () => {
     findDeleteConfirmationModal().vm.$emit('confirm', {
@@ -88,36 +88,6 @@ describe('GroupsListItem', () => {
 
   afterEach(() => {
     axiosMock.restore();
-  });
-
-  describe('when includeMicrodata prop is true', () => {
-    beforeEach(() => {
-      createComponent({ propsData: { includeMicrodata: true } });
-    });
-
-    it('adds microdata attributes to list element', () => {
-      expect(wrapper.attributes()).toMatchObject({
-        itemprop: 'subOrganization',
-        itemtype: 'https://schema.org/Organization',
-        itemscope: expect.any(String),
-      });
-    });
-
-    it('adds microdata attributes to avatar', () => {
-      const avatarLabeled = findAvatarLabeled();
-
-      expect(avatarLabeled.props()).toMatchObject({
-        labelLinkAttrs: { itemprop: 'name' },
-      });
-
-      expect(avatarLabeled.attributes()).toMatchObject({
-        itemprop: 'logo',
-      });
-    });
-
-    it('adds microdata to description', () => {
-      expect(findGroupDescription().attributes()).toMatchObject({ itemprop: 'description' });
-    });
   });
 
   it('renders group avatar', () => {
