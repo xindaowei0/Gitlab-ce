@@ -7,6 +7,7 @@ export const injectVueAppBreadcrumbs = (
   BreadcrumbsComponent,
   apolloProvider = null,
   provide = {},
+  keepRootItem = false,
   // eslint-disable-next-line max-params
 ) => {
   const injectBreadcrumbEl = document.querySelector('#js-injected-page-breadcrumbs');
@@ -31,7 +32,7 @@ export const injectVueAppBreadcrumbs = (
         props: {
           // The last item from the static breadcrumb set is replaced by the
           // root of the vue app, so the last item should be removed
-          staticBreadcrumbs: items.slice(0, -1),
+          staticBreadcrumbs: keepRootItem ? items : items.slice(0, -1),
         },
       });
     },

@@ -88,5 +88,52 @@ describe('Breadcrumbs utils', () => {
       const component = wrapper.findComponent(MockComponent);
       expect(component.props('staticBreadcrumbs')).toEqual([{ text: 'First', href: '/first' }]);
     });
+
+    describe('when keepRootItem is true', () => {
+      it('keeps all staticBreadcrumbs items including the last one', () => {
+        const breadcrumbsHTML = `
+              <div id="js-vue-page-breadcrumbs-wrapper">
+                <nav id="js-vue-page-breadcrumbs" class="gl-breadcrumbs"></nav>
+                <div id="js-injected-page-breadcrumbs"></div>
+              </div>
+            `;
+        setHTMLFixture(breadcrumbsHTML);
+        staticBreadcrumbs.items = [
+          { text: 'First', href: '/first' },
+          { text: 'Last', href: '/last' },
+        ];
+        const wrapper = createWrapper(
+          injectVueAppBreadcrumbs(mockRouter, MockComponent, mockApolloProvider, {}, true),
+        );
+
+        const component = wrapper.findComponent(MockComponent);
+        expect(component.props('staticBreadcrumbs')).toEqual([
+          { text: 'First', href: '/first' },
+          { text: 'Last', href: '/last' },
+        ]);
+      });
+    });
+
+    describe('when keepRootItem is false', () => {
+      it('removes the last item from staticBreadcrumbs', () => {
+        const breadcrumbsHTML = `
+              <div id="js-vue-page-breadcrumbs-wrapper">
+                <nav id="js-vue-page-breadcrumbs" class="gl-breadcrumbs"></nav>
+                <div id="js-injected-page-breadcrumbs"></div>
+              </div>
+            `;
+        setHTMLFixture(breadcrumbsHTML);
+        staticBreadcrumbs.items = [
+          { text: 'First', href: '/first' },
+          { text: 'Last', href: '/last' },
+        ];
+        const wrapper = createWrapper(
+          injectVueAppBreadcrumbs(mockRouter, MockComponent, mockApolloProvider, {}, false),
+        );
+
+        const component = wrapper.findComponent(MockComponent);
+        expect(component.props('staticBreadcrumbs')).toEqual([{ text: 'First', href: '/first' }]);
+      });
+    });
   });
 });
