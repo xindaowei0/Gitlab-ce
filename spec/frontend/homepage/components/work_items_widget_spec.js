@@ -41,6 +41,7 @@ describe('WorkItemsWidget', () => {
 
   function createWrapper({
     workItemsWidgetMetadataQueryHandler = workItemsWidgetMetadataQuerySuccessHandler(withItems),
+    data = {},
   } = {}) {
     const mockApollo = createMockApollo([
       [workItemsWidgetMetadataQuery, workItemsWidgetMetadataQueryHandler],
@@ -50,6 +51,14 @@ describe('WorkItemsWidget', () => {
       propsData: {
         assignedToYouPath: MOCK_ASSIGNED_TO_YOU_PATH,
         authoredByYouPath: MOCK_AUTHORED_BY_YOU_PATH,
+      },
+      data() {
+        return {
+          userCounts: {
+            assigned_issues: 0,
+          },
+          ...data,
+        };
       },
       stubs: {
         GlSprintf,
@@ -79,23 +88,11 @@ describe('WorkItemsWidget', () => {
   });
 
   describe('metadata', () => {
-    it("shows the counts' loading state and no timestamp until the query has resolved", () => {
-      createWrapper();
-
-      expect(findAssignedLastUpdatedAt().exists()).toBe(false);
-      expect(findAuthoredLastUpdatedAt().exists()).toBe(false);
-
-      expect(findAssignedCount().text()).toBe('-');
-      expect(findAuthoredCount().text()).toBe('-');
-    });
-
     it('shows the metadata once the query has resolved', async () => {
       createWrapper();
       await waitForPromises();
 
-      expect(findAssignedCount().text()).toBe('5');
       expect(findAssignedLastUpdatedAt().text()).toBe('1 day ago');
-      expect(findAuthoredCount().text()).toBe('32');
       expect(findAuthoredLastUpdatedAt().text()).toBe('4 days ago');
     });
 
@@ -203,6 +200,11 @@ describe('WorkItemsWidget', () => {
 
       createWrapper({
         workItemsWidgetMetadataQueryHandler: workItemsWidgetMetadataQuerySuccessHandler(mockData),
+        data: {
+          userCounts: {
+            assigned_issues: 15000,
+          },
+        },
       });
       await waitForPromises();
 

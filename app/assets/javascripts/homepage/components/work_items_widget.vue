@@ -3,6 +3,12 @@ import { GlIcon, GlLink } from '@gitlab/ui';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { InternalEvents } from '~/tracking';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import {
+  createUserCountsManager,
+  userCounts,
+  useCachedUserCounts,
+} from '~/super_sidebar/user_counts_manager';
+import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 import workItemsWidgetMetadataQuery from '../graphql/queries/work_items_widget_metadata.query.graphql';
 import {
   EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
@@ -32,6 +38,7 @@ export default {
     return {
       metadata: {},
       hasError: false,
+      userCounts,
     };
   },
   apollo: {
@@ -50,10 +57,6 @@ export default {
     },
   },
   computed: {
-    assignedCount() {
-      const count = this.metadata?.assigned?.count;
-      return count != null ? this.formatCount(count) : '-';
-    },
     assignedLastUpdatedAt() {
       return this.metadata?.assigned?.nodes?.[0]?.updatedAt ?? null;
     },
@@ -64,6 +67,14 @@ export default {
     authoredLastUpdatedAt() {
       return this.metadata?.authored?.nodes?.[0]?.updatedAt ?? null;
     },
+  },
+  created() {
+    createUserCountsManager();
+
+    if (userCounts.assigned_issues === null) {
+      useCachedUserCounts();
+      fetchUserCounts();
+    }
   },
   mounted() {
     document.addEventListener('visibilitychange', this.handleVisibilityChanged);
@@ -136,7 +147,7 @@ export default {
             </h2>
             <div class="gl-flex gl-items-center gl-gap-4">
               <div class="gl-heading-1 gl-mb-0" data-testid="assigned-count">
-                {{ assignedCount }}
+                {{ formatCount(userCounts.assigned_issues) }}
               </div>
               <gl-icon name="work-item-issue" :size="16" />
             </div>
