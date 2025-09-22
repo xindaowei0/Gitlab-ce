@@ -1560,7 +1560,7 @@ module Ci
     def merge_request_diff
       return unless merge_request?
 
-      merge_request.merge_request_diff_for(merge_request_diff_sha)
+      merge_request.merge_request_diff_for(merge_request_diff_sha, reverse: true)
     end
 
     def auto_cancel_on_job_failure

@@ -1350,7 +1350,7 @@ class MergeRequest < ApplicationRecord
     @viewable_diffs ||= merge_request_diffs.viewable.to_a
   end
 
-  def merge_request_diff_for(diff_refs_or_sha)
+  def merge_request_diff_for(diff_refs_or_sha, reverse: false)
     matcher =
       if diff_refs_or_sha.is_a?(Gitlab::Diff::DiffRefs)
         {
@@ -1362,8 +1362,14 @@ class MergeRequest < ApplicationRecord
         { 'head_commit_sha' => diff_refs_or_sha }
       end
 
-    viewable_diffs.find do |diff|
-      diff.attributes.slice(*matcher.keys) == matcher
+    if reverse
+      viewable_diffs.reverse.find do |diff|
+        diff.attributes.slice(*matcher.keys) == matcher
+      end
+    else
+      viewable_diffs.find do |diff|
+        diff.attributes.slice(*matcher.keys) == matcher
+      end
     end
   end
 
