@@ -341,7 +341,7 @@ table {
 }
 
 .discussion-with-resolve-btn {
-  @include media-breakpoint-up(sm) {
+  @include gl-container-width-up(sm, panel) {
     display: flex;
   }
 
@@ -407,7 +407,7 @@ table {
     outline: 0;
   }
 
-  @include media-breakpoint-up(md) {
+  @include gl-container-width-up(md, panel) {
     float: left;
     margin-right: $gl-padding;
 

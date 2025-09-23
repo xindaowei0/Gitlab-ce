@@ -84,7 +84,7 @@
     align-self: center;
   }
 
-  @include media-breakpoint-down(sm) {
+  @include gl-container-width-down(md, panel) {
     flex-direction: column;
   }
 }

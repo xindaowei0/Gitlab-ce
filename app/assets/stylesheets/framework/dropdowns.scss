@@ -494,7 +494,7 @@
 .dropdown-select {
   width: $dropdown-width;
 
-  @include media-breakpoint-down(sm) {
+  @include gl-container-width-down(md, panel) {
     width: 100%;
   }
 }
