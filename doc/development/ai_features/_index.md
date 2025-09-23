@@ -45,20 +45,15 @@ For Duo Pro, [you can provision a license yourself](ai_development_license.md#se
 {{< /alert >}}
 
 **Why**: This ensures that your instance or group has the correct licenses, settings, and feature flags to test Duo features locally.
-AI gateway is what routes request between GitLab Rails and the LLM. The script should take care of most of the setup required. Once it has been run, make sure
-to check in your GDK database that the ai gateway URL is correct. Run:
+AI gateway is what routes request between GitLab Rails and the LLM. The setup script automatically configures the AI Gateway URL in the database, so you should not need to manually configure it. Once the script has been run, you can verify that the AI gateway URL is correct by running:
 
 ```ruby
 Ai::Setting.first.ai_gateway_url
 ```
 
-This should return a URL that points to your local and uses the right port: `http://0.0.0.0:5052`.
+This should return a URL that points to your local AI gateway: `http://0.0.0.0:5052`.
 
-If the value points to a non-local URL, you can manually execute an update to your GDK database:
-
-```ruby
-Ai::Setting.first.update!(ai_gateway_url: "http://0.0.0.0:5052")
-```
+The setup script now automatically configures this URL in the database, replacing the deprecated `AI_GATEWAY_URL` environment variable approach.
 
 Now in your `gdk` directory, you can `cd` into the `gitlab-ai-gateway` directory and run `poetry sync`. This should install all project dependency. If this resolves without error, try now to run the test of the project with `make test`. If there are errors, check the results as it can help debug potential issues with your configuration.
 

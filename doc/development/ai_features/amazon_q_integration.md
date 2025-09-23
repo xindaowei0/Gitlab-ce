@@ -40,10 +40,11 @@ This guide describes how to set up Amazon Q in a GitLab Linux package running in
       ```ruby
       gitlab_rails['env'] = {
         "GITLAB_LICENSE_MODE" => "test",
-        "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com",
-        "AI_GATEWAY_URL" => "https://cloud.staging.gitlab.com/ai"
+        "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com"
       }
       ```
+
+      Note: The AI Gateway URL should be configured through the database using `Ai::Setting.instance.update!(ai_gateway_url: 'https://cloud.staging.gitlab.com/ai')` instead of the deprecated `AI_GATEWAY_URL` environment variable.
 
    1. Apply the config changes by `sudo gitlab-ctl reconfigure`
 1. Obtain and activate a self-managed ultimate license
