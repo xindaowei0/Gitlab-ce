@@ -3,18 +3,13 @@
   overflow-y: hidden;
 
    // setting custom width above mobile breakpoint
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: $breakpoint-md) {
     width: 500px;
   }
 
   /* stylelint-disable gitlab/no-gl-class */
   .gl-infinite-scroll-legend {
     display: none;
-  }
-
-  .gl-drawer-header {
-    position: sticky;
-    top: 0;
   }
 
   .gl-tabs {
@@ -49,22 +44,12 @@
   /* stylelint-enable gitlab/no-gl-class */
 }
 
-.featured-carousel {
-  position: sticky;
-  top: 87px;
-}
-
-.other-updates {
-  height: calc(100vh - 300px);
-  overflow-y: hidden;
-}
-
 .whats-new-modal-backdrop {
   z-index: 699;
 }
 
 .whats-new-article-drawer {
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: $breakpoint-md) {
     width: 500px;
   }
 }

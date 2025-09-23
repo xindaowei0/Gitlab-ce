@@ -6,16 +6,10 @@ import { GlPagination, GlKeysetPagination } from '@gitlab/ui';
 import childrenResponse from 'test_fixtures/groups/children.json';
 import inactiveChildrenResponse from 'test_fixtures/groups/inactive_children.json';
 import sharedGroupsResponse from 'test_fixtures/graphql/groups/shared_groups.query.graphql.json';
-import sharedProjectsResponse from 'test_fixtures/graphql/projects/shared_projects.query.graphql.json';
 import GroupsShowApp from '~/groups/show/components/app.vue';
 import sharedGroupsQuery from '~/groups/show/graphql/queries/shared_groups.query.graphql';
-import sharedProjectsQuery from '~/groups/show/graphql/queries/shared_projects.query.graphql';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
 import NestedGroupsProjectsListItem from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list_item.vue';
-import SubgroupsAndProjectsEmptyState from '~/groups/components/empty_states/subgroups_and_projects_empty_state.vue';
-import InactiveSubgroupsAndProjectsEmptyState from '~/groups/components/empty_states/inactive_subgroups_and_projects_empty_state.vue';
-import SharedGroupsEmptyState from '~/groups/components/empty_states/shared_groups_empty_state.vue';
-import SharedProjectsEmptyState from '~/groups/components/empty_states/shared_projects_empty_state.vue';
 import { createRouter } from '~/groups/show';
 import {
   SUBGROUPS_AND_PROJECTS_TAB,
@@ -26,7 +20,6 @@ import {
   FILTERED_SEARCH_NAMESPACE,
   INACTIVE_TAB,
   SHARED_GROUPS_TAB,
-  SHARED_PROJECTS_TAB,
 } from '~/groups/show/constants';
 import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
 import { RECENT_SEARCHES_STORAGE_KEY_GROUPS } from '~/filtered_search/recent_searches_storage_keys';
@@ -61,14 +54,6 @@ describe('GroupsShowApp', () => {
     fullPath: 'foo/bar',
   };
 
-  const defaultProvide = {
-    newSubgroupPath: '/groups/new',
-    newProjectPath: 'projects/new',
-    emptyProjectsIllustration: '/assets/illustrations/empty-state/empty-projects-md.svg',
-    canCreateSubgroups: false,
-    canCreateProjects: false,
-  };
-
   const endpoint = '/dashboard/groups.json';
   const defaultRoute = {
     name: SUBGROUPS_AND_PROJECTS_TAB.value,
@@ -83,12 +68,7 @@ describe('GroupsShowApp', () => {
     router = createRouter();
     await router.push(route);
 
-    wrapper = mountFn(GroupsShowApp, {
-      propsData: defaultPropsData,
-      provide: defaultProvide,
-      apolloProvider,
-      router,
-    });
+    wrapper = mountFn(GroupsShowApp, { propsData: defaultPropsData, apolloProvider, router });
   };
 
   const findGroupsListItem = (group) =>
@@ -112,7 +92,6 @@ describe('GroupsShowApp', () => {
     expect(wrapper.findComponent(TabsWithList).props()).toEqual({
       tabs: [
         SUBGROUPS_AND_PROJECTS_TAB,
-        { ...SHARED_PROJECTS_TAB, variables: { fullPath: defaultPropsData.fullPath } },
         { ...SHARED_GROUPS_TAB, variables: { fullPath: defaultPropsData.fullPath } },
         INACTIVE_TAB,
       ],
@@ -120,7 +99,7 @@ describe('GroupsShowApp', () => {
       filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
       filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
       filteredSearchRecentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_GROUPS,
-      filteredSearchInputPlaceholder: 'Search (3 character minimum)',
+      filteredSearchInputPlaceholder: 'Search',
       sortOptions: SORT_OPTIONS,
       defaultSortOption: SORT_OPTION_UPDATED,
       timestampTypeMap: {
@@ -195,33 +174,6 @@ describe('GroupsShowApp', () => {
       );
     });
 
-    describe('when user does not have permission to edit', () => {
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, [
-          { ...mockGroup, can_edit: false, children: [] },
-          { ...mockProject, can_edit: false },
-        ]);
-        await createComponent({ mountFn: mountExtended });
-        await waitForPromises();
-      });
-
-      it('does not render `Edit` action on project', async () => {
-        const listItem = findProjectsListItem(mockProject);
-
-        await listItem.findByRole('button', { name: 'Actions' }).trigger('click');
-
-        expect(listItem.findByRole('link', { name: 'Edit' }).exists()).toBe(false);
-      });
-
-      it('does not render `Edit` action on group', async () => {
-        const listItem = findGroupsListItem(mockGroup);
-
-        await listItem.findByRole('button', { name: 'Actions' }).trigger('click');
-
-        expect(listItem.findByRole('link', { name: 'Edit' }).exists()).toBe(false);
-      });
-    });
-
     it('uses offset pagination', async () => {
       mockAxios.onGet(endpoint).replyOnce(200, childrenResponse, {
         'X-PER-PAGE': 20,
@@ -235,19 +187,6 @@ describe('GroupsShowApp', () => {
       await waitForPromises();
 
       expect(wrapper.findComponent(GlPagination).exists()).toBe(true);
-    });
-
-    describe('when there are no subgroups or projects', () => {
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, []);
-        await createComponent({ mountFn: mountExtended });
-
-        await waitForPromises();
-      });
-
-      it('renders empty state', () => {
-        expect(wrapper.findComponent(SubgroupsAndProjectsEmptyState).exists()).toBe(true);
-      });
     });
   });
 
@@ -283,19 +222,6 @@ describe('GroupsShowApp', () => {
 
       expect(wrapper.findComponent(GlPagination).exists()).toBe(true);
     });
-
-    describe('when there are no inactive subgroups or projects', () => {
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, []);
-        await createComponent({ mountFn: mountExtended, route });
-
-        await waitForPromises();
-      });
-
-      it('renders empty state', () => {
-        expect(wrapper.findComponent(InactiveSubgroupsAndProjectsEmptyState).exists()).toBe(true);
-      });
-    });
   });
 
   describe('when on the Shared groups tab', () => {
@@ -319,59 +245,6 @@ describe('GroupsShowApp', () => {
       await waitForPromises();
 
       expect(wrapper.findByRole('link', { name: mockGroup.name }).exists()).toBe(true);
-    });
-
-    it('correctly renders `Edit` action', async () => {
-      await createComponent({
-        mountFn: mountExtended,
-        route,
-        handlers: [[sharedGroupsQuery, jest.fn().mockResolvedValue(sharedGroupsResponse)]],
-      });
-      await waitForPromises();
-
-      await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-      expect(wrapper.findByRole('link', { name: 'Edit' }).attributes('href')).toBe(
-        mockGroup.editPath,
-      );
-    });
-
-    describe('when user does not have permission to edit', () => {
-      beforeEach(async () => {
-        await createComponent({
-          mountFn: mountExtended,
-          route,
-          handlers: [
-            [
-              sharedGroupsQuery,
-              jest.fn().mockResolvedValue({
-                data: {
-                  group: {
-                    ...sharedGroupsResponse.data.group,
-                    sharedGroups: {
-                      ...sharedGroupsResponse.data.group.sharedGroups,
-                      nodes: [
-                        {
-                          ...mockGroup,
-                          userPermissions: { ...mockGroup.userPermissions, viewEditPage: false },
-                        },
-                      ],
-                    },
-                  },
-                },
-              }),
-            ],
-          ],
-        });
-
-        await waitForPromises();
-      });
-
-      it('does not render `Edit` action', async () => {
-        await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-        expect(wrapper.findByRole('link', { name: 'Edit' }).exists()).toBe(false);
-      });
     });
 
     it('transforms sort to uppercase', async () => {
@@ -416,189 +289,6 @@ describe('GroupsShowApp', () => {
       await waitForPromises();
 
       expect(wrapper.findComponent(GlKeysetPagination).exists()).toBe(true);
-    });
-
-    describe('when there are no shared groups', () => {
-      beforeEach(async () => {
-        await createComponent({
-          mountFn: mountExtended,
-          route,
-          handlers: [
-            [
-              sharedGroupsQuery,
-              jest.fn().mockResolvedValue({
-                data: {
-                  group: {
-                    ...sharedGroupsResponse.data.group,
-                    sharedGroups: {
-                      ...sharedGroupsResponse.data.group.sharedGroups,
-                      nodes: [],
-                    },
-                  },
-                },
-              }),
-            ],
-          ],
-        });
-
-        await waitForPromises();
-      });
-
-      it('renders empty state', () => {
-        expect(wrapper.findComponent(SharedGroupsEmptyState).exists()).toBe(true);
-      });
-    });
-  });
-
-  describe('when on the Shared projects tab', () => {
-    const route = { name: SHARED_PROJECTS_TAB.value };
-    const {
-      data: {
-        group: {
-          sharedProjects: {
-            nodes: [mockProject],
-          },
-        },
-      },
-    } = sharedProjectsResponse;
-
-    it('renders shared projects', async () => {
-      await createComponent({
-        mountFn: mountExtended,
-        route,
-        handlers: [[sharedProjectsQuery, jest.fn().mockResolvedValue(sharedProjectsResponse)]],
-      });
-      await waitForPromises();
-
-      expect(wrapper.findByRole('link', { name: mockProject.name }).exists()).toBe(true);
-    });
-
-    it('correctly renders `Edit` action', async () => {
-      await createComponent({
-        mountFn: mountExtended,
-        route,
-        handlers: [[sharedProjectsQuery, jest.fn().mockResolvedValue(sharedProjectsResponse)]],
-      });
-      await waitForPromises();
-
-      await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-      expect(wrapper.findByRole('link', { name: 'Edit' }).attributes('href')).toBe(
-        mockProject.editPath,
-      );
-    });
-
-    describe('when user does not have permission to edit', () => {
-      beforeEach(async () => {
-        await createComponent({
-          mountFn: mountExtended,
-          route,
-          handlers: [
-            [
-              sharedProjectsQuery,
-              jest.fn().mockResolvedValue({
-                data: {
-                  group: {
-                    ...sharedProjectsResponse.data.group,
-                    sharedProjects: {
-                      ...sharedProjectsResponse.data.group.sharedProjects,
-                      nodes: [
-                        {
-                          ...mockProject,
-                          userPermissions: { ...mockProject.userPermissions, viewEditPage: false },
-                        },
-                      ],
-                    },
-                  },
-                },
-              }),
-            ],
-          ],
-        });
-
-        await waitForPromises();
-      });
-
-      it('does not render `Edit` action', async () => {
-        await wrapper.findByRole('button', { name: 'Actions' }).trigger('click');
-
-        expect(wrapper.findByRole('link', { name: 'Edit' }).exists()).toBe(false);
-      });
-    });
-
-    it('transforms sort to uppercase', async () => {
-      const handler = jest.fn().mockResolvedValue(sharedProjectsResponse);
-
-      await createComponent({
-        mountFn: mountExtended,
-        route: { ...route, query: { sort: 'created_at_desc' } },
-        handlers: [[sharedProjectsQuery, handler]],
-      });
-      await waitForPromises();
-
-      expect(handler).toHaveBeenCalledWith(expect.objectContaining({ sort: 'CREATED_AT_DESC' }));
-    });
-
-    it('uses keyset pagination', async () => {
-      await createComponent({
-        mountFn: mountExtended,
-        route,
-        handlers: [
-          [
-            sharedProjectsQuery,
-            jest.fn().mockResolvedValue({
-              data: {
-                group: {
-                  ...sharedProjectsResponse.data.group,
-                  sharedProjects: {
-                    ...sharedProjectsResponse.data.group.sharedProjects,
-                    nodes: sharedProjectsResponse.data.group.sharedProjects.nodes,
-                    pageInfo: {
-                      ...sharedProjectsResponse.data.group.sharedProjects.pageInfo,
-                      hasNextPage: true,
-                    },
-                  },
-                },
-              },
-            }),
-          ],
-        ],
-      });
-
-      await waitForPromises();
-
-      expect(wrapper.findComponent(GlKeysetPagination).exists()).toBe(true);
-    });
-
-    describe('when there are no shared projects', () => {
-      beforeEach(async () => {
-        await createComponent({
-          mountFn: mountExtended,
-          route,
-          handlers: [
-            [
-              sharedProjectsQuery,
-              jest.fn().mockResolvedValue({
-                data: {
-                  group: {
-                    ...sharedProjectsResponse.data.group,
-                    sharedProjects: {
-                      ...sharedProjectsResponse.data.group.sharedProjects,
-                      nodes: [],
-                    },
-                  },
-                },
-              }),
-            ],
-          ],
-        });
-
-        await waitForPromises();
-      });
-
-      it('renders empty state', () => {
-        expect(wrapper.findComponent(SharedProjectsEmptyState).exists()).toBe(true);
-      });
     });
   });
 });

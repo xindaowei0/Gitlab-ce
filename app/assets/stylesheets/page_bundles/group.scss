@@ -12,7 +12,7 @@
   }
 
   .home-panel-description {
-    @include gl-container-width-up(md, panel) {
+    @include media-breakpoint-up(md) {
       font-size: $gl-font-size-large;
     }
   }

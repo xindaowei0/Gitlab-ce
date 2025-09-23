@@ -12,7 +12,6 @@ import {
   SORT_OPTION_CREATED,
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
-  SHARED_PROJECTS_TAB,
   SHARED_GROUPS_TAB,
 } from '../constants';
 
@@ -41,9 +40,8 @@ export default {
   },
   computed: {
     tabs() {
-      const tabsWithFullPathVariable = [SHARED_PROJECTS_TAB.value, SHARED_GROUPS_TAB.value];
       return GROUPS_SHOW_TABS.map((tab) => {
-        if (tabsWithFullPathVariable.includes(tab.value)) {
+        if (tab.value === SHARED_GROUPS_TAB.value) {
           return {
             ...tab,
             variables: {
@@ -65,7 +63,7 @@ export default {
     :filtered-search-term-key="$options.FILTERED_SEARCH_TERM_KEY"
     :filtered-search-namespace="$options.FILTERED_SEARCH_NAMESPACE"
     :filtered-search-recent-searches-storage-key="$options.RECENT_SEARCHES_STORAGE_KEY_GROUPS"
-    :filtered-search-input-placeholder="__('Search (3 character minimum)')"
+    :filtered-search-input-placeholder="__('Search')"
     :sort-options="$options.SORT_OPTIONS"
     :default-sort-option="$options.SORT_OPTION_UPDATED"
     :timestamp-type-map="$options.timestampTypeMap"
