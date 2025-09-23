@@ -24526,6 +24526,9 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
+msgid "DuoAgentsPlatform|AI Catalog"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Action"
 msgstr ""
 
@@ -24536,6 +24539,9 @@ msgid "DuoAgentsPlatform|Agent session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Agent sessions"
+msgstr ""
+
+msgid "DuoAgentsPlatform|An error occurred while fetching flows from the AI Catalog."
 msgstr ""
 
 msgid "DuoAgentsPlatform|An error occurred while fetching users."
@@ -24553,7 +24559,10 @@ msgstr ""
 msgid "DuoAgentsPlatform|Config Path"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Config path"
+msgid "DuoAgentsPlatform|Configuration path"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Configuration source"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Convert Jenkins to CI"
@@ -24631,6 +24640,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Flow"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Flow trigger created successfully."
 msgstr ""
 
@@ -24644,6 +24656,9 @@ msgid "DuoAgentsPlatform|Flow trigger updated successfully."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Flow triggers"
+msgstr ""
+
+msgid "DuoAgentsPlatform|From the AI Catalog, select the flow that this trigger will execute."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Full"
@@ -24718,7 +24733,16 @@ msgstr ""
 msgid "DuoAgentsPlatform|Select a flow"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Select a flow from the AI Catalog"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Select a service account user"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Select a version"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Select a version."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select one or multiple event types"
@@ -24752,6 +24776,12 @@ msgid "DuoAgentsPlatform|To learn more about this session, view the %{boldStart}
 msgstr ""
 
 msgid "DuoAgentsPlatform|Unknown"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Version"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Version of the flow that will run."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Write file"
