@@ -11726,30 +11726,6 @@ Input type: `SecurityAttributeCreateInput`
 | <a id="mutationsecurityattributecreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationsecurityattributecreatesecurityattributes"></a>`securityAttributes` | [`[SecurityAttribute!]`](#securityattribute) | Created security attributes. |
 
-### `Mutation.securityAttributeProjectUpdate`
-
-Input type: `SecurityAttributeProjectUpdateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributeprojectupdateaddattributeids"></a>`addAttributeIds` | [`[SecurityAttributeID!]`](#securityattributeid) | Global IDs of the security attributes to add to the project. |
-| <a id="mutationsecurityattributeprojectupdateattributetemplatetypes"></a>`attributeTemplateTypes` | [`[SecurityAttributeTemplateType!]`](#securityattributetemplatetype) | Types of predefined security attributes to add to the project. Will be used only if no addAttributeIds are provided. |
-| <a id="mutationsecurityattributeprojectupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributeprojectupdateprojectid"></a>`projectId` | [`ProjectID!`](#projectid) | Global ID of the project. |
-| <a id="mutationsecurityattributeprojectupdateremoveattributeids"></a>`removeAttributeIds` | [`[SecurityAttributeID!]`](#securityattributeid) | Global IDs of the security attributes to remove from the project. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributeprojectupdateaddedcount"></a>`addedCount` | [`Int`](#int) | Number of attributes added. |
-| <a id="mutationsecurityattributeprojectupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributeprojectupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationsecurityattributeprojectupdateproject"></a>`project` | [`Project`](#project) | Updated project. |
-| <a id="mutationsecurityattributeprojectupdateremovedcount"></a>`removedCount` | [`Int`](#int) | Number of attributes removed. |
-
 ### `Mutation.securityAttributeUpdate`
 
 Input type: `SecurityAttributeUpdateInput`
@@ -23598,7 +23574,7 @@ Self-hosted LLM servers.
 
 ### `AiUsageData`
 
-Usage data for events stored in the default PostgreSQL database. Data retained for three months. Requires a personal access token. Endpoint works only on the top-level group. Premium and Ultimate with GitLab Duo Enterprise only.
+Usage data for events stored in the default PostgreSQL database. Data retained for three months. Requires a personal access token. Endpoint works only on the top-level group. Ultimate with GitLab Duo Enterprise only.
 
 #### Fields with arguments
 
@@ -27337,7 +27313,12 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `CurrentUser.assigneeOrReviewerMergeRequests`
 
-Merge requests the current user is an assignee or a reviewer of.
+{{< details >}}
+**Introduced** in GitLab 17.4.
+**Status**: Experiment.
+{{< /details >}}
+
+Merge requests the current user is an assignee or a reviewer of.Ignored if `merge_request_dashboard` feature flag is disabled.
 
 Returns [`MergeRequestConnection`](#mergerequestconnection).
 
@@ -42610,7 +42591,6 @@ Represents the status of a secret token found in a security finding.
 | ---- | ---- | ----------- |
 | <a id="securityfindingtokenstatuscreatedat"></a>`createdAt` | [`Time!`](#time) | When the token status was created. |
 | <a id="securityfindingtokenstatusid"></a>`id` | [`ID!`](#id) | ID of the finding token status. |
-| <a id="securityfindingtokenstatuslastverifiedat"></a>`lastVerifiedAt` | [`Time`](#time) | When the token was last verified with the issuing service. |
 | <a id="securityfindingtokenstatusstatus"></a>`status` | [`VulnerabilityFindingTokenStatusState!`](#vulnerabilityfindingtokenstatusstate) | Status of the token (unknown, active, inactive). |
 | <a id="securityfindingtokenstatusupdatedat"></a>`updatedAt` | [`Time!`](#time) | When the token status was last updated. |
 
@@ -45063,7 +45043,6 @@ Represents the status of a secret token found in a vulnerability.
 | ---- | ---- | ----------- |
 | <a id="vulnerabilityfindingtokenstatuscreatedat"></a>`createdAt` | [`Time!`](#time) | When the token status was created. |
 | <a id="vulnerabilityfindingtokenstatusid"></a>`id` | [`ID!`](#id) | ID of the finding token status. |
-| <a id="vulnerabilityfindingtokenstatuslastverifiedat"></a>`lastVerifiedAt` | [`Time`](#time) | When the token was last verified with the issuing service. |
 | <a id="vulnerabilityfindingtokenstatusstatus"></a>`status` | [`VulnerabilityFindingTokenStatusState!`](#vulnerabilityfindingtokenstatusstate) | Status of the token (unknown, active, inactive). |
 | <a id="vulnerabilityfindingtokenstatusupdatedat"></a>`updatedAt` | [`Time!`](#time) | When the token status was last updated. |
 
@@ -46416,6 +46395,7 @@ Represents a remote development workspace.
 | <a id="workspaceclusteragent"></a>`clusterAgent` | [`ClusterAgent!`](#clusteragent) | Kubernetes agent associated with the workspace. |
 | <a id="workspacecreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the workspace was created. |
 | <a id="workspacedeploymentresourceversion"></a>`deploymentResourceVersion` | [`Int`](#int) | Version of the deployment resource for the workspace. |
+| <a id="workspacedesiredconfiggeneratorversion"></a>`desiredConfigGeneratorVersion` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 17.6. **Status**: Experiment. Version of the desired config generator for the workspace. |
 | <a id="workspacedesiredstate"></a>`desiredState` | [`String!`](#string) | Desired state of the workspace. |
 | <a id="workspacedesiredstateupdatedat"></a>`desiredStateUpdatedAt` | [`Time!`](#time) | Timestamp of the last update to the desired state. |
 | <a id="workspacedevfile"></a>`devfile` | [`String!`](#string) | Source YAML of the devfile used to configure the workspace. |
@@ -47147,6 +47127,7 @@ Available input types.
 | <a id="cijobfailurereasonreached_downstream_pipeline_trigger_rate_limit"></a>`REACHED_DOWNSTREAM_PIPELINE_TRIGGER_RATE_LIMIT` | A job that failed due to reached downstream pipeline trigger rate limit. |
 | <a id="cijobfailurereasonreached_max_descendant_pipelines_depth"></a>`REACHED_MAX_DESCENDANT_PIPELINES_DEPTH` | A job that failed due to reached max descendant pipelines depth. |
 | <a id="cijobfailurereasonreached_max_pipeline_hierarchy_size"></a>`REACHED_MAX_PIPELINE_HIERARCHY_SIZE` | A job that failed due to reached max pipeline hierarchy size. |
+| <a id="cijobfailurereasonrunner_provisioning_timeout"></a>`RUNNER_PROVISIONING_TIMEOUT` | A job that failed due to runner provisioning timeout. |
 | <a id="cijobfailurereasonrunner_system_failure"></a>`RUNNER_SYSTEM_FAILURE` | A job that failed due to runner system failure. |
 | <a id="cijobfailurereasonrunner_unsupported"></a>`RUNNER_UNSUPPORTED` | A job that failed due to runner unsupported. |
 | <a id="cijobfailurereasonscheduler_failure"></a>`SCHEDULER_FAILURE` | A job that failed due to scheduler failure. |
@@ -49835,18 +49816,6 @@ Status of secret rotation.
 | <a id="secretrotationstatusok"></a>`OK` | Rotation is not due soon. |
 | <a id="secretrotationstatusoverdue"></a>`OVERDUE` | Rotation is overdue (reminder was sent). |
 
-### `SecurityAttributeTemplateType`
-
-Template type for predefined security attributes.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="securityattributetemplatetypebusiness_administrative"></a>`BUSINESS_ADMINISTRATIVE` | Business administrative attribute. |
-| <a id="securityattributetemplatetypebusiness_critical"></a>`BUSINESS_CRITICAL` | Business critical attribute. |
-| <a id="securityattributetemplatetypebusiness_operational"></a>`BUSINESS_OPERATIONAL` | Business operational attribute. |
-| <a id="securityattributetemplatetypemission_critical"></a>`MISSION_CRITICAL` | Mission critical attribute. |
-| <a id="securityattributetemplatetypenon_essential"></a>`NON_ESSENTIAL` | Non essential attribute. |
-
 ### `SecurityCategoryEditableState`
 
 Editable state for security categories and attributes.
@@ -50348,6 +50317,7 @@ Possible types of user.
 | <a id="usertypesecurity_policy_bot"></a>`SECURITY_POLICY_BOT` | Security policy bot. |
 | <a id="usertypeservice_account"></a>`SERVICE_ACCOUNT` | Service account. |
 | <a id="usertypeservice_user"></a>`SERVICE_USER` | Service user. |
+| <a id="usertypesuggested_reviewers_bot"></a>`SUGGESTED_REVIEWERS_BOT` | Suggested reviewers bot. |
 | <a id="usertypesupport_bot"></a>`SUPPORT_BOT` | Support bot. |
 | <a id="usertypevisual_review_bot"></a>`VISUAL_REVIEW_BOT` | Visual review bot. |
 

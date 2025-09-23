@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { pinia } from '~/pinia/instance';
+import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { useViewport } from '~/pinia/global_stores/viewport';
 import FileTreeBrowser from './file_tree_browser.vue';
 
@@ -20,7 +21,11 @@ export default async function initFileTreeBrowser(router, options, apolloProvide
     computed: {
       visible() {
         const isProjectOverview = this.$route?.name === 'projectRoot';
-        return !isProjectOverview && !useViewport().isCompactSize;
+        return (
+          !isProjectOverview &&
+          !useViewport().isCompactViewport &&
+          useFileTreeBrowserVisibility().fileTreeBrowserVisible
+        );
       },
     },
     render(h) {
