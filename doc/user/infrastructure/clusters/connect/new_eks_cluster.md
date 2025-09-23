@@ -131,7 +131,7 @@ Use CI/CD environment variables to configure your project.
 
 **Required configuration**:
 
-1. On the left sidebar, select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Settings > CI/CD**.
 1. Expand **Variables**.
 1. Set the variable `AWS_ACCESS_KEY_ID` to your AWS access key ID.
 1. Set the variable `AWS_SECRET_ACCESS_KEY` to your AWS secret access key.
@@ -156,7 +156,7 @@ View the [AWS Terraform provider](https://registry.terraform.io/providers/hashic
 
 After configuring your project, manually trigger the provisioning of your cluster. In GitLab:
 
-1. On the left sidebar, go to **Build** > **Pipelines**.
+1. On the left sidebar, go to **Build > Pipelines**.
 1. Next to **Play** ({{< icon name="play" >}}), select the dropdown list icon ({{< icon name="chevron-lg-down" >}}).
 1. Select **Deploy** to manually trigger the deployment job.
 
@@ -197,5 +197,5 @@ To remove all resources:
      needs: []
    ```
 
-1. On the left sidebar, select **Build** > **Pipelines** and select the most recent pipeline.
+1. On the left sidebar, select **Build > Pipelines** and select the most recent pipeline.
 1. For the `destroy` job, select **Play** ({{< icon name="play" >}}).

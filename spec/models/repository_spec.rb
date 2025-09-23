@@ -447,20 +447,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#git_content_hash_for_path' do
-    subject { repository.git_content_hash_for_path(sample_commit.id, '.gitignore') }
-
-    it 'calls blob_at with limit: 0 to avoid loading content' do
-      expect(repository).to receive(:blob_at).with(sample_commit.id, '.gitignore', limit: 0).and_call_original
-      subject
-    end
-
-    it 'returns git content hash for a given path' do
-      expected_hash = repository.blob_at(sample_commit.id, '.gitignore')&.id
-      is_expected.to eq(expected_hash)
-    end
-  end
-
   describe '#commits' do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -1264,6 +1250,36 @@ RSpec.describe Repository, feature_category: :source_code_management do
         expect(last_commit.author_email).to eq(author_email)
         expect(last_commit.author_name).to eq(author_name)
       end
+    end
+  end
+
+  describe "#move_dir_files" do
+    it 'move directory files successfully' do
+      expect do
+        repository.move_dir_files(
+          user, 'files/new_js', 'files/js',
+          branch_name: 'master',
+          message: 'move directory images to new_images',
+          author_email: author_email,
+          author_name: author_name
+        )
+      end.to change { repository.count_commits(ref: 'master') }.by(1)
+      files = repository.ls_files('master')
+
+      expect(files).not_to include('files/js/application.js')
+      expect(files).to include('files/new_js/application.js')
+    end
+
+    it 'skips commit with same path' do
+      expect do
+        repository.move_dir_files(
+          user, 'files/js', 'files/js',
+          branch_name: 'master',
+          message: 'no commit',
+          author_email: author_email,
+          author_name: author_name
+        )
+      end.to change { repository.count_commits(ref: 'master') }.by(0)
     end
   end
 
