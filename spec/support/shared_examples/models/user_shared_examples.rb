@@ -31,7 +31,6 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       builds
       pipelines
       pipeline_schedules
-      notification_settings
       triggers
       audit_events
       uploaded_uploads
