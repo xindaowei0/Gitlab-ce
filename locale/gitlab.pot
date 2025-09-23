@@ -70992,6 +70992,9 @@ msgstr ""
 msgid "Value field is required."
 msgstr ""
 
+msgid "Value rendered as plain text."
+msgstr ""
+
 msgid "Value stream"
 msgstr ""
 
@@ -76908,6 +76911,9 @@ msgid "cannot be enabled because parent group does not allow it"
 msgstr ""
 
 msgid "cannot be enabled because parent group has shared Runners disabled"
+msgstr ""
+
+msgid "cannot be enabled on Dedicated"
 msgstr ""
 
 msgid "cannot be enabled unless all domains have TLS certificates"
