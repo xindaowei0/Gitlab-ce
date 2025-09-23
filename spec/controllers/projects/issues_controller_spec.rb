@@ -1627,8 +1627,38 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       let(:target_project) { fork_project(project, user, repository: true) }
       let(:target_project_id) { target_project.id }
 
-      it 'creates a new merge request', :sidekiq_might_not_need_inline do
+      it 'creates a new merge request' do
         expect { create_merge_request }.to change(target_project.merge_requests, :count).by(1)
+      end
+    end
+
+    context 'covered experience' do
+      context 'when covered_experience_create_merge_request feature flag is enabled' do
+        before do
+          stub_feature_flags(covered_experience_create_merge_request: true)
+        end
+
+        it 'starts covered experience for create_merge_request' do
+          expect(Labkit::CoveredExperience).to receive(:start).with(
+            :create_merge_request,
+            user_id: user.id,
+            project_id: project.id
+          )
+
+          create_merge_request
+        end
+      end
+
+      context 'when covered_experience_create_merge_request feature flag is disabled' do
+        before do
+          stub_feature_flags(covered_experience_create_merge_request: false)
+        end
+
+        it 'does not start covered experience' do
+          expect(Labkit::CoveredExperience).not_to receive(:start)
+
+          create_merge_request
+        end
       end
     end
 

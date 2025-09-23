@@ -54,7 +54,6 @@ RSpec.describe 'Database schema',
       analytics_cycle_analytics_stage_event_hashes: %w[organization_id],
       audit_events: %w[author_id entity_id target_id],
       approval_merge_request_rules_users: %w[project_id],
-      authentication_event_archived_records: %w[user_id],
       user_audit_events: %w[author_id user_id target_id],
       group_audit_events: %w[author_id group_id target_id],
       project_audit_events: %w[author_id project_id target_id],
@@ -155,12 +154,9 @@ RSpec.describe 'Database schema',
       notes: %w[
         author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id organization_id
       ],
-      notes_archived: %w[author_id commit_id noteable_id updated_by_id resolved_by_id discussion_id organization_id],
       notification_settings: %w[source_id],
       oauth_access_grants: %w[resource_owner_id application_id],
-      oauth_access_grant_archived_records: %w[resource_owner_id application_id],
       oauth_access_tokens: %w[resource_owner_id application_id],
-      oauth_access_token_archived_records: %w[resource_owner_id application_id],
       oauth_applications: %w[owner_id],
       oauth_device_grants: %w[resource_owner_id application_id],
       packages_nuget_symbols: %w[project_id],
@@ -201,7 +197,7 @@ RSpec.describe 'Database schema',
       subscriptions: %w[user_id subscribable_id],
       suggestions: %w[commit_id],
       timelogs: %w[user_id],
-      todos: %w[target_id commit_id organization_id], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204559
+      todos: %w[target_id commit_id],
       uploads: %w[model_id organization_id namespace_id project_id],
       uploads_9ba88c4165: %w[model_id],
       abuse_report_uploads: %w[model_id],
@@ -253,7 +249,6 @@ RSpec.describe 'Database schema',
       backup_vulnerability_external_issue_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_issue_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_merge_request_links: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      backup_vulnerability_severity_overrides: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_state_transitions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_user_mentions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       vulnerability_reads: %w[cluster_agent_id namespace_id security_project_tracked_context_id], # namespace_id is a denormalization of `project.namespace`. tracked_contexts cannot be a foreign key yet
@@ -294,19 +289,19 @@ RSpec.describe 'Database schema',
       p_knowledge_graph_replicas: %w[namespace_id],
       # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
       work_item_related_link_restrictions: %w[source_type_id target_type_id],
-      sbom_vulnerability_scans: %w[project_id build_id], # referenced records are in different DB and no LFK as the table contains references to object storage
-      security_trainings: %w[training_provider_id] # training_provider_id is a fixed items model reference.
+      sbom_vulnerability_scans: %w[project_id build_id] # referenced records are in different DB and no LFK as the table contains references to object storage
     }.with_indifferent_access.freeze
   end
 
   let(:ignored_tables_with_too_many_indexes) do
     {
       approval_merge_request_rules: 17,
+      ci_runners: 16,
       deployments: 18,
       epics: 19,
       events: 16,
-      group_type_ci_runners: 16,
-      instance_type_ci_runners: 16,
+      group_type_ci_runners: 17,
+      instance_type_ci_runners: 17,
       issues: 32,
       members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
       merge_requests: 29,
@@ -316,7 +311,7 @@ RSpec.describe 'Database schema',
       p_ci_pipelines: 24,
       packages_package_files: 16,
       packages_packages: 27,
-      project_type_ci_runners: 16,
+      project_type_ci_runners: 17,
       projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848

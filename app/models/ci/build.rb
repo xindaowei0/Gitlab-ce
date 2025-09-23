@@ -204,16 +204,6 @@ module Ci
     end
 
     scope :with_secure_reports_from_config_options, ->(job_types) do
-      where_exists(
-        Ci::JobDefinitionInstance
-          .joins(:job_definition)
-          .scoped_job
-          .where("config -> 'options' -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
-      )
-    end
-
-    # TODO: remove this scope with FF `read_from_new_ci_destinations`
-    scope :with_secure_reports_from_metadata_config_options, ->(job_types) do
       joins(:metadata).where("#{Ci::BuildMetadata.quoted_table_name}.config_options -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
     end
 
@@ -258,6 +248,7 @@ module Ci
     after_commit :trigger_job_create_subscription, on: :create
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
+    after_commit :trigger_job_status_change_subscription, if: :saved_change_to_status?
 
     class << self
       # This is needed for url_for to work,
@@ -332,7 +323,9 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
+      before_transition pending: :running do |build|
+        next if Feature.disabled?(:ci_use_new_job_update_timeout_state, build.project)
+
         build.update_timeout_state
       end
 
@@ -375,6 +368,12 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
+        next if Feature.enabled?(:ci_use_new_job_update_timeout_state, build.project)
+
+        build.ensure_metadata.update_timeout_state
+      end
+
+      after_transition pending: :running do |build|
         build.run_after_commit do
           build.ensure_persistent_ref
 
@@ -413,12 +412,6 @@ module Ci
           end
         end
       end
-
-      after_transition any => any do |build|
-        build.run_after_commit do
-          trigger_job_status_change_subscription
-        end
-      end
     end
 
     def self.build_matchers(project)
@@ -448,11 +441,6 @@ module Ci
     def self.keep_artifacts!
       update_all(artifacts_expire_at: nil)
       Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
-    end
-
-    # TODO: remove this method with FF `read_from_new_ci_destinations`
-    def self.has_any_job_definition?
-      left_joins(:job_definition_instance).limit(1).pick(:job_id).present?
     end
 
     def needs_maintainer_role_for_artifact_access?

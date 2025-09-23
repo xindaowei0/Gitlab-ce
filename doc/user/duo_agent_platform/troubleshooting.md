@@ -23,7 +23,6 @@ Start by ensuring that GitLab Duo is on and that you are properly connected.
 - Ensure you meet [the prerequisites](_index.md#prerequisites).
 - Ensure the branch you want to work in is checked out.
 - Ensure you have turned on the necessary settings in the IDE.
-- Ensure that [Admin mode is disabled](../../administration/settings/sign_in_restrictions.md#turn-off-admin-mode-for-your-session).
 
 ## Network issues
 
@@ -38,7 +37,7 @@ To confirm that you can connect to the Agent Platform service using gRPC:
 
 1. In Google Chrome or Firefox, open Developer Tools and select the **Network** tab.
 1. Right-click the column headers to show the **Protocol** column.
-1. In the address bar, enter `https://duo-workflow-svc.runway.gitlab.net/DuoWorkflow/ExecuteWorkflow`.
+1. In the address bar, enter `https://cloud.gitlab.com/DuoWorkflow/ExecuteWorkflow`.
 1. Ensure the request was successful and the **Protocol** column includes `h2` in Chrome or `HTTP/2` in Firefox.
 
 If the request fails or does not show the HTTP/2 protocol:
@@ -46,7 +45,7 @@ If the request fails or does not show the HTTP/2 protocol:
 - A security system like Netskope or Zscaler might be configured to block or inspect traffic.
 - The HTTP/2 protocol downgrades to HTTP/1.1, which prevents the Agent Platform from working correctly.
 
-To correct this issue, ask your network administrator to put `https://duo-workflow-svc.runway.gitlab.net/DuoWorkflow/ExecuteWorkflow`
+To correct this issue, ask your network administrator to put `https://cloud.gitlab.com/DuoWorkflow/ExecuteWorkflow`
 on the correct allowlist, or to exempt it from traffic inspection.
 
 ### Use WebSocket connection instead of gRPC

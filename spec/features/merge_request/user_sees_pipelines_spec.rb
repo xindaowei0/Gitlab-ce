@@ -270,6 +270,7 @@ RSpec.describe 'Merge request > User sees pipelines', :js, feature_category: :co
 
           threads << Thread.new do
             Sidekiq::Worker.skipping_transaction_check do
+              Labkit::CoveredExperience.start(:create_merge_request)
               @merge_request = MergeRequests::CreateService.new(project: project, current_user: user, params: merge_request_params).execute
             end
           end

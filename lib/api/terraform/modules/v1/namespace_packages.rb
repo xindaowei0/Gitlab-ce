@@ -46,12 +46,9 @@ module API
             end
             strong_memoize_attr :module_namespace
 
-            # TODO: Remove `packages_class` with the rollout of the FF packages_refactor_group_packages_finder
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/568923
             def finder_params
               {
                 packages_class: ::Packages::TerraformModule::Package,
-                package_type: :terraform_module,
                 package_name: "#{params[:module_name]}/#{params[:module_system]}",
                 package_version: params[:module_version],
                 exact_name: true,
@@ -79,7 +76,11 @@ module API
             strong_memoize_attr :package_file
 
             def latest_package
-              packages.unscope_order.order_metadatum_semver_desc.first
+              if Feature.enabled?(:order_by_semver_in_terraform_modules, module_namespace)
+                packages.unscope_order.order_metadatum_semver_desc
+              else
+                packages.order_version_desc
+              end.first
             end
             strong_memoize_attr :latest_package
           end

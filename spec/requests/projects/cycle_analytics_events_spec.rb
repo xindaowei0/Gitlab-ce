@@ -14,6 +14,8 @@ RSpec.describe 'value stream analytics events', feature_category: :team_planning
     let(:first_mr_iid) { project.merge_requests.sort_by_attribute(:created_desc).pick(:iid).to_s }
 
     before do
+      allow(Labkit::CoveredExperience).to receive(:resume).and_yield
+
       3.times do |count|
         travel_to(Time.now + count.days) do
           create_cycle

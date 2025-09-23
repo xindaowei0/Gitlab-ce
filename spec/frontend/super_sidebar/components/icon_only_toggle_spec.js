@@ -48,8 +48,7 @@ describe('IconOnlyToggle', () => {
     });
 
     it('does not display text content', () => {
-      expect(findButton().text()).toBe('Expand sidebar');
-      expect(findButton().props('buttonTextClasses')).toBe('gl-hidden');
+      expect(findButton().text()).toBe('');
     });
 
     it('shows tooltip with expand text', () => {

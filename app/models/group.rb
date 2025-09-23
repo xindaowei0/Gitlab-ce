@@ -82,11 +82,7 @@ class Group < Namespace
   with_options source: :shared_with_group do
     has_many :shared_with_groups, through: :shared_with_group_links
     has_many :shared_with_groups_of_ancestors, through: :shared_with_group_links_of_ancestors
-    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self do
-      def with_developer_maintainer_owner_access
-        merge(GroupGroupLink.with_developer_maintainer_owner_access)
-      end
-    end
+    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self
   end
 
   has_many :project_group_links, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -672,11 +668,11 @@ class Group < Namespace
   end
 
   def visibility_level_allowed_by_projects?(level = self.visibility_level)
-    !projects.not_aimed_for_deletion.with_visibility_level_greater_than(level).exists?
+    !projects.not_aimed_for_deletion.where('visibility_level > ?', level).exists?
   end
 
   def visibility_level_allowed_by_sub_groups?(level = self.visibility_level)
-    !children.with_visibility_level_greater_than(level).exists?
+    !children.where('visibility_level > ?', level).exists?
   end
 
   def visibility_level_allowed?(level = self.visibility_level)

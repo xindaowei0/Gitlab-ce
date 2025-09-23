@@ -17,18 +17,30 @@ class NewMergeRequestWorker
   weight 2
 
   def perform(merge_request_id, user_id)
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/337182')
+    resume_covered_experience(merge_request_id: merge_request_id, user_id: user_id) do
+      Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/337182')
 
-    return unless objects_found?(merge_request_id, user_id)
-    return if issuable.prepared?
+      break unless objects_found?(merge_request_id, user_id)
+      break if issuable.prepared?
 
-    MergeRequests::AfterCreateService
-      .new(project: issuable.target_project, current_user: user)
-      .execute(issuable)
+      MergeRequests::AfterCreateService
+        .new(project: issuable.target_project, current_user: user)
+        .execute(issuable)
+    end
   end
 
   def issuable_class
     MergeRequest
+  end
+
+  private
+
+  def resume_covered_experience(**context)
+    return yield unless Feature.enabled?(:covered_experience_create_merge_request, Feature.current_request)
+
+    Labkit::CoveredExperience.resume("create_merge_request", **context) do
+      yield
+    end
   end
 end
 

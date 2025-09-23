@@ -2779,6 +2779,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
   describe '#has_exposed_artifacts?' do
     before do
+      stub_feature_flags(ci_validate_config_options: false)
       create(:ci_build, pipeline: pipeline) # Job without artifacts
     end
 
@@ -4215,47 +4216,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
           it 'does not return environments' do
             expect(subject).to be_empty
-          end
-        end
-
-        context 'when the environment is linked via Environments::Job instead of CI metadata' do
-          before do
-            job.metadata.destroy!
-          end
-
-          it 'returns the environment' do
-            expect(subject).to contain_exactly(job.deployment.environment)
-          end
-
-          context 'when the environment_attributes_from_job_environment feature flag is disabled' do
-            before do
-              stub_feature_flags(environment_attributes_from_job_environment: false)
-            end
-
-            it { is_expected.to be_empty }
-          end
-        end
-
-        context 'when there are environments linked via both Environments::Job and CI metadata' do
-          let_it_be_with_refind(:staging_job) { create(factory_type, :with_deployment, :start_staging, pipeline: pipeline) }
-
-          before do
-            job.job_environment.destroy!
-            staging_job.metadata.destroy!
-          end
-
-          it 'includes environments from both sources' do
-            expect(subject).to contain_exactly(job.deployment.environment, staging_job.deployment.environment)
-          end
-
-          context 'when the environment_attributes_from_job_environment feature flag is disabled' do
-            before do
-              stub_feature_flags(environment_attributes_from_job_environment: false)
-            end
-
-            it 'includes only the environment fetched from metadata' do
-              expect(subject).to contain_exactly(job.deployment.environment)
-            end
           end
         end
       end
@@ -6975,33 +6935,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let!(:lfk_column) { :trigger_id }
       let!(:parent) { create(:ci_trigger, project: create(:project, maintainers: [user])) }
       let!(:model) { create(:ci_pipeline, trigger: parent) }
-    end
-  end
-
-  describe 'pipeline finished events' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be_with_reload(:pipeline) do
-      create(:ci_pipeline, project: project)
-    end
-
-    where(:status, :transition) do
-      'success'  | :succeed!
-      'failed'   | :drop!
-      'canceled' | :cancel!
-      'skipped'  | :skip!
-      'manual'   | :block!
-    end
-
-    with_them do
-      it 'publishes a PipelineFinishedEvent' do
-        expect(::Gitlab::EventStore).to receive(:publish) do |event|
-          expect(event).to be_an_instance_of(::Ci::PipelineFinishedEvent)
-          expect(event.data).to eq({ 'pipeline_id' => pipeline.id, 'status' => pipeline.status })
-        end
-
-        pipeline.public_send(transition)
-      end
     end
   end
 end

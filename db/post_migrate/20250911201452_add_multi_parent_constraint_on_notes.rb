@@ -5,12 +5,15 @@ class AddMultiParentConstraintOnNotes < Gitlab::Database::Migration[2.3]
   milestone '18.4'
 
   def up
-    # no-op
-    # Removing this constraint as it caused an incident
-    # https://app.incident.io/gitlab/incidents/3974
+    add_multi_column_not_null_constraint :notes,
+      :project_id,
+      :namespace_id,
+      :organization_id,
+      operator: '>=',
+      validate: false
   end
 
   def down
-    # no-op
+    remove_multi_column_not_null_constraint :notes, :project_id, :namespace_id, :organization_id
   end
 end

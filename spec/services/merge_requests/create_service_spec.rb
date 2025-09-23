@@ -10,6 +10,23 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
   let(:user) { create(:user) }
   let(:user2) { create(:user) }
 
+  def start_covered_experience
+    Labkit::CoveredExperience.start(:create_merge_request)
+  end
+
+  def create_merge_request(opts = {})
+    described_class.new(project: project, current_user: user, params: opts).execute
+  end
+
+  shared_examples 'does not create merge request pipeline' do
+    it 'does not create a detached merge request pipeline' do
+      expect(merge_request).to be_persisted
+
+      merge_request.reload
+      expect(merge_request.pipelines_for_merge_request.count).to eq(0)
+    end
+  end
+
   describe '#execute' do
     context 'valid params' do
       let(:opts) do
@@ -28,6 +45,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
       before do
         project.add_maintainer(user)
         project.add_developer(user2)
+        start_covered_experience
       end
 
       it 'creates an MR' do
@@ -173,6 +191,8 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
         end
 
         it 'sets head pipeline' do
+          start_covered_experience
+
           merge_request = service.execute
 
           expect(merge_request.reload.head_pipeline).to eq(pipeline_2)
@@ -207,6 +227,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
       describe 'Pipelines for merge requests', :sidekiq_inline do
         before do
           stub_ci_pipeline_yaml_file(config)
+          start_covered_experience
         end
 
         context "when .gitlab-ci.yml has merge_requests keywords" do
@@ -246,6 +267,8 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
             end
 
             it 'create detached merge request pipeline for fork merge request' do
+              start_covered_experience
+
               merge_request.reload
 
               head_pipeline = merge_request.diff_head_pipeline
@@ -264,12 +287,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
               }
             end
 
-            it 'does not create a detached merge request pipeline' do
-              expect(merge_request).to be_persisted
-
-              merge_request.reload
-              expect(merge_request.pipelines_for_merge_request.count).to eq(0)
-            end
+            it_behaves_like 'does not create merge request pipeline'
           end
 
           context "when branch pipeline was created before a merge request pipline has been created" do
@@ -303,12 +321,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
             })
           end
 
-          it 'does not create a detached merge request pipeline' do
-            expect(merge_request).to be_persisted
-
-            merge_request.reload
-            expect(merge_request.pipelines_for_merge_request.count).to eq(0)
-          end
+          it_behaves_like 'does not create merge request pipeline'
         end
 
         context 'when .gitlab-ci.yml is invalid' do
@@ -404,8 +417,9 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
 
     context 'Quick actions' do
       context 'with assignee and milestone in params and command' do
-        let(:merge_request) { described_class.new(project: project, current_user: user, params: opts).execute }
         let(:milestone) { create(:milestone, project: project) }
+
+        let(:merge_request) { create_merge_request(opts) }
 
         let(:opts) do
           {
@@ -439,27 +453,24 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
           project.add_maintainer(user)
         end
 
-        it 'removes assignee_id when user id is invalid' do
-          opts = { title: 'Title', description: 'Description', assignee_ids: [-1] }
+        shared_examples 'removes invalid assignee_id' do |assignee_id|
+          it "removes assignee_id when user id is #{assignee_id}" do
+            opts = { title: 'Title', description: 'Description', assignee_ids: [assignee_id] }
 
-          merge_request = described_class.new(project: project, current_user: user, params: opts).execute
+            merge_request = create_merge_request(opts)
 
-          expect(merge_request.assignee_ids).to be_empty
+            expect(merge_request.assignee_ids).to be_empty
+          end
         end
 
-        it 'removes assignee_id when user id is 0' do
-          opts = { title: 'Title', description: 'Description', assignee_ids: [0] }
-
-          merge_request = described_class.new(project: project, current_user: user, params: opts).execute
-
-          expect(merge_request.assignee_ids).to be_empty
-        end
+        it_behaves_like 'removes invalid assignee_id', -1
+        it_behaves_like 'removes invalid assignee_id', 0
 
         it 'saves assignee when user id is valid' do
           project.add_maintainer(user2)
           opts = { title: 'Title', description: 'Description', assignee_ids: [user2.id] }
 
-          merge_request = described_class.new(project: project, current_user: user, params: opts).execute
+          merge_request = create_merge_request(opts)
 
           expect(merge_request.assignees).to eq([user2])
         end
@@ -480,13 +491,15 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
           end
 
           it 'invalidates open merge request counter for assignees when merge request is assigned' do
-            described_class.new(project: project, current_user: user, params: opts).execute
+            create_merge_request(opts)
 
             expect(user2.assigned_open_merge_requests_count).to eq 1
           end
 
           it 'records the assignee assignment event', :sidekiq_inline do
-            mr = described_class.new(project: project, current_user: user, params: opts).execute.reload
+            allow(Labkit::CoveredExperience).to receive(:resume).and_yield
+
+            mr = create_merge_request(opts).reload
 
             expect(mr.assignment_events).to match([have_attributes(user_id: user2.id, action: 'add')])
           end
@@ -507,7 +520,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
               project.update!(visibility_level: level)
               opts = { title: 'Title', description: 'Description', assignee_ids: [user2.id] }
 
-              merge_request = described_class.new(project: project, current_user: user, params: opts).execute
+              merge_request = create_merge_request(opts)
 
               expect(merge_request.assignee_id).to be_nil
             end
@@ -535,7 +548,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
         end
 
         it 'raises an error' do
-          expect { described_class.new(project: project, current_user: user, params: opts).execute }
+          expect { create_merge_request(opts) }
             .to raise_error Gitlab::Access::AccessDeniedError
         end
       end
@@ -547,7 +560,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
         end
 
         it 'raises an error' do
-          expect { described_class.new(project: project, current_user: user, params: opts).execute }
+          expect { create_merge_request(opts) }
             .to raise_error Gitlab::Access::AccessDeniedError
         end
       end
@@ -556,10 +569,11 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
         before do
           target_project.add_developer(user)
           project.add_developer(user)
+          start_covered_experience
         end
 
         it 'creates the merge request', :sidekiq_inline do
-          merge_request = described_class.new(project: project, current_user: user, params: opts).execute
+          merge_request = create_merge_request(opts)
 
           expect(merge_request).to be_persisted
           expect(merge_request.iid).to be > 0
@@ -569,7 +583,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
         it 'does not create the merge request when the target project is archived' do
           target_project.update!(archived: true)
 
-          expect { described_class.new(project: project, current_user: user, params: opts).execute }
+          expect { create_merge_request(opts) }
             .to raise_error Gitlab::Access::AccessDeniedError
         end
       end
@@ -595,7 +609,7 @@ RSpec.describe MergeRequests::CreateService, :clean_gitlab_redis_shared_state, f
       end
 
       it 'ignores source_project_id' do
-        merge_request = described_class.new(project: project, current_user: user, params: opts).execute
+        merge_request = create_merge_request(opts)
 
         expect(merge_request.source_project_id).to eq(project.id)
       end

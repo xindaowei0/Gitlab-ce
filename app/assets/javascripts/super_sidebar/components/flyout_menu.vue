@@ -28,11 +28,6 @@ export default {
   name: 'FlyoutMenu',
   components: { NavItem },
   inject: ['isIconOnly'],
-  provide: {
-    // NavItems inside a FlyOutMenu are not affected by iconOnly state.
-    // They should always display their title and controls (pins, pills etc)
-    isIconOnly: false,
-  },
   props: {
     targetId: {
       type: String,
@@ -162,7 +157,7 @@ export default {
   <div
     :id="`${targetId}-flyout`"
     :style="flyoutStyle"
-    class="nav-flyout-menu gl-fixed gl-z-9999 -gl-mx-1 gl-max-h-full gl-overflow-y-auto"
+    class="gl-fixed gl-z-9999 -gl-mx-1 gl-max-h-full gl-overflow-y-auto"
     @mouseover="$emit('mouseover')"
     @mouseleave="$emit('mouseleave')"
   >

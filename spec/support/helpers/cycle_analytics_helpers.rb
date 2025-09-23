@@ -182,10 +182,19 @@ module CycleAnalyticsHelpers
       target_branch: 'master'
     }
 
+    # This call to the service is already calling NewMergeRequestWorker#perform straightaway in tests
+    # such as ee/spec/features/groups/analytics/cycle_analytics/filters_and_data_spec.rb:439,
+    # that is including :sidekiq_inline.
+    Labkit::CoveredExperience.start(:create_merge_request)
     mr = MergeRequests::CreateService.new(project: project, current_user: user, params: opts).execute
 
     mr.approval_state.expire_unapproved_key! if Gitlab.ee?
 
+    # We need to restart the covered experience here because the worker executed earlier
+    # automatically completes it, and we need to repopulate it to run the job once again.
+    Labkit::CoveredExperience.start(:create_merge_request)
+    # If the line above is executing this worker, does it mean that in certain
+    # tests we aren't relying on :sidekiq_inline to execute it synchronously?
     NewMergeRequestWorker.new.perform(mr, user)
     mr
   end

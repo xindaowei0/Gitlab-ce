@@ -57,7 +57,6 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
-    push_frontend_feature_flag(:work_items_project_issues_list, project)
     push_frontend_feature_flag(:hide_incident_management_features, project)
   end
 
@@ -249,6 +248,8 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def create_merge_request
+    start_covered_experience_create_mr
+
     create_params = params.slice(:branch_name, :ref).merge(issue_iid: issue.iid)
     create_params[:target_project_id] = params[:target_project_id]
     result = ::MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user, mr_params: create_params).execute
@@ -409,7 +410,7 @@ class Projects::IssuesController < Projects::ApplicationController
   private
 
   def disable_show_query_limit!
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 130)
+    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 120)
   end
 
   def disable_create_query_limit!
@@ -501,6 +502,12 @@ class Projects::IssuesController < Projects::ApplicationController
 
   # Overridden in EE
   def redirect_if_epic_params; end
+
+  def start_covered_experience_create_mr
+    return unless Feature.enabled?(:covered_experience_create_merge_request, Feature.current_request)
+
+    Labkit::CoveredExperience.start(:create_merge_request, user_id: current_user.id, project_id: project.id)
+  end
 end
 
 Projects::IssuesController.prepend_mod_with('Projects::IssuesController')
