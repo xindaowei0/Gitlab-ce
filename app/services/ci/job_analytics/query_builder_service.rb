@@ -30,11 +30,7 @@ module Ci
       end
 
       def execute
-        unless ::Gitlab::ClickHouse.enabled_for_analytics?
-          return ServiceResponse.error(message: 'ClickHouse database is not configured')
-        end
-
-        ServiceResponse.success(payload: { aggregate: build_finder.query_builder })
+        build_finder.query_builder
       end
 
       private

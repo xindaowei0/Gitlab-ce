@@ -482,7 +482,6 @@ export default {
         includeDescendants: !hasGroupFilter,
         types: this.apiFilterParams.types || singleWorkItemType || this.defaultWorkItemTypes,
         isGroup: this.isGroup,
-        excludeGroupWorkItems: this.isGroupIssuesList,
       };
     },
     csvExportQueryVariables() {
@@ -769,7 +768,6 @@ export default {
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
         hasManualSort: !this.isEpicsList,
-        hasStatusFeature: this.hasStatusFeature && !this.isEpicsList,
         hasStartDate: true,
         hasPriority: !this.isEpicsList,
         hasMilestoneDueDate: true,

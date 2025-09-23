@@ -31,7 +31,7 @@ module ActiveContext
 
         def elasticsearch_config
           {
-            adapter: options[:client_adapter]&.to_sym || DEFAULT_ADAPTER,
+            adapter: options[:client_adapter] || DEFAULT_ADAPTER,
             urls: options[:url],
             transport_options: {
               request: {

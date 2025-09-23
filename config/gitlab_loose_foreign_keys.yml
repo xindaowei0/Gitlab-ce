@@ -668,10 +668,6 @@ packages_package_file_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-packages_package_file_states:
-  - table: packages_package_files
-    column: package_file_id
-    on_delete: async_delete
 pages_deployments:
   - table: p_ci_builds
     column: ci_build_id
@@ -829,12 +825,6 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-virtual_registries_container_cache_entries:
-  - table: virtual_registries_container_upstreams
-    column: upstream_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 virtual_registries_packages_maven_cache_entries:
   - table: virtual_registries_packages_maven_upstreams
     column: upstream_id

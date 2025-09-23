@@ -2,7 +2,7 @@
 RSpec/FeatureCategory:
   Exclude:
     - 'ee/spec/controllers/autocomplete_controller_spec.rb'
-    - 'ee/spec/controllers/ee/dashboard_controller_spec.rb'
+    - 'ee/spec/controllers/dashboard_controller_spec.rb'
     - 'ee/spec/controllers/projects/pipelines_controller_spec.rb'
     - 'ee/spec/controllers/users_controller_spec.rb'
     - 'ee/spec/db/production/license_spec.rb'
@@ -2154,6 +2154,7 @@ RSpec/FeatureCategory:
     - 'spec/lib/gitlab/data_builder/feature_flag_spec.rb'
     - 'spec/lib/gitlab/data_builder/issuable_spec.rb'
     - 'spec/lib/gitlab/database/background_migration/batch_metrics_spec.rb'
+    - 'spec/lib/gitlab/database/background_migration/batch_optimizer_spec.rb'
     - 'spec/lib/gitlab/database/background_migration/batched_job_transition_log_spec.rb'
     - 'spec/lib/gitlab/database/background_migration/prometheus_metrics_spec.rb'
     - 'spec/lib/gitlab/database/batch_average_counter_spec.rb'
@@ -3246,6 +3247,7 @@ RSpec/FeatureCategory:
     - 'spec/presenters/commit_status_presenter_spec.rb'
     - 'spec/presenters/deploy_key_presenter_spec.rb'
     - 'spec/presenters/deployments/deployment_presenter_spec.rb'
+    - 'spec/presenters/dev_ops_report/metric_presenter_spec.rb'
     - 'spec/presenters/event_presenter_spec.rb'
     - 'spec/presenters/gitlab/blame_presenter_spec.rb'
     - 'spec/presenters/group_member_presenter_spec.rb'
