@@ -94,11 +94,17 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
         service.execute(merge_request, user)
       end
 
-      it 'invalidates cache counts' do
-        expect(user).to receive(:invalidate_merge_request_cache_counts)
-        expect(current_user).to receive(:invalidate_merge_request_cache_counts)
+      context 'when merge_request_dashboard feature flag is enabled' do
+        before do
+          stub_feature_flags(merge_request_dashboard: true)
+        end
 
-        service.execute(merge_request, user)
+        it 'invalidates cache counts' do
+          expect(user).to receive(:invalidate_merge_request_cache_counts)
+          expect(current_user).to receive(:invalidate_merge_request_cache_counts)
+
+          service.execute(merge_request, user)
+        end
       end
     end
   end
