@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure Grafana
@@ -29,7 +29,7 @@ After setting up Grafana, you can enable a link to access it from the
 GitLab sidebar:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
+1. Select **Settings > Metrics and profiling**.
 1. Expand **Metrics - Grafana**.
 1. Select the **Add a link to Grafana** checkbox.
 1. Configure the **Grafana URL**. Enter the full URL of the Grafana instance.

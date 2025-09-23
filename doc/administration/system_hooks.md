@@ -14,7 +14,8 @@ description: "Use system hooks to trigger HTTP POST requests from GitLab events.
 
 {{< /details >}}
 
-System hooks perform HTTP POST requests and are triggered on the following events:
+System hooks (not to be confused with [server hooks](server_hooks.md) or [file hooks](file_hooks.md)) perform HTTP POST
+requests and are triggered on the following events:
 
 - `group_create`
 - `group_destroy`
@@ -55,7 +56,7 @@ and `object_attributes`:
 The triggers for most of these are self-explanatory, but `project_update` and `project_rename` require clarification:
 
 - `project_update` triggers when an attribute of a project is changed (including name, description, and tags)
-  except when the `path` attribute is also changed.
+  **except** when the `path` attribute is also changed.
 - `project_rename` triggers when an attribute of a project (including `path`) is changed. If you only care about the
   repository URL, just listen for `project_rename`.
 
@@ -100,23 +101,15 @@ To create a system hook:
    to disable [SSL verification](../user/project/integrations/_index.md#ssl-verification).
 1. Select **Add system hook**.
 
-## System hook limits
-
-System hooks are subject to the same push event limits as project webhooks. By default, system hooks are not triggered when a single push includes more than 3 branches or tags.
-
-This limit is controlled by the `push_event_hooks_limit` setting
-(default: `3`). For GitLab Self-Managed instances, administrators can modify this limit using the
-[Application Settings API](../api/settings.md#available-settings).
-
 ## Hooks request example
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Project created:
+**Project created**:
 
 ```json
 {
@@ -138,7 +131,7 @@ Project created:
 }
 ```
 
-Project destroyed:
+**Project destroyed**:
 
 ```json
 {
@@ -160,7 +153,7 @@ Project destroyed:
 }
 ```
 
-Project renamed:
+**Project renamed**:
 
 ```json
 {
@@ -186,7 +179,7 @@ Project renamed:
 `project_rename` is not triggered if the namespace changes.
 Refer to `group_rename` and `user_rename` for that case.
 
-Project transferred:
+**Project transferred**:
 
 ```json
 {
@@ -209,7 +202,7 @@ Project transferred:
 }
 ```
 
-Project updated:
+**Project updated**:
 
 ```json
 {
@@ -231,7 +224,7 @@ Project updated:
 }
 ```
 
-Access request for group removed:
+**Access request for group removed**:
 
 ```json
 {
@@ -249,7 +242,7 @@ Access request for group removed:
 }
 ```
 
-Access request for project removed:
+**Access request for project removed**:
 
 ```json
 {
@@ -269,7 +262,7 @@ Access request for project removed:
 }
 ```
 
-Access request for group created:
+**Access request for group created**:
 
 ```json
 {
@@ -287,7 +280,7 @@ Access request for group created:
 }
 ```
 
-Access request for project created:
+**Access request for project created**:
 
 ```json
 {
@@ -307,7 +300,7 @@ Access request for project created:
 }
 ```
 
-New team member:
+**New Team Member**:
 
 ```json
 {
@@ -327,7 +320,7 @@ New team member:
 }
 ```
 
-Team member removed:
+**Team Member Removed**:
 
 ```json
 {
@@ -347,7 +340,7 @@ Team member removed:
 }
 ```
 
-Team member updated:
+**Team Member Updated**:
 
 ```json
 {
@@ -367,7 +360,7 @@ Team member updated:
 }
 ```
 
-User created:
+**User created**:
 
 ```json
 {
@@ -381,7 +374,7 @@ User created:
 }
 ```
 
-User removed:
+**User removed**:
 
 ```json
 {
@@ -395,7 +388,7 @@ User removed:
 }
 ```
 
-User failed login:
+**User failed login**:
 
 ```json
 {
@@ -412,7 +405,7 @@ User failed login:
 
 If the user is blocked through LDAP, `state` is `ldap_blocked`.
 
-User renamed:
+**User renamed**:
 
 ```json
 {
@@ -427,7 +420,7 @@ User renamed:
 }
 ```
 
-Key added:
+**Key added**
 
 ```json
 {
@@ -440,7 +433,7 @@ Key added:
 }
 ```
 
-Key removed:
+**Key removed**
 
 ```json
 {
@@ -453,7 +446,7 @@ Key removed:
 }
 ```
 
-Group created:
+**Group created**:
 
 ```json
 {
@@ -466,7 +459,7 @@ Group created:
 }
 ```
 
-Group removed:
+**Group removed**:
 
 ```json
 {
@@ -479,7 +472,7 @@ Group removed:
 }
 ```
 
-Group renamed:
+**Group renamed**:
 
 ```json
 {
@@ -495,7 +488,7 @@ Group renamed:
 }
 ```
 
-New group member:
+**New Group Member**:
 
 ```json
 {
@@ -513,7 +506,7 @@ New group member:
 }
 ```
 
-Group member removed:
+**Group Member Removed**:
 
 ```json
 {
@@ -531,7 +524,7 @@ Group member removed:
 }
 ```
 
-Group member updated:
+**Group Member Updated**:
 
 ```json
 {
@@ -554,13 +547,13 @@ Group member updated:
 Triggered when you push to the repository, except when pushing tags.
 It generates one event per modified branch.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Request body:
+**Request body**:
 
 ```json
 {
@@ -620,13 +613,13 @@ Request body:
 Triggered when you create (or delete) tags to the repository.
 It generates one event per modified tag.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Request body:
+**Request body**:
 
 ```json
 {
@@ -674,7 +667,7 @@ Request body:
 Triggered when a new merge request is created, an existing merge request was
 updated/merged/closed or a commit is added in the source branch.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
@@ -836,13 +829,13 @@ X-Gitlab-Event: System Hook
 
 Triggered only once when you push to the repository (including tags).
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Request body:
+**Request body**:
 
 ```json
 {
@@ -883,13 +876,13 @@ Request body:
 
 These events are triggered if [administrator approval for role promotions](settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Member queued for promotion management:
+**Member queued for promotion management**:
 
 ```json
 {
@@ -908,7 +901,7 @@ Member queued for promotion management:
 }
 ```
 
-User approved on a billable role by instance administrator:
+**User approved on a billable role by instance admin**:
 
 ```json
 {
@@ -924,7 +917,7 @@ User approved on a billable role by instance administrator:
 }
 ```
 
-User denied on a billable role by instance admin:
+**User denied on a billable role by instance admin**:
 
 ```json
 {
@@ -943,8 +936,3 @@ User denied on a billable role by instance admin:
 
 [Requests to local network by system hooks](../security/webhooks.md) can be allowed
 or blocked by an administrator.
-
-## Related topics
-
-- [Server hooks](server_hooks.md)
-- [File hooks](file_hooks.md)

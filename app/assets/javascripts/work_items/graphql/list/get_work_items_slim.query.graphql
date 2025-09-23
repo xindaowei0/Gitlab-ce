@@ -4,9 +4,7 @@
 
 query getWorkItemsSlim(
   $excludeProjects: Boolean = false
-  $excludeGroupWorkItems: Boolean = false
   $includeDescendants: Boolean = true
-  $iid: String
   $fullPath: ID!
   $search: String
   $sort: WorkItemSort
@@ -31,9 +29,6 @@ query getWorkItemsSlim(
   $updatedBefore: Time
   $crmOrganizationId: String
   $crmContactId: String
-  $releaseTag: [String!]
-  $releaseTagWildcardId: ReleaseTagWildcardId
-  $hierarchyFilters: HierarchyFilterInput
   $in: [IssuableSearchableField!]
   $not: NegatedWorkItemFilterInput
   $or: UnionedWorkItemFilterInput
@@ -41,14 +36,14 @@ query getWorkItemsSlim(
   $beforeCursor: String
   $firstPageSize: Int
   $lastPageSize: Int
+  $releaseTag: [String!]
+  $releaseTagWildcardId: ReleaseTagWildcardId
 ) {
   namespace(fullPath: $fullPath) {
     id
     name
     workItems(
-      iid: $iid
       excludeProjects: $excludeProjects
-      excludeGroupWorkItems: $excludeGroupWorkItems
       includeDescendants: $includeDescendants
       search: $search
       sort: $sort
@@ -75,7 +70,6 @@ query getWorkItemsSlim(
       crmOrganizationId: $crmOrganizationId
       releaseTag: $releaseTag
       releaseTagWildcardId: $releaseTagWildcardId
-      hierarchyFilters: $hierarchyFilters
       in: $in
       not: $not
       or: $or

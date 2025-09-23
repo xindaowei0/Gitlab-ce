@@ -4,10 +4,7 @@ module Authn
   module Tokens
     class ClusterAgentToken
       def self.prefix?(plaintext)
-        prefixes = [::Clusters::AgentToken.glagent_prefix,
-          ::Clusters::AgentToken::TOKEN_PREFIX].uniq
-
-        plaintext.start_with?(*prefixes)
+        plaintext.start_with?(::Clusters::AgentToken::TOKEN_PREFIX)
       end
 
       attr_reader :revocable, :source

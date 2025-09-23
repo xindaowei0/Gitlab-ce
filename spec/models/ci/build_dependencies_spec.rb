@@ -205,11 +205,9 @@ RSpec.describe Ci::BuildDependencies, feature_category: :continuous_integration 
             end
 
             before do
-              allow(job).to receive(:yaml_variables).and_return(
-                job.yaml_variables +
-                [{ key: 'parent_pipeline_ID', value: parent_pipeline.id.to_s, public: true }] +
-                [{ key: 'UPSTREAM_JOB', value: upstream_job.name, public: true }]
-              )
+              job.yaml_variables.push(key: 'parent_pipeline_ID', value: parent_pipeline.id.to_s, public: true)
+              job.yaml_variables.push(key: 'UPSTREAM_JOB', value: upstream_job.name, public: true)
+              job.save!
             end
 
             it { expect(cross_pipeline_deps).to contain_exactly(upstream_job) }
