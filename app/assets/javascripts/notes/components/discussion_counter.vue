@@ -29,10 +29,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    canResolveDiscussion: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
@@ -95,7 +91,7 @@ export default {
         },
       ];
 
-      if (this.canResolveDiscussion && this.resolveAllDiscussionsIssuePath && !this.allResolved) {
+      if (this.resolveAllDiscussionsIssuePath && !this.allResolved) {
         options.push({
           text: __('Resolve all with new issue'),
           href: this.resolveAllDiscussionsIssuePath,
@@ -139,15 +135,14 @@ export default {
           placement="bottom-end"
           no-caret
           :title="__('Thread options')"
-          :toggle-text="__('Thread options')"
-          text-sr-only
+          :aria-label="__('Thread options')"
           toggle-class="btn-icon"
           class="gl-ml-3 gl-h-full !gl-rounded-base !gl-pt-0"
           :items="threadOptions"
         />
       </template>
       <template v-else>
-        {{ n__('%d open thread', '%d open threads', unresolvedDiscussionsCount) }}
+        {{ n__('%d unresolved thread', '%d unresolved threads', unresolvedDiscussionsCount) }}
         <gl-button-group class="gl-ml-3">
           <gl-button
             v-gl-tooltip.html="previousUnresolvedDiscussionTooltip"
@@ -181,8 +176,7 @@ export default {
             placement="bottom-end"
             no-caret
             :title="__('Thread options')"
-            :toggle-text="__('Thread options')"
-            text-sr-only
+            :aria-label="__('Thread options')"
             toggle-class="btn-icon"
             class="!gl-rounded-base !gl-pt-0"
             :items="threadOptions"

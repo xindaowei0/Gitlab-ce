@@ -15,7 +15,7 @@ title: Secondary runners
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9779) in GitLab 16.8 [with a flag](../../feature_flags/_index.md) named `geo_proxy_check_pipeline_refs`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9779) in GitLab 16.8 [with a flag](../../feature_flags.md) named `geo_proxy_check_pipeline_refs`. Disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/434041) in GitLab 16.9.
 
 {{< /history >}}
@@ -81,7 +81,7 @@ You must have administrator access to use any of the following methods:
 
 - Through the **Admin** area:
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. Select **Settings** > **Runners**.
+  1. Select **Settings > Runners**.
   1. Identify the runners you would like to pause.
   1. Select the `pause` button next to each runner you would like to pause.
   1. After the failover is complete, unpause the runners you paused in the previous step.

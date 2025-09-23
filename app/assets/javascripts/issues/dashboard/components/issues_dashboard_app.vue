@@ -78,8 +78,6 @@ export default {
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
-    WorkItemStatusBadge: () =>
-      import('ee_component/work_items/components/shared/work_item_status_badge.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -97,7 +95,6 @@ export default {
     'hasIssueDateFilterFeature',
     'hasIssueWeightsFeature',
     'hasOkrsFeature',
-    'hasStatusFeature',
     'hasQualityManagementFeature',
     'hasScopedLabelsFeature',
     'initialSort',
@@ -379,7 +376,6 @@ export default {
         hasBlockedIssuesFeature: this.hasBlockedIssuesFeature,
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
-        hasStatusFeature: this.hasStatusFeature,
         hasManualSort: false,
       });
     },
@@ -505,9 +501,6 @@ export default {
           Sentry.captureException(error);
         });
     },
-    showStatusBadge(issuable) {
-      return issuable?.status;
-    },
   },
 };
 </script>
@@ -563,12 +556,6 @@ export default {
 
     <template #statistics="{ issuable = {} }">
       <issue-card-statistics :issue="issuable" />
-    </template>
-
-    <template #custom-status="{ issuable = {} }">
-      <div v-if="showStatusBadge(issuable)" class="gl-max-w-20">
-        <work-item-status-badge :item="issuable.status" />
-      </div>
     </template>
 
     <template #empty-state>

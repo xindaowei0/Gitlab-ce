@@ -36,7 +36,7 @@ Learn how to use the GitLab package registry to build your own custom package wo
 You can view packages for your project or group:
 
 1. Go to the project or group.
-1. Go to **Deploy** > **Package registry**.
+1. Go to **Deploy > Package registry**.
 
 You can search, sort, and filter packages on this page. You can share your search results by copying
 and pasting the URL from your browser.
@@ -101,12 +101,12 @@ see [GitLab package registry administration](../../../administration/packages/_i
 
 You can also remove the package registry for your project specifically:
 
-1. In your project, go to **Settings** > **General**.
+1. In your project, go to **Settings > General**.
 1. Expand the **Visibility, project features, permissions** section and disable the
    **Packages** feature.
 1. Select **Save changes**.
 
-The **Deploy** > **Package registry** entry is removed from the sidebar.
+The **Deploy > Package registry** entry is removed from the sidebar.
 
 ## Package registry visibility permissions
 
@@ -115,8 +115,8 @@ determine which members and users can download, push, or delete packages.
 
 The visibility of the package registry is independent of the repository and can be controlled from
 your project's settings. For example, if you have a public project and set the repository visibility
-to **Only Project Members**, the package registry is then public. Turning off the
-**Package registry** toggle turns off all package registry operations.
+to **Only Project Members**, the package registry is then public. Turning off the **Package
+registry** toggle turns off all package registry operations.
 
 | Project visibility | Action                | Minimum [role](../../permissions.md#roles) required     |
 |--------------------|-----------------------|---------------------------------------------------------|
@@ -144,7 +144,7 @@ to **Only Project Members**, the package registry is then public. Turning off th
 To allow anyone to pull from the package registry, regardless of project visibility:
 
 1. On the left sidebar, select **Search or go to** and find your private or internal project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Turn on the **Allow anyone to pull from package registry** toggle.
 1. Select **Save changes**.
@@ -171,7 +171,7 @@ Several known issues exist when you allow anyone to pull from the package regist
 - Terraform module registry endpoints for namespaces are supported.
 - Other group and instance endpoints are not fully supported. Support for group endpoints is proposed in [epic 14234](https://gitlab.com/groups/gitlab-org/-/epics/14234).
 - It does not work with the [Composer](../composer_repository/_index.md#install-a-composer-package), because Composer only has a group endpoint.
-- It works with Conan, but using [`conan search`](../conan_1_repository/_index.md#search-for-conan-packages-in-the-package-registry) does not work.
+- It works with Conan, but using [`conan search`](../conan_repository/_index.md#search-for-conan-packages-in-the-package-registry) does not work.
 
 ## Audit events
 
@@ -184,8 +184,7 @@ Several known issues exist when you allow anyone to pull from the package regist
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329588) in GitLab 17.10 [with a flag](../../../administration/feature_flags/_index.md) named `package_registry_audit_events`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554817) in GitLab 18.2. Feature flag `package_registry_audit_events` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329588) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `package_registry_audit_events`. Disabled by default.
 
 {{< /history >}}
 

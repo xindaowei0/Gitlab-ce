@@ -152,7 +152,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -172,11 +172,6 @@ export default {
     autosaveKey() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
       return this.discussionId ? `${this.discussionId}-comment` : `${this.workItemId}-comment`;
-    },
-    autosaveKeyInternalNote() {
-      return this.discussionId
-        ? `${this.discussionId}-internal-note`
-        : `${this.workItemId}-internal-note`;
     },
     // eslint-disable-next-line vue/no-unused-properties
     tracking() {
@@ -199,7 +194,7 @@ export default {
     },
     parentClass() {
       return {
-        'gl-relative gl-flex gl-items-start gl-flex-wrap @sm/panel:gl-flex-nowrap': !this.isEditing,
+        'gl-relative gl-flex gl-items-start gl-flex-wrap sm:gl-flex-nowrap': !this.isEditing,
       };
     },
     isProjectArchived() {
@@ -217,14 +212,15 @@ export default {
     timelineEntryClass() {
       return {
         'timeline-entry note-form': this.isNewDiscussion,
-        '!gl-pb-5 note note-wrapper note-comment discussion-reply-holder gl-clearfix':
+        // eslint-disable-next-line @gitlab/require-i18n-strings
+        '!gl-pb-5 note note-wrapper note-comment discussion-reply-holder clearfix':
           !this.isNewDiscussion,
         'is-replying': this.isEditing,
         'internal-note': this.isInternalThread,
       };
     },
     resolveDiscussionTitle() {
-      return this.isDiscussionResolved ? __('Reopen thread') : __('Resolve thread');
+      return this.isDiscussionResolved ? __('Unresolve thread') : __('Resolve thread');
     },
     hasEmailParticipantsWidget() {
       return Boolean(findEmailParticipantsWidget(this.workItem));
@@ -275,7 +271,6 @@ export default {
         this.messages = messages?.join(' ');
         this.$emit('replied');
         clearDraft(this.autosaveKey);
-        clearDraft(this.autosaveKeyInternalNote);
         this.cancelEditing();
         this.doFullPageReloadIfUnsupportedTypeChange(commentText);
       } catch (error) {
@@ -394,7 +389,6 @@ export default {
             :aria-label="__('Add a reply')"
             :is-submitting="isSubmitting"
             :autosave-key="autosaveKey"
-            :autosave-key-internal-note="autosaveKeyInternalNote"
             :is-new-discussion="isNewDiscussion"
             :autocomplete-data-sources="autocompleteDataSources"
             :markdown-preview-path="markdownPreviewPath"

@@ -110,13 +110,13 @@ To change who can create subgroups on a group:
 
 - As a user with the Owner role on the group:
   1. On the left sidebar, select **Search or go to** and find your group.
-  1. Select **Settings** > **General**.
+  1. Select **Settings > General**.
   1. Expand **Permissions and group features**.
   1. From **Roles allowed to create subgroups**, select an option.
   1. Select **Save changes**.
 - As an administrator:
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. On the left sidebar, select **Overview** > **Groups** and find your group.
+  1. On the left sidebar, select **Overview > Groups** and find your group.
   1. In the group's row, select **Edit**.
   1. From the **Allowed to create subgroups** dropdown list, select an option.
   1. Select **Save changes**.
@@ -127,7 +127,7 @@ For more information, view the [permissions table](../../permissions.md#group-me
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
@@ -153,10 +153,10 @@ accDescr: How users become members of a subgroup - through direct, indirect, or 
     A(Direct member)
     B{{Shared member}}
     subgraph Subgroup A
-      H(1#46; Direct member)
-      C{{2#46; Inherited member}}
+      H(1. Direct member)
+      C{{2. Inherited member}}
       D{{Inherited member}}
-      E{{3#46; Shared member}}
+      E{{3. Shared member}}
     end
     A-->|Direct membership of Group A\nInherited membership of Subgroup A|C
   end
@@ -181,7 +181,7 @@ Group permissions for a member can be changed only by:
 To see if a member has inherited the permissions from a parent group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
    The member's inheritance is displayed in the **Source** column.
 
 Members list for an example subgroup **Four**:

@@ -351,8 +351,8 @@ export default {
 </script>
 
 <template>
-  <div class="vue-filtered-search-bar-container gl-flex gl-flex-col gl-gap-3 @sm/panel:gl-flex-row">
-    <div class="gl-flex gl-min-w-0 gl-grow gl-gap-3">
+  <div class="vue-filtered-search-bar-container gl-flex gl-flex-col sm:gl-flex-row sm:gl-gap-3">
+    <div class="flex-grow-1 gl-flex gl-min-w-0 gl-gap-3">
       <gl-form-checkbox
         v-if="showCheckbox"
         class="gl-min-h-0 gl-self-center"
@@ -379,7 +379,7 @@ export default {
         :show-friendly-text="showFriendlyText"
         :show-search-button="showSearchButton"
         :terms-as-tokens="termsAsTokens"
-        class="gl-grow"
+        class="flex-grow-1"
         @history-item-selected="handleHistoryItemSelected"
         @clear="onClear"
         @clear-history="handleClearHistory"
@@ -399,24 +399,17 @@ export default {
         </template>
       </gl-filtered-search>
     </div>
-    <div
-      :class="{
-        'gl-flex gl-items-center gl-justify-between gl-gap-3': $scopedSlots['user-preference'],
-      }"
-    >
-      <slot name="user-preference"></slot>
-      <gl-sorting
-        v-if="selectedSortOption"
-        :sort-options="transformedSortOptions"
-        :sort-by="sortById"
-        :is-ascending="sortDirectionAscending"
-        class="sort-dropdown-container !gl-m-0 gl-w-full @sm/panel:gl-w-auto"
-        dropdown-toggle-class="gl-grow"
-        dropdown-class="gl-grow"
-        sort-direction-toggle-class="!gl-shrink !gl-grow-0"
-        @sortByChange="handleSortByChange"
-        @sortDirectionChange="handleSortDirectionChange"
-      />
-    </div>
+    <gl-sorting
+      v-if="selectedSortOption"
+      :sort-options="transformedSortOptions"
+      :sort-by="sortById"
+      :is-ascending="sortDirectionAscending"
+      class="sort-dropdown-container gl-w-full sm:!gl-m-0 sm:gl-w-auto"
+      dropdown-class="gl-grow"
+      dropdown-toggle-class="gl-grow"
+      sort-direction-toggle-class="!gl-shrink !gl-grow-0"
+      @sortByChange="handleSortByChange"
+      @sortDirectionChange="handleSortDirectionChange"
+    />
   </div>
 </template>

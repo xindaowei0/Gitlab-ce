@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Product Planning
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Squash TM
 ---
@@ -42,7 +42,7 @@ see [Leverage Requirements and Test management in your SDLC](https://www.youtube
 ## Configure GitLab
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Squash TM**.
 1. Ensure that the **Active** toggle is enabled.
 1. In the **Trigger** section, indicate which type of issue is concerned by the real-time synchronization.

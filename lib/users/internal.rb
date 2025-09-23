@@ -8,7 +8,7 @@ module Users
       extend Forwardable
 
       def_delegators :new, :bot_avatar, :ghost, :support_bot, :alert_bot,
-        :migration_bot, :security_bot, :automation_bot,
+        :migration_bot, :security_bot, :automation_bot, :llm_bot,
         :duo_code_review_bot, :admin_bot
 
       def for_organization(organization)
@@ -28,17 +28,9 @@ module Users
       strong_memoize_attr :support_bot_id
     end
 
-    include Gitlab::Utils::StrongMemoize
-
     # rubocop:disable CodeReuse/ActiveRecord -- Need to instantiate a record here
     def initialize(organization: nil)
-      case organization
-      when ::Organizations::Organization
-        @organization = organization
-        @organization_id = organization.id
-      else
-        @organization_id = organization
-      end
+      @organization = organization
     end
 
     # Return (create if necessary) the ghost user. The ghost user
@@ -48,7 +40,7 @@ module Users
       unique_internal(User.where(user_type: :ghost), 'ghost', email) do |u|
         u.bio = _('This is a "Ghost User", created to hold all issues authored by users that have ' \
                   'since been deleted. This user cannot be removed.')
-        u.name = 'Ghost'
+        u.name = 'Ghost User'
       end
     end
 
@@ -116,6 +108,18 @@ module Users
       end
     end
 
+    def llm_bot
+      email_pattern = "llm-bot%s@#{Settings.gitlab.host}"
+
+      unique_internal(User.where(user_type: :llm_bot), 'GitLab-Llm-Bot', email_pattern) do |u|
+        u.bio = 'The Gitlab LLM bot used for fetching LLM-generated content'
+        u.name = 'GitLab LLM Bot'
+        u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for llm-bot
+        u.confirmed_at = Time.zone.now
+        u.private_profile = true
+      end
+    end
+
     def duo_code_review_bot
       email_pattern = "gitlab-duo%s@#{Settings.gitlab.host}"
 
@@ -147,52 +151,21 @@ module Users
 
     private
 
-    def organization
-      return @organization if @organization
-
-      Organizations::Organization.find_by_id(@organization_id)
-    end
-    strong_memoize_attr :organization
-
     # NOTE: This method is patched in spec/spec_helper.rb to allow use of exclusive lease in RSpec's
     # :before_all scope to keep the specs DRY.
     def unique_internal(scope, username, email_pattern, &block)
-      if @organization_id && organization_users_internal_enabled? # rubocop:disable Style/IfUnlessModifier -- exceeds line length
-        scope = scope.where(organization_id: @organization_id)
+      if @organization
+        scope = scope.joins(:organization_users).where(organization_users: { organization: @organization })
       end
 
       scope.first || create_unique_internal(scope, username, email_pattern, &block)
     end
 
-    def username_with_organization_suffix(username)
-      return username if organization.nil? || organization == first_organization
-      return username unless organization_users_internal_enabled?
-
-      [username, organization.path].join('_')
-    end
-
-    def display_name_with_organization_suffix(display_name)
-      return display_name if organization.nil? || organization == first_organization
-      return display_name unless organization_users_internal_enabled?
-
-      "#{display_name} (#{organization.name})"
-    end
-
-    def first_organization
-      Organizations::Organization.first
-    end
-    strong_memoize_attr :first_organization
-
-    def organization_users_internal_enabled?
-      Feature.enabled?(:organization_users_internal, ::Organizations::Organization.actor_from_id(@organization_id))
-    end
-    strong_memoize_attr :organization_users_internal_enabled?
-
     def create_unique_internal(scope, username, email_pattern, &creation_block)
       # Since we only want a single one of these in an instance, we use an
       # exclusive lease to ensure than this block is never run concurrently.
-      lease_key = if organization
-                    "user:unique_internal:#{@organization_id}:#{username}"
+      lease_key = if @organization
+                    "user:unique_internal:#{@organization.id}:#{username}"
                   else
                     "user:unique_internal:#{username}"
                   end
@@ -215,40 +188,21 @@ module Users
 
       uniquify = Gitlab::Utils::Uniquify.new
 
-      global_username = username_with_organization_suffix(username)
-      global_username = uniquify.string(global_username) { |s| Namespace.by_path(s) }
+      username = uniquify.string(username) { |s| Namespace.by_path(s) }
 
       email = uniquify.string(->(n) { Kernel.sprintf(email_pattern, n) }) do |s|
         User.find_by_email(s)
       end
 
       user = scope.build(
-        username: global_username,
+        username: username,
         email: email,
         &creation_block
       )
 
-      user_organization = if organization && organization_users_internal_enabled?
-                            organization
-                          else
-                            first_organization
-                          end
-
+      user_organization = @organization || Organizations::Organization.first
       user.assign_personal_namespace(user_organization)
       user.organizations << user_organization
-      user.organization ||= user_organization
-
-      uniquify = Gitlab::Utils::Uniquify.new
-      organization_username = uniquify.string(username) { |s| Namespace.in_organization(user_organization).by_path(s) }
-
-      if organization_users_internal_enabled?
-        org_user_details = user_organization.organization_user_details.build(
-          user: user,
-          username: organization_username,
-          display_name: display_name_with_organization_suffix(user.name)
-        )
-        user.organization_user_details << org_user_details
-      end
 
       Users::UpdateService.new(user, user: user).execute(validate: false)
       user

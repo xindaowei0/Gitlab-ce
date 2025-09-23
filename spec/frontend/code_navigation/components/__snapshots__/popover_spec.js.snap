@@ -19,11 +19,11 @@ exports[`Code navigation popover component renders popover 1`] = `
       titlelinkclass=""
     >
       <div
-        class="!gl-overflow-auto code-navigation-popover-container"
+        class="code-navigation-popover-container overflow-auto"
       >
         <div>
           <pre
-            class="!gl-bg-transparent !gl-border-0 !gl-m-0 !gl-whitespace-normal code code-syntax-highlight-theme highlight"
+            class="bg-transparent border-0 code highlight m-0 text-wrap"
           >
             <span
               class="line"
@@ -52,7 +52,7 @@ exports[`Code navigation popover component renders popover 1`] = `
         </div>
       </div>
       <div
-        class="!gl-border-t !gl-border-t-gray-300 popover-body"
+        class="border-top popover-body"
       >
         <gl-button-stub
           buttontextclasses=""
@@ -62,9 +62,7 @@ exports[`Code navigation popover component renders popover 1`] = `
           href="http://gitlab.com/test.js"
           icon=""
           size="medium"
-          tag="button"
           target="_blank"
-          type="button"
           variant="default"
         >
           Go to definition
@@ -72,7 +70,7 @@ exports[`Code navigation popover component renders popover 1`] = `
       </div>
     </gl-tab-stub>
     <gl-tab-stub
-      class="!gl-py-3"
+      class="py-2"
       data-testid="references-tab"
       titlelinkclass=""
     >

@@ -56,7 +56,7 @@ CI/CD Variables:
 
 ## Define input parameters with `spec:inputs`
 
-Use `spec:inputs` in the CI/CD configuration [header](../yaml/_index.md#header-keywords) to define input parameters that
+Use `spec:inputs` in the CI/CD configuration [header](../yaml/_index.md) to define input parameters that
 can be passed to the configuration file.
 
 Use the `$[[ inputs.input-id ]]` interpolation format outside the header section to declare where to use
@@ -214,10 +214,7 @@ test_job:
 {{< /history >}}
 
 The content of the items in an array type can be any valid YAML map, sequence, or scalar. More complex YAML features
-like [`!reference`](../yaml/yaml_optimization.md#reference-tags) cannot be used. When using the value of an array
-input in a string (for example `echo "My rules: $[[ inputs.rules-config ]]"` in your `script:` section), you might
-see unexpected results. The array input is converted to its string representation, which might not match your
-expectations for complex YAML structures such as maps.
+like [`!reference`](../yaml/yaml_optimization.md#reference-tags) cannot be used.
 
 ```yaml
 spec:
@@ -239,10 +236,8 @@ Array inputs must be formatted as JSON, for example `["array-input-1", "array-in
 when manually passing inputs for:
 
 - [Manually triggered pipelines](../pipelines/_index.md#run-a-pipeline-manually).
-- The [pipeline triggers API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token).
-- The [pipelines API](../../api/pipelines.md#create-a-new-pipeline).
 - Git [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd)
-- [Pipeline schedules](../pipelines/schedules.md#create-a-pipeline-schedule)
+- [Pipeline schedules](../pipelines/schedules.md#add-a-pipeline-schedule)
 
 #### Multi-line input string values
 
@@ -352,7 +347,7 @@ You can set input values with:
 - The [pipeline triggers API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token)
 - The [pipelines API](../../api/pipelines.md#create-a-new-pipeline)
 - Git [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd)
-- [Pipeline schedules](../pipelines/schedules.md#create-a-pipeline-schedule)
+- [Pipeline schedules](../pipelines/schedules.md#add-a-pipeline-schedule)
 - The [`trigger` keyword](../pipelines/downstream_pipelines.md#pass-inputs-to-a-downstream-pipeline)
 
 A pipeline can take up to 20 inputs.
@@ -371,7 +366,7 @@ For example, with [`trigger:inputs`](../yaml/_index.md#triggerinputs):
 ```yaml
 trigger-job:
   trigger:
-    strategy: mirror
+    strategy: depend
     include:
       - local: path/to/child-pipeline.yml
         inputs:
@@ -387,10 +382,12 @@ trigger-job:
 ```yaml
 trigger-job:
   trigger:
-    strategy: mirror
-    project: project-group/my-downstream-project
-    inputs:
-      job-name: "defined"
+    strategy: depend
+    include:
+      - project: project-group/my-downstream-project
+        file: ".gitlab-ci.yml"
+        inputs:
+          job-name: "defined"
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 ```

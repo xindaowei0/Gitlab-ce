@@ -4,13 +4,10 @@ module Gitlab
   module Schema
     module Validation
       class Inconsistency
-        attr_reader :details
-
-        def initialize(validator_class, structure_sql_object, database_object, details: {})
+        def initialize(validator_class, structure_sql_object, database_object)
           @validator_class = validator_class
           @structure_sql_object = structure_sql_object
           @database_object = database_object
-          @details = details
         end
 
         def error_message

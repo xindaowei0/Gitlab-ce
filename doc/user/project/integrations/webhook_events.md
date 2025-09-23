@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Webhook events
-description: "List of GitLab webhook events and payloads. Includes JSON examples."
 ---
 
 {{< details >}}
@@ -25,35 +24,34 @@ For a list of events triggered for system webhooks, see [system webhooks](../../
 
 ## Events triggered for both project and group webhooks
 
-Event type                                                                    | Trigger
-------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------
-[Push event](#push-events)                                                    | A push is made to the repository.
-[Tag event](#tag-events)                                                      | Tags are created or deleted in the repository.
-[Work item event](#work-item-events)                                          | A new work item is created or an existing one is edited, closed, or reopened.
-[Comment event](#comment-events)                                              | A new comment is made or edited on commits, merge requests, issues, and code snippets. <sup>1</sup>
-[Merge request event](#merge-request-events)                                  | A merge request is created, edited, merged, or closed, or a commit is added in the source branch.
-[Wiki page event](#wiki-page-events)                                          | A wiki page is created, edited, or deleted.
-[Pipeline event](#pipeline-events)                                            | A pipeline status changes.
-[Job event](#job-events)                                                      | A job status changes.
-[Deployment event](#deployment-events)                                        | A deployment starts, succeeds, fails, or is canceled.
-[Feature flag event](#feature-flag-events)                                    | A feature flag is turned on or off.
-[Release event](#release-events)                                              | A release is created, edited, or deleted.
-[Milestone event](#milestone-events)                                          | A milestone is created, closed, reopened, or deleted.
-[Emoji event](#emoji-events)                                                  | An emoji reaction is added or removed.
+Event type                                   | Trigger
+---------------------------------------------|-----------------------------------------------------------------------------
+[Push event](#push-events)                   | A push is made to the repository.
+[Tag event](#tag-events)                     | Tags are created or deleted in the repository.
+[Work item event](#work-item-events)         | A new work item is created or an existing one is edited, closed, or reopened.
+[Comment event](#comment-events)             | A new comment is made or edited on commits, merge requests, issues, and code snippets. <sup>1</sup>
+[Merge request event](#merge-request-events) | A merge request is created, edited, merged, or closed, or a commit is added in the source branch.
+[Wiki page event](#wiki-page-events)         | A wiki page is created, edited, or deleted.
+[Pipeline event](#pipeline-events)           | A pipeline status changes.
+[Job event](#job-events)                     | A job status changes.
+[Deployment event](#deployment-events)       | A deployment starts, succeeds, fails, or is canceled.
+[Feature flag event](#feature-flag-events)   | A feature flag is turned on or off.
+[Release event](#release-events)             | A release is created, edited, or deleted.
+[Emoji event](#emoji-events)                 | An emoji reaction is added or removed.
 [Project or group access token event](#project-and-group-access-token-events) | A project or group access token will expire in seven days.
-[Vulnerability event](#vulnerability-events)                                  | A vulnerability is created or updated.
+[Vulnerability event](#vulnerability-events) | A vulnerability is created or updated.
 
-Footnotes:
+**Footnotes**:
 
 1. Comment events triggered when the comment is edited [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127169) in GitLab 16.11.
 
 ## Events triggered for group webhooks only
 
-Event type                                 | Trigger
--------------------------------------------|-----------------------------------------------------------------------------------------------------
-[Group member event](#group-member-events) | A user is added or removed from a group, or a user's access level or access expiration date changes.
-[Project event](#project-events)           | A project is created or deleted in a group.
-[Subgroup event](#subgroup-events)         | A subgroup is created or removed from a group.
+Event type                                   | Trigger
+---------------------------------------------|-----------------------------------------------------------------------------
+[Group member event](#group-member-events)   | A user is added or removed from a group, or a user's access level or access expiration date changes.
+[Project event](#project-events)             | A project is created or deleted in a group.
+[Subgroup event](#subgroup-events)           | A subgroup is created or removed from a group.
 
 {{< alert type="note" >}}
 
@@ -167,12 +165,8 @@ Payload example:
 Tag events are triggered when you create or delete tags in the repository.
 
 This hook is not executed if a single push includes changes for more than three
-tags by default. This limit is controlled by the `push_event_hooks_limit` setting
-(default: `3`), which applies to both tags and branches. When exceeded,no webhooks
-are triggered at all for that push event.
-
-For GitLab Self-Managed instances, administrators can modify this limit using the
-[Application Settings API](../../../api/settings.md#available-settings).
+tags by default (depending on the
+[`push_event_hooks_limit` setting](../../../api/settings.md#available-settings)).
 
 Request header:
 
@@ -231,8 +225,7 @@ Payload example:
 {{< history >}}
 
 - `type` attribute in `object_attributes` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467415) in GitLab 17.2.
-- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. [The new look for epics](../../group/epics/_index.md#epics-as-work-items) must be enabled.
-- Support for epics [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/468310) in GitLab 18.1.
+- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. [The new look for epics](../../group/epics/epic_work_items.md) must be enabled.
 
 {{< /history >}}
 
@@ -902,33 +895,16 @@ The available values for `object_attributes.action` in the payload are:
 - `close`
 - `reopen`
 - `update`
-- `approval`: An individual user has added their approval.
-- `approved`: A merge request has been fully approved by all required approvers.
-- `unapproval`: An individual user has removed their approval, either manually or by the system.
-- `unapproved`: A previously-approved merge request has lost its approved status, either manually or by the system.
-
+- `approved`
+- `unapproved`
+- `approval`
+- `unapproval`
 - `merge`
 
 The field `object_attributes.oldrev` is only available when there are actual code changes, like:
 
 - New code is pushed.
 - A [suggestion](../merge_requests/reviews/suggestions.md) is applied.
-
-### System-initiated merge request events
-
-Some merge request events are triggered automatically by the system, such as when approvals are reset due to new commits being pushed. These events include additional fields in the payload:
-
-- `system`: A boolean field that indicates whether the event was triggered by the system (`true`) or by a user action (`false`).
-- `system_action`: A string field that provides more context about the type of system action. This field is only present when `system` is `true`.
-
-The available values for `system_action` are:
-
-- `approvals_reset_on_push`: All approvals were reset due to new commits being pushed when the project has "Reset approvals on push" enabled.
-- `code_owner_approvals_reset_on_push`: Code owner approvals were reset due to changes in files with code owner rules when the project has "Selective code owner removals" enabled.
-
-{{< alert type="note" >}}
-These system-initiated webhook events are only triggered by push events (new commits). Other approval reset scenarios do not trigger webhooks.
-{{< /alert >}}
 
 Request header:
 
@@ -1602,7 +1578,7 @@ Payload example:
 
 {{< history >}}
 
-- `retries_count` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 15.6 [with a flag](../../../administration/feature_flags/_index.md) named `job_webhook_retries_count`. Disabled by default.
+- `retries_count` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `job_webhook_retries_count`. Disabled by default.
 - `retries_count` [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 16.2.
 
 {{< /history >}}
@@ -1798,7 +1774,7 @@ Payload example:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163094) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `group_access_request_webhooks`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163094) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `group_access_request_webhooks`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/479877) in GitLab 17.5. Feature flag `group_access_request_webhooks` removed.
 
 {{< /history >}}
@@ -1833,7 +1809,7 @@ Payload example:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163094) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `group_access_request_webhooks`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163094) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `group_access_request_webhooks`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/479877) in GitLab 17.5. Feature flag `group_access_request_webhooks` removed.
 
 {{< /history >}}
@@ -2161,74 +2137,11 @@ Payload example:
 }
 ```
 
-## Milestone events
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14213) in GitLab 18.2.
-
-{{< /history >}}
-
-Milestone events are triggered when a milestone is created, closed, reopened, or deleted.
-
-The available values for `object_attributes.action` in the payload are:
-
-- `create`
-- `close`
-- `reopen`
-
-Request header:
-
-```plaintext
-X-Gitlab-Event: Milestone Hook
-```
-
-Payload example:
-
-```json
-{
-  "object_kind": "milestone",
-  "event_type": "milestone",
-  "project": {
-    "id": 1,
-    "name": "Gitlab Test",
-    "description": "Aut reprehenderit ut est.",
-    "web_url": "http://example.com/gitlabhq/gitlab-test",
-    "avatar_url": null,
-    "git_ssh_url": "git@example.com:gitlabhq/gitlab-test.git",
-    "git_http_url": "http://example.com/gitlabhq/gitlab-test.git",
-    "namespace": "GitlabHQ",
-    "visibility_level": 20,
-    "path_with_namespace": "gitlabhq/gitlab-test",
-    "default_branch": "master",
-    "ci_config_path": null,
-    "homepage": "http://example.com/gitlabhq/gitlab-test",
-    "url": "http://example.com/gitlabhq/gitlab-test.git",
-    "ssh_url": "git@example.com:gitlabhq/gitlab-test.git",
-    "http_url": "http://example.com/gitlabhq/gitlab-test.git"
-  },
-  "object_attributes": {
-    "id": 61,
-    "iid": 10,
-    "title": "v1.0",
-    "description": "First stable release",
-    "state": "active",
-    "created_at": "2025-06-16 14:10:57 UTC",
-    "updated_at": "2025-06-16 14:10:57 UTC",
-    "due_date": "2025-06-30",
-    "start_date": "2025-06-16",
-    "group_id": null,
-    "project_id": 1
-  },
-  "action": "create"
-}
-```
-
 ## Emoji events
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123952) in GitLab 16.2 [with a flag](../../../administration/feature_flags/_index.md) named `emoji_webhooks`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123952) in GitLab 16.2 [with a flag](../../../administration/feature_flags.md) named `emoji_webhooks`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/417288) in GitLab 16.3.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/417288) in GitLab 16.4.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/417288) in GitLab 17.5. Feature flag `emoji_webhooks` removed.
@@ -2373,7 +2286,7 @@ Payload example:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141907) in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `access_token_webhooks`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141907) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `access_token_webhooks`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/439379) in GitLab 16.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454642) in GitLab 16.11. Feature flag `access_token_webhooks` removed.
 - `full_path` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/465421) in GitLab 17.4.
@@ -2459,7 +2372,7 @@ Payload example for group:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169701) in GitLab 17.7 [with a flag](../../../administration/feature_flags/_index.md) named `vulnerabilities_as_webhook_events`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169701) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `vulnerabilities_as_webhook_events`. Disabled by default.
 - Creating an event when a vulnerability is created or when an issue is linked to a vulnerability [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176064) in GitLab 17.8.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/528397) in GitLab 17.11. Feature flag `vulnerabilities_as_webhook_events` removed.
 
@@ -2533,9 +2446,6 @@ Payload example:
     "confirmed_by_id": 1,
     "dismissed_at": null,
     "dismissed_by_id": null,
-    "resolved_at": null,
-    "resolved_by_id": null,
-    "auto_resolved": false,
     "resolved_on_default_branch": false,
     "created_at": "2025-01-08T00:46:14.413Z",
     "updated_at": "2025-01-08T00:46:14.413Z"

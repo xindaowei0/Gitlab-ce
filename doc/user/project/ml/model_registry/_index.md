@@ -14,7 +14,7 @@ title: Model registry
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9423) in GitLab 16.8 as an [experiment](../../../../policy/development_stages_support.md#experiment) release [with a flag](../../../../administration/feature_flags/_index.md) named `model_registry`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags/_index.md) named `model_registry`.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9423) in GitLab 16.8 as an [experiment](../../../../policy/development_stages_support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `model_registry`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `model_registry`.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/9423) to beta in GitLab 17.1.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/14998) to general availability in GitLab 17.6.
 
@@ -36,8 +36,8 @@ For more information about model registry features and capabilities, see [epic 9
 
 ## Access the model registry
 
-The model registry is controlled by the package registry setting.
-Before using the model registry, make
+The model registry is controlled by the package registry setting. 
+Before using the model registry, make 
 sure the [package registry is enabled](../../../../administration/packages/_index.md#enable-or-disable-the-package-registry).
 
 To access the model registry, on the left sidebar, select **Deploy > Model registry**.
@@ -47,7 +47,7 @@ If **Model registry** is not available, ensure that it has been enabled.
 To enable the model registry or set the [visibility level](../../../public_access.md) to public or private:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Model registry**, ensure the toggle is on and select who you want to have access.
    Users must have

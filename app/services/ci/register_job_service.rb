@@ -12,20 +12,6 @@ module Ci
 
     Result = Struct.new(:build, :build_json, :build_presented, :valid?)
 
-    class ResultFactory
-      def self.success(build, build_json, build_presented)
-        Result.new(build: build, build_json: build_json, build_presented: build_presented, valid?: true)
-      end
-
-      def self.conflict(valid:)
-        Result.new(build: nil, build_json: nil, build_presented: nil, valid?: valid)
-      end
-
-      def self.invalid
-        conflict(valid: false)
-      end
-    end
-
     ##
     # The queue depth limit number has been determined by observing 95
     # percentile of effective queue depth on gitlab.com. This is only likely to
@@ -56,7 +42,7 @@ module Ci
       if !replica_caught_up && !result.build
         metrics.increment_queue_operation(:queue_replication_lag)
 
-        ResultFactory.invalid
+        ::Ci::RegisterJobService::Result.new(nil, nil, nil, false)
       else
         result
       end
@@ -124,7 +110,7 @@ module Ci
 
       track_conflict(depth, valid)
 
-      ResultFactory.conflict(valid: valid)
+      Result.new(nil, nil, nil, valid)
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
@@ -189,11 +175,11 @@ module Ci
       # to make sure that this is properly handled by runner.
       @metrics.increment_queue_operation(:build_conflict_lock)
 
-      ResultFactory.invalid
+      Result.new(nil, nil, nil, false)
     rescue StateMachines::InvalidTransition
       @metrics.increment_queue_operation(:build_conflict_transition)
 
-      ResultFactory.invalid
+      Result.new(nil, nil, nil, false)
     rescue StandardError => ex
       @metrics.increment_queue_operation(:build_conflict_exception)
 
@@ -218,7 +204,7 @@ module Ci
       # `ci_pending_builds` table, we need to respond with 409 to retry
       # this operation.
       #
-      ResultFactory.invalid if ::Ci::UpdateBuildQueueService.new.remove!(build)
+      Result.new(nil, nil, nil, false) if ::Ci::UpdateBuildQueueService.new.remove!(build)
     end
 
     def runner_matched?(build)
@@ -248,8 +234,7 @@ module Ci
       build_json = @logger.instrument(:present_build_response_json) do
         Gitlab::Json.dump(::API::Entities::Ci::JobRequest::Response.new(presented_build))
       end
-
-      ResultFactory.success(build, build_json, presented_build)
+      Result.new(build, build_json, presented_build, true)
     end
 
     def log_build_dependencies_size(presented_build)
@@ -287,9 +272,11 @@ module Ci
       else
         @metrics.increment_queue_operation(:runner_pre_assign_checks_success)
 
-        return assign_job_to_waiting_state(build, runner_manager) if runner_supports_job_acknowledgment?(build, params)
+        @logger.instrument(:assign_runner_run) do
+          build.run!
+        end
 
-        assign_job_to_running_state(build, runner_manager)
+        build.runner_manager = runner_manager if runner_manager
       end
 
       !failure_reason
@@ -340,7 +327,7 @@ module Ci
     end
 
     def track_exception_for_build(ex, build)
-      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(ex, **build_tracking_data(build))
+      Gitlab::ErrorTracking.track_exception(ex, **build_tracking_data(build))
     end
 
     def build_tracking_data(build)
@@ -362,57 +349,6 @@ module Ci
         builds_disabled: ->(build, _) { !build.project.builds_enabled? },
         user_blocked: ->(build, _) { build.user&.blocked? }
       }
-    end
-
-    def runner_supports_job_acknowledgment?(build, params)
-      return if Feature.disabled?(:allow_runner_job_acknowledgement, build.project.root_namespace)
-
-      !!params.dig(:info, :features, :two_phase_job_commit)
-    end
-
-    def assign_job_to_waiting_state(build, runner_manager)
-      # The runner supports two-phase commit. Let's remove the build from the `ci_pending_builds` table so that it
-      # won't be assigned to other runners, while we wait for the runner to accept or decline the job.
-      # In the meantime, the build/runner manager association will live in Redis.
-      success = false
-      @logger.instrument(:assign_runner_waiting) do
-        # Add pending job to Redis
-        build.set_waiting_for_runner_ack(runner_manager.id)
-
-        # Save job and remove pending job from db queue
-        Ci::Build.transaction do
-          build.save!
-
-          Ci::UpdateBuildQueueService.new.remove!(build)
-        end
-
-        Ci::RetryStuckWaitingJobWorker.perform_in(Ci::Build::RUNNER_ACK_QUEUE_EXPIRY_TIME, build.id)
-
-        success = true
-      rescue ActiveRecord::ActiveRecordError
-        # If we didn't manage to remove pending job, let's roll back the Redis change
-        build.cancel_wait_for_runner_ack
-      rescue Redis::BaseError
-        break
-      end
-
-      @metrics.increment_queue_operation(:runner_assigned_waiting) if success
-
-      success
-    end
-
-    def assign_job_to_running_state(build, runner_manager)
-      # The runner does not support two-phase commit. Let's move the job to `running` state immediately.
-      @logger.instrument(:assign_runner_run) do
-        build.run!
-      end
-
-      # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
-      # conditions when one runner manager is assigned the job, and others are competing for the same job,
-      # which would cause duplicate key constraint failures.
-      # By only assigning the runner manager once the job starts running, we avoid the problem.
-      build.runner_manager = runner_manager if runner_manager
-      @metrics.increment_queue_operation(:runner_assigned_run)
     end
   end
 end

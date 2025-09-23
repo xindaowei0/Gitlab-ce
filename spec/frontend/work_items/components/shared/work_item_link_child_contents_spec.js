@@ -63,20 +63,19 @@ describe('WorkItemLinkChildContents', () => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
         canUpdate,
-        isGroup,
         childItem,
         showLabels,
         workItemFullPath,
         contextualViewEnabled,
+      },
+      provide: {
+        isGroup,
       },
       mocks: {
         $router: {
           push: mockRouterPush,
           getRoutes: getRoutesMock,
         },
-      },
-      stubs: {
-        GlAvatarsInline,
       },
     });
   };

@@ -84,7 +84,7 @@ For the [Cells](../cells) project, GitLab will rely on organizations. A cell wil
 
 All tables with the following [`gitlab_schema`](../cells/_index.md#available-cells--organization-schemas) are considered organization level:
 
-- `gitlab_main_org`
+- `gitlab_main_cell`
 - `gitlab_ci`
 - `gitlab_sec`
 - `gitlab_main_user`
@@ -104,29 +104,9 @@ The actual name of the foreign key can be anything but it must reference a row
 in `projects` or `groups`. The chosen `sharding_key` column must be non-nullable.
 
 Setting multiple `sharding_key`, with nullable columns are also allowed, provided that
-the table has a check constraint that correctly ensures exactly one of the keys must be non-nullable for a row in the table.
+the table has a check constraint that correctly ensures at least one of the keys must be non-nullable for a row in the table.
 See [`NOT NULL` constraints for multiple columns](../database/not_null_constraints.md#not-null-constraints-for-multiple-columns)
-for instructions on creating these constraints. The reasoning for adding sharding keys, and which keys to add to a table/row, goes like this:
-
-- In order to move organizations across cells, we want `organization_id` on all rows of all tables
-- But `organization_id` on rows that are actually owned by a top-level group (or its subgroups or projects) makes top-level group
-  transfer inefficient (due to `organization_id` rewrites) to the point of being impractical
-- Compromise: Add `organization_id` or `namespace_id` to all rows of all tables
-- But `namespace_id` on rows of tables that are actually owned by projects makes project transfer (and certain subgroup transfers) inefficient
-  (due to `namespace_id` rewrites) to the point of being impractical
-- Compromise: Add `organization_id` or `namespace_id` or `project_id` to all rows of all tables, which ever is the most specific
-
-#### Conclusions
-
-There is no benefit of filling `namespace_id` if a row is also owned by `project_id`
-
-There is a performance impact on group/project transfer to filling `namespace_id` if a row is also owned by `project_id`.
-Though if your table is small then the performance impact is small.
-It can be confusing to have 2 sharding key values on some rows.
-
-#### Guideline
-
-Every row must have exactly 1 sharding key, and it should be as specific as possible. Exceptions cannot be made on large tables.
+for instructions on creating these constraints.
 
 The following are examples of valid sharding keys:
 
@@ -170,7 +150,7 @@ The following are examples of valid sharding keys:
 
   ```yaml
   sharding_key:
-    user_id: users
+    user_id: user
   ```
 
 #### The sharding key must be immutable
@@ -235,10 +215,6 @@ This is crucial because it has implications for data migration and may require r
 As an example, see [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/462758), which added `organization_id` as a sharding key to an existing table.
 
 For more information about development with organizations, see [Organization](../organization)
-
-#### Add a sharding key to a pre-existing table
-
-See the following [guidance](sharding/_index.md).
 
 #### Define a `desired_sharding_key` to automatically backfill a `sharding_key`
 
@@ -322,14 +298,11 @@ exempt_from_sharding: true
 
 to the table's database dictionary file. This can be used for:
 
-- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541).
+- JiHu specific tables, since they do not have any data on the .com database. [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905)
+- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541)
 
-**Note on JiHu tables:** JiHu-specific tables are **not** a valid reason to use `exempt_from_sharding`. These tables are currently placed under the temporary `gitlab_main_jh` schema. Do **not** add `exempt_from_sharding: true` to JiHu tables.
-
-Do not use `exempt_from_sharding` for any other purposes.
-Tables which are exempt breaks our efforts at isolation and will introduce issues later in the Organizations and Cells projects.
-
-When tables are exempted from sharding key requirements, they also do not show up in our [progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
+When tables are exempted from sharding key requirements, they also do not show up in our
+[progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
 
 Exempted tables must not have foreign key, or loose foreign key references, as
 this may cause the target cell's database to have foreign key violations when data is
@@ -358,6 +331,10 @@ and [RSpec matcher examples](https://gitlab.com/gitlab-org/gitlab/-/blob/master/
 
 The application needs to know how to map incoming requests to an organization. The mapping logic is encapsulated in [`Gitlab::Current::Organization`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/current/organization.rb). The outcome of this mapping is stored in a [`ActiveSupport::CurrentAttributes`](https://api.rubyonrails.org/classes/ActiveSupport/CurrentAttributes.html) instance called `Current`. You can then access the current organization using the `Current.organization` method.
 
+Since this mapping depends on HTTP requests, `Current.organization` is only available in the request layer (Rails controllers,
+Grape API, and GraphQL). It cannot be used in Rake tasks, cron jobs or Sidekiq workers. This is enforced by a RuboCop rule. In
+those cases, the organization ID should be derived from something else (related data) or passed as an argument.
+
 ### Availability of `Current.organization`
 
 Since this mapping depends on HTTP requests, `Current.organization` is available only in the request layer. You can use it in:
@@ -366,8 +343,6 @@ Since this mapping depends on HTTP requests, `Current.organization` is available
 - GraphQL queries and mutations
 - Grape API endpoints (requires [usage of a helper](#usage-in-grape-api)
 
-In these request layers, it is safe to assume that `Current.organization` is not `nil`.
-
 You cannot use `Current.organization` in:
 
 - Rake tasks
@@ -375,23 +350,6 @@ You cannot use `Current.organization` in:
 - Sidekiq workers
 
 This restriction is enforced by a RuboCop rule. For these cases, derive the organization ID from related data or pass it as an argument.
-
-### Writing tests for code that depends on `Current.organization`
-
-If you need a `current_organization` for RSpec, you can use the [`with_current_organization`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/support/shared_contexts/current_organization_context.rb) shared context. This will create a `current_organization` method that will be returned by `Gitlab::Current::Organization` class
-
-```ruby
-# frozen_string_literal: true
-require 'spec_helper'
-
-RSpec.describe MyController, :with_current_organization do
-  let(:project) { create(:project, organization: current_organization) }
-
-  subject { project.organization }
-
-  it {is_expected.to eq(current_organization) }
-end
-```
 
 ### Usage in Grape API
 

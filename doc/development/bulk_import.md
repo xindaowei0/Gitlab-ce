@@ -1,6 +1,6 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Group migration by direct transfer
 ---
@@ -63,7 +63,7 @@ There are two different strategies:
 
 ### Sidekiq jobs execution hierarchy
 
-On destination instance:
+**On destination instance**
 
 ```mermaid
 flowchart TD
@@ -95,7 +95,7 @@ flowchart TD
   end
 ```
 
-On source instance:
+**On source instance**
 
 ```mermaid
 flowchart TD

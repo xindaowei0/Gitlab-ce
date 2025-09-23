@@ -13,6 +13,7 @@ import { s__, sprintf, __ } from '~/locale';
 import Tracking from '~/tracking';
 import { ISSUE_MR_CHANGE_ASSIGNEE } from '~/behaviors/shortcuts/keybindings';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
+import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
 
 export default {
@@ -267,7 +268,17 @@ export default {
       const { localAssigneeIds } = this;
 
       if (this.workItemId === newWorkItemId(this.workItemType)) {
-        this.$emit('updateWidgetDraft', { assignees: this.localAssignees });
+        this.$apollo.mutate({
+          mutation: updateNewWorkItemMutation,
+          variables: {
+            input: {
+              workItemType: this.workItemType,
+              fullPath: this.fullPath,
+              assignees: this.localAssignees,
+            },
+          },
+        });
+
         this.updateInProgress = false;
         return;
       }
@@ -389,7 +400,6 @@ export default {
       <uncollapsed-assignee-list
         :users="localAssignees"
         show-less-assignees-class="hover:!gl-bg-transparent"
-        class="gl-mt-2"
       />
     </template>
   </work-item-sidebar-dropdown-widget>

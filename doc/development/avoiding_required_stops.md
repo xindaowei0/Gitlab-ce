@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Avoiding required stops
 ---
@@ -202,9 +202,9 @@ it might affect one of the following projects:
 ## Further reading
 
 - [Documentation: Database required stops](database/required_stops.md)
-- [Documentation: Upgrade GitLab](../update/_index.md)
+- [Documentation: Upgrading GitLab](../update/_index.md)
   - [Package (Omnibus) upgrade](../update/package/_index.md)
-  - [Docker upgrade](../update/docker/_index.md)
+  - [Docker upgrade](../install/docker/upgrade.md)
   - [GitLab chart](https://docs.gitlab.com/charts/installation/upgrade.html)
 - [Example of required stop planning issue (17.3)](https://gitlab.com/gitlab-org/gitlab/-/issues/457453)
 - [Issue: Put in place measures to avoid addition/proliferation of GitLab upgrade path stops](https://gitlab.com/gitlab-org/gitlab/-/issues/375553)

@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: YouTrack
 ---
@@ -21,7 +21,7 @@ You can configure YouTrack as an
 To enable the YouTrack integration in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **YouTrack**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Fill in the required fields:

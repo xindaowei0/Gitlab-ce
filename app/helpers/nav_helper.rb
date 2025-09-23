@@ -22,12 +22,6 @@ module NavHelper
     class_name
   end
 
-  def super_sidebar_loading_state_class
-    return '' unless project_studio_enabled?
-
-    cookies['super_sidebar_collapsed'] == 'true' ? 'super-sidebar-is-icon-only' : ''
-  end
-
   def page_gutter_class
     if (page_has_markdown? || current_path?('projects/merge_requests#diffs')) && !current_controller?('conflicts')
       if cookies[:collapsed_gutter] == 'true'
@@ -96,7 +90,8 @@ module NavHelper
 
   def new_issue_look?
     current_controller?('issues') &&
-      Feature.enabled?(:work_item_view_for_issues, @project&.group) &&
+      (Feature.enabled?(:work_item_view_for_issues, @project&.group) ||
+      current_user&.user_preference&.use_work_items_view) &&
       !@issue&.work_item_type&.incident? &&
       !@issue&.from_service_desk?
   end

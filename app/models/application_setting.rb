@@ -7,11 +7,15 @@ class ApplicationSetting < ApplicationRecord
   include ChronicDurationAttribute
   include Sanitizable
   include Gitlab::EncryptedAttribute
-  include IgnorableColumns
+  include SafelyChangeColumnDefault
 
-  ignore_column :model_prompt_cache_enabled, remove_with: '18.5', remove_after: '2025-10-05'
-  ignore_column :lock_model_prompt_cache_enabled, remove_with: '18.5', remove_after: '2025-10-05'
+  columns_changing_default :enforce_ci_inbound_job_token_scope_enabled
 
+  ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
+
+  ignore_columns %i[
+    security_policy_scheduled_scans_max_concurrency
+  ], remove_with: '17.11', remove_after: '2025-04-17'
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
     'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
@@ -36,6 +40,8 @@ class ApplicationSetting < ApplicationRecord
 
   USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS = 3
 
+  INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS = 30
+
   DEFAULT_HELM_MAX_PACKAGES_COUNT = 1000
 
   DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT = 3600
@@ -53,7 +59,7 @@ class ApplicationSetting < ApplicationRecord
   add_authentication_token_field :error_tracking_access_token, encrypted: :required # rubocop:todo -- https://gitlab.com/gitlab-org/gitlab/-/issues/439292
 
   belongs_to :push_rule
-  belongs_to :web_ide_oauth_application, class_name: 'Authn::OauthApplication'
+  belongs_to :web_ide_oauth_application, class_name: 'Doorkeeper::Application'
 
   alias_attribute :housekeeping_optimize_repository_period, :housekeeping_incremental_repack_period
 
@@ -448,12 +454,7 @@ class ApplicationSetting < ApplicationRecord
 
   validates_each :import_sources, on: :update do |record, attr, value|
     value&.each do |source|
-      # Temporary allow "gitlab_custom_project_template" to avoid validation errors
-      # "gitlab_custom_project_template" can be excluded after incorrect values are removed from the database
-      # Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/550410
-      allowed_import_sources = Gitlab::ImportSources.values - ['gitlab_built_in_project_template']
-
-      unless allowed_import_sources.include?(source)
+      unless Gitlab::ImportSources.options.value?(source)
         record.errors.add(attr, format(_("'%{source}' is not a import source"), source: source))
       end
     end
@@ -597,7 +598,6 @@ class ApplicationSetting < ApplicationRecord
       :max_yaml_size_bytes,
       :namespace_aggregation_schedule_lease_duration_in_seconds,
       :project_jobs_api_rate_limit,
-      :relation_export_batch_size,
       :session_expire_delay,
       :snippet_size_limit,
       :throttle_authenticated_api_period_in_seconds,
@@ -673,8 +673,6 @@ class ApplicationSetting < ApplicationRecord
       :projects_api_limit,
       :projects_api_rate_limit_unauthenticated,
       :raw_blob_request_limit,
-      :runner_jobs_request_api_limit,
-      :runner_jobs_endpoints_api_limit,
       :search_rate_limit,
       :search_rate_limit_unauthenticated,
       :sidekiq_job_limiter_compression_threshold_bytes,
@@ -696,11 +694,6 @@ class ApplicationSetting < ApplicationRecord
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
-
-  jsonb_accessor :resource_access_tokens_settings,
-    inactive_resource_access_tokens_delete_after_days: [:integer, { default: 30 }]
-
-  validates :resource_access_tokens_settings, json_schema: { filename: 'resource_access_tokens_settings' }
 
   jsonb_accessor :group_settings,
     top_level_group_creation_enabled: [:boolean, { default: true }],
@@ -732,8 +725,7 @@ class ApplicationSetting < ApplicationRecord
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }],
     allow_contribution_mapping_to_admins: [:boolean, { default: false }],
-    allow_bypass_placeholder_confirmation: [:boolean, { default: false }],
-    relation_export_batch_size: [:integer, { default: 50 }]
+    allow_bypass_placeholder_confirmation: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
@@ -864,8 +856,7 @@ class ApplicationSetting < ApplicationRecord
       :pypi_package_requests_forwarding,
       :lock_pypi_package_requests_forwarding,
       :maven_package_requests_forwarding,
-      :lock_maven_package_requests_forwarding,
-      :pages_unique_domain_default_enabled
+      :lock_maven_package_requests_forwarding
     )
   end
 
@@ -876,16 +867,12 @@ class ApplicationSetting < ApplicationRecord
   validates :asciidoc_max_includes,
     numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 64 }
 
-  jsonb_accessor :pages,
-    pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }],
-    pages_unique_domain_default_enabled: [:boolean, { default: true }]
-
+  jsonb_accessor :pages, pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }]
   validates :pages, json_schema: { filename: "application_setting_pages" }
 
   jsonb_accessor :anti_abuse_settings,
     enforce_email_subaddress_restrictions: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }],
-    require_email_verification_on_account_locked: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }],
-    delay_user_account_self_deletion: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }]
+    require_email_verification_on_account_locked: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }]
 
   validates :anti_abuse_settings, json_schema: { filename: "anti_abuse_settings", detail_errors: true }
 
@@ -979,17 +966,7 @@ class ApplicationSetting < ApplicationRecord
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  jsonb_accessor :default_profile_preferences,
-    default_dark_syntax_highlighting_theme: [:integer, { default: 2 }]
-
-  validates :default_profile_preferences, json_schema: { filename: "application_setting_default_profile_preferences" }
-
   validates :default_syntax_highlighting_theme,
-    allow_nil: false,
-    numericality: { only_integer: true, greater_than: 0 },
-    inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
-
-  validates :default_dark_syntax_highlighting_theme,
     allow_nil: false,
     numericality: { only_integer: true, greater_than: 0 },
     inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
@@ -1022,12 +999,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :editor_extensions,
     json_schema: { filename: 'application_setting_editor_extensions', detail_errors: true }
-
-  jsonb_accessor :terraform_state_settings,
-    terraform_state_encryption_enabled: [:boolean, { default: true }]
-
-  validates :terraform_state_settings,
-    json_schema: { filename: 'application_setting_terraform_state_settings', detail_errors: true }
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
@@ -1164,8 +1135,6 @@ class ApplicationSetting < ApplicationRecord
       group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_request_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_endpoints_api_limit: [:integer, { default: 200 }],
       throttle_authenticated_git_http_enabled: [:boolean, { default: false }],
       throttle_authenticated_git_http_requests_per_period:
         [:integer, { default: DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT }],
@@ -1228,9 +1197,15 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def allow_user_remember_me?
-    return false if session_expire_from_init?
+    return false if session_expire_from_init_enabled?
 
     remember_me_enabled?
+  end
+
+  # check the model first, as this will be false on most instances
+  # only check Redis / FF if setting is enabled
+  def session_expire_from_init_enabled?
+    session_expire_from_init? && Feature.enabled?(:session_expire_from_init, :instance)
   end
 
   private
@@ -1271,7 +1246,7 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def reset_deletion_warning_redis_key
-    Gitlab::DormantProjectsDeletionWarningTracker.reset_all
+    Gitlab::InactiveProjectsDeletionWarningTracker.reset_all
   end
 
   def should_prevent_visibility_restriction?

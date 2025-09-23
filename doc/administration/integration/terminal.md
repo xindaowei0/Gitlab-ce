@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Web terminals (deprecated)
-description: Information about Web terminals.
 ---
 
 {{< details >}}
@@ -27,7 +26,7 @@ This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/e
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md) named `certificate_based_clusters`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md) named `certificate_based_clusters`.
 
 {{< /alert >}}
 
@@ -135,5 +134,5 @@ By default, terminal sessions do not expire. To limit the terminal session
 lifetime in your GitLab instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Web terminal**.
+1. Select **Settings > Web terminal**.
 1. Set a `max session time`.

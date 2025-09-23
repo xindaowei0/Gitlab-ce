@@ -15,7 +15,6 @@ import (
 	"net/url"
 	"strings"
 
-	redis "github.com/redis/go-redis/v9"
 	"github.com/sebest/xff"
 	"github.com/sirupsen/logrus"
 
@@ -60,15 +59,14 @@ type upstream struct {
 	enableGeoProxyFeature bool
 	mu                    sync.RWMutex
 	watchKeyHandler       builds.WatchKeyHandler
-	rdb                   *redis.Client
 }
 
 // NewUpstream creates a new HTTP handler for handling upstream requests based on the provided configuration.
-func NewUpstream(cfg config.Config, accessLogger *logrus.Logger, watchKeyHandler builds.WatchKeyHandler, rdb *redis.Client) http.Handler {
-	return newUpstream(cfg, accessLogger, configureRoutes, watchKeyHandler, rdb)
+func NewUpstream(cfg config.Config, accessLogger *logrus.Logger, watchKeyHandler builds.WatchKeyHandler) http.Handler {
+	return newUpstream(cfg, accessLogger, configureRoutes, watchKeyHandler)
 }
 
-func newUpstream(cfg config.Config, accessLogger *logrus.Logger, routesCallback func(*upstream), watchKeyHandler builds.WatchKeyHandler, rdb *redis.Client) http.Handler {
+func newUpstream(cfg config.Config, accessLogger *logrus.Logger, routesCallback func(*upstream), watchKeyHandler builds.WatchKeyHandler) http.Handler {
 	up := upstream{
 		Config:       cfg,
 		accessLogger: accessLogger,
@@ -76,7 +74,6 @@ func newUpstream(cfg config.Config, accessLogger *logrus.Logger, routesCallback 
 		enableGeoProxyFeature: os.Getenv("GEO_SECONDARY_PROXY") != "0",
 		geoProxyBackend:       &url.URL{},
 		watchKeyHandler:       watchKeyHandler,
-		rdb:                   rdb,
 	}
 	if up.geoProxyPollSleep == nil {
 		up.geoProxyPollSleep = time.Sleep
@@ -113,9 +110,6 @@ func newUpstream(cfg config.Config, accessLogger *logrus.Logger, routesCallback 
 	}
 	if cfg.TrustedCIDRsForXForwardedFor != nil {
 		correlationOpts = append(correlationOpts, correlation.WithCIDRsTrustedForXForwardedFor(cfg.TrustedCIDRsForXForwardedFor))
-	}
-	if cfg.AdoptCfRayHeader {
-		correlationOpts = append(correlationOpts, correlation.WithAdoptCfRayHeader())
 	}
 
 	handler := correlation.InjectCorrelationID(&up, correlationOpts...)

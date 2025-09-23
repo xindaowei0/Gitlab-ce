@@ -2,7 +2,7 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Set timeouts, protect sensitive information, control behavior with tags and variables, and configure artifact and cache settings of your GitLab Runner.
+description: Set timeouts, protect sensitive information, control behavior with tags and variables, and configure artifact and cache settings of your GitLab Runner. 
 title: Configuring runners
 ---
 
@@ -53,7 +53,7 @@ Prerequisites:
 To set the maximum job timeout:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Build** > **Runners**.
+1. Select **Build > Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. In the **Maximum job timeout** field, enter a value in seconds. The minimum value is 600 seconds (10 minutes).
 1. Select **Save changes**.
@@ -67,7 +67,7 @@ Prerequisites:
 To set the maximum job timeout:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. In the **Maximum job timeout** field, enter a value in seconds. The minimum value is 600 seconds (10 minutes). If not defined, the [job timeout for the project](../pipelines/settings.md#set-a-limit-for-how-long-jobs-can-run) is used instead.
@@ -212,7 +212,7 @@ That new runner may then be used to obtain the values of secret variables or to 
 To reset the registration token:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 1. To the right of **New project runner**, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 1. Select **Reset registration token**.
@@ -226,7 +226,7 @@ you use to provision and register new values.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30942) in GitLab 15.3 [with a flag](../../administration/feature_flags/_index.md) named `enforce_runner_token_expires_at`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30942) in GitLab 15.3 [with a flag](../../administration/feature_flags.md) named `enforce_runner_token_expires_at`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/377902) in GitLab 15.5. Feature flag `enforce_runner_token_expires_at` removed.
 
 {{< /history >}}
@@ -276,7 +276,7 @@ Prerequisites:
 To automatically rotate runner authentication tokens:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. Set a **Runners expiration** time for runners, leave empty for no expiration.
 1. Select **Save changes**.
@@ -312,7 +312,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Build** > **Runners**.
+1. Select **Build > Runners**.
 1. To the right of the runner you want to protect, select **Edit** ({{< icon name="pencil" >}}).
 1. Select the **Protected** checkbox.
 1. Select **Save changes**.
@@ -324,7 +324,7 @@ Prerequisites:
 - You must have the Owner role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 1. To the right of the runner you want to protect, select **Edit** ({{< icon name="pencil" >}}).
 1. Select the **Protected** checkbox.
@@ -364,7 +364,7 @@ Prerequisites:
 To control the jobs that a group runner can run:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Build** > **Runners**.
+1. Select **Build > Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Set the runner to run tagged or untagged jobs:
    - To run tagged jobs, in the **Tags** field, enter the job tags separated with a comma. For example, `macos`, `ruby`.
@@ -380,7 +380,7 @@ Prerequisites:
 To control the jobs that a project runner can run:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Set the runner to run tagged or untagged jobs:
@@ -500,7 +500,6 @@ globally or for individual jobs:
 - [`GIT_CHECKOUT`](#git-checkout)
 - [`GIT_CLEAN_FLAGS`](#git-clean-flags)
 - [`GIT_FETCH_EXTRA_FLAGS`](#git-fetch-extra-flags)
-- [`GIT_CLONE_EXTRA_FLAGS`](#git-clone-extra-flags)
 - [`GIT_SUBMODULE_UPDATE_FLAGS`](#git-submodule-update-flags)
 - [`GIT_SUBMODULE_FORCE_HTTPS`](#rewrite-submodule-urls-to-https)
 - [`GIT_DEPTH`](#shallow-cloning) (shallow cloning)
@@ -519,9 +518,6 @@ You can also use variables to configure how many times a runner
 
 When using the Kubernetes executor, you can use variables to
 [override Kubernetes CPU and memory allocations for requests and limits](https://docs.gitlab.com/runner/executors/kubernetes/#overwrite-container-resources).
-
-[Runner feature flags](https://docs.gitlab.com/runner/configuration/feature-flags/#available-feature-flags) are also accepted as 
-[job and pipeline variables](https://docs.gitlab.com/runner/configuration/feature-flags/#enable-feature-flag-in-pipeline-configuration).
 
 ### Git strategy
 
@@ -694,34 +690,6 @@ git fetch origin $REFSPECS --depth 20  --prune
 ```
 
 Where `$REFSPECS` is a value provided to the runner internally by GitLab.
-
-### Git clone extra flags
-
-Use the `GIT_CLONE_EXTRA_FLAGS` variable to pass extra arguments to the native `git clone` operation.
-You can set it globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
-
-To use `GIT_CLONE_EXTRA_FLAGS`:
-
-- Set `FF_USE_GIT_NATIVE_CLONE` to `true` to enable the native `git clone` functionality.
-- Set `GIT_STRATEGY` to `clone` to use the clone strategy instead of fetch.
-- The Git client must be at least version 2.49. This condition is met automatically if the
-  [helper image](https://docs.gitlab.com/runner/configuration/advanced-configuration/#helper-image)
-  is a Linux-flavored image, version 18.1 or later.
-
-`GIT_CLONE_EXTRA_FLAGS` accepts all options of the `git clone` command. The flags are appended to the native
-`git clone` command to provide flexibility for advanced use cases, including referencing alternate repositories
-or optimizing clone performance.
-
-For example, you can optimize clone performance by using a reference repository:
-
-```yaml
-variables:
-  FF_USE_GIT_NATIVE_CLONE: true
-  GIT_STRATEGY: clone
-  GIT_CLONE_EXTRA_FLAGS: "--reference-if-available /tmp/test"
-```
-
-If `GIT_CLONE_EXTRA_FLAGS` is not specified, `git clone` uses only the default flags.
 
 ### Sync or exclude specific submodules from CI jobs
 
@@ -1099,14 +1067,13 @@ The artifact provenance metadata is generated in the
 [in-toto v0.1 Statement](https://github.com/in-toto/attestation/tree/v0.1.0/spec#statement) format.
 It contains a provenance predicate generated in the [SLSA 1.0 Provenance](https://slsa.dev/spec/v1.0/provenance) format.
 
-These fields are populated by default:
+The following fields are populated by default:
 
 | Field                                                             | Value |
 |-------------------------------------------------------------------|-------|
 | `_type`                                                           | `https://in-toto.io/Statement/v0.1` |
-| `subject`                                                         | Set of software artifacts the metadata applies to |
-| `subject[].name`                                                  | The filename of the artifact. |
-| `subject[].sha256`                                                | The artifact's `sha256` checksum. |
+| `subject.name`                                                    | The filename of the artifact. |
+| `subject.digest.sha256`                                           | The artifact's `sha256` checksum. |
 | `predicateType`                                                   | `https://slsa.dev/provenance/v1` |
 | `predicate.buildDefinition.buildType`                             | `https://gitlab.com/gitlab-org/gitlab-runner/-/blob/{GITLAB_RUNNER_VERSION}/PROVENANCE.md`. For example, v15.0.0 |
 | `predicate.runDetails.builder.id`                                 | A URI pointing to the runner details page, for example, `https://gitlab.com/gitlab-com/www-gitlab-com/-/runners/3785264`. |
@@ -1122,74 +1089,6 @@ These fields are populated by default:
 | `predicate.runDetails.metadata.invocationID`                      | The ID of the CI/CD job that triggered the build. |
 | `predicate.runDetails.metadata.startedOn`                         | The time when the build was started. This field is `RFC3339` formatted. |
 | `predicate.runDetails.metadata.finishedOn`                        | The time when the build ended. Because metadata generation happens during the build, this time is slightly earlier than the one reported in GitLab. This field is `RFC3339` formatted. |
-
-A provenance statement should look similar to this example:
-
-```json
-{
- "_type": "https://in-toto.io/Statement/v0.1",
- "predicateType": "https://slsa.dev/provenance/v1",
- "subject": [
-  {
-   "name": "x.txt",
-   "digest": {
-    "sha256": "ac097997b6ec7de591d4f11315e4aa112e515bb5d3c52160d0c571298196ea8b"
-   }
-  },
-  {
-   "name": "y.txt",
-   "digest": {
-    "sha256": "9eb634f80da849d828fcf42740d823568c49e8d7b532886134f9086246b1fdf3"
-   }
-  }
- ],
- "predicate": {
-  "buildDefinition": {
-   "buildType": "https://gitlab.com/gitlab-org/gitlab-runner/-/blob/2147fb44/PROVENANCE.md",
-   "externalParameters": {
-    "CI": "",
-    "CI_API_GRAPHQL_URL": "",
-    "CI_API_V4_URL": "",
-    "CI_COMMIT_AUTHOR": "",
-    "CI_COMMIT_BEFORE_SHA": "",
-    "CI_COMMIT_BRANCH": "",
-    "CI_COMMIT_DESCRIPTION": "",
-    "CI_COMMIT_MESSAGE": "",
-    [... additional environmental variables ...]
-    "entryPoint": "build-job",
-    "source": "https://gitlab.com/my-group/my-project/test-runner-generated-slsa-statement"
-   },
-   "internalParameters": {
-    "architecture": "amd64",
-    "executor": "docker+machine",
-    "job": "10340684631",
-    "name": "green-4.saas-linux-small-amd64.runners-manager.gitlab.com/default"
-   },
-   "resolvedDependencies": [
-    {
-     "uri": "https://gitlab.com/my-group/my-project/test-runner-generated-slsa-statement",
-     "digest": {
-      "sha256": "bdd2ecda9ef57b129c88617a0215afc9fb223521"
-     }
-    }
-   ]
-  },
-  "runDetails": {
-   "builder": {
-    "id": "https://gitlab.com/my-group/my-project/test-runner-generated-slsa-statement/-/runners/12270857",
-    "version": {
-     "gitlab-runner": "2147fb44"
-    }
-   },
-   "metadata": {
-    "invocationID": "10340684631",
-    "startedOn": "2025-06-13T07:25:13Z",
-    "finishedOn": "2025-06-13T07:25:40Z"
-   }
-  }
- }
-}
-```
 
 ## Staging directory
 

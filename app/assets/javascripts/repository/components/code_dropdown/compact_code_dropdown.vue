@@ -131,11 +131,7 @@ export default {
       }
 
       if (this.xcodeUrl) {
-        actions.push({
-          text: __('Xcode'),
-          href: this.xcodeUrl,
-          extraAttrs: { isUnsafeLink: true },
-        });
+        actions.push({ text: __('Xcode'), href: this.xcodeUrl });
       }
 
       return actions;
@@ -198,9 +194,6 @@ export default {
                 {
                   text: __('SSH'),
                   href: `${baseUrl}${this.sshUrlEncoded}`,
-                  extraAttrs: {
-                    isUnsafeLink: true,
-                  },
                 },
               ]
             : []),
@@ -209,9 +202,6 @@ export default {
                 {
                   text: __('HTTPS'),
                   href: `${baseUrl}${this.httpUrlEncoded}`,
-                  extraAttrs: {
-                    isUnsafeLink: true,
-                  },
                 },
               ]
             : []),
@@ -300,7 +290,7 @@ export default {
 <style>
 /* Temporary override until we have
    * widths available in GlDisclosureDropdown
-   * https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2439
+   * https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2501
    */
 .code-dropdown .gl-new-dropdown-panel {
   width: 100%;

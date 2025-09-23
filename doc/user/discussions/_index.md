@@ -16,7 +16,7 @@ description: Mentions, locked discussions, internal notes, and thread resolution
 
 {{< history >}}
 
-- Comments and threads on Wiki pages [introduced](https://gitlab.com/groups/gitlab-org/-/epics/14461) in GitLab 17.7 [with a flag](../../administration/feature_flags/_index.md) named `wiki_comments`. Disabled by default.
+- Comments and threads on Wiki pages [introduced](https://gitlab.com/groups/gitlab-org/-/epics/14461) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `wiki_comments`. Disabled by default.
 - Comments and threads on Wiki pages [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/502847) in GitLab 17.9. Feature flag `wiki_comments` removed.
 
 {{< /history >}}
@@ -28,7 +28,7 @@ Comments support [Markdown](../markdown.md) and [quick actions](../project/quick
 Two types of comments are available:
 
 - A standard comment.
-- A comment in a thread, which you can [resolve](../project/merge_requests/_index.md#manage-comment-threads).
+- A comment in a thread, which you can [resolve](../project/merge_requests/_index.md#resolve-a-thread).
 
 You can [suggest code changes](../project/merge_requests/reviews/suggestions.md) in your commit diff comment,
 which the user can accept through the user interface.
@@ -63,7 +63,7 @@ mentions for yourself (the current, authenticated user) in a different color.
 
 {{< history >}}
 
-- [Flag](../../administration/feature_flags/_index.md) named `disable_all_mention` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110586) in GitLab 16.1. Disabled by default. [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/18442).
+- [Flag](../../administration/feature_flags.md) named `disable_all_mention` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110586) in GitLab 16.1. Disabled by default. [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/18442).
 
 {{< /history >}}
 
@@ -93,8 +93,8 @@ When you mention a group in a comment, every member of the group gets a to-do it
 added to their to-do list.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. For merge requests, select **Code** > **Merge requests**, and find your merge request.
-1. For issues, select **Plan** > **Issues**, and find your issue.
+1. For merge requests, select **Code > Merge requests**, and find your merge request.
+1. For issues, select **Plan > Issues**, and find your issue.
 1. In a comment, type `@` followed by the user, group, or subgroup namespace.
    For example, `@alex`, `@alex-team`, or `@alex-team/marketing`.
 1. Select **Comment**.
@@ -113,26 +113,21 @@ When you add comments to a merge request diff, these comments persist, even when
 To add a commit diff comment:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests**, and find your merge request.
+1. Select **Code > Merge requests**, and find your merge request.
 1. Select the **Commits** tab, then select the commit message.
-1. Start a comment:
-   - To comment on an entire file, find the file you want to comment on and,
-     in the file header, select **Comment on this file** ({{< icon name="comment" >}}).
-   - To comment on specific lines, find the line number you want to comment on. Hover over the line number,
-   then select **Comment** ({{< icon name="comment" >}}). To select more lines, drag the
-   **Comment** ({{< icon name="comment" >}}) icon.
+1. By the line you want to comment on, hover over the line number and select **Comment** ({{< icon name="comment" >}}).
+   You can select multiple lines by dragging the **Comment** ({{< icon name="comment" >}}) icon.
 1. Enter your comment.
-1. Submit your comment:
-   - To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
-     - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
-     - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
-   - To leave your comment unpublished until you finish a review, select **Start a review**, or use the keyboard shortcut:
-     - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
-     - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>
+1. To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
+   - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
+   - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
+1. To leave your comment unpublished until you finish a review, select **Start a review**, or use the keyboard shortcut:
+   - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
+   - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>
 
 The comment displays on the merge request's **Overview** tab.
 
-The comment is not displayed on your project's **Code** > **Commits** page.
+The comment is not displayed on your project's **Code > Commits** page.
 
 {{< alert type="note" >}}
 
@@ -184,13 +179,13 @@ When you do, only project members can add and edit comments.
 Prerequisites:
 
 - In merge requests, you must have at least the Developer role.
-- In issues, you must have at least the Planner role.
+- In issues, you must have at least the Reporter role.
 
 To lock an issue or merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. For merge requests, select **Code** > **Merge requests**, and find your merge request.
-1. For issues, select **Plan** > **Issues**, and find your issue.
+1. For merge requests, select **Code > Merge requests**, and find your merge request.
+1. For issues, select **Plan > Issues**, and find your issue.
 1. In the upper-right corner, select **Merge request actions** or **Issue actions**
    ({{< icon name="ellipsis_v" >}}), then select **Lock discussion**.
 
@@ -214,12 +209,11 @@ Who can be notified:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142003) for merge requests in GitLab 16.9.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538003) for GitLab Wiki in GitLab 18.2.
+- Internal comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142003) for merge requests in GitLab 16.9.
 
 {{< /history >}}
 
-Use internal notes to protect information added to a public issue, epic, wiki page, or merge request.
+Use internal notes to protect information added to a public issue, epic, or merge request.
 Internal notes differ from public comments:
 
 - Only project members with least the Reporter role can view the internal note.
@@ -236,7 +230,7 @@ Prerequisites:
 
 To add an internal note:
 
-1. On the issue, epic, wiki page, or merge request, in the **Comment** text box, enter a comment.
+1. On the issue, epic, or merge request, in the **Comment** text box, enter a comment.
 1. Below the comment, select **Make this an internal note**.
 1. Select **Add internal note**.
 
@@ -288,7 +282,8 @@ To compare the changes, select **Compare with previous version**.
 You can assign an issue to a user who made a comment.
 
 1. In the comment, select the **More Actions** ({{< icon name="ellipsis_v" >}}) menu.
-1. Select **Assign to comment author**.
+1. Select **Assign to commenting user**:
+   ![Assign to commenting user](img/quickly_assign_commenter_v16_6.png)
 1. To unassign the commenter, select the button again.
 
 ## Create a thread by replying to a standard comment
@@ -331,12 +326,11 @@ To create a thread:
 
 {{< history >}}
 
-- Resolvable threads for issues [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.3 [with a flag](../../administration/feature_flags/_index.md) named `resolvable_issue_threads`. Disabled by default.
+- Resolvable threads for issues [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `resolvable_issue_threads`. Disabled by default.
 - Resolvable threads for issues [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.4.
 - Resolvable threads for issues [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.7. Feature flag `resolvable_issue_threads` removed.
 - Resolvable threads for tasks, objectives, and key results [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/458818) in GitLab 17.3.
-- Resolvable threads for epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/458818) in GitLab 17.5. [The new look for epics](../group/epics/_index.md#epics-as-work-items) must be enabled.
-- Resolvable threads for epics [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/468310) in GitLab 18.1.
+- Resolvable threads for epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/458818) in GitLab 17.5. [The new look for epics](../group/epics/epic_work_items.md) must be enabled.
 
 {{< /history >}}
 
@@ -344,7 +338,7 @@ You can resolve a thread when you want to finish a conversation.
 
 Prerequisites:
 
-- You must be in an epic, issue, task, objective, key result, or merge request.
+- You must be in an epic, issue, task, objective, key result, or merge request. For epics, [the new look for epics](../group/epics/epic_work_items.md) must be enabled.
 - You must have at least the Developer role or be the author of the issue or merge request.
 
 To resolve a thread:
@@ -355,10 +349,10 @@ To resolve a thread:
    - Below the last reply, in the **Reply** field, select **Resolve thread**.
    - Below the last reply, in the **Reply** field, enter text, select the **Resolve thread** checkbox, and select **Add comment now**.
 
-Merge requests provide more flexible [thread management options](../project/merge_requests/_index.md#manage-comment-threads),
+Additionally, in merge requests, you can [do more with threads](../project/merge_requests/_index.md#resolve-a-thread),
 such as:
 
-- Move open threads to a new issue.
+- Move unresolved threads to a new issue.
 - Prevent merging until all threads are resolved.
 
 ## Summarize issue discussions with Duo Chat
@@ -371,14 +365,13 @@ such as:
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10344) in GitLab 16.0 as an [experiment](../../policy/development_stages_support.md#experiment).
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/454550) to GitLab Duo and promoted to [beta](../../policy/development_stages_support.md#beta) in GitLab 17.3 [with a flag](../../administration/feature_flags/_index.md) named `summarize_notes_with_duo`. Disabled by default.
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/454550) to GitLab Duo and promoted to [beta](../../policy/development_stages_support.md#beta) in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `summarize_notes_with_duo`. Disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162122) in GitLab 17.4.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 - Changed to include Premium in GitLab 18.0.

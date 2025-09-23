@@ -14,11 +14,7 @@ module Resolvers
       def resolve_with_lookahead(**_args)
         authorize!(object)
 
-        authorizations = ::Ci::JobToken::Authorization
-          .for_project(object)
-          .with_existing_origin_projects
-
-        apply_lookahead(authorizations)
+        apply_lookahead(::Ci::JobToken::Authorization.for_project(object))
       end
 
       private

@@ -69,7 +69,6 @@ describe('IssuesDashboardApp component', () => {
     hasIssuableHealthStatusFeature: true,
     hasIssueWeightsFeature: true,
     hasOkrsFeature: true,
-    hasStatusFeature: true,
     hasQualityManagementFeature: true,
     hasScopedLabelsFeature: true,
     initialSort: CREATED_DESC,
@@ -84,16 +83,6 @@ describe('IssuesDashboardApp component', () => {
     defaultQueryResponse.data.issues.nodes[0].blockingCount = 1;
     defaultQueryResponse.data.issues.nodes[0].healthStatus = null;
     defaultQueryResponse.data.issues.nodes[0].weight = 5;
-    defaultQueryResponse.data.issues.nodes[0].status = {
-      category: 'canceled',
-      color: '#DD2B0E',
-      iconName: 'status-cancelled',
-      id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/4',
-      name: "Won't do",
-      description: '',
-      position: 0,
-      __typename: 'WorkItemStatus',
-    };
   }
 
   const findDisclosureDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
@@ -169,7 +158,6 @@ describe('IssuesDashboardApp component', () => {
             hasBlockedIssuesFeature: defaultProvide.hasBlockedIssuesFeature,
             hasIssuableHealthStatusFeature: defaultProvide.hasIssuableHealthStatusFeature,
             hasIssueWeightsFeature: defaultProvide.hasIssueWeightsFeature,
-            hasStatusFeature: defaultProvide.hasStatusFeature,
             hasManualSort: false,
           }),
         );

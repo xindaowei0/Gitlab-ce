@@ -179,12 +179,9 @@ module Gitlab
     end
 
     def self.database_mode
-      secondary_databases = Gitlab::Database.all_database_connections.select { |_, db| db.has_gitlab_shared? }.keys
-      secondary_databases -= [MAIN_DATABASE_NAME]
-
-      if secondary_databases.none? { |db| has_config?(db) }
+      if !has_config?(CI_DATABASE_NAME)
         MODE_SINGLE_DATABASE
-      elsif secondary_databases.any? { |db| has_database?(db) }
+      elsif has_database?(CI_DATABASE_NAME)
         MODE_MULTIPLE_DATABASES
       else
         MODE_SINGLE_DATABASE_CI_CONNECTION
@@ -225,24 +222,6 @@ module Gitlab
 
     def self.sanitize_timestamp(timestamp)
       MAX_TIMESTAMP_VALUE > timestamp ? timestamp : MAX_TIMESTAMP_VALUE.dup
-    end
-
-    # We use ApplicationRecord here but these quoting helpers can be used on any query fragment
-    # since all our databases use the same PostgreSQL adapter
-    def self.quote_table_name(table_name)
-      if ::Gitlab.next_rails?
-        ApplicationRecord.adapter_class.quote_table_name(table_name)
-      else
-        ApplicationRecord.connection.quote_table_name(table_name)
-      end
-    end
-
-    def self.quote_column_name(column_name)
-      if ::Gitlab.next_rails?
-        ApplicationRecord.adapter_class.quote_column_name(column_name)
-      else
-        ApplicationRecord.connection.quote_column_name(column_name)
-      end
     end
 
     def self.all_uncached(&block)

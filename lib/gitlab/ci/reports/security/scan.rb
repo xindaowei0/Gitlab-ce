@@ -5,14 +5,13 @@ module Gitlab
     module Reports
       module Security
         class Scan
-          attr_accessor :type, :status, :start_time, :end_time, :partial_scan_mode
+          attr_accessor :type, :status, :start_time, :end_time
 
           def initialize(params = {})
             @type = params['type']
             @status = params['status']
             @start_time = params['start_time']
             @end_time = params['end_time']
-            @partial_scan_mode = params.dig('partial_scan', 'mode')
           end
 
           def to_hash

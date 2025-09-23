@@ -32,7 +32,7 @@ To access a group wiki:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. To display the wiki, either:
-   - On the left sidebar, select **Plan** > **Wiki**.
+   - On the left sidebar, select **Plan > Wiki**.
    - On any page in the group, use the <kbd>g</kbd> + <kbd>w</kbd>
      [wiki keyboard shortcut](../../shortcuts.md).
 
@@ -73,7 +73,7 @@ can enable or disable a group wiki through the group settings.
 To open group settings:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Scroll to **Wiki** and select one of these options:
    - **Enabled**: For public groups, everyone can access the wiki. For internal groups, only authenticated users can access the wiki.
@@ -81,7 +81,7 @@ To open group settings:
    - **Disabled**: The wiki isn't accessible, and cannot be downloaded.
 1. Select **Save changes**.
 
-## Delete the contents of a group wiki
+### Delete the contents of a group wiki
 
 {{< details >}}
 
@@ -105,10 +105,6 @@ You should run these instructions in a test environment first. Keep a backup of 
 instance ready so you can restore the instance, if necessary.
 
 {{< /alert >}}
-
-Prerequisites:
-
-- You must be an administrator.
 
 To delete all of the data from a group wiki and recreate it in a blank state:
 

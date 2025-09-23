@@ -10,8 +10,7 @@ import { __, sprintf } from '~/locale';
 import EmojiPicker from '~/emoji/components/picker.vue';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
-import { WIKI_CONTAINER_TYPE } from '~/wikis/constants';
-import discussionToggleResolveMutation from '../graphql/discussion_toggle_resolve.mutation.graphql';
+import { WIKI_CONTAINER_TYPE } from '../../constants';
 
 export default {
   i18n: {
@@ -34,16 +33,11 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['containerName', 'containerType', 'pageAuthorEmail'],
+  inject: ['containerName', 'containerType'],
   props: {
     authorId: {
       type: String,
       required: true,
-    },
-    authorEmails: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
     showReply: {
       type: Boolean,
@@ -75,31 +69,10 @@ export default {
       required: false,
       default: false,
     },
-    canResolve: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isResolved: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    discussionId: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
       isReportAbuseDrawerOpen: false,
-      loading: false,
     };
   },
   computed: {
@@ -107,36 +80,13 @@ export default {
       return true;
     },
     showMemberBadge() {
-      return Boolean(this.accessLevel);
-    },
-    showAuthorBadge() {
-      return this.authorEmails.includes(this.pageAuthorEmail);
+      return this.containerType === WIKI_CONTAINER_TYPE.PROJECT && this.accessLevel;
     },
     displayMemberBadgeText() {
-      return sprintf(
-        this.containerType === WIKI_CONTAINER_TYPE.PROJECT
-          ? __('This user has the %{access} role in the %{name} project.')
-          : __('This user has the %{access} role in the %{name} group.'),
-        {
-          access: this.accessLevel.toLowerCase(),
-          name: this.containerName,
-        },
-      );
-    },
-    resolveIcon() {
-      if (!this.loading) {
-        return this.isResolved ? 'check-circle-filled' : 'check-circle';
-      }
-      return null;
-    },
-    resolveButtonTitle() {
-      let title = __('Resolve thread');
-
-      if (this.resolvedBy) {
-        title = sprintf(__('Resolved by %{name}'), { name: this.resolvedBy.name });
-      }
-
-      return title;
+      return sprintf(__('This user has the %{access} role in the %{name} project.'), {
+        access: this.accessLevel.toLowerCase(),
+        name: this.containerName,
+      });
     },
   },
   methods: {
@@ -146,58 +96,20 @@ export default {
     handleCopyLink() {
       this.$toast?.show(__('Link copied to clipboard.'));
     },
-    async onResolve() {
-      this.loading = true;
-      try {
-        await this.$apollo.mutate({
-          mutation: discussionToggleResolveMutation,
-          variables: {
-            id: this.discussionId,
-            resolve: !this.isResolved,
-          },
-        });
-      } finally {
-        this.loading = false;
-      }
-    },
   },
 };
 </script>
 <template>
-  <div class="note-actions">
-    <user-access-role-badge
-      v-if="showAuthorBadge"
-      v-gl-tooltip
-      data-testid="wiki-note-user-author-badge"
-      class="gl-mr-3 gl-hidden @sm/panel:gl-block"
-      :title="__('This user is the author of this page.')"
-    >
-      {{ __('Author') }}
-    </user-access-role-badge>
+  <div class="note-actions gl-justify-end">
     <user-access-role-badge
       v-if="showMemberBadge"
       v-gl-tooltip
-      data-testid="wiki-note-user-access-role-badge"
-      class="gl-mr-3 gl-hidden @sm/panel:gl-block"
+      class="gl-mr-3 gl-hidden sm:gl-block"
       :title="displayMemberBadgeText"
     >
       {{ accessLevel }}
     </user-access-role-badge>
     <span class="note-actions__mobile-spacer"></span>
-    <gl-button
-      v-if="canResolve"
-      ref="resolveButton"
-      v-gl-tooltip
-      data-testid="wiki-note-resolve-button"
-      category="tertiary"
-      class="note-action-button"
-      :class="{ '!gl-text-success': isResolved }"
-      :title="resolveButtonTitle"
-      :aria-label="resolveButtonTitle"
-      :icon="resolveIcon"
-      :loading="loading"
-      @click="onResolve"
-    />
     <emoji-picker
       v-if="canAwardEmoji"
       data-testid="note-emoji-button"

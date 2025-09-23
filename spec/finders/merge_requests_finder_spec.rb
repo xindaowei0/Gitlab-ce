@@ -57,16 +57,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
           end
         end
 
-        context 'using a group handle' do
-          let_it_be(:issuable_parent) { create(:project) }
-          let_it_be(:issuable_attributes) { { source_project: issuable_parent, target_project: issuable_parent } }
-          let_it_be(:issuable_factory) { :merge_request }
-          let_it_be(:factory_params) { [:simple, :unique_branches] }
-          let_it_be(:search_params) { { project_id: issuable_parent.id } }
-
-          it_behaves_like 'filterable by group handle for', :author
-        end
-
         context 'filters by author or assignee' do
           let_it_be(:merge_request6) do
             create(
@@ -574,16 +564,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
             end
           end
         end
-
-        context 'using a group handle' do
-          let_it_be(:issuable_parent) { create(:project) }
-          let_it_be(:issuable_attributes) { { source_project: issuable_parent, target_project: issuable_parent } }
-          let_it_be(:issuable_factory) { :merge_request }
-          let_it_be(:factory_params) { [:simple, :unique_branches] }
-          let_it_be(:search_params) { { project_id: issuable_parent.id } }
-
-          it_behaves_like 'filterable by group handle for', :assignees
-        end
       end
 
       context 'reviewer filtering' do
@@ -771,10 +751,22 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
       end
 
       context 'assignee or reviewer filtering' do
+        let(:dashboard_flag_enabled) { true }
         let(:params) { { assigned_user_id: user.id } }
         let(:expected_mrs) { [merge_request1, merge_request2, merge_request3] }
 
         subject { described_class.new(user, params).execute }
+
+        before do
+          stub_feature_flags(merge_request_dashboard: dashboard_flag_enabled)
+        end
+
+        context 'when merge_request_dashboard feature flag is disabled' do
+          let(:dashboard_flag_enabled) { false }
+          let(:expected_mrs) { [merge_request1, merge_request2, merge_request3, merge_request4, merge_request5] }
+
+          it { is_expected.to contain_exactly(*expected_mrs) }
+        end
 
         it { is_expected.to contain_exactly(*expected_mrs) }
       end
@@ -786,6 +778,8 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         subject { described_class.new(user, params).execute }
 
         before do
+          stub_feature_flags(merge_request_dashboard: true)
+
           merge_request1.merge_request_reviewers.update_all(state: :reviewed)
         end
 
@@ -799,6 +793,8 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         subject { described_class.new(user2, params).execute }
 
         before do
+          stub_feature_flags(merge_request_dashboard: true)
+
           merge_request1.merge_request_reviewers.update_all(state: :reviewed)
         end
 
@@ -812,6 +808,8 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         subject { described_class.new(user, params).execute }
 
         before do
+          stub_feature_flags(merge_request_dashboard: true)
+
           merge_request1.merge_request_reviewers.update_all(state: :requested_changes)
           merge_request3.merge_request_reviewers.update_all(state: :reviewed)
         end
@@ -842,6 +840,48 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
             merge_requests = described_class.new(user, params).execute
 
             expect(merge_requests).to contain_exactly(merge_request3, merge_request4, merge_request5)
+          end
+        end
+      end
+
+      context 'filtering by approved' do
+        before do
+          create(:approval, merge_request: merge_request3, user: user2)
+        end
+
+        context 'when flag `mr_approved_filter` is disabled' do
+          before do
+            stub_feature_flags(mr_approved_filter: false)
+          end
+
+          it 'for approved' do
+            merge_requests = described_class.new(user, { approved: true }).execute
+
+            expect(merge_requests).to contain_exactly(merge_request1, merge_request2, merge_request3, merge_request4, merge_request5)
+          end
+
+          it 'for not approved' do
+            merge_requests = described_class.new(user, { approved: false }).execute
+
+            expect(merge_requests).to contain_exactly(merge_request1, merge_request2, merge_request3, merge_request4, merge_request5)
+          end
+        end
+
+        context 'when flag `mr_approved_filter` is enabled' do
+          before do
+            stub_feature_flags(mr_approved_filter: true)
+          end
+
+          it 'for approved' do
+            merge_requests = described_class.new(user, { approved: true }).execute
+
+            expect(merge_requests).to contain_exactly(merge_request3)
+          end
+
+          it 'for not approved' do
+            merge_requests = described_class.new(user, { approved: false }).execute
+
+            expect(merge_requests).to contain_exactly(merge_request1, merge_request2, merge_request4, merge_request5)
           end
         end
       end

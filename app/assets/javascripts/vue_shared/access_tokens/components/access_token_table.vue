@@ -11,13 +11,13 @@ import {
 } from '@gitlab/ui';
 import { mapActions } from 'pinia';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import { fallsBefore, nWeeksAfter } from '~/lib/utils/datetime_utility';
 import { __, s__, sprintf } from '~/locale';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import UserDate from '~/vue_shared/components/user_date.vue';
 
 import { useAccessTokens } from '../stores/access_tokens';
-import { fifteenDaysFromNow } from '../utils';
 
 const REVOKE = 'revoke';
 const ROTATE = 'rotate';
@@ -85,7 +85,7 @@ export default {
     },
     isExpiring(expiresAt) {
       if (expiresAt) {
-        return expiresAt < fifteenDaysFromNow();
+        return fallsBefore(new Date(expiresAt), nWeeksAfter(new Date(), 2));
       }
 
       return false;
@@ -253,9 +253,7 @@ export default {
       </template>
 
       <template #cell(lifetime)="{ item: { createdAt, expiresAt } }">
-        <div
-          class="gl-flex gl-flex-col gl-gap-3 gl-justify-self-end @md/panel:gl-justify-self-start"
-        >
+        <div class="gl-flex gl-flex-col gl-gap-3 gl-justify-self-end md:gl-justify-self-start">
           <div class="gl-flex gl-gap-2 gl-whitespace-nowrap" data-testid="field-expires">
             <gl-icon
               v-gl-tooltip

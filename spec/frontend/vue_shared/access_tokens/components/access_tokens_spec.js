@@ -17,10 +17,6 @@ describe('AccessTokens', () => {
 
   const pinia = createTestingPinia();
   const store = useAccessTokens();
-  const $router = {
-    push: jest.fn(),
-    replace: jest.fn(),
-  };
 
   const accessTokenCreate =
     'http://localhost/api/v4/groups/1/service_accounts/:id/personal_access_tokens/';
@@ -45,9 +41,6 @@ describe('AccessTokens', () => {
         id,
         ...props,
       },
-      mocks: {
-        $router,
-      },
     });
   };
 
@@ -66,7 +59,6 @@ describe('AccessTokens', () => {
     createComponent();
     waitForPromises();
 
-    expect($router.replace).toHaveBeenCalledWith({ query: { page: 1, sort: 'expires_asc' } });
     expect(store.setup).toHaveBeenCalledWith({
       filters: DEFAULT_FILTER,
       id: 235,
@@ -138,32 +130,19 @@ describe('AccessTokens', () => {
     });
   });
 
-  it('fetches tokens when filters are changed', () => {
-    createComponent();
-    expect(store.fetchTokens).toHaveBeenCalledTimes(1);
-    findFilteredSearch().vm.$emit('submit', ['my token']);
-
-    expect($router.push).toHaveBeenCalledWith({ query: { page: 1, sort: 'expires_asc' } });
-    expect(store.fetchTokens).toHaveBeenCalledTimes(2);
-  });
-
-  it('sets the url params correctly and fetches tokens when window `popstate` event is triggered', () => {
-    createComponent();
-    expect(store.fetchTokens).toHaveBeenCalledTimes(1);
-    window.dispatchEvent(new Event('popstate'));
-
-    expect(store.setFilters).toHaveBeenCalledTimes(1);
-    expect(store.setPage).toHaveBeenCalledWith(1);
-    expect(store.setSorting).toHaveBeenCalledTimes(1);
-    expect(store.fetchTokens).toHaveBeenCalledTimes(2);
-  });
-
   it('fetches tokens when the page is changed', () => {
     createComponent();
     expect(store.fetchTokens).toHaveBeenCalledTimes(1);
     findPagination().vm.$emit('input', 2);
 
-    expect($router.push).toHaveBeenCalledWith({ query: { page: 1, sort: 'expires_asc' } });
+    expect(store.fetchTokens).toHaveBeenCalledTimes(2);
+  });
+
+  it('fetches tokens when filters are changed', () => {
+    createComponent();
+    expect(store.fetchTokens).toHaveBeenCalledTimes(1);
+    findFilteredSearch().vm.$emit('submit', ['my token']);
+
     expect(store.fetchTokens).toHaveBeenCalledTimes(2);
   });
 
@@ -172,7 +151,6 @@ describe('AccessTokens', () => {
     expect(store.fetchTokens).toHaveBeenCalledTimes(1);
     findSorting().vm.$emit('sortByChange', 'name');
 
-    expect($router.push).toHaveBeenCalledWith({ query: { page: 1, sort: 'expires_asc' } });
     expect(store.setSorting).toHaveBeenCalledWith(expect.objectContaining({ value: 'name' }));
     expect(store.fetchTokens).toHaveBeenCalledTimes(2);
   });
@@ -183,7 +161,6 @@ describe('AccessTokens', () => {
     store.sorting = { value: 'name', isAsc: true };
     findSorting().vm.$emit('sortDirectionChange', false);
 
-    expect($router.push).toHaveBeenCalledWith({ query: { page: 1, sort: 'name_asc' } });
     expect(store.setSorting).toHaveBeenCalledWith(expect.objectContaining({ isAsc: false }));
     expect(store.fetchTokens).toHaveBeenCalledTimes(2);
   });

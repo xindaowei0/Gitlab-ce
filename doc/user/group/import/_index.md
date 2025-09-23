@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrating GitLab by using direct transfer
-description: "Direct transfer for data migration between GitLab instances."
 ---
 
 {{< details >}}
@@ -50,8 +49,9 @@ Migrating groups by direct transfer copies the groups from one place to another.
   - The subgroup of any existing top-level group.
   - Another GitLab instance, including GitLab.com.
 - In the [API](../../../api/bulk_imports.md), copy top-level groups and subgroups to these locations.
-- Copy groups with or without projects.
-  Copying groups with projects is available by default on GitLab.com.
+- Copy groups with projects (in [beta](../../../policy/development_stages_support.md#beta) and not ready for production
+  use) or without projects. Copying projects with groups is available:
+  - On GitLab.com by default.
 
 Not all group and project resources are copied. See list of copied resources below:
 
@@ -60,6 +60,13 @@ Not all group and project resources are copied. See list of copied resources bel
 
 After you start a migration, you should not make any changes to imported groups or projects
 on the source instance because these changes might not be copied to the destination instance.
+
+{{< alert type="warning" >}}
+
+Importing groups with projects is in [beta](../../../policy/development_stages_support.md#beta). This feature is not
+ready for production use.
+
+{{< /alert >}}
 
 We invite you to leave your feedback about migrating by direct transfer in
 [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/284495).
@@ -72,7 +79,7 @@ transfer, you must use the [API](../../../api/bulk_imports.md#start-a-new-group-
 ## Known issues
 
 - Because of [issue 406685](https://gitlab.com/gitlab-org/gitlab/-/issues/406685), files with a filename longer than 255 characters are not migrated.
-- In GitLab 16.1 and earlier, you should not use direct transfer with
+- In GitLab 16.1 and earlier, you should **not** use direct transfer with
   [scheduled scan execution policies](../../application_security/policies/scan_execution_policies.md).
 - For a list of other known issues, see [epic 6629](https://gitlab.com/groups/gitlab-org/-/epics/6629).
 - In GitLab 16.9 and earlier, because of [issue 438422](https://gitlab.com/gitlab-org/gitlab/-/issues/438422), you might see the

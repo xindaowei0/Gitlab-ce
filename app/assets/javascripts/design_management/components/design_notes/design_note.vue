@@ -19,11 +19,12 @@ import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import EmojiPicker from '~/emoji/components/picker.vue';
+import { TYPE_COMMENT } from '~/import/constants';
 import getDesignQuery from '../../graphql/queries/get_design.query.graphql';
 import updateNoteMutation from '../../graphql/mutations/update_note.mutation.graphql';
 import designNoteAwardEmojiToggleMutation from '../../graphql/mutations/design_note_award_emoji_toggle.mutation.graphql';
 import { hasErrors } from '../../utils/cache_update';
-import { findNoteId } from '../../utils/design_management_utils';
+import { findNoteId, extractDesignNoteId } from '../../utils/design_management_utils';
 import DesignNoteAwardsList from './design_note_awards_list.vue';
 import DesignReplyForm from './design_reply_form.vue';
 
@@ -79,6 +80,7 @@ export default {
   data() {
     return {
       isEditing: false,
+      isError: true,
     };
   },
   computed: {
@@ -113,6 +115,9 @@ export default {
     },
     noteAnchorId() {
       return findNoteId(this.note.id);
+    },
+    isNoteLinked() {
+      return extractDesignNoteId(this.$route.hash) === this.noteAnchorId;
     },
     mutationVariables() {
       return {
@@ -259,6 +264,7 @@ export default {
     },
   },
   updateNoteMutation,
+  TYPE_COMMENT,
 };
 </script>
 
@@ -297,7 +303,7 @@ export default {
           >
             <time-ago-tooltip :time="note.createdAt" tooltip-placement="bottom" />
           </gl-link>
-          <imported-badge v-if="isImported" />
+          <imported-badge v-if="isImported" :importable-type="$options.TYPE_COMMENT" />
         </span>
       </div>
       <div class="-gl-mr-2 -gl-mt-2 gl-flex gl-items-start">

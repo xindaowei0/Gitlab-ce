@@ -205,7 +205,7 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 - Run the job again, if it passed.
 - Erase the job log.
 
-### View project jobs
+### View all jobs in a project
 
 {{< details >}}
 
@@ -215,31 +215,24 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 
 {{< history >}}
 
-- Job name filter [added](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and GitLab Self-Managed in GitLab 17.3 [with flags](../../administration/feature_flags/_index.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
-- Job kind filter [added](https://gitlab.com/gitlab-org/gitlab/-/issues/555434) in GitLab 18.3.
+- Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and GitLab Self-Managed in GitLab 17.3 [with flags](../../administration/feature_flags.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
 
 {{< /history >}}
 
-To view jobs that ran in a project:
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
+Filtering jobs by name is an [experiment](../../policy/development_stages_support.md). For more information about the development of this feature, see [issue 387547](https://gitlab.com/gitlab-org/gitlab/-/issues/387547).
+
+To view the full list of jobs that ran in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Jobs**.
+1. Select **Build > Jobs**.
 
-You can filter the list by job status, source, name, and kind.
-
-{{< alert type="note" >}}
-
-The filter by name returns jobs created in the last 30 days. This retention period applies to both UI and API filtering.
-
-{{< /alert >}}
-
-By default, the filter shows only build jobs. To view trigger jobs, clear the filter, then select **Kind** > **Trigger**.
-
-{{< alert type="note" >}}
-
-The **Kind** filter is available only for project jobs. It is not available in the **Admin** area.
-
-{{< /alert >}}
+You can filter the list by [job name](#job-names), [job status](#available-job-statuses), and [job source](#available-job-sources).
 
 ### Available job statuses
 
@@ -262,7 +255,7 @@ CI/CD jobs can have the following statuses:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181159) job source in GitLab 17.9 [with a flag](../../administration/feature_flags/_index.md) named `populate_and_use_build_source_table`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181159) job source in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `populate_and_use_build_source_table`. Enabled by default.
 - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/11796) on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.11.
 
 {{< /history >}}
@@ -277,11 +270,11 @@ The source attribute can have the following values:
 - `api`: Job initiated by a REST call to the Jobs API.
 - `chat`: Job initiated by a chat command using GitLab ChatOps.
 - `container_registry_push`: Job initiated by container registry push.
-- `duo_workflow`: Job initiated by GitLab Duo Agent Platform.
+- `duo_workflow`: Job initiated by GitLab Duo Workflow.
 - `external`: Job initiated by an event in an external repository integrated with GitLab. This does not include pull request events.
 - `external_pull_request_event`: Job initiated by a pull request event in an external repository.
 - `merge_request_event`: Job initiated by a merge request event.
-- `ondemand_dast_scan`: Job initiated by an on-demand DAST scan.
+- `ondemand_dast_scan`:Job initiated by an on-demand DAST scan.
 - `ondemand_dast_validation`: Job initiated by an on-demand DAST validation.
 - `parent_pipeline`: Job initiated by a parent pipeline
 - `pipeline`: Job initiated by a user manually running a pipeline.
@@ -373,7 +366,6 @@ When you retry a [trigger job](../yaml/_index.md#trigger) that triggers a downst
 Prerequisites:
 
 - You must have at least the Developer role for the project.
-- The job must not be [archived](../../administration/settings/continuous_integration.md#archive-pipelines).
 
 To retry a job from a merge request:
 
@@ -390,7 +382,7 @@ To retry a job from the job log:
 To retry a job from a pipeline:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipelines**.
+1. Select **Build > Pipelines**.
 1. Find the pipeline that contains the job you want to retry.
 1. From the pipeline graph, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
 
@@ -400,7 +392,7 @@ If a pipeline has multiple failed or canceled jobs, you can retry all of them at
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - Select **Build** > **Pipelines**.
+   - Select **Build > Pipelines**.
    - Go to a merge request and select the **Pipelines** tab.
 1. For the pipeline with failed or canceled jobs, select **Retry all failed or canceled jobs** ({{< icon name="retry" >}}).
 
@@ -462,7 +454,7 @@ To cancel a job from the job log:
 To cancel a job from a pipeline:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipelines**.
+1. Select **Build > Pipelines**.
 1. Find the pipeline that contains the job you want to cancel.
 1. From the pipeline graph, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
 
@@ -472,7 +464,7 @@ You can cancel all jobs in a running pipeline at once.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - Select **Build** > **Pipelines**.
+   - Select **Build > Pipelines**.
    - Go to a merge request and select the **Pipelines** tab.
 1. For the pipeline you want to cancel, select **Cancel the running pipeline** ({{< icon name="cancel" >}}).
 
@@ -480,7 +472,7 @@ You can cancel all jobs in a running pipeline at once.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467107) as an [experiment](../../policy/development_stages_support.md) in GitLab 17.10 [with a flag](../../administration/feature_flags/_index.md) named `force_cancel_build`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467107) as an [experiment](../../policy/development_stages_support.md) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `force_cancel_build`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/519313) in GitLab 17.11. Feature flag `force_cancel_build` removed.
 
 {{< /history >}}
