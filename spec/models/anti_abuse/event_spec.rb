@@ -13,12 +13,14 @@ RSpec.describe AntiAbuse::Event, type: :model, feature_category: :insider_threat
   describe "associations" do
     it { is_expected.to belong_to(:user).class_name("User").inverse_of(:abuse_events) }
     it { is_expected.to belong_to(:abuse_report).inverse_of(:abuse_events) }
+    it { is_expected.to belong_to(:organization) }
   end
 
   describe "validations" do
     it { is_expected.to validate_presence_of(:source) }
     it { is_expected.to validate_presence_of(:category) }
     it { is_expected.to validate_presence_of(:user).on(:create) }
+    it { is_expected.to validate_presence_of(:organization_id).on(:create) }
   end
 
   describe 'enums' do

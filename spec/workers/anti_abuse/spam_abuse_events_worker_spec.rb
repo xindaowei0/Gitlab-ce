@@ -26,7 +26,8 @@ RSpec.describe AntiAbuse::SpamAbuseEventsWorker, :clean_gitlab_redis_shared_stat
         category: "spam",
         metadata: params.except(:user_id),
         source: "spamcheck",
-        user_id: params[:user_id]
+        user_id: params[:user_id],
+        organization_id: Users::Internal.security_bot.organization_id
       }.deep_stringify_keys)
     end
   end

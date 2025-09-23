@@ -9,5 +9,9 @@ FactoryBot.define do
     trait(:with_abuse_report) do
       abuse_report
     end
+
+    after(:build) do |event, evaluator|
+      event.organization ||= evaluator.user.organization
+    end
   end
 end

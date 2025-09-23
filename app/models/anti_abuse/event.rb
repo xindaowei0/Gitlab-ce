@@ -7,10 +7,12 @@ module AntiAbuse
     validates :category, presence: true
     validates :source, presence: true
     validates :user, presence: true, on: :create
+    validates :organization_id, presence: true, on: :create
     validates :metadata, json_schema: { filename: 'abuse_event_metadata' }, allow_blank: true
 
     belongs_to :user, inverse_of: :abuse_events
     belongs_to :abuse_report, class_name: '::AbuseReport', inverse_of: :abuse_events
+    belongs_to :organization, class_name: 'Organizations::Organization'
 
     enum :category, Enums::Abuse::Category.categories
     enum :source, Enums::Abuse::Source.sources

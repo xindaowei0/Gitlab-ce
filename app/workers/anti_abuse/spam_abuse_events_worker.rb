@@ -28,7 +28,6 @@ module AntiAbuse
 
     def report_user(params)
       category = 'spam'
-      reporter = Users::Internal.security_bot
       report_params = { user_id: params[:user_id],
                         reporter: reporter,
                         category: category,
@@ -59,8 +58,13 @@ module AntiAbuse
                     user_agent: params[:user_agent],
                     verdict: params[:verdict] },
         source: :spamcheck,
-        user: user
+        user: user,
+        organization_id: reporter.organization_id
       )
+    end
+
+    def reporter
+      @reporter ||= Users::Internal.security_bot
     end
   end
 end
