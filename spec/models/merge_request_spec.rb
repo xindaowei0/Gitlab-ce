@@ -3900,21 +3900,25 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#all_commit_shas' do
+    let_it_be_with_refind(:merge_request) { create(:merge_request, source_project: project) }
+
+    subject(:all_commit_shas) { merge_request.all_commit_shas }
+
     context 'when merge request is persisted' do
-      let(:all_commit_shas) do
-        subject.merge_request_diffs.flat_map(&:commits).map(&:sha).uniq
+      let_it_be(:shas_from_commits) do
+        merge_request.merge_request_diffs.flat_map(&:commits).map(&:sha).uniq
       end
 
       shared_examples 'returning all SHA' do
         it 'returns all SHAs from all merge_request_diffs' do
-          expect(subject.merge_request_diffs.size).to eq(2)
-          expect(subject.all_commit_shas).to match_array(all_commit_shas)
+          expect(merge_request.merge_request_diffs.size).to eq(2)
+          expect(all_commit_shas).to match_array(shas_from_commits)
         end
       end
 
       context 'with a completely different branch' do
         before do
-          subject.update!(target_branch: 'csv')
+          merge_request.update!(target_branch: 'csv')
         end
 
         it_behaves_like 'returning all SHA'
@@ -3922,11 +3926,33 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'with a branch having no difference' do
         before do
-          subject.update!(target_branch: 'branch-merged')
-          subject.reload # make sure commits were not cached
+          merge_request.update!(target_branch: 'branch-merged')
+          merge_request.reload # make sure commits were not cached
         end
 
         it_behaves_like 'returning all SHA'
+      end
+
+      context 'when SHAs are only available in commits metadata' do
+        before do
+          merge_request.update!(target_branch: 'branch-merged')
+          merge_request.merge_request_diffs.flat_map(&:merge_request_diff_commits).map do |diff_commit|
+            diff_commit.update!(sha: nil)
+          end
+        end
+
+        it_behaves_like 'returning all SHA'
+
+        context 'when merge_request_diff_commits_dedup feature flag is disabled' do
+          before do
+            stub_feature_flags(merge_request_diff_commits_dedup: false)
+          end
+
+          it 'reverts to reading SHAs from the table merge_request_diff_commits' do
+            expect(merge_request.merge_request_diffs.size).to eq(2)
+            expect(all_commit_shas.compact).to be_empty
+          end
+        end
       end
     end
 
@@ -3935,21 +3961,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'when compare commits are set in the service' do
         let(:commit) { spy('commit') }
-
-        subject do
-          build(:merge_request, source_project: project, compare_commits: [commit, commit])
-        end
+        let(:merge_request) { build(:merge_request, source_project: project, compare_commits: [commit, commit]) }
 
         it 'returns commits from compare commits temporary data' do
-          expect(subject.all_commit_shas).to eq [commit, commit]
+          expect(all_commit_shas).to eq [commit, commit]
         end
       end
 
       context 'when compare commits are not set in the service' do
-        subject { build(:merge_request, source_project: project) }
+        let(:merge_request) { build(:merge_request, source_project: project) }
 
         it 'returns array with diff head sha element only' do
-          expect(subject.all_commit_shas).to eq [subject.diff_head_sha]
+          expect(all_commit_shas).to eq [merge_request.diff_head_sha]
         end
       end
     end

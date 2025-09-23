@@ -2261,8 +2261,12 @@ class MergeRequest < ApplicationRecord
   #
   def all_commit_shas
     return commit_shas unless persisted?
+    return all_commits.pluck(:sha).uniq unless Feature.enabled?(:merge_request_diff_commits_dedup, project)
 
-    all_commits.pluck(:sha).uniq
+    metadata_shas = MergeRequest::CommitsMetadata
+      .where(project: project, id: all_commits.select(:merge_request_commits_metadata_id)).pluck(:sha).uniq
+
+    metadata_shas.any? ? metadata_shas : all_commits.pluck(:sha).uniq
   end
   strong_memoize_attr :all_commit_shas
 
