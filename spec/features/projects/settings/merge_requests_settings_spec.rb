@@ -61,7 +61,11 @@ RSpec.describe 'Projects > Settings > Merge requests', feature_category: :code_r
           end
         end
 
-        find_by_testid('project-features-save-button').send_keys(:return)
+        find_by_testid('project-features-save-button').click
+
+        # Waiting for page to load to ensure changes are saved in the backend
+        expect(page).to have_content('successfully updated')
+        wait_for_requests
 
         visit project_settings_merge_requests_path(project)
 
@@ -88,7 +92,11 @@ RSpec.describe 'Projects > Settings > Merge requests', feature_category: :code_r
           end
         end
 
-        find_by_testid('project-features-save-button').send_keys(:return)
+        find_by_testid('project-features-save-button').click
+
+        # Waiting for page to load to ensure changes are saved in the backend
+        expect(page).to have_content('successfully updated')
+        wait_for_requests
 
         visit project_settings_merge_requests_path(project)
 
@@ -122,7 +130,11 @@ RSpec.describe 'Projects > Settings > Merge requests', feature_category: :code_r
         end
       end
 
-      find_by_testid('project-features-save-button').send_keys(:return)
+      find_by_testid('project-features-save-button').click
+
+      # Waiting for page to load to ensure changes are saved in the backend
+      expect(page).to have_content('successfully updated')
+      wait_for_requests
 
       visit project_settings_merge_requests_path(project)
 
