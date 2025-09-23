@@ -328,8 +328,7 @@ module Gitlab
             raise unless type.is_a?(Class)
 
             unless value.is_a?(type)
-              article = type.name.match?(/\A[aeiou]/i) ? 'an' : 'a'
-              message = options[:message] || "should be #{article} #{type.name.downcase}"
+              message = options[:message] || "should be a #{type.name}"
               record.errors.add(attribute, message)
             end
           end
