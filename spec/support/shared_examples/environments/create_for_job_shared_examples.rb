@@ -35,8 +35,22 @@ RSpec.shared_examples 'create environment for job' do
           environment: instance_of(Environment),
           pipeline: job.pipeline,
           expanded_environment_name: job.persisted_environment.name,
-          options: job.environment_options_for_permanent_storage
+          options: job.environment_options_for_permanent_storage.deep_stringify_keys
         )
+      end
+
+      context 'when the persisted_job_environment_relationship feature flag is disabled' do
+        before do
+          stub_feature_flags(persisted_job_environment_relationship: false)
+        end
+
+        it 'does not create an associated job environment record' do
+          subject
+
+          job.save!
+
+          expect(job.job_environment).to be_nil
+        end
       end
 
       context 'when environment has already existed' do
@@ -68,8 +82,22 @@ RSpec.shared_examples 'create environment for job' do
             environment: environment,
             pipeline: job.pipeline,
             expanded_environment_name: environment.name,
-            options: job.environment_options_for_permanent_storage
+            options: job.environment_options_for_permanent_storage.deep_stringify_keys
           )
+        end
+
+        context 'when the persisted_job_environment_relationship feature flag is disabled' do
+          before do
+            stub_feature_flags(persisted_job_environment_relationship: false)
+          end
+
+          it 'does not create an associated job environment record' do
+            subject
+
+            job.save!
+
+            expect(job.job_environment).to be_nil
+          end
         end
 
         it_behaves_like 'internal event tracking' do

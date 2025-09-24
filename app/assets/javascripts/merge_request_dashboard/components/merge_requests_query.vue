@@ -1,12 +1,10 @@
 <script>
 import { clamp } from 'lodash';
 import { fetchPolicies } from '~/lib/graphql';
-import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
-const RETRY_COUNT = 3;
 
 export default {
   apollo: {
@@ -23,19 +21,10 @@ export default {
           ...this.mergeRequestQueryVariables,
         };
       },
-      error(error) {
-        if (
-          error.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE &&
-          this.retryCount <= RETRY_COUNT
-        ) {
-          this.retryCount += 1;
-
-          this.$apollo.queries.mergeRequests.refetch();
-        } else {
-          this.error = true;
-        }
+      error() {
+        this.error = true;
       },
-      result({ data, error }) {
+      result({ data }) {
         if (this.fromSubscription) {
           this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
             (acc, mergeRequest) => {
@@ -52,13 +41,7 @@ export default {
           this.updateCurrentMergeRequestIds();
         }
 
-        if (
-          (this.retryCount === RETRY_COUNT &&
-            error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
-          !error
-        ) {
-          this.loading = false;
-        }
+        this.loading = false;
       },
     },
     count: {
@@ -124,7 +107,6 @@ export default {
       newMergeRequestIds: [],
       fromSubscription: false,
       draftsCount: null,
-      retryCount: 0,
     };
   },
   computed: {

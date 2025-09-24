@@ -162,8 +162,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
   end
 
-  # TODO: Remove with the rollout of the FF packages_refactor_group_packages_finder
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/568923
   describe '.with_package_type' do
     let!(:package1) { create(:terraform_module_package) }
     let!(:package2) { create(:npm_package) }
@@ -416,17 +414,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
     it 'preloads tags' do
       expect(packages.first.association(:tags)).to be_loaded
-    end
-  end
-
-  describe '.preload_project' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:package) { create_list(:npm_package, 2, project: project) }
-
-    subject(:packages) { described_class.preload_project }
-
-    it 'preloads project' do
-      expect(packages.first.association(:project)).to be_loaded
     end
   end
 

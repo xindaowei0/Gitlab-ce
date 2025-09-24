@@ -10,6 +10,7 @@ import {
   START_SEARCH_PROJECT_FILE,
 } from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
+import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK, REF_SELECTOR_CLICK } from '~/tracking/constants';
 import { visitUrl, joinPaths, webIDEUrl } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -32,7 +33,6 @@ import {
   EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
   EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
 } from '~/repository/constants';
-import { InternalEvents } from '~/tracking';
 
 export default {
   name: 'HeaderArea',
@@ -138,8 +138,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
-    ...mapState(useViewport, ['isCompactSize']),
+    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserVisible']),
+    ...mapState(useViewport, ['isCompactViewport']),
     isTreeView() {
       return this.$route.name !== 'blobPathDecoded';
     },
@@ -212,8 +212,8 @@ export default {
       return (
         this.glFeatures.repositoryFileTreeBrowser &&
         !this.isProjectOverview &&
-        !this.fileTreeBrowserIsVisible &&
-        !this.isCompactSize
+        !this.fileTreeBrowserVisible &&
+        !this.isCompactViewport
       );
     },
     toggleFileBrowserShortcutKey() {
@@ -225,7 +225,7 @@ export default {
   },
   mounted() {
     if (this.glFeatures.repositoryFileTreeBrowser) {
-      this.initializeFileTreeBrowser();
+      this.initFileTreeVisibility();
       this.bindShortcuts();
     }
   },
@@ -234,14 +234,14 @@ export default {
   },
   methods: {
     ...mapActions(useFileTreeBrowserVisibility, [
-      'initializeFileTreeBrowser',
-      'handleFileTreeBrowserToggleClick',
+      'initFileTreeVisibility',
+      'toggleFileTreeVisibility',
     ]),
     onShortcutToggle() {
-      this.handleFileTreeBrowserToggleClick();
+      this.toggleFileTreeVisibility();
 
       this.trackEvent(
-        this.fileTreeBrowserIsVisible
+        this.fileTreeBrowserVisible
           ? EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE
           : EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
         {
