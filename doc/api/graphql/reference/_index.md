@@ -2859,6 +2859,8 @@ Input type: `AiFlowTriggerCreateInput`
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="mutationaiflowtriggercreateaicatalogitemid"></a>`aiCatalogItemId` | [`AiCatalogItemID`](#aicatalogitemid) | AI catalog item to use instead of config_path. |
+| <a id="mutationaiflowtriggercreateaicatalogitemversionid"></a>`aiCatalogItemVersionId` | [`AiCatalogItemVersionID`](#aicatalogitemversionid) | Specific version of the AI catalog item to use. |
 | <a id="mutationaiflowtriggercreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaiflowtriggercreateconfigpath"></a>`configPath` | [`String`](#string) | Path to the configuration file for the AI flow trigger. |
 | <a id="mutationaiflowtriggercreatedescription"></a>`description` | [`String!`](#string) | Description of the AI flow trigger. |
@@ -2910,6 +2912,8 @@ Input type: `AiFlowTriggerUpdateInput`
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="mutationaiflowtriggerupdateaicatalogitemid"></a>`aiCatalogItemId` | [`AiCatalogItemID`](#aicatalogitemid) | AI catalog item to use instead of config_path. |
+| <a id="mutationaiflowtriggerupdateaicatalogitemversionid"></a>`aiCatalogItemVersionId` | [`AiCatalogItemVersionID`](#aicatalogitemversionid) | Specific version of the AI catalog item to use. |
 | <a id="mutationaiflowtriggerupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaiflowtriggerupdateconfigpath"></a>`configPath` | [`String`](#string) | Path to the configuration file for the AI flow trigger. |
 | <a id="mutationaiflowtriggerupdatedescription"></a>`description` | [`String`](#string) | Description of the AI flow trigger. |
@@ -23474,6 +23478,8 @@ Represents an AI flow trigger.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="aiflowtriggertypeaicatalogitem"></a>`aiCatalogItem` | [`AiCatalogItem`](#aicatalogitem) | AI catalog item associated with the trigger. |
+| <a id="aiflowtriggertypeaicatalogitemversion"></a>`aiCatalogItemVersion` | [`AiCatalogItemVersion`](#aicatalogitemversion) | Specific version of the AI catalog item. |
 | <a id="aiflowtriggertypeconfigpath"></a>`configPath` | [`String`](#string) | Path to the configuration file for the trigger. |
 | <a id="aiflowtriggertypeconfigurl"></a>`configUrl` | [`String`](#string) | Web URL to the configuration file for the trigger. |
 | <a id="aiflowtriggertypecreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the flow trigger was created. |
