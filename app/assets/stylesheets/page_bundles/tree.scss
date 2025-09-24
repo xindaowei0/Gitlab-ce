@@ -118,7 +118,7 @@ $file-tree-browser-z-index: 500;
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .tree-ref-container {
       justify-content: space-between;
     }

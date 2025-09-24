@@ -3,7 +3,7 @@
   overflow-y: hidden;
 
    // setting custom width above mobile breakpoint
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: $breakpoint-md) {
     width: 500px;
   }
 
@@ -64,7 +64,7 @@
 }
 
 .whats-new-article-drawer {
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: $breakpoint-md) {
     width: 500px;
   }
 }
