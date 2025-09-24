@@ -405,7 +405,7 @@ class ProjectPolicy < BasePolicy
     enable :create_design
     enable :update_design
     enable :move_design
-    enable :destroy_design
+    enable :delete_design
     enable :admin_label
     enable :admin_milestone
     enable :download_wiki_code
@@ -476,7 +476,7 @@ class ProjectPolicy < BasePolicy
     enable :create_design
     enable :update_design
     enable :move_design
-    enable :destroy_design
+    enable :delete_design
   end
 
   # We define `:public_user_access` separately because there are cases in gitlab-ee
@@ -1094,7 +1094,7 @@ class ProjectPolicy < BasePolicy
     prevent :read_design_activity
     prevent :create_design
     prevent :update_design
-    prevent :destroy_design
+    prevent :delete_design
     prevent :move_design
   end
 

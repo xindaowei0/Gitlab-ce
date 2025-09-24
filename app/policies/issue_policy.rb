@@ -119,7 +119,7 @@ class IssuePolicy < IssuablePolicy
     prevent :read_design
     prevent :create_design
     prevent :update_design
-    prevent :destroy_design
+    prevent :delete_design
     prevent :move_design
   end
 

@@ -5,7 +5,7 @@ RSpec.describe DesignManagement::DesignPolicy, feature_category: :portfolio_mana
   include DesignManagementTestHelpers
 
   let(:guest_design_abilities) { %i[read_design] }
-  let(:reporter_design_abilities) { %i[create_design destroy_design move_design update_design] }
+  let(:reporter_design_abilities) { %i[create_design delete_design move_design update_design] }
   let(:design_abilities) { guest_design_abilities + reporter_design_abilities }
 
   let_it_be(:guest) { create(:user) }

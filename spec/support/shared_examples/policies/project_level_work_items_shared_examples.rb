@@ -139,7 +139,7 @@ RSpec.shared_examples 'prevents access to project-level {issues|work_items} with
         read_incident_management_timeline_event admin_incident_management_timeline_event create_timelog read_issuable
         read_issuable_participables read_note ead_internal_note set_note_created_at mark_note_as_internal
         reposition_note create_issue admin_issue destroy_issue read_issue_iid read_design create_design update_design
-        destroy_design move_design create_todo update_subscription set_issue_metadata admin_issue_link
+        delete_design move_design create_todo update_subscription set_issue_metadata admin_issue_link
         set_confidentiality admin_issue_relation read_crm_contacts set_issue_crm_contacts move_issue clone_issue
         read_work_item create_work_item update_work_item admin_work_item destroy_work_item
       ]

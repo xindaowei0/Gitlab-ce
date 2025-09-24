@@ -19,7 +19,7 @@ RSpec.describe Types::PermissionTypes::Project do
       :admin_wiki, :admin_project, :update_pages,
       :admin_remote_mirror, :create_label, :update_wiki, :destroy_wiki,
       :create_pages, :destroy_pages, :read_pages_content, :admin_operations,
-      :read_merge_request, :read_design, :create_design, :update_design, :destroy_design,
+      :read_merge_request, :read_design, :create_design, :update_design, :delete_design,
       :move_design, :read_environment, :view_edit_page, :admin_issue, :create_work_item,
       :import_issues, :read_crm_contact, :read_crm_organization
     ]

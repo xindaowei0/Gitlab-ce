@@ -1,0 +1,6 @@
+---
+name: delete_design
+description: Grants the ability to delete designs
+scopes:
+  - project
+feature_category: team_planning
