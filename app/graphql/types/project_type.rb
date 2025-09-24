@@ -502,7 +502,7 @@ module Types
       description: 'Grafana integration details for the project.',
       deprecated: {
         reason: 'Feature was removed in 16.0. Always returns null',
-        milestone: '18.3'
+        milestone: '18.5'
       }
 
     field :snippets, Types::SnippetType.connection_type,
