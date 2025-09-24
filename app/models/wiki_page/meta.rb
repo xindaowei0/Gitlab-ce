@@ -5,7 +5,6 @@ class WikiPage
     include Gitlab::Utils::StrongMemoize
     include Mentionable
     include Noteable
-    include Participable
     include Subscribable
     include Todoable
 
@@ -27,8 +26,6 @@ class WikiPage
     validate :no_two_metarecords_in_same_container_can_have_same_canonical_slug
     validate :project_or_namespace_present?
 
-    participant :notes_with_associations
-
     scope :with_canonical_slug, ->(slug) do
       slug_table_name = klass.reflect_on_association(:slugs).table_name
 
@@ -39,7 +36,6 @@ class WikiPage
     end
 
     delegate :wiki, to: :container
-    delegate :to_reference, to: :wiki_page, allow_nil: true
 
     class << self
       # Return the (updated) WikiPage::Meta record for a given wiki page
@@ -179,6 +175,12 @@ class WikiPage
       "#{container.class.name.downcase} wiki page #{to_reference(from)}"
     end
 
+    def to_reference(_from = nil)
+      return "[[#{canonical_slug}]]" unless for_group_wiki?
+
+      canonical_slug
+    end
+
     def reference_link_text
       canonical_slug
     end
@@ -190,14 +192,6 @@ class WikiPage
 
     def to_ability_name
       'wiki_page'
-    end
-
-    def notes_with_associations
-      notes.includes(:author)
-    end
-
-    def subscribed_without_subscriptions?(user, _project)
-      participant?(user)
     end
 
     private

@@ -44,7 +44,7 @@ Supported attributes:
 
 | Attribute  | Type           | Required               | Description                                                               |
 | ---------- | -------------- | ---------------------- | ------------------------------------------------------------------------- |
-| `id`       | integer or string | Yes | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`       | integer/string | Yes | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `created_after` | string | no | Return related epic links created on or after the given time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`)  |
 | `created_before` | string | no | Return related epic links created on or before the given time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
 | `updated_after` | string | no | Return related epic links updated on or after the given time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`)  |
@@ -53,8 +53,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/:id/related_epic_links"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/related_epic_links"
 ```
 
 Example response:
@@ -167,13 +166,12 @@ Supported attributes:
 | Attribute  | Type           | Required               | Description                                                               |
 | ---------- | -------------- | ---------------------- | ------------------------------------------------------------------------- |
 | `epic_iid` | integer        | Yes | Internal ID of a group's epic                                             |
-| `id`       | integer or string | Yes | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`       | integer/string | Yes | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/:id/epics/:epic_iid/related_epics"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/epics/:epic_iid/related_epics"
 ```
 
 Example response:
@@ -250,17 +248,15 @@ Supported attributes:
 | Attribute           | Type           | Required                    | Description                           |
 |---------------------|----------------|-----------------------------|---------------------------------------|
 | `epic_iid`          | integer        | Yes      | Internal ID of a group's epic.        |
-| `id`                | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `target_epic_iid`   | integer or string | Yes      | Internal ID of a target group's epic. |
-| `target_group_id`   | integer or string | Yes      | ID or [URL-encoded path of the target group](rest/_index.md#namespaced-paths). |
+| `id`                | integer/string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `target_epic_iid`   | integer/string | Yes      | Internal ID of a target group's epic. |
+| `target_group_id`   | integer/string | Yes      | ID or [URL-encoded path of the target group](rest/_index.md#namespaced-paths). |
 | `link_type`         | string         | No      | Type of the relation (`relates_to`, `blocks`, `is_blocked_by`), defaults to `relates_to`. |
 
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics?target_group_id=26&target_epic_iid=5"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics?target_group_id=26&target_epic_iid=5"
 ```
 
 Example response:
@@ -377,15 +373,13 @@ Supported attributes:
 | Attribute                | Type           | Required                    | Description                           |
 |--------------------------|----------------|-----------------------------|---------------------------------------|
 | `epic_iid`               | integer        | Yes      | Internal ID of a group's epic.        |
-| `id`                     | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `related_epic_link_id`   | integer or string | Yes      | Internal ID of a related epic link. |
+| `id`                     | integer/string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `related_epic_link_id`   | integer/string | Yes      | Internal ID of a related epic link. |
 
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics/1"
 ```
 
 Example response:

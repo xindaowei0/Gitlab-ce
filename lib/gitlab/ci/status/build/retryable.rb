@@ -6,7 +6,7 @@ module Gitlab
       module Build
         class Retryable < Status::Extended
           def has_action?
-            can?(user, :retry_job, subject)
+            can?(user, :update_build, subject)
           end
 
           def action_icon

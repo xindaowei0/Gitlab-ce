@@ -1,12 +1,14 @@
-import { GlButton, GlFormCheckbox, GlKeysetPagination, GlSprintf } from '@gitlab/ui';
+import { GlButton, GlFormCheckbox, GlKeysetPagination } from '@gitlab/ui';
+import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import RegistryList from '~/packages_and_registries/shared/components/registry_list.vue';
+import component from '~/packages_and_registries/shared/components/registry_list.vue';
 
 describe('Registry List', () => {
   let wrapper;
 
   const items = [{ id: 'a' }, { id: 'b' }];
   const defaultPropsData = {
+    title: 'test_title',
     items,
   };
 
@@ -18,13 +20,10 @@ describe('Registry List', () => {
   </div>`;
 
   const mountComponent = ({ propsData = defaultPropsData } = {}) => {
-    wrapper = shallowMountExtended(RegistryList, {
+    wrapper = shallowMountExtended(component, {
       propsData,
       scopedSlots: {
         default: rowScopedSlot,
-      },
-      stubs: {
-        GlSprintf,
       },
     });
   };
@@ -38,6 +37,12 @@ describe('Registry List', () => {
   const findScopedSlotIsSelectedValue = (index) => findScopedSlots().at(index).find('p');
 
   describe('header', () => {
+    it('renders the title passed in the prop', () => {
+      mountComponent();
+
+      expect(wrapper.text()).toContain(defaultPropsData.title);
+    });
+
     describe('select all checkbox', () => {
       beforeEach(() => {
         mountComponent();
@@ -45,9 +50,9 @@ describe('Registry List', () => {
 
       it('exists', () => {
         expect(findSelectAll().exists()).toBe(true);
-        expect(findSelectAll().text()).toBe('Select all');
-        expect(findSelectAll().props('disabled')).toBe(false);
-        expect(findSelectAll().props('indeterminate')).toBe(false);
+        expect(findSelectAll().attributes('aria-label')).toBe('Select all');
+        expect(findSelectAll().attributes('disabled')).toBeUndefined();
+        expect(findSelectAll().attributes('indeterminate')).toBeUndefined();
       });
 
       it('sets disabled prop to true when items length is 0', () => {
@@ -63,9 +68,10 @@ describe('Registry List', () => {
       });
 
       it('when all are selected, sets the right checkbox label', async () => {
-        await findSelectAll().vm.$emit('change', true);
+        findSelectAll().vm.$emit('change', true);
+        await nextTick();
 
-        expect(findSelectAll().text()).toBe('Clear all');
+        expect(findSelectAll().attributes('aria-label')).toBe('Unselect all');
       });
 
       it('select and unselect all', async () => {
@@ -75,7 +81,8 @@ describe('Registry List', () => {
         });
 
         // simulate selection
-        await findSelectAll().vm.$emit('change', true);
+        findSelectAll().vm.$emit('change', true);
+        await nextTick();
 
         // all rows selected
         items.forEach((item, index) => {
@@ -83,7 +90,8 @@ describe('Registry List', () => {
         });
 
         // simulate de-selection
-        await findSelectAll().vm.$emit('change', false);
+        findSelectAll().vm.$emit('change', false);
+        await nextTick();
 
         // no row is not selected
         items.forEach((item, index) => {
@@ -93,26 +101,10 @@ describe('Registry List', () => {
     });
 
     describe('delete button', () => {
-      it('is hidden when no row is selected', () => {
+      it('has the correct text', () => {
         mountComponent();
 
-        expect(findDeleteSelected().exists()).toBe(false);
-      });
-
-      it('is shown when `Select all` is selected', async () => {
-        mountComponent();
-
-        await findSelectAll().vm.$emit('change', true);
-
-        expect(findDeleteSelected().text()).toBe('Delete selected');
-      });
-
-      it('is shown when row is selected', async () => {
-        mountComponent();
-
-        await findScopedSlotSelectButton(0).trigger('click');
-
-        expect(findDeleteSelected().exists()).toBe(true);
+        expect(findDeleteSelected().text()).toBe(component.i18n.deleteSelected);
       });
 
       describe('when hiddenDelete is true', () => {
@@ -130,6 +122,22 @@ describe('Registry List', () => {
           // it's the first slot
           expect(findScopedSlotFirstValue(0).text()).toBe('false');
         });
+      });
+
+      it('is disabled when isLoading is true', () => {
+        mountComponent({ propsData: { ...defaultPropsData, isLoading: true } });
+
+        expect(findDeleteSelected().props('disabled')).toBe(true);
+      });
+
+      it('is disabled when no row is selected', async () => {
+        mountComponent();
+
+        expect(findDeleteSelected().props('disabled')).toBe(true);
+
+        await findScopedSlotSelectButton(0).trigger('click');
+
+        expect(findDeleteSelected().props('disabled')).toBe(false);
       });
 
       it('on click emits the delete event with the selected rows', async () => {

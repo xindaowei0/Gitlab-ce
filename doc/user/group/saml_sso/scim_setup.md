@@ -36,7 +36,7 @@ Prerequisites:
 To configure GitLab SAML SSO SCIM:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **SAML SSO**.
+1. Select **Settings > SAML SSO**.
 1. Select **Generate a SCIM token**.
 1. For configuration of your identity provider, save the:
    - Token from the **Your SCIM token** field.
@@ -251,8 +251,7 @@ accDescr: How GitLab determines whether or not to associate a SCIM identity with
   B -->|Yes| D(GitLab: Is the user part of the group?)
   D -->|No| E(GitLab: Is SSO enforcement enabled?)
   E -->|No| G
-  E -->|Yes| F[GitLab sends message back:
-               The member's email address is not linked to a SAML account]
+  E -->|Yes| F[GitLab sends message back:\nThe member's email address is not linked to a SAML account]
   D -->|Yes| G[Associate SCIM identity to user]
 ```
 

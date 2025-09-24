@@ -10,7 +10,7 @@ module Integrations
       end
 
       def installation_alias
-        SlackIntegration::INSTANCE_ALIAS
+        '_gitlab-instance'
       end
 
       def authorized?
@@ -18,9 +18,7 @@ module Integrations
       end
 
       def find_or_create_integration!
-        GitlabSlackApplication
-          .for_instance
-          .first_or_create!(organization_id: params[:organization_id]) # rubocop:disable CodeReuse/ActiveRecord: -- legacy use
+        GitlabSlackApplication.for_instance.first_or_create!
       end
     end
   end
