@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registry do
@@ -9,7 +8,6 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
   let_it_be_with_reload(:group) { create(:group) }
   let_it_be_with_reload(:project) { create(:project, namespace: group, builds_access_level: ProjectFeature::PRIVATE, merge_requests_access_level: ProjectFeature::PRIVATE) }
 
-  let(:service) { described_class.new(user, group, params) }
   let(:add_user_to_group) { true }
 
   before do
@@ -19,7 +17,7 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
   describe '#execute' do
     let(:params) { { exclude_subgroups: false } }
 
-    subject { service.execute }
+    subject { described_class.new(user, group, params).execute }
 
     shared_examples 'with package type' do |package_type|
       let(:params) { { exclude_subgroups: false, package_type: package_type } }
@@ -47,14 +45,6 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
       let_it_be(:package3) { create(:maven_package) }
 
       it { is_expected.to match_array([package1, package2]) }
-
-      context 'when packages_refactor_group_packages_finder is disabled' do
-        before do
-          stub_feature_flags(packages_refactor_group_packages_finder: false)
-        end
-
-        it { is_expected.to match_array([package1, package2]) }
-      end
 
       context 'subgroup has packages' do
         let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
@@ -289,14 +279,6 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
         let_it_be("package_#{type}") { create("#{type}_package", project: project) }
 
         it_behaves_like 'with package type', type
-
-        context 'when packages_refactor_group_packages_finder is disabled' do
-          before do
-            stub_feature_flags(packages_refactor_group_packages_finder: false)
-          end
-
-          it_behaves_like 'with package type', type
-        end
       end
     end
 
@@ -316,45 +298,12 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
       subject { described_class.new(user, group, package_type: nil).execute }
 
       it { is_expected.to match_array([package1]) }
-
-      context 'when packages_refactor_group_packages_finder is disabled' do
-        before do
-          stub_feature_flags(packages_refactor_group_packages_finder: false)
-        end
-
-        it { is_expected.to match_array([package1]) }
-      end
     end
 
     context 'with invalid package_type' do
-      let(:package_type) { 'invalid_type' }
-      let(:params) { { package_type: } }
+      let(:params) { { package_type: 'invalid_type' } }
 
-      it { expect { subject }.to raise_exception(ArgumentError, "'#{package_type}' is not a valid package_type") }
-
-      context 'when packages_refactor_group_packages_finder is disabled' do
-        before do
-          stub_feature_flags(packages_refactor_group_packages_finder: false)
-        end
-
-        it { expect { subject }.to raise_exception(described_class::InvalidPackageTypeError) }
-      end
-    end
-
-    context 'when packages_class is not Packages::Package' do
-      let(:params) { { packages_class: ::Packages::TerraformModule::Package, package_type: :terraform_module } }
-
-      context 'when packages_refactor_group_packages_finder is disabled' do
-        before do
-          stub_feature_flags(packages_refactor_group_packages_finder: false)
-        end
-
-        it 'does not call filter_by_package_type' do
-          expect(Packages::Package).not_to receive(:with_package_type)
-
-          subject
-        end
-      end
+      it { expect { subject }.to raise_exception(described_class::InvalidPackageTypeError) }
     end
   end
 end

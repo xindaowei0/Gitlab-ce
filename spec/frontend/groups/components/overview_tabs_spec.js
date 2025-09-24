@@ -8,9 +8,10 @@ import GroupFolderComponent from '~/groups/components/group_folder.vue';
 import SubgroupsAndProjectsEmptyState from '~/groups/components/empty_states/subgroups_and_projects_empty_state.vue';
 import SharedProjectsEmptyState from '~/groups/components/empty_states/shared_projects_empty_state.vue';
 import SharedGroupsEmptyState from '~/groups/components/empty_states/shared_groups_empty_state.vue';
-import InactiveSubgroupsAndProjectsEmptyState from '~/groups/components/empty_states/inactive_subgroups_and_projects_empty_state.vue';
+import InactiveProjectsEmptyState from '~/groups/components/empty_states/inactive_projects_empty_state.vue';
 import GroupsStore from '~/groups/store/groups_store';
 import GroupsService from '~/groups/service/groups_service';
+import InactiveProjectsService from '~/groups/service/inactive_projects_service';
 import SharedGroupsService from '~/groups/service/shared_groups_service';
 import { createRouter } from '~/groups/init_overview_tabs';
 import eventHub from '~/groups/event_hub';
@@ -38,13 +39,14 @@ describe('OverviewTabs', () => {
   const defaultProvide = {
     groupId: '1',
     endpoints: {
-      subgroups_and_projects: '/groups/foobar/-/children.json?active=true',
+      subgroups_and_projects: '/groups/foobar/-/children.json',
       shared: '/groups/foobar/-/shared_projects.json',
-      inactive: '/groups/foobar/-/children.json?active=false',
+      archived: '/groups/foobar/-/children.json?archived=only',
     },
     newSubgroupPath: '/groups/new',
     newProjectPath: 'projects/new',
     emptyProjectsIllustration: '',
+    emptySubgroupIllustration: '',
     canCreateSubgroups: false,
     canCreateProjects: false,
     initialSort: 'name_asc',
@@ -188,17 +190,14 @@ describe('OverviewTabs', () => {
     expect(tabPanel.findComponent(GroupsApp).props()).toMatchObject({
       action: ACTIVE_TAB_INACTIVE,
       store: new GroupsStore(),
-      service: new GroupsService(
-        defaultProvide.endpoints[ACTIVE_TAB_INACTIVE],
-        defaultProvide.initialSort,
-      ),
+      service: new InactiveProjectsService(defaultProvide.groupId, defaultProvide.initialSort),
     });
 
     expect(tabPanel.vm.$attrs.lazy).toBe(false);
 
     await waitForPromises();
 
-    expect(wrapper.findComponent(InactiveSubgroupsAndProjectsEmptyState).exists()).toBe(true);
+    expect(wrapper.findComponent(InactiveProjectsEmptyState).exists()).toBe(true);
   });
 
   it('sets `lazy` prop to `false` for initially active tab and `true` for all other tabs', async () => {

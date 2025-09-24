@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Reduce dependency proxy storage for container images
-description: Manage blob storage in the GitLab Dependency Proxy with cleanup policies, API cache clearing, and TTL settings.
 ---
 
 {{< details >}}
@@ -39,7 +38,7 @@ image or tag from Docker Hub.
 ### Enable cleanup policies from within GitLab
 
 You can enable an automatic time-to-live (TTL) policy for the dependency proxy for container images from the user
-interface. To do this, go to your group's **Settings** > **Packages and registries** > **Dependency Proxy**
+interface. To do this, go to your group's **Settings > Packages and registries > Dependency Proxy**
 and enable the setting to automatically clear items from the cache after 90 days.
 
 ### Enable cleanup policies with GraphQL
