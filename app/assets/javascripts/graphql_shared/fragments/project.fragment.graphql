@@ -1,12 +1,14 @@
 #import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
-#import "~/graphql_shared/fragments/project_interface.fragment.graphql"
 
 fragment Project on Project {
-  ...ProjectInterface
-  editPath
+  id
+  fullPath
   archived
+  nameWithNamespace
+  webUrl
   topics
   forksCount
+  avatarUrl
   starCount
   visibility
   openMergeRequestsCount
@@ -27,6 +29,11 @@ fragment Project on Project {
   forkingAccessLevel {
     stringValue
   }
+  userPermissions {
+    removeProject
+    viewEditPage
+    adminAllResources @gl_introduced(version: "18.3.0")
+  }
   maxAccessLevel {
     integerValue
   }
@@ -38,8 +45,6 @@ fragment Project on Project {
       ...CiIcon
     }
   }
-  markedForDeletion
-  isSelfDeletionInProgress
-  isSelfDeletionScheduled
+  markedForDeletionOn
   permanentDeletionDate
 }

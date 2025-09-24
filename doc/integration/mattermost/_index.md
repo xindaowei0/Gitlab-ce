@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Mattermost
 ---
@@ -141,12 +141,12 @@ By default GitLab Mattermost requires all users to sign up with GitLab and disab
 ### Reauthorize GitLab Mattermost
 
 To reauthorize GitLab Mattermost, you first need to revoke the existing
-authorization. This can be done in the **Settings** > **Applications** area of GitLab. Then follow the steps
+authorization. This can be done in the **Settings > Applications** area of GitLab. Then follow the steps
 in the following section to complete authorization.
 
 ### Authorize GitLab Mattermost
 
-Go to the **Settings** > **Applications** area in GitLab. Create a new application and for the **Redirect URI** use the following (replace `http` with `https` if you use HTTPS):
+Go to the **Settings > Applications** area in GitLab. Create a new application and for the **Redirect URI** use the following (replace `http` with `https` if you use HTTPS):
 
 ```plaintext
 http://mattermost.example.com/signup/gitlab/complete
@@ -372,42 +372,40 @@ For a complete list of upgrade notices and special considerations for older vers
 
 The following table outlines Mattermost version changes for GitLab 15.0 and later:
 
-| GitLab version | Mattermost version |
-|:---------------|:-------------------|
-| 18.3           | 10.10              |
-| 18.2           | 10.9               |
-| 18.1           | 10.8               |
-| 18.0           | 10.7               |
-| 17.11          | 10.6               |
-| 17.9           | 10.4               |
-| 17.7           | 10.2               |
-| 17.6           | 10.1               |
-| 17.5           | 10.0               |
-| 17.4           | 9.11               |
-| 17.3           | 9.10               |
-| 17.2           | 9.9                |
-| 17.1           | 9.8                |
-| 17.0           | 9.7                |
-| 16.11          | 9.6                |
-| 16.10          | 9.5                |
-| 16.9           | 9.4                |
-| 16.7           | 9.3                |
-| 16.6           | 9.1                |
-| 16.5           | 9.0                |
-| 16.4           | 8.1                |
-| 16.3           | 8.0                |
-| 16.0           | 7.10               |
-| 15.11          | 7.9                |
-| 15.10          | 7.8                |
-| 15.9           | 7.7                |
-| 15.7           | 7.5                |
-| 15.6           | 7.4                |
-| 15.5           | 7.3                |
-| 15.4           | 7.2                |
-| 15.3           | 7.1                |
-| 15.2           | 7.0                |
-| 15.1           | 6.7                |
-| 15.0           | 6.6                |
+| GitLab version | Mattermost version | Notes                                                                                    |
+| :------------- | :----------------- | ---------------------------------------------------------------------------------------- |
+| 18.1           | 10.8               |                                                                                          |
+| 18.0           | 10.7               |                                                                                          |
+| 17.11          | 10.6               |                                                                                          |
+| 17.9           | 10.4               |                                                                                          |
+| 17.7           | 10.2               |                                                                                          |
+| 17.6           | 10.1               |                                                                                          |
+| 17.5           | 10.0               |                                                                                          |
+| 17.4           | 9.11               |                                                                                          |
+| 17.3           | 9.10               |                                                                                          |
+| 17.2           | 9.9                |                                                                                          |
+| 17.1           | 9.8                |                                                                                          |
+| 17.0           | 9.7                |                                                                                          |
+| 16.11          | 9.6                |                                                                                          |
+| 16.10          | 9.5                |                                                                                          |
+| 16.9           | 9.4                |                                                                                          |
+| 16.7           | 9.3                |                                                                                          |
+| 16.6           | 9.1                |                                                                                          |
+| 16.5           | 9.0                |                                                                                          |
+| 16.4           | 8.1                |                                                                                          |
+| 16.3           | 8.0                |                                                                                          |
+| 16.0           | 7.10               |                                                                                          |
+| 15.11          | 7.9                |                                                                                          |
+| 15.10          | 7.8                |                                                                                          |
+| 15.9           | 7.7                |                                                                                          |
+| 15.7           | 7.5                |                                                                                          |
+| 15.6           | 7.4                |                                                                                          |
+| 15.5           | 7.3                |                                                                                          |
+| 15.4           | 7.2                |                                                                                          |
+| 15.3           | 7.1                |                                                                                          |
+| 15.2           | 7.0                |                                                                                          |
+| 15.1           | 6.7                |                                                                                          |
+| 15.0           | 6.6                |                                                                                          |
 
 {{< alert type="note" >}}
 
