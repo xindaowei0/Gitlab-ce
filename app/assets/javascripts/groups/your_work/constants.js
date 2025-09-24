@@ -70,10 +70,9 @@ export const SORT_OPTIONS = [SORT_OPTION_NAME, SORT_OPTION_CREATED, SORT_OPTION_
 
 export const GROUP_DASHBOARD_TABS = [MEMBER_TAB, INACTIVE_TAB];
 
-const organizationPath = gon?.current_organization?.full_path || '';
-export const BASE_ROUTE = `${organizationPath}/dashboard/groups`;
-
 export const GROUPS_DASHBOARD_ROUTE_NAME = 'groups-dashboard';
+
+export const FIRST_TAB_ROUTE_NAMES = [GROUPS_DASHBOARD_ROUTE_NAME];
 
 export const FILTERED_SEARCH_TERM_KEY = 'filter';
 export const FILTERED_SEARCH_NAMESPACE = 'dashboard';

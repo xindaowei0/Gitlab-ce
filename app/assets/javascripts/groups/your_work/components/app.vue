@@ -8,6 +8,7 @@ import {
 import groupCountsQuery from '../graphql/queries/group_counts.query.graphql';
 import {
   GROUP_DASHBOARD_TABS,
+  FIRST_TAB_ROUTE_NAMES,
   SORT_OPTIONS,
   SORT_OPTION_UPDATED,
   SORT_OPTION_CREATED,
@@ -17,6 +18,7 @@ import {
 
 export default {
   GROUP_DASHBOARD_TABS,
+  FIRST_TAB_ROUTE_NAMES,
   SORT_OPTIONS,
   SORT_OPTION_UPDATED,
   FILTERED_SEARCH_TERM_KEY,
@@ -56,6 +58,7 @@ export default {
     :sort-options="$options.SORT_OPTIONS"
     :default-sort-option="$options.SORT_OPTION_UPDATED"
     :timestamp-type-map="$options.timestampTypeMap"
+    :first-tab-route-names="$options.FIRST_TAB_ROUTE_NAMES"
     :initial-sort="initialSort"
     :tab-counts-query="$options.tabCountsQuery"
     :tab-counts-query-error-message="__('An error occurred loading the group counts.')"
