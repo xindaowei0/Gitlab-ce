@@ -5,14 +5,15 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
   FILTERED_SEARCH_TOKEN_NAMESPACE,
-  FILTERED_SEARCH_TOKEN_REPOSITORY_CHECK_FAILED,
 } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import projectCountsQuery from '~/admin/projects/index/graphql/queries/project_counts.query.graphql';
+import adminProjectsQuery from '~/admin/projects/index/graphql/queries/admin_projects.query.graphql';
 import {
   ADMIN_PROJECTS_TABS,
   SORT_OPTIONS,
@@ -36,7 +37,6 @@ export default {
     FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
     FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
     FILTERED_SEARCH_TOKEN_NAMESPACE,
-    FILTERED_SEARCH_TOKEN_REPOSITORY_CHECK_FAILED,
   ],
   timestampTypeMap: {
     [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
@@ -47,10 +47,22 @@ export default {
   components: {
     TabsWithList,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     programmingLanguages: {
       type: Array,
       required: true,
+    },
+  },
+  computed: {
+    tabs() {
+      const tabs = this.$options.ADMIN_PROJECTS_TABS;
+
+      if (this.glFeatures.customAbilityReadAdminProjects) {
+        return tabs.map((tab) => ({ ...tab, query: adminProjectsQuery }));
+      }
+
+      return tabs;
     },
   },
 };
@@ -58,7 +70,7 @@ export default {
 
 <template>
   <tabs-with-list
-    :tabs="$options.ADMIN_PROJECTS_TABS"
+    :tabs="tabs"
     :filtered-search-supported-tokens="$options.filteredSearchSupportedTokens"
     :filtered-search-term-key="$options.FILTERED_SEARCH_TERM_KEY"
     :filtered-search-namespace="$options.FILTERED_SEARCH_NAMESPACE"

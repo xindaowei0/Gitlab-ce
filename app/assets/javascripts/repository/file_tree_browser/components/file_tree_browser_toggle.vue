@@ -31,9 +31,9 @@ export default {
     };
   },
   computed: {
-    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
+    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserVisible']),
     toggleFileBrowserTitle() {
-      return this.fileTreeBrowserIsVisible
+      return this.fileTreeBrowserVisible
         ? __('Hide file tree browser')
         : __('Show file tree browser');
     },
@@ -42,12 +42,12 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useFileTreeBrowserVisibility, ['handleFileTreeBrowserToggleClick']),
+    ...mapActions(useFileTreeBrowserVisibility, ['toggleFileTreeVisibility']),
     onClickToggle() {
-      this.handleFileTreeBrowserToggleClick();
+      this.toggleFileTreeVisibility();
 
       this.trackEvent(
-        this.fileTreeBrowserIsVisible
+        this.fileTreeBrowserVisible
           ? EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE
           : EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
         {
@@ -74,7 +74,6 @@ export default {
     <gl-tooltip
       custom-class="file-browser-toggle-tooltip"
       target="file-tree-browser-toggle"
-      placement="left"
       trigger="hover focus"
     >
       {{ toggleFileBrowserTitle }}

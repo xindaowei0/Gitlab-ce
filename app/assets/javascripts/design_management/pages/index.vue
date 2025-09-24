@@ -120,6 +120,9 @@ export default {
     hasSelectedDesigns() {
       return this.selectedDesigns.length > 0;
     },
+    canDeleteDesigns() {
+      return this.isLatestVersion && this.hasSelectedDesigns;
+    },
     projectQueryBody() {
       return {
         query: getDesignListQuery,
@@ -139,12 +142,12 @@ export default {
     },
     designDropzoneWrapperClass() {
       if (!this.isDesignListEmpty) {
-        return 'gl-flex-col gl-col-md-6 gl-col-lg-3 gl-mt-5';
+        return 'gl-flex-col col-md-6 col-lg-3 gl-mt-5';
       }
       if (this.showToolbar) {
-        return 'gl-col-12 gl-mt-5';
+        return 'col-12 gl-mt-5';
       }
-      return 'gl-col-12';
+      return 'col-12';
     },
   },
   mounted() {
@@ -463,7 +466,7 @@ export default {
           <li
             v-for="design in designs"
             :key="design.id"
-            class="gl-col-sm-6 gl-col-lg-3 js-design-tile gl-mt-5 gl-bg-transparent gl-shadow-none"
+            class="col-sm-6 col-lg-3 js-design-tile gl-mt-5 gl-bg-transparent gl-shadow-none"
           >
             <design-dropzone
               :display-as-card="hasDesigns"
