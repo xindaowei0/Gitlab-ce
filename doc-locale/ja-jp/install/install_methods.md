@@ -1,34 +1,34 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Linux、Helm、Docker、Operator、ソース、またはスクリプト。
+description: Linux, Helm, Docker, Operator, source, or scripts.
 title: インストール方法
 ---
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed
+- プラン:Free、Premium、Ultimate
+- 製品: GitLab Self-Managed
 
 {{< /details >}}
 
-GitLabはいくつかの[クラウドプロバイダー](cloud_providers.md)にインストールできます。または、以下のいずれかの方法を使用することもできます。
+GitLabはいくつかの[クラウドプロバイダー](cloud_providers.md)にインストールできます。または、次のいずれかの方法を使用することもできます。
 
-## Linuxパッケージ {#linux-package}
+## Linuxパッケージ
 
 Linuxパッケージには、公式の`deb`および`rpm`パッケージが含まれています。このパッケージには、GitLab、PostgreSQL、Redis、Sidekiqなどの依存コンポーネントが含まれています。
 
-最も成熟したスケーラブルな方法が必要な場合に使用します。このバージョンはGitLab.comでも使用されています。
+最も成熟した、スケーラブルな方法が必要な場合に使用します。このバージョンはGitLab.comでも使用されています。
 
 詳細については、以下を参照してください。
 
-- [Linuxパッケージ](package/_index.md)
-- [リファレンスアーキテクチャ](../administration/reference_architectures/_index.md)
+- [Linuxパッケージ](https://docs.gitlab.com/omnibus/installation/)
+- [リファレンスアーキテクチャー](../administration/reference_architectures/_index.md)
 - [システム要件](requirements.md)
-- [サポートされているLinuxオペレーティングシステム](package/_index.md#supported-platforms)
+- [サポートされているLinuxオペレーティングシステム](../administration/package_information/supported_os.md)
 
-## Helmチャート {#helm-chart}
+## Helmチャート
 
 チャートを使用して、KubernetesにGitLabのクラウドネイティブバージョンとそのコンポーネントをインストールします。
 
@@ -43,7 +43,7 @@ Linuxパッケージには、公式の`deb`および`rpm`パッケージが含�
 
 詳細については、[Helmチャート](https://docs.gitlab.com/charts/)を参照してください。
 
-## GitLab Operator {#gitlab-operator}
+## GitLab Operator
 
 KubernetesにGitLabのクラウドネイティブバージョンとそのコンポーネントをインストールするには、GitLab Operatorを使用します。このインストールおよび管理方法は、[Kubernetes Operatorパターン](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/)に従います。
 
@@ -55,7 +55,7 @@ KubernetesにGitLabのクラウドネイティブバージョンとそのコン�
 
 詳細については、[GitLab Operator](https://docs.gitlab.com/operator/)を参照してください。
 
-## Docker {#docker}
+## Docker
 
 DockerコンテナにGitLabパッケージをインストールします。
 
@@ -63,31 +63,37 @@ Dockerに慣れている場合に使用します。
 
 詳細については、[Docker](docker/_index.md)を参照してください。
 
-## 自己コンパイル {#self-compiled}
+## ソース
 
 GitLabとそのコンポーネントをゼロからインストールします。
 
 前述の方法がいずれもプラットフォームで使用できない場合に使用します。\*BSDなどサポートされていないシステムに使用できます。
 
-詳細については、[セルフコンパイルインストール](installation.md)を参照してください。
+詳細については、[ソース](installation.md)を参照してください。
 
-## GitLab Environment Toolkit（GET） {#gitlab-environment-toolkit-get}
+## GitLab Environment Toolkit（GET）
 
 [GitLab Environment Toolkit（GET）](https://gitlab.com/gitlab-org/gitlab-environment-toolkit#documentation)は、一連の確立されたTerraformおよびAnsibleスクリプトです。
 
-いくつかの主要なクラウドプロバイダーに[リファレンスアーキテクチャ](../administration/reference_architectures/_index.md)をデプロイするために使用します。
+いくつかの主要なクラウドプロバイダーに[リファレンスアーキテクチャー](../administration/reference_architectures/_index.md)をデプロイするために使用します。
 
 このインストール方法にはいくつかの[制限](https://gitlab.com/gitlab-org/gitlab-environment-toolkit#missing-features-to-be-aware-of)があり、本番環境を手動でセットアップする必要があります。
 
-## サポートされていないLinuxディストリビューションおよびUnix系のオペレーティングシステム {#unsupported-linux-distributions-and-unix-like-operating-systems}
-
-以下のオペレーティングシステムへのGitLabの[セルフコンパイルインストール](installation.md)は可能ですが、サポートはされていません。
+## サポートされていないLinuxディストリビューションおよびUnix系のオペレーティングシステム
 
 - Arch Linux
+- Fedora
 - FreeBSD
 - Gentoo
 - macOS
 
-## Microsoft Windows {#microsoft-windows}
+これらのオペレーティングシステムへのGitLabのインストールは可能ですが、サポートされていません。
 
-GitLabはLinuxベースのオペレーティングシステム向けに開発されています。Microsoft Windows上では**動作しません**。近い将来サポートするプランはありません。最新の開発状態については、こちらの[イシュー](https://gitlab.com/gitlab-org/gitlab/-/issues/22337)を参照してください。仮想マシンを使用してGitLabを実行することを検討してください。
+詳細については、以下を参照してください。
+
+- [インストールガイド](https://about.gitlab.com/install/)
+- [LinuxパッケージインストールでサポートされているOSバージョンとサポートされていないOSバージョン](../administration/package_information/supported_os.md#os-versions-that-are-no-longer-supported)
+
+## Microsoft Windows
+
+GitLabはLinuxベースのオペレーティングシステム向けに開発されています。Microsoft Windows上では**動作しません**。近い将来サポートする予定はありません。最新の開発状況については、こちらの[イシュー](https://gitlab.com/gitlab-org/gitlab/-/issues/22337)を参照してください。仮想マシンを使用してGitLabを実行することを検討してください。

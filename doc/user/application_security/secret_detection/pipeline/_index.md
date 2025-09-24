@@ -77,7 +77,7 @@ After you enable pipeline secret detection, you can [customize the analyzer sett
 This method requires you to manually edit an existing `.gitlab-ci.yml` file.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipeline editor**.
+1. Select **Build > Pipeline editor**.
 1. Copy and paste the following to the bottom of the `.gitlab-ci.yml` file:
 
    ```yaml
@@ -102,7 +102,7 @@ This method automatically prepares a merge request to add a `.gitlab-ci.yml` fil
 To enable pipeline secret detection:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Pipeline secret detection** row, select **Configure with a merge request**.
 1. Optional. Complete the fields.
 1. Select **Create merge request**.
@@ -135,8 +135,7 @@ To override the default behavior, use the [available CI/CD variables](configure.
 
 ### How the analyzer fetches commits
 
-By default, when GitLab first clones a repository, it fetches only the most recent commits (a "shallow clone").
-When additional commits are needed beyond this initial clone, the analyzer automatically fetches them using optimized strategies:
+When additional commits are needed beyond the initial clone, the analyzer automatically fetches them using optimized strategies:
 
 - For merge requests, the analyzer retrieves only changes committed after the merge base, which minimizes data transfer.
 - If log options are specified, like `--since` or `--max-count`, the analyzer fetches only the required commits.
@@ -173,7 +172,7 @@ by default the first scheduled scan is a historic scan.
 To run a historic scan:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipelines**.
+1. Select **Build > Pipelines**.
 1. Select **New pipeline**.
 1. Add a CI/CD variable:
    1. From the dropdown list, select **Variable**.
@@ -428,6 +427,16 @@ ERRO[2020-11-18T18:05:52Z] object not found
 [ERRO] [secrets] [2020-11-18T18:05:52Z] ▶ Gitleaks analysis failed: exit status 2
 ```
 
+To resolve the issue, set the [`GIT_DEPTH` CI/CD variable](../../../../ci/runners/configure_runners.md#shallow-cloning)
+to a higher value. To apply this only to the pipeline secret detection job, the following can be added to
+your `.gitlab-ci.yml` file:
+
+```yaml
+secret_detection:
+  variables:
+    GIT_DEPTH: 100
+```
+
 To resolve this issue:
 
 - For most cases, no action is required. Let the analyzer handle fetching automatically.
@@ -498,34 +507,16 @@ The secret detection analyzer decides what to scan based on:
 - Branch context (default, new, existing)
 - Your configuration (`SECRET_DETECTION_LOG_OPTIONS`, `SECRET_DETECTION_HISTORIC_SCAN`)
 
-For example, to scan only 30 commits:
+For example, to scan only 30 commits, use analyzer variables:
 
 ```yaml
 secret_detection:
   variables:
-    # Scan the last 30 commits
+    # Scan only the last 30 commits
     SECRET_DETECTION_LOG_OPTIONS: "--max-count=30"
-```
-
-To scan only commits from the last two weeks:
-
-```yaml
-secret_detection:
-  variables:
-    # Scan commits made in the last two weeks
     SECRET_DETECTION_LOG_OPTIONS: "--since=2.weeks"
-```
-
-To scan only commits from `HEAD~10` to `HEAD`:
-
-```yaml
-secret_detection:
-  variables:
-    # Scan commits from HEAD~10 to HEAD
     SECRET_DETECTION_LOG_OPTIONS: "HEAD~10..HEAD"
 ```
-
-For a full list of options, see the [Git log options](https://git-scm.com/docs/git-log) documentation.
 
 #### Force push detection
 

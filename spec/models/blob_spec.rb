@@ -241,43 +241,31 @@ RSpec.describe Blob, feature_category: :source_code_management do
     end
   end
 
-  describe 'mode inspection methods' do
-    let(:tree_blob) { fake_blob(path: 'tree', mode: '40000') }
-    let(:executable_blob) { fake_blob(path: 'file', mode: '100755') }
-    let(:non_executable_blob) { fake_blob(path: 'file', mode: '100655') }
-    let(:symlink_blob) { fake_blob(path: 'file', mode: '120000') }
+  describe '#symlink?' do
+    it 'is true for symlinks' do
+      symlink_blob = fake_blob(path: 'file', mode: '120000')
 
-    where(:blob_type, :blob, :is_symlink, :is_executable, :is_tree) do
-      'tree' | ref(:tree_blob) | false | false | true
-      'executable' | ref(:executable_blob) | false | true | false
-      'non-executable' | ref(:non_executable_blob) | false | false | false
-      'symlink' | ref(:symlink_blob) | true | false | false
+      expect(symlink_blob.symlink?).to eq true
     end
 
-    with_them do
-      describe '#symlink?' do
-        let(:error) { "Expected #{blob_type} to #{'not ' unless is_symlink}be a symlink" }
+    it 'is false for non-symlinks' do
+      non_symlink_blob = fake_blob(path: 'file', mode: '100755')
 
-        subject { blob.symlink? }
+      expect(non_symlink_blob.symlink?).to eq false
+    end
+  end
 
-        it { is_expected.to eq(is_symlink), error }
-      end
+  describe '#executable?' do
+    it 'is true for executables' do
+      executable_blob = fake_blob(path: 'file', mode: '100755')
 
-      describe '#executable?' do
-        let(:error) { "Expected #{blob_type} to #{'not ' unless is_executable}be an executable" }
+      expect(executable_blob.executable?).to eq true
+    end
 
-        subject { blob.executable? }
+    it 'is false for non-executables' do
+      non_executable_blob = fake_blob(path: 'file', mode: '100655')
 
-        it { is_expected.to eq(is_executable), error }
-      end
-
-      describe '#tree?' do
-        let(:error) { "Expected #{blob_type} to #{'not ' unless is_tree}be a tree" }
-
-        subject { blob.tree? }
-
-        it { is_expected.to eq(is_tree), error }
-      end
+      expect(non_executable_blob.executable?).to eq false
     end
   end
 

@@ -797,7 +797,7 @@ class Repository
     key = "git_content_hash_for_path:#{sha}:#{Digest::SHA1.hexdigest(path)}"
 
     cache.fetch(key) do
-      blob_at(sha, path, limit: 0)&.id
+      blob_at(sha, path)&.id
     end
   end
 
@@ -925,6 +925,13 @@ class Repository
         infer_content: true
       )
     end
+  end
+
+  def move_dir_files(user, path, previous_path, **options)
+    actions = move_dir_files_actions(path, previous_path, branch_name: options[:branch_name])
+    return if actions.blank?
+
+    commit_files(user, **options.merge(actions: actions))
   end
 
   def delete_file(user, path, **options)

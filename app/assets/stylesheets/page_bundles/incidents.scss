@@ -97,7 +97,7 @@
 }
 
 .timeline-event-note-date {
-  @include gl-container-width-down(md, panel) {
+  @media (max-width: $breakpoint-md) {
     width: 100%;
   }
 }

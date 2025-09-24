@@ -31,7 +31,7 @@
     @apply gl-rounded-l-lg #{!important};
   }
 
-  .input-group-append .btn:not(.gl-rounded-full):not(.\!gl-rounded-full) {
+  .input-group-append .btn {
     @apply gl-rounded-r-lg #{!important};
   }
 
@@ -191,9 +191,4 @@
     @apply gl-text-default gl-bg-neutral-100 dark:gl-bg-neutral-800;
   }
 
-}
-
-// Fix design management fullscreen display in panels
-.panel-content:has(.design-detail) {
-  @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none #{!important};
 }
