@@ -1791,6 +1791,23 @@ This field returns a [connection](#connections). It accepts the
 four standard [pagination arguments](#pagination-arguments):
 `before: String`, `after: String`, `first: Int`, and `last: Int`.
 
+### `Query.subscriptionUsage`
+
+{{< details >}}
+**Introduced** in GitLab 18.5.
+**Status**: Experiment.
+{{< /details >}}
+
+Usage data of consumables under the subscription.
+
+Returns [`GitlabSubscriptionUsage`](#gitlabsubscriptionusage).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="querysubscriptionusagenamespacepath"></a>`namespacePath` | [`ID`](#id) | Path of the top-level namespace. Leave it blank if querying the instance subscription. |
+
 ### `Query.syntheticNote`
 
 {{< details >}}
@@ -11726,30 +11743,6 @@ Input type: `SecurityAttributeCreateInput`
 | <a id="mutationsecurityattributecreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationsecurityattributecreatesecurityattributes"></a>`securityAttributes` | [`[SecurityAttribute!]`](#securityattribute) | Created security attributes. |
 
-### `Mutation.securityAttributeProjectUpdate`
-
-Input type: `SecurityAttributeProjectUpdateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributeprojectupdateaddattributeids"></a>`addAttributeIds` | [`[SecurityAttributeID!]`](#securityattributeid) | Global IDs of the security attributes to add to the project. |
-| <a id="mutationsecurityattributeprojectupdateattributetemplatetypes"></a>`attributeTemplateTypes` | [`[SecurityAttributeTemplateType!]`](#securityattributetemplatetype) | Types of predefined security attributes to add to the project. Will be used only if no addAttributeIds are provided. |
-| <a id="mutationsecurityattributeprojectupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributeprojectupdateprojectid"></a>`projectId` | [`ProjectID!`](#projectid) | Global ID of the project. |
-| <a id="mutationsecurityattributeprojectupdateremoveattributeids"></a>`removeAttributeIds` | [`[SecurityAttributeID!]`](#securityattributeid) | Global IDs of the security attributes to remove from the project. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityattributeprojectupdateaddedcount"></a>`addedCount` | [`Int`](#int) | Number of attributes added. |
-| <a id="mutationsecurityattributeprojectupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityattributeprojectupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationsecurityattributeprojectupdateproject"></a>`project` | [`Project`](#project) | Updated project. |
-| <a id="mutationsecurityattributeprojectupdateremovedcount"></a>`removedCount` | [`Int`](#int) | Number of attributes removed. |
-
 ### `Mutation.securityAttributeUpdate`
 
 Input type: `SecurityAttributeUpdateInput`
@@ -18341,6 +18334,29 @@ The edge type for [`GitlabSubscriptionHistory`](#gitlabsubscriptionhistory).
 | <a id="gitlabsubscriptionhistoryedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="gitlabsubscriptionhistoryedgenode"></a>`node` | [`GitlabSubscriptionHistory`](#gitlabsubscriptionhistory) | The item at the end of the edge. |
 
+#### `GitlabSubscriptionUsageUsersConnection`
+
+The connection type for [`GitlabSubscriptionUsageUsers`](#gitlabsubscriptionusageusers).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusersconnectionedges"></a>`edges` | [`[GitlabSubscriptionUsageUsersEdge]`](#gitlabsubscriptionusageusersedge) | A list of edges. |
+| <a id="gitlabsubscriptionusageusersconnectionnodes"></a>`nodes` | [`[GitlabSubscriptionUsageUsers]`](#gitlabsubscriptionusageusers) | A list of nodes. |
+| <a id="gitlabsubscriptionusageusersconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `GitlabSubscriptionUsageUsersEdge`
+
+The edge type for [`GitlabSubscriptionUsageUsers`](#gitlabsubscriptionusageusers).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusersedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="gitlabsubscriptionusageusersedgenode"></a>`node` | [`GitlabSubscriptionUsageUsers`](#gitlabsubscriptionusageusers) | The item at the end of the edge. |
+
 #### `GoogleCloudArtifactRegistryArtifactConnection`
 
 The connection type for [`GoogleCloudArtifactRegistryArtifact`](#googlecloudartifactregistryartifact).
@@ -23598,7 +23614,7 @@ Self-hosted LLM servers.
 
 ### `AiUsageData`
 
-Usage data for events stored in the default PostgreSQL database. Data retained for three months. Requires a personal access token. Endpoint works only on the top-level group. Premium and Ultimate with GitLab Duo Enterprise only.
+Usage data for events stored in the default PostgreSQL database. Data retained for three months. Requires a personal access token. Endpoint works only on the top-level group. Ultimate with GitLab Duo Enterprise only.
 
 #### Fields with arguments
 
@@ -27092,7 +27108,6 @@ Represents a vulnerability. The connection type is countable.
 | <a id="countablevulnerabilityidentifiers"></a>`identifiers` | [`[VulnerabilityIdentifier!]!`](#vulnerabilityidentifier) | Identifiers of the vulnerability. |
 | <a id="countablevulnerabilityinitialdetectedpipeline"></a>`initialDetectedPipeline` {{< icon name="warning-solid" >}} | [`Pipeline`](#pipeline) | **Introduced** in GitLab 18.2. **Status**: Experiment. Pipeline where the vulnerability was first detected. |
 | <a id="countablevulnerabilitylatestdetectedpipeline"></a>`latestDetectedPipeline` {{< icon name="warning-solid" >}} | [`Pipeline`](#pipeline) | **Introduced** in GitLab 18.2. **Status**: Experiment. Pipeline where the vulnerability was last detected. |
-| <a id="countablevulnerabilitylatestsecurityreportfinding"></a>`latestSecurityReportFinding` {{< icon name="warning-solid" >}} | [`PipelineSecurityReportFinding`](#pipelinesecurityreportfinding) | **Introduced** in GitLab 18.4. **Status**: Experiment. Latest security report finding for the vulnerability. |
 | <a id="countablevulnerabilitylinks"></a>`links` | [`[VulnerabilityLink!]!`](#vulnerabilitylink) | List of links associated with the vulnerability. |
 | <a id="countablevulnerabilitylocation"></a>`location` | [`VulnerabilityLocation`](#vulnerabilitylocation) | Location metadata for the vulnerability. Its fields depend on the type of security scan that found the vulnerability. |
 | <a id="countablevulnerabilitymergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Merge request that fixes the vulnerability. |
@@ -27338,7 +27353,12 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `CurrentUser.assigneeOrReviewerMergeRequests`
 
-Merge requests the current user is an assignee or a reviewer of.
+{{< details >}}
+**Introduced** in GitLab 17.4.
+**Status**: Experiment.
+{{< /details >}}
+
+Merge requests the current user is an assignee or a reviewer of.Ignored if `merge_request_dashboard` feature flag is disabled.
 
 Returns [`MergeRequestConnection`](#mergerequestconnection).
 
@@ -30372,6 +30392,50 @@ Describes the subscription history of a given namespace.
 | <a id="gitlabsubscriptionhistoryseats"></a>`seats` | [`Int`](#int) | Seats purchased in subscription. |
 | <a id="gitlabsubscriptionhistoryseatsinuse"></a>`seatsInUse` | [`Int`](#int) | Seats being used in subscription. |
 | <a id="gitlabsubscriptionhistorystartdate"></a>`startDate` | [`Time`](#time) | Subscription start date. |
+
+### `GitlabSubscriptionUsage`
+
+Describes the usage of consumables under the subscription.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusersusage"></a>`usersUsage` | [`GitlabSubscriptionUsageUsersUsage`](#gitlabsubscriptionusageusersusage) | Consumption usage for users under the subscription. |
+
+### `GitlabSubscriptionUsageUserUsage`
+
+Describes the usage of consumables for a user under the subscription.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageuserusagetotalunits"></a>`totalUnits` | [`Float`](#float) | Total units available for the user. |
+| <a id="gitlabsubscriptionusageuserusageunitsused"></a>`unitsUsed` | [`Float`](#float) | Units used by the user. |
+
+### `GitlabSubscriptionUsageUsers`
+
+Describes the usage of consumables for a user under the subscription.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusersavatarurl"></a>`avatarUrl` | [`String`](#string) | URL of the user's avatar. |
+| <a id="gitlabsubscriptionusageusersid"></a>`id` | [`UserID!`](#userid) | Global ID of the user. |
+| <a id="gitlabsubscriptionusageusersname"></a>`name` | [`String!`](#string) | Human-readable name of the user. |
+| <a id="gitlabsubscriptionusageusersusage"></a>`usage` | [`GitlabSubscriptionUsageUserUsage`](#gitlabsubscriptionusageuserusage) | Usage of consumables for a user under the subscription. |
+
+### `GitlabSubscriptionUsageUsersUsage`
+
+Describes the usage of consumables by users under the subscription.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusersusageusers"></a>`users` | [`GitlabSubscriptionUsageUsersConnection`](#gitlabsubscriptionusageusersconnection) | List of users with their consumption summary. (see [Connections](#connections)) |
 
 ### `GoogleCloudArtifactRegistryDockerImage`
 
@@ -38245,7 +38309,6 @@ Represents vulnerability finding of a security report on the pipeline.
 | <a id="pipelinesecurityreportfindinglinks"></a>`links` | [`[VulnerabilityLink!]`](#vulnerabilitylink) | List of links associated with the vulnerability. |
 | <a id="pipelinesecurityreportfindinglocation"></a>`location` | [`VulnerabilityLocation`](#vulnerabilitylocation) | Location metadata for the vulnerability. Its fields depend on the type of security scan that found the vulnerability. |
 | <a id="pipelinesecurityreportfindingmergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Merge request that fixes the vulnerability. |
-| <a id="pipelinesecurityreportfindingoriginalseverity"></a>`originalSeverity` | [`VulnerabilitySeverity`](#vulnerabilityseverity) | Severity of the vulnerability finding before any overrides. |
 | <a id="pipelinesecurityreportfindingproject"></a>`project` | [`Project`](#project) | Project on which the vulnerability finding was found. |
 | <a id="pipelinesecurityreportfindingremediations"></a>`remediations` | [`[VulnerabilityRemediationType!]`](#vulnerabilityremediationtype) | Remediations of the security report finding. |
 | <a id="pipelinesecurityreportfindingreporttype"></a>`reportType` | [`VulnerabilityReportType`](#vulnerabilityreporttype) | Type of the security report that found the vulnerability finding. |
@@ -38449,11 +38512,8 @@ Represents generic policy violation information.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="policyviolationinfodismissed"></a>`dismissed` | [`Boolean!`](#boolean) | Represents if a warn mode policy violation was dismissed. |
-| <a id="policyviolationinfoenforcementtype"></a>`enforcementType` | [`PolicyEnforcementType!`](#policyenforcementtype) | Represents the enforcement type of the violated policy. |
 | <a id="policyviolationinfoname"></a>`name` | [`String!`](#string) | Represents the name of the violated policy. |
 | <a id="policyviolationinforeporttype"></a>`reportType` | [`ApprovalReportType!`](#approvalreporttype) | Represents the report type. |
-| <a id="policyviolationinfosecuritypolicyid"></a>`securityPolicyId` | [`ID`](#id) | Represents the violated security policy id. |
 | <a id="policyviolationinfostatus"></a>`status` | [`PolicyViolationStatus`](#policyviolationstatus) | Represents the status of the violated policy. |
 
 ### `PreviewBillableUserChange`
@@ -42615,7 +42675,6 @@ Represents the status of a secret token found in a security finding.
 | ---- | ---- | ----------- |
 | <a id="securityfindingtokenstatuscreatedat"></a>`createdAt` | [`Time!`](#time) | When the token status was created. |
 | <a id="securityfindingtokenstatusid"></a>`id` | [`ID!`](#id) | ID of the finding token status. |
-| <a id="securityfindingtokenstatuslastverifiedat"></a>`lastVerifiedAt` | [`Time`](#time) | When the token was last verified with the issuing service. |
 | <a id="securityfindingtokenstatusstatus"></a>`status` | [`VulnerabilityFindingTokenStatusState!`](#vulnerabilityfindingtokenstatusstate) | Status of the token (unknown, active, inactive). |
 | <a id="securityfindingtokenstatusupdatedat"></a>`updatedAt` | [`Time!`](#time) | When the token status was last updated. |
 
@@ -44634,7 +44693,6 @@ Represents a vulnerability.
 | <a id="vulnerabilityidentifiers"></a>`identifiers` | [`[VulnerabilityIdentifier!]!`](#vulnerabilityidentifier) | Identifiers of the vulnerability. |
 | <a id="vulnerabilityinitialdetectedpipeline"></a>`initialDetectedPipeline` {{< icon name="warning-solid" >}} | [`Pipeline`](#pipeline) | **Introduced** in GitLab 18.2. **Status**: Experiment. Pipeline where the vulnerability was first detected. |
 | <a id="vulnerabilitylatestdetectedpipeline"></a>`latestDetectedPipeline` {{< icon name="warning-solid" >}} | [`Pipeline`](#pipeline) | **Introduced** in GitLab 18.2. **Status**: Experiment. Pipeline where the vulnerability was last detected. |
-| <a id="vulnerabilitylatestsecurityreportfinding"></a>`latestSecurityReportFinding` {{< icon name="warning-solid" >}} | [`PipelineSecurityReportFinding`](#pipelinesecurityreportfinding) | **Introduced** in GitLab 18.4. **Status**: Experiment. Latest security report finding for the vulnerability. |
 | <a id="vulnerabilitylinks"></a>`links` | [`[VulnerabilityLink!]!`](#vulnerabilitylink) | List of links associated with the vulnerability. |
 | <a id="vulnerabilitylocation"></a>`location` | [`VulnerabilityLocation`](#vulnerabilitylocation) | Location metadata for the vulnerability. Its fields depend on the type of security scan that found the vulnerability. |
 | <a id="vulnerabilitymergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Merge request that fixes the vulnerability. |
@@ -45069,7 +45127,6 @@ Represents the status of a secret token found in a vulnerability.
 | ---- | ---- | ----------- |
 | <a id="vulnerabilityfindingtokenstatuscreatedat"></a>`createdAt` | [`Time!`](#time) | When the token status was created. |
 | <a id="vulnerabilityfindingtokenstatusid"></a>`id` | [`ID!`](#id) | ID of the finding token status. |
-| <a id="vulnerabilityfindingtokenstatuslastverifiedat"></a>`lastVerifiedAt` | [`Time`](#time) | When the token was last verified with the issuing service. |
 | <a id="vulnerabilityfindingtokenstatusstatus"></a>`status` | [`VulnerabilityFindingTokenStatusState!`](#vulnerabilityfindingtokenstatusstate) | Status of the token (unknown, active, inactive). |
 | <a id="vulnerabilityfindingtokenstatusupdatedat"></a>`updatedAt` | [`Time!`](#time) | When the token status was last updated. |
 
@@ -46422,6 +46479,7 @@ Represents a remote development workspace.
 | <a id="workspaceclusteragent"></a>`clusterAgent` | [`ClusterAgent!`](#clusteragent) | Kubernetes agent associated with the workspace. |
 | <a id="workspacecreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the workspace was created. |
 | <a id="workspacedeploymentresourceversion"></a>`deploymentResourceVersion` | [`Int`](#int) | Version of the deployment resource for the workspace. |
+| <a id="workspacedesiredconfiggeneratorversion"></a>`desiredConfigGeneratorVersion` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 17.6. **Status**: Experiment. Version of the desired config generator for the workspace. |
 | <a id="workspacedesiredstate"></a>`desiredState` | [`String!`](#string) | Desired state of the workspace. |
 | <a id="workspacedesiredstateupdatedat"></a>`desiredStateUpdatedAt` | [`Time!`](#time) | Timestamp of the last update to the desired state. |
 | <a id="workspacedevfile"></a>`devfile` | [`String!`](#string) | Source YAML of the devfile used to configure the workspace. |
@@ -49312,7 +49370,6 @@ Values for sorting package.
 
 | Value | Description |
 | ----- | ----------- |
-| <a id="packagetypeenumcargo"></a>`CARGO` | Packages from the Cargo package manager. |
 | <a id="packagetypeenumcomposer"></a>`COMPOSER` | Packages from the Composer package manager. |
 | <a id="packagetypeenumconan"></a>`CONAN` | Packages from the Conan package manager. |
 | <a id="packagetypeenumdebian"></a>`DEBIAN` | Packages from the Debian package manager. |
@@ -49481,13 +49538,6 @@ Pipeline variables minimum override roles.
 | <a id="pipelinevariablesdefaultroletypemaintainer"></a>`MAINTAINER` | Maintainer. |
 | <a id="pipelinevariablesdefaultroletypeno_one_allowed"></a>`NO_ONE_ALLOWED` | No one allowed. |
 | <a id="pipelinevariablesdefaultroletypeowner"></a>`OWNER` | Owner. |
-
-### `PolicyEnforcementType`
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="policyenforcementtypeenforce"></a>`ENFORCE` | Represents an enforced policy type. |
-| <a id="policyenforcementtypewarn"></a>`WARN` | Represents a warn mode policy type. |
 
 ### `PolicyProjectCreatedStatus`
 
@@ -49848,18 +49898,6 @@ Status of secret rotation.
 | <a id="secretrotationstatusapproaching"></a>`APPROACHING` | Rotation is due within 7 days. |
 | <a id="secretrotationstatusok"></a>`OK` | Rotation is not due soon. |
 | <a id="secretrotationstatusoverdue"></a>`OVERDUE` | Rotation is overdue (reminder was sent). |
-
-### `SecurityAttributeTemplateType`
-
-Template type for predefined security attributes.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="securityattributetemplatetypebusiness_administrative"></a>`BUSINESS_ADMINISTRATIVE` | Business administrative attribute. |
-| <a id="securityattributetemplatetypebusiness_critical"></a>`BUSINESS_CRITICAL` | Business critical attribute. |
-| <a id="securityattributetemplatetypebusiness_operational"></a>`BUSINESS_OPERATIONAL` | Business operational attribute. |
-| <a id="securityattributetemplatetypemission_critical"></a>`MISSION_CRITICAL` | Mission critical attribute. |
-| <a id="securityattributetemplatetypenon_essential"></a>`NON_ESSENTIAL` | Non essential attribute. |
 
 ### `SecurityCategoryEditableState`
 
@@ -50362,6 +50400,7 @@ Possible types of user.
 | <a id="usertypesecurity_policy_bot"></a>`SECURITY_POLICY_BOT` | Security policy bot. |
 | <a id="usertypeservice_account"></a>`SERVICE_ACCOUNT` | Service account. |
 | <a id="usertypeservice_user"></a>`SERVICE_USER` | Service user. |
+| <a id="usertypesuggested_reviewers_bot"></a>`SUGGESTED_REVIEWERS_BOT` | Suggested reviewers bot. |
 | <a id="usertypesupport_bot"></a>`SUPPORT_BOT` | Support bot. |
 | <a id="usertypevisual_review_bot"></a>`VISUAL_REVIEW_BOT` | Visual review bot. |
 

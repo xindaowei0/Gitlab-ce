@@ -9,7 +9,9 @@ module AntiAbuse
       belongs_to :note, optional: false
       belongs_to :organization, class_name: 'Organizations::Organization'
 
-      validates :organization_id, presence: true
+      validates :organization_id, presence: true, if: -> {
+        Feature.enabled?(:abuse_report_populate_organization, :instance)
+      }
     end
   end
 end

@@ -106,7 +106,7 @@ might occur. In that case, use the manual method instead.
 To enable container scanning:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Container Scanning** row, select **Configure with a merge request**.
 1. Select **Create merge request**.
 1. Review the merge request, then select **Merge**.
@@ -121,7 +121,7 @@ you have a complex GitLab configuration file or you need to use non-default opti
 To enable container scanning:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipeline editor**.
+1. Select **Build > Pipeline editor**.
 1. If no `.gitlab-ci.yml` file exists, select **Configure pipeline**, then delete the example
    content.
 1. Copy and paste the following to the bottom of the `.gitlab-ci.yml` file. If an `include` line
@@ -150,7 +150,7 @@ Pipelines now include a container scanning job.
 You can review vulnerabilities in a pipeline:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. On the left sidebar, select **Build** > **Pipelines**.
+1. On the left sidebar, select **Build > Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
 1. Select a vulnerability to view its details, including:
@@ -925,14 +925,13 @@ Container Scanning for Registry populates the vulnerability report only when a n
 - The project being used must not be empty. If you are utilizing an empty project solely for storing container images, this feature won't function as intended. As a workaround, ensure the project contains an initial commit on the default branch.
 - By default there is a limit of `50` scans per project per day.
 - You must [configure container registry notifications](../../../administration/packages/container_registry.md#configure-container-registry-notifications).
-- You must [configure the Package Metadata Database](../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync). This is configured by default on GitLab.com.
 
 ### Enabling Container Scanning for Registry
 
 To enable container scanning for the GitLab Container Registry:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. Scroll down to the **Container Scanning For Registry** section and turn on the toggle.
 
 ### Use with offline or air-gapped environments

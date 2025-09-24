@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Agent Foundations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Fix CI/CD Pipeline flow
+title: Fix CI/CD pipeline
 ---
 
 {{< details >}}
@@ -27,7 +27,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The Fix CI/CD pipeline flow helps you automatically diagnose and fix issues in your GitLab CI/CD pipeline. This flow:
+The **Fix CI/CD pipeline** flow helps you automatically diagnose and fix issues in your GitLab CI/CD pipeline. This flow:
 
 - Analyzes pipeline failure logs and error messages.
 - Identifies configuration issues and syntax errors.
@@ -44,11 +44,15 @@ This flow is available in the GitLab UI only.
 
 ## Prerequisites
 
-To use this flow, you must:
+To use this flow, you must have:
 
-- Have an existing failed pipeline.
-- Have at least the Developer role in the project.
-- Meet [the other prerequisites](../../duo_agent_platform/_index.md#prerequisites).
+- An existing failed pipeline.
+- At least the Developer role in the project.
+- GitLab Duo [turned on and flows allowed to execute](../../gitlab_duo/turn_on_off.md).
+- Enabled the following [feature flags](../../../administration/feature_flags/_index.md):
+  - `duo_workflow`
+  - `duo_workflow_in_ci`
+  - `ai_duo_agent_fix_pipeline_button`
 
 ## Use the flow
 

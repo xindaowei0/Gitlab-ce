@@ -159,13 +159,17 @@ describe('SuperSidebar component', () => {
     });
 
     it('does not render SidebarMenu when items are empty', () => {
-      createWrapper({ sidebarData: { ...mockSidebarData, current_menu_items: [] } });
+      createWrapper();
       expect(findSidebarMenu().exists()).toBe(false);
     });
 
     it('renders SidebarMenu with menu items', () => {
-      createWrapper();
-      expect(findSidebarMenu().props('items')).toBe(mockSidebarData.current_menu_items);
+      const menuItems = [
+        { id: 1, title: 'Menu item 1' },
+        { id: 2, title: 'Menu item 2' },
+      ];
+      createWrapper({ sidebarData: { ...mockSidebarData, current_menu_items: menuItems } });
+      expect(findSidebarMenu().props('items')).toBe(menuItems);
     });
 
     it('renders SidebarPortalTarget', () => {
@@ -341,11 +345,7 @@ describe('SuperSidebar component', () => {
       describe('in icon-only mode', () => {
         beforeEach(() => {
           createWrapper({
-            provide: {
-              projectStudioEnabled: true,
-              showTrialWidget: true,
-              showDuoAgentPlatformWidget: true,
-            },
+            provide: { projectStudioEnabled: true },
             sidebarState: { isMobile: false, isIconOnly: true },
           });
         });
@@ -354,35 +354,21 @@ describe('SuperSidebar component', () => {
           expect(findIconOnlyToggle().exists()).toBe(true);
         });
 
-        it('does not render the context header text', () => {
+        it('does not render the context header text when in icon-only mode', () => {
           expect(findContextHeader().exists()).toBe(false);
-        });
-
-        it('does not render the any widgets', () => {
-          expect(findTrialWidget().exists()).toBe(false);
-          expect(findDapWidget().exists()).toBe(false);
         });
       });
 
       describe('in full mode', () => {
         beforeEach(() => {
           createWrapper({
-            provide: {
-              projectStudioEnabled: true,
-              showTrialWidget: true,
-              showDuoAgentPlatformWidget: true,
-            },
+            provide: { projectStudioEnabled: true },
             sidebarState: { isMobile: false, isIconOnly: false },
           });
         });
 
         it('renders the context header normally', () => {
           expect(findContextHeader().text()).toBe('Your work');
-        });
-
-        it('renders the widgets', () => {
-          expect(findTrialWidget().exists()).toBe(true);
-          expect(findDapWidget().exists()).toBe(true);
         });
       });
     });
@@ -402,14 +388,6 @@ describe('SuperSidebar component', () => {
       it('sets the correct class', () => {
         expect(findSidebar().classes()).toContain('super-sidebar-is-mobile');
       });
-    });
-
-    it('does not render when items are empty', () => {
-      createWrapper({
-        provide: { projectStudioEnabled: true },
-        sidebarData: { ...mockSidebarData, current_menu_items: [] },
-      });
-      expect(findSidebar().exists()).toBe(false);
     });
   });
 

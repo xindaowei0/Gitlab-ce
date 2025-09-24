@@ -624,7 +624,7 @@ You must manually replicate the secret file across all of your secondary sites, 
 
 1. Go to the primary node GitLab instance:
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. Select **Geo** > **Sites**.
+   1. Select **Geo > Sites**.
    1. Select **Add site**.
 
       ![Form to add a new site with three input fields: Name, External URL, and Internal URL (optional).](img/adding_a_secondary_v15_8.png)
@@ -679,7 +679,7 @@ If you convert an existing site to Geo, you should check that the clone method i
 On the primary site:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. If you use Git over SSH:
    1. Ensure **Enabled Git access protocols** is set to **Both SSH and HTTP(S)**.
@@ -694,7 +694,7 @@ the primary site.
 After you sign in:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 1. Verify that the site is correctly identified as a secondary Geo site, and that
    Geo is enabled.
 

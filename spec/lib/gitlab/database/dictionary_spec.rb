@@ -186,7 +186,8 @@ RSpec.describe Gitlab::Database::Dictionary, feature_category: :database do
 
         it 'returns the name of the migration that backfills the desired sharding key' do
           expect(database_dictionary.desired_sharding_key_migration_job_name)
-            .to eq('BackfillBulkImportTrackersShardingKey')
+            .to eq(%w[BackfillBulkImportTrackersProjectId BackfillBulkImportTrackersNamespaceId
+              BackfillBulkImportTrackersOrganizationId])
         end
       end
 

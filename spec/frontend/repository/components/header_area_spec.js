@@ -120,22 +120,22 @@ describe('HeaderArea', () => {
       // Reset stores to default state for each test
       const viewportStore = useViewport();
       // For composition API stores, we need to directly modify the internal refs
-      viewportStore.setViewportState({ isCompactSize: false });
+      viewportStore.updateIsCompact(false);
     });
 
     describe('when repositoryFileTreeBrowser is enabled', () => {
       it.each`
-        fileTreeVisible | isCompactSize | isProjectOverview | expectedToggleVisible
-        ${false}        | ${false}      | ${false}          | ${true}
-        ${true}         | ${false}      | ${false}          | ${false}
-        ${false}        | ${true}       | ${false}          | ${false}
-        ${false}        | ${false}      | ${true}           | ${false}
+        fileTreeVisible | isCompactViewport | isProjectOverview | expectedToggleVisible
+        ${false}        | ${false}          | ${false}          | ${true}
+        ${true}         | ${false}          | ${false}          | ${false}
+        ${false}        | ${true}           | ${false}          | ${false}
+        ${false}        | ${false}          | ${true}           | ${false}
       `(
         'toggles file tree visibility',
-        ({ fileTreeVisible, isCompactSize, isProjectOverview, expectedToggleVisible }) => {
+        ({ fileTreeVisible, isCompactViewport, isProjectOverview, expectedToggleVisible }) => {
           const viewportStore = useViewport();
-          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(fileTreeVisible);
-          viewportStore.setViewportState({ isCompactSize });
+          fileTreeBrowserStore.setFileTreeVisibility(fileTreeVisible);
+          viewportStore.updateIsCompact(isCompactViewport);
 
           const route = isProjectOverview ? { name: 'projectRoot' } : { name: 'blobPathDecoded' };
           wrapper = createComponent({
@@ -168,13 +168,13 @@ describe('HeaderArea', () => {
           shouldDisableShortcuts.mockReturnValue(false);
           createComponent();
           Mousetrap.trigger(toggleHotkeys[0]);
-          expect(useFileTreeBrowserVisibility().toggleFileTreeBrowserIsExpanded).toHaveBeenCalled();
+          expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).toHaveBeenCalled();
         });
 
         it('triggers a tracking event when the toggle button is clicked', () => {
           const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
           shouldDisableShortcuts.mockReturnValue(false);
-          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(false);
+          fileTreeBrowserStore.setFileTreeVisibility(false);
 
           createComponent();
           Mousetrap.trigger(toggleHotkeys[0]);
@@ -198,9 +198,7 @@ describe('HeaderArea', () => {
           createComponent();
           wrapper.destroy();
           Mousetrap.trigger(toggleHotkeys[0]);
-          expect(
-            useFileTreeBrowserVisibility().toggleFileTreeBrowserIsExpanded,
-          ).not.toHaveBeenCalled();
+          expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).not.toHaveBeenCalled();
         });
       });
 
@@ -216,9 +214,7 @@ describe('HeaderArea', () => {
           });
           createComponent();
           Mousetrap.trigger(toggleHotkeys[0]);
-          expect(
-            useFileTreeBrowserVisibility().toggleFileTreeBrowserIsExpanded,
-          ).not.toHaveBeenCalled();
+          expect(useFileTreeBrowserVisibility().toggleFileTreeVisibility).not.toHaveBeenCalled();
         });
       });
     });
@@ -227,8 +223,8 @@ describe('HeaderArea', () => {
   describe('when repositoryFileTreeBrowser is disabled', () => {
     it('does not render the toggle', () => {
       const viewportStore = useViewport();
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
-      viewportStore.setViewportState({ isWideSize: true });
+      fileTreeBrowserStore.setFileTreeVisibility(true);
+      viewportStore.updateIsCompact(true);
 
       wrapper = createComponent({
         provided: {
