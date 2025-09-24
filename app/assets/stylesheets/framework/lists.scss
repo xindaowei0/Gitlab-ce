@@ -55,7 +55,7 @@ ul.content-list {
         &:last-child {
           margin-right: 0;
 
-          @include gl-container-width-down(sm, panel) {
+          @include media-breakpoint-down(xs) {
             margin: 0 auto;
           }
         }

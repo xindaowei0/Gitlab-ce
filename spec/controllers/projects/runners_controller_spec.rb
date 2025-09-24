@@ -21,49 +21,46 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
   end
 
   describe '#show' do
-    subject(:perform_request) { get :show, params: params }
-
-    context 'when the user is a maintainer' do
+    context 'when user is maintainer' do
       before_all do
         project.add_maintainer(user)
       end
 
       it 'renders show with 200 status code' do
-        perform_request
+        get :show, params: params
 
         expect(response).to have_gitlab_http_status(:ok)
       end
 
       context 'with an instance runner' do
-        let_it_be(:runner) { create(:ci_runner, :instance) }
+        let(:runner) { create(:ci_runner, :instance) }
 
         it 'renders show with 200 status code' do
-          perform_request
+          get :show, params: params
 
           expect(response).to have_gitlab_http_status(:ok)
         end
       end
     end
 
-    context 'when the user is not a maintainer' do
+    context 'when user is not maintainer' do
       before_all do
         project.add_developer(user)
       end
 
       it 'renders a 404' do
-        perform_request
+        get :show, params: params
 
         expect(response).to have_gitlab_http_status(:not_found)
-        expect(Ci::Runner.exists?(runner.id)).to be_truthy
       end
 
       context 'with an instance runner' do
-        let_it_be(:runner) { create(:ci_runner, :instance) }
+        let(:runner) { create(:ci_runner, :instance) }
 
-        it 'renders show with 200 status code' do
-          perform_request
+        it 'renders a 404' do
+          get :show, params: params
 
-          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to have_gitlab_http_status(:not_found)
         end
       end
     end
@@ -77,28 +74,26 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
       }
     end
 
-    subject(:perform_request) { get :new, params: params }
-
-    context 'when the user is a maintainer' do
+    context 'when user is maintainer' do
       before_all do
         project.add_maintainer(user)
       end
 
       it 'renders new with 200 status code' do
-        perform_request
+        get :new, params: params
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to render_template(:new)
       end
     end
 
-    context 'when the user is not a maintainer' do
+    context 'when user is not maintainer' do
       before_all do
         project.add_developer(user)
       end
 
       it 'renders a 404' do
-        perform_request
+        get :new, params: params
 
         expect(response).to have_gitlab_http_status(:not_found)
       end
@@ -106,17 +101,17 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
   end
 
   describe '#register', :freeze_time do
+    subject(:register) do
+      get :register, params: { namespace_id: project.namespace, project_id: project, id: new_runner }
+    end
+
     let(:new_runner) do
       create(
         :ci_runner, :unregistered, *runner_traits, :project, projects: [project], registration_type: :authenticated_user
       )
     end
 
-    subject(:perform_request) do
-      get :register, params: { namespace_id: project.namespace, project_id: project, id: new_runner }
-    end
-
-    context 'when the user is a maintainer' do
+    context 'when user is maintainer' do
       before_all do
         project.add_maintainer(user)
       end
@@ -125,7 +120,7 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
         let(:runner_traits) { [:created_before_registration_deadline] }
 
         it 'renders a :register template' do
-          perform_request
+          register
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to render_template(:register)
@@ -136,14 +131,14 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
         let(:runner_traits) { [:created_after_registration_deadline] }
 
         it 'returns :not_found' do
-          perform_request
+          register
 
           expect(response).to have_gitlab_http_status(:not_found)
         end
       end
     end
 
-    context 'when the user is not a maintainer' do
+    context 'when user is not maintainer' do
       before_all do
         project.add_developer(user)
       end
@@ -152,111 +147,46 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
         let(:runner_traits) { [:created_before_registration_deadline] }
 
         it 'returns :not_found' do
-          perform_request
+          register
 
           expect(response).to have_gitlab_http_status(:not_found)
         end
-      end
-    end
-  end
-
-  describe '#edit' do
-    subject(:perform_request) { get :edit, params: params }
-
-    context 'when the user is a maintainer' do
-      before_all do
-        project.add_maintainer(user)
-      end
-
-      it 'renders show with 200 status code' do
-        perform_request
-
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-
-      context 'with an instance runner' do
-        let_it_be(:runner) { create(:ci_runner, :instance) }
-
-        it 'does not allow editing the runner' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
-
-      context 'with a project runner the user does not manage' do
-        let(:runner) { create(:ci_runner, :project, projects: [another_project]) }
-
-        it 'does not allow editing the runner' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(runner.active).to eq(true)
-        end
-      end
-    end
-
-    context 'when the user is not a maintainer' do
-      before_all do
-        project.add_developer(user)
-      end
-
-      it 'renders a 404' do
-        perform_request
-
-        expect(response).to have_gitlab_http_status(:not_found)
       end
     end
   end
 
   describe '#destroy' do
-    subject(:perform_request) { delete :destroy, params: params }
+    before_all do
+      project.add_maintainer(user)
+    end
 
-    context 'when the user is a maintainer' do
-      before_all do
-        project.add_maintainer(user)
+    it 'destroys the runner' do
+      expect_next_instance_of(Ci::Runners::UnregisterRunnerService, runner, user) do |service|
+        expect(service).to receive(:execute).once.and_call_original
       end
 
-      it 'destroys the runner' do
-        expect_next_instance_of(Ci::Runners::UnregisterRunnerService, runner, user) do |service|
-          expect(service).to receive(:execute).once.and_call_original
-        end
+      delete :destroy, params: params
 
-        expect { perform_request }.to change { Ci::Runner.count }.by(-1)
+      expect(response).to have_gitlab_http_status(:found)
+      expect(Ci::Runner.find_by(id: runner.id)).to be_nil
+    end
 
-        expect(response).to have_gitlab_http_status(:found)
-      end
+    context 'with an instance runner' do
+      let_it_be(:runner) { create(:ci_runner, :instance) }
 
-      context 'with an instance runner' do
-        let_it_be(:runner) { create(:ci_runner, :instance) }
+      it 'does not allow deleting the runner' do
+        delete :destroy, params: params
 
-        it 'does not allow deleting the runner' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(Ci::Runner.exists?(runner.id)).to be_truthy
-        end
-      end
-
-      context 'with a project runner the user does not manage' do
-        let(:runner) { create(:ci_runner, :project, projects: [another_project]) }
-
-        it 'does not allow deleting the runner' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(Ci::Runner.exists?(runner.id)).to be_truthy
-        end
+        expect(response).to have_gitlab_http_status(:not_found)
+        expect(Ci::Runner.exists?(runner.id)).to be_truthy
       end
     end
 
-    context 'when the user is not a maintainer' do
-      before_all do
-        project.add_developer(user)
-      end
+    context 'with a project runner the user does not manage' do
+      let(:runner) { create(:ci_runner, :project, projects: [another_project]) }
 
-      it 'renders a 404' do
-        perform_request
+      it 'does not allow deleting the runner' do
+        delete :destroy, params: params
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(Ci::Runner.exists?(runner.id)).to be_truthy
@@ -315,7 +245,7 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
     end
 
     context 'with a project runner the user does not manage' do
-      let_it_be(:runner) { create(:ci_runner, :project, projects: [another_project]) }
+      let(:runner) { create(:ci_runner, :project, projects: [another_project]) }
 
       it 'does not allow pausing the runner' do
         post :pause, params: params
@@ -327,123 +257,49 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
   end
 
   describe '#toggle_shared_runners' do
-    let_it_be_with_refind(:group) { create(:group) }
-    let_it_be_with_refind(:project) { create(:project, group: group) }
+    let(:user) { create(:user) }
+    let(:group) { create(:group) }
+    let(:project) { create(:project, group: group) }
 
-    subject(:perform_request) do
-      post(:toggle_shared_runners, params: params).tap { project.reload }
+    before do
+      project.add_maintainer(user) # rubocop: disable RSpec/BeforeAllRoleAssignment
     end
 
-    context 'when the user is a maintainer' do
-      before_all do
-        project.add_maintainer(user)
-      end
+    it 'toggles shared_runners_enabled when the group allows shared runners' do
+      project.update!(shared_runners_enabled: true)
 
-      context 'when the project allows shared runners' do
-        before do
-          project.update!(shared_runners_enabled: true)
-        end
+      post :toggle_shared_runners, params: params
 
-        it 'toggles shared_runners_enabled' do
-          perform_request
+      project.reload
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(project.shared_runners_enabled).to eq(false)
-        end
-      end
-
-      context 'when the group disallows shared runners but allows overrides' do
-        before do
-          group.update!(shared_runners_enabled: false, allow_descendants_override_disabled_shared_runners: true)
-          project.update!(shared_runners_enabled: false)
-        end
-
-        it 'toggles shared_runners_enabled' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(project.shared_runners_enabled).to eq(true)
-        end
-      end
-
-      context 'when the group disallows shared runners' do
-        before do
-          group.update!(shared_runners_enabled: false, allow_descendants_override_disabled_shared_runners: false)
-          project.update!(shared_runners_enabled: false)
-        end
-
-        it 'does not enable' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:unauthorized)
-          expect(project.shared_runners_enabled).to eq(false)
-          expect(json_response['error'])
-            .to eq('Shared runners enabled cannot be enabled because parent group does not allow it')
-        end
-      end
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(project.shared_runners_enabled).to eq(false)
     end
 
-    context 'when the user is not a maintainer' do
-      before_all do
-        project.add_developer(user)
-      end
+    it 'toggles shared_runners_enabled when the group disallows shared runners but allows overrides' do
+      group.update!(shared_runners_enabled: false, allow_descendants_override_disabled_shared_runners: true)
+      project.update!(shared_runners_enabled: false)
 
-      context 'when the project allows shared runners' do
-        before do
-          project.update!(shared_runners_enabled: true)
-        end
+      post :toggle_shared_runners, params: params
 
-        it 'does not allow toggling' do
-          perform_request
+      project.reload
 
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(project.shared_runners_enabled).to eq(true)
-        end
-      end
-    end
-  end
-
-  describe '#toggle_group_runners' do
-    subject(:perform_request) do
-      post(:toggle_group_runners, params: params).tap { project.reload }
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(project.shared_runners_enabled).to eq(true)
     end
 
-    context 'when the user is a maintainer' do
-      before_all do
-        project.add_maintainer(user)
-      end
+    it 'does not enable if the group disallows shared runners' do
+      group.update!(shared_runners_enabled: false, allow_descendants_override_disabled_shared_runners: false)
+      project.update!(shared_runners_enabled: false)
 
-      context 'when the project allows group runners' do
-        before do
-          project.update!(group_runners_enabled: true)
-        end
+      post :toggle_shared_runners, params: params
 
-        it 'toggles toggle_group_runners' do
-          perform_request
+      project.reload
 
-          expect(response).to have_gitlab_http_status(:found)
-          expect(project.group_runners_enabled).to eq(false)
-        end
-      end
-    end
-
-    context 'when the user is not a maintainer' do
-      before_all do
-        project.add_developer(user)
-      end
-
-      context 'when the project allows group runners' do
-        before do
-          project.update!(group_runners_enabled: true)
-        end
-
-        it 'does not allow toggling group_runners_enabled' do
-          perform_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(project.group_runners_enabled).to eq(true)
-        end
-      end
+      expect(response).to have_gitlab_http_status(:unauthorized)
+      expect(project.shared_runners_enabled).to eq(false)
+      expect(json_response['error'])
+        .to eq('Shared runners enabled cannot be enabled because parent group does not allow it')
     end
   end
 end

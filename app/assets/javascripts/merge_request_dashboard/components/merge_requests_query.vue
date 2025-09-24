@@ -1,12 +1,10 @@
 <script>
 import { clamp } from 'lodash';
 import { fetchPolicies } from '~/lib/graphql';
-import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
-const RETRY_COUNT = 3;
 
 export default {
   apollo: {
@@ -20,22 +18,13 @@ export default {
       variables() {
         return {
           perPage: PER_PAGE,
-          ...this.mergeRequestQueryVariables,
+          ...this.variables,
         };
       },
-      error(error) {
-        if (
-          error.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE &&
-          this.retryCount <= RETRY_COUNT
-        ) {
-          this.retryCount += 1;
-
-          this.$apollo.queries.mergeRequests.refetch();
-        } else {
-          this.error = true;
-        }
+      error() {
+        this.error = true;
       },
-      result({ data, error }) {
+      result({ data }) {
         if (this.fromSubscription) {
           this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
             (acc, mergeRequest) => {
@@ -52,13 +41,7 @@ export default {
           this.updateCurrentMergeRequestIds();
         }
 
-        if (
-          (this.retryCount === RETRY_COUNT &&
-            error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
-          !error
-        ) {
-          this.loading = false;
-        }
+        this.loading = false;
       },
     },
     count: {
@@ -69,27 +52,11 @@ export default {
         return d.currentUser?.mergeRequests?.count;
       },
       variables() {
-        return this.mergeRequestQueryVariables;
+        return this.variables;
       },
       fetchPolicy: fetchPolicies.CACHE_ONLY,
       skip() {
         return this.hideCount;
-      },
-    },
-    draftsCount: {
-      fetchPolicy: fetchPolicies.NO_CACHE,
-      query() {
-        return QUERIES[this.query].countQuery;
-      },
-      update: (d) => d.currentUser?.mergeRequests?.count,
-      skip() {
-        return this.variables.draft == null || this.variables.draft === true;
-      },
-      variables() {
-        return {
-          ...this.variables,
-          draft: true,
-        };
       },
     },
   },
@@ -123,22 +90,11 @@ export default {
       currentMergeRequestIds: [],
       newMergeRequestIds: [],
       fromSubscription: false,
-      draftsCount: null,
-      retryCount: 0,
     };
   },
   computed: {
     hasNextPage() {
       return this.mergeRequests?.pageInfo?.hasNextPage;
-    },
-    mergeRequestQueryVariables() {
-      const variables = { ...this.variables };
-
-      if (variables.draft) {
-        delete variables.draft;
-      }
-
-      return variables;
     },
   },
   watch: {
@@ -206,7 +162,6 @@ export default {
       loading: this.loading,
       error: this.error,
       resetNewMergeRequestIds: this.resetNewMergeRequestIds,
-      draftsCount: this.draftsCount,
     });
   },
 };
