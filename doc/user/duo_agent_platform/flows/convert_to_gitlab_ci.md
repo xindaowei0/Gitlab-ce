@@ -28,7 +28,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The Convert to GitLab CI/CD flow helps you migrate your Jenkins pipelines to GitLab CI/CD. This flow:
+The **Convert to GitLab CI/CD** flow helps you migrate your Jenkins pipelines to GitLab CI/CD. This flow:
 
 - Analyzes your existing Jenkins pipeline configuration.
 - Converts Jenkins pipeline syntax to GitLab CI/CD YAML.
@@ -40,11 +40,12 @@ This flow is available in the GitLab UI only.
 
 ## Prerequisites
 
-To convert a Jenkinsfile, you must:
+Before you can convert a Jenkinsfile, you must have:
 
-- Have access to your Jenkins pipeline configuration.
-- Have at least the Developer role in the target GitLab project.
-- Meet [the other prerequisites](../../duo_agent_platform/_index.md#prerequisites).
+- Access to your Jenkins pipeline configuration.
+- At least Developer role in the target GitLab project.
+- GitLab Duo [turned on and flows allowed to execute](../../gitlab_duo/turn_on_off.md).
+- Feature flags [`duo_workflow` and `duo_workflow_in_ci` enabled](../../../administration/feature_flags/_index.md).
 
 ## Use the flow
 

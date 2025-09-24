@@ -37,7 +37,7 @@
       }
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       .issuable-meta {
         .controls li {
           margin-right: 0;
