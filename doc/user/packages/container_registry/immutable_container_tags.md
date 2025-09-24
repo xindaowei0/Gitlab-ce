@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Immutable container tags
-description: To prevent container tags from change or deletion, create immutable tag rules.
 ---
 
 {{< details >}}
@@ -89,7 +88,7 @@ Prerequisites:
 To create an immutable rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Packages and registries**.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Protected container tags**, select **Add protection rule**.
 1. In **Protection type**, select **Immutable**.
@@ -120,7 +119,7 @@ Prerequisites:
 To delete an immutable rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Packages and registries**.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Protected container tags**, next to the immutable rule you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. When prompted for confirmation, select **Delete**.

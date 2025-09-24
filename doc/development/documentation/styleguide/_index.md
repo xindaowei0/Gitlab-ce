@@ -855,40 +855,61 @@ For example, use footnotes when you must:
 
 In the table, use the HTML superscript tag `<sup>` for each footnote.
 Put the tag at the end of the sentence. Leave one space between the sentence and the tag.
-Wrap the entire table in a `footnote-table` shortcode. For example:
 
-```markdown
-{{</* footnote-table */>}}
-
-| App name | Description |
-|:---------|:------------|
-| App A    | Description text. <sup>1</sup> |
-| App B    | Description text. <sup>2</sup> |
-
-{{</* /footnote-table */>}}
-```
-
-Below the table, outside the `footnote-list` shortcodes, use `footnote` shortcodes for the footnotes themselves.
 For example:
 
 ```markdown
-{{</* footnote 1 */>}}This is the first footnote.{{</* /footnote */>}}
-{{</* footnote 2 */>}}This is the second footnote.{{</* /footnote */>}}
+| App name | Description |
+|:---------|:------------|
+| App A    | Description text. <sup>1</sup> |
+| App B    | Description text. <sup>2</sup> |
 ```
 
-The table and footnotes render as follows:
+When you add a footnote, do not re-sort the existing tags in the table.
 
-{{< footnote-table >}}
+For the footnotes below the table, use `**Footnotes**:` followed by an ordered list.
+
+For example:
+
+```markdown
+**Footnotes**:
+
+1. This is the first footnote.
+1. This is the second footnote.
+```
+
+The table and footnotes would render as follows:
 
 | App name | Description |
 |:---------|:------------|
 | App A    | Description text. <sup>1</sup> |
 | App B    | Description text. <sup>2</sup> |
 
-{{< /footnote-table >}}
+**Footnotes**:
 
-{{< footnote 1 >}}This is the first footnote.{{< /footnote >}}
-{{< footnote 2 >}}This is the second footnote.{{< /footnote >}}
+1. This is the first footnote.
+1. This is the second footnote.
+
+##### Five or more footnotes
+
+If you have five or more footnotes that you cannot include in the table itself,
+use consecutive numbers for the list items.
+If you use consecutive numbers, you must disable Markdown rule `029`:
+
+```markdown
+**Footnotes**:
+
+<!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
+<!-- markdownlint-disable MD029 -->
+
+1. This is the first footnote.
+2. This is the second footnote.
+3. This is the third footnote.
+4. This is the fourth footnote.
+5. This is the fifth footnote.
+
+<!-- markdownlint-enable MD029 -->
+```
 
 ## Links
 
@@ -1321,7 +1342,7 @@ When you take screenshots:
   review app in the merge request. Make sure the image isn't blurry or overwhelming.
 - **Be consistent.** Coordinate screenshots with the other screenshots already on
   a documentation page for a consistent reading experience. Ensure your navigation theme
-  is set to the default preference **Neutral** and the syntax highlighting theme is also set to the default preference **Light**.
+  is set to the default preference **Indigo** and the syntax highlighting theme is also set to the default preference **Light**.
 
 #### Add callouts
 
@@ -1959,17 +1980,6 @@ To create a set of cards, follow this example:
 - [The first page](first_page.md)
 - [Another page](another/page.md)
 - [One more page](one_more.md)
-
-{{</* /cards */>}}
-```
-
-Additionally, cards support external URLs with optional descriptions.
-Use the following syntax:
-
-```markdown
-{{</* cards */>}}
-
-- [External page title](https://example.com "Optional Description")
 
 {{</* /cards */>}}
 ```

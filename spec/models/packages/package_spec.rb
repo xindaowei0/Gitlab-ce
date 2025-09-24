@@ -100,6 +100,8 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     subject(:for_projects) { described_class.for_projects(projects.select(:id)) }
 
     it 'returns package1 and package2' do
+      expect(projects).not_to receive(:any?)
+
       expect(for_projects).to match_array([package1, package2])
     end
   end
@@ -162,8 +164,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
   end
 
-  # TODO: Remove with the rollout of the FF packages_refactor_group_packages_finder
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/568923
   describe '.with_package_type' do
     let!(:package1) { create(:terraform_module_package) }
     let!(:package2) { create(:npm_package) }
@@ -259,29 +259,28 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
 
     describe '.with_name_like' do
-      where(:name_term, :case_sensitive, :result) do
-        'foobar' | false | [ref(:package1), ref(:package2)]
-        '%ar'    | false | [ref(:package1), ref(:package2)]
-        'foo%'   | false | [ref(:package1), ref(:package2)]
-        '%ooba%' | false | [ref(:package1), ref(:package2)]
+      subject { described_class.with_name_like(name_term) }
 
-        'foobar' | true  | [ref(:package2)]
-        '%ar'    | true  | [ref(:package1), ref(:package2)]
-        '%Bar'   | true  | [ref(:package1)]
-        'foo%'   | true  | [ref(:package2)]
-        '%ooba%' | true  | [ref(:package2)]
-        '%ooBa%' | true  | [ref(:package1)]
-        'Foo%'   | true  | [ref(:package1)]
+      context 'with downcase name' do
+        let(:name_term) { 'foobar' }
+
+        it { is_expected.to match_array([package1, package2]) }
       end
 
-      with_them do
-        subject { described_class.with_name_like(name_term, case_sensitive:) }
+      context 'with prefix wildcard' do
+        let(:name_term) { '%ar' }
 
-        it { is_expected.to match_array(result) }
+        it { is_expected.to match_array([package1, package2]) }
       end
 
-      context 'when case_sensitive is not set' do
-        subject { described_class.with_name_like('foobar') }
+      context 'with suffix wildcard' do
+        let(:name_term) { 'foo%' }
+
+        it { is_expected.to match_array([package1, package2]) }
+      end
+
+      context 'with surrounding wildcards' do
+        let(:name_term) { '%ooba%' }
 
         it { is_expected.to match_array([package1, package2]) }
       end
