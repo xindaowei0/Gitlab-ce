@@ -976,7 +976,7 @@ module Ci
     end
 
     def invalid_dependencies
-      dependencies.invalid
+      dependencies.invalid_local
     end
 
     def valid_dependency?

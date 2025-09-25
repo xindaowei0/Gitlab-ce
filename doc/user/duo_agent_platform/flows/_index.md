@@ -11,14 +11,9 @@ title: Flows
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
