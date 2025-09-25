@@ -77,7 +77,15 @@ class EventsFinder
   def by_target_type(events)
     return events unless Event::TARGET_TYPES[params[:target_type]]
 
-    events.where(target_type: Event::TARGET_TYPES[params[:target_type]].name)
+    target_type_events = events.where(target_type: Event::TARGET_TYPES[params[:target_type]].name)
+
+    if params[:target_type] == 'project'
+      # For projects, `target_type` can or cannot be nil
+      project_events = events.where(target_type: nil).where.not(project_id: nil)
+      Event.from_union([target_type_events, project_events])
+    else
+      target_type_events
+    end
   end
   # rubocop: enable CodeReuse/ActiveRecord
 

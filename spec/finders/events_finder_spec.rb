@@ -111,5 +111,15 @@ RSpec.describe EventsFinder do
 
       expect(events).to be_empty
     end
+
+    context 'when target_type is nil' do
+      let!(:project_event) { create(:event, project: project1, author: user, target_type: nil) }
+
+      it 'returns events where project_id is present' do
+        events = described_class.new(source: project1, current_user: user, target_type: 'project').execute
+
+        expect(events).to include(project_event)
+      end
+    end
   end
 end
