@@ -328,6 +328,9 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # Experimental merge request dashboard
+      stub_feature_flags(merge_request_dashboard: false)
+
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
 
@@ -384,9 +387,6 @@ RSpec.configure do |config|
 
       # Enabled only when debugging
       stub_feature_flags(track_struct_event_logger: false)
-
-      # FF is temporary until we add a proper UI setting to enable/disable pipeline running for composite identities.
-      stub_feature_flags(forbid_composite_identities_to_run_pipelines: false)
     else
       unstub_all_feature_flags
     end

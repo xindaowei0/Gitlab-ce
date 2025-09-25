@@ -28,6 +28,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   before do
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
+    stub_feature_flags(ci_validate_config_options: false)
   end
 
   it { is_expected.to belong_to(:runner) }
@@ -167,42 +168,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         expect(described_class.with_token_present).not_to include(old_build)
       end
     end
-
-    describe 'with_secure_reports_from_config_options' do
-      let_it_be(:pipeline) { create(:ci_empty_pipeline) }
-      let!(:job_definition) { create(:ci_job_definition, config: {}) }
-      let!(:build) { create(:ci_build, pipeline: pipeline, job_definition: job_definition) }
-      let(:job_types) { %w[sast secret_detection] }
-
-      subject(:query) { described_class.with_secure_reports_from_config_options(job_types) }
-
-      it { expect(query).to be_empty }
-
-      context 'when job definition has secure report options' do
-        let!(:job_definition) { create(:ci_job_definition, config: { options: { artifacts: { reports: ['sast'] } } }) }
-
-        it { expect(query).to contain_exactly(build) }
-      end
-    end
-
-    describe 'with_secure_reports_from_metadata_config_options' do
-      let_it_be(:pipeline) { create(:ci_empty_pipeline) }
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
-      let_it_be_with_refind(:build_metadata) { build.metadata }
-      let(:job_types) { %w[sast secret_detection] }
-
-      subject(:query) { described_class.with_secure_reports_from_metadata_config_options(job_types) }
-
-      it { expect(query).to be_empty }
-
-      context 'when build metadata has secure report options' do
-        before do
-          build_metadata.update_columns(config_options: { artifacts: { reports: ['sast'] } })
-        end
-
-        it { expect(query).to contain_exactly(build) }
-      end
-    end
   end
 
   describe 'callbacks' do
@@ -249,6 +214,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
 
           it_behaves_like "when build receives #{action} event"
+
+          context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
+            before do
+              stub_feature_flags(ci_use_new_job_update_timeout_state: false)
+            end
+
+            it_behaves_like "when build receives #{action} event"
+          end
         end
       end
     end
@@ -4214,6 +4187,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           expect { run_job_without_exception }.not_to change { job.reload.timeout_source_value }
         end
       end
+
+      context 'when FF `ci_use_new_job_update_timeout_state` is disabled' do
+        before do
+          stub_feature_flags(ci_use_new_job_update_timeout_state: false)
+        end
+
+        context 'when Ci::BuildMetadata#update_timeout_state fails update' do
+          before do
+            allow_any_instance_of(Ci::BuildMetadata).to receive(:update_timeout_state).and_return(false)
+          end
+
+          it "doesn't save timeout" do
+            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout }
+          end
+
+          it "doesn't save timeout_source" do
+            expect { run_job_without_exception }.not_to change { job.reload.ensure_metadata.timeout_source }
+          end
+        end
+      end
     end
 
     context 'when runner timeout overrides project timeout' do
@@ -5074,12 +5067,28 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#invalid_dependencies' do
-    it 'returns invalid dependencies' do
-      dependencies_double = instance_double(Ci::BuildDependencies)
-      allow(Ci::BuildDependencies).to receive(:new).with(build).and_return(dependencies_double)
-      expect(dependencies_double).to receive(:invalid).and_return(['invalid_job'])
+    let!(:pre_stage_job_valid) { create(:ci_build, :manual, pipeline: pipeline, name: 'test1', stage_idx: 0) }
+    let!(:pre_stage_job_invalid) { create(:ci_build, :success, :expired, pipeline: pipeline, name: 'test2', stage_idx: 1) }
+    let!(:job) { create(:ci_build, :pending, pipeline: pipeline, stage_idx: 2, options: { dependencies: %w[test1 test2] }) }
 
-      expect(build.invalid_dependencies).to eq(['invalid_job'])
+    context 'when pipeline is locked' do
+      before do
+        build.pipeline.unlocked!
+      end
+
+      it 'returns invalid dependencies when expired' do
+        expect(job.invalid_dependencies).to eq([pre_stage_job_invalid])
+      end
+    end
+
+    context 'when pipeline is not locked' do
+      before do
+        build.pipeline.artifacts_locked!
+      end
+
+      it 'returns no invalid dependencies when expired' do
+        expect(job.invalid_dependencies).to eq([])
+      end
     end
   end
 
@@ -5880,10 +5889,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
     let(:build) { FactoryBot.build(:ci_build, pipeline: pipeline, ci_stage: ci_stage) }
-
-    before do
-      stub_feature_flags(stop_writing_builds_metadata: false)
-    end
 
     it 'creates the metadata record and assigns its partition' do
       # The record is initialized by the factory calling metadatable setters

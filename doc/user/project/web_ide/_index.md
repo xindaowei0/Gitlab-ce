@@ -39,19 +39,19 @@ You can access the Web IDE through several methods.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your directory.
-1. Select **Code** > **Open in Web IDE**.
+1. Select **Code > Open in Web IDE**.
 
 ### From a file
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your file.
-1. Select **Edit** > **Open in Web IDE**.
+1. Select **Edit > Open in Web IDE**.
 
 ### From a merge request
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your merge request.
-1. In the upper right, select **Code** > **Open in Web IDE**.
+1. In the upper right, select **Code > Open in Web IDE**.
 
 The Web IDE opens new and modified files in separate tabs, and displays changes side by side.
 To reduce load time, only 10 files with the most lines changed open automatically.
@@ -291,7 +291,7 @@ To view any notification you might have missed:
 
 {{< details >}}
 
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
@@ -307,28 +307,33 @@ To view any notification you might have missed:
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
-Web IDE. By default, the GitLab Web IDE connects to the [Open VSX Registry](https://open-vsx.org/).
+The VS Code Extension Marketplace provides you with access to extensions that enhance the
+functionality of the Web IDE. By default, the GitLab Web IDE instance is configured to use the
+[Open VSX Registry](https://open-vsx.org/).
 
 {{< alert type="note" >}}
 
-To access the VS Code Extension Marketplace, your browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host.
+To access the VS Code Extension Marketplace, your web browser must have access to the `.cdn.web-ide.gitlab-static.net` assets host.
 This security requirement ensures that third-party extensions run in isolation and cannot access your account.
 This applies to both GitLab.com and GitLab Self-Managed.
 
 {{< /alert >}}
 
-Prerequisites:
+Before you can manage and use extensions in the Web IDE:
 
-- You must [integrate the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace) in your user preferences.
-- For GitLab Self-Managed and GitLab Dedicated, a GitLab administrator must [enable the extension registry](../../../administration/settings/vscode_extension_marketplace.md).
-- For enterprise users, a group Owner must [enable the Extension Marketplace for enterprise users](../../enterprise_user/_index.md#enable-the-extension-marketplace-for-enterprise-users).
+- A GitLab administrator must [enable the extension marketplace](../../../administration/settings/vscode_extension_marketplace.md)
+  in the **Admin** area.
+- You must [enable the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace)
+  in your user preferences.
+- For enterprise users, a person with the Owner role must
+  [enable the extension marketplace](../../enterprise_user/_index.md#enable-the-extension-marketplace-for-the-web-ide-and-workspaces)
+  in group settings.
 
 ### Install an extension
 
 To install an extension in the Web IDE:
 
-1. On the top menu bar, select **View** > **Extensions**,
+1. On the top menu bar, select **View > Extensions**,
    or press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
 1. In the search box, enter the extension name.
 1. Select the extension you want to install.
@@ -338,7 +343,7 @@ To install an extension in the Web IDE:
 
 To uninstall an extension in the Web IDE:
 
-1. On the top menu bar, select **View** > **Extensions**,
+1. On the top menu bar, select **View > Extensions**,
    or press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
 1. From the list of installed extensions, select the extension you want to uninstall.
 1. Select **Uninstall**.

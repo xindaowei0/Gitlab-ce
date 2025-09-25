@@ -288,6 +288,7 @@ delete_work_item
 destroy_alert_management_alert
 destroy_alert_management_metric_image
 destroy_approvers
+destroy_artifacts
 destroy_branch_rule
 destroy_build
 destroy_cluster
@@ -380,6 +381,7 @@ invite_project_members
 jailbreak
 link
 link_forked_project
+list_subgroup_epics
 log_in
 maintainer_access
 make_profile_private

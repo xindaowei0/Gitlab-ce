@@ -33,7 +33,7 @@ For a click-through demo, see [GitLab workspaces](https://tech-marketing.gitlab.
 
 {{< alert type="note" >}}
 
-A workspace runs on any `linux/amd64` Kubernetes cluster that supports the GitLab agent for Kubernetes (`agentk`). If you need to run sudo commands, or
+A Workspace runs on any `linux/amd64` Kubernetes cluster. If you need to run sudo commands, or
 build and run containers in your workspace, there might be platform-specific requirements.
 
 For more information, see [Platform compatibility](configuration.md#platform-compatibility).
@@ -77,7 +77,7 @@ in that workspace. The data cannot be recovered.
 ### Deleting resources associated with a workspace
 
 When you terminate a workspace, you delete all resources associated with the workspace.
-When you delete a project, `agentk`, user, or token associated with a running workspace:
+When you delete a project, agent, user, or token associated with a running workspace:
 
 - The workspace is deleted from the user interface.
 - In the Kubernetes cluster, the running workspace resources become orphaned and are not automatically deleted.
@@ -94,10 +94,10 @@ To clean up orphaned resources, an administrator must manually delete the worksp
 
 {{< /history >}}
 
-To manage all workspaces associated with `agentk`:
+To manage all workspaces associated with an agent:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.
 1. Select the agent configured for remote development.
 1. Select the **Workspaces** tab.
 1. From the list, you can restart, stop, or terminate an existing workspace.
@@ -111,7 +111,7 @@ in that workspace. The data cannot be recovered.
 
 ### Identify an agent from a running workspace
 
-In deployments that contain multiple `agentk` installations, you might want to identify an agent from a running workspace.
+In deployments that contain multiple agents, you might want to identify an agent from a running workspace.
 
 To identify an agent associated with a running workspace, use one of the following GraphQL endpoints:
 
@@ -293,29 +293,6 @@ Use this type of event to:
 For an example that shows how to configure `postStart` events,
 see the [example configurations](#example-configurations).
 
-#### Working directory for `postStart` commands
-
-By default, `postStart` commands run in different working directories depending on the component:
-
-- Main component with attribute `gl/inject-editor: true`: Commands run in the project directory (`/projects/<project-path>`).
-- Other components: Commands run in the container's default working directory.
-
-You can override the default behavior by specifying a `workingDir` in your command definition:
-
-```yaml
-commands:
-  - id: install-dependencies
-    exec:
-      component: tooling-container
-      commandLine: "npm install"
-      workingDir: "/custom/path"
-  - id: setup-project
-    exec:
-      component: tooling-container
-      commandLine: "echo 'Setting up in project directory'"
-      # Runs in project directory by default
-```
-
 #### Monitor `postStart` event progress
 
 When your workspace runs `postStart` events, you can monitor their progress and check the workspace logs. To check the progress of your `postStart` scripts:
@@ -355,45 +332,19 @@ components:
       endpoints:
         - name: http-3000
           targetPort: 3000
-  - name: database-container
-    container:
-      image: mysql
-      env:
-        - name: MYSQL_ROOT_PASSWORD
-          value: "my-secret-pw"
 commands:
-  # Command 1: Container 1, no working directory (uses project directory)
   - id: install-dependencies
     exec:
       component: tooling-container
       commandLine: "npm install"
-
-  # Command 2: Container 1, with working directory
   - id: setup-environment
     exec:
       component: tooling-container
       commandLine: "echo 'Setting up development environment'"
-      workingDir: "/home/gitlab-workspaces"
-
-  # Command 3: Container 2, no working directory (uses container default)
-  - id: init-database
-    exec:
-      component: database-container
-      commandLine: "echo 'Database initialized' > db-init.log"
-
-  # Command 4: Container 2, with working directory
-  - id: setup-database
-    exec:
-      component: database-container
-      commandLine: "mkdir -p /var/lib/mysql/logs && echo 'DB setup complete' > setup.log"
-      workingDir: "/var/lib/mysql"
-
 events:
   postStart:
     - install-dependencies
     - setup-environment
-    - init-database
-    - setup-database
 ```
 
 {{< alert type="note" >}}
@@ -484,7 +435,7 @@ The GitLab Workflow extension for VS Code is configured by default in workspaces
 With this extension, you can view issues, create merge requests, and manage CI/CD pipelines.
 This extension also powers AI features like GitLab Duo Code Suggestions and GitLab Duo Chat.
 
-## Extension Marketplace
+## Extension marketplace
 
 {{< details >}}
 
@@ -499,10 +450,12 @@ This extension also powers AI features like GitLab Duo Code Suggestions and GitL
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
-Web IDE. By default, the GitLab Web IDE connects to the [Open VSX Registry](https://open-vsx.org/).
+The VS Code Extension Marketplace provides you with access to extensions that enhance the
+functionality of your workspace.
 
-For more information, see [configure VS Code Extension Marketplace](../../administration/settings/vscode_extension_marketplace.md).
+You can use the extension marketplace in your
+workspace Web IDE. It connects to the [Open VSX Registry](https://open-vsx.org/).
+For more information, see [Configure VS Code Extension Marketplace](../../administration/settings/vscode_extension_marketplace.md).
 
 ## Personal access token
 

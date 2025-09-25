@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe 'cross-database foreign keys', feature_category: :database do
-  # Pre-existing FK that needs to be converted to loose foreign keys
+  # Pre-existing FK that needs to be convered to loose foreign keys
   #
   # The issue corresponding to the loose foreign key conversion
   # should be added as a comment along with the name of the column.
@@ -45,7 +45,7 @@ RSpec.describe 'cross-database foreign keys', feature_category: :database do
 
       # https://gitlab.com/gitlab-org/gitlab/-/issues/560712
       'audit_events_streaming_instance_namespace_filters.external_streaming_destination_id',
-      'audit_events_streaming_http_instance_namespace_filters.namespace_id'
+      'audit_events_streaming_http_instance_namespace_filters.audit_events_instance_external_audit_event_destination_id'
     ]
 
     keys
