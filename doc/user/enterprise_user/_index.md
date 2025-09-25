@@ -3,7 +3,7 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Enterprise users
-description: Manage organization users through domain verification and centralized enterprise controls.
+description: Domain verification, two-factor authentication, enterprise user management, and SAML response.
 ---
 
 {{< details >}}
@@ -13,175 +13,198 @@ description: Manage organization users through domain verification and centraliz
 
 {{< /details >}}
 
-Enterprise users are similar to standard GitLab users, but are administered by an organization.
-Each enterprise user is claimed and managed by a specific top-level group. To claim enterprise
-users, you must verify a group domain and have an active [subscription](../../subscriptions/_index.md).
+Enterprise users have user accounts that are administered by an organization that
+has [verified their email domain](#verified-domains-for-groups) and purchased a [GitLab subscription](../../subscriptions/_index.md).
 
-If the subscription expires or is canceled:
+Enterprise users are identified by the `Enterprise` badge
+next to their names on the [Members list](../group/_index.md#filter-and-sort-members-in-a-group).
 
-- Any existing enterprise users remain enterprise users in the group.
-- Group Owners cannot manage their enterprise users.
+You can also [use the API](../../api/group_enterprise_users.md) to interact with enterprise users.
+
+## Automatic claims of enterprise users
+
+A user is automatically claimed as an enterprise user of a group when both of the following conditions are met:
+
+- The user's primary email has a domain that has been [verified](#verified-domains-for-groups) by the paid group.
+- The user account meets at least one of the following conditions:
+  - It was created February 1, 2021 or later.
+  - It has a SAML or SCIM identity tied to the organization's group.
+  - It has a `provisioned_by_group_id` value that is the same as the group ID of the organization.
+  - It is a member of the organization's group, where the subscription was purchased or renewed February 1, 2021 or later.
+
+After the user is claimed as an enterprise user:
+
+- Their `enterprise_group_id` attribute is set to the organization's group's ID.
+- The user receives a [welcome email](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/views/notify/user_associated_with_enterprise_group_email.html.haml).
+
+If a group's purchased subscription expires or is canceled:
+
+- Users claimed as enterprise users remain enterprise users of that group.
+- The group is not able to [manage their enterprise users](#manage-enterprise-users).
 - Primary emails for user accounts must be from a verified domain.
-- New enterprise users cannot be associated with the group until a subscription is renewed.
+- No new users can be [automatically associated with the group](#automatic-claims-of-enterprise-users) until the paid subscription is renewed.
 
-## Manage group domains
+If a group's verified domains are removed:
 
-To claim GitLab.com users as enterprise users, you must add and verify ownership of a domain.
-Group domains are added to the top-level group and apply to all subgroups and projects
-in the group.
+- Users claimed as enterprise users remain enterprise users of that group.
+- Primary emails for user accounts must be from a verified domain.
+- No new users can be [automatically associated with the group](#automatic-claims-of-enterprise-users) until domains are verified.
 
-While each group can have multiple domains, you can associate each domain with only one group
-at a time. If you move your domain to another paid group, all enterprise users are automatically
-claimed by the new group.
+If the organization moves its verified domains to another paid group, its enterprise users are [automatically claimed](#automatic-claims-of-enterprise-users) as enterprise users of that group.
 
-Group domains are linked to a project in your top-level group. The linked project needs
-[GitLab Pages](../project/pages/_index.md), but does not need to create a GitLab Pages website.
-If GitLab Pages is turned off, you cannot verify the domain.
+### Identifying unclaimed users
 
-Even though the domain is linked to a project, it is available to the entire group hierarchy
-including all nested subgroups and projects. Members in the linked project with
-[at least the Maintainer role](../permissions.md#project-members-permissions) can modify or remove
-the domain. If this project is deleted, your associated domains are also removed.
+If a user is not automatically claimed as an enterprise user, their existing access will not be revoked.
+A group with domain verification enabled can have both claimed and unclaimed users as members.
 
-For more information on group domains, see [epic 5299](https://gitlab.com/groups/gitlab-org/-/epics/5299).
+The only difference between a member claimed as an enterprise user and a member that is not is that a Group Owner cannot [manage unclaimed users](#manage-enterprise-users).
 
-### Add group domains
+### Identifying group members that have not been claimed as enterprise users
+
+Groups that enable domain verification can have both claimed and unclaimed users as members.
+Unclaimed users retain their existing access, but are not managed by group Owners.
+
+See [Manage enterprise users in a namespace](#manage-enterprise-users).
+
+You can discover any unclaimed users in your group by accessing and analyzing your list of billable
+users at: `https://gitlab.com/groups/<group_id>/-/usage_quotas#seats-quota-tab`.
+
+From this list, unclaimed users one of the following:
+
+- No visible email address.
+- An email address that does not match your verified domain.
+
+To claim these users, they must update their primary email address to match the verified domain.
+These users are automatically claimed when the next scheduled claim worker runs.
+
+## Verified domains for groups
+
+The following automated processes use verified domains to run:
+
+- [Automatic claims of enterprise users](#automatic-claims-of-enterprise-users).
+- [Bypass email confirmation for provisioned users](#bypass-email-confirmation-for-provisioned-users).
+
+### Set up a verified domain
 
 Prerequisites:
 
-- You must have the Owner role for a top-level group.
-- You must control a custom domain `example.com` or subdomain `subdomain.example.com` that matches the email domain you want to verify.
-- You must be able to create DNS `TXT` records for your domain to prove ownership.
-- You must have a dedicated project in the top-level group that uses
-  [GitLab Pages](../project/pages/_index.md).
+- A custom domain name `example.com` or subdomain `subdomain.example.com`.
+- Access to your domain's server control panel to set up a DNS `TXT` record to verify your domain's ownership.
+- A project in the group. This project will be linked to the verified domains, and should not be deleted. This project also needs to have the pages component enabled in its settings (**General** -> **Visibility, project features, permissions** -> **Pages**). If the pages component is disabled in its settings, a `500` error will be generated during domain verification.
+- Ensure that [GitLab Pages](../project/pages/_index.md) is enabled for the project. If GitLab Pages is disabled, adding the domain might result in an error.
+- You must have the Owner role for the top-level group.
 
-To add a custom domain for a group:
+Domain verification applies at the top-level group and to all subgroups and projects
+nested under that top-level parent group.
+
+You cannot verify a domain for more than one group. For example, if a group named
+'group1' has a verified domain named 'domain1', you cannot also verify 'domain1'
+for a different group named 'group2'.
+
+Setting up a verified domain is similar to [setting up a custom domain on GitLab Pages](../project/pages/custom_domains_ssl_tls_certification/_index.md). However, you:
+
+- Do not need to have a GitLab Pages website.
+- Must link the domain to a single project, despite domain verification applying
+  at the top-level group and to all nested subgroups and projects, because domain
+  verification:
+  - Is tied to the project you choose. If the project is deleted, the domain verification is removed.
+  - Reuses the GitLab Pages custom domain verification feature, which requires a project.
+- Must configure the `TXT` only in the DNS record to verify the domain's ownership.
+
+In addition to appearing in the top-level group Domain Verification list, the
+domain will also appear in the chosen project. A member in this project with
+[at least the Maintainer role](../permissions.md#project-members-permissions)
+can modify or remove the domain verification.
+
+If needed, you can create a new project to set up domain verification directly
+under your top-level group. This limits the ability to modify the domain verification
+to members with at least the Maintainer role, because these users are able to set up a domain and therefore allow the group's enterprise users to update their email to match that domain.
+
+For more information on group-level domain verification, see [epic 5299](https://gitlab.com/groups/gitlab-org/-/epics/5299).
+
+#### 1. Add a custom domain for the matching email domain
+
+The custom domain must match the email domain exactly. For example, if your email is `username@example.com`, verify the `example.com` domain.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
+   This group must be at the top level.
+1. Select **Settings > Domain Verification**.
 1. In the upper-right corner, select **Add Domain**.
-1. Configure the domain settings:
-   - **Domain**: Enter the domain name.
-   - **Project**: Link to an existing project in the group.
-   - **Certificate**: Select a certificate option:
-     - If you do not have or do not want to use an SSL/TLS certificate, select
-       **Automatic certificate management using Let's Encrypt**.
-     - If you want to provide your own SSL/TLS certificate, select
-       **Manually enter certificate information**. You can also add a certificate and key later.
-
-        {{< alert type="note" >}}
-
-        A valid certificate is not required for domain verification. You can ignore self-signed certificate warnings
-        if you are not using GitLab Pages.
-
-        {{< /alert >}}
-
+1. In **Domain**, enter the domain name.
+1. In **Project**, link to a project.
+1. In **Certificate**:
+   - If you do not have or do not want to use an SSL certificate, leave **Automatic certificate management using Let's
+     Encrypt** selected.
+   - Optional. Turn on the **Manually enter certificate information** toggle to add an SSL/TLS certificate. You can also
+     add the certificate and key later.
 1. Select **Add Domain**.
-   GitLab saves the domain information.
-1. Verify ownership of the domain:
-   1. In **TXT**, copy the verification code.
-   1. In your domain provider DNS settings, add the verification code as a `TXT` record.
-   1. In GitLab, on the left sidebar, select **Search or go to** and find your group.
-   1. Select **Settings** > **Domain Verification**.
-   1. Next to the domain name, select **Retry verification** ({{< icon name="retry" >}}).
 
-After successful verification, the domain status changes to **Verified** and can be used for enterprise user management.
+{{< alert type="note" >}}
 
-   {{< alert type="note" >}}
+A valid certificate is not required for domain verification. You can ignore error messages regarding the certificate if you are not using GitLab Pages.
 
-   Generally, DNS propagation completes in a few minutes, but can take up to 24 hours.
-   Until it completes, the domain remains unverified in GitLab.
+{{< /alert >}}
 
-   If the domain is still unverified after seven days, GitLab automatically removes the domain.
+#### 2. Get a verification code
 
-   After verification, GitLab periodically reverifies the domain. To avoid potential issues,
-   maintain the `TXT` record on your domain provider.
+After you create a new domain, the verification code prompts you. Copy the values from GitLab
+and paste them in your domain's control panel as a `TXT` record.
 
-   {{< /alert >}}
+![Get the verification code](img/get_domain_verification_code_v16_0.png)
 
-### View group domains
+#### 3. Verify the domain's ownership
 
-To view all custom domains for a group:
+After you have added all the DNS records:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
+1. Select **Settings > Domain Verification**.
+1. On the domain table row, Select **Retry verification** ({{< icon name="retry" >}}).
 
-### Edit group domains
+![Verify your domain](img/retry_domain_verification_v16_0.png)
 
-To edit a custom domain for a group:
+{{< alert type="warning" >}}
 
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
-1. Next to the domain name, select **Edit** ({{< icon name="pencil" >}}).
+For GitLab instances with domain verification enabled, if the domain cannot be verified for 7 days, that domain is removed from the GitLab project.
 
-From here, you can:
+{{< /alert >}}
 
-- View the custom domain.
-- View the DNS record to add.
-- View the TXT verification entry.
-- Retry verification.
-- Edit the certificate settings.
+{{< alert type="note" >}}
 
-### Delete group domains
+- Domain verification is **required for GitLab.com users** to be marked as enterprise users.
+- [DNS propagation can take up to 24 hours](https://www.inmotionhosting.com/support/domain-names/dns-nameserver-changes/complete-guide-to-dns-records/), although it's usually a couple of minutes to complete. Until it completes, the domain shows as unverified.
+- Once your domain has been verified, leave the verification record in place. Your domain is periodically reverified, and may be disabled if the record is removed.
+- A valid certificate is not required for domain verification.
 
-Deleting a group domain can impact enterprise users in your group. After you delete the domain:
+{{< /alert >}}
 
-- Any existing enterprise users remain enterprise users in the group.
-- Primary emails for user accounts must be from a verified domain.
-- New enterprise users cannot be associated with the group until another domain is verified.
+### View domains in group
 
-To delete a custom domain for a group:
+To view all configured domains in your group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
-1. Next to the domain name, select **Remove domain** ({{< icon name="remove" >}}).
-1. When prompted, select **Delete domain**.
+   This group must be at the top level.
+1. Select **Settings > Domain Verification**.
+
+You then see:
+
+- A list of added domains.
+- The domains' status of **Verified** or **Unverified**.
+- The project where the domain has been configured.
+
+### Manage domains in group
+
+To edit or remove a domain:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+   This group must be at the top level.
+1. Select **Settings > Domain Verification**.
+1. When viewing **Domain Verification**, select the project listed next to the relevant domain.
+1. Edit or remove a domain following the relevant [GitLab Pages custom domains](../project/pages/custom_domains_ssl_tls_certification/_index.md) instructions.
 
 ## Manage enterprise users
 
 In addition to the standard [group member permissions](../permissions.md#group-members-permissions),
 Owners of a top-level group can also manage enterprise users in their group.
-
-You can also [use the API](../../api/group_enterprise_users.md) to interact with enterprise users.
-
-### Automatic claims of enterprise users
-
-Prerequisites:
-
-- The top-level group must [add and verify a group domain](#add-group-domains).
-- The user account must meet at least one of the following conditions:
-  - The user account was created on or after February 1, 2021.
-  - The user account has a SAML or SCIM identity tied to the organization's group.
-  - The user account has a `provisioned_by_group_id` attribute that matches the group ID.
-  - The user account is already a member of the group subscription purchased or renewed on or after February 1, 2021.
-
-After a group verifies ownership of a domain, users with an email address from a domain are
-automatically claimed by the group as enterprise users. No direct action is needed from
-group Owners.
-
-Any existing group members with an email address from a different domain retain their existing
-access, but can not be managed by group Owners. To claim these users, they must update their
-primary email address to match your group domain.
-
-The claim process can take up to four days to trigger. You can immediately run this process by manually [re-verifying the group domain](#edit-group-domains).
-
-After a group claims an enterprise user:
-
-- The user receives a [welcome email](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/views/notify/user_associated_with_enterprise_group_email.html.haml).
-- The group ID is added to the user's `enterprise_group_id` attribute.
-
-### Identifying enterprise users
-
-You can identify enterprise users from the [members list](../group/_index.md#filter-and-sort-members-in-a-group).
-All enterprise users have an `Enterprise` badge next to their names.
-
-You can discover any non-enterprise group members by analyzing the list of billable users at:
-`https://gitlab.com/groups/<group_id>/-/usage_quotas#seats-quota-tab`.
-
-From this list, non-enterprise users have one of the following:
-
-- An email address from a non-verified domain.
-- No visible email address.
 
 ### Restrict authentication methods
 
@@ -199,73 +222,51 @@ You can restrict group and project creation for enterprise users, which helps yo
 - If enterprise users can create top-level groups.
 - The maximum number of personal projects each enterprise user can create.
 
-These restrictions are defined in the SAML response. For more information, see
-[configure enterprise user settings from the SAML response](../group/saml_sso/_index.md#configure-enterprise-user-settings-from-saml-response).
+These restrcitions are defined in the SAML response. For more information, see [configure enterprise user settings from the SAML response](../group/saml_sso/_index.md#configure-enterprise-user-settings-from-saml-response).
 
 ### Bypass email confirmation for provisioned users
 
-By default, users provisioned with SAML or SCIM are sent a verification email to verify their
-identity. Instead, you can configure GitLab with a custom domain and GitLab automatically
-confirms user accounts. Users still receive an enterprise user welcome email.
+By default, users provisioned with SAML or SCIM are sent a verification email to verify their identity. Instead, you can configure GitLab with a custom domain and GitLab automatically confirms user accounts. Users still receive an enterprise user welcome email.
 
 For more information, see [bypass user email confirmation with verified domains](../group/saml_sso/_index.md#bypass-user-email-confirmation-with-verified-domains).
 
 ### View the email addresses for an enterprise user
 
-Prerequisites:
-
-- You must have the Owner role for a top-level group.
-
-To view an enterprise user's email address:
+A top-level group Owner can use the UI to access enterprise users' email addresses:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Manage** > **Members**.
-1. Hover over the enterprise user's name.
+1. Select **Manage > Members**.
+1. In the group or project members page, hover over the enterprise user's name to
+   see their email address.
 
-You can also use the [group and project members API](../../api/members.md)
+A group Owner can also use the [group and project members API](../../api/members.md)
 to access users' information. For enterprise users of the group, this information
 includes users' email addresses.
 
 ### Change the email addresses for an enterprise user
 
-Enterprise users can follow the same process as other GitLab users to
-[change their primary email address](../../user/profile/_index.md#change-your-primary-email).
-The new email address must be from a verified domain. If your organization has no verified
-domains, your enterprise users cannot change their primary email address.
+Enterprise users can follow the same process as other GitLab users to [change their primary email address](../../user/profile/_index.md#change-your-primary-email). The new email address must be from a verified domain. If your organization has no verified domains, your enterprise users cannot change their primary email address.
 
-Only GitLab support can change the primary email address to an email address from a
-non-verified domain. This action [releases the enterprise user](#release-an-enterprise-user).
-
-### Delete an enterprise user
-
-Prerequisites:
-
-- You must have the Owner role for the top-level group.
-
-You can use the [group enterprise users API](../../api/group_enterprise_users.md#delete-an-enterprise-user)
-to delete an enterprise user and permanently remove the account from GitLab. This action is different from
-releasing the user which only removes the enterprise management features from the user. When you delete
-the user, you can choose to either:
-
-- Permanently delete the user and their
-  [contributions](../../user/profile/account/delete_account.md#associated-records).
-- Keep their contributions and transfer them to a system-wide ghost user account.
+Only GitLab support can change the primary email address to an email address from a non-verified domain. Doing this [releases the enterprise user](#release-an-enterprise-user).
 
 ### Release an enterprise user
 
-You can remove enterprise management features from a user account. Removing an enterprise user might be required if, for
+It's possible to remove enterprise management features from a user account. This might be required if, for
 example, a user wants to keep their GitLab account after leaving their company. Releasing a user
-does not alter their account roles or permissions, but removes the management options
-for the group Owner. If you need to permanently remove the account, you should
-[delete the user](#delete-an-enterprise-user) instead.
+does not alter their account roles or permissions, but does remove the management options
+for the group Owner.
 
-To release the user, GitLab support must update the user's primary email address to an
-email address from a non-verified domain. This action automatically releases the account.
+To release the user, GitLab support must update the user's primary email address to an email address from a non-verified domain. This action automatically releases the account.
 
-Allowing group Owners to change primary emails is proposed in
-[issue 412966](https://gitlab.com/gitlab-org/gitlab/-/issues/412966).
+Allowing group Owners to change primary emails is proposed in [issue 412966](https://gitlab.com/gitlab-org/gitlab/-/issues/412966).
 
-### Enable the Extension Marketplace for enterprise users
+### Enable the extension marketplace for the Web IDE and workspaces
+
+{{< details >}}
+
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 {{< history >}}
 
@@ -279,19 +280,20 @@ Allowing group Owners to change primary emails is proposed in
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
-Web IDE and Workspaces. Top-level group Owners can control access to the marketplace for enterprise
-users in their group.
-
 Prerequisites:
 
-- You must have the Owner role for a top-level group.
+- In the **Admin** area, a GitLab administrator must
+  [enable the extension marketplace](../../administration/settings/vscode_extension_marketplace.md).
 
-To enable the Extension Marketplace for enterprise users:
+If you have the Owner role for a top-level group, you can enable the
+[extension marketplace](_index.md#enable-the-extension-marketplace-for-the-web-ide-and-workspaces) for enterprise users.
+
+To enable the extension marketplace for the
+[Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/_index.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand **Permissions and group features**.
+1. Select **Settings > General**.
+1. Expand the **Permissions and group features** section.
 1. Under **Web IDE and workspaces**, select the **Enable extension marketplace** checkbox.
 1. Select **Save changes**.
 
@@ -302,7 +304,3 @@ To enable the Extension Marketplace for enterprise users:
 If a user does not have an **Enterprise** badge, a group Owner cannot disable or reset 2FA for their
 account. Instead, the Owner should tell the enterprise user to consider available
 [recovery options](../profile/account/two_factor_authentication_troubleshooting.md#recovery-options-and-2fa-reset).
-
-## Related topics
-
-- [GitLab Pages custom domains](../project/pages/custom_domains_ssl_tls_certification/_index.md).

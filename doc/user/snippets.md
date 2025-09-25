@@ -26,7 +26,7 @@ You can create and manage your snippets with:
 - The [GitLab Workflow extension for VS Code](../editor_extensions/visual_studio_code/_index.md#create-a-snippet).
 - The [`glab` CLI](../editor_extensions/gitlab_cli/_index.md).
 
-![A code snippet showing sample content in GitLab.](img/snippet_sample_v16_6.png)
+![Example of a snippet](img/snippet_sample_v16_6.png)
 
 GitLab provides two types of snippets:
 
@@ -80,7 +80,7 @@ To discover all snippets visible to you in GitLab, you can:
 
 - View a project's snippets:
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. Select **Code** > **Snippets**.
+  1. Select **Code > Snippets**.
 - View all the snippets you created:
   1. On the left sidebar, select **Search or go to**.
   1. Select **Your work**.
@@ -100,7 +100,7 @@ To discover all snippets visible to you in GitLab, you can:
 Project snippets are enabled and available by default. To change their
 default visibility:
 
-1. In your project, go to **Settings** > **General**.
+1. In your project, go to **Settings > General**.
 1. Expand the **Visibility, project features, permissions** section, and scroll to **Snippets**.
 1. Toggle the default visibility, and select whether snippets can be viewed by
    everyone, or only project members.
@@ -152,7 +152,7 @@ subscription levels, and [groups](project/wiki/group.md) for
 
 Snippets with multiple files display a file count in the [snippet list](https://gitlab.com/dashboard/snippets):
 
-![A tooltip displaying details of a GitLab snippet.](img/snippet_tooltip_v17_4.png)
+![Example of snippet](img/snippet_tooltip_v17_4.png)
 
 You can manage snippets with Git (because they're [versioned](#versioned-snippets)
 by a Git repository), through the [Snippets API](../api/snippets.md), and in the GitLab UI.
@@ -193,7 +193,7 @@ To embed a snippet:
 1. Confirm your snippet is publicly visible:
    - If it's a project snippet, the project must be public.
    - The snippet is publicly visible.
-   - In your project, go to **Settings** > **General**. Expand the **Visibility, project features, permissions**
+   - In your project, go to **Settings > General**. Expand the **Visibility, project features, permissions**
      section, and scroll to **Snippets**. Set the snippet permission to **Everyone with access**.
 1. In your snippet's **Embed** section, select **Copy** to copy a one-line script
    you can add to any website or blog post. For example:
@@ -246,7 +246,7 @@ Prerequisites:
 To do this task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Snippets**.
+1. Select **Code > Snippets**.
 1. Select the snippet you want to report as spam.
 1. Select **Submit as spam**.
 

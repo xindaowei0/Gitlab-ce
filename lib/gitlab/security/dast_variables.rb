@@ -528,7 +528,7 @@ module Gitlab
               example: "/builds/project/urls.txt",
               name: s_("DastProfiles|Target paths file"),
               description: s_(
-                "DastProfiles|Scan only these paths instead of crawling the whole site. " \
+                "DastProfiles|Ensures that the provided paths are always scanned. " \
                   "Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. " \
                   "The file must be plain text with one path per line. When this is set, " \
                   "`DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
@@ -540,7 +540,7 @@ module Gitlab
               example: "/page1.html,/category1/page3.html",
               name: s_("DastProfiles|Target paths"),
               description: s_(
-                "DastProfiles|Scan only these paths instead of crawling the whole site. " \
+                "DastProfiles|Ensures that the provided paths are always scanned. " \
                   "Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`. When this is set, " \
                   "`DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
               )
@@ -561,17 +561,6 @@ module Gitlab
                 "DastProfiles|Set to `false` to disable caching. " \
                   "Default: `true`. " \
                   "**Note**: Disabling cache can cause OOM events or DAST job timeouts."
-              )
-            },
-            DAST_CRAWL_GROUPED_URLS: {
-              additional: true,
-              type: "string",
-              example: "https://example.com/hello/*,https://example.com/world/*/details",
-              name: s_("DastProfiles|Grouped URLs"),
-              description: s_(
-                "DastProfiles|(Experimental) Set to a comma-separated list of wildcard URL patterns " \
-                  "with at least one `*`. " \
-                  "To reduce scan time, the scanner groups and analyzes only one matched URL per pattern."
               )
             }
           },

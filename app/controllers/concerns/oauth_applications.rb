@@ -10,9 +10,9 @@ module OauthApplications
   end
 
   def prepare_scopes
-    scopes = params.fetch(:authn_oauth_application, {}).fetch(:scopes, nil)
+    scopes = params.fetch(:doorkeeper_application, {}).fetch(:scopes, nil)
 
-    params[:authn_oauth_application][:scopes] = scopes.join(' ') if scopes
+    params[:doorkeeper_application][:scopes] = scopes.join(' ') if scopes
   end
 
   def set_created_session
@@ -28,8 +28,7 @@ module OauthApplications
       Doorkeeper.configuration.scopes.to_a - [
         ::Gitlab::Auth::AI_WORKFLOW.to_s,
         ::Gitlab::Auth::DYNAMIC_USER.to_s,
-        ::Gitlab::Auth::SELF_ROTATE_SCOPE.to_s,
-        ::Gitlab::Auth::MCP_SCOPE.to_s
+        ::Gitlab::Auth::SELF_ROTATE_SCOPE.to_s
       ]
     )
   end
@@ -40,7 +39,7 @@ module OauthApplications
 
   def application_params
     params
-      .require(:authn_oauth_application)
+      .require(:doorkeeper_application)
       .permit(*permitted_params)
   end
 end

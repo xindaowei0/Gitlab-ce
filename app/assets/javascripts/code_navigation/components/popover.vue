@@ -93,24 +93,21 @@ export default {
     <div :style="{ left: `${offsetLeft}px` }" class="arrow"></div>
     <gl-tabs content-class="gl-py-0">
       <gl-tab :title="__('Definition')">
-        <div class="code-navigation-popover-container !gl-overflow-auto">
+        <div class="overflow-auto code-navigation-popover-container">
           <div
             v-for="(hover, index) in data.hover"
             :key="index"
-            :class="{ '!gl-border-b !gl-border-b-gray-300': index !== data.hover.length - 1 }"
+            :class="{ 'border-bottom': index !== data.hover.length - 1 }"
           >
             <pre
               v-if="hover.language"
               ref="code-output"
-              class="code code-syntax-highlight-theme highlight !gl-m-0 !gl-whitespace-normal !gl-border-0 !gl-bg-transparent"
+              class="border-0 bg-transparent m-0 code code-syntax-highlight-theme highlight text-wrap"
             ><doc-line v-for="(tokens, tokenIndex) in hover.tokens" :key="tokenIndex" :language="hover.language" :tokens="tokens" /></pre>
             <markdown v-else ref="doc-output" class="gl-p-3" :markdown="hover.value" />
           </div>
         </div>
-        <div
-          v-if="definitionPath || isCurrentDefinition"
-          class="popover-body !gl-border-t !gl-border-t-gray-300"
-        >
+        <div v-if="definitionPath || isCurrentDefinition" class="popover-body border-top">
           <span v-if="isCurrentDefinition" class="gl-text-base gl-font-bold">
             {{ s__('CodeIntelligence|This is the definition') }}
           </span>
@@ -126,7 +123,7 @@ export default {
           </gl-button>
         </div>
       </gl-tab>
-      <gl-tab data-testid="references-tab" class="!gl-py-3">
+      <gl-tab data-testid="references-tab" class="py-2">
         <template #title>
           {{ __('References') }}
           <gl-badge class="gl-tab-counter-badge">{{ references.length }}</gl-badge>

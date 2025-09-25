@@ -1,10 +1,6 @@
 @import 'framework/variables';
 @import 'framework/variables_overrides';
 
-.duo-chat-layout {
+#duo-chat {
   z-index: #{$zindex-modal-backdrop - 1};
-}
-
-.duo-chat-message a.anchor {
- @apply gl-hidden;
 }

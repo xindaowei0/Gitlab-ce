@@ -99,7 +99,7 @@ To set up fast lookup with OpenSSH:
    - Linux package installations: `/etc/ssh/sshd_config`
    - Docker installations: `/assets/sshd_config`
    - Self-compiled installations: If you followed the instructions for
-   [installing GitLab Shell from source](../../install/self_compiled/_index.md#install-gitlab-shell), the command should be
+   [installing GitLab Shell from source](../../install/installation.md#install-gitlab-shell), the command should be
    located at `/home/git/gitlab-shell/bin/gitlab-shell-authorized-keys-check`.
    Consider creating a wrapper script somewhere else because this command must be owned by `root`,
    and not be writable by a group or others.
@@ -137,7 +137,7 @@ To resolve this, you can disable writes to the `authorized_keys` file:
 1. Disable writes to the `authorized_keys` file:
 
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. Select **Settings** > **Network**.
+   1. Select **Settings > Network**.
    1. Expand **Performance optimization**.
    1. Clear the **Use `authorized_keys` file to authenticate SSH keys** checkbox.
    1. Select **Save changes**.
@@ -158,7 +158,7 @@ This overview is brief. Refer to the previous instructions for more context.
 
 1. Enable writes to the `authorized_keys` file.
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. On the left sidebar, select **Settings** > **Network**.
+   1. On the left sidebar, select **Settings > Network**.
    1. Expand **Performance optimization**.
    1. Select the **Use `authorized_keys` file to authenticate SSH keys** checkbox.
 1. [Rebuild the `authorized_keys` file](../raketasks/maintenance.md#rebuild-authorized_keys-file).

@@ -13,7 +13,7 @@ title: Project repository storage moves API
 {{< /details >}}
 
 Project repositories including wiki and design repositories can be moved between storages. This API can help you when
-[migrating to Gitaly Cluster (Praefect)](../administration/gitaly/praefect/_index.md#migrate-to-gitaly-cluster-praefect), for example.
+[migrating to Gitaly Cluster](../administration/gitaly/praefect/_index.md#migrate-to-gitaly-cluster), for example.
 
 As project repository storage moves are processed, they transition through different states. Values
 of `state` are:
@@ -249,7 +249,8 @@ Example response:
 ## Schedule repository storage moves for all projects on a storage shard
 
 Schedules repository storage moves for each project repository stored on the source storage shard.
-This endpoint migrates all projects at once.
+This endpoint migrates all projects at once. For more information, see
+[Move all projects](../administration/operations/moving_repositories.md#move-all-projects).
 
 ```plaintext
 POST /project_repository_storage_moves
@@ -279,7 +280,3 @@ Example response:
   "message": "202 Accepted"
 }
 ```
-
-## Related topics
-
-- [Moving repositories managed by GitLab](../administration/operations/moving_repositories.md)
