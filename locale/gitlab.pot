@@ -4168,9 +4168,6 @@ msgstr ""
 msgid "Add internal note"
 msgstr ""
 
-msgid "Add interval"
-msgstr ""
-
 msgid "Add key"
 msgstr ""
 
@@ -27124,9 +27121,6 @@ msgid "Event|updated"
 msgstr ""
 
 msgid "Every %{action} attempt has failed: %{job_error_message}. Please try again."
-msgstr ""
-
-msgid "Every 2 weeks"
 msgstr ""
 
 msgid "Every 3 months"
@@ -57603,6 +57597,9 @@ msgstr ""
 msgid "Secrets manager"
 msgstr ""
 
+msgid "Secrets| Enter the rotation reminder period in days, minimum 7 days."
+msgstr ""
+
 msgid "Secrets|Add a description for the secret"
 msgstr ""
 
@@ -57610,9 +57607,6 @@ msgid "Secrets|Add a new secret to the group by following the instructions in th
 msgstr ""
 
 msgid "Secrets|Add a new secret to the project by following the instructions in the form below."
-msgstr ""
-
-msgid "Secrets|Add custom interval."
 msgstr ""
 
 msgid "Secrets|Add secret"
@@ -57690,9 +57684,6 @@ msgstr ""
 msgid "Secrets|Failed to load secret. Please try again later."
 msgstr ""
 
-msgid "Secrets|Intervals"
-msgstr ""
-
 msgid "Secrets|Last used"
 msgstr ""
 
@@ -57717,10 +57708,7 @@ msgstr ""
 msgid "Secrets|Remove secrets manager permission?"
 msgstr ""
 
-msgid "Secrets|Rotation period"
-msgstr ""
-
-msgid "Secrets|Rotation reminder"
+msgid "Secrets|Rotation reminder period"
 msgstr ""
 
 msgid "Secrets|Secret %{secretName} has been deleted."
@@ -57748,9 +57736,6 @@ msgid "Secrets|Secrets manager user permissions"
 msgstr ""
 
 msgid "Secrets|Secure your sensitive information"
-msgstr ""
-
-msgid "Secrets|Select a reminder interval"
 msgstr ""
 
 msgid "Secrets|Select the access scopes to grant to this user for the Secret Manager and related API endpoints."
@@ -70011,9 +69996,6 @@ msgid "Use .gitlab-ci.yml"
 msgstr ""
 
 msgid "Use Amazon Q to streamline development workflow and project upgrades"
-msgstr ""
-
-msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "Use Regular Expression"
