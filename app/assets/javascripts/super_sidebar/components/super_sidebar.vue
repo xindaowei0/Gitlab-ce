@@ -234,7 +234,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="menuItems.length || !projectStudioEnabled" class="super-sidebar-wrapper">
+  <div class="super-sidebar-wrapper">
     <div ref="overlay" class="super-sidebar-overlay" @click="collapseSidebar"></div>
     <gl-button
       v-if="sidebarData.is_logged_in"
@@ -290,7 +290,11 @@ export default {
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
-        <duo-agent-platform-widget v-if="showDuoAgentPlatformWidget && !isIconOnly" />
+        <div v-if="showDuoAgentPlatformWidget && !isIconOnly" class="gl-p-2">
+          <duo-agent-platform-widget
+            class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
+          />
+        </div>
         <help-center
           v-if="canIconOnly"
           ref="helpCenter"
