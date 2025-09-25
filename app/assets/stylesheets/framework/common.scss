@@ -44,7 +44,7 @@
   }
 }
 
-@include gl-media-breakpoint-up(xl) {
+@include gl-container-width-up(xl, panel) {
   .page-with-super-sidebar {
     --application-bar-left: #{$super-sidebar-width};
   }
@@ -83,6 +83,9 @@
 
 .tab-content {
   overflow: visible;
+  @include gl-container-width-down(md, panel) {
+    isolation: isolate;
+  }
 }
 
 pre {
