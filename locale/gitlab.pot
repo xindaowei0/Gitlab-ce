@@ -59051,6 +59051,9 @@ msgstr ""
 msgid "SecurityOrchestration|Invalid policy type"
 msgstr ""
 
+msgid "SecurityOrchestration|policy.yml file has syntax errors"
+msgstr ""
+
 msgid "SecurityOrchestration|Invalid security report time window"
 msgstr ""
 
@@ -59426,6 +59429,9 @@ msgid "SecurityOrchestration|Security Scan"
 msgstr ""
 
 msgid "SecurityOrchestration|Security job template"
+msgstr ""
+
+msgid "SecurityOrchestration|Security policies cannot be enforced due to invalid YAML syntax in the linked security policy project's %{linkStart}policy.yml%{linkEnd}."
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy overwrites this setting"
