@@ -10124,6 +10124,9 @@ msgstr ""
 msgid "Before inserting code, be sure to read the comment that separated each code group."
 msgstr ""
 
+msgid "Begin with the selected commit"
+msgstr ""
+
 msgid "Below are the fingerprints for the current instance SSH host keys."
 msgstr ""
 
@@ -28522,6 +28525,9 @@ msgstr ""
 msgid "Finalizing"
 msgstr ""
 
+msgid "Find"
+msgstr ""
+
 msgid "Find File"
 msgstr ""
 
@@ -29119,11 +29125,6 @@ msgid_plural "Geo|%d groups selected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Geo|%d organization selected"
-msgid_plural "Geo|%d organizations selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
@@ -29207,10 +29208,7 @@ msgstr ""
 msgid "Geo|Checksummed"
 msgstr ""
 
-msgid "Geo|Choose specific groups or storage shards."
-msgstr ""
-
-msgid "Geo|Choose specific groups, storage shards, or organizations."
+msgid "Geo|Choose specific groups or storage shards"
 msgstr ""
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
@@ -29319,9 +29317,6 @@ msgid "Geo|Geo Settings"
 msgstr ""
 
 msgid "Geo|Geo allows you to choose specific groups or storage shards to replicate."
-msgstr ""
-
-msgid "Geo|Geo allows you to choose specific groups, storage shards, or organizations to replicate."
 msgstr ""
 
 msgid "Geo|Geo can replicate objects stored in Object Storage (AWS S3, or other compatible object storage)."
@@ -29466,9 +29461,6 @@ msgid "Geo|Object Storage replication"
 msgstr ""
 
 msgid "Geo|Offline"
-msgstr ""
-
-msgid "Geo|Organizations to synchronize"
 msgstr ""
 
 msgid "Geo|Package File"
@@ -29639,9 +29631,6 @@ msgstr ""
 msgid "Geo|Select groups to replicate"
 msgstr ""
 
-msgid "Geo|Select organizations to replicate"
-msgstr ""
-
 msgid "Geo|Select replicable type"
 msgstr ""
 
@@ -29760,9 +29749,6 @@ msgid "Geo|There was an error fetching the Geo Settings"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Geo Sites"
-msgstr ""
-
-msgid "Geo|There was an error fetching the Site's Organizations"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Sites's Groups"
@@ -29964,6 +29950,9 @@ msgid "Git local setup"
 msgstr ""
 
 msgid "Git repository URL"
+msgstr ""
+
+msgid "Git revision"
 msgstr ""
 
 msgid "Git shallow clone"
@@ -39295,22 +39284,10 @@ msgstr ""
 msgid "MarkdownEditor|%{currentHighlight} of %{totalHighlights}"
 msgstr ""
 
-msgid "MarkdownEditor|Add a bullet list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a checklist"
-msgstr ""
-
 msgid "MarkdownEditor|Add a link (%{modifierKey}K)"
 msgstr ""
 
 msgid "MarkdownEditor|Add a link (%{modifier_key}K)"
-msgstr ""
-
-msgid "MarkdownEditor|Add a numbered list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a quick action"
 msgstr ""
 
 msgid "MarkdownEditor|Add bold text (%{modifierKey}B)"
@@ -39334,16 +39311,10 @@ msgstr ""
 msgid "MarkdownEditor|Add strikethrough text (%{modifier_key}⇧X)"
 msgstr ""
 
-msgid "MarkdownEditor|Attach a file or image"
-msgstr ""
-
 msgid "MarkdownEditor|Close find and replace bar"
 msgstr ""
 
 msgid "MarkdownEditor|Continue editing (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Find"
 msgstr ""
 
 msgid "MarkdownEditor|Find and replace"
@@ -39355,25 +39326,10 @@ msgstr ""
 msgid "MarkdownEditor|Find previous"
 msgstr ""
 
-msgid "MarkdownEditor|Go full screen"
-msgstr ""
-
 msgid "MarkdownEditor|Indent line (%{modifierKey}])"
 msgstr ""
 
 msgid "MarkdownEditor|Indent line (%{modifier_key}])"
-msgstr ""
-
-msgid "MarkdownEditor|Insert a quote"
-msgstr ""
-
-msgid "MarkdownEditor|Insert code"
-msgstr ""
-
-msgid "MarkdownEditor|Insert suggestion"
-msgstr ""
-
-msgid "MarkdownEditor|New! Suggest changes directly"
 msgstr ""
 
 msgid "MarkdownEditor|No records"
@@ -39386,9 +39342,6 @@ msgid "MarkdownEditor|Outdent line (%{modifier_key}[)"
 msgstr ""
 
 msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr ""
 
 msgid "MarkdownEditor|header"
@@ -42889,6 +42842,9 @@ msgid "New topic"
 msgstr ""
 
 msgid "New work item"
+msgstr ""
+
+msgid "New! Suggest changes directly"
 msgstr ""
 
 msgid "New, streamlined merge request homepage!"
@@ -53172,9 +53128,6 @@ msgstr ""
 msgid "RapidDiffs|View controls"
 msgstr ""
 
-msgid "RapidDiffs|View file at %{commitId}"
-msgstr ""
-
 msgid "Rate Limits"
 msgstr ""
 
@@ -54414,21 +54367,6 @@ msgid "Repository usage recalculation started"
 msgstr ""
 
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
-msgstr ""
-
-msgid "RepositoryGraph|Display full history"
-msgstr ""
-
-msgid "RepositoryGraph|Display up to revision"
-msgstr ""
-
-msgid "RepositoryGraph|Enter a Git revision..."
-msgstr ""
-
-msgid "RepositoryGraph|Search revision and rerender the graph"
-msgstr ""
-
-msgid "RepositoryGraph|Select display option"
 msgstr ""
 
 msgid "Repository|Filter files (*.vue, *.rb...)"
@@ -57630,24 +57568,6 @@ msgstr[1] ""
 msgid "SecretDetection|What are validity checks?"
 msgstr ""
 
-msgid "SecretRotation|Hi %{name}!"
-msgstr ""
-
-msgid "SecretRotation|Please change the secret value to maintain security."
-msgstr ""
-
-msgid "SecretRotation|Secret rotation reminder"
-msgstr ""
-
-msgid "SecretRotation|You can %{secret_link_start}update the secret%{secret_link_end} in your project settings."
-msgstr ""
-
-msgid "SecretRotation|You can update the secret at: %{target_url}!"
-msgstr ""
-
-msgid "SecretRotation|Your secret '%{secret_name}' in project %{project_name} requires rotation."
-msgstr ""
-
 msgid "Secrets"
 msgstr ""
 
@@ -58504,6 +58424,9 @@ msgid "SecurityOrchestration|%{branchName} (in %{codeStart}%{fullPath}%{codeEnd}
 msgstr ""
 
 msgid "SecurityOrchestration|%{cadence} on %{branches}%{timeWindowInfo}%{branchExceptionsString}"
+msgstr ""
+
+msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
 msgstr ""
 
 msgid "SecurityOrchestration|%{hours}"
@@ -64014,6 +63937,9 @@ msgstr ""
 msgid "Successfully updated %{last_updated_timeago}."
 msgstr ""
 
+msgid "Suggest code changes which can be immediately applied in one click. Try it out!"
+msgstr ""
+
 msgid "Suggested change"
 msgstr ""
 
@@ -66676,7 +66602,7 @@ msgstr ""
 msgid "This job is an out-of-date deployment to %{environmentLink}. View the %{deploymentLink}."
 msgstr ""
 
-msgid "This job is archived."
+msgid "This job is archived. Only the complete pipeline can be retried."
 msgstr ""
 
 msgid "This job is creating a deployment to %{environmentLink} using cluster %{clusterNameOrLink} and namespace %{kubernetesNamespace}."
@@ -71607,16 +71533,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{count} registry"
-msgid_plural "VirtualRegistry|%{count} registries"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|%{count} upstream"
-msgid_plural "VirtualRegistry|%{count} upstreams"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{hours} hour"
 msgid_plural "VirtualRegistry|%{hours} hours"
 msgstr[0] ""
@@ -71658,12 +71574,6 @@ msgid "VirtualRegistry|Clear cache"
 msgstr ""
 
 msgid "VirtualRegistry|Clear cache for %{upstreamName}?"
-msgstr ""
-
-msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Connection successful."
@@ -71819,9 +71729,6 @@ msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
 msgid "VirtualRegistry|Position of the upstream has been updated successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Registries"
 msgstr ""
 
 msgid "VirtualRegistry|Registry cache cleared successfully."
