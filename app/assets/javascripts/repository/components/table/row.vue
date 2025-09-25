@@ -159,6 +159,9 @@ export default {
     showSkeletonLoader() {
       return !this.commitData && this.hasRowAppeared;
     },
+    showCommitColumns() {
+      return window.gon?.show_commit_columns !== false;
+    },
   },
   methods: {
     handlePreload() {
@@ -255,7 +258,10 @@ export default {
         :size="12"
       />
     </th>
-    <td class="tree-commit cursor-default gl-hidden @sm/panel:gl-table-cell">
+    <td
+      v-if="showCommitColumns"
+      class="tree-commit cursor-default gl-hidden @sm/panel:gl-table-cell"
+    >
       <gl-link
         v-if="commitData"
         v-safe-html:[$options.safeHtmlConfig]="commitData.titleHtml"
@@ -267,7 +273,7 @@ export default {
         <gl-skeleton-loader v-if="showSkeletonLoader" :lines="1" />
       </gl-intersection-observer>
     </td>
-    <td class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
+    <td v-if="showCommitColumns" class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
       <gl-intersection-observer @appear="rowAppeared" @disappear="rowDisappeared">
         <timeago-tooltip
           v-if="commitData"
