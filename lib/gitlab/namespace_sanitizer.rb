@@ -3,7 +3,7 @@
 module Gitlab
   class NamespaceSanitizer
     def self.sanitize(namespace)
-      namespace.gsub(/[^-a-z0-9]/, '-').gsub(/^-+/, '')
+      namespace.downcase.gsub(/[^-a-z0-9]/, '-').gsub(/^-+/, '').chomp('-').first(63)
     end
   end
 end

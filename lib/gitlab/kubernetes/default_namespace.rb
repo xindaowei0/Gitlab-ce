@@ -45,7 +45,7 @@ module Gitlab
 
       def project_path_slug(max_length)
         Gitlab::NamespaceSanitizer
-          .sanitize(project.path.downcase)
+          .sanitize(project.path)
           .first(max_length)
       end
 
