@@ -1,5 +1,4 @@
 @use "sass:map";
-@import 'framework/variables';
 
 /*
  * Application chrome
@@ -14,14 +13,8 @@
     }
   }
 
-  // Fix height
-  &, body {
-    @apply gl-h-full;
-  }
-
+  // Application chrome background
   body {
-    @apply gl-flex gl-flex-col;
-    // Application chrome background
     background-color: var(--super-sidebar-bg);
   }
 
@@ -39,7 +32,7 @@
 
   // Super topbar
   .super-topbar {
-    @apply gl-fixed gl-w-full gl-left-0 gl-shrink-0 gl-py-0 gl-pl-4 gl-pr-5 sm:gl-pr-3;
+    @apply gl-fixed gl-w-screen gl-left-0 gl-py-0 gl-pl-4 gl-pr-5 sm:gl-pr-3;
     top: $calc-system-headers-height;
     height: var(--header-height);
 
@@ -57,26 +50,8 @@
   }
 
   @media (min-width: $breakpoint-xl) {
-    $icon-sidebar-width: 48px;
-
     .super-sidebar-wrapper {
       width: auto;
-    }
-
-    .super-sidebar.super-sidebar-loading {
-      position: relative;
-
-      &:not(.super-sidebar-is-icon-only) {
-        width: calc(#{$super-sidebar-width} - 8px);
-      }
-
-      &.super-sidebar-is-icon-only {
-        width: calc(#{$icon-sidebar-width} - 8px);
-      }
-    }
-
-    .ai-panels {
-      min-width: calc(#{$icon-sidebar-width} - 8px);
     }
   }
 
@@ -161,25 +136,6 @@
   &:not(.gl-dark) .super-topbar .organization-switcher-button.gl-button:not(:hover):not(:focus):not(:active) {
     @apply gl-bg-alpha-dark-6 gl-border-default;
   }
-
-  .panel-content-inner:has(.issue-boards-content) {
-    @apply gl-mx-0;
-  }
-
-  // work item drawer correct background colors
-  .work-item-drawer {
-    .description-more::before {
-      background: linear-gradient(180deg, transparent 0%, var(--gl-background-color-default) 100%) !important;
-    }
-
-    .show-all-btn {
-      background-color: var(--gl-background-color-default) !important;
-    }
-
-    .timeline-entry:not(.draft-note):last-child::before {
-      @apply gl-bg-default #{!important};
-    }
-  }
 }
 
 /*
@@ -195,11 +151,8 @@
 
   // Layout
   &.page-with-panels .layout-page {
-    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3 gl-h-full;
-
-    @include media-breakpoint-up(lg) {
-      height: calc(100% - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height));
-    }
+    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row gl-pl-3 lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3;
+    height: calc(100vh - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height));
 
     // Temporarily solution to hide empty AI Chat divs
     // empty:gl-hidden and :empty doesn't work because these empty divs have comment blocks
@@ -240,6 +193,7 @@
   // Panels container
   .panels-container {
     @apply gl-relative gl-grow gl-flex gl-pr-0 gl-pb-0;
+    @apply gl-min-h-full lg:gl-h-full #{!important};
 
     .panel-content-inner,
     .vue-portal-target .work-item-drawer-content {
@@ -248,11 +202,6 @@
       @apply gl-overflow-y-auto gl-overflow-x-hidden;
       scrollbar-color: var(--gl-color-neutral-400) transparent;
       scrollbar-width: thin;
-
-      // This prevents the scrollbar transparency rule above from breaking scrollbars in dropdown menus
-      .dropdown-menu {
-        background: var(--gl-background-color-overlap);
-      }
 
       .container-fluid {
         @apply gl-px-4 gl-pb-3;
@@ -265,18 +214,6 @@
       }
     }
   }
-
-
-  // Add some left margin on pages with no left sidebar (like /search)
-  .panels-container { margin-left: 0.5rem; }
-
-  .page-with-super-sidebar:not(.page-with-super-sidebar-collapsed) {
-    .super-sidebar-loading ~ .panels-container,
-    .super-sidebar-wrapper ~ .panels-container {
-      margin-left: 0;
-    }
-  }
-
 
   // Static panel
   .paneled-view.static-panel {
@@ -308,12 +245,8 @@
     }
   }
 
-  .ai-panel-body {
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$performance-bar-height} - #{$top-bar-height} - #{-$gl-spacing-scale-7});
-  }
-
-  &.with-performance-bar .ai-panel-body {
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-9});
+  .ai-panel-body{
+    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-8});
   }
 
   .ai-panel-header-actions {
@@ -344,14 +277,9 @@
   // Panel header
   .panel-header .top-bar-fixed,
   .work-item-drawer-header {
-    @apply gl-bg-default gl-shadow-none gl-relative gl-px-5 #{!important};
+    @apply gl-bg-transparent gl-shadow-none gl-relative gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
-  }
-
-  .super-sidebar-status-emoji {
-    line-height: 1cap;
-    margin-top: 0.1cap;
   }
 
   // Scrollbar offset
@@ -363,7 +291,7 @@
   // Panel content
   .panel-content {
     @apply gl-overflow-clip gl-h-full gl-pb-0;
-    contain: strict;
+    transform: translate3d(0, 0, 0);
   }
 
   // Vue portal height
@@ -435,6 +363,17 @@
       height: calc(#{$calc-application-viewport-height} - 1.5rem);
     }
 
+    // MR file change header
+    .diff-file .file-title, .diff-file .file-title-flex-parent {
+      @media (min-width: map-get($grid-breakpoints, md)) {
+        top: calc(#{$mr-sticky-header-height} - 2px) !important;
+
+        &.is-wiki {
+          top: -1px;
+        }
+      }
+    }
+
     // MR sidebar
     .work-item-attributes-wrapper,
     .issuable-sidebar.is-merge-request .issuable-context-form {
@@ -470,6 +409,7 @@
     .right-sidebar,
     .issue-sticky-header:not(.merge-request-sticky-header),
     .settings-sticky-header,
+    .build-page .top-bar,
     .rd-diff-file-header-sticky {
       top: -1px !important;
     }
@@ -506,21 +446,9 @@
       @apply gl-pr-0 #{!important};
     }
 
-    &:not(.wiki-sidebar):not(.build-sidebar):not(.is-merge-request) .panel-content-inner {
+    &:not(.wiki-sidebar):not(.build-sidebar) .panel-content-inner {
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-width;
-      }
-    }
-  }
-
-  // MR changes tab
-  .container-fluid:not(.container-limited),
-  .container-fluid.rd-page-container {
-    .detail-page-header,
-    .detail-page-description,
-    .merge-request-tabs-container {
-      &.is-merge-request {
-        max-width: $fixed-layout-width - ($gl-padding-12 * 2) !important;
       }
     }
   }
@@ -542,7 +470,7 @@
     @apply gl-border-l-0;
   }
 
-  :where(.right-sidebar-collapsed:not(.issuable-bulk-update-sidebar, .is-merge-request)) {
+  :where(.right-sidebar-collapsed:not(.issuable-bulk-update-sidebar)) {
     .content-wrapper {
       @apply gl-pr-0 #{!important};
     }
@@ -593,22 +521,13 @@
     @apply gl-grow;
   }
 
-  // Vulnerability dashboard
-  .security-dashboard-filters {
-    top: 0 !important;
-  }
-  
-  .vulnerability-list thead {
-    top: var(--sticky-container-height) !important;
-  }
-
 }
 
 /*
  * Themes
  */
 
-.application-chrome.page-with-panels {
+ .application-chrome.page-with-panels {
   // Light mode
   &:not(.gl-dark) {
     // default color to mute the gradient
@@ -748,72 +667,5 @@
   .settings-sticky-footer {
     background-color: var(--theme-background-color) !important;
   }
-}
 
-/*
- * Animations
- */
-
-:where(.application-chrome) {
-  .nav-flyout-menu {
-    @include gl-prefers-reduced-motion-transition;
-    transition: opacity .2s .1s $gl-easing-out-cubic;
-
-    @starting-style {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .super-sidebar-nav-item {
-      transition-duration: .2s;
-      transition-timing-function: $gl-easing-out-cubic;
-      transition-property: color, background-color;
-    }
-
-    .super-sidebar-animatable {
-      .nav-item-link-label,
-      .menu-section-button-label {
-        transition-duration: .15s;
-        transition-timing-function: $gl-easing-out-cubic;
-        transition-property: opacity, translate;
-
-        @starting-style {
-          opacity: 0;
-          translate: -30% 0;
-        }
-      }
-
-      .super-sidebar-context-header {
-        transition-duration: .15s;
-        transition-timing-function: $gl-easing-out-cubic;
-        transition-property: opacity, translate;
-
-        @starting-style {
-          opacity: 0;
-          translate: 0 -30%;
-        }
-      }
-
-      .nav-item-link-badge {
-        transition-duration: .15s;
-        transition-timing-function: $gl-easing-out-cubic;
-        transition-property: opacity;
-
-        @starting-style {
-          opacity: 0;
-        }
-      }
-    }
-  }
-
-  @supports (width: calc-size(auto, size)) {
-    .super-sidebar,
-    .panels-container {
-      width: calc-size(auto, size);
-      /* stylelint-disable-next-line property-no-unknown */
-      interpolate-size: allow-keywords;
-      transition: width .25s $gl-easing-out-cubic !important;
-    }
-  }
-}
+ }

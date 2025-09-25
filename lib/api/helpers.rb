@@ -322,8 +322,8 @@ module API
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def find_project_merge_request(iid, project: user_project)
-      MergeRequestsFinder.new(current_user, project_id: project.id).find_by!(iid: iid)
+    def find_project_merge_request(iid)
+      MergeRequestsFinder.new(current_user, project_id: user_project.id).find_by!(iid: iid)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -436,8 +436,8 @@ module API
       authorize! :read_job_artifacts, build
     end
 
-    def authorize_delete_job_artifact!
-      authorize! :delete_job_artifact, user_project
+    def authorize_destroy_artifacts!
+      authorize! :destroy_artifacts, user_project
     end
 
     def authorize_cancel_builds!

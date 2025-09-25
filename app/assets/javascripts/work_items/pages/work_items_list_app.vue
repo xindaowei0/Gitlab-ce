@@ -7,9 +7,6 @@ import {
   GlTooltipDirective,
   GlIcon,
   GlSkeletonLoader,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownItem,
-  GlModalDirective,
 } from '@gitlab/ui';
 import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
@@ -42,7 +39,6 @@ import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_wit
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   CREATED_DESC,
-  ISSUE_REFERENCE,
   PARAM_FIRST_PAGE_SIZE,
   PARAM_LAST_PAGE_SIZE,
   PARAM_PAGE_AFTER,
@@ -119,7 +115,6 @@ import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import WorkItemListActions from '../components/work_item_list_actions.vue';
 import WorkItemByEmail from '../components/work_item_by_email.vue';
-import WorkItemsCsvImportModal from '../components/work_items_csv_import_modal.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_LIST_ROUTE,
@@ -165,7 +160,6 @@ export default {
   CREATION_CONTEXT_LIST_ROUTE,
   issuableListTabs,
   searchProjectsQuery,
-  importModalId: 'work-item-import-modal',
   components: {
     GlLoadingIcon,
     GlButton,
@@ -186,13 +180,9 @@ export default {
     GlIcon,
     GlSkeletonLoader,
     NewResourceDropdown,
-    GlDisclosureDropdown,
-    GlDisclosureDropdownItem,
-    WorkItemsCsvImportModal,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
-    GlModal: GlModalDirective,
   },
   mixins: [glFeatureFlagMixin()],
   provide() {
@@ -231,8 +221,6 @@ export default {
     'newWorkItemEmailAddress',
     'isGroupIssuesList',
     'groupId',
-    'canImportWorkItems',
-    'canEdit',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -469,20 +457,17 @@ export default {
     queryVariables() {
       const hasGroupFilter = Boolean(this.urlFilterParams.group_path);
       const singleWorkItemType = this.workItemType ? NAME_TO_ENUM_MAP[this.workItemType] : null;
-      const isIidSearch = ISSUE_REFERENCE.test(this.searchQuery);
       return {
         fullPath: this.rootPageFullPath,
         sort: this.sortKey,
         state: this.state,
         ...this.apiFilterParams,
         ...this.pageParams,
-        iid: isIidSearch ? this.searchQuery.slice(1) : undefined,
-        search: isIidSearch ? undefined : this.searchQuery,
+        search: this.searchQuery,
         excludeProjects: hasGroupFilter || this.isEpicsList,
         includeDescendants: !hasGroupFilter,
         types: this.apiFilterParams.types || singleWorkItemType || this.defaultWorkItemTypes,
         isGroup: this.isGroup,
-        excludeGroupWorkItems: this.isGroupIssuesList,
       };
     },
     csvExportQueryVariables() {
@@ -769,7 +754,6 @@ export default {
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
         hasManualSort: !this.isEpicsList,
-        hasStatusFeature: this.hasStatusFeature && !this.isEpicsList,
         hasStartDate: true,
         hasPriority: !this.isEpicsList,
         hasMilestoneDueDate: true,
@@ -859,20 +843,6 @@ export default {
     },
     showCsvButtons() {
       return this.isProject && this.isSignedIn;
-    },
-    isJiraImportVisible() {
-      return Boolean(this.projectImportJiraPath) && this.canEdit;
-    },
-    importFromJira() {
-      return {
-        text: s__('WorkItem|Import from Jira'),
-        href: this.projectImportJiraPath,
-      };
-    },
-    importCsv() {
-      return {
-        text: s__('WorkItem|Import CSV'),
-      };
     },
   },
   watch: {
@@ -1365,7 +1335,6 @@ export default {
             :display-settings="displaySettings"
             :full-path="rootPageFullPath"
             :is-epics-list="isEpicsList"
-            :is-group="isGroup"
           />
         </template>
         <template v-if="!isPlanningViewsEnabled" #nav-actions>
@@ -1554,7 +1523,10 @@ export default {
 
   <div v-else>
     <slot name="page-empty-state">
-      <empty-state-without-any-issues :export-csv-path-with-query="exportCsvPathWithQuery">
+      <empty-state-without-any-issues
+        :export-csv-path-with-query="exportCsvPathWithQuery"
+        :show-csv-buttons="showCsvButtons"
+      >
         <template #new-issue-button>
           <create-work-item-modal
             :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
@@ -1563,32 +1535,6 @@ export default {
             :preselected-work-item-type="preselectedWorkItemType"
             @workItemCreated="handleWorkItemCreated"
           />
-        </template>
-        <template #import-export-buttons
-          ><gl-disclosure-dropdown
-            v-if="showCsvButtons"
-            class="gl-mx-2 gl-mb-3"
-            :toggle-text="__('Import issues')"
-            data-testid="import-issues-dropdown"
-          >
-            <gl-disclosure-dropdown-item
-              v-if="isJiraImportVisible"
-              data-testid="import-from-jira-link"
-              :item="importFromJira"
-            />
-            <gl-disclosure-dropdown-item
-              v-if="canImportWorkItems"
-              v-gl-modal="$options.importModalId"
-              data-testid="import-csv-button"
-              :item="importCsv"
-            />
-
-            <work-items-csv-import-modal
-              v-if="canImportWorkItems"
-              :modal-id="$options.importModalId"
-              :full-path="rootPageFullPath"
-            />
-          </gl-disclosure-dropdown>
         </template>
       </empty-state-without-any-issues>
     </slot>
