@@ -79,7 +79,7 @@
 }
 
 
-@include gl-container-width-down(lg, panel) {
+@include media-breakpoint-down(md) {
   .file-editor {
     .file-title {
       display: block;
@@ -115,7 +115,7 @@
   }
 }
 
-@include gl-container-width-down(md, panel) {
+@include media-breakpoint-down(sm) {
   .file-editor .file-buttons {
     flex-direction: column;
     padding: $gl-padding-8 0 0;

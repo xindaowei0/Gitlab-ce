@@ -1937,9 +1937,6 @@ msgstr ""
 msgid "- Create, update, or delete a merge request."
 msgstr ""
 
-msgid "- Device name: %{device_name}"
-msgstr ""
-
 msgid "- Event"
 msgid_plural "- Events"
 msgstr[0] ""
@@ -2204,9 +2201,6 @@ msgstr ""
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
 msgstr ""
 
-msgid "A WebAuthn device has been registered to your GitLab account."
-msgstr ""
-
 msgid "A basic folder structure and sample files for a CI/CD components project."
 msgstr ""
 
@@ -2289,9 +2283,6 @@ msgid "A non-confidential issue cannot have a confidential parent."
 msgstr ""
 
 msgid "A non-confidential work item cannot have a confidential parent."
-msgstr ""
-
-msgid "A one-time password (OTP) authenticator has been registered to your GitLab account."
 msgstr ""
 
 msgid "A parent must be provided when bulk updating issuables"
@@ -2585,13 +2576,7 @@ msgstr ""
 msgid "AICatalog|Duplicate agent"
 msgstr ""
 
-msgid "AICatalog|Duplicate flow"
-msgstr ""
-
 msgid "AICatalog|Duplicate this agent with all its settings and configuration."
-msgstr ""
-
-msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2768,9 +2753,6 @@ msgstr ""
 msgid "AICatalog|The flow could not be added. Try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be created. Try again."
-msgstr ""
-
 msgid "AICatalog|The flow could not be updated. Try again."
 msgstr ""
 
@@ -2826,9 +2808,6 @@ msgid "AICatalog|cannot be changed as it has been released"
 msgstr ""
 
 msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
-msgstr ""
-
-msgid "AICatalog|cannot be changed from public to private as it is used by other flows"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
@@ -4626,6 +4605,9 @@ msgid "AdminArea|Current domain doesn't match the Web IDE OAuth configuration"
 msgstr ""
 
 msgid "AdminArea|Developer"
+msgstr ""
+
+msgid "AdminArea|Documentation"
 msgstr ""
 
 msgid "AdminArea|Edit OAuth configuration"
@@ -10124,6 +10106,9 @@ msgstr ""
 msgid "Before inserting code, be sure to read the comment that separated each code group."
 msgstr ""
 
+msgid "Begin with the selected commit"
+msgstr ""
+
 msgid "Below are the fingerprints for the current instance SSH host keys."
 msgstr ""
 
@@ -13292,9 +13277,6 @@ msgid "Choose a template"
 msgstr ""
 
 msgid "Choose an option"
-msgstr ""
-
-msgid "Choose emoji"
 msgstr ""
 
 msgid "Choose file…"
@@ -18027,7 +18009,7 @@ msgstr ""
 msgid "Configure repository storage."
 msgstr ""
 
-msgid "Configure runner version management and registration settings."
+msgid "Configure runner management and registration settings."
 msgstr ""
 
 msgid "Configure search access and visibility settings for search scopes."
@@ -20263,9 +20245,6 @@ msgid "CsvViewer|View raw data"
 msgstr ""
 
 msgid "Current"
-msgstr ""
-
-msgid "Current Chat"
 msgstr ""
 
 msgid "Current Project"
@@ -23609,9 +23588,6 @@ msgstr ""
 msgid "Device name"
 msgstr ""
 
-msgid "Device name: %{device_name}"
-msgstr ""
-
 msgid "DeviceAuth|Authorize"
 msgstr ""
 
@@ -24994,6 +24970,12 @@ msgstr ""
 msgid "DuoEnterpriseDiscover|Your end-to-end AI partner"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Activate my trial"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Apply your GitLab Duo Enterprise trial to an existing group"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
 msgstr ""
 
@@ -25012,10 +24994,19 @@ msgstr ""
 msgid "DuoEnterpriseTrial|Quickly remedy broken pipelines to deliver products faster"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Start your free Duo Enterprise trial"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hosted model deployment"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
 msgstr ""
 
 msgid "DuoEnterpriseTrial|We need a few more details from you to activate your trial."
@@ -28522,6 +28513,9 @@ msgstr ""
 msgid "Finalizing"
 msgstr ""
 
+msgid "Find"
+msgstr ""
+
 msgid "Find File"
 msgstr ""
 
@@ -29119,11 +29113,6 @@ msgid_plural "Geo|%d groups selected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Geo|%d organization selected"
-msgid_plural "Geo|%d organizations selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
@@ -29207,10 +29196,7 @@ msgstr ""
 msgid "Geo|Checksummed"
 msgstr ""
 
-msgid "Geo|Choose specific groups or storage shards."
-msgstr ""
-
-msgid "Geo|Choose specific groups, storage shards, or organizations."
+msgid "Geo|Choose specific groups or storage shards"
 msgstr ""
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
@@ -29319,9 +29305,6 @@ msgid "Geo|Geo Settings"
 msgstr ""
 
 msgid "Geo|Geo allows you to choose specific groups or storage shards to replicate."
-msgstr ""
-
-msgid "Geo|Geo allows you to choose specific groups, storage shards, or organizations to replicate."
 msgstr ""
 
 msgid "Geo|Geo can replicate objects stored in Object Storage (AWS S3, or other compatible object storage)."
@@ -29466,9 +29449,6 @@ msgid "Geo|Object Storage replication"
 msgstr ""
 
 msgid "Geo|Offline"
-msgstr ""
-
-msgid "Geo|Organizations to synchronize"
 msgstr ""
 
 msgid "Geo|Package File"
@@ -29639,9 +29619,6 @@ msgstr ""
 msgid "Geo|Select groups to replicate"
 msgstr ""
 
-msgid "Geo|Select organizations to replicate"
-msgstr ""
-
 msgid "Geo|Select replicable type"
 msgstr ""
 
@@ -29760,9 +29737,6 @@ msgid "Geo|There was an error fetching the Geo Settings"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Geo Sites"
-msgstr ""
-
-msgid "Geo|There was an error fetching the Site's Organizations"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Sites's Groups"
@@ -29964,6 +29938,9 @@ msgid "Git local setup"
 msgstr ""
 
 msgid "Git repository URL"
+msgstr ""
+
+msgid "Git revision"
 msgstr ""
 
 msgid "Git shallow clone"
@@ -30866,13 +30843,13 @@ msgstr ""
 msgid "GlobalSearch|Project"
 msgstr ""
 
-msgid "GlobalSearch|Project repository data not indexed"
-msgstr ""
-
 msgid "GlobalSearch|Projects"
 msgstr ""
 
 msgid "GlobalSearch|Projects I'm a member of"
+msgstr ""
+
+msgid "GlobalSearch|Projects not indexed"
 msgstr ""
 
 msgid "GlobalSearch|Recent epics"
@@ -32513,13 +32490,13 @@ msgstr ""
 msgid "GroupsEmptyState|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
+msgid "GroupsEmptyState|Projects that are no longer used are displayed here."
+msgstr ""
+
 msgid "GroupsEmptyState|Projects this group has been %{linkStart}invited to%{linkEnd} will appear here."
 msgstr ""
 
-msgid "GroupsEmptyState|Subgroups and projects that are archived or pending deletion will appear here."
-msgstr ""
-
-msgid "GroupsEmptyState|There are no inactive subgroups or projects in this group"
+msgid "GroupsEmptyState|There are no inactive projects in this group"
 msgstr ""
 
 msgid "GroupsEmptyState|There are no subgroups or projects in this group"
@@ -37175,6 +37152,9 @@ msgstr ""
 msgid "Jobs|Create CI/CD configuration file"
 msgstr ""
 
+msgid "Jobs|Filter jobs"
+msgstr ""
+
 msgid "Jobs|Finished"
 msgstr ""
 
@@ -38666,6 +38646,12 @@ msgstr ""
 msgid "Limiting mode"
 msgstr ""
 
+msgid "Limits how many API requests a runner can make to jobs endpoints within a 1-minute window, per job token."
+msgstr ""
+
+msgid "Limits how many API requests a runner can make to request jobs within a 1-minute window."
+msgstr ""
+
 msgid "Limits how many API requests an IP address can make to artifact manager endpoints within a 15-second window."
 msgstr ""
 
@@ -39295,22 +39281,10 @@ msgstr ""
 msgid "MarkdownEditor|%{currentHighlight} of %{totalHighlights}"
 msgstr ""
 
-msgid "MarkdownEditor|Add a bullet list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a checklist"
-msgstr ""
-
 msgid "MarkdownEditor|Add a link (%{modifierKey}K)"
 msgstr ""
 
 msgid "MarkdownEditor|Add a link (%{modifier_key}K)"
-msgstr ""
-
-msgid "MarkdownEditor|Add a numbered list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a quick action"
 msgstr ""
 
 msgid "MarkdownEditor|Add bold text (%{modifierKey}B)"
@@ -39334,16 +39308,10 @@ msgstr ""
 msgid "MarkdownEditor|Add strikethrough text (%{modifier_key}⇧X)"
 msgstr ""
 
-msgid "MarkdownEditor|Attach a file or image"
-msgstr ""
-
 msgid "MarkdownEditor|Close find and replace bar"
 msgstr ""
 
 msgid "MarkdownEditor|Continue editing (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Find"
 msgstr ""
 
 msgid "MarkdownEditor|Find and replace"
@@ -39355,25 +39323,10 @@ msgstr ""
 msgid "MarkdownEditor|Find previous"
 msgstr ""
 
-msgid "MarkdownEditor|Go full screen"
-msgstr ""
-
 msgid "MarkdownEditor|Indent line (%{modifierKey}])"
 msgstr ""
 
 msgid "MarkdownEditor|Indent line (%{modifier_key}])"
-msgstr ""
-
-msgid "MarkdownEditor|Insert a quote"
-msgstr ""
-
-msgid "MarkdownEditor|Insert code"
-msgstr ""
-
-msgid "MarkdownEditor|Insert suggestion"
-msgstr ""
-
-msgid "MarkdownEditor|New! Suggest changes directly"
 msgstr ""
 
 msgid "MarkdownEditor|No records"
@@ -39386,9 +39339,6 @@ msgid "MarkdownEditor|Outdent line (%{modifier_key}[)"
 msgstr ""
 
 msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr ""
 
 msgid "MarkdownEditor|header"
@@ -42706,9 +42656,6 @@ msgstr ""
 msgid "New %{type} in %{project}"
 msgstr ""
 
-msgid "New Chat"
-msgstr ""
-
 msgid "New File"
 msgstr ""
 
@@ -42889,6 +42836,9 @@ msgid "New topic"
 msgstr ""
 
 msgid "New work item"
+msgstr ""
+
+msgid "New! Suggest changes directly"
 msgstr ""
 
 msgid "New, streamlined merge request homepage!"
@@ -44558,9 +44508,6 @@ msgstr ""
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr ""
 
-msgid "Observability|Created at"
-msgstr ""
-
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr ""
 
@@ -44580,12 +44527,6 @@ msgid "Observability|Distributed Tracing"
 msgstr ""
 
 msgid "Observability|Dive deep into your data with comprehensive analytics, custom visualizations, and intelligent insights for better decision-making."
-msgstr ""
-
-msgid "Observability|Edit"
-msgstr ""
-
-msgid "Observability|Edit O11y service settings"
 msgstr ""
 
 msgid "Observability|Email Notification"
@@ -44639,9 +44580,6 @@ msgstr ""
 msgid "Observability|Failed to load related issues. Try reloading the page."
 msgstr ""
 
-msgid "Observability|Failed to update O11y service settings"
-msgstr ""
-
 msgid "Observability|Filter data by month:"
 msgstr ""
 
@@ -44661,9 +44599,6 @@ msgid "Observability|Group ID"
 msgstr ""
 
 msgid "Observability|Group is required"
-msgstr ""
-
-msgid "Observability|Group name"
 msgstr ""
 
 msgid "Observability|Group not found"
@@ -44720,9 +44655,6 @@ msgstr ""
 msgid "Observability|Loading metrics..."
 msgstr ""
 
-msgid "Observability|Manage your o11y service connection settings."
-msgstr ""
-
 msgid "Observability|Message validation failed"
 msgstr ""
 
@@ -44732,9 +44664,6 @@ msgstr ""
 msgid "Observability|Native Kubernetes monitoring with pod-level metrics and cluster health insights"
 msgstr ""
 
-msgid "Observability|New O11y service setting"
-msgstr ""
-
 msgid "Observability|No Cost"
 msgstr ""
 
@@ -44742,9 +44671,6 @@ msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|O11y service configuration"
-msgstr ""
-
-msgid "Observability|O11y service configurations"
 msgstr ""
 
 msgid "Observability|O11y service settings"
@@ -44769,9 +44695,6 @@ msgid "Observability|Observability service settings updated successfully."
 msgstr ""
 
 msgid "Observability|Observability settings for group ID %{group_id} created successfully."
-msgstr ""
-
-msgid "Observability|Observability settings for group ID %{group_id} updated successfully."
 msgstr ""
 
 msgid "Observability|OpenTelemetry Native"
@@ -44840,9 +44763,6 @@ msgstr ""
 msgid "Observability|The ID of the group for this o11y service configuration."
 msgstr ""
 
-msgid "Observability|The name of the group for this o11y service configuration."
-msgstr ""
-
 msgid "Observability|The name of your o11y service instance."
 msgstr ""
 
@@ -44859,9 +44779,6 @@ msgid "Observability|Unified Platform"
 msgstr ""
 
 msgid "Observability|Up to one business day"
-msgstr ""
-
-msgid "Observability|Update your o11y service connection settings."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -53172,9 +53089,6 @@ msgstr ""
 msgid "RapidDiffs|View controls"
 msgstr ""
 
-msgid "RapidDiffs|View file at %{commitId}"
-msgstr ""
-
 msgid "Rate Limits"
 msgstr ""
 
@@ -54416,21 +54330,6 @@ msgstr ""
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr ""
 
-msgid "RepositoryGraph|Display full history"
-msgstr ""
-
-msgid "RepositoryGraph|Display up to revision"
-msgstr ""
-
-msgid "RepositoryGraph|Enter a Git revision..."
-msgstr ""
-
-msgid "RepositoryGraph|Search revision and rerender the graph"
-msgstr ""
-
-msgid "RepositoryGraph|Select display option"
-msgstr ""
-
 msgid "Repository|Filter files (*.vue, *.rb...)"
 msgstr ""
 
@@ -55527,6 +55426,12 @@ msgstr ""
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr ""
 
+msgid "Runners|Limits how many API requests a runner can make to jobs endpoints within a 1-minute window, per job token."
+msgstr ""
+
+msgid "Runners|Limits how many API requests a runner can make to request jobs within a 1-minute window."
+msgstr ""
+
 msgid "Runners|Loading"
 msgstr ""
 
@@ -55558,6 +55463,12 @@ msgid "Runners|Maximum amount of time the runner can run before it terminates. I
 msgstr ""
 
 msgid "Runners|Maximum job timeout"
+msgstr ""
+
+msgid "Runners|Maximum requests per minute to /jobs/request endpoint"
+msgstr ""
+
+msgid "Runners|Maximum requests per minute to other Runner Jobs API endpoints"
 msgstr ""
 
 msgid "Runners|Median"
@@ -57358,6 +57269,9 @@ msgstr ""
 msgid "Search for this text"
 msgstr ""
 
+msgid "Search for this text (experiment)"
+msgstr ""
+
 msgid "Search forks"
 msgstr ""
 
@@ -58488,6 +58402,9 @@ msgstr ""
 msgid "SecurityOrchestration|%{cadence} on %{branches}%{timeWindowInfo}%{branchExceptionsString}"
 msgstr ""
 
+msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
+msgstr ""
+
 msgid "SecurityOrchestration|%{hours}"
 msgstr ""
 
@@ -58650,9 +58567,6 @@ msgid "SecurityOrchestration|An error occurred assigning your security policy pr
 msgstr ""
 
 msgid "SecurityOrchestration|An error occurred unassigning your security policy project"
-msgstr ""
-
-msgid "SecurityOrchestration|An error occurred while attempting to bypass policies. Please refresh the page and try again."
 msgstr ""
 
 msgid "SecurityOrchestration|An error occurred while fetching the scan result policies."
@@ -59234,9 +59148,6 @@ msgid "SecurityOrchestration|Policy Bypass Options"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy Type"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy bypass failed"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy cannot be enabled for non-existing branches (%{branches})"
@@ -60646,9 +60557,6 @@ msgid "SecurityReports|Vulnerability Resolution unavailable"
 msgstr ""
 
 msgid "SecurityReports|Vulnerability report"
-msgstr ""
-
-msgid "SecurityReports|Vulnerability trends over time"
 msgstr ""
 
 msgid "SecurityReports|Vulnerability will be archived on %{date}"
@@ -63996,6 +63904,9 @@ msgstr ""
 msgid "Successfully updated %{last_updated_timeago}."
 msgstr ""
 
+msgid "Suggest code changes which can be immediately applied in one click. Try it out!"
+msgstr ""
+
 msgid "Suggested change"
 msgstr ""
 
@@ -65600,16 +65511,7 @@ msgstr ""
 msgid "The number of direct members in the current group. Members in subgroups are not included. %{link_start}What is a direct member%{link_end}?"
 msgstr ""
 
-msgid "The number of documents waiting for full indexing. This includes new content, project imports, transfers, and search migrations that require complete reindexing."
-msgstr ""
-
-msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
-msgstr ""
-
 msgid "The number of merge requests merged by month."
-msgstr ""
-
-msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
 msgstr ""
 
 msgid "The number of times an upload record could not find its file"
@@ -68743,12 +68645,6 @@ msgstr ""
 msgid "Two-factor authentication disabled"
 msgstr ""
 
-msgid "Two-factor authentication enabled - OTP"
-msgstr ""
-
-msgid "Two-factor authentication enabled - WebAuthn"
-msgstr ""
-
 msgid "Two-factor authentication for admin mode"
 msgstr ""
 
@@ -68771,12 +68667,6 @@ msgid "Two-factor authentication is not enabled for this user"
 msgstr ""
 
 msgid "Two-factor grace period"
-msgstr ""
-
-msgid "TwoFactorEmailNotification|To manage your two-factor authentication, visit %{two_factor_link}"
-msgstr ""
-
-msgid "TwoFactorEmailNotification|To manage your two-factor authentication, visit the %{settings_link_to} page."
 msgstr ""
 
 msgid "Type"
@@ -70401,9 +70291,6 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMappingKeepAsPlaceholder|Status could not be changed."
-msgstr ""
-
 msgid "UserMapping|%{count} placeholder user was kept as a placeholder."
 msgid_plural "UserMapping|%{count} placeholder users were kept as placeholders."
 msgstr[0] ""
@@ -71099,9 +70986,6 @@ msgstr ""
 msgid "Value field is required."
 msgstr ""
 
-msgid "Value rendered as plain text."
-msgstr ""
-
 msgid "Value stream"
 msgstr ""
 
@@ -71589,16 +71473,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{count} registry"
-msgid_plural "VirtualRegistry|%{count} registries"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|%{count} upstream"
-msgid_plural "VirtualRegistry|%{count} upstreams"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{hours} hour"
 msgid_plural "VirtualRegistry|%{hours} hours"
 msgstr[0] ""
@@ -71640,12 +71514,6 @@ msgid "VirtualRegistry|Clear cache"
 msgstr ""
 
 msgid "VirtualRegistry|Clear cache for %{upstreamName}?"
-msgstr ""
-
-msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Connection successful."
@@ -71801,9 +71669,6 @@ msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
 msgid "VirtualRegistry|Position of the upstream has been updated successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Registries"
 msgstr ""
 
 msgid "VirtualRegistry|Registry cache cleared successfully."
@@ -73721,9 +73586,6 @@ msgid "WorkItems|Your preferences"
 msgstr ""
 
 msgid "WorkItem| %{workItemType}s closed"
-msgstr ""
-
-msgid "WorkItem|%{count} items currently use the status '%{status}'. Select a new status for these items."
 msgstr ""
 
 msgid "WorkItem|%{count} more assignees"
@@ -77928,9 +77790,6 @@ msgid "is one of"
 msgstr ""
 
 msgid "is read-only"
-msgstr ""
-
-msgid "is reserved and cannot be used"
 msgstr ""
 
 msgid "is too large. Maximum size allowed is %{size}"

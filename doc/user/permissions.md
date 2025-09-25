@@ -2,8 +2,8 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Learn about GitLab user permissions and what actions each role can take across groups, subgroups, and projects
 title: Roles and permissions
-description: Understand the permissions and capabilities available to each user role in GitLab.
 ---
 
 {{< details >}}
@@ -121,7 +121,7 @@ Group permissions for [compliance](compliance/_index.md) features including comp
 
 **Footnotes**
 
-1. Users can view events based on their individual actions only. For more details, see the [prerequisites](compliance/audit_events.md#prerequisites).
+1. Users can view only events based on their individual actions. For more details, see the [prerequisites](compliance/audit_events.md#prerequisites).
 
 ### GitLab Duo group permissions
 
@@ -171,7 +171,7 @@ Group permissions for [group features](group/_index.md):
 
 **Footnotes**
 
-1. Developers and Maintainers can view events based on their individual actions only. For more
+1. Developers and Maintainers can only view events based on their individual actions. For more
    information, see the [prerequisites](compliance/audit_events.md#prerequisites).
 1. Developers, Maintainers and Owners: Only if the project creation role is set
    [for the instance](../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects)

@@ -276,7 +276,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:achievements).through(:user_achievements).class_name('Achievements::Achievement').inverse_of(:users) }
     it { is_expected.to have_many(:namespace_commit_emails).class_name('Users::NamespaceCommitEmail') }
     it { is_expected.to have_many(:audit_events).with_foreign_key(:author_id).inverse_of(:user) }
-    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore').dependent(:destroy) }
+    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore') }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
@@ -3423,6 +3423,23 @@ RSpec.describe User, feature_category: :user_profile do
           end.to change {
                    pipeline_schedules.map(&:reload).map(&:active?).uniq
                  }.from([true]).to([false])
+        end
+
+        context 'when feature flag disabled' do
+          before do
+            stub_feature_flags(notify_pipeline_schedule_owner_unavailable: false)
+            allow(NotificationService).to receive(:new).and_return(notification_service)
+            allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
+          end
+
+          it "does not send notifications" do
+            expect(notification_service).not_to receive(:pipeline_schedule_owner_unavailable)
+
+            expect do
+              user.deactivate
+              user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
+            end.not_to change { pipeline_schedules.map(&:reload).map(&:active?) }
+          end
         end
       end
     end
@@ -6751,7 +6768,7 @@ RSpec.describe User, feature_category: :user_profile do
     it 'invalidates cache for merge request counters' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count'])
       expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count'])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
@@ -6842,7 +6859,7 @@ RSpec.describe User, feature_category: :user_profile do
     let_it_be_with_refind(:archived_project) { create(:project, :public, :archived) }
     let(:cached_only) { false }
 
-    before do
+    it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
       create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
       create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
       create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
@@ -6853,20 +6870,8 @@ RSpec.describe User, feature_category: :user_profile do
 
       mr.merge_request_reviewers.update_all(state: :reviewed)
       mr2.merge_request_reviewers.update_all(state: :requested_changes)
-    end
 
-    it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
       is_expected.to eq 4
-    end
-
-    context 'when merge_request_dashboard_list_type is role_based' do
-      before do
-        user.user_preference.update!(merge_request_dashboard_list_type: 'role_based')
-      end
-
-      it 'returns number of open merge requests from non-archived projects' do
-        is_expected.to eq 4
-      end
     end
 
     context 'when fetching only cached' do

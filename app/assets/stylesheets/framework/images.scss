@@ -32,12 +32,8 @@
   }
 }
 
-svg {
+svg:not([id*="-sm"], [id*="-md"], [id*="-lg"]) {
   fill: currentColor;
-}
-
-svg:is([id*="-sm"], [id*="-md"], [id*="-lg"]) {
-  fill: none;
 }
 
 .square,
