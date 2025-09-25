@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.shared_examples Integrations::BaseDataFields do
-  using RSpec::Parameterized::TableSyntax
-
   subject(:model) { described_class.new }
 
   describe 'associations' do
@@ -53,6 +51,7 @@ RSpec.shared_examples Integrations::BaseDataFields do
         'integration_id',
         'created_at',
         'updated_at',
+        'instance_integration_id',
         'group_id',
         'project_id',
         'organization_id'
@@ -70,12 +69,38 @@ RSpec.shared_examples Integrations::BaseDataFields do
       it { is_expected.to be_valid }
     end
 
-    it 'validates presence correctly' do
-      expect(model.valid?).to eq(false)
-      expect(model.errors.full_messages).to contain_exactly(
-        "Integration can't be blank",
-        'one of project_id, group_id or organization_id must be present'
-      )
+    context 'when instance integration is present' do
+      before do
+        model.instance_integration = build(:instance_integration)
+        model.organization_id = 1
+      end
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'when both instance and non instance integrations are present' do
+      it 'validates mutual exclusion correctly' do
+        model.integration = build(:integration)
+        model.instance_integration = build(:instance_integration)
+
+        expect(model.valid?).to eq(false)
+        expect(model.errors.full_messages).to contain_exactly(
+          'Integration must be blank',
+          'Instance integration must be blank',
+          'one of integration or instance_integration must be present',
+          'one of project_id, group_id or organization_id must be present'
+        )
+      end
+    end
+
+    context 'when both instance and non instance integrations are missing' do
+      it 'validates presence correctly' do
+        expect(model.valid?).to eq(false)
+        expect(model.errors.full_messages).to contain_exactly(
+          'one of integration or instance_integration must be present',
+          'one of project_id, group_id or organization_id must be present'
+        )
+      end
     end
 
     context 'when sharding key is not set' do
@@ -86,30 +111,6 @@ RSpec.shared_examples Integrations::BaseDataFields do
         expect(model.errors.full_messages).to contain_exactly(
           'one of project_id, group_id or organization_id must be present'
         )
-      end
-    end
-
-    where(:project_id, :group_id, :organization_id, :valid) do
-      1    | nil  | nil | true
-      nil  | 1    | nil | true
-      nil  | nil  | 1   | true
-      nil  | nil  | nil | false
-      1    | 1    | 1   | false
-      nil  | 1    | 1   | false
-      1    | 1    | nil | false
-      1    | nil  | 1   | false
-    end
-
-    with_them do
-      it 'validates data_fields sharding key presence' do
-        model.assign_attributes(
-          project_id: project_id,
-          group_id: group_id,
-          organization_id: organization_id,
-          integration: build(:integration)
-        )
-
-        expect(model.valid?).to eq(valid)
       end
     end
   end

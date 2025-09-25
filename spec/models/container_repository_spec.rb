@@ -14,8 +14,6 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     create(:container_repository, name: 'my_image', project: project)
   end
 
-  let_it_be(:manifest_body) { Gitlab::Json.dump(tags: ['test_tag']) }
-
   before do
     stub_container_registry_config(
       enabled: true, api_url: 'http://registry.gitlab', host_port: 'registry.gitlab'
@@ -25,7 +23,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       .with(headers: { 'Accept' => ContainerRegistry::Client::ACCEPTED_TYPES.join(', ') })
       .to_return(
         status: 200,
-        body: manifest_body,
+        body: Gitlab::Json.dump(tags: ['test_tag']),
         headers: { 'Content-Type' => 'application/json' })
   end
 
@@ -591,50 +589,23 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
   end
 
   describe '#has_tags?' do
-    subject { repository.has_tags? }
-
-    context 'when the Gitlab API is supported' do
+    context 'when there are no tags' do
       before do
-        stub_container_registry_gitlab_api_support(supported: true)
+        allow(repository).to receive(:tags).and_return([])
       end
 
-      context 'when the Gitlab API returns tags' do
-        include_context 'with the container registry GitLab API returning tags'
-
-        before do
-          allow(repository).to receive(:tags_page).with(page_size: 1).and_call_original
-          allow(repository.gitlab_api_client).to receive(:tags).and_return(response_body)
-        end
-
-        it { is_expected.to be(true) }
-      end
-
-      context 'when the Gitlab API does not return any tags' do
-        before do
-          allow(repository.gitlab_api_client).to receive(:tags).and_return({ pagination: {}, response_body: {} })
-        end
-
-        it { is_expected.to be(false) }
+      it 'does not have tags' do
+        expect(repository).not_to have_tags
       end
     end
 
-    context 'when the Gitlab API is not supported' do
+    context 'when there are tags' do
       before do
-        stub_container_registry_gitlab_api_support(supported: false)
+        allow(repository).to receive(:tags).and_return([ContainerRegistry::Tag.new(repository, 'tag1')])
       end
 
-      it { is_expected.to be(true) }
-
-      context 'when the manifest is not present' do
-        let_it_be(:manifest_body) { {}.to_json }
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when there are no tags in the manifest' do
-        let_it_be(:manifest_body) { Gitlab::Json.dump(tags: []) }
-
-        it { is_expected.to be(false) }
+      it 'have tags' do
+        expect(repository).to have_tags
       end
     end
   end
@@ -651,7 +622,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
 
     context 'when there are no tags' do
       before do
-        allow(repository).to receive(:has_tags?).and_return(false)
+        allow(repository).to receive(:tags).and_return([])
       end
 
       it 'does nothing' do
@@ -668,7 +639,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
         allow(tag1).to receive(:digest).and_return('123')
         allow(tag2).to receive(:digest).and_return('234')
 
-        allow(repository).to receive_messages(has_tags?: true, tags: [tag1, tag2])
+        allow(repository).to receive(:tags).and_return([tag1, tag2])
       end
 
       context 'when action succeeds' do
@@ -1288,16 +1259,119 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
 
   describe '#protected_from_delete_by_tag_rules?' do
     let_it_be_with_refind(:project) { create(:project, path: 'test') }
-    let_it_be(:current_user) { create(:user) }
+    let_it_be(:user) { create(:user) }
+    let(:has_tags) { true }
 
-    subject { repository.protected_from_delete_by_tag_rules?(current_user) }
+    subject { repository.protected_from_delete_by_tag_rules?(user) }
 
-    it_behaves_like 'checking mutable tag rules on a container repository'
+    before do
+      allow(repository).to receive(:has_tags?).and_return(has_tags)
+    end
+
+    shared_examples 'checking for mutable tag protection rules' do
+      context 'for admin' do
+        before do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
+        end
+
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when the user has a lower access level' do
+        before_all do
+          project.add_maintainer(user)
+        end
+
+        it { is_expected.to be_truthy }
+
+        context 'when the container repository does not have tags' do
+          let(:has_tags) { false }
+
+          it { is_expected.to be_falsey }
+        end
+      end
+
+      context 'when the user meets the minimum access level' do
+        before_all do
+          project.add_owner(user)
+        end
+
+        it { is_expected.to be_falsey }
+      end
+    end
+
+    context 'when the project does not have tag protection rules' do
+      it { is_expected.to be_falsey }
+    end
 
     context 'when the user is nil' do
-      let(:current_user) { nil }
+      let(:user) { nil }
 
       it { is_expected.to be_truthy }
+    end
+
+    context 'when the project only has mutable tag protection rules' do
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          minimum_access_level_for_delete: Gitlab::Access::OWNER
+        )
+      end
+
+      it_behaves_like 'checking for mutable tag protection rules'
+    end
+
+    context 'when the project has immutable tag protection rule only' do
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          :immutable,
+          project: project
+        )
+      end
+
+      it { is_expected.to be_truthy }
+
+      context 'when the container repository does not have tags' do
+        let(:has_tags) { false }
+
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when the feature container_registry_immutable_tags is disabled' do
+        before do
+          stub_feature_flags(container_registry_immutable_tags: false)
+        end
+
+        it { is_expected.to be_falsey }
+      end
+    end
+
+    context 'when the project has both immutable and mutable tags' do
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          :immutable,
+          project: project
+        )
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: 'mutable',
+          minimum_access_level_for_delete: Gitlab::Access::OWNER
+        )
+      end
+
+      it { is_expected.to be_truthy }
+
+      context 'when the feature container_registry_immutable_tags is disabled' do
+        before do
+          stub_feature_flags(container_registry_immutable_tags: false)
+        end
+
+        it_behaves_like 'checking for mutable tag protection rules'
+      end
     end
   end
 end

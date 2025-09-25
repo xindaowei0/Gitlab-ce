@@ -12,7 +12,6 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
 import { __, s__ } from '~/locale';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import ImportTargetDropdown from '../../components/import_target_dropdown.vue';
@@ -36,7 +35,6 @@ export default {
     GlSprintf,
     GlModal,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: {
     userNamespace: {
       default: null,
@@ -62,6 +60,8 @@ export default {
     return {
       isSelectedForReimport: false,
       showMembershipsModal: false,
+      userHasSelectedNamespace: false,
+      showNamespaceRequiredError: false,
     };
   },
 
@@ -74,8 +74,13 @@ export default {
     },
 
     showMembershipsWarning() {
-      const userNamespaceSelected = this.importTarget.targetNamespace === this.userNamespace;
-      return (this.isImportNotStarted || this.isSelectedForReimport) && userNamespaceSelected;
+      const usersNamespaceIsSelected = this.importTarget.targetNamespace === this.userNamespace;
+
+      return this.isNotImporting && usersNamespaceIsSelected;
+    },
+
+    isNotImporting() {
+      return this.isImportNotStarted || this.isSelectedForReimport;
     },
 
     isFinished() {
@@ -130,16 +135,13 @@ export default {
         this.updateImportTarget({ newName: value });
       },
     },
-
-    personalNamespaceWarning() {
-      if (this.glFeatures.userMappingToPersonalNamespaceOwner) {
-        return s__(
-          'ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead.',
-        );
+    shouldBlockImportForNamespace() {
+      if (this.importTarget.targetNamespace) {
+        return false;
       }
 
-      return s__(
-        'ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user and they cannot be reassigned. To map contributions to real users, import to a group instead.',
+      return (
+        !this.repo.importSource.target && this.isNotImporting && !this.userHasSelectedNamespace
       );
     },
   },
@@ -170,7 +172,9 @@ export default {
     },
 
     onImportClick() {
-      if (this.showMembershipsWarning) {
+      if (this.shouldBlockImportForNamespace) {
+        this.showNamespaceRequiredError = true;
+      } else if (this.showMembershipsWarning) {
         this.showMembershipsModal = true;
       } else {
         this.handleImportRepo();
@@ -178,6 +182,8 @@ export default {
     },
 
     onSelect(value) {
+      this.userHasSelectedNamespace = true;
+      this.showNamespaceRequiredError = false;
       this.updateImportTarget({ targetNamespace: value });
     },
   },
@@ -217,12 +223,13 @@ export default {
       </div>
     </td>
     <td data-testid="fullPath">
-      <div class="gl-flex @sm/panel:gl-flex-wrap">
+      <div class="gl-flex sm:gl-flex-wrap">
         <template v-if="repo.importSource.target">{{ repo.importSource.target }}</template>
         <template v-else-if="isImportNotStarted || isSelectedForReimport">
           <div class="gl-flex gl-w-full gl-items-stretch">
             <import-target-dropdown
               :selected="importTarget.targetNamespace"
+              :toggle-text="s__('ImportProjects|Select namespace')"
               :user-namespace="userNamespace"
               @select="onSelect"
             />
@@ -238,6 +245,14 @@ export default {
               data-testid="project-path-field"
             />
           </div>
+          <p
+            v-if="showNamespaceRequiredError"
+            class="gl-m-0 gl-mt-2 gl-text-danger"
+            role="alert"
+            data-testid="namespace-required-warning"
+          >
+            {{ s__('ImportProjects|Select a destination namespace.') }}
+          </p>
         </template>
         <template v-else-if="repo.importedProject">{{ displayFullPath }}</template>
       </div>
@@ -278,15 +293,21 @@ export default {
       <gl-modal
         v-if="showMembershipsWarning"
         v-model="showMembershipsModal"
+        modal-id="show-memberships-modal"
         :title="
           s__('ImportProjects|Are you sure you want to import the project to a personal namespace?')
         "
+        data-testid="memberships-warning-modal"
         :action-primary="$options.actionPrimary"
         :action-cancel="$options.actionCancel"
         @primary="handleImportRepo"
       >
         <p>
-          {{ personalNamespaceWarning }}
+          {{
+            s__(
+              'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user and they cannot be reassigned. To map contributions to actual users, import the project to a group instead.',
+            )
+          }}
           <help-page-link
             href="/user/project/import/_index"
             anchor="user-contribution-and-membership-mapping"
@@ -301,7 +322,11 @@ export default {
           trigger-class="!gl-text-warning"
           data-testid="memberships-warning"
         >
-          {{ personalNamespaceWarning }}
+          {{
+            s__(
+              'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user and they cannot be reassigned. To map contributions to actual users, import the project to a group instead.',
+            )
+          }}
           <help-page-link
             href="/user/project/import/_index"
             anchor="user-contribution-and-membership-mapping"

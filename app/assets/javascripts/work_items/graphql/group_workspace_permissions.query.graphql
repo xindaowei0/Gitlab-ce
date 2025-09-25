@@ -1,8 +1,0 @@
-query groupWorkspacePermissions($fullPath: ID!) {
-  workspace: group(fullPath: $fullPath) {
-    id
-    userPermissions {
-      adminWorkItemLifecycle
-    }
-  }
-}

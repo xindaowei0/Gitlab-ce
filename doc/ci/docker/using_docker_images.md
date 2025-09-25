@@ -85,7 +85,7 @@ services that you want to use during runtime:
 default:
   image: ruby:2.6
   services:
-    - postgres:16.10
+    - postgres:11.7
   before_script:
     - bundle install
 
@@ -124,7 +124,7 @@ For example, the following two definitions are equal:
   image: "registry.example.com/my/image:latest"
 
   services:
-    - postgresql:16.10
+    - postgresql:14.3
     - redis:latest
   ```
 
@@ -136,7 +136,7 @@ For example, the following two definitions are equal:
     name: "registry.example.com/my/image:latest"
 
   services:
-    - name: postgresql:16.10
+    - name: postgresql:14.3
     - name: redis:latest
   ```
 
@@ -265,7 +265,7 @@ You can access a private registry using two approaches. Both require setting the
    private registry, add `DOCKER_AUTH_CONFIG` as an environment variable in the
    runner's configuration.
 
-See the following sections for examples of each.
+See below for examples of each.
 
 #### Determine your `DOCKER_AUTH_CONFIG` data
 
@@ -554,7 +554,7 @@ and manual credential management.
    COPY --from=aws-tools /root/.docker/config.json /root/.docker/config.json
    ```
 
-1. To build the custom GitLab Runner Docker image in a `.gitlab-ci.yml`, include the following example:
+1. To build the custom GitLab Runner Docker image in a `.gitlab-ci.yml`, include the following example below:
 
    ```yaml
    variables:

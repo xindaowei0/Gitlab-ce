@@ -6,8 +6,6 @@ module API
     class Base < ::API::Base
       include Gitlab::RackLoadBalancingHelpers
 
-      WORKHORSE_CIRCUIT_BREAKER_HEADER = 'Enable-Workhorse-Circuit-Breaker'
-
       before { authenticate_by_gitlab_shell_token! }
 
       before do
@@ -100,7 +98,7 @@ module API
               gl_id: Gitlab::GlId.gl_id(actor.user),
               gl_username: actor.username,
               git_config_options: ["uploadpack.allowFilter=true",
-                "uploadpack.allowAnySHA1InWant=true"],
+                                   "uploadpack.allowAnySHA1InWant=true"],
               gitaly: gitaly_payload(params[:action]),
               gl_console_messages: check_result.console_messages,
               need_audit: need_git_audit_event?
@@ -149,12 +147,6 @@ module API
         def two_factor_push_otp_check
           { success: false, message: 'Feature is not available' }
         end
-
-        def add_workhorse_circuit_breaker_header(params)
-          return unless params[:protocol] == 'ssh' && request.headers['Gitlab-Shell-Api-Request'].present?
-
-          header(WORKHORSE_CIRCUIT_BREAKER_HEADER, "true")
-        end
       end
 
       namespace 'internal' do
@@ -178,7 +170,6 @@ module API
         post "/allowed", feature_category: :source_code_management do
           # It was moved to a separate method so that EE can alter its behaviour more
           # easily.
-          add_workhorse_circuit_breaker_header(params) if Feature.enabled?(:workhorse_circuit_breaker, project)
           check_allowed(params)
         end
 

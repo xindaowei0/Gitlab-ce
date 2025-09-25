@@ -16,19 +16,20 @@ title: Diagrams.net
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86206) in GitLab 15.10.
 - Offline environment support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116281) in GitLab 16.1.
 
 {{< /history >}}
 
-Use the [diagrams.net](https://www.drawio.com/) integration to create and embed SVG diagrams in wikis.
+With the [diagrams.net](https://www.drawio.com/) integration, you can create and embed SVG diagrams in wikis.
 The diagram editor is available in both the plain text editor and the rich text editor.
 
-GitLab.com enables this integration for all SaaS users. No additional configuration is required.
+On GitLab.com, this integration is enabled for all SaaS users and does not require any additional configuration.
 
-For GitLab Self-Managed and GitLab Dedicated, integrate with either the free [diagrams.net](https://www.drawio.com/)
+On GitLab Self-Managed and GitLab Dedicated, you can choose to integrate with the free [diagrams.net](https://www.drawio.com/)
 website, or host your own diagrams.net site in offline environments.
 
-To set up the integration:
+To set up the integration, you must:
 
 1. Choose to integrate with the free diagrams.net website or
    [configure your diagrams.net server](#configure-your-diagramsnet-server).
@@ -57,7 +58,7 @@ For more information, see [Run your own diagrams.net server with Docker](https:/
 
 1. Sign in to GitLab as an [Administrator](../../user/permissions.md) user.
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Diagrams.net**.
 1. Select the **Enable Diagrams.net** checkbox.
 1. Enter the Diagrams.net URL. To connect to:

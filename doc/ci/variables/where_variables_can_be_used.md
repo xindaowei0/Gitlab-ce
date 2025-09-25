@@ -55,7 +55,7 @@ There are two places defined variables can be used. On the:
 | [`rules:changes`](../yaml/_index.md#ruleschanges)                       | no               | GitLab                 | The variable expansion is made by the [internal variable expansion mechanism](#gitlab-internal-variable-expansion-mechanism) in GitLab. |
 | [`rules:changes:compare_to`](../yaml/_index.md#ruleschangescompare_to)  | no               | GitLab                 | The variable expansion is made by the [internal variable expansion mechanism](#gitlab-internal-variable-expansion-mechanism) in GitLab. |
 | [`rules:exists`](../yaml/_index.md#rulesexists)                         | no               | GitLab                 | The variable expansion is made by the [internal variable expansion mechanism](#gitlab-internal-variable-expansion-mechanism) in GitLab. |
-| [`rules:if`](../yaml/_index.md#rulesif)                                 | yes              | GitLab                 | The variable expansion is made by the [internal variable expansion mechanism](#gitlab-internal-variable-expansion-mechanism) in GitLab. |
+| [`rules:if`](../yaml/_index.md#rulesif)                                 | no               | Not applicable         | The variable must be in the form of `$variable`. Not supported are the following:<br/><br/>- `CI_ENVIRONMENT_SLUG` variable.<br/>- [Persisted variables](#persisted-variables). |
 | [`script`](../yaml/_index.md#script)                                    | yes              | Script execution shell | The variable expansion is made by the [execution shell environment](#execution-shell-environment). |
 | [`services:name`](../yaml/_index.md#services)                           | yes              | Runner                 | The variable expansion is made by GitLab Runner's [internal variable expansion mechanism](#gitlab-runner-internal-variable-expansion-mechanism). |
 | [`services`](../yaml/_index.md#services)                                | yes              | Runner                 | The variable expansion is made by GitLab Runner's [internal variable expansion mechanism](#gitlab-runner-internal-variable-expansion-mechanism). |
@@ -153,13 +153,13 @@ These restrictions exist because `after_script` scripts are executed in a
 
 ## Persisted variables
 
-Some predefined variables are called persisted. Persisted variables are:
+Some predefined variables are called "persisted". Persisted variables are:
 
-- Supported for definitions where the [expansion place](#gitlab-ciyml-file) is:
+- Supported for definitions where the ["Expansion place"](#gitlab-ciyml-file) is:
   - Runner.
   - Script execution shell.
 - Not supported:
-  - For definitions where the [expansion place](#gitlab-ciyml-file) is GitLab.
+  - For definitions where the ["Expansion place"](#gitlab-ciyml-file) is GitLab.
   - In `rules` [variables expressions](../jobs/job_rules.md#cicd-variable-expressions).
 
 [Pipeline trigger jobs](../yaml/_index.md#trigger) cannot use job-level persisted variables,
@@ -181,7 +181,6 @@ Job-level persisted variables:
 - `CI_JOB_STARTED_AT`
 - `CI_JOB_TOKEN`
 - `CI_JOB_URL`
-- `CI_PIPELINE_CREATED_AT`
 - `CI_REGISTRY_PASSWORD`
 - `CI_REGISTRY_USER`
 - `CI_REPOSITORY_URL`

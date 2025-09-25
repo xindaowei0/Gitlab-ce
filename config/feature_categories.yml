@@ -11,7 +11,6 @@
 - activation
 - add-on_provisioning
 - advisory_database
-- agent_foundations
 - ai_abstraction_layer
 - ai_agents
 - ai_evaluation
@@ -28,6 +27,8 @@
 - capacity_planning
 - cell
 - ci_scaling
+- ci_variables
+- cloud_connector
 - cloud_native_installation
 - code_quality
 - code_review_workflow
@@ -58,7 +59,7 @@
 - dora_metrics
 - duo_chat
 - duo_setting
-- durability_metrics
+- duo_workflow
 - dynamic_application_security_testing
 - editor_extensions
 - environment_management
@@ -66,18 +67,19 @@
 - feature_flags
 - fleet_visibility
 - fulfillment_infradev
+- fulfillment_internal_admin_tooling
 - fuzz_testing
 - geo_replication
 - git
 - gitaly
 - gitlab_cli
-- gitlab_docs
 - global_search
 - groups_and_projects
 - helm_chart_registry
 - hosted_runners
 - importers
 - incident_management
+- infra_cost_data
 - infrastructure_as_code
 - insider_threat
 - instance_resiliency
@@ -86,7 +88,6 @@
 - job_artifacts
 - knowledge_graph
 - markdown
-- mcp_server
 - merge_trains
 - mlops
 - mobile_devops
@@ -101,7 +102,6 @@
 - organization
 - package_registry
 - pages
-- performance_tooling
 - permissions
 - pipeline_composition
 - pipeline_reports
@@ -133,6 +133,7 @@
 - sidekiq
 - software_composition_analysis
 - source_code_management
+- sscs
 - static_application_security_testing
 - subscription_management
 - switchboard
@@ -147,5 +148,4 @@
 - web_ide
 - webhooks
 - wiki
-- workflow_catalog
 - workspaces

@@ -40,7 +40,7 @@ function run_rubocop {
 
   while IFS='' read -r file; do
     files_for_rubocop+=("$file")
-  done < <(git ls-files -- '**/remote_development/*.rb' '**/remote_development/**/*.rb' '**/gitlab/fp/*.rb' '**/gitlab/fp/**/*.rb' '*_rop_*.rb' '*railway_oriented_programming*.rb' '*_result_matchers*.rb')
+  done < <(git ls-files -- '**/remote_development/*.rb' '**/gitlab/fp/*.rb' '*_rop_*.rb' '*railway_oriented_programming*.rb' '*_result_matchers*.rb')
 
   REVEAL_RUBOCOP_TODO=${REVEAL_RUBOCOP_TODO:-1} bundle exec rubocop --parallel --force-exclusion --no-server "${files_for_rubocop[@]}"
 }
@@ -54,7 +54,7 @@ function run_fp {
 
   while IFS='' read -r file; do
       files_for_fp+=("$file")
-  done < <(git ls-files -- '**/gitlab/fp/*_spec.rb' '**/gitlab/fp/**/*_spec.rb')
+  done < <(git ls-files -- '**/gitlab/fp/*_spec.rb')
 
 
   bin/rspec "${files_for_fp[@]}"
@@ -69,7 +69,7 @@ function run_rspec_fast {
 
   while IFS='' read -r file; do
       files_for_fast+=("$file")
-  done < <(git grep -l -E '^require .fast_spec_helper' -- '**/remote_development/*_spec.rb' '**/remote_development/**/*_spec.rb')
+  done < <(git grep -l -E '^require .fast_spec_helper' -- '**/remote_development/*_spec.rb')
 
   printf "Running rspec command:\n\n"
   printf "bin/rspec "
@@ -82,9 +82,6 @@ function run_rspec_fast {
 function run_jest {
   trap onexit_err ERR
 
-  printf "\n\n${BBlue}Running 'yarn check --integrity' and 'yarn install' if needed${Color_Off}\n\n"
-  yarn check --integrity || yarn install
-
   printf "\n\n${BBlue}Running Remote Development frontend Jest specs${Color_Off}\n\n"
   yarn jest ee/spec/frontend/workspaces
 }
@@ -96,13 +93,9 @@ function run_rspec_non_fast {
 
   files_for_non_fast=()
 
-  # Note that we do NOT exclude the fast_spec_helper specs here, because sometimes specs may pass
-  # when run with fast_spec_helper, but fail when run with the full spec_helper. This happens when
-  # they are run as part of a larger suite of mixed fast and slow files, for example, in CI jobs.
-  # Running all fast and slow specs here ensures that we catch those cases.
   while IFS='' read -r file; do
       files_for_non_fast+=("$file")
-  done < <(git ls-files -- '**/remote_development/*_spec.rb' '**/remote_development/**/*_spec.rb' | grep -v 'qa/qa' | grep -v '/features/')
+  done < <(git grep -L -E '^require .fast_spec_helper' -- '**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep -v '/features/')
 
   files_for_non_fast+=(
       "ee/spec/graphql/resolvers/clusters/agents_resolver_spec.rb"
@@ -129,9 +122,9 @@ function run_rspec_feature {
   files_for_feature=()
   while IFS='' read -r file; do
       files_for_feature+=("$file")
-  done < <(git ls-files -- '**/remote_development/*_spec.rb' '**/remote_development/**/*_spec.rb' | grep -v 'qa/qa' | grep '/features/')
+  done < <(git ls-files -- '**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep '/features/')
 
-  bin/rspec --format documentation -r spec_helper "${files_for_feature[@]}"
+  bin/rspec -r spec_helper "${files_for_feature[@]}"
 }
 
 function print_success_message {
@@ -141,15 +134,8 @@ function print_success_message {
 function main {
   trap onexit_err ERR
 
-  # Ensure we were not invoked via a non-bash shell which overrode the /bin/bash shebang
-  [ -n "${BASH_VERSION:-}" ] || { printf "\n❌❌❌ ${BRed}Please run with bash${Color_Off} ❌❌❌\n" >&2; exit 1; }
-
   # cd to gitlab root directory
   cd "$(dirname "${BASH_SOURCE[0]}")"/../..
-
-  # ensure mise is activated for gitlab directory (if we were invoked from a different directory)
-  command -v mise >/dev/null 2>&1 || { printf "\n❌❌❌ ${BRed}mise is required, please install it${Color_Off} ❌❌❌\n" >&2; exit 1; }
-  eval "$(mise activate bash)"
 
   print_start_message
 

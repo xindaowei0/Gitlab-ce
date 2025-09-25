@@ -13,17 +13,7 @@ describe('your work groups resolver', () => {
 
   const endpoint = '/dashboard/groups.json';
 
-  const makeQuery = (apiResponse = dashboardGroupsWithChildrenResponse) => {
-    mockAxios = new MockAdapter(axios);
-    mockAxios.onGet(endpoint).reply(200, apiResponse, {
-      'x-per-page': 10,
-      'x-page': 2,
-      'x-total': 21,
-      'x-total-pages': 3,
-      'x-next-page': 3,
-      'x-prev-page': 1,
-    });
-
+  const makeQuery = () => {
     return mockApollo.clients.defaultClient.query({
       query: groupsQuery,
       variables: { search: 'foo', sort: 'created_desc', page: 2 },
@@ -32,6 +22,16 @@ describe('your work groups resolver', () => {
 
   beforeEach(() => {
     mockApollo = createMockApollo([], resolvers(endpoint));
+
+    mockAxios = new MockAdapter(axios);
+    mockAxios.onGet(endpoint).reply(200, dashboardGroupsWithChildrenResponse, {
+      'x-per-page': 10,
+      'x-page': 2,
+      'x-total': 21,
+      'x-total-pages': 3,
+      'x-next-page': 3,
+      'x-prev-page': 1,
+    });
   });
 
   afterEach(() => {
@@ -42,6 +42,7 @@ describe('your work groups resolver', () => {
     await makeQuery();
 
     expect(mockAxios.history.get[0].params).toEqual({
+      active: true,
       filter: 'foo',
       sort: 'created_desc',
       page: 2,
@@ -60,9 +61,8 @@ describe('your work groups resolver', () => {
     expect(nodes[0]).toMatchObject({
       __typename: TYPENAME_GROUP,
       id: convertToGraphQLId(TYPENAME_GROUP, mockGroup.id),
-      fullPath: 'frontend-fixtures-group',
+      fullPath: '/frontend-fixtures-group',
       fullName: 'frontend-fixtures-group',
-      editPath: '/groups/frontend-fixtures-group/-/edit',
       parent: { id: null },
       webUrl: mockGroup.web_url,
       descriptionHtml: '',
@@ -73,13 +73,11 @@ describe('your work groups resolver', () => {
       visibility: 'public',
       createdAt: mockGroup.created_at,
       updatedAt: mockGroup.updated_at,
-      markedForDeletion: mockGroup.marked_for_deletion,
-      isSelfDeletionInProgress: mockGroup.is_self_deletion_in_progress,
-      isSelfDeletionScheduled: mockGroup.is_self_deletion_scheduled,
+      markedForDeletionOn: mockGroup.marked_for_deletion_on,
       isLinkedToSubscription: mockGroup.is_linked_to_subscription,
+      isAdjournedDeletionEnabled: mockGroup.is_adjourned_deletion_enabled,
       permanentDeletionDate: mockGroup.permanent_deletion_date,
       userPermissions: {
-        archiveGroup: true,
         canLeave: false,
         removeGroup: true,
         viewEditPage: true,
@@ -100,7 +98,6 @@ describe('your work groups resolver', () => {
         },
       ],
       childrenCount: 1,
-      hasChildren: true,
     });
 
     expect(pageInfo).toEqual({
@@ -109,65 +106,6 @@ describe('your work groups resolver', () => {
       perPage: 10,
       nextPage: 3,
       previousPage: 1,
-    });
-  });
-
-  describe('when stats are undefined', () => {
-    it('returns null', async () => {
-      const {
-        data: {
-          groups: { nodes },
-        },
-      } = await makeQuery(
-        dashboardGroupsWithChildrenResponse.map((group) => ({
-          ...group,
-          group_members_count: undefined,
-          subgroup_count: undefined,
-          project_count: undefined,
-        })),
-      );
-
-      expect(nodes[0]).toMatchObject({
-        descendantGroupsCount: null,
-        projectsCount: null,
-        groupMembersCount: null,
-      });
-    });
-  });
-
-  describe('when permission_integer is undefined', () => {
-    it('returns 0 for maxAccessLevel', async () => {
-      const {
-        data: {
-          groups: { nodes },
-        },
-      } = await makeQuery(
-        dashboardGroupsWithChildrenResponse.map((group) => ({
-          ...group,
-          permission_integer: undefined,
-        })),
-      );
-
-      expect(nodes[0]).toMatchObject({
-        maxAccessLevel: { integerValue: 0 },
-      });
-    });
-  });
-
-  describe('when subgroup_count is undefined', () => {
-    it('returns 0 for childrenCount', async () => {
-      const {
-        data: {
-          groups: { nodes },
-        },
-      } = await makeQuery(
-        dashboardGroupsWithChildrenResponse.map((group) => ({
-          ...group,
-          subgroup_count: undefined,
-        })),
-      );
-
-      expect(nodes[0].childrenCount).toBe(0);
     });
   });
 });

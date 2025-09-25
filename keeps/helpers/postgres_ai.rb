@@ -34,6 +34,12 @@ module Keeps
       def fetch_postgres_table_size(table_name)
         query = <<~SQL
           SELECT
+            identifier,
+            schema_name,
+            table_name,
+            total_size,
+            table_size,
+            index_size,
             size_in_bytes,
             CASE
               WHEN size_in_bytes < 10 * 1024^3 THEN 'small'
@@ -51,9 +57,8 @@ module Keeps
       def table_has_data?(table_name)
         table_name_quoted = pg_client.quote_ident(table_name)
         query = "SELECT EXISTS (SELECT 1 FROM #{table_name_quoted} LIMIT 1)"
-        result = pg_client.exec_params(query)
 
-        Gitlab::Utils.to_boolean(result.first.fetch('exists'))
+        pg_client.exec_params(query)
       rescue PG::UndefinedTable
         false
       end

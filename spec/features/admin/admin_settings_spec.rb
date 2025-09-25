@@ -145,7 +145,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         user_internal_regex = find('#application_setting_user_default_internal_regex', visible: :all)
 
         expect(user_internal_regex).to be_readonly
-        expect(user_internal_regex['placeholder']).to eq 'Regex pattern. To use, select external by default setting'
+        expect(user_internal_regex['placeholder']).to eq 'To define internal users, first enable new users set to external'
 
         check 'application_setting_user_default_external'
 
@@ -287,19 +287,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         click_button 'Accept terms'
 
         expect(page).to have_current_path(general_admin_application_settings_path, ignore_query: true)
-      end
-
-      context 'for project and group access tokens settings' do
-        it 'changes inactive_resource_access_tokens_delete_after_days' do
-          expect(current_settings.inactive_resource_access_tokens_delete_after_days).to eq 30
-
-          within_testid('account-and-limit-settings-content') do
-            fill_in 'Inactive project and group access token retention period', with: '42'
-            click_button 'Save changes'
-          end
-
-          expect(current_settings.inactive_resource_access_tokens_delete_after_days).to eq 42
-        end
       end
 
       it 'modify oauth providers' do
@@ -875,45 +862,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         )
       end
 
-      it 'changes authenticated Git HTTP rate limits settings' do
-        visit network_admin_application_settings_path
-
-        # Default settings
-        expect(current_settings.throttle_authenticated_git_http_enabled)
-          .to eq(false)
-        expect(current_settings.throttle_authenticated_git_http_requests_per_period)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD)
-        expect(current_settings.throttle_authenticated_git_http_period_in_seconds)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT)
-
-        within_testid('git-http-limits-settings') do
-          check 'Enable authenticated Git HTTP request rate limit'
-
-          fill_in(
-            'Maximum authenticated Git HTTP requests per period per user',
-            with: ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT + 1
-          )
-
-          fill_in(
-            'Authenticated Git HTTP rate limit period in seconds',
-            with: ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD + 2
-          )
-
-          click_button 'Save changes'
-        end
-
-        expect(page).to have_content 'Application settings saved successfully'
-
-        expect(current_settings.throttle_authenticated_git_http_enabled)
-          .to eq(true)
-
-        expect(current_settings.throttle_authenticated_git_http_requests_per_period)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD + 1)
-
-        expect(current_settings.throttle_authenticated_git_http_period_in_seconds)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT + 2)
-      end
-
       it 'changes Issues rate limits settings' do
         visit network_admin_application_settings_path
 
@@ -1367,7 +1315,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
     context 'Nav bar', :js do
       it 'shows default help links in nav' do
-        default_support_url = Gitlab::Routing.url_helpers.promo_url(path: '/get-help/')
+        default_support_url = "https://#{ApplicationHelper.promo_host}/get-help/"
 
         visit root_dashboard_path
 

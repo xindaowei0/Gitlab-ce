@@ -1,5 +1,5 @@
 import Vue, { nextTick } from 'vue';
-import { GlCollapsibleListbox, GlPopover } from '@gitlab/ui';
+import { GlToggle, GlCollapsibleListbox, GlPopover } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -24,16 +24,15 @@ describe('Merge request dashboard config dropdown component', () => {
   const findPopover = () => wrapper.findComponent(GlPopover);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  function createComponent({ isShowingLabels = false, shouldShowCallout = true } = {}) {
+  function createComponent({
+    isShowingLabels = false,
+    listTypeToggleEnabled = false,
+    shouldShowCallout = true,
+  } = {}) {
     setIsShowingLabelsMutationMock = jest.fn();
     updatePreferencesMutationMock = jest.fn().mockResolvedValue({
       data: {
-        userPreferencesUpdate: {
-          userPreferences: {
-            mergeRequestDashboardListType: 'ROLE_BASED',
-            mergeRequestDashboardShowDrafts: true,
-          },
-        },
+        userPreferencesUpdate: { userPreferences: { mergeRequestDashboardListType: 'ROLE_BASED' } },
       },
     });
     const resolvers = {
@@ -51,7 +50,7 @@ describe('Merge request dashboard config dropdown component', () => {
             data: {
               currentUser: {
                 id: 1,
-                userPreferences: { listType: 'role_based', showDrafts: true },
+                userPreferences: { listType: 'role_based' },
               },
             },
           }),
@@ -71,14 +70,12 @@ describe('Merge request dashboard config dropdown component', () => {
 
     wrapper = shallowMountExtended(ConfigDropdown, {
       apolloProvider,
+      provide: { listTypeToggleEnabled },
       stubs: {
         UserCalloutDismisser: makeMockUserCalloutDismisser({
           dismiss: userCalloutDismissSpy,
           shouldShowCallout,
         }),
-      },
-      provide: {
-        glFeatures: { mrDashboardDraftsToggle: true },
       },
     });
   }
@@ -127,7 +124,7 @@ describe('Merge request dashboard config dropdown component', () => {
 
       createComponent({ isShowingLabels });
 
-      wrapper.findByTestId('show-labels-toggle').vm.$emit('change');
+      wrapper.findComponent(GlToggle).vm.$emit('change');
 
       await waitForPromises();
 
@@ -151,7 +148,7 @@ describe('Merge request dashboard config dropdown component', () => {
     async ({ isShowingLabels, mutationValue }) => {
       createComponent({ isShowingLabels });
 
-      wrapper.findByTestId('show-labels-toggle').vm.$emit('change');
+      wrapper.findComponent(GlToggle).vm.$emit('change');
 
       await nextTick();
 
@@ -165,18 +162,6 @@ describe('Merge request dashboard config dropdown component', () => {
       );
     },
   );
-
-  it('triggers mutation when toggling show drafts toggle', async () => {
-    createComponent();
-
-    wrapper.findByTestId('show-drafts-toggle').vm.$emit('change', false);
-
-    await nextTick();
-
-    expect(updatePreferencesMutationMock).toHaveBeenCalledWith({
-      mergeRequestDashboardShowDrafts: false,
-    });
-  });
 
   it.each`
     mergeRequestDashboardListType
@@ -222,23 +207,25 @@ describe('Merge request dashboard config dropdown component', () => {
     },
   );
 
-  it('displays explanation popover when shouldShowCallout is true', () => {
-    createComponent({ shouldShowCallout: true });
+  describe('when listTypeToggleEnabled is true', () => {
+    it('displays explanation popover when shouldShowCallout is true', () => {
+      createComponent({ listTypeToggleEnabled: true, shouldShowCallout: true });
 
-    expect(findPopover().exists()).toBe(true);
-  });
+      expect(findPopover().exists()).toBe(true);
+    });
 
-  it('does not display explanation popover when shouldShowCallout is false', () => {
-    createComponent({ shouldShowCallout: false });
+    it('does not display explanation popover when shouldShowCallout is false', () => {
+      createComponent({ listTypeToggleEnabled: true, shouldShowCallout: false });
 
-    expect(findPopover().exists()).toBe(false);
-  });
+      expect(findPopover().exists()).toBe(false);
+    });
 
-  it('calls dismiss method when hiding popover', () => {
-    createComponent({ shouldShowCallout: true });
+    it('calls dismiss method createComponent({ listTypeToggleEnabled: true, shouldShowCallout: true });when hiding popover', () => {
+      createComponent({ listTypeToggleEnabled: true, shouldShowCallout: true });
 
-    findPopover().vm.$emit('hidden');
+      findPopover().vm.$emit('hidden');
 
-    expect(userCalloutDismissSpy).toHaveBeenCalled();
+      expect(userCalloutDismissSpy).toHaveBeenCalled();
+    });
   });
 });

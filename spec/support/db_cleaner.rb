@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
+require 'test_prof/before_all/adapters/active_record'
+
 module DbCleaner
   def all_connection_classes
     ::ActiveRecord::Base.connection_handler
       .connection_pool_list(:writing)
-      .map(&:connection_class)
+      .map { |pool| pool.connection.connection_class }
       .uniq
   end
 
@@ -16,7 +18,7 @@ module DbCleaner
 
   def deletion_except_tables
     %w[
-      work_item_types
+      work_item_types work_item_hierarchy_restrictions
       work_item_widget_definitions work_item_related_link_restrictions
     ]
   end

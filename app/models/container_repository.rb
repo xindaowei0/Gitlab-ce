@@ -210,14 +210,8 @@ class ContainerRepository < ApplicationRecord
   end
 
   def has_tags?
-    if gitlab_api_client.supports_gitlab_api?
-      page = tags_page(page_size: 1) # Fetch one tag to check existence
-      page[:tags].present?
-    else
-      manifest&.dig('tags').present?
-    end
+    tags.any?
   end
-  strong_memoize_attr :has_tags?
 
   def root_repository?
     name.empty?
@@ -318,13 +312,19 @@ class ContainerRepository < ApplicationRecord
   def protected_from_delete_by_tag_rules?(user)
     return true unless user
 
+    # Check for immutable tag protection rules
+    if Feature.enabled?(:container_registry_immutable_tags, project) && project.has_container_registry_immutable_tag_rules? && has_tags?
+      return true
+    end
+
     # Admins are not restricted by mutable tag protection rules
     return false if user.can_admin_all_resources?
 
     # Check for mutable tag protection rules
     return false unless project.has_container_registry_protected_tag_rules?(
       action: 'delete',
-      access_level: project.team.max_member_access(user.id)
+      access_level: project.team.max_member_access(user.id),
+      include_immutable: false
     )
 
     return false unless has_tags?

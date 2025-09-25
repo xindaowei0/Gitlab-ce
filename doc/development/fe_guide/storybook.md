@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Storybook
 ---
 
@@ -24,14 +24,6 @@ To build and launch Storybook locally, in the root directory of the `gitlab` pro
    ```shell
    yarn storybook:start
    ```
-
-1. Test Storybook entries:
-
-   ```shell
-   yarn storybook:dev:test
-   ```
-
-Discover more details about automated accessibility tests with [Accessibility Storybook tests](accessibility/storybook_tests.md).
 
 ## Adding components to Storybook
 

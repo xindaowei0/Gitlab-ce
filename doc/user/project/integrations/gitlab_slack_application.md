@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab for Slack app
-description: "Configure the GitLab for Slack app to use slash commands and receive notifications from GitLab in your Slack workspace."
 ---
 
 {{< details >}}
@@ -44,7 +43,7 @@ Although functionality has not changed, you should [reinstall the app](#reinstal
 
 {{< history >}}
 
-- Installation at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
+- Installation at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175803) in GitLab 17.8. Feature flag `gitlab_for_slack_app_instance_and_group_level` removed.
 
@@ -53,7 +52,7 @@ Although functionality has not changed, you should [reinstall the app](#reinstal
 To install the GitLab for Slack app from the project or group settings:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **GitLab for Slack app**.
 1. Select **Install GitLab for Slack app**. You're redirected to the Slack confirmation page.
 1. On the Slack confirmation page:
@@ -87,7 +86,7 @@ When GitLab releases new features for the GitLab for Slack app, you might have t
 To reinstall the GitLab for Slack app:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **GitLab for Slack app**.
 1. Select **Install GitLab for Slack app**. You're redirected to the Slack confirmation page.
 1. On the Slack confirmation page:
@@ -150,7 +149,7 @@ You can use a project alias instead.
 To create a project alias for slash commands in the GitLab for Slack app:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **GitLab for Slack app**.
 1. Next to the project path or alias, select **Edit**.
 1. Enter the new alias and select **Save changes**.
@@ -170,7 +169,7 @@ You can receive notifications to Slack channels for certain GitLab [events](#not
 To configure Slack notifications:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **GitLab for Slack app**.
 1. In the **Trigger** section:
    - Select the checkbox for each GitLab [event](#notification-events) you want to receive notifications for in Slack.
@@ -230,7 +229,7 @@ The following GitLab events can trigger notifications in Slack:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175803) in GitLab 17.8. Feature flag `gitlab_for_slack_app_instance_and_group_level` removed.
 

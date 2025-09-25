@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Code comments
 ---
 
@@ -40,8 +40,8 @@ For example:
 Example of a good comment:
 
 ```ruby
-# Note: We need to handle nil values separately here because the external
-# payment API treats empty strings and null values differently.
+# Note: We need to handle nil values separately here because the external 
+# payment API treats empty strings and null values differently. 
 # See: https://api-docs.example.com/edge-cases
 def process_payment_amount(amount)
   # Implementation

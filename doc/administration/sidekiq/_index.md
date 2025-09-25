@@ -3,7 +3,6 @@ stage: Data access
 group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure an external Sidekiq instance
-description: Configure an external Sidekiq instance.
 ---
 
 {{< details >}}
@@ -151,7 +150,7 @@ To serve metrics via HTTPS instead of HTTP, enable TLS in the exporter settings:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-When TLS is enabled, the same `port` and `address` are used as described previously.
+When TLS is enabled, the same `port` and `address` are used as described above.
 The metrics server cannot serve both HTTP and HTTPS at the same time.
 
 ## Configure health checks

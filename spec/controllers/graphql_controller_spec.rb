@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GraphqlController, :with_current_organization, feature_category: :integrations do
+RSpec.describe GraphqlController, feature_category: :integrations do
   include GraphqlHelpers
   include Auth::DpopTokenHelper
 
@@ -83,26 +83,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
       )
       expect(response).to have_gitlab_http_status(:service_unavailable)
       expect(response.headers['Retry-After']).to be(50)
-    end
-
-    it 'handles Issuables::GroupMembersFilterable::TooManyGroupMembersError' do
-      allow(controller).to receive(:execute) do
-        raise Issuables::GroupMembersFilterable::TooManyGroupMembersError, "anything"
-      end
-
-      post :execute
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it 'handles Issuables::GroupMembersFilterable::TooManyAssignedIssuesError' do
-      allow(controller).to receive(:execute) do
-        raise Issuables::GroupMembersFilterable::TooManyAssignedIssuesError, "anything"
-      end
-
-      post :execute
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
     end
   end
 
@@ -583,12 +563,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
           'meta.auth_fail_token_id',
           'meta.auth_fail_requested_scopes')
       end
-    end
-
-    it 'includes Current.organization context' do
-      post :execute
-
-      expect(assigns(:context)[:current_organization]).to eq(current_organization)
     end
 
     it 'includes request object in context' do

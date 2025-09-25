@@ -17,7 +17,7 @@ module Gitlab
         end
 
         def self.fqdn_prefix
-          "#{Gitlab.config.gitlab.server_fqdn}/"
+          "#{Gitlab.config.gitlab_ci.server_fqdn}/"
         end
 
         def initialize(address:)
@@ -48,10 +48,6 @@ module Gitlab
 
         def invalid_usage_for_latest?
           @version == LATEST && project && project.catalog_resource.nil?
-        end
-
-        def invalid_usage_for_partial_semver?
-          @version.match?(SHORTHAND_SEMVER_PATTERN) && project && project.catalog_resource.nil?
         end
 
         private

@@ -62,7 +62,17 @@ RSpec.describe Gitlab::Ci::Build::Step, feature_category: :continuous_integratio
       let(:job) { create(:ci_build, :release_options) }
 
       it 'returns glab command line' do
-        expect(subject.script).to match_array([a_string_including("glab release create -R $CI_PROJECT_PATH")])
+        expect(subject.script).to match_array([a_string_including("glab -R $CI_PROJECT_PATH release create")])
+      end
+
+      context 'when the FF ci_glab_for_release is disabled' do
+        before do
+          stub_feature_flags(ci_glab_for_release: false)
+        end
+
+        it 'returns release-cli command line' do
+          expect(subject.script).to match_array([a_string_including("release-cli create --name")])
+        end
       end
     end
 
@@ -82,13 +92,24 @@ RSpec.describe Gitlab::Ci::Build::Step, feature_category: :continuous_integratio
       let(:job) { create(:ci_build, :release_options, pipeline: pipeline) }
 
       it 'returns glab scripts with catalog publish' do
-        expect(subject.script).to match_array([a_string_including("glab release create -R $CI_PROJECT_PATH")])
+        expect(subject.script).to match_array([a_string_including("glab -R $CI_PROJECT_PATH release create")])
         expect(subject.script).to match_array([a_string_including("--publish-to-catalog")])
+      end
+
+      context 'when the FF ci_glab_for_release is disabled' do
+        before do
+          stub_feature_flags(ci_glab_for_release: false)
+        end
+
+        it 'returns release-cli script with catalog publish' do
+          expect(subject.script).to match_array([a_string_including("release-cli create")])
+          expect(subject.script).to match_array([a_string_including("--catalog-publish")])
+        end
       end
 
       context 'when the FF ci_release_cli_catalog_publish_option is disabled' do
         before do
-          stub_feature_flags(ci_release_cli_catalog_publish_option: false)
+          stub_feature_flags(ci_release_cli_catalog_publish_option: false, ci_glab_for_release: false)
         end
 
         it 'returns the release-cli script with catalog publish' do

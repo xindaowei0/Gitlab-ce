@@ -11,16 +11,12 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
       step_up_auth: {
         admin_mode: {
           id_token: {
-            required: required_id_token_claims,
-            included: included_id_token_claims
+            required: required_id_token_claims
           }
         }
       }
     )
   end
-
-  let(:required_id_token_claims) { nil }
-  let(:included_id_token_claims) { nil }
 
   let(:auth_hash_openid_connect) do
     OmniAuth::AuthHash.new({
@@ -54,20 +50,14 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
       stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
     end
 
-    where(:required_id_token_claims, :included_id_token_claims, :oauth_auth_hash, :scope, :expected_result) do
-      { claim_1: 'gold' } | nil                 | ref(:auth_hash_openid_connect) | :admin_mode        | true
-      { claim_1: 'gold' } | nil                 | ref(:auth_hash_openid_connect) | :unsupported_scope | false
-
-      { claim_1: 'gold' } | { claim_1: 'gold' } | ref(:auth_hash_openid_connect) | :admin_mode        | true
-      { claim_1: 'gold' } | { claim_1: 'gold' } | ref(:auth_hash_openid_connect) | :unsupported_scope | false
-      nil                 | { claim_1: 'gold' } | ref(:auth_hash_openid_connect) | :admin_mode        | true
-      nil                 | { claim_1: 'gold' } | ref(:auth_hash_openid_connect) | :unsupported_scope | false
-
-      {}                  | {}                  | ref(:auth_hash_openid_connect) | :admin_mode        | false
-      {}                  | {}                  | ref(:auth_hash_openid_connect) | 'admin_mode'       | false
-      {}                  | {}                  | ref(:auth_hash_openid_connect) | nil                | false
-      {}                  | {}                  | ref(:auth_hash_other_provider) | :admin_mode        | false
-      nil                 | nil                 | ref(:auth_hash_openid_connect) | :admin_mode        | false
+    where(:required_id_token_claims, :oauth_auth_hash, :scope, :expected_result) do
+      { claim_1: 'gold' } | ref(:auth_hash_openid_connect) | :admin_mode        | true
+      { claim_1: 'gold' } | ref(:auth_hash_openid_connect) | :unsupported_scope | false
+      {}                  | ref(:auth_hash_openid_connect) | :admin_mode        | false
+      {}                  | ref(:auth_hash_openid_connect) | 'admin_mode'       | false
+      {}                  | ref(:auth_hash_openid_connect) | nil                | false
+      {}                  | ref(:auth_hash_other_provider) | :admin_mode        | false
+      nil                 | ref(:auth_hash_openid_connect) | :admin_mode        | false
     end
 
     with_them do
@@ -88,50 +78,24 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
       stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
     end
 
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:required_id_token_claims, :included_id_token_claims, :auth_hash_openid_connect_extra_raw_info, :expected_result) do
-      { 'claim_1' => 'gold' }                     | nil                                                      | { claim_1: 'gold' }                                            | true
-      { claim_1: 'gold' }                         | nil                                                      | { 'claim_1' => 'gold' }                                        | true
-      { claim_1: 'gold' }                         | nil                                                      | { claim_1: 'gold' }                                            | true
-      { claim_1: 'gold' }                         | nil                                                      | { claim_1: 'gold', claim_3: 'other_value' }                    | true
-      { claim_1: 'gold' }                         | nil                                                      | { claim_1: 'silver' }                                          | false
-      { claim_1: 'gold' }                         | nil                                                      | { claim_1: ['gold'] }                                          | false
-      { claim_1: 'gold' }                         | nil                                                      | { claim_1: nil }                                               | false
-      { claim_1: 'gold' }                         | nil                                                      | { claim_3: 'other_value' }                                     | false
-      { claim_1: 'gold' }                         | nil                                                      | {}                                                             | false
-      { claim_1: 'gold', claim_3: 'other_value' } | nil                                                      | { claim_1: 'gold' }                                            | false
-      { claim_1: 'gold', claim_3: 'other_value' } | nil                                                      | { claim_1: 'gold', claim_3: 'other_value' }                    | true
-      { claim_1: ['gold'] }                       | nil                                                      | { claim_1: 'gold' }                                            | false
-      { claim_1: ['gold'] }                       | nil                                                      | { claim_1: ['gold'] }                                          | true
-
-      nil                                         | { claim_2: [1, 2, 3] }                                   | { claim_2: 1 }                                                 | true
-      nil                                         | { claim_2: [1, 2, 3] }                                   | { claim_2: 2 }                                                 | true
-      nil                                         | { claim_2: 'mfa' }                                       | { claim_2: 'mfa' }                                             | true
-      nil                                         | { claim_2: %w[mfa fpt] }                                 | { claim_2: 'fpt' }                                             | true
-      nil                                         | { claim_2: %w[mfa fpt] }                                 | { claim_2: 'other_amr' }                                       | false
-      nil                                         | { claim_2: %w[mfa fpt] }                                 | { claim_2: 'mfa', claim_3: 'other_value' }                     | true
-      nil                                         | { claim_2: %w[gold silver], claim_3: %w[bronze copper] } | { claim_2: 'silver' }                                          | false
-      nil                                         | { claim_2: %w[gold silver], claim_3: %w[bronze copper] } | { claim_2: 'silver', claim_3: 'copper' }                       | true
-
-      { claim_1: 'gold' }                         | { claim_1: 'gold' }                                      | { claim_1: 'gold' }                                            | true
-      { claim_1: 'gold' }                         | { claim_1: ['gold'] }                                    | { claim_1: 'gold' }                                            | true
-      { claim_1: 'gold' }                         | { claim_1: %w[gold silver] }                             | { claim_1: 'gold' }                                            | true
-      { claim_1: 'gold' }                         | { claim_1: %w[gold silver] }                             | { claim_1: 'silver' }                                          | false
-      { claim_1: 'gold' }                         | { claim_2: %w[mfa fpt] }                                 | { claim_1: 'gold', claim_2: 'mfa' }                            | true
-      { claim_1: 'gold' }                         | { claim_2: %w[mfa fpt] }                                 | { claim_1: 'silver', claim_2: 'mfa' }                          | false
-      { claim_1: 'gold' }                         | { claim_2: %w[mfa fpt] }                                 | { claim_1: 'gold', claim_2: 'other_amr' }                      | false
-      { claim_1: 'gold' }                         | { claim_2: %w[mfa fpt] }                                 | { claim_1: 'silver', claim_2: 'other_amr' }                    | false
-      { claim_1: 'gold', claim_3: 'other_value' } | { claim_2: %w[gold silver], claim_3: %w[bronze copper] } | { claim_1: 'gold', claim_2: 'silver', claim_3: 'other_value' } | false
-      { claim_1: 'gold', claim_3: 'other_value' } | { claim_2: %w[gold silver], claim_3: %w[bronze copper] } | { claim_1: 'gold', claim_2: 'silver', claim_3: 'copper' }      | false
-      { claim_1: 'gold', claim_3: 'other_value' } | { claim_2: %w[gold silver], claim_3: %w[bronze copper] } | { claim_1: 'gold', claim_2: 'silver', claim_3: 'platinium' }   | false
-
-      {}                                          | {}                                                       | { claim_1: 'gold' }                                            | false
-      {}                                          | nil                                                      | { claim_1: 'gold' }                                            | false
-      nil                                         | {}                                                       | { claim_1: 'gold' }                                            | false
-      nil                                         | nil                                                      | { claim_1: 'gold' }                                            | false
+    # -- Avoid formatting to ensure one-line table syntax
+    where(:required_id_token_claims, :auth_hash_openid_connect_extra_raw_info, :expected_result) do
+      { claim_1: 'gold' }                         | { claim_1: 'gold' }                         | true
+      { 'claim_1' => 'gold' }                     | { claim_1: 'gold' }                         | true
+      { claim_1: 'gold' }                         | { 'claim_1' => 'gold' }                     | true
+      { claim_1: 'gold' }                         | { claim_1: 'gold', claim_3: 'other_value' } | true
+      { claim_1: 'gold' }                         | { claim_1: 'silver' }                       | false
+      { claim_1: 'gold' }                         | { claim_1: ['gold'] }                       | false
+      { claim_1: 'gold' }                         | { claim_1: nil }                            | false
+      { claim_1: 'gold' }                         | { claim_3: 'other_value' }                  | false
+      { claim_1: 'gold' }                         | {}                                          | false
+      { claim_1: 'gold', claim_3: 'other_value' } | { claim_1: 'gold' }                         | false
+      { claim_1: 'gold', claim_3: 'other_value' } | { claim_1: 'gold', claim_3: 'other_value' } | true
+      { claim_1: ['gold'] }                       | { claim_1: 'gold' }                         | false
+      { claim_1: ['gold'] }                       | { claim_1: ['gold'] }                       | true
+      {}                                          | { claim_1: 'gold' }                         | false
+      nil                                         | { claim_1: 'gold' }                         | false
     end
-    # rubocop:enable Layout/LineLength
-
     with_them do
       it { is_expected.to eq expected_result }
     end
@@ -166,204 +130,6 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
 
     with_them do
       it { is_expected.to eq expected_result }
-    end
-  end
-
-  describe '.disable_step_up_authentication!' do
-    let(:required_id_token_claims) { { claim_1: 'gold' } }
-    let(:scope) { :admin_mode }
-    let(:session) do
-      {
-        'omniauth_step_up_auth' => {
-          'openid_connect' => {
-            'admin_mode' => { 'state' => 'succeeded' },
-            'other_scope' => { 'state' => 'succeeded' }
-          },
-          'other_provider' => {
-            'admin_mode' => { 'state' => 'failed' }
-          }
-        }
-      }
-    end
-
-    subject(:disable_step_up_authentication!) do
-      described_class.disable_step_up_authentication!(session: session, scope: scope)
-      session
-    end
-
-    before do
-      stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
-    end
-
-    it 'removes the step-up auth data for the given scope from all providers' do
-      disable_step_up_authentication!
-
-      expect(session['omniauth_step_up_auth']['openid_connect']).not_to have_key('admin_mode')
-      expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('other_scope')
-      expect(session['omniauth_step_up_auth']['other_provider']).not_to have_key('admin_mode')
-
-      expect(described_class.succeeded?(session)).to be_falsey
-    end
-
-    context 'when session is empty' do
-      let(:session) { {} }
-
-      it { is_expected.to eq({}) }
-    end
-
-    context 'when scope does not exist' do
-      let(:scope) { :nonexistent_scope }
-
-      it 'does not change the session' do
-        disable_step_up_authentication!
-
-        expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('admin_mode')
-        expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('other_scope')
-        expect(session['omniauth_step_up_auth']['other_provider']).to have_key('admin_mode')
-      end
-    end
-  end
-
-  describe '.failed_step_up_auth_flows' do
-    let(:scope) { 'admin_mode' }
-    let(:openid_connect_config) do
-      GitlabSettings::Options.new(
-        name: 'openid_connect',
-        step_up_auth: {
-          admin_mode: {
-            id_token: {
-              required: { claim_1: 'gold' }
-            }
-          }
-        }
-      )
-    end
-
-    let(:saml_config) do
-      GitlabSettings::Options.new(
-        name: 'saml',
-        step_up_auth: {
-          admin_mode: {
-            id_token: {
-              required: { claim_2: 'silver' }
-            }
-          }
-        }
-      )
-    end
-
-    let(:auth0_config) do
-      GitlabSettings::Options.new(
-        name: 'auth0',
-        step_up_auth: {
-          admin_mode: {
-            id_token: {
-              required: { claim_3: 'bronze' }
-            }
-          }
-        }
-      )
-    end
-
-    let(:no_step_up_provider_config) do
-      GitlabSettings::Options.new(name: 'no_step_up_provider')
-    end
-
-    subject(:failed_flows) { described_class.failed_step_up_auth_flows(session, scope: scope) }
-
-    before do
-      stub_omniauth_setting(
-        enabled: true,
-        providers: [openid_connect_config, saml_config, auth0_config, no_step_up_provider_config]
-      )
-    end
-
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:session, :scope, :expected_providers) do
-      { 'omniauth_step_up_auth' => { 'openid_connect' => { 'admin_mode' => { 'state' => 'failed' } }, 'saml' => { 'admin_mode' => { 'state' => 'succeeded' } }, 'auth0' => { 'admin_mode' => { 'state' => 'failed' } } } } | 'admin_mode'  | %w[openid_connect auth0]
-      { 'omniauth_step_up_auth' => { 'openid_connect' => { 'admin_mode' => { 'state' => 'failed' }, 'other_scope' => { 'state' => 'succeeded' } } } }                                                                      | 'other_scope' | []
-      { 'omniauth_step_up_auth' => { 'openid_connect' => { 'other_scope' => { 'state' => 'failed' } } } }                                                                                                                  | 'admin_mode'  | []
-      { 'omniauth_step_up_auth' => { 'openid_connect' => { 'admin_mode' => {} }, 'saml' => { 'admin_mode' => { 'state' => 'failed' } } } }                                                                                 | 'admin_mode'  | ['saml']
-      { 'omniauth_step_up_auth' => { 'no_step_up_provider' => { 'admin_mode' => { 'state' => 'failed' } } } }                                                                                                              | 'admin_mode'  | []
-      { 'omniauth_step_up_auth' => { 'no_step_up_provider' => { 'admin_mode' => { 'state' => 'failed' } }, 'openid_connect' => { 'admin_mode' => { 'state' => 'failed' } } } }                                             | 'admin_mode'  | ['openid_connect']
-      { 'omniauth_step_up_auth' => nil }                                                                                                                                                                                   | 'admin_mode'  | []
-      {}                                                                                                                                                                                                                   | 'admin_mode'  | []
-      nil                                                                                                                                                                                                                  | 'admin_mode'  | []
-    end
-    # rubocop:enable Layout/LineLength
-
-    with_them do
-      it 'returns flow objects for the expected providers' do
-        expect(failed_flows.map(&:provider)).to match_array(expected_providers)
-      end
-
-      it { is_expected.to all be_a(Gitlab::Auth::Oidc::StepUpAuthenticationFlow) }
-
-      it { is_expected.to all be_failed.and(be_enabled_by_config) }
-    end
-  end
-
-  describe '.enabled_providers' do
-    subject { described_class.enabled_providers(scope: scope) }
-
-    let(:omniauth_provider_oidc) do
-      GitlabSettings::Options.new(
-        name: "openid_connect",
-        step_up_auth: {
-          admin_mode: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          },
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    let(:omniauth_provider_oidc_only_namespace) do
-      GitlabSettings::Options.new(
-        name: "openid_connect_aad",
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    before do
-      stub_omniauth_setting(enabled: true, providers: provider_configs)
-      allow(Devise).to receive(:omniauth_providers).and_return(provider_configs.map(&:name))
-    end
-
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:scope, :provider_configs, :expected_result) do
-      :admin_mode    | [ref(:omniauth_provider_oidc)]                                              | ['openid_connect']
-      'admin_mode'   | [ref(:omniauth_provider_oidc)]                                              | ['openid_connect']
-      :admin_mode    | [ref(:omniauth_provider_oidc_only_namespace)]                               | []
-      :namespace     | [ref(:omniauth_provider_oidc), ref(:omniauth_provider_oidc_only_namespace)] | %w[openid_connect openid_connect_aad]
-      'namespace'    | [ref(:omniauth_provider_oidc)]                                              | ['openid_connect']
-      :namespace     | [ref(:omniauth_provider_oidc)]                                              | ['openid_connect']
-      :namespace     | []                                                                          | []
-      :unknown_scope | [ref(:omniauth_provider_oidc), ref(:omniauth_provider_oidc_only_namespace)] | []
-      nil            | [ref(:omniauth_provider_oidc), ref(:omniauth_provider_oidc_only_namespace)] | []
-    end
-    # rubocop:enable Layout/LineLength
-
-    with_them do
-      it { is_expected.to match_array(expected_result) }
     end
   end
 end

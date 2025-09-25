@@ -496,22 +496,6 @@ GitlabSecurity/PublicSend:
     - 'ee/lib/**/*.rake'
     - 'ee/spec/**/*'
 
-Gitlab/DeprecatedAuditEventService:
-  Enabled: true
-  Exclude:
-    - 'ee/app/services/ee/audit_event_service.rb'
-    - 'ee/app/services/ee/applications/create_service.rb'
-    - 'ee/app/services/audit_events/release_audit_event_service.rb'
-    - 'ee/app/services/ee/keys/create_service.rb'
-    - 'ee/app/services/ee/users/migrate_records_to_ghost_user_service.rb'
-    - 'ee/spec/features/admin/admin_audit_logs_spec.rb'
-    - 'ee/spec/controllers/groups/omniauth_callbacks_controller_spec.rb'
-    - 'ee/spec/services/audit_event_service_spec.rb'
-    - 'ee/lib/gitlab/auth/group_saml/membership_updater.rb'
-    - 'app/controllers/sessions_controller.rb'
-    - 'app/services/audit_event_service.rb'
-    - 'spec/services/audit_event_service_spec.rb'
-
 Database/MultipleDatabases:
   Enabled: true
   Exclude:
@@ -569,18 +553,6 @@ Gitlab/AvoidCurrentOrganization:
     - 'lib/gitlab/middleware/organizations/current.rb'
     - 'spec/**/*'
     - 'ee/spec/**/*'
-
-Gitlab/DisallowCurrentOrganizationIdSafeNavigation:
-  Description: 'Use `Current.organization.id` instead of `Current.organization&.id`. `Current.organization` is expected to be assigned.'
-  Enabled: true
-  Include:
-    - 'app/**/*.rb'
-    - 'ee/app/**/*.rb'
-    - 'lib/**/*.rb'
-    - 'ee/lib/**/*.rb'
-  Exclude:
-    # Exclude the cop's own spec file to prevent self-reporting.
-    - 'spec/rubocop/cop/gitlab/disallow_current_organization_id_safe_navigation_spec.rb'
 
 # See https://gitlab.com/groups/gitlab-org/-/epics/7374
 Gitlab/AvoidGitlabInstanceChecks:
@@ -682,10 +654,6 @@ Gitlab/PolicyRuleBoolean:
     - 'app/policies/**/*'
     - 'ee/app/policies/**/*'
 
-Gitlab/PolicyConditionScope:
-  Include:
-    - '{,ee/,jh/}app/policies/**/*.rb'
-
 Cop/InjectEnterpriseEditionModule:
   Enabled: true
   Exclude:
@@ -709,7 +677,6 @@ Gitlab/AvoidFeatureGet:
 
 Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
-  SafeAutoCorrect: false
 
 RSpec/WebMockEnable:
   Enabled: true
@@ -757,7 +724,7 @@ RSpec/FactoriesInMigrationSpecs:
 RSpec/FeatureCategory:
   Enabled: true
   Exclude:
-    - 'qa/spec/**/*.rb'
+    - 'qa/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:
@@ -1037,11 +1004,6 @@ Cop/PutGroupRoutesUnderScope:
     - 'config/routes/group.rb'
     - 'ee/config/routes/group.rb'
 
-Mcp/UseApiService:
-  Enabled: true
-  Include:
-    - 'app/services/mcp/tools/*'
-
 Migration/ComplexIndexesRequireName:
   Exclude:
     - !ruby/regexp /\Adb\/(post_)?migrate\/201.*\.rb\z/
@@ -1059,10 +1021,6 @@ Migration/PreventIndexCreation:
     - !ruby/regexp /\Adb\/(post_)?migrate\/2020.*\.rb\z/
     - !ruby/regexp /\Adb\/(post_)?migrate\/20210[1-6].*\.rb\z/
 
-Migration/PreventForeignKeyCreation:
-  Enabled: true
-  EnforcedSince: 20250116000000
-
 Migration/SchemaAdditionMethodsNoPost:
   Enabled: true
   Include:
@@ -1074,6 +1032,13 @@ Migration/AsyncPostMigrateOnly:
   Include:
     - db/**/*.rb
   EnforcedSince: 20240115115029
+
+Migration/PreventEnablingLockRetriesForTransactionalMigrations:
+  Enabled: true
+  Include:
+    - '{,ee/,jh/}db/**/*.rb'
+  Exclude:
+    - '{,ee/,jh/}db/click_house/**/*.rb'
 
 Gitlab/RailsLogger:
   Exclude:
@@ -1293,9 +1258,12 @@ RSpec/FactoryBot/LocalStaticAssignment:
 Rails/TransactionExitStatement:
   Enabled: true
 
-Search/AvoidCheckingFinishedOnInvalidMigrations:
+Search/AvoidCheckingFinishedOnDeprecatedMigrations:
   Include:
-    - 'ee/**/*.rb'
+    - 'ee/app/models/**/*.rb'
+    - 'ee/lib/elastic/**/*.rb'
+    - 'ee/lib/gitlab/elastic/**/*.rb'
+    - 'ee/spec/support/helpers/elasticsearch_helpers.rb'
 
 # See https://gitlab.com/gitlab-org/gitlab/-/issues/407233
 Cop/ExperimentsTestCoverage:
@@ -1317,12 +1285,6 @@ Database/AvoidUsingPluckWithoutLimit:
     - 'spec/**/*.rb'
     - 'ee/spec/**/*.rb'
     - 'qa/qa/specs/**/*.rb'
-
-Database/AvoidUsingConnectionExecute:
-  Enabled: true
-  Include:
-    - '{,ee/}app/models/**/*'
-    - '{,ee/}lib/**/*'
 
 Style/SymbolProc:
   AllowedMethods:
@@ -1388,7 +1350,6 @@ Cop/ActiveRecordDependent:
 
 Gitlab/Rails/AttrEncrypted:
   Enabled: true
-  SafeAutoCorrect: false
   Include:
   - '{,ee/,jh/}app/models/**/*.rb'
   - 'db/migrate/*.rb'
@@ -1421,20 +1382,3 @@ Database/AvoidScopeTo:
   Enabled: true
   Include:
     - 'lib/gitlab/background_migration/**/*.rb'
-
-RSpec/RedundantMetatagType:
-  Include:
-    - '{,ee/,jh/}spec/**/*_spec.rb'
-
-RSpec/Dialect:
-  # This cop rule produces too many false positives.
-  # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173889#note_2232088196
-  Enabled: false
-
-Gitlab/UseParamKeyForConvertingClassName:
-  Enabled: true
-
-Gitlab/NoHelpersInPresenters:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}app/presenters/**/*.rb'

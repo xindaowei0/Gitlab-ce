@@ -42,9 +42,11 @@ class ProjectsController < Projects::ApplicationController
     push_frontend_feature_flag(:edit_branch_rules, @project)
     # TODO: We need to remove the FF eventually when we rollout page_specific_styles
     push_frontend_feature_flag(:page_specific_styles, current_user)
+    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
+    push_frontend_feature_flag(:blob_overflow_menu, current_user)
+    push_frontend_feature_flag(:filter_blob_path, current_user)
     push_licensed_feature(:file_locks) if @project.present? && @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
-    push_frontend_feature_flag(:repository_file_tree_browser, @project)
 
     if @project.present? && @project.licensed_feature_available?(:security_orchestration_policies)
       push_licensed_feature(:security_orchestration_policies)
@@ -65,7 +67,7 @@ class ProjectsController < Projects::ApplicationController
   feature_category :source_code_management, [:remove_fork, :housekeeping, :refs]
   feature_category :team_planning, [:preview_markdown, :new_issuable_address]
   feature_category :importers, [:export, :remove_export, :generate_new_export, :download_export]
-  feature_category :continuous_delivery, [:unfoldered_environment_names]
+  feature_category :code_review_workflow, [:unfoldered_environment_names]
 
   urgency :low, [:export, :remove_export, :generate_new_export, :download_export]
   urgency :low, [:preview_markdown, :new_issuable_address]
@@ -192,20 +194,25 @@ class ProjectsController < Projects::ApplicationController
   def destroy
     return access_denied! unless can?(current_user, :remove_project, @project)
 
-    if @project.self_deletion_scheduled? &&
-        ::Gitlab::Utils.to_boolean(params.permit(:permanently_delete)[:permanently_delete])
+    return destroy_immediately unless @project.adjourned_deletion_configured?
+    return destroy_immediately if @project.marked_for_deletion_at? && params[:permanently_delete].present?
 
-      return access_denied! if Feature.enabled?(:disallow_immediate_deletion, current_user)
+    result = ::Projects::MarkForDeletionService.new(@project, current_user, {}).execute
 
-      return destroy_immediately
-    end
-
-    result = ::Projects::MarkForDeletionService.new(@project, current_user).execute
-
-    if result.success?
-      redirect_to project_path(@project), status: :found
+    if result[:status] == :success
+      if @project.adjourned_deletion?
+        redirect_to project_path(@project), status: :found
+      else
+        # This is a free project, it will use delayed deletion but can only be restored by an admin.
+        flash[:toast] = format(
+          _("Deleting project '%{project_name}'. All data will be removed on %{date}."),
+          project_name: @project.full_name,
+          date: helpers.permanent_deletion_date_formatted(@project)
+        )
+        redirect_to dashboard_projects_path, status: :found
+      end
     else
-      flash.now[:alert] = result.message
+      flash.now[:alert] = result[:message]
 
       render_edit
     end
@@ -216,14 +223,14 @@ class ProjectsController < Projects::ApplicationController
 
     result = ::Projects::RestoreService.new(@project, current_user, {}).execute
 
-    if result.success?
+    if result[:status] == :success
       flash[:notice] = format(
         _("Project '%{project_name}' has been successfully restored."), project_name: @project.full_name
       )
 
       redirect_to(edit_project_path(@project))
     else
-      flash.now[:alert] = result.message
+      flash.now[:alert] = result[:message]
 
       render_edit
     end
@@ -237,7 +244,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def archive
-    ::Projects::ArchiveService.new(project: @project, current_user: current_user).execute
+    ::Projects::UpdateService.new(@project, current_user, archived: true).execute
 
     respond_to do |format|
       format.html { redirect_to project_path(@project) }
@@ -245,7 +252,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def unarchive
-    ::Projects::UnarchiveService.new(project: @project, current_user: current_user).execute
+    ::Projects::UpdateService.new(@project, current_user, archived: false).execute
 
     respond_to do |format|
       format.html { redirect_to project_path(@project) }
@@ -361,11 +368,7 @@ class ProjectsController < Projects::ApplicationController
     options = {}
 
     if find_branches
-      # Set default sort to 'updated_desc' for branches if no sort specified
-      branch_params = refs_params.merge(per_page: REFS_LIMIT)
-      branch_params[:sort] = 'updated_desc' if branch_params[:sort].blank?
-
-      branches = BranchesFinder.new(@repository, branch_params)
+      branches = BranchesFinder.new(@repository, refs_params.merge(per_page: REFS_LIMIT))
                    .execute(gitaly_pagination: true)
                    .take(REFS_LIMIT)
                    .map(&:name)
@@ -506,7 +509,6 @@ class ProjectsController < Projects::ApplicationController
       warn_about_potentially_unwanted_characters
       enforce_auth_checks_on_uploads
       merge_request_title_regex
-      merge_request_title_regex_description
       emails_enabled
     ]
 
@@ -547,7 +549,6 @@ class ProjectsController < Projects::ApplicationController
       :template_project_id,
       :merge_method,
       :initialize_with_sast,
-      :initialize_with_secret_detection,
       :initialize_with_readme,
       :ci_separated_caches,
       :suggestion_commit_message,
@@ -556,7 +557,6 @@ class ProjectsController < Projects::ApplicationController
       :merge_commit_template_or_default,
       :squash_commit_template_or_default,
       :merge_request_title_regex,
-      :merge_request_title_regex_description,
       { project_setting_attributes: project_setting_attributes,
         project_feature_attributes: project_feature_attributes }
     ]
@@ -615,16 +615,13 @@ class ProjectsController < Projects::ApplicationController
   def redirect_git_extension
     return unless params[:format] == 'git'
 
-    git_extension_regex = %r{\.git/?\Z}
-    return unless request.path.match?(git_extension_regex)
-
     # `project` calls `find_routable!`, so this will trigger the usual not-found
     # behaviour when the user isn't authorized to see the project
     return if project.nil? || performed?
 
     uri = URI(request.original_url)
     # Strip the '.git' part from the path
-    uri.path = uri.path.sub(git_extension_regex, '')
+    uri.path = uri.path.sub(%r{\.git/?\Z}, '')
 
     redirect_to(uri.to_s)
   end
@@ -638,7 +635,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def check_export_rate_limit!
-    prefixed_action = :"project_#{params[:action]}"
+    prefixed_action = "project_#{params[:action]}".to_sym
 
     project_scope = params[:action] == 'download_export' ? @project : nil
 

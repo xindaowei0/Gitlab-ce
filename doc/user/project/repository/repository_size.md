@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Understand repository size calculation, limits, and methods to reduce Git repository storage.
+description: To remove unwanted large files from a Git repository and reduce its storage size, use the filter-repo command.
 title: Repository size
 ---
 
@@ -101,7 +101,7 @@ to produce a list of objects in a`commit-map` file.
 To clean up a repository:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Go to **Settings** > **Repository**.
+1. Go to **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. Upload the list of objects to remove. For example, the `commit-map` file in the `filter-repo` directory.
 
@@ -121,7 +121,7 @@ GitLab sends an email notification with the recalculated repository size after t
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags/_index.md) named `rewrite_history_ui`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
 - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/472018) in GitLab 17.9. Feature flag `rewrite_history_ui` removed.
@@ -167,28 +167,18 @@ process. New commits pushed during blob removal can cause the operation to fail.
 To remove blobs from your repository:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Remove blobs**.
 1. Enter a list of blob IDs to remove, each ID on its own line.
 1. Select **Remove blobs**.
 1. On the confirmation dialog, enter your project path.
 1. Select **Yes, remove blobs**.
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand the section labeled **Advanced**.
 1. Select **Run housekeeping**. Wait at least 30 minutes for the operation to complete.
 1. In the same **Settings > General > Advanced** section, select **Prune unreachable objects**.
    This operation takes approximately 5-10 minutes to complete.
-
-{{< alert type="note" >}}
-
-If the project containing the sensitive information has been forked, the housekeeping task might
-succeed without completing this process. Housekeeping must maintain the integrity of the
-[special object pool repository](../../../administration/housekeeping.md#object-pool-repositories),
-which contains the forked data.
-For help, contact GitLab Support.
-
-{{< /alert >}}
 
 #### Get a list of object IDs
 
@@ -240,7 +230,7 @@ exported `.tar.gz` or local repository:
 
    ```ruby
    p.repository.expire_all_method_caches
-   UpdateProjectStatisticsWorker.perform_async(p.id, ["commit_count","repository_size","storage_size","lfs_objects_size","container_registry_size"])
+   UpdateProjectStatisticsWorker.perform_async(p.id, ["commit_count","repository_size","storage_size","lfs_objects_size"])
    ```
 
 1. To check the total artifact storage space:

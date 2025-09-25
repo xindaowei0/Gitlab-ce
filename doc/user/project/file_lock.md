@@ -81,10 +81,15 @@ similar functionality for locked files is discussed in
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../administration/feature_flags/_index.md) named `blob_overflow_menu`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/522993) in GitLab 18.1. Feature flag `blob_overflow_menu` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `blob_overflow_menu`. Disabled by default.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 To lock a file:
 
@@ -104,7 +109,7 @@ Prerequisites:
 To view locked files:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Locked files**.
+1. Select **Code > Locked files**.
 
 The **Locked files** page displays all files locked with either Git LFS exclusive locks or the GitLab UI.
 
@@ -132,7 +137,7 @@ To remove a lock:
 {{< tab title="From the Locked file page" >}}
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Locked files**.
+1. Select **Code > Locked files**.
 1. To the right of the file you want to unlock, select **Unlock**.
 1. On the confirmation dialog, select **OK**.
 

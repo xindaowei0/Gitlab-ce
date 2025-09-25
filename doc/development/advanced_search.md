@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Advanced search development guidelines
@@ -236,13 +236,13 @@ system provides significant benefits:
 
 - **Selective Reindexing**: Only updates specific document types when needed, avoiding full re-indexes
 - **Automated Maintenance**: Updates proceed without requiring human intervention
-- **Consistent Experience**: Provides the same migration path for both GitLab.com and GitLab Self-Managed instances
+- **Consistent Experience**: Provides the same migration path for both GitLab.com and self-managed instances
 
 #### Framework Components
 
 The migration system consists of:
 
-- **Migration Runner**: A [cron worker](https://gitlab.com/gitlab-org/gitlab/-/blob/409b55d072b0008baca42dc53bda3e3dc56f588a/ee/app/workers/elastic/migration_worker.rb) that executes every 5 minutes to check for and process pending migrations.
+- **Migration Runner**: A [cron worker](https://gitlab.com/gitlab-org/gitlab/-/blob/409b55d072b0008baca42dc53bda3e3dc56f588a/ee/app/workers/elastic/migration_worker.rb) that executes every 5 minutes to check for and process pending migrations. 
 - **Migration Files**: Similar to database migrations, these Ruby files define the migration steps with accompanying
   YAML documentation
 - **Migration Status Tracking**: All migration states are stored in a dedicated Elasticsearch index
@@ -483,7 +483,7 @@ end
 
 override :as_indexed_json
 def as_indexed_json
-   # a hash containing the document representation for this reference
+   # a hash containing the document represenation for this reference
 end
 
 override :index_name
@@ -508,12 +508,6 @@ The logs show the updates. To check the document in the index, run this command:
 ```shell
 curl "http://localhost:9200/gitlab-development-<type>/_search"
 ```
-
-##### Common gotchas
-
-- Index operations actually perform an upsert. If the document exists, it performs a partial update by merging fields sent
-  with the existing document fields. If you want to explicitly remove fields or set them to empty, the `as_indexed_json`
-  must send `nil` or an empty array.
 
 #### Data consistency
 
@@ -655,11 +649,12 @@ Always aim to create new search filters in the `QueryBuilder` framework, even if
 
 ##### Add the field to the index
 
-1. Add the field to the index mapping to add it newly created indices and create a migration to add the field to existing indices in the same MR to avoid mapping schema drift. Use the [`MigrationUpdateMappingsHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationupdatemappingshelper)
+1. Add the field to the index mapping to add it newly created indices
+1. Create a migration to add the field to existing indices. Use the [`MigrationUpdateMappingsHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationupdatemappingshelper)
 1. Populate the new field in the document JSON. The code must check the migration is complete using
    `::Elastic::DataMigrationService.migration_has_finished?`
 1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYYYWW`
-1. Create a migration to backfill the field in the index. If it's a not-nullable field, use [`MigrationBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationbackfillhelper), or [`MigrationReindexBasedOnSchemaVersion`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindexbasedonschemaversion) if it's a nullable field.
+1. Create a migration to backfill the field in the index. Use the [`MigrationBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationbackfillhelper)
 
 ##### If the new field is an associated record
 
@@ -781,14 +776,14 @@ without affecting the relevance scoring.
 - `query_hash` is expected to contain a hash with this format.
 
   ```json
-   { "query":
-     { "bool":
+   { "query": 
+     { "bool": 
        {
          "must": [],
          "must_not": [],
-         "should": [],
+         "should": [],  
          "filters": [],
-         "minimum_should_match": null
+         "minimum_should_match": null    
        }
      }
    }
@@ -906,7 +901,7 @@ Query by `iid` field and document type. Requires `type` and `iid` fields.
 
 #### `by_full_text`
 
-Performs a full text search. This query will use `by_multi_match_query` or `by_simple_query_string` if Advanced search syntax is used in the query string.
+Performs a full text search. This query will use `by_multi_match_query` or `by_simple_query_string` if Advanced search syntax is used in the query string. `by_multi_match_query` is behind the `search_uses_match_queries` feature flag.
 
 #### `by_multi_match_query`
 
@@ -914,7 +909,7 @@ Uses `multi_match` Elasticsearch API. Can be customized with the following optio
 
 - `count_only` - uses the Boolean query clause `filter`. Scoring and highlighting are not performed.
 - `query` - if no query is passed, uses `match_all` Elasticsearch API
-- `keyword_match_clause` - if `:should` is passed, uses the Boolean query clause `should`. Default: `must` clause
+- `keyword_match_clause` - if `:should` is passed, uses the Boolean query clause `should`. Default: `must` clause 
 
 ```json
 {
@@ -1153,7 +1148,7 @@ Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query 
       {
         "term": {
           "confidential": {
-            "_name": "filters:confidentiality:projects:non_confidential",
+            "_name": "filters:non_confidential",
             "value": false
           }
         }
@@ -1164,7 +1159,7 @@ Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query 
             {
               "term": {
                 "confidential": {
-                  "_name": "filters:confidentiality:projects:confidential",
+                  "_name": "filters:confidential",
                   "value": true
                 }
               }
@@ -1175,7 +1170,7 @@ Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query 
                   {
                     "term": {
                       "author_id": {
-                        "_name": "filters:confidentiality:projects:confidential:as_author",
+                        "_name": "filters:confidential:as_author",
                         "value": 1
                       }
                     }
@@ -1183,14 +1178,14 @@ Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query 
                   {
                     "term": {
                       "assignee_id": {
-                        "_name": "filters:confidentiality:projects:confidential:as_assignee",
+                        "_name": "filters:confidential:as_assignee",
                         "value": 1
                       }
                     }
                   },
                   {
                     "terms": {
-                      "_name": "filters:confidentiality:projects:confidential:project:membership:id",
+                      "_name": "filters:confidential:project:membership:id",
                       "project_id": [
                         12345
                       ]
@@ -1205,213 +1200,6 @@ Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query 
     ]
   }
 }
-```
-
-#### `by_combined_confidentiality`
-
-Requires `search_level` field and at least one of `use_group_authorization` or `use_project_authorization`. Query with `confidential` in options.
-This filter combines `by_project_confidentiality` and `by_group_level_confidentiality` into one query if both
-`use_group_authorization` and `use_project_authorization` are provided. See those methods for required fields.
-
-```json
-[
-  {
-    "bool": {
-      "should": [
-        {
-          "bool": {
-            "filter": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "term": {
-                        "confidential": {
-                          "_name": "filters:confidentiality:projects:non_confidential",
-                          "value": false
-                        }
-                      }
-                    },
-                    {
-                      "bool": {
-                        "must": [
-                          {
-                            "term": {
-                              "confidential": {
-                                "_name": "filters:confidentiality:projects:confidential",
-                                "value": true
-                              }
-                            }
-                          },
-                          {
-                            "bool": {
-                              "should": [
-                                {
-                                  "term": {
-                                    "author_id": {
-                                      "_name": "filters:confidentiality:projects:confidential:as_author",
-                                      "value": 278964
-                                    }
-                                  }
-                                },
-                                {
-                                  "term": {
-                                    "assignee_id": {
-                                      "_name": "filters:confidentiality:projects:confidential:as_assignee",
-                                      "value": 278964
-                                    }
-                                  }
-                                },
-                                {
-                                  "terms": {
-                                    "_name": "filters:confidentiality:projects:confidential:project:membership:id",
-                                    "project_id": []
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "bool": {
-                        "_name": "filters:confidentiality:groups:non_confidential:public",
-                        "must": [
-                          {
-                            "term": {
-                              "confidential": {
-                                "value": false
-                              }
-                            }
-                          },
-                          {
-                            "term": {
-                              "namespace_visibility_level": {
-                                "value": 20
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "bool": {
-                        "_name": "filters:confidentiality:groups:non_confidential:internal",
-                        "must": [
-                          {
-                            "term": {
-                              "confidential": {
-                                "value": false
-                              }
-                            }
-                          },
-                          {
-                            "term": {
-                              "namespace_visibility_level": {
-                                "value": 10
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "bool": {
-                        "_name": "filters:confidentiality:groups:non_confidential:private",
-                        "must": [
-                          {
-                            "term": {
-                              "confidential": {
-                                "value": false
-                              }
-                            }
-                          }
-                        ],
-                        "should": [
-                          {
-                            "prefix": {
-                              "traversal_ids": {
-                                "_name": "filters:confidentiality:groups:non_confidential:private:ancestry_filter:descendants",
-                                "value": "9970-"
-                              }
-                            }
-                          }
-                        ],
-                        "minimum_should_match": 1
-                      }
-                    },
-                    {
-                      "bool": {
-                        "_name": "filters:confidentiality:groups:non_confidential:private",
-                        "must": [
-                          {
-                            "term": {
-                              "confidential": {
-                                "value": false
-                              }
-                            }
-                          },
-                          {
-                            "terms": {
-                              "_name": "filters:confidentiality:groups:non_confidential:private:project:membership",
-                              "namespace_id": [
-                                9971
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "bool": {
-                        "_name": "filters:confidentiality:groups:confidential:private",
-                        "must": [
-                          {
-                            "term": {
-                              "confidential": {
-                                "value": true
-                              }
-                            }
-                          }
-                        ],
-                        "should": [
-                          {
-                            "prefix": {
-                              "traversal_ids": {
-                                "_name": "filters:confidentiality:groups:confidential:private:ancestry_filter:descendants",
-                                "value": "9970-"
-                              }
-                            }
-                          }
-                        ],
-                        "minimum_should_match": 1
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  }
-]
 ```
 
 #### `by_label_ids`
@@ -1587,11 +1375,11 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 #### `by_search_level_and_group_membership`
 
 Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
-filter on `namespace_visibility_level` based on permissions user has for each group.
+filter on `namespace_visibility_level` based on permissions user has for each group. 
 
 {{< alert type="note" >}}
 
-This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field.
+This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field. 
 
 {{< /alert >}}
 
@@ -2031,188 +1819,6 @@ Examples are shown for a logged in user. The JSON may be different for users wit
 ]
 ```
 
-#### `by_combined_search_level_and_membership`
-
-Requires `search_level` field and at least one of `use_group_authorization` or `use_project_authorization`. This filter combines
-`by_search_level_and_membership` and `by_search_level_and_group_membership` into one query if both
-`use_group_authorization` and `use_project_authorization` are provided. See those methods for required fields.
-
-```json
-[
-  {
-    "bool": {
-      "should": [
-        {
-          "bool": {
-            "filter": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "bool": {
-                        "should": [
-                          {
-                            "prefix": {
-                              "traversal_ids": {
-                                "_name": "filters:permissions:global:private_access:ancestry_filter:descendants",
-                                "value": "9970-"
-                              }
-                            }
-                          }
-                        ],
-                        "filter": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:private_access:issues_access_level:enabled_or_private",
-                              "issues_access_level": [
-                                20,
-                                10
-                              ]
-                            }
-                          }
-                        ],
-                        "minimum_should_match": 1
-                      }
-                    },
-                    {
-                      "bool": {
-                        "filter": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:private_access:issues_access_level:enabled_or_private",
-                              "issues_access_level": [
-                                20,
-                                10
-                              ]
-                            }
-                          },
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:private_access:project:member",
-                              "project_id": [
-                                278964
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "bool": {
-                        "should": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:issues_access_level:enabled",
-                              "issues_access_level": [
-                                20
-                              ]
-                            }
-                          }
-                        ],
-                        "filter": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:project_visibility_level:public_and_internal",
-                              "project_visibility_level": [
-                                20,
-                                10
-                              ]
-                            }
-                          }
-                        ],
-                        "minimum_should_match": 1
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "bool": {
-                  "_name": "filters:permissions:global",
-                  "should": [
-                    {
-                      "bool": {
-                        "filter": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:namespace_visibility_level:public_and_internal",
-                              "namespace_visibility_level": [
-                                20,
-                                10
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "bool": {
-                        "must": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:namespace_visibility_level:private",
-                              "namespace_visibility_level": [
-                                0
-                              ]
-                            }
-                          }
-                        ],
-                        "should": [
-                          {
-                            "prefix": {
-                              "traversal_ids": {
-                                "_name": "filters:permissions:global:ancestry_filter:descendants",
-                                "value": "9970-"
-                              }
-                            }
-                          }
-                        ],
-                        "minimum_should_match": 1
-                      }
-                    },
-                    {
-                      "bool": {
-                        "must": [
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:namespace_visibility_level:private",
-                              "namespace_visibility_level": [
-                                0
-                              ]
-                            }
-                          },
-                          {
-                            "terms": {
-                              "_name": "filters:permissions:global:project:membership",
-                              "namespace_id": [
-                                9971
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  }
-]
-```
-
 #### `by_knn`
 
 Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
@@ -2239,452 +1845,6 @@ Requires `noteable_type` field. Query with `noteable_type` in options. Sets `_so
 }
 ```
 
-### `by_iids`
-
-Filters documents by multiple IID values.
-
-**Required fields:**
-
-- `iids` - array of IID values to match
-
-```json
-{
-  "bool": {
-    "_name": "filters:iids",
-    "filter": {
-      "terms": {
-        "iid": [1, 2, 3]
-      }
-    }
-  }
-}
-```
-
-### `by_closed_at`
-
-Filters by closed date range. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `closed_after` - ISO date string for minimum closed date
-- `closed_before` - ISO date string for maximum closed date
-
-```json
-{
-  "bool": {
-    "_name": "filters:closed_after",
-    "must": {
-      "range": {
-        "closed_at": {
-          "gte": "2025-01-01T00:00:00Z"
-        }
-      }
-    }
-  }
-}
-```
-
-### `by_created_at`
-
-Filters by creation date range. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `created_after` - ISO date string for minimum creation date
-- `created_before` - ISO date string for maximum creation date
-
-```json
-{
-  "bool": {
-    "_name": "filters:created_after",
-    "must": {
-      "range": {
-        "created_at": {
-          "gte": "2025-01-01T00:00:00Z"
-        }
-      }
-    }
-  }
-}
-```
-
-### `by_updated_at`
-
-Filters by update date range. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `updated_after` - ISO date string for minimum update date
-- `updated_before` - ISO date string for maximum update date
-
-```json
-{
-  "bool": {
-    "_name": "filters:updated_after",
-    "must": {
-      "range": {
-        "updated_at": {
-          "gte": "2025-01-01T00:00:00Z"
-        }
-      }
-    }
-  }
-}
-```
-
-### `by_due_date`
-
-Filters by due date range. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `due_after` - ISO date string for minimum due date
-- `due_before` - ISO date string for maximum due date
-
-```json
-{
-  "bool": {
-    "_name": "filters:due_after",
-    "must": {
-      "range": {
-        "due_date": {
-          "gte": "2025-01-01T00:00:00Z"
-        }
-      }
-    }
-  }
-}
-```
-
-### `by_milestone`
-
-Filters by milestone title or milestone presence. At least one optional field must be provided.
-The milestone title filters (`milestone_title`, `not_milestone_title`) and milestone presence
-filters (`any_milestones`, `none_milestones`) are mutually exclusive.
-
-**Optional fields:**
-
-- `milestone_title` - array of milestone titles to include
-- `not_milestone_title` - array of milestone titles to exclude
-- `any_milestones` - boolean, filters for documents with any milestone
-- `none_milestones` - boolean, filters for documents with no milestone
-
-Example with `milestone_title`:
-
-```json
-{
-  "bool": {
-    "must": {
-      "terms": {
-        "_name": "filters:milestone_title",
-        "milestone_title": ["18.1", "18.2"]
-      }
-    }
-  }
-}
-```
-
-Example with `none_milestones`:
-
-```json
-{
-  "bool": {
-    "_name": "filters:none_milestones",
-    "must_not": {
-      "exists": {
-        "field": "milestone_title"
-      }
-    }
-  }
-}
-```
-
-### `by_milestone_state`
-
-Filters by milestone state with temporal conditions.
-
-**Required fields:**
-
-- `milestone_state_filters` - array containing one or more of: `:upcoming`, `:started`, `:not_upcoming`, `:not_started`
-
-Example for `:upcoming` filter:
-
-```json
-{
-  "bool": {
-    "_name": "filters:milestone_state_upcoming",
-    "must": [
-      {
-        "term": {
-          "milestone_state": "active"
-        }
-      },
-      {
-        "range": {
-          "milestone_start_date": {
-            "gt": "now/d"
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-Example for `:started` filter:
-
-```json
-{
-  "bool": {
-    "_name": "filters:milestone_state_started",
-    "must": [
-      {
-        "term": {
-          "milestone_state": "active"
-        }
-      },
-      {
-        "bool": {
-          "should": [
-            {
-              "range": {
-                "milestone_start_date": {
-                  "lte": "now/d"
-                }
-              }
-            },
-            {
-              "bool": {
-                "must_not": {
-                  "exists": {
-                    "field": "milestone_start_date"
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "should": [
-            {
-              "range": {
-                "milestone_due_date": {
-                  "gte": "now/d"
-                }
-              }
-            },
-            {
-              "bool": {
-                "must_not": {
-                  "exists": {
-                    "field": "milestone_due_date"
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "must_not": {
-      "bool": {
-        "must": [
-          {
-            "bool": {
-              "must_not": {
-                "exists": {
-                  "field": "milestone_start_date"
-                }
-              }
-            }
-          },
-          {
-            "bool": {
-              "must_not": {
-                "exists": {
-                  "field": "milestone_due_date"
-                }
-              }
-            }
-          }
-        ]
-      }
-    }
-  }
-}
-```
-
-### `by_assignees`
-
-Filters by assignee IDs with support for various matching modes. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `assignee_ids` - array of assignee IDs that must ALL be present
-- `not_assignee_ids` - array of assignee IDs to exclude
-- `or_assignee_ids` - array of assignee IDs where ANY can match
-- `none_assignees` - boolean, filters for documents with no assignees
-- `any_assignees` - boolean, filters for documents with any assignee
-
-Example with `assignee_ids` (ALL must match):
-
-```json
-{
-  "bool": {
-    "_name": "filters:assignee_ids",
-    "must": [
-      {
-        "term": {
-          "assignee_id": 123
-        }
-      },
-      {
-        "term": {
-          "assignee_id": 456
-        }
-      }
-    ]
-  }
-}
-```
-
-Example with `or_assignee_ids` (ANY can match):
-
-```json
-{
-  "bool": {
-    "must": {
-      "terms": {
-        "_name": "filters:or_assignee_ids",
-        "assignee_id": [123, 456, 789]
-      }
-    }
-  }
-}
-```
-
-Example with `none_assignees`:
-
-```json
-{
-  "bool": {
-    "_name": "filters:none_assignees",
-    "must_not": {
-      "exists": {
-        "field": "assignee_id"
-      }
-    }
-  }
-}
-```
-
-### `by_weight`
-
-Filters by issue weight (integer value). At least one optional field must be provided.
-
-**Optional fields:**
-
-- `weight` - exact weight value to match (integer)
-- `not_weight` - weight value to exclude (integer)
-- `none_weight` - boolean, filters for documents with no weight
-- `any_weight` - boolean, filters for documents with any weight
-
-```json
-{
-  "term": {
-    "weight": {
-      "_name": "filters:weight",
-      "value": 3
-    }
-  }
-}
-```
-
-### `by_health_status`
-
-Filters by health status field. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `health_status` - array of health status IDs to include
-- `not_health_status` - array of health status IDs to exclude
-- `none_health_status` - boolean, filters for documents with no health status
-- `any_health_status` - boolean, filters for documents with any health status
-
-```json
-{
-  "bool": {
-    "must": {
-      "terms": {
-        "_name": "filters:health_status",
-        "health_status": [1, 2]
-      }
-    }
-  }
-}
-```
-
-### `by_label_names`
-
-Filters by label names with support for various matching modes and scoped label wildcards. At least one optional field must be provided.
-
-**Optional fields:**
-
-- `label_names` - array of label names that must ALL be present
-- `not_label_names` - array of label names to exclude
-- `or_label_names` - array of label names where ANY can match
-- `none_label_names` - boolean, filters for documents with no labels
-- `any_label_names` - boolean, filters for documents with any label
-
-Supports scoped label wildcards like `"workflow::*"` to match all labels starting with `"workflow::"`. The wildcard is converted to a prefix query in Elasticsearch.
-
-Example with exact matches:
-
-```json
-{
-  "bool": {
-    "_name": "filters:label_names",
-    "must": [
-      {
-        "term": {
-          "label_names": "advanced search"
-        }
-      },
-      {
-        "term": {
-          "label_names": "GLQL"
-        }
-      }
-    ]
-  }
-}
-```
-
-Example with scoped label wildcard:
-
-```json
-{
-  "bool": {
-    "_name": "filters:or_label_names",
-    "should": [
-      {
-        "prefix": {
-          "label_names": "workflow::"
-        }
-      },
-      {
-        "term": {
-          "label_names": "backend"
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
 ## Testing scopes
 
 Test any scope in the Rails console
@@ -2704,9 +1864,9 @@ New scopes must add visibility specs to ensure proper access control.
 To test that permissions are properly enforced, add tests using the [`'search respects visibility'` shared example](https://gitlab.com/gitlab-org/gitlab/-/blob/a489ad0fe4b4d1e392272736b020cf9bd43646da/ee/spec/support/shared_examples/services/search_service_shared_examples.rb)
 in the EE specs:
 
-- `ee/spec/services/ee/search/global_service_spec.rb`
-- `ee/spec/services/ee/search/group_service_spec.rb`
-- `ee/spec/services/ee/search/project_service_spec.rb`
+- `ee/spec/services/search/global_service_spec.rb`
+- `ee/spec/services/search/group_service_spec.rb`
+- `ee/spec/services/search/project_service_spec.rb`
 
 ## Zero-downtime reindexing with multiple indices
 

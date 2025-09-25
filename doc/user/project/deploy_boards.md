@@ -28,7 +28,7 @@ to add this functionality to the [agent](../clusters/agent/_index.md).
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `certificate_based_clusters`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `certificate_based_clusters`.
 
 {{< /alert >}}
 
@@ -128,7 +128,7 @@ To display the deploy boards for a specific [environment](../../ci/environments/
    ![deploy boards Kubernetes Label](img/deploy_boards_kubernetes_label_v11_9.png)
 
 Once all of these previous instructions are set up and the pipeline has run at least once,
-go to the environments page under **Operate** > **Environments**.
+go to the environments page under **Operate > Environments**.
 
 Deploy boards are visible by default. You can explicitly select
 the triangle next to their respective environment name to hide them.

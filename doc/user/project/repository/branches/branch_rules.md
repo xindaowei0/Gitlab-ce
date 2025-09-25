@@ -35,6 +35,8 @@ You can manage your branches:
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 15.1 with a flag named `branch_rules`. Disabled by default.
+- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363170) in GitLab 15.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123368) in GitLab 16.1. Feature flag `branch_rules` removed.
 
 {{< /history >}}
@@ -51,7 +53,7 @@ Prerequisites:
 To view the branch rules overview list:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 
 ### View branch rule details
@@ -59,7 +61,7 @@ To view the branch rules overview list:
 To view branch rules and protections for a single branch:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
 
@@ -89,13 +91,13 @@ Prerequisites:
 To create a branch rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule**.
 1. Choose one of the following options:
    - To enter a specific branch name or pattern:
      1. Select **Branch name or pattern**.
-     1. From the **Create branch rule** dropdown list, select a branch name or create a [wildcard](protected.md#use-wildcard-rules) with `*`.
+     1. From the **Create branch rule** dropdown list, select a branch name or create a wildcard by typing `*`.
    - To protect all branches in the project:
      1. Select **All branches**.
      1. On the rule's details page, under **Merge request approvals**, enter the required number of approvals for the rule.
@@ -114,7 +116,7 @@ Not available for `all branches`.
 To add protections to a new branch:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule**.
 1. Select one of **All protected branches** or **Branch name or pattern**.
@@ -204,7 +206,7 @@ To edit a squash option:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12522) in GitLab 17.4 [with a flag](../../../../administration/feature_flags/_index.md) named `edit_branch_rules`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12522) in GitLab 17.4 [with a flag](../../../../administration/feature_flags.md) named `edit_branch_rules`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/454501) in GitLab 17.4.
 - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/454501) in GitLab 17.5.
 
@@ -223,7 +225,7 @@ To add a status check service:
 1. Enter the **Service name**.
 1. In the **API to check** field, enter the URL.
 
-   You should use an HTTPS URL to protect your merge request data in transit.
+   You should use a HTTPS URL to protect your merge request data in transit.
 
 ![Branch rules status checks](img/branch_rule_status_check_v17_4.png)
 
@@ -254,7 +256,7 @@ Prerequisites:
 To edit a branch rule target:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
 1. In the **Rule target** section, select **Edit**.
@@ -272,7 +274,7 @@ Not available for `all branches`.
 To edit branch rule protections:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
 1. From the **Protect branch** section, choose one of the following options:
@@ -324,16 +326,8 @@ Prerequisites:
 To delete a branch rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules**.
 1. Next to a rule you want to delete, select **View details**.
 1. In the upper-right corner, select **Delete rule**.
 1. On the confirmation dialog, select **Delete branch rule**.
-
-## Related topics
-
-- [Protect your repository](../protect.md)
-- [Default branch](default.md)
-- [Protected branches](protected.md)
-- [Branching strategies](strategies/_index.md)
-- [Merge request approvals](../../merge_requests/approvals/_index.md)

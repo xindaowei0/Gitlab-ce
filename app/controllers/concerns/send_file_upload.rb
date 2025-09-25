@@ -44,7 +44,17 @@ module SendFileUpload
   def content_type_for(attachment)
     return '' unless attachment
 
-    ::Gitlab::Utils::MimeType.from_filename(attachment)
+    guess_content_type(attachment)
+  end
+
+  def guess_content_type(filename)
+    types = MIME::Types.type_for(filename)
+
+    if types.present?
+      types.first.content_type
+    else
+      "application/octet-stream"
+    end
   end
 
   private

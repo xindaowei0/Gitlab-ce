@@ -34,11 +34,6 @@ export default {
       type: String,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemType: {
       type: String,
       required: false,
@@ -232,7 +227,7 @@ export default {
           iid,
         },
         update(data) {
-          return data.workspace?.workItem;
+          return data.workspace.workItem;
         },
       });
     },
@@ -577,7 +572,6 @@ export default {
       v-for="child in displayableChildren"
       :key="child.id"
       :can-update="canUpdate"
-      :is-group="isGroup"
       :issuable-gid="child.id"
       :child-item="child"
       :confidential="child.confidential"
@@ -602,7 +596,8 @@ export default {
       @mouseout="clearPrefetching"
       @removeChild="removeChild"
       @error="$emit('error', $event)"
-      @toggleDrawer="onClick($event, child)"
+      @click.stop="onClick($event, child)"
+      @click.native="onClick($event, child)"
     />
   </component>
 </template>

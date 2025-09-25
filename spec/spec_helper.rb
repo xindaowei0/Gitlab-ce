@@ -223,12 +223,8 @@ RSpec.configure do |config|
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
-  # Validate JSONB columns only in EE to avoid false positives in FOSS.
-  config.include_context 'with JSONB validated columns', type: :model if Gitlab.ee?
 
-  include StubCurrentOrganization
   include StubFeatureFlags
-  include StubProjectStudio
   include StubSnowplow
   include StubMember
   include VersionCheckHelpers
@@ -289,6 +285,9 @@ RSpec.configure do |config|
       # (ie. ApplicationSetting#auto_devops_enabled)
       stub_feature_flags(force_autodevops_on_by_default: false)
 
+      # The survey popover can block the diffs causing specs to fail
+      stub_feature_flags(mr_experience_survey: false)
+
       # Using FortiAuthenticator as OTP provider is disabled by default in
       # tests, until we introduce it in user settings
       stub_feature_flags(forti_authenticator: false)
@@ -328,19 +327,18 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # Experimental merge request dashboard
+      stub_feature_flags(merge_request_dashboard: false)
+
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
 
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
 
-      # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
-      # Please see https://gitlab.com/groups/gitlab-org/-/epics/17781 for tracking the progress.
-      stub_feature_flags(repository_file_tree_browser: false)
-
-      # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
-      # Please see https://gitlab.com/groups/gitlab-org/-/epics/17482 for tracking the progress.
-      stub_feature_flags(project_commits_refactor: false)
+      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
+      stub_feature_flags(your_work_groups_vue: false)
 
       # New issue page can cause tests to fail if they link to issue or issue list page
       # Default false while we make it compatible
@@ -349,44 +347,6 @@ RSpec.configure do |config|
       # New approval rules cause tests to fail
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
-
-      # New personal homepage is still a WIP and not functional.
-      stub_feature_flags(personal_homepage: false)
-
-      # New paneled view is still a WIP and not functional.
-      stub_feature_flags(paneled_view: false)
-
-      # We are in the process of migrating Tailwind utils to container queries and some breakages
-      # are still expected at the moment
-      stub_feature_flags(tailwind_container_queries: false)
-
-      # Handle dynamic partitions creation
-      stub_feature_flags(disallow_database_ddl_feature_flags: false)
-
-      # Opting out of Organizations is the exception.
-      stub_feature_flags(opt_out_organizations: false)
-
-      # The `use_user_group_member_roles` feature flag controls whether member role preloaders
-      # fetch data from the `user_group_member_roles` table instead of using the
-      # existing query to fetch a user's custom permissions in groups/projects.
-      #
-      # When enabled:
-      #   - Preloaders::UserMemberRolesIn*Preloader modules use the `user_group_member_roles` table
-      #   - This table is populated by Authz::UserGroupMemberRoles::UpdateFor*GroupService when
-      #     users are assigned member roles
-      #
-      # When disabled:
-      #   - The preloaders fall back to their original query implementation
-      #
-      # For testing consistency, we default to the original query implementation in specs
-      # until the new implementation is fully validated and the feature flag is removed.
-      stub_feature_flags(use_user_group_member_roles: false)
-
-      # Enabled only when debugging
-      stub_feature_flags(track_struct_event_logger: false)
-
-      # FF is temporary until we add a proper UI setting to enable/disable pipeline running for composite identities.
-      stub_feature_flags(forbid_composite_identities_to_run_pipelines: false)
     else
       unstub_all_feature_flags
     end
@@ -580,24 +540,6 @@ RSpec.configure do |config|
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
     Users::Internal.clear_memoization(:support_bot_id)
   end
-
-  config.before do
-    # Reconfigures the Cloud Connector data loader to use YamlDataLoader as the default
-    # instead of the DatabaseDataLoader. This is because specs should not rely on
-    # database contents. But this can be overridden to use DatabaseDataLoader by explicitly specifying the
-    # data loader class in the context.
-    Gitlab::CloudConnector::Configuration.data_loader_class = Gitlab::CloudConnector::DataModel::YamlDataLoader
-  end
-
-  # Force markdown editor for all feature tests to avoid issues with rich text editor default
-  # Tests can override this by adding :allow_rich_text_editor_for_new_users tag
-  config.before(:each, type: :feature) do
-    # Skip the override if the test specifically wants rich text editor
-    next if RSpec.current_example.metadata[:allow_rich_text_editor_for_new_users]
-
-    # Set default editor preference for new users in tests to not set (value derived from local storage)
-    allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
-  end
 end
 
 # Disabled because it's causing N+1 queries.
@@ -666,12 +608,12 @@ module UsersInternalAllowExclusiveLease
     end
   end
 
-  # TODO: Until https://gitlab.com/groups/gitlab-org/-/epics/18745 is resolved we're creating internal users in the
+  # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
   # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
   # constraint violations when creating internal users. We're not seeding organizations before all specs for
   # performance.
   def create_unique_internal(scope, username, email_pattern, &creation_block)
-    FactoryBot.create(:common_organization)
+    Organizations::Organization.first || FactoryBot.create(:organization)
 
     super
   end

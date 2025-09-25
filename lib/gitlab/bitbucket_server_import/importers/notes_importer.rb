@@ -6,18 +6,9 @@ module Gitlab
       class NotesImporter
         include ParallelScheduling
 
-        # Cannot exceed BitBucket Server's maximum page limit (500)
-        # https://confluence.atlassian.com/bitbucketserver/configuration-properties-776640155.html#Configurationproperties-Paging
-        PER_PAGE = 100
-
         def execute
-          # The new approach (import_notes_individually) is now the default behavior.
-          # The old approach (import_notes_in_batch) will be removed in a future release to prevent
-          # issues on inflight migrations using the old approach.
-          #
-          # TODO: Remove on https://gitlab.com/gitlab-org/gitlab/-/issues/570048
           bitbucket_server_notes_separate_worker_enabled =
-            project.import_data&.data&.dig('bitbucket_server_notes_separate_worker') != false
+            project.import_data&.data&.dig('bitbucket_server_notes_separate_worker')
 
           if bitbucket_server_notes_separate_worker_enabled
             import_notes_individually
@@ -66,7 +57,7 @@ module Gitlab
             page = page_counter.current
 
             log_message = "importing merge request #{merge_request.iid} notes, "
-            log_message += "page #{page} using batch-size #{PER_PAGE}"
+            log_message += "page #{page} using batch-size #{concurrent_import_jobs_limit}"
             loop do
               log_info(
                 import_stage: 'import_notes',
@@ -75,7 +66,7 @@ module Gitlab
 
               activities = client.activities(
                 project_key, repository_slug, merge_request.iid,
-                page_offset: page, limit: PER_PAGE
+                page_offset: page, limit: concurrent_import_jobs_limit
               ).to_a
 
               break if activities.empty?
@@ -113,9 +104,11 @@ module Gitlab
         end
 
         def enqueue_comment_import(merge_request, comment_type, comment)
+          job_waiter.jobs_remaining = Gitlab::Cache::Import::Caching.increment(job_waiter_remaining_cache_key)
+
           return if already_processed?(comment)
 
-          job_delay = calculate_job_delay(enqueued_job_counter)
+          job_delay = calculate_job_delay(job_waiter.jobs_remaining)
 
           object_hash = {
             iid: merge_request.iid,
@@ -124,10 +117,6 @@ module Gitlab
             comment: comment.to_hash.deep_stringify_keys
           }
           sidekiq_worker_class_individual.perform_in(job_delay, project.id, object_hash, job_waiter.key)
-
-          self.enqueued_job_counter += 1
-
-          job_waiter.jobs_remaining = Gitlab::Cache::Import::Caching.increment(job_waiter_remaining_cache_key)
 
           mark_as_processed(comment)
         end

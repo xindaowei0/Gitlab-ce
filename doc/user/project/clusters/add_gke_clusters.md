@@ -32,7 +32,7 @@ hosted on Google Kubernetes Engine (GKE).
 ## Connect an existing GKE cluster
 
 If you already have a GKE cluster and want to connect it to GitLab,
-use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+use the [GitLab agent](../../clusters/agent/_index.md).
 
 ## Create a new GKE cluster from GitLab
 
@@ -75,7 +75,7 @@ To create new Kubernetes clusters to your project, group, or instance, through
 cluster certificates:
 
 1. Go to your:
-   - Project's {{< icon name="cloud-gear" >}} **Operate** > **Kubernetes clusters** page, for a project-level
+   - Project's {{< icon name="cloud-gear" >}} **Operate > Kubernetes clusters** page, for a project-level
      cluster.
    - Group's {{< icon name="cloud-gear" >}} **Kubernetes** page, for a group-level cluster.
    - The **Admin** area's **Kubernetes** page, for an instance-level cluster.

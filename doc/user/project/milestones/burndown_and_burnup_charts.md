@@ -33,7 +33,7 @@ Differences between burndown and burnup charts are:
 - Burnup charts reflect the difference between an issue being moved to another milestone
   (**Total** issues line goes down) and an issue being closed (**Total** issues line remains unchanged).
 - Burndown charts measure "total issues minus closed issues" for each day while burnup charts measure
-  the total issues (open and closed) separately from the issues resolved for each day.
+  the total issues (open *and* closed) separately from the issues resolved for each day.
 
 ### Switch between number of issues and issue weight
 
@@ -43,7 +43,7 @@ When sorting by weight, make sure all your issues have a weight assigned, becaus
 
 ### When to use burndown and burnup charts
 
-Burndown and burnup charts provide valuable insights when tracking milestone progress.
+Burndown and burnup charts provide valuable insights when tracking milestone progress. 
 Their use depends on [how you structure your milestones](_index.md) in your workflow.
 
 These charts help teams:
@@ -76,13 +76,13 @@ For an overview, check the video demonstration on [Mapping work versus time with
 To view a project's burndown chart:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Milestones**.
+1. Select **Plan > Milestones**.
 1. Select a milestone from the list.
 
 To view a group's burndown chart:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Milestones**.
+1. Select **Plan > Milestones**.
 1. Select a milestone from the list.
 
 ### How burndown charts work
@@ -134,13 +134,13 @@ Burnup charts show the assigned and completed work for a milestone.
 To view a project's burnup chart:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Milestones**.
+1. Select **Plan > Milestones**.
 1. Select a milestone from the list.
 
 To view a group's burnup chart:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Milestones**.
+1. Select **Plan > Milestones**.
 1. Select a milestone from the list.
 
 ### How burnup charts work
@@ -166,7 +166,7 @@ When an issue is closed, the **Total** line remains the same and the **Completed
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381879) in GitLab 17.1 [with a flag](../../../administration/feature_flags/_index.md) named `rollup_timebox_chart`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381879) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rollup_timebox_chart`. Disabled by default.
 
 {{< /history >}}
 

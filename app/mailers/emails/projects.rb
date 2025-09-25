@@ -2,7 +2,7 @@
 
 module Emails
   module Projects
-    include Namespaces::DeletableHelper
+    include NamespacesHelper
 
     def project_was_moved_email(project_id, user_id, old_path_with_namespace)
       @current_user = @user = User.find user_id
@@ -78,18 +78,6 @@ module Emails
       email_with_layout(
         to: user.notification_email_for(project.group),
         subject: subject("Project history rewrite failure")
-      )
-    end
-
-    def pipeline_variables_migration_complete_email(user, group, counts)
-      @user = user
-      @group = group
-      @updated_count = counts[:updated_count]
-      @skipped_count = counts[:skipped_count]
-
-      email_with_layout(
-        to: @user.notification_email_for(@group),
-        subject: subject("Pipeline variables settings migration complete")
       )
     end
 

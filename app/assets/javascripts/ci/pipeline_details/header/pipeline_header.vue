@@ -1,5 +1,6 @@
 <script>
 import { GlAlert, GlIcon, GlLink, GlLoadingIcon, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
+import { BUTTON_TOOLTIP_RETRY, BUTTON_TOOLTIP_CANCEL } from '~/ci/constants';
 import { timeIntervalInWords } from '~/lib/utils/datetime_utility';
 import { setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf, formatNumber } from '~/locale';
@@ -10,29 +11,25 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import pipelineCiStatusUpdatedSubscription from '~/graphql_shared/subscriptions/pipeline_ci_status_updated.subscription.graphql';
 import { LOAD_FAILURE, POST_FAILURE, DELETE_FAILURE, DEFAULT } from '../constants';
 import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
 import retryPipelineMutation from '../graphql/mutations/retry_pipeline.mutation.graphql';
 import { getQueryHeaders } from '../graph/utils';
-import pipelineHeaderStatusUpdatedSubscription from './graphql/subscriptions/pipeline_header_status_updated.subscription.graphql';
+import { POLL_INTERVAL } from '../graph/constants';
 import { MERGE_TRAIN_EVENT_TYPE } from './constants';
 import HeaderActions from './components/header_actions.vue';
 import HeaderBadges from './components/header_badges.vue';
 import getPipelineQuery from './graphql/queries/get_pipeline_header_data.query.graphql';
 
-const finishedStatuses = ['FAILED', 'SUCCESS', 'CANCELED'];
-const pipelineCancel = 'pipelineCancel';
-const pipelineRetry = 'pipelineRetry';
-const errorTexts = {
-  [LOAD_FAILURE]: __('We are currently unable to fetch data for the pipeline header.'),
-  [POST_FAILURE]: __('An error occurred while making the request.'),
-  [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
-  [DEFAULT]: __('An unknown error occurred.'),
-};
-
 export default {
   name: 'PipelineHeader',
+  BUTTON_TOOLTIP_RETRY,
+  BUTTON_TOOLTIP_CANCEL,
+  pipelineCancel: 'pipelineCancel',
+  pipelineRetry: 'pipelineRetry',
+  finishedStatuses: ['FAILED', 'SUCCESS', 'CANCELED'],
   components: {
     CiIcon,
     ClipboardButton,
@@ -53,6 +50,12 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
+  },
+  errorTexts: {
+    [LOAD_FAILURE]: __('We are currently unable to fetch data for the pipeline header.'),
+    [POST_FAILURE]: __('An error occurred while making the request.'),
+    [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
+    [DEFAULT]: __('An unknown error occurred.'),
   },
   inject: {
     graphqlResourceEtag: {
@@ -83,11 +86,9 @@ export default {
       result({ data }) {
         // we use a manual subscribeToMore call due to issues with
         // the skip hook not working correctly for the subscription
-        if (data?.project?.pipeline?.id && !this.isSubscribed) {
-          this.isSubscribed = true;
-
+        if (data?.project?.pipeline?.id) {
           this.$apollo.queries.pipeline.subscribeToMore({
-            document: pipelineHeaderStatusUpdatedSubscription,
+            document: pipelineCiStatusUpdatedSubscription,
             variables: {
               pipelineId: data.project.pipeline.id,
             },
@@ -105,7 +106,7 @@ export default {
                     ...previousData.project,
                     pipeline: {
                       ...previousData.project.pipeline,
-                      ...ciPipelineStatusUpdated,
+                      detailedStatus: ciPipelineStatusUpdated.detailedStatus,
                     },
                   },
                 };
@@ -120,6 +121,7 @@ export default {
         this.reportFailure(LOAD_FAILURE);
         reportToSentry(this.$options.name, error);
       },
+      pollInterval: POLL_INTERVAL,
       watchLoading(isLoading) {
         if (!isLoading) {
           // To ensure apollo has updated the cache,
@@ -138,7 +140,6 @@ export default {
       isCanceling: false,
       isRetrying: false,
       isDeleting: false,
-      isSubscribed: false,
     };
   },
   computed: {
@@ -148,6 +149,12 @@ export default {
     hasError() {
       return this.failureType;
     },
+    hasPipelineData() {
+      return Boolean(this.pipeline);
+    },
+    isLoadingInitialQuery() {
+      return this.$apollo.queries.pipeline.loading && !this.hasPipelineData;
+    },
     detailedStatus() {
       return this.pipeline?.detailedStatus || {};
     },
@@ -155,28 +162,31 @@ export default {
       return this.pipeline?.status;
     },
     isFinished() {
-      return finishedStatuses.includes(this.status);
+      return this.$options.finishedStatuses.includes(this.status);
+    },
+    shouldRenderContent() {
+      return !this.isLoadingInitialQuery && this.hasPipelineData;
     },
     failure() {
       switch (this.failureType) {
         case LOAD_FAILURE:
           return {
-            text: errorTexts[LOAD_FAILURE],
+            text: this.$options.errorTexts[LOAD_FAILURE],
             variant: 'danger',
           };
         case POST_FAILURE:
           return {
-            text: errorTexts[POST_FAILURE],
+            text: this.$options.errorTexts[POST_FAILURE],
             variant: 'danger',
           };
         case DELETE_FAILURE:
           return {
-            text: errorTexts[DELETE_FAILURE],
+            text: this.$options.errorTexts[DELETE_FAILURE],
             variant: 'danger',
           };
         default:
           return {
-            text: errorTexts[DEFAULT],
+            text: this.$options.errorTexts[DEFAULT],
             variant: 'danger',
           };
       }
@@ -275,6 +285,9 @@ export default {
           this.reportFailure(POST_FAILURE, errors);
         } else {
           await this.$apollo.queries.pipeline.refetch();
+          if (!this.isFinished) {
+            this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+          }
         }
       } catch (error) {
         this.isRetrying = false;
@@ -285,14 +298,15 @@ export default {
     },
     cancelPipeline(id) {
       this.isCanceling = true;
-      this.postPipelineAction(pipelineCancel, cancelPipelineMutation, id);
+      this.postPipelineAction(this.$options.pipelineCancel, cancelPipelineMutation, id);
     },
     retryPipeline(id) {
       this.isRetrying = true;
-      this.postPipelineAction(pipelineRetry, retryPipelineMutation, id);
+      this.postPipelineAction(this.$options.pipelineRetry, retryPipelineMutation, id);
     },
     async deletePipeline(id) {
       this.isDeleting = true;
+      this.$apollo.queries.pipeline.stopPolling();
 
       try {
         const {
@@ -313,6 +327,8 @@ export default {
           visitUrl(setUrlFragment(this.paths.pipelinesPath, 'delete_success'));
         }
       } catch (error) {
+        this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+
         this.isDeleting = false;
 
         this.reportFailure(DELETE_FAILURE);
@@ -331,6 +347,7 @@ export default {
       :title="failure.text"
       :variant="failure.variant"
       :dismissible="false"
+      data-testid="error-alert"
     >
       <div v-for="(failureMessage, index) in failureMessages" :key="`failure-message-${index}`">
         {{ failureMessage }}
@@ -339,7 +356,7 @@ export default {
 
     <gl-loading-icon v-if="loading" class="gl-mt-5 gl-text-center" size="md" />
 
-    <page-heading v-else inline-actions class="gl-mb-0">
+    <page-heading v-else inline-actions class="gl-mb-0 gl-gap-y-5 sm:gl-gap-y-3">
       <template #heading>
         <span v-if="pipelineName" data-testid="pipeline-name">
           {{ pipelineName }}
@@ -399,11 +416,7 @@ export default {
           </template>
         </div>
 
-        <div
-          v-safe-html="refText"
-          class="gl-my-3 @sm/panel:gl-mt-0"
-          data-testid="pipeline-ref-text"
-        ></div>
+        <div v-safe-html="refText" class="gl-my-3 sm:gl-mt-0" data-testid="pipeline-ref-text"></div>
         <div>
           <header-badges :pipeline="pipeline" />
 

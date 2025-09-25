@@ -41,7 +41,7 @@ You might need the user ID if you want to interact with it using the [GitLab API
 To find the user ID:
 
 1. Go to the users' profile page.
-1. On the profile page, in the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}).
+1. On the profile page, in the upper-right corner, select **Actions** (**{ellipsis_v}**).
 1. Select **Copy user ID**.
 
 ## Access your user settings
@@ -240,7 +240,7 @@ to match your username.
 
 {{< /history >}}
 
-You can add links to certain other external accounts you might have, like Discord and X (formerly Twitter).
+You can add links to certain other external accounts you might have, like Skype and X (formerly Twitter).
 They can help other users connect with you on other platforms.
 
 To add links to other accounts:
@@ -250,9 +250,9 @@ To add links to other accounts:
 1. In the **Main settings** section, add your:
    - Discord [user ID](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID-).
    - LinkedIn profile name.
-   - BlueSky [`did:plc` identifier](https://atproto.com/specs/did). To find your identifier, [resolve your user handle](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE).
+   - Bluesky [did:plc identifier](https://atproto.com/specs/did). To find your identifier, [resolve your user handle](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE).
    - Mastodon handle. In GitLab 17.4 and later, you can use your [GitLab profile](#access-your-user-profile) to verify your Mastodon account.
-   - Discord username.
+   - Skype username.
    - X (formerly Twitter) @username.
    - [ORCID](https://orcid.org/).
 
@@ -345,8 +345,6 @@ To change your commit email:
 ## Change your primary email
 
 Your primary email is the default email address for your login, commit email, and notification email.
-If your primary email changes, your original primary email is added as a secondary email. This feature
-allows commits made with your original primary email to remain associated with your account.
 
 To change your primary email:
 
@@ -480,7 +478,7 @@ To disconnect a sign-in service used for signing in to GitLab:
 
 ## Session duration
 
-### Stay signed in for one week
+### Stay signed in for two weeks
 
 By default, you are signed out of GitLab after seven days (10080 minutes) of inactivity or until you close your browser
 window, whichever comes first.

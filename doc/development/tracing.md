@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Distributed tracing
@@ -21,8 +21,8 @@ This feature is not under active development.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 16.2 [with a flag](../administration/feature_flags/_index.md) named `observability_tracing`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md#beta).
-- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158786) in GitLab 17.3 to the `observability_features` [feature flag](../administration/feature_flags/_index.md), disabled by default. The previous feature flag `observability_tracing` was removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `observability_tracing`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md#beta).
+- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158786) in GitLab 17.3 to the `observability_features` [feature flag](../administration/feature_flags.md), disabled by default. The previous feature flag `observability_tracing` was removed.
 - [Introduced](https://gitlab.com/groups/gitlab-org/opstrace/-/epics/100) for GitLab Self-Managed in GitLab 17.3.
 - [Changed](https://gitlab.com/gitlab-com/marketing/digital-experience/buyer-experience/-/issues/4198) to internal beta in GitLab 17.7.
 
@@ -61,7 +61,7 @@ Prerequisites:
 
 1. Create an access token:
    1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Settings** > **Access tokens**.
+   1. Select **Settings > Access tokens**.
    1. Create an access token with the `api` scope and **Developer** role or greater.
       Save the access token value for later.
 1. To configure your application to send GitLab traces, set the following environment variables:
@@ -88,7 +88,7 @@ If your traces are exported successfully, you can see them in the project.
 To view the list of traces:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Traces**.
+1. Select **Monitor > Traces**.
 1. Optional. To view the details of a trace, select it from the list.
 
    ![list of traces](img/tracing_list_v16_11.png)
@@ -106,7 +106,7 @@ To view the list of traces:
 You can create an issue to track any action taken to resolve or investigate a trace. To create an issue for a trace:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Traces**.
+1. Select **Monitor > Traces**.
 1. From the list of traces, select a trace.
 1. Select **Create issue**.
 
@@ -116,7 +116,7 @@ You can edit the issue title and description.
 ## View issues related to a trace
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Traces**.
+1. Select **Monitor > Traces**.
 1. From the list of traces, select a trace.
 1. Scroll to **Related issues**.
 1. Optional. To view the issue details, select an issue.

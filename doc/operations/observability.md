@@ -1,9 +1,8 @@
 ---
 stage: none
-group: Embody
-info: This page is owned by https://handbook.gitlab.com/handbook/ceo/office-of-the-ceo/embody-team/
+group: unassigned
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Monitor application performance and troubleshoot performance issues.
-ignore_in_report: true
 title: Observability
 ---
 
@@ -35,100 +34,9 @@ Use GitLab Observability (O11y) to:
 - View distributed traces, logs, and metrics in a single platform.
 - Identify and troubleshoot performance bottlenecks in your applications.
 
-{{< alert type="disclaimer" />}}
-
-By adding observability to GitLab itself users can gain [these (planned) features](https://gitlab.com/gitlab-org/embody-team/experimental-observability/gitlab_o11y/-/issues/8).
-
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For an overview, see [GitLab Experimental Observability (O11y) Introduction](https://www.youtube.com/watch?v=XI9ZruyNEgs).
-<!-- Video published on 2025-06-18 -->
-
-Join the conversation about interesting ways to use GitLab O11y in the GitLab O11y [Discord channel](https://discord.com/channels/778180511088640070/1379585187909861546).
-
-## Why GitLab Observability
-
-- **Cost-effective open source model**: Only pay for compute resources rather than per-seat licensing, making observability accessible for teams of any size. Contribute features and fixes directly, helping ensure the platform evolves to meet your specific needs.
-- **Simplified access management**: New engineers automatically gain access to production observability data when they receive code repository access, helping eliminate lengthy provisioning processes. This unified access model helps ensure team members can immediately contribute to troubleshooting and monitoring efforts without administrative delays.
-- **Enhanced development workflow**: Developers can correlate code changes directly with application performance metrics, helping to more easily identify when deployments introduce issues. This tight integration between code commits and runtime behavior accelerates debugging and reduces mean time to resolution.
-- **Shift-left observability**: Teams can catch performance issues and anomalies earlier in the development cycle, by integrating observability data into their development process. This proactive approach reduces the cost and impact of fixing problems. The open source nature can make it easier and more cost-effective to orchestrate comprehensive staging environments that mirror production observability.
-- **Streamlined incident response**: When issues occur, teams can more quickly have context about recent deployments, code changes, and the developers involved, helping with faster triage and resolution. The integration provides a single pane of glass for both code and operational data.
-- **Data next to decisions**: Real-time performance metrics and user behavior data become accessible in the development environment, helping teams make informed decisions about feature prioritization, technical debt, and optimization efforts.
-- **Compliance and audit trails**: The integration creates comprehensive audit trails that link code changes to system behavior, which can be valuable for compliance requirements and post-incident analysis.
-- **Reduced tool switching**: Your development teams can access monitoring data, alerts, and performance insights without leaving their familiar GitLab environment, helping to improve productivity and reduce cognitive overhead.
-
-{{< tabs >}}
-
-{{< tab title="GitLab.com" >}}
-
-## Prerequisites
-
-- You must have Developer role or higher to the group
-- Your group must have GitLab Observability enabled
-
-## Request access to GitLab Observability
-
-If GitLab Observability is not yet enabled for your group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. On the left sidebar, select **Observability**.
-1. Select **Request Access**.
-1. Select **Enable Observability**.
-1. Wait for an email notification confirming your observability instance is ready.
-
-The email includes your OpenTelemetry (`OTEL`) endpoint URL for instrumenting your applications.
-
-![Enable Observability Button](img/gitLab_o11y_enable_button_v18_1.png "Enable Observability Button")
-
-## Access GitLab Observability
-
-Once access is granted:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. On the left sidebar, select **Observability**.
-
-If **Observability** isn't displayed on the left sidebar, go directly to `https://gitlab.com/groups/<group_path>/-/observability/services`.
-
-![GitLab.com Observability Dashboard](img/gitLab_o11y_gitlab_com_dashboard_v18_1.png "GitLab.com Observability Dashboard")
-
-## Send telemetry data to GitLab.com Observability
-
-Use the OTEL endpoint URL provided in your access confirmation email to configure your application's OpenTelemetry instrumentation.
-
-### Example configuration
-
-Replace `YOUR_OTEL_ENDPOINT_URL` with the URL from your confirmation email:
-
-```ruby
-require 'opentelemetry/sdk'
-require 'opentelemetry/exporter/otlp'
-
-OpenTelemetry::SDK.configure do |c|
-resource = OpenTelemetry::SDK::Resources::Resource.create({
-'service.name' => 'your-service-name',
-'service.version' => '1.0.0',
-'deployment.environment' => 'production'
-})
-c.resource = resource
-
-c.add_span_processor(
-OpenTelemetry::SDK::Trace::Export::BatchSpanProcessor.new(
-OpenTelemetry::Exporter::OTLP::Exporter.new(
-endpoint: 'YOUR_OTEL_ENDPOINT_URL'
-)
-)
-)
-end
-```
-
-For other programming languages, refer to the [OpenTelemetry documentation](https://opentelemetry.io/docs/instrumentation/).
-
-{{< /tab >}}
-
-{{< tab title="Self Hosted" >}}
+Support for improvements is proposed in [issue 8](https://gitlab.com/experimental-observability/gitlab_o11y/-/issues/8).
 
 ## Set up a GitLab Observability instance
-
-Observability data is collected in a separate application outside of your GitLab.com instance. Problems with your GitLab instance do not impact collecting or viewing your observability data and vice-versa.
 
 Prerequisites:
 
@@ -137,7 +45,6 @@ Prerequisites:
   - Recommended: t3.xlarge (4 vCPU, 16 GB RAM) for production use.
   - At least 100 GB storage space.
 - Docker and Docker Compose must be installed.
-- Your GitLab version must be 18.1 or later
 - Your GitLab instance must be connected to the Observability instance.
 
 ### Provision server and storage
@@ -212,7 +119,7 @@ docker info | grep "Docker Root Dir"
 
 ```shell
 cd /mnt/data
-git clone -b main https://gitlab.com/gitlab-org/embody-team/experimental-observability/gitlab_o11y.git
+git clone -b main https://gitlab.com/experimental-observability/gitlab_o11y.git
 cd gitlab_o11y/deploy/docker
 docker-compose up -d
 ```
@@ -222,26 +129,6 @@ If you encounter timeout errors, use:
 ```shell
 COMPOSE_HTTP_TIMEOUT=300 docker-compose up -d
 ```
-
-### Optional: Use an external ClickHouse database
-
-If you'd prefer, you can use your own ClickHouse database.
-
-Prerequisites:
-
-- Ensure your external ClickHouse instance is accessible and properly configured with
-  any required authentication credentials.
-
-Before you run `docker-compose up -d`, complete the following steps:
-
-1. Open `docker-compose.yml` file.
-1. Open `docker-compose.yml` and comment out:
-   - The `clickhouse` and `zookeeper` services.
-   - The `x-clickhouse-defaults` and `x-clickhouse-depend` sections.
-1. Replace all occurrences of `clickhouse:9000` with your relevant ClickHouse endpoint and TCP port (for example, `my-clickhouse.example.com:9000`) in the following files. If your ClickHouse instance requires authentication, you may also need to update connection strings to include credentials:
-   - `docker-compose.yml`
-   - `otel-collector-config.yaml`
-   - `prometheus-config.yml`
 
 ### Configure network access for GitLab Observability
 
@@ -254,9 +141,6 @@ To properly receive telemetry data, you need to open specific ports in your GitL
    - Type: Custom TCP, Port: 8080, Source: Your IP or 0.0.0.0/0 (for UI access)
    - Type: Custom TCP, Port: 4317, Source: Your IP or 0.0.0.0/0 (for OTLP gRPC)
    - Type: Custom TCP, Port: 4318, Source: Your IP or 0.0.0.0/0 (for OTLP HTTP)
-   - Type: Custom TCP, Port: 9411, Source: Your IP or 0.0.0.0/0 (for Zipkin - optional)
-   - Type: Custom TCP, Port: 14268, Source: Your IP or 0.0.0.0/0 (for Jaeger HTTP - optional)
-   - Type: Custom TCP, Port: 14250, Source: Your IP or 0.0.0.0/0 (for Jaeger gRPC - optional)
 1. Select **Save rules**.
 
 ### Access GitLab Observability
@@ -269,45 +153,84 @@ http://[your-instance-ip]:8080
 
 ## Connect GitLab to GitLab Observability
 
-### Configure GitLab and Enable the feature flag
+### Configure GitLab
 
-Configure the GitLab O11y URL for your group and enable the feature flag using the Rails console:
+Add the GitLab O11y URL as an environment variable to your GitLab instance:
 
-1. Access the Rails console:
+{{< tabs >}}
 
-   ```shell
-   docker exec -it gitlab gitlab-rails console
-   ```
+{{< tab title="Linux package (Omnibus)" >}}
 
-1. Configure the observability settings for your group and enable the feature flag:
+1. Edit `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   group = Group.find_by_path('your-group-name')
-
-   Observability::GroupO11ySetting.create!(
-     group_id: group.id,
-     o11y_service_url: 'your-o11y-instance-url',
-     o11y_service_user_email: 'your-email@example.com',
-     o11y_service_password: 'your-secure-password',
-     o11y_service_post_message_encryption_key: 'your-super-secret-encryption-key-here-32-chars-minimum'
-   )
-
-   Feature.enable(:observability_sass_features, group)
-
-   Feature.enabled?(:observability_sass_features, group)
+   gitlab_rails['env'] = {
+     'O11Y_URL' => 'http://[your-o11y-instance-ip]:8080'
+   }
    ```
 
-   Replace:
-   - `your-group-name` with your actual group path
-   - `your-o11y-instance-url` with your GitLab O11y instance URL (for example: `http://192.168.1.100:8080`)
-   - Email and password with your preferred credentials
-   - Encryption key with a secure 32+ character string
+1. Reconfigure GitLab:
 
-   The last command should return `true` to confirm the feature is enabled.
+   ```shell
+   sudo gitlab-ctl reconfigure
+   ```
+
+{{< /tab >}}
+
+{{< tab title="Docker" >}}
+
+```shell
+docker run --detach \
+  --hostname gitlab.example.com \
+  --publish 443:443 --publish 80:80 --publish 22:22 \
+  --name gitlab \
+  --restart always \
+  --env O11Y_URL="http://[your-o11y-instance-ip]:8080" \
+  gitlab/gitlab-ce:latest
+```
 
 {{< /tab >}}
 
 {{< /tabs >}}
+
+### Enable the feature flag
+
+The Observability feature is behind a feature flag. To enable it:
+
+1. Access the Rails console:
+
+   {{< tabs >}}
+ 
+   {{< tab title="Linux package (Omnibus)" >}}
+ 
+   ```shell
+   sudo gitlab-rails console
+   ```
+ 
+   {{< /tab >}}
+ 
+   {{< tab title="Docker" >}}
+ 
+   ```shell
+   docker exec -it gitlab gitlab-rails console
+   ```
+ 
+   {{< /tab >}}
+ 
+   {{< /tabs >}}
+
+1. Enable the feature flag for your group:
+
+   ```ruby
+   Feature.enable(:observability_sass_features, Group.find_by_path('your-group-name'))
+   ```
+
+1. Verify that the feature flag is enabled:
+
+   ```ruby
+   Feature.enabled?(:observability_sass_features, Group.find_by_path('your-group-name'))
+   # Should return true
+   ```
 
 ## Use Observability with GitLab
 
@@ -408,34 +331,6 @@ To add OpenTelemetry instrumentation to your applications:
 
 Refer to the [OpenTelemetry documentation](https://opentelemetry.io/docs/instrumentation/) for language-specific guidelines.
 
-## GitLab Observability Templates
-
-GitLab provides pre-built dashboard templates to help you get started with observability quickly. These templates are available at [Experimental Observability O11y Templates](https://gitlab.com/gitlab-org/embody-team/experimental-observability/o11y-templates/).
-
-### Available templates
-
-**Standard OpenTelemetry dashboards**: If you instrument your application with standard OpenTelemetry libraries, you can use these plug-and-play dashboard templates:
-
-- Application performance monitoring dashboards
-- Service dependency visualizations
-- Error rate and latency tracking
-
-**GitLab-specific dashboards**: When you send GitLab OpenTelemetry data to your GitLab O11y instance, use these dashboards for out-of-the-box insights:
-
-- GitLab application performance metrics
-- GitLab service health monitoring
-- GitLab-specific trace analysis
-
-**CI/CD observability**: The repository includes an example GitLab CI/CD pipeline with OpenTelemetry instrumentation that works with the GitLab O11y CI/CD dashboard template JSON file. This helps you monitor your CI/CD pipeline performance and identify bottlenecks.
-
-### Using the templates
-
-1. Clone or download the templates from the repository.
-1. Update the service name in the example application dashboards to match your service name.
-1. Import the JSON files into your GitLab O11y instance.
-1. Configure your applications to send telemetry data using standard OpenTelemetry libraries as described in the [Instrument your application](#instrument-your-application) section.
-1. The dashboards are now available with your application's telemetry data in GitLab O11y.
-
 ## Troubleshooting
 
 ### GitLab Observability instance issues
@@ -463,8 +358,7 @@ docker logs [container_name]
 1. Check that the O11Y_URL environment variable is set:
 
    ```ruby
-   group = Group.find_by_path('your-group-name')
-   group.observability_group_o11y_setting&.o11y_service_url
+   ENV['O11Y_URL']
    ```
 
 1. Ensure the routes are properly registered:
@@ -496,9 +390,7 @@ If your telemetry data isn't appearing in GitLab O11y:
 1. Check container logs for any errors:
 
    ```shell
-   docker logs otel-collector-standard
-   docker logs o11y-otel-collector
-   docker logs o11y
+   docker logs signoz-otel-collector
    ```
 
 1. Try using the HTTP endpoint (4318) instead of gRPC (4317).

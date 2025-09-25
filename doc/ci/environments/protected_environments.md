@@ -43,7 +43,7 @@ Prerequisites:
 To protect an environment:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Protected environments**.
 1. Select **Protect an environment**.
 1. From the **Environment** list, select the environment you want to protect.
@@ -241,7 +241,7 @@ configured:
   deployment ruleset.
 - Developers should be given no more than the Developer role
   for the top-level group, or explicitly given the Owner role for a child project.
-  They do not have access to the CI/CD configurations in the
+  They do *not* have access to the CI/CD configurations in the
   top-level group, so operators can ensure that the critical configuration won't
   be accidentally changed by the developers.
 - For subgroups and child projects:
@@ -277,7 +277,7 @@ To protect a group-level environment, make sure your environments have the corre
 {{< /history >}}
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Protected environments**.
 1. From the **Environment** list, select the [deployment tier of environments](_index.md#deployment-tier-of-environments) you want to protect.
 1. In the **Allowed to deploy** list, select the [subgroups](../../user/group/subgroups/_index.md) you want to give deploy access to.

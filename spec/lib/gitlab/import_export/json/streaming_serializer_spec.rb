@@ -7,7 +7,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
   let_it_be(:release) { create(:release) }
   let_it_be(:group) { create(:group) }
 
-  let_it_be_with_reload(:exportable) do
+  let_it_be(:exportable) do
     create(:project,
       :public,
       :repository,
@@ -35,13 +35,13 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
     {
       only: [:name, :description],
       include: include,
-      preload: { issues: nil, merge_requests: nil },
+      preload: { issues: nil },
       export_reorder: custom_orderer,
       include_if_exportable: include_if_exportable
     }
   end
 
-  subject(:serializer) do
+  subject do
     described_class.new(exportable, relations_schema, json_writer, exportable_path: exportable_path, logger: logger, current_user: user)
   end
 
@@ -195,16 +195,29 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
           end.new
         end
 
-        it 'caches existing referenced user_ids' do
-          expected_user_ref_ids = Issue.all.pluck(
-            :author_id, :updated_by_id, :last_edited_by_id, :closed_by_id
-          ).flatten.uniq.filter_map { |user_id| user_id.to_s if user_id }
+        context 'when :importer_user_mapping feature flag is enabled' do
+          it 'caches existing referenced user_ids' do
+            expected_user_ref_ids = Issue.all.pluck(
+              :author_id, :updated_by_id, :last_edited_by_id, :closed_by_id
+            ).flatten.uniq.filter_map { |user_id| user_id.to_s if user_id }
 
-          subject.execute
+            subject.execute
 
-          expect(
-            Gitlab::Cache::Import::Caching.values_from_set(user_contributions_cache_key)
-          ).to match_array(expected_user_ref_ids)
+            expect(
+              Gitlab::Cache::Import::Caching.values_from_set(user_contributions_cache_key)
+            ).to match_array(expected_user_ref_ids)
+          end
+        end
+
+        context 'when :importer_user_mapping feature flag is disabled' do
+          it 'does not cache any contributing user ids' do
+            stub_feature_flags(importer_user_mapping: false)
+
+            expect(BulkImports::UserContributionsExportMapper).not_to receive(:new)
+            subject.execute
+
+            expect(Gitlab::Cache::Import::Caching.values_from_set(user_contributions_cache_key)).to be_empty
+          end
         end
       end
     end
@@ -244,12 +257,23 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
           allow(json_writer).to receive(:write_relation)
         end
 
-        it 'caches existing referenced user_ids' do
-          expect_next_instance_of(BulkImports::UserContributionsExportMapper) do |contribution_mapper|
-            expect(contribution_mapper).to receive(:cache_user_contributions_on_record).with(group).once
-          end
+        context 'when :importer_user_mapping feature flag is enabled' do
+          it 'caches existing referenced user_ids' do
+            expect_next_instance_of(BulkImports::UserContributionsExportMapper) do |contribution_mapper|
+              expect(contribution_mapper).to receive(:cache_user_contributions_on_record).with(group).once
+            end
 
-          subject.execute
+            subject.execute
+          end
+        end
+
+        context 'when :importer_user_mapping feature flag is disabled' do
+          it 'does not cache any contributing user ids' do
+            stub_feature_flags(importer_user_mapping: false)
+
+            expect(BulkImports::UserContributionsExportMapper).not_to receive(:new)
+            subject.execute
+          end
         end
       end
     end
@@ -298,14 +322,27 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
           project_member.update!(created_by: create(:user))
         end
 
-        it 'caches existing referenced user_ids' do
-          expected_user_ref_ids = [project_member.user_id, project_member.created_by_id].map(&:to_s)
+        context 'when :importer_user_mapping feature flag is enabled' do
+          it 'caches existing referenced user_ids' do
+            expected_user_ref_ids = [project_member.user_id, project_member.created_by_id].map(&:to_s)
 
-          subject.execute
+            subject.execute
 
-          expect(
-            Gitlab::Cache::Import::Caching.values_from_set(user_contributions_cache_key)
-          ).to match_array(expected_user_ref_ids)
+            expect(
+              Gitlab::Cache::Import::Caching.values_from_set(user_contributions_cache_key)
+            ).to match_array(expected_user_ref_ids)
+          end
+        end
+
+        context 'when :importer_user_mapping feature flag is disabled' do
+          it 'does not cache any contributing user ids' do
+            stub_feature_flags(importer_user_mapping: false)
+
+            expect(BulkImports::UserContributionsExportMapper).not_to receive(:new)
+            subject.execute
+
+            expect(Gitlab::Cache::Import::Caching.values_from_set(user_contributions_cache_key)).to be_empty
+          end
         end
       end
     end
@@ -484,48 +521,6 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         subject.serialize_relation({ merge_requests: { include: [] } })
 
         expect(Dir.exist?(cache_dir)).to eq(false)
-      end
-    end
-
-    context 'when serializing a set of merge requests' do
-      let(:custom_orderer) do
-        {
-          merge_requests: {
-            column: :created_at,
-            direction: :asc,
-            nulls_position: :nulls_last
-          }
-        }
-      end
-
-      before do
-        create_list(:merge_request, 2, :unique_branches, source_project: exportable)
-      end
-
-      it 'uses keyset pagination to iterate over the set of MRs' do
-        expect(json_writer).to receive(:write_relation_array).with(
-          exportable_path,
-          :merge_requests,
-          exportable.merge_requests.map(&:to_json)
-        )
-
-        expect(Gitlab::Pagination::Keyset::Iterator).to receive(:new).and_call_original
-
-        serializer.serialize_relation({ merge_requests: { include: [] } })
-      end
-
-      context 'when batch ids are provided' do
-        it 'uses the default batching behaviour rather than switching to keyset pagination', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/554610' do
-          expect(json_writer).to receive(:write_relation_array).with(
-            exportable_path,
-            :merge_requests,
-            exportable.merge_requests.map(&:to_json)
-          )
-
-          expect(Gitlab::Pagination::Keyset::Iterator).not_to receive(:new)
-
-          serializer.serialize_relation({ merge_requests: { include: [] } }, batch_ids: exportable.merge_requests.pluck(:id))
-        end
       end
     end
 

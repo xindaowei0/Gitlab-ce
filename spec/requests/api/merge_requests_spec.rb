@@ -59,7 +59,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
           merge_request.mark_as_unchecked!
         end
 
-        context 'with merge status recheck protection' do
+        context 'with merge status recheck projection' do
           it 'does not check mergeability', :sidekiq_inline do
             expect(check_service_class).not_to receive(:new)
 
@@ -79,7 +79,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     end
 
     context 'when authenticated' do
-      it 'avoids N+1 queries' do
+      it 'avoids N+1 queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/330335' do
         control = ActiveRecord::QueryRecorder.new do
           get api(endpoint_path, user)
         end
@@ -100,22 +100,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         end.not_to exceed_query_limit(control)
       end
 
-      context 'when merge requests are merged' do
-        it 'avoids N+1 queries' do
-          create(:merge_request, state: :merged, source_project: project, target_project: project, merge_user: create(:user))
-
-          control = ActiveRecord::QueryRecorder.new do
-            get api(endpoint_path, user)
-          end
-
-          create(:merge_request, state: :merged, source_project: project, target_project: project, merge_user: create(:user))
-
-          expect do
-            get api(endpoint_path, user)
-          end.not_to exceed_query_limit(control)
-        end
-      end
-
       context 'when merge request is unchecked' do
         let(:check_service_class) { MergeRequests::MergeabilityCheckService }
         let(:mr_entity) { json_response.find { |mr| mr['id'] == merge_request.id } }
@@ -130,7 +114,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
             project.add_developer(user2)
           end
 
-          context 'with merge status recheck protection' do
+          context 'with merge status recheck projection' do
             it 'checks mergeability asynchronously in batch', :sidekiq_inline do
               get(api(endpoint_path, user2), params: { with_merge_status_recheck: true })
 
@@ -140,7 +124,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
             end
           end
 
-          context 'without merge status recheck protection' do
+          context 'without merge status recheck projection' do
             it 'does not enqueue a merge status recheck' do
               expect(check_service_class).not_to receive(:new)
 
@@ -153,7 +137,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         end
 
         context 'with a reporter role' do
-          context 'with merge status recheck protection' do
+          context 'with merge status recheck projection' do
             it 'does not check mergeability', :sidekiq_inline do
               expect(check_service_class).not_to receive(:new)
 
@@ -303,6 +287,35 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to match_response_schema('public_api/v4/merge_requests')
+      end
+
+      context 'with approved param' do
+        let(:approved_mr) { create(:merge_request, target_project: project, source_project: project) }
+
+        before do
+          create(:approval, merge_request: approved_mr)
+        end
+
+        it 'returns only approved merge requests' do
+          path = endpoint_path + '?approved=yes'
+
+          get api(path, user)
+
+          expect_paginated_array_response([approved_mr.id])
+        end
+
+        it 'returns only non-approved merge requests' do
+          path = endpoint_path + '?approved=no'
+
+          get api(path, user)
+
+          expect_paginated_array_response([
+            merge_request_merged.id,
+            merge_request_locked.id,
+            merge_request_closed.id,
+            merge_request.id
+          ])
+        end
       end
 
       it 'returns an empty array if no issue matches milestone' do
@@ -775,12 +788,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(response).to have_gitlab_http_status(:unauthorized)
       end
 
-      it "returns authentication error when scope is reviews_for_me" do
-        get api("/merge_requests"), params: { scope: 'reviews_for_me' }
-
-        expect(response).to have_gitlab_http_status(:unauthorized)
-      end
-
       it "returns authentication error  when scope is created-by-me" do
         get api("/merge_requests"), params: { scope: 'created-by-me' }
 
@@ -1050,24 +1057,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect_response_contain_exactly(merge_request3.id)
       end
 
-      it 'returns an array of merge requests where I am a reviewer' do
-        # Create a merge request where user2 is a reviewer
-        merge_request3 = create(:merge_request, :simple, author: user, source_project: project2, target_project: project2, source_branch: 'other-branch')
-        merge_request3.update!(reviewer_ids: [user2.id])
-
-        # Create a merge request where someone else is a reviewer (should not be returned)
-        merge_request4 = create(:merge_request, :simple, author: user, source_project: project2, target_project: project2, source_branch: 'another-branch')
-        merge_request4.update!(reviewer_ids: [user.id])
-
-        # Create a merge request with no reviewers (should not be returned)
-        create(:merge_request, :simple, author: user, source_project: project2, target_project: project2, source_branch: 'no-reviewer-branch')
-
-        get api('/merge_requests', user2), params: { scope: 'reviews_for_me' }
-
-        # Should only return the merge request where user2 is a reviewer
-        expect_response_contain_exactly(merge_request3.id)
-      end
-
       it 'returns merge requests reacted by the authenticated user by the given emoji' do
         merge_request3 = create(:merge_request, :simple, author: user, assignees: [user], source_project: project2, target_project: project2, source_branch: 'other-branch')
         award_emoji = create(:award_emoji, awardable: merge_request3, user: user2, name: 'star')
@@ -1173,13 +1162,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     include_context 'with merge requests'
 
     let(:endpoint_path) { "/projects/#{project.id}/merge_requests" }
-
-    it_behaves_like 'enforcing job token policies', :read_merge_requests,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api(endpoint_path), params: { job_token: target_job.token }
-      end
-    end
 
     it_behaves_like 'merge requests list'
 
@@ -1376,9 +1358,10 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
   describe "GET /groups/:id/merge_requests" do
     let_it_be(:group, reload: true) { create(:group, :public) }
     let_it_be(:project) { create(:project, :public, :repository, creator: user, namespace: group, only_allow_merge_if_pipeline_succeeds: false) }
-    let(:endpoint_path) { "/groups/#{group.id}/merge_requests" }
 
     include_context 'with merge requests'
+
+    let(:endpoint_path) { "/groups/#{group.id}/merge_requests" }
 
     before do
       group.add_reporter(user)
@@ -1453,13 +1436,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
 
   describe "GET /projects/:id/merge_requests/:merge_request_iid" do
     let(:merge_request) { create(:merge_request, :simple, author: user, assignees: [user], milestone: milestone, source_project: project, source_branch: 'markdown', title: "Test") }
-
-    it_behaves_like 'enforcing job token policies', :read_merge_requests,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}"), params: { job_token: target_job.token }
-      end
-    end
 
     context 'with oauth token that has ai_workflows scope' do
       let(:user) { create(:user) }
@@ -1841,12 +1817,13 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       expect(json_response.first['parent_ids']).to be_present
     end
 
-    context 'when optimized_commit_storage feature flag is disabled' do
+    context 'when commits_from_gitaly and optimized_commit_storage feature flags are disabled' do
       before do
+        stub_feature_flags(commits_from_gitaly: false)
         stub_feature_flags(optimized_commit_storage: false)
       end
 
-      it 'returns a 200 with parent_ids' do
+      it 'returns a 200 without parent_ids' do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/commits", user)
         commit = merge_request.merge_request_diff.last_commit
 
@@ -1854,7 +1831,8 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(json_response.size).to eq(merge_request.commits.size)
         expect(json_response.first['id']).to eq(commit.id)
         expect(json_response.first['title']).to eq(commit.title)
-        expect(json_response.first['parent_ids']).to be_present
+
+        expect(json_response.first['parent_ids']).to eq([])
       end
     end
 
@@ -2560,7 +2538,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
                 target_branch: 'master',
                 author: user
               }
-          end.not_to change { MergeRequest.count }
+          end.to change { MergeRequest.count }.by(0)
 
           expect(response).to have_gitlab_http_status(:conflict)
           expect(json_response['message']).to eq(["Another open merge request already exists for this source branch: !1"])
@@ -2783,7 +2761,13 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     end
 
     context 'when user is using a composite identity', :request_store, :sidekiq_inline do
-      let(:user) { create(:user, :service_account, username: 'user-with-composite-identity') }
+      let(:user) { create(:user, username: 'user-with-composite-identity') }
+
+      before do
+        allow_any_instance_of(::User).to receive(:composite_identity_enforced) do |user|
+          user.username == 'user-with-composite-identity'
+        end
+      end
 
       let(:params) do
         {
@@ -2794,15 +2778,11 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         }
       end
 
-      before do
-        user.update!(composite_identity_enforced: true)
-      end
-
       context 'when composite identity is missing' do
-        it 'responds with 401 unauthorized http status' do
+        it 'responds with 403 forbidden http status' do
           post api("/projects/#{project.id}/merge_requests", user), params: params
 
-          expect(response).to have_gitlab_http_status(:unauthorized)
+          expect(response).to have_gitlab_http_status(:forbidden)
         end
       end
 

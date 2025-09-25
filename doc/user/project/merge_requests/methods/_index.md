@@ -36,7 +36,7 @@ gitGraph
 ## Configure a project's merge method
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. Select your desired **Merge method** from these options:
    - Merge commit
    - Merge commit with semi-linear history
@@ -218,6 +218,12 @@ Rebasing may be required before squashing, even though squashing can itself be
 considered equivalent to rebasing.
 
 ### Rebase without CI/CD pipeline
+
+{{< history >}}
+
+- Changed to [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/350262) in GitLab 15.3. Feature flag `rebase_without_ci_ui` removed.
+
+{{< /history >}}
 
 To rebase a merge request's branch without triggering a CI/CD pipeline, select
 **Rebase without pipeline** from the merge request reports section.

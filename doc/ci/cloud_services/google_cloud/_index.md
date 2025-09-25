@@ -15,7 +15,7 @@ title: Configure OpenID Connect with GCP Workload Identity Federation
 {{< alert type="warning" >}}
 
 `CI_JOB_JWT_V2` was [deprecated in GitLab 15.9](../../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated)
-and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../secrets/id_token_authentication.md) instead.
+and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../yaml/_index.md#id_tokens) instead.
 
 {{< /alert >}}
 
@@ -55,7 +55,7 @@ To complete this tutorial:
 - **Description**: Optional. A description of the pool.
 - **Enabled Pool**: Ensure this option is `true`.
 
-We recommend creating a single pool per GitLab installation per Google Cloud project. If you have multiple GitLab repositories and CI/CD jobs on the same GitLab instance, they can authenticate using different providers against the same pool.
+We recommend creating a single _pool_ per GitLab installation per Google Cloud project. If you have multiple GitLab repositories and CI/CD jobs on the same GitLab instance, they can authenticate using different _providers_ against the same _pool_.
 
 ## Create a workload identity provider
 
@@ -98,9 +98,9 @@ For projects hosted on GitLab.com, GCP requires you to
 
 ## Grant permissions for Service Account impersonation
 
-Creating the workload identity pool and workload identity provider defines the authentication
+Creating the workload identity pool and workload identity provider defines the _authentication_
 into Google Cloud. At this point, you can authenticate from GitLab CI/CD job into Google Cloud.
-However, you have no permissions on Google Cloud (authorization).
+However, you have no permissions on Google Cloud (_authorization_).
 
 To grant your GitLab CI/CD job permissions on Google Cloud, you must:
 
@@ -111,9 +111,9 @@ To grant your GitLab CI/CD job permissions on Google Cloud, you must:
    your use case. In general, grant this service account the permissions on your Google Cloud
    project and resources you want your GitLab CI/CD job to be able to use. For example, if you needed to upload a file to a Google Cloud Storage bucket in your GitLab CI/CD job, you would grant this Service Account the `roles/storage.objectCreator` role on your Cloud Storage bucket.
 1. [Grant the external identity permissions](https://cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds#impersonate)
-   to impersonate that Service Account. This step enables a GitLab CI/CD job to authorize
+   to impersonate that Service Account. This step enables a GitLab CI/CD job to _authorize_
    to Google Cloud, via Service Account impersonation. This step grants an IAM permission
-   on the Service Account itself, giving the external identity permissions to act as that
+   _on the Service Account itself_, giving the external identity permissions to act as that
    service account. External identities are expressed using the `principalSet://` protocol.
 
 Much like the previous step, this step depends heavily on your desired configuration.
@@ -176,7 +176,7 @@ Where:
 - `PROJECT_NUMBER` is your Google Cloud project number (not name).
 - `POOL_ID` is the ID of the workload identity pool created in the first section.
 - `PROVIDER_ID` is the ID of the workload identity provider created in the second section.
-- `GITLAB_OIDC_TOKEN` is an OIDC [ID token](../../secrets/id_token_authentication.md).
+- `GITLAB_OIDC_TOKEN` is an OIDC [ID token](../../yaml/_index.md#id_tokens).
 
 You can then use the resulting federated token to impersonate the service account created
 in the previous section:

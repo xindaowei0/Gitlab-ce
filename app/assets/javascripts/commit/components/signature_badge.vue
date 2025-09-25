@@ -48,10 +48,10 @@ export default {
       data-testid="signature-badge"
       role="button"
       variant="link"
-      class="gl-flex gl-items-center gl-rounded-pill gl-border-0 gl-bg-transparent gl-p-0 focus:gl-focus"
+      class="gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none"
       :aria-label="statusConfig.label"
     >
-      <gl-badge :icon="statusConfig.icon" :variant="statusConfig.variant" class="gl-h-6">
+      <gl-badge :icon="statusConfig.icon" :variant="statusConfig.variant">
         {{ statusConfig.label }}
       </gl-badge>
     </button>

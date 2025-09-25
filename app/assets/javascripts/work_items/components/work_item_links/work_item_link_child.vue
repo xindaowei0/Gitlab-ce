@@ -26,11 +26,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     issuableGid: {
       type: String,
       required: true,
@@ -292,13 +287,12 @@ export default {
         <work-item-link-child-contents
           :child-item="childItem"
           :can-update="canUpdate"
-          :is-group="isGroup"
           :class="childItemClass"
           :show-labels="showLabels"
           :work-item-full-path="workItemFullPath"
           :show-weight="shouldShowWeight"
           :contextual-view-enabled="contextualViewEnabled"
-          @click="$emit('toggleDrawer', $event)"
+          @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"
         />
       </div>
@@ -307,7 +301,6 @@ export default {
       <work-item-children-wrapper
         v-if="isExpanded || showChildrenDropzone"
         :can-update="canUpdate"
-        :is-group="isGroup"
         :work-item-id="issuableGid"
         :work-item-type="workItemType"
         :children="displayableChildren"
@@ -327,7 +320,7 @@ export default {
         @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"
         @error="$emit('error', $event)"
-        @click="$emit('toggleDrawer', $event)"
+        @click="$emit('click', $event)"
       />
       <work-item-children-load-more
         v-if="hasNextPage && isExpanded"

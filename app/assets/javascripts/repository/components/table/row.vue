@@ -208,7 +208,7 @@ export default {
 </script>
 
 <template>
-  <tr class="tree-item" data-event-tracking="click_file_list_on_repository_page">
+  <tr class="tree-item">
     <th class="tree-item-file-name gl-relative gl-cursor-default gl-font-normal" scope="row">
       <component
         :is="linkComponent"
@@ -239,23 +239,20 @@ export default {
         />
       </component>
       <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
-      <gl-badge v-if="lfsOid" variant="neutral" data-testid="label-lfs">LFS</gl-badge>
+      <gl-badge v-if="lfsOid" variant="muted" data-testid="label-lfs">LFS</gl-badge>
       <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
       <template v-if="isSubmodule">
         @ <gl-link :href="submoduleTreeUrl" class="commit-sha">{{ shortSha }}</gl-link>
       </template>
-      <!-- The z-index of the lock must be the same (or higher) as tree-item-link::before in files.scss -->
       <gl-icon
         v-if="hasLockLabel"
         v-gl-tooltip
-        class="gl-relative gl-z-1"
         :title="commitData.lockLabel"
-        :aria-label="commitData.lockLabel"
         name="lock"
         :size="12"
       />
     </th>
-    <td class="tree-commit cursor-default gl-hidden @sm/panel:gl-table-cell">
+    <td class="tree-commit cursor-default gl-hidden sm:gl-table-cell">
       <gl-link
         v-if="commitData"
         v-safe-html:[$options.safeHtmlConfig]="commitData.titleHtml"
@@ -269,11 +266,7 @@ export default {
     </td>
     <td class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
       <gl-intersection-observer @appear="rowAppeared" @disappear="rowDisappeared">
-        <timeago-tooltip
-          v-if="commitData"
-          :time="commitData.committedDate"
-          :show-date-when-over-a-year="false"
-        />
+        <timeago-tooltip v-if="commitData" :time="commitData.committedDate" />
       </gl-intersection-observer>
       <gl-skeleton-loader v-if="showSkeletonLoader" :lines="1" />
     </td>

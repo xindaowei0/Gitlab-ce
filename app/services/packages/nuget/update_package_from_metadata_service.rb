@@ -78,8 +78,10 @@ module Packages
       end
 
       def package_protected?
+        return false if Feature.disabled?(:packages_protected_packages_nuget, @package_file.project)
+
         service_response =
-          ::Packages::Protection::CheckRuleExistenceService.for_push(
+          Packages::Protection::CheckRuleExistenceService.new(
             project: @package_file.project,
             # TODO Remove `@package_file.package.creator`as soon as
             # `user_or_deploy_token` is correctly passed the `Packages::Nuget::ExtractionWorker`,

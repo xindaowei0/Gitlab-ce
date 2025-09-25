@@ -15,7 +15,7 @@ title: Go proxy for GitLab
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/27376) in GitLab 13.1 [with a flag](../../../administration/feature_flags/_index.md) named `go_proxy`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/27376) in GitLab 13.1 [with a flag](../../../administration/feature_flags.md) named `go_proxy`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
 
 {{< /history >}}
 
@@ -91,7 +91,7 @@ If you make a `go get` request with invalid HTTP credentials, you receive a 404 
 
 If you use an environment variable called `NETRC`, Go uses its value
 as a filename and ignores `~/.netrc`. If you intend to use `~/.netrc` in
-the GitLab CI do not use `NETRC` as an environment variable name.
+the GitLab CI **do not use `NETRC` as an environment variable name**.
 
 {{< /alert >}}
 

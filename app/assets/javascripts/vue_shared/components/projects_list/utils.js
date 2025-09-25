@@ -2,68 +2,27 @@ import {
   ACTION_EDIT,
   ACTION_DELETE,
   ACTION_RESTORE,
-  ACTION_UNARCHIVE,
-  ACTION_ARCHIVE,
+  BASE_ACTIONS,
 } from '~/vue_shared/components/list_actions/constants';
 import toast from '~/vue_shared/plugins/global_toast';
 import { sprintf, __ } from '~/locale';
 
-export const availableGraphQLProjectActions = ({
-  userPermissions,
-  markedForDeletion,
-  isSelfDeletionInProgress,
-  isSelfDeletionScheduled,
-  archived,
-}) => {
-  // No actions available when project deletion is in progress
-  if (isSelfDeletionInProgress) {
-    return [];
-  }
-
+export const availableGraphQLProjectActions = ({ userPermissions, markedForDeletionOn }) => {
   const availableActions = [];
 
   if (userPermissions.viewEditPage) {
     availableActions.push(ACTION_EDIT);
   }
 
-  if (userPermissions.archiveProject) {
-    availableActions.push(archived ? ACTION_UNARCHIVE : ACTION_ARCHIVE);
+  if (userPermissions.removeProject) {
+    availableActions.push(ACTION_DELETE);
   }
 
-  if (userPermissions.removeProject && isSelfDeletionScheduled) {
+  if (userPermissions.removeProject && markedForDeletionOn) {
     availableActions.push(ACTION_RESTORE);
   }
 
-  if (userPermissions.removeProject) {
-    // Projects that are not marked for deletion can be deleted (delayed)
-    if (!markedForDeletion) {
-      availableActions.push(ACTION_DELETE);
-      // Projects with self deletion scheduled can be deleted immediately
-    } else if (
-      isSelfDeletionScheduled &&
-      (userPermissions.adminAllResources || !gon?.features?.disallowImmediateDeletion)
-    ) {
-      availableActions.push(ACTION_DELETE);
-    }
-  }
-
-  return availableActions;
-};
-
-export const renderArchiveSuccessToast = (project) => {
-  toast(
-    sprintf(__("Project '%{project_name}' has been successfully archived."), {
-      project_name: project.nameWithNamespace,
-    }),
-  );
-};
-
-export const renderUnarchiveSuccessToast = (project) => {
-  toast(
-    sprintf(__("Project '%{project_name}' has been successfully unarchived."), {
-      project_name: project.nameWithNamespace,
-    }),
-  );
+  return availableActions.sort((a, b) => BASE_ACTIONS[a].order - BASE_ACTIONS[b].order);
 };
 
 export const renderRestoreSuccessToast = (project) => {
@@ -75,7 +34,7 @@ export const renderRestoreSuccessToast = (project) => {
 };
 
 export const renderDeleteSuccessToast = (project) => {
-  if (project.markedForDeletion) {
+  if (!project.isAdjournedDeletionEnabled || project.markedForDeletionOn) {
     toast(
       sprintf(__("Project '%{project_name}' is being deleted."), {
         project_name: project.nameWithNamespace,
@@ -95,7 +54,7 @@ export const renderDeleteSuccessToast = (project) => {
 
 export const deleteParams = (project) => {
   // Project has been marked for delayed deletion so will now be deleted immediately.
-  if (project.isSelfDeletionScheduled) {
+  if (project.markedForDeletionOn) {
     return { permanently_remove: true, full_path: project.fullPath };
   }
 

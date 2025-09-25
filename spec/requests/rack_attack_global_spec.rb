@@ -28,8 +28,6 @@ RSpec.describe 'Rack Attack global throttles', :use_clean_rails_memory_store_cac
       throttle_unauthenticated_packages_api_period_in_seconds: 1,
       throttle_authenticated_packages_api_requests_per_period: 100,
       throttle_authenticated_packages_api_period_in_seconds: 1,
-      throttle_authenticated_git_http_requests_per_period: 100,
-      throttle_authenticated_git_http_period_in_seconds: 1,
       throttle_unauthenticated_git_http_requests_per_period: 100,
       throttle_unauthenticated_git_http_period_in_seconds: 1,
       throttle_authenticated_git_lfs_requests_per_period: 100,
@@ -147,11 +145,11 @@ RSpec.describe 'Rack Attack global throttles', :use_clean_rails_memory_store_cac
 
   describe 'API requests authenticated with OAuth token', :api do
     let(:user) { create(:user) }
-    let(:application) { Authn::OauthApplication.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user) }
+    let(:application) { Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user) }
     let(:token) { create(:oauth_access_token, application_id: application.id, resource_owner_id: user.id, scopes: "api", expires_in: period_in_seconds + 1) }
 
     let(:other_user) { create(:user) }
-    let(:other_user_application) { Authn::OauthApplication.create!(name: "MyApp", redirect_uri: "https://app.com", owner: other_user) }
+    let(:other_user_application) { Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: other_user) }
     let(:other_user_token) { create(:oauth_access_token, application_id: application.id, resource_owner_id: other_user.id, scopes: "api") }
 
     let(:throttle_setting_prefix) { 'throttle_authenticated_api' }
@@ -699,79 +697,6 @@ RSpec.describe 'Rack Attack global throttles', :use_clean_rails_memory_store_cac
       let(:other_path) { "/v2/#{other_blob.group.path}/dependency_proxy/containers/alpine/blobs/sha256:a0d0a0d46f8b52473982a3c466318f479767577551a53ffc9074c9fa7035982e" }
 
       it_behaves_like 'rate-limited user based token-authenticated requests'
-    end
-  end
-
-  describe 'authenticated git http requests' do
-    let_it_be(:project) { create(:project, :repository, :public) }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:token) { create(:personal_access_token, user: user) }
-
-    let(:git_info_refs_path) { "/#{project.full_path}.git/info/refs?service=git-upload-pack" }
-    let(:headers) do
-      WorkhorseHelpers
-        .workhorse_internal_api_request_header
-        .merge(basic_auth_headers(user, token))
-    end
-
-    def do_request
-      get git_info_refs_path, headers: headers
-    end
-
-    context 'when rate limit is enabled' do
-      before do
-        settings_to_set[:throttle_authenticated_git_http_requests_per_period] = requests_per_period
-        settings_to_set[:throttle_authenticated_git_http_period_in_seconds] = period_in_seconds
-        settings_to_set[:throttle_authenticated_git_http_enabled] = true
-        stub_application_setting(settings_to_set)
-      end
-
-      it 'rejects requests over the rate limit' do
-        # First requests should succeed
-        requests_per_period.times do
-          do_request
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        # Request over the limit should be throttled
-        do_request
-        expect(response).to have_gitlab_http_status(:too_many_requests)
-      end
-
-      it 'allows different users to make requests independently' do
-        # First user makes requests up to the limit
-        requests_per_period.times do
-          do_request
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        # Different user should not be throttled
-        different_user = create(:user)
-        different_token = create(:personal_access_token, user: different_user)
-        different_headers = WorkhorseHelpers
-          .workhorse_internal_api_request_header
-          .merge(basic_auth_headers(different_user, different_token))
-
-        get git_info_refs_path, headers: different_headers
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
-
-    context 'when rate limit is disabled' do
-      before do
-        settings_to_set[:throttle_authenticated_git_http_requests_per_period] = requests_per_period
-        settings_to_set[:throttle_authenticated_git_http_period_in_seconds] = period_in_seconds
-        settings_to_set[:throttle_authenticated_git_http_enabled] = false
-        stub_application_setting(settings_to_set)
-      end
-
-      it 'does not reject requests over the rate limit' do
-        # Multiple requests should succeed even though they exceed the limit
-        (requests_per_period + 2).times do
-          do_request
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
     end
   end
 
@@ -1432,7 +1357,7 @@ RSpec.describe 'Rack Attack global throttles', :use_clean_rails_memory_store_cac
     end
 
     context 'authenticated with OAuth token' do
-      let(:application) { Authn::OauthApplication.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user) }
+      let(:application) { Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user) }
       let(:oauth_token) { create(:oauth_access_token, application_id: application.id, resource_owner_id: user.id, scopes: "api", expires_in: period_in_seconds + 1) }
 
       it 'request is authenticated by token in query string' do

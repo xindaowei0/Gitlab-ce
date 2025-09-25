@@ -12,7 +12,7 @@ title: Personal access tokens API
 
 {{< /details >}}
 
-Use this API to interact with [personal access tokens](../user/profile/personal_access_tokens.md).
+Use this API to interact with personal access tokens. For more information, see [Personal access tokens](../user/profile/personal_access_tokens.md).
 
 ## List all personal access tokens
 
@@ -23,8 +23,8 @@ Use this API to interact with [personal access tokens](../user/profile/personal_
 {{< /history >}}
 
 Lists all personal access tokens accessible by the authenticating user. For administrators, returns
-a list of all personal access tokens in the instance. For non-administrators, returns a list of all
-of their personal access tokens.
+a list of all personal access tokens in the instance. For non-administrators, returns a list of the
+personal access tokens for the current user.
 
 ```plaintext
 GET /personal_access_tokens
@@ -99,7 +99,7 @@ Other possible response:
 {{< /history >}}
 
 Gets details on a specified personal access token. Administrators can get details on any token.
-Non-administrators can only get details on their own tokens.
+Non-administrators can only get details on own tokens.
 
 ```plaintext
 GET /personal_access_tokens/:id
@@ -175,7 +175,7 @@ POST /personal_access_tokens/:id/rotate
 | Attribute | Type      | Required | Description         |
 |-----------|-----------|----------|---------------------|
 | `id` | integer or string | yes      | ID of a personal access token or the keyword `self`. |
-| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If the token requires an expiration date, defaults to 1 week. If not required, defaults to the [maximum allowable lifetime limit](../user/profile/personal_access_tokens.md#access-token-expiration). |
+| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). The date must be one year or less from the rotation date. If undefined, the token expires after one week. |
 
 ```shell
 curl --request POST \
@@ -308,8 +308,7 @@ curl --request DELETE \
 
 {{< /history >}}
 
-Lists all groups and projects accessible by the personal access token used to authenticate the request.
-Generally, this includes any groups or projects that the user is a member of.
+Lists all groups and projects accessible by the personal access token used to authenticate the request. Generally, this includes any groups or projects that the user is a member of.
 
 ```plaintext
 GET /personal_access_tokens/self/associations

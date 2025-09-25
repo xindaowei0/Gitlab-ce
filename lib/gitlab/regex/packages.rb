@@ -15,14 +15,6 @@ module Gitlab
 
       API_PATH_REGEX = %r{^/api/v\d+/(projects/[^/]+/|groups?/[^/]+/-/)?packages/[A-Za-z]+}
 
-      def cargo_package_name_regex
-        @cargo_package_name_regex ||= /\A[a-zA-Z][a-zA-Z0-9\-_]{0,63}\z/
-      end
-
-      def cargo_package_normalized_name_regex
-        @cargo_package_normalized_name_regex ||= /\A[a-z0-9-]+\z/
-      end
-
       def conan_package_reference_regex
         @conan_package_reference_regex ||= %r{\A[A-Za-z0-9]+\z}
       end
@@ -276,7 +268,7 @@ module Gitlab
       end
 
       def generic_package_file_name_regex
-        @generic_package_file_name_regex ||= /\A(?!~)(?!@)[A-Za-z0-9\.\_\-\+~@]+(?<!~)(?<!@)\z/
+        generic_package_name_regex
       end
 
       def sha256_regex
@@ -285,10 +277,6 @@ module Gitlab
 
       def slack_link_regex
         @slack_link_regex ||= Gitlab::UntrustedRegexp.new('<([^|<>]*[|][^|<>]*)>')
-      end
-
-      def helm_index_app_version_quote_regex
-        @helm_index_app_version_quote_regex ||= /^(\s*appVersion:\s+)(?!["'])([^\n\r]+)$/m
       end
 
       private

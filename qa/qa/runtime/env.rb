@@ -106,10 +106,6 @@ module QA
         enabled?(ENV['SELECTIVE_EXECUTION_IMPROVED'], default: false)
       end
 
-      def frontend_selective_execution_enabled?
-        enabled?(ENV['FRONTEND_SELECTIVE_EXECUTION'], default: false)
-      end
-
       def mr_targeting_stable_branch?
         /^[\d-]+-stable(-ee|-jh)?$/.match?(ENV['CI_MERGE_REQUEST_TARGET_BRANCH_NAME'] || "")
       end
@@ -123,7 +119,7 @@ module QA
       end
 
       def default_branch
-        'main'
+        ENV['QA_DEFAULT_BRANCH'] || 'main'
       end
 
       def colorized_logs?
@@ -163,10 +159,8 @@ module QA
         gitlab_host.include?('.com')
       end
 
-      # This method can be removed after decommissioning `release` instance
-      # https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/1571
       def running_on_release?
-        gitlab_host == 'release.gitlab.net'
+        gitlab_host.include?('release.gitlab.net')
       end
 
       def running_on_dev?
@@ -184,14 +178,6 @@ module QA
 
       def qa_cookies
         ENV['QA_COOKIES'] && ENV['QA_COOKIES'].split(';')
-      end
-
-      def running_against_cell?
-        return false unless qa_cookies
-
-        qa_cookies.any? do |cookie|
-          cookie.start_with?("_gitlab_session=cell-")
-        end
       end
 
       def signup_disabled?

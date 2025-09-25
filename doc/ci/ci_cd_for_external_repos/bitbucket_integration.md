@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Connect your Bitbucket Cloud repository to GitLab CI/CD.
 title: Using GitLab CI/CD with a Bitbucket Cloud repository
 ---
 
@@ -46,7 +45,7 @@ To use GitLab CI/CD with a Bitbucket Cloud repository:
    with `api` scope. The token is used to authenticate requests from the web
    hook that is created in Bitbucket to notify GitLab of new commits.
 
-1. In Bitbucket, from **Settings** > **Webhooks**, create a new webhook to notify
+1. In Bitbucket, from **Settings > Webhooks**, create a new webhook to notify
    GitLab of new commits.
 
    The webhook URL should be set to the GitLab API to trigger pull mirroring,
@@ -75,7 +74,7 @@ To use GitLab CI/CD with a Bitbucket Cloud repository:
    is created in Bitbucket, but the mirroring process copies it to the GitLab mirror. The GitLab
    CI/CD pipeline runs the script, and pushes the status back to Bitbucket.
 
-   Create a file `build_status`, insert the following script and run
+   Create a file `build_status` and insert the script below and run
    `chmod +x build_status` in your terminal to make the script executable.
 
    ```shell

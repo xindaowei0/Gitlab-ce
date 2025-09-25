@@ -6,11 +6,12 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
   let_it_be(:user) { create(:user) }
 
   let(:path) { described_class.new(address: address) }
+  let(:settings) { GitlabSettings::Options.build({ 'server_fqdn' => server_fqdn }) }
   let(:server_fqdn) { 'acme.com' }
   let(:fqdn_prefix) { "#{server_fqdn}/" }
 
   before do
-    allow(Gitlab.config.gitlab).to receive(:server_fqdn).and_return(server_fqdn)
+    allow(::Settings).to receive(:gitlab_ci).and_return(settings)
   end
 
   describe '#fetch_content!' do
@@ -324,50 +325,6 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
 
       it 'returns false' do
         expect(path.invalid_usage_for_latest?).to be_falsey
-      end
-    end
-  end
-
-  describe '#invalid_usage_for_partial_semver?' do
-    let_it_be(:project) { create(:project) }
-    let(:project_path) { project.full_path }
-    let(:address) { "acme.com/#{project_path}/secret-detection@#{version}" }
-
-    context 'when the project is a catalog resource' do
-      let!(:catalog_resource) { create(:ci_catalog_resource, project: project) }
-
-      context 'when selected by a partial semantic version' do
-        let(:version) { '1.0' }
-
-        it 'does not return the error message' do
-          expect(path.invalid_usage_for_partial_semver?).to be_falsey
-        end
-      end
-
-      context 'when selected by a full semantic version' do
-        let(:version) { '1.0.0' }
-
-        it 'does not return the error message' do
-          expect(path.invalid_usage_for_partial_semver?).to be_falsey
-        end
-      end
-    end
-
-    context 'when the project is not a catalog resource' do
-      context 'when selected by a partial semantic version' do
-        let(:version) { '1.0' }
-
-        it 'returns the error message' do
-          expect(path.invalid_usage_for_partial_semver?).to be_truthy
-        end
-      end
-
-      context 'when selected by a full semantic version' do
-        let(:version) { '1.0.0' }
-
-        it 'does not return the error message' do
-          expect(path.invalid_usage_for_partial_semver?).to be_falsey
-        end
       end
     end
   end

@@ -10,23 +10,21 @@ describe('WorkItemBreadcrumb', () => {
 
   const createComponent = ({
     workItemType = null,
+    workItemEpicsList = true,
     $route = {},
     listPath = '/epics',
     isGroup = true,
+    workItemsViewPreference = false,
     workItemsAlpha = false,
-    workItemPlanningView = false,
-    workItemViewForIssues = false,
-    workItemsProjectIssuesList = false,
     props = {},
   } = {}) => {
     wrapper = shallowMount(WorkItemBreadcrumb, {
       provide: {
         workItemType,
         glFeatures: {
+          workItemEpicsList,
+          workItemsViewPreference,
           workItemsAlpha,
-          workItemPlanningView,
-          workItemViewForIssues,
-          workItemsProjectIssuesList,
         },
         listPath,
         isGroup,
@@ -34,31 +32,28 @@ describe('WorkItemBreadcrumb', () => {
       mocks: {
         $route,
       },
-      propsData: { staticBreadcrumbs: [], ...props },
+      propsData: props,
     });
   };
 
   describe('when the workspace is a group', () => {
-    it('renders root `Work items` breadcrumb on work items list page', () => {
-      createComponent({ workItemPlanningView: true });
+    it('renders a href to the legacy epics page if the workItemEpicsList feature is disabled', () => {
+      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_EPIC, workItemEpicsList: false });
 
       expect(findBreadcrumb().props('items')).toEqual([
         {
-          text: 'Work items',
-          to: {
-            name: 'workItemList',
-            query: undefined,
-          },
+          text: 'Epics',
+          href: '/epics',
         },
       ]);
     });
 
-    it('renders root `Issues` breadcrumb on work items list page', () => {
+    it('renders root `Work items` breadcrumb on work items list page', () => {
       createComponent();
 
       expect(findBreadcrumb().props('items')).toEqual([
         {
-          text: 'Issues',
+          text: 'Work items',
           to: {
             name: 'workItemList',
             query: undefined,
@@ -83,9 +78,27 @@ describe('WorkItemBreadcrumb', () => {
   });
 
   describe('when the workspace is a project', () => {
-    describe('when in issues mode', () => {
+    describe('when work item view preference FF is disabled', () => {
       it('renders root `Issues` breadcrumb with href on work items list page', () => {
-        createComponent({ isGroup: false, listPath: '/issues' });
+        createComponent({ isGroup: false, listPath: '/issues', workItemEpicsList: false });
+
+        expect(findBreadcrumb().props('items')).toEqual([
+          {
+            text: 'Issues',
+            href: '/issues',
+          },
+        ]);
+      });
+    });
+
+    describe('when work item view preference FF is enabled', () => {
+      it('renders root breadcrumb with href if user turned work item view off', () => {
+        createComponent({
+          isGroup: false,
+          listPath: '/issues',
+          workItemEpicsList: false,
+          workItemsViewPreference: true,
+        });
 
         expect(findBreadcrumb().props('items')).toEqual([
           {
@@ -95,12 +108,15 @@ describe('WorkItemBreadcrumb', () => {
         ]);
       });
 
-      it('renders root breadcrumb with router link if user turned work item view on and is on work item project issues list', () => {
+      it('renders root breadcrumb with router link if user turned work item view on and alpha flag is on', () => {
+        window.gon.current_user_use_work_items_view = true;
+
         createComponent({
           isGroup: false,
           listPath: '/issues',
-          workItemViewForIssues: true,
-          workItemsProjectIssuesList: true,
+          workItemEpicsList: false,
+          workItemsViewPreference: true,
+          workItemsAlpha: true,
         });
 
         expect(findBreadcrumb().props('items')).toEqual([
@@ -114,29 +130,15 @@ describe('WorkItemBreadcrumb', () => {
         ]);
       });
 
-      it('renders root breadcrumb with href if user turned work item view on but not on work item project issues list', () => {
+      it('renders root breadcrumb with href if user turned work item view on and alpha flag is off', () => {
+        window.gon.current_user_use_work_items_view = true;
+
         createComponent({
           isGroup: false,
           listPath: '/issues',
-          workItemViewForIssues: true,
-          workItemsProjectIssuesList: false,
-        });
-
-        expect(findBreadcrumb().props('items')).toEqual([
-          {
-            text: 'Issues',
-            href: '/issues',
-          },
-        ]);
-      });
-
-      it('renders root breadcrumb with href if not on work item project issues list regardless of workItemsAlpha flag', () => {
-        createComponent({
-          isGroup: false,
-          listPath: '/issues',
-          workItemsAlpha: true,
-          workItemViewForIssues: true,
-          workItemsProjectIssuesList: false,
+          workItemEpicsList: false,
+          workItemsViewPreference: true,
+          workItemsAlpha: false,
         });
 
         expect(findBreadcrumb().props('items')).toEqual([
@@ -161,13 +163,13 @@ describe('WorkItemBreadcrumb', () => {
     createComponent({
       $route: { name: 'workItem', params: { iid: '1' }, path: '/1' },
       props: {
-        staticBreadcrumbs: [{ text: 'Static', href: '/static' }],
+        staticBreadcrumbs: { items: [{ text: 'Static', href: '/static' }] },
       },
     });
 
     expect(findBreadcrumb().props('items')).toEqual([
       { text: 'Static', href: '/static' },
-      { text: 'Issues', to: { name: 'workItemList', query: undefined } },
+      { text: 'Work items', to: { name: 'workItemList', query: undefined } },
       { text: '#1', to: '/1' },
     ]);
   });

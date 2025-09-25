@@ -1,29 +1,23 @@
 <script>
 import {
   GlAvatar,
-  GlIcon,
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
   GlButton,
   GlModalDirective,
-  GlTooltipDirective,
 } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__, __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
+import PersistentUserCallout from '~/persistent_user_callout';
 import { SET_STATUS_MODAL_ID } from '~/set_status_modal/constants';
-import axios from '~/lib/utils/axios_utils';
-import { visitUrl } from '~/lib/utils/url_utility';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { logError } from '~/lib/logger';
-import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET } from '../constants';
+import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET, IMPERSONATING_OFFSET } from '../constants';
 import UserMenuProfileItem from './user_menu_profile_item.vue';
-import UserMenuProjectStudioSection from './user_menu_project_studio_section.vue';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
-const DROPDOWN_X_OFFSET_BASE = -192;
+const DROPDOWN_X_OFFSET_BASE = -211;
+const DROPDOWN_X_OFFSET_IMPERSONATING = DROPDOWN_X_OFFSET_BASE + IMPERSONATING_OFFSET;
 
 export default {
   SET_STATUS_MODAL_ID,
@@ -36,21 +30,17 @@ export default {
     oneOfGroupsRunningOutOfPipelineMinutes: s__('CurrentUser|One of your groups is running out'),
     gitlabNext: s__('CurrentUser|Switch to GitLab Next'),
     startTrial: s__('CurrentUser|Start an Ultimate trial'),
-    adminArea: s__('Navigation|Admin'),
     enterAdminMode: s__('CurrentUser|Enter Admin Mode'),
     leaveAdminMode: s__('CurrentUser|Leave Admin Mode'),
-    stopImpersonating: __('Stop impersonating'),
     signOut: __('Sign out'),
   },
   components: {
     GlAvatar,
-    GlIcon,
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     GlDisclosureDropdownItem,
     GlButton,
     UserMenuProfileItem,
-    UserMenuProjectStudioSection,
     SetStatusModal: () =>
       import(
         /* webpackChunkName: 'statusModalBundle' */ '~/set_status_modal/set_status_modal_wrapper.vue'
@@ -59,10 +49,9 @@ export default {
   directives: {
     SafeHtml,
     GlModal: GlModalDirective,
-    GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
-  inject: ['isImpersonating', 'projectStudioAvailable', 'projectStudioEnabled'],
+  mixins: [Tracking.mixin()],
+  inject: ['isImpersonating'],
   props: {
     data: {
       required: true,
@@ -82,22 +71,14 @@ export default {
     toggleText() {
       return sprintf(__('%{user} user’s menu'), { user: this.data.name });
     },
-    isAdmin() {
-      return this.data?.admin_mode?.user_is_admin;
-    },
-    adminLinkItem() {
-      return {
-        text: this.$options.i18n.adminArea,
-        href: this.data.admin_url,
-      };
-    },
-    statusLabel() {
-      const { busy, customized } = this.data.status;
-      return busy || customized ? this.$options.i18n.editStatus : this.$options.i18n.setStatus;
-    },
     statusItem() {
+      const { busy, customized } = this.data.status;
+
+      const statusLabel =
+        busy || customized ? this.$options.i18n.editStatus : this.$options.i18n.setStatus;
+
       return {
-        text: this.statusLabel,
+        text: statusLabel,
         extraAttrs: {
           ...USER_MENU_TRACKING_DEFAULTS,
           'data-track-label': 'user_edit_status',
@@ -147,6 +128,7 @@ export default {
         warningText: this.$options.i18n.oneOfGroupsRunningOutOfPipelineMinutes,
         href: this.data.pipeline_minutes?.buy_pipeline_minutes_path,
         extraAttrs: {
+          class: 'js-follow-link',
           ...USER_MENU_TRACKING_DEFAULTS,
           'data-track-label': 'buy_pipeline_minutes',
         },
@@ -183,15 +165,19 @@ export default {
         },
       };
     },
-    signOutItem() {
+    signOutGroup() {
       return {
-        text: this.$options.i18n.signOut,
-        href: this.data.sign_out_link,
-        extraAttrs: {
-          'data-method': 'post',
-          'data-testid': 'sign-out-link',
-          class: 'sign-out-link',
-        },
+        items: [
+          {
+            text: this.$options.i18n.signOut,
+            href: this.data.sign_out_link,
+            extraAttrs: {
+              'data-method': 'post',
+              'data-testid': 'sign-out-link',
+              class: 'sign-out-link',
+            },
+          },
+        ],
       };
     },
     statusModalData() {
@@ -213,6 +199,14 @@ export default {
         'current-clear-status-after': clearAfter || '',
       };
     },
+    buyPipelineMinutesCalloutData() {
+      return this.showNotificationDot
+        ? {
+            'data-feature-id': this.data.pipeline_minutes.callout_attrs.feature_id,
+            'data-dismiss-endpoint': this.data.pipeline_minutes.callout_attrs.dismiss_endpoint,
+          }
+        : {};
+    },
     showEnterAdminModeItem() {
       return (
         this.data.admin_mode.user_is_admin &&
@@ -233,11 +227,8 @@ export default {
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
-        crossAxis: DROPDOWN_X_OFFSET_BASE,
+        crossAxis: this.isImpersonating ? DROPDOWN_X_OFFSET_IMPERSONATING : DROPDOWN_X_OFFSET_BASE,
       };
-    },
-    hasEmoji() {
-      return this.data?.status?.emoji;
     },
   },
   mounted() {
@@ -258,38 +249,21 @@ export default {
       this.$refs.userDropdown.close();
     },
     initBuyCIMinsCallout() {
-      const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
-      el?.addEventListener('click', this.onBuyCIMinutesItemClick);
+      if (this.showNotificationDot) {
+        PersistentUserCallout.factory(this.$refs?.buyPipelineMinutesNotificationCallout.$el);
+      }
     },
-    async onBuyCIMinutesItemClick(event) {
-      /* NOTE: We're not sure this event is tracked by anyone
-       * whether it stays will depend on the outcome of this discussion:
-       * https://gitlab.com/gitlab-org/gitlab/-/issues/402713#note_1343072135
-       */
-      const {
-        'track-action': trackAction,
-        'track-label': label,
-        'track-property': property,
-      } = this.data.pipeline_minutes.tracking_attrs;
-      this.track(trackAction, { label, property });
-
-      // Proceed to the URL if the notification dot is not shown
-      if (!this.showNotificationDot) return;
-
-      event.preventDefault();
-      const href = this.data.pipeline_minutes?.buy_pipeline_minutes_path;
-      const featureId = this.data.pipeline_minutes.callout_attrs.feature_id;
-      const dismissEndpoint = this.data.pipeline_minutes.callout_attrs.dismiss_endpoint;
-
-      try {
-        // dismiss the notification dot Callout
-        await axios.post(dismissEndpoint, { feature_name: featureId });
-      } catch (error) {
-        logError(error);
-        Sentry.captureException(error);
-      } finally {
-        // visit the URL whether the callout notification is dismissed or not
-        visitUrl(href);
+    /* We're not sure this event is tracked by anyone
+      whether it stays will depend on the outcome of this discussion:
+      https://gitlab.com/gitlab-org/gitlab/-/issues/402713#note_1343072135 */
+    trackBuyCIMins() {
+      if (this.addBuyPipelineMinutesMenuItem) {
+        const {
+          'track-action': trackAction,
+          'track-label': label,
+          'track-property': property,
+        } = this.data.pipeline_minutes.tracking_attrs;
+        this.track(trackAction, { label, property });
       }
     },
     trackSignOut() {
@@ -303,28 +277,10 @@ export default {
 </script>
 
 <template>
-  <div
-    :class="{
-      'gl-flex gl-rounded-[1rem] gl-bg-neutral-800 dark:gl-bg-neutral-50': projectStudioEnabled,
-    }"
-  >
-    <gl-button
-      v-if="projectStudioEnabled && isImpersonating"
-      v-gl-tooltip.bottom
-      :href="data.stop_impersonation_path"
-      :title="$options.i18n.stopImpersonating"
-      :aria-label="$options.i18n.stopImpersonating"
-      icon="incognito"
-      class="-gl-mr-4 !gl-rounded-l-[1rem] !gl-rounded-r-none !gl-pl-3 !gl-pr-5 !gl-text-neutral-0 dark:!gl-text-neutral-800"
-      category="tertiary"
-      data-method="delete"
-      data-testid="stop-impersonation-btn"
-    />
-
+  <div>
     <gl-disclosure-dropdown
       ref="userDropdown"
       :dropdown-offset="dropdownOffset"
-      class="super-sidebar-user-dropdown gl-relative"
       data-testid="user-dropdown"
       :auto-close="false"
       @shown="onShow"
@@ -333,15 +289,11 @@ export default {
         <gl-button
           category="tertiary"
           class="user-bar-dropdown-toggle btn-with-notification"
-          :class="{ '!gl-rounded-full !gl-border-none !gl-px-0': projectStudioEnabled }"
           data-testid="user-menu-toggle"
-          data-track-action="click_dropdown"
-          data-track-label="user_profile_menu"
-          data-track-property="nav_core_menu"
         >
           <span class="gl-sr-only">{{ toggleText }}</span>
           <gl-avatar
-            :size="projectStudioEnabled ? 32 : 24"
+            :size="24"
             :entity-name="data.name"
             :src="avatarUrl"
             aria-hidden="true"
@@ -355,17 +307,6 @@ export default {
           >
           </span>
         </gl-button>
-
-        <div
-          v-if="projectStudioEnabled && hasEmoji"
-          class="gl-absolute -gl-bottom-1 -gl-right-1 gl-flex gl-h-5 gl-w-5 gl-cursor-pointer gl-items-center gl-justify-center gl-rounded-full gl-bg-neutral-0 gl-text-sm gl-shadow-sm"
-          :title="data.status.message"
-        >
-          <gl-emoji
-            :data-name="data.status.emoji"
-            class="super-sidebar-status-emoji gl-pointer-events-none !gl-text-[1em]"
-          />
-        </div>
       </template>
 
       <gl-disclosure-dropdown-group>
@@ -379,12 +320,7 @@ export default {
           :item="statusItem"
           data-testid="status-item"
           @action="openStatusModal"
-        >
-          <template #list-item>
-            <gl-icon name="slight-smile" variant="subtle" class="gl-mr-2" />
-            <span>{{ statusLabel }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
+        />
 
         <gl-disclosure-dropdown-item
           v-if="showTrialItem"
@@ -397,37 +333,17 @@ export default {
           </template>
         </gl-disclosure-dropdown-item>
 
-        <gl-disclosure-dropdown-item :item="editProfileItem" data-testid="edit-profile-item">
-          <template #list-item>
-            <gl-icon name="profile" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.editProfile }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
+        <gl-disclosure-dropdown-item :item="editProfileItem" data-testid="edit-profile-item" />
 
-        <gl-disclosure-dropdown-item :item="preferencesItem" data-testid="preferences-item">
-          <template #list-item>
-            <gl-icon name="preferences" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.preferences }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
-
-        <gl-disclosure-dropdown-item
-          v-if="projectStudioEnabled && isAdmin"
-          :item="adminLinkItem"
-          class="xl:gl-hidden"
-          data-testid="admin-link"
-        >
-          <template #list-item>
-            <gl-icon name="admin" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.adminArea }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
+        <gl-disclosure-dropdown-item :item="preferencesItem" data-testid="preferences-item" />
 
         <gl-disclosure-dropdown-item
           v-if="addBuyPipelineMinutesMenuItem"
           ref="buyPipelineMinutesNotificationCallout"
           :item="buyPipelineMinutesItem"
+          v-bind="buyPipelineMinutesCalloutData"
           data-testid="buy-pipeline-minutes-item"
+          @action="trackBuyCIMins"
         >
           <template #list-item>
             <span class="gl-flex gl-flex-col">
@@ -442,51 +358,30 @@ export default {
         </gl-disclosure-dropdown-item>
 
         <gl-disclosure-dropdown-item
+          v-if="data.gitlab_com_but_not_canary"
+          :item="gitlabNextItem"
+          data-testid="gitlab-next-item"
+        />
+
+        <gl-disclosure-dropdown-item
           v-if="showEnterAdminModeItem"
           :item="enterAdminModeItem"
           data-testid="enter-admin-mode-item"
-        >
-          <template #list-item>
-            <gl-icon name="lock" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.enterAdminMode }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
+        />
         <gl-disclosure-dropdown-item
           v-if="showLeaveAdminModeItem"
           :item="leaveAdminModeItem"
           data-testid="leave-admin-mode-item"
-        >
-          <template #list-item>
-            <gl-icon name="lock-open" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.leaveAdminMode }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
-      </gl-disclosure-dropdown-group>
-
-      <user-menu-project-studio-section v-if="projectStudioAvailable" />
-
-      <gl-disclosure-dropdown-group v-if="data.gitlab_com_but_not_canary" bordered>
-        <gl-disclosure-dropdown-item :item="gitlabNextItem" data-testid="gitlab-next-item">
-          <template #list-item>
-            <gl-icon name="trigger-source" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.gitlabNext }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
+        />
       </gl-disclosure-dropdown-group>
 
       <gl-disclosure-dropdown-group
         v-if="data.can_sign_out"
         bordered
+        :group="signOutGroup"
         data-testid="sign-out-group"
         @action="trackSignOut"
-      >
-        <gl-disclosure-dropdown-item :item="signOutItem">
-          <template #list-item>
-            <gl-icon name="power" variant="subtle" class="gl-mr-2" />
-            <span>{{ $options.i18n.signOut }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
-      </gl-disclosure-dropdown-group>
+      />
     </gl-disclosure-dropdown>
     <set-status-modal
       v-if="setStatusModalReady"

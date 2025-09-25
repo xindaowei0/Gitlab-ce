@@ -22,7 +22,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     it { is_expected.to validate_presence_of(:system_xid) }
     it { is_expected.to validate_length_of(:system_xid).is_at_most(64) }
     it { is_expected.to validate_presence_of(:runner_type).on(:create) }
-    it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
+    it { is_expected.to validate_presence_of(:sharding_key_id).on(:create) }
     it { is_expected.to validate_length_of(:version).is_at_most(2048) }
     it { is_expected.to validate_length_of(:revision).is_at_most(255) }
     it { is_expected.to validate_length_of(:platform).is_at_most(255) }
@@ -34,78 +34,102 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
       it { expect(runner_manager).to be_valid }
 
-      context 'when organization_id is present' do
+      context 'when sharding_key_id is present' do
         let(:runner_manager) do
-          build(:ci_runner_machine, runner: build(:ci_runner, organization_id: non_existing_record_id))
+          build(:ci_runner_machine, runner: build(:ci_runner, sharding_key_id: non_existing_record_id))
         end
 
         it 'is invalid' do
           expect(runner_manager).to be_invalid
           expect(runner_manager.errors.full_messages).to contain_exactly(
-            'Runner manager cannot have organization_id assigned')
+            'Runner manager cannot have sharding_key_id assigned')
         end
       end
     end
 
-    describe 'config' do
-      context 'when runner has config' do
-        it 'is valid' do
-          runner_manager = build(:ci_runner_machine, config: { gpus: "all" })
+    context 'when runner has config' do
+      it 'is valid' do
+        runner_manager = build(:ci_runner_machine, config: { gpus: "all" })
 
-          expect(runner_manager).to be_valid
-        end
-      end
-
-      context 'when runner has an invalid config' do
-        it 'is invalid' do
-          runner_manager = build(:ci_runner_machine, config: { test: 1 })
-
-          expect(runner_manager).not_to be_valid
-        end
+        expect(runner_manager).to be_valid
       end
     end
 
-    describe 'runtime features' do
-      context 'when runner has runtime features' do
-        it 'is valid' do
-          runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: true })
+    context 'when runner has an invalid config' do
+      it 'is invalid' do
+        runner_manager = build(:ci_runner_machine, config: { test: 1 })
 
-          expect(runner_manager).to be_valid
-        end
-      end
-
-      context 'when runner has an runtime features' do
-        it 'is invalid' do
-          runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: 1 })
-
-          expect(runner_manager).not_to be_valid
-        end
+        expect(runner_manager).not_to be_valid
       end
     end
 
-    describe 'labels' do
-      context 'when runner has labels' do
-        let(:runner_manager) { build(:ci_runner_machine, labels: labels) }
+    describe 'shading_key_id validations' do
+      let(:runner_manager) { build(:ci_runner_machine, runner: runner) }
 
-        context 'with valid labels' do
-          let(:labels) { { 'environment' => 'production', 'team' => 'backend' } }
+      context 'with instance runner' do
+        let(:runner) { build(:ci_runner, :instance) }
+
+        it { expect(runner).to be_valid }
+
+        context 'when sharding_key_id is not present' do
+          before do
+            runner.sharding_key_id = nil
+            runner_manager.sharding_key_id = nil
+          end
 
           it { expect(runner_manager).to be_valid }
         end
+      end
 
-        context 'with empty labels' do
-          let(:labels) { {} }
+      context 'with group runner' do
+        let(:runner) { build(:ci_runner, :group, groups: [group]) }
 
-          it { expect(runner_manager).to be_valid }
-        end
+        it { expect(runner_manager).to be_valid }
 
-        context 'when no labels are specified' do
-          let(:runner_manager) { build(:ci_runner_machine) }
+        context 'when sharding_key_id is not present' do
+          before do
+            runner.sharding_key_id = nil
+            runner_manager.sharding_key_id = nil
+          end
 
-          it 'defaults to empty hash' do
-            expect(runner_manager.labels).to eq({})
+          it 'adds error to model', :aggregate_failures do
+            expect(runner_manager).not_to be_valid
+            expect(runner_manager.errors[:sharding_key_id]).to contain_exactly("can't be blank")
           end
         end
+      end
+
+      context 'with project runner' do
+        let(:runner) { build(:ci_runner, :project, projects: [project]) }
+
+        it { expect(runner).to be_valid }
+
+        context 'when sharding_key_id is not present' do
+          before do
+            runner.sharding_key_id = nil
+          end
+
+          it 'adds error to model', :aggregate_failures do
+            expect(runner_manager).not_to be_valid
+            expect(runner_manager.errors[:sharding_key_id]).to contain_exactly("can't be blank")
+          end
+        end
+      end
+    end
+
+    context 'when runner has runtime features' do
+      it 'is valid' do
+        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: true })
+
+        expect(runner_manager).to be_valid
+      end
+    end
+
+    context 'when runner has an runtime features' do
+      it 'is invalid' do
+        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: 1 })
+
+        expect(runner_manager).not_to be_valid
       end
     end
   end
@@ -593,18 +617,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
           end
         end
       end
-
-      context 'with labels specified' do
-        let(:values) do
-          { labels: { 'environment' => 'production', 'team' => 'backend' } }
-        end
-
-        it 'updates labels' do
-          expect_redis_update(values.merge(contacted_at: Time.current, creation_state: :finished))
-
-          heartbeat
-        end
-      end
     end
 
     context 'when database was not updated recently' do
@@ -639,26 +651,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
           expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).to have_received(:perform_async)
             .with(version).once
-        end
-
-        context 'when labels are provided' do
-          let(:values) do
-            {
-              ip_address: '8.8.8.8',
-              architecture: '18-bit',
-              config: { gpus: "all" },
-              runtime_features: { cancelable: true },
-              executor: executor,
-              version: version,
-              labels: { 'environment' => 'production', 'team' => 'backend' }
-            }
-          end
-
-          it 'updates labels in database' do
-            expect_redis_update
-            expect { heartbeat }.to change { runner_manager.reload.read_attribute(:labels) }
-              .from({}).to({ 'environment' => 'production', 'team' => 'backend' })
-          end
         end
       end
 
@@ -698,20 +690,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
             heartbeat
 
             expect(runner_manager.reload.read_attribute(:executor_type)).to eq('unknown')
-          end
-        end
-
-        context 'with labels specified' do
-          let(:values) do
-            { labels: { 'environment' => 'production', 'team' => 'backend' } }
-          end
-
-          it 'updates labels' do
-            expect_redis_update
-
-            heartbeat
-
-            expect(runner_manager.reload.read_attribute(:labels)).to eq(values[:labels])
           end
         end
       end

@@ -35,7 +35,7 @@ There are a few ways to view a list of environments for a given project:
 - On the project's overview page, if at least one environment is available (that is, not stopped).
    ![A project overview page displaying the number of available environments as an incremental counter.](img/environments_project_home_v15_9.png)
 
-- On the left sidebar, select **Operate** > **Environments**.
+- On the left sidebar, select **Operate > Environments**.
   The environments are displayed.
 
   ![A list of available environments in a GitLab project, showing environment names, statuses, and other relevant details.](img/environments_list_v14_8.png)
@@ -54,7 +54,7 @@ There are a few ways to view a list of environments for a given project:
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) to persist arbitrary URLs in GitLab 15.2 [with a flag](../../administration/feature_flags/_index.md) named `soft_validation_on_external_url`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) to persist arbitrary URLs in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `soft_validation_on_external_url`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) in GitLab 15.3. [Feature flag `soft_validation_on_external_url`](https://gitlab.com/gitlab-org/gitlab/-/issues/367206) removed.
 
 {{< /history >}}
@@ -118,7 +118,7 @@ Prerequisites:
 To create a static environment in the UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Select **Create an environment**.
 1. Complete the fields.
 1. Select **Save**.
@@ -370,7 +370,7 @@ GitLab validates the pipeline configuration at pipeline creation.
 To search environments by name:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. In the search bar, enter your search term.
    - The length of your **search term should be 3 or more characters**.
    - Matching applies from the beginning of the environment name.
@@ -405,8 +405,6 @@ deploy_review:
 Stopping an environment means its deployments are not accessible on the target server. You must stop
 an environment before it can be deleted.
 
-When using the `on_stop` action to stop an environment, the job runs if it's not [archived](../../administration/settings/continuous_integration.md#archive-pipelines).
-
 ### Stop an environment by using the UI
 
 {{< alert type="note" >}}
@@ -420,7 +418,7 @@ Environments view, the stop and deploy jobs must be in the same
 To stop an environment in the GitLab UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Next to the environment you want to stop, select **Stop**.
 1. On the confirmation dialog, select **Stop environment**.
 
@@ -444,7 +442,7 @@ In the following example, a `deploy_review` job calls a `stop_review` job to cle
 environment.
 
 - Both jobs must have the same [`rules`](../yaml/_index.md#rules)
-  or [`only/except`](../yaml/deprecated_keywords.md#only--except) configuration. Otherwise,
+  or [`only/except`](../yaml/_index.md#only--except) configuration. Otherwise,
   the `stop_review` job might not be included in all pipelines that include the
   `deploy_review` job, and you cannot trigger `action: stop` to stop the environment automatically.
 - The job with [`action: stop` might not run](#the-job-with-action-stop-doesnt-run)
@@ -571,7 +569,7 @@ you can view its expiration date and time.
 To view an environment's expiration date and time:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Select the name of the environment.
 
 The expiration date and time is displayed in the upper-left corner, next to the environment's name.
@@ -584,7 +582,7 @@ you can override its expiration.
 To override an environment's expiration in the UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Select the environment name.
 1. in the upper-right corner, select the thumbtack ({{< icon name="thumbtack" >}}).
 
@@ -600,7 +598,7 @@ manually.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108616) in GitLab 15.8 [with a flag](../../administration/feature_flags/_index.md) named `stop_stale_environments`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108616) in GitLab 15.8 [with a flag](../../administration/feature_flags.md) named `stop_stale_environments`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112098) in GitLab 15.10. Feature flag `stop_stale_environments` removed.
 
 {{< /history >}}
@@ -614,7 +612,7 @@ Prerequisites:
 To clean up stale environments:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Select **Clean up environments**.
 1. Select the date to use for determining which environments to consider stale.
 1. Select **Clean up**.
@@ -633,7 +631,7 @@ Protected environments are ignored and not stopped.
 
 You can define a stop job for the environment with an [`on_stop` action](../yaml/_index.md#environmenton_stop) in the environment's deploy job.
 
-The stop jobs of finished deployments in the latest finished pipeline are run when an environment is stopped. A deployment or pipeline is finished if it has the successful, canceled, or failed status.
+The stop jobs of finished deployments in the latest finished pipeline are run when an environment is stopped. A deployment or pipeline is _finished_ if it has the successful, canceled, or failed status.
 
 Prerequisites:
 
@@ -759,7 +757,7 @@ Prerequisites:
 To delete an environment:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Select the **Stopped** tab.
 1. Next to the environment you want to delete, select **Delete environment**.
 1. On the confirmation dialog, select **Delete environment**.
@@ -865,7 +863,7 @@ Limitations of GitLab Auto Rollback:
 GitLab Auto Rollback is turned off by default. To turn it on:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Automatic deployment rollbacks**.
 1. Select the checkbox for **Enable automatic rollbacks**.
 1. Select **Save changes**.

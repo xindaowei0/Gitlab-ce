@@ -210,7 +210,6 @@ class ApplicationSettingsAnalysis
       repository_storages_weighted
       require_admin_approval_after_user_signup
       require_admin_two_factor_authentication
-      response_limits
       restricted_visibility_levels
       runners_registration_token_encrypted
       search
@@ -367,8 +366,6 @@ class ApplicationSettingsAnalysis
   IGNORED_COLUMNS_REGEX = %r{
     ^(
       encrypted_\w+_iv # ignore encryption-related extra columns
-      |
-      tmp_\w+ # ignore migrate_to_encrypts-related columns
       |
       \w+_html # ignore Markdown-caching extra columns
     )$

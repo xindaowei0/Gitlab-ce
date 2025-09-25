@@ -16,6 +16,7 @@ include:
   extends:
     - .default-retry
     - .default-before_script
+    - .failure_category_after_script
     - .ruby-cache
 
 .base-script:
@@ -27,6 +28,7 @@ include:
     - section_start "gitaly-test-spawn" "Spawning Gitaly"; scripts/gitaly-test-spawn; section_end "gitaly-test-spawn"  # Do not use 'bundle exec' here
     - export RSPEC_SKIPPED_TESTS_REPORT_PATH="rspec/skipped_tests-${CI_JOB_ID}.txt"
     - export RSPEC_RETRIED_TESTS_REPORT_PATH="rspec/retried_tests-${CI_JOB_ID}.txt"
+    - tooling/bin/create_job_metrics_file || true
 
 .no-redis-cluster:
   variables:
@@ -91,7 +93,7 @@ include:
 .rspec-base:
   extends:
     - .rails-job-base
-    - .base-artifacts-with-junit-reports
+    - .base-artifacts
     - .repo-from-artifacts
     - .gitaly-with-transactions
   stage: test
@@ -116,6 +118,7 @@ include:
   after_script:
     # We need this at the very top, because the section_start/section_end logic is defined there.
     - source scripts/utils.sh
+    - !reference [.failure_category_after_script, after_script]
     - log_disk_usage  # https://gitlab.com/gitlab-org/gitlab/-/issues/478880
     - bundle exec gem list gitlab_quality-test_tooling
     - |
@@ -210,27 +213,22 @@ include:
         echoinfo "Not reporting test files close to timing out because \$ALLOW_KNAPSACK_REPORT_CREATE_ISSUES != 'true' or KNAPSACK_REPORT_ISSUES_PROJECT_TOKEN is not set"
       fi
       section_end "knapsack-report-issues"
+    - tooling/bin/push_job_metrics || true
     - scripts/minify-simplecov-resultsets.rb
 
-.artifact-base: &artifact-base
-  expire_in: 31d
-  when: always
-  paths:
-    - auto_explain/
-    - coverage/
-    - crystalball/
-    - deprecations/
-    - knapsack/
-    - rspec/
-    - tmp/capybara/
-    - log/*.log
-
 .base-artifacts:
-  artifacts: *artifact-base
-
-.base-artifacts-with-junit-reports:
   artifacts:
-    <<: *artifact-base
+    expire_in: 31d
+    when: always
+    paths:
+      - auto_explain/
+      - coverage/
+      - crystalball/
+      - deprecations/
+      - knapsack/
+      - rspec/
+      - tmp/capybara/
+      - log/*.log
     reports:
       junit: "rspec/rspec-*.xml"
 
@@ -301,10 +299,6 @@ include:
     - .use-pg15-es7-ee
 
 .rspec-ee-base-pg16:
-  needs:
-    - !reference [.rspec-base, needs]
-    - job: "db:setup-ee pg16"
-      optional: true
   extends:
     - .rspec-base
     - .use-pg16-es7-ee
@@ -314,11 +308,6 @@ include:
     - .rspec-base
     - .use-pg16-es8-ee
     - .rails:rules:run-search-tests
-
-.rspec-ee-base-pg16-es9:
-  extends:
-    - .rspec-base
-    - .use-pg16-es9-ee
 
 .rspec-ee-base-pg16-opensearch-latest:
   extends:

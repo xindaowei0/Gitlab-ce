@@ -37,13 +37,7 @@ module Sidebars
 
         override :active_routes
         def active_routes
-          { path: %w[
-            projects/issues#index
-            projects/issues#show
-            projects/issues#new
-            projects/work_items#index
-            projects/work_items#show
-          ] }
+          { path: %w[projects/issues#index projects/issues#show projects/issues#new] }
         end
 
         override :has_pill?

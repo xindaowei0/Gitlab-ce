@@ -80,13 +80,8 @@ module Gitlab
         @attributes[:action]
       end
 
-      def extra_trackers
-        @attributes.fetch(:extra_trackers, []).to_h do |item|
-          [
-            item[:tracking_class].constantize,
-            { protected_properties: item[:protected_properties]&.keys || [] }
-          ]
-        end
+      def extra_tracking_classes
+        @attributes[:extra_tracking_classes]&.map(&:constantize) || []
       end
 
       def duo_event?
@@ -111,5 +106,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::Tracking::EventDefinition.prepend_mod

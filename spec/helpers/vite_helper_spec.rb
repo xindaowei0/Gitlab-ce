@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe ViteHelper, feature_category: :tooling do
-  describe '#vite_page_entrypoint_paths' do
+  describe '#vite_page_entrypoint_path' do
     using RSpec::Parameterized::TableSyntax
 
     where(:path, :action, :result) do
@@ -18,40 +18,16 @@ RSpec.describe ViteHelper, feature_category: :tooling do
       before do
         allow(helper.controller).to receive(:controller_path).and_return(path)
         allow(helper.controller).to receive(:action_name).and_return(action)
-        allow(ViteRuby.instance.manifest).to receive(:path_for).and_return("/some/path")
       end
 
       it { expect(helper.vite_page_entrypoint_paths).to eq(result) }
     end
 
     context 'with js_action_name instance variable set' do
-      before do
-        allow(helper.controller).to receive(:controller_path).and_return('some_path')
-        allow(helper.controller).to receive(:action_name).and_return('new')
-        allow(ViteRuby.instance.manifest).to receive(:path_for).and_return("/some/path")
-      end
-
       it 'accepts custom action name' do
-        expect(helper.vite_page_entrypoint_paths('new_2')).to eq(%w[pages.some_path.js pages.some_path.new_2.js])
-      end
-    end
-
-    context 'with missing entrypoint' do
-      before do
         allow(helper.controller).to receive(:controller_path).and_return('some_path')
         allow(helper.controller).to receive(:action_name).and_return('new')
-        allow(ViteRuby.instance.manifest).to receive(:path_for).and_raise(
-          ViteRuby::MissingEntrypointError.new(
-            file_name: 'some/path.js',
-            last_build: ViteRuby::Build.new,
-            manifest: ViteRuby.instance.manifest,
-            config: ViteRuby.instance.config
-          )
-        )
-      end
-
-      it 'returns empty assets' do
-        expect(helper.vite_page_entrypoint_paths).to eq([])
+        expect(helper.vite_page_entrypoint_paths('new_2')).to eq(%w[pages.some_path.js pages.some_path.new_2.js])
       end
     end
   end
@@ -79,13 +55,13 @@ RSpec.describe ViteHelper, feature_category: :tooling do
         allow(helper).to receive(:vite_enabled?).and_return(true)
 
         allow(ViteRuby.instance.manifest).to receive(:path_for)
-                                               .with("styles/#{path}.css", type: :stylesheet)
-                                               .and_return("/assets/vite/styles/#{path}.css")
+                                               .with("stylesheets/styles.#{path}.scss", type: :stylesheet)
+                                               .and_return("/vite-dev/stylesheets/styles.#{path}.scss.css")
       end
 
       it 'uses vite_stylesheet_tag' do
         expect(link_tag[:rel]).to eq('stylesheet')
-        expect(link_tag[:href]).to eq('/assets/vite/styles/application.css')
+        expect(link_tag[:href]).to eq('/vite-dev/stylesheets/styles.application.scss.css')
       end
     end
   end
@@ -108,12 +84,44 @@ RSpec.describe ViteHelper, feature_category: :tooling do
       before do
         allow(helper).to receive(:vite_enabled?).and_return(true)
         allow(ViteRuby.instance.manifest).to receive(:path_for)
-                                               .with("styles/#{path}.css")
+                                               .with("stylesheets/styles.#{path}.scss")
                                                .and_return(out_path)
       end
 
       it 'uses vite_asset_path' do
         expect(helper.universal_path_to_stylesheet(path)).to be(out_path)
+      end
+    end
+  end
+
+  describe '#vite_origin' do
+    before do
+      allow(ViteRuby).to receive_message_chain(:config, :origin).and_return('origin')
+    end
+
+    it { expect(helper.vite_origin).to eq('origin') }
+  end
+
+  describe '#vite_hmr_ws_origin' do
+    before do
+      allow(ViteRuby).to receive_message_chain(:config, :host_with_port).and_return('host')
+      allow(ViteRuby).to receive_message_chain(:config, :https).and_return(https)
+    end
+
+    context 'with https' do
+      let(:https) { true }
+
+      it 'returns wss origin' do
+        expect(helper.vite_hmr_ws_origin).to eq('wss://host')
+      end
+    end
+
+    context 'without https' do
+      let(:https) { false }
+
+      it 'returns ws origin' do
+        allow(ViteRuby).to receive_message_chain(:config, :https).and_return(false)
+        expect(helper.vite_hmr_ws_origin).to eq('ws://host')
       end
     end
   end

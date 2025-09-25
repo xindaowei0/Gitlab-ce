@@ -93,21 +93,12 @@ RSpec.describe Gitlab::Database::Partitioning::MultipleNumericListPartition, fea
     end
   end
 
-  describe '#to_create_sql' do
+  describe '#to_sql' do
     subject(:partition) { described_class.new('table', 10) }
 
-    it 'generates SQL to create a table using LIKE' do
-      sql = 'CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."table_10" (LIKE "table" INCLUDING ALL)'
-      expect(partition.to_create_sql).to eq(sql)
-    end
-  end
-
-  describe '#to_attach_sql' do
-    subject(:partition) { described_class.new('table', 10) }
-
-    it 'generates SQL to attach a partition' do
-      sql = 'ALTER TABLE "table" ATTACH PARTITION "gitlab_partitions_dynamic"."table_10" FOR VALUES IN (10)'
-      expect(partition.to_attach_sql).to eq(sql)
+    it 'generates SQL' do
+      sql = 'CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."table_10" PARTITION OF "table" FOR VALUES IN (10)'
+      expect(partition.to_sql).to eq(sql)
     end
   end
 
@@ -135,18 +126,6 @@ RSpec.describe Gitlab::Database::Partitioning::MultipleNumericListPartition, fea
       let(:partition_id) { 11 }
 
       it { is_expected.to be_truthy }
-    end
-  end
-
-  describe '#fully_qualified_partition' do
-    it 'uses the explicit partition name if provided' do
-      parsed_partition = described_class.new('table', 1, partition_name: 'some_other_name')
-
-      expect(parsed_partition.fully_qualified_partition).to eq('"gitlab_partitions_dynamic"."some_other_name"')
-    end
-
-    it 'defaults to the table name followed by the partition value' do
-      expect(described_class.new('table', 1).fully_qualified_partition).to eq('"gitlab_partitions_dynamic"."table_1"')
     end
   end
 end

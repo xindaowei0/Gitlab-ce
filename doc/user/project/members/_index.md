@@ -24,7 +24,7 @@ control access to project resources.
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
 - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
@@ -56,8 +56,7 @@ flowchart RL
       D{{Inherited shared member}}
       E{{Shared member}}
     end
-    A-->|Inherited membership in Project X
-         Direct membership in Group A|C
+    A-->|Inherited membership in Project X\nDirect membership in Group A|C
   end
   subgraph Group C
     G(Direct member)
@@ -65,11 +64,8 @@ flowchart RL
   subgraph Group B
     F(Direct member)
   end
-  F-->|Group B
-       invited to
-       Group A|B
-  B-->|Inherited membership in Project X
-       Indirect membership in Group A|D
+  F-->|Group B\ninvited to\nGroup A|B
+  B-->|Inherited membership in Project X\nIndirect membership in Group A|D
   G-->|Group C invited to Project X|E
 ```
 
@@ -82,31 +78,6 @@ In the previous example:
 - **User 1** is a shared member from the **Acme** group that is invited to this project.
 - **User 2** is an inherited shared member from the **Toolbox** group that is invited to the **demo** group.
 - **User 3** is a direct member added to this project.
-
-## Security considerations
-
-Git is a distributed version control system (DVCS).
-Everyone who works with the source code has a local copy of the complete repository.
-
-In GitLab, every project member with the Reporter role or higher can clone the repository to create
-a local copy.
-Users can upload the full repository anywhere after they obtain a local copy, including:
-
-- Another project under their control.
-- A different server.
-- External hosting services.
-
-Access controls cannot prevent the intentional sharing of source code by users who already have
-access to the repository.
-All Git management platforms have this inherent characteristic of distributed version control
-systems.
-
-While you cannot prevent intentional sharing by authorized users, you can take the following steps
-to prevent unintentional sharing and information destruction:
-
-- Control who can [add users to a project](#add-users-to-a-project).
-- Use [protected branches](../repository/branches/protected.md) to prevent unauthorized force pushes.
-- Regularly review project membership and remove users who no longer require access.
 
 ## Add users to a project
 
@@ -132,7 +103,7 @@ Prerequisites:
 To add a user to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select **Invite members**.
 1. If the user:
 
@@ -178,7 +149,7 @@ If [administrator approval for role promotions](../../../administration/settings
 To view users pending promotion:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select **Role promotions** tab.
 
 If the **Role promotions** tab is not displayed, the project has no pending promotions.
@@ -217,7 +188,7 @@ If the importing member's role for the target project is:
 To import a project's members:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select **Import from a project**.
 1. Select the project. You can view only the projects for which you're a maintainer.
 1. Select **Import project members**.
@@ -243,7 +214,7 @@ Prerequisites:
 To remove a member from a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Next to the project member you want to remove, select **Remove member**.
 1. Optional. On the confirmation dialog, select the
    **Also unassign this user from related issues and merge requests** checkbox.
@@ -276,14 +247,14 @@ You can filter and sort members in a project.
 ### Display direct members
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. In the **Filter members** box, select `Membership` `=` `Direct`.
 1. Press <kbd>Enter</kbd>.
 
 ### Display indirect members
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. In the **Filter members** box, select `Membership` `=` `Indirect`.
 1. Press <kbd>Enter</kbd>.
 
@@ -292,7 +263,7 @@ You can filter and sort members in a project.
 To search for a project member:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. In the search box, enter the member's name, username, or email.
 1. Press <kbd>Enter</kbd>.
 
@@ -310,7 +281,7 @@ You can sort members in ascending or descending order by:
 To sort members:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. At the top of the member list, from the dropdown list, select the item you want to sort by.
 
 ## Request access to a project
@@ -345,7 +316,7 @@ Prerequisites:
 - The project must be public.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Project visibility**, ensure the **Users can request access** checkbox is not selected.
 1. Select **Save changes**.

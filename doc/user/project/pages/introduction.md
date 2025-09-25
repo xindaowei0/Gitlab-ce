@@ -77,7 +77,7 @@ This is permanent and cannot be undone.
 To delete your pages:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. Select **Deploy > Pages**.
 1. Select **Delete pages**.
 
 Your Pages site is no longer deployed.
@@ -251,7 +251,7 @@ public/
 Pages supports reaching each of these files through several different URLs. In
 particular, it always looks for an `index.html` file if the URL only
 specifies the directory. If the URL references a file that doesn't exist, but
-adding `.html` to the URL leads to a file that does exist, it's served
+adding `.html` to the URL leads to a file that *does* exist, it's served
 instead. Here are some examples of what happens given the previous Pages site:
 
 | URL path             | HTTP response |
@@ -344,7 +344,7 @@ Prerequisites
 
 To regenerate a unique domain for your GitLab Pages site:
 
-1. On the left sidebar, select  **Deploy** > **Pages**.
+1. On the left sidebar, select  **Deploy > Pages**.
 1. Next to **Access pages**, press **Regenerate unique domain**.
 1. GitLab generates a new unique domain for your Pages site.
 

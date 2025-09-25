@@ -1,6 +1,7 @@
 ---
 # Cop supports --autocorrect.
 Style/SuperArguments:
+  Details: grace period
   Exclude:
     - 'app/finders/merge_requests_finder.rb'
     - 'app/finders/work_items/work_items_finder.rb'
@@ -99,6 +100,7 @@ Style/SuperArguments:
     - 'ee/app/services/ee/users/destroy_service.rb'
     - 'ee/app/services/gitlab_subscriptions/user_add_on_assignments/base_create_service.rb'
     - 'ee/app/services/jira/requests/issues/list_service.rb'
+    - 'ee/app/services/vulnerabilities/starboard_vulnerability_create_service.rb'
     - 'ee/app/workers/geo/bulk_mark_pending_batch_worker.rb'
     - 'ee/app/workers/geo/bulk_mark_verification_pending_batch_worker.rb'
     - 'ee/app/workers/geo/scheduler/scheduler_worker.rb'
@@ -116,6 +118,7 @@ Style/SuperArguments:
     - 'lib/api/api_guard.rb'
     - 'lib/api/entities/project_with_access.rb'
     - 'lib/backup/targets/database.rb'
+    - 'lib/banzai/filter/blockquote_fence_legacy_filter.rb'
     - 'lib/banzai/filter/jira_import/adf_to_commonmark_filter.rb'
     - 'lib/banzai/filter/markdown_filter.rb'
     - 'lib/banzai/filter/references/milestone_reference_filter.rb'
@@ -137,6 +140,8 @@ Style/SuperArguments:
     - 'lib/gitlab/database/migration_helpers/announce_database.rb'
     - 'lib/gitlab/database/migrations/milestone_mixin.rb'
     - 'lib/gitlab/database/postgresql_database_tasks/load_schema_versions_mixin.rb'
+    - 'lib/gitlab/database/schema_cache_with_renamed_table.rb'
+    - 'lib/gitlab/database/schema_cache_with_renamed_table_legacy.rb'
     - 'lib/gitlab/database/sha256_attribute.rb'
     - 'lib/gitlab/database/sha_attribute.rb'
     - 'lib/gitlab/database/x509_serial_number_attribute.rb'

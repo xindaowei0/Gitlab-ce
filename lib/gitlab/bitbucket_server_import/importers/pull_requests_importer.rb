@@ -6,21 +6,17 @@ module Gitlab
       class PullRequestsImporter
         include ParallelScheduling
 
-        # Cannot exceed BitBucket Server's maximum page limit (1000)
-        # https://confluence.atlassian.com/bitbucketserver/configuration-properties-776640155.html#Configurationproperties-Paging
-        PER_PAGE = 100
-
         def execute
           page = page_counter.current
 
           loop do
             log_info(
               import_stage: 'import_pull_requests',
-              message: "importing page #{page} using batch-size #{PER_PAGE}"
+              message: "importing page #{page} using batch-size #{concurrent_import_jobs_limit}"
             )
 
             pull_requests = client.pull_requests(
-              project_key, repository_slug, page_offset: page, limit: PER_PAGE
+              project_key, repository_slug, page_offset: page, limit: concurrent_import_jobs_limit
             ).to_a
 
             break if pull_requests.empty?
@@ -35,15 +31,13 @@ module Gitlab
             fetch_missing_commits(pull_requests)
 
             pull_requests.each do |pull_request|
+              job_waiter.jobs_remaining = Gitlab::Cache::Import::Caching.increment(job_waiter_remaining_cache_key)
+
               next if already_processed?(pull_request)
 
-              job_delay = calculate_job_delay(enqueued_job_counter)
+              job_delay = calculate_job_delay(job_waiter.jobs_remaining)
 
               sidekiq_worker_class.perform_in(job_delay, project.id, pull_request.to_hash, job_waiter.key)
-
-              self.enqueued_job_counter += 1
-
-              job_waiter.jobs_remaining = Gitlab::Cache::Import::Caching.increment(job_waiter_remaining_cache_key)
 
               mark_as_processed(pull_request)
             end
@@ -77,7 +71,7 @@ module Gitlab
 
           return if commits_to_fetch.blank?
 
-          project.repository.fetch_remote(project.unsafe_import_url, refmap: commits_to_fetch, prune: false)
+          project.repository.fetch_remote(project.import_url, refmap: commits_to_fetch, prune: false)
         rescue Gitlab::Git::CommandError => e
           # When we try to fetch commit from the submodule, then the process might fail
           # with "unadvertised object" error. We are going to ignore it, to unblock the import

@@ -1,7 +1,7 @@
 ---
 stage: Verify
 group: Pipeline Authoring
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Documenting pipeline configuration keywords
 ---
 
@@ -46,8 +46,6 @@ Each keyword entry in the reference:
   - [Additional details](#additional-details)
   - [Related topics](#related-topics)
 
-- Must use a horizontal divider (`---`) to separate keyword entries.
-
 The keyword name must always be in backticks without a final `:`, like `artifacts`, not `artifacts:`.
 If it is a subkey of another keyword, write out all the subkeys to the "parent" key the first time it
 is used, like `artifacts:reports:dast`. Afterwards, you can use just the subkey alone, like `dast`.
@@ -83,7 +81,7 @@ or changes due to different GitLab versions. For example:
 **Supported values**:
 
 - A string with the long description.
-- The path to a file that contains the description.
+- The path to a file that contains the description. Introduced in [GitLab 13.7](https://gitlab.com/gitlab-org/release-cli/-/merge_requests/67).
   - The file location must be relative to the project directory (`$CI_PROJECT_DIR`).
   - If the file is a symbolic link, it must be in the `$CI_PROJECT_DIR`.
   - The `./path/to/file` and filename can't contain spaces.

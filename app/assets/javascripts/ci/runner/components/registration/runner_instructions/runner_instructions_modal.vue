@@ -13,7 +13,7 @@ import {
   GlSkeletonLoader,
   GlResizeObserverDirective,
 } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { __, s__ } from '~/locale';
 import getRunnerPlatformsQuery from './graphql/get_runner_platforms.query.graphql';
 import {
@@ -121,6 +121,10 @@ export default {
       }
     },
   },
+  updated() {
+    // Refocus on dom changes, after loading data
+    this.refocusSelectedPlatformButton();
+  },
   methods: {
     // show() can be invoked by parent components to show the modal
     // eslint-disable-next-line vue/no-unused-properties
@@ -136,6 +140,17 @@ export default {
     },
     onShown() {
       this.shown = true;
+      this.refocusSelectedPlatformButton();
+    },
+    refocusSelectedPlatformButton() {
+      // On modal opening, the first focusable element is auto-focused by bootstrap-vue
+      // This can be confusing for users, because the wrong platform button can
+      // get focused when setting a `defaultPlatformName`.
+      // This method refocuses the expected button.
+      // See more about this auto-focus: https://bootstrap-vue.org/docs/components/modal#auto-focus-on-open
+      this.$nextTick(() => {
+        this.$refs[this.selectedPlatform?.name]?.[0]?.$el.focus();
+      });
     },
     selectPlatform(platform) {
       this.selectedPlatform = platform;
@@ -147,7 +162,7 @@ export default {
       this.showErrorAlert = state;
     },
     onPlatformsButtonResize() {
-      if (GlBreakpointInstance.getBreakpointSize() === 'xs') {
+      if (bp.getBreakpointSize() === 'xs') {
         this.platformsButtonGroupVertical = true;
       } else {
         this.platformsButtonGroupVertical = false;
@@ -172,7 +187,6 @@ export default {
   <gl-modal
     ref="modal"
     :modal-id="modalId"
-    :no-focus-on-show="true"
     :title="$options.i18n.installARunner"
     v-bind="$attrs"
     hide-footer

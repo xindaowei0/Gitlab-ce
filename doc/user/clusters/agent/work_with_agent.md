@@ -26,7 +26,7 @@ To view the list of agents:
 
 1. On the left sidebar, select **Search or go to** and find the project that contains your agent configuration file.
    You cannot view registered agents from a project that does not contain the agent configuration file.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.
 1. Select **Agent** tab to view clusters connected to GitLab through the agent.
 
 On this page, you can view:
@@ -54,18 +54,6 @@ The agent configuration file manages the various agent features:
 - For configuring [operational container scanning](vulnerabilities.md).
 - For configuring [remote workspaces](../../workspace/gitlab_agent_configuration.md).
 
-### Available configuration file fields
-
-The configuration file format for the agent is defined as a
-[protocol buffer message](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/pkg/agentcfg/agentcfg.proto) in the source repository.
-
-To view all the available configuration file fields:
-
-1. Go to [`ConfigurationFile`](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/pkg/agentcfg/agentcfg_proto_docs.md#configurationfile) in the
-   [generated documentation](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/pkg/agentcfg/agentcfg_proto_docs.md) to view the fields for the whole
-   agent configuration file.
-1. Select any field types for more information on the structure of the field.
-
 ## View shared agents
 
 {{< history >}}
@@ -81,7 +69,7 @@ is shared with a project, it automatically appears in the project agent tab.
 To view the list of shared agents:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.
 1. Select the **Agent** tab.
 
 The list of shared agents and their clusters are displayed.
@@ -93,7 +81,7 @@ you need for troubleshooting. You can see events from a week before the
 current date. To view an agent's activity:
 
 1. On the left sidebar, select **Search or go to** and find the project that contains your agent configuration file.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.
 1. Select the agent you want to see activity for.
 
 The activity list includes:
@@ -149,7 +137,7 @@ For more information about debugging, see [troubleshooting documentation](troubl
 
 {{< history >}}
 
-- Two-token limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361030/) in GitLab 16.1 with a [flag](../../../administration/feature_flags/_index.md) named `cluster_agents_limit_tokens_created`.
+- Two-token limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361030/) in GitLab 16.1 with a [flag](../../../administration/feature_flags.md) named `cluster_agents_limit_tokens_created`.
 - Two-token limit [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/412399) in GitLab 16.2. Feature flag `cluster_agents_limit_tokens_created` removed.
 
 {{< /history >}}
@@ -160,7 +148,7 @@ To reset the agent token without downtime:
 
 1. Create a new token:
    1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Operate** > **Kubernetes clusters**.
+   1. Select **Operate > Kubernetes clusters**.
    1. Select the agent you want to create a token for.
    1. On the **Access tokens** tab, select **Create token**.
    1. Enter token's name and description (optional) and select **Create token**.
@@ -180,7 +168,7 @@ clean up those resources manually.
 To remove an agent from the UI:
 
 1. On the left sidebar, select **Search or go to** and find the project that contains the agent configuration file.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.
 1. In the table, in the row for your agent, in the **Options** column, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 1. Select **Delete agent**.
 

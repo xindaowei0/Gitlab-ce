@@ -76,10 +76,9 @@ To contribute more languages to the component, open a merge request in the
    the LSIF artifact for `golang`:
 
    ```yaml
-   include:
-     - component: ${CI_SERVER_FQDN}/components/code-intelligence/golang-code-intel@v0.0.3
-       inputs:
-         golang_version: ${GO_VERSION}
+   - component: ${CI_SERVER_FQDN}/components/code-intelligence/golang-code-intel@v0.0.3
+    inputs:
+      golang_version: ${GO_VERSION}
    ```
 
 1. For configuration instructions for the [code intelligence component](https://gitlab.com/components/code-intelligence),
@@ -165,7 +164,7 @@ can change this value.
 After the job succeeds, browse your repository to see code intelligence information:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.
@@ -180,7 +179,7 @@ After the job succeeds, browse your repository to see code intelligence informat
 Use code intelligence to see all uses of an object:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.

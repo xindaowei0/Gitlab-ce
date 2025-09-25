@@ -121,7 +121,6 @@ export default {
     static
     hide-footer
     size="lg"
-    modal-class="gl-@container"
     :modal-id="$options.WORK_ITEM_DETAIL_MODAL_ID"
     header-class="gl-p-0 !gl-pb-2"
     scrollable
@@ -138,7 +137,7 @@ export default {
       is-modal
       :work-item-id="displayedWorkItemId"
       :work-item-iid="displayedWorkItemIid"
-      :work-item-full-path="workItemFullPath"
+      :modal-work-item-full-path="workItemFullPath"
       class="gl-isolate -gl-mt-3 gl-bg-inherit gl-p-5"
       @close="hide"
       @deleteWorkItem="deleteWorkItem"

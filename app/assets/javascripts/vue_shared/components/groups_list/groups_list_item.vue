@@ -8,12 +8,8 @@ import axios from '~/lib/utils/axios_utils';
 import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
-import { numberToMetricPrefix, numberToHumanSize, isNumeric } from '~/lib/utils/number_utils';
-import {
-  ACTION_DELETE,
-  ACTION_DELETE_IMMEDIATELY,
-  ACTION_LEAVE,
-} from '~/vue_shared/components/list_actions/constants';
+import { numberToMetricPrefix } from '~/lib/utils/number_utils';
+import { ACTION_DELETE, ACTION_LEAVE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
@@ -24,7 +20,7 @@ import { renderDeleteSuccessToast, deleteParams } from '~/vue_shared/components/
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import GroupListItemInactiveBadge from './group_list_item_inactive_badge.vue';
 
 export default {
   i18n: {
@@ -44,9 +40,7 @@ export default {
     GroupListItemLeaveModal,
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
-    ListItemInactiveBadge,
-    GroupsListItemPlanBadge: () =>
-      import('ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue'),
+    GroupListItemInactiveBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -73,11 +67,6 @@ export default {
       validator(value) {
         return TIMESTAMP_TYPES.includes(value);
       },
-    },
-    includeMicrodata: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -112,17 +101,6 @@ export default {
     groupIconName() {
       return this.group.parent ? 'subgroup' : 'group';
     },
-    microdataAttributes() {
-      if (!this.includeMicrodata) return {};
-
-      return {
-        itemprop: 'subOrganization',
-        itemtype: 'https://schema.org/Organization',
-        itemscope: true,
-        avatarAttrs: { itemprop: 'logo', labelLinkAttrs: { itemprop: 'name' } },
-        descriptionAttrs: { itemprop: 'description' },
-      };
-    },
     descendantGroupsCount() {
       return numberToMetricPrefix(this.group.descendantGroupsCount);
     },
@@ -132,30 +110,8 @@ export default {
     groupMembersCount() {
       return numberToMetricPrefix(this.group.groupMembersCount);
     },
-    showDescendantGroupsCount() {
-      return isNumeric(this.group.descendantGroupsCount);
-    },
-    showProjectsCount() {
-      return isNumeric(this.group.projectsCount);
-    },
-    showGroupMembersCount() {
-      return isNumeric(this.group.groupMembersCount);
-    },
-    storageSize() {
-      if (!this.hasStorageSize) {
-        return null;
-      }
-
-      return numberToHumanSize(this.group.projectStatistics?.storageSize || 0);
-    },
-    hasStorageSize() {
-      return Object.hasOwn(this.group, 'projectStatistics');
-    },
     hasActionDelete() {
-      return (
-        this.group.availableActions?.includes(ACTION_DELETE) ||
-        this.group.availableActions?.includes(ACTION_DELETE_IMMEDIATELY)
-      );
+      return this.group.availableActions?.includes(ACTION_DELETE);
     },
     hasActionLeave() {
       return this.group.availableActions?.includes(ACTION_LEAVE);
@@ -165,9 +121,6 @@ export default {
     },
     hasFooterAction() {
       return this.hasActionDelete || this.hasActionLeave;
-    },
-    dataTestid() {
-      return `groups-list-item-${this.group.id}`;
     },
   },
   methods: {
@@ -181,7 +134,7 @@ export default {
       this.isDeleteModalLoading = true;
 
       try {
-        await axios.delete(this.group.relativeWebUrl, {
+        await axios.delete(this.group.webUrl, {
           params: deleteParams(this.group),
         });
         this.refetch();
@@ -204,13 +157,11 @@ export default {
 
 <template>
   <list-item
-    v-bind="microdataAttributes"
     :resource="group"
     :show-icon="showGroupIcon"
     :icon-name="groupIconName"
     :list-item-class="listItemClass"
     :timestamp-type="timestampType"
-    :data-testid="dataTestid"
   >
     <template #children-toggle>
       <slot name="children-toggle"></slot>
@@ -228,25 +179,20 @@ export default {
     </template>
 
     <template #stats>
-      <list-item-inactive-badge :resource="group" />
-      <gl-badge v-if="hasStorageSize" data-testid="storage-size">{{ storageSize }}</gl-badge>
-      <groups-list-item-plan-badge :group="group" />
+      <group-list-item-inactive-badge :group="group" />
       <list-item-stat
-        v-if="showDescendantGroupsCount"
         :tooltip-text="$options.i18n.subgroups"
         icon-name="subgroup"
         :stat="descendantGroupsCount"
         data-testid="subgroups-count"
       />
       <list-item-stat
-        v-if="showProjectsCount"
         :tooltip-text="$options.i18n.projects"
         icon-name="project"
         :stat="projectsCount"
         data-testid="projects-count"
       />
       <list-item-stat
-        v-if="showGroupMembersCount"
         :tooltip-text="$options.i18n.directMembers"
         icon-name="users"
         :stat="groupMembersCount"

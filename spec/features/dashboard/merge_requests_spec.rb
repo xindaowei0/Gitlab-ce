@@ -20,20 +20,20 @@ RSpec.describe 'Dashboard Merge Requests', :js, feature_category: :code_review_w
     sign_in(current_user)
   end
 
-  context 'when the test is flaky',
-    quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/535181',
-      type: :flaky
-    } do
-    it_behaves_like 'page with product usage data collection banner'
-  end
+  it_behaves_like 'page with product usage data collection banner'
 
   describe 'sidebar' do
     it 'has nav items for assigned MRs and review requests' do
-      visit merge_requests_dashboard_path
+      visit merge_requests_dashboard_path(assignee_username: user)
 
       within('#super-sidebar') do
-        expect(page).to have_css("a[data-track-label='merge_requests_menu'][aria-current='page']")
+        expect(page).to have_css("a[data-track-label='merge_requests_assigned'][aria-current='page']")
+      end
+
+      click_link 'Review requests'
+
+      within('#super-sidebar') do
+        expect(page).to have_css("a[data-track-label='merge_requests_to_review'][aria-current='page']")
       end
     end
   end
@@ -183,8 +183,11 @@ RSpec.describe 'Dashboard Merge Requests', :js, feature_category: :code_review_w
       visit merge_requests_dashboard_path(assignee_username: current_user.username)
     end
 
-    it 'includes all merge requests count in badge' do
-      expect(page).to have_link('Merge requests 8')
+    it 'includes assigned and reviewers in badge' do
+      within('#merge-requests') do
+        expect(page).to have_css("a", text: 'Assigned 3')
+        expect(page).to have_css("a", text: 'Review requests 2')
+      end
     end
 
     it 'shows assigned merge requests' do

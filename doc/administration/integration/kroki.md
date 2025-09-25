@@ -22,7 +22,7 @@ You need to enable Kroki integration from Settings under **Admin** area.
 To do that, sign in with an administrator account and follow these steps:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Go to **Settings** > **General**.
+1. Go to **Settings > General**.
 1. Expand the **Kroki** section.
 1. Select **Enable Kroki** checkbox.
 1. Enter the **Kroki URL**, for example, `https://kroki.io`.
@@ -118,7 +118,7 @@ your AsciiDoc or Markdown documentation using delimited blocks:
   Alice -> Bob : hi
   ```
 
-The delimited blocks are converted to an HTML image tag with source pointing to the
+The above blocks are converted to an HTML image tag with source pointing to the
 Kroki instance. If the Kroki server is correctly configured, this should
 render a nice diagram instead of the block:
 

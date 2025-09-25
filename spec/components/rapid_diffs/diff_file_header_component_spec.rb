@@ -7,13 +7,8 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
   let(:header) { page.find('[data-testid="rd-diff-file-header"]') }
 
   it "renders file path" do
-    project = diff_file.repository.project
-    namespace = project.namespace
-    href = "/#{namespace.to_param}/#{project.to_param}/-/blob/#{diff_file.content_sha}/#{diff_file.new_path}"
     render_component
-    link = header.find('h2 a')
-    expect(link.text).to eq(diff_file.file_path)
-    expect(link[:href]).to eq(href)
+    expect(header).to have_css('h2', text: diff_file.file_path)
   end
 
   it "renders file toggle" do
@@ -35,6 +30,17 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     expect(page.find(icon_selector)['href']).to include('copy-to-clipboard')
   end
 
+  it "renders submodule info", quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/489868' do
+    allow(diff_file).to receive(:submodule?).and_return(true)
+    allow_next_instance_of(SubmoduleHelper) do |instance|
+      allow(instance).to receive(:submodule_links).and_return(nil)
+    end
+    render_component
+    expect(page.find('[data-testid="rd-diff-file-header-submodule"] svg use')['href']).to include('folder-git')
+    expect(page).to have_css('h2', text: diff_file.blob.name)
+    expect(page).to have_css('h2', text: diff_file.blob.id[0..7])
+  end
+
   it "renders path change" do
     old = 'old/path'
     new = 'new/path'
@@ -42,7 +48,7 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     allow(diff_file).to receive(:old_path).and_return(old)
     allow(diff_file).to receive(:new_path).and_return(new)
     render_component
-    expect(header).to have_css("h2[aria-label=\"File moved from #{old} to #{new}\"] a", text: "#{old}→#{new}")
+    expect(header).to have_css("h2[aria-label=\"File moved from #{old} to #{new}\"]", text: "#{old} → #{new}")
   end
 
   it "renders mode change" do
@@ -70,84 +76,6 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     expect(page.find(selector)).to have_text("+#{diff_file.added_lines} −#{diff_file.removed_lines}")
   end
 
-  context 'with a submodule diff' do
-    let(:instance) { create_instance }
-    let(:submodule_link) { nil }
-    let(:submodule_diff_compare_data) { nil }
-
-    before do
-      allow(diff_file).to receive(:submodule?).and_return(true)
-      allow(instance).to receive(:helpers).and_wrap_original do |original_method, *args|
-        helpers = original_method.call(*args)
-        allow(helpers).to receive_messages(submodule_link: submodule_link)
-        allow(helpers).to receive_messages(submodule_diff_compare_data: { title: 'Compare a to b', href: '/compare' })
-        helpers
-      end
-    end
-
-    context "with submodule link" do
-      let(:submodule_link) { 'submodule-link' }
-
-      it "renders submodule info" do
-        render_inline(instance)
-        expect(page.find('[data-testid="rd-diff-file-header-submodule"] svg use')['href']).to include('folder-git')
-        expect(page.find('[data-testid="rd-diff-file-header-submodule"] h2')).to have_text('submodule-link')
-      end
-    end
-
-    context "with submodule diff compare data" do
-      let(:submodule_diff_compare_data) { { title: 'Compare a to b', href: '/compare' } }
-
-      it "renders submodule compare link" do
-        render_inline(instance)
-        link = page.find('[data-testid="rd-diff-file-submodule-compare"]')
-        expect(link).not_to be_nil
-        expect(link[:href]).to eq('/compare')
-        expect(link.text).to include('Compare a to b')
-      end
-    end
-  end
-
-  context "with blob diff" do
-    before do
-      allow(diff_file).to receive(:binary?).and_return(true)
-      allow(diff_file).to receive(:stored_externally?).and_return(false)
-      allow(diff_file).to receive_message_chain(:old_blob, :size).and_return(100)
-      allow(diff_file).to receive_message_chain(:new_blob, :size).and_return(1024)
-    end
-
-    it "renders added blob size" do
-      allow(diff_file).to receive(:new_file?).and_return(true)
-      render_component
-      expect(page).to have_text("+1 KiB")
-    end
-
-    it "renders deleted blob size" do
-      allow(diff_file).to receive(:new_file?).and_return(false)
-      allow(diff_file).to receive(:deleted_file?).and_return(true)
-      render_component
-      expect(page).to have_text("−100 B")
-    end
-
-    context 'with changed blob' do
-      before do
-        allow(diff_file).to receive(:new_file?).and_return(false)
-        allow(diff_file).to receive(:deleted_file?).and_return(false)
-      end
-
-      it "renders blob size changed to more bytes" do
-        render_component
-        expect(page).to have_text("+924 B (1 KiB)")
-      end
-
-      it "renders blob size changed to less bytes changed" do
-        allow(diff_file).to receive_message_chain(:old_blob, :size).and_return(2048)
-        render_component
-        expect(page).to have_text("−1 KiB (1 KiB)")
-      end
-    end
-  end
-
   describe 'menu items' do
     let(:content_sha) { 'abc123' }
 
@@ -155,12 +83,20 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
       allow(diff_file).to receive(:content_sha).and_return(content_sha)
     end
 
-    it 'always renders the "View file at [SHA]" menu item' do
+    it 'renders menu toggle' do
+      render_component
+
+      expect(page).to have_css('button[data-click="toggleOptionsMenu"][aria-label="Show options"]')
+    end
+
+    it 'renders default menu items' do
       render_component
 
       options_menu_items = Gitlab::Json.parse(page.find('script', visible: false).text)
 
-      expect(options_menu_items.first['text']).to eq('View file at abc123')
+      expect(options_menu_items.length).to eq(1)
+      expect(options_menu_items[0]['text']).to eq("View file @ #{content_sha}")
+      expect(options_menu_items[0]).not_to have_key('position')
     end
 
     it 'renders additional menu items with respective order' do
@@ -168,12 +104,12 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
         {
           text: 'First item',
           href: '/first',
-          position: -100
+          position: -1
         },
         {
           text: 'Last item',
           href: '/last',
-          position: 100
+          position: 2
         }
       ]
 
@@ -181,9 +117,10 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
 
       options_menu_items = Gitlab::Json.parse(page.find('script', visible: false).text)
 
-      expect(page).to have_css('button[data-click="toggleOptionsMenu"][aria-label="Show options"]')
-      expect(options_menu_items.first['text']).to eq('First item')
-      expect(options_menu_items.last['text']).to eq('Last item')
+      expect(options_menu_items.length).to eq(3)
+      expect(options_menu_items[0]['text']).to eq('First item')
+      expect(options_menu_items[1]['text']).to eq("View file @ #{content_sha}")
+      expect(options_menu_items[2]['text']).to eq('Last item')
 
       options_menu_items.each do |item|
         expect(item).not_to have_key('position')
@@ -191,11 +128,7 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     end
   end
 
-  def create_instance(**args)
-    described_class.new(diff_file:, **args)
-  end
-
   def render_component(**args)
-    render_inline(create_instance(**args))
+    render_inline(described_class.new(diff_file:, **args))
   end
 end

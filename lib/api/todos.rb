@@ -19,7 +19,7 @@ module API
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       ISSUABLE_TYPES.each do |type, finder|
-        type_id_str = :"#{type.singularize}_iid"
+        type_id_str = "#{type.singularize}_iid".to_sym
 
         desc 'Create a to-do item on an issuable' do
           success Entities::Todo
@@ -53,7 +53,7 @@ module API
         end
 
         def find_todos
-          TodosFinder.new(users: current_user, **declared_params(include_missing: false)).execute
+          TodosFinder.new(current_user, declared_params(include_missing: false)).execute
         end
 
         def issuable_and_awardable?(type)

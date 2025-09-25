@@ -58,7 +58,7 @@ increases only for your fork.
 
 When you create a merge request from your fork back to the upstream project, and
 your merge request contains a new Git LFS object, GitLab associates the new LFS object
-with the upstream project after merge.
+with the _upstream_ project after merge.
 
 ## Configure Git LFS for a project
 
@@ -94,7 +94,7 @@ Prerequisites:
 To enable or disable Git LFS for your project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Visibility, project features, permissions** section.
 1. Select the **Git Large File Storage (LFS)** toggle.
 1. Select **Save changes**.

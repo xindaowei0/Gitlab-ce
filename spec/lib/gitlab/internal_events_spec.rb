@@ -18,20 +18,14 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     allow(redis).to receive(:set)
     allow(redis).to receive(:eval)
     allow(redis).to receive(:ttl).and_return(123456)
-    allow(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).to receive(:has_jobs_in_queue?)
-                                                                                     .and_return(false)
     allow(Gitlab::Redis::SharedState).to receive(:with).and_yield(redis)
     allow(Gitlab::Tracking).to receive(:tracker).and_return(fake_snowplow)
     allow(Gitlab::Tracking::EventDefinition).to receive_messages(find: event_definition, internal_event_exists?: true)
     allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
       allow(instance).to receive(:validate!)
     end
-    allow(event_definition).to receive_messages(
-      event_selection_rules: event_selection_rules,
-      raw_attributes: {},
-      additional_properties: additional_properties,
-      extra_trackers: {}
-    )
+    allow(event_definition).to receive_messages(event_selection_rules: event_selection_rules, raw_attributes: {})
+    allow(event_definition).to receive(:extra_tracking_classes).and_return([])
     allow(fake_snowplow).to receive(:event)
   end
 
@@ -231,10 +225,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         additional_properties.merge(custom: 'custom_property')
       end
 
-      before do
-        allow(event_definition).to receive(:additional_properties).and_return(properties)
-      end
-
       it 'is sent to Snowplow' do
         track_event
 
@@ -298,11 +288,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
             "filter:[custom:custom_property]-#{week_suffix}",
             "#{event_name}-#{week_suffix}"
           ]
-        end
-
-        before do
-          allow(event_definition).to receive(:additional_properties)
-                                       .and_return(additional_properties.merge(custom_properties))
         end
 
         it 'updates the correct redis keys' do
@@ -391,16 +376,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
             expect_redis_tracking
           end
         end
-      end
-    end
-
-    context 'when additional properties are not defined in the event definition' do
-      let(:properties) { additional_properties.merge(unknown: 'unknown') }
-
-      it 'does not send the additional properties to Snowplow' do
-        track_event
-
-        expect_snowplow_tracking(nil, additional_properties, extra: {})
       end
     end
   end
@@ -590,6 +565,21 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     end
   end
 
+  context 'when event is not defined' do
+    let(:event_name) { 'an_event_that_does_not_exist' }
+
+    before do
+      allow(Gitlab::Tracking::EventDefinition).to receive(:internal_event_exists?).with(event_name).and_return(false)
+    end
+
+    it 'logs a warning' do
+      expect(Gitlab::AppJsonLogger).to receive(:warn)
+        .with("InternalEvents.track_event called with undefined event: an_event_that_does_not_exist")
+
+      described_class.track_event(event_name)
+    end
+  end
+
   describe 'Product Analytics tracking' do
     let(:app_id) { 'foobar' }
     let(:url) { 'http://localhost:4000' }
@@ -743,6 +733,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
           context 'when namespace is early access program participant' do
             let(:namespace_participating) { true }
             let(:event_name) { 'g_edit_by_snippet_ide' }
+            let(:additional_properties) { { label: 'label_name' } }
             let(:user) { create(:user) }
 
             before do
@@ -765,7 +756,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
               expect(user.early_access_program_tracking_events.size).to eq 1
               expect(user.early_access_program_tracking_events.first)
                 .to have_attributes(
-                  event_name: 'g_edit_by_snippet_ide', category: 'InternalEventTracking'
+                  event_name: 'g_edit_by_snippet_ide', event_label: 'label_name', category: 'InternalEventTracking'
                 )
             end
           end
@@ -783,11 +774,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   end
 
   describe 'custom tracking classes' do
-    let(:extra_properties) { { private_property: 'private_prop' } }
-    let(:event_kwargs) do
-      additional_properties.merge(extra_properties).merge({ user: user, project: project })
-    end
-
+    let(:event_kwargs) { { additional_properties: additional_properties, user: user, project: project } }
     let(:custom_tracking_class) do
       Class.new do
         def self.track_event(event_name, **kwargs); end
@@ -796,8 +783,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
 
     context 'when custom classes are defined' do
       before do
-        custom_tracking = { custom_tracking_class => { extra_properties: [:private_property] } }
-        allow(event_definition).to receive(:extra_trackers).and_return(custom_tracking)
+        allow(event_definition).to receive(:extra_tracking_classes).and_return([custom_tracking_class])
       end
 
       context 'when event is not defined' do
@@ -814,11 +800,10 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         end
       end
 
-      it 'calls the custom classes with extra tracking properties' do
+      it 'calls the custom classes' do
         expect(custom_tracking_class).to receive(:track_event).with(event_name, **event_kwargs)
 
-        # expected_kwags= event_kwargs.merge(private_property: 'private_prop')
-        described_class.track_event(event_name, **event_kwargs)
+        described_class.track_event(event_name, additional_properties: additional_properties, **event_kwargs)
       end
     end
   end
@@ -962,149 +947,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
 
         expect(redis).to have_received(:hincrby)
         expect(redis).not_to have_received(:expire)
-      end
-    end
-  end
-
-  describe 'dynamic additional_properties extraction with feature flag' do
-    let(:user) { build(:user) }
-    let(:project) { build(:project) }
-
-    context 'when merge_additional_properties_for_snowplow feature flag is enabled' do
-      before do
-        stub_feature_flags(merge_additional_properties_for_snowplow: user)
-        allow(event_definition).to receive(:additional_properties).and_return({
-          label: {},
-          property: {},
-          value: {}
-        })
-      end
-
-      context 'when additional_properties is empty and kwargs contain matching keys' do
-        it 'extracts base properties from kwargs into additional_properties for snowplow tracking' do
-          described_class.track_event(
-            event_name,
-            user: user,
-            project: project,
-            label: 'test_label',
-            property: 'test_property',
-            value: 42
-          )
-
-          expect_snowplow_tracking(
-            project.namespace,
-            {
-              label: 'test_label',
-              property: 'test_property',
-              value: 42
-            }
-          )
-        end
-
-        it 'does not extract properties when additional_properties is already provided' do
-          described_class.track_event(
-            event_name,
-            additional_properties: { label: 'existing_label' },
-            user: user,
-            project: project,
-            label: 'test_label',
-            property: 'test_property'
-          )
-
-          expect_snowplow_tracking(
-            project.namespace,
-            { label: 'existing_label' }
-          )
-        end
-
-        it 'only extracts properties that exist in event definition' do
-          allow(event_definition).to receive(:additional_properties).and_return({
-            label: {}
-          })
-
-          described_class.track_event(
-            event_name,
-            user: user,
-            project: project,
-            label: 'test_label',
-            property: 'test_property',
-            unknown_key: 'unknown_value'
-          )
-
-          expect_snowplow_tracking(
-            project.namespace,
-            { label: 'test_label' }
-          )
-        end
-
-        it 'extracts custom additional properties defined in event definition' do
-          allow(event_definition).to receive(:additional_properties).and_return({
-            label: {},
-            property: {},
-            custom_property: {}
-          })
-
-          described_class.track_event(
-            event_name,
-            user: user,
-            project: project,
-            label: 'test_label',
-            property: 'test_property',
-            custom_property: 'custom_value',
-            unknown_key: 'unknown_value'
-          )
-
-          expect_snowplow_tracking(
-            project.namespace,
-            {
-              label: 'test_label',
-              property: 'test_property'
-            },
-            extra: { custom_property: 'custom_value' }
-          )
-        end
-
-        it 'validates extracted properties and logs validation errors' do
-          allow(event_definition).to receive(:additional_properties).and_return({ value: {} })
-
-          # Override the validator mock to allow real validation
-          allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
-            allow(instance).to receive(:validate!).and_call_original
-          end
-
-          expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception).with(
-            an_instance_of(Gitlab::Tracking::EventValidator::InvalidPropertyTypeError),
-            hash_including(
-              event_name: event_name,
-              additional_properties: { value: 'invalid_string' }
-            )
-          )
-
-          described_class.track_event(
-            event_name,
-            user: user,
-            project: project,
-            value: 'invalid_string'
-          )
-        end
-      end
-    end
-
-    context 'when merge_additional_properties_for_snowplow feature flag is disabled' do
-      before do
-        stub_feature_flags(merge_additional_properties_for_snowplow: false)
-      end
-
-      it 'does not extract properties from kwargs' do
-        described_class.track_event(
-          event_name,
-          user: user,
-          project: project,
-          label: 'test_label',
-          property: 'test_property'
-        )
-
-        expect_snowplow_tracking(project.namespace, {})
       end
     end
   end

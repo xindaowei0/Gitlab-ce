@@ -56,9 +56,6 @@ describe('Blob Overflow Menu', () => {
         blobInfo: blobControlsDataMock.repository.blobs.nodes[0],
         currentRef: refMock,
         rootRef: 'main',
-        glLicensedFeatures: {
-          fileLocks: false,
-        },
         ...provide,
       },
       propsData: {

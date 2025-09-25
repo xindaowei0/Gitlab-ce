@@ -206,35 +206,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         end
       end
 
-      context 'for experiments' do
-        let(:experiments) { %w[experiment_1 experiment_2] }
-        let(:onboarding_status) do
-          {
-            experiments: experiments
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'experiments' is valid with empty array" do
-          let(:experiments) { [] }
-
-          it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'experiments' is invalid - not an array" do
-          let(:experiments) { 'not_an_array' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'experiments' contains non-string values" do
-          let(:experiments) { ['valid_string', 123, true] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
       context 'when there is no data' do
         let(:onboarding_status) { {} }
 
@@ -321,6 +292,10 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
     describe '#twitter' do
       it { is_expected.to validate_length_of(:twitter).is_at_most(500) }
+    end
+
+    describe '#skype' do
+      it { is_expected.to validate_length_of(:skype).is_at_most(500) }
     end
 
     describe '#discord' do
@@ -420,47 +395,29 @@ RSpec.describe UserDetail, feature_category: :system_access do
           expect(user_detail).to be_valid
         end
 
-        it 'accepts a valid orcid username' do
-          user_detail.orcid = '1234-1234-1234-123X'
+        context 'when orcid id is wrong' do
+          it 'throws an error when orcid username format is too long' do
+            user_detail.orcid = '1234-1234-1234-1234-1234'
 
-          expect(user_detail).to be_valid
-        end
-
-        context 'when orcid is wrong' do
-          shared_examples 'throws an error' do
-            before do
-              user_detail.orcid = orcid
-            end
-
-            it 'throws an error' do
-              expect(user_detail).not_to be_valid
-              expect(user_detail.errors.full_messages)
-                .to match_array([_('Orcid must contain only a valid ORCID.')])
-            end
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Orcid must contain only a orcid ID.')])
           end
 
-          context 'when the format is too long' do
-            let(:orcid) { '1234-1234-1234-1234-1234' }
+          it 'throws an error when orcid username format is too short' do
+            user_detail.orcid = '1234-1234'
 
-            it_behaves_like 'throws an error'
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Orcid must contain only a orcid ID.')])
           end
 
-          context 'when the format is too short' do
-            let(:orcid) { '1234-1234' }
+          it 'throws an error when orcid username format is letters' do
+            user_detail.orcid = 'abcd-abcd-abcd-abcd'
 
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when the format is letters' do
-            let(:orcid) { 'abcd-abcd-abcd-abcd' }
-
-            it_behaves_like 'throws an error'
-          end
-
-          context 'when the format end with another letter than X' do
-            let(:orcid) { '1234-1234-1234-123Y' }
-
-            it_behaves_like 'throws an error'
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Orcid must contain only a orcid ID.')])
           end
         end
       end
@@ -494,10 +451,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         expect(user_detail.errors.full_messages).to match_array(["Website url is not a valid URL"])
       end
     end
-
-    it { is_expected.to validate_length_of(:email_otp).is_equal_to(64).allow_nil }
-
-    it { is_expected.to validate_length_of(:email_otp_last_sent_to).is_at_most(511) }
   end
 
   describe '#save' do
@@ -510,7 +463,8 @@ RSpec.describe UserDetail, feature_category: :system_access do
         bluesky: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
         orcid: '1234-1234-1234-1234',
         mastodon: '@robin@example.com',
-        user_detail_organization: 'organization',
+        organization: 'organization',
+        skype: 'skype',
         twitter: 'twitter',
         website_url: 'https://example.com'
       }
@@ -535,6 +489,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :orcid
     it_behaves_like 'prevents `nil` value', :mastodon
     it_behaves_like 'prevents `nil` value', :organization
+    it_behaves_like 'prevents `nil` value', :skype
     it_behaves_like 'prevents `nil` value', :twitter
     it_behaves_like 'prevents `nil` value', :website_url
   end
@@ -557,7 +512,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
-    %i[linkedin twitter website_url].each do |attr|
+    %i[linkedin skype twitter website_url].each do |attr|
       it_behaves_like 'sanitizes html', attr
 
       it 'encodes HTML entities' do
@@ -584,28 +539,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         .and_call_original
 
       details.valid?
-    end
-  end
-
-  describe '#email_otp' do
-    let(:user_detail) { build(:user_detail) }
-    let(:hashed_value) { Devise.token_generator.digest(User, generate(:email), '123456') }
-
-    it 'can be set to a hashed value' do
-      expect { user_detail.email_otp = hashed_value }
-        .to change { user_detail.email_otp }.to(hashed_value)
-    end
-  end
-
-  describe '#as_json' do
-    let(:user_detail) { build(:user_detail, email_otp: Digest::SHA2.hexdigest('')) }
-
-    it 'includes attributes' do
-      expect(user_detail.as_json.keys).not_to be_empty
-    end
-
-    it 'does not include email_otp' do
-      expect(user_detail.as_json).not_to have_key('email_otp')
     end
   end
 end

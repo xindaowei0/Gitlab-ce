@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Ci::Variables, feature_category: :pipeline_composition do
+RSpec.describe API::Ci::Variables, feature_category: :ci_variables do
   let(:user) { create(:user) }
   let(:user2) { create(:user) }
   let!(:project) { create(:project, creator_id: user.id) }
@@ -199,7 +199,7 @@ RSpec.describe API::Ci::Variables, feature_category: :pipeline_composition do
         it 'does not allow to duplicate variable key' do
           expect do
             post api("/projects/#{project.id}/variables", user), params: { key: variable.key, value: 'VALUE_2' }
-          end.not_to change { project.variables.count }
+          end.to change { project.variables.count }.by(0)
 
           expect(response).to have_gitlab_http_status(:bad_request)
         end

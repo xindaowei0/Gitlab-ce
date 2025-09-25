@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Troubleshooting and debugging the database
 ---
 
@@ -123,19 +123,19 @@ To create a database connection:
    1. Ensure you are in the `gitlab` directory.
    1. Access the PostgreSQL database. Run `rails db`. The output should look like:
 
-      ```shell
-      psql (14.9)
-      Type "help" for help.
+         ```shell
+         psql (14.9)
+         Type "help" for help.
 
-      gitlabhq_development=#
-      ```
+         gitlabhq_development=#
+         ```
 
    1. In the returned PostgreSQL prompt, run `\conninfo` to display the connected user and
       the port used to establish the connection. For example:
 
-      ```shell
-      You are connected to database "gitlabhq_development" as user "root" on host "localhost" (address "127.0.0.1") at port "5432".
-      ```
+         ```shell
+         You are connected to database "gitlabhq_development" as user "root" on host "localhost" (address "127.0.0.1") at port "5432".
+         ```
 
 1. When prompted to enter the **password of the PostgreSQL user**, enter the password you set or leave the field blank.
    - As you are logged in to the same machine that the Postgres server is running on, a password is not required.
@@ -189,7 +189,7 @@ $ kill 87304
 $ kill 37709
 ```
 
-### `db:migrate` error: `database version is too old to be migrated`
+### db:migrate `database version is too old to be migrated` error
 
 Users receive this error when `db:migrate` detects that the current schema version
 is older than the `MIN_SCHEMA_VERSION` defined in the `Gitlab::Database` library
@@ -317,7 +317,7 @@ for the same queries while the environment is in either state.
 Index bloat shouldn't typically cause noticeable performance problems, but it can lead to high disk usage, particularly if there are [autovacuum issues](https://gitlab.com/gitlab-org/gitlab/-/issues/412672#note_1401807864).
 
 The query below calculates bloat percentage from PostgreSQL's own `postgres_index_bloat_estimates`
-table, and orders the results by percentage value. PostgreSQL needs some amount of
+table, and orders the results by percentage value. PostgresSQL needs some amount of
 bloat to run correctly, so around 25% still represents standard behavior.
 
 ```sql

@@ -46,17 +46,14 @@ class PipelineSerializer < BaseSerializer
       (:limited_failed_builds if disable_failed_builds),
       {
         **(disable_failed_builds ? {} : { failed_builds: %i[project metadata] }),
-        manual_actions: [:metadata, :job_definition],
-        scheduled_actions: [:metadata, :job_definition],
+        manual_actions: :metadata,
+        scheduled_actions: :metadata,
         merge_request: {
           source_project: [:route, { namespace: :route }],
           target_project: [:route, { namespace: :route }]
         },
         pending_builds: :project,
-        project: [
-          :route,
-          { namespace: [:route, :namespace_settings_with_ancestors_inherited_settings] }
-        ],
+        project: [:route, { namespace: :route }],
         triggered_by_pipeline: [{ project: [:route, { namespace: :route }] }, :user],
         triggered_pipelines: [
           (:latest_statuses if preload_downstream_statuses),

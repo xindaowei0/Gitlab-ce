@@ -34,7 +34,6 @@ import {
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_DEPLOYED_BEFORE,
   TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TYPE_SEARCH_WITHIN,
   OPERATOR_IS,
   OPERATOR_NOT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
@@ -60,9 +59,6 @@ let getCountsQueryResponseMock;
 const findIssuableList = () => wrapper.findComponent(IssuableList);
 const findNewMrButton = () => wrapper.findByTestId('new-merge-request-button');
 const findBulkEditButton = () => wrapper.findByTestId('bulk-edit');
-
-const sourceBranchPath = 'source-branches';
-const targetBranchPath = 'target-branches';
 
 function createComponent({
   provide = {},
@@ -100,8 +96,6 @@ function createComponent({
   wrapper = mountFn(MergeRequestsListApp, {
     provide: {
       autocompleteAwardEmojisPath: 'pathy/pathface',
-      mergeRequestTargetBranchesPath: targetBranchPath,
-      mergeRequestSourceBranchesPath: sourceBranchPath,
       fullPath: 'gitlab-org/gitlab',
       hasAnyMergeRequests: true,
       hasScopedLabelsFeature: false,
@@ -178,6 +172,8 @@ describe('Merge requests list app', () => {
     const projectId = 1;
     const fullPath = 'gitlab-org/gitlab';
     const allBranchesPath = `/api/${apiVersion}/projects/${encodeURIComponent(fullPath)}/repository/branches`;
+    const sourceBranchPath = `/-/autocomplete/merge_request_source_branches.json?project_id=${projectId}`;
+    const targetBranchPath = `/-/autocomplete/merge_request_target_branches.json?project_id=${projectId}`;
     let axiosMock;
 
     beforeEach(() => {
@@ -189,7 +185,10 @@ describe('Merge requests list app', () => {
 
     describe('with no projectId', () => {
       it('uses the generic "all branches" endpoint', async () => {
-        createComponent({ provide: { namespaceId: null } });
+        const queryResponse = getQueryResponse;
+        queryResponse.data.namespace.id = null;
+
+        createComponent({ response: queryResponse });
 
         await waitForPromises();
         await wrapper.vm.fetchBranches();
@@ -200,33 +199,17 @@ describe('Merge requests list app', () => {
 
     describe('with projectId', () => {
       it.each`
-        branchPath                                       | fetchArgs
-        ${`${targetBranchPath}?project_id=${projectId}`} | ${['target']}
-        ${`${sourceBranchPath}?project_id=${projectId}`} | ${['source']}
-        ${allBranchesPath}                               | ${['']}
+        branchPath          | fetchArgs
+        ${targetBranchPath} | ${['target']}
+        ${sourceBranchPath} | ${['source']}
+        ${allBranchesPath}  | ${['']}
       `(
         'selects the correct path ($branchPath) given the arguments $fetchArgs',
         async ({ branchPath, fetchArgs }) => {
-          createComponent({ provide: { namespaceId: projectId } });
-          await waitForPromises();
+          const queryResponse = getQueryResponse;
+          queryResponse.data.namespace.id = projectId;
 
-          await wrapper.vm.fetchBranches(...fetchArgs);
-
-          expect(axiosMock.history.get[0].url).toBe(branchPath);
-        },
-      );
-    });
-
-    describe('when in a group', () => {
-      it.each`
-        branchPath                                     | fetchArgs
-        ${`${targetBranchPath}?group_id=${projectId}`} | ${['target']}
-        ${`${sourceBranchPath}?group_id=${projectId}`} | ${['source']}
-        ${allBranchesPath}                             | ${['']}
-      `(
-        'selects the correct path ($branchPath) given the arguments $fetchArgs',
-        async ({ branchPath, fetchArgs }) => {
-          createComponent({ provide: { isProject: false, namespaceId: projectId } });
+          createComponent({ response: queryResponse });
           await waitForPromises();
 
           await wrapper.vm.fetchBranches(...fetchArgs);
@@ -286,20 +269,19 @@ describe('Merge requests list app', () => {
       it('only requests fresh data if the cache has become stale', async () => {
         // Prime the target cache
         await wrapper.vm.fetchBranches('target');
-
-        expect(axiosMock.history.get).toHaveLength(1);
+        expect(axiosMock.history.get.length).toBe(1);
 
         jest.advanceTimersByTime(1000);
 
         // Only load from the cache since it has not expired yet
         await wrapper.vm.fetchBranches('target');
-        expect(axiosMock.history.get).toHaveLength(1);
+        expect(axiosMock.history.get.length).toBe(1);
 
         jest.advanceTimersByTime(BRANCH_LIST_REFRESH_INTERVAL);
 
         // Refresh the cache since the expiration date has passed
         await wrapper.vm.fetchBranches('target');
-        expect(axiosMock.history.get).toHaveLength(2);
+        expect(axiosMock.history.get.length).toBe(2);
       });
     });
 
@@ -347,7 +329,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
           { type: TOKEN_TYPE_SUBSCRIBED },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
     });
@@ -365,7 +346,6 @@ describe('Merge requests list app', () => {
         my_reaction_emoji: '🔥',
         'target_branches[]': 'branch-a',
         'source_branches[]': 'branch-b',
-        in: 'TITLE',
       };
 
       beforeEach(async () => {
@@ -410,7 +390,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
           { type: TOKEN_TYPE_SUBSCRIBED },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
 
@@ -427,7 +406,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_MY_REACTION },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
     });

@@ -19,7 +19,6 @@ import WorkItemAddNote from '~/work_items/components/notes/work_item_add_note.vu
 import WorkItemNotesActivityHeader from '~/work_items/components/notes/work_item_notes_activity_header.vue';
 import WorkItemNotesLoading from '~/work_items/components/notes/work_item_notes_loading.vue';
 import workItemNoteQuery from '~/work_items/graphql/notes/work_item_note.query.graphql';
-import namespacePathsQuery from '~/work_items/graphql/namespace_paths.query.graphql';
 import workItemNotesByIidQuery from '~/work_items/graphql/notes/work_item_notes_by_iid.query.graphql';
 import deleteWorkItemNoteMutation from '~/work_items/graphql/notes/delete_work_item_notes.mutation.graphql';
 import workItemNoteCreatedSubscription from '~/work_items/graphql/notes/work_item_note_created.subscription.graphql';
@@ -27,12 +26,12 @@ import workItemNoteUpdatedSubscription from '~/work_items/graphql/notes/work_ite
 import workItemNoteDeletedSubscription from '~/work_items/graphql/notes/work_item_note_deleted.subscription.graphql';
 import { DEFAULT_PAGE_SIZE_NOTES, WIDGET_TYPE_NOTES } from '~/work_items/constants';
 import { ASC, DESC } from '~/notes/constants';
+import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
   workItemQueryResponse,
   mockWorkItemNotesByIidResponse,
   mockWorkItemNotesResponse,
   mockMoreWorkItemNotesResponse,
-  namespacePathsQueryResponse,
   workItemNotesCreateSubscriptionResponse,
   workItemNotesUpdateSubscriptionResponse,
   workItemNotesDeleteSubscriptionResponse,
@@ -89,9 +88,6 @@ describe('WorkItemNotes component', () => {
   const findWorkItemDiscussionAtIndex = (index) => findAllWorkItemDiscussions().at(index);
   const findDeleteNoteModal = () => wrapper.findComponent(GlModal);
   const findWorkItemAddNote = () => wrapper.findComponent(WorkItemAddNote);
-  const findCommentsSection = () => wrapper.find('.issuable-discussion');
-
-  const { markdownPaths } = namespacePathsQueryResponse.data.namespace;
 
   const workItemNoteQueryHandler = jest.fn().mockResolvedValue(mockWorkItemNoteResponse);
   const workItemNotesQueryHandler = jest.fn().mockResolvedValue(mockWorkItemNotesByIidResponse);
@@ -99,7 +95,6 @@ describe('WorkItemNotes component', () => {
   const workItemNotesWithCommentsQueryHandler = jest
     .fn()
     .mockResolvedValue(mockWorkItemNotesResponseWithComments());
-  const mockNamespacePathsHandler = jest.fn().mockResolvedValue(namespacePathsQueryResponse);
   const deleteWorkItemNoteMutationSuccessHandler = jest.fn().mockResolvedValue({
     data: { destroyNote: { note: null, __typename: 'DestroyNote' } },
   });
@@ -120,6 +115,7 @@ describe('WorkItemNotes component', () => {
     defaultWorkItemNotesQueryHandler = workItemNotesQueryHandler,
     deleteWINoteMutationHandler = deleteWorkItemNoteMutationSuccessHandler,
     canCreateNote = false,
+    isGroup = false,
     isDrawer = false,
     isModal = false,
     isWorkItemConfidential = false,
@@ -136,31 +132,23 @@ describe('WorkItemNotes component', () => {
     `);
     wrapper = shallowMount(WorkItemNotes, {
       attachTo: '#root',
-      apolloProvider: createMockApollo(
-        [
-          [workItemNoteQuery, workItemNoteQueryHandler],
-          [namespacePathsQuery, mockNamespacePathsHandler],
-          [workItemNotesByIidQuery, defaultWorkItemNotesQueryHandler],
-          [deleteWorkItemNoteMutation, deleteWINoteMutationHandler],
-          [workItemNoteCreatedSubscription, notesCreateSubscriptionHandler],
-          [workItemNoteUpdatedSubscription, notesUpdateSubscriptionHandler],
-          [workItemNoteDeletedSubscription, notesDeleteSubscriptionHandler],
-        ],
-        {},
-        {
-          typePolicies: {
-            Namespace: {
-              merge: true,
-            },
-          },
-        },
-      ),
+      apolloProvider: createMockApollo([
+        [workItemNoteQuery, workItemNoteQueryHandler],
+        [workItemNotesByIidQuery, defaultWorkItemNotesQueryHandler],
+        [deleteWorkItemNoteMutation, deleteWINoteMutationHandler],
+        [workItemNoteCreatedSubscription, notesCreateSubscriptionHandler],
+        [workItemNoteUpdatedSubscription, notesUpdateSubscriptionHandler],
+        [workItemNoteDeletedSubscription, notesDeleteSubscriptionHandler],
+      ]),
+      provide: {
+        isGroup,
+      },
       propsData: {
         fullPath: 'test-path',
+        uploadsPath: '/group/project/uploads',
         workItemId,
         workItemIid,
         workItemType: 'task',
-        workItemTypeId: 'gid://gitlab/WorkItems::Type/1',
         isDrawer,
         isModal,
         isWorkItemConfidential,
@@ -189,14 +177,6 @@ describe('WorkItemNotes component', () => {
   describe('when notes are loading', () => {
     it('renders skeleton loader', () => {
       expect(findNotesLoading().exists()).toBe(true);
-    });
-
-    it('renders the main discussion container even when notes are loading', () => {
-      expect(findCommentsSection().exists()).toBe(true);
-    });
-
-    it('does not render the comment form when markdownPaths is loading', () => {
-      expect(findWorkItemAddNote().exists()).toBe(false);
     });
 
     it('does not render system notes', () => {
@@ -245,7 +225,7 @@ describe('WorkItemNotes component', () => {
 
       // Preview note should not be rendered when modal is open
       const discussions = wrapper.findAllComponents(WorkItemDiscussion);
-      expect(discussions).toHaveLength(0);
+      expect(discussions.length).toBe(0);
 
       // Should still show loading state
       expect(findNotesLoading().exists()).toBe(true);
@@ -270,7 +250,7 @@ describe('WorkItemNotes component', () => {
 
       // Preview note should not be rendered when modal is open
       const discussions = wrapper.findAllComponents(WorkItemDiscussion);
-      expect(discussions).toHaveLength(0);
+      expect(discussions.length).toBe(0);
 
       // Should still show loading state
       expect(findNotesLoading().exists()).toBe(true);
@@ -318,16 +298,6 @@ describe('WorkItemNotes component', () => {
         pageSize: 20,
       });
       expect(findAllSystemNotes()).toHaveLength(mockNotesWidgetResponse.discussions.nodes.length);
-    });
-
-    it('renders the main discussion container when notes are loaded', async () => {
-      await waitForPromises();
-      expect(findCommentsSection().exists()).toBe(true);
-    });
-
-    it('renders the comment form even when notes are loaded', async () => {
-      await waitForPromises();
-      expect(findWorkItemAddNote().exists()).toBe(true);
     });
   });
 
@@ -419,8 +389,14 @@ describe('WorkItemNotes component', () => {
 
       expect(firstDiscussion.props()).toMatchObject({
         discussion: mockDiscussions[commentIndex],
-        autocompleteDataSources: markdownPaths.autocompleteSourcesPath,
-        markdownPreviewPath: markdownPaths.markdownPreviewPath,
+        autocompleteDataSources: autocompleteDataSources({
+          fullPath: 'test-path',
+          iid: mockWorkItemIid,
+        }),
+        markdownPreviewPath: markdownPreviewPath({
+          fullPath: 'test-path',
+          iid: mockWorkItemIid,
+        }),
       });
     });
   });
@@ -603,14 +579,18 @@ describe('WorkItemNotes component', () => {
         },
       };
       createComponent({
+        isGroup: true,
         defaultWorkItemNotesQueryHandler: jest.fn().mockResolvedValue(groupWorkItemNotes),
       });
       await waitForPromises();
 
-      expect(findWorkItemAddNote().props('autocompleteDataSources')).toEqual({
-        ...markdownPaths.autocompleteSourcesPath,
-        statuses: true,
-      });
+      expect(findWorkItemAddNote().props('autocompleteDataSources')).toEqual(
+        autocompleteDataSources({
+          fullPath: 'test-path',
+          iid: mockWorkItemIid,
+          isGroup: true,
+        }),
+      );
     });
   });
 
@@ -758,23 +738,5 @@ describe('WorkItemNotes component', () => {
 
       expect(gfmEventHub.$emit).not.toHaveBeenCalledWith('edit-note');
     });
-  });
-
-  it('emits `focus` event when WorkItemAddNote emits `focus`', async () => {
-    createComponent();
-    await waitForPromises();
-
-    findWorkItemAddNote().vm.$emit('focus');
-
-    expect(wrapper.emitted('focus')).toHaveLength(1);
-  });
-
-  it('emits `blur` event when WorkItemAddNote emits `blur`', async () => {
-    createComponent();
-    await waitForPromises();
-
-    findWorkItemAddNote().vm.$emit('blur');
-
-    expect(wrapper.emitted('blur')).toHaveLength(1);
   });
 });

@@ -12,14 +12,18 @@ module Integrations
       belongs_to :group, inverse_of: self.table_name.to_sym, foreign_key: :group_id, optional: true
       belongs_to :organization, inverse_of: self.table_name.to_sym, foreign_key: :organization_id, optional: true
 
+      belongs_to :instance_integration,
+        inverse_of: self.table_name.to_sym,
+        foreign_key: :instance_integration_id,
+        class_name: 'Integrations::Instance::Integration',
+        optional: true
+
       before_validation :set_sharding_key
 
-      validates :integration, presence: true
-      validates :project_id, :group_id, absence: true, if: -> { organization_level? }
-      validates :project_id, :organization_id, absence: true, if: -> { group_level? }
-      validates :group_id, :organization_id, absence: true, if: -> { project_level? }
-
-      validate :validate_belongs_to_one_of_project_group_or_organization
+      validates :integration, absence: true, if: :instance_integration
+      validates :instance_integration, absence: true, if: :integration
+      validate :validate_mutual_exclusion
+      validate :validate_sharding_key
     end
 
     class_methods do
@@ -46,6 +50,7 @@ module Integrations
         'integration_id',
         'created_at',
         'updated_at',
+        'instance_integration_id',
         'group_id',
         'project_id',
         'organization_id'
@@ -53,6 +58,12 @@ module Integrations
     end
 
     private
+
+    def validate_mutual_exclusion
+      return if integration.present? ^ instance_integration.present?
+
+      errors.add(:base, :blank, message: 'one of integration or instance_integration must be present')
+    end
 
     def set_sharding_key
       return if project_id || group_id || organization_id || integration.nil?
@@ -62,22 +73,10 @@ module Integrations
       self.organization_id = integration.organization_id if integration.organization_id
     end
 
-    def validate_belongs_to_one_of_project_group_or_organization
-      return if [group_id, project_id, organization_id].compact.one?
+    def validate_sharding_key
+      return if project_id.present? || group_id.present? || organization_id.present?
 
-      errors.add(:base, 'one of project_id, group_id or organization_id must be present')
-    end
-
-    def project_level?
-      project_id.present?
-    end
-
-    def group_level?
-      group_id.present?
-    end
-
-    def organization_level?
-      organization_id.present?
+      errors.add(:base, :blank, message: 'one of project_id, group_id or organization_id must be present')
     end
   end
 end

@@ -1,5 +1,3 @@
-@use "sass:color";
-
 /* https://github.com/richleland/pygments-css/blob/master/monokai.css */
 
 @import '../common';
@@ -16,7 +14,7 @@ $monokai-line-num-color: rgba(255, 255, 255, 0.3);
 $monokai-line-num-color-new: #707565;
 $monokai-line-num-color-old: #7e736f;
 $monokai-line-empty-bg: #49483e;
-$monokai-line-empty-border: color.adjust($monokai-line-empty-bg, $lightness: -15%);
+$monokai-line-empty-border: darken($monokai-line-empty-bg, 15%);
 $monokai-diff-border: #808080;
 $monokai-highlight-bg: #ffe792;
 $monokai-expanded-bg: #3e3e3e;
@@ -100,23 +98,21 @@ $monokai-gh: #75715e;
   --diff-deletion-color: #{$monokai-old-bg};
 }
 
-.code.monokai,
-.code.code-syntax-highlight-theme {
+.code.monokai {
   --code-dark-theme: 1;
   --code-border-lightness-adjust: 0.1;
   --diff-expansion-background-color: #{$gl-color-neutral-600};
 
   --code-background: #{$monokai-bg};
-  --code-empty-background: #{color.adjust($monokai-bg, $lightness: -1.5%)};
 
-  --code-line-number-background-color: #{$monokai-bg};
-  --code-line-number-color: #{$monokai-line-num-color};
-  --code-line-number-hover-background-color: #{$gl-color-purple-800};
-  --code-line-number-hover-border-color: #{$gl-color-purple-700};
-  --code-line-number-hover-color: #{$gl-color-purple-50};
+  --code-line-nubmer-background-color: #{$monokai-bg};
+  --code-line-nubmer-color: #{$monokai-line-num-color};
+  --code-line-nubmer-hover-background-color: #{$gl-color-purple-800};
+  --code-line-nubmer-hover-border-color: #{$gl-color-purple-700};
+  --code-line-nubmer-hover-color: #{$gl-color-purple-50};
 
   --code-old-diff-line-number-background-color: #{$monokai-old-bg};
-  --code-old-diff-line-number-color: #{$monokai-line-num-color-old};
+  --code-old-diff-line-nubmer-color: #{$monokai-line-num-color-old};
   --code-old-diff-sign-color: #{$monokai-line-num-color-old};
   --code-old-diff-background-color: #{$monokai-old-bg};
   --code-old-diff-border-color: #{$monokai-diff-border};
@@ -124,7 +120,7 @@ $monokai-gh: #75715e;
   --code-old-inline-diff-background-color: #{$monokai-old-idiff};
 
   --code-new-diff-line-number-background-color: #{$monokai-new-bg};
-  --code-new-diff-line-number-color: #{$monokai-line-num-color-new};
+  --code-new-diff-line-nubmer-color: #{$monokai-line-num-color-new};
   --code-new-diff-sign-color: #{$monokai-line-num-color-new};
   --code-new-diff-background-color: #{$monokai-new-bg};
   --code-new-diff-border-color: #{$monokai-diff-border};
@@ -421,5 +417,3 @@ $monokai-gh: #75715e;
   .gi { color: $monokai-gi; } /* Generic.Inserted & Diff Inserted */
   .gh { color: $monokai-gh; } /* Generic.Heading */
 }
-
-@include merge-conflicts-syntax-highlight-theme('monokai');

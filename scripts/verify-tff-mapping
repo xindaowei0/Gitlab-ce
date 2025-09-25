@@ -91,6 +91,17 @@ tests = [
   },
 
   {
+    explanation: 'Trigger GLCI tooling specs when anything changes in the folder',
+    changed_file: 'tooling/lib/tooling/glci/failure_categories/patterns/single_line_patterns.yml',
+    expected: %w[
+      spec/tooling/lib/tooling/glci/failure_analyzer_spec.rb
+      spec/tooling/lib/tooling/glci/failure_categories/download_job_trace_spec.rb
+      spec/tooling/lib/tooling/glci/failure_categories/job_trace_to_failure_category_spec.rb
+      spec/tooling/lib/tooling/glci/failure_categories/report_job_failure_spec.rb
+    ]
+  },
+
+  {
     explanation: 'Map RuboCop related files to respective specs',
     changed_file: 'rubocop/cop/gettext/static_identifier.rb',
     expected: ['spec/rubocop/cop/gettext/static_identifier_spec.rb']
@@ -218,6 +229,12 @@ tests = [
       spec/models/every_model_spec.rb
       spec/lib/gitlab/import_export/model_configuration_spec.rb
     ]
+  },
+
+  {
+    explanation: 'Spec for FOSS sidekiq worker',
+    changed_file: 'app/workers/background_migration/single_database_worker.rb',
+    expected: ['spec/workers/every_sidekiq_worker_spec.rb']
   },
 
   {
@@ -517,7 +534,7 @@ tests = [
     changed_file: 'ee/app/graphql/resolvers/remote_development/organization/cluster_agents_resolver.rb',
     # rubocop:disable Layout/LineLength -- fix CI failures - not sure why other lines in this file don't get errors
     expected: %w[
-      ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_all_filter_arg_spec.rb
+      ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_available_filter_arg_spec.rb
       ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_directly_mapped_filter_arg_spec.rb
       ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_unmapped_filter_arg_spec.rb
     ]
@@ -717,7 +734,8 @@ tests = [
     changed_file: 'ee/app/controllers/gitlab_subscriptions/trials/duo_pro_controller.rb',
     expected: %w[
       ee/spec/features/gitlab_subscriptions/trials/duo_pro/access_denied_spec.rb
-      ee/spec/features/gitlab_subscriptions/trials/duo_pro/*_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_pro/creation_with_multiple_existing_namespace_flow_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_pro/creation_with_one_existing_namespace_flow_spec.rb
       ee/spec/requests/gitlab_subscriptions/trials/duo_pro_controller_spec.rb
     ]
   },
@@ -726,7 +744,9 @@ tests = [
     explanation: 'Spec for in-app duo enterprise trials',
     changed_file: 'ee/app/controllers/gitlab_subscriptions/trials/duo_enterprise_controller.rb',
     expected: %w[
-      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/*_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/access_denied_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/creation_with_multiple_existing_namespace_flow_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/creation_with_one_existing_namespace_flow_spec.rb
       ee/spec/requests/gitlab_subscriptions/trials/duo_enterprise_controller_spec.rb
     ]
   },
@@ -797,16 +817,6 @@ tests = [
     explanation: 'Verify application settings based on related API doc changes',
     changed_file: 'doc/api/settings.md',
     expected: ['spec/scripts/cells/application_settings_analysis_spec.rb']
-  },
-  {
-    explanation: 'Map any yaml file changes in devfile folder',
-    changed_file: '.devfile/search.yaml',
-    expected: ['spec/dot_gitlab_ci/rules_spec.rb']
-  },
-  {
-    explanation: 'Map any yaml file changes in project root',
-    changed_file: '.devfile.yaml',
-    expected: ['spec/dot_gitlab_ci/rules_spec.rb']
   }
 ]
 

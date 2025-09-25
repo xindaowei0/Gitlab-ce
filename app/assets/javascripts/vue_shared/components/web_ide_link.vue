@@ -137,17 +137,12 @@ export default {
     cssClasses: {
       type: String,
       required: false,
-      default: '@sm/panel:gl-ml-3',
+      default: 'sm:gl-ml-3',
     },
     disabled: {
       type: Boolean,
       required: false,
       default: false,
-    },
-    customTooltipText: {
-      type: String,
-      required: false,
-      default: __('You cannot edit this file'),
     },
   },
   data() {
@@ -309,7 +304,7 @@ export default {
       return showWebIdeButton || showEditButton;
     },
     tooltipText() {
-      return this.disabled ? this.customTooltipText : '';
+      return this.disabled ? __('Editing this file is not supported') : '';
     },
   },
   methods: {

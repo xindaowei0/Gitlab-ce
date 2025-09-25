@@ -20,8 +20,7 @@ class GroupsController < Groups::ApplicationController
   before_action :group, except: [:index, :new, :create]
 
   # Authorize
-  before_action :authorize_admin_group!, only: [:update, :export, :download_export]
-  before_action :authorize_change_group!, only: [:transfer]
+  before_action :authorize_admin_group!, only: [:update, :transfer, :export, :download_export]
   before_action :authorize_view_edit_page!, only: :edit
   before_action :authorize_remove_group!, only: [:destroy, :restore]
   before_action :authorize_create_group!, only: [:new]
@@ -34,11 +33,18 @@ class GroupsController < Groups::ApplicationController
   before_action :check_export_rate_limit!, only: [:export, :download_export]
 
   before_action only: :issues do
+    push_frontend_feature_flag(:frontend_caching, group)
     push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
-    push_frontend_feature_flag(:issues_list_create_modal, group)
+    push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:issues_list_drawer, group)
+    push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
+    push_force_frontend_feature_flag(:namespace_level_work_items, group.namespace_work_items_enabled?)
+  end
+
+  before_action only: :merge_requests do
+    push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
   skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
@@ -53,9 +59,8 @@ class GroupsController < Groups::ApplicationController
     :destroy, :details, :transfer, :activity, :restore
   ]
   feature_category :team_planning, [:issues, :issues_calendar, :preview_markdown]
-  feature_category :code_review_workflow, [:merge_requests]
+  feature_category :code_review_workflow, [:merge_requests, :unfoldered_environment_names]
   feature_category :importers, [:export, :download_export]
-  feature_category :continuous_delivery, [:unfoldered_environment_names]
   urgency :low, [:export, :download_export]
 
   urgency :high, [:unfoldered_environment_names]
@@ -172,20 +177,12 @@ class GroupsController < Groups::ApplicationController
   end
 
   def destroy
-    if group.self_deletion_scheduled? &&
-        ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
-
-      # Admin frontend uses this endpoint to force-delete groups
-      if Feature.enabled?(:disallow_immediate_deletion, current_user) && !current_user.can_admin_all_resources?
-        return access_denied!
-      end
-
-      return destroy_immediately
-    end
+    return destroy_immediately unless group.adjourned_deletion?
+    return destroy_immediately if group.marked_for_deletion? && ::Gitlab::Utils.to_boolean(params[:permanently_remove])
 
     result = ::Groups::MarkForDeletionService.new(group, current_user).execute
 
-    if result.success?
+    if result[:status] == :success
       respond_to do |format|
         format.html do
           redirect_to group_path(group), status: :found
@@ -204,26 +201,26 @@ class GroupsController < Groups::ApplicationController
     else
       respond_to do |format|
         format.html do
-          redirect_to edit_group_path(group), status: :found, alert: result.message
+          redirect_to edit_group_path(group), status: :found, alert: result[:message]
         end
 
         format.json do
-          render json: { message: result.message }, status: :unprocessable_entity
+          render json: { message: result[:message] }, status: :unprocessable_entity
         end
       end
     end
   end
 
   def restore
-    return render_404 unless group.self_deletion_scheduled?
+    return render_404 unless group.marked_for_deletion?
 
     result = ::Groups::RestoreService.new(group, current_user).execute
 
-    if result.success?
+    if result[:status] == :success
       redirect_to edit_group_path(group),
         notice: format(_("Group '%{group_name}' has been successfully restored."), group_name: group.full_name)
     else
-      redirect_to(edit_group_path(group), alert: result.message)
+      redirect_to edit_group_path(group), alert: result[:message]
     end
   end
 
@@ -367,7 +364,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def check_export_rate_limit!
-    prefixed_action = :"group_#{params[:action]}"
+    prefixed_action = "group_#{params[:action]}".to_sym
 
     scope = params[:action] == :download_export ? @group : nil
 

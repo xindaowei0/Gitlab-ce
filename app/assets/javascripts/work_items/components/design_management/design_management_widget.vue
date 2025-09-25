@@ -1,6 +1,6 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
@@ -226,7 +226,11 @@ export default {
         : s__('DesignManagement|Select all');
     },
     issueAsWorkItem() {
-      return Boolean(!this.isGroup && this.glFeatures.workItemViewForIssues);
+      return Boolean(
+        !this.isGroup &&
+          (this.glFeatures.workItemViewForIssues ||
+            (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)),
+      );
     },
     canUseRouter() {
       return (
@@ -238,17 +242,9 @@ export default {
         }) && !this.isBoard
       );
     },
-    isDesignDetailActive() {
-      return this.$route.path.includes('/designs/') || this.$route.name === 'design';
-    },
-    enablePasteOnNoDesign() {
-      return (
-        !this.hasDesigns && this.canPasteDesign && this.canAddDesign && !this.isDesignDetailActive
-      );
-    },
   },
   watch: {
-    enablePasteOnNoDesign: {
+    canPasteDesign: {
       immediate: true,
       handler(newVal) {
         if (newVal) {
@@ -448,9 +444,7 @@ export default {
       });
     },
     toggleOnPasteListener() {
-      if (this.canAddDesign && !this.isDesignDetailActive) {
-        document.addEventListener('paste', this.onDesignPaste);
-      }
+      document.addEventListener('paste', this.onDesignPaste);
     },
     toggleOffPasteListener() {
       document.removeEventListener('paste', this.onDesignPaste);
@@ -481,8 +475,8 @@ export default {
     class="work-item-design-widget-container gl-rounded-base focus:gl-focus"
     :class="{ 'gl-mt-5': hasDesignsAndVersions }"
     :tabindex="0"
-    @mouseenter="toggleOnPasteListener"
-    @mouseleave="toggleOffPasteListener"
+    @focusin="toggleOnPasteListener"
+    @focusout="toggleOffPasteListener"
   >
     <slot v-if="!hasDesignsAndVersions" name="empty-state"></slot>
     <crud-component

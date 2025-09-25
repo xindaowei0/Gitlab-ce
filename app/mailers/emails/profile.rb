@@ -149,39 +149,6 @@ module Emails
       )
     end
 
-    def access_token_rotated_email(user, token_name)
-      return unless user&.active?
-
-      @user = user
-      @token_name = token_name
-      @target_url = user_settings_personal_access_tokens_url
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("Your personal access token has been rotated"))
-      )
-    end
-
-    def deploy_token_about_to_expire_email(user, token_name, project, params = {})
-      params = params.with_indifferent_access
-
-      @user = user
-      @project = project
-      @target_url = project_settings_repository_url(project, anchor: "js-deploy-tokens")
-      @days_to_expire = params.fetch(:days_to_expire, DeployToken::DAYS_TO_EXPIRE)
-      @token_name = token_name
-      @user_role = project.team.owner?(user) ? _('an Owner') : _('a Maintainer')
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(
-          _("Your deploy token will expire in %{days_to_expire} days or less") % {
-            days_to_expire: @days_to_expire
-          }
-        )
-      )
-    end
-
     def ssh_key_expired_email(user, fingerprints)
       return unless user&.active?
 
@@ -227,29 +194,6 @@ module Emails
             host: Gitlab.config.gitlab.host
           }
         )
-      )
-    end
-
-    def enabled_two_factor_otp_email(user)
-      return unless user
-
-      @user = user
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("Two-factor authentication enabled - OTP"))
-      )
-    end
-
-    def enabled_two_factor_webauthn_email(user, device_name)
-      return unless user
-
-      @user = user
-      @device_name = device_name
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("Two-factor authentication enabled - WebAuthn"))
       )
     end
 

@@ -78,6 +78,90 @@ module GroupsHelper
     end
   end
 
+  def group_confirm_modal_data(group:, remove_form_id: nil, permanently_remove: false, button_text: nil, has_security_policy_project: false)
+    {
+      remove_form_id: remove_form_id,
+      button_text: button_text.nil? ? _('Delete group') : button_text,
+      button_testid: 'remove-group-button',
+      disabled: (group.linked_to_subscription? || has_security_policy_project).to_s,
+      confirm_danger_message: remove_group_message(group, permanently_remove),
+      phrase: group.full_path,
+      html_confirmation_message: 'true'
+    }
+  end
+
+  def delete_delayed_group_message(group)
+    safe_format(
+      _("This action will place this group, including its subgroups and projects, in a pending deletion state " \
+        "for %{deletion_adjourned_period} days, and delete it permanently on %{date}."),
+      deletion_adjourned_period: group.deletion_adjourned_period,
+      date: tag.strong(permanent_deletion_date_formatted)
+    )
+  end
+
+  def delete_immediately_group_scheduled_for_deletion_message(group)
+    safe_format(
+      _('This group is scheduled for deletion on %{date}. ' \
+        'This action will permanently delete this group, ' \
+        'including its subgroups and projects, %{strongOpen}immediately%{strongClose}. ' \
+        'This action cannot be undone.'),
+      date: tag.strong(permanent_deletion_date_formatted(group)),
+      strongOpen: '<strong>'.html_safe,
+      strongClose: '</strong>'.html_safe
+    )
+  end
+
+  def remove_group_message(group, permanently_remove)
+    return permanently_delete_group_message(group) if permanently_remove
+    return permanently_delete_group_message(group) unless group.adjourned_deletion?
+    return permanently_delete_group_message(group) if group.marked_for_deletion?
+
+    safe_format(
+      _("The contents of this group, its subgroups and projects will be permanently deleted after " \
+        "%{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered."),
+      deletion_adjourned_period: group.deletion_adjourned_period,
+      date: tag.strong(permanent_deletion_date_formatted)
+    )
+  end
+
+  def permanently_delete_group_message(group)
+    content = ''.html_safe
+    content << content_tag(:span, format(_("You are about to delete the group %{group_name}."), group_name: group.name))
+    additional_content = additional_removed_items(group)
+    content << additional_content if additional_content.present?
+    content << remove_group_warning
+  end
+
+  def additional_removed_items(group)
+    relations = {
+      _('subgroup') => group.children,
+      _('active project') => group.all_projects.non_archived,
+      _('archived project') => group.all_projects.archived
+    }
+
+    counts = relations.filter_map do |singular, relation|
+      count = limited_counter_with_delimiter(relation, limit: 100, include_zero: false)
+      content_tag(:li, pluralize(count, singular)) if count
+    end.join.html_safe
+
+    if counts.present?
+      content_tag(:span, _(" This action will also delete:")) +
+        content_tag(:ul, counts)
+    else
+      ''.html_safe
+    end
+  end
+
+  def remove_group_warning
+    message = _('After you delete a group, you %{strongOpen}cannot%{strongClose} restore it or its components.')
+    content_tag(:p, class: 'gl-mb-0') do
+      ERB::Util.html_escape(message) % {
+        strongOpen: '<strong>'.html_safe,
+        strongClose: '</strong>'.html_safe
+      }
+    end
+  end
+
   def share_with_group_lock_help_text(group)
     return default_help unless group.parent&.share_with_group_lock?
 
@@ -132,32 +216,20 @@ module GroupsHelper
     {
       group_id: group.id,
       subgroups_and_projects_endpoint:
-        group_children_path(group, format: :json, active: true),
+        group_children_path(group, format: :json, archived: false, not_aimed_for_deletion: true),
       shared_projects_endpoint: group_shared_projects_path(group, format: :json),
-      inactive_subgroups_and_projects_endpoint: group_children_path(group, format: :json, active: false),
+      inactive_projects_endpoint: group_children_path(group, format: :json, active: false),
       current_group_visibility: group.visibility,
       initial_sort: project_list_sort_by,
       show_schema_markup: 'true',
       new_subgroup_path: new_group_path(parent_id: group.id, anchor: 'create-group-pane'),
       new_project_path: new_project_path(namespace_id: group.id),
       empty_projects_illustration: image_path('illustrations/empty-state/empty-projects-md.svg'),
+      empty_subgroup_illustration: image_path('illustrations/empty-state/empty-projects-md.svg'),
       render_empty_state: 'true',
       can_create_subgroups: can?(current_user, :create_subgroup, group).to_s,
       can_create_projects: can?(current_user, :create_projects, group).to_s
     }
-  end
-
-  def groups_show_app_data(group)
-    {
-      subgroups_and_projects_endpoint: group_children_path(group, format: :json),
-      initial_sort: project_list_sort_by,
-      full_path: group.full_path,
-      new_subgroup_path: new_group_path(parent_id: group.id, anchor: 'create-group-pane'),
-      new_project_path: new_project_path(namespace_id: group.id),
-      can_create_subgroups: can?(current_user, :create_subgroup, group),
-      can_create_projects: can?(current_user, :create_projects, group),
-      empty_projects_illustration: image_path('illustrations/empty-state/empty-projects-md.svg')
-    }.to_json
   end
 
   def group_readme_app_data(group_readme)
@@ -182,23 +254,6 @@ module GroupsHelper
     }
   end
 
-  def group_archive_settings_app_data(group)
-    {
-      resource_type: 'group',
-      resource_id: group.id,
-      resource_path: group_path(group)
-    }
-  end
-
-  def group_unarchive_settings_app_data(group)
-    {
-      resource_type: 'group',
-      resource_id: group.id,
-      resource_path: group_path(group),
-      ancestors_archived: group.ancestors_archived?.to_s
-    }
-  end
-
   def enabled_git_access_protocol_options_for_group
     case ::Gitlab::CurrentSettings.enabled_git_access_protocol
     when nil, ""
@@ -219,7 +274,9 @@ module GroupsHelper
 
   def access_level_roles_user_can_assign(group, roles)
     max_access_level = group.max_member_access_for_user(current_user)
-    Authz::Role.roles_user_can_assign(max_access_level, roles)
+    roles.select do |_name, access_level|
+      access_level <= max_access_level
+    end
   end
 
   def groups_projects_more_actions_dropdown_data(source)
@@ -264,14 +321,6 @@ module GroupsHelper
 
   def group_merge_requests(group)
     MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
-  end
-
-  def step_up_auth_provider_options_for_select
-    available_step_up_auth_providers_for_namespace.map do |provider|
-      provider_config = Gitlab::Auth::OAuth::Provider.config_for(provider.to_s)
-      provider_label = provider_config[:label].presence || provider.to_s.humanize
-      [provider_label, provider.to_s]
-    end
   end
 
   private
@@ -350,12 +399,6 @@ module GroupsHelper
       ci: _('I want to use GitLab CI with my existing repository'),
       other: _('A different reason')
     }.with_indifferent_access.freeze
-  end
-
-  def available_step_up_auth_providers_for_namespace
-    Gitlab::Auth::Oidc::StepUpAuthentication.enabled_providers(
-      scope: Gitlab::Auth::Oidc::StepUpAuthentication::STEP_UP_AUTH_SCOPE_NAMESPACE
-    )
   end
 end
 

@@ -12,6 +12,12 @@ title: Merged results pipelines
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/91849) in GitLab 15.1, merged results pipelines also run on [Draft merge requests](../../user/project/merge_requests/drafts.md).
+
+{{< /history >}}
+
 A merged results pipeline runs on the result of the source and target branches merged together.
 It is a type of [merge request pipeline](merge_request_pipelines.md).
 
@@ -43,7 +49,7 @@ To enable merged results pipelines in a project, you must have at least the
 Maintainer role:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. In the **Merge options** section, select **Enable merged results pipelines**.
 1. Select **Save changes**.
 

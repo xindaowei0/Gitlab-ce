@@ -56,7 +56,7 @@ be slow.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/2634) in GitLab 14.9 for the [manual trigger](#manual-trigger) and the push-based trigger [with a flag](feature_flags/_index.md) named `optimized_housekeeping`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/2634) in GitLab 14.9 for the [manual trigger](#manual-trigger) and the push-based trigger [with a flag](feature_flags.md) named `optimized_housekeeping`. Enabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/353607) in GitLab 14.10.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107661) in GitLab 15.8. Feature flag `optimized_housekeeping` removed.
 
@@ -90,7 +90,7 @@ frequently.
 You can change how often Gitaly is asked to optimize a repository.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. In the **Housekeeping** section, configure the housekeeping options.
 1. Select **Save changes**.
@@ -122,7 +122,7 @@ housekeeping tasks. The manual trigger can be useful when either:
 To trigger housekeeping tasks manually:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. Select **Run housekeeping**.
 
@@ -160,7 +160,7 @@ connection. Consider the project usage profile when using this option and select
 To trigger a manual prune of unreachable objects:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. Select **Run housekeeping**.
 1. Wait 30 minutes for the operation to complete.
@@ -194,7 +194,7 @@ duration of 10 minutes.
 
 You can change this default in Gitaly configuration.
 
-For environments with Gitaly Cluster (Praefect), the scheduled housekeeping start time can be
+For environments with Gitaly Cluster, the scheduled housekeeping start time can be
 staggered across Gitaly nodes so the scheduled housekeeping is not running
 simultaneously on multiple nodes.
 
@@ -268,7 +268,7 @@ your [Gitaly log](logs/_index.md#gitaly-logs):
 ```
 
 The `actual_duration` (in nanoseconds) indicates how long the scheduled maintenance
-took to execute. In the previous example, the scheduled housekeeping completed
+took to execute. In the example above, the scheduled housekeeping completed
 in just over 5 minutes.
 
 ## Object pool repositories

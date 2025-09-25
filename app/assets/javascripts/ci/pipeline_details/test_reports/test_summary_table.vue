@@ -45,7 +45,7 @@ export default {
           {{ __('Job') }}
         </div>
         <div role="rowheader" class="table-section section-25">
-          {{ __('Execution time') }}
+          {{ __('Duration') }}
         </div>
         <div role="rowheader" class="table-section section-10 gl-text-center">
           {{ __('Failed') }}
@@ -93,7 +93,7 @@ export default {
 
         <div class="table-section section-25">
           <div role="rowheader" class="table-mobile-header gl-font-bold">
-            {{ __('Execution time') }}
+            {{ __('Duration') }}
           </div>
           <div class="table-mobile-content gl-text-left">
             {{ testSuite.formattedTime }}
@@ -128,7 +128,7 @@ export default {
           <div class="table-mobile-content">{{ testSuite.success_count }}</div>
         </div>
 
-        <div class="table-section section-10 gl-text-right @md/panel:gl-pr-5">
+        <div class="table-section section-10 pr-md-3 gl-text-right">
           <div role="rowheader" class="table-mobile-header gl-font-bold">
             {{ __('Total') }}
           </div>

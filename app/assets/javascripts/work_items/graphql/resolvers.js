@@ -4,13 +4,12 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { findWidget } from '~/issues/list/utils';
 import { newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
 import { updateDraft } from '~/lib/utils/autosave';
+import { getParameterByName } from '~/lib/utils/url_utility';
 import {
   findCustomFieldsWidget,
   findStartAndDueDateWidget,
   getNewWorkItemAutoSaveKey,
-  getNewWorkItemWidgetsAutoSaveKey,
   newWorkItemFullPath,
-  getWorkItemWidgets,
 } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
@@ -95,8 +94,6 @@ const updateCustomFieldsWidget = (sourceData, draftData, customField) => {
 
 export const updateNewWorkItemCache = (input, cache) => {
   const {
-    context,
-    relatedItemId,
     healthStatus,
     fullPath,
     workItemType,
@@ -200,21 +197,23 @@ export const updateNewWorkItemCache = (input, cache) => {
 
     const newData = cache.readQuery({ query, variables });
 
-    const autosaveKey = getNewWorkItemAutoSaveKey({
-      fullPath,
-      context,
-      workItemType,
-      relatedItemId,
-    });
+    const autosaveKey = getNewWorkItemAutoSaveKey(fullPath, workItemType);
 
     const isQueryDataValid = !isEmpty(newData) && newData?.workspace?.workItem;
 
-    if (isQueryDataValid && autosaveKey) {
+    const isWorkItemToResolveDiscussion = getParameterByName(
+      'merge_request_to_resolve_discussions_of',
+    );
+
+    const isNewIssueForVulnerability = getParameterByName('vulnerability_id');
+
+    if (
+      isQueryDataValid &&
+      autosaveKey &&
+      !isWorkItemToResolveDiscussion &&
+      !isNewIssueForVulnerability
+    ) {
       updateDraft(autosaveKey, JSON.stringify(newData));
-      updateDraft(
-        getNewWorkItemWidgetsAutoSaveKey({ fullPath, context, relatedItemId }),
-        JSON.stringify(getWorkItemWidgets(newData)),
-      );
     }
   } catch (e) {
     Sentry.captureException(e);

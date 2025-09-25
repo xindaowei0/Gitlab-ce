@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Elasticsearch access
@@ -94,7 +94,7 @@ To verify that your GitLab instance is using Elasticsearch:
 - When you perform a search, in the upper-right corner of the search results page,
   ensure **Advanced search is enabled** is displayed.
 
-- In the **Admin** area, under **Settings** > **Search**, check that the
+- In the **Admin** area, under **Settings > Search**, check that the
   advanced search settings are selected.
 
   Those same settings there can be obtained from the Rails console if necessary:
@@ -213,16 +213,3 @@ You must include the following permissions in the role:
   ]
 }
 ```
-
-## Accumulation of open TCP connections
-
-In GitLab 17.11 and later, you might notice an increase in
-open TCP connections from GitLab processes to external services.
-These connections accumulate over time and are not properly closed.
-
-This issue is related to the Faraday adapter switching from
-`net_http` to `typhoeus` for connection pooling in GitLab.
-For more information, see [issue 550805](https://gitlab.com/gitlab-org/gitlab/-/issues/550805).
-
-To resolve this issue, set
-[`elasticsearch_client_adapter`](../../../api/settings.md#available-settings) to `net_http`.

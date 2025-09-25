@@ -3,7 +3,7 @@ import Vue, { nextTick } from 'vue';
 
 import VueApollo, { ApolloMutation } from 'vue-apollo';
 import VueRouter from 'vue-router';
-import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -226,7 +226,7 @@ describe('Design management index page', () => {
       createComponent({ allVersions: [mockVersion] });
 
       expect(findDesignsWrapper().exists()).toBe(true);
-      expect(findDesigns()).toHaveLength(3);
+      expect(findDesigns().length).toBe(3);
       expect(findDesignToolbarWrapper().exists()).toBe(true);
       expect(findDesignUploadButton().exists()).toBe(true);
     });
@@ -240,8 +240,8 @@ describe('Design management index page', () => {
       createComponent({ designs: mockDesigns, allVersions: [mockVersion] });
       expect(findDropzoneWrapper().classes()).toEqual([
         'gl-flex-col',
-        'gl-col-md-6',
-        'gl-col-lg-3',
+        'col-md-6',
+        'col-lg-3',
         'gl-mt-5',
       ]);
     });
@@ -262,7 +262,7 @@ describe('Design management index page', () => {
     });
 
     it('has correct classes applied to dropzone wrapper', () => {
-      expect(findDropzoneWrapper().classes()).toEqual(['gl-col-12']);
+      expect(findDropzoneWrapper().classes()).toEqual(['col-12']);
     });
 
     it('does not render a toolbar with buttons', async () => {

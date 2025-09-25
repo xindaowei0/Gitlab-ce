@@ -20,9 +20,9 @@ const defaultFields = [
     key: 'actions',
     label: __('Actions'),
     thClasses: [
-      '@md/panel:gl-invisible', // hides the "Actions" header in large viewports
+      'md:gl-invisible', // hides the "Actions" header in large viewports
       'gl-w-4/20',
-      '@lg/panel:gl-w-3/20',
+      'lg:gl-w-3/20',
     ],
     tdClass: 'gl-text-right',
   }),
@@ -173,7 +173,11 @@ export default {
       </template>
 
       <template #cell(status)="{ item }">
-        <runner-status-cell :runner="item" />
+        <runner-status-cell :runner="item">
+          <template #runner-job-status-badge="{ runner }">
+            <slot name="runner-job-status-badge" :runner="runner"></slot>
+          </template>
+        </runner-status-cell>
       </template>
 
       <template #head(summary)="{ label }">

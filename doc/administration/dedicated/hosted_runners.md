@@ -1,6 +1,6 @@
 ---
-stage: Production Engineering
-group: Runners Platform
+stage: Verify
+group: Hosted Runners
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use hosted runners to run your CI/CD jobs on GitLab Dedicated.
 title: Hosted runners for GitLab Dedicated
@@ -108,8 +108,6 @@ To create hosted runners:
 
 You will receive an email notification when your hosted runner is ready to use.
 
-[Outbound private links](#outbound-private-link) configured for existing runners don't apply to new runners. A separate request is required for each new runner.
-
 #### View hosted runners in Switchboard
 
 To view hosted runners:
@@ -139,7 +137,7 @@ Compute usage visualizations are not available, but an [epic](https://gitlab.com
 To view hosted runners in GitLab:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. Select **CI/CD > Runners**.
 1. Optional. Select **Fleet dashboard**.
 
 #### Configure hosted runners in GitLab
@@ -198,9 +196,7 @@ Two outbound private links exist by default for all runners in the GitLab-manage
 
 These links are pre-configured and cannot be modified. The tenant's Prometheus instance is managed by GitLab and is not accessible to users.
 
-To use an outbound private link with other VPC services for hosted runners,
-[manual configuration is required with a support request](configure_instance/network_security.md#add-an-outbound-private-link-with-a-support-request).
-For more information, see [Outbound private link](configure_instance/network_security.md#outbound-private-link).
+To use an outbound private link with other VPC services, manual configuration is required. For more information, see [Outbound private link](configure_instance/network_security.md#outbound-private-link).
 
 ### IP ranges
 

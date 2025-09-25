@@ -24,7 +24,7 @@ Before attempting more advanced troubleshooting:
 On the **primary** site:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 
 We perform the following health checks on each **secondary** site
 to help identify if something is wrong:
@@ -299,7 +299,7 @@ sudo gitlab-rake gitlab:geo:check
   Checking Geo ... Finished
   ```
 
-  Ensure you have added the secondary site in the **Admin** area under **Geo** > **Sites** on the web interface for the **primary** site.
+  Ensure you have added the secondary site in the **Admin** area under **Geo > Sites** on the web interface for the **primary** site.
   Also ensure you entered the `gitlab_rails['geo_node_name']`
   when adding the secondary site in the **Admin** area of the **primary** site.
 
@@ -378,7 +378,7 @@ In GitLab 15.6 and earlier, use one of the following workarounds:
 - Add entries in `/etc/hosts` for `pool.ntp.org` to direct the request to valid local time servers.
   This fixes the long timeout and the timeout error.
 - Direct the check to any valid IP address. This resolves the timeout issue, but the check fails
-  with the `No route to host` error, as noted previously.
+  with the `No route to host` error, as noted above.
 
 [Cloud native GitLab deployments](https://docs.gitlab.com/charts/advanced/geo/#set-the-geo-primary-site)
 generate an error because containers in Kubernetes do not have access to the host clock:
@@ -621,7 +621,7 @@ If you have updated the value of `external_url` in `/etc/gitlab/gitlab.rb` for t
 In this case, make sure to update the changed URL on all your sites:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 1. Change the URL and save the change.
 
 ### Message: `ERROR: canceling statement due to conflict with recovery` during backup
@@ -718,7 +718,7 @@ primary.internal_uri
 Gitlab::HTTP.get(primary.internal_uri, allow_local_requests: true, limit: 10)
 ```
 
-Make sure that the value of `internal_uri` is correct in the previous output.
+Make sure that the value of `internal_uri` is correct in the output above.
 If the URL of the primary site is incorrect, double-check it in `/etc/gitlab/gitlab.rb`, and in **Admin > Geo > Sites**.
 
 ### Excessive database IO from Geo metrics collection

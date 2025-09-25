@@ -74,67 +74,13 @@ In short:
 1. Run the query using `EXPLAIN ANALYZE` and study the output to find the most
    ideal query.
 
-## Partial Indexes
-
-Partial indexes are indexes with a `WHERE` clause that limits them to a subset of matching rows.
-They can offer several advantages over full indexes, including:
-
-- Reduced index size and memory usage
-- Less write and vacuum overhead
-- Improved query performance for selective conditions
-
-Partial indexes work best for queries that always filter on known conditions and target a specific subset of data.
-Common use cases include:
-
-- Nullable columns: `WHERE column IS NOT NULL`
-- Boolean flags: `WHERE feature_enabled = true`
-- Soft deletes: `WHERE deleted_at IS NULL`
-- Status filters: `WHERE status IN ('queued', 'running')`
-
-Before creating any new partial index, first examine existing indexes for potential reuse or modification.
-Since each index incurs maintenance overhead, prioritize adapting current indexes over adding new ones.
-
-### Example
-
-Consider the following application code which introduces a new count query:
-
-```ruby
-def namespace_count
-  NamespaceSetting.where(duo_features_enabled: duo_settings_value).count
-end
-
-def duo_settings_value
-  params['duo_settings_value'] == 'default_on'
-end
-```
-
-where `namespace_settings` is a table with 1 million records,
-and `duo_features_enabled` is a nullable Boolean column.
-
-Let's assume that we recently introduced this column and it was not backfilled.
-This means we know that the majority of the records in the `namespace_settings` table have a `NULL`
-value for `duo_features_enabled`. We can also see that `duo_settings_value` will only either yield
-`true` or `false`.
-
-Indexing all rows would be inefficient as we mostly have `NULL` values. Instead,
-we can introduce a partial index that targets only the data of interest:
-
-```sql
-CREATE INDEX index_namespace_settings_on_duo_features_enabled_not_null
-ON namespace_settings (duo_features_enabled)
-WHERE duo_features_enabled IS NOT NULL;
-```
-
-Now we have an index that is just a small fraction of the full index size and the
-query planner can effectively skip over hundreds of thousands of irrelevant records.
-
 ## Data Size
 
 A database may not use an index even when a regular sequence scan
 (iterating over all rows) is faster, especially for small tables.
 
 Consider adding an index if a table is expected to grow, and your query has to filter a lot of rows.
-You may not want to add an index if the table size is small (<`1,000` records),
+You may _not_ want to add an index if the table size is small (<`1,000` records),
 or if existing indexes already filter out enough rows.
 
 ## Maintenance Overhead
@@ -299,17 +245,13 @@ for new and updated records while the removal and fix are in progress.
 The details of the work might vary and require different approaches.
 Consult the Database team, reviewers, or maintainers to plan the work.
 
-### All unique indexes needs to be scoped
-
-For more information, see [Unique constraints in Cells](../../development/cells/_index.md#unique-constraints).
-
 ## Dropping unused indexes
 
-Unused indexes should be dropped because they increase [maintenance overhead](#maintenance-overhead), consume
+Unused indexes should be dropped because they increase [maintainence overhead](#maintenance-overhead), consume
 disk space, and can degrade query planning efficiency without providing any performance benefit.
 However, dropping an index that's still used could result in query performance degradation or timeouts,
 potentially leading to incidents. It's important to [verify the index is unused](#verifying-that-an-index-is-unused)
-on both on GitLab.com and GitLab Self-Managed instances prior to removal.
+on both on GitLab.com and self-managed instances prior to removal.
 
 - For large tables, consider [dropping the index asynchronously](#drop-indexes-asynchronously).
 - For partitioned tables, only the parent index can be dropped. PostgreSQL does not permit child indexes
@@ -351,7 +293,7 @@ dropping the index.
 
 Be aware that certain factors can give the false impression that an index is unused, such as:
 
-- There may be queries that run on GitLab Self-Managed but not on GitLab.com.
+- There may be queries that run on self-managed but not on GitLab.com.
 - The index may be used for very infrequent processes such as periodic cron jobs.
 - On tables that have little data, PostgreSQL may initially prefer a sequential scan over an index scan
   until the table is large enough.
@@ -386,19 +328,19 @@ Be aware that certain factors can give the false impression that an index is unu
           parent_idx.relname = '<PARENT_INDEX_NAME>';
         ```
 
-1. For GitLab.com, you can view index usage data in [Grafana](https://dashboards.gitlab.net/goto/TsYVxcBHR?orgId=1).
+1. For GitLab.com, you can view index usage data in [Grafana](https://dashboards.gitlab.net/goto/shHCmIxHg?orgId=1).
    - Query the metric `pg_stat_user_indexes_idx_scan` filtered by the relevant index(s) for at least the last 6 months.
-     The query below shows index usage rate across all database instances combined.
+     The query below shows index usage across all database instances combined.
 
      ```sql
-     sum by (indexrelname) (rate(pg_stat_user_indexes_idx_scan{env="gprd", relname=~"<TABLE_NAME_REGEX>", indexrelname=~"<INDEX_NAME_REGEX>"}[30d]))
+     sum by (indexrelname) (pg_stat_user_indexes_idx_scan{env="gprd", relname=~"<TABLE_NAME_REGEX>", indexrelname=~"<INDEX_NAME_REGEX>"})
      ```
 
    - For partitioned tables, we must check that **all child indexes are unused** prior to dropping the parent.
 
 If the data shows that an index has zero or negligible usage, it's a strong candidate for removal. However, keep in mind that
 this is limited to usage on GitLab.com. We should still [investigate all related queries](#investigating-related-queries) to
-ensure it can be safely removed for GitLab Self-Managed instances.
+ensure it can be safely removed for self-managed instances.
 
 An index that shows low usage may still be dropped **if** we can confirm that other existing indexes would sufficiently
 support the queries using it. PostgreSQL decides which index to use based on data distribution statistics, so in certain
@@ -407,10 +349,10 @@ account for the occasional usage.
 
 #### Investigating related queries
 
-The following are ways to find all queries that may utilize the index. It's important to understand the context in
+The following are ways to find all queries that _may_ utilize the index. It's important to understand the context in
 which the queries are or may be executed so that we can determine if the index either:
 
-- Has no queries on GitLab.com nor on GitLab Self-Managed that depend on it.
+- Has no queries on GitLab.com nor on self-managed that depend on it.
 - Can be sufficiently supported by other existing indexes.
 
 1. Investigate the origins of the index.
@@ -418,7 +360,7 @@ which the queries are or may be executed so that we can determine if the index e
    - Try to find answers to questions such as:
       - Why was the index added in the first place? What query was it meant to support?
       - Does that query still exist and get executed?
-      - Is it only applicable to GitLab Self-Managed instances?
+      - Is it only applicable to self-managed instances?
 
 1. Examine queries outputted from running the [`rspec:merge-auto-explain-logs`](https://gitlab.com/gitlab-org/gitlab/-/jobs/9805995367) CI job.
    - This job collects and analyzes queries executed through tests. The output is saved as an artifact: `auto_explain/auto_explain.ndjson.gz`
@@ -434,11 +376,11 @@ which the queries are or may be executed so that we can determine if the index e
    - While there are many factors that affect index usage, the query's filtering and ordering clauses often have the most influence.
      A general guideline is to find queries whose conditions align with the index structure. For example, PostgreSQL is more likely
      to utilize a B-Tree index for queries that filter on the index's leading column(s) and satisfy its partial predicate (if any).
-   - Caveat: We only keep the last 7 days of logs and this data does not apply to GitLab Self-Managed usage.
+   - Caveat: We only keep the last 7 days of logs and this data does not apply to self-managed usage.
 
 1. Manually search through the GitLab codebase.
    - This process may be tedious but it's the most reliable way to ensure there are no other queries we missed from the previous actions,
-     especially ones that are infrequent or only apply to GitLab Self-Managed instances.
+     especially ones that are infrequent or only apply to self-managed instances.
    - It's possible there are queries that were introduced some time after the index was initially added,
      so we can't always depend on the index origins; we must also examine the current state of the codebase.
    - To help direct your search, try to gather context about how the table is used and what features access it. Look for queries
@@ -707,13 +649,6 @@ def down
   unprepare_partitioned_async_index :p_ci_builds, :some_column, name: PARTITIONED_INDEX_NAME
 end
 ```
-
-{{< alert type="note" >}}
-
-Async indexes are only supported for GitLab.com environments,
-so `prepare_async_index` and `prepare_partitioned_async_index` are no-ops for other environments.
-
-{{< /alert >}}
 
 {{< alert type="note" >}}
 

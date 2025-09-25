@@ -6,7 +6,6 @@ module Ci
 
     expose :id
     expose :name
-    expose :test_suite_name
 
     expose :started?, as: :started
     expose :started_at, if: ->(job) { job.started? }
@@ -75,11 +74,11 @@ module Ci
     end
 
     def retryable?
-      job.retryable? && can?(request.current_user, :retry_job, job)
+      job.retryable? && can?(request.current_user, :update_build, job)
     end
 
     def playable?
-      job.playable? && can?(request.current_user, :play_job, job)
+      job.playable? && can?(request.current_user, :update_build, job)
     end
 
     def scheduled?

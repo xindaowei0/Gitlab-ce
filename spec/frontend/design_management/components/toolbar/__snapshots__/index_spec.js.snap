@@ -2,10 +2,10 @@
 
 exports[`Design management toolbar component renders design and updated data 1`] = `
 <header
-  class="@md/panel:gl-flex-row @md/panel:gl-items-center gl-bg-default gl-border-b gl-flex gl-flex-col gl-justify-between gl-max-w-full gl-pl-5 gl-py-4 js-design-header"
+  class="gl-bg-default gl-border-b gl-flex gl-flex-col gl-justify-between gl-max-w-full gl-pl-5 gl-py-4 js-design-header md:gl-flex-row md:gl-items-center"
 >
   <div
-    class="@md/panel:gl-mb-0 gl-flex gl-flex-row gl-items-center gl-mb-3 gl-overflow-hidden"
+    class="gl-flex gl-flex-row gl-items-center gl-mb-3 gl-overflow-hidden md:gl-mb-0"
   >
     <div
       class="gl-flex gl-mr-3 gl-overflow-hidden"
@@ -31,6 +31,7 @@ exports[`Design management toolbar component renders design and updated data 1`]
         </span>
         <imported-badge-stub
           class="gl-ml-2"
+          importabletype="design"
         />
       </h2>
       <small
@@ -40,14 +41,14 @@ exports[`Design management toolbar component renders design and updated data 1`]
       </small>
     </div>
     <close-button-stub
-      class="@md/panel:gl-hidden gl-ml-auto"
+      class="gl-ml-auto md:gl-hidden"
     />
   </div>
   <div
-    class="@md/panel:gl-flex-row @md/panel:gl-ml-auto gl-flex gl-mr-5 gl-shrink-0"
+    class="gl-flex gl-mr-5 gl-shrink-0 md:gl-flex-row md:gl-ml-auto"
   >
     <design-todo-button-stub
-      class="@md/panel:gl-ml-3 gl-ml-0"
+      class="gl-ml-0 md:gl-ml-3"
       design="[object Object]"
     />
     <gl-button-stub
@@ -58,9 +59,7 @@ exports[`Design management toolbar component renders design and updated data 1`]
       href="/-/designs/306/7f747adcd4693afadbe968d7ba7d983349b9012d"
       icon="download"
       size="medium"
-      tag="button"
       title="Download design"
-      type="button"
       variant="default"
     />
     <delete-button-stub
@@ -81,9 +80,7 @@ exports[`Design management toolbar component renders design and updated data 1`]
       data-testid="toggle-design-sidebar"
       icon="comments"
       size="medium"
-      tag="button"
       title="Show comments"
-      type="button"
       variant="default"
     />
     <design-navigation-stub
@@ -92,7 +89,7 @@ exports[`Design management toolbar component renders design and updated data 1`]
     />
   </div>
   <close-button-stub
-    class="@md/panel:gl-flex gl-hidden"
+    class="gl-hidden md:gl-flex"
   />
 </header>
 `;

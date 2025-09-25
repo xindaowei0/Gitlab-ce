@@ -44,7 +44,7 @@ downstream repository.
 {{< alert type="note" >}}
 
 Items deleted from the downstream pull mirror repository, but still in the upstream repository,
-are restored upon the next pull. For example: a branch deleted only in the mirrored repository
+are restored upon the next pull. For example: a branch deleted _only_ in the mirrored repository
 reappears after the next pull.
 
 {{< /alert >}}
@@ -79,7 +79,7 @@ Prerequisites:
 - [GitLab Silent Mode](../../../../administration/silent_mode/_index.md) is not enabled.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Enter the **Git repository URL**.
 

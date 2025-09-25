@@ -7,7 +7,7 @@ module Gitlab
       DEFAULT_EXPIRE_TIME = 60 * 5
 
       def self.for_build(build)
-        self.new(build, ttl: build.timeout_value).encoded
+        self.new(build, ttl: build.metadata_timeout).encoded
       end
 
       def initialize(build, ttl:)
@@ -38,24 +38,13 @@ module Gitlab
       end
 
       def predefined_claims
-        project_claims.merge(job_project_claims).merge(ci_claims)
+        project_claims.merge(ci_claims)
       end
 
-      # Claims for the source project of a merge request pipeline,
-      # or else claims of the project where the pipeline is running.
       def project_claims
-        ::JSONWebToken::UserProjectTokenClaims
-         .new(project: source_project, user: user)
-         .generate
-      end
-
-      # Claims related to the project running the job.
-      # These claims match project_claims unless this is
-      # a merge request pipeline for a fork project.
-      def job_project_claims
-        ::JSONWebToken::UserProjectTokenClaims
+        ::JSONWebToken::ProjectTokenClaims
          .new(project: project, user: user)
-         .project_claims(key_prefix: 'job_')
+         .generate
       end
 
       def ci_claims
@@ -97,12 +86,6 @@ module Gitlab
 
       def environment_protected?
         false # Overridden in EE
-      end
-
-      # Source project of a merge request pipeline,
-      # or else project where the pipeline is running.
-      def source_project
-        pipeline.merge_request_from_forked_project? ? pipeline.merge_request.source_project : project
       end
     end
   end

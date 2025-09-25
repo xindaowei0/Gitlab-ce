@@ -31,7 +31,7 @@ Customize CI/CD settings, including Auto DevOps, instance runners, and job artif
 To access these settings:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 
 ### Configure Auto DevOps for all projects
@@ -71,7 +71,7 @@ To add instance runner details:
 To view the rendered details:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 
 ![A project's runner settings shows a message about instance runner guidelines.](img/continuous_integration_instance_runner_details_v17_6.png)
@@ -87,7 +87,7 @@ Prerequisites:
 To share a project runner with multiple projects:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. From the left sidebar, select **CI/CD** > **Runners**.
+1. From the left sidebar, select **CI/CD > Runners**.
 1. Select the runner you want to edit.
 1. In the upper-right corner, select **Edit** ({{< icon name="pencil" >}}).
 1. Under **Restrict projects for this runner**, search for a project.
@@ -128,7 +128,7 @@ To change the maximum artifact size for an instance:
 To change the maximum artifact size for a group or project:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**
 1. Change the value of **Maximum artifacts size** (in MB).
 1. Select **Save changes**.
@@ -187,55 +187,30 @@ The external redirect warning page is displayed by default. To hide it:
 1. Clear the **Enable the external redirect page for job artifacts** checkbox.
 1. Select **Save changes**.
 
-### Pipelines
+### Jobs
 
-#### Archive pipelines
+#### Archive older jobs
 
-Archive old pipelines and all their jobs automatically after a specified time period. Archived jobs:
+Archive older jobs automatically after a specified time period. Archived jobs:
 
 - Display a lock icon ({{< icon name="lock" >}}) and **This job is archived** at the top of the job log.
-- Cannot be re-run or retried.
-- Cannot run as [on-stop deployment actions](../../ci/environments/_index.md#stopping-an-environment) when environments auto-stop.
-- Continue to have visible job logs.
+- Cannot be re-run individually.
+- Are still visible in job logs.
+- Can still be retried.
+- Are no longer subject to expiration settings.
 
-The archive duration is measured from the time the pipeline is created. It must be at least 1 day.
+The archive duration must be at least 1 day.
 Examples of valid durations include `15 days`, `1 month`, and `2 years`.
-Leave this field empty to never archive pipelines automatically.
+Leave this field empty to never archive jobs automatically.
 
 For GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/_index.md#cicd).
 
 To set up job archiving:
 
-1. Enter a value in the **Archive pipelines** field.
+1. Enter a value in the **Archive jobs** field.
 1. Select **Save changes**.
 
-#### Allow pipeline variables by default
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190833) in GitLab 18.1.
-
-{{< /history >}}
-
-Control whether pipeline variables are allowed by default in new projects in new groups.
-
-When disabled, the [default role to use pipeline variables](../../user/group/access_and_permissions.md#set-the-default-role-that-can-use-pipeline-variables)
-setting is set to **No one allowed** for new groups, which cascades to new projects in the new groups.
-When enabled, the setting defaults to **Developer** instead.
-
-{{< alert type="warning" >}}
-
-To keep the most secure defaults for new groups and projects, the recommendation is
-to set this setting to disabled.
-
-{{< /alert >}}
-
-To allow pipeline variables by default in all new projects in new groups:
-
-1. Select the **Allow pipeline variables by default in new groups** checkbox.
-1. Select **Save changes**.
-
-After group or project creation, maintainers can choose a different setting.
+### Pipelines
 
 #### Protect CI/CD variables by default
 
@@ -293,7 +268,7 @@ Set the maximum number of tag or branch pipelines that can be triggered by a sin
 For more information about this limit, see [number of pipelines per Git push](../instance_limits.md#number-of-pipelines-per-git-push).
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. Change the value of **Pipeline limit per Git push**.
 1. Select **Save changes**.
@@ -389,7 +364,7 @@ Configure NuGet package validation, Helm package limits, package file size limit
 To access these settings:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Package registry**.
 
 ### Skip NuGet package metadata URL validation
@@ -465,10 +440,16 @@ Configure runner version management and registration settings.
 To access these settings:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 
 ### Control runner version management
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114041) in GitLab 15.10.
+
+{{< /history >}}
 
 Control whether your instance fetches official runner version data from GitLab.com
 to [determine if runners need upgrades](../../ci/runners/runners_scope.md#determine-which-runners-need-to-be-upgraded).
@@ -482,6 +463,7 @@ By default, GitLab fetches runner version data. To stop fetching this data:
 
 {{< history >}}
 
+- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
 - **Allow runner registration token** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147559) in GitLab 16.11.
 
 {{< /history >}}
@@ -530,7 +512,7 @@ Prerequisites:
 To restrict runner registration for a specific group:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Groups** and find your group.
+1. Select **Overview > Groups** and find your group.
 1. Select **Edit**.
 1. Under **Runner Registration**, clear the **New group runners can be registered** checkbox.
 1. Select **Save changes**.
@@ -542,7 +524,7 @@ Control how CI/CD job tokens can access your projects.
 To access these settings:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
 
 ### Enforce job token allowlist
@@ -570,14 +552,14 @@ Control how CI/CD job logs are stored and processed.
 To access these settings:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Job logs**.
 
 ### Configure incremental logging
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350883) in GitLab 17.11, replacing previous `ci_enable_live_trace` [feature flag](../../administration/feature_flags/_index.md). The setting automatically migrates from the previous feature flag configuration during upgrade.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350883) in GitLab 17.11.
 
 {{< /history >}}
 
@@ -593,9 +575,6 @@ Prerequisites:
 
 To turn on incremental logging for all projects:
 
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings** > **CI/CD**.
-1. Expand the **Job logs** section.
 1. Under **Incremental logging configuration**, select the **Turn on incremental logging** checkbox.
 1. Select **Save changes**.
 
@@ -610,9 +589,10 @@ To turn on incremental logging for all projects:
 
 {{< history >}}
 
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/352316) from GitLab Premium to GitLab Ultimate in 15.0.
 - [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9.
 - [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 17.0.
-- [Re-added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165111) in GitLab 17.4 [with a flag](../../administration/feature_flags/_index.md) named `required_pipelines`. Disabled by default.
+- [Re-added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165111) behind the `required_pipelines` feature flag in GitLab 17.4. Disabled by default.
 
 {{< /history >}}
 
@@ -649,7 +629,7 @@ in the pipeline editor.
 To select a CI/CD template for the required pipeline configuration:
 
 1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand the **Required pipeline configuration** section.
 1. Select a CI/CD template from the dropdown list.
 1. Select **Save changes**.

@@ -3,7 +3,7 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: To speed up project creation in your group, build custom project templates and share them with your group.
-title: Custom project templates for groups
+title: Custom group-level project templates
 ---
 
 {{< details >}}
@@ -35,7 +35,7 @@ project templates to the group settings:
 
 1. In the group, create a [subgroup](subgroups/_index.md).
 1. [Add projects to the new subgroup](_index.md#add-projects-to-a-group) as your templates.
-1. In the left menu for the group, select **Settings** > **General**.
+1. In the left menu for the group, select **Settings > General**.
 1. Expand **Custom project templates** and select the subgroup.
 
 The next time a group member creates a project, they can select any of the projects in the subgroup.
@@ -110,8 +110,8 @@ to a user in the template are reassigned to you. It's important to understand
 this reassignment when you configure security features like protected branches
 and tags. For example, if the template contains a protected branch:
 
-- In the template, the branch allows the template owner to merge into the default branch.
-- In the project created from the template, the branch allows you to merge into
+- In the template, the branch allows the _template owner_ to merge into the default branch.
+- In the project created from the template, the branch allows _you_ to merge into
   the default branch.
 
 ## Troubleshooting

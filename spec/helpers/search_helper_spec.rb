@@ -825,6 +825,63 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
   end
 
+  describe 'search_filter_link' do
+    it 'renders a search filter link for the current scope' do
+      @scope = 'projects'
+      @search_results = double
+
+      expect(@search_results).to receive(:formatted_count).with('projects').and_return('23')
+
+      link = search_filter_link('projects', 'Projects')
+
+      expect(link).to have_css('li.active')
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects'))
+      expect(link).to have_css('span.badge.badge-pill:not(.js-search-count):not(.hidden):not([data-url])', text: '23')
+    end
+
+    it 'renders a search filter link for another scope' do
+      link = search_filter_link('projects', 'Projects')
+      count_path = search_count_path(scope: 'projects')
+
+      expect(link).to have_css('li:not([class="active"])')
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects'))
+      expect(link).to have_css("span.badge.badge-pill.js-search-count.hidden[data-url='#{count_path}']", text: '')
+    end
+
+    it 'merges in the current search params and given params' do
+      expect(self).to receive(:params).and_return(
+        ActionController::Parameters.new(
+          search: 'hello',
+          scope: 'ignored',
+          other_param: 'ignored'
+        )
+      )
+
+      link = search_filter_link('projects', 'Projects', search: { project_id: 23 })
+
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects', search: 'hello', project_id: 23))
+    end
+
+    it 'restricts the params' do
+      expect(self).to receive(:params).and_return(
+        ActionController::Parameters.new(
+          search: 'hello',
+          unknown: 42
+        )
+      )
+
+      link = search_filter_link('projects', 'Projects')
+
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects', search: 'hello'))
+    end
+
+    it 'assigns given data attributes on the list container' do
+      link = search_filter_link('projects', 'Projects', data: { foo: 'bar' })
+
+      expect(link).to have_css('li[data-foo="bar"]')
+    end
+  end
+
   describe '#repository_ref' do
     using RSpec::Parameterized::TableSyntax
 
@@ -849,17 +906,31 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   end
 
   describe '#highlight_and_truncate_issuable' do
-    let_it_be(:issue) { create(:issue) }
+    let(:description) { 'hello world' }
+    let(:issue) { create(:issue, description: description) }
+    let(:user) { create(:user) }
     let(:highlight_and_truncate) { highlight_and_truncate_issuable(issue, 'test', {}) }
 
     before do
-      allow(self).to receive(:current_user).and_return(build(:user))
+      allow(self).to receive(:current_user).and_return(user)
     end
 
-    it 'calls simple_search_highlight_and_truncate' do
-      expect(self).to receive(:simple_search_highlight_and_truncate).with(issue.description, 'test')
+    context 'when description is not present' do
+      let(:description) { nil }
 
-      highlight_and_truncate
+      it 'does nothing' do
+        expect(self).not_to receive(:simple_search_highlight_and_truncate)
+
+        highlight_and_truncate
+      end
+    end
+
+    context 'when description present' do
+      it 'calls simple_search_highlight_and_truncate' do
+        expect(self).to receive(:simple_search_highlight_and_truncate).with(description, 'test')
+
+        highlight_and_truncate
+      end
     end
   end
 
@@ -867,9 +938,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     using RSpec::Parameterized::TableSyntax
 
     where(:text, :expected) do
-      '' | nil
-      nil | nil
-      123 | nil
       'test' | '<mark>test</mark>'
       'charset ëòä test' | 'charset ëòä <mark>test</mark>'
       '<span style="color: blue;">this test should not be blue</span>' | 'this <mark>test</mark> should not be blue'

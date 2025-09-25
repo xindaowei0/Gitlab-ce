@@ -6,10 +6,8 @@ module ResolvesGroups
   include LooksAhead
 
   PRELOADS = {
-    archived: [:namespace_settings_with_ancestors_inherited_settings],
     container_repositories_count: [:container_repositories],
-    description: [:namespace_details],
-    description_html: [:namespace_details],
+    vulnerability_namespace_statistic: [:vulnerability_namespace_statistic],
     custom_emoji: [:custom_emoji],
     full_path: [:route],
     path: [:route],
@@ -19,19 +17,11 @@ module ResolvesGroups
     dependency_proxy_image_count: [:dependency_proxy_manifests],
     dependency_proxy_image_ttl_policy: [:dependency_proxy_image_ttl_policy],
     dependency_proxy_setting: [:dependency_proxy_setting],
-    marked_for_deletion: [:deletion_schedule],
-    marked_for_deletion_on: [:deletion_schedule],
-    is_self_deletion_scheduled: [:deletion_schedule]
+    analyzer_statuses: [:analyzer_group_statuses]
   }.freeze
 
-  def resolve_with_lookahead(*args, **kwargs)
-    apply_lookahead(
-      resolve_groups(
-        *args,
-        **kwargs,
-        with_statistics: lookahead.selection(:nodes).selects?(:project_statistics, selected_type: ::Types::GroupType)
-      )
-    )
+  def resolve_with_lookahead(...)
+    apply_lookahead(resolve_groups(...))
   end
 
   private

@@ -11,7 +11,6 @@ import {
 import csrf from '~/lib/utils/csrf';
 import { s__, sprintf } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import glLicensedFeaturesMixin from '~/vue_shared/mixins/gl_licensed_features_mixin';
 import BeforeSubmitApproveUsersModal from './before_submit_approve_users_modal.vue';
 import SignupCheckbox from './signup_checkbox.vue';
 
@@ -42,20 +41,10 @@ export default {
         'ee_component/pages/admin/application_settings/general/components/password_complexity_checkbox_group.vue'
       ),
   },
-  mixins: [glFeatureFlagMixin(), glLicensedFeaturesMixin()],
+  mixins: [glFeatureFlagMixin()],
   provide() {
     return {
-      /**
-       * This enables different components to register their own pre-submission checks without conflicts (collected
-       * in `beforeSubmitHooks` data prop). Additionally, the hook registration being injected (instead of passed as a prop),
-       * allows all descendant to use it, avoiding useless props proxying. For instance,
-       *
-       * `SignUpRestrictionsApp` > `ApproveUsersModal` receives the hook registration function
-       * `SignUpRestrictionsApp` > `SeatControlSection` > `UserCapOverLicensedUsersModal` receives the hook registration function
-       *
-       * See more at https://gitlab.com/gitlab-org/gitlab/-/issues/548052#why-a-beforesubmithook
-       */
-      addBeforeSubmitHook: this.addBeforeSubmitHook,
+      beforeSubmitHook: this.addBeforeSubmitHook,
       beforeSubmitHookContexts: {
         [this.approveUsersModalId]: { shouldPreventSubmit: () => this.shouldShowUserApprovalModal },
       },
@@ -284,10 +273,7 @@ export default {
         :value="form.shouldProceedWithAutoApproval"
       />
 
-      <seat-control-section
-        @checkUsersAutoApproval="handleCheckUsersAutoApproval"
-        @submit="submitForm"
-      />
+      <seat-control-section @checkUsersAutoApproval="handleCheckUsersAutoApproval" />
 
       <gl-form-group
         :label="$options.i18n.minimumPasswordLengthLabel"
@@ -318,7 +304,7 @@ export default {
       </gl-form-group>
 
       <password-complexity-checkbox-group
-        v-if="glLicensedFeatures.passwordComplexity"
+        v-if="glFeatures.passwordComplexity"
         @set-password-complexity="setFormValue"
       />
       <gl-form-group

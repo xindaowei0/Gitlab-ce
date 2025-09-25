@@ -1,9 +1,11 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import initMrNotes from 'ee_else_ce/mr_notes';
+import StickyHeader from '~/merge_requests/components/sticky_header.vue';
 import { start as startCodeReviewMessaging } from '~/code_review/signals';
 import diffsEventHub from '~/diffs/event_hub';
 import { EVT_MR_DIFF_GENERATED } from '~/diffs/constants';
+import store from '~/mr_notes/stores';
 import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
@@ -22,7 +24,7 @@ const tabData = Vue.observable({
 const initMrStickyHeader = () => {
   const el = document.getElementById('js-merge-sticky-header');
 
-  if (el && !CSS.supports('container-type: scroll-state')) {
+  if (el) {
     const { data } = el.dataset;
 
     let parsedData;
@@ -35,7 +37,6 @@ const initMrStickyHeader = () => {
 
     const {
       iid,
-      canResolveDiscussion,
       projectPath,
       title,
       tabs,
@@ -44,7 +45,6 @@ const initMrStickyHeader = () => {
       sourceProjectPath,
       blocksMerge,
       imported,
-      isDraft,
     } = parsedData;
 
     tabData.tabs = tabs;
@@ -53,11 +53,9 @@ const initMrStickyHeader = () => {
     new Vue({
       el,
       name: 'MergeRequestStickyHeaderRoot',
+      store,
       pinia,
       apolloProvider,
-      components: {
-        StickyHeader: () => import('~/merge_requests/components/sticky_header.vue'),
-      },
       provide: {
         query: getStateQuery,
         iid,
@@ -69,12 +67,10 @@ const initMrStickyHeader = () => {
         sourceProjectPath,
       },
       render(h) {
-        return h('sticky-header', {
+        return h(StickyHeader, {
           props: {
             tabs: tabData.tabs,
-            canResolveDiscussion: parseBoolean(canResolveDiscussion),
             isImported: parseBoolean(imported),
-            isDraft: parseBoolean(isDraft),
           },
         });
       },
@@ -83,6 +79,8 @@ const initMrStickyHeader = () => {
 };
 
 const initReviewDrawer = () => {
+  if (!window.gon?.features?.improvedReviewExperience) return;
+
   // Review drawer has to be located outside the MR sticky/non-sticky header
   // Otherwise it will disappear when header switches between sticky/non-sticky components
   const el = document.querySelector('#js-review-drawer');
@@ -91,6 +89,7 @@ const initReviewDrawer = () => {
   new Vue({
     el,
     pinia,
+    store,
     apolloProvider,
     provide: {
       newCommentTemplatePaths: JSON.parse(el.dataset.newCommentTemplatePaths),
@@ -102,9 +101,9 @@ const initReviewDrawer = () => {
   });
 };
 
-export function initMrPage(createRapidDiffsApp) {
-  initMrNotes(createRapidDiffsApp);
-  initShow();
+export function initMrPage() {
+  initMrNotes();
+  initShow(store, pinia);
   initMrMoreDropdown();
   startCodeReviewMessaging({ signalBus: diffsEventHub });
 
@@ -126,7 +125,7 @@ export function initMrPage(createRapidDiffsApp) {
   });
 
   requestIdleCallback(() => {
-    initSidebarBundle();
+    initSidebarBundle(store, pinia);
     initMrStickyHeader();
     initReviewDrawer();
   });

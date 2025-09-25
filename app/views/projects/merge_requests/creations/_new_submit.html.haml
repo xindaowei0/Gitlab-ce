@@ -9,12 +9,16 @@
   - if params[:nav_source].present?
     = hidden_field_tag(:nav_source, params[:nav_source])
 
-.merge-request.js-merge-request-new-submit.gl-mt-5{ 'data-mr-submit-action': "#{j params[:tab].presence || 'new'}" }
+.mr-compare.merge-request.js-merge-request-new-submit.gl-mt-5{ 'data-mr-submit-action': "#{j params[:tab].presence || 'new'}" }
   - if @commits.empty?
-    .merge-request-sticky-header-wrapper.gl-min-h-0
-      .merge-request-sticky-header.gl-border-b
-        .merge-request-tabs-container.gl-flex.gl-justify-between.gl-relative{ class: ["@md/panel:gl-z-1", ("js-tabs-affix" unless ENV['RAILS_ENV'] == 'test')].compact }
-          %ul.merge-request-tabs.nav-tabs.nav.nav-links.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.gl-w-full.gl-border-0.gl-h-9{ class: '@lg/panel:gl-w-auto' }
+    .merge-request-tabs-holder{ class: ("js-tabs-affix" unless ENV['RAILS_ENV'] == 'test') }
+      .merge-request-tabs-container.gl-flex.gl-justify-between
+        .scrolling-tabs-container.inner-page-scroll-tabs.is-smaller
+          %button.fade-left{ type: 'button', title: _('Scroll left'), 'aria-label': _('Scroll left') }
+            = sprite_icon('chevron-lg-left', size: 12)
+          %button.fade-right{ type: 'button', title: _('Scroll right'), 'aria-label': _('Scroll right') }
+            = sprite_icon('chevron-lg-right', size: 12)
+          %ul.merge-request-tabs.nav.nav-tabs.nav-links.no-top.no-bottom.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.js-tabs-affix
             %li.commits-tab.new-tab
               = link_to url_for(safe_params), data: {target: 'div#commits', action: 'new', toggle: 'tabvue'} do
                 = _("Commits")
@@ -26,10 +30,14 @@
           %p
             = _("There are no commits yet.")
   - else
-    .merge-request-sticky-header-wrapper.gl-min-h-0
-      .merge-request-sticky-header.gl-border-b
-        .merge-request-tabs-container.gl-flex.gl-justify-between.gl-relative{ class: ["@md/panel:gl-z-1", ("js-tabs-affix" unless ENV['RAILS_ENV'] == 'test')].compact }
-          %ul.merge-request-tabs.nav-tabs.nav.nav-links.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.gl-w-full.gl-border-0.gl-h-9{ class: '@lg/panel:gl-w-auto' }
+    .merge-request-tabs-holder{ class: ("js-tabs-affix" unless ENV['RAILS_ENV'] == 'test') }
+      .merge-request-tabs-container.gl-flex.gl-justify-between
+        .scrolling-tabs-container.inner-page-scroll-tabs.is-smaller
+          %button.fade-left{ type: 'button', title: _('Scroll left'), 'aria-label': _('Scroll left') }
+            = sprite_icon('chevron-lg-left', size: 12)
+          %button.fade-right{ type: 'button', title: _('Scroll right'), 'aria-label': _('Scroll right') }
+            = sprite_icon('chevron-lg-right', size: 12)
+          %ul.merge-request-tabs.nav.nav-tabs.nav-links.no-top.no-bottom.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.js-tabs-affix
             %li.commits-tab.new-tab
               = link_to url_for(safe_params), data: {target: 'div#commits', action: 'new', toggle: 'tabvue'} do
                 = _("Commits")
@@ -38,7 +46,7 @@
               %li.builds-tab
                 = link_to url_for(safe_params.merge(action: 'pipelines')), data: {target: 'div#pipelines', action: 'pipelines', toggle: 'tabvue'} do
                   = _("Pipelines")
-                  = gl_badge_tag limited_counter_with_delimiter(@pipelines, limit: @pipeline_display_limit), { class: 'gl-tab-counter-badge' }
+                  = gl_badge_tag @pipelines.size, { class: 'gl-tab-counter-badge' }
             %li.diffs-tab
               = link_to url_for(safe_params.merge(action: 'diffs')), data: {target: 'div#diffs', action: 'diffs', toggle: 'tabvue', testid: 'diffs-tab'} do
                 = _("Changes")

@@ -163,7 +163,7 @@ end
 ```
 
 INFO:
-By default `add_concurrent_foreign_key` method validates the foreign key, so explicitly pass `validate: false`.
+By default _add_concurrent_foreign_key_ method validates the foreign key, so explicitly pass `validate: false`.
 
 Adding a foreign key without validating it is a fast operation. It only requires a
 short lock on the table before being able to enforce the constraint on new data.
@@ -363,47 +363,6 @@ validating a foreign key:
 
 This operation does not require downtime.
 
-#### Removing foreign keys from partitioned tables
-
-When working with partitioned tables, use the `remove_partitioned_foreign_key` helper method instead of the regular `remove_foreign_key` method. This is necessary because `remove_foreign_key` doesn't remove foreign keys on partitions when the partitioned table doesn't have the validated foreign key yet. That happens when the `validate: false` option was set during the foreign key creation on partitioned table.
-
-The `remove_partitioned_foreign_key` method removes foreign keys from both the partitioned table and all its partitions:
-
-```ruby
-# Remove by column name
-remove_partitioned_foreign_key :partitioned_table, :referenced_table, column: :referenced_table_id
-
-# Remove by foreign key name
-remove_partitioned_foreign_key :partitioned_table, name: 'fk_rails_123456'
-```
-
-This method:
-
-- Removes the foreign key from the partitioned table which also removes inherited constraints on each partition
-- Then removes the foreign key from each partition individually (in case they have non-inherited constraints)
-- Uses `remove_foreign_key_if_exists` internally, so it won't raise errors if the foreign key doesn't exist
-- Supports the same options as the regular `remove_foreign_key` method
-
-Example migration:
-
-```ruby
-class RemovePartitionedForeignKey < Gitlab::Database::Migration[2.3]
-  include Gitlab::Database::PartitioningMigrationHelpers
-
-  disable_ddl_transaction!
-
-  def up
-    # Add partitioned foreign key
-    add_concurrent_partitioned_foreign_key :partitioned_table, :projects, column: :project_id
-  end
-
-  def down
-    # Remove partitioned foreign key
-    remove_partitioned_foreign_key :partitioned_table, :projects, column: :project_id
-  end
-end
-```
-
 ## Use `bigint` for foreign keys
 
 When adding a new foreign key, you should define it as `bigint`.
@@ -551,16 +510,9 @@ only use this suffix for associations between two tables. If you want to
 reference an ID on a third party platform the `_xid` suffix is recommended.
 
 The spec `spec/db/schema_spec.rb` tests if all columns with the `_id` suffix
-have a foreign key constraint. If that spec fails, add the column to
-`ignored_fk_columns_map` if the column fits any of the two criteria:
-
-1. The column references another table, such as the two tables belong to
-[GitLab schemas](multiple_databases.md#gitlab-schema) that don't
-allow Foreign Keys between them.
-1. The foreign key is replaced by a [Loose Foreign Key](loose_foreign_keys.md) for performance reasons.
-1. The column represents a [polymorphic relationship](polymorphic_associations.md). Note that polymorphic associations should not be used.
-1. The column is not meant to reference another table. For example, it's common to have `partition_id`
-for partitioned tables.
+have a foreign key constraint. So if that spec fails, don't add the column to
+`IGNORED_FK_COLUMNS`, but instead add the FK constraint, or consider naming it
+differently.
 
 ## Dependent removals
 
@@ -581,7 +533,7 @@ Should you truly have a need for this it should be approved by a database
 specialist first.
 
 You should also not define any `before_destroy` or `after_destroy` callbacks on
-your models unless absolutely required and only when approved by database
+your models _unless_ absolutely required and only when approved by database
 specialists. For example, if each row in a table has a corresponding file on a
 file system it may be tempting to add a `after_destroy` hook. This however
 introduces non database logic to a model, and means we can no longer rely on

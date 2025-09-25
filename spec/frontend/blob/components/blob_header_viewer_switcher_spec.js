@@ -2,7 +2,6 @@ import { GlButtonGroup, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import BlobHeaderViewerSwitcher from '~/blob/components/blob_header_viewer_switcher.vue';
 import {
   RICH_BLOB_VIEWER,
@@ -15,18 +14,18 @@ describe('Blob Header Viewer Switcher', () => {
   let wrapper;
   let trackingSpy;
 
-  function createComponent(propsData = { showViewerToggles: true }) {
+  function createComponent(propsData = { showViewerToggles: true }, featureFlag = false) {
     wrapper = mountExtended(BlobHeaderViewerSwitcher, {
       propsData,
-      directives: {
-        GlHoverLoad: createMockDirective('gl-hover-load'),
+      provide: {
+        glFeatures: { blobOverflowMenu: featureFlag },
       },
     });
   }
 
   const findSimpleViewerButton = () => wrapper.findComponent('[data-viewer="simple"]');
   const findRichViewerButton = () => wrapper.findComponent('[data-viewer="rich"]');
-  const findBlameButton = () => wrapper.findByTestId('blame-button');
+  const findBlameButton = () => wrapper.findByText('Blame');
 
   describe('initialization', () => {
     it('is initialized with simple viewer as active', () => {
@@ -51,7 +50,7 @@ describe('Blob Header Viewer Switcher', () => {
     });
 
     it('renders exactly 2 buttons with predefined actions', () => {
-      expect(buttons).toHaveLength(2);
+      expect(buttons.length).toBe(2);
       [SIMPLE_BLOB_VIEWER_TITLE, RICH_BLOB_VIEWER_TITLE].forEach((title, i) => {
         expect(buttons.at(i).attributes('title')).toBe(title);
       });
@@ -104,23 +103,6 @@ describe('Blob Header Viewer Switcher', () => {
     expect(findBlameButton().exists()).toBe(false);
   });
 
-  it('adds a hover directive to the Blame button', () => {
-    createComponent({ showBlameToggle: true });
-
-    const hoverLoadDirective = getBinding(findBlameButton().element, 'gl-hover-load');
-
-    expect(hoverLoadDirective).toBeDefined();
-    expect(hoverLoadDirective.value).toBeInstanceOf(Function);
-  });
-
-  it('emits preload-blame event on focus', () => {
-    createComponent({ showBlameToggle: true });
-
-    findBlameButton().vm.$emit('focus');
-
-    expect(wrapper.emitted('preload-blame')).toHaveLength(1);
-  });
-
   it('emits an event when the Blame button is clicked', async () => {
     createComponent({ showBlameToggle: true });
 
@@ -144,10 +126,22 @@ describe('Blob Header Viewer Switcher', () => {
     );
   });
 
-  describe('viewer toggles', () => {
-    it('renders text toggles', () => {
-      createComponent({ showViewerToggles: true });
+  describe('with blobOverflowMenu feature flag', () => {
+    it('renders icon toggles, when flag is disabled', () => {
+      createComponent();
+
+      expect(findSimpleViewerButton().props('icon')).toBe('code');
+      expect(findSimpleViewerButton().text()).toBe('');
+      expect(findRichViewerButton().props('icon')).toBe('document');
+      expect(findRichViewerButton().text()).toBe('');
+    });
+
+    it('renders text toggles, when flag is enabled', () => {
+      createComponent({ showViewerToggles: true }, true);
+
+      expect(findSimpleViewerButton().props('icon')).toBe('');
       expect(findSimpleViewerButton().text()).toBe('Code');
+      expect(findRichViewerButton().props('icon')).toBe('');
       expect(findRichViewerButton().text()).toBe('Preview');
     });
   });

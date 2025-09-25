@@ -14,23 +14,25 @@ module Gitlab
       include Gitlab::UsageDataCounters::RedisHashCounter
 
       def track_event(event_name, category: nil, additional_properties: {}, **kwargs)
-        if Feature.enabled?(:merge_additional_properties_for_snowplow, kwargs[:user])
-          extract_additional_properties!(event_name, additional_properties, kwargs)
+        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
+          Gitlab::AppJsonLogger.warn("InternalEvents.track_event called with undefined event: #{event_name}")
         end
 
         Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
 
-        send_snowplow_event = kwargs.key?(:send_snowplow_event) ? kwargs.delete(:send_snowplow_event) : true
+        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
+        send_snowplow_event = kwargs.fetch(:send_snowplow_event, true)
 
-        event_router = Gitlab::InternalEvents::EventsRouter.new(event_name, additional_properties, kwargs)
         track_analytics_event(event_name, send_snowplow_event, category: category,
-          additional_properties: event_router.public_additional_properties, **kwargs)
+          additional_properties: additional_properties, **kwargs)
 
-        event_router.event_definition.extra_trackers.each do |tracking_class, properties|
-          next unless tracking_class
+        return unless event_definition
 
-          tracking_class.track_event(event_name, **event_router.extra_tracking_data(properties))
+        kwargs[:additional_properties] = additional_properties
+        event_definition.extra_tracking_classes.each do |tracking_class|
+          tracking_class.track_event(event_name, **kwargs)
         end
+
       rescue StandardError => e
         extra = {}
         kwargs.each_key do |k|
@@ -146,6 +148,7 @@ module Gitlab
           project_id: project&.id,
           user: user,
           namespace: namespace,
+          plan_name: namespace&.actual_plan_name,
           feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
           **extra
         ).to_context
@@ -202,17 +205,6 @@ module Gitlab
 
       def base_additional_properties_keys
         Gitlab::Tracking::EventValidator::BASE_ADDITIONAL_PROPERTIES.keys
-      end
-
-      def extract_additional_properties!(event_name, additional_properties, kwargs)
-        return unless additional_properties.empty?
-
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-        return unless event_definition&.additional_properties
-
-        event_definition.additional_properties.each_key do |key|
-          additional_properties[key] = kwargs.delete(key) if kwargs.key?(key)
-        end
       end
     end
   end

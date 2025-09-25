@@ -8,14 +8,14 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
 
   let_it_be(:user) { create(:user) }
 
-  let(:config) do
-    described_class.new(yml, project: nil, pipeline: nil, sha: nil, user: nil)
-  end
-
   before do
     allow_next_instance_of(Gitlab::Ci::Config::External::Context) do |instance|
       allow(instance).to receive(:check_execution_time!)
     end
+  end
+
+  let(:config) do
+    described_class.new(yml, project: nil, pipeline: nil, sha: nil, user: nil)
   end
 
   context 'when config is valid' do
@@ -35,10 +35,8 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
         hash = {
           image: 'image:1.0',
           rspec: {
-            script: [
-              'gem install rspec',
-              'rspec'
-            ]
+            script: ['gem install rspec',
+                     'rspec']
           }
         }
 
@@ -205,7 +203,8 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
       project1.add_developer(user)
       project2.add_developer(user)
 
-      allow(Gitlab.config.gitlab).to receive(:server_fqdn).and_return(server_fqdn)
+      settings = GitlabSettings::Options.build({ 'server_fqdn' => server_fqdn })
+      allow(::Settings).to receive(:gitlab_ci).and_return(settings)
     end
 
     it 'returns only components included with `include:component`' do

@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting direct transfer migrations
-description: "Troubleshooting GitLab direct transfer migrations with Rails console commands, error solutions, and configuration tips."
 ---
 
 {{< details >}}
@@ -117,7 +116,7 @@ To solve this, you must change the source group path to include a non-numerical 
 - The GitLab UI:
 
   1. On the left sidebar, select **Search or go to** and find your group.
-  1. Select **Settings** > **General**.
+  1. Select **Settings > General**.
   1. Expand **Advanced**.
   1. Under **Change group URL**, change the group URL to include non-numeric characters.
 
@@ -132,7 +131,7 @@ You can receive other `404` errors when importing a group, for example:
 "exception_class": "BulkImports::NetworkError",
 ```
 
-This error indicates a problem transferring from the source instance. To solve this, check that you have met the
+This error indicates a problem transferring from the _source_ instance. To solve this, check that you have met the
 [prerequisites](direct_transfer_migrations.md#prerequisites) on the source instance.
 
 ## Mismatched group or project path names

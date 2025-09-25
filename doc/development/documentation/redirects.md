@@ -44,7 +44,7 @@ There are two types of redirects:
   contributors and expire after nine months. Redirects pointing to external sites
   are not added to the GitLab Pages redirects.
 
-Expired redirect files are removed from the documentation projects as part of the Technical Writing team's [monthly tasks](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/blob/main/.gitlab/issue_templates/tw-monthly-tasks.md).
+Expired redirect files are removed from the documentation projects as part of the Technical Writing team's [monthly tasks](https://gitlab.com/gitlab-org/technical-writing/-/blob/main/.gitlab/issue_templates/tw-monthly-tasks.md).
 
 ## Redirect to a page that already exists
 
@@ -87,8 +87,12 @@ might link to the old file:
    grep -r "docs.gitlab.com/path/to/file" .
    ```
 
-1. In <https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/en-us/navigation.yaml>,
-   search for the path, and remove the entry.
+1. In <https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/tree/main/data>,
+   search the navigation bar configuration files for the path:
+
+   ```shell
+   grep -r "path/to/file" .
+    ```
 
 1. In [all of the doc projects](site_architecture/_index.md#source-files), search for links in the docs
    and codebase. Search for all variations, including full URL and just the path.

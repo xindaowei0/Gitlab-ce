@@ -31,7 +31,7 @@ Deploy keys can't be used for Git operations if [external authorization](../../.
 A deploy key has a defined scope when it is created:
 
 - **Project deploy key**: Access is limited to the selected project.
-- **Public deploy key**: Access can be granted to any project in a GitLab instance. Access to each
+- **Public deploy key**: Access can be granted to _any_ project in a GitLab instance. Access to each
   project must be [granted](#grant-project-access-to-a-public-deploy-key) by a user with at least
   the Maintainer role.
 
@@ -84,7 +84,7 @@ To help detect a potential secret leak, you can use the
 To view the deploy keys available to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 
 The deploy keys available are listed:
@@ -92,8 +92,6 @@ The deploy keys available are listed:
 - **Enabled deploy keys**: Deploy keys that have access to the project.
 - **Privately accessible deploy keys**: Project deploy keys that don't have access to the project.
 - **Public accessible deploy keys**: Public deploy keys that don't have access to the project.
-
-The [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md) provides a `glab deploy-key list` command.
 
 ## Create a project deploy key
 
@@ -104,7 +102,7 @@ Prerequisites:
   key on the host that requires access to the repository.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. Select **Add new key**.
 1. Complete the fields.
@@ -114,8 +112,6 @@ Prerequisites:
 
 A project deploy key is enabled when it is created. You can modify only a project deploy key's
 name and permissions. If the deploy key is enabled in more than one project, you can't modify the deploy key name.
-
-The [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md) provides a `glab deploy-key add` command.
 
 ## Create a public deploy key
 
@@ -152,7 +148,7 @@ Prerequisites:
 To grant a public deploy key access to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. Select **Publicly accessible deploy keys**.
 1. In the key's row, select **Enable**.
@@ -169,7 +165,7 @@ Prerequisites:
 To edit the project access permissions of a deploy key:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. In the key's row, select **Edit** ({{< icon name="pencil" >}}).
 1. Select or clear the **Grant write permissions to this key** checkbox.
@@ -186,7 +182,7 @@ Prerequisites:
 To disable a deploy key:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. Select **Disable** ({{< icon name="cancel" >}}).
 
@@ -197,10 +193,6 @@ What happens to the deploy key when it is disabled depends on the following:
 - If the key is privately accessible and only in use by this project, it is deleted.
 - If the key is privately accessible and also in use by other projects, it is removed from the
   project, but still available in the **Privately accessible deploy keys** tab.
-
-## Related topics
-
-- GitLab CLI [commands for deploy keys](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/deploy-key)
 
 ## Troubleshooting
 
@@ -219,16 +211,15 @@ This issue occurs because all deploy keys are associated to an account. Because 
 
 To resolve this issue, you can use the deploy keys API to create deploy keys for project service account users, instead of for your own users:
 
-1. [Create a service account user](../../../api/service_accounts.md#create-a-group-service-account).
-1. [Create a personal access token](../../../api/service_accounts.md#create-a-personal-access-token-for-a-group-service-account) for that service account user. This token must have at least the `api` scope.
+1. [Create a service account user](../../../api/group_service_accounts.md#create-a-service-account-user).
+1. [Create a personal access token](../../../api/user_tokens.md#create-a-personal-access-token) for that service account user. This token must have at least the `api` scope.
 1. [Invite the service account user to the project](../../profile/service_accounts.md#service-account-access-to-groups-and-projects).
 1. Use the deploy key API to [create a deploy key for the service account user](../../../api/deploy_keys.md#add-deploy-key):
 
    ```shell
-   curl --request POST --header "PRIVATE-TOKEN: <service_account_access_token>" \
-     --header "Content-Type: application/json" \
-     --data '{"title": "My deploy key", "key": "ssh-rsa AAAA...", "can_push": "true"}' \
-     --url "https://gitlab.example.com/api/v4/projects/5/deploy_keys/"
+   curl --request POST --header "PRIVATE-TOKEN: <service_account_access_token>" --header "Content-Type: application/json" \
+   --data '{"title": "My deploy key", "key": "ssh-rsa AAAA...", "can_push": "true"}' \
+   "https://gitlab.example.com/api/v4/projects/5/deploy_keys/"
    ```
 
 #### Identify deploy keys associated with non-member and blocked users

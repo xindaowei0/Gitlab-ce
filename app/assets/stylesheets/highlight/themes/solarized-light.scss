@@ -1,5 +1,3 @@
-@use "sass:color";
-
 /* https://gist.github.com/qguv/7936275 */
 
 @import '../common';
@@ -110,19 +108,17 @@ $solarized-light-il: #2aa198;
   background: $solarized-light-matchline-bg;
 }
 
-.code.solarized-light,
-.code.code-syntax-highlight-theme {
+.code.solarized-light {
   --code-light-theme: 1;
   --diff-expansion-background-color: #{$gl-color-neutral-100};
 
   --code-background: #{$solarized-light-pre-bg};
-  --code-empty-background: #{color.adjust(color.adjust($solarized-light-pre-bg, $lightness: -3%), $saturation: -30%)};
 
-  --code-line-number-background-color: #{$solarized-light-line-bg};
-  --code-line-number-color: #{$solarized-light-line-color};
+  --code-line-nubmer-background-color: #{$solarized-light-line-bg};
+  --code-line-nubmer-color: #{$solarized-light-line-color};
 
   --code-old-diff-line-number-background-color: #{$solarized-light-old-bg};
-  --code-old-diff-line-number-color: #{$solarized-light-line-color-old};
+  --code-old-diff-line-nubmer-color: #{$solarized-light-line-color-old};
   --code-old-diff-sign-color: #{$solarized-light-line-color-old};
   --code-old-diff-background-color: #{$solarized-light-old-bg};
   --code-old-diff-border-color: #{$solarized-light-border};
@@ -130,7 +126,7 @@ $solarized-light-il: #2aa198;
   --code-old-inline-diff-background-color: #{$solarized-light-old-idiff};
 
   --code-new-diff-line-number-background-color: #{$solarized-light-new-bg};
-  --code-new-diff-line-number-color: #{$solarized-light-line-color-new};
+  --code-new-diff-line-nubmer-color: #{$solarized-light-line-color-new};
   --code-new-diff-sign-color: #{$solarized-light-line-color-new};
   --code-new-diff-background-color: #{$solarized-light-new-bg};
   --code-new-diff-border-color: #{$solarized-light-border};
@@ -144,7 +140,7 @@ $solarized-light-il: #2aa198;
   --code-diff-hunk-header-color: #{$gl-color-alpha-dark-24};
 
   --code-highlighted-line-background-color: #{$solarized-light-hll-bg};
-  --code-highlighted-line-border-color: #{color.adjust($solarized-light-hll-bg, $lightness: -15%)};
+  --code-highlighted-line-border-color: #{darken($solarized-light-hll-bg, 15%)};
 
   // Highlight.js theme overrides (https://gitlab.com/gitlab-org/gitlab/-/issues/365167)
   // We should be able to remove the overrides once the upstream issue is fixed (https://github.com/sourcegraph/sourcegraph/issues/23251)
@@ -214,7 +210,7 @@ $solarized-light-il: #2aa198;
     td.line-coverage.hll,
     td.line_content.hll {
       background-color: $solarized-light-hll-bg;
-      border-color: color.adjust($solarized-light-hll-bg, $lightness: -15%);
+      border-color: darken($solarized-light-hll-bg, 15%);
     }
 
     .line-coverage {
@@ -424,5 +420,3 @@ $solarized-light-il: #2aa198;
   .vi { color: $solarized-light-vi; } /* Name.Variable.Instance */
   .il { color: $solarized-light-il; } /* Literal.Number.Integer.Long */
 }
-
-@include merge-conflicts-syntax-highlight-theme('solarized-light');

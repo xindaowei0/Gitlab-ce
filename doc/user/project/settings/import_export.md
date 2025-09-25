@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrate projects and groups by using file exports
-description: "Use file exports to migrate projects and groups between GitLab instances."
 ---
 
 {{< details >}}
@@ -77,9 +76,6 @@ To ensure GitLab maps users and their contributions correctly:
 - Users must [set a public email in their profiles](../../profile/_index.md#set-your-public-email) on the source GitLab
   instance that matches their primary email address on the destination GitLab instance. You can also manually add users'
   public emails by [editing project export files](#edit-project-export-files).
-- [In GitLab 18.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/559224), when you create
-  direct memberships while importing a project directly into an existing group, the
-  [**Users cannot be added to projects in this group** setting](../../group/access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group) is respected.
 
 When the email of an existing user matches the email of an imported user, that user is added as a
 [direct member](../members/_index.md) to the imported project.
@@ -144,7 +140,7 @@ Before you can migrate projects on GitLab Self-Managed using file exports, GitLa
 To enable file exports as an import source for the destination instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Import and export settings**.
 1. Scroll to **Import sources**.
 1. Select the **GitLab export** checkbox.
@@ -166,13 +162,11 @@ Prerequisites:
 
 - Review the list of [items that are exported](#project-items-that-are-exported). Not all items are exported.
 - You must have at least the Maintainer role for the project.
-- For significantly improved performance for repositories with a large number of Git references, use GitLab 18.0 or later. For more information, see our
-  [blog post about decreasing GitLab repository backup times](https://about.gitlab.com/blog/2025/06/05/how-we-decreased-gitlab-repo-backup-times-from-48-hours-to-41-minutes/).
 
 To export a project and its data, follow these steps:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. Select **Export project**.
 1. After the export is generated, you can:
@@ -234,7 +228,7 @@ For a quick overview, items that are exported include:
 
 #### Project items that are not exported
 
-Items that are not exported include:
+Items that are **not** exported include:
 
 - [Child pipeline history](https://gitlab.com/gitlab-org/gitlab/-/issues/221088)
 - Pipeline triggers
@@ -427,7 +421,7 @@ for your version of GitLab to check which items can be imported to the destinati
 Group items that are exported include:
 
 - Milestones
-- Group Labels (without associated label priorities)
+- Group Labels (_without_ associated label priorities)
 - Boards and Board Lists
 - Badges
 - Subgroups (including all the aforementioned data)
@@ -439,7 +433,7 @@ Group items that are exported include:
 
 ### Group items that are not exported
 
-Items that are not exported include:
+Items that are **not** exported include:
 
 - Projects
 - Runner tokens
@@ -462,7 +456,7 @@ Prerequisites:
 To export the contents of a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. In the **Advanced** section, select **Export group**.
 1. After the export is generated, you can:
    - Follow a link contained in an email that you should receive.

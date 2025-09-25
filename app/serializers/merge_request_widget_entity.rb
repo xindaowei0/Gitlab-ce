@@ -141,7 +141,7 @@ class MergeRequestWidgetEntity < Grape::Entity
   end
 
   expose :security_reports_docs_path do |merge_request|
-    help_page_path('user/application_security/detect/security_scanning_results.md', anchor: 'merge-request-security-widget')
+    help_page_path('user/application_security/detect/security_scan_results.md', anchor: 'merge-request')
   end
 
   expose :enabled_reports do |merge_request|
@@ -163,10 +163,6 @@ class MergeRequestWidgetEntity < Grape::Entity
 
   expose :gitpod_enabled do |merge_request|
     current_user&.gitpod_enabled || false
-  end
-
-  expose :merge_request_path do |merge_request|
-    project_merge_request_path(merge_request.project, merge_request)
   end
 
   private

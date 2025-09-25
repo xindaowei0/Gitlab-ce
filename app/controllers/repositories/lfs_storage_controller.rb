@@ -15,13 +15,8 @@ module Repositories
     urgency :low, [:upload_finalize]
 
     def download
-      return render_lfs_not_found unless project
-
       lfs_object = LfsObject.find_by_oid(oid)
-
       return render_lfs_not_found unless lfs_object&.file&.exists?
-
-      return render_lfs_not_found unless lfs_object.project_allowed_access?(project)
 
       send_upload(lfs_object.file, send_params: { content_type: "application/octet-stream" })
     end

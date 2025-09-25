@@ -101,10 +101,16 @@ RSpec.describe MergeRequests::HandleAssigneesChangeService, feature_category: :c
       execute
     end
 
-    it 'invalidates cache counts' do
-      expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
+    context 'when merge_request_dashboard feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
 
-      execute
+      it 'invalidates cache counts' do
+        expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
+
+        execute
+      end
     end
 
     it 'invalidates cache counts for old assignees' do
@@ -115,7 +121,6 @@ RSpec.describe MergeRequests::HandleAssigneesChangeService, feature_category: :c
 
     it 'triggers GraphQL subscription userMergeRequestUpdated' do
       expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(assignee, merge_request)
-      expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(merge_request.author, merge_request)
 
       execute
     end

@@ -64,7 +64,6 @@ module API
           forbidden!(api_access_denied_message(user))
         end
 
-        check_language_server_client!(user)
         check_dpop!(user)
 
         user
@@ -125,8 +124,8 @@ module API
       end
 
       def check_dpop!(user)
-        return unless api_request? && user.is_a?(User)
         return unless Feature.enabled?(:dpop_authentication, user)
+        return unless api_request? && user.is_a?(User)
 
         token = extract_personal_access_token
         return unless PersonalAccessToken.find_by_token(token.to_s) # The token is not PAT, exit early
@@ -136,17 +135,6 @@ module API
           request: current_request).execute(
             enforce_dpop_authentication: group_manage_endpoint?(user),
             group_id: params[:id])
-      end
-
-      def check_language_server_client!(user)
-        return unless api_request? && user.is_a?(User)
-
-        response = Gitlab::Auth::EditorExtensions::LanguageServerClientVerifier.new(
-          current_user: user,
-          request: current_request
-        ).execute
-
-        raise Gitlab::Auth::RestrictedLanguageServerClientError, response.message if response.error?
       end
 
       def user_allowed_or_deploy_token?(user)
@@ -178,13 +166,12 @@ module API
 
       def install_error_responders(base)
         error_classes = [Gitlab::Auth::MissingTokenError,
-          Gitlab::Auth::TokenNotFoundError,
-          Gitlab::Auth::ExpiredError,
-          Gitlab::Auth::RevokedError,
-          Gitlab::Auth::ImpersonationDisabled,
-          Gitlab::Auth::InsufficientScopeError,
-          Gitlab::Auth::RestrictedLanguageServerClientError,
-          Gitlab::Auth::DpopValidationError]
+                         Gitlab::Auth::TokenNotFoundError,
+                         Gitlab::Auth::ExpiredError,
+                         Gitlab::Auth::RevokedError,
+                         Gitlab::Auth::ImpersonationDisabled,
+                         Gitlab::Auth::InsufficientScopeError,
+                         Gitlab::Auth::DpopValidationError]
 
         base.__send__(:rescue_from, *error_classes, oauth2_bearer_token_error_handler) # rubocop:disable GitlabSecurity/PublicSend
       end
@@ -227,11 +214,6 @@ module API
             when Gitlab::Auth::DpopValidationError
               Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
                 :dpop_error,
-                e)
-
-            when Gitlab::Auth::RestrictedLanguageServerClientError
-              Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
-                :restricted_language_server_client_error,
                 e)
             end
 

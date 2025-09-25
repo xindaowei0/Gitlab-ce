@@ -233,11 +233,12 @@ RSpec.describe API::Ci::PipelineSchedules, feature_category: :continuous_integra
 
   describe 'GET /projects/:id/pipeline_schedules/:pipeline_schedule_id/pipelines' do
     let(:pipeline_schedule) { create(:ci_pipeline_schedule, project: project, owner: developer) }
-    let(:url) { "/projects/#{project.id}/pipeline_schedules/#{pipeline_schedule.id}/pipelines" }
 
     before do
       create_list(:ci_pipeline, 2, project: project, pipeline_schedule: pipeline_schedule, source: :schedule)
     end
+
+    let(:url) { "/projects/#{project.id}/pipeline_schedules/#{pipeline_schedule.id}/pipelines" }
 
     matcher :return_pipeline_schedule_pipelines_successfully do
       match_unless_raises do |response|
@@ -798,7 +799,7 @@ RSpec.describe API::Ci::PipelineSchedules, feature_category: :continuous_integra
 
         context 'when project does not restrict use of user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+            project.update!(restrict_user_defined_variables: false)
           end
 
           context 'as developer' do
@@ -930,7 +931,7 @@ RSpec.describe API::Ci::PipelineSchedules, feature_category: :continuous_integra
 
       context 'when project does not restrict use of user defined variables' do
         before do
-          project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+          project.update!(restrict_user_defined_variables: false)
         end
 
         context 'as developer' do
@@ -1043,7 +1044,7 @@ RSpec.describe API::Ci::PipelineSchedules, feature_category: :continuous_integra
 
       context 'when project does not restrict use of user defined variables' do
         before do
-          project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+          project.update!(restrict_user_defined_variables: false)
         end
 
         context 'as developer' do

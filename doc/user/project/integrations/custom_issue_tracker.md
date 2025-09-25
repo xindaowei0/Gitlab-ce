@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Custom issue tracker
 ---
@@ -20,14 +20,14 @@ you can enable a custom issue tracker.
 After you enable the custom issue tracker, a link to the issue tracker displays
 on the left sidebar in your project.
 
-![Custom issue tracker link](img/custom_issue_tracker_v18_3.png)
+![Custom issue tracker link](img/custom_issue_tracker_v14_5.png)
 
 ## Enable a custom issue tracker
 
 To enable a custom issue tracker in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Custom issue tracker**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Fill in the required fields:

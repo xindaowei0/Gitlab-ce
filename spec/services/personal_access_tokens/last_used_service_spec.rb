@@ -6,9 +6,7 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
   include ExclusiveLeaseHelpers
 
   describe '#execute' do
-    let(:service) { described_class.new(personal_access_token) }
-
-    subject(:service_execution) { service.execute }
+    subject(:service_execution) { described_class.new(personal_access_token).execute }
 
     context 'when the personal access token was used 10 minutes ago', :freeze_time do
       let(:personal_access_token) { create(:personal_access_token, last_used_at: 10.minutes.ago) }
@@ -67,23 +65,15 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
         let(:current_ip_address) { '::1' }
         let(:personal_access_token) { create(:personal_access_token, last_used_at: 30.seconds.ago) }
 
-        before do
-          allow(Gitlab::IpAddressState).to receive(:current).and_return(current_ip_address)
-        end
-
         it "does not update the personal access token's last used ips" do
+          allow(Gitlab::IpAddressState).to receive(:current).and_return(current_ip_address)
+
           expect { service_execution }.not_to change { personal_access_token.last_used_ips.count }
           expect(
             Authn::PersonalAccessTokenLastUsedIp
               .where(personal_access_token_id: personal_access_token.id, ip_address: Gitlab::IpAddressState.current)
               .exists?
           ).to be_falsy
-        end
-
-        it "does not obtain exclusive lease" do
-          expect(service).not_to receive(:try_obtain_lease)
-
-          service_execution
         end
       end
 
@@ -203,12 +193,6 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
       it 'does not update the last_used_at timestamp' do
         expect { service_execution }.not_to change { personal_access_token.last_used_at }
       end
-
-      it "does not obtain exclusive lease" do
-        expect(service).not_to receive(:try_obtain_lease)
-
-        service_execution
-      end
     end
 
     context 'when the last_used_at timestamp is nil' do
@@ -224,21 +208,6 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
 
       it 'does not execute' do
         expect(service_execution).to be_nil
-      end
-    end
-
-    context 'when the exclusive lease is taken' do
-      let_it_be(:personal_access_token) { create(:personal_access_token) }
-      let(:lease_key) { "pat:last_used_update_lock:#{personal_access_token.id}" }
-
-      it 'does not update the last_used_at timestamp' do
-        stub_exclusive_lease_taken(lease_key)
-
-        expect(Gitlab::AppJsonLogger).to(
-          receive(:info).with(a_hash_including(message: /^Cannot obtain an exclusive lease/))
-        )
-
-        expect { service_execution }.not_to change { personal_access_token.last_used_at }
       end
     end
   end

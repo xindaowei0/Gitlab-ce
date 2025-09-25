@@ -19,7 +19,7 @@ stakeholders, system, software, or anything else you find important to capture.
 A requirement is an artifact in GitLab which describes the specific behavior of your product.
 Requirements are long-lived and don't disappear unless manually cleared.
 
-If an industry standard requires that your application has a certain feature or behavior, you can
+If an industry standard *requires* that your application has a certain feature or behavior, you can
 [create a requirement](#create-a-requirement) to reflect this.
 When a feature is no longer necessary, you can [archive the related requirement](#archive-a-requirement).
 
@@ -50,7 +50,7 @@ Prerequisites:
 
 To create a requirement:
 
-1. In a project, go to **Plan** > **Requirements**.
+1. In a project, go to **Plan > Requirements**.
 1. Select **New requirement**.
 1. Enter a title and description and select **New requirement**.
 
@@ -265,7 +265,7 @@ Before you import your file:
 
 To import requirements:
 
-1. In a project, go to **Plan** > **Requirements**.
+1. In a project, go to **Plan > Requirements**.
    - For a project with requirements, in the
      upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}),
      then select **Import requirements** ({{< icon name="import" >}}).
@@ -329,7 +329,7 @@ Prerequisites:
 
 To export requirements:
 
-1. In a project, go to **Plan** > **Requirements**.
+1. In a project, go to **Plan > Requirements**.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}),
    then select **Export as CSV** ({{< icon name="export" >}}).
 

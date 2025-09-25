@@ -12,21 +12,15 @@ module Types
 
       field :rich_data, GraphQL::Types::String,
         description: 'Blob highlighted data.',
-        null: true,
-        calls_gitaly: true,
-        complexity: 10
+        null: true
 
       field :plain_data, GraphQL::Types::String,
         description: 'Blob plain highlighted data.',
-        null: true,
-        calls_gitaly: true,
-        complexity: 10
+        null: true
 
       field :raw_plain_data, GraphQL::Types::String,
         description: 'Raw content of the blob, if the blob is text data.',
-        null: true,
-        calls_gitaly: true,
-        complexity: 10
+        null: true
 
       field :raw_path, GraphQL::Types::String,
         description: 'Blob raw content endpoint path.',

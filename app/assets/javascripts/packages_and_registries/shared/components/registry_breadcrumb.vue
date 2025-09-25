@@ -1,6 +1,8 @@
 <script>
 // We are using gl-breadcrumb only at the last child of the handwritten breadcrumb
-// until this gitlab-ui issue is resolved: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1079 [CLOSED]
+// until this gitlab-ui issue is resolved: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1079
+//
+// See the CSS workaround in app/assets/stylesheets/pages/registry.scss when this file is changed.
 import { GlBreadcrumb } from '@gitlab/ui';
 
 export default {
@@ -9,8 +11,9 @@ export default {
   },
   props: {
     staticBreadcrumbs: {
-      type: Array,
-      required: true,
+      type: Object,
+      required: false,
+      default: () => ({ items: [] }),
     },
   },
   computed: {
@@ -24,11 +27,14 @@ export default {
       return this.$route.name === this.rootRoute.name;
     },
     detailsRouteName() {
-      return this.detailsRoute.meta?.nameGenerator() || (this.$route.params?.id ?? '');
+      return `${this.$route.params?.id}`;
+    },
+    isLoaded() {
+      return this.isRootRoute || this.detailsRouteName;
     },
     allCrumbs() {
       const crumbs = [
-        ...this.staticBreadcrumbs,
+        ...this.staticBreadcrumbs.items,
         {
           text: this.rootRoute.meta.nameGenerator(),
           to: this.rootRoute.path,
@@ -37,7 +43,7 @@ export default {
       if (!this.isRootRoute) {
         crumbs.push({
           text: this.detailsRouteName,
-          to: { name: this.detailsRoute.name, params: this.$route.params },
+          href: this.detailsRoute.path,
         });
       }
       return crumbs;
@@ -47,5 +53,5 @@ export default {
 </script>
 
 <template>
-  <gl-breadcrumb :items="allCrumbs" :auto-resize="false" />
+  <gl-breadcrumb :key="isLoaded" :items="allCrumbs" :auto-resize="false" />
 </template>

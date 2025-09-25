@@ -31,10 +31,7 @@ use a personal fork of a public repository.
 {{< alert type="note" >}}
 
 If the upstream project is archived, the fork relationship is automatically removed.
-Merge requests that were closed due to a broken fork relationship are not reopened
-if the fork relationship is later restored.
-
-For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+For more information, see [Archive a project](../working_with_projects.md#archive-a-project)
 
 {{< /alert >}}
 
@@ -89,6 +86,7 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `synchronize_fork`. Disabled by default, but enabled for projects in the `gitlab-org/gitlab` and `gitlab-com/www-gitlab-com` namespaces only.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 16.0. Feature flag `synchronize_fork` removed.
 
 {{< /history >}}
@@ -164,11 +162,6 @@ When you are ready to send your code back to the upstream repository, create a n
 described in [When you work in a fork](../merge_requests/creating_merge_requests.md#when-you-work-in-a-fork).
 When successfully merged, your changes are added to the repository and branch you're merging into.
 
-After your merge request is merged upstream, the branch in your fork is not automatically considered
-**Merged** for bulk deletion purposes. The branch is only considered merged if your fork's default
-branch contains those changes. To mark these branches as merged in your fork,
-[update your fork](#update-your-fork) to sync with the upstream repository.
-
 ## Unlink a fork
 
 Removing a fork relationship unlinks your fork from its upstream repository.
@@ -190,7 +183,7 @@ To restore the fork relationship, [use the API](../../../api/project_forks.md#cr
 To remove a fork relationship:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Remove fork relationship** section, select **Remove fork relationship**.
 1. To confirm, enter the project path and select **Confirm**.

@@ -5,7 +5,6 @@ import { shallowMount, RouterLinkStub } from '@vue/test-utils';
 import refQuery from '~/repository/queries/ref.query.graphql';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import TableRow from '~/repository/components/table/row.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import { FILE_SYMLINK_MODE } from '~/vue_shared/constants';
@@ -67,8 +66,6 @@ describe('Repository table row component', () => {
   const findRouterLink = () => wrapper.findComponent(RouterLinkStub);
   const findIntersectionObserver = () => wrapper.findComponent(GlIntersectionObserver);
 
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
   it('renders table row', () => {
     factory({
       propsData: {
@@ -129,7 +126,12 @@ describe('Repository table row component', () => {
     expect(hoverLoadDirective.value).toBeInstanceOf(Function);
   });
 
-  it.each(['tree', 'blob'])('renders a RouterLink for type $type', (type) => {
+  it.each`
+    type        | component         | componentName
+    ${'tree'}   | ${RouterLinkStub} | ${'RouterLink'}
+    ${'blob'}   | ${RouterLinkStub} | ${'RouterLink'}
+    ${'commit'} | ${'a'}            | ${'hyperlink'}
+  `('renders a $componentName for type $type', ({ type, component }) => {
     factory({
       propsData: {
         id: '1',
@@ -140,21 +142,7 @@ describe('Repository table row component', () => {
       },
     });
 
-    expect(wrapper.findComponent(RouterLinkStub).exists()).toBe(true);
-  });
-
-  it('renders a hyperlink for type commit', () => {
-    factory({
-      propsData: {
-        id: '1',
-        sha: '123',
-        path: 'test',
-        type: 'commit',
-        currentPath: '/',
-      },
-    });
-
-    expect(wrapper.find('a').exists()).toBe(true);
+    expect(wrapper.findComponent(component).exists()).toBe(true);
   });
 
   it.each`
@@ -281,60 +269,6 @@ describe('Repository table row component', () => {
     });
 
     expect(findFileIcon().props('loading')).toBe(true);
-  });
-
-  describe('tracking events', () => {
-    it('tracks event when file link is clicked', () => {
-      factory({
-        propsData: {
-          id: '1',
-          sha: '123',
-          path: 'test/test',
-          type: 'file',
-          currentPath: 'tesf',
-        },
-      });
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      wrapper.find('tr').trigger('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith('click_file_list_on_repository_page', {});
-    });
-
-    it('tracks event when directory link is clicked', () => {
-      factory({
-        propsData: {
-          id: '1',
-          sha: '123',
-          path: 'src/components',
-          type: 'tree',
-          currentPath: '/',
-        },
-      });
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      wrapper.find('tr').trigger('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith('click_file_list_on_repository_page', {});
-    });
-
-    it('tracks event when submodule link is clicked', () => {
-      factory({
-        propsData: {
-          id: '1',
-          sha: '123',
-          path: 'external-lib',
-          type: 'commit',
-          url: 'https://external-repo.com',
-          currentPath: '/',
-        },
-      });
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      wrapper.find('tr').trigger('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith('click_file_list_on_repository_page', {});
-    });
   });
 
   describe('row visibility', () => {

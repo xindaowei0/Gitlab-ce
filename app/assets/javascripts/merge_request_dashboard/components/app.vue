@@ -1,22 +1,19 @@
 <script>
-import { GlButton, GlAlert, GlTabs, GlTab, GlLink, GlBanner, GlSprintf } from '@gitlab/ui';
+import { GlButton, GlAlert, GlTabs, GlTab, GlLink, GlBanner } from '@gitlab/ui';
 import mergeRequestIllustration from '@gitlab/svgs/dist/illustrations/merge-requests-sm.svg';
 import Visibility from 'visibilityjs';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import eventHub from '../event_hub';
 import userMergeRequestUpdatedSubscription from '../queries/user_merge_request_updated.subscription.graphql';
 import TabTitle from './tab_title.vue';
 import MergeRequestsQuery from './merge_requests_query.vue';
 import CollapsibleSection from './collapsible_section.vue';
 import MergeRequest from './merge_request.vue';
-import DraftsCount from './drafts_count.vue';
 
 export default {
-  name: 'MergeRequestDashboardRoot',
   apollo: {
     $subscribe: {
       // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
@@ -49,16 +46,13 @@ export default {
     GlTab,
     GlLink,
     GlBanner,
-    GlSprintf,
     UserCalloutDismisser,
     TabTitle,
     MergeRequestsQuery,
     CollapsibleSection,
     MergeRequest,
-    DraftsCount,
   },
-  mixins: [glFeatureFlagsMixin()],
-  inject: ['mergeRequestsSearchDashboardPath'],
+  inject: ['mergeRequestsSearchDashboardPath', 'listTypeToggleEnabled'],
   props: {
     tabs: {
       type: Array,
@@ -66,12 +60,9 @@ export default {
     },
   },
   data() {
-    const currentTab = this.$route.params.filter || '';
-
     return {
-      currentTab,
+      currentTab: this.$route.params.filter || '',
       isVisible: !Visibility.hidden(),
-      visitedTabs: new Set([currentTab]),
     };
   },
   computed: {
@@ -90,13 +81,6 @@ export default {
       if (this.currentTab === key) return;
 
       this.currentTab = key;
-
-      // For tabs that we have already visited we cache that its been visited
-      // and with this value we then stop the lazy rendering of the tabs
-      // which causes GitLab UI tabs to not destroy and then re-create
-      // the components inside.
-      this.visitedTabs.add(key);
-
       this.$router.push({ path: key || '/' });
     },
     queriesForTab(tab) {
@@ -107,7 +91,7 @@ export default {
     },
   },
   mergeRequestIllustration,
-  docsPath: helpPagePath('/user/project/merge_requests/homepage.html'),
+  docsPath: helpPagePath('/tutorials/merge_requests/homepage.html'),
 };
 </script>
 
@@ -139,7 +123,7 @@ export default {
         v-for="tab in tabs"
         :key="tab.title"
         :active="tab.key === currentTab"
-        :lazy="!visitedTabs.has(tab.key)"
+        lazy
         data-testid="merge-request-dashboard-tab"
         @click="clickTab(tab)"
       >
@@ -172,11 +156,9 @@ export default {
                 loading,
                 error,
                 resetNewMergeRequestIds,
-                draftsCount,
               }"
             >
               <collapsible-section
-                :id="list.id"
                 :count="count"
                 :has-merge-requests="mergeRequests.length > 0"
                 :title="list.title"
@@ -191,74 +173,74 @@ export default {
                 }"
                 @clear-new="resetNewMergeRequestIds"
               >
-                <div
-                  class="gl-grid gl-grid-cols-[minmax(200px,1fr),minmax(250px,40%),repeat(2,minmax(110px,1fr)),minmax(200px,1fr)] gl-gap-x-4 gl-overflow-x-auto"
-                  role="table"
-                >
-                  <div
-                    class="gl-border-b gl-col-span-full gl-grid gl-grid-cols-subgrid gl-px-5 gl-pb-3"
-                    role="row"
-                  >
-                    <div class="gl-text-sm gl-font-[700] gl-text-subtle" role="columnheader">
-                      {{ __('Status') }}
-                    </div>
-                    <div class="gl-text-sm gl-font-[700] gl-text-subtle" role="columnheader">
-                      {{ __('Title') }}
-                    </div>
-                    <div
-                      class="gl-text-center gl-text-sm gl-font-[700] gl-text-subtle"
-                      role="columnheader"
-                    >
-                      {{ __('Assignee') }}
-                    </div>
-                    <div
-                      class="gl-text-center gl-text-sm gl-font-[700] gl-text-subtle"
-                      role="columnheader"
-                    >
-                      {{ __('Reviewers') }}
-                    </div>
-                    <div
-                      class="gl-text-right gl-text-sm gl-font-[700] gl-text-subtle"
-                      role="columnheader"
-                    >
-                      {{ __('Checks') }}
-                    </div>
-                  </div>
-                  <template v-if="mergeRequests.length">
-                    <merge-request
-                      v-for="(mergeRequest, index) in mergeRequests"
-                      :key="mergeRequest.id"
-                      :merge-request="mergeRequest"
-                      :new-merge-request-ids="newMergeRequestIds"
-                      :list-id="list.id"
-                      data-testid="merge-request"
-                      class="gl-col-span-full gl-grid gl-grid-cols-subgrid gl-px-5 gl-py-4"
-                      :class="{ 'gl-border-b': index < mergeRequests.length - 1 }"
-                    />
-                  </template>
-                  <div
-                    v-else
-                    class="gl-col-span-full"
-                    :class="{ 'gl-py-6 gl-text-center': !error }"
-                    role="row"
-                  >
-                    <template v-if="loading">
-                      {{ __('Loading…') }}
-                    </template>
-                    <gl-alert v-else-if="error" variant="danger" :dismissible="false">
-                      {{ __('There was an error fetching merge requests. Please try again.') }}
-                    </gl-alert>
+                <div>
+                  <div class="gl-overflow-x-auto">
+                    <table class="gl-w-full">
+                      <colgroup>
+                        <col style="width: 210px" />
+                        <col :style="{ width: '40%', minWidth: '200px' }" />
+                        <col style="width: 120px" />
+                        <col style="width: 120px" />
+                        <col style="width: 220px" />
+                      </colgroup>
+                      <thead class="gl-border-b gl-bg-subtle">
+                        <tr>
+                          <th class="gl-pb-3 gl-pl-5 gl-pr-3 gl-text-sm gl-text-subtle">
+                            {{ __('Status') }}
+                          </th>
+                          <th class="gl-px-3 gl-pb-3 gl-text-sm gl-text-subtle">
+                            {{ __('Title') }}
+                          </th>
+                          <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-subtle">
+                            {{ __('Assignee') }}
+                          </th>
+                          <th class="gl-px-3 gl-pb-3 gl-text-center gl-text-sm gl-text-subtle">
+                            {{ __('Reviewers') }}
+                          </th>
+                          <th
+                            class="gl-pb-3 gl-pl-3 gl-pr-5 gl-text-right gl-text-sm gl-text-subtle"
+                          >
+                            {{ __('Checks') }}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <template v-if="mergeRequests.length">
+                          <merge-request
+                            v-for="(mergeRequest, index) in mergeRequests"
+                            :key="mergeRequest.id"
+                            :merge-request="mergeRequest"
+                            :new-merge-request-ids="newMergeRequestIds"
+                            :is-last="index === mergeRequests.length - 1"
+                            :list-id="list.id"
+                            data-testid="merge-request"
+                          />
+                        </template>
+                        <tr v-else>
+                          <td colspan="5" :class="{ 'gl-py-6 gl-text-center': !error }">
+                            <template v-if="loading">
+                              {{ __('Loading…') }}
+                            </template>
+                            <template v-else-if="error">
+                              <gl-alert variant="danger" :dismissible="false">
+                                {{
+                                  __(
+                                    'There was an error fetching merge requests. Please try again.',
+                                  )
+                                }}
+                              </gl-alert>
+                            </template>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </div>
-                <template #drafts>
-                  <drafts-count
-                    v-if="glFeatures.mrDashboardDraftsToggle && draftsCount !== null && !loading"
-                    :count="draftsCount"
-                    class="gl-border-t gl-px-5 gl-py-3"
-                  />
-                </template>
                 <template #pagination>
-                  <div v-if="hasNextPage" class="crud-pagination-container">
+                  <div
+                    v-if="hasNextPage"
+                    class="crud-pagination-container gl-flex gl-justify-center"
+                  >
                     <gl-button :loading="loading" data-testid="load-more" @click="loadMore">{{
                       __('Show more')
                     }}</gl-button>
@@ -272,7 +254,6 @@ export default {
       <template #tabs-end>
         <li role="presentation" class="nav-item">
           <gl-link
-            role="tab"
             :href="mergeRequestsSearchDashboardPath"
             class="nav-link gl-tab-nav-item !gl-no-underline"
           >
@@ -281,23 +262,20 @@ export default {
         </li>
       </template>
     </gl-tabs>
-    <div class="gl-mt-6 gl-flex gl-justify-center gl-gap-3">
-      <gl-sprintf
-        :message="
-          __('%{feedbackStart}Leave feedback%{feedbackEnd} | %{docStart}Documentation%{docEnd}')
+    <div class="gl-mt-6 gl-text-center">
+      <gl-link
+        :href="
+          listTypeToggleEnabled
+            ? 'https://gitlab.com/gitlab-org/gitlab/-/issues/542823'
+            : 'https://gitlab.com/gitlab-org/gitlab/-/issues/515912'
         "
       >
-        <template #feedback="{ content }">
-          <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/542823">
-            {{ content }}
-          </gl-link>
-        </template>
-        <template #doc="{ content }">
-          <gl-link :href="$options.docsPath">
-            {{ content }}
-          </gl-link>
-        </template>
-      </gl-sprintf>
+        {{ __('Leave feedback') }}
+      </gl-link>
+      <span class="gl-mx-2">|</span>
+      <gl-link :href="$options.docsPath">
+        {{ __('Documentation') }}
+      </gl-link>
     </div>
   </div>
 </template>

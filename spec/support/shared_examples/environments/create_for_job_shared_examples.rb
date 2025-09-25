@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.shared_examples 'create environment for job' do
-  let!(:job) { build(factory_type, project: project, pipeline: pipeline, user: user, **attributes) }
+  let!(:job) { build(factory_type, project: project, pipeline: pipeline, **attributes) }
   let(:merge_request) {} # rubocop:disable Lint/EmptyBlock
 
   describe '#execute' do
@@ -24,21 +24,6 @@ RSpec.shared_examples 'create environment for job' do
         end
       end
 
-      it 'creates an associated job environment record' do
-        subject
-
-        job.save!
-
-        expect(job.job_environment).to be_valid
-        expect(job.job_environment).to have_attributes(
-          project: project,
-          environment: instance_of(Environment),
-          pipeline: job.pipeline,
-          expanded_environment_name: job.persisted_environment.name,
-          options: job.environment_options_for_permanent_storage
-        )
-      end
-
       context 'when environment has already existed' do
         let!(:environment) do
           create(:environment,
@@ -55,29 +40,6 @@ RSpec.shared_examples 'create environment for job' do
 
           expect(subject).to be_persisted
           expect(subject).to eq(environment)
-        end
-
-        it 'creates an associated job environment record' do
-          subject
-
-          job.save!
-
-          expect(job.job_environment).to be_valid
-          expect(job.job_environment).to have_attributes(
-            project: project,
-            environment: environment,
-            pipeline: job.pipeline,
-            expanded_environment_name: environment.name,
-            options: job.environment_options_for_permanent_storage
-          )
-        end
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'create_job_with_environment' }
-          let(:category) { described_class.name }
-          let(:additional_properties) do
-            { label: job.environment_action, value: environment.id, property: environment.tier }
-          end
         end
       end
     end
@@ -191,8 +153,6 @@ RSpec.shared_examples 'create environment for job' do
       let_it_be(:agent) { create(:cluster_agent, project: project) }
 
       let(:environment_name) { 'production' }
-      let(:expected_environment_name) { 'production' }
-      let(:expected_auto_stop_in) { nil }
       let(:agent_path) { "#{project.full_path}:#{agent.name}" }
       let(:attributes) do
         {
@@ -201,8 +161,7 @@ RSpec.shared_examples 'create environment for job' do
             environment: {
               name: environment_name,
               kubernetes: {
-                agent: agent_path,
-                namespace: 'example-namespace'
+                agent: agent_path
               }
             }
           }
@@ -223,8 +182,6 @@ RSpec.shared_examples 'create environment for job' do
           allow(finder).to receive(:execute).and_return(authorizations)
         end
       end
-
-      it_behaves_like 'returning a correct environment'
 
       context 'when the agent has resource management enabled' do
         before do

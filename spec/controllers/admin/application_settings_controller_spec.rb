@@ -428,14 +428,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
           expect(application_setting.max_terraform_state_size_bytes).to eq(123)
         end
       end
-
-      context 'terraform_state_encryption_enabled' do
-        it 'updates the terraform_state_encryption_enabled setting' do
-          put :update, params: { application_setting: { terraform_state_encryption_enabled: false } }
-
-          expect(response).to redirect_to(general_admin_application_settings_path)
-        end
-      end
     end
 
     context 'pipeline creation rate limiting' do
@@ -479,18 +471,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
 
         expect(response).to redirect_to(general_admin_application_settings_path)
         expect(application_settings.reload.deletion_adjourned_period).to eq(6)
-      end
-    end
-
-    context 'for project and group access tokens settings' do
-      let(:application_settings) { ApplicationSetting.current }
-
-      it 'updates inactive_resource_access_tokens_delete_after_days setting' do
-        expect do
-          put :update, params: { application_setting: { inactive_resource_access_tokens_delete_after_days: 42 } }
-        end.to change { application_settings.reload.inactive_resource_access_tokens_delete_after_days }.from(30).to(42)
-
-        expect(response).to redirect_to(general_admin_application_settings_path)
       end
     end
   end

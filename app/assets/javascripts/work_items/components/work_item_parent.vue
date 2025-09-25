@@ -7,6 +7,7 @@ import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_i
 import updateParentMutation from '~/work_items/graphql/update_parent.mutation.graphql';
 import { isValidURL } from '~/lib/utils/url_utility';
 
+import updateNewWorkItemMutation from '~/work_items/graphql/update_new_work_item.mutation.graphql';
 import {
   findMilestoneWidget,
   findHierarchyWidgetDefinition,
@@ -23,6 +24,7 @@ import {
   NAME_TO_ENUM_MAP,
   NAME_TO_TEXT_LOWERCASE_MAP,
   NO_WORK_ITEM_IID,
+  WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
 } from '../constants';
@@ -37,14 +39,11 @@ export default {
     IssuePopover: () => import('~/issuable/popover/components/issue_popover.vue'),
     WorkItemSidebarDropdownWidget,
   },
+  inject: ['fullPath'],
   props: {
     workItemId: {
       type: String,
       required: true,
-    },
-    fullPath: {
-      required: true,
-      type: String,
     },
     parent: {
       type: Object,
@@ -65,11 +64,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    allowedParentTypesForNewWorkItem: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
     hasParent: {
       type: Boolean,
@@ -139,8 +133,8 @@ export default {
     isSearchingByReference() {
       return isReference(this.searchTerm) || isValidURL(this.searchTerm);
     },
-    allowedParentTypesForNewWorkItemEnums() {
-      return this.allowedParentTypesForNewWorkItem.map((type) => NAME_TO_ENUM_MAP[type.name]) || [];
+    allowedParentTypesForNewWorkItem() {
+      return this.workItemId === newWorkItemId(this.workItemType) ? [WORK_ITEM_TYPE_ENUM_EPIC] : [];
     },
   },
   watch: {
@@ -164,7 +158,7 @@ export default {
         return {
           fullPath: this.isIssue ? this.groupPath : this.fullPath,
           searchTerm: this.searchTerm,
-          types: [...this.allowedParentTypes, ...this.allowedParentTypesForNewWorkItemEnums],
+          types: [...this.allowedParentTypes, ...this.allowedParentTypesForNewWorkItem],
           in: this.searchTerm ? 'TITLE' : undefined,
           iid: null,
           isNumber: false,
@@ -175,7 +169,7 @@ export default {
         return !this.searchStarted && !this.allowedChildTypes?.length;
       },
       update(data) {
-        return data.workspace?.workItems?.nodes?.filter((wi) => this.workItemId !== wi.id) || [];
+        return data.workspace.workItems.nodes.filter((wi) => this.workItemId !== wi.id) || [];
       },
       error() {
         this.$emit(
@@ -236,16 +230,35 @@ export default {
         this.updateInProgress = true;
 
         if (this.workItemId === newWorkItemId(this.workItemType)) {
-          this.$emit('updateWidgetDraft', {
-            parent: this.isSelectedParentAvailable
-              ? {
-                  ...this.visibleWorkItems.find(({ id }) => id === this.localSelectedItem),
-                }
-              : null,
-          });
-
-          this.searchStarted = false;
-          this.updateInProgress = false;
+          this.$apollo
+            .mutate({
+              mutation: updateNewWorkItemMutation,
+              variables: {
+                input: {
+                  fullPath: this.fullPath,
+                  parent: this.isSelectedParentAvailable
+                    ? {
+                        ...this.visibleWorkItems.find(({ id }) => id === this.localSelectedItem),
+                        webUrl: this.parentWebUrl ?? null,
+                      }
+                    : null,
+                  workItemType: this.workItemType,
+                },
+              },
+            })
+            .catch((error) => {
+              this.$emit(
+                'error',
+                sprintf(I18N_WORK_ITEM_ERROR_UPDATING, {
+                  workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
+                }),
+              );
+              Sentry.captureException(error);
+            })
+            .finally(() => {
+              this.searchStarted = false;
+              this.updateInProgress = false;
+            });
           return;
         }
 
@@ -326,7 +339,7 @@ export default {
     :update-in-progress="updateInProgress"
     :reset-button-label="s__('WorkItem|Clear')"
     :toggle-dropdown-text="listboxText"
-    :search-placeholder="s__('WorkItem|Search or enter URL')"
+    :search-placeholder="s__('WorkItem|Search or paste URL')"
     data-testid="work-item-parent"
     @dropdownShown="onListboxShown"
     @dropdownHidden="onListboxHide"

@@ -2,7 +2,6 @@
 stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-ignore_in_report: true
 title: Disaster Recovery (Geo) promotion runbooks
 ---
 
@@ -35,12 +34,8 @@ This runbook guides you through a planned failover of a single-node Geo site
 with one secondary. The following general architecture is assumed:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Geo planned-failover topology (single-node)
-  accDescr: A single-node Geo deployment for planned failover, with one GitLab node at the primary site and one node at the secondary site.
-
-  subgraph main[Geo single-node deployment]
+  subgraph main[Geo deployment]
     subgraph Primary[Primary site]
       Node_1[(GitLab node)]
     end
@@ -158,7 +153,7 @@ follow these steps to avoid unnecessary data loss:
          those with `geo` in the name to drop to 0.
          These queues contain work that has been submitted by your users; failing over
          before it is completed, causes the work to be lost.
-      1. On the left sidebar, select **Geo** > **Sites** and wait for the
+      1. On the left sidebar, select **Geo > Sites** and wait for the
          following conditions to be true of the **secondary** site you are failing over to:
 
          - All replication meters reach 100% replicated, 0% failures.

@@ -154,7 +154,7 @@ deploy:
   stage: deploy
   trigger:
     include: deploy.gitlab-ci.yml
-    strategy: mirror
+    strategy: depend
   resource_group: AWS-production
 ```
 
@@ -175,8 +175,9 @@ deployment:
   environment: production
 ```
 
-You must define [`trigger:strategy`](../yaml/_index.md#triggerstrategy) to ensure
-the lock isn't released until the downstream pipeline finishes.
+You must define [`strategy: depend`](../yaml/_index.md#triggerstrategy)
+with the `trigger` keyword. This ensures that the lock isn't released until the downstream pipeline
+finishes.
 
 ## Related topics
 
@@ -193,7 +194,7 @@ there is a case that it doesn't work well with the other CI features.
 
 For example, when you run [a child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines)
 that requires the same resource group with the parent pipeline,
-a dead lock could happen. Here is an example of a bad setup:
+a dead lock could happen. Here is an example of a _bad_ setup:
 
 ```yaml
 # BAD
@@ -201,7 +202,7 @@ test:
   stage: test
   trigger:
     include: child-pipeline-requires-production-resource-group.yml
-    strategy: mirror
+    strategy: depend
 
 deploy:
   stage: deploy
@@ -211,7 +212,7 @@ deploy:
 ```
 
 In a parent pipeline, it runs the `test` job that subsequently runs a child pipeline,
-and the [`strategy: mirror` option](../yaml/_index.md#triggerstrategy) makes the `test` job wait until the child pipeline has finished.
+and the [`strategy: depend` option](../yaml/_index.md#triggerstrategy) makes the `test` job wait until the child pipeline has finished.
 The parent pipeline runs the `deploy` job in the next stage, that requires a resource from the `production` resource group.
 If the process mode is `oldest_first`, it executes the jobs from the oldest pipelines, meaning the `deploy` job is executed next.
 
@@ -227,7 +228,7 @@ test:
   stage: test
   trigger:
     include: child-pipeline.yml
-    strategy: mirror
+    strategy: depend
   resource_group: production # Specify the resource group in the parent pipeline
 
 deploy:
@@ -277,7 +278,7 @@ As a temporary workaround, you can:
 - Re-run a finished job that has the same resource group as the stuck job.
 
   For example, if you have a `setup_job` and a `deploy_job` with the same resource group,
-  the `setup_job` might finish while the `deploy_job` is stuck `waiting for resource`.
+  the `setup_job` might finish while the `deploy_job` is stuck at "waiting for resource".
   Re-run the `setup_job` to restart the whole process and allow `deploy_job` to finish.
 
 #### Get job details through GraphQL

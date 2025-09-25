@@ -28,17 +28,9 @@ module Gitlab
         def sample
           try_obtain_lease do
             # Keep reporting the metrics while the lease is valid
-            # to ensure we have continuous data. Also check if the
-            # sampler is still running because a SIGTERM will cause
-            # the sleep to be interrupted and the loop to run again
-            # until the condition is false.
-            while running && exclusive_lease.same_uuid?
+            # to ensure we have continuous data
+            while exclusive_lease.same_uuid?
               report_metrics
-
-              # Ensure that we don't sleep if the state changed
-              # after reporting metrics.
-              break unless running
-
               Kernel.sleep(DEFAULT_SAMPLING_INTERVAL_SECONDS)
             end
 
@@ -54,47 +46,29 @@ module Gitlab
           LEASE_TIMEOUT
         end
 
-        def lease_key
-          "#{self.class.name.underscore}:queues:#{current_queues.join(',')}"
-        end
-
         def report_metrics
-          workers.each do |w|
+          worker_maps.workers.each do |w|
             queue_size = concurrent_limit_service.queue_size(w.name)
             report_queue_size(w, queue_size)
 
             concurrent_worker_count = concurrent_limit_service.concurrent_worker_count(w.name)
             report_concurrent_workers(w, concurrent_worker_count)
 
-            max_limit = w.get_concurrency_limit
-            report_max_limit(w, max_limit)
-
-            current_limit = concurrent_limit_service.current_limit(w.name)
-            report_current_limit(w, current_limit)
+            limit = worker_maps.limit_for(worker: w)
+            report_limit(w, limit)
           end
         end
 
         def reset_metrics
-          workers.each do |w|
+          worker_maps.workers.each do |w|
             report_queue_size(w, 0)
             report_concurrent_workers(w, 0)
-            report_max_limit(w, 0)
-            report_current_limit(w, 0)
+            report_limit(w, 0)
           end
         end
 
-        def workers
-          @workers ||= Gitlab::SidekiqConfig
-                         .workers_without_default
-                         .select do |worker|
-                           queue = ::Gitlab::SidekiqConfig::WorkerRouter.global.route(worker.klass)
-                           current_queues.include?(queue)
-                         end
-                         .map(&:klass)
-        end
-
-        def current_queues
-          Sidekiq.default_configuration.queues
+        def worker_maps
+          Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap
         end
 
         def concurrent_limit_service
@@ -114,16 +88,10 @@ module Gitlab
             concurrent_worker_count)
         end
 
-        def report_max_limit(worker, limit)
+        def report_limit(worker, limit)
           @limit_metric ||= Gitlab::Metrics.gauge(:sidekiq_concurrency_limit_max_concurrent_jobs,
             'Max number of concurrent running jobs.')
           @limit_metric.set({ worker: worker.name, feature_category: worker.get_feature_category }, limit)
-        end
-
-        def report_current_limit(worker, limit)
-          @current_limit_metric ||= Gitlab::Metrics.gauge(:sidekiq_concurrency_limit_current_limit,
-            'Number of concurrent jobs currently allowed to run subject to throttling.')
-          @current_limit_metric.set({ worker: worker.name, feature_category: worker.get_feature_category }, limit)
         end
       end
     end

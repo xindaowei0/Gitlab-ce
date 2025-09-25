@@ -43,6 +43,11 @@ mapping:
       - 'spec/tooling/lib/tooling/find_tests_spec.rb'
       - 'spec/tooling/lib/tooling/predictive_tests_spec.rb'
 
+  # Trigger GLCI tooling specs when anything changes in the folder
+  - source: 'tooling/lib/tooling/glci/.+'
+    test:
+      - 'spec/tooling/lib/tooling/glci/**/*_spec.rb'
+
   # RuboCop related specs
   - source: 'rubocop/(?<rest>.+)\.rb'
     test: 'spec/rubocop/%{rest}_spec.rb'
@@ -392,9 +397,3 @@ mapping:
   # Docs related checks
   - source: 'doc/api/settings\.md'
     test: 'spec/scripts/cells/application_settings_analysis_spec.rb'
-
-  # Devfile and root yaml related checks
-  - source:
-      - '.*\.yaml'
-      - '\.devfile/.*\.yaml'
-    test: 'spec/dot_gitlab_ci/rules_spec.rb'

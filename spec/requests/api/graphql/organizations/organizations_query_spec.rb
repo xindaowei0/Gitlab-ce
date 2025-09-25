@@ -2,8 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe 'getting organizations information', feature_category: :organization do
+RSpec.describe 'getting organizations information', feature_category: :cell do
   include GraphqlHelpers
+
+  let_it_be(:user) { create(:user) }
 
   let(:query) { graphql_query_for(:organizations, organizations_fields) }
   let(:organizations) { graphql_data_at(:organizations, :nodes) }
@@ -18,9 +20,8 @@ RSpec.describe 'getting organizations information', feature_category: :organizat
   end
 
   let_it_be(:private_organization) { create(:organization, :private) }
+
   let_it_be(:public_organizations) { create_list(:organization, 3, :public) }
-  let_it_be(:organization) { public_organizations.first }
-  let_it_be(:user) { create(:admin, organization: organization, organizations: [organization]) }
 
   subject(:request_organization) { post_graphql(query, current_user: current_user) }
 
@@ -49,7 +50,7 @@ RSpec.describe 'getting organizations information', feature_category: :organizat
       let(:first_param) { 2 }
       let(:data_path) { [:organizations] }
       let(:all_records) do
-        Organizations::Organization
+        Organizations::Organization.where(id: public_organizations)
           .order(id: :desc).map { |o| global_id_of(o).to_s }
       end
     end

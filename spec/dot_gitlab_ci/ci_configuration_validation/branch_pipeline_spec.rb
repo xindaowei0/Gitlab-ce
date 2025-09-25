@@ -45,15 +45,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
         end
 
         it_behaves_like 'default branch pipeline'
-
-        it 'runs dependency cache update jobs' do
-          expect(jobs).to include(
-            'cache:ruby-gems',
-            'cache:ruby-gems-ubi',
-            'cache:node-modules',
-            'cache:node-modules-production'
-          )
-        end
       end
 
       context 'with scheduled maintenance' do
@@ -149,6 +140,13 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
 
         context 'when master pipeline is triggered by push' do
           let(:expected_job_name) { 'static-verification-with-database' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+
+        context 'with scheduled master pipeline' do
+          let(:ci_pipeline_source) { 'schedule' }
+          let(:expected_job_name) { 'update-ruby-gems-coverage-cache-push' }
 
           it_behaves_like 'default branch pipeline'
         end

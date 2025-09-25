@@ -204,7 +204,7 @@ module API
         not_found! unless latest_release
 
         # Build the full API URL with the tag of the latest release
-        redirect_url = api_v4_projects_releases_path(id: user_project.id, tag_name: ERB::Util.url_encode(latest_release.tag))
+        redirect_url = api_v4_projects_releases_path(id: user_project.id, tag_name: latest_release.tag)
 
         # Include the additional suffix_path if present
         redirect_url += "/#{declared_params[:suffix_path]}" if declared_params[:suffix_path].present?
@@ -217,7 +217,7 @@ module API
           redirect_url += "?#{query_parameters_except_order_by.compact.to_param}"
         end
 
-        redirect expose_path(redirect_url)
+        redirect redirect_url
       end
 
       desc 'Create a release' do
@@ -373,7 +373,6 @@ module API
       end
     end
 
-    helpers ::API::Helpers::RelatedResourcesHelpers
     helpers do
       def authorize_read_group_releases!
         authorize! :read_release, user_group

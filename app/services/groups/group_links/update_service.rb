@@ -2,7 +2,7 @@
 
 module Groups
   module GroupLinks
-    class UpdateService < ::Groups::GroupLinks::BaseService
+    class UpdateService < ::Groups::BaseService
       def initialize(group_link, user = nil)
         super(group_link.shared_group, user)
 
@@ -17,12 +17,7 @@ module Groups
         group_link.update!(group_link_params)
 
         if requires_authorization_refresh?(group_link_params)
-          shared_with_group = group_link.shared_with_group
-
-          AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(
-            shared_with_group.id,
-            { 'priority' => priority_for_refresh.to_s, 'direct_members_only' => true }
-          )
+          group_link.shared_with_group.refresh_members_authorized_projects(direct_members_only: true)
         end
 
         group_link

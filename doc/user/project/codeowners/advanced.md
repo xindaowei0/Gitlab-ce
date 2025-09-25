@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Code Owners to define experts for your codebase, and set review requirements based on file type or location.
+description: Use Code Owners to define experts for your code base, and set review requirements based on file type or location.
 title: Advanced `CODEOWNERS` configuration
 ---
 
@@ -111,6 +111,12 @@ The Code Owner for `terms.md` would be `@legal-team`.
 
 ## Require multiple approvals from Code Owners
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335451) in GitLab 15.9.
+
+{{< /history >}}
+
 You can require multiple approvals for the Code Owners sections in the Approvals area in merge requests.
 Append the section name with a number `n` in brackets, for example, `[2]` or `[3]`.
 This requires `n` approvals from the Code Owners in this section.
@@ -127,7 +133,7 @@ become valid in the future and cause unexpected behavior.
 To require multiple approvals from Code Owners:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Protected branches**.
 1. Next to the default branch, turn on the toggle under **Code owner approval**.
 1. Edit the `CODEOWNERS` file to add a rule for multiple approvals.

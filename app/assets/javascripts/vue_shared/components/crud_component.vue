@@ -6,7 +6,6 @@ import {
   GlSkeletonLoader,
   GlLink,
   GlTooltipDirective,
-  GlAnimatedChevronLgDownUpIcon,
 } from '@gitlab/ui';
 import { __ } from '~/locale';
 
@@ -17,7 +16,6 @@ export default {
     GlBadge,
     GlSkeletonLoader,
     GlLink,
-    GlAnimatedChevronLgDownUpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -119,6 +117,9 @@ export default {
         this.$scopedSlots.default || this.$scopedSlots.empty || this.$scopedSlots.pagination;
       return !(hasContent && this.isCollapsible && this.isCollapsed);
     },
+    toggleIcon() {
+      return this.isCollapsed ? 'chevron-lg-down' : 'chevron-lg-up';
+    },
     toggleLabel() {
       return this.isCollapsed ? __('Expand') : __('Collapse');
     },
@@ -144,17 +145,15 @@ export default {
     },
   },
   mounted() {
-    const localStorageValue = localStorage.getItem(this.getLocalStorageKeyName());
-
     if (this.persistCollapsedState) {
       // If collapsed by default and not yet toggled.
-      if (this.collapsed && localStorageValue === null) {
+      if (this.collapsed && localStorage.getItem(this.getLocalStorageKeyName()) === null) {
         this.isCollapsed = true;
       }
 
-      if (localStorageValue === 'true') {
+      if (localStorage.getItem(this.getLocalStorageKeyName()) === 'true') {
         this.$emit('collapsed');
-      } else if (localStorageValue) {
+      } else {
         this.$emit('expanded');
       }
     }
@@ -198,7 +197,7 @@ export default {
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-lg gl-border-section gl-bg-section gl-p-4 gl-pl-5 @md/panel:gl-flex-nowrap"
+      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-lg gl-border-section gl-bg-section gl-p-4 gl-pl-5 md:gl-flex-nowrap"
       :class="[
         headerClass,
         {
@@ -261,17 +260,16 @@ export default {
           <gl-button
             v-gl-tooltip
             :title="toggleLabel"
+            :icon="toggleIcon"
             category="tertiary"
             size="small"
             :aria-label="toggleLabel"
             :aria-expanded="ariaExpandedAttr"
             :aria-controls="anchorId"
-            class="btn-icon -gl-mr-2 gl-self-start"
+            class="-gl-mr-2 gl-self-start"
             data-testid="crud-collapse-toggle"
             @click="toggleCollapse"
-          >
-            <gl-animated-chevron-lg-down-up-icon :is-on="!isCollapsed" variant="default" />
-          </gl-button>
+          />
         </div>
       </div>
     </header>
