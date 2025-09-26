@@ -611,7 +611,9 @@ class User < ApplicationRecord
 
     after_transition any => :deactivated do |user|
       user.run_after_commit do
-        notify_and_disable_all_pipeline_schedules_for_user(user.id)
+        if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable, user)
+          notify_and_disable_all_pipeline_schedules_for_user(user.id)
+        end
 
         next unless Gitlab::CurrentSettings.user_deactivation_emails_enabled
 
@@ -2226,19 +2228,20 @@ class User < ApplicationRecord
   end
 
   def assigned_open_merge_requests_count(force: false, cached_only: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', user_preference.role_based?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
+    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
       return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
 
       params = {
         state: 'opened',
         non_archived: true,
         include_assigned: true,
-        author_id: id
+        author_id: id,
+        or: {
+          reviewer_wildcard: 'none',
+          review_states: %w[reviewed requested_changes],
+          only_reviewer_username: 'GitLabDuo'
+        }
       }
-
-      unless user_preference.role_based?
-        params[:or] = { reviewer_wildcard: 'none', review_states: %w[reviewed requested_changes], only_reviewer_username: 'GitLabDuo' }
-      end
 
       begin
         MergeRequestsFinder.new(self, params).execute.count
@@ -2301,7 +2304,7 @@ class User < ApplicationRecord
   end
 
   def invalidate_merge_request_cache_counts
-    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count', user_preference.role_based?])
+    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count'])
     Rails.cache.delete(['users', id, 'review_requested_open_merge_requests_count'])
   end
 

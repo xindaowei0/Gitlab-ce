@@ -882,6 +882,11 @@ module Types
       null: false,
       description: "Project's Pages site uses a unique subdomain."
 
+    field :security_attributes, Types::Security::AttributeType.connection_type,
+      null: true,
+      description: 'Attributes linked to the project.',
+      experiment: { milestone: '17.1' }
+
     def ci_pipeline_creation_request(request_id:)
       ::Ci::PipelineCreation::Requests.get_request(object, request_id)
     end

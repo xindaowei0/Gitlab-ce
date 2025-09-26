@@ -11,14 +11,9 @@ title: CLI agents
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): No
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 

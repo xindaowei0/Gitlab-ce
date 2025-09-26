@@ -1937,9 +1937,6 @@ msgstr ""
 msgid "- Create, update, or delete a merge request."
 msgstr ""
 
-msgid "- Device name: %{device_name}"
-msgstr ""
-
 msgid "- Event"
 msgid_plural "- Events"
 msgstr[0] ""
@@ -2204,9 +2201,6 @@ msgstr ""
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
 msgstr ""
 
-msgid "A WebAuthn device has been registered to your GitLab account."
-msgstr ""
-
 msgid "A basic folder structure and sample files for a CI/CD components project."
 msgstr ""
 
@@ -2289,9 +2283,6 @@ msgid "A non-confidential issue cannot have a confidential parent."
 msgstr ""
 
 msgid "A non-confidential work item cannot have a confidential parent."
-msgstr ""
-
-msgid "A one-time password (OTP) authenticator has been registered to your GitLab account."
 msgstr ""
 
 msgid "A parent must be provided when bulk updating issuables"
@@ -2585,13 +2576,7 @@ msgstr ""
 msgid "AICatalog|Duplicate agent"
 msgstr ""
 
-msgid "AICatalog|Duplicate flow"
-msgstr ""
-
 msgid "AICatalog|Duplicate this agent with all its settings and configuration."
-msgstr ""
-
-msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2768,9 +2753,6 @@ msgstr ""
 msgid "AICatalog|The flow could not be added. Try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be created. Try again."
-msgstr ""
-
 msgid "AICatalog|The flow could not be updated. Try again."
 msgstr ""
 
@@ -2826,9 +2808,6 @@ msgid "AICatalog|cannot be changed as it has been released"
 msgstr ""
 
 msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
-msgstr ""
-
-msgid "AICatalog|cannot be changed from public to private as it is used by other flows"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
@@ -4628,6 +4607,9 @@ msgstr ""
 msgid "AdminArea|Developer"
 msgstr ""
 
+msgid "AdminArea|Documentation"
+msgstr ""
+
 msgid "AdminArea|Edit OAuth configuration"
 msgstr ""
 
@@ -6311,25 +6293,25 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio of total monthly unique Duo Root Cause Analysis users / total Duo seats assigned."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
+msgstr ""
+
+msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Code Suggestions / total number of unique code contributors with Duo seats. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that interacted with Duo Chat. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Duo Chat / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that used at least one Duo feature. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that used at least one Duo feature / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions accepted / code suggestions generated. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions generated / code suggestions accepted. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -10122,6 +10104,9 @@ msgid "Because you enabled auto-banning, we have also automatically banned this 
 msgstr ""
 
 msgid "Before inserting code, be sure to read the comment that separated each code group."
+msgstr ""
+
+msgid "Begin with the selected commit"
 msgstr ""
 
 msgid "Below are the fingerprints for the current instance SSH host keys."
@@ -23609,9 +23594,6 @@ msgstr ""
 msgid "Device name"
 msgstr ""
 
-msgid "Device name: %{device_name}"
-msgstr ""
-
 msgid "DeviceAuth|Authorize"
 msgstr ""
 
@@ -24547,9 +24529,6 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Action"
 msgstr ""
 
@@ -24997,6 +24976,12 @@ msgstr ""
 msgid "DuoEnterpriseDiscover|Your end-to-end AI partner"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Activate my trial"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Apply your GitLab Duo Enterprise trial to an existing group"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
 msgstr ""
 
@@ -25015,10 +25000,19 @@ msgstr ""
 msgid "DuoEnterpriseTrial|Quickly remedy broken pipelines to deliver products faster"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Start your free Duo Enterprise trial"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hosted model deployment"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
 msgstr ""
 
 msgid "DuoEnterpriseTrial|We need a few more details from you to activate your trial."
@@ -28525,6 +28519,9 @@ msgstr ""
 msgid "Finalizing"
 msgstr ""
 
+msgid "Find"
+msgstr ""
+
 msgid "Find File"
 msgstr ""
 
@@ -29122,11 +29119,6 @@ msgid_plural "Geo|%d groups selected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Geo|%d organization selected"
-msgid_plural "Geo|%d organizations selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
@@ -29210,10 +29202,7 @@ msgstr ""
 msgid "Geo|Checksummed"
 msgstr ""
 
-msgid "Geo|Choose specific groups or storage shards."
-msgstr ""
-
-msgid "Geo|Choose specific groups, storage shards, or organizations."
+msgid "Geo|Choose specific groups or storage shards"
 msgstr ""
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
@@ -29322,9 +29311,6 @@ msgid "Geo|Geo Settings"
 msgstr ""
 
 msgid "Geo|Geo allows you to choose specific groups or storage shards to replicate."
-msgstr ""
-
-msgid "Geo|Geo allows you to choose specific groups, storage shards, or organizations to replicate."
 msgstr ""
 
 msgid "Geo|Geo can replicate objects stored in Object Storage (AWS S3, or other compatible object storage)."
@@ -29469,9 +29455,6 @@ msgid "Geo|Object Storage replication"
 msgstr ""
 
 msgid "Geo|Offline"
-msgstr ""
-
-msgid "Geo|Organizations to synchronize"
 msgstr ""
 
 msgid "Geo|Package File"
@@ -29642,9 +29625,6 @@ msgstr ""
 msgid "Geo|Select groups to replicate"
 msgstr ""
 
-msgid "Geo|Select organizations to replicate"
-msgstr ""
-
 msgid "Geo|Select replicable type"
 msgstr ""
 
@@ -29763,9 +29743,6 @@ msgid "Geo|There was an error fetching the Geo Settings"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Geo Sites"
-msgstr ""
-
-msgid "Geo|There was an error fetching the Site's Organizations"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Sites's Groups"
@@ -29967,6 +29944,9 @@ msgid "Git local setup"
 msgstr ""
 
 msgid "Git repository URL"
+msgstr ""
+
+msgid "Git revision"
 msgstr ""
 
 msgid "Git shallow clone"
@@ -30869,13 +30849,13 @@ msgstr ""
 msgid "GlobalSearch|Project"
 msgstr ""
 
-msgid "GlobalSearch|Project repository data not indexed"
-msgstr ""
-
 msgid "GlobalSearch|Projects"
 msgstr ""
 
 msgid "GlobalSearch|Projects I'm a member of"
+msgstr ""
+
+msgid "GlobalSearch|Projects not indexed"
 msgstr ""
 
 msgid "GlobalSearch|Recent epics"
@@ -34935,9 +34915,6 @@ msgid "Insufficient permissions"
 msgstr ""
 
 msgid "Insufficient permissions for dast_configuration keyword"
-msgstr ""
-
-msgid "Insufficient permissions to assign this member"
 msgstr ""
 
 msgid "Insufficient permissions to update relation"
@@ -39301,22 +39278,10 @@ msgstr ""
 msgid "MarkdownEditor|%{currentHighlight} of %{totalHighlights}"
 msgstr ""
 
-msgid "MarkdownEditor|Add a bullet list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a checklist"
-msgstr ""
-
 msgid "MarkdownEditor|Add a link (%{modifierKey}K)"
 msgstr ""
 
 msgid "MarkdownEditor|Add a link (%{modifier_key}K)"
-msgstr ""
-
-msgid "MarkdownEditor|Add a numbered list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a quick action"
 msgstr ""
 
 msgid "MarkdownEditor|Add bold text (%{modifierKey}B)"
@@ -39340,16 +39305,10 @@ msgstr ""
 msgid "MarkdownEditor|Add strikethrough text (%{modifier_key}⇧X)"
 msgstr ""
 
-msgid "MarkdownEditor|Attach a file or image"
-msgstr ""
-
 msgid "MarkdownEditor|Close find and replace bar"
 msgstr ""
 
 msgid "MarkdownEditor|Continue editing (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Find"
 msgstr ""
 
 msgid "MarkdownEditor|Find and replace"
@@ -39361,25 +39320,10 @@ msgstr ""
 msgid "MarkdownEditor|Find previous"
 msgstr ""
 
-msgid "MarkdownEditor|Go full screen"
-msgstr ""
-
 msgid "MarkdownEditor|Indent line (%{modifierKey}])"
 msgstr ""
 
 msgid "MarkdownEditor|Indent line (%{modifier_key}])"
-msgstr ""
-
-msgid "MarkdownEditor|Insert a quote"
-msgstr ""
-
-msgid "MarkdownEditor|Insert code"
-msgstr ""
-
-msgid "MarkdownEditor|Insert suggestion"
-msgstr ""
-
-msgid "MarkdownEditor|New! Suggest changes directly"
 msgstr ""
 
 msgid "MarkdownEditor|No records"
@@ -39392,9 +39336,6 @@ msgid "MarkdownEditor|Outdent line (%{modifier_key}[)"
 msgstr ""
 
 msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr ""
 
 msgid "MarkdownEditor|header"
@@ -42897,6 +42838,9 @@ msgstr ""
 msgid "New work item"
 msgstr ""
 
+msgid "New! Suggest changes directly"
+msgstr ""
+
 msgid "New, streamlined merge request homepage!"
 msgstr ""
 
@@ -44588,12 +44532,6 @@ msgstr ""
 msgid "Observability|Dive deep into your data with comprehensive analytics, custom visualizations, and intelligent insights for better decision-making."
 msgstr ""
 
-msgid "Observability|Edit"
-msgstr ""
-
-msgid "Observability|Edit O11y service settings"
-msgstr ""
-
 msgid "Observability|Email Notification"
 msgstr ""
 
@@ -44645,9 +44583,6 @@ msgstr ""
 msgid "Observability|Failed to load related issues. Try reloading the page."
 msgstr ""
 
-msgid "Observability|Failed to update O11y service settings"
-msgstr ""
-
 msgid "Observability|Filter data by month:"
 msgstr ""
 
@@ -44667,9 +44602,6 @@ msgid "Observability|Group ID"
 msgstr ""
 
 msgid "Observability|Group is required"
-msgstr ""
-
-msgid "Observability|Group name"
 msgstr ""
 
 msgid "Observability|Group not found"
@@ -44777,9 +44709,6 @@ msgstr ""
 msgid "Observability|Observability settings for group ID %{group_id} created successfully."
 msgstr ""
 
-msgid "Observability|Observability settings for group ID %{group_id} updated successfully."
-msgstr ""
-
 msgid "Observability|OpenTelemetry Native"
 msgstr ""
 
@@ -44846,9 +44775,6 @@ msgstr ""
 msgid "Observability|The ID of the group for this o11y service configuration."
 msgstr ""
 
-msgid "Observability|The name of the group for this o11y service configuration."
-msgstr ""
-
 msgid "Observability|The name of your o11y service instance."
 msgstr ""
 
@@ -44865,9 +44791,6 @@ msgid "Observability|Unified Platform"
 msgstr ""
 
 msgid "Observability|Up to one business day"
-msgstr ""
-
-msgid "Observability|Update your o11y service connection settings."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -53178,9 +53101,6 @@ msgstr ""
 msgid "RapidDiffs|View controls"
 msgstr ""
 
-msgid "RapidDiffs|View file at %{commitId}"
-msgstr ""
-
 msgid "Rate Limits"
 msgstr ""
 
@@ -54420,21 +54340,6 @@ msgid "Repository usage recalculation started"
 msgstr ""
 
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
-msgstr ""
-
-msgid "RepositoryGraph|Display full history"
-msgstr ""
-
-msgid "RepositoryGraph|Display up to revision"
-msgstr ""
-
-msgid "RepositoryGraph|Enter a Git revision..."
-msgstr ""
-
-msgid "RepositoryGraph|Search revision and rerender the graph"
-msgstr ""
-
-msgid "RepositoryGraph|Select display option"
 msgstr ""
 
 msgid "Repository|Filter files (*.vue, *.rb...)"
@@ -57636,24 +57541,6 @@ msgstr[1] ""
 msgid "SecretDetection|What are validity checks?"
 msgstr ""
 
-msgid "SecretRotation|Hi %{name}!"
-msgstr ""
-
-msgid "SecretRotation|Please change the secret value to maintain security."
-msgstr ""
-
-msgid "SecretRotation|Secret rotation reminder"
-msgstr ""
-
-msgid "SecretRotation|You can %{secret_link_start}update the secret%{secret_link_end} in your project settings."
-msgstr ""
-
-msgid "SecretRotation|You can update the secret at: %{target_url}!"
-msgstr ""
-
-msgid "SecretRotation|Your secret '%{secret_name}' in project %{project_name} requires rotation."
-msgstr ""
-
 msgid "Secrets"
 msgstr ""
 
@@ -58512,6 +58399,9 @@ msgstr ""
 msgid "SecurityOrchestration|%{cadence} on %{branches}%{timeWindowInfo}%{branchExceptionsString}"
 msgstr ""
 
+msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
+msgstr ""
+
 msgid "SecurityOrchestration|%{hours}"
 msgstr ""
 
@@ -58674,9 +58564,6 @@ msgid "SecurityOrchestration|An error occurred assigning your security policy pr
 msgstr ""
 
 msgid "SecurityOrchestration|An error occurred unassigning your security policy project"
-msgstr ""
-
-msgid "SecurityOrchestration|An error occurred while attempting to bypass policies. Please refresh the page and try again."
 msgstr ""
 
 msgid "SecurityOrchestration|An error occurred while fetching the scan result policies."
@@ -59258,9 +59145,6 @@ msgid "SecurityOrchestration|Policy Bypass Options"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy Type"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy bypass failed"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy cannot be enabled for non-existing branches (%{branches})"
@@ -60657,7 +60541,7 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
-msgid "SecurityReports|Validity check"
+msgid "SecurityReports|Validity Check"
 msgstr ""
 
 msgid "SecurityReports|Vulnerabilities over time"
@@ -64020,6 +63904,9 @@ msgstr ""
 msgid "Successfully updated %{last_updated_timeago}."
 msgstr ""
 
+msgid "Suggest code changes which can be immediately applied in one click. Try it out!"
+msgstr ""
+
 msgid "Suggested change"
 msgstr ""
 
@@ -65624,16 +65511,7 @@ msgstr ""
 msgid "The number of direct members in the current group. Members in subgroups are not included. %{link_start}What is a direct member%{link_end}?"
 msgstr ""
 
-msgid "The number of documents waiting for full indexing. This includes new content, project imports, transfers, and search migrations that require complete reindexing."
-msgstr ""
-
-msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
-msgstr ""
-
 msgid "The number of merge requests merged by month."
-msgstr ""
-
-msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
 msgstr ""
 
 msgid "The number of times an upload record could not find its file"
@@ -66682,7 +66560,7 @@ msgstr ""
 msgid "This job is an out-of-date deployment to %{environmentLink}. View the %{deploymentLink}."
 msgstr ""
 
-msgid "This job is archived."
+msgid "This job is archived. Only the complete pipeline can be retried."
 msgstr ""
 
 msgid "This job is creating a deployment to %{environmentLink} using cluster %{clusterNameOrLink} and namespace %{kubernetesNamespace}."
@@ -68767,12 +68645,6 @@ msgstr ""
 msgid "Two-factor authentication disabled"
 msgstr ""
 
-msgid "Two-factor authentication enabled - OTP"
-msgstr ""
-
-msgid "Two-factor authentication enabled - WebAuthn"
-msgstr ""
-
 msgid "Two-factor authentication for admin mode"
 msgstr ""
 
@@ -68795,12 +68667,6 @@ msgid "Two-factor authentication is not enabled for this user"
 msgstr ""
 
 msgid "Two-factor grace period"
-msgstr ""
-
-msgid "TwoFactorEmailNotification|To manage your two-factor authentication, visit %{two_factor_link}"
-msgstr ""
-
-msgid "TwoFactorEmailNotification|To manage your two-factor authentication, visit the %{settings_link_to} page."
 msgstr ""
 
 msgid "Type"
@@ -69608,9 +69474,6 @@ msgstr ""
 msgid "UsageBilling|Purchase a monthly commitment"
 msgstr ""
 
-msgid "UsageBilling|Purchase monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Status"
 msgstr ""
 
@@ -69660,9 +69523,6 @@ msgid "UsageBilling|Using pool"
 msgstr ""
 
 msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
-msgstr ""
-
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Units to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -71619,16 +71479,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{count} registry"
-msgid_plural "VirtualRegistry|%{count} registries"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|%{count} upstream"
-msgid_plural "VirtualRegistry|%{count} upstreams"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{hours} hour"
 msgid_plural "VirtualRegistry|%{hours} hours"
 msgstr[0] ""
@@ -71672,12 +71522,6 @@ msgstr ""
 msgid "VirtualRegistry|Clear cache for %{upstreamName}?"
 msgstr ""
 
-msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
-msgstr ""
-
 msgid "VirtualRegistry|Connection successful."
 msgstr ""
 
@@ -71718,9 +71562,6 @@ msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
 msgid "VirtualRegistry|Edit upstream"
-msgstr ""
-
-msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
 msgstr ""
 
 msgid "VirtualRegistry|Enter password"
@@ -71836,9 +71677,6 @@ msgstr ""
 msgid "VirtualRegistry|Position of the upstream has been updated successfully."
 msgstr ""
 
-msgid "VirtualRegistry|Registries"
-msgstr ""
-
 msgid "VirtualRegistry|Registry cache cleared successfully."
 msgstr ""
 
@@ -71924,9 +71762,6 @@ msgid "VirtualRegistry|You are about to delete this upstream used by %{count} re
 msgid_plural "VirtualRegistry|You are about to delete this upstream used by %{count} registries:"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "VirtualRegistry|You can add GitLab-hosted repositories as upstreams. Use your GitLab username and a personal access token as the password."
-msgstr ""
 
 msgid "VirtualRegistry|last checked %{date}"
 msgstr ""
@@ -73751,9 +73586,6 @@ msgid "WorkItems|Open items in side panel"
 msgstr ""
 
 msgid "WorkItems|Options applied to all views"
-msgstr ""
-
-msgid "WorkItems|Sort order rebalancing in progress. Reordering is temporarily disabled."
 msgstr ""
 
 msgid "WorkItems|Your preferences"
@@ -77078,9 +76910,6 @@ msgstr ""
 msgid "cannot be enabled because parent group has shared Runners disabled"
 msgstr ""
 
-msgid "cannot be enabled on Dedicated"
-msgstr ""
-
 msgid "cannot be enabled unless all domains have TLS certificates"
 msgstr ""
 
@@ -77970,9 +77799,6 @@ msgid "is one of"
 msgstr ""
 
 msgid "is read-only"
-msgstr ""
-
-msgid "is reserved and cannot be used"
 msgstr ""
 
 msgid "is too large. Maximum size allowed is %{size}"

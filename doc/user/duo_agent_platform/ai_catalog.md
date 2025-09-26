@@ -11,14 +11,9 @@ title: AI Catalog
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
 - Status: Experiment
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 

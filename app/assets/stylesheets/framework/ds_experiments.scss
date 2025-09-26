@@ -27,7 +27,7 @@
   // Filtered search button
   .input-group-prepend > div,
   .filtered-search-history-dropdown-toggle-button.gl-button,
-  .input-group-prepend .btn:not([class*="emoji-picker-"]) {
+  .input-group-prepend .btn {
     @apply gl-rounded-l-lg #{!important};
   }
 
@@ -173,4 +173,27 @@
     @apply gl-rounded-b-lg;
   }
 
+}
+
+// GlBadge within GlButton variants
+
+:where(.application-chrome) {
+
+  // Primary confirm variant
+
+  .gl-button.btn-confirm:not(.btn-confirm-secondary) .gl-badge {
+    @apply gl-text-default gl-bg-default;
+  }
+
+  // Secondary confirm variant
+
+  .gl-button.btn-confirm.btn-confirm-secondary .gl-badge {
+    @apply gl-text-default gl-bg-neutral-100 dark:gl-bg-neutral-800;
+  }
+
+}
+
+// Fix design management fullscreen display in panels
+.panel-content:has(.design-detail) {
+  @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none #{!important};
 }

@@ -1,5 +1,4 @@
 @use "sass:map";
-@import 'framework/variables';
 
 /*
  * Application chrome
@@ -65,8 +64,6 @@
 
     .super-sidebar.super-sidebar-loading {
       position: relative;
-      left: 0;
-      top: 0;
 
       &:not(.super-sidebar-is-icon-only) {
         width: calc(#{$super-sidebar-width} - 8px);
@@ -167,21 +164,6 @@
   .panel-content-inner:has(.issue-boards-content) {
     @apply gl-mx-0;
   }
-
-  // work item drawer correct background colors
-  .work-item-drawer {
-    .description-more::before {
-      background: linear-gradient(180deg, transparent 0%, var(--gl-background-color-default) 100%) !important;
-    }
-
-    .show-all-btn {
-      background-color: var(--gl-background-color-default) !important;
-    }
-
-    .timeline-entry:not(.draft-note):last-child::before {
-      @apply gl-bg-default #{!important};
-    }
-  }
 }
 
 /*
@@ -197,7 +179,7 @@
 
   // Layout
   &.page-with-panels .layout-page {
-    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3 gl-h-full;
+    @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row gl-pl-3 lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3 gl-h-full;
 
     @include media-breakpoint-up(lg) {
       height: calc(100% - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height));
@@ -251,11 +233,6 @@
       scrollbar-color: var(--gl-color-neutral-400) transparent;
       scrollbar-width: thin;
 
-      // This prevents the scrollbar transparency rule above from breaking scrollbars in dropdown menus
-      .dropdown-menu {
-        background: var(--gl-background-color-overlap);
-      }
-
       .container-fluid {
         @apply gl-px-4 gl-pb-3;
       }
@@ -267,18 +244,6 @@
       }
     }
   }
-
-
-  // Add some left margin on pages with no left sidebar (like /search)
-  .panels-container { margin-left: 0.5rem; }
-
-  .page-with-super-sidebar:not(.page-with-super-sidebar-collapsed) {
-    .super-sidebar-loading ~ .panels-container,
-    .super-sidebar-wrapper ~ .panels-container {
-      margin-left: 0;
-    }
-  }
-
 
   // Static panel
   .paneled-view.static-panel {
@@ -311,11 +276,7 @@
   }
 
   .ai-panel-body {
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$performance-bar-height} - #{$top-bar-height} - #{-$gl-spacing-scale-7});
-  }
-
-  &.with-performance-bar .ai-panel-body {
-    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-9});
+    max-height: calc(100vh - #{$header-height} - #{$gl-spacing-scale-3} - #{$top-bar-height} - #{$gl-spacing-scale-8});
   }
 
   .ai-panel-header-actions {
@@ -366,11 +327,6 @@
   .panel-content {
     @apply gl-overflow-clip gl-h-full gl-pb-0;
     contain: strict;
-  }
-
-  // Fix design management fullscreen display in panels
-  .panel-content:has(.design-detail) {
-    @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none #{!important};
   }
 
   // Vue portal height
@@ -440,6 +396,17 @@
     // Issue boards height
     .boards-app {
       height: calc(#{$calc-application-viewport-height} - 1.5rem);
+    }
+
+    // MR file change header
+    .diff-file .file-title, .diff-file .file-title-flex-parent {
+      @media (min-width: map-get($grid-breakpoints, md)) {
+        top: calc(#{$mr-sticky-header-height} - 2px) !important;
+
+        &.is-wiki {
+          top: -1px;
+        }
+      }
     }
 
     // MR sidebar
@@ -513,7 +480,7 @@
       @apply gl-pr-0 #{!important};
     }
 
-    &:not(.wiki-sidebar):not(.build-sidebar):not(.is-merge-request) .panel-content-inner {
+    &:not(.wiki-sidebar):not(.build-sidebar) .panel-content-inner {
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-width;
       }
@@ -549,7 +516,7 @@
     @apply gl-border-l-0;
   }
 
-  :where(.right-sidebar-collapsed:not(.issuable-bulk-update-sidebar, .is-merge-request)) {
+  :where(.right-sidebar-collapsed:not(.issuable-bulk-update-sidebar)) {
     .content-wrapper {
       @apply gl-pr-0 #{!important};
     }
@@ -598,15 +565,6 @@
 
   .paneled-view:has(.fullscreen) {
     @apply gl-grow;
-  }
-
-  // Vulnerability dashboard
-  .security-dashboard-filters {
-    top: 0 !important;
-  }
-  
-  .vulnerability-list thead {
-    top: var(--sticky-container-height) !important;
   }
 
 }
