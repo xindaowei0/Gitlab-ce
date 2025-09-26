@@ -154,13 +154,13 @@ pmd-apex-sast:
 # list of extensions that are supported by semgrep-sast. Some of these are also supported by gitlab-advanced-sast
 .semgrep-exist-rules:
   exists:
-    - '**/{*.py,*.js,*.jsx,*.ts,*.tsx,*.cjs,*.mjs,*.c,*.cc,*.cpp,*.c++,*.cp,*.cxx,*.h,*.hpp,*.go,*.java,*.cs,*.scala,*.sc,*.php,*.swift,*.m,*.rb,*.kt,*.properties,application*.yml,bootstrap*.yml,application*.yaml,bootstrap*.yaml}'
+    - '**/{*.py,*.js,*.jsx,*.ts,*.tsx,*.cjs,*.mjs,*.go,*.java,*.cs,*.scala,*.sc,*.php,*.swift,*.m,*.rb,*.kt,*.properties,application*.yml,bootstrap*.yml,application*.yaml,bootstrap*.yaml}'
 
 # list of extensions that are only supported by semgrep, and not gitlab-advanced-sast
 # NOTE: this list MUST NOT contain any extensions that are present in `.gitlab-advanced-sast-exist-rules`
 .semgrep-with-advanced-sast-exist-rules:
   exists:
-    - '**/{*.c,*.cc,*.cpp,*.c++,*.cp,*.cxx,*.h,*.hpp,*.scala,*.sc,*.swift,*.m,*.kt,*.properties,application*.yml,bootstrap*.yml,application*.yaml,bootstrap*.yaml}'
+    - '**/{*.scala,*.sc,*.swift,*.m,*.kt,*.properties,application*.yml,bootstrap*.yml,application*.yaml,bootstrap*.yaml}'
 
 semgrep-sast:
   extends: .sast-analyzer
@@ -294,3 +294,80 @@ spotbugs-sast:
     # 3. Finally, run the job in a *branch pipeline* (When MR pipelines are disabled for AST, or it is enabled but no open MRs exist for the branch).
     - if: $CI_COMMIT_BRANCH
       exists: !reference [.spotbugs-exist-rules, exists]
+
+.clangsa-exist-rules:
+  exists:
+    - '**/{*.c,*.cc,*.cpp,*.c++,*.cp,*.cxx,*.h,*.hpp}'
+
+clangsa-sast:
+  extends: .sast-analyzer
+  image:
+    name: "$CI_TEMPLATE_REGISTRY_HOST/gitlab-org/security-products/analyzers/clangsa:0"
+  rules:
+    - if: $GITLAB_ADVANCED_SAST_ENABLED != 'true' && $GITLAB_ADVANCED_SAST_ENABLED != '1'
+      when: never
+    - if: $SAST_EXCLUDED_ANALYZERS =~ /clangsa/
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      exists: !reference [.clangsa-exist-rules, exists]
+
+# Common scripts for clangsa users to reuse, e.g. for splitting jobs or patching the compilation database
+.clangsa-scripts: |
+  # bash (ash) functions for use in downstream jobs
+
+  # rand_stream(seed) - Generates a stream with the given seed value.
+  #   requires: openssl
+  function rand_stream() {
+    local seed="$1"
+    openssl enc -aes-256-ctr -pass pass:"$seed" -nosalt  </dev/zero 2>/dev/null
+  }
+
+  # split_cdb DIR seed njobs - splits compile_commands.json for use in parallel jobs
+  #  expects: DIR/compile_commands.json
+  #  result: DIR/compile_commandsN.json for N in 1...njobs
+  #  uses: rand_stream
+  #  requires: jq, GNU shuf
+  function split_cdb() {
+    local dir="$1" seed="$2" njobs="$3"
+    jq -c '.[]' "$dir/compile_commands.json" | shuf --random-source=<(rand_stream "$seed") > "$dir/tmp.json"
+    i=0
+    while [ $i -lt $njobs ]; do
+      jq "[to_entries[]|select(.key%$njobs==$i).value]" -s "$dir/tmp.json" > "$dir/compile_commands$((i+1)).json"
+      i=$((i+1))
+    done
+    rm -f "$dir/tmp.json"
+  }
+
+  # cdb_append DIR ARGS... - append all provided arguments to DIR/compile_commands.json entries
+  #  expects: DIR/compile_commands.json
+  #  result: .arguments array or .command string extended with the provided arguments
+  #  requires: jq
+  function cdb_append() {
+    local dir="$1"
+    local file="$dir/compile_commands.json"
+
+    # build --arg list: --arg a0 "..." --arg a1 "..." ...
+    local jq_args=()
+    local jq_vars=""
+    local idx=0
+    for arg in "${@:2}"; do
+      jq_args+=( --arg "a$idx" "$arg" )
+      if [[ -z "$jq_vars" ]]; then
+        jq_vars="\$a$idx"
+      else
+        jq_vars="$jq_vars, \$a$idx"
+      fi
+      idx=$((idx+1))
+    done
+
+    # jq script uses the comma-separated $aN list
+    jq "${jq_args[@]}" "
+      map(
+        if (.arguments?) then
+          .arguments |= (. + [ $jq_vars ])
+        elif (.command?) then
+          .command  |= . + \" \" + ([ $jq_vars ] | map(. | @sh) | join(\" \"))
+        else . end
+      )
+    " "$file" > "$dir/.cdb" && mv "$dir/.cdb" "$file"
+  }
