@@ -89,7 +89,7 @@ module LfsRequest
   end
 
   def lfs_upload_access?
-    return false unless has_authentication_ability?(:push_code)
+    return false unless can_push_code?
     return false if limit_exceeded?
 
     lfs_deploy_token? ||
@@ -98,6 +98,10 @@ module LfsRequest
       any_branch_allows_collaboration?
   end
   strong_memoize_attr :lfs_upload_access?
+
+  def can_push_code?
+    has_authentication_ability?(:push_code) || has_authentication_ability?(:build_push_code)
+  end
 
   def any_branch_allows_collaboration?
     project.merge_requests_allowing_push_to_user(user).any?
