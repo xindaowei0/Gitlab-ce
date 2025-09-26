@@ -1,6 +1,6 @@
 <script>
-import { GlBadge, GlFilteredSearchToken, GlTab, GlTabs } from '@gitlab/ui';
-import { get, isEqual, pick } from 'lodash';
+import { GlTabs, GlTab, GlBadge, GlFilteredSearchToken } from '@gitlab/ui';
+import { isEqual, pick, get } from 'lodash';
 import { __ } from '~/locale';
 import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from '~/graphql_shared/constants';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
@@ -14,24 +14,24 @@ import {
   ACCESS_LEVELS_INTEGER_TO_STRING,
 } from '~/access_level/constants';
 import {
-  VISIBILITY_LEVEL_INTERNAL_STRING,
   VISIBILITY_LEVEL_LABELS,
   VISIBILITY_LEVEL_PRIVATE_STRING,
+  VISIBILITY_LEVEL_INTERNAL_STRING,
   VISIBILITY_LEVEL_PUBLIC_STRING,
 } from '~/visibility_level/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { InternalEvents } from '~/tracking';
 import NamespaceToken from '~/vue_shared/components/filtered_search_bar/tokens/namespace_token.vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  FILTERED_SEARCH_TOKEN_NAMESPACE,
-  FILTERED_SEARCH_TOKEN_REPOSITORY_CHECK_FAILED,
-  FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-  QUERY_PARAM_PAGE,
   SORT_DIRECTION_ASC,
   SORT_DIRECTION_DESC,
+  PAGINATION_TYPE_KEYSET,
+  PAGINATION_TYPE_OFFSET,
+  QUERY_PARAM_PAGE,
+  FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
+  FILTERED_SEARCH_TOKEN_NAMESPACE,
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
@@ -77,6 +77,14 @@ export default {
       type: String,
       required: false,
       default: __('Filter or search (3 character minimum)'),
+    },
+    sortOptions: {
+      type: Array,
+      required: true,
+    },
+    defaultSortOption: {
+      type: Object,
+      required: true,
     },
     timestampTypeMap: {
       type: Object,
@@ -127,6 +135,13 @@ export default {
       type: Boolean,
       required: false,
       default: true,
+    },
+    paginationType: {
+      type: String,
+      required: true,
+      validator(value) {
+        return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
+      },
     },
     userPreferencesSortKey: {
       type: String,
@@ -205,27 +220,9 @@ export default {
           operators: OPERATORS_IS,
           recentSuggestionsStorageKey: 'tabs-with-list-namespace',
         },
-        {
-          type: FILTERED_SEARCH_TOKEN_REPOSITORY_CHECK_FAILED,
-          icon: 'check-circle',
-          title: __('Repository check'),
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            { value: 'true', title: __('Failed') },
-            { value: 'false', title: __('No issues') },
-          ],
-        },
       ].filter((filteredSearchToken) =>
         this.filteredSearchSupportedTokens.includes(filteredSearchToken.type),
       );
-    },
-    sortOptions() {
-      return this.activeTab?.sortOptions || [];
-    },
-    defaultSortOption() {
-      return this.activeTab?.defaultSortOption;
     },
     sortQuery() {
       return this.$route.query.sort;
@@ -244,14 +241,10 @@ export default {
         return this.initialSort;
       }
 
-      if (!this.defaultSortOption?.value) {
-        return '';
-      }
-
       return `${this.defaultSortOption.value}_${SORT_DIRECTION_DESC}`;
     },
     activeSortOption() {
-      return this.sortOptions.find((sortItem) => this.sort.includes(sortItem.value)) || {};
+      return this.sortOptions.find((sortItem) => this.sort.includes(sortItem.value));
     },
     isAscending() {
       return this.sort.endsWith(SORT_DIRECTION_ASC);
@@ -313,29 +306,15 @@ export default {
       const visibilityLevel = this.filters[FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL];
       return Array.isArray(visibilityLevel) ? visibilityLevel[0] : visibilityLevel;
     },
-    lastRepositoryCheckFailed() {
-      const rawFilter = this.filters[FILTERED_SEARCH_TOKEN_REPOSITORY_CHECK_FAILED];
-      const lastRepositoryCheckFailed = Array.isArray(rawFilter) ? rawFilter[0] : rawFilter;
-
-      return (
-        lastRepositoryCheckFailed === '1' || // Needed for backwards compatibility with the documentation
-        parseBoolean(lastRepositoryCheckFailed)
-      );
-    },
     filtersAsQueryVariables() {
       return {
         programmingLanguageName: this.programmingLanguageName,
         minAccessLevel: this.minAccessLevel,
         visibilityLevel: this.visibilityLevel,
         namespacePath: this.namespacePath,
-        lastRepositoryCheckFailed: this.lastRepositoryCheckFailed,
       };
     },
     timestampType() {
-      if (!this.activeSortOption.value) {
-        return undefined;
-      }
-
       return this.timestampTypeMap[this.activeSortOption.value];
     },
     hasTabCountsQuery() {
@@ -369,17 +348,7 @@ export default {
       this.activeTabIndex = index;
 
       const tab = this.tabs[index] || this.tabs[0];
-
-      // Group and project paths can have `/` in them but Vue router converts them to %2F
-      // Resolve the route then convert back to `/` before pushing
-      const resolvedRoute = this.$router.resolve({
-        name: tab.value,
-        params: this.$route.params,
-      });
-      // Vue router 3 and Vue router 4 have different formats for resolved routes
-      const path = resolvedRoute.route ? resolvedRoute.route.path : resolvedRoute.path;
-
-      this.$router.push(decodeURIComponent(path));
+      this.$router.push({ name: tab.value });
 
       if (!this.eventTracking?.tabs) {
         return;
@@ -393,10 +362,6 @@ export default {
       return tabCount === undefined ? '-' : numberToMetricPrefix(tabCount);
     },
     onSortDirectionChange(isAscending) {
-      if (!this.activeSortOption.value) {
-        return;
-      }
-
       const sort = this.createSortQuery({ sortBy: this.activeSortOption.value, isAscending });
 
       this.updateSort(sort);
@@ -464,19 +429,8 @@ export default {
         property: pagination.startCursor === null ? 'next' : 'previous',
       });
     },
-    async onOffsetPageChange(newPage) {
-      const currentPage = this.$route.query[QUERY_PARAM_PAGE];
-
-      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: newPage });
-
-      if (!this.eventTracking?.pagination) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.pagination, {
-        label: this.activeTab.value,
-        property: newPage > currentPage ? 'next' : 'previous',
-      });
+    async onOffsetPageChange(page) {
+      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: page });
     },
     onRefetch() {
       this.getTabCounts();
@@ -501,10 +455,6 @@ export default {
       }
     },
     skipVariableName(tab) {
-      if (!tab || tab.value === undefined) {
-        return null;
-      }
-
       // Since GraphQL doesn't support string comparison in @skip(if:)
       // we use the naming convention of skip${tabValue} in camelCase (e.g. skipContributed).
       return convertToCamelCase(`skip_${tab.value}`);
@@ -621,6 +571,7 @@ export default {
         :timestamp-type="timestampType"
         :filtered-search-term-key="filteredSearchTermKey"
         :event-tracking="eventTracking"
+        :pagination-type="paginationType"
         @keyset-page-change="onKeysetPageChange"
         @offset-page-change="onOffsetPageChange"
         @refetch="onRefetch"

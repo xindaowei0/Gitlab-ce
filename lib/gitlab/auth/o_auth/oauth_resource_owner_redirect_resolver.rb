@@ -6,11 +6,10 @@ module Gitlab
       class OauthResourceOwnerRedirectResolver
         include ::Gitlab::Routing
 
-        attr_reader :request, :session
+        attr_reader :root_namespace_id
 
-        def initialize(request, session)
-          @request = request
-          @session = session
+        def initialize(root_namespace_id)
+          @root_namespace_id = root_namespace_id
         end
 
         def resolve_redirect_url

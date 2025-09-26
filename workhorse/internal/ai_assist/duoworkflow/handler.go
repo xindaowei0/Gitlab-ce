@@ -21,16 +21,30 @@ func Handler(rails *api.API) http.Handler {
 			fail.Request(w, r, fmt.Errorf("failed to upgrade: %v", err))
 			return
 		}
+		defer func() { _ = conn.Close() }()
 
-		runner, err := newRunner(conn, rails, r, a.DuoWorkflow)
+		dw := a.DuoWorkflow
+		client, err := NewClient(dw.ServiceURI, dw.Headers, dw.Secure)
 		if err != nil {
-			fail.Request(w, r, fmt.Errorf("failed to initialize agent platform client: %v", err))
-			if closeErr := conn.Close(); closeErr != nil {
-				log.WithRequest(r).WithError(closeErr).Error("failed to close connection")
-			}
+			fail.Request(w, r, fmt.Errorf("failed to create a Duo Workflow client: %v", err))
 			return
 		}
-		defer func() { _ = runner.Close() }()
+		defer func() { _ = client.Close() }()
+
+		wf, err := client.ExecuteWorkflow(r.Context())
+		if err != nil {
+			fail.Request(w, r, fmt.Errorf("failed to execute a Duo Workflow: %v", err))
+			return
+		}
+		defer func() { _ = wf.CloseSend() }()
+
+		runner := &runner{
+			rails:       rails,
+			token:       dw.Headers["x-gitlab-oauth-token"],
+			originalReq: r,
+			conn:        conn,
+			wf:          wf,
+		}
 
 		if err := runner.Execute(r.Context()); err != nil {
 			log.WithRequest(r).WithError(err).Error()

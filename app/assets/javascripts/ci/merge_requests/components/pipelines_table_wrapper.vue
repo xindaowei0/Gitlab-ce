@@ -4,7 +4,7 @@ import { createAlert } from '~/alert';
 import Api from '~/api';
 import { getQueryHeaders } from '~/ci/pipeline_details/graph/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import PipelinesTable from '~/ci/common/pipelines_table.vue';
+import PipelinesTableComponent from '~/ci/common/pipelines_table.vue';
 import { s__, __ } from '~/locale';
 import getMergeRequestPipelines from '~/ci/merge_requests/graphql/queries/get_merge_request_pipelines.query.graphql';
 import cancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
@@ -22,7 +22,7 @@ export default {
     GlLoadingIcon,
     GlModal,
     GlSprintf,
-    PipelinesTable,
+    PipelinesTableComponent,
   },
   inject: ['graphqlPath', 'mergeRequestId', 'targetProjectFullPath'],
   props: {
@@ -55,6 +55,7 @@ export default {
       hasError: false,
       isInitialLoading: true,
       isRunningMergeRequestPipeline: false,
+      page: 1,
       pageInfo: {},
       pipelines: [],
     };
@@ -332,7 +333,7 @@ export default {
       <gl-button
         v-if="canRenderPipelineButton"
         block
-        class="gl-mb-3 gl-mt-3 @lg/panel:gl-hidden"
+        class="gl-mb-3 gl-mt-3 lg:gl-hidden"
         variant="confirm"
         data-testid="run_pipeline_button_mobile"
         :loading="isRunningMergeRequestPipeline"
@@ -341,7 +342,7 @@ export default {
         {{ $options.i18n.runPipelineText }}
       </gl-button>
 
-      <pipelines-table
+      <pipelines-table-component
         :pipelines="pipelines"
         :source-project-full-path="sourceProjectFullPath"
         @cancel-pipeline="cancelPipeline"
@@ -359,7 +360,7 @@ export default {
             </gl-button>
           </div>
         </template>
-      </pipelines-table>
+      </pipelines-table-component>
     </div>
 
     <gl-modal

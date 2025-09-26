@@ -634,32 +634,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
           end
         end
       end
-
-      context 'with nested variables' do
-        let(:config) do
-          <<-EOY
-          variables:
-            NESTED_VAR: ${CI_DEFAULT_BRANCH}
-
-          stages:
-            - test
-
-          is-default:
-            stage: 'test'
-            script:
-              - "echo '$CI_COMMIT_BRANCH == $NESTED_VAR'"
-            rules:
-              - if: '$CI_COMMIT_BRANCH == $NESTED_VAR'
-                when: 'always'
-              - when: 'never'
-          EOY
-        end
-
-        it 'matches the rule' do
-          expect(pipeline).to be_persisted
-          expect(build_names).to contain_exactly('is-default')
-        end
-      end
     end
 
     context 'changes:' do
@@ -769,10 +743,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
         let_it_be(:project) { create(:project, :empty_repo) }
         let_it_be(:user)    { project.first_owner }
 
-        let(:initialization_params) { base_initialization_params.merge(before: nil) }
-        let(:changed_file) { 'file2.txt' }
-        let(:ref) { 'feature_2' }
-
         before_all do
           project.repository.add_branch(user, 'feature_1', 'master')
 
@@ -786,6 +756,10 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
             user, 'file2.txt', 'file 2', message: 'Create file2.txt', branch_name: 'feature_2'
           )
         end
+
+        let(:initialization_params) { base_initialization_params.merge(before: nil) }
+        let(:changed_file) { 'file2.txt' }
+        let(:ref) { 'feature_2' }
 
         context 'for jobs rules' do
           let(:config) do

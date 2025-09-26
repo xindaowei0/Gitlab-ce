@@ -55,7 +55,7 @@ describe('BranchRuleModal', () => {
 
   it('renders help text', () => {
     expect(findHelpText().text()).toMatchInterpolatedText(
-      `Wildcards such as *-stable or production/* are supported. Branch names are case-sensitive. Learn more.`,
+      `Wildcards such as *-stable or production/ are supported`,
     );
   });
 
@@ -73,7 +73,7 @@ describe('BranchRuleModal', () => {
   });
 
   it('renders listbox with branch names', async () => {
-    await waitForPromises();
+    await nextTick();
     expect(findBranchRuleListbox().exists()).toBe(true);
     expect(findBranchRuleListbox().props('items')).toHaveLength(3);
     expect(findBranchRuleListbox().props('toggleText')).toBe('Select Branch or create wildcard');

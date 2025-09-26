@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrating from ClearCase
-description: "Migrate from IBM ClearCase to Git."
 ---
 
 {{< details >}}
@@ -38,10 +37,10 @@ The following table illustrates the main differences between ClearCase and Git:
 ClearCase can be difficult to manage both from a user and an administrator perspective.
 Migrating to Git/GitLab there is:
 
-- No licensing cost: Git is GPL while ClearCase is proprietary.
-- Shorter learning curve: Git has a big community and a vast number of
+- **No licensing costs**, Git is GPL while ClearCase is proprietary.
+- **Shorter learning curve**, Git has a big community and a vast number of
   tutorials to get you started.
-- Integration with modern tools: By migrating to Git and GitLab, you can have
+- **Integration with modern tools**, migrating to Git and GitLab you can have
   an open source end-to-end software development platform with built-in version
   control, issue tracking, code review, CI/CD, and more.
 

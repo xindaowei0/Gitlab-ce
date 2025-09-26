@@ -6,10 +6,8 @@ module ResourceEvents
 
     belongs_to :abuse_report, optional: false
     belongs_to :user
-    belongs_to :organization, class_name: 'Organizations::Organization'
 
     validates :action, presence: true
-    validates :organization_id, presence: true, on: :create
 
     enum :action, {
       ban_user: 1,

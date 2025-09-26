@@ -134,7 +134,7 @@ module RuboCop
 
         # Returns true if `description` node is a `:str` (as opposed to a `#copy_field_description` call)
         def string?(description)
-          description.str_type?
+          description.type == :str
         end
 
         # Returns a `Parser::Source::Range` that ends just before the final `String` delimiter.
@@ -149,7 +149,7 @@ module RuboCop
         # Returns a `Parser::Source::Range` of the first `this` encountered
         def locate_this(string)
           target = 'this'
-          range = string.heredoc? ? string.location.heredoc_body : string.source_range
+          range = string.heredoc? ? string.location.heredoc_body : string.location.expression
           index = range.source.index(target)
           range.adjust(begin_pos: index, end_pos: (index + target.length) - range.length)
         end

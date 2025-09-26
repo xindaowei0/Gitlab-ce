@@ -7,7 +7,6 @@ export default {
   components: {
     GlIcon,
   },
-  inject: ['projectStudioEnabled'],
   props: {
     count: {
       type: [Number, String],
@@ -49,18 +48,9 @@ export default {
     :is="component"
     :aria-label="ariaLabel"
     :href="href"
-    class="dashboard-shortcuts-button gl-relative gl-flex gl-items-center gl-justify-center"
+    class="user-bar-button gl-block gl-grow gl-rounded-base gl-py-3 gl-text-center gl-text-sm gl-leading-1 hover:gl-no-underline"
   >
-    <gl-icon
-      aria-hidden="true"
-      :name="icon"
-      class="gl-shrink-0"
-      :class="{
-        '!gl-mr-0': projectStudioEnabled,
-        'notification-dot-mask': count && projectStudioEnabled,
-      }"
-    />
-    <span v-if="count && projectStudioEnabled" class="notification-dot"></span>
-    <span v-else-if="count" aria-hidden="true" class="gl-font-semibold">{{ formattedCount }}</span>
+    <gl-icon aria-hidden="true" :name="icon" />
+    <span v-if="count" aria-hidden="true" class="gl-ml-1">{{ formattedCount }}</span>
   </component>
 </template>

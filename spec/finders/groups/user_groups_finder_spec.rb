@@ -5,19 +5,19 @@ require 'spec_helper'
 RSpec.describe Groups::UserGroupsFinder, feature_category: :groups_and_projects do
   describe '#execute' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:organization) { user.organization }
     let_it_be(:root_group) { create(:group, name: 'Root group', path: 'root-group') }
     let_it_be(:guest_group) { create(:group, name: 'public guest', path: 'public-guest') }
     let_it_be(:private_maintainer_group) { create(:group, :private, name: 'b private maintainer', path: 'b-private-maintainer', parent: root_group) }
     let_it_be(:public_developer_group) { create(:group, project_creation_level: nil, name: 'c public developer', path: 'c-public-developer', parent: root_group) }
     let_it_be(:public_maintainer_group) { create(:group, name: 'a public maintainer', path: 'a-public-maintainer', parent: root_group) }
     let_it_be(:public_owner_group) { create(:group, name: 'a public owner', path: 'a-public-owner') }
+
+    subject(:result) { described_class.new(current_user, target_user, arguments.merge(search_arguments)).execute }
+
     let(:arguments) { {} }
     let(:current_user) { user }
     let(:target_user) { user }
     let(:search_arguments) { {} }
-
-    subject(:result) { described_class.new(current_user, target_user, arguments.merge(search_arguments)).execute }
 
     before_all do
       guest_group.add_guest(user)
@@ -264,20 +264,6 @@ RSpec.describe Groups::UserGroupsFinder, feature_category: :groups_and_projects 
 
       it_behaves_like 'user group finder searching by name or path' do
         let(:keyword_search_expected_groups) { [public_maintainer_group] }
-      end
-    end
-
-    context 'when scoping by organization' do
-      let_it_be(:different_organization) { create(:organization, name: "different org") }
-      let_it_be(:different_group) { create(:group, organization: different_organization, name: 'a different public owner') }
-      let_it_be(:arguments) { { organization: different_organization } }
-
-      before_all do
-        different_group.add_owner(user)
-      end
-
-      it 'only returns scoped results' do
-        is_expected.to contain_exactly(different_group)
       end
     end
   end

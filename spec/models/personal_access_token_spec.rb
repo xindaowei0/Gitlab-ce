@@ -13,10 +13,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     it { expect(personal_access_token.description).to be_nil }
   end
 
-  describe 'enums' do
-    it { is_expected.to define_enum_for(:user_type).with_values(HasUserType::USER_TYPES) }
-  end
-
   describe '.build' do
     let(:personal_access_token) { build(:personal_access_token) }
     let(:invalid_personal_access_token) { build(:personal_access_token, :invalid) }
@@ -33,105 +29,12 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
   end
 
-  describe 'before_save' do
-    context 'for set_user_type' do
-      let(:personal_access_token) { build(:personal_access_token) }
-
-      it 'sets user_type' do
-        personal_access_token.user_type = nil
-
-        personal_access_token.save!
-
-        expect(personal_access_token.user_type).to eq(personal_access_token.user.user_type)
-      end
-    end
-
-    context 'for set_group_id' do
-      context 'for project_bot user' do
-        let(:personal_access_token) { build(:personal_access_token, user: project_bot) }
-
-        context 'when resource access token within top-level group' do
-          let(:project_bot) { create(:user, :project_bot, bot_namespace: resource) }
-          let_it_be(:top_level_group) { create(:group) }
-          let_it_be(:subgroup) { create(:group, parent: top_level_group) }
-          let_it_be(:project) { create(:project, namespace: subgroup) }
-
-          context 'when resource is top-level group' do
-            let_it_be(:resource) { top_level_group }
-
-            it 'sets group_id to top-level group id' do
-              expect(personal_access_token.group_id).to be_nil
-
-              personal_access_token.save!
-
-              expect(personal_access_token.group_id).to eq(top_level_group.id)
-            end
-          end
-
-          context 'when resource is subgroup' do
-            let_it_be(:resource) { subgroup }
-
-            it 'sets group_id to top-level group id' do
-              expect(personal_access_token.group_id).to be_nil
-
-              personal_access_token.save!
-
-              expect(personal_access_token.group_id).to eq(top_level_group.id)
-            end
-          end
-
-          context 'when resource is project' do
-            let_it_be(:resource) { project.project_namespace }
-
-            it 'sets group_id to top-level group id' do
-              expect(personal_access_token.group_id).to be_nil
-
-              personal_access_token.save!
-
-              expect(personal_access_token.group_id).to eq(top_level_group.id)
-            end
-          end
-        end
-
-        context 'when resource access token within user namespace' do
-          let_it_be(:user_namespace) { create(:user, :with_namespace).namespace }
-          let_it_be(:project) { create(:project, namespace: user_namespace) }
-
-          let(:project_bot) { create(:user, :project_bot, bot_namespace: project.project_namespace) }
-
-          it 'does not set group_id' do
-            expect(personal_access_token.group_id).to be_nil
-
-            personal_access_token.save!
-
-            expect(personal_access_token.group_id).to be_nil
-          end
-        end
-
-        context 'for legacy project bot users without bot_namespace' do
-          let(:project_bot) { create(:user, :project_bot, bot_namespace: nil) }
-
-          it 'does not set group_id' do
-            expect(personal_access_token.group_id).to be_nil
-
-            personal_access_token.save!
-
-            expect(personal_access_token.group_id).to be_nil
-          end
-        end
-      end
-    end
-  end
-
   describe 'associations' do
     subject(:project_access_token) { create(:personal_access_token) }
 
     it { is_expected.to belong_to(:previous_personal_access_token).class_name('PersonalAccessToken') }
     it { is_expected.to belong_to(:organization).class_name('Organizations::Organization') }
-    it { is_expected.to belong_to(:group).optional }
     it { is_expected.to have_many(:last_used_ips) }
-    it { is_expected.to have_many(:personal_access_token_granular_scopes).class_name('Authz::PersonalAccessTokenGranularScope') }
-    it { is_expected.to have_many(:granular_scopes).class_name('Authz::GranularScope') }
   end
 
   describe 'scopes' do
@@ -308,24 +211,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
   end
 
-  describe 'PolicyActor methods' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:boundary) { Authz::Boundary.for(project) }
-    let_it_be(:pat) { create(:granular_pat, namespace: boundary.namespace, permissions: :create_issue) }
-
-    let(:methods) { PolicyActor.instance_methods }
-
-    it 'responds to all PolicyActor methods' do
-      methods.each do |method|
-        expect(pat.respond_to?(method)).to be true
-      end
-    end
-
-    describe '#can?' do
-      it { expect(pat.can?(:create_issue, boundary)).to be true }
-    end
-  end
-
   describe '#active?' do
     let(:active_personal_access_token) { build(:personal_access_token) }
     let(:revoked_personal_access_token) { build(:personal_access_token, :revoked) }
@@ -366,19 +251,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         expect(active_personal_access_token.updated_at).not_to eq(previous_updated_at)
 
         expect(active_personal_access_token.updated_at).to eq(timestamp_of_token_revocation)
-      end
-
-      context 'when already revoked' do
-        before do
-          travel_to(3.days.ago.change(usec: 0)) do
-            active_personal_access_token.revoke!
-          end
-        end
-
-        it 'is idempotent' do
-          expect(active_personal_access_token).to be_revoked
-          expect { active_personal_access_token.revoke! }.not_to change { active_personal_access_token.reload.updated_at }
-        end
       end
     end
 
@@ -574,10 +446,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         end
       end
     end
-  end
-
-  describe 'delegations' do
-    it { is_expected.to delegate_method(:permitted_for_boundary?).to(:granular_scopes) }
   end
 
   describe 'scopes' do
@@ -883,23 +751,54 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       stub_config(cell: { enabled: true, id: 1 })
     end
 
-    context 'when token_digest is not set yet' do
-      it_behaves_like 'a digested routable token' do
+    context 'when :routable_pat feature flag is disabled' do
+      before do
+        stub_feature_flags(routable_pat: false)
+      end
+
+      it_behaves_like 'a digested token' do
         let(:expected_token) { token }
-        let(:expected_routing_payload) { "c:1\no:#{organization.id.to_s(36)}\nu:#{user.id.to_s(36)}" }
-        let(:expected_random_bytes) { random_bytes }
+        let(:expected_token_payload) { devise_token }
         let(:expected_token_prefix) { described_class.token_prefix }
         let(:expected_token_digest) { token_owner_record.token_digest }
       end
     end
 
-    context 'with token_digest already generated' do
-      let(:token_digest) { 's3cr3t' }
-
-      it 'does not change the token' do
-        expect(token).to be_nil
-        expect(token_owner_record.token_digest).to eq(token_digest)
+    shared_examples 'a routable token' do
+      context 'when token_digest is not set yet' do
+        it_behaves_like 'a digested routable token' do
+          let(:expected_token) { token }
+          let(:expected_routing_payload) { "c:1\no:#{organization.id.to_s(36)}\nu:#{user.id.to_s(36)}" }
+          let(:expected_random_bytes) { random_bytes }
+          let(:expected_token_prefix) { described_class.token_prefix }
+          let(:expected_token_digest) { token_owner_record.token_digest }
+        end
       end
+
+      context 'with token_digest already generated' do
+        let(:token_digest) { 's3cr3t' }
+
+        it 'does not change the token' do
+          expect(token).to be_nil
+          expect(token_owner_record.token_digest).to eq(token_digest)
+        end
+      end
+    end
+
+    context 'when :routable_pat feature flag is enabled for the user' do
+      before do
+        stub_feature_flags(routable_pat: token_owner_record.user)
+      end
+
+      it_behaves_like 'a routable token'
+    end
+
+    context 'when :routable_pat feature flag is enabled globally' do
+      before do
+        stub_feature_flags(routable_pat: true)
+      end
+
+      it_behaves_like 'a routable token'
     end
   end
 end

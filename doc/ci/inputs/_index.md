@@ -214,10 +214,7 @@ test_job:
 {{< /history >}}
 
 The content of the items in an array type can be any valid YAML map, sequence, or scalar. More complex YAML features
-like [`!reference`](../yaml/yaml_optimization.md#reference-tags) cannot be used. When using the value of an array
-input in a string (for example `echo "My rules: $[[ inputs.rules-config ]]"` in your `script:` section), you might
-see unexpected results. The array input is converted to its string representation, which might not match your
-expectations for complex YAML structures such as maps.
+like [`!reference`](../yaml/yaml_optimization.md#reference-tags) cannot be used.
 
 ```yaml
 spec:
@@ -239,10 +236,8 @@ Array inputs must be formatted as JSON, for example `["array-input-1", "array-in
 when manually passing inputs for:
 
 - [Manually triggered pipelines](../pipelines/_index.md#run-a-pipeline-manually).
-- The [pipeline triggers API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token).
-- The [pipelines API](../../api/pipelines.md#create-a-new-pipeline).
 - Git [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd)
-- [Pipeline schedules](../pipelines/schedules.md#create-a-pipeline-schedule)
+- [Pipeline schedules](../pipelines/schedules.md#add-a-pipeline-schedule)
 
 #### Multi-line input string values
 
@@ -352,7 +347,7 @@ You can set input values with:
 - The [pipeline triggers API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token)
 - The [pipelines API](../../api/pipelines.md#create-a-new-pipeline)
 - Git [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd)
-- [Pipeline schedules](../pipelines/schedules.md#create-a-pipeline-schedule)
+- [Pipeline schedules](../pipelines/schedules.md#add-a-pipeline-schedule)
 - The [`trigger` keyword](../pipelines/downstream_pipelines.md#pass-inputs-to-a-downstream-pipeline)
 
 A pipeline can take up to 20 inputs.

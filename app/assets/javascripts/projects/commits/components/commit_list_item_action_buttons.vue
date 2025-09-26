@@ -1,15 +1,11 @@
 <script l>
-import { GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlAnimatedChevronLgDownUpIcon, GlButton, GlTooltipDirective } from '@gitlab/ui';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import ExpandCollapseButton from '~/vue_shared/components/expand_collapse_button/expand_collapse_button.vue';
+import { __ } from '~/locale';
 
 export default {
   name: 'CommitListItemActionButtons',
-  components: {
-    ExpandCollapseButton,
-    ClipboardButton,
-    GlButton,
-  },
+  components: { ClipboardButton, GlButton, GlAnimatedChevronLgDownUpIcon },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
@@ -28,12 +24,26 @@ export default {
       default: '',
     },
   },
+  computed: {
+    toggleLabel() {
+      return this.isCollapsed ? __('Expand') : __('Collapse');
+    },
+    ariaExpandedAttr() {
+      return this.isCollapsed ? 'false' : 'true';
+    },
+  },
 };
 </script>
 
 <template>
-  <div class="gl-hidden gl-items-center @sm/panel:gl-flex">
-    <span class="gl-mr-2 gl-font-monospace">{{ commit.shortId }}</span>
+  <div class="gl-flex gl-items-center">
+    <gl-button
+      label
+      class="-gl-mr-2 !gl-bg-transparent gl-font-monospace dark:!gl-bg-strong"
+      category="tertiary"
+      size="small"
+      >{{ commit.shortId }}
+    </gl-button>
     <clipboard-button
       :text="commit.sha"
       :title="__('Copy commit SHA')"
@@ -47,14 +57,20 @@ export default {
       :href="commit.webUrl"
       :aria-label="__('Browse commit files')"
       class="gl-ml-5 gl-mr-4"
-      data-testid="browse-files-button"
     />
     <div class="gl-border-l gl-border-l-section">
-      <expand-collapse-button
-        :is-collapsed="isCollapsed"
-        :anchor-id="anchorId"
+      <gl-button
+        v-gl-tooltip
+        :aria-label="toggleLabel"
+        :aria-expanded="ariaExpandedAttr"
+        :aria-controls="anchorId"
+        category="tertiary"
+        size="small"
+        class="-gl-mr-2 gl-ml-3 !gl-p-0"
         @click="$emit('click')"
-      />
+      >
+        <gl-animated-chevron-lg-down-up-icon :is-on="!isCollapsed" variant="default" />
+      </gl-button>
     </div>
   </div>
 </template>

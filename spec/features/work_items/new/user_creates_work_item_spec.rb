@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe 'User creates work items', :js, feature_category: :team_planning do
+  include ListboxHelpers
   include WorkItemsHelpers
 
   let_it_be(:user) { create(:user) }

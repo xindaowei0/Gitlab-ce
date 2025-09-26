@@ -224,7 +224,7 @@ describe('MembersTable', () => {
           expect(findTableCellByMemberId('Actions', members[0].id).classes()).toStrictEqual([
             'col-actions',
             '!gl-hidden',
-            '@lg/panel:!gl-table-cell',
+            'lg:!gl-table-cell',
             '!gl-align-middle',
           ]);
           expect(findTableCellByMemberId('Actions', members[1].id).classes()).toStrictEqual([

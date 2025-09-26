@@ -10,8 +10,7 @@
     "last_update_started_at",
     "last_successful_update_at",
     "last_error",
-    "only_protected_branches",
-    "host_keys"
+    "only_protected_branches"
   ],
   "properties": {
     "id": {
@@ -71,12 +70,6 @@
         "boolean",
         "null"
       ]
-    },
-    "host_keys": {
-      "type": "array",
-      "items": {
-        "$ref": "entities/host_key.json"
-      }
     }
   },
   "additionalProperties": false
