@@ -327,6 +327,8 @@ export default {
       :full-path="fullPath"
       :is-group="isGroup"
       :disabled="!hasItemsSelected || !canEditParent"
+      :selected-work-item-types-ids="workItemTypeIds"
+      data-testid="bulk-edit-parent"
     />
     <template v-if="!isEpicsList">
       <hr />
