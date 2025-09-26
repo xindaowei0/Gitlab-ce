@@ -3,7 +3,6 @@ import { GlBadge, GlButton, GlIcon, GlModalDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import BrandLogo from 'jh_else_ce/super_sidebar/components/brand_logo.vue';
-import SuperSidebarToggle from './super_sidebar_toggle.vue';
 import CreateMenu from './create_menu.vue';
 import UserMenu from './user_menu.vue';
 import UserCounts from './user_counts.vue';
@@ -20,7 +19,6 @@ export default {
     GlButton,
     GlIcon,
     BrandLogo,
-    SuperSidebarToggle,
     CreateMenu,
     UserCounts,
     UserMenu,
@@ -80,13 +78,6 @@ export default {
           {{ $options.NEXT_LABEL }}
         </gl-badge>
 
-        <super-sidebar-toggle
-          v-if="sidebarData.current_menu_items.length"
-          icon="hamburger"
-          type="expand"
-          class="xl:gl-hidden"
-        />
-
         <promo-menu v-if="!isLoggedIn" :pricing-url="sidebarData.compare_plans_url" />
       </div>
 
@@ -99,7 +90,7 @@ export default {
         v-gl-modal="$options.SEARCH_MODAL_ID"
         button-text-classes="gl-flex gl-w-full gl-items-center"
         category="tertiary"
-        class="topbar-search-button gl-max-w-88 !gl-rounded-lg !gl-bg-transparent !gl-pl-3 !gl-pr-2 md:!gl-border-strong md:!gl-bg-default md:hover:!gl-border-alpha-dark-40 dark:md:!gl-bg-alpha-light-8 dark:md:hover:!gl-border-alpha-light-36"
+        class="topbar-search-button !gl-rounded-lg !gl-bg-transparent !gl-pl-3 !gl-pr-2 md:!gl-border-strong md:!gl-bg-default md:hover:!gl-border-alpha-dark-40 dark:md:!gl-bg-alpha-light-8 dark:md:hover:!gl-border-alpha-light-36"
         data-testid="super-topbar-search-button"
       >
         <gl-icon name="search" class="gl-shrink-0" />

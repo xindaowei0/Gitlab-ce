@@ -11,14 +11,9 @@ title: CLI agents
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): No
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -81,12 +76,12 @@ If you are on GitLab Self-Managed or GitLab Dedicated, you must
 ### AI model provider credentials
 
 To integrate your CLI agent with a third-party AI model provider, you must have access credentials.
-You can use either an API key for that model provider or GitLab-managed credentials.
+You can use an AI model provider API key or GitLab-managed credentials.
 
-#### API keys
+#### AI model provider API key
 
-To integrate your CLI agent with a third-party AI model provider,
-you can use an API key for that model provider:
+To integrate your CLI agent with a third-party AI model provider, you need an API key
+for that model provider:
 
 - For Anthropic Claude and Opencode, use an [Anthropic API key](https://docs.anthropic.com/en/api/admin-api/apikeys/get-api-key).
 - For OpenAI Codex, use an [OpenAI API key](https://platform.openai.com/docs/api-reference/authentication).
@@ -310,7 +305,7 @@ commands:
     You don't need to commit or push up changes, those will be done automatically based on the file changes you make.
     </important>
     "
-  - git checkout -b $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
+  - git checkout --branch $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
   - echo "Checking for git changes and pushing if any exist"
   - |
     if ! git diff --quiet || ! git diff --cached --quiet || [ --not --zero "$(git ls-files --others --exclude-standard)" ]; then
@@ -373,7 +368,7 @@ commands:
     You don't need to commit or push up changes, those will be done automatically based on the file changes you make.
     </important>
     "
-  - git checkout -b $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
+  - git checkout --branch $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
   - echo "Checking for git changes and pushing if any exist"
   - |
     if ! git diff --quiet || ! git diff --cached --quiet || [ --not --zero "$(git ls-files --others --exclude-standard)" ]; then
@@ -538,7 +533,7 @@ commands:
     When generating the shell commands, avoid using $(), <(), or >(), so you don't raise: Error executing tool run_shell_command: Command substitution using $(), <(), or >() is not allowed for security reasons
     </important>
     "
-  - git checkout -b $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
+  - git checkout --branch $CI_WORKLOAD_REF origin/$CI_WORKLOAD_REF
   - echo "Checking for git changes and pushing if any exist"
   - |
     if ! git diff --quiet || ! git diff --cached --quiet || [ --not --zero "$(git ls-files --others --exclude-standard)" ]; then
@@ -564,35 +559,26 @@ variables:
   - GOOGLE_CLOUD_LOCATION
 ```
 
-## Create a flow trigger
-
-{{< history >}}
-
-- **Assign** event type [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/567787) in GitLab 18.5.
-
-{{< /history >}}
+## Configure a flow trigger
 
 Prerequisites:
 
-- You must have at least the Maintainer role for the project.
+- You must have at least the Maintainer role in the project.
 
 The flow trigger links the service account, the flow configuration file, and the
 action that the user takes to trigger the CLI agent.
-
-To create a flow trigger:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Flow triggers**.
 1. Select **Create flow trigger**.
 1. Complete the fields:
-   - In **Description**, enter a description for the flow trigger.
-   - From the **Event types** dropdown list, select one or more event types:
-     - **Mention**: when the service account user is mentioned in a comment on an issue or merge request.
-     - **Assign**: when the service account user is assigned to an issue or merge request.
-   - From the **Service account user** dropdown list,
+   - **Description**: Enter a description for the flow trigger.
+   - **Event types**: Select one of the following event types:
+     - **Mention**.
+   - **Service account user**: From the **Service account user** dropdown list,
      select the service account user.
-   - In **Config path**, enter the location of the flow configuration file
-     (for example `.gitlab/duo/flows/claude.yaml`).
+   - **Config Path**: Enter the location of the flow configuration file.
+     For example `.gitlab/duo/flows/claude.yaml`.
 1. Select **Create flow trigger**.
 
 You have created the flow trigger. Check that it appears in **Automate** > **Flow triggers**.

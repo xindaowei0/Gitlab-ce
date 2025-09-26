@@ -173,9 +173,6 @@ For example:
 
 Do not use title case for **GitLab Agent** or **GitLab Agent for Kubernetes**.
 
-Use **GitLab agent for Kubernetes** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
-
 When referring to the specific component in technical contexts, use `agentk` in backticks.
 
 ## agent for workspace
@@ -188,9 +185,7 @@ in a workspace and is used to access the workspace. Do not use title case for **
 
 When referring to the specific component in technical contexts, use `agentw` in backticks.
 
-Do not confuse with [agent for Kubernetes](#agent-for-kubernetes). 
-Use **agent for workspace** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
+Do not confuse with [agent for Kubernetes](#agent-for-kubernetes).
 
 ## agent access token
 
@@ -224,19 +219,12 @@ Use **AI**. Do not spell out **artificial intelligence**.
 
 When writing about AI, the **agent** is an entity that performs actions for the user.
 
-You can use **AI agent** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
-
-Use lowercase for **agent** on its own. Use title case for the agent name, for example, **Code Review Agent**.
+You can use **AI agent** if **agent** on its own is not clear.
 
 When you're interacting with an AI agent, a [**session**](#session) is running.
 The user can stop a session.
 
 One or more AI agents can be part of a [**flow**](#flows), where they are orchestrated to work together on a problem.
-
-## AI Catalog
-
-Use title case for the **AI Catalog**. Do not use **catalog**.
 
 ## AI gateway
 
@@ -1086,8 +1074,6 @@ Filtering is different from [searching](#search).
 ## flows
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
-
-Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Issue to Merge Request Flow**.
 
 Do not use **agent flow**.
 

@@ -47,7 +47,7 @@
       max-height: $dropdown-max-height;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       width: 100%;
     }
 
@@ -494,7 +494,7 @@
 .dropdown-select {
   width: $dropdown-width;
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     width: 100%;
   }
 }

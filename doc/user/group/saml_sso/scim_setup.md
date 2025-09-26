@@ -3,7 +3,6 @@ stage: Fulfillment
 group: Seat Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure SCIM for GitLab.com groups
-description: Manage the user lifecycle with automated account provisioning.
 ---
 
 {{< details >}}
@@ -37,7 +36,7 @@ Prerequisites:
 To configure GitLab SAML SSO SCIM:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **SAML SSO**.
+1. Select **Settings > SAML SSO**.
 1. Select **Generate a SCIM token**.
 1. For configuration of your identity provider, save the:
    - Token from the **Your SCIM token** field.
