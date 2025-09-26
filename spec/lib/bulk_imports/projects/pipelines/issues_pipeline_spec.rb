@@ -52,7 +52,7 @@ RSpec.describe BulkImports::Projects::Pipelines::IssuesPipeline, feature_categor
       allow(Import::PlaceholderReferences::PushService).to receive(:from_record).and_call_original
     end
 
-    it 'imports issue into destination project' do
+    it 'imports issue into destination project and creates work_item_description record' do
       pipeline.run
 
       expect(project.issues.count).to eq(1)
@@ -66,6 +66,15 @@ RSpec.describe BulkImports::Projects::Pipelines::IssuesPipeline, feature_categor
         expect(imported_issue.author).to eq(user)
         expect(imported_issue.state).to eq('opened')
         expect(imported_issue.updated_at.to_s).to eq('2016-06-14 15:02:47 UTC')
+
+        work_item_description = imported_issue.work_item_description
+
+        expect(work_item_description.work_item_id).to eq(imported_issue.id)
+        expect(work_item_description.namespace_id).to eq(imported_issue.namespace_id)
+        expect(work_item_description.description).to eq(imported_issue.description)
+        expect(work_item_description.description_html).to eq(imported_issue.description_html)
+        expect(work_item_description.last_edited_at).to eq(imported_issue.last_edited_at)
+        expect(work_item_description.last_editing_user).to eq(imported_issue.last_edited_by)
       end
     end
 

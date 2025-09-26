@@ -115,6 +115,49 @@ module Issues
 
     attr_reader :perform_spam_check
 
+    override :transaction_update
+    def transaction_update(issue, opts = {})
+      result = super
+      return result unless result
+      return result unless sync_to_work_item_description?(issue)
+
+      upsert_work_item_description(issue)
+    end
+
+    override :transaction_update_task
+    def transaction_update_task(issue)
+      result = super
+      return result unless result
+      return result unless sync_to_work_item_description?(issue)
+
+      upsert_work_item_description(issue)
+    end
+
+    def sync_to_work_item_description?(issue)
+      issue.previous_changes.key?("description") ||
+        issue.previous_changes.key?("last_edited_by_id") ||
+        issue.previous_changes.key?("last_edited_at") ||
+        issue.previous_changes.key?("lock_version")
+    end
+
+    def upsert_work_item_description(issue)
+      WorkItems::Description.upsert({
+        work_item_id: issue.id,
+        namespace_id: issue.namespace_id,
+        description: issue.description,
+        description_html: issue.description_html,
+        last_edited_by_id: issue.last_edited_by_id,
+        last_edited_at: issue.last_edited_at,
+        lock_version: issue.lock_version,
+        cached_markdown_version: issue.cached_markdown_version
+      }, unique_by: [:work_item_id, :namespace_id])
+
+      true
+    rescue StandardError => e
+      Gitlab::ErrorTracking.track_exception(e)
+      false
+    end
+
     override :after_update
     def after_update(issue, old_associations)
       super

@@ -23,6 +23,8 @@ module WorkItems
               last_edited_by: work_item.last_edited_by
             )
           )
+
+          target_work_item.ensure_work_item_description
         end
 
         def post_move_cleanup

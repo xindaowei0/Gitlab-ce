@@ -40,5 +40,18 @@ RSpec.describe WorkItems::DataSync::Widgets::Description, feature_category: :tea
         .and change { target_work_item.last_edited_at }.from(nil).to(last_edited_at)
         .and change { target_work_item.last_edited_by }.from(nil).to(current_user)
     end
+
+    it 'sets work_item_description record' do
+      callback.before_create
+
+      expect(target_work_item.work_item_description.description).to eq(target_work_item.description)
+      expect(target_work_item.work_item_description.description_html).to eq(target_work_item.description_html)
+      expect(target_work_item.work_item_description.last_edited_at).to eq(target_work_item.last_edited_at)
+      expect(target_work_item.work_item_description.last_editing_user).to eq(target_work_item.last_edited_by)
+
+      target_work_item.save!
+
+      expect(target_work_item.work_item_description).to be_persisted
+    end
   end
 end
