@@ -141,17 +141,16 @@ RSpec.shared_examples 'create environment for job' do
     context 'when job has deployment tier attribute' do
       let(:attributes) do
         {
-          environment: environment_name,
+          environment: 'customer-portal',
           options: {
             environment: {
-              name: environment_name,
+              name: 'customer-portal',
               deployment_tier: deployment_tier
             }
           }
         }
       end
 
-      let(:environment_name) { 'customer-portal' }
       let(:deployment_tier) { 'production' }
 
       context 'when environment has not been created yet' do
@@ -170,9 +169,8 @@ RSpec.shared_examples 'create environment for job' do
         context 'when deployment tier is unknown' do
           let(:deployment_tier) { 'unknown' }
 
-          it "is not a valid tier" do
-            is_expected.not_to be_valid
-            expect(subject.errors[:tier].first).to eq('is not included in the list')
+          it 'raises an error' do
+            expect { subject }.to raise_error(ArgumentError, "'unknown' is not a valid tier")
           end
         end
       end

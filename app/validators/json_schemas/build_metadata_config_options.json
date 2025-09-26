@@ -311,9 +311,7 @@
           "properties": {
             "action": true,
             "auto_stop_in": true,
-            "deployment_tier": {
-              "type": "string"
-            },
+            "deployment_tier": true,
             "kubernetes": {
               "type": "object",
               "additionalProperties": false,
