@@ -6311,25 +6311,25 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio of total monthly unique Duo Root Cause Analysis users / total Duo seats assigned."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
+msgstr ""
+
+msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Code Suggestions / total number of unique code contributors with Duo seats. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that interacted with Duo Chat. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Duo Chat / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that used at least one Duo feature. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that used at least one Duo feature / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions accepted / code suggestions generated. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions generated / code suggestions accepted. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -24547,9 +24547,6 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Action"
 msgstr ""
 
@@ -34935,9 +34932,6 @@ msgid "Insufficient permissions"
 msgstr ""
 
 msgid "Insufficient permissions for dast_configuration keyword"
-msgstr ""
-
-msgid "Insufficient permissions to assign this member"
 msgstr ""
 
 msgid "Insufficient permissions to update relation"
@@ -60657,7 +60651,7 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
-msgid "SecurityReports|Validity check"
+msgid "SecurityReports|Validity Check"
 msgstr ""
 
 msgid "SecurityReports|Vulnerabilities over time"
@@ -66682,7 +66676,7 @@ msgstr ""
 msgid "This job is an out-of-date deployment to %{environmentLink}. View the %{deploymentLink}."
 msgstr ""
 
-msgid "This job is archived."
+msgid "This job is archived. Only the complete pipeline can be retried."
 msgstr ""
 
 msgid "This job is creating a deployment to %{environmentLink} using cluster %{clusterNameOrLink} and namespace %{kubernetesNamespace}."
@@ -69608,9 +69602,6 @@ msgstr ""
 msgid "UsageBilling|Purchase a monthly commitment"
 msgstr ""
 
-msgid "UsageBilling|Purchase monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Status"
 msgstr ""
 
@@ -69660,9 +69651,6 @@ msgid "UsageBilling|Using pool"
 msgstr ""
 
 msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
-msgstr ""
-
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Units to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -71720,9 +71708,6 @@ msgstr ""
 msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
-msgstr ""
-
 msgid "VirtualRegistry|Enter password"
 msgstr ""
 
@@ -71924,9 +71909,6 @@ msgid "VirtualRegistry|You are about to delete this upstream used by %{count} re
 msgid_plural "VirtualRegistry|You are about to delete this upstream used by %{count} registries:"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "VirtualRegistry|You can add GitLab-hosted repositories as upstreams. Use your GitLab username and a personal access token as the password."
-msgstr ""
 
 msgid "VirtualRegistry|last checked %{date}"
 msgstr ""
@@ -73751,9 +73733,6 @@ msgid "WorkItems|Open items in side panel"
 msgstr ""
 
 msgid "WorkItems|Options applied to all views"
-msgstr ""
-
-msgid "WorkItems|Sort order rebalancing in progress. Reordering is temporarily disabled."
 msgstr ""
 
 msgid "WorkItems|Your preferences"
@@ -77076,9 +77055,6 @@ msgid "cannot be enabled because parent group does not allow it"
 msgstr ""
 
 msgid "cannot be enabled because parent group has shared Runners disabled"
-msgstr ""
-
-msgid "cannot be enabled on Dedicated"
 msgstr ""
 
 msgid "cannot be enabled unless all domains have TLS certificates"
