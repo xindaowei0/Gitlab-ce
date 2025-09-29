@@ -23,12 +23,8 @@ module Gitlab
 
         cached_signature = lazy_signature&.itself
 
-        # We need to update the cache if there is no user for a verified system commit.
-        # This is because of the introduction of mailmap. See https://gitlab.com/gitlab-org/gitlab/-/issues/425042#note_1997022896.
-        if cached_signature.present? && verified_system_user_missing?(cached_signature) && Feature.enabled?(
-          :check_for_mailmapped_commit_emails, @commit.project)
-          return @signature = update_signature!(cached_signature)
-        end
+        # only update the committer email without re verifying the cached signature
+        return @signature = update_committer_email!(cached_signature) if should_update_signature?(cached_signature)
 
         return @signature = cached_signature if cached_signature.present?
 
@@ -36,12 +32,7 @@ module Gitlab
       end
 
       def verified_system_user_missing?(cached_signature)
-        cached_signature.verified_system? && cached_signature.user.nil? && author_email.present?
-      end
-
-      def update_signature!(cached_signature)
-        cached_signature.update!(attributes)
-        @signature = cached_signature
+        cached_signature.verified_system? && cached_signature.user.nil? && committer_email.present?
       end
 
       def signature_text
@@ -59,12 +50,36 @@ module Gitlab
       end
       strong_memoize_attr :signer
 
-      def author_email
-        @signature_data.itself ? @signature_data[:author_email] : nil
+      def committer_email
+        @signature_data.itself ? @signature_data[:committer_email] : nil
       end
-      strong_memoize_attr :author_email
+      strong_memoize_attr :committer_email
+
+      def update_signature!(cached_signature)
+        cached_signature.update!(attributes)
+        @signature = cached_signature
+      end
 
       private
+
+      def update_committer_email!(cached_signature)
+        cached_signature.update!(committer_email: committer_email)
+        @signature = cached_signature
+      end
+
+      def committer_email_missing?(cached_signature)
+        cached_signature.committer_email.nil? && committer_email.present?
+      end
+
+      def should_update_signature?(cached_signature)
+        cached_signature.present? &&
+          committer_email_missing?(cached_signature) &&
+          check_for_mailmapped_commit_emails?
+      end
+
+      def check_for_mailmapped_commit_emails?
+        Feature.enabled?(:check_for_mailmapped_commit_emails, @commit.project)
+      end
 
       def signature_class
         raise NotImplementedError, '`signature_class` must be implemented by subclass`'
