@@ -78,7 +78,7 @@ export default {
       namespace: {
         id: this.namespaceId ? this.namespaceId : this.userNamespaceId,
         fullPath: this.namespaceFullPath ? this.namespaceFullPath : this.userNamespaceFullPath,
-        isPersonal: this.namespaceId ? this.userNamespaceId === this.namespaceId : true,
+        isPersonal: this.namespaceId === '',
       },
       selectedProjectType: OPTIONS.blank.value,
       currentStep: 1,
@@ -161,7 +161,7 @@ export default {
       setLocationHash();
     },
     onNext() {
-      if (this.currentStep === 2 && this.namespace.id === '') {
+      if (this.namespace.id === '') {
         this.showValidation = true;
         return;
       }

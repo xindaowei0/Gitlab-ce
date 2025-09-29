@@ -60,8 +60,6 @@ module Gitlab
 
           # 'make install' puts the binaries in #{dir}/bin but the init script expects them in dir
           FileUtils.mv(Dir["#{dir}/bin/*"], dir)
-          # remove empty bin directory
-          FileUtils.rm_rf("#{dir}/bin")
         end
 
         def make
@@ -114,9 +112,8 @@ module Gitlab
           config[:'gitlab-shell'] = { dir: Gitlab.config.gitlab_shell.path }
           config[:bin_dir] = File.expand_path(File.join(gitaly_dir, '_build', 'bin')) # binaries by default are in `_build/bin`
           config[:gitlab] = { url: Gitlab.config.gitlab.url }
-          config[:transactions] = { enabled: true } if options[:transactions_enabled]
           config[:logging] = { dir: Rails.root.join('log').to_s }
-          config[:logging][:level] = options[:logging_level] if options[:logging_level]
+          config[:transactions] = { enabled: true } if options[:transactions_enabled]
 
           TomlRB.dump(config)
         end
@@ -166,8 +163,6 @@ module Gitlab
             virtual_storage: storages,
             token: 'secret'
           }
-
-          config[:logging] = { level: options[:logging_level] } if options[:logging_level]
 
           if options[:per_repository]
             failover = { enabled: true, election_strategy: 'per_repository' }

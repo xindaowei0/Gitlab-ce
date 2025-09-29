@@ -10,6 +10,13 @@ RSpec.describe Issue, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
   let_it_be_with_reload(:reusable_project) { create(:project) }
 
+  before_all do
+    # Ensure support bot user is created so creation doesn't count towards query limit
+    # and we don't try to obtain an exclusive lease within a transaction.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+    Users::Internal.support_bot_id
+  end
+
   describe "Associations" do
     it { is_expected.to belong_to(:milestone) }
     it { is_expected.to belong_to(:project) }
@@ -294,21 +301,6 @@ RSpec.describe Issue, feature_category: :team_planning do
 
           expect(issue.work_item_type_id).to eq(incident_type.id)
         end
-      end
-    end
-
-    describe '#ensure_namespace_traversal_ids' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project) { create(:project, group: group) }
-
-      let(:issue) { build(:issue, project: project) }
-
-      it 'set the namespace_traversal_ids for a project issue' do
-        expect(issue.namespace_traversal_ids).to eq([])
-
-        issue.save!
-
-        expect(issue.namespace_traversal_ids).to eq([group.id, project.project_namespace.id])
       end
     end
 
@@ -1982,30 +1974,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
       let_it_be(:project_work_item) { create(:work_item, :task, project: reusable_project) }
       let(:field) { :description }
-    end
-  end
-
-  describe ".invalidate_project_counter_caches" do
-    let(:count_service) { instance_double(Projects::OpenIssuesCountService) }
-
-    context "when the project exists" do
-      it "calls Projects::OpenIssuesCountService" do
-        allow(Projects::OpenIssuesCountService).to receive(:new).with(reusable_project).and_return(count_service)
-        expect(count_service).to receive(:delete_cache)
-
-        subject.invalidate_project_counter_caches
-      end
-    end
-
-    context "when the project does not exist" do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
-
-      it "does not call Projects::OpenIssuesCountService" do
-        expect(Projects::OpenIssuesCountService).not_to receive(:new).with(reusable_project)
-
-        group_work_item.invalidate_project_counter_caches
-      end
     end
   end
 end

@@ -59,7 +59,7 @@ module DevOpsReport
           title: 'Environments',
           description: 'created per active user',
           feature: 'environments',
-          blog: promo_url(path: '/2016/08/26/ci-deployment-and-environments/'),
+          blog: 'https://about.gitlab.com/2016/08/26/ci-deployment-and-environments/',
           docs: help_page_path('ci/environments/_index.md')
         ),
         Card.new(
@@ -68,6 +68,13 @@ module DevOpsReport
           description: 'created per active user',
           feature: 'deployments',
           blog: 'https://puppet.com/blog/continuous-delivery-vs-continuous-deployment-what-s-diff'
+        ),
+        Card.new(
+          metric: metric,
+          title: 'Monitoring',
+          description: 'fraction of all projects',
+          feature: 'projects_prometheus_active',
+          blog: 'https://prometheus.io/docs/introduction/overview/'
         ),
         Card.new(
           metric: metric,
@@ -130,7 +137,7 @@ module DevOpsReport
         IdeaToProductionStep.new(
           metric: metric,
           title: 'Feedback',
-          features: %w[service_desk_issues]
+          features: %w[projects_prometheus_active service_desk_issues]
         )
       ]
     end

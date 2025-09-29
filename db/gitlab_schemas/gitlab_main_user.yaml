@@ -5,28 +5,21 @@ description: >-
   but some functionality (e.g. login) is cluster-wide.
 allow_cross_joins:
   - gitlab_shared
-  - gitlab_shared_org
-  - gitlab_shared_cell_local
   - gitlab_main
   - gitlab_main_cell
-  - gitlab_main_org
   - gitlab_main_clusterwide
   - gitlab_main_cell_local
 allow_cross_transactions:
   - gitlab_internal
   - gitlab_shared
-  - gitlab_shared_org
-  - gitlab_shared_cell_local
   - gitlab_main
   - gitlab_main_cell
-  - gitlab_main_org
   - gitlab_main_cell_local
   - gitlab_main_clusterwide
   - gitlab_main_cell_setting
 allow_cross_foreign_keys:
   - gitlab_main
   - gitlab_main_cell
-  - gitlab_main_org
 require_sharding_key: true
 sharding_root_tables:
   - organizations

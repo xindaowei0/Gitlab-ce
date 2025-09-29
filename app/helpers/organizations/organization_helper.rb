@@ -8,10 +8,6 @@ module Organizations
       current_action?(:index, :new) ? "your_work" : "organization"
     end
 
-    def ui_for_organizations_enabled?
-      Feature.disabled?(:opt_out_organizations, current_user) && Feature.enabled?(:ui_for_organizations, current_user)
-    end
-
     def organization_show_app_data(organization)
       {
         organization: organization.slice(:id, :name, :description_html, :visibility)
@@ -48,6 +44,12 @@ module Organizations
       {
         organization_gid: organization.to_global_id,
         paths: organizations_users_paths
+      }.to_json
+    end
+
+    def home_organization_setting_app_data
+      {
+        initial_selection: current_user.home_organization_id
       }.to_json
     end
 
@@ -101,7 +103,7 @@ module Organizations
     def shared_new_settings_general_app_data
       {
         preview_markdown_path: preview_markdown_organizations_path,
-        organizations_path: organizations_scope_path,
+        organizations_path: organizations_path,
         root_url: root_url
       }
     end
@@ -109,7 +111,7 @@ module Organizations
     def shared_organization_index_app_data
       {
         new_organization_url: new_organization_path,
-        can_create_organization: Feature.enabled?(:organization_switching, current_user) &&
+        can_create_organization: Feature.enabled?(:allow_organization_creation, current_user) &&
           can?(current_user, :create_organization)
       }
     end

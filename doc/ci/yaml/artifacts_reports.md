@@ -294,11 +294,10 @@ If duplicate environment variables are present in a `dotenv` report, the last on
 
 You should avoid storing sensitive data like credentials in dotenv reports, as the
 reports can be downloaded from the pipeline details page. If necessary, you can use
-[`artifacts:access`](_index.md#artifactsaccess) to restrict the users that can download
+[artifacts:access](_index.md#artifactsaccess) to restrict the users that can download
 the report artifacts in a job.
 
-GitLab uses the [`dotenv` gem](https://github.com/bkeepers/dotenv) for handling dotenv files,
-and handles dotenv files differently than [the original dotenv rules](https://github.com/motdotla/dotenv?tab=readme-ov-file#what-rules-does-the-parsing-engine-follow):
+The exceptions to the [original dotenv rules](https://github.com/motdotla/dotenv#rules) are:
 
 - The variable key can contain only letters, digits, and underscores (`_`).
 - The maximum size of the `.env` file is 5 KB.
@@ -391,6 +390,33 @@ artifact and existing [requirements](../../user/project/requirements/_index.md) 
 GitLab can display the results of one or more reports in the
 [project requirements](../../user/project/requirements/_index.md#view-a-requirement).
 
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
+
+## `artifacts:reports:repository_xray` (deprecated)
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/432235) in GitLab 16.7.
+
+{{< /history >}}
+
+The `repository_xray` report collects information about your repository for use by GitLab Duo Code Suggestions.
+
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/500146) in GitLab 17.6
+and is planned for removal in 18.0. Use [Enable Repository X-Ray](../../user/project/repository/code_suggestions/repository_xray.md#enable-repository-x-ray) instead.
+
+{{< /alert >}}
+
+<!--- end_remove -->
+
 ## `artifacts:reports:sast`
 
 The `sast` report collects [SAST vulnerabilities](../../user/application_security/sast/_index.md).
@@ -398,7 +424,7 @@ The collected SAST report uploads to GitLab as an artifact.
 
 For more information, see:
 
-- [View SAST results](../../user/application_security/sast/_index.md#understanding-the-results)
+- [View SAST results](../../user/application_security/sast/_index.md#view-sast-results)
 - [SAST output](../../user/application_security/sast/_index.md#download-a-sast-report)
 
 ## `artifacts:reports:secret_detection`

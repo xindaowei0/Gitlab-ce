@@ -56,8 +56,8 @@ RSpec.describe ReleaseEnvironmentsModel, feature_category: :delivery do
       end
 
       context 'for RC tag' do
-        it 'returns the correct environment for the RC' do
-          stub_env('CI_COMMIT_REF_NAME', 'v15.10.3-rc50-ee')
+        it 'returns the correct environment' do
+          stub_env('CI_COMMIT_REF_NAME', 'v15.10.3-rc42-ee')
           expect(model.environment).to eq('15-10-stable')
         end
       end
@@ -83,28 +83,13 @@ RSpec.describe ReleaseEnvironmentsModel, feature_category: :delivery do
   end
 
   describe '#omnibus_package_version' do
-    context 'when running in a branch pipeline' do
-      it 'generates the correct omnibus package name' do
-        stub_env('CI_COMMIT_REF_NAME', '15-10-stable-ee')
-        stub_env('CI_COMMIT_BRANCH', '15-10-stable-ee')
-        stub_env('CI_PIPELINE_ID', '12345')
-        stub_env('CI_COMMIT_SHORT_SHA', 'abcdef')
+    it 'generates the correct omnibus package name' do
+      stub_env('CI_COMMIT_BRANCH', '15-10-stable-ee')
+      stub_env('CI_PIPELINE_ID', '12345')
+      stub_env('CI_COMMIT_SHORT_SHA', 'abcdef')
 
-        expected_package = '15.10+stable.12345.abcdef'
-        expect(model.omnibus_package_version).to eq(expected_package)
-      end
-    end
-
-    context 'when running in an RC tag pipeline' do
-      it 'generates the correct omnibus package name from the RC tag' do
-        stub_env('CI_COMMIT_REF_NAME', 'v15.10.3-rc50-ee')
-        stub_env('CI_COMMIT_BRANCH', nil) # This would be nil for tag pipelines
-        stub_env('CI_PIPELINE_ID', '12345')
-        stub_env('CI_COMMIT_SHORT_SHA', 'abcdef')
-
-        expected_package = '15.10+stable.12345.abcdef'
-        expect(model.omnibus_package_version).to eq(expected_package)
-      end
+      expected_package = '15.10+stable.12345.abcdef'
+      expect(model.omnibus_package_version).to eq(expected_package)
     end
   end
 
