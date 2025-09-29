@@ -1321,7 +1321,7 @@ msgstr[1] ""
 msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
 msgstr ""
 
-msgid "%{reference} %{author} %{stats} %{milestone}"
+msgid "%{reference} %{author} %{stats} %{milestone} %{target}"
 msgstr ""
 
 msgid "%{ref} cannot be added: %{error}"
@@ -2753,7 +2753,7 @@ msgstr ""
 msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
-msgid "AICatalog|Test run executed successfully, see %{linkStart}Session %{workflowId}%{linkEnd}."
+msgid "AICatalog|Test run executed successfully, see %{linkStart}Session %{formattedId}%{linkEnd}."
 msgstr ""
 
 msgid "AICatalog|The agent could not be added to the project. Check that the project meets the %{link_start}prerequisites%{link_end} and try again."
@@ -6182,7 +6182,7 @@ msgstr ""
 msgid "Advanced search"
 msgstr ""
 
-msgid "Advanced search indexing in progress. It might take a few minutes to create indices and initiate indexing. Please use gitlab:elastic:info rake task to check progress."
+msgid "Advanced search indexing in progress. It might take a few minutes to create indices and initiate indexing.Please use gitlab:elastic:info rake task to check progress."
 msgstr ""
 
 msgid "Advanced search indexing restrictions"
@@ -6311,10 +6311,10 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio of total monthly unique Duo Root Cause Analysis users / total Duo seats assigned."
+msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
@@ -6323,13 +6323,13 @@ msgstr ""
 msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Code Suggestions / total number of unique code contributors with Duo seats. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Duo Chat / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that interacted with Duo Chat. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that used at least one Duo feature / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that used at least one Duo feature. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions accepted / code suggestions generated. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions generated / code suggestions accepted. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -21781,27 +21781,6 @@ msgstr ""
 msgid "Data type"
 msgstr ""
 
-msgid "DataExplorer|// TYPE YOUR QUERY HERE"
-msgstr ""
-
-msgid "DataExplorer|Copy query"
-msgstr ""
-
-msgid "DataExplorer|Data query"
-msgstr ""
-
-msgid "DataExplorer|Preview not available"
-msgstr ""
-
-msgid "DataExplorer|Run query"
-msgstr ""
-
-msgid "DataExplorer|Start by typing a GLQL query."
-msgstr ""
-
-msgid "DataExplorer|What is GLQL?"
-msgstr ""
-
 msgid "Database '%{database_name}' is using PostgreSQL %{pg_version_current}, but this version of GitLab requires PostgreSQL %{pg_version_minimum}. Please upgrade your environment to a supported PostgreSQL version. See %{pg_requirements_url} for details."
 msgstr ""
 
@@ -34958,9 +34937,6 @@ msgstr ""
 msgid "Insufficient permissions for dast_configuration keyword"
 msgstr ""
 
-msgid "Insufficient permissions to assign this member"
-msgstr ""
-
 msgid "Insufficient permissions to update relation"
 msgstr ""
 
@@ -40681,15 +40657,6 @@ msgid "MergeChecks|Assign reviewers"
 msgstr ""
 
 msgid "MergeChecks|Bypass"
-msgstr ""
-
-msgid "MergeChecks|Bypass security policies"
-msgstr ""
-
-msgid "MergeChecks|Bypassed"
-msgstr ""
-
-msgid "MergeChecks|Dismissing a finding will create an audit event. If this finding is merged into the default branch, it will be marked as a policy violation in the vulnerability report."
 msgstr ""
 
 msgid "MergeChecks|Enable \"Pipelines must succeed\" first."
@@ -49865,18 +49832,6 @@ msgstr ""
 msgid "ProfileSession|on"
 msgstr ""
 
-msgid "ProfilesAuthentication|Add a passkey to sign in securely with your trusted device. %{link_start}Learn more about passkeys%{link_end}."
-msgstr ""
-
-msgid "ProfilesAuthentication|Add passkey"
-msgstr ""
-
-msgid "ProfilesAuthentication|Sign in faster with passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|You currently use passkeys for secure and faster sign in. %{link_start}Manage passkeys%{link_end}."
-msgstr ""
-
 msgid "Profiles| You are about to permanently delete %{yourAccount}, and all of the issues, merge requests, and groups linked to your account. Once you confirm %{deleteAccount}, it cannot be undone or recovered."
 msgstr ""
 
@@ -58775,6 +58730,9 @@ msgstr ""
 msgid "SecurityOrchestration|Bypass Policy Violation"
 msgstr ""
 
+msgid "SecurityOrchestration|Bypass policy violations"
+msgstr ""
+
 msgid "SecurityOrchestration|Bypassed as"
 msgstr ""
 
@@ -59272,6 +59230,9 @@ msgstr ""
 msgid "SecurityOrchestration|Override the following project settings:"
 msgstr ""
 
+msgid "SecurityOrchestration|Override this specific policy violation with documented justification. Only available to eligible users. This bypass impacts all policy gates on this MR."
+msgstr ""
+
 msgid "SecurityOrchestration|Pipeline execution"
 msgstr ""
 
@@ -59351,6 +59312,9 @@ msgid "SecurityOrchestration|Policy status"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy type"
+msgstr ""
+
+msgid "SecurityOrchestration|Policy violations have been bypassed"
 msgstr ""
 
 msgid "SecurityOrchestration|Prevent users from skipping pipelines"
@@ -60690,10 +60654,7 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
-msgid "SecurityReports|Validity check"
-msgstr ""
-
-msgid "SecurityReports|Validity check couldn't confirm whether the secret is active or inactive."
+msgid "SecurityReports|Validity Check"
 msgstr ""
 
 msgid "SecurityReports|Vulnerabilities over time"
@@ -64627,6 +64588,9 @@ msgid "Target branch"
 msgstr ""
 
 msgid "Target branch (%{branch}): %{pipelines}"
+msgstr ""
+
+msgid "Target branch: %{targetBranch}"
 msgstr ""
 
 msgid "Target branch: %{target_branch}"
@@ -69641,9 +69605,6 @@ msgstr ""
 msgid "UsageBilling|Purchase a monthly commitment"
 msgstr ""
 
-msgid "UsageBilling|Purchase monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Status"
 msgstr ""
 
@@ -69693,9 +69654,6 @@ msgid "UsageBilling|Using pool"
 msgstr ""
 
 msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
-msgstr ""
-
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Units to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -71753,9 +71711,6 @@ msgstr ""
 msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
-msgstr ""
-
 msgid "VirtualRegistry|Enter password"
 msgstr ""
 
@@ -71957,9 +71912,6 @@ msgid "VirtualRegistry|You are about to delete this upstream used by %{count} re
 msgid_plural "VirtualRegistry|You are about to delete this upstream used by %{count} registries:"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "VirtualRegistry|You can add GitLab-hosted repositories as upstreams. Use your GitLab username and a personal access token as the password."
-msgstr ""
 
 msgid "VirtualRegistry|last checked %{date}"
 msgstr ""
@@ -73784,9 +73736,6 @@ msgid "WorkItems|Open items in side panel"
 msgstr ""
 
 msgid "WorkItems|Options applied to all views"
-msgstr ""
-
-msgid "WorkItems|Sort order rebalancing in progress. Reordering is temporarily disabled."
 msgstr ""
 
 msgid "WorkItems|Your preferences"

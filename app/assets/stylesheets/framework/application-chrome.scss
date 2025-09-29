@@ -182,12 +182,6 @@
       @apply gl-bg-default #{!important};
     }
   }
-
-  // Todos page sticky header
-  .todos-bulk-bar.is-sticky {
-    top: 0 !important;
-  }
-
 }
 
 /*
@@ -267,7 +261,8 @@
       }
 
       // Hide alert wrapper if it's empty
-      > .alert-wrapper:not(:has(*)) {
+      > .alert-wrapper:not(:has(*)),
+      > .alert-wrapper:not(:has(.container-fluid *)) {
         @apply gl-hidden;
       }
     }
@@ -371,11 +366,6 @@
   .panel-content {
     @apply gl-overflow-clip gl-h-full gl-pb-0;
     contain: strict;
-  }
-
-  // Fix design management fullscreen display in panels
-  .panel-content:has(.design-detail) {
-    @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none #{!important};
   }
 
   // Vue portal height
@@ -609,7 +599,7 @@
   .security-dashboard-filters {
     top: 0 !important;
   }
-
+  
   .vulnerability-list thead {
     top: var(--sticky-container-height) !important;
   }

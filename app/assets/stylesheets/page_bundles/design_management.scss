@@ -204,7 +204,7 @@ $design-pin-diameter-sm: 24px;
   }
 }
 
-@include gl-container-width-down(lg, panel) {
+@media (max-width: map.get($grid-breakpoints, lg)) {
   .design-detail {
     overflow-y: scroll;
   }
