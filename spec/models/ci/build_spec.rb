@@ -2985,8 +2985,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         let(:options) { { environment: { name: 'production', deployment_tier: 'development' } } }
 
         it 'uses tier from options' do
-          build.clear_memoization(:expanded_deployment_tier)
-
           is_expected.to include({ key: 'CI_ENVIRONMENT_TIER', value: 'development', public: true, masked: false })
         end
       end
@@ -4234,14 +4232,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it_behaves_like 'saves data on transition'
-
-        context 'when FF `read_from_new_ci_destinations` is disabled' do
-          before do
-            stub_feature_flags(read_from_new_ci_destinations: false)
-          end
-
-          it_behaves_like 'saves data on transition'
-        end
       end
     end
 
@@ -4261,14 +4251,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it_behaves_like 'saves data on transition'
-
-        context 'when FF `read_from_new_ci_destinations` is disabled' do
-          before do
-            stub_feature_flags(read_from_new_ci_destinations: false)
-          end
-
-          it_behaves_like 'saves data on transition'
-        end
       end
     end
   end

@@ -1023,6 +1023,54 @@ As a result, we updated the GraphQL endpoints. Use `approvalPolicies` instead of
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
+### `sidekiq` delivery method for `incoming_email` and `service_desk_email` is deprecated
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">16.0</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/398132).
+
+</div>
+
+The `sidekiq` delivery method for `incoming_email` and `service_desk_email` is deprecated and is
+scheduled for removal in GitLab 19.0.
+
+GitLab uses a separate process called `mail_room` to ingest emails. Currently, GitLab administrators
+can configure their GitLab instances to use `sidekiq` or `webhook` delivery methods to deliver ingested
+emails from `mail_room` to GitLab.
+
+Using the deprecated `sidekiq` delivery method, `mail_room` writes the job data directly to the GitLab
+Redis queue. This means that there is a hard coupling between the delivery method and the Redis
+configuration. Another disadvantage is that framework optimizations such as job payload compression are missed.
+
+Using the `webhook` delivery method, `mail_room` pushes the ingested email body to the GitLab
+API. That way `mail_room` does not need to know your Redis configuration and the GitLab application
+adds the processing job. `mail_room` authenticates with a shared secret key.
+
+Reconfiguring an Omnibus installation generates this secret key file automatically,
+so no secret file configuration setting is needed.
+
+You can configure a custom secret key file (32 characters base 64 encoded) by running a command
+like below and referencing the secret file in `incoming_email_secret_file` and
+`service_desk_email_secret_file` (always specify the absolute path):
+
+```shell
+echo $( ruby -rsecurerandom -e "puts SecureRandom.base64(32)" ) > ~/.gitlab-mailroom-secret
+```
+
+If you run GitLab on more than one machine, you need to provide the secret key file for each machine.
+
+We encourage GitLab administrators to switch to the webhook delivery method for
+`incoming_email_delivery_method` and `service_desk_email_delivery_method` instead of `sidekiq`.
+
+[Issue 393157](https://gitlab.com/gitlab-org/gitlab/-/issues/393157) tracks improving email ingestion in general.
+We hope this will simplify infrastructure setup and add several improvements to how you manage GitLab in the near future.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="19.0">
+
 ### `workflow:rules` templates
 
 <div class="deprecation-notes">
@@ -8085,9 +8133,9 @@ use `count` from `cars` in `MergeTrains::TrainType` instead.
 
 <div class="milestone-wrapper" data-special-status="true">
 
-## Canceled changes
+## Cancelled changes
 
-The following changes have been canceled.
+The following changes have been cancelled.
 
 <div class="deprecation breaking-change">
 
@@ -8101,7 +8149,7 @@ The following changes have been canceled.
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 
@@ -8126,7 +8174,7 @@ To continue showing these findings, you must configure the `CS_SEVERITY_THRESHOL
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 
@@ -8149,7 +8197,7 @@ Instead, you should use [License scanning of CycloneDX files](https://docs.gitla
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 
@@ -8186,7 +8234,7 @@ upgrading to 18.0 to avoid disruptions to your CI/CD pipelines.
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 
@@ -8219,7 +8267,7 @@ to ensure the correct locations are being used to mirror the required scanner im
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 
@@ -8251,7 +8299,7 @@ If you need to use the cache when scanning a project, you can restore the previo
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 
@@ -8271,7 +8319,7 @@ This planned change to the secret detection analyzer is cancelled. You can still
 </div>
 {{< alert type="note" >}}
 
-This change has been canceled.
+This change has been cancelled.
 
 {{< /alert >}}
 

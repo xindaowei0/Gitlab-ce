@@ -303,9 +303,7 @@ RSpec.describe 'Database schema',
       # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
       work_item_related_link_restrictions: %w[source_type_id target_type_id],
       sbom_vulnerability_scans: %w[project_id build_id], # referenced records are in different DB and no LFK as the table contains references to object storage
-      security_trainings: %w[training_provider_id], # training_provider_id is a fixed items model reference.
-      background_operation_jobs_cell_local: %w[worker_id], # background operation workers partitions have to dropped independently.
-      background_operation_jobs: %w[worker_id] # background operation workers partitions have to dropped independently.
+      security_trainings: %w[training_provider_id] # training_provider_id is a fixed items model reference.
     }.with_indifferent_access.freeze
   end
 
@@ -485,8 +483,7 @@ RSpec.describe 'Database schema',
         'ResourceLabelEvent' => %w[action],
         'User' => %w[layout dashboard project_view role],
         'Users::Callout' => %w[feature_name],
-        'Vulnerability' => %w[confidence], # this enum is in the process of being deprecated
-        'Packages::Composer::Package' => %w[package_type] # temporary, until the packages_packages table is split
+        'Vulnerability' => %w[confidence] # this enum is in the process of being deprecated
       }.freeze
     end
 
@@ -564,8 +561,7 @@ RSpec.describe 'Database schema',
 
         models.each do |model|
           # Skip migration models
-          next if model.name.match?(/Gitlab::Background(?:Migration|Operation)/)
-
+          next if model.name.include?('Gitlab::BackgroundMigration')
           next if ignored_jsonb_columns(model.name).include?(column_name)
 
           has_validator = model.validators.any? do |v|

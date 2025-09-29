@@ -3,6 +3,12 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/ci/jobs_page/components/job_cells/actions_cell.vue',
+    'app/assets/javascripts/ci/jobs_page/components/job_cells/status_cell.vue',
+    'app/assets/javascripts/ci/merge_requests/components/pipelines_table_wrapper.vue',
+    'app/assets/javascripts/ci/pipeline_details/graph/components/job_item.vue',
+    'app/assets/javascripts/ci/pipeline_details/graph/components/linked_pipeline.vue',
+    'app/assets/javascripts/ci/pipeline_details/graph/components/stage_column_component.vue',
     'app/assets/javascripts/diffs/components/diff_file.vue',
     'app/assets/javascripts/diffs/components/diff_file_header.vue',
     'app/assets/javascripts/diffs/components/diff_line_note_form.vue',
@@ -20,6 +26,13 @@ export default {
     'app/assets/javascripts/packages_and_registries/container_registry/explorer/components/list_page/registry_header.vue',
     'app/assets/javascripts/packages_and_registries/container_registry/explorer/pages/details.vue',
     'app/assets/javascripts/packages_and_registries/container_registry/explorer/pages/list.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/delete_modal.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/details/file_sha.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/details/package_files.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/details/package_history.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/details/package_versions_list.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/list/package_list_row.vue',
+    'app/assets/javascripts/packages_and_registries/package_registry/components/list/package_title.vue',
     'app/assets/javascripts/popovers/components/popovers.vue',
     'app/assets/javascripts/ref/components/ref_selector.vue',
     'app/assets/javascripts/repository/components/blob_content_viewer.vue',

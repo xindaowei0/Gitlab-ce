@@ -227,8 +227,6 @@ When writing about AI, the **agent** is an entity that performs actions for the 
 You can use **AI agent** if **agent** on its own is not clear,
 or to distinguish it from other types of agents.
 
-Use lowercase for **agent** on its own. Use title case for the agent name, for example, **Code Review Agent**.
-
 When you're interacting with an AI agent, a [**session**](#session) is running.
 The user can stop a session.
 
@@ -431,16 +429,6 @@ Use:
 Instead of:
 
 - Select the **Run pipelines** button.
-
-## canceled, cancelled
-
-Use **canceled** (one L) for US English instead of the British **cancelled** (two Ls).
-
-Similarly, use **canceling** instead of **cancelling**.
-
-The noun **cancellation** retains both Ls even in US English.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
 
 ## cannot, can not
 
@@ -1096,8 +1084,6 @@ Filtering is different from [searching](#search).
 ## flows
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
-
-Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Issue to Merge Request Flow**.
 
 Do not use **agent flow**.
 
