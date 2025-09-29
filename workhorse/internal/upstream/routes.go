@@ -377,13 +377,6 @@ func configureRoutes(u *upstream) {
 		// whether they are accelerated by Workhorse or not.  See
 		// https://gitlab.com/gitlab-org/gitlab/-/merge_requests/56731.
 
-		// Terraform State
-		u.route("POST",
-			newRoute(apiProjectPattern+`/terraform/state/[^/]+/lock`, "projects_api_terraform_state_lock", railsBackend), proxy),
-
-		u.route("POST",
-			newRoute(apiProjectPattern+`/terraform/state/.*`, "projects_api_terraform_state", railsBackend), requestBodyUploader),
-
 		// Maven Artifact Repository
 		u.route("PUT",
 			newRoute(apiProjectPattern+`/packages/maven/`, "projects_api_packages_maven", railsBackend), requestBodyUploader),
@@ -673,7 +666,7 @@ func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Han
 }
 
 func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.CircuitBreakerConfig.Enabled {
+	if u.Config.CircuitBreakerConfig.Enabled {
 		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
 
 		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)
