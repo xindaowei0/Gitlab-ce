@@ -56,6 +56,7 @@ if Gitlab.ee?
       Analytics::ValueStreamDashboard::Count,
       Ci::FinishedBuildChSyncEvent,
       Search::Zoekt::Task,
+      Ai::EventsCount,
       Ai::UsageEvent,
       Vulnerabilities::Archive,
       Vulnerabilities::ArchivedRecord,
