@@ -73,8 +73,15 @@ class WebHookService
 
     return ServiceResponse.error(message: 'Hook disabled') if disabled?
 
+    if rate_limit!
+      log_rate_limited
+      create_broadcast_message("Webhook rate limit exceeded")
+      return ServiceResponse.error(message: 'Webhook rate limit exceeded')
+    end
+
     if recursion_blocked?
       log_recursion_blocked
+      create_broadcast_message("Recursive webhook blocked")
       return ServiceResponse.error(message: 'Recursive webhook blocked')
     end
 
@@ -117,8 +124,18 @@ class WebHookService
   def async_execute
     Gitlab::ApplicationContext.with_context(hook.application_context) do
       break log_silent_mode_enabled if Gitlab::SilentMode.enabled?
-      break log_rate_limited if rate_limit!
-      break log_recursion_blocked if recursion_blocked?
+
+      if rate_limit!
+        log_rate_limited
+        create_broadcast_message("Webhook rate limit exceeded")
+        break
+      end
+
+      if recursion_blocked?
+        log_recursion_blocked
+        create_broadcast_message("Recursive webhook blocked")
+        break
+      end
 
       params = {
         "recursion_detection_request_uuid" => Gitlab::WebHooks::RecursionDetection::UUID.instance.request_uuid,
@@ -324,5 +341,50 @@ class WebHookService
 
   def raise_custom_webhook_template_error!(message)
     raise CustomWebHookTemplateError, "Error while parsing rendered custom webhook template: #{message}"
+  end
+
+  def create_broadcast_message(reason)
+    hook_type = hook.type.gsub('Hook', '').downcase
+    message = "#{reason}. Update or delete the following #{hook_type} hook: #{hook.name} (ID: #{hook.id})."
+
+    return if System::BroadcastMessage.current_and_future_messages.find_by(message: message) # rubocop:disable CodeReuse/ActiveRecord -- we need to execute this here
+
+    broadcast_message_params = {
+      message: message,
+      starts_at: Time.current,
+      ends_at: 1.year.from_now,
+      dismissable: true,
+      theme: "light-red"
+    }
+
+    case hook
+    when ProjectHook
+      # For ProjectHooks - visible on all pages of the specific project to specific roles
+      project = hook.project
+      return unless project
+
+      broadcast_message = System::BroadcastMessage.new(
+        broadcast_message_params.merge(
+          target_path: "/#{project.full_path}",
+          target_access_levels: [Gitlab::Access::OWNER]))
+    when GroupHook
+      # For GroupHooks - visible on all pages of the specific group to specific roles
+      group = hook.group
+      return unless group
+
+      broadcast_message = System::BroadcastMessage.new(
+        broadcast_message_params.merge(
+          target_path: "/#{group.full_path}",
+          target_access_levels: [Gitlab::Access::OWNER]))
+    else
+      # For SystemHook and any other Hook type - visible only to admin users on admin pages
+      broadcast_message = System::BroadcastMessage.new(
+        broadcast_message_params.merge(
+          target_path: "/admin"))
+    end
+
+    return if broadcast_message.save
+
+    Gitlab::AppLogger.error("Failed to save broadcast message for Webhook ID #{hook.id}, #{reason}")
   end
 end
