@@ -69,6 +69,21 @@ namespace :gitlab do
 
         puts log_path_message unless log_path_message.empty?
 
+        # Build Frontend Islands
+        frontend_islands_dir = 'ee/frontend_islands/apps/duo_next'
+        if File.directory?(frontend_islands_dir)
+          puts "Building Frontend Islands..."
+          Dir.chdir(frontend_islands_dir) do
+            unless system('yarn build:prod')
+              puts Rainbow('Error: Unable to build Frontend Islands.').red
+              abort
+            end
+          end
+          puts "Frontend Islands build completed successfully."
+        else
+          puts "Frontend Islands directory not found, skipping build."
+        end
+
         Gitlab::TaskHelpers.invoke_and_time_task('gitlab:assets:fix_urls')
         Gitlab::TaskHelpers.invoke_and_time_task('gitlab:assets:check_page_bundle_mixins_css_for_sideeffects')
       end

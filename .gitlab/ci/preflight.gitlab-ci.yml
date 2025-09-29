@@ -79,11 +79,16 @@ bundle-size-review:
     - .repo-from-artifacts
     - .frontend:rules:bundle-size-review
   stage: preflight
+  cache:
+    - !reference [.assets-compile-cache, cache]
+    - !reference [.frontend-islands-cache-pull]
+  needs:
+    - job: cache:frontend-islands
+      optional: true
   variables:
     SETUP_DB: "false"
   script:
     - yarn_install_script
-    - scripts/build_frontend_islands
     - scripts/bundle_size_review
   artifacts:
     when: always

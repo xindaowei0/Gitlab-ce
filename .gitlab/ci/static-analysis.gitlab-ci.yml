@@ -68,13 +68,14 @@ generate-apollo-graphql-schema:
     - generate-apollo-graphql-schema
     - job: cache:frontend-islands-hash
       optional: true
+    - job: cache:frontend-islands
+      optional: true
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
-    - scripts/build_frontend_islands
   cache:
     - !reference [.yarn-cache, cache]
     - !reference [.frontend-islands-cache-pull]
@@ -103,13 +104,14 @@ eslint:frontend-islands:
   needs:
     - job: cache:frontend-islands-hash
       optional: true
+    - job: cache:frontend-islands
+      optional: true
   cache:
     - !reference [.yarn-cache, cache]
     - !reference [.frontend-islands-cache-pull]
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
-    - scripts/build_frontend_islands
   script:
     - cd ee/frontend_islands/apps/duo_next
     - yarn run lint --format gitlab

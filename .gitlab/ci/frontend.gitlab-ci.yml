@@ -29,8 +29,9 @@
     - cache:assets-hash
     - job: cache:frontend-islands-hash
       optional: true
+    - job: cache:frontend-islands
+      optional: true
   script:
-    - scripts/build_frontend_islands
     - scripts/compile_assets
     - scripts/build_assets_image
 
@@ -249,7 +250,6 @@ upload-graphql-schema-dump:
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
-    - scripts/build_frontend_islands
   stage: test-frontend
   cache:
     - !reference [.yarn-cache, cache]
