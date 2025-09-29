@@ -239,6 +239,8 @@ module API
           options[:skip_merge_status_recheck] = true
         end
 
+        end
+
         present merge_requests, options
       end
     end

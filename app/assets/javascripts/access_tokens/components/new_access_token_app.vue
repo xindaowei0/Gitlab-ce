@@ -74,7 +74,7 @@ export default {
 
     /** @type {HTMLButtonElement} */
     this.submitButton = this.form.querySelector(
-      'button[type=submit][data-testid=create-token-button]',
+      'button[type=submit][data-testid=create-token-button-test]',
     );
 
     // If param is set, open form on page load.

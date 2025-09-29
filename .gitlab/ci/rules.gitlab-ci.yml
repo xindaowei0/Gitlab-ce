@@ -163,6 +163,9 @@
 .if-merge-request-labels-pipeline-expedite: &if-merge-request-labels-pipeline-expedite
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline::expedited/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/)'
 
+.if-merge-request-labels-pipeline-skip-performance: &if-merge-request-labels-pipeline-skip-performance
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-performance/'
+
 .if-merge-request-labels-frontend-and-feature-flag: &if-merge-request-labels-frontend-and-feature-flag
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
 
@@ -2058,6 +2061,8 @@
   rules:
     - <<: *if-merge-request-targeting-stable-branch
       when: never
+    - <<: *if-merge-request-labels-pipeline-skip-performance
+      when: never
     - if: '$CI_PROJECT_NAMESPACE == "gitlab-org/security"'
       when: never
     - <<: *if-not-canonical-namespace
@@ -2069,13 +2074,16 @@
     - <<: *if-rails-branch-schedule
       when: never
     - <<: *if-merge-request
+      changes: *frontend-code-patterns
+      when: never
+    - <<: *if-merge-request
       changes: *cng-dependency-patterns
       when: manual
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     - !reference [".prevent-tier-2-and-below", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
     - !reference [".qa:rules:e2e-schedule-nightly", rules]
-    - *if-dot-com-gitlab-org-schedule
+    - <<: *if-dot-com-gitlab-org-schedule
 
 .qa:rules:test-on-omnibus-nightly:
   rules:
