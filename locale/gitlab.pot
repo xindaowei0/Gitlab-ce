@@ -5078,10 +5078,10 @@ msgstr ""
 msgid "AdminSettings|Delete project after"
 msgstr ""
 
-msgid "AdminSettings|Disable Elasticsearch until indexing completes."
+msgid "AdminSettings|Disable feed token"
 msgstr ""
 
-msgid "AdminSettings|Disable feed token"
+msgid "AdminSettings|Disable indexing for advanced search until indexing completes."
 msgstr ""
 
 msgid "AdminSettings|Disable public access to Pages sites"
@@ -5097,9 +5097,6 @@ msgid "AdminSettings|Dormant project deletion"
 msgstr ""
 
 msgid "AdminSettings|Download payload"
-msgstr ""
-
-msgid "AdminSettings|Elasticsearch indexing"
 msgstr ""
 
 msgid "AdminSettings|Enable Registration Features"
@@ -5216,6 +5213,9 @@ msgstr ""
 msgid "AdminSettings|Include optional data in Service Ping."
 msgstr ""
 
+msgid "AdminSettings|Indexing for advanced search"
+msgstr ""
+
 msgid "AdminSettings|Instance runners details"
 msgstr ""
 
@@ -5303,7 +5303,7 @@ msgstr ""
 msgid "AdminSettings|Package registry metadata to sync"
 msgstr ""
 
-msgid "AdminSettings|Pause Elasticsearch indexing"
+msgid "AdminSettings|Pause indexing for advanced search"
 msgstr ""
 
 msgid "AdminSettings|Pipeline limit per Git push"
@@ -5342,7 +5342,7 @@ msgstr ""
 msgid "AdminSettings|Save %{name} limits"
 msgstr ""
 
-msgid "AdminSettings|Search with Elasticsearch enabled"
+msgid "AdminSettings|Search with advanced search"
 msgstr ""
 
 msgid "AdminSettings|Secret Push Protection"
@@ -11402,6 +11402,9 @@ msgstr ""
 msgid "BranchRules|Merge requests"
 msgstr ""
 
+msgid "BranchRules|No branch rules found"
+msgstr ""
+
 msgid "BranchRules|No data to display"
 msgstr ""
 
@@ -11456,7 +11459,10 @@ msgstr ""
 msgid "BranchRules|Rule target"
 msgstr ""
 
-msgid "BranchRules|Select Branch or create wildcard"
+msgid "BranchRules|Select an existing branch, create a branch rule, or use wildcards such as %{stable} or %{production}. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "BranchRules|Select branch or create rule"
 msgstr ""
 
 msgid "BranchRules|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests. %{linkStart}What is squashing?%{linkEnd}"
@@ -11520,9 +11526,6 @@ msgid "BranchRules|Users & groups"
 msgstr ""
 
 msgid "BranchRules|View details"
-msgstr ""
-
-msgid "BranchRules|Wildcards such as %{stable} or %{production} are supported. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "BranchRules|You are about to delete the %{name} status check."
@@ -18036,7 +18039,7 @@ msgstr ""
 msgid "Configure search access and visibility settings for search scopes."
 msgstr ""
 
-msgid "Configure settings for Advanced search with Elasticsearch or OpenSearch."
+msgid "Configure settings for advanced search with Elasticsearch or OpenSearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
