@@ -4,11 +4,11 @@ module Authz
   class Permission
     class << self
       def all
-        @permissions ||= load_permissions
+        @permissions ||= load_definitions
       end
 
       def get(name)
-        all[name.to_sym]
+        all[name]
       end
 
       def defined?(name)
@@ -17,22 +17,22 @@ module Authz
 
       private
 
-      def load_permissions
-        permissions = {}
+      def load_definitions
+        permission_defs = {}
 
         Dir.glob(permission_path).each do |file|
-          permission = load_from_file(file)
-          permissions[permission.name.to_sym] = permission
+          definition = load_from_file(file)
+          permission_defs[definition[:name].to_sym] = new(definition)
         end
 
-        permissions
+        permission_defs
       end
 
       def load_from_file(path)
-        definition_data = File.read(path)
-        definition = YAML.safe_load(definition_data)
+        definition = File.read(path)
+        definition = YAML.safe_load(definition)
         definition.deep_symbolize_keys!
-        new(definition, path)
+        definition
       end
 
       def permission_path
@@ -40,11 +40,10 @@ module Authz
       end
     end
 
-    attr_reader :definition, :source_file
+    attr_reader :definition
 
-    def initialize(definition, source_file)
+    def initialize(definition)
       @definition = definition
-      @source_file = source_file
     end
 
     def name

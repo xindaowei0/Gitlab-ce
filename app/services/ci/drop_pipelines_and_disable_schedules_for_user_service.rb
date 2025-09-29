@@ -27,7 +27,11 @@ module Ci
 
       drop_pipelines_for_user(user, reason)
 
-      user.notify_and_disable_all_pipeline_schedules_for_user(user.id)
+      if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable, user)
+        user.notify_and_disable_all_pipeline_schedules_for_user(user.id)
+      else
+        disable_schedules_for_user(user)
+      end
     end
 
     private

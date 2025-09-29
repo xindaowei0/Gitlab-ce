@@ -1,6 +1,6 @@
 ---
 view_name: postgres_indexes
-description: Expose indexes with properties and sizes
+description: TODO
 classes:
 - Gitlab::Database::PostgresIndex
 feature_categories:

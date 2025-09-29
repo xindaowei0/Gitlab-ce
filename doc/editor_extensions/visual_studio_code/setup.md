@@ -15,7 +15,7 @@ To install the GitLab Workflow extension for VS Code:
 
 ## Connect to GitLab
 
-After you install the extension, connect it to your GitLab account by creating a personal access token and authenticating with GitLab.
+After you download and install the extension, connect it to your GitLab account.
 
 ### Create a personal access token
 

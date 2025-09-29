@@ -39,6 +39,8 @@ class MergeRequest < ApplicationRecord
     updated_by_id_convert_to_bigint
   ], remove_with: '18.3', remove_after: '2025-07-17'
 
+  ignore_column :sprint_id, remove_with: '18.5', remove_after: '2025-09-18'
+
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
@@ -471,21 +473,7 @@ class MergeRequest < ApplicationRecord
   scope :preload_approved_by_users, -> { preload(:approved_by_users) }
   scope :preload_metrics, ->(relation) { preload(metrics: relation) }
   scope :preload_project_and_latest_diff, -> { preload(:source_project, :latest_merge_request_diff) }
-
-  scope :preload_latest_diff_commit, -> do
-    if Feature.enabled?(:merge_request_diff_commits_dedup)
-      preload(latest_merge_request_diff: {
-        merge_request_diff_commits: [{
-          merge_request_commits_metadata: [:commit_author, :committer]
-        }]
-      })
-    else
-      preload(latest_merge_request_diff: {
-        merge_request_diff_commits: [:commit_author, :committer]
-      })
-    end
-  end
-
+  scope :preload_latest_diff_commit, -> { preload(latest_merge_request_diff: { merge_request_diff_commits: [:commit_author, :committer] }) }
   scope :preload_milestoneish_associations, -> { preload_routables.preload(:assignees, :labels) }
 
   scope :with_web_entity_associations, -> do
@@ -861,25 +849,6 @@ class MergeRequest < ApplicationRecord
     Feature.enabled?(:unstick_locked_merge_requests_redis)
   end
 
-  def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil, preload_metadata: false)
-    if preload_metadata && Feature.enabled?(:merge_request_diff_commits_dedup, project) && !load_from_gitaly
-      preload_commits_metadata
-    end
-
-    commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
-  end
-
-  def preload_commits_metadata
-    return unless merge_request_diff.persisted?
-
-    ActiveRecord::Associations::Preloader.new(
-      records: merge_request_diff.merge_request_diff_commits,
-      associations: {
-        merge_request_commits_metadata: [:commit_author, :committer]
-      }
-    ).call
-  end
-
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
     strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
       commits.committers(
@@ -931,6 +900,10 @@ class MergeRequest < ApplicationRecord
                   end
 
     CommitCollection.new(source_project, commits_arr, source_branch)
+  end
+
+  def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil)
+    commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
   end
 
   def commits_count
@@ -1359,7 +1332,11 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def merge_request_diff_for(diff_refs_or_sha, order_by: :id_asc)
+  def viewable_diffs
+    @viewable_diffs ||= merge_request_diffs.viewable.to_a
+  end
+
+  def merge_request_diff_for(diff_refs_or_sha)
     matcher =
       if diff_refs_or_sha.is_a?(Gitlab::Diff::DiffRefs)
         {
@@ -1371,7 +1348,7 @@ class MergeRequest < ApplicationRecord
         { 'head_commit_sha' => diff_refs_or_sha }
       end
 
-    viewable_diffs(order_by: order_by).find do |diff|
+    viewable_diffs.find do |diff|
       diff.attributes.slice(*matcher.keys) == matcher
     end
   end
@@ -1643,10 +1620,6 @@ class MergeRequest < ApplicationRecord
       .user
       .where(project_id: [source_project_id, target_project_id])
       .for_commit_id(commit_ids)
-  end
-
-  def duo_code_review_progress_note
-    # Overridden in EE
   end
 
   def mergeable_discussions_state?
@@ -2689,12 +2662,6 @@ class MergeRequest < ApplicationRecord
   end
 
   private
-
-  def viewable_diffs(order_by: :id_asc)
-    strong_memoize_with(:viewable_diffs, order_by) do
-      merge_request_diffs.viewable.order_by(order_by).to_a
-    end
-  end
 
   def target_branch_pipelines_for(sha:)
     project.ci_pipelines

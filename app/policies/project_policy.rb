@@ -683,7 +683,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_cluster
     enable :create_environment_terminal
     enable :destroy_release
-    enable :delete_job_artifact
+    enable :destroy_artifacts
     enable :admin_operations
     enable :admin_sentry
     enable :read_deploy_token
