@@ -74,7 +74,6 @@ generate-apollo-graphql-schema:
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
-    - scripts/build_frontend_islands
   cache:
     - !reference [.yarn-cache, cache]
     - !reference [.frontend-islands-cache-pull]
@@ -109,7 +108,6 @@ eslint:frontend-islands:
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
-    - scripts/build_frontend_islands
   script:
     - cd ee/frontend_islands/apps/duo_next
     - yarn run lint --format gitlab

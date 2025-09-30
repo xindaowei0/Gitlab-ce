@@ -30,7 +30,6 @@
     - job: cache:frontend-islands-hash
       optional: true
   script:
-    - scripts/build_frontend_islands
     - scripts/compile_assets
     - scripts/build_assets_image
 
@@ -118,7 +117,7 @@ gdk:compile-test-assets:
     - .build-images:rules:build-gdk-image
   before_script:
     - !reference [.compile-assets-base, before_script]
-    - !reference [cache:frontend-islands, script]
+    # - !reference [cache:frontend-islands, script]
 
 .frontend-fixtures-base:
   extends:
@@ -249,7 +248,7 @@ upload-graphql-schema-dump:
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
-    - scripts/build_frontend_islands
+    # - scripts/build_frontend_islands
   stage: test-frontend
   cache:
     - !reference [.yarn-cache, cache]
