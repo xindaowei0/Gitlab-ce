@@ -2687,6 +2687,9 @@ msgstr ""
 msgid "AICatalog|Name is required."
 msgstr ""
 
+msgid "AICatalog|New"
+msgstr ""
+
 msgid "AICatalog|New agent"
 msgstr ""
 
@@ -11061,9 +11064,6 @@ msgid "Boards|An error occurred while fetching statuses. Please try again."
 msgstr ""
 
 msgid "Boards|An error occurred while fetching the board lists. Please reload the page."
-msgstr ""
-
-msgid "Boards|An error occurred while fetching the statuses. Please try again."
 msgstr ""
 
 msgid "Boards|An error occurred while fetching unassigned issues. Please try again."
@@ -19689,9 +19689,6 @@ msgstr ""
 msgid "Create a merge request for this change"
 msgstr ""
 
-msgid "Create a merge request to suggest changes to the repository."
-msgstr ""
-
 msgid "Create a merge request, or edit your criteria and try again."
 msgstr ""
 
@@ -24640,6 +24637,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Config path"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Convert Jenkins to CI"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
 msgstr ""
 
@@ -24692,6 +24692,9 @@ msgid "DuoAgentsPlatform|Edit trigger"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter a description for this flow trigger"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Event Type"
@@ -24754,6 +24757,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|New flow trigger"
 msgstr ""
 
+msgid "DuoAgentsPlatform|New session"
+msgstr ""
+
 msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
@@ -24764,6 +24770,9 @@ msgid "DuoAgentsPlatform|Once the service account is configured for use with flo
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Path to configuration file"
@@ -39163,6 +39172,9 @@ msgstr ""
 msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
 msgstr ""
 
+msgid "Make a merge request to propose changes to this project."
+msgstr ""
+
 msgid "Make adjustments to how your GitLab instance is set up."
 msgstr ""
 
@@ -46021,6 +46033,9 @@ msgid "Other versions"
 msgstr ""
 
 msgid "Other visibility settings have been disabled by the administrator."
+msgstr ""
+
+msgid "Others can contribute by pushing commits to the same branch."
 msgstr ""
 
 msgid "Otherwise, click the link below to complete the process."
@@ -69618,8 +69633,8 @@ msgstr ""
 msgid "UsageBilling|%{percentage}%{percentSymbol} utilized"
 msgstr ""
 
-msgid "UsageBilling|%{poolCreditsRemaining} pool credit remaining"
-msgid_plural "UsageBilling|%{poolCreditsRemaining} pool credits remaining"
+msgid "UsageBilling|%{poolTokensRemaining} pool unit remaining"
+msgid_plural "UsageBilling|%{poolTokensRemaining} pool units remaining"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -69633,18 +69648,6 @@ msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
 msgid "UsageBilling|Blocked"
-msgstr ""
-
-msgid "UsageBilling|Credit amount"
-msgstr ""
-
-msgid "UsageBilling|Credits"
-msgstr ""
-
-msgid "UsageBilling|Credits used from pool this month"
-msgstr ""
-
-msgid "UsageBilling|Credits used this month"
 msgstr ""
 
 msgid "UsageBilling|Current month"
@@ -69707,10 +69710,22 @@ msgstr ""
 msgid "UsageBilling|Status"
 msgstr ""
 
-msgid "UsageBilling|Total credits used"
+msgid "UsageBilling|Tokens"
+msgstr ""
+
+msgid "UsageBilling|Total units used"
 msgstr ""
 
 msgid "UsageBilling|Total users (active users)"
+msgstr ""
+
+msgid "UsageBilling|Unit amount"
+msgstr ""
+
+msgid "UsageBilling|Units used from pool this month"
+msgstr ""
+
+msgid "UsageBilling|Units used this month"
 msgstr ""
 
 msgid "UsageBilling|Unknown"
@@ -69740,10 +69755,10 @@ msgstr ""
 msgid "UsageBilling|Using pool"
 msgstr ""
 
-msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
+msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
 msgstr ""
 
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Credits to be shared across users."
+msgid "UsageBilling|You can purchase a monthly allocation of GitLab Units to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -70191,9 +70206,6 @@ msgid "Use issue weight"
 msgstr ""
 
 msgid "Use issues to collaborate on ideas, solve problems, and plan work"
-msgstr ""
-
-msgid "Use merge requests to propose, collaborate, and review code changes with others."
 msgstr ""
 
 msgid "Use one line per URI"
