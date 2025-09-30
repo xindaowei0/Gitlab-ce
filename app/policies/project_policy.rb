@@ -683,7 +683,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_cluster
     enable :create_environment_terminal
     enable :destroy_release
-    enable :delete_job_artifact
+    enable :destroy_artifacts
     enable :admin_operations
     enable :admin_sentry
     enable :read_deploy_token
@@ -1262,8 +1262,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:admin_project_member) }.policy do
     enable :invite_project_members
   end
-
-  rule { can?(:read_project) }.enable :read_attestation
 
   private
 

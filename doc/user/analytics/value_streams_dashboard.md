@@ -44,7 +44,7 @@ For a click-through demo, see [the Value Stream Management product tour](https:/
 To view the Value Streams Dashboard as an analytics dashboard for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Analyze** > **Analytics dashboards**.
+1. Select **Analyze > Analytics dashboards**.
 1. From the list of available dashboards, select **Value Streams Dashboard**.
 
 {{< alert type="note" >}}
@@ -239,7 +239,7 @@ To enable or disable the overview count aggregation for the Value Streams Dashbo
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Settings** > **Analytics**.
+1. Select **Settings > Analytics**.
 1. In **Value Streams Dashboard**, select or clear the **Enable overview background aggregation for Value Streams Dashboard** checkbox.
 
 To retrieve aggregated usage counts in the group, use the [GraphQL API](../../api/graphql/reference/_index.md#groupvaluestreamdashboardusageoverview).
@@ -261,12 +261,12 @@ To view the Value Streams Dashboard for a group:
 - From Analytics Dashboards:
 
   1. On the group left sidebar, select **Search or go to** and find your group.
-  1. Select **Analyze** > **Analytics Dashboards**.
+  1. Select **Analyze > Analytics Dashboards**.
 
 - From Value Stream Analytics:
 
   1. On the left sidebar, select **Search or go to** and find your project or group.
-  1. Select **Analyze** > **Value stream analytics**.
+  1. Select **Analyze > Value stream analytics**.
   1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
   1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
 
@@ -282,7 +282,7 @@ To view the Value Streams Dashboard for a group:
 To view the Value Streams Dashboard as an analytics dashboard for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Analyze** > **Analytics dashboards**.
+1. Select **Analyze > Analytics dashboards**.
 1. From the list of available dashboards, select **Value Streams Dashboard**.
 
 ## Schedule reports
@@ -317,7 +317,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Analytics**.
+1. Select **Settings > Analytics**.
 1. Select the project where you would like to store your YAML configuration file.
 1. Select **Save changes**.
 
