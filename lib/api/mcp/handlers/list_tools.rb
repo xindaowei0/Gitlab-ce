@@ -9,8 +9,14 @@ module API
           @manager = manager
         end
 
-        def invoke
-          tools = manager.tools.map do |name, tool|
+        def invoke(current_user)
+          tools_hash = manager.tools
+
+          unless Feature.enabled?(:code_snippet_search_graphqlapi, current_user)
+            tools_hash = tools_hash.except('get_code_context')
+          end
+
+          tools = tools_hash.map do |name, tool|
             {
               name: name,
               description: tool.description,

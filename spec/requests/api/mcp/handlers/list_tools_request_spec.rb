@@ -36,8 +36,8 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
     end
 
     it 'returns tool with structured values' do
-      mock_tool = json_response['result']['tools'].first
-
+      tools = json_response['result']['tools']
+      mock_tool = tools.first
       expect(mock_tool).to include(
         'name' => 'get_mcp_server_version',
         'description' => 'Get the current version of MCP server.',
@@ -47,6 +47,19 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
           'required' => []
         }
       )
+
+      expect(tools.pluck('name')).to include('get_code_context')
+    end
+
+    context 'when feature flag code_snippet_search_graphqlapi is disabled' do
+      before do
+        stub_feature_flags(code_snippet_search_graphqlapi: false)
+        post api('/mcp', user, oauth_access_token: access_token), params: params
+      end
+
+      it 'does not return get_code_context' do
+        expect(json_response['result']['tools'].pluck('name')).not_to include('get_code_context')
+      end
     end
   end
 end

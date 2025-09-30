@@ -17,7 +17,8 @@ module API
           'get_pipeline_jobs' => ::Mcp::Tools::GetPipelineJobsService
         }.freeze
         CUSTOM_TOOLS = {
-          'get_mcp_server_version' => ::Mcp::Tools::GetServerVersionService
+          'get_mcp_server_version' => ::Mcp::Tools::GetServerVersionService,
+          'get_code_context' => ::Mcp::Tools::SearchCodebaseService
         }.freeze
         TOOLS = CUSTOM_TOOLS.merge(API_TOOLS)
 
@@ -30,9 +31,13 @@ module API
         private
 
         def tools
-          TOOLS.map do |tool_name, tool_klass|
-            tool_klass.new(name: tool_name).to_h
+          visible = TOOLS.dup
+
+          unless Feature.enabled?(:code_snippet_search_graphqlapi, current_user)
+            visible = visible.except('get_code_context')
           end
+
+          visible.map { |tool_name, tool_klass| tool_klass.new(name: tool_name).to_h }
         end
       end
     end

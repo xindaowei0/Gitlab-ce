@@ -4,7 +4,8 @@ module Mcp
   module Tools
     class Manager
       CUSTOM_TOOLS = {
-        'get_mcp_server_version' => ::Mcp::Tools::GetServerVersionService.new(name: 'get_mcp_server_version')
+        'get_mcp_server_version' => ::Mcp::Tools::GetServerVersionService.new(name: 'get_mcp_server_version'),
+        'get_code_context' => ::Mcp::Tools::SearchCodebaseService.new(name: 'get_code_context')
       }.freeze
 
       attr_reader :tools
