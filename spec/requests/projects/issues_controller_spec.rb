@@ -104,12 +104,6 @@ RSpec.describe Projects::IssuesController, feature_category: :team_planning do
         expect(response).to render_template('issues/index')
       end
     end
-
-    it 'redirects to work items page' do
-      get_index
-
-      expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
-    end
   end
 
   describe 'GET #discussions' do

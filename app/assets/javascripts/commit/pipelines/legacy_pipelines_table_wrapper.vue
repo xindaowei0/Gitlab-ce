@@ -141,7 +141,6 @@ export default {
     this.requestData = { page: this.page };
   },
   methods: {
-    // eslint-disable-next-line vue/no-unused-properties -- successCallback() is used by the `PipelinesMixin` mixin
     successCallback(resp) {
       // depending of the endpoint the response can either bring a `pipelines` key or not.
       const pipelines = resp.data.pipelines || resp.data;
@@ -285,16 +284,17 @@ export default {
     </template>
 
     <div v-else-if="shouldRenderTable">
-      <div v-if="canRenderPipelineButton" class="gl-flex gl-w-full gl-justify-end gl-px-4 gl-pt-3">
-        <gl-button
-          class="gl-mb-3 gl-mt-3 gl-w-full @md/panel:gl-w-auto @lg/panel:gl-hidden"
-          data-testid="run_pipeline_button_mobile"
-          :loading="state.isRunningMergeRequestPipeline"
-          @click="tryRunPipeline"
-        >
-          {{ $options.i18n.runPipelineText }}
-        </gl-button>
-      </div>
+      <gl-button
+        v-if="canRenderPipelineButton"
+        block
+        class="gl-mb-3 gl-mt-3 lg:gl-hidden"
+        variant="confirm"
+        data-testid="run_pipeline_button_mobile"
+        :loading="state.isRunningMergeRequestPipeline"
+        @click="tryRunPipeline"
+      >
+        {{ $options.i18n.runPipelineText }}
+      </gl-button>
 
       <pipelines-table
         :is-creating-pipeline="state.isRunningMergeRequestPipeline"

@@ -192,10 +192,10 @@ following to `gitlab.rb` on each node:
 
 {{< alert type="note" >}}
 
-Praefect manages the Gitaly repository replication state using a database that is separate from the GitLab application database. When using [Geo](../../geo/_index.md) and Gitaly Cluster (Praefect), Praefect replication state is unique to each site. Each Geo site must have a separate, read-write PostgreSQL database instance to house the Praefect database.
-
-- Do not store the GitLab application database and the Praefect database on the same PostgreSQL server.
-- Do not configure the Praefect Postgres database on the Geo primary site to replicate to the Geo secondary sites.
+Do not store the GitLab application database and the Praefect
+database on the same PostgreSQL server if using [Geo](../../geo/_index.md).
+The replication state is internal to each instance of GitLab and should
+not be replicated.
 
 {{< /alert >}}
 
@@ -1486,7 +1486,7 @@ Particular attention should be shown to:
 1. Check that the Praefect storage is configured to store new repositories:
 
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. On the left sidebar, select **Settings** > **Repository**.
+   1. On the left sidebar, select **Settings > Repository**.
    1. Expand the **Repository storage** section.
 
    Following this guide, the `default` storage should have weight 100 to store all new repositories.

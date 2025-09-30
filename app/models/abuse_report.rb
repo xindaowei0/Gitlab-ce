@@ -24,7 +24,6 @@ class AbuseReport < ApplicationRecord
 
   belongs_to :reporter, class_name: 'User', inverse_of: :reported_abuse_reports
   belongs_to :user, inverse_of: :abuse_reports
-  belongs_to :organization, class_name: 'Organizations::Organization'
   belongs_to :resolved_by, class_name: 'User', inverse_of: :resolved_abuse_reports
 
   has_many :events, class_name: 'ResourceEvents::AbuseReportEvent', inverse_of: :abuse_report
@@ -39,9 +38,8 @@ class AbuseReport < ApplicationRecord
   has_many :notes, class_name: 'AntiAbuse::Reports::Note'
   has_many :user_mentions, class_name: 'AntiAbuse::Reports::UserMention'
 
-  validates :reporter, presence: true
+  validates :reporter, presence: true, on: :create
   validates :user, presence: true, on: :create
-  validates :organization_id, presence: true, on: :create
   validates :message, presence: true
   validates :category, presence: true
   validates :user_id,

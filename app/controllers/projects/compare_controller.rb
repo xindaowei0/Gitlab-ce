@@ -7,7 +7,6 @@ class Projects::CompareController < Projects::ApplicationController
   include DiffHelper
   include RendersCommits
   include CompareHelper
-  include Projects::TargetProjects
   include RapidDiffs::Resource
 
   # Authorize
@@ -97,10 +96,6 @@ class Projects::CompareController < Projects::ApplicationController
     end
   end
 
-  def target_projects_json
-    render json: ProjectSerializer.new.represent(get_target_projects)
-  end
-
   private
 
   def build_from_to_vars
@@ -171,24 +166,8 @@ class Projects::CompareController < Projects::ApplicationController
   def define_commits
     strong_memoize(:commits) do
       if compare.present?
-        if Feature.enabled?(:limit_commit_markdown_preload, project)
-          commits = compare.commits
-
-          # Only fetch pipeline information when we have fewer than the display limit
-          commits = commits.with_latest_pipeline(head_ref) if commits.count < MergeRequestDiff::COMMITS_SAFE_SIZE
-
-          limited, _ = limited_commits(commits, commits.count)
-
-          set_commits_for_rendering(Commit.preload_markdown_cache!(limited), commits_count: commits.count)
-
-        else
-          commits = compare.commits.with_markdown_cache
-
-          # Only fetch pipeline information when we have fewer than the display limit
-          commits = commits.with_latest_pipeline(head_ref) if commits.count < MergeRequestDiff::COMMITS_SAFE_SIZE
-
-          set_commits_for_rendering(commits)
-        end
+        commits = compare.commits.with_markdown_cache.with_latest_pipeline(head_ref)
+        set_commits_for_rendering(commits)
       else
         []
       end
@@ -248,5 +227,3 @@ class Projects::CompareController < Projects::ApplicationController
       params.permit(:format)[:format].blank?
   end
 end
-
-Projects::CompareController.prepend_mod

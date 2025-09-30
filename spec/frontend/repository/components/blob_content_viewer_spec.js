@@ -12,7 +12,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import BlobContent from '~/blob/components/blob_content.vue';
 import BlobHeader from 'ee_else_ce/blob/components/blob_header.vue';
-import BlameHeader from '~/blob/components/blame_header.vue';
 import BlobContentViewer from '~/repository/components/blob_content_viewer.vue';
 import { loadViewer } from '~/repository/components/blob_viewers';
 import DownloadViewer from '~/repository/components/blob_viewers/download_viewer.vue';
@@ -33,7 +32,7 @@ import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import LineHighlighter from '~/blob/line_highlighter';
 import { LEGACY_FILE_TYPES } from '~/repository/constants';
-import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER, BLAME_VIEWER } from '~/blob/components/constants';
+import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import eventHub from '~/notes/event_hub';
 import {
   simpleViewerMock,
@@ -96,10 +95,7 @@ const createComponent = async (mockData = {}, mountFn = shallowMount) => {
     createMergeRequestIn = userPermissionsMock.createMergeRequestIn,
     isBinary,
     inject = { highlightWorker },
-    urlParams,
   } = mockData;
-
-  if (urlParams) await router.replace(urlParams);
 
   const blobInfo = {
     ...projectMock,
@@ -161,7 +157,6 @@ const execImmediately = (callback) => {
 describe('Blob content viewer component', () => {
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findBlobHeader = () => wrapper.findComponent(BlobHeader);
-  const findBlameHeader = () => wrapper.findComponent(BlameHeader);
   const findBlobContent = () => wrapper.findComponent(BlobContent);
   const findCodeIntelligence = () => wrapper.findComponent(CodeIntelligence);
   const findSourceViewer = () => wrapper.findComponent(SourceViewer);
@@ -250,46 +245,6 @@ describe('Blob content viewer component', () => {
           await triggerBlame();
 
           expect(findSourceViewer().props('showBlame')).toBe(true);
-        });
-      });
-
-      describe('blame header', () => {
-        it('does not render a blame header for binary files', async () => {
-          await createComponent({
-            blob: {
-              ...simpleViewerMock,
-              simpleViewer: { ...simpleViewerMock.simpleViewer, fileType: 'image' },
-              isBinary: true,
-            },
-          });
-          await triggerBlame();
-
-          expect(findBlameHeader().exists()).toBe(false);
-        });
-
-        it('does not render a blame header when blame is closed', async () => {
-          await createComponent({ blob: simpleViewerMock });
-
-          expect(findBlameHeader().exists()).toBe(false);
-        });
-
-        it('renders a blame header when blame is open', async () => {
-          await createComponent({ blob: simpleViewerMock });
-          await triggerBlame();
-
-          expect(findBlameHeader().exists()).toBe(true);
-        });
-
-        it('sets shouldPreloadBlame prop on the viewer when header emits preload event', async () => {
-          loadViewer.mockReturnValueOnce(SourceViewer);
-          await createComponent({ blob: simpleViewerMock });
-
-          expect(findSourceViewer().props('shouldPreloadBlame')).toBe(false); // does not preload by default
-
-          findBlobHeader().vm.$emit('preload-blame');
-          await nextTick();
-
-          expect(findSourceViewer().props('shouldPreloadBlame')).toBe(true); // preloads after receiving event
         });
       });
     });
@@ -649,24 +604,23 @@ describe('Blob content viewer component', () => {
 
   describe('active viewer based on plain attribute', () => {
     it.each`
-      hasRichViewer | plain  | blame  | activeViewer          | activeViewerType
-      ${true}       | ${'0'} | ${'0'} | ${RICH_BLOB_VIEWER}   | ${RICH_BLOB_VIEWER}
-      ${true}       | ${'1'} | ${'0'} | ${SIMPLE_BLOB_VIEWER} | ${SIMPLE_BLOB_VIEWER}
-      ${false}      | ${'0'} | ${'0'} | ${SIMPLE_BLOB_VIEWER} | ${SIMPLE_BLOB_VIEWER}
-      ${false}      | ${'1'} | ${'0'} | ${SIMPLE_BLOB_VIEWER} | ${SIMPLE_BLOB_VIEWER}
-      ${true}       | ${'0'} | ${'1'} | ${SIMPLE_BLOB_VIEWER} | ${BLAME_VIEWER}
+      hasRichViewer | plain  | activeViewerType
+      ${true}       | ${'0'} | ${RICH_BLOB_VIEWER}
+      ${true}       | ${'1'} | ${SIMPLE_BLOB_VIEWER}
+      ${false}      | ${'0'} | ${SIMPLE_BLOB_VIEWER}
+      ${false}      | ${'1'} | ${SIMPLE_BLOB_VIEWER}
     `(
-      'activeViewerType is `$activeViewerType` when hasRichViewer is $hasRichViewer, plain is set to $plain, and blame is set to $blame',
-      async ({ hasRichViewer, plain, blame, activeViewer, activeViewerType }) => {
-        const urlParams = `?plain=${plain}&blame=${blame}`;
+      'activeViewerType is `$activeViewerType` when hasRichViewer is $hasRichViewer and plain is set to $plain',
+      async ({ hasRichViewer, plain, activeViewerType }) => {
         await createComponent(
-          { blob: hasRichViewer ? richViewerMock : simpleViewerMock, urlParams },
+          { blob: hasRichViewer ? richViewerMock : simpleViewerMock },
           shallowMount,
         );
+        await router.replace(`?plain=${plain}`);
 
         expect(findBlobContent().props('activeViewer')).toEqual(
           expect.objectContaining({
-            type: activeViewer,
+            type: activeViewerType,
           }),
         );
         expect(findBlobHeader().props('activeViewerType')).toEqual(activeViewerType);

@@ -57,21 +57,6 @@ title: Example page title
 ---
 ```
 
-#### Unassigned pages
-
-Documents with no clear group owner are considered _unassigned_ and get this metadata:
-
-```yaml
----
-stage: none
-group: unassigned
-info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Example page title
----
-```
-
-You can add additional information to `stage` and `group`, provided the metadata remains valid YAML.
-
 ## Title metadata
 
 The `title` metadata:
@@ -90,13 +75,12 @@ The `description` tag:
 - Is shown when the page is included in a [`cards` shortcode](styleguide/_index.md#cards).
 
 For the top-level pages, like **Use GitLab** and one level underneath,
-the description should be a short sentence that starts with an active verb.
-The description should give users a clear idea of the information they will find
-on the page and the value of visiting the page.
+the descriptions are lists of nouns. For example, for **Set up your organization**,
+the description is `Users, groups, namespaces, SSH keys.`
 
 For other pages, descriptions are not actively maintained. However, if you want to add one,
 use a short description of what the page is about.
-For guidance, see the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions).
+See the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions) for tips.
 
 ## Avoid pages being added to global navigation
 
@@ -154,6 +138,7 @@ The following metadata is optional and is not actively maintained.
 - `feedback`: Set to `false` to not include the "Help & Feedback" footer.
 - `noindex`: Set to `true` to prevent the page from being indexed by search engines.
 - `redirect_to`: Used to control redirects. For more information, see [Redirects in GitLab documentation](redirects.md).
+- `searchbar`: Set to `false` to not include the search bar in the page header.
 - `toc`: Set to `false` to not include the "On this page" navigation.
 
 ## Batch updates for TW metadata
@@ -172,14 +157,8 @@ You can use a Rake task to [update the `CODEOWNERS` file](#update-the-codeowners
 
 When groups or [TW assignments](https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments)
 change, you must update the `CODEOWNERS` file. To do this, you run the `codeowners.rake` Rake task.
-
-This task:
-
-1. Checks all files in the `doc` directory.
-1. Reads the value of `group` from the metadata. Any value in `group` that
-   [isn't known to the Rake task](https://gitlab.com/gitlab-org/gitlab/-/blob/e89a2961e7da448089957514041f21e477eb774f/lib/tasks/gitlab/tw/codeowners.rake#L20)
-   causes the page to be treated as not assigned to a technical writer.
-1. Uses the information in the `codeowners.rake` file to populate the `CODEOWNERS` file.
+This task checks all files in the `doc` directory, reads the metadata, and uses the information in
+the `codeowners.rake` file to populate the `CODEOWNERS` file.
 
 To update the `CODEOWNERS` file:
 
@@ -189,7 +168,13 @@ To update the `CODEOWNERS` file:
 1. Run the Rake task with this command: `bundle exec rake tw:codeowners`
 1. Review the changes in the `CODEOWNERS` file.
 1. Add and commit all your changes and push your branch up to `origin`.
-1. Create a merge request and assign it to a technical writing manager for review.
+1. Create a merge request and add the `~"pipeline:skip-undercoverage"` label to it.
+
+   Because this merge request modifies a code file, GitLab Bot runs a `tier-3`
+   pipeline when the MR is approved. The pipeline fails at
+   [`rspec:undercoverage`](../pipelines/_index.md#rspecundercoverage-job) because we don't have tests for
+   `codeowners.rake`. Add the label to skip the test coverage check.
+1. Assign the merge request to a technical writing manager for review.
 
 When you update the `codeowners.rake` file:
 

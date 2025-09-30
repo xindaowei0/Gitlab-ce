@@ -8,12 +8,12 @@ module Gitlab
         # Performs CI config file interpolation, and surfaces all possible interpolation errors.
         #
         class Interpolator
-          attr_reader :config, :args, :yaml_context, :errors
+          attr_reader :config, :args, :variables, :errors
 
-          def initialize(config, args, yaml_context)
+          def initialize(config, args, variables)
             @config = config
             @args = args.nil? ? {} : args
-            @yaml_context = yaml_context
+            @variables = variables
             @errors = []
             @interpolated = false
           end
@@ -80,7 +80,7 @@ module Gitlab
           end
 
           def spec
-            @spec ||= header.spec_inputs_value
+            @spec ||= header.inputs_value
           end
 
           def inputs
@@ -88,9 +88,7 @@ module Gitlab
           end
 
           def context
-            @context ||= Context.new(
-              { inputs: inputs.to_hash }, variables: yaml_context.variables
-            )
+            @context ||= Context.new({ inputs: inputs.to_hash }, variables: variables)
           end
 
           def template
