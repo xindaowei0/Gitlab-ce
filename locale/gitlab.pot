@@ -2465,9 +2465,6 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Access rights"
-msgstr ""
-
 msgid "AICatalog|Add this %{itemType} to a project"
 msgstr ""
 
@@ -2475,9 +2472,6 @@ msgid "AICatalog|Add to project"
 msgstr ""
 
 msgid "AICatalog|Agent added successfully to %{name}."
-msgstr ""
-
-msgid "AICatalog|Agent configuration"
 msgstr ""
 
 msgid "AICatalog|Agent could not be added: %{agentName}"
@@ -2529,12 +2523,6 @@ msgid "AICatalog|Automate tasks and processes using agents."
 msgstr ""
 
 msgid "AICatalog|Automate tasks and processes using flows."
-msgstr ""
-
-msgid "AICatalog|Available tools"
-msgstr ""
-
-msgid "AICatalog|Basic information"
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
@@ -2591,9 +2579,6 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Display name"
-msgstr ""
-
 msgid "AICatalog|Duplicate"
 msgstr ""
 
@@ -2637,9 +2622,6 @@ msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow added successfully to %{name}."
-msgstr ""
-
-msgid "AICatalog|Flow configuration"
 msgstr ""
 
 msgid "AICatalog|Flow could not be added: %{flowName}"
@@ -2717,9 +2699,6 @@ msgstr ""
 msgid "AICatalog|Project members will be able to run this %{itemType}."
 msgstr ""
 
-msgid "AICatalog|Prompts"
-msgstr ""
-
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
@@ -2757,9 +2736,6 @@ msgid "AICatalog|Select tools that this agent will have access to."
 msgstr ""
 
 msgid "AICatalog|Selected %{itemType}"
-msgstr ""
-
-msgid "AICatalog|Source project"
 msgstr ""
 
 msgid "AICatalog|Steps"
@@ -11061,9 +11037,6 @@ msgid "Boards|An error occurred while fetching statuses. Please try again."
 msgstr ""
 
 msgid "Boards|An error occurred while fetching the board lists. Please reload the page."
-msgstr ""
-
-msgid "Boards|An error occurred while fetching the statuses. Please try again."
 msgstr ""
 
 msgid "Boards|An error occurred while fetching unassigned issues. Please try again."
@@ -19689,9 +19662,6 @@ msgstr ""
 msgid "Create a merge request for this change"
 msgstr ""
 
-msgid "Create a merge request to suggest changes to the repository."
-msgstr ""
-
 msgid "Create a merge request, or edit your criteria and try again."
 msgstr ""
 
@@ -24640,6 +24610,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Config path"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Convert Jenkins to CI"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
 msgstr ""
 
@@ -24692,6 +24665,9 @@ msgid "DuoAgentsPlatform|Edit trigger"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter a description for this flow trigger"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Event Type"
@@ -24754,6 +24730,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|New flow trigger"
 msgstr ""
 
+msgid "DuoAgentsPlatform|New session"
+msgstr ""
+
 msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
@@ -24764,6 +24743,9 @@ msgid "DuoAgentsPlatform|Once the service account is configured for use with flo
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Path to configuration file"
@@ -24806,6 +24788,9 @@ msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Start agent session"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Start an agent session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
@@ -39163,6 +39148,9 @@ msgstr ""
 msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
 msgstr ""
 
+msgid "Make a merge request to propose changes to this project."
+msgstr ""
+
 msgid "Make adjustments to how your GitLab instance is set up."
 msgstr ""
 
@@ -45623,9 +45611,6 @@ msgid_plural "Open issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Open navigation menu"
-msgstr ""
-
 msgid "Open new window"
 msgstr ""
 
@@ -46021,6 +46006,9 @@ msgid "Other versions"
 msgstr ""
 
 msgid "Other visibility settings have been disabled by the administrator."
+msgstr ""
+
+msgid "Others can contribute by pushing commits to the same branch."
 msgstr ""
 
 msgid "Otherwise, click the link below to complete the process."
@@ -59524,9 +59512,6 @@ msgstr ""
 msgid "SecurityOrchestration|Security job template"
 msgstr ""
 
-msgid "SecurityOrchestration|Security policies cannot be enforced due to invalid YAML syntax in the linked security policy project's %{linkStart}policy.yml%{linkEnd}."
-msgstr ""
-
 msgid "SecurityOrchestration|Security policy overwrites this setting"
 msgstr ""
 
@@ -60101,9 +60086,6 @@ msgid "SecurityOrchestration|on every"
 msgstr ""
 
 msgid "SecurityOrchestration|pipeline sources"
-msgstr ""
-
-msgid "SecurityOrchestration|policy.yml file has syntax errors"
 msgstr ""
 
 msgid "SecurityOrchestration|projects with compliance frameworks"
@@ -69618,8 +69600,8 @@ msgstr ""
 msgid "UsageBilling|%{percentage}%{percentSymbol} utilized"
 msgstr ""
 
-msgid "UsageBilling|%{poolCreditsRemaining} pool credit remaining"
-msgid_plural "UsageBilling|%{poolCreditsRemaining} pool credits remaining"
+msgid "UsageBilling|%{poolTokensRemaining} pool unit remaining"
+msgid_plural "UsageBilling|%{poolTokensRemaining} pool units remaining"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -69633,18 +69615,6 @@ msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
 msgid "UsageBilling|Blocked"
-msgstr ""
-
-msgid "UsageBilling|Credit amount"
-msgstr ""
-
-msgid "UsageBilling|Credits"
-msgstr ""
-
-msgid "UsageBilling|Credits used from pool this month"
-msgstr ""
-
-msgid "UsageBilling|Credits used this month"
 msgstr ""
 
 msgid "UsageBilling|Current month"
@@ -69707,10 +69677,22 @@ msgstr ""
 msgid "UsageBilling|Status"
 msgstr ""
 
-msgid "UsageBilling|Total credits used"
+msgid "UsageBilling|Tokens"
+msgstr ""
+
+msgid "UsageBilling|Total units used"
 msgstr ""
 
 msgid "UsageBilling|Total users (active users)"
+msgstr ""
+
+msgid "UsageBilling|Unit amount"
+msgstr ""
+
+msgid "UsageBilling|Units used from pool this month"
+msgstr ""
+
+msgid "UsageBilling|Units used this month"
 msgstr ""
 
 msgid "UsageBilling|Unknown"
@@ -69740,10 +69722,10 @@ msgstr ""
 msgid "UsageBilling|Using pool"
 msgstr ""
 
-msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
+msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
 msgstr ""
 
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Credits to be shared across users."
+msgid "UsageBilling|You can purchase a monthly allocation of GitLab Units to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -70191,9 +70173,6 @@ msgid "Use issue weight"
 msgstr ""
 
 msgid "Use issues to collaborate on ideas, solve problems, and plan work"
-msgstr ""
-
-msgid "Use merge requests to propose, collaborate, and review code changes with others."
 msgstr ""
 
 msgid "Use one line per URI"
@@ -77195,9 +77174,6 @@ msgstr ""
 msgid "cannot be used for user namespace"
 msgstr ""
 
-msgid "cannot belong to both an organization and a project"
-msgstr ""
-
 msgid "cannot contain HTML/XML tags, including any word between angle brackets (&lt;,&gt;)."
 msgstr ""
 
@@ -78704,9 +78680,6 @@ msgid "must be unique. This CA has already been configured for another namespace
 msgstr ""
 
 msgid "must belong to either a project or an organization"
-msgstr ""
-
-msgid "must belong to either an organization or a project"
 msgstr ""
 
 msgid "must belong to same project of its requirement object."
