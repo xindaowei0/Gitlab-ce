@@ -14,11 +14,8 @@ function build_frontend_islands() {
     return 0
   fi
 
-  # Check if frontend islands's dependencies are installed
-  if [ ! -d "ee/frontend_islands/apps/duo_next/node_modules" ]; then
-    echoinfo "Frontend islands dependencies not found, installing..."
-    yarn_install_script
-  fi
+  # Always install dependencies in case the cache doesn't have everything
+  yarn_install_script
 
   echoinfo "Found frontend islands directory, proceeding with build..."
   section_end "frontend-islands-check"
