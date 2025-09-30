@@ -30,7 +30,6 @@ module RuboCop
           helper instead
         MSG
 
-        # @!method modifies_sidekiq_middleware?(node)
         def_node_search :modifies_sidekiq_middleware?, <<~PATTERN
           (send
             (const
@@ -41,7 +40,8 @@ module RuboCop
           return unless modifies_sidekiq_middleware?(node)
 
           add_offense(node) do |corrector|
-            corrector.replace(node, 'with_sidekiq_server_middleware')
+            corrector.replace(node.loc.expression,
+              'with_sidekiq_server_middleware')
           end
         end
       end

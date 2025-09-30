@@ -65,6 +65,10 @@ export default {
       type: Array,
       required: true,
     },
+    projectId: {
+      type: String,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
@@ -266,7 +270,7 @@ export default {
           id="jira-project-select"
           v-model="selectedProject"
           data-testid="jira-project-dropdown"
-          class="!gl-mb-3"
+          class="mb-2"
           :options="jiraProjects"
           :state="selectState"
         />
@@ -280,7 +284,7 @@ export default {
       >
         <gl-label
           id="jira-project-label"
-          class="!gl-mb-3"
+          class="mb-2"
           background-color="#428BCA"
           :title="importLabel"
           scoped
@@ -338,7 +342,7 @@ export default {
         {{ __('Load more users') }}
       </gl-button>
 
-      <div class="footer-block row-content-block gl-flex !gl-justify-between">
+      <div class="footer-block row-content-block justify-content-between gl-flex">
         <gl-button
           type="submit"
           category="primary"

@@ -34,7 +34,7 @@
     &.active {
       visibility: visible;
 
-      @include gl-container-width-down(sm, panel) {
+      @include media-breakpoint-down(xs) {
         flex: none;
         display: flex;
         justify-content: center;
@@ -102,7 +102,7 @@
 }
 
 .suggestions.md > .markdown-code-block {
-  position: relative;
+  position: static;
 }
 
 .md-suggestion-header {
@@ -128,7 +128,7 @@
   display: block;
 }
 
-@include gl-container-width-down(sm, panel) {
+@include media-breakpoint-down(xs) {
   .referenced-users {
     margin-right: 0;
   }

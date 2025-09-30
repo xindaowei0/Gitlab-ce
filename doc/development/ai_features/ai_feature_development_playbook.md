@@ -53,7 +53,6 @@ Teams must consider requirements for supporting [GitLab Duo Self-Hosted](../../a
 - [Local development environment setup](_index.md)
 - [Prompt development and engineering](prompt_engineering.md)
 - Model integration and API development
-- [Connecting a new feature via Cloud Connector](cloud_connector.md)
 - [Feature flag implementation](_index.md#push-feature-flags-to-ai-gateway)
 
 #### Resources
@@ -62,8 +61,6 @@ Teams must consider requirements for supporting [GitLab Duo Self-Hosted](../../a
 - [AI Gateway API documentation](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/api.md)
 - [AI Gateway prompt registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/aigw_prompt_registry.md)
 - [Developing AI Features for Duo Self-Hosted](developing_ai_features_for_duo_self_hosted.md)
-- [Cloud Connector dev docs](cloud_connector.md)
-- [Cloud Connector design docs in Handbook](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cloud_connector)
 
 ### Test & Evaluate
 
@@ -81,6 +78,10 @@ Teams implement evaluation strategies covering multiple aspects of the quality o
 - Security and safety validation
 - [Dataset creation](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/datasets/-/blob/main/doc/guidelines/create_dataset.md) and [management](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/datasets/-/blob/main/doc/dataset_management.md)
 - [Evaluation](ai_evaluation_guidelines.md)
+
+#### Resources
+
+- [Testing and validation](testing_and_validation.md)
 
 ### Launch & Monitor
 

@@ -112,7 +112,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-gap-3">
+  <div class="gl-flex gl-gap-2">
     <toggle-snoozed-status
       :todo="todo"
       :is-snoozed="isSnoozed"
@@ -121,11 +121,9 @@ export default {
       @un-snoozed="$emit('change')"
     />
     <gl-button
-      v-gl-tooltip
+      v-gl-tooltip.hover
       data-testid="toggle-status-button"
       :icon="isDone ? 'redo' : 'check'"
-      size="small"
-      class="gl-self-center"
       :aria-label="isDone ? $options.i18n.markAsPending : $options.i18n.markAsDone"
       :title="tooltipTitle"
       @click="toggleStatus"

@@ -1,9 +1,8 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab application limits
-description: Configure limits on an instance.
 ---
 
 {{< details >}}
@@ -111,7 +110,7 @@ requests per user. For more information, read
 
 ### Files API
 
-This setting limits the request rate on the Files API per user or IP address. For more information, read
+This setting limits the request rate on the Packages API per user or IP address. For more information, read
 [Files API rate limits](settings/files_api_rate_limits.md).
 
 - **Default rate limit**: Disabled by default.
@@ -388,19 +387,19 @@ gitlab:
 
 Some API endpoints have specific JSON validation limits.
 
-| Endpoint                                                                                     | Description           | Methods | Max depth | Max array size | Max hash size | Max total elements | Max JSON size | Mode |
-|:---------------------------------------------------------------------------------------------|:----------------------|:--------|:----------|:---------------|:--------------|:-------------------|:--------------|:-----|
-| All other paths                                                                              | Default               | All     | 32        | 50,000         | 50,000        | 100,000            | 0 (disabled)  | enforced |
-| `/api/v4/projects/{id}/terraform/state/`                                                     | Terraform state       | POST    | 64        | 50,000         | 50,000        | 250,000            | 50 MB         | logging <sup>1</sup> |
-| `/api/v4/packages/npm/-/npm/v1/security/`<br/>`{advisories/bulk\|audits/quick}`               | NPM instance packages | POST    | 32        | 50,000         | 50,000        | 250,000            | 50 MB         | enforced |
-| `/api/v4/groups/{id}/-/packages/npm/-/npm/v1/security/`<br/>`{advisories/bulk\|audits/quick}` | NPM group packages    | POST    | 32        | 50,000         | 50,000        | 250,000            | 50 MB         | enforced |
-| `/api/v4/projects/{id}/packages/npm/-/npm/v1/security/`<br/>`{advisories/bulk\|audits/quick}` | NPM project packages  | POST    | 32        | 50,000         | 50,000        | 250,000            | 50 MB         | enforced |
-| `/api/v4/internal/*`                                                                         | Internal API          | POST    | 32        | 50,000         | 50,000        | 0 (disabled)       | 10 MB         | enforced |
-| `/api/v4/ai/duo_workflows/workflows/*`                                                        | Duo Workflow API      | POST    | 32        | 5,000          | 5,000         | 0 (disabled)       | 25 MB         | enforced |
+| Endpoint                                                                       | Description          | Methods                   | Max depth | Max array size | Max hash size | Max total elements | Max JSON size | Mode                 |  |
+|:-------------------------------------------------------------------------------|:---------------------|:--------------------------|:----------|:---------------|:--------------|:-------------------|:--------------|:---------------------|:-|
+| All other paths                                                                | **Default**          | All                       | 32        | 50,000         | 50,000        | 100,000            | 0 (disabled)  | enforced             |  |
+| `/api/v4/projects/{id}/terraform/state/`                                       | **Terraform State**  | POST                      | 64        | 50,000         | 50,000        | 250,000            | 50 MB         | logging <sup>1</sup> |  |
+| `/api/v4/packages/npm/-/npm/v1/security/`<br/>`{advisories/bulk\               | audits/quick}`       | **NPM Instance Packages** | POST      | 32             | 50,000        | 50,000             | 250,000       | 50 MB                | enforced |
+| `/api/v4/groups/{id}/-/packages/npm/-/npm/v1/security/`<br/>`{advisories/bulk\ | audits/quick}`       | **NPM Group Packages**    | POST      | 32             | 50,000        | 50,000             | 250,000       | 50 MB                | enforced |
+| `/api/v4/projects/{id}/packages/npm/-/npm/v1/security/`<br/>`{advisories/bulk\ | audits/quick}`       | **NPM Project Packages**  | POST      | 32             | 50,000        | 50,000             | 250,000       | 50 MB                | enforced |
+| `/api/v4/internal/*`                                                           | **Internal API**     | POST                      | 32        | 50,000         | 50,000        | 0 (disabled)       | 10 MB         | enforced             |  |
+| `/api/v4/ai/duo_workflows/workflows/`                                          | **Duo Workflow API** | POST                      | 32        | 5,000          | 5,000         | 0 (disabled)       | 25 MB         | enforced             |  |
 
 **Footnotes**:
 
-1. The Terraform state max size limit can be set by using the [application settings API](../../doc/api/settings.md) to set `max_terraform_state_size_bytes`.
+1. The Terraform State max size limit can be set by using the [application settings API](../../doc/api/settings.md) to set `max_terraform_state_size_bytes.`
 
 ### Environment variable configuration
 
@@ -530,7 +529,7 @@ The [minimum wait time between pull refreshes](../user/project/repository/mirror
 defaults to 300 seconds (5 minutes). For example, a pull refresh only runs once in a given 300 second period, regardless of how many times you trigger it.
 
 This setting applies in the context of pull refreshes invoked by using the [projects API](../api/project_pull_mirroring.md#start-the-pull-mirroring-process-for-a-project),
-or when forcing an update by selecting **Update now** ({{< icon name="retry" >}}) in **Settings** > **Repository** > **Mirroring repositories**.
+or when forcing an update by selecting **Update now** ({{< icon name="retry" >}}) in **Settings > Repository > Mirroring repositories**.
 This setting has no effect on the automatic 30 minute interval schedule used by Sidekiq for [pull mirroring](../user/project/repository/mirror/pull.md).
 
 To change this limit for a GitLab Self-Managed instance, run the following in the
@@ -763,7 +762,7 @@ Plan.default.actual_limits.update!(ci_pipeline_schedules: 100)
 
 ### Limit the number of pipelines created by a pipeline schedule each day
 
-You can limit the number of pipelines that each individual pipeline schedule can trigger per day.
+You can limit the number of pipelines that pipeline schedules can trigger per day.
 
 Schedules that try to run pipelines more frequently than the limit are slowed to a maximum frequency.
 The frequency is calculated by dividing 1440 (the number minutes in a day) by the
@@ -848,7 +847,6 @@ To update the `default` plan of one of these limits on a GitLab Self-Managed ins
 {{< history >}}
 
 - `ci_max_artifact_size_annotations` limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/38337) in GitLab 16.3.
-- `ci_max_artifact_size_jacoco` limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159696) in GitLab 17.3
 - `ci_max_artifact_size_lsif` limit [increased](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175684) in GitLab 17.8.
 
 {{< /history >}}
@@ -880,7 +878,6 @@ setting is used:
 | `ci_max_artifact_size_dast`                 | 0             |
 | `ci_max_artifact_size_dependency_scanning`  | 0             |
 | `ci_max_artifact_size_dotenv`               | 0             |
-| `ci_max_artifact_size_jacoco`               | 0             |
 | `ci_max_artifact_size_junit`                | 0             |
 | `ci_max_artifact_size_license_management`   | 0             |
 | `ci_max_artifact_size_license_scanning`     | 0             |
@@ -1185,6 +1182,36 @@ Prometheus alert payloads sent to the `notify.json` endpoint are limited to 1 MB
 
 Alert payloads sent to the `notify.json` endpoint are limited to 1 MB in size.
 
+### Metrics dashboard YAML files
+
+The memory occupied by a parsed metrics dashboard YAML file cannot exceed 1 MB.
+
+The maximum depth of each YAML file is limited to 100. The maximum depth of a YAML
+file is the amount of nesting of its most nested key. Each hash and array on the
+path of the most nested key counts towards its depth. For example, the depth of the
+most nested key in the following YAML is 7:
+
+```yaml
+dashboard: 'Test dashboard'
+links:
+- title: Link 1
+  url: https://gitlab.com
+panel_groups:
+- group: Group A
+  priority: 1
+  panels:
+  - title: "Super Chart A1"
+    type: "area-chart"
+    y_label: "y_label"
+    weight: 1
+    max_value: 1
+    metrics:
+    - id: metric_a1
+      query_range: 'query'
+      unit: unit
+      label: Legend Label
+```
+
 ## Environment Dashboard limits
 
 {{< details >}}
@@ -1460,7 +1487,7 @@ The [secure files API](../api/secure_files.md) enforces the following limits:
 
 {{< /history >}}
 
-The [changelog API](../api/repositories.md#add-changelog-data-to-file) enforces the following limits:
+The [changelog API](../api/repositories.md#add-changelog-data-to-a-changelog-file) enforces the following limits:
 
 - The commit range between `from` and `to` cannot exceed 15000 commits.
 

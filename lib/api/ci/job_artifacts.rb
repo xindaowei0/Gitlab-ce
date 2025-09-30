@@ -167,8 +167,10 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
         post ':id/jobs/:job_id/artifacts/keep' do
+          authorize_update_builds!
+
           build = find_build!(params[:job_id])
-          authorize!(:keep_job_artifacts, build)
+          authorize!(:update_build, build)
           break not_found!(build) unless build.artifacts?
 
           build.keep_artifacts!
@@ -190,9 +192,9 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
         delete ':id/jobs/:job_id/artifacts' do
-          authorize_delete_job_artifact!
+          authorize_destroy_artifacts!
           build = find_build!(params[:job_id])
-          authorize!(:delete_job_artifact, build)
+          authorize!(:destroy_artifacts, build)
 
           reject_if_build_artifacts_size_refreshing!(build.project)
 
@@ -210,7 +212,7 @@ module API
           ]
         end
         delete ':id/artifacts' do
-          authorize_delete_job_artifact!
+          authorize_destroy_artifacts!
 
           reject_if_build_artifacts_size_refreshing!(user_project)
 

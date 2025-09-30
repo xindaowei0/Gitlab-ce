@@ -82,9 +82,12 @@ describe('BoardContent', () => {
         isGroupBoard: true,
         disabled: false,
         fullPath: 'project-path',
+        commentTemplatePaths: [],
       },
       stubs: {
-        BoardContentSidebar,
+        BoardContentSidebar: stubComponent(BoardContentSidebar, {
+          template: '<div></div>',
+        }),
         BoardDrawerWrapper: stubComponent(BoardDrawerWrapper, {
           template: `
             <div>
@@ -244,7 +247,7 @@ describe('BoardContent', () => {
 
     it('hides other columns on mobile viewports', () => {
       findBoardColumns().wrappers.forEach((column) => {
-        expect(column.classes()).toEqual(['!gl-hidden', '@sm/panel:!gl-inline-block']);
+        expect(column.classes()).toEqual(['!gl-hidden', 'sm:!gl-inline-block']);
       });
     });
   });

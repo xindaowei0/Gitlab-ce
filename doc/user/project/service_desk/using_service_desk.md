@@ -20,7 +20,7 @@ In these issues, you can also see our friendly neighborhood [Support Bot](config
 To check what the Service Desk email address is for your project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Service Desk**.
+1. Select **Monitor > Service Desk**.
 
 The email address is available at the top of the issue list.
 
@@ -30,9 +30,8 @@ To create a Service Desk issue, an end user does not need to know anything about
 the GitLab instance. They just send an email to the address they are given, and
 receive an email back from GitLab Support Bot, confirming receipt:
 
-```plaintext
-Thank you for your support request! We are tracking your request as ticket `#%{issue_iid}`, and will respond as soon as we can.
-```
+> Thank you for your support request! We are tracking your request as ticket `#%{issue_iid}`,
+> and will respond as soon as we can.
 
 This email also gives the end user an option to unsubscribe.
 
@@ -74,7 +73,7 @@ issues created through customer support requests, and filter or interact with th
 ![Service Desk Issue tracker](img/service_desk_issue_tracker_v16_10.png)
 
 Messages from the end user are shown as coming from the special
-[Support Bot user](../../../subscriptions/manage_users_and_seats.md#criteria-for-non-billable-users).
+[Support Bot user](../../../subscriptions/self_managed/_index.md#billable-users).
 You can read and write comments as you usually do in GitLab:
 
 - The project's visibility (private, internal, public) does not affect Service Desk.
@@ -89,7 +88,7 @@ Prerequisites:
 To view Service Desk issues:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Service Desk**.
+1. Select **Monitor > Service Desk**.
 
 #### Redesigned issue list
 
@@ -113,7 +112,7 @@ a dedicated email address.
 ##### Filter the list of issues
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Service Desk**.
+1. Select **Monitor > Service Desk**.
 1. Above the list of issues, select **Search or filter results**.
 1. In the dropdown list that appears, select the attribute you want to filter by.
 1. Select or type the operator to use for filtering the attribute. The following operators are
@@ -140,7 +139,7 @@ when you [filter the list of issues](#filter-the-list-of-issues) by:
 ##### Filter issues by ID
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Service Desk**.
+1. Select **Monitor > Service Desk**.
 1. In the **Search** box, type the issue ID. For example, enter filter `#10` to return only issue 10.
 
 ## Email contents and formatting
@@ -214,7 +213,7 @@ Anyone in your project can use the Service Desk email address to create an issue
 of their role** in the project.
 
 The unique internal email address is visible to project members at least
-the Planner role in your GitLab instance.
+the Reporter role in your GitLab instance.
 An external user (issue creator) cannot see the internal email address
 displayed in the information note.
 

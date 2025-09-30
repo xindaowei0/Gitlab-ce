@@ -106,6 +106,16 @@ export default {
       this.environmentSearch = '';
     },
     /**
+     * On click, it will:
+     *  1. clear the input value
+     *  2. close the list of suggestions
+     *  3. emit an event
+     */
+    clearInput() {
+      this.closeSuggestions();
+      this.$emit('clearInput');
+    },
+    /**
      * When the user selects a value from the list of suggestions
      *
      * It emits an event with the selected value
@@ -133,7 +143,7 @@ export default {
 </script>
 <template>
   <div>
-    <div class="dropdown !gl-relative">
+    <div class="dropdown position-relative">
       <gl-search-box-by-type
         v-model.trim="environmentSearch"
         class="js-env-search"

@@ -82,11 +82,20 @@ export default {
     hasChildren() {
       return this.group.hasChildren;
     },
+    hasAvatar() {
+      return this.group.avatarUrl !== null;
+    },
+    hasComplianceFramework() {
+      return Boolean(this.group.complianceFramework?.name);
+    },
     isGroup() {
       return this.group.type === ITEM_TYPE.GROUP;
     },
     microdata() {
       return this.group.microdata || {};
+    },
+    complianceFramework() {
+      return this.group.complianceFramework;
     },
     showActionsMenu() {
       return this.isGroup && (this.group.canEdit || this.group.canRemove || this.group.canLeave);
@@ -162,10 +171,10 @@ export default {
       <gl-loading-icon
         v-if="group.isChildrenLoading"
         size="lg"
-        class="gl-mr-3 gl-hidden gl-shrink-0 @sm/panel:gl-inline-flex"
+        class="gl-mr-3 gl-hidden gl-shrink-0 sm:gl-inline-flex"
       />
       <a
-        :class="{ '@sm/panel:gl-flex': !group.isChildrenLoading }"
+        :class="{ 'sm:gl-flex': !group.isChildrenLoading }"
         class="gl-mr-3 gl-hidden !gl-no-underline"
         :href="group.relativePath"
         :aria-label="group.name"
@@ -247,11 +256,8 @@ export default {
         <div v-else-if="group.archived">
           <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
         </div>
-        <div class="metadata gl-flex gl-shrink-0 gl-grow gl-flex-wrap @md/panel:gl-justify-between">
-          <item-stats
-            :item="group"
-            class="group-stats gl-hidden gl-items-center @md/panel:gl-flex"
-          />
+        <div class="metadata gl-flex gl-shrink-0 gl-grow gl-flex-wrap md:gl-justify-between">
+          <item-stats :item="group" class="group-stats gl-hidden gl-items-center md:gl-flex" />
           <item-actions
             v-if="showActionsMenu"
             :group="group"

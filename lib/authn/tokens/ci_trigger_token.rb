@@ -4,9 +4,7 @@ module Authn
   module Tokens
     class CiTriggerToken
       def self.prefix?(plaintext)
-        prefixes = [::Ci::Trigger::TRIGGER_TOKEN_PREFIX, ::Ci::Trigger.prefix_for_trigger_token].uniq
-
-        plaintext.start_with?(*prefixes)
+        plaintext.start_with?(::Ci::Trigger::TRIGGER_TOKEN_PREFIX)
       end
 
       attr_reader :revocable, :source

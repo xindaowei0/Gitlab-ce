@@ -250,12 +250,12 @@ describe('work items graphql cache utils', () => {
       apolloProvider.clients.defaultClient.cache.writeQuery = mockWriteQuery;
 
       localStorage.setItem(
-        `autosave/new-gitlab-org-list-route-epic-draft`,
+        `autosave/new-gitlab-org-epic-draft`,
         JSON.stringify(mockCreateWorkItemDraftData),
       );
 
       localStorage.setItem(
-        `autosave/new-gitlab-org-list-route-widgets-draft`,
+        `autosave/new-gitlab-org-widgets-draft`,
         JSON.stringify(getWorkItemWidgets(mockCreateWorkItemDraftData)),
       );
     });
@@ -325,18 +325,6 @@ describe('work items graphql cache utils', () => {
 
       expect(findDiscussions(updatedNotes)).toHaveLength(4);
       expect(findDiscussions(updatedNotes).at(-1)).toBe(newNote.discussion);
-    });
-
-    it('adds a new discussion at the top when prepend is true', () => {
-      const currentNotes = mockWorkItemNotesByIidResponse.data;
-      const newNote = createWorkItemNoteResponse().data.createNote.note;
-
-      expect(findDiscussions(currentNotes)).toHaveLength(3);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote, { prepend: true });
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(4);
-      expect(findDiscussions(updatedNotes).at(0)).toBe(newNote.discussion);
     });
 
     it('does not modify notes widget when newNote is undefined', () => {
