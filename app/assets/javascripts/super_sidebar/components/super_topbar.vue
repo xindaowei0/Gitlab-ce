@@ -126,7 +126,7 @@ export default {
           <user-counts
             v-if="isLoggedIn"
             :sidebar-data="sidebarData"
-            class="gl-hidden md:gl-flex"
+            class="gl-hidden gl-gap-0 md:gl-flex"
             counter-class="gl-button btn btn-default btn-default-tertiary !gl-px-3 !gl-rounded-lg"
           />
 
