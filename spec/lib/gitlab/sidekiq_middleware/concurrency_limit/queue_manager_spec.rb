@@ -11,6 +11,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
       end
 
       include ApplicationWorker
+
+      concurrency_limit -> { 2 }
     end
   end
 
@@ -102,7 +104,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
     let(:buffered_at) { Time.now.utc }
     let(:metadata_queue) do
       queue = Queue.new
-      2.times do
+      3.times do
         queue.push({ 'concurrency_limit_buffered_at' => buffered_at.to_f,
                      'concurrency_limit_resume' => true,
                      'wal_locations' => wal_locations }.merge(stored_context))
@@ -131,14 +133,20 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
 
       expect(Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance)
         .to receive(:resumed_log)
-              .with(worker_class_name, [[1], [2]])
+              .with(worker_class_name, [[1], [2]]).ordered
+      expect(Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance)
+        .to receive(:resumed_log)
+              .with(worker_class_name, [[3]]).ordered
       expect(Gitlab::SafeRequestStore).to receive(:write).with(
         metadata_key,
         kind_of(Queue)
-      ).and_call_original
+      ).twice.and_call_original
       expect(worker_class).to receive(:bulk_perform_async).with([[1], [2]])
+      expect(worker_class).to receive(:bulk_perform_async).with([[3]])
 
-      service.resume_processing!(limit: 2)
+      resumed = service.resume_processing!
+
+      expect(resumed).to eq(3)
 
       until metadata_queue.empty?
         expected = metadata_queue.pop
@@ -156,22 +164,27 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
         expect(el).to receive(:try_obtain).and_call_original
       end
 
-      expect(worker_class).to receive(:bulk_perform_async).with([[1], [2], [3]])
-      expect { service.resume_processing!(limit: jobs.count) }
+      expect(worker_class).to receive(:bulk_perform_async).with([[1], [2]])
+      expect(worker_class).to receive(:bulk_perform_async).with([[3]])
+      expect { service.resume_processing! }
         .to change { service.has_jobs_in_queue? }.from(true).to(false)
     end
 
-    context 'when processing more than batch size' do
+    context 'when processing longer than deadline' do
       before do
-        stub_const("#{described_class}::RESUME_PROCESSING_BATCH_SIZE", 1)
+        stub_const("#{described_class}::DEADLINE", 1.second)
+        1000.times { service.add_to_queue!(job, worker_context) }
       end
 
-      it 'pushes the jobs in batches' do
-        jobs.each do |job|
-          expect(worker_class).to receive(:bulk_perform_async).with([job['args']]).ordered
+      it 'stops processing after the deadline' do
+        expect_next_instance_of(Gitlab::ExclusiveLease) do |el|
+          expect(el).to receive(:try_obtain).and_call_original
         end
 
-        service.resume_processing!(limit: jobs.count)
+        resumed = service.resume_processing!
+
+        expect(resumed).to be < 1000
+        expect(service.queue_size).to be > 0
       end
     end
 
@@ -189,7 +202,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
 
         expect(worker_class).not_to receive(:concurrency_limit_resume)
 
-        service.resume_processing!(limit: 2)
+        service.resume_processing!
       end
     end
   end
