@@ -119,6 +119,54 @@ Cache entries save their files in object storage in the [`dependency_proxy` buck
 
 Object storage usage counts towards the top-level group [object storage usage limit](../../storage_usage_quotas.md#view-storage).
 
+### Cleanup policies
+
+Virtual registries cache packages from upstream registries to improve performance and availability. Over time, these cached entries can accumulate and consume significant storage space. Use cleanup policies to automatically manage cached content and reduce storage usage.
+
+A cleanup policy is a scheduled job that removes cached entries based on configurable rules. When a cleanup policy runs, it identifies cached entries that haven't been downloaded recently and removes them from storage.
+
+#### How cleanup policies work
+
+Cleanup policies work by:
+
+1. Identifying cached entries that haven't been downloaded within the specified retention period.
+1. Removing these unused cached entries from object storage.
+1. Preserving frequently accessed cached entries to maintain performance.
+
+The cleanup process only affects cached content from upstream registries. It does not impact:
+
+- Virtual registry configurations
+- Upstream registry settings
+- Packages stored in your project's package registry
+
+#### Manage cleanup policies
+
+Prerequisites:
+
+- You must have the Owner role for the top-level group.
+- The virtual registry must be configured for the group.
+
+Each group can have only one cleanup policy that applies to all virtual registries in that group.
+
+You can manage cleanup policies using the [Virtual registries cleanup policies API](../../../api/virtual_registries_cleanup_policies.md).
+
+#### Cleanup policy settings
+
+- **Cadence**: Controls how frequently the cleanup policy runs. Available options include daily, weekly, and monthly intervals.
+- **Retention period**: Determines how long cached entries are kept after their last download. Entries that haven't been downloaded within this period are eligible for removal.
+
+#### Monitor cleanup policy execution
+
+After a cleanup policy runs, you can view execution details including:
+
+- When the policy last ran
+- When the policy is scheduled to run next
+- How many cached entries were removed
+- Total storage space freed
+- Any errors that occurred during execution
+
+This information helps you understand the effectiveness of your cleanup policy and adjust settings as needed.
+
 ## Performance considerations
 
 Virtual registry performance might vary based on factors like:
