@@ -54,23 +54,15 @@ module Gitlab
           LEASE_TIMEOUT
         end
 
-        def lease_key
-          "#{self.class.name.underscore}:queues:#{current_queues.join(',')}"
-        end
-
-        def lease_taken_log_level
-          :info
-        end
-
         def report_metrics
-          workers.each do |w|
+          worker_maps.workers.each do |w|
             queue_size = concurrent_limit_service.queue_size(w.name)
             report_queue_size(w, queue_size)
 
             concurrent_worker_count = concurrent_limit_service.concurrent_worker_count(w.name)
             report_concurrent_workers(w, concurrent_worker_count)
 
-            max_limit = w.get_concurrency_limit
+            max_limit = worker_maps.limit_for(worker: w)
             report_max_limit(w, max_limit)
 
             current_limit = concurrent_limit_service.current_limit(w.name)
@@ -79,7 +71,7 @@ module Gitlab
         end
 
         def reset_metrics
-          workers.each do |w|
+          worker_maps.workers.each do |w|
             report_queue_size(w, 0)
             report_concurrent_workers(w, 0)
             report_max_limit(w, 0)
@@ -87,18 +79,8 @@ module Gitlab
           end
         end
 
-        def workers
-          @workers ||= Gitlab::SidekiqConfig
-                         .workers_without_default
-                         .select do |worker|
-                           queue = ::Gitlab::SidekiqConfig::WorkerRouter.global.route(worker.klass)
-                           current_queues.include?(queue)
-                         end
-                         .map(&:klass)
-        end
-
-        def current_queues
-          Sidekiq.default_configuration.queues
+        def worker_maps
+          Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap
         end
 
         def concurrent_limit_service

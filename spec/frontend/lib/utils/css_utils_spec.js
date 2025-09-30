@@ -3,8 +3,9 @@ import {
   getSystemColorScheme,
   listenSystemColorSchemeChange,
   removeListenerSystemColorSchemeChange,
-  getPageBreakpoints,
-  resetBreakpointsCache,
+  isNarrowScreenAddListener,
+  isNarrowScreenRemoveListener,
+  isNarrowScreen,
 } from '~/lib/utils/css_utils';
 
 describe('getCssClassDimensions', () => {
@@ -106,9 +107,8 @@ describe('listenSystemColorSchemeChange', () => {
   });
 });
 
-describe('getPageBreakpoints', () => {
+describe('listenNarrowScreen', () => {
   let mockMedia;
-  let getComputedStyleSpy;
 
   beforeEach(() => {
     mockMedia = {
@@ -117,45 +117,29 @@ describe('getPageBreakpoints', () => {
       removeEventListener: jest.fn(),
     };
     window.matchMedia = jest.fn().mockReturnValue(mockMedia);
-
-    getComputedStyleSpy = jest.spyOn(window, 'getComputedStyle').mockReturnValue({
-      getPropertyValue: jest.fn((prop) => {
-        const breakpoints = {
-          '--breakpoint-md': '768px',
-          '--breakpoint-lg': '992px',
-          '--breakpoint-xl': '1200px',
-        };
-        return breakpoints[prop] || '0px';
-      }),
+    window.getComputedStyle = jest.fn().mockReturnValue({
+      getPropertyValue: jest.fn().mockReturnValue('1200px'),
     });
   });
 
-  afterEach(() => {
-    getComputedStyleSpy.mockRestore();
-    resetBreakpointsCache();
+  it('checks for screen size', () => {
+    mockMedia.matches = true;
+    expect(isNarrowScreen()).toBe(true);
+    mockMedia.matches = false;
+    expect(isNarrowScreen()).toBe(false);
   });
 
-  it('returns breakpoint media queries with short names', () => {
-    const breakpoints = getPageBreakpoints();
-
-    expect(breakpoints).toEqual({
-      compact: mockMedia,
-      intermediate: mockMedia,
-      wide: mockMedia,
-      narrow: mockMedia,
-    });
+  it('adds event listener for screen size changes', () => {
+    const callback = jest.fn();
+    isNarrowScreenAddListener(callback);
+    expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 1199px)');
+    expect(mockMedia.addEventListener).toHaveBeenCalledWith('change', expect.any(Function));
   });
 
-  it('generates correct media queries for each breakpoint', () => {
-    getPageBreakpoints();
-
-    expect(window.matchMedia).toHaveBeenCalledTimes(4);
-    expect(window.matchMedia).toHaveBeenNthCalledWith(1, '(max-width: 767px)');
-    expect(window.matchMedia).toHaveBeenNthCalledWith(
-      2,
-      '(min-width: 768px) and (max-width: 1199px)',
-    );
-    expect(window.matchMedia).toHaveBeenNthCalledWith(3, '(min-width: 1200px)');
-    expect(window.matchMedia).toHaveBeenNthCalledWith(4, '(max-width: 991px)');
+  it('removes event listener for screen size changes', () => {
+    const callback = jest.fn();
+    isNarrowScreenAddListener(callback);
+    isNarrowScreenRemoveListener(callback);
+    expect(mockMedia.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function));
   });
 });

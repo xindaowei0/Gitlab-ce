@@ -259,7 +259,7 @@ export default {
       >
         <gl-disclosure-dropdown-item
           v-if="canUpdateMergeRequest"
-          class="@sm/panel:!gl-hidden"
+          class="sm:!gl-hidden"
           data-testid="edit-merge-request"
           :item="editItem"
         >

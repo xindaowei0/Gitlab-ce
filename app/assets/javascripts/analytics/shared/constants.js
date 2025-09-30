@@ -80,7 +80,6 @@ export const MAX_METRIC_PRECISION = 4;
 
 export const UNITS = {
   COUNT: 'COUNT',
-  BIGINT_COUNT: 'BIGINT_COUNT',
   DAYS: 'DAYS',
   PER_DAY: 'PER_DAY',
   PERCENT: 'PERCENT',
@@ -393,7 +392,7 @@ export const VALUE_STREAM_METRIC_METADATA = {
   },
   [AI_METRICS.DUO_CHAT_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned.',
+      'AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
     ),
     groupLink: '',
     projectLink: '',
@@ -401,7 +400,7 @@ export const VALUE_STREAM_METRIC_METADATA = {
   },
   [AI_METRICS.DUO_RCA_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio of total monthly unique Duo Root Cause Analysis users / total Duo seats assigned.',
+      'AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users.',
     ),
     groupLink: '',
     projectLink: '',

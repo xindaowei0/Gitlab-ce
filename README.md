@@ -19,7 +19,7 @@ To see how GitLab looks please see the [features page on our website](https://ab
 - Complete continuous integration (CI) and continuous deployment/delivery (CD) pipelines to build, test, and deploy your applications
 - Each project can also have an issue tracker, issue board, and a wiki
 - Used by more than 100,000 organizations, GitLab is the most popular solution to manage Git repositories on-premises
-- Open-core, most of the code is MIT with the files in `/ee` being proprietary but source available and open for contributions.
+- Completely free and open source (MIT Expat license)
 
 ## Editions
 
@@ -85,7 +85,7 @@ GitLab is a Ruby on Rails application that runs on the following software:
 - Ruby (MRI) 3.2.5
 - Git 2.33+
 - Redis 6.0+
-- PostgreSQL 16.5+
+- PostgreSQL 14.9+
 
 For more information please see the [architecture](https://docs.gitlab.com/ee/development/architecture.html) and [requirements](https://docs.gitlab.com/ee/install/requirements.html) documentation.
 
@@ -108,10 +108,6 @@ For upgrading information please see our [update page](https://about.gitlab.com/
 ## Documentation
 
 All documentation can be found on <https://docs.gitlab.com>.
-
-## Education
-
-Get up to speed quickly with comprehensive learning resources at [GitLab University](https://university.gitlab.com).
 
 ## Getting help
 

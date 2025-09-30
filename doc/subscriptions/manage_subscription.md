@@ -48,7 +48,7 @@ To subscribe to GitLab.com:
 1. Create additional users and
    [add them to the group](../user/group/_index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
    the features of your subscription tier, and they consume a seat in your subscription.
-1. On the left sidebar, select **Settings** > **Billing** and choose a tier. You are taken to the Customers Portal.
+1. On the left sidebar, select **Settings > Billing** and choose a tier. You are taken to the Customers Portal.
 1. Fill out the form to complete your purchase.
 
 ### For GitLab Self-Managed
@@ -92,7 +92,7 @@ Prerequisites:
 To see the status of your GitLab.com subscription:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Billing**.
+1. Select **Settings > Billing**.
 
 The following information is displayed:
 
@@ -156,7 +156,6 @@ renewing for the correct number of active billable users. Inactive user accounts
 For more information, see the documentation on:
 
 - [User statistics](../administration/admin_area.md#users-statistics).
-- [License usage](../administration/license_usage.md).
 - [Managing users and subscription seats](manage_users_and_seats.md#manage-users-and-subscription-seats).
 
 ## Upgrade subscription tier
@@ -235,12 +234,12 @@ Prerequisites:
 When a subscription is set to auto-renew, it renews automatically at midnight UTC on the expiration date without a gap in available service.
 You receive [email notifications](#renewal-notifications) before a subscription automatically renews.
 
-Seat counts do not decrease automatically at renewal time. If you have more billable users than your current subscription quantity at renewal time, your seat count increases automatically to match the current number of users in your
-[group](manage_users_and_seats.md#view-seat-usage) or [instance](manage_users_and_seats.md#view-users).
-To avoid unexpectedly renewing your subscription for more seats, learn how to [renew for fewer seats](#renew-for-fewer-seats).
-
 Subscriptions purchased through the Customers Portal are set to auto-renew by default,
 but you can [turn off automatic subscription renewal](#turn-on-or-turn-off-automatic-subscription-renewal).
+
+The number of user seats is adjusted to fit the number of billable users in your
+[group](manage_users_and_seats.md#view-seat-usage) or [instance](manage_users_and_seats.md#view-users)
+at the time of renewal, if that number is higher than the current subscription quantity.
 
 #### Turn on or turn off automatic subscription renewal
 
@@ -256,7 +255,7 @@ You can use the Customers Portal to turn on or turn off automatic subscription r
      automatically renew. To disable automatic renewal:
      1. In **Subscription actions** ({{< icon name="ellipsis_v" >}}), select **Cancel subscription**.
      1. Select a reason for canceling.
-     1. Optional. In **Would you like to add anything?**, enter any relevant information.
+     1. Optional: In **Would you like to add anything?**, enter any relevant information.
      1. Select **Cancel subscription**.
 
 ### Renew manually

@@ -1,5 +1,6 @@
 <script>
 import { GlLoadingIcon, GlPagination, GlSprintf, GlAlert } from '@gitlab/ui';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { debounce, throttle } from 'lodash';
 import { mapState, mapActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
@@ -11,7 +12,6 @@ import {
   MR_COMMITS_PREVIOUS_COMMIT,
   MR_TOGGLE_REVIEW,
 } from '~/behaviors/shortcuts/keybindings';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -162,9 +162,6 @@ export default {
   apollo: {
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     getMRCodequalityAndSecurityReports: {
-      context: {
-        featureCategory: 'code_quality',
-      },
       query: getMRCodequalityAndSecurityReports,
       pollInterval: FINDINGS_POLL_INTERVAL,
       variables() {
@@ -396,16 +393,6 @@ export default {
     this.subscribeToVirtualScrollingEvents();
     window.addEventListener('hashchange', this.handleHashChange);
     window.addEventListener('scroll', this.hideTooltips);
-
-    if (document.querySelector('.js-static-panel-inner')) {
-      PanelBreakpointInstance.addResizeListener(() => {
-        if (!PanelBreakpointInstance.isDesktop()) {
-          this.setFileBrowserVisibility(false);
-        } else {
-          this.setTreeDisplay();
-        }
-      });
-    }
   },
   beforeCreate() {
     diffsApp.instrument();
@@ -699,8 +686,7 @@ export default {
         this.setFileBrowserVisibility(parseBoolean(hideBrowserPreference));
       } else {
         const shouldHide =
-          !PanelBreakpointInstance.isDesktop() ||
-          (!this.isBatchLoading && this.flatBlobsList.length <= 1);
+          !bp.isDesktop() || (!this.isBatchLoading && this.flatBlobsList.length <= 1);
         this.setFileBrowserVisibility(!shouldHide);
       }
     },
@@ -804,7 +790,7 @@ export default {
           @clickFile="goToFile({ path: $event.path })"
           @toggleFolder="toggleTreeOpen"
         />
-        <div class="gl-col-12 gl-col-md-auto diff-files-holder">
+        <div class="col-12 col-md-auto diff-files-holder">
           <commit-widget v-if="commit" :commit="commit" :collapsible="false" />
           <gl-alert
             v-if="isBatchLoadingError"

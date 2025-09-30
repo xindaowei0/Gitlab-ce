@@ -4,11 +4,10 @@ classes:
 - Ai::TroubleshootJobEvent
 feature_categories:
 - duo_chat
-description: Scheduled for removal! Database storage for raw /troubleshoot usage events.
-  Partitioned by month.
+description: Database storage for raw /troubleshoot usage events. Partitioned by month.
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184357
 milestone: '17.11'
-gitlab_schema: gitlab_main_org
+gitlab_schema: gitlab_main_cell
 sharding_key:
   project_id: projects
 table_size: small
