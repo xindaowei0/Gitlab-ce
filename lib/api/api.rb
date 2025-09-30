@@ -204,6 +204,8 @@ module API
     namespace do
       after do
         ::Users::ActivityService.new(author: @current_user, project: @project, namespace: @group).execute
+
+        set_member_last_activity(@current_user, @group || @project)
       end
 
       # Mount endpoints to include in the OpenAPI V2 documentation here

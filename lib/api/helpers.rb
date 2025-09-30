@@ -809,6 +809,18 @@ module API
       params[:order_by] == 'similarity' && params[:search].present? && (allow_unauthorized || current_user.present?)
     end
 
+    def set_member_last_activity(user, context)
+      return unless user && context
+      return if Feature.disabled?(:record_user_api_activity, context, type: :gitlab_com_derisk)
+
+      ::Gitlab::EventStore.publish(
+        ::Users::ActivityEvent.new(data: {
+          user_id: user.id,
+          namespace_id: context.root_ancestor.id
+        })
+      )
+    end
+
     protected
 
     def project_finder_params_visibility_ce

@@ -1899,4 +1899,70 @@ RSpec.describe API::Helpers, feature_category: :shared do
       end
     end
   end
+
+  describe '#set_member_last_activity' do
+    let_it_be(:group) { create(:group, :public) }
+    let_it_be(:project) { create(:project, group: group) }
+    let_it_be(:user) { create(:user) }
+
+    it 'publishes a ::Users::ActivityEvent with correct group data' do
+      expect(Gitlab::EventStore).to receive(:publish).with(
+        an_instance_of(::Users::ActivityEvent).and(having_attributes(
+          data: { user_id: user.id, namespace_id: group.id }
+        ))
+      )
+
+      helper.set_member_last_activity(user, group)
+    end
+
+    it 'publishes a ::Users::ActivityEvent with correct project data' do
+      expect(Gitlab::EventStore).to receive(:publish).with(
+        an_instance_of(::Users::ActivityEvent).and(having_attributes(
+          data: { user_id: user.id, namespace_id: group.id }
+        ))
+      )
+
+      helper.set_member_last_activity(user, project)
+    end
+
+    describe 'with record_user_api_activity disabled' do
+      before do
+        stub_feature_flags(record_user_api_activity: false)
+      end
+
+      it 'does not publish a ::Users::ActivityEvent with correct project data' do
+        expect(Gitlab::EventStore).not_to receive(:publish).with(an_instance_of(::Users::ActivityEvent))
+
+        helper.set_member_last_activity(user, project)
+      end
+    end
+
+    it 'does nothing when user is nil' do
+      expect(Gitlab::EventStore).not_to receive(:publish)
+
+      helper.set_member_last_activity(nil, group)
+    end
+
+    it 'does nothing when context is nil' do
+      expect(Gitlab::EventStore).not_to receive(:publish)
+
+      helper.set_member_last_activity(user, nil)
+    end
+
+    describe 'with nested groups' do
+      let_it_be(:root_group) { create(:group, :public) }
+      let_it_be(:group) { create(:group, parent: root_group) }
+      let_it_be(:user) { create(:user) }
+
+      it 'uses root ancestor ID for nested groups' do
+        expect(Gitlab::EventStore).to receive(:publish).with(
+          an_instance_of(::Users::ActivityEvent).and(having_attributes(
+            data: { user_id: user.id, namespace_id: root_group.id }
+          ))
+        )
+
+        helper.set_member_last_activity(user, root_group)
+      end
+    end
+  end
 end
