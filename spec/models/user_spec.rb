@@ -49,6 +49,11 @@ RSpec.describe User, feature_category: :user_profile do
 
   it_behaves_like 'having unique enum values'
 
+  it_behaves_like 'cells unique model',
+    owner_type: Cells::Unique::OWNER_TYPE::USER,
+    source_table: Cells::Unique::SOURCE_TABLE::UNSPECIFIED,
+    unique_attributes: [:username]
+
   describe 'modules' do
     subject { described_class }
 

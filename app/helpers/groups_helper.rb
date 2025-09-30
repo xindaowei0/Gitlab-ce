@@ -258,8 +258,7 @@ module GroupsHelper
   def groups_list_with_filtered_search_app_data(endpoint)
     {
       endpoint: endpoint,
-      initial_sort: project_list_sort_by,
-      base_path: dashboard_groups_path
+      initial_sort: project_list_sort_by
     }.to_json
   end
 

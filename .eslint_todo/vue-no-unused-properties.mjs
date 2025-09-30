@@ -3,6 +3,11 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/ci/jobs_page/components/job_cells/actions_cell.vue',
+    'app/assets/javascripts/ci/jobs_page/components/job_cells/status_cell.vue',
+    'app/assets/javascripts/ci/pipeline_details/graph/components/job_item.vue',
+    'app/assets/javascripts/ci/pipeline_details/graph/components/linked_pipeline.vue',
+    'app/assets/javascripts/ci/pipeline_details/graph/components/stage_column_component.vue',
     'app/assets/javascripts/diffs/components/diff_file.vue',
     'app/assets/javascripts/diffs/components/diff_file_header.vue',
     'app/assets/javascripts/diffs/components/diff_line_note_form.vue',
@@ -59,6 +64,10 @@ export default {
     'ee/app/assets/javascripts/roadmap/components/preset_months/months_header_sub_item.vue',
     'ee/app/assets/javascripts/roadmap/components/preset_quarters/quarters_header_item.vue',
     'ee/app/assets/javascripts/roadmap/components/preset_quarters/quarters_header_sub_item.vue',
+    'ee/app/assets/javascripts/roadmap/components/preset_weeks/weeks_header_item.vue',
+    'ee/app/assets/javascripts/roadmap/components/preset_weeks/weeks_header_sub_item.vue',
+    'ee/app/assets/javascripts/roadmap/components/roadmap_daterange.vue',
+    'ee/app/assets/javascripts/roadmap/components/roadmap_filters.vue',
   ],
   rules: {
     'vue/no-unused-properties': 'off',

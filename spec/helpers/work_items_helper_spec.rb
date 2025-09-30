@@ -15,41 +15,6 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
   describe '#work_items_data' do
     before do
       allow(helper).to receive(:current_user).and_return(current_user)
-      allow(helper).to receive(:generate_feed_token).with(:atom).and_return('test-feed-token')
-    end
-
-    shared_examples 'show new work item link' do
-      def fetch_new_work_item(resource_parent, current_user)
-        helper.work_items_data(resource_parent, current_user)[:show_new_work_item]
-      end
-
-      it 'is true when the current user can create_work_item in resource parent' do
-        allow(helper).to receive(:can?).and_call_original
-        expect(helper).to receive(:can?).with(current_user, :create_work_item, resource_parent)
-                                        .and_return(true)
-
-        expect(fetch_new_work_item(resource_parent, current_user)).to eq('true')
-      end
-
-      it 'is false when the current user cannot create_work_item in resource parent' do
-        allow(helper).to receive(:can?).and_call_original
-        expect(helper).to receive(:can?).with(current_user, :create_work_item, resource_parent)
-                                        .and_return(false)
-
-        expect(fetch_new_work_item(resource_parent, current_user)).to eq('false')
-      end
-
-      it 'is false when resource parent is archived' do
-        resource_parent.update!(archived: true)
-
-        expect(fetch_new_work_item(resource_parent, current_user)).to eq('false')
-      end
-
-      it "is false when resource parent's parent is archived" do
-        resource_parent.parent.update!(archived: true)
-
-        expect(fetch_new_work_item(resource_parent, current_user)).to eq('false')
-      end
     end
 
     describe 'with project context' do
@@ -83,7 +48,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
             releases_path: project_releases_path(project, format: :json),
             project_import_jira_path: project_import_jira_path(project),
             can_read_crm_contact: 'true',
-            rss_path: project_work_items_path(project, format: :atom, feed_token: 'test-feed-token'),
+            rss_path: project_work_items_path(project, format: :atom),
             calendar_path: project_work_items_path(project, format: :ics),
             can_import_work_items: "true",
             can_edit: "true",
@@ -139,16 +104,6 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
           end
         end
       end
-
-      describe 'show_new_work_item' do
-        let_it_be_with_reload(:resource_parent) { create(:project, group: create(:group)) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- Needed for .self_or_ancestors_archived?
-
-        it_behaves_like 'show new work item link'
-
-        it 'is true when the user is not logged in' do
-          expect(helper.work_items_data(resource_parent, nil)[:show_new_work_item]).to eq('true')
-        end
-      end
     end
 
     context 'with group context' do
@@ -163,7 +118,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
             project_namespace_full_path: group.full_path,
             default_branch: nil,
             is_issue_repositioning_disabled: 'false',
-            rss_path: group_work_items_path(group, format: :atom, feed_token: 'test-feed-token'),
+            rss_path: group_work_items_path(group, format: :atom),
             calendar_path: group_work_items_path(group, format: :ics)
           }
         )

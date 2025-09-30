@@ -35,6 +35,14 @@ class User < ApplicationRecord
   include Todoable
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
+  include Cells::Unique
+
+  # cells_unique_attribute :email # This clashes with emails.email
+  cells_unique_attribute :username, type: BUCKET_TYPE::UNSPECIFIED # TODO: USERNAME?
+  cells_unique_has_many :gpg_keys
+  cells_unique_has_many :emails
+
+  cells_config owner_type: OWNER_TYPE::USER, source_table: SOURCE_TABLE::UNSPECIFIED
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
