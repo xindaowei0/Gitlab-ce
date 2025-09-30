@@ -2,14 +2,12 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import { GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
-import adminInactiveGroupsGraphQlResponse from 'test_fixtures/graphql/admin/inactive_admin_groups.query.graphql.json';
-import adminGroupsGraphQlResponse from 'test_fixtures/graphql/admin/admin_groups.query.graphql.json';
+import adminInactiveGroupsGraphQlResponse from 'test_fixtures/graphql/admin/inactive_groups.query.graphql.json';
+import adminGroupsGraphQlResponse from 'test_fixtures/graphql/admin/groups.query.graphql.json';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import AdminGroupsApp from '~/admin/groups/index/components/app.vue';
 import { createRouter } from '~/admin/groups/index/index';
 import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
-import TabView from '~/groups_projects/components/tab_view.vue';
-import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
 import { RECENT_SEARCHES_STORAGE_KEY_GROUPS } from '~/filtered_search/recent_searches_storage_keys';
 import {
   SORT_OPTIONS,
@@ -27,7 +25,7 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import adminGroupsQuery from '~/admin/groups/index/graphql/queries/admin_groups.query.graphql';
+import adminGroupsQuery from '~/admin/groups/index/graphql/queries/groups.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
@@ -50,20 +48,14 @@ describe('AdminGroupsApp', () => {
     mountFn = shallowMountExtended,
     handlers = [],
     route = defaultRoute,
-    stubs = {},
   } = {}) => {
     const apolloProvider = createMockApollo(handlers);
     const router = createRouter();
     await router.push(route);
 
-    wrapper = mountFn(AdminGroupsApp, {
-      apolloProvider,
-      router,
-      stubs,
-    });
+    wrapper = mountFn(AdminGroupsApp, { apolloProvider, router });
   };
 
-  const findTabsWithList = () => wrapper.findComponent(TabsWithList);
   const findTabByName = (name) =>
     wrapper.findAllByRole('tab').wrappers.find((tab) => tab.text().includes(name));
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
@@ -75,12 +67,14 @@ describe('AdminGroupsApp', () => {
   it('renders TabsWithList component and passes correct props', async () => {
     await createComponent();
 
-    expect(findTabsWithList().props()).toMatchObject({
+    expect(wrapper.findComponent(TabsWithList).props()).toMatchObject({
       tabs: ADMIN_GROUPS_TABS,
       filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
       filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
       filteredSearchRecentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_GROUPS,
       filteredSearchInputPlaceholder: 'Search (3 character minimum)',
+      sortOptions: SORT_OPTIONS,
+      defaultSortOption: SORT_OPTION_UPDATED,
       timestampTypeMap: {
         [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
         [SORT_OPTION_UPDATED.value]: TIMESTAMP_TYPE_UPDATED_AT,
@@ -189,20 +183,4 @@ describe('AdminGroupsApp', () => {
       });
     });
   });
-
-  it.each(ADMIN_GROUPS_TABS)(
-    'renders expected sort options and active sort option on $text tab',
-    async (tab) => {
-      await createComponent({
-        mountFn: mountExtended,
-        stubs: { TabView },
-        route: { name: tab.value },
-      });
-
-      expect(wrapper.findComponent(FilteredSearchAndSort).props()).toMatchObject({
-        sortOptions: SORT_OPTIONS,
-        activeSortOption: SORT_OPTION_UPDATED,
-      });
-    },
-  );
 });

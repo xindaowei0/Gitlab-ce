@@ -42,17 +42,6 @@ approval_merge_request_rules:
   - table: approval_policy_rules
     column: approval_policy_rule_id
     on_delete: async_nullify
-background_operation_jobs:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-background_operation_workers:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_delete
 backup_finding_evidences:
   - table: projects
     column: project_id
@@ -94,14 +83,6 @@ backup_vulnerability_issue_links:
     column: project_id
     on_delete: async_delete
 backup_vulnerability_merge_request_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_reads:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-backup_vulnerability_severity_overrides:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -434,10 +415,6 @@ geo_node_namespace_links:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-geo_node_organization_links:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 group_push_rules:
   - table: namespaces
     column: group_id
@@ -490,7 +467,7 @@ merge_request_diff_commits:
   - table: merge_request_diffs
     column: merge_request_diff_id
     on_delete: async_delete
-    worker_class: LooseForeignKeys::MergeRequestDiffCommitCleanupWorker
+    worker_class: 'LooseForeignKeys::MergeRequestDiffCommitCleanupWorker'
 merge_request_metrics:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -675,18 +652,10 @@ packages_npm_metadata_caches:
     on_delete: update_column_to
     target_column: status
     target_value: 2
-packages_nuget_symbol_states:
-  - table: packages_nuget_symbols
-    column: packages_nuget_symbol_id
-    on_delete: async_delete
 packages_package_file_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-packages_package_file_states:
-  - table: packages_package_files
-    column: package_file_id
-    on_delete: async_delete
 pages_deployments:
   - table: p_ci_builds
     column: ci_build_id
@@ -704,10 +673,6 @@ project_authorizations_for_migration:
     column: user_id
     on_delete: async_delete
 project_repositories:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_repository_states:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -844,12 +809,6 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-virtual_registries_container_cache_entries:
-  - table: virtual_registries_container_upstreams
-    column: upstream_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 virtual_registries_packages_maven_cache_entries:
   - table: virtual_registries_packages_maven_upstreams
     column: upstream_id
@@ -934,10 +893,6 @@ vulnerability_finding_evidences:
   - table: projects
     column: project_id
     on_delete: async_delete
-vulnerability_finding_risk_scores:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_finding_signatures:
   - table: projects
     column: project_id
@@ -950,9 +905,6 @@ vulnerability_flags:
   - table: projects
     column: project_id
     on_delete: async_delete
-  - table: duo_workflows_workflows
-    column: workflow_id
-    on_delete: async_nullify
 vulnerability_historical_statistics:
   - table: projects
     column: project_id

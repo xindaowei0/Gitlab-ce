@@ -88,6 +88,8 @@ var (
 	// from downloading it we configure static.ServeExisting to treat files
 	// under public/uploads/ as if they do not exist.
 	staticExclude = []string{"/uploads/"}
+	// XGitalyCorrelationID is the header name for Git operation correlation IDs
+	XGitalyCorrelationID = "X-Gitaly-Correlation-Id"
 )
 
 func newRoute(regexpStr, routeID string, backendID routeBackend) routeMetadata {
@@ -157,7 +159,7 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 				fields["body_limit"] = opts.bodyLimit
 			}
 
-			if correlationID := r.Header.Get(git.XGitalyCorrelationID); correlationID != "" {
+			if correlationID := r.Header.Get(XGitalyCorrelationID); correlationID != "" {
 				fields["gitaly_correlation_id"] = correlationID
 			}
 
@@ -376,13 +378,6 @@ func configureRoutes(u *upstream) {
 		// that do not support this will return 400 regardless of
 		// whether they are accelerated by Workhorse or not.  See
 		// https://gitlab.com/gitlab-org/gitlab/-/merge_requests/56731.
-
-		// Terraform State
-		u.route("POST",
-			newRoute(apiProjectPattern+`/terraform/state/[^/]+/lock`, "projects_api_terraform_state_lock", railsBackend), proxy),
-
-		u.route("POST",
-			newRoute(apiProjectPattern+`/terraform/state/.*`, "projects_api_terraform_state", railsBackend), requestBodyUploader),
 
 		// Maven Artifact Repository
 		u.route("PUT",
@@ -673,7 +668,7 @@ func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Han
 }
 
 func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.CircuitBreakerConfig.Enabled {
+	if u.Config.CircuitBreakerConfig.Enabled {
 		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
 
 		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)

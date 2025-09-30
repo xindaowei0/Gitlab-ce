@@ -6,7 +6,7 @@
  .discussion-actions {
   float: right;
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     width: 100%;
     margin: 0 0 $gl-padding-8;
   }

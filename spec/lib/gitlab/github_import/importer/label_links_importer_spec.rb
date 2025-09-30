@@ -51,11 +51,7 @@ RSpec.describe Gitlab::GithubImport::Importer::LabelLinksImporter, feature_categ
         expect(LabelLink).to receive(:bulk_insert!) do |*args, **kwargs|
           bulk_items = args.first
           expect(bulk_items).to contain_exactly(
-            have_attributes(
-              label_id: persisted_label.id,
-              target_id: persisted_issue.id,
-              namespace_id: persisted_issue.namespace_id
-            )
+            have_attributes(label_id: persisted_label.id, target_id: persisted_issue.id)
           )
           expect(kwargs[:validate]).to be(false)
         end
@@ -70,14 +66,30 @@ RSpec.describe Gitlab::GithubImport::Importer::LabelLinksImporter, feature_categ
           exception: instance_of(ActiveRecord::RecordInvalid),
           fail_import: false,
           external_identifiers: hash_including(
-            label_id: deleted_label.id,
-            target_id: persisted_issue.id,
-            target_type: 'Issue',
-            namespace_id: persisted_issue.namespace_id
+            label_id: deleted_label.id, target_id: persisted_issue.id, target_type: 'Issue'
           )
         )
 
         importer.create_labels
+      end
+
+      context 'when the validate_label_link_parent_presence_on_import feature flag is disabled' do
+        before do
+          stub_feature_flags(validate_label_link_parent_presence_on_import: false)
+        end
+
+        it 'inserts the label links in bulk, even the ones with missing parents as we skip validation' do
+          expect(LabelLink).to receive(:bulk_insert!) do |*args, **kwargs|
+            bulk_items = args.first
+            expect(bulk_items).to contain_exactly(
+              have_attributes(label_id: persisted_label.id, target_id: persisted_issue.id),
+              have_attributes(label_id: deleted_label.id, target_id: persisted_issue.id)
+            )
+            expect(kwargs[:validate]).to be(true)
+          end
+
+          importer.create_labels
+        end
       end
     end
 

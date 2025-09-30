@@ -149,7 +149,7 @@ export default {
       required: false,
       default: false,
     },
-    canManageSecretsManager: {
+    canManageSecretManager: {
       type: Boolean,
       required: false,
       default: false,
@@ -371,15 +371,18 @@ export default {
     pagesFeatureAccessLevelOptions() {
       const options = [featureAccessLevelMembers];
 
-      if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
-        options.push(featureAccessLevelEveryone);
-      }
+      if (this.pagesAccessControlForced) {
+        if (this.visibilityLevel === VISIBILITY_LEVEL_INTERNAL_INTEGER) {
+          options.push(featureAccessLevelEveryone);
+        }
+      } else {
+        if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+          options.push(featureAccessLevelEveryone);
+        }
 
-      if (
-        this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER &&
-        !this.pagesAccessControlForced
-      ) {
-        options.push(FEATURE_ACCESS_LEVEL_ANONYMOUS);
+        if (this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER) {
+          options.push(FEATURE_ACCESS_LEVEL_ANONYMOUS);
+        }
       }
       return options;
     },
@@ -575,9 +578,8 @@ export default {
               type="hidden"
               name="project[request_access_enabled]"
             />
-            <gl-form-checkbox v-model="requestAccessEnabled">
-              {{ s__('ProjectSettings|Users can request access') }}
-            </gl-form-checkbox>
+            <input v-model="requestAccessEnabled" type="checkbox" />
+            {{ s__('ProjectSettings|Users can request access') }}
           </label>
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PUBLIC_INTEGER"
@@ -620,7 +622,7 @@ export default {
         />
         <project-setting-row
           v-if="requestCveAvailable"
-          class="gl-mt-4 gl-pl-5 @md/panel:gl-pl-7"
+          class="gl-mt-4 gl-pl-5 md:gl-pl-7"
           :help-path="cveIdRequestHelpPath"
           :help-text="$options.i18n.cve_request_toggle_label"
         >
@@ -650,9 +652,7 @@ export default {
           name="project[project_feature_attributes][repository_access_level]"
         />
       </project-setting-row>
-      <div
-        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 @md/panel:gl-pl-7"
-      >
+      <div class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7">
         <project-setting-row
           ref="merge-request-settings"
           :label="$options.i18n.mergeRequestsLabel"
@@ -865,7 +865,7 @@ export default {
         />
         <div
           v-if="packageRegistryApiForEveryoneEnabledShown"
-          class="project-feature-setting-group gl-my-3 gl-pl-5 @md/panel:gl-pl-7"
+          class="project-feature-setting-group gl-my-3 gl-pl-5 md:gl-pl-7"
         >
           <project-setting-row
             :label="$options.i18n.packageRegistryForEveryoneLabel"
@@ -936,6 +936,7 @@ export default {
           id="pages_access_level"
           v-model="pagesAccessLevel"
           :label="$options.i18n.pagesLabel"
+          :access-control-forced="pagesAccessControlForced"
           :options="pagesFeatureAccessLevelOptions"
           name="project[project_feature_attributes][pages_access_level]"
         />
@@ -1112,7 +1113,7 @@ export default {
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
       <secret-manager-settings
         v-if="isSecretsManagerAvailable"
-        :can-manage-secrets-manager="canManageSecretsManager"
+        :can-manage-secrets-manager="canManageSecretManager"
         :project-id="projectId"
         :full-path="confirmationPhrase"
       />

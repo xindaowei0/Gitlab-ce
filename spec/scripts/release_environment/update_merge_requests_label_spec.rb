@@ -16,11 +16,10 @@ RSpec.describe UpdateMergeRequestsLabel, feature_category: :delivery do
   before do
     stub_const('ENV', {
       'CI_API_V4_URL' => api_endpoint,
-      'COM_RELEASE_TOOLS_BOT' => api_token,
+      'CI_PROJECT_ID' => project_id,
+      'PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE' => api_token,
       'DEPLOYMENT_ID' => deployment_id
     })
-
-    stub_const('UpdateMergeRequestsLabel::PROJECT_ID', project_id)
 
     allow(Gitlab).to receive(:client).with(
       endpoint: api_endpoint,
@@ -64,24 +63,12 @@ RSpec.describe UpdateMergeRequestsLabel, feature_category: :delivery do
         double('MR1', # rubocop:disable RSpec/VerifiedDoubles -- stub only
           project_id: 123,
           iid: 456,
-          labels: ['bug', 'workflow::in-progress', 'frontend'],
-          web_url: 'https://example.gitlab.com/mr'
+          labels: ['bug', 'workflow::in-progress', 'frontend']
         )
       end
 
       before do
         allow(updater).to receive(:deployment_mrs).and_return([mr1])
-        allow(logger)
-          .to receive(:info)
-                .with(
-                  "Adding label 'workflow::release-environment' to merge request.",
-                  merge_request_url: mr1.web_url
-                )
-        allow(logger).to receive(:info).with(
-          "Found merge requests for deployment.",
-          deployment_id: deployment_id,
-          merge_request_count: 1
-        )
       end
 
       it 'updates merge request with workflow::release-environment label' do
@@ -101,10 +88,8 @@ RSpec.describe UpdateMergeRequestsLabel, feature_category: :delivery do
 
         it 'logs error and continues processing other MRs' do
           expect(logger).to receive(:error).with(
-            "Could not add label 'workflow::release-environment' to " \
-              "merge request.",
-            merge_request_url: mr1.web_url,
-            error_message: "API Error"
+            "Could not update backport MR iid 456 with " \
+              "label 'workflow::release-environment'.\n[ERROR]: API Error"
           )
 
           updater.execute
@@ -130,9 +115,7 @@ RSpec.describe UpdateMergeRequestsLabel, feature_category: :delivery do
 
       it 'logs error and returns empty array' do
         expect(logger).to receive(:error).with(
-          "Could not retrieve merge requests for deployment.",
-          deployment_id: deployment_id,
-          error_message: "Network Error"
+          "Could not retrieve merge requests for deployment #{deployment_id}.\n[ERROR]: Network Error"
         )
 
         result = updater.send(:deployment_mrs)

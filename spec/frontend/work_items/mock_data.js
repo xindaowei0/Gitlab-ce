@@ -1781,14 +1781,13 @@ export const workItemResponseFactory = ({
   commentTemplatesPaths = null,
   hidden = false,
   imported = false,
-  archived = false,
 } = {}) => ({
   data: {
     workItem: {
       __typename: 'WorkItem',
       id,
       iid,
-      archived,
+      archived: false,
       hidden,
       imported,
       title: 'Updated _title_',
@@ -1913,9 +1912,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetTimeTracking',
               type: 'TIME_TRACKING',
               timeEstimate: 5,
-              humanReadableAttributes: {
-                timeEstimate: '',
-              },
               timelogs: {
                 nodes: [
                   {
@@ -2493,9 +2489,6 @@ export const workItemChangeTypeWidgets = {
   TIME_TRACKING: {
     type: 'TIME_TRACKING',
     timeEstimate: 10,
-    humanReadableAttributes: {
-      timeEstimate: '',
-    },
     timelogs: {
       nodes: [
         {
@@ -6655,9 +6648,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
           {
             type: 'TIME_TRACKING',
             timeEstimate: 0,
-            humanReadableAttributes: {
-              timeEstimate: '',
-            },
             timelogs: {
               nodes: [],
               __typename: 'WorkItemTimelogConnection',
@@ -7321,9 +7311,6 @@ export const mockCreateWorkItemDraftData = {
           __typename: 'WorkItemWidgetTimeTracking',
           type: 'TIME_TRACKING',
           timeEstimate: 0,
-          humanReadableAttributes: {
-            timeEstimate: '',
-          },
           timelogs: { __typename: 'WorkItemTimelogConnection', nodes: [] },
           totalTimeSpent: 0,
         },
@@ -7539,9 +7526,6 @@ export const restoredDraftDataWidgets = [
   {
     type: 'TIME_TRACKING',
     timeEstimate: 0,
-    humanReadableAttributes: {
-      timeEstimate: '',
-    },
     timelogs: { nodes: [], __typename: 'WorkItemTimelogConnection' },
     totalTimeSpent: 0,
     __typename: 'WorkItemWidgetTimeTracking',
@@ -7632,108 +7616,12 @@ export const restoredDraftDataWidgetsEmpty = [
   {
     type: 'TIME_TRACKING',
     timeEstimate: 0,
-    humanReadableAttributes: {
-      timeEstimate: '',
-    },
     timelogs: {
       nodes: [],
       __typename: 'WorkItemTimelogConnection',
     },
     totalTimeSpent: 0,
     __typename: 'WorkItemWidgetTimeTracking',
-  },
-];
-
-export const getAllStatusesQueryResponse = [
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/1',
-    category: 'to_do',
-    name: 'To do',
-    description: null,
-    iconName: 'status-waiting',
-    color: '#737278',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/2',
-    category: 'in_progress',
-    name: 'In progress',
-    description: null,
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/3',
-    category: 'done',
-    name: 'Done',
-    description: null,
-    iconName: 'status-success',
-    color: '#108548',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/4',
-    category: 'canceled',
-    name: "Won't do",
-    description: null,
-    iconName: 'status-cancelled',
-    color: '#DD2B0E',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/5',
-    category: 'canceled',
-    name: 'Duplicate',
-    description: null,
-    iconName: 'status-cancelled',
-    color: '#DD2B0E',
-    position: 10,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/1',
-    category: 'to_do',
-    name: 'To do',
-    description: null,
-    iconName: 'status-waiting',
-    color: '#737278',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/7',
-    category: 'in_progress',
-    name: 'In dev',
-    description: null,
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/8',
-    category: 'in_progress',
-    name: 'In review',
-    description: null,
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/9',
-    category: 'done',
-    name: 'Complete',
-    description: null,
-    iconName: 'status-success',
-    color: '#108548',
-    position: 0,
-    __typename: 'WorkItemStatus',
   },
 ];
 

@@ -10,12 +10,10 @@ import {
   TRACKING_PROPERTY_REVIEW_REQUESTED,
   TRACKING_PROPERTY_ASSIGNED_TO_YOU,
 } from '../tracking_constants';
-import BaseWidget from './base_widget.vue';
 
 export default {
   name: 'MergeRequestsWidget',
   components: {
-    BaseWidget,
     GlIcon,
     GlLink,
   },
@@ -71,6 +69,12 @@ export default {
       return this.metadata?.assignedMergeRequests?.nodes?.[0]?.updatedAt ?? null;
     },
   },
+  mounted() {
+    document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
+  beforeDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
   methods: {
     formatCount(count) {
       if (Math.abs(count) < 10000) {
@@ -88,9 +92,6 @@ export default {
       this.hasError = false;
       this.$apollo.queries.metadata.refetch();
     },
-    handleVisible() {
-      this.reload();
-    },
     handleReviewRequestedClick() {
       this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
         label: TRACKING_LABEL_MERGE_REQUESTS,
@@ -103,13 +104,18 @@ export default {
         property: TRACKING_PROPERTY_ASSIGNED_TO_YOU,
       });
     },
+    handleVisibilityChanged() {
+      if (!document.hidden) {
+        this.reload();
+      }
+    },
   },
 };
 </script>
 
 <template>
-  <base-widget :apply-default-styling="false" @visible="handleVisible">
-    <div class="gl-grid gl-grid-cols-2 gl-gap-5">
+  <div class="gl-flex gl-w-full">
+    <div class="gl-flex gl-w-full gl-gap-4">
       <gl-link
         class="gl-border gl-flex-1 gl-cursor-pointer gl-rounded-lg gl-border-subtle gl-bg-subtle gl-px-4 gl-py-4 hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
         :href="reviewRequestedPath"
@@ -192,5 +198,5 @@ export default {
         </div>
       </gl-link>
     </div>
-  </base-widget>
+  </div>
 </template>

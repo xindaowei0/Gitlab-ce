@@ -34,7 +34,7 @@ are available on GitLab Self-Managed only.
 | [Root Cause Analysis](../gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis) | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
 | [Vulnerability Explanation](../application_security/vulnerabilities/_index.md#vulnerability-explanation) <sup>3</sup> | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
 | [Vulnerability Resolution](../application_security/vulnerabilities/_index.md#vulnerability-resolution) <sup>3</sup> | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| [GitLab Duo and SDLC trends](../analytics/duo_and_sdlc_trends.md) <sup>3</sup> | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled">}} Yes |
+| [AI Impact Dashboard](../analytics/ai_impact_analytics.md) <sup>3</sup> | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled">}} Yes |
 | [Merge Commit Message Generation](../project/merge_requests/duo_in_merge_requests.md#generate-a-merge-commit-message) | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
 | [GitLab Duo for the CLI](../../editor_extensions/gitlab_cli/_index.md#gitlab-duo-for-the-cli) | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes <sup>2</sup> |
 
@@ -51,6 +51,7 @@ are available on GitLab Self-Managed only.
 {{< history >}}
 
 - GitLab Duo Agentic Chat added in GitLab 18.2.
+- GitLab Duo Context Exclusion added in GitLab 18.2.
 
 {{< /history >}}
 
@@ -66,6 +67,7 @@ They require a Premium or Ultimate subscription and one of the available add-ons
 | [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md) | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes <sup>1</sup> | Beta | Beta | Beta | {{< icon name="dash-circle" >}} No |
 | [CLI agents](../duo_agent_platform/agent_assistant.md) | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | Experiment | Experiment | Experiment | {{< icon name="check-circle-filled" >}} Yes |
 | [GitLab Duo Agent Platform](../duo_agent_platform/_index.md) | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No | Beta | Beta | Beta | {{< icon name="dash-circle" >}} No |
+| [GitLab Duo Context Exclusion](context_exclusion.md) | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No | Beta | Beta | Beta | {{< icon name="dash-circle" >}} No |
 
 **Footnotes**:
 

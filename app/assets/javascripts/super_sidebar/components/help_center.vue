@@ -1,11 +1,5 @@
 <script>
-import {
-  GlBadge,
-  GlButton,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlBadge, GlButton, GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
 import GitlabVersionCheckBadge from 'jh_else_ce/gitlab_version_check/components/gitlab_version_check_badge.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
@@ -20,9 +14,6 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     GitlabVersionCheckBadge,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [Tracking.mixin({ property: 'nav_help_menu' })],
   i18n: {
@@ -245,8 +236,7 @@ export default {
   <div class="gl-flex gl-flex-col gl-gap-2">
     <gl-button
       v-if="showWhatsNewNotification"
-      v-gl-tooltip.right="isIconOnly ? $options.i18n.whatsnew : ''"
-      class="super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-px-[0.375rem]"
+      class="super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-pr-3"
       category="tertiary"
       icon="compass"
       data-testid="sidebar-whatsnew-button"
@@ -262,12 +252,7 @@ export default {
     >
       {{ $options.i18n.whatsnew }}
 
-      <gl-badge
-        variant="neutral"
-        aria-hidden="true"
-        data-testid="notification-count"
-        class="gl-mr-1"
-      >
+      <gl-badge variant="neutral" aria-hidden="true" data-testid="notification-count">
         <span class="gl-m-1 gl-min-w-3">
           {{ whatsNewMostRecentReleaseUnreadCount }}
         </span>
@@ -277,16 +262,14 @@ export default {
     <gl-disclosure-dropdown
       class="super-sidebar-help-center-dropdown"
       :dropdown-offset="$options.dropdownOffset"
-      block
       @shown="trackDropdownToggle(true)"
       @hidden="trackDropdownToggle(false)"
     >
       <template #toggle>
         <gl-button
-          v-gl-tooltip.right="isIconOnly ? $options.i18n.help : ''"
           category="tertiary"
           icon="question-o"
-          class="super-sidebar-help-center-toggle super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-px-[0.375rem] !gl-py-2 gl-font-semibold"
+          class="super-sidebar-help-center-toggle !gl-justify-start gl-gap-3 !gl-py-2 gl-font-semibold"
           :button-text-classes="{ '!gl-text-default': !isIconOnly, 'gl-hidden': isIconOnly }"
           data-testid="sidebar-help-button"
         >

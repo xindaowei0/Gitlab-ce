@@ -11,14 +11,9 @@ title: Flows
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -46,19 +41,24 @@ Flows are available in IDEs and the GitLab UI.
 
 The following flows are available:
 
-- [Fix your CI/CD pipeline](fix_pipeline.md).
-- [Convert a Jenkinsfile to `.gitlab-ci.yml` file](convert_to_gitlab_ci.md).
-- [Convert an issue to a merge request](issue_to_mr.md).
-- Work with any aspect of [software development](software_development.md). In this flow,
+- A flow to [convert a Jenkinsfile to `.gitlab-ci.yml` file](convert_to_gitlab_ci.md).
+- A flow to [convert an issue to a merge request](issue_to_mr.md).
+- A flow for any aspect of [software development](software_development.md). In this flow,
   you describe your needs and GitLab Duo understands your repository, the codebase,
   and its structure.
 
 For more focused pieces of work, like understanding selected code,
-use [GitLab Duo Chat (Agentic)](../../gitlab_duo_chat/agentic_chat.md).
+use [GitLab Duo Agentic Chat](../../gitlab_duo_chat/agentic_chat.md).
 
-## Turn on flows
+## Turn on flows for your project
 
-To turn flows on or off, use [the GitLab Duo settings](../../gitlab_duo/turn_on_off.md).
+In the GitLab UI, you must give flows the ability to run in your project.
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings** > **General**.
+1. Expand the **GitLab Duo** section.
+1. Turn on the **Allow flow execution** toggle.
+1. Select **Save changes**.
 
 ## Monitor running flows in the GitLab UI
 

@@ -1166,9 +1166,6 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 - Do not enclose the regular expression with the `/` character. For example, use `regex.*`,
   not `/regex.*/`.
 - `inputs:regex` uses [RE2](https://github.com/google/re2/wiki/Syntax) to parse regular expressions.
-- Validation of the input against the regular expression happens before variable expansion.
-  If the input text includes a variable name, the raw value of the input (the variable name)
-  is validated, not the variable value.
 
 ---
 
@@ -1268,45 +1265,11 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
   You can use a job token for authentication in `after_script` commands, but the token
   immediately becomes invalid if the job is canceled. See [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473376)
   for more details.
-- For jobs that time out:
-  - `after_script` commands do not execute by default.
-  - You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
 
-**Execution timing and file inclusion**:
+For jobs that time out:
 
-`after_script` commands execute before cache and artifact upload operations.
-
-- If you configured artifact collection:
-  - Files created or modified in `after_script` are included in artifacts.
-  - Changes made in `after_script` are included in cache uploads.
-- Any files that `after_script` creates or modifies in the specified cache or artifact paths are captured and uploaded. You can use this timing for scenarios like:
-  - Generating test reports or coverage data after the main script.
-  - Creating summary files or logs.
-  - Post-processing build outputs.
-
-In the following example, the only files that are not included are those created or modified after the artifact or cache upload stages:
-
-```yaml
-job:
-  script:
-    - echo "main" > output.txt
-    - build_something
-
-  after_script:
-    - echo "modified in after_script" >> output.txt  # This WILL be in the artifact
-    - generate_test_report > report.html            # This WILL be in the artifact
-
-  artifacts:
-    paths:
-      - output.txt
-      - report.html
-
-  cache:
-    paths:
-      - output.txt  # Will include the "modified in after_script" line
-```
-
-For more information, see [job execution flow](../jobs/job_execution.md).
+- `after_script` commands do not execute by default.
+- You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
 
 **Related topics**:
 
@@ -1591,7 +1554,7 @@ job:
 #### `artifacts:expose_as`
 
 Use the `artifacts:expose_as` keyword to
-[expose artifacts in the merge request UI](../jobs/job_artifacts.md#link-to-job-artifacts-in-the-merge-request-ui).
+[expose job artifacts in the merge request UI](../jobs/job_artifacts.md#link-to-job-artifacts-in-the-merge-request-ui).
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1613,17 +1576,22 @@ test:
 
 **Additional details**:
 
-- You can use `expose_as` only once per job, with a maximum of 10 jobs per merge request.
-- Glob patterns are not supported.
-- Artifacts are always sent to GitLab. They are displayed in the UI unless `artifacts:paths` values:
+- Artifacts are saved, but do not display in the UI if the `artifacts:paths` values:
   - Use [CI/CD variables](../variables/_index.md).
   - Define a directory, but do not end with `/`. For example, `directory/` works with `artifacts:expose_as`,
     but `directory` does not.
-- If `artifacts:paths` only includes a single file, the link opens the file directly.
-  In all other cases, the link opens the [artifacts browser](../jobs/job_artifacts.md#download-job-artifacts).
-- Linked files are downloaded by default.
-  If [GitLab Pages](../../administration/pages/_index.md) is enabled, you can preview some artifacts file extensions directly in your browser.
-  See [Browse the contents of the artifacts archive](../jobs/job_artifacts.md#browse-the-contents-of-the-artifacts-archive) for details.
+  - Start with `./`. For example, `file` works with `artifacts:expose_as`, but `./file` does not.
+- A maximum of 10 job artifacts per merge request can be exposed.
+- Glob patterns are unsupported.
+- If a directory is specified and there is more than one file in the directory,
+  the link is to the job [artifacts browser](../jobs/job_artifacts.md#download-job-artifacts).
+- If [GitLab Pages](../../administration/pages/_index.md) is enabled, GitLab automatically
+  renders the artifacts when the artifacts is a single file with one of these extensions:
+  - `.html` or `.htm`
+  - `.txt`
+  - `.json`
+  - `.xml`
+  - `.log`
 
 **Related topics**:
 
@@ -2012,9 +1980,9 @@ cache-job:
 
 ##### `cache:key:files`
 
-Use `cache:key:files` to generate a new cache key when the content of the specified files change.
-If the content remains unchanged, the cache key remains consistent across branches and pipelines.
-You can reuse caches and rebuild them less often, which speeds up subsequent pipeline runs.
+Use the `cache:key:files` keyword to generate a new key when files matching either of the defined paths or patterns
+change. `cache:key:files` lets you reuse some caches, and rebuild them less often,
+which speeds up subsequent pipeline runs.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2049,50 +2017,8 @@ use the new cache, instead of rebuilding the dependencies.
 
 **Additional details**:
 
-- The cache `key` is a SHA computed from the content of the listed files. If a file doesn't exist, it's ignored in the key calculation.
-  If none of the specified files exist, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
-  exists to increase the number of paths or patterns allowed for a cache key.
-
----
-
-##### `cache:key:files_commits`
-
-Use `cache:key:files_commits` to generate a new cache key when the latest commit changes
-for the specified files. `cache:key:files_commits` cache keys change whenever
-the specified files have a new commit, even if the file content remains identical.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-- An array of up to two file paths or patterns.
-
-**Example of `cache:key:files_commits`**:
-
-```yaml
-cache-job:
-  script:
-    - echo "This job uses a commit-based cache."
-  cache:
-    key:
-      files_commits:
-        - package.json
-        - yarn.lock
-    paths:
-      - node_modules
-```
-
-This example creates a cache based on the commit history of `package.json` and `yarn.lock`.
-If the commit history changes for these files, a new cache key is computed and a new cache is created.
-
-**Additional details**:
-
-- The cache `key` is a SHA computed from the most recent commit for each specified file.
-- If a file doesn't exist, it's ignored in the key calculation.
-- If none of the specified files exist, the fallback key is `default`.
-- Cannot be used together with [`cache:key:files`](#cachekeyfiles) in the same cache configuration.
+- The cache `key` is computed from the most recent commit that changed a file, not from the actual file content. This can cause unexpected cache misses with rebase-based workflows. [Issue 460235](https://gitlab.com/gitlab-org/gitlab/-/issues/460235) aims to correct this behavior.
+- Wildcard patterns like `**/package.json` can be used. Increasing the number of allowed paths is proposed in [issue 301161](https://gitlab.com/gitlab-org/gitlab/-/issues/301161).
 
 ---
 
@@ -2768,12 +2694,6 @@ the namespace `my-namespace` and the `flux_resource_path` set to
 
 #### `environment:deployment_tier`
 
-{{< history >}}
-
-- Support for CI/CD variables [added](https://gitlab.com/gitlab-org/gitlab/-/issues/365402) in GitLab 18.5.
-
-{{< /history >}}
-
 Use the `deployment_tier` keyword to specify the tier of the deployment environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
@@ -2785,9 +2705,6 @@ Use the `deployment_tier` keyword to specify the tier of the deployment environm
 - `testing`
 - `development`
 - `other`
-- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file),
-  including predefined, project, group, instance, or variables defined in the
-  `.gitlab-ci.yml` file. You can't use variables defined in a `script` section.
 
 **Example of `environment:deployment_tier`**:
 
@@ -3014,7 +2931,7 @@ job_with_workload_identity:
 
 {{< /history >}}
 
-Use `id_tokens` to create [ID tokens](../secrets/id_token_authentication.md) to authenticate with third party services. All
+Use `id_tokens` to create [JSON web tokens (JWT)](https://www.rfc-editor.org/rfc/rfc7519) to authenticate with third party services. All
 JWTs created this way support OIDC authentication. The required `aud` sub-keyword is used to configure the `aud` claim for the JWT.
 
 **Supported values**:
@@ -4100,7 +4017,7 @@ Leading and trailing hyphens or periods are not permitted.
 create-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
+    - echo "Pages accessible through ${CI_PAGES_URL}"
   pages:  # specifies that this is a Pages job and publishes the default public directory
     path_prefix: "$CI_COMMIT_BRANCH"
 ```
@@ -4344,7 +4261,7 @@ release_job:
 This example creates a release:
 
 - When you push a Git tag.
-- When you add a Git tag in the UI at **Code** > **Tags**.
+- When you add a Git tag in the UI at **Code > Tags**.
 
 **Additional details**:
 
@@ -4916,8 +4833,6 @@ In this example:
 - You can use the `$` character for both variables and paths. For example, if the
   `$VAR` variable exists, its value is used. If it does not exist, the `$` is interpreted
   as being part of a path.
-- Do not use `./`, double slashes (`//`), or any other kind of relative path.
-  Paths are matched with exact string comparison, they are not evaluated like in a shell.
 
 **Related topics**:
 
@@ -5306,8 +5221,8 @@ tests:
 
 In this example:
 
-- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `specs` job needs the `build-dev` job.
-- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `specs` job needs the `build-prod` job.
+- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `tests` job needs the `build-dev` job.
+- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `tests` job needs the `build-prod` job.
 
 **Additional details**:
 
@@ -6333,8 +6248,8 @@ This setting makes your pipeline execution linear rather than parallel.
 **Supported values**:
 
 - `mirror`: Mirrors the status of the downstream pipeline exactly.
-- `depend`: Not recommended, use `mirror` instead. The trigger job status shows **failed**, **success**,
-  or **running**, depending on the downstream pipeline status. See additional details.
+- `depend`: The trigger job status shows **failed**, **success** or **running**,
+  depending on the downstream pipeline status. See additional details.
 
 **Example of `trigger:strategy`**:
 
@@ -6356,7 +6271,7 @@ successfully complete before starting.
 - By default, jobs in later stages do not start until the trigger job completes.
 - [Blocking manual jobs](../jobs/job_control.md#types-of-manual-jobs) in the downstream pipeline
   must run before the trigger job is marked as successful or failed.
-- When using `strategy:depend` (no longer recommended, use `strategy:mirror` instead):
+- When using `stratgy:depend`:
   - The trigger job shows **running** ({{< icon name="status_running" >}}) if the downstream pipeline status is
     **waiting for manual action** ({{< icon name="status_manual" >}}) due to manual jobs.
   - If the downstream pipeline has a failed job, but the job uses [`allow_failure: true`](#allow_failure),

@@ -3,12 +3,6 @@ import { GlIcon, GlLink } from '@gitlab/ui';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { InternalEvents } from '~/tracking';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import {
-  createUserCountsManager,
-  userCounts,
-  useCachedUserCounts,
-} from '~/super_sidebar/user_counts_manager';
-import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 import workItemsWidgetMetadataQuery from '../graphql/queries/work_items_widget_metadata.query.graphql';
 import {
   EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
@@ -16,12 +10,10 @@ import {
   TRACKING_PROPERTY_ASSIGNED_TO_YOU,
   TRACKING_PROPERTY_AUTHORED_BY_YOU,
 } from '../tracking_constants';
-import BaseWidget from './base_widget.vue';
 
 export default {
   name: 'WorkItemsWidget',
   components: {
-    BaseWidget,
     GlIcon,
     GlLink,
   },
@@ -58,6 +50,10 @@ export default {
     },
   },
   computed: {
+    assignedCount() {
+      const count = this.metadata?.assigned?.count;
+      return count != null ? this.formatCount(count) : '-';
+    },
     assignedLastUpdatedAt() {
       return this.metadata?.assigned?.nodes?.[0]?.updatedAt ?? null;
     },
@@ -68,18 +64,12 @@ export default {
     authoredLastUpdatedAt() {
       return this.metadata?.authored?.nodes?.[0]?.updatedAt ?? null;
     },
-    assignedCount() {
-      const count = userCounts.assigned_issues;
-      return count != null ? this.formatCount(count) : '-';
-    },
   },
-  created() {
-    createUserCountsManager();
-
-    if (userCounts.assigned_issues === null) {
-      useCachedUserCounts();
-      fetchUserCounts();
-    }
+  mounted() {
+    document.addEventListener('visibilitychange', this.handleVisibilityChanged);
+  },
+  beforeDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
   },
   methods: {
     formatCount(count) {
@@ -96,9 +86,6 @@ export default {
       this.hasError = false;
       this.$apollo.queries.metadata.refetch();
     },
-    handleVisible() {
-      this.reload();
-    },
     handleAssignedClick() {
       this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
         label: TRACKING_LABEL_ISSUES,
@@ -111,13 +98,18 @@ export default {
         property: TRACKING_PROPERTY_AUTHORED_BY_YOU,
       });
     },
+    handleVisibilityChanged() {
+      if (!document.hidden) {
+        this.reload();
+      }
+    },
   },
 };
 </script>
 
 <template>
-  <base-widget :apply-default-styling="false" @visible="handleVisible">
-    <div class="gl-grid gl-grid-cols-2 gl-gap-5">
+  <div class="gl-flex gl-w-full">
+    <div class="gl-flex gl-w-full gl-gap-4">
       <gl-link
         class="gl-border gl-flex-1 gl-cursor-pointer gl-rounded-lg gl-border-subtle gl-bg-subtle gl-px-4 gl-py-4 hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
         :href="assignedToYouPath"
@@ -203,5 +195,5 @@ export default {
         </div>
       </gl-link>
     </div>
-  </base-widget>
+  </div>
 </template>

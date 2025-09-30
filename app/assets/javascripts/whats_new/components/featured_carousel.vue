@@ -29,34 +29,6 @@ export default {
         total: 2,
       });
     },
-    featureCards() {
-      const granularCard = {
-        title: this.$options.i18n.granularCardTitle,
-        description: this.$options.i18n.granularCardDescription,
-        buttonLink: this.$options.GRANULAR_CARD_URL,
-        trackingEvent: 'click_learn_more_in_granular_access_featured_update_card',
-        variant: 'purple',
-      };
-
-      const duoProCard = {
-        title: this.$options.i18n.duoProCardTitle,
-        description: this.$options.i18n.duoProCardDescription,
-        buttonLink: this.$options.GITLAB_DUO_PRO_CARD_URL,
-        trackingEvent: 'click_learn_more_in_duo_core_featured_update_card',
-        variant: 'red',
-      };
-
-      const releaseDate = new Date('2025-09-18T00:00:00Z');
-      const currentDate = new Date();
-
-      return currentDate >= releaseDate ? [duoProCard, granularCard] : [granularCard, duoProCard];
-    },
-    firstCard() {
-      return this.featureCards[0];
-    },
-    secondCard() {
-      return this.featureCards[1];
-    },
   },
   methods: {
     nextCard() {
@@ -64,9 +36,6 @@ export default {
     },
     previousCard() {
       this.currentCard -= 1;
-    },
-    handleCardFocus(cardIndex) {
-      this.currentCard = cardIndex;
     },
   },
   i18n: {
@@ -76,7 +45,7 @@ export default {
     granularCardDescription: s__(
       'FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow.',
     ),
-    duoProCardTitle: s__('FeaturedUpdate|Explore GitLab Duo Core'),
+    duoProCardTitle: s__('FeaturedUpdate|GitLab Premium and Ultimate with Duo'),
     duoProCardDescription: s__(
       'FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate.',
     ),
@@ -124,24 +93,23 @@ export default {
         class="gl-flex gl-transition-transform"
         :style="{ transform: `translateX(-${currentCard * 100}%)` }"
       >
-        <div class="gl-w-full gl-flex-shrink-0 gl-p-2" @focusin="handleCardFocus(0)">
+        <div class="gl-w-full gl-flex-shrink-0">
           <featured-card
-            :title="firstCard.title"
-            :description="firstCard.description"
-            :button-link="firstCard.buttonLink"
-            data-testid="whats-new-featured-card-first"
-            :tracking-event="firstCard.trackingEvent"
-            :variant="firstCard.variant"
+            :title="$options.i18n.granularCardTitle"
+            :description="$options.i18n.granularCardDescription"
+            :button-link="$options.GRANULAR_CARD_URL"
+            data-testid="granular-controls-feature-card"
+            tracking-event="click_learn_more_in_granular_access_featured_update_card"
           />
         </div>
-        <div class="gl-w-full gl-flex-shrink-0 gl-p-2" @focusin="handleCardFocus(1)">
+        <div class="gl-w-full gl-flex-shrink-0">
           <featured-card
-            :title="secondCard.title"
-            :description="secondCard.description"
-            :button-link="secondCard.buttonLink"
-            data-testid="whats-new-featured-card-second"
-            :tracking-event="secondCard.trackingEvent"
-            :variant="secondCard.variant"
+            :title="$options.i18n.duoProCardTitle"
+            :description="$options.i18n.duoProCardDescription"
+            :button-link="$options.GITLAB_DUO_PRO_CARD_URL"
+            data-testid="duo-core-feature-card"
+            tracking-event="click_learn_more_in_duo_core_featured_update_card"
+            variant="red"
           />
         </div>
       </div>

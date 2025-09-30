@@ -288,6 +288,7 @@ delete_work_item
 destroy_alert_management_alert
 destroy_alert_management_metric_image
 destroy_approvers
+destroy_artifacts
 destroy_branch_rule
 destroy_build
 destroy_cluster
@@ -298,6 +299,7 @@ destroy_container_registry_protection_tag_rule
 destroy_deploy_token
 destroy_deployment
 destroy_design
+destroy_duo_workflow
 destroy_environment
 destroy_epic
 destroy_feature_flag
@@ -379,6 +381,7 @@ invite_project_members
 jailbreak
 link
 link_forked_project
+list_subgroup_epics
 log_in
 maintainer_access
 make_profile_private

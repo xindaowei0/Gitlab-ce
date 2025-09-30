@@ -59,7 +59,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
-    duoRemoteFlowsAvailability,
+    duoRemoteFlowsEnabled,
     canCreateProjects,
     newProjectPath,
     projectNamespaceFullPath,
@@ -77,8 +77,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     canImportWorkItems,
     isGroupIssuesList,
     canEdit,
-    exportCsvPath,
-    isIssueRepositioningDisabled,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -115,7 +113,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     provide: {
       canAdminLabel: parseBoolean(canAdminLabel),
       canBulkUpdate: parseBoolean(canBulkUpdate),
-      duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
+      duoRemoteFlowsEnabled: parseBoolean(duoRemoteFlowsEnabled),
       fullPath,
       isGroup,
       isProject: !isGroup,
@@ -165,11 +163,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       calendarPath,
       maxAttachmentSize,
       canImportWorkItems: parseBoolean(canImportWorkItems),
-      showImportButton: parseBoolean(canImportWorkItems),
       canEdit: parseBoolean(canEdit),
-      exportCsvPath,
-      showNewIssueLink: parseBoolean(showNewWorkItem),
-      isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
     },
     mounted() {
       performanceMarkAndMeasure({

@@ -14,7 +14,6 @@ class Projects::BlobController < Projects::ApplicationController
   extend ::Gitlab::Utils::Override
 
   MAX_PREVIEW_CONTENT = 512.kilobytes
-  MAX_EDIT_SIZE = 10.megabytes
 
   prepend_before_action :authenticate_user!, only: [:edit]
 
@@ -51,7 +50,6 @@ class Projects::BlobController < Projects::ApplicationController
     push_licensed_feature(:file_locks) if @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
     push_frontend_feature_flag(:repository_file_tree_browser, @project)
-    push_frontend_feature_flag(:blob_edit_refactor, @project)
   end
 
   def new
@@ -86,12 +84,7 @@ class Projects::BlobController < Projects::ApplicationController
 
   def edit
     if can_collaborate_with_project?(project, ref: @ref)
-      if blob.raw_size > MAX_EDIT_SIZE
-        redirect_to project_blob_path(@project, @id),
-          alert: _("File exceeds 10MB and can't be edited in the browser. Edit locally and push your changes.")
-      else
-        blob.load_all_data!
-      end
+      blob.load_all_data!
     else
       redirect_to action: 'show'
     end

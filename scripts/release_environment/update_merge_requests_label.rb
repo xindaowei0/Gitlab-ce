@@ -4,8 +4,6 @@ require 'gitlab'
 require 'logger'
 
 class UpdateMergeRequestsLabel
-  PROJECT_ID = '41365521' # Using gitlab-com/gl-infra/release-environments project id
-
   def initialize
     @client = Gitlab.client(endpoint: api_endpoint, private_token: api_token)
     @logger = Logger.new($stdout)
@@ -14,17 +12,7 @@ class UpdateMergeRequestsLabel
   def execute
     return if deployment_mrs.empty?
 
-    @logger.info(
-      "Found merge requests for deployment.",
-      deployment_id: deployment_id,
-      merge_request_count: deployment_mrs.count
-    )
-
     deployment_mrs.each do |mr|
-      @logger.info(
-        "Adding label 'workflow::release-environment' to merge request.",
-        merge_request_url: mr.web_url
-      )
       labels = mr.labels
 
       # Remove existing workflow labels from the list
@@ -36,11 +24,8 @@ class UpdateMergeRequestsLabel
           labels: ['workflow::release-environment', *labels].join(',')
         )
       rescue StandardError => e
-        @logger.error(
-          "Could not add label 'workflow::release-environment' to merge request.",
-          error_message: e.message,
-          merge_request_url: mr.web_url
-        )
+        @logger.error("Could not update backport MR iid #{mr.iid} with " \
+          "label 'workflow::release-environment'.\n[ERROR]: #{e.message}")
       end
     end
   end
@@ -48,13 +33,9 @@ class UpdateMergeRequestsLabel
   private
 
   def deployment_mrs
-    @client.get("/projects/#{PROJECT_ID}/deployments/#{deployment_id}/merge_requests")
+    @client.get("/projects/#{project_id}/deployments/#{deployment_id}/merge_requests")
   rescue StandardError => e
-    @logger.error(
-      "Could not retrieve merge requests for deployment.",
-      error_message: e.message,
-      deployment_id: deployment_id
-    )
+    @logger.error("Could not retrieve merge requests for deployment #{deployment_id}.\n[ERROR]: #{e.message}")
     [] # Return empty array on error
   end
 
@@ -62,8 +43,12 @@ class UpdateMergeRequestsLabel
     ENV.fetch('CI_API_V4_URL')
   end
 
+  def project_id
+    ENV.fetch('CI_PROJECT_ID')
+  end
+
   def api_token
-    ENV.fetch('COM_RELEASE_TOOLS_BOT')
+    ENV.fetch('PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE')
   end
 
   def deployment_id

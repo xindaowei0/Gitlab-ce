@@ -12,7 +12,6 @@ module WorkItemsHelper
         data[:releases_path] = project_releases_path(resource_parent, format: :json)
         data[:project_import_jira_path] = project_import_jira_path(resource_parent)
         data[:can_import_work_items] = can?(current_user, :import_work_items, resource_parent).to_s
-        data[:export_csv_path] = export_csv_project_issues_path(resource_parent)
       end
     end
   end
@@ -53,7 +52,6 @@ module WorkItemsHelper
       default_branch: resource_parent.is_a?(Project) ? resource_parent.default_branch_or_main : nil,
       initial_sort: current_user&.user_preference&.issues_sort,
       is_signed_in: current_user.present?.to_s,
-      is_issue_repositioning_disabled: issue_repositioning_disabled(resource_parent).to_s,
       show_new_work_item: can?(current_user, :create_work_item, resource_parent).to_s,
       can_create_projects: can?(current_user, :create_projects, group).to_s,
       new_project_path: new_project_path(namespace_id: group&.id),
@@ -79,9 +77,9 @@ module WorkItemsHelper
 
   def rss_path_for(resource_parent)
     if resource_parent.is_a?(Group)
-      group_work_items_path(resource_parent, format: :atom, feed_token: generate_feed_token(:atom))
+      group_work_items_path(resource_parent, format: :atom)
     else
-      project_work_items_path(resource_parent, format: :atom, feed_token: generate_feed_token(:atom))
+      project_work_items_path(resource_parent, format: :atom)
     end
   end
 
@@ -90,14 +88,6 @@ module WorkItemsHelper
       group_work_items_path(resource_parent, format: :ics)
     else
       project_work_items_path(resource_parent, format: :ics)
-    end
-  end
-
-  def issue_repositioning_disabled(resource_parent)
-    if resource_parent.is_a?(Group)
-      resource_parent.root_ancestor.issue_repositioning_disabled?
-    elsif resource_parent.is_a?(Project)
-      resource_parent.root_namespace.issue_repositioning_disabled?
     end
   end
 end

@@ -31,23 +31,15 @@ Doorkeeper.configure do
     next if user.password_automatically_set? && !user.password_based_omniauth_user?
     next if user.two_factor_enabled? || Gitlab::Auth::TwoFactorAuthVerifier.new(user).two_factor_authentication_enforced?
 
-    Gitlab::Auth.find_with_user_password(params[:username], params[:password], increment_failed_attempts: true, request: request)
+    Gitlab::Auth.find_with_user_password(params[:username], params[:password], increment_failed_attempts: true)
   end
 
   allow_grant_flow_for_client do |grant_flow, client|
     next true unless client
     next true unless grant_flow == 'password'
+    next true unless Applications::CreateService.disable_ropc_available?
 
-    if ::Gitlab::Saas.respond_to?(:feature_available?) &&
-        ::Gitlab::Saas.feature_available?(:disable_ropc_for_all_applications)
-      next false
-    end
-
-    if Applications::CreateService.disable_ropc_available?
-      next client.ropc_enabled?
-    end
-
-    true
+    client.ropc_enabled?
   end
 
   # If you want to restrict access to the web interface for adding oauth authorized applications, you need to declare the block below.

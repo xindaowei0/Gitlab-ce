@@ -15,7 +15,7 @@ title: Debian packages in the package registry
 
 {{< history >}}
 
-- [Deployed behind a feature flag](../../../administration/feature_flags/list.md), disabled by default.
+- [Deployed behind a feature flag](../../feature_flags.md), disabled by default.
 
 {{< /history >}}
 
@@ -39,10 +39,6 @@ Prerequisites:
 - The `dpkg-deb` binary must be installed on the GitLab instance.
   This binary is usually provided by the [`dpkg` package](https://wiki.debian.org/Teams/Dpkg/Downstream),
   installed by default on Debian and derivatives.
-- Recommended. Use `dpkg-deb` 1.22.21 or later. In `dpkg-deb` 1.22.20 and earlier,
-  the binary cannot delete temporary files from archives that
-  contain non-writable directories. These files consume disk space
-  and can cause a denial of service attack.
 - Support for compression algorithm ZStandard requires version `dpkg >= 1.21.18`
   from Debian 12 Bookworm or `dpkg >= 1.19.0.5ubuntu2` from Ubuntu
   18.04 Bionic Beaver.
@@ -50,7 +46,7 @@ Prerequisites:
 ## Enable the Debian API
 
 Debian repository support is still a work in progress. It's gated behind a feature flag that's
-disabled by default.
+**disabled by default**.
 [GitLab administrators with access to the GitLab Rails console](../../../administration/feature_flags/_index.md)
 can opt to enable it.
 
@@ -128,7 +124,7 @@ with one of the following:
 
 ## Create a Distribution
 
-At the project level, Debian packages are published with Debian distributions. At the
+At the project level, Debian packages are published with **Debian distributions**. At the
 group level, Debian packages are aggregated from the projects in the group provided that:
 
 - The project visibility is set to `public`.

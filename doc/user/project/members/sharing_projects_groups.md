@@ -18,7 +18,6 @@ description: Invitations, group inheritance, and project visibility.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
 - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
-- In GitLab 18.0 group invites are limited to owners.
 
 {{< /history >}}
 
@@ -94,12 +93,13 @@ unless one of the following applies:
 
 - The invited group is public.
 - The current user is a member of the invited group.
-- The current user is an Owner of the project.
+- The current user is an Owner of the current group or the Maintainer/Owner of the current project.
 
 {{< alert type="note" >}}
 
 The invited group's name and membership source are masked from members who do not have access to the invited group.
-Project Owners can see the membership details of invited groups to help them manage access to their projects.
+However, even if project Maintainers and Owners cannot access the private invited group, they can see the source of private invited group members.
+This behavior is intended to help project Maintainers and Owners to better manage the memberships of the projects they own.
 
 {{< /alert >}}
 
@@ -128,14 +128,14 @@ For a project that was created by `Group 1`:
 
 Prerequisites:
 
-- You must have the Owner role for the project.
+- You must have at least the Maintainer role.
 - Sharing the project with other groups must not be prevented.
 - You must be a member of the invited group or subgroup.
 
 To invite a group to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
 1. From the **Select maximum role** list, select the [role](../../permissions.md) the invited group's members can have in the project. Invited members receive the lower of:
@@ -212,7 +212,7 @@ which can be confusing and difficult to control.
 To prevent a project from being shared with other groups:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Projects in `<group_name>` cannot be shared with other groups**.
 1. Select **Save changes**.
@@ -274,7 +274,7 @@ unless one of the following applies:
 
 - The invited group is public.
 - The current user is a member of the invited group.
-- The current user is an Owner of the project.
+- The current user is an Owner of the current group or the Maintainer/Owner of the current project.
 
 {{< alert type="note" >}}
 
@@ -304,13 +304,12 @@ Similar to how you invite a group to a project, you can invite a group to anothe
 
 Prerequisites:
 
-- You must have the Owner role for the group you want to invite others to.
-- You must be able to access the group you want to invite.
+- You must be a member of the invited and inviting groups.
 
 To invite a group to your group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
 1. From the **Select maximum role** list, select the [role](../../permissions.md) the invited group's members can have in the group. Invited members receive the lower of:
@@ -328,7 +327,7 @@ To invite a group to your group:
 To remove an invited group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Groups** tab.
 1. To the right of the group you want to remove, select **Remove group** ({{< icon name="remove" >}}).
 
@@ -371,7 +370,7 @@ If you prevent inviting groups outside the hierarchy for the **Animals** group:
 To prevent inviting groups outside of the group's hierarchy:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Select **Members cannot invite groups outside of `<group_name>` and its subgroups**.
 1. Select **Save changes**.

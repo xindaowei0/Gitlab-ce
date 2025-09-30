@@ -295,6 +295,10 @@ module MergeRequestsHelper
     { identity_verification_required: 'false' }
   end
 
+  def merge_request_dashboard_enabled?(current_user)
+    current_user.merge_request_dashboard_enabled?
+  end
+
   def sticky_header_data(project, merge_request)
     data = {
       iid: merge_request.iid,
@@ -336,18 +340,13 @@ module MergeRequestsHelper
 
   def show_mr_dashboard_banner?
     request.query_string.present? &&
+      merge_request_dashboard_enabled?(current_user) &&
       current_page?(merge_requests_search_dashboard_path) &&
       show_new_mr_dashboard_banner?
   end
 
   def merge_request_squash_option?(merge_request)
     merge_request.persisted? ? merge_request.squash : merge_request.squash_enabled_by_default?
-  end
-
-  def merge_request_dashboard_show_drafts?
-    return true if Feature.disabled?(:mr_dashboard_drafts_toggle, current_user)
-
-    current_user.merge_request_dashboard_show_drafts
   end
 
   private
@@ -490,7 +489,6 @@ module MergeRequestsHelper
                 helpContent: _("Your merge requests"),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {
-                  draft: merge_request_dashboard_show_drafts?,
                   perPage: 10
                 }
               },
@@ -577,7 +575,6 @@ module MergeRequestsHelper
                 helpContent: _("Merge requests you authored or are assigned to, without reviewers."),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {
-                  draft: merge_request_dashboard_show_drafts?,
                   or: {
                     reviewerWildcard: 'NONE',
                     onlyReviewerUsername: duo_code_review_bot.username

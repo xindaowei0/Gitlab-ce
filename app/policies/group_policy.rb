@@ -134,6 +134,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   condition(:archived, scope: :subject) { @subject.self_or_ancestors_archived? }
   condition(:group_scheduled_for_deletion, scope: :subject) { @subject.scheduled_for_deletion_in_hierarchy_chain? }
+  condition(:ancestor_scheduled_for_deletion, scope: :subject) do
+    !@subject.self_deletion_scheduled? && @subject.scheduled_for_deletion_in_hierarchy_chain?
+  end
+  condition(:parent_deletion_in_progress, scope: :subject) { @subject.parent&.self_deletion_in_progress? }
 
   rule { archived & archive_group_enabled }.policy do
     prevent :activate_group_member
@@ -254,6 +258,8 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :destroy_upload
     prevent :destroy_user_achievement
   end
+
+  rule { ancestor_scheduled_for_deletion & ~parent_deletion_in_progress }.prevent :remove_group
 
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
@@ -432,9 +438,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :change_seat_control
     enable :change_visibility_level
     enable :create_deploy_token
-    enable :create_group_link
     enable :create_subgroup
-    enable :delete_group_link
     enable :destroy_deploy_token
     enable :destroy_issue
     enable :edit_billing
@@ -455,7 +459,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_runners
     enable :read_runners_registration_token
     enable :register_group_runners
-    enable :update_group_link
     enable :update_runners_registration_token
   end
 

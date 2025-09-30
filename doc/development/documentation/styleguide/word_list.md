@@ -141,14 +141,12 @@ Use title case for **Admin Mode**. The UI uses title case.
 
 ## administrator
 
-Use **administrator access** instead of **admin** when talking about a user's access level
-to instance-wide settings on GitLab Self-Managed or GitLab Dedicated.
+Use **administrator access** instead of **admin** when talking about a user's access level.
 
-For GitLab.com, instead of **administrator** use [**Owner**](#owner) to refer to the highest permission level of a user for groups or projects.
+![admin access level](img/admin_access_level_v15_9.png)
 
 An **administrator** is not a [role](#roles) or [permission](#permissions).
 
-On GitLab Self-Managed and GitLab Dedicated, users can be administrators and modify instance-wide settings.
 Use:
 
 - To do this thing, you must be an administrator.
@@ -173,9 +171,6 @@ For example:
 
 Do not use title case for **GitLab Agent** or **GitLab Agent for Kubernetes**.
 
-Use **GitLab agent for Kubernetes** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
-
 When referring to the specific component in technical contexts, use `agentk` in backticks.
 
 ## agent for workspace
@@ -188,9 +183,7 @@ in a workspace and is used to access the workspace. Do not use title case for **
 
 When referring to the specific component in technical contexts, use `agentw` in backticks.
 
-Do not confuse with [agent for Kubernetes](#agent-for-kubernetes). 
-Use **agent for workspace** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
+Do not confuse with [agent for Kubernetes](#agent-for-kubernetes).
 
 ## agent access token
 
@@ -224,23 +217,23 @@ Use **AI**. Do not spell out **artificial intelligence**.
 
 When writing about AI, the **agent** is an entity that performs actions for the user.
 
-You can use **AI agent** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
-
-Use lowercase for **agent** on its own. Use title case for the agent name, for example, **Code Review Agent**.
+You can use **AI agent** if **agent** on its own is not clear.
 
 When you're interacting with an AI agent, a [**session**](#session) is running.
 The user can stop a session.
 
 One or more AI agents can be part of a [**flow**](#flows), where they are orchestrated to work together on a problem.
 
-## AI Catalog
-
-Use title case for the **AI Catalog**. Do not use **catalog**.
-
 ## AI gateway
 
 Use lowercase for **AI gateway** and do not hyphenate.
+
+## AI Impact Dashboard
+
+Use title case for **AI Impact Dashboard**.
+
+On first mention on a page, use **GitLab Duo AI Impact Dashboard**.
+Thereafter, use **AI Impact Dashboard** by itself.
 
 ## AI-powered, AI-native
 
@@ -431,16 +424,6 @@ Use:
 Instead of:
 
 - Select the **Run pipelines** button.
-
-## canceled, cancelled
-
-Use **canceled** (one L) for US English instead of the British **cancelled** (two Ls).
-
-Similarly, use **canceling** instead of **cancelling**.
-
-The noun **cancellation** retains both Ls even in US English.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
 
 ## cannot, can not
 
@@ -782,8 +765,8 @@ Do not use **grandchild**.
 
 Examples:
 
-- A descendant project, a project in the group's hierarchy.
-- A descendant issue, an issue in the epic's hierarchy.
+- An descendant project, a project in the group's hierarchy.
+- An descendant issue, an issue in the epic's hierarchy.
 - A group and all its descendants.
 
 See also: [ancestor](#ancestor), [child](#child), and [subgroup](#subgroup).
@@ -1097,8 +1080,6 @@ Filtering is different from [searching](#search).
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
 
-Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Issue to Merge Request Flow**.
-
 Do not use **agent flow**.
 
 You choose a flow. You start a [**session**](#session).
@@ -1132,9 +1113,9 @@ Use two words for **full screen**.
 
 When possible, use present tense instead of future tense. For example, use **after you execute this command, GitLab displays the result** instead of **after you execute this command, GitLab will display the result**. ([Vale](../testing/vale.md) rule: [`FutureTense.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/FutureTense.yml))
 
-## GB, GiB, gigabytes, gibibytes
+## GB, gigabytes
 
-For **GB** and **GiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
+For **GB** and **MB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
 
 ## generally available, general availability
 
@@ -1199,6 +1180,7 @@ Do not use **Duo** by itself. Always use **GitLab Duo**.
 On first use on a page, use **GitLab Duo `<featurename>`**. As of Aug, 2024,
 the following are the names of GitLab Duo features:
 
+- GitLab Duo AI Impact Dashboard
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
 - GitLab Duo Code Review
@@ -1209,7 +1191,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Issue Discussion Summary
 - GitLab Duo Merge Commit Message Generation
 - GitLab Duo Merge Request Summary
-- GitLab Duo and SDLC trends
 - GitLab Duo Product Analytics
 - GitLab Duo Root Cause Analysis
 - GitLab Duo Self-Hosted
@@ -1516,10 +1497,6 @@ Do not use **build** to be synonymous with **job**. A job is defined in the `.gi
 
 If you want to use **CI** with the word **job**, use **CI/CD job** rather than **CI job**.
 
-## KB, KiB, kilobytes, kibibytes
-
-For **KB** and **KiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
-
 ## Kubernetes executor
 
 GitLab Runner can run jobs on a Kubernetes cluster. To do this, GitLab Runner uses the Kubernetes executor.
@@ -1723,9 +1700,9 @@ Instead of:
 - The `committed_date` and `authored_date` fields are generated from different sources, and may not be identical.
 - A typical pipeline might consist of four stages, executed in the following order:
 
-## MB, MiB, megabytes, mebibytes
+## MB, megabytes
 
-For **MB** and **MiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
+For **MB** and **GB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
 
 ## member
 
@@ -1793,19 +1770,6 @@ For usage, see [language models](#language-model-large-language-model).
 When possible, use **not applicable**. Spelling out the phrase helps non-English speaking users and avoids
 capitalization inconsistencies.
 
-## namespace
-
-Use **namespace** when distinguishing between personal and group namespaces.
-Don't use **namespace** as a synonym for **group** or **top-level group**.
-
-On GitLab.com, top-level group Owners have full control over their groups and projects. 
-Regular users can't have administrator access, as GitLab.com is managed by the GitLab team.
-
-For example:
-
-- You can do this thing in a personal namespace or a group namespace.
-- You must have the Owner role for the top-level group.
-
 ## navigate
 
 Do not use **navigate**. Use **go** instead. For example:
@@ -1853,14 +1817,6 @@ Instead of:
 - In GitLab 14.4 and higher...
 - In GitLab 14.4 and above...
 - In GitLab 14.4 and newer...
-
-## node
-
-An individual server in a GitLab site. A single site can contain multiple nodes. Do not use
-**primary** or **secondary** to describe a node. Use **primary site** or **secondary site** instead.
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
-See also [**primary, secondary**](#primary-secondary).
 
 ## normal, normally
 
@@ -2136,15 +2092,6 @@ For tutorial page types, use [**before you begin**](#before-you-begin) instead.
 Use **press** when talking about keyboard keys. For example:
 
 - To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
-
-## primary, secondary
-
-Use as adjectives, not as nouns, to reduce confusion. For example:
-
-- primary database, secondary database
-- primary site, secondary site (for Geo)
-
-See [**primary node** or **secondary node**](#node).
 
 ## profanity
 
@@ -2564,10 +2511,6 @@ Examples:
 
 - Suggested Reviewers can recommend a person to review your merge request. (This phrase describes the feature.)
 - As you type, Suggested Reviewers are displayed. (This phrase is generic but still uses capital letters.)
-
-## TB, TiB, terabytes, tebibytes
-
-For **TB** and **TiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
 
 ## tab
 

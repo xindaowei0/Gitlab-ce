@@ -82,11 +82,7 @@ class Group < Namespace
   with_options source: :shared_with_group do
     has_many :shared_with_groups, through: :shared_with_group_links
     has_many :shared_with_groups_of_ancestors, through: :shared_with_group_links_of_ancestors
-    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self do
-      def with_developer_maintainer_owner_access
-        merge(GroupGroupLink.with_developer_maintainer_owner_access)
-      end
-    end
+    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self
   end
 
   has_many :project_group_links, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -127,6 +123,8 @@ class Group < Namespace
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :group
   has_many :bulk_import_entities, class_name: 'BulkImports::Entity', foreign_key: :namespace_id, inverse_of: :group
 
+  has_many :group_deploy_keys_groups, inverse_of: :group
+  has_many :group_deploy_keys, through: :group_deploy_keys_groups
   has_many :group_deploy_tokens
   has_many :deploy_tokens, through: :group_deploy_tokens
   has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -672,11 +670,11 @@ class Group < Namespace
   end
 
   def visibility_level_allowed_by_projects?(level = self.visibility_level)
-    !projects.not_aimed_for_deletion.with_visibility_level_greater_than(level).exists?
+    !projects.not_aimed_for_deletion.where('visibility_level > ?', level).exists?
   end
 
   def visibility_level_allowed_by_sub_groups?(level = self.visibility_level)
-    !children.with_visibility_level_greater_than(level).exists?
+    !children.where('visibility_level > ?', level).exists?
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
@@ -1177,10 +1175,6 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click, type: :ops)
   end
 
-  def allow_iframes_in_markdown_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:allow_iframes_in_markdown, type: :wip)
-  end
-
   # overriden in EE
   def supports_group_work_items?
     false
@@ -1281,6 +1275,10 @@ class Group < Namespace
     crm_targets.present?
   end
   strong_memoize_attr :crm_group?
+
+  def duo_remote_flows_enabled
+    false
+  end
 
   def has_issues_with_contacts?
     CustomerRelations::IssueContact.joins(:issue).where(issue: { project_id: Project.where(namespace_id: self_and_descendant_ids) }).exists?

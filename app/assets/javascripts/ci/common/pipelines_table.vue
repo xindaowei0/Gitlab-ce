@@ -8,6 +8,7 @@ import { PIPELINE_ID_KEY, PIPELINE_IID_KEY, TRACKING_CATEGORIES } from '~/ci/con
 import { keepLatestDownstreamPipelines } from '~/ci/pipeline_details/utils/parsing_utils';
 import PipelineFailedJobsWidget from '~/ci/pipelines_page/components/failure_widget/pipeline_failed_jobs_widget.vue';
 import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
+import { buildApiUrl } from '~/api/api_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PipelineOperations from '../pipelines_page/components/pipeline_operations.vue';
 import PipelineTriggerer from '../pipelines_page/components/pipeline_triggerer.vue';
@@ -53,9 +54,6 @@ export default {
   inject: {
     useFailedJobsWidget: {
       default: false,
-    },
-    mergeRequestPath: {
-      default: null,
     },
   },
   props: {
@@ -134,8 +132,8 @@ export default {
 
       return pipelines;
     },
-    agentPrivileges() {
-      return [1, 2, 3, 5];
+    agentInvokePath() {
+      return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
   },
   methods: {
@@ -175,34 +173,18 @@ export default {
     isFailed(item) {
       return item.details.status.group === 'failed';
     },
-    getPipelinePath(item) {
-      if (item.path) {
-        return `${gon.gitlab_url}${item.path}`;
+    mergeRequestPath(item) {
+      if (item.merge_request?.path) {
+        return `${gon.gitlab_url}${item.merge_request.path}`;
       }
       return null;
-    },
-    currentBranch(item) {
-      return item.merge_request?.source_branch || item.ref?.name || null;
     },
     showDuoWorkflowAction(item) {
       return (
         this.isFailed(item) &&
-        this.mergeRequestPath &&
-        this.currentBranch(item) &&
+        this.mergeRequestPath(item) &&
         this.glFeatures.aiDuoAgentFixPipelineButton
       );
-    },
-    getAdditionalContext(item) {
-      return [
-        {
-          Category: 'agent_user_environment',
-          Content: JSON.stringify({
-            merge_request_url: this.mergeRequestPath,
-            source_branch: this.currentBranch(item),
-          }),
-          Metadata: '{}',
-        },
-      ];
     },
   },
   TBODY_TR_ATTR: {
@@ -281,12 +263,11 @@ export default {
           <template #duo-workflow-action>
             <duo-workflow-action
               v-if="showDuoWorkflowAction(item)"
+              :duo-workflow-invoke-path="agentInvokePath"
+              :project-id="item.project.id"
               :project-path="getProjectPath(item)"
-              :goal="getPipelinePath(item)"
-              :hover-message="__('Fix pipeline with Duo')"
-              :agent-privileges="agentPrivileges"
-              :source-branch="currentBranch(item)"
-              :additional-context="getAdditionalContext(item)"
+              :goal="mergeRequestPath(item)"
+              :title="__('Fix with Duo')"
               workflow-definition="fix_pipeline/experimental"
               size="medium"
             />

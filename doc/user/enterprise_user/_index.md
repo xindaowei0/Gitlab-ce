@@ -3,7 +3,7 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Enterprise users
-description: Manage organization users through domain verification and centralized enterprise controls.
+description: Domain verification, two-factor authentication, enterprise user management, and SAML response.
 ---
 
 {{< details >}}
@@ -58,7 +58,7 @@ Prerequisites:
 To add a custom domain for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
+1. Select **Settings > Domain Verification**.
 1. In the upper-right corner, select **Add Domain**.
 1. Configure the domain settings:
    - **Domain**: Enter the domain name.
@@ -82,7 +82,7 @@ To add a custom domain for a group:
    1. In **TXT**, copy the verification code.
    1. In your domain provider DNS settings, add the verification code as a `TXT` record.
    1. In GitLab, on the left sidebar, select **Search or go to** and find your group.
-   1. Select **Settings** > **Domain Verification**.
+   1. Select **Settings > Domain Verification**.
    1. Next to the domain name, select **Retry verification** ({{< icon name="retry" >}}).
 
 After successful verification, the domain status changes to **Verified** and can be used for enterprise user management.
@@ -104,14 +104,14 @@ After successful verification, the domain status changes to **Verified** and can
 To view all custom domains for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
+1. Select **Settings > Domain Verification**.
 
 ### Edit group domains
 
 To edit a custom domain for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
+1. Select **Settings > Domain Verification**.
 1. Next to the domain name, select **Edit** ({{< icon name="pencil" >}}).
 
 From here, you can:
@@ -133,7 +133,7 @@ Deleting a group domain can impact enterprise users in your group. After you del
 To delete a custom domain for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Domain Verification**.
+1. Select **Settings > Domain Verification**.
 1. Next to the domain name, select **Remove domain** ({{< icon name="remove" >}}).
 1. When prompted, select **Delete domain**.
 
@@ -219,7 +219,7 @@ Prerequisites:
 To view an enterprise user's email address:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Hover over the enterprise user's name.
 
 You can also use the [group and project members API](../../api/members.md)
@@ -265,7 +265,13 @@ email address from a non-verified domain. This action automatically releases the
 Allowing group Owners to change primary emails is proposed in
 [issue 412966](https://gitlab.com/gitlab-org/gitlab/-/issues/412966).
 
-### Enable the Extension Marketplace for enterprise users
+### Enable the extension marketplace for the Web IDE and workspaces
+
+{{< details >}}
+
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 {{< history >}}
 
@@ -279,18 +285,15 @@ Allowing group Owners to change primary emails is proposed in
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
-Web IDE and Workspaces. Top-level group Owners can control access to the marketplace for enterprise
-users in their group.
-
 Prerequisites:
 
+- An administrator must [enable the extension marketplace](../../administration/settings/vscode_extension_marketplace.md).
 - You must have the Owner role for a top-level group.
 
-To enable the Extension Marketplace for enterprise users:
+To enable the extension marketplace for the [Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/_index.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Under **Web IDE and workspaces**, select the **Enable extension marketplace** checkbox.
 1. Select **Save changes**.

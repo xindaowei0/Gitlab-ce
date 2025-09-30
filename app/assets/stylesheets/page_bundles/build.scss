@@ -42,13 +42,19 @@
       @include build-controllers(15px, center, false, 0, inline, 0);
     }
   }
+
+  .build-loader-animation {
+    @include build-loader-animation;
+    float: left;
+    padding-left: $gl-padding-8;
+  }
 }
 
 .right-sidebar.build-sidebar {
   padding: 0;
   top: $calc-application-header-height;
 
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     border-left-width: 0;
   }
 
@@ -70,6 +76,10 @@
 
   .blocks-container {
     width: 289px;
+  }
+
+  .block {
+    width: 262px;
   }
 
   .builds-container {
@@ -112,16 +122,6 @@
 
   &:last-of-type {
     margin-bottom: 0;
-  }
-}
-
-.with-job-sidebar-expanded {
-  padding-right: 0;
-}
-
-@include gl-container-width-up(lg, panel) {
-  .with-job-sidebar-expanded {
-    padding-right: $right-sidebar-width;
   }
 }
 
@@ -194,7 +194,7 @@
   flex-shrink: 0;
 
   display: none;
-  @include gl-container-width-up(sm, panel){
+  @include media-breakpoint-up(sm) {
     display: block;
   }
 }
@@ -248,7 +248,21 @@
 }
 
 .rca-bar-component {
-  bottom: $calc-application-footer-height; // Note: this should be removed once paneled architecture is in GA
+  left: var(--application-bar-left);
+  bottom: $calc-application-footer-height;
+  width: calc(100% - var(--application-bar-left));
+  z-index: $zindex-dropdown-menu;
+  background: var(--gl-background-color-default);
+  border-top: 1px solid var(--gl-border-color-default);
+  @apply gl-transition-padding;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @apply gl-transition-[width,left,right];
+  }
+
+  @media (max-width: map.get($grid-breakpoints, lg)) {
+    padding-left: 1rem;
+  }
 }
 
 .rca-bar-component.rca-bar-component-fullscreen {

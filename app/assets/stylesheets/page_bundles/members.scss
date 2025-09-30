@@ -2,7 +2,7 @@
 
 .member {
   .controls {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       display: flex;
     }
 
@@ -22,7 +22,7 @@
       margin-top: 0;
     }
 
-    @include gl-container-width-down(md, panel) {
+    @include media-breakpoint-down(sm) {
       .badge.badge-pill {
         margin-right: 0;
         margin-left: 0;
@@ -50,7 +50,7 @@
 }
 
 .members-table {
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     .col-meta {
       width: px-to-rem(150px);
     }

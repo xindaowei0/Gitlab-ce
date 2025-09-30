@@ -383,14 +383,17 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
     using RSpec::Parameterized::TableSyntax
 
-    where(:query_string, :search_page, :user_dismissed, :should_show) do
-      { assignee_user: 'test' } | true  | false | true
-      { assignee_user: 'test' } | false | true  | false
-      nil                       | false | false | false
+    where(:query_string, :feature_flag_enabled, :search_page, :user_dismissed, :should_show) do
+      { assignee_user: 'test' } | true  | true  | false | true
+      { assignee_user: 'test' } | false | true  | false | false
+      { assignee_user: 'test' } | false | false | false | false
+      { assignee_user: 'test' } | false | false | true  | false
+      nil                       | false | false | false | false
     end
 
     with_them do
       before do
+        stub_feature_flags(merge_request_dashboard: feature_flag_enabled)
         allow(helper).to receive(:current_user).and_return(current_user)
         allow(helper).to receive(:user_dismissed?)
           .with(Users::CalloutsHelper::NEW_MR_DASHBOARD_BANNER).and_return(user_dismissed)
@@ -466,31 +469,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
         allow(merge_request).to receive_messages(
           persisted?: persisted, squash: squash, squash_enabled_by_default?: squash_enabled_by_default
         )
-      end
-
-      it { is_expected.to eq(expected) }
-    end
-  end
-
-  describe '#merge_request_dashboard_show_drafts?' do
-    using RSpec::Parameterized::TableSyntax
-
-    subject { helper.merge_request_dashboard_show_drafts? }
-
-    where(
-      :flag_enabled, :show_drafts, :expected
-    ) do
-      false  | false  | true
-      false  | true   | true
-      true   | false  | false
-      true   | true   | true
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(mr_dashboard_drafts_toggle: flag_enabled)
-        allow(helper).to receive(:current_user).and_return(current_user)
-        allow(current_user).to receive(:merge_request_dashboard_show_drafts).and_return(show_drafts)
       end
 
       it { is_expected.to eq(expected) }

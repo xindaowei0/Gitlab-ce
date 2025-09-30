@@ -79,11 +79,6 @@ domains:
       - team_planning
       - portfolio_management
 
-  Cells:
-    description: Manages cell-to-cluster operations such as claims, leases, and others.
-    feature_categories:
-      - cell
-
   Ci:
     description: Create and run CI/CD pipelines
     feature_categories:
@@ -246,6 +241,7 @@ domains:
     description:
     feature_categories:
       - organization
+      - cell
 
   Packages:
     description: Package registry implementation for each supported format (such as Maven, NPM, NuGet, ...).
@@ -267,15 +263,6 @@ domains:
     description: Managing projects as workspaces and their lifecycle. Feature specific behavior must not go here.
     feature_categories:
       - groups_and_projects
-
-  PushRules:
-    description:
-      Push rules are pre-receive Git hooks.
-      Push rules are inheritable and can be defined at organization, group or project level.
-      A group push rule can override an organization push rule.
-      A project push rule can override a group push rule.
-    feature_categories:
-      - source_code_management
 
   ResourceAccessTokens:
     description: Managing groups and projects access tokens

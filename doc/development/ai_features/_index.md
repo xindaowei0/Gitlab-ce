@@ -70,13 +70,7 @@ After following the steps in the [setup](https://gitlab.com/gitlab-org/gitlab-de
 
 ### Run `gitlab:duo:setup` script
 
-Note: this task is idempotent and skips reseeding if the `gitlab-duo` group
-already exists. To force reseeding from this task, set `GITLAB_DUO_RESEED=1`.
-For details on the seeds used, see [Development seed files](../development_seed_files.md#seed-project-and-group-resources-for-gitlab-duo).
-
 This ensures that your instance or group has the correct licenses, settings, and feature flags to test Duo features locally. Below are several options. If you are unsure, use option 1.
-
-Be sure to run the Rake task from the GitLab Rails root directory (typically `/path/to/gdk/gitlab`), not from the GDK root directory.
 
 1. GitLab.com (SaaS) mode
 
@@ -135,8 +129,6 @@ Be sure to run the Rake task from the GitLab Rails root directory (typically `/p
   the network inspector instead of the Sidekiq logs. To do that, temporarily alter
   the `perform_for` method in `Llm::CompletionWorker` class by changing
   `perform_async` to `perform_inline`.
-1. When testing model selection, add `export FETCH_MODEL_SELECTION_DATA_FROM_LOCAL=1` to your `env.runit` file, so that
-   your GDK fetches model information from your local AI Gateway rather than cloud-connected AIGW.
 
 ## Feature development (Abstraction Layer)
 
@@ -180,7 +172,7 @@ If you clean up the flag in GitLab-Rails repository at first, the feature flag i
 
 - When `push_feature_flag` runs on an enabled feature flag, the name of the flag is cached in the current context,
   which is later attached to the `x-gitlab-enabled-feature-flags` HTTP header when `GitLab-Sidekiq/Rails` sends requests to AI gateway.
-- When frontend clients (for example, VS Code Extension or LSP) request a [User JWT](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cloud_connector/authentication/architecture/#terms) (UJWT)
+- When frontend clients (for example, VS Code Extension or LSP) request a [User JWT](../cloud_connector/architecture.md#ai-gateway) (UJWT)
   for direct AI gateway communication, GitLab returns:
 
   - Public headers (including `x-gitlab-enabled-feature-flags`).

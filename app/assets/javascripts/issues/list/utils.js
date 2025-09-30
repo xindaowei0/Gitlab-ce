@@ -33,7 +33,6 @@ import {
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
-  WIDGET_TYPE_TIME_TRACKING,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_TASK,
@@ -55,8 +54,6 @@ import {
   filtersMap,
   HEALTH_STATUS_ASC,
   HEALTH_STATUS_DESC,
-  STATUS_ASC,
-  STATUS_DESC,
   LABEL_PRIORITY_ASC,
   LABEL_PRIORITY_DESC,
   MILESTONE_DUE_ASC,
@@ -133,7 +130,6 @@ export const getSortOptions = ({
   hasBlockedIssuesFeature,
   hasIssuableHealthStatusFeature,
   hasIssueWeightsFeature,
-  hasStatusFeature,
   hasPriority = true,
   hasMilestoneDueDate = true,
   hasDueDate = true,
@@ -252,17 +248,6 @@ export const getSortOptions = ({
       sortDirection: {
         ascending: HEALTH_STATUS_ASC,
         descending: HEALTH_STATUS_DESC,
-      },
-    });
-  }
-
-  if (hasStatusFeature && gon.features?.workItemStatusMvc2) {
-    sortOptions.push({
-      id: sortOptions.length + 1,
-      title: __('Status'),
-      sortDirection: {
-        ascending: STATUS_ASC,
-        descending: STATUS_DESC,
       },
     });
   }
@@ -562,12 +547,6 @@ export function mapWorkItemWidgetsToIssuableFields({
         currentWidget[property]
       ) {
         activeItem[property] = { __persist: true, ...currentWidget[property] };
-        return;
-      }
-
-      // handling the case for time tracking
-      if (property === WORK_ITEM_TO_ISSUABLE_MAP[WIDGET_TYPE_TIME_TRACKING]) {
-        activeItem[property] = currentWidget.humanReadableAttributes?.timeEstimate;
         return;
       }
       activeItem[property] = currentWidget[property];

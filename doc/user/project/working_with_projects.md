@@ -173,7 +173,7 @@ To view only the projects you are the owner of:
 To view the activity of a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Activity**.
+1. Select **Manage > Activity**.
 1. Optional. To filter activity by contribution type, select a tab:
 
    - **All**: All contributions by project members.
@@ -249,7 +249,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. In the **Project name** text box, enter your project name. See the [limitations on project names](../reserved_names.md).
 1. Optional. In the **Project description** text box, enter your project description. The description is limited to 2,000 characters.
 Components published in the CI/CD catalog require a project description.
@@ -274,7 +274,7 @@ For more information on redirect duration and its side-effects, see
 To rename a repository:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Change path** text box, edit the path.
 1. Select **Change path**.
@@ -320,7 +320,7 @@ Prerequisites:
 To upload an avatar in your project settings:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. In the **Project avatar** section, select **Choose file**.
 1. Select your avatar file.
 1. Select **Save changes**.
@@ -333,16 +333,8 @@ To upload an avatar in your project settings:
 - Option to delete projects immediately as a group setting removed [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 - Default behavior changed to delayed project deletion for [GitLab Free](https://gitlab.com/groups/gitlab-org/-/epics/17208) and [personal projects](https://gitlab.com/gitlab-org/gitlab/-/issues/536244) in 18.0.
 - Option to delete projects immediately [moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- Support for disallowing immediate deletion for groups or projects scheduled for deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201957) in GitLab 18.4 [with a flag](../../administration/feature_flags/_index.md) named `disallow_immediate_deletion`. Disabled by default.
 
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
 
 You can schedule a project for deletion.
 By default, when you delete a project for the first time, it enters a pending deletion state.
@@ -358,7 +350,7 @@ Prerequisites:
 To delete a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Delete project** section, select **Delete project**.
 1. On the confirmation dialog, enter the project name and select **Yes, delete project**.
@@ -387,7 +379,7 @@ Prerequisites:
 To restore a project pending deletion:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Restore project** section, select **Restore project**.
 
@@ -417,7 +409,7 @@ Prerequisites:
 To archive a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Archive project** section, select **Archive**.
 
@@ -432,7 +424,7 @@ This action is also available on other list pages.
 
 ### Unarchive a project
 
-Unarchive a project to:
+Unarchive a project to: 
 
 - Remove read-only restrictions.
 - Return the project to the **Active** or **Member** tab in project lists.
@@ -456,7 +448,7 @@ To unarchive a project:
    1. On the left sidebar, select **Search or go to**.
    1. Select **View all my projects**.
    1. In the **Inactive** tab, select your project.
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Under **Advanced**, select **Expand**.
 1. In the **Unarchive project** section, select **Unarchive**.
 
@@ -533,7 +525,7 @@ Prerequisites:
 To transfer a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. Under **Transfer project**, choose the namespace to transfer the project to.
 1. Select **Transfer project**.
@@ -553,30 +545,6 @@ When you transfer a project from a namespace licensed for GitLab.com Premium or 
 - [Project access tokens](settings/project_access_tokens.md) are revoked.
 - [Pipeline subscriptions](../../ci/pipelines/_index.md#trigger-a-pipeline-when-an-upstream-project-is-rebuilt-deprecated)
   and [test cases](../../ci/test_cases/_index.md) are deleted.
-
-## Manage projects with the Actions menu
-
-You can view a list of all your projects and
-manage them with the **Actions** menu.
-
-Prerequisites:
-
-- You must have the required [project permissions](../../user/permissions.md#projects) to perform the action.
-
-To manage projects with the **Actions** menu:
-
-1. On the left sidebar, select **Search or go to** > **View all my projects**.
-1. On the **Projects** page, find your project and select the **Actions** menu ({{< icon name="ellipsis_v" >}}).
-1. Select an action.
-
-The following actions are available
-depending on the state of your project:
-
-| Project state    | Actions available |
-|----------|-------------------------|
-| Active   | **Edit**, **Archive**, **Transfer**, **Leave project**, **Delete** |
-| Archived | **Unarchive**, **Leave project**, **Delete** |
-| Pending deletion | **Restore**, **Leave project** |
 
 ## Add a compliance framework to a project
 

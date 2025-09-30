@@ -397,19 +397,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
       end
 
-      context 'when downstream has success with warnings' do
-        let(:downstream_status) { 'success' }
-
-        before do
-          create(:ci_build, :failed, :allowed_to_fail, pipeline: downstream_pipeline)
-        end
-
-        it 'inherits success status' do
-          expect(downstream_pipeline.has_warnings?).to be true
-          expect { subject }.to change { bridge.status }.from('pending').to('success')
-        end
-      end
-
       %w[success failed canceled skipped].each do |bridge_starting_status|
         context "when initial bridge status is {bridge_starting_status}" do
           before do
@@ -1177,6 +1164,10 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
   end
 
   describe '#target_ref' do
+    before do
+      stub_feature_flags(ci_validate_config_options: false)
+    end
+
     context 'when trigger is defined' do
       it 'returns a ref name' do
         expect(bridge.target_ref).to eq 'master'
@@ -1358,6 +1349,10 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       context 'does not inherit needs with artifacts variables that are public' do
+        before do
+          stub_feature_flags(ci_validate_config_options: false)
+        end
+
         let(:accessibility) { 'private' }
 
         it { expect(subject.to_hash).not_to eq(job_variable_1.key => job_variable_1.value) }
@@ -1367,7 +1362,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
   describe 'metadata partitioning' do
     before do
-      stub_feature_flags(stop_writing_builds_metadata: false)
+      stub_feature_flags(ci_validate_config_options: false)
     end
 
     let(:pipeline) do

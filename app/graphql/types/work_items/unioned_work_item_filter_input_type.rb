@@ -7,21 +7,13 @@ module Types
 
       argument :assignee_usernames, [GraphQL::Types::String],
         required: false,
-        validates: { length: { maximum: ::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT } },
-        description: "Filters work items that are assigned to at least one of the given users " \
-          "(maximum is #{::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT} usernames)."
+        description: 'Filters work items that are assigned to at least one of the given users.'
       argument :author_usernames, [GraphQL::Types::String],
         required: false,
-        validates: { length: { maximum: ::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT } },
-        description: "Filters work items that are authored by one of the given users " \
-          "(maximum is #{::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT} usernames)."
+        description: 'Filters work items that are authored by one of the given users.'
       argument :label_names, [GraphQL::Types::String],
         required: false,
-        validates: { length: { maximum: ::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT } },
-        description: "Filters work items that have at least one of the given labels " \
-          "(maximum is #{::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT} labels)."
+        description: 'Filters work items that have at least one of the given labels.'
     end
   end
 end
-
-Types::WorkItems::UnionedWorkItemFilterInputType.prepend_mod_with('Types::WorkItems::UnionedWorkItemFilterInputType')
