@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', feature_category: :container_registry do
+  RSpec.describe 'Package' do
     describe 'SaaS Container Registry', :smoke,
-      only: { subdomain: :staging } do
+      only: { subdomain: :staging }, product_group: :container_registry do
       before do
         Flow::Login.sign_in
       end

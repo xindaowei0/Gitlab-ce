@@ -101,10 +101,16 @@ RSpec.describe MergeRequests::HandleAssigneesChangeService, feature_category: :c
       execute
     end
 
-    it 'invalidates cache counts' do
-      expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
+    context 'when merge_request_dashboard feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
 
-      execute
+      it 'invalidates cache counts' do
+        expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
+
+        execute
+      end
     end
 
     it 'invalidates cache counts for old assignees' do

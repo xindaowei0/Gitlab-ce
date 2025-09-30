@@ -25,13 +25,13 @@ describe('Ci Group Variable wrapper', () => {
 
   const findCiShared = () => wrapper.findComponent(ciVariableShared);
 
-  const createComponent = ({ licensedFeatures } = {}) => {
+  const createComponent = ({ featureFlags } = {}) => {
     wrapper = shallowMount(ciGroupVariables, {
       provide: {
         ...mockProvide,
-        glLicensedFeatures: {
+        glFeatures: {
           groupScopedCiVariables: false,
-          ...licensedFeatures,
+          ...featureFlags,
         },
       },
     });
@@ -70,10 +70,10 @@ describe('Ci Group Variable wrapper', () => {
     });
   });
 
-  describe('groupScopedCiVariables licensed feature', () => {
+  describe('groupScopedCiVariables feature flag', () => {
     describe('When enabled', () => {
       beforeEach(() => {
-        createComponent({ licensedFeatures: { groupScopedCiVariables: true } });
+        createComponent({ featureFlags: { groupScopedCiVariables: true } });
       });
 
       it('Passes down `true` to variable shared component', () => {

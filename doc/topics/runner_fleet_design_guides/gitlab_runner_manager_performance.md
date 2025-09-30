@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: >-
   To determine the technical writer assigned to the Stage/Group associated with
   this page, see
@@ -467,6 +467,7 @@ Address common manager pod performance problems with these solutions.
   [runners.kubernetes]
     poll_interval = "5s"  # Increase from default 3s
     poll_timeout = "180s"
+    use_informer = true  # GitLab Runner 17.9+
 ```
 
 ## Performance optimization

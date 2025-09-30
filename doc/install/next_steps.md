@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Steps after installing GitLab
 ---
@@ -15,26 +15,12 @@ title: Steps after installing GitLab
 Here are a few resources you might want to check out after completing the
 installation.
 
-## Initial sign-in
-
-After you install GitLab, you can visit the URL you set up during installation
-and sign in as the user `root`.
-
-If you haven't set up your own password during installation, a random one is assigned. You can
-find it in the server you installed GitLab, under `/etc/gitlab/initial_root_password`.
-
 ## Email and notifications
 
 - [SMTP](https://docs.gitlab.com/omnibus/settings/smtp.html): Configure SMTP
   for proper email notifications support.
 - [Incoming email](../administration/incoming_email.md): Configure incoming email
   so that users can use email to reply to comments, create new issues and merge requests, etc.
-
-## GitLab Duo
-
-- [GitLab Duo](../user/gitlab_duo/_index.md): Learn about the AI-native features that GitLab offers and how to enable them.
-- [GitLab Duo Self-Hosted](../administration/gitlab_duo_self_hosted/_index.md): Deploy GitLab Duo Self-Hosted to use your preferred GitLab-supported LLM.
-- [GitLab Duo data usage](../user/gitlab_duo/data_usage.md): Learn how GitLab handles AI data privacy.
 
 ## CI/CD (Runner)
 

@@ -6,7 +6,7 @@ module Mutations
       class BulkDestroy < BaseMutation
         graphql_name 'BulkDestroyJobArtifacts'
 
-        authorize :delete_job_artifact
+        authorize :destroy_artifacts
 
         ArtifactId = ::Types::GlobalIDType[::Ci::JobArtifact]
         ProjectId = ::Types::GlobalIDType[::Project]

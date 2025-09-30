@@ -96,7 +96,7 @@ export default {
               width="xs"
               @input="onPercentageChange"
             />
-            <span class="!gl-ml-2">%</span>
+            <span class="ml-1">%</span>
           </div>
         </template>
       </parameter-form-group>

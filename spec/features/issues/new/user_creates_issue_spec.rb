@@ -150,14 +150,13 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       it "cancels a file upload correctly", :capybara_ignore_server_errors do
         slow_requests do
           dropzone_file([Rails.root.join('spec', 'fixtures', 'dk.png')], 0, false)
+        end
+        within_testid 'markdown-field' do
+          click_button 'Cancel'
 
-          within_testid 'markdown-field' do
-            click_button 'Cancel'
-
-            expect(page).to have_button('Attach a file or image')
-            expect(page).not_to have_button('Cancel')
-            expect(page).not_to have_selector('.uploading-progress-container', visible: true)
-          end
+          expect(page).to have_button('Attach a file or image')
+          expect(page).not_to have_button('Cancel')
+          expect(page).not_to have_selector('.uploading-progress-container', visible: true)
         end
       end
     end
@@ -217,7 +216,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
         fill_in 'Title', with: issue.title
 
         expect(page).to have_text('Similar items')
-
         expect(page).to have_css('.suggestion-item', text: issue.title, count: 1)
       end
     end
@@ -287,8 +285,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     before do
       sign_in(user)
       visit(new_project_issue_path(project))
-
-      wait_for_all_requests
     end
 
     it_behaves_like 'rich text editor - autocomplete'

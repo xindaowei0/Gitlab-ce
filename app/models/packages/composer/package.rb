@@ -3,38 +3,36 @@
 module Packages
   module Composer
     class Package < ::Packages::Package
-      self.table_name = :packages_composer_packages
-      self.inheritance_column = nil # rubocop:disable Database/AvoidInheritanceColumn -- suppress single table inheritance
+      self.allow_legacy_sti_class = true
+
+      has_one :composer_metadatum, inverse_of: :package, class_name: 'Packages::Composer::Metadatum'
+
+      delegate :target_sha, to: :composer_metadatum
 
       validate :valid_composer_global_name
       validates :version, format: { with: Gitlab::Regex.semver_regex, message: Gitlab::Regex.semver_regex_message },
         unless: -> { Gitlab::Regex.composer_dev_version_regex.match(version.to_s) }
-      validates :name,
-        uniqueness: {
-          scope: %i[project_id version],
-          conditions: -> { not_pending_destruction }
-        },
-        unless: -> { pending_destruction? }
       validates :name, format: { with: Gitlab::Regex.package_name_regex }
 
-      scope :with_composer_target, ->(target) { where(target_sha: target) }
+      scope :with_composer_target, ->(target) do
+        includes(:composer_metadatum)
+          .joins(:composer_metadatum)
+          .where(Packages::Composer::Metadatum.table_name => { target_sha: target })
+      end
 
-      # The class inherits the package_type enum from the parent class.
-      # However, the database table doesn't have package_type column.
-      # In order to conform the enum rules, we define an attribute.
-      # Without doing that, the error will be raised.
-      attribute :package_type, :integer, default: 6
-
-      # In order to make sure all package_type usage patterns work correctly.
-      enum :package_type, { composer: 6 }
+      scope :preload_composer, -> { preload(:composer_metadatum) }
 
       private
 
       def valid_composer_global_name
-        return unless self.class.not_pending_destruction
-                                .with_name(name)
-                                .where.not(project_id: project_id)
-                                .exists?
+        # .default_scoped is required here due to a bug in rails that leaks
+        # the scope and adds `self` to the query incorrectly
+        # See https://github.com/rails/rails/pull/35186
+        return unless self.class.default_scoped
+                                   .not_pending_destruction
+                                   .with_name(name)
+                                   .where.not(project_id: project_id)
+                                   .exists?
 
         errors.add(:name, 'is already taken by another project')
       end

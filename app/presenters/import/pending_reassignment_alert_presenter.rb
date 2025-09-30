@@ -9,7 +9,9 @@ module Import
     presents ::BulkImport, as: :bulk_import
 
     def show_alert?
-      groups_awaiting_placeholder_assignment.any?
+      Feature.enabled?(:importer_user_mapping, current_user) &&
+        Feature.enabled?(:bulk_import_importer_user_mapping, current_user) &&
+        groups_awaiting_placeholder_assignment.any?
     end
 
     def groups_awaiting_placeholder_assignment

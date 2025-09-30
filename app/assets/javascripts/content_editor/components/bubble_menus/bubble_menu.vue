@@ -1,17 +1,10 @@
 <script>
 import { BubbleMenuPlugin } from '@tiptap/extension-bubble-menu';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   name: 'BubbleMenu',
-  mixins: [glFeatureFlagsMixin()],
   inject: ['tiptapEditor'],
   props: {
-    ariaLabel: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
     pluginKey: {
       type: String,
       required: true,
@@ -34,8 +27,6 @@ export default {
   async mounted() {
     await this.$nextTick();
 
-    const strategy = this.glFeatures.projectStudioEnabled ? 'absolute' : 'fixed';
-
     this.tiptapEditor.registerPlugin(
       BubbleMenuPlugin({
         pluginKey: this.pluginKey,
@@ -53,7 +44,7 @@ export default {
             this.menuVisible = false;
           },
           popperOptions: {
-            strategy,
+            strategy: 'fixed',
           },
           maxWidth: '400px',
         },
@@ -67,7 +58,7 @@ export default {
 };
 </script>
 <template>
-  <div :aria-label="ariaLabel">
+  <div>
     <slot v-if="menuVisible"></slot>
   </div>
 </template>

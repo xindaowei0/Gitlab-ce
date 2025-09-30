@@ -5,7 +5,7 @@ import {
   GlTooltipDirective as GlTooltip,
   GlAlert,
 } from '@gitlab/ui';
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { findHierarchyWidget } from '~/work_items/utils';
@@ -121,13 +121,7 @@ export default {
         }));
     },
     selectedProjectNamespace() {
-      return this.projects?.find((project) => project?.id === this.selectedProjectId);
-    },
-    namespaceNameText() {
-      return this.selectedProjectNamespace?.nameWithNamespace || s__('WorkItem|Select project');
-    },
-    namespaceFullPathText() {
-      return this.selectedProjectNamespace?.fullPath;
+      return this.projects?.find((project) => project?.id === this.selectedProjectId)?.fullPath;
     },
     actionPrimary() {
       return {
@@ -211,7 +205,6 @@ export default {
 <template>
   <gl-modal
     modal-id="move-work-item-modal"
-    modal-class="gl-@container"
     :visible="isModalVisible"
     size="sm"
     :title="s__('WorkItem|Move')"
@@ -240,7 +233,6 @@ export default {
       fluid-width
       searchable
       :searching="isLoadingProjects"
-      :toggle-text="namespaceNameText"
       :no-results-text="noResultsText"
       :disabled="moveInProgress"
       @shown="onDropdownShown"
@@ -255,7 +247,7 @@ export default {
       class="gl-mt-2 gl-text-secondary"
       data-testid="selected-project-namespace"
     >
-      {{ namespaceFullPathText }}
+      {{ selectedProjectNamespace }}
     </p>
 
     <p v-if="showChildrenWarning" data-testid="child-items-warning">

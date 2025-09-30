@@ -13,27 +13,11 @@ RSpec.describe 'Projects > Settings > For a forked project', :js, feature_catego
   end
 
   describe 'Sidebar > Monitor' do
-    context 'when hide_error_tracking_features is disabled' do
-      before do
-        stub_feature_flags(hide_error_tracking_features: false)
-      end
+    it 'renders the menu in the sidebar' do
+      visit project_path(project)
 
-      it 'renders the menu in the sidebar' do
-        visit project_path(project)
-
-        within_testid('super-sidebar') do
-          expect(page).to have_link('Error Tracking', visible: :hidden)
-        end
-      end
-    end
-
-    context 'when hide_error_tracking_features is enabled' do
-      it 'renders the menu in the sidebar' do
-        visit project_path(project)
-
-        within_testid('super-sidebar') do
-          expect(page).not_to have_link('Error Tracking', visible: :hidden)
-        end
+      within_testid('super-sidebar') do
+        expect(page).to have_link('Error Tracking', visible: :hidden)
       end
     end
   end
@@ -100,7 +84,6 @@ RSpec.describe 'Projects > Settings > For a forked project', :js, feature_catego
         end
 
         before do
-          stub_feature_flags(hide_error_tracking_features: false)
           WebMock.stub_request(:get, sentry_list_projects_url)
           .to_return(
             status: 200,
@@ -175,10 +158,6 @@ RSpec.describe 'Projects > Settings > For a forked project', :js, feature_catego
       end
 
       context 'with integrated error tracking backend' do
-        before do
-          stub_feature_flags(hide_error_tracking_features: false)
-        end
-
         it 'successfully fills and submits the form' do
           visit project_settings_operations_path(project)
 

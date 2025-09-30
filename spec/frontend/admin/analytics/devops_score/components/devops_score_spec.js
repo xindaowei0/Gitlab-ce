@@ -1,5 +1,5 @@
 import { GlTableLite, GlBadge, GlEmptyState } from '@gitlab/ui';
-import { GlSingleStat } from '@gitlab/ui/src/charts';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { mount } from '@vue/test-utils';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import DevopsScore from '~/analytics/devops_reports/components/devops_score.vue';
@@ -52,7 +52,7 @@ describe('DevopsScore', () => {
       it('contains a link to the feature documentation', () => {
         expect(findDocsLink().exists()).toBe(true);
         expect(findDocsLink().attributes('href')).toBe(
-          '/help/administration/analytics/devops_adoption',
+          '/help/administration/analytics/dev_ops_reports',
         );
       });
     });
@@ -132,7 +132,7 @@ describe('DevopsScore', () => {
               const badge = findUsageCol().findComponent(GlBadge);
 
               expect(badge.exists()).toBe(true);
-              expect(badge.props('variant')).toBe('neutral');
+              expect(badge.props('variant')).toBe('muted');
               expect(badge.text()).toBe('Low');
             });
           });

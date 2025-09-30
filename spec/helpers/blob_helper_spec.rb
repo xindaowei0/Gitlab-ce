@@ -84,6 +84,10 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   context 'viewer related' do
     let_it_be(:project) { create(:project, lfs_enabled: true) }
 
+    before do
+      allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
+    end
+
     let(:viewer_class) do
       Class.new(BlobViewer::Base) do
         include BlobViewer::ServerSide
@@ -96,10 +100,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
 
     let(:viewer) { viewer_class.new(blob) }
     let(:blob) { fake_blob }
-
-    before do
-      allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
-    end
 
     describe '#blob_render_error_reason' do
       context 'for error :too_large' do
@@ -405,39 +405,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       allow(helper).to receive_messages(selected_branch: ref, current_user: user)
     end
 
-    context 'when there is no ignore revs file' do
-      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: nil) }
-
-      before do
-        allow(project).to receive(:repository).and_return(repo_double)
-      end
-
-      it 'includes has_revs_file as false' do
-        assign(:ref, ref)
-
-        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
-          has_revs_file: 'false'
-        )
-      end
-    end
-
-    context 'when there is an ignore revs file' do
-      let(:ignore_revs_blob) { fake_blob(path: '.git-blame-ignore-revs') }
-      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: ignore_revs_blob) }
-
-      before do
-        allow(project).to receive(:repository).and_return(repo_double)
-      end
-
-      it 'includes has_revs_file as true' do
-        assign(:ref, ref)
-
-        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
-          has_revs_file: 'true'
-        )
-      end
-    end
-
     it 'returns data related to blob app' do
       assign(:ref, ref)
 
@@ -471,7 +438,8 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   end
 
   describe '#edit_blob_app_data' do
-    let(:project) { build_stubbed(:project) }
+    let(:project_namespace) { build_stubbed(:project_namespace) }
+    let(:project) { build_stubbed(:project, project_namespace: project_namespace) }
     let(:user) { build_stubbed(:user) }
     let(:blob) { fake_blob(path: 'test.rb', size: 100.bytes) }
     let(:ref) { 'main' }
@@ -508,10 +476,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
           empty_repo: 'false',
           blob_name: blob.name,
           branch_allows_collaboration: 'false',
-          last_commit_sha: '782426692977b2cedb4452ee6501a404410f9b00',
-          project_id: project.id,
-          project_path: project.full_path,
-          new_merge_request_path: project_new_merge_request_path(project)
+          last_commit_sha: '782426692977b2cedb4452ee6501a404410f9b00'
         })
       end
 
@@ -525,10 +490,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
           can_push_code: 'true',
           can_push_to_branch: 'true',
           empty_repo: 'false',
-          blob_name: nil,
-          project_id: project.id,
-          project_path: project.full_path,
-          new_merge_request_path: project_new_merge_request_path(project)
+          blob_name: nil
         })
       end
     end
@@ -636,8 +598,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       assign(:ref, ref)
       assign(:ref_type, ref_type)
       allow(helper).to receive(:breadcrumb_data_attributes).and_return(breadcrumb_data)
-      allow(helper).to receive(:show_xcode_link?).and_return(true)
-      allow(helper).to receive(:xcode_uri_to_repo).with(project).and_return('xcode://example.com/project.git')
     end
 
     it 'returns data related to blob header' do
@@ -653,22 +613,8 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         project_short_path: project.path,
         ref_type: ref_type.to_s,
         ref: ref,
-        root_ref: project.repository.root_ref,
-        ssh_url: ssh_clone_url_to_repo(project),
-        http_url: http_clone_url_to_repo(project),
-        xcode_url: 'xcode://example.com/project.git',
-        download_links: helper.send(:archive_download_links, project, ref, "#{project.path}-#{ref.tr('/', '-')}").to_json
+        root_ref: project.repository.root_ref
       })
-    end
-
-    it 'returns download links for all supported archive formats' do
-      allow(helper).to receive(:external_storage_url_or_path) { |path| "download/#{path}" }
-
-      links = helper.send(:archive_download_links, project, 'master', 'prefix')
-
-      expect(links.pluck(:text)).to eq(Gitlab::Workhorse::ARCHIVE_FORMATS)
-      expect(links.pluck(:path)).to all(start_with('download/'))
-      expect(links).to all(include(:text, :path))
     end
   end
 end

@@ -32,8 +32,6 @@ describe('NestedGroupsProjectsListItem', () => {
   };
 
   const findNestedGroupsProjectsList = () => wrapper.findComponent(NestedGroupsProjectsList);
-  const findGroupsListItem = () => wrapper.findComponent(GroupsListItem);
-  const findProjectsListItem = () => wrapper.findComponent(ProjectsListItem);
   const findToggleButton = () => wrapper.findComponent(GlButton);
   const findMoreChildrenLink = () => wrapper.findByTestId('more-children-link');
 
@@ -41,29 +39,11 @@ describe('NestedGroupsProjectsListItem', () => {
     it('renders GroupsListItem component with correct props', () => {
       createComponent();
 
-      expect(findGroupsListItem().props()).toMatchObject({
+      expect(wrapper.findComponent(GroupsListItem).props()).toMatchObject({
         showGroupIcon: true,
         group: topLevelGroupA,
         listItemClass: null,
         timestampType: defaultPropsData.timestampType,
-        includeMicrodata: false,
-      });
-    });
-
-    describe.each`
-      event                 | payload
-      ${'refetch'}          | ${undefined}
-      ${'hover-visibility'} | ${'private'}
-      ${'hover-stat'}       | ${'projects-count'}
-      ${'click-avatar'}     | ${undefined}
-    `('when GroupsListItem emits $event event', ({ event, payload }) => {
-      beforeEach(() => {
-        createComponent();
-        findGroupsListItem().vm.$emit(event, payload);
-      });
-
-      it(`emits ${event} event`, () => {
-        expect(wrapper.emitted(event)).toEqual([[payload]]);
       });
     });
 
@@ -75,27 +55,25 @@ describe('NestedGroupsProjectsListItem', () => {
       it('renders NestedGroupsProjectsList component with correct props and classes', () => {
         expect(findNestedGroupsProjectsList().props()).toMatchObject({
           timestampType: defaultPropsData.timestampType,
-          includeMicrodata: false,
           items: [],
-          expandedOverride: false,
+          initialExpanded: false,
         });
         expect(findNestedGroupsProjectsList().classes()).toContain('gl-hidden');
       });
 
-      describe.each`
-        event                 | payload
-        ${'load-children'}    | ${1}
-        ${'refetch'}          | ${undefined}
-        ${'hover-visibility'} | ${'private'}
-        ${'hover-stat'}       | ${'projects-count'}
-        ${'click-avatar'}     | ${undefined}
-      `('when NestedGroupsProjectsList emits $event event', ({ event, payload }) => {
-        beforeEach(() => {
-          findNestedGroupsProjectsList().vm.$emit(event, payload);
-        });
+      describe('when NestedGroupsProjectsList emits load-children event', () => {
+        it('emits load-children event', () => {
+          findNestedGroupsProjectsList().vm.$emit('load-children', 1);
 
-        it(`emits ${event} event`, () => {
-          expect(wrapper.emitted(event)).toEqual([[payload]]);
+          expect(wrapper.emitted('load-children')).toEqual([[1]]);
+        });
+      });
+
+      describe('when NestedGroupsProjectsList emits refetch event', () => {
+        it('emits refetch event', () => {
+          findNestedGroupsProjectsList().vm.$emit('refetch');
+
+          expect(wrapper.emitted('refetch')).toEqual([[]]);
         });
       });
     });
@@ -121,49 +99,28 @@ describe('NestedGroupsProjectsListItem', () => {
     });
 
     it('renders ProjectsListItem component', () => {
-      expect(findProjectsListItem().props()).toMatchObject({
+      expect(wrapper.findComponent(ProjectsListItem).props()).toMatchObject({
         showProjectIcon: true,
         project: projectA,
         listItemClass: 'gl-pl-7',
         timestampType: defaultPropsData.timestampType,
-        includeMicrodata: false,
-      });
-    });
-
-    describe.each`
-      event                 | payload
-      ${'refetch'}          | ${undefined}
-      ${'hover-visibility'} | ${'private'}
-      ${'hover-stat'}       | ${'projects-count'}
-      ${'click-avatar'}     | ${undefined}
-    `('when ProjectsListItem emits $event event', ({ event, payload }) => {
-      beforeEach(() => {
-        findProjectsListItem().vm.$emit(event, payload);
-      });
-
-      it(`emits ${event} event`, () => {
-        expect(wrapper.emitted(event)).toEqual([[payload]]);
       });
     });
   });
 
   describe('when toggle is expanded', () => {
-    const setup = (expandedOverride = false) => {
-      createComponent({ propsData: { expandedOverride } });
-      findToggleButton().vm.$emit('click');
-    };
-
     describe('when children have not yet been loaded', () => {
-      it('emits load-children event', () => {
-        setup();
+      beforeEach(() => {
+        createComponent();
+        findToggleButton().vm.$emit('click');
+      });
 
+      it('emits load-children event', () => {
         expect(wrapper.emitted('load-children')).toEqual([[topLevelGroupA.id]]);
       });
 
       describe('when children are loading', () => {
         beforeEach(async () => {
-          setup();
-
           await wrapper.setProps({
             item: {
               ...topLevelGroupA,
@@ -178,58 +135,24 @@ describe('NestedGroupsProjectsListItem', () => {
       });
 
       describe('when children are loaded', () => {
-        describe('when expandedOverride is true', () => {
-          beforeEach(async () => {
-            setup(true);
-
-            await wrapper.setProps({
-              item: {
-                ...topLevelGroupA,
-                children: topLevelGroupA.childrenToLoad,
-              },
-            });
-          });
-
-          it('removes gl-hidden class', () => {
-            expect(findNestedGroupsProjectsList().classes()).not.toContain('gl-hidden');
-          });
-
-          it('updates button icon to chevron-down', () => {
-            expect(findToggleButton().props('icon')).toBe('chevron-down');
-          });
-
-          it('passes children to NestedGroupsProjectsList component', () => {
-            expect(findNestedGroupsProjectsList().props()).toMatchObject({
-              items: topLevelGroupA.childrenToLoad,
-            });
+        beforeEach(async () => {
+          await wrapper.setProps({
+            item: {
+              ...topLevelGroupA,
+              children: topLevelGroupA.childrenToLoad,
+            },
           });
         });
 
-        describe('when expandedOverride is false', () => {
-          beforeEach(async () => {
-            setup();
-
-            await wrapper.setProps({
-              item: {
-                ...topLevelGroupA,
-                children: topLevelGroupA.childrenToLoad,
-              },
-            });
+        it('passes children to NestedGroupsProjectsList component and removes gl-hidden class', () => {
+          expect(findNestedGroupsProjectsList().props()).toMatchObject({
+            items: topLevelGroupA.childrenToLoad,
           });
+          expect(findNestedGroupsProjectsList().classes()).not.toContain('gl-hidden');
+        });
 
-          it('removes gl-hidden class', () => {
-            expect(findNestedGroupsProjectsList().classes()).not.toContain('gl-hidden');
-          });
-
-          it('updates button icon to chevron-down', () => {
-            expect(findToggleButton().props('icon')).toBe('chevron-down');
-          });
-
-          it('passes children to NestedGroupsProjectsList component', () => {
-            expect(findNestedGroupsProjectsList().props()).toMatchObject({
-              items: topLevelGroupA.childrenToLoad,
-            });
-          });
+        it('updates button icon to chevron-down', () => {
+          expect(findToggleButton().props('icon')).toBe('chevron-down');
         });
       });
     });
@@ -254,7 +177,7 @@ describe('NestedGroupsProjectsListItem', () => {
   });
 
   describe('when children have already been loaded', () => {
-    describe('when expandedOverride is true', () => {
+    describe('when initialExpanded is true', () => {
       it('passes children to NestedGroupsProjectsList component and removes gl-hidden class', () => {
         createComponent({
           propsData: {
@@ -262,7 +185,7 @@ describe('NestedGroupsProjectsListItem', () => {
               ...topLevelGroupA,
               children: topLevelGroupA.childrenToLoad,
             },
-            expandedOverride: true,
+            initialExpanded: true,
           },
         });
 
@@ -281,7 +204,7 @@ describe('NestedGroupsProjectsListItem', () => {
                 children: topLevelGroupA.childrenToLoad,
                 childrenCount: 25,
               },
-              expandedOverride: true,
+              initialExpanded: true,
             },
           });
 
@@ -289,28 +212,9 @@ describe('NestedGroupsProjectsListItem', () => {
           expect(findMoreChildrenLink().text()).toBe('View all (23 more items)');
         });
       });
-
-      describe('when expandedOverride prop is changed to false', () => {
-        it('collapses list item', async () => {
-          createComponent({
-            propsData: {
-              item: {
-                ...topLevelGroupA,
-                children: topLevelGroupA.childrenToLoad,
-              },
-              expandedOverride: true,
-            },
-          });
-          expect(findNestedGroupsProjectsList().classes()).not.toContain('gl-hidden');
-
-          await wrapper.setProps({ expandedOverride: false });
-
-          expect(findNestedGroupsProjectsList().classes()).toContain('gl-hidden');
-        });
-      });
     });
 
-    describe('when expandedOverride is false', () => {
+    describe('when initialExpanded is false', () => {
       beforeEach(() => {
         createComponent({
           propsData: {

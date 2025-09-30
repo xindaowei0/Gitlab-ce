@@ -1,6 +1,6 @@
 ---
 view_name: postgres_index_bloat_estimates
-description: Estimate index bloat in bytes
+description: TODO
 classes:
 - Gitlab::Database::PostgresIndexBloatEstimate
 feature_categories:
