@@ -16,6 +16,8 @@
 #   - a domain is merged into another one.
 #   - a platform library is extracted as a gem.
 #   - a domain is discontinued and code removed.
+#
+# Just a change
 
 ######################
 # Domain layer
