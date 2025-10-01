@@ -525,6 +525,16 @@ describe('UserMenu component', () => {
     });
   });
 
+  describe('mobile user counts', () => {
+    beforeEach(() => {
+      createWrapper();
+    });
+
+    it('should render the UserMenu with mobile-only CSS', () => {
+      expect(wrapper.findByTestId('user-counts-item').classes()).toContain('md:gl-hidden');
+    });
+  });
+
   describe('Preferences item', () => {
     let item;
 
