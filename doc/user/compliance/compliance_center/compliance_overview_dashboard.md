@@ -15,7 +15,6 @@ title: Compliance overview dashboard
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13909) in GitLab 18.2 with a flag named `compliance_group_dashboard`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/555804) in GitLab 18.3. Feature flag `compliance_group_dashboard` removed.
 
 {{< /history >}}
 
@@ -46,7 +45,7 @@ Prerequisites:
 To view the compliance overview dashboard:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. Select **Overview** to view the compliance dashboard.
 
 ## Compliance framework coverage

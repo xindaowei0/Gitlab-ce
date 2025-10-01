@@ -2,7 +2,6 @@
 import Tracking from '~/tracking';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { sprintf, __ } from '~/locale';
 import { WORK_ITEM_TYPE_ENUM_INCIDENT } from '~/work_items/constants';
 import setSelectedBoardItemsMutation from '~/boards/graphql/client/set_selected_board_items.mutation.graphql';
 import unsetSelectedBoardItemsMutation from '~/boards/graphql/client/unset_selected_board_items.mutation.graphql';
@@ -217,12 +216,6 @@ export default {
     focusRight(e) {
       this.changeFocusInRow(e.target, 1);
     },
-    createIssueLabelwithNumber() {
-      return sprintf(__(`Issue number %{itemIid}: %{title}`), {
-        itemIid: this.item.iid,
-        title: this.item.title,
-      });
-    },
   },
 };
 </script>
@@ -255,7 +248,7 @@ export default {
           },
         ]"
         :href="item.webUrl"
-        :aria-label="createIssueLabelwithNumber()"
+        :aria-label="item.title"
         :data-col-index="columnIndex"
         :data-row-index="rowIndex"
         :style="cardStyle"

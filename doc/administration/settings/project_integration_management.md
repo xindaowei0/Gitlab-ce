@@ -1,9 +1,8 @@
 ---
-stage: none
-group: unassigned
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Integration administration
-description: "Configure and manage settings for project and group integrations on GitLab Self-Managed instances."
 ---
 
 {{< details >}}
@@ -34,7 +33,7 @@ Prerequisites:
 To configure default settings for an integration:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select an integration.
 1. Complete the fields.
 1. Select **Save changes**.
@@ -78,7 +77,7 @@ Prerequisites:
 To remove default settings for an integration:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select an integration.
 1. Select **Reset** and confirm.
 
@@ -93,7 +92,7 @@ Prerequisites:
 To view projects in your instance that [use custom settings](../../user/project/integrations/_index.md#use-custom-settings-for-a-project-or-group-integration):
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select an integration.
 1. Select the **Projects using custom settings** tab.
 
@@ -130,7 +129,7 @@ Prerequisites:
 To allow only integrations on the allowlist:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Integration settings** section.
 1. Select **Allow only integrations on this allowlist**.
 1. Select the checkbox for each integration you want to allow on the instance.
@@ -145,7 +144,7 @@ Prerequisites:
 To allow all integrations on a GitLab instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Integration settings** section.
 1. Select **Allow all integrations**.
 1. Select **Save changes**.

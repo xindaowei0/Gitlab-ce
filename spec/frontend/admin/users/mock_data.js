@@ -16,7 +16,7 @@ export const users = [
       'https://secure.gravatar.com/avatar/054f062d8b1a42b123f17e13a173cda8?s=80\\u0026d=identicon',
     badges: [
       { text: 'Admin', variant: 'success' },
-      { text: "It's you!", variant: 'neutral' },
+      { text: "It's you!", variant: 'muted' },
     ],
     projectsCount: 0,
     actions: [],
@@ -107,15 +107,26 @@ export const multipleWithExtrasSoloOwnedOrganizations = {
   nodes: range(SOLO_OWNED_ORGANIZATIONS_REQUESTED_COUNT).map((index) => organization(index)),
 };
 
-export const getExpectedFilterTokenConfigs = (accessLevelOptions) => [
-  {
-    title: 'Access level',
-    type: 'access_level',
-    token: GlFilteredSearchToken,
-    operators: OPERATORS_IS,
-    unique: true,
-    options: accessLevelOptions,
-  },
+export const expectedAccessLevelToken = {
+  title: 'Access level',
+  type: 'access_level',
+  token: GlFilteredSearchToken,
+  operators: OPERATORS_IS,
+  unique: true,
+  options: IS_EE
+    ? [
+        { value: 'admins', title: 'Administrator' },
+        { value: 'auditors', title: 'Auditor' },
+        { value: 'external', title: 'External' },
+      ]
+    : [
+        { value: 'admins', title: 'Administrator' },
+        { value: 'external', title: 'External' },
+      ],
+};
+
+export const expectedTokens = [
+  expectedAccessLevelToken,
   {
     title: 'State',
     type: 'state',
@@ -164,9 +175,3 @@ export const getExpectedFilterTokenConfigs = (accessLevelOptions) => [
     options: [{ value: 'ldap_sync', title: 'True' }],
   },
 ];
-
-export const FILTER_TOKEN_CONFIGS = getExpectedFilterTokenConfigs([
-  { value: 'admins', title: 'Administrator' },
-  { value: 'external', title: 'External' },
-]);
-export const STANDARD_TOKEN_CONFIGS = [];

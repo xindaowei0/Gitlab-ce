@@ -40,23 +40,34 @@ RSpec.describe Groups::GroupLinks::UpdateService, '#execute', feature_category: 
     expect { subject }.to change { group_member_user.can?(:create_release, project) }.from(true).to(false)
   end
 
-  it 'schedules worker with with medium priority' do
-    expect(AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker).to receive(:perform_async)
-      .with(
-        group.id,
-        {
-          'priority' => UserProjectAccessChangedService::MEDIUM_PRIORITY.to_s,
-          'direct_members_only' => true
-        }
-      ).and_call_original
+  it 'executes UserProjectAccessChangedService with medium priority' do
+    expect(group)
+      .to receive(:refresh_members_authorized_projects)
+      .with(direct_members_only: true, priority: UserProjectAccessChangedService::MEDIUM_PRIORITY)
+      .once
 
     subject
+  end
+
+  context 'when feature-flag `change_priority_for_user_access_refresh_for_group_links` is disabled' do
+    before do
+      stub_feature_flags(change_priority_for_user_access_refresh_for_group_links: false)
+    end
+
+    it 'executes UserProjectAccessChangedService with high priority' do
+      expect(group)
+        .to receive(:refresh_members_authorized_projects)
+        .with(direct_members_only: true, priority: UserProjectAccessChangedService::HIGH_PRIORITY)
+        .once
+
+      subject
+    end
   end
 
   context 'with only param not requiring authorization refresh' do
     let(:group_link_params) { { expires_at: Date.tomorrow } }
 
-    it 'does not execute UserProjectAccessChangedService', :sidekiq_inline do
+    it 'does not execute UserProjectAccessChangedService' do
       expect(UserProjectAccessChangedService).not_to receive(:new)
 
       subject

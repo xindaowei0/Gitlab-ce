@@ -91,6 +91,7 @@ export default {
   },
   data() {
     return {
+      protectionRules: [],
       protectionRulesQueryPayload: { nodes: [], pageInfo: {} },
       protectionRulesQueryPaginationParams: { first: PAGINATION_DEFAULT_PER_PAGE },
       mutationInProgress: false,
@@ -141,7 +142,7 @@ export default {
     },
     toastMessage() {
       return this.mutationItem
-        ? s__('PackageRegistry|Changes saved.')
+        ? s__('PackageRegistry|Package protection rule updated.')
         : s__('PackageRegistry|Package protection rule created.');
     },
   },

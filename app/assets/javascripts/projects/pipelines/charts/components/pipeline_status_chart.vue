@@ -1,6 +1,6 @@
 <script>
 import { GlLoadingIcon } from '@gitlab/ui';
-import { GlStackedColumnChart } from '@gitlab/ui/src/charts';
+import { GlStackedColumnChart } from '@gitlab/ui/dist/charts';
 import {
   DATA_VIZ_GREEN_500,
   DATA_VIZ_MAGENTA_600,

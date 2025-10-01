@@ -13,7 +13,7 @@
 module Security
   class SecurityJobsFinder < JobsFinder
     def self.allowed_job_types
-      Enums::Security.analyzer_types.keys + [:cyclonedx]
+      Enums::Security.analyzer_types.keys
     end
   end
 end

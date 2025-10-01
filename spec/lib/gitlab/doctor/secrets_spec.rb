@@ -6,6 +6,7 @@ RSpec.describe Gitlab::Doctor::Secrets, feature_category: :shared do
   let!(:user) { create(:user, otp_secret: "test") }
   let!(:group) { create(:group, :allow_runner_registration_token, runners_token: "test") }
   let!(:project) { create(:project) }
+  let!(:grafana_integration) { create(:grafana_integration, project: project, token: "test") }
   let!(:integration) { create(:integration, project: project, properties: { test_key: "test_value" }) }
   let!(:webhook) { create(:project_hook, project: project) }
   let(:logger) { instance_double(Logger).as_null_object }
@@ -104,21 +105,24 @@ RSpec.describe Gitlab::Doctor::Secrets, feature_category: :shared do
     end
   end
 
-  context 'when secrets doctor is called' do
-    it 'optimizes the Ci::Build query' do
-      subj = described_class.new(logger)
+  context 'when GrafanaIntegration token is set via private method' do
+    it 'can access GrafanaIntegration token value' do
+      expect(logger).to receive(:info).with(/GrafanaIntegration failures: 0/)
 
-      expect(::Ci::Build)
-        .to receive(:with_token_present)
-        .and_call_original
+      doctor_secrets
+    end
+  end
+
+  context 'when secrets doctor is called' do
+    it 'meets the necessary Ci::Build prerequisites' do
+      subj = described_class.new(logger)
 
       # Tokens of Ci::Builds are nil-ed when a job finishes.
       # For a more performant secrets check, all builds with a nil token are filtered out via a query.
       # A prerequisite for this optimization is that the token is the only field to be checked.
-      expect(subj)
-        .to receive(:check_model_attributes)
-        .with(a_hash_including(::Ci::Build => [:token]))
-        .and_call_original
+      expect(subj).to receive(:check_model_attributes).with(
+        a_hash_including(Ci::Build => [:token])
+      )
 
       subj.run!
     end

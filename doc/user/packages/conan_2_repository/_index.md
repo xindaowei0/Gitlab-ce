@@ -16,7 +16,6 @@ title: Conan 2 packages in the package registry
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519741) in GitLab 18.1 [with a flag](../../../administration/feature_flags/_index.md) named `conan_package_revisions_support`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14896) in GitLab 18.3. Feature flag `conan_package_revisions_support` removed.
 
 {{< /history >}}
 
@@ -255,7 +254,7 @@ There are two ways to remove a Conan 2 package from the GitLab package registry.
 
 - From the GitLab user interface:
 
-  Go to your project's **Deploy** > **Package registry**. Remove the
+  Go to your project's **Deploy > Package registry**. Remove the
   package by selecting **Remove repository** ({{< icon name="remove" >}}).
 
 ## Search for Conan 2 packages in the package registry

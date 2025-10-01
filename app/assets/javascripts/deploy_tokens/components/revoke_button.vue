@@ -62,7 +62,7 @@ export default {
           variant="danger"
           :href="revokePath"
           data-method="put"
-          class="gl-truncate"
+          class="text-truncate"
           data-testid="primary-revoke-btn"
         >
           <gl-sprintf :message="s__('DeployTokens|Revoke %{name}')">

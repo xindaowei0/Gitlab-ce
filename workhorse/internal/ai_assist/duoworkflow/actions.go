@@ -15,37 +15,13 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 )
 
-// ActionResponseBodyLimit is the maximum size of response body that can be received.
-// It's calculated from the MaxMessageSize the maximum size of messages that can be sent or received (4MB).
-// With some extra space to wrap the body into a gRPC message.
-const ActionResponseBodyLimit = MaxMessageSize - 4096
+const actionResponseBodyLimit = 1024 * 1024 // 1 megabyte
 
 type runHTTPActionHandler struct {
 	rails       *api.API
 	token       string
 	originalReq *http.Request
 	action      *pb.Action
-}
-
-func (a *runHTTPActionHandler) createErrorResponse(err error, statusCode ...int32) *pb.ClientEvent {
-	httpResponse := &pb.HttpResponse{
-		Error: err.Error(),
-	}
-
-	if len(statusCode) > 0 {
-		httpResponse.StatusCode = statusCode[0]
-	}
-
-	return &pb.ClientEvent{
-		Response: &pb.ClientEvent_ActionResponse{
-			ActionResponse: &pb.ActionResponse{
-				RequestID: a.action.RequestID,
-				ResponseType: &pb.ActionResponse_HttpResponse{
-					HttpResponse: httpResponse,
-				},
-			},
-		},
-	}
 }
 
 func (a *runHTTPActionHandler) Execute(ctx context.Context) (*pb.ClientEvent, error) {
@@ -83,14 +59,15 @@ func (a *runHTTPActionHandler) Execute(ctx context.Context) (*pb.ClientEvent, er
 
 	response, err := a.rails.Client.Do(req)
 	if err != nil {
-		return a.createErrorResponse(err), nil
+		return nil, err
 	}
 	defer func() { _ = response.Body.Close() }()
 
-	body, err := io.ReadAll(io.LimitReader(response.Body, ActionResponseBodyLimit))
+	body, err := io.ReadAll(io.LimitReader(response.Body, actionResponseBodyLimit))
 	if err != nil {
-		return a.createErrorResponse(err, int32(response.StatusCode)), nil
+		return nil, err
 	}
+	responseBody := string(body)
 
 	clientEvent := &pb.ClientEvent{
 		Response: &pb.ClientEvent_ActionResponse{
@@ -98,10 +75,11 @@ func (a *runHTTPActionHandler) Execute(ctx context.Context) (*pb.ClientEvent, er
 				RequestID: a.action.RequestID,
 				ResponseType: &pb.ActionResponse_HttpResponse{
 					HttpResponse: &pb.HttpResponse{
-						Body:       string(body),
+						Body:       responseBody,
 						StatusCode: int32(response.StatusCode),
 					},
 				},
+				Response: responseBody,
 			},
 		},
 	}
