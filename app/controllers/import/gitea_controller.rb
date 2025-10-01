@@ -3,7 +3,6 @@
 class Import::GiteaController < Import::GithubController
   extend ::Gitlab::Utils::Override
 
-  before_action -> { check_rate_limit!(:gitea_import, scope: current_user, redirect_back: true) }, only: :status
   before_action :verify_blocked_uri, only: :status
 
   def new
@@ -18,13 +17,14 @@ class Import::GiteaController < Import::GithubController
   def status
     # Request repos to display error page if provider token is invalid
     # Improving in https://gitlab.com/gitlab-org/gitlab/-/issues/25859
-    client_repos
 
     respond_to do |format|
       format.json do
-        render json: { imported_projects: serialized_imported_projects,
-                       provider_repos: serialized_provider_repos,
-                       incompatible_repos: serialized_incompatible_repos }
+        render json: {
+          imported_projects: serialized_imported_projects,
+          provider_repos: serialized_provider_repos,
+          incompatible_repos: serialized_incompatible_repos
+        }
       end
 
       format.html do
@@ -111,5 +111,14 @@ class Import::GiteaController < Import::GithubController
 
   def allow_local_requests?
     Gitlab::CurrentSettings.allow_local_requests_from_web_hooks_and_services?
+  end
+
+  override :serialized_provider_repos
+  def serialized_provider_repos
+    cache_key = ['gitea_import', 'serialized_provider_repos', current_user.id]
+    cached_json = Rails.cache.fetch(cache_key, expires_in: 1.minute) do
+      super.to_json
+    end
+    Gitlab::Json.parse(cached_json)
   end
 end

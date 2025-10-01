@@ -42,9 +42,15 @@ RSpec.describe Import::GiteaController, feature_category: :importers do
       it "requests provider repos list" do
         expect(stub_client(repos: [], orgs: [])).to receive(:repos)
 
-        get :status
+        get :status, format: :json
 
         expect(response).to have_gitlab_http_status(:ok)
+      end
+
+      it "caches the provider repos list", :use_clean_rails_memory_store_caching do
+        expect(stub_client(repos: [], orgs: [])).to receive(:repos).once
+
+        2.times { get :status, format: :json }
       end
 
       shared_examples "unacceptable url" do |url, expected_error|
@@ -104,21 +110,6 @@ RSpec.describe Import::GiteaController, feature_category: :importers do
             expect(response).to have_gitlab_http_status(:ok)
           end
         end
-      end
-    end
-
-    it_behaves_like 'rate limited endpoint', rate_limit_key: :gitea_import, with_redirect: true do
-      let(:token) { 'gitea token' }
-      let(:current_user) { user }
-
-      before do
-        session[:gitea_access_token] = token
-        assign_host_url
-        allow(Gitlab::LegacyGithubImport::Client).to receive(:new).and_return(double('Gitlab::LegacyGithubImport::Client', repos: [], orgs: []))
-      end
-
-      def request
-        get :status
       end
     end
   end
