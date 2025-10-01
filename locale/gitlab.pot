@@ -2720,6 +2720,9 @@ msgstr ""
 msgid "AICatalog|Prompts"
 msgstr ""
 
+msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
+msgstr ""
+
 msgid "AICatalog|Provide instructions or context that will be included for this run."
 msgstr ""
 
@@ -5099,6 +5102,9 @@ msgstr ""
 msgid "AdminSettings|Delete project after"
 msgstr ""
 
+msgid "AdminSettings|Disable Elasticsearch until indexing completes."
+msgstr ""
+
 msgid "AdminSettings|Disable feed token"
 msgstr ""
 
@@ -5115,6 +5121,9 @@ msgid "AdminSettings|Dormant project deletion"
 msgstr ""
 
 msgid "AdminSettings|Download payload"
+msgstr ""
+
+msgid "AdminSettings|Elasticsearch indexing"
 msgstr ""
 
 msgid "AdminSettings|Enable Registration Features"
@@ -5318,7 +5327,7 @@ msgstr ""
 msgid "AdminSettings|Package registry metadata to sync"
 msgstr ""
 
-msgid "AdminSettings|Pause indexing for advanced search"
+msgid "AdminSettings|Pause Elasticsearch indexing"
 msgstr ""
 
 msgid "AdminSettings|Pipeline limit per Git push"
@@ -5357,7 +5366,7 @@ msgstr ""
 msgid "AdminSettings|Save %{name} limits"
 msgstr ""
 
-msgid "AdminSettings|Search with advanced search"
+msgid "AdminSettings|Search with Elasticsearch enabled"
 msgstr ""
 
 msgid "AdminSettings|Secret Push Protection"
@@ -5496,12 +5505,6 @@ msgid "AdminSettings|To help improve GitLab and its user experience, GitLab peri
 msgstr ""
 
 msgid "AdminSettings|Total number of jobs in currently active pipelines"
-msgstr ""
-
-msgid "AdminSettings|Turn off advanced search until indexing is complete."
-msgstr ""
-
-msgid "AdminSettings|Turn on indexing for advanced search"
 msgstr ""
 
 msgid "AdminSettings|Use AWS OpenSearch Service with IAM credentials"
@@ -18063,7 +18066,7 @@ msgstr ""
 msgid "Configure search access and visibility settings for search scopes."
 msgstr ""
 
-msgid "Configure settings for advanced search."
+msgid "Configure settings for Advanced search with Elasticsearch or OpenSearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
@@ -46191,7 +46194,7 @@ msgstr ""
 msgid "PQL|Hello %{userName}. Before putting you in touch with our sales team, we would like you to verify and complete the information below."
 msgstr ""
 
-msgid "PQL|Message for the Sales team"
+msgid "PQL|Message for the Sales team (optional)"
 msgstr ""
 
 msgid "PQL|Submit information"
@@ -73585,7 +73588,7 @@ msgstr ""
 msgid "WikiPage|Title"
 msgstr ""
 
-msgid "WikiPage|To link to a (new) page, type %{linkExample}. %{linkStart}What types of links are supported?%{linkEnd}"
+msgid "WikiPage|To link to a (new) page, simply type %{linkExample}. More examples are in the %{linkStart}documentation%{linkEnd}."
 msgstr ""
 
 msgid "WikiPage|Update %{pageTitle}"
@@ -74049,9 +74052,6 @@ msgstr ""
 msgid "WorkItem|Canceled"
 msgstr ""
 
-msgid "WorkItem|Cannot remove status"
-msgstr ""
-
 msgid "WorkItem|Change appearance for all issues, epics, and tasks"
 msgstr ""
 
@@ -74432,7 +74432,7 @@ msgstr ""
 msgid "WorkItem|Magenta"
 msgstr ""
 
-msgid "WorkItem|Make default for %{defaultState} items"
+msgid "WorkItem|Make default for %{defaultState} issues"
 msgstr ""
 
 msgid "WorkItem|Mark as done"
@@ -74963,12 +74963,6 @@ msgid "WorkItem|This item is hidden because its author has been banned."
 msgstr ""
 
 msgid "WorkItem|This status is set as the %{state} default. Select a new %{state} default to remove this status."
-msgstr ""
-
-msgid "WorkItem|This status is set as the Closed default, and no other Closed statuses exist. Create a \"Done\" or \"Canceled\" status to remove this status."
-msgstr ""
-
-msgid "WorkItem|This status is set as the Open default, and no other Open statuses exist. Create a \"Triage\", \"To do\", or \"In progress\" status to remove this status."
 msgstr ""
 
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."

@@ -493,6 +493,7 @@
 
   @each $breakpoint in map.keys($breakpoints) {
     $breakpoint-value: breakpoint-min($breakpoint, $breakpoints);
+    $min: if($breakpoint-value, $breakpoint-value, "0px");
     $infix: breakpoint-infix($breakpoint, $breakpoints);
 
     @if $columns > 0 {
@@ -509,7 +510,7 @@
       @extend %grid-column; // stylelint-disable-line at-rule-disallowed-list
     }
 
-    @include gl-container-width-up($breakpoint) {
+    @media (width >= #{$min}) {
       // Provide basic `.gl-col-{bp}` classes for equal-width flexbox columns
       .gl-col#{$infix} {
         flex-basis: 0;
