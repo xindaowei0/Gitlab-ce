@@ -1,6 +1,6 @@
 <script>
 import { GlLink, GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
 import ShowMore from '~/vue_shared/components/show_more.vue';
 import AssigneeAvatarLink from '~/sidebar/components/assignees/assignee_avatar_link.vue';
 import { __, s__ } from '~/locale';
@@ -38,7 +38,7 @@ export default {
   },
   data() {
     return {
-      isDesktop: PanelBreakpointInstance.isDesktop(),
+      isDesktop: GlBreakpointInstance.isDesktop(),
       isExpanded: false,
     };
   },
@@ -81,14 +81,14 @@ export default {
     },
   },
   mounted() {
-    PanelBreakpointInstance.addResizeListener(this.handleWindowResize);
+    window.addEventListener('resize', this.handleWindowResize);
   },
   beforeDestroy() {
-    PanelBreakpointInstance.removeResizeListener(this.handleWindowResize);
+    window.removeEventListener('resize', this.handleWindowResize);
   },
   methods: {
     handleWindowResize() {
-      this.isDesktop = PanelBreakpointInstance.isDesktop();
+      this.isDesktop = GlBreakpointInstance.isDesktop();
       if (this.isDesktop) this.isExpanded = false;
     },
     toggleSidebar() {
@@ -121,10 +121,9 @@ export default {
     data-testid="deployment-sidebar"
   >
     <gl-button
-      v-if="isMobile"
       v-gl-tooltip.hover.left
       size="medium"
-      class="gl-ml-auto gl-flex"
+      class="gl-ml-auto gl-flex @lg/panel:gl-hidden"
       data-testid="deployment-sidebar-toggle-button"
       :category="toggleCategory"
       :icon="toggleIcon"
