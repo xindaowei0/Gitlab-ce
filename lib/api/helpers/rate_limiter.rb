@@ -9,17 +9,28 @@ module API
     # will be logged and an error message will be rendered with a Too Many Requests response status.
     # See app/controllers/concerns/check_rate_limit.rb for Rails controllers version
     module RateLimiter
-      def check_rate_limit!(key, scope:, **options)
+      def check_rate_limit!(key, scope:, replace_response: false, message: nil, **options)
         return unless Gitlab::ApplicationRateLimiter.throttled_request?(
           request, current_user, key, scope: scope, **options
         )
 
-        return yield if block_given?
+        # Execute custom logic if block is given
+        if block_given?
+          # If replace_response is true, use the old behavior where the block replaces the standard response
+          return yield if replace_response
+
+          # If replace_response is false (default), execute the block but continue with standard response
+          yield
+        end
+
+        # If replace_response is true and no block is given, return true to indicate rate limit was hit
+        return true if replace_response
 
         interval_value = options[:interval] || Gitlab::ApplicationRateLimiter.interval(key)
+        error_message = message || _('This endpoint has been requested too many times. Try again later.')
 
         too_many_requests!(
-          { error: _('This endpoint has been requested too many times. Try again later.') },
+          { error: error_message },
           retry_after: interval_value
         )
       end
