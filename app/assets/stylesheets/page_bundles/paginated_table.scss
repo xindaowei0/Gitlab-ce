@@ -10,7 +10,7 @@
     border-bottom-width: 0;
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .list-header {
       flex-direction: column-reverse;
     }

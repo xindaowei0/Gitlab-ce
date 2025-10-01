@@ -208,7 +208,7 @@ export default {
   },
   computed: {
     hasCI() {
-      return this.mr.hasCI;
+      return this.state.hasCI || this.state.hasCi;
     },
     isAutoMergeAvailable() {
       return !isEmpty(this.state.availableAutoMergeStrategies);
@@ -221,6 +221,9 @@ export default {
     },
     showMergeFailedPipelineConfirmationDialog() {
       return (this.status === PIPELINE_FAILED_STATE && this.isPipelineFailed) || this.mr.retargeted;
+    },
+    isMergeAllowed() {
+      return this.state.mergeable || false;
     },
     canRemoveSourceBranch() {
       return this.state.userPermissions.removeSourceBranch;
@@ -325,7 +328,11 @@ export default {
       return this.preferredAutoMergeStrategy === MT_MERGE_STRATEGY && this.isPipelineFailed;
     },
     shouldShowMergeControls() {
-      return this.mr.canMerge && !this.mr.autoMergeEnabled && this.mr.state === 'readyToMerge';
+      return (
+        this.state.userPermissions?.canMerge &&
+        !this.mr.autoMergeEnabled &&
+        this.mr.state === 'readyToMerge'
+      );
     },
     sourceBranchPreMergeText() {
       return this.removeSourceBranch
@@ -621,7 +628,7 @@ export default {
           <div class="mr-widget-body-controls gl-flex gl-flex-wrap gl-items-center">
             <template v-if="shouldShowMergeControls">
               <div
-                class="gl-flex gl-w-full gl-flex-col gl-flex-wrap @md/panel:gl-flex-row @md/panel:gl-items-center"
+                class="gl-flex gl-w-full gl-flex-col gl-flex-wrap md:gl-flex-row md:gl-items-center"
               >
                 <gl-form-checkbox
                   v-if="canRemoveSourceBranch"
@@ -653,9 +660,7 @@ export default {
                 </gl-form-checkbox>
               </div>
               <div v-if="editCommitMessage" class="gl-w-full" data-testid="edit_commit_message">
-                <ul
-                  class="commits-list flex-list !gl-border-t gl-list-none !gl-border-t-gray-300 gl-p-0 gl-pt-4"
-                >
+                <ul class="border-top commits-list flex-list gl-list-none gl-p-0 gl-pt-4">
                   <commit-edit
                     v-if="shouldShowSquashEdit"
                     :label="__('Squash commit message')"
@@ -710,7 +715,7 @@ export default {
               <ul class="mr-widget-merge-details gl-mb-3 gl-w-full gl-pl-6 gl-text-subtle">
                 <template v-if="sourceHasDivergedFromTarget">
                   <li>
-                    <div class="gl-gap-2 @md/panel:gl-flex">
+                    <div class="gl-gap-2 md:gl-flex">
                       <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
                         <template #link>
                           <gl-link :href="mr.targetBranchPath">{{
@@ -843,7 +848,7 @@ export default {
               </p>
               <ul class="gl-mb-0 gl-ml-3 gl-pl-4 gl-text-subtle">
                 <li v-if="sourceHasDivergedFromTarget">
-                  <div class="gl-gap-2 @md/panel:gl-flex">
+                  <div class="gl-gap-2 md:gl-flex">
                     <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
                       <template #link>
                         <gl-link :href="mr.targetBranchPath">{{

@@ -297,8 +297,7 @@ module BlobHelper
       original_branch: ref,
       escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
       can_download_code: can?(current_user, :download_code, project).to_s,
-      full_name: project.name_with_namespace,
-      has_revs_file: (!project.repository.ignore_revs_file_blob.nil?).to_s
+      full_name: project.name_with_namespace
     }
   end
 
@@ -351,10 +350,7 @@ module BlobHelper
       empty_repo: project.empty_repo?.to_s,
       blob_name: is_update ? blob.name : nil,
       branch_allows_collaboration: project.branch_allows_collaboration?(current_user, ref).to_s,
-      last_commit_sha: @last_commit_sha,
-      project_id: project.id,
-      project_path: project.full_path,
-      new_merge_request_path: project_new_merge_request_path(project)
+      last_commit_sha: @last_commit_sha
     }
   end
 

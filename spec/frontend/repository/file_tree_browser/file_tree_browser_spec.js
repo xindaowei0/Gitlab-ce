@@ -1,35 +1,28 @@
-import Vue from 'vue';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import FileTreeBrowser, {
   TREE_WIDTH,
   FILE_TREE_BROWSER_STORAGE_KEY,
 } from '~/repository/file_tree_browser/file_tree_browser.vue';
 import FileBrowserHeight from '~/diffs/components/file_browser_height.vue';
+import TreeList from '~/repository/file_tree_browser/components/tree_list.vue';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
-
-Vue.use(PiniaVuePlugin);
 
 describe('FileTreeBrowser', () => {
   let wrapper;
-  let pinia;
-  let fileTreeBrowserStore;
 
   useLocalStorageSpy();
 
   const findFileBrowserHeight = () => wrapper.findComponent(FileBrowserHeight);
+  const findTreeList = () => wrapper.findComponent(TreeList);
   const findPanelResizer = () => wrapper.findComponent(PanelResizer);
-  const findOverlay = () => wrapper.findByTestId('overlay');
 
   afterEach(() => {
     localStorage.clear();
   });
 
   const createComponent = (routeName = 'blobPathDecoded') => {
-    wrapper = shallowMountExtended(FileTreeBrowser, {
+    wrapper = shallowMount(FileTreeBrowser, {
       propsData: {
         projectPath: 'group/project',
         currentRef: 'main',
@@ -40,56 +33,19 @@ describe('FileTreeBrowser', () => {
           name: routeName,
         },
       },
-      pinia,
     });
   };
 
   describe('when not on project overview page', () => {
-    beforeEach(() => {
-      pinia = createTestingPinia({ stubActions: false });
-      fileTreeBrowserStore = useFileTreeBrowserVisibility();
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
-      createComponent();
-    });
+    beforeEach(() => createComponent());
 
     it('renders the file browser height component', () => {
       expect(findFileBrowserHeight().exists()).toBe(true);
       expect(findFileBrowserHeight().attributes('style')).toBe(`--tree-width: ${TREE_WIDTH}px;`);
     });
 
-    describe('file tree browser overlay', () => {
-      it('does not render the overlay when peek is not on', () => {
-        expect(findOverlay().exists()).toBe(false);
-      });
-
-      it('renders the overlay when peek is on', () => {
-        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
-        createComponent();
-        expect(findOverlay().exists()).toBe(true);
-      });
-    });
-
-    describe('visibilityClasses', () => {
-      it.each`
-        isExpanded | isPeekOn | expectedClasses
-        ${false}   | ${false} | ${''}
-        ${true}    | ${false} | ${'file-tree-browser-expanded'}
-        ${false}   | ${true}  | ${'file-tree-browser-peek'}
-      `(
-        'returns correct classes when expanded=$isExpanded and peekOn=$isPeekOn',
-        ({ isExpanded, isPeekOn, expectedClasses }) => {
-          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(isExpanded);
-          fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(isPeekOn);
-
-          createComponent();
-
-          const hasClassName = Object.keys(wrapper.vm.visibilityClasses).some((key) =>
-            key.includes(expectedClasses),
-          );
-
-          expect(hasClassName).toBe(true);
-        },
-      );
+    it('renders the tree list component', () => {
+      expect(findTreeList().exists()).toBe(true);
     });
 
     describe('PanelResizer component', () => {
@@ -131,6 +87,22 @@ describe('FileTreeBrowser', () => {
 
         expect(findFileBrowserHeight().attributes('style')).toBe(`--tree-width: ${TREE_WIDTH}px;`);
       });
+    });
+  });
+
+  describe('when on project overview page', () => {
+    beforeEach(() => createComponent('projectRoot'));
+
+    it('does not render the file browser height component', () => {
+      expect(findFileBrowserHeight().exists()).toBe(false);
+    });
+
+    it('does not render the tree list component', () => {
+      expect(findTreeList().exists()).toBe(false);
+    });
+
+    it('does not render the panel resizer component', () => {
+      expect(findPanelResizer().exists()).toBe(false);
     });
   });
 });

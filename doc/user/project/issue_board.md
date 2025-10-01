@@ -349,9 +349,15 @@ To change the iteration of issues, [drag issue cards](#move-issues-and-lists) to
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/521286) in GitLab 18.4. Feature flag `work_item_status_feature_flag` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Create lists of issues that have a specific status.
 Status lists help you organize issues by their workflow stage, such as **In progress** or **Done**.
@@ -567,7 +573,7 @@ You can create a new list between two existing lists or at the right of an issue
 To create a new list between two lists:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issue boards**.
+1. Select **Plan > Issue boards**.
 1. Hover or move keyboard focus between two lists.
 1. Select **New list**.
    The new list panel opens.

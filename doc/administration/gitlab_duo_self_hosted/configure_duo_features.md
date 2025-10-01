@@ -32,9 +32,8 @@ Prerequisites:
 
 To configure your GitLab instance to access the available self-hosted models in your infrastructure:
 
-1. [Confirm that a fully self-hosted configuration is appropriate for your use case](_index.md#configuration-types).
+1. [Confirm that a fully self-hosted configuration is appropriate for your use case](_index.md#decide-on-your-configuration-type).
 1. Configure your GitLab instance to access the AI gateway.
-1. In GitLab 18.4 and later, configure your GitLab instance to access the GitLab Duo Agent Platform service.
 1. Configure the self-hosted model.
 1. Configure the GitLab Duo features to use your self-hosted model.
 
@@ -51,42 +50,6 @@ To configure your GitLab instance to access the available self-hosted models in 
 If your AI gateway URL points to a local network or private IP address (for example, `172.31.x.x` or internal hostnames like `ip-172-xx-xx-xx.region.compute.internal`), GitLab might block the request for security reasons. To allow requests to this address, [add the address to the IP allowlist](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
 
 {{< /alert >}}
-
-## Configure access to the GitLab Duo Agent Platform
-
-{{< details >}}
-
-- Status: Experiment
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19213) in GitLab 18.4, as an [experiment](../../policy/development_stages_support.md#experiment) with a [feature flag](../feature_flags/_index.md) named `self_hosted_agent_platform`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-You must provide a URL to access the Agent Platform service from your GitLab instance.
-
-- Prefix the URL for the Agent Platform service cannot start with `http://` or `https://`.
-
-- If the URL for the Agent Platform service is not set up with TLS, you must set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable in your GitLab instance:
-
-  - For Linux package installations, in `gitlab_rails['env']`, set `'DUO_AGENT_PLATFORM_SERVICE_SECURE' => false`
-  - For self-compiled installations, in `/etc/default/gitlab` set `export DUO_AGENT_PLATFORM_SERVICE_SECURE=false`
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Change configuration**.
-1. Under **Local URL for the GitLab Duo Agent Platform service**, enter the URL for the local Agent Platform service.
-1. Select **Save changes**.
 
 ## Configure the self-hosted model
 
@@ -112,7 +75,7 @@ To configure a self-hosted model:
    - **Model family**: Select the model family the deployment belongs to. You can select either of the following:
 
      - A [supported model family](supported_models_and_hardware_requirements.md#supported-models).
-     - **General** to [use your own model](supported_models_and_hardware_requirements.md#compatible-models) that is not explicitly supported by GitLab.
+     - **General** to [use your own model](supported_models_and_hardware_requirements.md#bring-your-own-compatible-model) that is not explicitly supported by GitLab.
    - **Endpoint**: Enter the URL where the model is hosted.
      - For more information about configuring the endpoint for models deployed through vLLM, see the [vLLM documentation](supported_llm_serving_platforms.md#endpoint-configuration).
    - **API key**: Optional. Add an API key if you need one to access the model.
@@ -136,12 +99,7 @@ To configure a self-hosted model:
 
        - The `AWS_REGION` is `ap-northeast-1`.
        - The cross-region inferencing prefix is `apac.`.
-       - The model identifier is `bedrock/apac.anthropic.claude-3-5-sonnet-20241022-v2:0`.
-
-       Some regions are not supported by cross-region inferencing. For these regions, the model identifier should be specified without the region prefix. For example:
-
-       - The `AWS_REGION` is `eu-west-2`.
-       - The model identifier should be `bedrock/anthropic.claude-3-7-sonnet-20250219-v1:0`.
+       - The model identifier is `bedrock/apac.anthropic.claude-3-5-sonnet-20241022-v2:0`
 
 1. Select **Create self-hosted model**.
 
@@ -172,6 +130,8 @@ To enable self-hosted [beta](../../policy/development_stages_support.md#beta) mo
 Turning on beta self-hosted models and features also accepts the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
 {{< /alert >}}
+
+For more information, see the [list of available beta models](supported_models_and_hardware_requirements.md#experimental-and-beta-models) under evaluation.
 
 ## Configure GitLab Duo features to use self-hosted models
 
@@ -240,7 +200,7 @@ In GitLab 18.3 and later, even when you are using your self-hosted AI gateway an
 
    ![GitLab Duo Self-Hosted Feature Configuration using GitLab AI vendor model](img/gitlab_duo_self_hosted_feature_configuration_with_vendored_model_v18_3.png)
 
-For more information on this hybrid configuration, see the documentation on [GitLab Duo Self-Hosted configuration type](_index.md#configuration-types).
+For more information on this hybrid configuration, see the documentation on [GitLab Duo Self-Hosted configuration type](_index.md#decide-on-your-configuration-type).
 
 ### GitLab Duo Chat sub-feature fall back configuration
 
