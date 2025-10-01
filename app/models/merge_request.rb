@@ -2146,11 +2146,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_codequality_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
-    else
-      diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
-    end
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
   end
 
   def compare_codequality_reports
@@ -2220,13 +2216,13 @@ class MergeRequest < ApplicationRecord
   def compare_sast_reports(current_user)
     return missing_report_error("SAST") unless has_sast_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'sast')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'sast')
   end
 
   def compare_secret_detection_reports(current_user)
     return missing_report_error("secret detection") unless has_secret_detection_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'secret_detection')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'secret_detection')
   end
 
   def calculate_reactive_cache(identifier, current_user_id = nil, report_type = nil, *args)

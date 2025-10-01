@@ -2465,9 +2465,6 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Access rights"
-msgstr ""
-
 msgid "AICatalog|Add this %{itemType} to a project"
 msgstr ""
 
@@ -2475,9 +2472,6 @@ msgid "AICatalog|Add to project"
 msgstr ""
 
 msgid "AICatalog|Agent added successfully to %{name}."
-msgstr ""
-
-msgid "AICatalog|Agent configuration"
 msgstr ""
 
 msgid "AICatalog|Agent could not be added: %{agentName}"
@@ -2529,12 +2523,6 @@ msgid "AICatalog|Automate tasks and processes using agents."
 msgstr ""
 
 msgid "AICatalog|Automate tasks and processes using flows."
-msgstr ""
-
-msgid "AICatalog|Available tools"
-msgstr ""
-
-msgid "AICatalog|Basic information"
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
@@ -2591,9 +2579,6 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Display name"
-msgstr ""
-
 msgid "AICatalog|Duplicate"
 msgstr ""
 
@@ -2637,9 +2622,6 @@ msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow added successfully to %{name}."
-msgstr ""
-
-msgid "AICatalog|Flow configuration"
 msgstr ""
 
 msgid "AICatalog|Flow could not be added: %{flowName}"
@@ -2717,9 +2699,6 @@ msgstr ""
 msgid "AICatalog|Project members will be able to run this %{itemType}."
 msgstr ""
 
-msgid "AICatalog|Prompts"
-msgstr ""
-
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
@@ -2757,9 +2736,6 @@ msgid "AICatalog|Select tools that this agent will have access to."
 msgstr ""
 
 msgid "AICatalog|Selected %{itemType}"
-msgstr ""
-
-msgid "AICatalog|Source project"
 msgstr ""
 
 msgid "AICatalog|Steps"
@@ -5102,6 +5078,9 @@ msgstr ""
 msgid "AdminSettings|Delete project after"
 msgstr ""
 
+msgid "AdminSettings|Disable Elasticsearch until indexing completes."
+msgstr ""
+
 msgid "AdminSettings|Disable feed token"
 msgstr ""
 
@@ -5118,6 +5097,9 @@ msgid "AdminSettings|Dormant project deletion"
 msgstr ""
 
 msgid "AdminSettings|Download payload"
+msgstr ""
+
+msgid "AdminSettings|Elasticsearch indexing"
 msgstr ""
 
 msgid "AdminSettings|Enable Registration Features"
@@ -5321,7 +5303,7 @@ msgstr ""
 msgid "AdminSettings|Package registry metadata to sync"
 msgstr ""
 
-msgid "AdminSettings|Pause indexing for advanced search"
+msgid "AdminSettings|Pause Elasticsearch indexing"
 msgstr ""
 
 msgid "AdminSettings|Pipeline limit per Git push"
@@ -5360,7 +5342,7 @@ msgstr ""
 msgid "AdminSettings|Save %{name} limits"
 msgstr ""
 
-msgid "AdminSettings|Search with advanced search"
+msgid "AdminSettings|Search with Elasticsearch enabled"
 msgstr ""
 
 msgid "AdminSettings|Secret Push Protection"
@@ -5499,12 +5481,6 @@ msgid "AdminSettings|To help improve GitLab and its user experience, GitLab peri
 msgstr ""
 
 msgid "AdminSettings|Total number of jobs in currently active pipelines"
-msgstr ""
-
-msgid "AdminSettings|Turn off advanced search until indexing is complete."
-msgstr ""
-
-msgid "AdminSettings|Turn on indexing for advanced search"
 msgstr ""
 
 msgid "AdminSettings|Use AWS OpenSearch Service with IAM credentials"
@@ -11061,9 +11037,6 @@ msgid "Boards|An error occurred while fetching statuses. Please try again."
 msgstr ""
 
 msgid "Boards|An error occurred while fetching the board lists. Please reload the page."
-msgstr ""
-
-msgid "Boards|An error occurred while fetching the statuses. Please try again."
 msgstr ""
 
 msgid "Boards|An error occurred while fetching unassigned issues. Please try again."
@@ -18066,7 +18039,7 @@ msgstr ""
 msgid "Configure search access and visibility settings for search scopes."
 msgstr ""
 
-msgid "Configure settings for advanced search."
+msgid "Configure settings for Advanced search with Elasticsearch or OpenSearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
@@ -19687,9 +19660,6 @@ msgid "Create a merge request branch target."
 msgstr ""
 
 msgid "Create a merge request for this change"
-msgstr ""
-
-msgid "Create a merge request to suggest changes to the repository."
 msgstr ""
 
 msgid "Create a merge request, or edit your criteria and try again."
@@ -24640,6 +24610,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Config path"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Convert Jenkins to CI"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
 msgstr ""
 
@@ -24692,6 +24665,9 @@ msgid "DuoAgentsPlatform|Edit trigger"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter a description for this flow trigger"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Event Type"
@@ -24754,6 +24730,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|New flow trigger"
 msgstr ""
 
+msgid "DuoAgentsPlatform|New session"
+msgstr ""
+
 msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
@@ -24764,6 +24743,9 @@ msgid "DuoAgentsPlatform|Once the service account is configured for use with flo
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Path to configuration file"
@@ -24806,6 +24788,9 @@ msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Start agent session"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Start an agent session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
@@ -39163,6 +39148,9 @@ msgstr ""
 msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
 msgstr ""
 
+msgid "Make a merge request to propose changes to this project."
+msgstr ""
+
 msgid "Make adjustments to how your GitLab instance is set up."
 msgstr ""
 
@@ -45623,9 +45611,6 @@ msgid_plural "Open issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Open navigation menu"
-msgstr ""
-
 msgid "Open new window"
 msgstr ""
 
@@ -46023,6 +46008,9 @@ msgstr ""
 msgid "Other visibility settings have been disabled by the administrator."
 msgstr ""
 
+msgid "Others can contribute by pushing commits to the same branch."
+msgstr ""
+
 msgid "Otherwise, click the link below to complete the process."
 msgstr ""
 
@@ -46194,7 +46182,7 @@ msgstr ""
 msgid "PQL|Hello %{userName}. Before putting you in touch with our sales team, we would like you to verify and complete the information below."
 msgstr ""
 
-msgid "PQL|Message for the Sales team"
+msgid "PQL|Message for the Sales team (optional)"
 msgstr ""
 
 msgid "PQL|Submit information"
@@ -49340,6 +49328,9 @@ msgstr ""
 msgid "Preferences|Diffs"
 msgstr ""
 
+msgid "Preferences|Duo"
+msgstr ""
+
 msgid "Preferences|Enable %{link_start}Code Suggestions%{link_end} for the following groups.%{br_tag}Only groups that have purchased the Code Suggestion add-on and have available seats are listed here.%{br_tag} If you were expecting to see a group and it is missing from the list, please contact the group owner."
 msgstr ""
 
@@ -50000,6 +49991,9 @@ msgstr ""
 msgid "Profiles|Commit email"
 msgstr ""
 
+msgid "Profiles|Configure your GitLab Duo settings."
+msgstr ""
+
 msgid "Profiles|Connect %{provider}"
 msgstr ""
 
@@ -50022,6 +50016,12 @@ msgid "Profiles|Current path: %{path}"
 msgstr ""
 
 msgid "Profiles|Current status"
+msgstr ""
+
+msgid "Profiles|Default namespace for Duo"
+msgstr ""
+
+msgid "Profiles|Default namespace setting will be used when Duo feature is used outside the context of project/namespace."
 msgstr ""
 
 msgid "Profiles|Default notification email"
@@ -50174,6 +50174,9 @@ msgstr ""
 msgid "Profiles|No \"&lt;\" or \"&gt;\" characters, please."
 msgstr ""
 
+msgid "Profiles|No eligible namespaces available"
+msgstr ""
+
 msgid "Profiles|No file chosen."
 msgstr ""
 
@@ -50235,6 +50238,9 @@ msgid "Profiles|SSH Key: %{title}"
 msgstr ""
 
 msgid "Profiles|Scheduled pipelines you own"
+msgstr ""
+
+msgid "Profiles|Select a namespace"
 msgstr ""
 
 msgid "Profiles|Select a service to sign in with."
@@ -50367,6 +50373,9 @@ msgid "Profiles|You can upload your avatar here or change it at %{gravatar_link}
 msgstr ""
 
 msgid "Profiles|You do not own any active scheduled pipelines."
+msgstr ""
+
+msgid "Profiles|You don't have access to any namespaces eligible for GitLab Duo."
 msgstr ""
 
 msgid "Profiles|You don't have access to delete this user."
@@ -69618,8 +69627,8 @@ msgstr ""
 msgid "UsageBilling|%{percentage}%{percentSymbol} utilized"
 msgstr ""
 
-msgid "UsageBilling|%{poolCreditsRemaining} pool credit remaining"
-msgid_plural "UsageBilling|%{poolCreditsRemaining} pool credits remaining"
+msgid "UsageBilling|%{poolTokensRemaining} pool unit remaining"
+msgid_plural "UsageBilling|%{poolTokensRemaining} pool units remaining"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -69633,18 +69642,6 @@ msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
 msgid "UsageBilling|Blocked"
-msgstr ""
-
-msgid "UsageBilling|Credit amount"
-msgstr ""
-
-msgid "UsageBilling|Credits"
-msgstr ""
-
-msgid "UsageBilling|Credits used from pool this month"
-msgstr ""
-
-msgid "UsageBilling|Credits used this month"
 msgstr ""
 
 msgid "UsageBilling|Current month"
@@ -69707,10 +69704,22 @@ msgstr ""
 msgid "UsageBilling|Status"
 msgstr ""
 
-msgid "UsageBilling|Total credits used"
+msgid "UsageBilling|Tokens"
+msgstr ""
+
+msgid "UsageBilling|Total units used"
 msgstr ""
 
 msgid "UsageBilling|Total users (active users)"
+msgstr ""
+
+msgid "UsageBilling|Unit amount"
+msgstr ""
+
+msgid "UsageBilling|Units used from pool this month"
+msgstr ""
+
+msgid "UsageBilling|Units used this month"
 msgstr ""
 
 msgid "UsageBilling|Unknown"
@@ -69740,10 +69749,10 @@ msgstr ""
 msgid "UsageBilling|Using pool"
 msgstr ""
 
-msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
+msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
 msgstr ""
 
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Credits to be shared across users."
+msgid "UsageBilling|You can purchase a monthly allocation of GitLab Units to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -70191,9 +70200,6 @@ msgid "Use issue weight"
 msgstr ""
 
 msgid "Use issues to collaborate on ideas, solve problems, and plan work"
-msgstr ""
-
-msgid "Use merge requests to propose, collaborate, and review code changes with others."
 msgstr ""
 
 msgid "Use one line per URI"
@@ -74432,7 +74438,7 @@ msgstr ""
 msgid "WorkItem|Magenta"
 msgstr ""
 
-msgid "WorkItem|Make default for %{defaultState} items"
+msgid "WorkItem|Make default for %{defaultState} issues"
 msgstr ""
 
 msgid "WorkItem|Mark as done"
