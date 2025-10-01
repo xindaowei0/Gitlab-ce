@@ -34,9 +34,6 @@ class JiraConnect::InstallationsController < JiraConnect::ApplicationController
   end
 
   def installation_params
-    params
-      .require(:installation)
-      .permit(:instance_url)
-      .merge(organization_id: Current.organization.id)
+    params.require(:installation).permit(:instance_url)
   end
 end

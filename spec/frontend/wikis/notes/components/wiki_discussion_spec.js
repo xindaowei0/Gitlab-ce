@@ -3,12 +3,12 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import WikiDiscussion from '~/wikis/wiki_notes/components/wiki_discussion.vue';
 import WikiNote from '~/wikis/wiki_notes/components/wiki_note.vue';
 import PlaceholderNote from '~/wikis/wiki_notes/components/placeholder_note.vue';
-import DiscussionActions from '~/wikis/wiki_notes/components/discussion_actions.vue';
+import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import WikiDiscussionsSignedOut from '~/wikis/wiki_notes/components/wiki_discussions_signed_out.vue';
 import WikiCommentForm from '~/wikis/wiki_notes/components/wiki_comment_form.vue';
 import * as autosave from '~/lib/utils/autosave';
 import ToggleRepliesWidget from '~/notes/components/toggle_replies_widget.vue';
-import { currentUserData, discussion, noteableId, noteableType, note } from '../mock_data';
+import { currentUserData, note, noteableId, noteableType } from '../mock_data';
 
 describe('WikiDiscussion', () => {
   let wrapper;
@@ -20,7 +20,7 @@ describe('WikiDiscussion', () => {
   const createWrapper = ({ props, provideData = { userData: currentUserData } } = {}) =>
     shallowMountExtended(WikiDiscussion, {
       propsData: {
-        discussion,
+        discussion: [note],
         noteableId,
         ...props,
       },
@@ -60,19 +60,14 @@ describe('WikiDiscussion', () => {
       beforeEach(() => {
         wrapper = createWrapper({
           props: {
-            discussion: {
-              ...discussion,
-              notes: {
-                nodes: [
-                  note,
-                  {
-                    ...note,
-                    body: 'another example note',
-                    bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">another example note</p>',
-                  },
-                ],
+            discussion: [
+              note,
+              {
+                ...note,
+                body: 'another example note',
+                bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">another example note</p>',
               },
-            },
+            ],
           },
         });
       });
@@ -117,32 +112,27 @@ describe('WikiDiscussion', () => {
         beforeEach(() => {
           wrapper = createWrapper({
             props: {
-              discussion: {
-                ...discussion,
-                notes: {
-                  nodes: [
-                    note,
-                    {
-                      ...note,
-                      id: 2,
-                      body: 'first note',
-                      bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">first note</p>',
-                    },
-                    {
-                      ...note,
-                      id: 3,
-                      body: 'second note',
-                      bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">second note</p>',
-                    },
-                    {
-                      ...note,
-                      id: 4,
-                      body: 'third note',
-                      bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">third note</p>',
-                    },
-                  ],
+              discussion: [
+                note,
+                {
+                  ...note,
+                  id: 2,
+                  body: 'first note',
+                  bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">first note</p>',
                 },
-              },
+                {
+                  ...note,
+                  id: 3,
+                  body: 'second note',
+                  bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">second note</p>',
+                },
+                {
+                  ...note,
+                  id: 4,
+                  body: 'third note',
+                  bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">third note</p>',
+                },
+              ],
             },
           });
         });
@@ -171,7 +161,7 @@ describe('WikiDiscussion', () => {
   describe('when user is not signed in', () => {
     beforeEach(() => {
       wrapper = createWrapper({
-        props: { discussion: { ...discussion, notes: { nodes: [note, note] } } },
+        props: { discussion: [note, note] },
         provideData: { currentUserData: null },
       });
     });
@@ -181,7 +171,7 @@ describe('WikiDiscussion', () => {
     });
 
     it('should not render reply form placeholder', () => {
-      expect(noteFooter().findComponent(DiscussionActions).exists()).toBe(false);
+      expect(noteFooter().findComponent(DiscussionReplyPlaceholder).exists()).toBe(false);
     });
 
     it('should not render reply form', () => {
@@ -191,9 +181,7 @@ describe('WikiDiscussion', () => {
 
   describe('component functions properly when user is signed in', () => {
     beforeEach(() => {
-      wrapper = createWrapper({
-        props: { discussion: { ...discussion, notes: { nodes: [note, note] } } },
-      });
+      wrapper = createWrapper({ props: { discussion: [note, note] } });
     });
 
     it('should call clearDraft whenever toggle reply is called with a value of false', () => {
@@ -210,7 +198,7 @@ describe('WikiDiscussion', () => {
 
     it('should render reply form placeholder when isReplying is false', () => {
       // isReplying is set to false by default
-      expect(noteFooter().findComponent(DiscussionActions).exists()).toBe(true);
+      expect(noteFooter().findComponent(DiscussionReplyPlaceholder).exists()).toBe(true);
     });
 
     it('should render reply form when isReplying is true', async () => {
@@ -227,9 +215,9 @@ describe('WikiDiscussion', () => {
       expect(Boolean(wrapper.vm.$refs.commentForm)).toBe(true);
     });
 
-    it('should render reply form  when showReplyForm event is fired from discussion actions', async () => {
-      const replyPlaceholder = wrapper.findComponent(DiscussionActions);
-      replyPlaceholder.vm.$emit('showReplyForm');
+    it('should render reply form  when focus event is fired from discussion reply placeholder', async () => {
+      const replyPlaceholder = wrapper.findComponent(DiscussionReplyPlaceholder);
+      replyPlaceholder.vm.$emit('focus');
 
       await nextTick();
       expect(Boolean(wrapper.vm.$refs.commentForm)).toBe(true);

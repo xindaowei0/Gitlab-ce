@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Upgrade Linux package instances
 description: Upgrade a Linux package-based instance.
@@ -17,7 +17,7 @@ Upgrade a Linux package installation to a later version of GitLab.
 
 ## Upgrade the operating system (optional)
 
-If required, you should upgrade to a [supported operating system](../../install/package/_index.md) before upgrading GitLab itself.
+If required, you should upgrade to a [supported operating system](../../administration/package_information/supported_os.md) before upgrading GitLab itself.
 
 After upgrading the operating system, you might also need to update the GitLab package source URL in your package manager's configuration.
 If your package manager reports that no further updates are available, but you know that updates exist, repeat the instructions on the

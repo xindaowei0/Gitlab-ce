@@ -32,8 +32,6 @@ describe('NestedGroupsProjectsListItem', () => {
   };
 
   const findNestedGroupsProjectsList = () => wrapper.findComponent(NestedGroupsProjectsList);
-  const findGroupsListItem = () => wrapper.findComponent(GroupsListItem);
-  const findProjectsListItem = () => wrapper.findComponent(ProjectsListItem);
   const findToggleButton = () => wrapper.findComponent(GlButton);
   const findMoreChildrenLink = () => wrapper.findByTestId('more-children-link');
 
@@ -41,29 +39,11 @@ describe('NestedGroupsProjectsListItem', () => {
     it('renders GroupsListItem component with correct props', () => {
       createComponent();
 
-      expect(findGroupsListItem().props()).toMatchObject({
+      expect(wrapper.findComponent(GroupsListItem).props()).toMatchObject({
         showGroupIcon: true,
         group: topLevelGroupA,
         listItemClass: null,
         timestampType: defaultPropsData.timestampType,
-        includeMicrodata: false,
-      });
-    });
-
-    describe.each`
-      event                 | payload
-      ${'refetch'}          | ${undefined}
-      ${'hover-visibility'} | ${'private'}
-      ${'hover-stat'}       | ${'projects-count'}
-      ${'click-avatar'}     | ${undefined}
-    `('when GroupsListItem emits $event event', ({ event, payload }) => {
-      beforeEach(() => {
-        createComponent();
-        findGroupsListItem().vm.$emit(event, payload);
-      });
-
-      it(`emits ${event} event`, () => {
-        expect(wrapper.emitted(event)).toEqual([[payload]]);
       });
     });
 
@@ -75,27 +55,25 @@ describe('NestedGroupsProjectsListItem', () => {
       it('renders NestedGroupsProjectsList component with correct props and classes', () => {
         expect(findNestedGroupsProjectsList().props()).toMatchObject({
           timestampType: defaultPropsData.timestampType,
-          includeMicrodata: false,
           items: [],
           expandedOverride: false,
         });
         expect(findNestedGroupsProjectsList().classes()).toContain('gl-hidden');
       });
 
-      describe.each`
-        event                 | payload
-        ${'load-children'}    | ${1}
-        ${'refetch'}          | ${undefined}
-        ${'hover-visibility'} | ${'private'}
-        ${'hover-stat'}       | ${'projects-count'}
-        ${'click-avatar'}     | ${undefined}
-      `('when NestedGroupsProjectsList emits $event event', ({ event, payload }) => {
-        beforeEach(() => {
-          findNestedGroupsProjectsList().vm.$emit(event, payload);
-        });
+      describe('when NestedGroupsProjectsList emits load-children event', () => {
+        it('emits load-children event', () => {
+          findNestedGroupsProjectsList().vm.$emit('load-children', 1);
 
-        it(`emits ${event} event`, () => {
-          expect(wrapper.emitted(event)).toEqual([[payload]]);
+          expect(wrapper.emitted('load-children')).toEqual([[1]]);
+        });
+      });
+
+      describe('when NestedGroupsProjectsList emits refetch event', () => {
+        it('emits refetch event', () => {
+          findNestedGroupsProjectsList().vm.$emit('refetch');
+
+          expect(wrapper.emitted('refetch')).toEqual([[]]);
         });
       });
     });
@@ -121,28 +99,11 @@ describe('NestedGroupsProjectsListItem', () => {
     });
 
     it('renders ProjectsListItem component', () => {
-      expect(findProjectsListItem().props()).toMatchObject({
+      expect(wrapper.findComponent(ProjectsListItem).props()).toMatchObject({
         showProjectIcon: true,
         project: projectA,
         listItemClass: 'gl-pl-7',
         timestampType: defaultPropsData.timestampType,
-        includeMicrodata: false,
-      });
-    });
-
-    describe.each`
-      event                 | payload
-      ${'refetch'}          | ${undefined}
-      ${'hover-visibility'} | ${'private'}
-      ${'hover-stat'}       | ${'projects-count'}
-      ${'click-avatar'}     | ${undefined}
-    `('when ProjectsListItem emits $event event', ({ event, payload }) => {
-      beforeEach(() => {
-        findProjectsListItem().vm.$emit(event, payload);
-      });
-
-      it(`emits ${event} event`, () => {
-        expect(wrapper.emitted(event)).toEqual([[payload]]);
       });
     });
   });

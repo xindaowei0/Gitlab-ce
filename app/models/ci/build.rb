@@ -13,16 +13,10 @@ module Ci
     include Ci::TrackEnvironmentUsage
     include EachBatch
     include Ci::Taggable
-    include ChronicDurationAttribute
 
     extend ::Gitlab::Utils::Override
 
     self.allow_legacy_sti_class = true
-
-    # The `RUNNER_ACK_QUEUE_EXPIRY_TIME` indicates the longest interval that GitLab will wait for a ping from a Runner
-    #   supporting 2-phase commit to either continue waiting (status=pending) or accept (status=running) a job that is
-    #   pending for that runner.
-    RUNNER_ACK_QUEUE_EXPIRY_TIME = 2.minutes
 
     belongs_to :project, inverse_of: :builds
     belongs_to :runner
@@ -144,7 +138,6 @@ module Ci
 
     accepts_nested_attributes_for :runner_session, update_only: true
     accepts_nested_attributes_for :job_variables
-    accepts_nested_attributes_for :inputs
 
     delegate :url, to: :runner_session, prefix: true, allow_nil: true
     delegate :terminal_specification, to: :runner_session, allow_nil: true
@@ -155,18 +148,10 @@ module Ci
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
+    delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
     serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
-
-    chronic_duration_attr_reader :timeout_human_readable, :timeout
-
-    enum :timeout_source, {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
-    }
 
     delegate :name, to: :project, prefix: true
 
@@ -209,16 +194,6 @@ module Ci
     end
 
     scope :with_secure_reports_from_config_options, ->(job_types) do
-      where_exists(
-        Ci::JobDefinitionInstance
-          .joins(:job_definition)
-          .scoped_job
-          .where("config -> 'options' -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
-      )
-    end
-
-    # TODO: remove this scope with FF `read_from_new_ci_destinations`
-    scope :with_secure_reports_from_metadata_config_options, ->(job_types) do
       joins(:metadata).where("#{Ci::BuildMetadata.quoted_table_name}.config_options -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
     end
 
@@ -262,6 +237,7 @@ module Ci
 
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
+    after_commit :trigger_job_status_change_subscription, if: :saved_change_to_status?
 
     class << self
       # This is needed for url_for to work,
@@ -280,8 +256,7 @@ module Ci
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type
-          timeout timeout_source debug_trace_enabled
-          ci_stage partition_id id_tokens interruptible execution_config_id inputs_attributes].freeze
+          ci_stage partition_id id_tokens interruptible execution_config_id].freeze
       end
 
       def supported_keyset_orderings
@@ -336,10 +311,6 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
-        build.update_timeout_state
-      end
-
       after_transition created: :scheduled do |build|
         build.run_after_commit do
           Ci::BuildScheduleWorker.perform_at(build.scheduled_at, build.id)
@@ -379,6 +350,10 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
+        build.ensure_metadata.update_timeout_state
+      end
+
+      after_transition pending: :running do |build|
         build.run_after_commit do
           build.ensure_persistent_ref
 
@@ -417,13 +392,6 @@ module Ci
           end
         end
       end
-
-      after_transition any => any do |build|
-        build.run_after_commit do
-          trigger_job_status_change_subscription
-          trigger_job_processed_subscription
-        end
-      end
     end
 
     def self.build_matchers(project)
@@ -455,30 +423,8 @@ module Ci
       Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
     end
 
-    # TODO: remove this method with FF `read_from_new_ci_destinations`
-    def self.has_any_job_definition?
-      left_joins(:job_definition_instance).limit(1).pick(:job_id).present?
-    end
-
-    def needs_maintainer_role_for_artifact_access?
-      return false if job_artifacts_archive.nil?
-
-      job_artifacts_archive.maintainer_access?
-    end
-
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def trigger_job_processed_subscription
-      return unless Feature.enabled?(:ci_job_created_subscription, project)
-
-      return if Gitlab::ApplicationRateLimiter.throttled?(
-        :ci_job_processed_subscription,
-        scope: project
-      )
-
-      GraphqlTriggers.ci_job_processed(self)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -508,6 +454,12 @@ module Ci
 
     def auto_retry_allowed?
       auto_retry.allowed?
+    end
+
+    def exit_code=(value)
+      return unless value
+
+      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
     end
 
     def auto_retry_expected?
@@ -858,17 +810,17 @@ module Ci
 
     def artifact_access_setting_in_config
       artifacts_public = options.dig(:artifacts, :public)
-      artifacts_access = options.dig(:artifacts, :access)&.to_s
+      artifacts_access = options.dig(:artifacts, :access)
 
-      if artifacts_public.present? && artifacts_access.present?
+      if !artifacts_public.nil? && !artifacts_access.nil?
         raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive'
       end
 
-      return :public     if artifacts_public == true || artifacts_access == 'all'
-      return :private    if artifacts_public == false || artifacts_access == 'developer'
-      return :maintainer if artifacts_access == 'maintainer'
-      return :none       if artifacts_access == 'none'
+      return :public if artifacts_public == true || artifacts_access == 'all'
+      return :private if artifacts_public == false || artifacts_access == 'developer'
+      return :none if artifacts_access == 'none'
 
+      # default behaviour
       :public
     end
 
@@ -981,7 +933,7 @@ module Ci
     end
 
     def invalid_dependencies
-      dependencies.invalid
+      dependencies.invalid_local
     end
 
     def valid_dependency?
@@ -1186,14 +1138,6 @@ module Ci
       end
     end
 
-    def inputs_attributes
-      strong_memoize(:inputs_attributes) do
-        inputs.map do |input|
-          input.attributes.except('id', 'job_id', 'created_at', 'updated_at')
-        end
-      end
-    end
-
     def allowed_to_fail_with_code?(exit_code)
       options
         .dig(:allow_failure_criteria, :exit_codes)
@@ -1209,6 +1153,17 @@ module Ci
           yield report_artifact.file_type, blob, report_artifact
         end
       end
+    end
+
+    def clone(current_user:, new_job_variables_attributes: [])
+      new_build = super
+
+      if action? && new_job_variables_attributes.any?
+        new_build.job_variables = []
+        new_build.job_variables_attributes = new_job_variables_attributes
+      end
+
+      new_build
     end
 
     def job_artifact_types
@@ -1239,47 +1194,6 @@ module Ci
       return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
 
       super
-    end
-
-    #
-    # Support for two-phase runner job acceptance acknowledgement
-    #
-    def waiting_for_runner_ack?
-      pending? && runner_id.present? && runner_manager_id_waiting_for_ack.present?
-    end
-
-    # Create a Redis cache entry containing the runner manager id on which we're waiting on
-    # for acknowledgement (job accepted or job declined)
-    def set_waiting_for_runner_ack(runner_manager_id)
-      return unless runner_manager_id.present?
-
-      with_redis do |redis|
-        # Store runner manager ID for this job, only if key does not yet exist
-        redis.set(runner_build_ack_queue_key, runner_manager_id, ex: RUNNER_ACK_QUEUE_EXPIRY_TIME, nx: true)
-      end
-    end
-
-    # Update the ttl for the Redis cache entry containing the runner manager id on which we're waiting on
-    # for acknowledgement (job accepted or job declined)
-    def heartbeat_runner_ack_wait(runner_manager_id)
-      return unless runner_manager_id.present? && runner_manager_id == runner_manager_id_waiting_for_ack
-
-      with_redis do |redis|
-        # Update TTL, only if key already exists
-        redis.set(runner_build_ack_queue_key, runner_manager_id, ex: RUNNER_ACK_QUEUE_EXPIRY_TIME, xx: true)
-      end
-    end
-
-    # Remove the Redis cache entry containing the runner manager id on which we're waiting on
-    # for acknowledgement (job accepted or job declined)
-    def cancel_wait_for_runner_ack
-      with_redis do |redis|
-        redis.del(runner_build_ack_queue_key)
-      end
-    end
-
-    def runner_manager_id_waiting_for_ack
-      with_redis { |redis| redis.get(runner_build_ack_queue_key)&.to_i }
     end
 
     protected
@@ -1439,15 +1353,6 @@ module Ci
 
     def prefix_and_partition_for_token
       TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
-    end
-
-    def with_redis(&block)
-      # Use SharedState to avoid cache evictions
-      Gitlab::Redis::SharedState.with(&block)
-    end
-
-    def runner_build_ack_queue_key
-      "runner:build_ack_queue:#{id}"
     end
   end
 end

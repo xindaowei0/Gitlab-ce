@@ -56,10 +56,6 @@ On non-default branches, all users can still modify locked files and directories
 A **Lock** status is visible on these files and directories. This helps team members
 to be aware of in-flight work without restricting their workflow on other branches.
 
-File locking is also bypassed during fork synchronization.
-When you [update a fork](repository/forking_workflow.md#update-your-fork) from its upstream
-project, locked files in the fork can be overwritten with changes from the upstream project.
-
 {{< /alert >}}
 
 ## Lock a file or directory
@@ -108,7 +104,7 @@ Prerequisites:
 To view locked files:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Locked files**.
+1. Select **Code > Locked files**.
 
 The **Locked files** page displays all files locked with either Git LFS exclusive locks or the GitLab UI.
 
@@ -136,7 +132,7 @@ To remove a lock:
 {{< tab title="From the Locked file page" >}}
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Locked files**.
+1. Select **Code > Locked files**.
 1. To the right of the file you want to unlock, select **Unlock**.
 1. On the confirmation dialog, select **OK**.
 

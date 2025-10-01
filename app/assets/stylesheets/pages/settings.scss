@@ -52,7 +52,7 @@
 .settings-section-no-bottom::after {
   padding-bottom: 0 !important;
 
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     @apply gl-pb-5;
   }
 }

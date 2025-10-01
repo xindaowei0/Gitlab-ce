@@ -3,7 +3,7 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Service accounts
-description: Create non-human accounts for automated processes and third-party service integrations.
+description: Machine user, rate limits, and personal access tokens.
 ---
 
 {{< details >}}
@@ -72,7 +72,7 @@ The service accounts page displays information about service accounts in your to
 To view service accounts for the entire instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Service accounts**.
+1. Select **Settings > Service accounts**.
 
 {{< /tab >}}
 
@@ -81,7 +81,7 @@ To view service accounts for the entire instance:
 To view service accounts for a top-level group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Service accounts**.
+1. Select **Settings > Service accounts**.
 
 {{< /tab >}}
 
@@ -142,7 +142,7 @@ You can manage service account access to groups and projects the same way you ma
 human users. For more information, see
 [groups](../group/_index.md#add-users-to-a-group) and [members of a project](../project/members/_index.md#add-users-to-a-project).
 
-You can also manage group and project assignments with the [members API](../../api/members.md). You must use this API if the [global SAML group memberships lock](../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) or the [global LDAP group memberships lock](../../administration/auth/ldap/ldap_synchronization.md#global-ldap-group-memberships-lock) are enabled.
+You can also manage group and project assignments with the [members API](../../api/members.md).
 
 ### Delete a service account
 

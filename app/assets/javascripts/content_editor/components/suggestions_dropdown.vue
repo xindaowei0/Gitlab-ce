@@ -96,11 +96,7 @@ export default {
     },
 
     isEpic() {
-      return (
-        this.isReference &&
-        (this.nodeProps.referenceType === REFERENCE_TYPES.EPIC ||
-          this.nodeProps.referenceType === REFERENCE_TYPES.EPIC_ALTERNATIVE)
-      );
+      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.EPIC;
     },
 
     isSnippet() {
@@ -185,7 +181,6 @@ export default {
         case REFERENCE_TYPES.COMMAND:
           return `${this.char}${item.name}`;
         case REFERENCE_TYPES.EPIC:
-        case REFERENCE_TYPES.EPIC_ALTERNATIVE:
           return item.reference;
         case REFERENCE_TYPES.VULNERABILITY:
           return `[vulnerability:${item.id}]`;
@@ -320,7 +315,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-new-dropdown-container content-editor-suggestions-dropdown">
+  <div class="gl-new-dropdown content-editor-suggestions-dropdown">
     <div v-if="!loading && items.length > 0" class="gl-new-dropdown-panel gl-absolute !gl-block">
       <div class="gl-new-dropdown-inner">
         <ul

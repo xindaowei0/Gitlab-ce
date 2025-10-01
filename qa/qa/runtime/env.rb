@@ -123,7 +123,7 @@ module QA
       end
 
       def default_branch
-        'main'
+        ENV['QA_DEFAULT_BRANCH'] || 'main'
       end
 
       def colorized_logs?
@@ -703,13 +703,6 @@ module QA
       # @return [Boolean]
       def create_unique_test_users?
         enabled?(ENV["QA_CREATE_UNIQUE_TEST_USERS"], default: true)
-      end
-
-      # Run tests against Project Studio UI
-      #
-      # @return [Boolean]
-      def project_studio_enabled?
-        enabled?(ENV["QA_PROJECT_STUDIO"], default: false)
       end
 
       private

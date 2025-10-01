@@ -23,23 +23,23 @@ If you are unable to resolve pipeline issues, you can get help from:
 If you are having issues with a specific CI/CD feature, see the related troubleshooting section
 for that feature:
 
-- [Caching](caching/_index.md#troubleshooting)
-- [CI/CD job tokens](jobs/ci_job_token.md#troubleshooting)
-- [Container registry](../user/packages/container_registry/troubleshoot_container_registry.md)
-- [Docker](docker/docker_build_troubleshooting.md)
-- [Downstream pipelines](pipelines/downstream_pipelines_troubleshooting.md)
-- [Environments](environments/_index.md#troubleshooting)
-- [GitLab Runner](https://docs.gitlab.com/runner/faq/)
-- [ID tokens](secrets/id_token_authentication.md#troubleshooting)
-- [Jobs](jobs/job_troubleshooting.md)
-- [Job artifacts](jobs/job_artifacts_troubleshooting.md)
-- [Merge request pipelines](pipelines/mr_pipeline_troubleshooting.md)
-  [merged results pipelines](pipelines/merged_results_pipelines.md#troubleshooting)
-  and [merge trains](pipelines/merge_trains.md#troubleshooting)
-- [Pipeline editor](pipeline_editor/_index.md#troubleshooting)
-- [Variables](variables/variables_troubleshooting.md)
-- [YAML `includes` keyword](yaml/includes.md#troubleshooting)
-- [YAML `script` keyword](yaml/script_troubleshooting.md)
+- [Caching](caching/_index.md#troubleshooting).
+- [CI/CD job tokens](jobs/ci_job_token.md#troubleshooting).
+- [Container registry](../user/packages/container_registry/troubleshoot_container_registry.md).
+- [Docker](docker/docker_build_troubleshooting.md).
+- [Downstream pipelines](pipelines/downstream_pipelines_troubleshooting.md).
+- [Environments](environments/_index.md#troubleshooting).
+- [GitLab Runner](https://docs.gitlab.com/runner/faq/).
+- [ID tokens](secrets/id_token_authentication.md#troubleshooting).
+- [Jobs](jobs/job_troubleshooting.md).
+- [Job artifacts](jobs/job_artifacts_troubleshooting.md).
+- [Merge request pipelines](pipelines/mr_pipeline_troubleshooting.md),
+  [merged results pipelines](pipelines/merged_results_pipelines.md#troubleshooting),
+  and [merge trains](pipelines/merge_trains.md#troubleshooting).
+- [Pipeline editor](pipeline_editor/_index.md#troubleshooting).
+- [Variables](variables/variables_troubleshooting.md).
+- [YAML `includes` keyword](yaml/includes.md#troubleshooting).
+- [YAML `script` keyword](yaml/script_troubleshooting.md).
 
 ## Debugging techniques
 
@@ -486,27 +486,6 @@ These errors might also happen when trying to use a [project access token](../us
 to access images in another project. Project access tokens are scoped to one project,
 and therefore cannot access images in other projects. You must use [a different token type](../security/tokens/_index.md)
 with wider scope.
-
-#### Random or intermittent `Failed to pull image` errors
-
-You might experience intermittent `Failed to pull image` errors in your CI/CD jobs.
-
-This issue can occur when users have different permissions to access images, combined with how runners cache those images.
-Bot users are commonly affected because they often have different permissions than other project members.
-
-For example, your pipeline images might be hosted in a container registry in a different project.
-If all users can access both projects, this is not a problem. However, if a user (like a bot user)
-cannot access the project hosting the images, they can get `Failed to pull image` errors.
-
-The error becomes intermittent when the runner successfully fetches and caches the image
-for a user with permission to access the image. This runner now has the image available
-and does not need to access the other project to fetch the image. All users, including users
-without access to the other project, can run CI/CD jobs with this image. However, if the runner
-has never fetched and cached the image, users without permission to access the image project
-get the `Failed to pull image` error.
-
-To resolve this issue, make sure all users that run pipelines, including bot users,
-can access the project that hosts the pulled images.
 
 ### `Something went wrong on our end` message or `500` error when running a pipeline
 

@@ -47,65 +47,35 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       end
     end
 
-    describe 'config' do
-      context 'when runner has config' do
-        it 'is valid' do
-          runner_manager = build(:ci_runner_machine, config: { gpus: "all" })
+    context 'when runner has config' do
+      it 'is valid' do
+        runner_manager = build(:ci_runner_machine, config: { gpus: "all" })
 
-          expect(runner_manager).to be_valid
-        end
-      end
-
-      context 'when runner has an invalid config' do
-        it 'is invalid' do
-          runner_manager = build(:ci_runner_machine, config: { test: 1 })
-
-          expect(runner_manager).not_to be_valid
-        end
+        expect(runner_manager).to be_valid
       end
     end
 
-    describe 'runtime features' do
-      context 'when runner has runtime features' do
-        it 'is valid' do
-          runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: true })
+    context 'when runner has an invalid config' do
+      it 'is invalid' do
+        runner_manager = build(:ci_runner_machine, config: { test: 1 })
 
-          expect(runner_manager).to be_valid
-        end
-      end
-
-      context 'when runner has an runtime features' do
-        it 'is invalid' do
-          runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: 1 })
-
-          expect(runner_manager).not_to be_valid
-        end
+        expect(runner_manager).not_to be_valid
       end
     end
 
-    describe 'labels' do
-      context 'when runner has labels' do
-        let(:runner_manager) { build(:ci_runner_machine, labels: labels) }
+    context 'when runner has runtime features' do
+      it 'is valid' do
+        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: true })
 
-        context 'with valid labels' do
-          let(:labels) { { 'environment' => 'production', 'team' => 'backend' } }
+        expect(runner_manager).to be_valid
+      end
+    end
 
-          it { expect(runner_manager).to be_valid }
-        end
+    context 'when runner has an runtime features' do
+      it 'is invalid' do
+        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: 1 })
 
-        context 'with empty labels' do
-          let(:labels) { {} }
-
-          it { expect(runner_manager).to be_valid }
-        end
-
-        context 'when no labels are specified' do
-          let(:runner_manager) { build(:ci_runner_machine) }
-
-          it 'defaults to empty hash' do
-            expect(runner_manager.labels).to eq({})
-          end
-        end
+        expect(runner_manager).not_to be_valid
       end
     end
   end
@@ -593,18 +563,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
           end
         end
       end
-
-      context 'with labels specified' do
-        let(:values) do
-          { labels: { 'environment' => 'production', 'team' => 'backend' } }
-        end
-
-        it 'updates labels' do
-          expect_redis_update(values.merge(contacted_at: Time.current, creation_state: :finished))
-
-          heartbeat
-        end
-      end
     end
 
     context 'when database was not updated recently' do
@@ -639,26 +597,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
           expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).to have_received(:perform_async)
             .with(version).once
-        end
-
-        context 'when labels are provided' do
-          let(:values) do
-            {
-              ip_address: '8.8.8.8',
-              architecture: '18-bit',
-              config: { gpus: "all" },
-              runtime_features: { cancelable: true },
-              executor: executor,
-              version: version,
-              labels: { 'environment' => 'production', 'team' => 'backend' }
-            }
-          end
-
-          it 'updates labels in database' do
-            expect_redis_update
-            expect { heartbeat }.to change { runner_manager.reload.read_attribute(:labels) }
-              .from({}).to({ 'environment' => 'production', 'team' => 'backend' })
-          end
         end
       end
 
@@ -698,20 +636,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
             heartbeat
 
             expect(runner_manager.reload.read_attribute(:executor_type)).to eq('unknown')
-          end
-        end
-
-        context 'with labels specified' do
-          let(:values) do
-            { labels: { 'environment' => 'production', 'team' => 'backend' } }
-          end
-
-          it 'updates labels' do
-            expect_redis_update
-
-            heartbeat
-
-            expect(runner_manager.reload.read_attribute(:labels)).to eq(values[:labels])
           end
         end
       end
@@ -763,104 +687,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       let(:runner_manager) { build_stubbed(:ci_runner_machine, :cancel_gracefully_feature) }
 
       it { is_expected.to be true }
-    end
-  end
-
-  describe 'two_phase_job_commit runtime feature' do
-    let_it_be(:runner, freeze: true) { create(:ci_runner) }
-    let_it_be_with_reload(:runner_manager) { create(:ci_runner_machine, runner: runner) }
-
-    describe 'runtime_features validation' do
-      it 'accepts two_phase_job_commit as a valid runtime feature' do
-        runner_manager.runtime_features = { two_phase_job_commit: true }
-
-        expect(runner_manager).to be_valid
-      end
-
-      it 'accepts two_phase_job_commit set to false' do
-        runner_manager.runtime_features = { two_phase_job_commit: false }
-
-        expect(runner_manager).to be_valid
-      end
-
-      it 'accepts multiple runtime features including two_phase_job_commit' do
-        runner_manager.runtime_features = {
-          two_phase_job_commit: true,
-          cancel_gracefully: true,
-          other_feature: false
-        }
-
-        expect(runner_manager).to be_valid
-      end
-
-      it 'rejects non-boolean values for two_phase_job_commit' do
-        runner_manager.runtime_features = { two_phase_job_commit: 'yes' }
-
-        expect(runner_manager).not_to be_valid
-        expect(runner_manager.errors[:runtime_features]).to be_present
-      end
-    end
-
-    describe 'heartbeat with two_phase_job_commit feature' do
-      it 'updates runtime_features with two_phase_job_commit' do
-        values = {
-          version: '16.0.0',
-          runtime_features: { two_phase_job_commit: true }
-        }
-
-        expect { runner_manager.heartbeat(values) }
-          .to change { runner_manager.runtime_features }
-          .to('two_phase_job_commit' => true)
-      end
-
-      it 'preserves other runtime features when updating two_phase_job_commit' do
-        runner_manager.update!(runtime_features: { cancel_gracefully: true })
-
-        values = {
-          version: '16.0.0',
-          runtime_features: {
-            cancel_gracefully: true,
-            two_phase_job_commit: true
-          }
-        }
-
-        runner_manager.heartbeat(values)
-
-        expect(runner_manager.runtime_features).to eq(
-          'cancel_gracefully' => true,
-          'two_phase_job_commit' => true
-        )
-      end
-    end
-
-    describe 'querying runners with two_phase_job_commit support' do
-      let_it_be(:runner_with_feature) do
-        create(:ci_runner_machine, :two_phase_job_commit_feature, runner: runner)
-      end
-
-      let_it_be(:runner_without_feature) do
-        create(:ci_runner_machine, runner: create(:ci_runner), runtime_features: { other_feature: true })
-      end
-
-      let_it_be(:legacy_runner) do
-        create(:ci_runner_machine, runner: create(:ci_runner), runtime_features: {})
-      end
-
-      it 'can find runners with two_phase_job_commit support' do
-        runners_with_feature = described_class.where(
-          "runtime_features ->> 'two_phase_job_commit' = 'true'"
-        )
-
-        expect(runners_with_feature).to contain_exactly(runner_with_feature)
-      end
-
-      it 'can find runners without two_phase_job_commit support' do
-        runners_without_feature = described_class.where(
-          "runtime_features ->> 'two_phase_job_commit' IS NULL OR runtime_features ->> 'two_phase_job_commit' = 'false'"
-        )
-
-        expect(runners_without_feature).to contain_exactly(runner_manager, runner_without_feature, legacy_runner)
-      end
     end
   end
 end
