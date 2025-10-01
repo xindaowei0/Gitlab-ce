@@ -60,7 +60,9 @@ module Gitlab
         def where_clause_for_klass
           return attrs_to_arel(attributes.slice('filename')).and(table[:issue_id].eq(nil)) if design?
 
-          attrs_to_arel(attributes.slice('iid', 'target_project_id')) if merge_request?
+          return attrs_to_arel(attributes.slice('iid', 'target_project_id')) if merge_request?
+
+          attrs_to_arel(attributes.slice('iid')) if epic?
         end
 
         def prepare_attributes

@@ -2,11 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
-  let!(:organization_id) { create(:organization).id }
-  let!(:group) { create(:group, :private, organization_id: organization_id) }
-  let!(:subgroup) { create(:group, :private, parent: group, organization_id: organization_id) }
-  let!(:project) do
+RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder, feature_category: :importers do
+  let_it_be(:organization_id) { create(:organization).id }
+  let_it_be(:group) { create(:group, :private, organization_id: organization_id) }
+  let_it_be(:subgroup) { create(:group, :private, parent: group, organization_id: organization_id) }
+  let_it_be(:project) do
     create(
       :project,
       :repository,
@@ -101,6 +101,55 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
       expect(label.persisted?).to be true
       expect(label).to be_an_instance_of(ProjectLabel)
       expect(label.group_id).to be_nil
+    end
+  end
+
+  context 'epics' do
+    let_it_be(:epic1) { create(:epic, group: group, title: 'Shared title', iid: 1) }
+    let_it_be(:epic2) { create(:epic, group: group, title: 'Shared title', iid: 2) }
+
+    it 'finds the correct epic by iid even if titles are identical' do
+      found_epic = described_class.build(
+        Epic,
+        'title' => 'Shared title',
+        'iid' => epic2.iid,
+        'group' => group
+      )
+
+      expect(found_epic).to eq(epic2)
+    end
+
+    it 'does not incorrectly match to a different epic with the same title' do
+      found_epic = described_class.build(
+        Epic,
+        'title' => 'Shared title',
+        'iid' => epic1.iid,
+        'group' => group
+      )
+
+      expect(found_epic).to eq(epic1)
+    end
+
+    it 'falls back to title-based matching when iid is missing' do
+      found_epic = described_class.build(
+        Epic,
+        'title' => 'Shared title',
+        'group' => group
+      )
+
+      # without iid, it should return the first epic found (deterministic based on creation order)
+      expect(found_epic).to eq(epic1)
+    end
+
+    it 'returns nil if group is missing for a group-level object' do
+      found_epic = described_class.build(
+        Epic,
+        'title' => 'Shared title',
+        'iid' => epic1.iid,
+        'group' => nil
+      )
+
+      expect(found_epic).to be_nil
     end
   end
 
