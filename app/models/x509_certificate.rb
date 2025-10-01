@@ -23,6 +23,7 @@ class X509Certificate < ApplicationRecord
   validates :serial_number, presence: true, numericality: { only_integer: true }
 
   validates :x509_issuer_id, presence: true
+  validates :project, presence: true
 
   scope :by_x509_issuer, ->(issuer) { where(x509_issuer_id: issuer.id) }
 
