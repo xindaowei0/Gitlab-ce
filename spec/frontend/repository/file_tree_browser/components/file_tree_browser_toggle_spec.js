@@ -27,9 +27,6 @@ describe('FileTreeBrowserToggle', () => {
 
   const findToggleButton = () => wrapper.findComponent(GlButton);
   const findPopover = () => wrapper.findComponent(GlPopover);
-  const findTooltip = () => wrapper.findComponent(GlTooltip);
-  const findShortcut = () => wrapper.findComponent(Shortcut);
-
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = () => {
@@ -37,7 +34,6 @@ describe('FileTreeBrowserToggle', () => {
       pinia,
       stubs: {
         LocalStorageSync,
-        GlTooltip,
       },
     });
   };
@@ -61,14 +57,14 @@ describe('FileTreeBrowserToggle', () => {
 
   describe('button text and aria-label', () => {
     it('shows "Show file tree browser" when file tree is hidden', () => {
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(false);
+      fileTreeBrowserStore.setFileTreeVisibility(false);
       createComponent();
 
       expect(findToggleButton().attributes('aria-label')).toBe('Show file tree browser');
     });
 
     it('shows "Hide file tree browser" when file tree is visible', () => {
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
+      fileTreeBrowserStore.setFileTreeVisibility(true);
       createComponent();
 
       expect(findToggleButton().attributes('aria-label')).toBe('Hide file tree browser');
@@ -82,7 +78,7 @@ describe('FileTreeBrowserToggle', () => {
 
     it('calls toggle method when button is clicked', async () => {
       const mockToggle = jest.fn();
-      useFileTreeBrowserVisibility().handleFileTreeBrowserToggleClick = mockToggle;
+      useFileTreeBrowserVisibility().toggleFileTreeVisibility = mockToggle;
 
       await findToggleButton().vm.$emit('click');
 
@@ -91,7 +87,7 @@ describe('FileTreeBrowserToggle', () => {
 
     it('triggers a tracking event when the button is clicked', async () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(false);
+      fileTreeBrowserStore.setFileTreeVisibility(false);
 
       createComponent();
       await findToggleButton().vm.$emit('click');
@@ -111,35 +107,42 @@ describe('FileTreeBrowserToggle', () => {
     });
   });
   describe('tooltip', () => {
-    it.each`
-      browserState   | shortcutState | expectedTooltipText         | shouldShowShortcut
-      ${'expanded'}  | ${'enabled'}  | ${'Hide file tree browser'} | ${true}
-      ${'collapsed'} | ${'enabled'}  | ${'Show file tree browser'} | ${true}
-      ${'expanded'}  | ${'disabled'} | ${'Hide file tree browser'} | ${false}
-      ${'collapsed'} | ${'disabled'} | ${'Show file tree browser'} | ${false}
-    `(
-      'displays $expectedTooltipText tooltip when browser is $browserState and shortcuts are $shortcutState',
-      async ({ browserState, shortcutState, expectedTooltipText, shouldShowShortcut }) => {
-        const isExpanded = browserState === 'expanded';
-        const areShortcutsDisabled = shortcutState === 'disabled';
+    const findTooltip = () => wrapper.findComponent(GlTooltip);
+    const findShortcut = () => wrapper.findComponent(Shortcut);
 
-        shouldDisableShortcuts.mockReturnValue(areShortcutsDisabled);
+    it('displays hide message for open file browser with shortcut', () => {
+      shouldDisableShortcuts.mockReturnValue(false);
+      fileTreeBrowserStore.setFileTreeVisibility(true);
+      createComponent();
+      expect(findTooltip().text()).toContain('Hide file tree browser');
+      expect(findShortcut().exists()).toBe(true);
+    });
 
-        if (isExpanded) {
-          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
-        }
+    it('displays show message for hidden file browser with shortcut', async () => {
+      shouldDisableShortcuts.mockReturnValue(false);
+      createComponent();
+      useFileBrowser().fileBrowserVisible = false;
+      await nextTick();
+      expect(findTooltip().text()).toContain('Show file tree browser');
+      expect(findShortcut().exists()).toBe(true);
+    });
 
-        createComponent();
+    it('displays hide message for open file browser without shortcut', () => {
+      shouldDisableShortcuts.mockReturnValue(true);
+      fileTreeBrowserStore.setFileTreeVisibility(true);
+      createComponent();
+      expect(findTooltip().text()).toContain('Hide file tree browser');
+      expect(findShortcut().exists()).toBe(false);
+    });
 
-        if (!isExpanded) {
-          useFileBrowser().fileTreeBrowserIsVisible = false;
-          await nextTick();
-        }
-
-        expect(findTooltip().text()).toContain(expectedTooltipText);
-        expect(findShortcut().exists()).toBe(shouldShowShortcut);
-      },
-    );
+    it('displays show message for hidden file browser without shortcut', async () => {
+      shouldDisableShortcuts.mockReturnValue(true);
+      createComponent();
+      useFileBrowser().fileBrowserVisible = false;
+      await nextTick();
+      expect(findTooltip().text()).toContain('Show file tree browser');
+      expect(findShortcut().exists()).toBe(false);
+    });
   });
 
   describe('FileTreeBrowserToggle popover', () => {

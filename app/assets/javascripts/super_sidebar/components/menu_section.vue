@@ -115,7 +115,7 @@ export default {
     handlePointerover(e) {
       if (!this.hasFlyout) return;
 
-      this.isMouseOverSection = e.pointerType === 'mouse' || e.pointerType === 'pen';
+      this.isMouseOverSection = e.pointerType === 'mouse';
     },
     handlePointerleave(e) {
       if (!this.hasFlyout) return;
@@ -126,7 +126,7 @@ export default {
       // has a chance to emit its mouseover event.
       // checks pointer type to not mess with touch devices, which fire a pointerleave event before
       // every click!
-      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      if (e.pointerType === 'mouse') {
         setTimeout(() => {
           this.isMouseOverSection = false;
         }, 5);
@@ -160,7 +160,7 @@ export default {
         </slot>
       </span>
 
-      <span v-show="!isIconOnly" class="gl-truncate-end menu-section-button-label gl-grow">
+      <span v-show="!isIconOnly" class="gl-truncate-end gl-grow">
         {{ item.title }}
       </span>
 
