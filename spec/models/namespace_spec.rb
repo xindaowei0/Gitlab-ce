@@ -2273,6 +2273,80 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
+  describe '#all_ai_catalog_items' do
+    shared_examples 'retrieves AI catalog items' do
+      it 'returns AI catalog items from the namespace projects' do
+        expect(namespace.all_ai_catalog_items).to match_array(expected_items)
+      end
+    end
+
+    shared_examples 'returns empty collection when no projects or items' do
+      it 'returns empty collection' do
+        expect(namespace.all_ai_catalog_items).to be_empty
+      end
+    end
+
+    context 'when namespace is a group' do
+      let_it_be(:namespace) { create(:group) }
+      let_it_be(:project1) { create(:project, namespace: namespace) }
+      let_it_be(:project2) { create(:project, namespace: namespace) }
+      let_it_be(:ai_catalog_item1) { create(:ai_catalog_item, project: project1, organization: project1.organization) }
+      let_it_be(:ai_catalog_item2) { create(:ai_catalog_item, project: project2, organization: project2.organization) }
+      let(:expected_items) { [ai_catalog_item1, ai_catalog_item2] }
+
+      include_examples 'retrieves AI catalog items'
+
+      context 'when namespace has no projects' do
+        let_it_be(:namespace) { create(:group) }
+
+        include_examples 'returns empty collection when no projects or items'
+      end
+
+      context 'when projects have no AI catalog items' do
+        let_it_be(:namespace) { create(:group) }
+        let_it_be(:project_without_items) { create(:project, namespace: namespace) }
+
+        include_examples 'returns empty collection when no projects or items'
+      end
+
+      context 'with nested groups' do
+        let_it_be(:child_group) { create(:group, parent: namespace) }
+        let_it_be(:child_project) { create(:project, namespace: child_group) }
+        let_it_be(:child_ai_catalog_item) { create(:ai_catalog_item, project: child_project, organization: child_project.organization) }
+        let(:expected_items) { [ai_catalog_item1, ai_catalog_item2, child_ai_catalog_item] }
+
+        include_examples 'retrieves AI catalog items'
+      end
+    end
+
+    context 'when namespace is a user namespace' do
+      let_it_be(:user) { create(:user) }
+      let_it_be(:namespace) { user.namespace }
+      let_it_be(:project1) { create(:project, namespace: namespace) }
+      let_it_be(:project2) { create(:project, namespace: namespace) }
+      let_it_be(:ai_catalog_item1) { create(:ai_catalog_item, project: project1, organization: project1.organization) }
+      let_it_be(:ai_catalog_item2) { create(:ai_catalog_item, project: project2, organization: project2.organization) }
+      let(:expected_items) { [ai_catalog_item1, ai_catalog_item2] }
+
+      include_examples 'retrieves AI catalog items'
+
+      context 'when namespace has no projects' do
+        let_it_be(:user) { create(:user) }
+        let_it_be(:namespace) { user.namespace }
+
+        include_examples 'returns empty collection when no projects or items'
+      end
+
+      context 'when projects have no AI catalog items' do
+        let_it_be(:user) { create(:user) }
+        let_it_be(:namespace) { user.namespace }
+        let_it_be(:project_without_items) { create(:project, namespace: namespace) }
+
+        include_examples 'returns empty collection when no projects or items'
+      end
+    end
+  end
+
   describe '#share_with_group_lock with subgroups' do
     context 'when creating a subgroup' do
       let(:subgroup) { create(:group, parent: root_group) }

@@ -598,6 +598,10 @@ class Namespace < ApplicationRecord
     Ci::Catalog::Resource.where(project: all_projects)
   end
 
+  def all_ai_catalog_items
+    ::Ai::Catalog::Item.where(project: all_projects)
+  end
+
   def all_projects_except_soft_deleted
     all_projects.not_aimed_for_deletion
   end
