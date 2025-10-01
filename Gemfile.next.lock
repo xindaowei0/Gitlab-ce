@@ -1625,7 +1625,7 @@ GEM
       redis-store (>= 1.1.0, < 2)
     redis-client (0.25.3)
       connection_pool
-    redis-cluster-client (0.13.5)
+    redis-cluster-client (0.13.6)
       redis-client (~> 0.24)
     redis-clustering (5.4.1)
       redis (= 5.4.1)
