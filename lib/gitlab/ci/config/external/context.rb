@@ -4,41 +4,31 @@ module Gitlab
   module Ci
     class Config
       module External
-        class Context
+        class Context < ::Gitlab::Ci::Config::BaseContext
           include Gitlab::Utils::StrongMemoize
 
           TimeoutError = Class.new(StandardError)
 
-          include ::Gitlab::Utils::StrongMemoize
-
-          attr_reader :project, :sha, :user, :parent_pipeline, :variables, :pipeline_config, :parallel_requests,
-            :pipeline, :expandset, :execution_deadline, :logger, :max_includes, :max_total_yaml_size_bytes,
-            :pipeline_policy_context
+          attr_reader :pipeline_config, :pipeline, :expandset, :execution_deadline, :max_includes,
+            :max_total_yaml_size_bytes, :pipeline_policy_context
 
           attr_accessor :total_file_size_in_bytes
 
           delegate :instrument, to: :logger
-
-          # We try to keep the number of parallel HTTP requests to a minimum to avoid overloading IO.
-          MAX_PARALLEL_REMOTE_REQUESTS = 4
 
           # rubocop:disable Metrics/ParameterLists -- all arguments needed
           def initialize(
             project: nil, pipeline: nil, sha: nil, user: nil, parent_pipeline: nil, variables: nil,
             pipeline_config: nil, logger: nil, pipeline_policy_context: nil
           )
-            @project = project
+            super(project: project, sha: sha, user: user, parent_pipeline: parent_pipeline,
+                  variables: variables || Ci::Variables::Collection.new, logger: logger)
+
             @pipeline = pipeline
-            @sha = sha
-            @user = user
-            @parent_pipeline = parent_pipeline
-            @variables = variables || Ci::Variables::Collection.new
             @pipeline_config = pipeline_config
             @pipeline_policy_context = pipeline_policy_context
             @expandset = []
-            @parallel_requests = []
             @execution_deadline = 0
-            @logger = logger || Gitlab::Ci::Pipeline::Logger.new(project: project)
             @max_includes = Gitlab::CurrentSettings.current_application_settings.ci_max_includes
             @max_total_yaml_size_bytes =
               Gitlab::CurrentSettings.current_application_settings.ci_max_total_yaml_size_bytes
@@ -97,31 +87,11 @@ module Gitlab
             raise TimeoutError if execution_expired?
           end
 
-          def execute_remote_parallel_request(lazy_response)
-            parallel_requests.delete_if(&:complete?)
-
-            # We are "assuming" that the first request in the queue is the first one to complete.
-            # This is good enough approximation.
-            parallel_requests.first&.wait unless parallel_requests.size < MAX_PARALLEL_REMOTE_REQUESTS
-
-            parallel_requests << lazy_response.execute
-          end
-
           def sentry_payload
             {
               user: user.inspect,
               project: project.inspect
             }
-          end
-
-          def mask_variables_from(string)
-            variables.reduce(string.dup) do |str, variable|
-              if variable[:masked]
-                Gitlab::Ci::MaskSecret.mask!(str, variable[:value])
-              else
-                str
-              end
-            end
           end
 
           def includes

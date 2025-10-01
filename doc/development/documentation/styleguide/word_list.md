@@ -432,16 +432,6 @@ Instead of:
 
 - Select the **Run pipelines** button.
 
-## canceled, cancelled
-
-Use **canceled** (one L) instead of **cancelled** (two Ls).
-
-Similarly, use **canceling** instead of **cancelling**.
-
-Use two Ls for the noun **cancellation**.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
 ## cannot, can not
 
 Use **cannot** instead of **can not**.

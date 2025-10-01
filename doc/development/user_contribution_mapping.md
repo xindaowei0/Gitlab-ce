@@ -168,11 +168,11 @@ flowchart TD
         The user is redirected to the more details page
     ]
     CheckRequestStatus{
-        Group owner has canceled
+        Group owner has cancelled
         the request?
     }
-    RequestCanceledPage(((
-        Shows request canceled
+    RequestCancelledPage(((
+        Shows request cancelled
         by the owner message
     )))
     OwnerCancel(
@@ -195,7 +195,7 @@ flowchart TD
     OwnerAssigns --> Notification --> ReceivesNotification --> ClickMoreDetails
     OwnerAssigns --> OwnerCancel
     ClickMoreDetails --> CheckRequestStatus
-    CheckRequestStatus -- Yes --> RequestCanceledPage
+    CheckRequestStatus -- Yes --> RequestCancelledPage
     CheckRequestStatus -- No --> ReassigmentOptions
     ReassigmentOptions -- User accepts --> ReassigmentStarts
     ReassigmentOptions -- User rejects --> ReassigmentRejected

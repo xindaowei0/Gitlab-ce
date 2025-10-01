@@ -129,7 +129,10 @@ module Gitlab
 
             def yaml_context_attributes
               {
-                variables: context.variables
+                variables: context.variables,
+                project: context.project,
+                sha: context.sha,
+                user: context.user
               }
             end
 

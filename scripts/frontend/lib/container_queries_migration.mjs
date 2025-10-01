@@ -115,25 +115,13 @@ const MEDIA_QUERIES_REPLACEMENTS = [
   },
   (content) => {
     return content.replace(
-      /@media\s?\(min-width: \$breakpoint-(?<breakpoint>xs|sm|md|lg|xl)\)/g,
+      /@media \(min-width: \$breakpoint-(?<breakpoint>xs|sm|md|lg|xl)\)/g,
       '@include gl-container-width-up($<breakpoint>, panel)',
     );
   },
   (content) => {
     return content.replace(
-      /@media\s?\(min-width: map\.get\(\$grid-breakpoints, (?<breakpoint>xs|sm|md|lg|xl)\)(?:-1)?\)/g,
-      '@include gl-container-width-up($<breakpoint>, panel)',
-    );
-  },
-  (content) => {
-    return content.replace(
-      /@media\s?\(max-width: \$breakpoint-(?<breakpoint>xs|sm|md|lg|xl)\)/g,
-      '@include gl-container-width-down($<breakpoint>, panel)',
-    );
-  },
-  (content) => {
-    return content.replace(
-      /@media\s?\(max-width: map\.get\(\$grid-breakpoints, (?<breakpoint>xs|sm|md|lg|xl)\)(?:-1)?\)/g,
+      /@media \(max-width: \$breakpoint-(?<breakpoint>xs|sm|md|lg|xl)\)/g,
       '@include gl-container-width-down($<breakpoint>, panel)',
     );
   },
