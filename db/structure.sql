@@ -923,6 +923,7 @@ CREATE FUNCTION sync_organization_push_rules_on_insert_update() RETURNS trigger
  BEGIN
     IF (NEW.organization_id IS NOT NULL AND NEW.is_sample = TRUE) THEN
       INSERT INTO organization_push_rules (
+        id,
         organization_id,
         max_file_size,
         member_check,
@@ -940,6 +941,7 @@ CREATE FUNCTION sync_organization_push_rules_on_insert_update() RETURNS trigger
         created_at,
         updated_at
       ) VALUES (
+        NEW.id,
         NEW.organization_id,
         NEW.max_file_size,
         NEW.member_check,
@@ -958,6 +960,7 @@ CREATE FUNCTION sync_organization_push_rules_on_insert_update() RETURNS trigger
         NEW.updated_at
       )
       ON CONFLICT (organization_id) DO UPDATE SET
+        id = NEW.id,
         max_file_size = NEW.max_file_size,
         member_check = NEW.member_check,
         prevent_secrets = NEW.prevent_secrets,
@@ -33026,9 +33029,6 @@ ALTER TABLE ONLY project_type_ci_runners
 
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
-
-ALTER TABLE notes
-    ADD CONSTRAINT check_82f260979e CHECK ((num_nonnulls(namespace_id, organization_id, project_id) >= 1)) NOT VALID;
 
 ALTER TABLE merge_request_cleanup_schedules
     ADD CONSTRAINT check_8ac5179c82 CHECK ((project_id IS NOT NULL)) NOT VALID;
