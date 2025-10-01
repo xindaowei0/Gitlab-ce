@@ -39,9 +39,11 @@ class AbuseReport < ApplicationRecord
   has_many :notes, class_name: 'AntiAbuse::Reports::Note'
   has_many :user_mentions, class_name: 'AntiAbuse::Reports::UserMention'
 
-  validates :reporter, presence: true
+  validates :reporter, presence: true, on: :create
   validates :user, presence: true, on: :create
-  validates :organization_id, presence: true, on: :create
+  validates :organization_id, presence: true, on: :create, if: -> {
+    Feature.enabled?(:abuse_report_populate_organization, :instance)
+  }
   validates :message, presence: true
   validates :category, presence: true
   validates :user_id,
