@@ -23,10 +23,7 @@ export default {
     MountingPortal,
   },
 
-  inject: {
-    identityVerificationRequired: { default: false },
-    identityVerificationPath: { default: null },
-  },
+  inject: ['identityVerificationRequired', 'identityVerificationPath'],
 
   props: {
     title: {
