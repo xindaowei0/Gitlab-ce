@@ -96,7 +96,7 @@ All changes from users without the **Allowed to push** permission must be routed
 To view the Code Owners of a file or directory:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Go to the file or directory you want to see the Code Owners for.
 1. Optional. Select a branch or tag.
 
@@ -141,6 +141,5 @@ For more information, see [`CODEOWNERS` syntax](reference.md) and [Advanced `COD
 
 - [`CODEOWNERS` syntax](reference.md)
 - [Advanced `CODEOWNERS` configuration](advanced.md)
-- [Troubleshooting Code Owners](troubleshooting.md)
-- [Protect your repository](../repository/protect.md)
 - [Protected branches](../repository/branches/protected.md)
+- [Troubleshooting Code Owners](troubleshooting.md)

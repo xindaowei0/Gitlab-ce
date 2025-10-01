@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
+# See https://docs.gitlab.com/ee/development/migration_style_guide.html
+# for more information on how to write migrations for GitLab.
+
 class AssignOrganizationToPlaceholderUsers < Gitlab::Database::Migration[2.3]
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   disable_ddl_transaction!
 

@@ -7,6 +7,12 @@ module WorkItems
 
     NotAvailableError = StandardError.new('This feature is currently behind a feature flag and it is not available.')
 
+    def csv_data
+      raise NotAvailableError unless resource_parent.work_items_project_issues_list_feature_flag_enabled?
+
+      super
+    end
+
     def email(mail_to_user)
       Notify.export_work_items_csv_email(mail_to_user, resource_parent, csv_data, csv_builder.status).deliver_now
     end
@@ -56,8 +62,8 @@ module WorkItems
       {
         'Author' => 'author_name',
         'Author Username' => ->(work_item) { work_item.author&.username },
-        'Assignee' => ->(work_item) { widget_value_for(work_item, :assignees)&.map(&:name)&.join(', ') },
-        'Assignee Username' => ->(work_item) do
+        'Assignee(s)' => ->(work_item) { widget_value_for(work_item, :assignees)&.map(&:name)&.join(', ') },
+        'Assignee(s) Username(s)' => ->(work_item) do
           widget_value_for(work_item, :assignees)&.map(&:username)&.join(', ')
         end
       }
@@ -65,9 +71,9 @@ module WorkItems
 
     def dates_data
       {
-        'Created At (UTC)' => ->(work_item) { work_item.created_at&.to_fs(:csv) },
-        'Updated At (UTC)' => ->(work_item) { work_item.updated_at&.to_fs(:csv) },
-        'Closed At (UTC)' => ->(work_item) { work_item.closed_at&.to_fs(:csv) },
+        'Created At' => ->(work_item) { work_item.created_at&.to_fs(:csv) },
+        'Updated At' => ->(work_item) { work_item.updated_at&.to_fs(:csv) },
+        'Closed At' => ->(work_item) { work_item.closed_at&.to_fs(:csv) },
         'Due Date' => ->(work_item) { widget_value_for(work_item, :start_and_due_date, :due_date)&.to_fs(:csv) },
         'Start Date' => ->(work_item) { widget_value_for(work_item, :start_and_due_date, :start_date)&.to_fs(:csv) }
       }

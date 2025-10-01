@@ -23,7 +23,6 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/dependencyproxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/git"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
 	gobpkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/gob"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/imageresizer"
@@ -147,7 +146,7 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 		handler,
 		log.WithAccessLogger(u.accessLogger),
 		log.WithTrustedProxies(u.TrustedCIDRsForXForwardedFor),
-		log.WithExtraFields(func(r *http.Request) log.Fields {
+		log.WithExtraFields(func(_ *http.Request) log.Fields {
 			fields := log.Fields{
 				"route":      metadata.regexpStr, // This field matches the `route` label in Prometheus metrics
 				"route_id":   metadata.routeID,
@@ -156,10 +155,6 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 
 			if opts != nil {
 				fields["body_limit"] = opts.bodyLimit
-			}
-
-			if correlationID := r.Header.Get(git.XGitalyCorrelationID); correlationID != "" {
-				fields[string(gitaly.GitalyCorrelationIDKey)] = correlationID
 			}
 
 			return fields
@@ -514,10 +509,6 @@ func configureRoutes(u *upstream) {
 		u.route("PUT",
 			newRoute(apiPattern+`v4/users/[0-9]+\z`, "api_users", railsBackend), tempfileMultipartProxy),
 
-		// SBOM Vulnerability Scans
-		u.route("POST",
-			newRoute(apiPattern+`v4/jobs/[0-9]+/sbom_scans\z`, "api_jobs_sbom_scans", railsBackend), mimeMultipartUploader),
-
 		// GitLab Observability Backend (GOB). Write paths are versioned with v1 to align with
 		// OpenTelemetry compatibility, where SDKs POST to /v1/traces, /v1/logs and /v1/metrics.
 		u.route("POST", newRoute(apiProjectPattern+`/observability/v1/traces`, "api_observability_traces", railsBackend), gob.WithProjectAuth("/write/traces")),
@@ -674,7 +665,7 @@ func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Han
 }
 
 func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.CircuitBreakerConfig.Enabled {
+	if u.Config.CircuitBreakerConfig.Enabled {
 		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
 
 		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)
