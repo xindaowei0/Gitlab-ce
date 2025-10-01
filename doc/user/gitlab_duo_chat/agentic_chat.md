@@ -11,15 +11,10 @@ title: GitLab Duo Chat (Agentic)
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -89,7 +84,7 @@ Prerequisites:
 To use Chat in the GitLab UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}). A drawer opens on the right side of your screen.
+1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
 1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
 1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
    It may take a few seconds to produce an answer.
@@ -254,85 +249,11 @@ Conversations that existed before you created any custom rules do not follow tho
    ```
 
 1. Save the file.
-1. To have GitLab Duo Chat follow the new custom rules, start a new conversation.
+1. To have GitLab Duo Chat follow the new custom rules, start a new conversation, or `/clear` the existing conversation.
 
    You must do this every time you change the custom rules.
 
 For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
-
-### Select a model
-
-{{< details >}}
-
-- Offering: GitLab.com
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When you use Chat in the GitLab UI, you can select the model to use for conversations. If you open a previous chat from the chat history and continue the conversation,
-Chat uses the currently selected model.
-
-Model selection in the IDE is not supported.
-
-Prerequisites:
-
-- No model has been selected for the GitLab Duo Agent Platform feature by the Owner of the top-level group.
-If a model has been selected for the group, you cannot change the model for Chat.
-
-To select a model:
-
-1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
-1. Select a model from the dropdown list.
-
-### Select an agent
-
-{{< details >}}
-
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/562708) in GitLab 18.4 for the GitLab UI as an [experiment](../../policy/development_stages_support.md#experiment).
-
-{{< /history >}}
-
-When you use Chat in a project in the GitLab UI, you can select a specific agent for Chat to use.
-
-Prerequisites:
-
-- You must [add an agent to your project](../duo_agent_platform/agents/_index.md#add-an-agent-to-a-project)
-  from the AI catalog.
-
-To select an agent:
-
-1. In the GitLab UI, open GitLab Duo Chat.
-1. In the upper-right corner of the drawer, select **New chat**.
-1. In the dropdown list, select a custom agent. If you have not set up any custom
-   agents, there is no dropdown list, and Chat uses the default GitLab Duo agent.
-1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
-
-After you create a conversation with a custom agent:
-
-- The conversation remembers the custom agent you selected.
-- If you use the chat history to go back to the same conversation, it uses the same agent.
-
-A bug exists with this functionality. For more information, see [issue 1457](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1457).
 
 ## GitLab Duo Chat capabilities
 
@@ -365,8 +286,8 @@ GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with th
 | Retrieve issues and MRs without specifying IDs |          No |                                                            Yes. Search by other criteria. For example, an MR or issue's title or assignee.                                       |
 | Combine information from multiple sources |               No |                                                            Yes                                                                                                                   |
 | Analyze pipeline logs |                                   Yes. Requires Duo Enterprise add-on. |                          Yes                                                                                                                   |
-| Restart a conversation |                                  Yes. Use `/new` or `/reset`. |                             Yes. Use `/new` or, if in the UI, `/reset`.                                                                                       |
-| Delete a conversation |                                   Yes, in the chat history.|                                             Yes, in the chat history                                                                                                            |
+| Restart a conversation |                                  Yes. Use `/reset`. |                                            Yes. Use `/reset`.                                                                                                    |
+| Delete a conversation |                                   Yes. Use `/clear`.|                                             Yes, in the chat history                                                                                                            |
 | Create issues and MRs |                                   No |                                                            Yes                                                                                                                   |
 | Use Git read-only commands |                                                 No |                                                            Yes                                                  |
 | Use Git write commands |                                                 No |                                                            Yes, UI only                                                  |

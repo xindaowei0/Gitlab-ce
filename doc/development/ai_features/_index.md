@@ -70,13 +70,7 @@ After following the steps in the [setup](https://gitlab.com/gitlab-org/gitlab-de
 
 ### Run `gitlab:duo:setup` script
 
-Note: this task is idempotent and skips reseeding if the `gitlab-duo` group
-already exists. To force reseeding from this task, set `GITLAB_DUO_RESEED=1`.
-For details on the seeds used, see [Development seed files](../development_seed_files.md#seed-project-and-group-resources-for-gitlab-duo).
-
 This ensures that your instance or group has the correct licenses, settings, and feature flags to test Duo features locally. Below are several options. If you are unsure, use option 1.
-
-Be sure to run the Rake task from the GitLab Rails root directory (typically `/path/to/gdk/gitlab`), not from the GDK root directory.
 
 1. GitLab.com (SaaS) mode
 
@@ -348,7 +342,7 @@ An [example](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/
 
 ## Security
 
-Refer to the [secure coding guidelines for Artificial Intelligence (AI) features](../secure_coding_guidelines/_index.md#artificial-intelligence-ai-features).
+Refer to the [secure coding guidelines for Artificial Intelligence (AI) features](../secure_coding_guidelines.md#artificial-intelligence-ai-features).
 
 ## Help
 

@@ -2779,6 +2779,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
   describe '#has_exposed_artifacts?' do
     before do
+      stub_feature_flags(ci_validate_config_options: false)
       create(:ci_build, pipeline: pipeline) # Job without artifacts
     end
 
@@ -4217,29 +4218,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
             expect(subject).to be_empty
           end
         end
-
-        context 'when the environment is linked via Environments::Job instead of CI metadata' do
-          before do
-            job.metadata.destroy!
-          end
-
-          it 'returns the environment' do
-            expect(subject).to contain_exactly(job.deployment.environment)
-          end
-        end
-
-        context 'when there are environments linked via both Environments::Job and CI metadata' do
-          let_it_be_with_refind(:staging_job) { create(factory_type, :with_deployment, :start_staging, pipeline: pipeline) }
-
-          before do
-            job.job_environment.destroy!
-            job.metadata.update!(expanded_environment_name: job.expanded_environment_name)
-          end
-
-          it 'includes environments from both sources' do
-            expect(subject).to contain_exactly(job.deployment.environment, staging_job.deployment.environment)
-          end
-        end
       end
 
       context 'when an associated environment does not have deployments' do
@@ -4248,7 +4226,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let_it_be(:environment) { create(:environment, project: pipeline.project) }
 
         before_all do
-          job.link_to_environment(environment)
+          job.metadata.update!(expanded_environment_name: environment.name)
         end
 
         it 'does not return environments' do
@@ -6590,25 +6568,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     context 'when the pipeline has a merge request' do
-      context 'when there are multiple diffs for the mr' do
-        let(:merge_request) { create(:merge_request, source_project: project) }
-        let(:pipeline) { create(:ci_pipeline, project: project, merge_request: merge_request) }
-
-        context 'when pipeline is for a merge request' do
-          let!(:diff1) { merge_request.merge_request_diffs.create!(head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
-          let!(:diff2) { merge_request.merge_request_diffs.create!(head_commit_sha: '5937ac0a7beb003549fc5fd26fc247adbce4a52e') }
-          let!(:diff3) { merge_request.merge_request_diffs.create!(head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
-
-          before do
-            pipeline.update!(sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9')
-          end
-
-          it 'returns the most recent diff when multiple diffs match the same SHA' do
-            expect(pipeline.merge_request_diff).to eq(diff3)
-          end
-        end
-      end
-
       context 'when the pipeline is a merged result pipeline' do
         it 'returns the diff for the source sha' do
           pipeline = create(:ci_pipeline, :merged_result_pipeline)
@@ -6976,33 +6935,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let!(:lfk_column) { :trigger_id }
       let!(:parent) { create(:ci_trigger, project: create(:project, maintainers: [user])) }
       let!(:model) { create(:ci_pipeline, trigger: parent) }
-    end
-  end
-
-  describe 'pipeline finished events' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be_with_reload(:pipeline) do
-      create(:ci_pipeline, project: project)
-    end
-
-    where(:status, :transition) do
-      'success'  | :succeed!
-      'failed'   | :drop!
-      'canceled' | :cancel!
-      'skipped'  | :skip!
-      'manual'   | :block!
-    end
-
-    with_them do
-      it 'publishes a PipelineFinishedEvent' do
-        expect(::Gitlab::EventStore).to receive(:publish) do |event|
-          expect(event).to be_an_instance_of(::Ci::PipelineFinishedEvent)
-          expect(event.data).to eq({ 'pipeline_id' => pipeline.id, 'status' => pipeline.status })
-        end
-
-        pipeline.public_send(transition)
-      end
     end
   end
 end

@@ -25,10 +25,8 @@ export default {
     closeDropdown() {
       this.$emit('close-dropdown');
     },
-    trackAndClose({ action, label } = {}) {
-      if (action) {
-        this.trackEvent(action, label && { label });
-      }
+    trackAndClose({ action, label }) {
+      this.trackEvent(action, { label });
       this.closeDropdown();
     },
   },
@@ -50,7 +48,7 @@ export default {
         is-unsafe-link
         target="_blank"
         size="small"
-        @click="trackAndClose(ideOption.tracking)"
+        @click="closeDropdown"
       >
         {{ ideOption.text }}
       </gl-button>

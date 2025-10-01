@@ -24,11 +24,12 @@ module HasRepository
   end
 
   def repo_exists?
-    repository.exists?
-  rescue StandardError
-    false
+    strong_memoize(:repo_exists) do
+      repository.exists?
+    rescue StandardError
+      false
+    end
   end
-  strong_memoize_attr :repo_exists?
 
   def repository_exists?
     !!repository.exists?

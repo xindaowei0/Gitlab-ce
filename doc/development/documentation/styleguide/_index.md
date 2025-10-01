@@ -124,10 +124,6 @@ HTML is permitted if:
 - The content is reviewed and approved by a technical writer.
 - The need for a custom element is urgent and cannot wait for implementation by Technical Writing engineers.
 
-Any links created with HTML `<a>` tags must use absolute URLs as their
-`href` attributes. Unlike regular links, do not use relative links to
-Markdown files, as Hugo can only process and replace Markdown-formatted links.
-
 If you have an idea or request for a new element that would be useful on the Docs site,
 submit a [feature request](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/issues/new?issuable_template=Default).
 
@@ -187,7 +183,6 @@ GitLab documentation uses the following shortcodes:
 - [Tabs](#tabs)
 - [Cards](#cards)
 - [Maintained versions](#maintained-versions)
-- [Collapsible panels](#collapsible-panels)
 
 ## Language
 
@@ -1972,24 +1967,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
-
-## Collapsible panels
-
-Collapsible panels are closed by default and require a title. In the rendered documentation,
-you must expand the panel to view the content inside it.
-
-```markdown
-{{</* collapsible title="Collapsible panel example" */>}}
-
-This content appears inside the collapsible panel.
-
-{{</* /collapsible */>}}
-```
-
-Only use collapsible panels on GitLab Duo pages in the [availability details](availability_details.md)
-section for information about supported LLMs, editors, and self-hosted model availability.
-
-Do not use collapsible panels for other content.
 
 ## Cards
 
