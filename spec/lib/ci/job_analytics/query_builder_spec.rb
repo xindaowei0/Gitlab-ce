@@ -2,13 +2,15 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time, feature_category: :fleet_visibility do
+RSpec.describe Ci::JobAnalytics::QueryBuilder, :click_house, :freeze_time, feature_category: :fleet_visibility do
   include_context 'with CI job analytics test data'
 
-  let(:instance) { described_class.new(project, options) }
-  let(:options) { {} }
+  let_it_be(:user) { create(:user, maintainer_of: project) }
 
-  let(:query_builder) { instance.execute.payload[:aggregate] }
+  let(:instance) { described_class.new(project: project, current_user: user, params: params) }
+  let(:params) { {} }
+
+  let(:query_builder) { instance.execute }
 
   subject(:query_result) { execute_query(query_builder) }
 
@@ -18,10 +20,11 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
 
   describe '#initialize' do
     context 'with minimal parameters' do
-      let(:options) { {} }
+      let(:params) { {} }
 
       it 'sets default values correctly', :aggregate_failures do
         expect(instance.project).to eq(project)
+        expect(instance.current_user).to eq(user)
         expect(instance.select_fields).to eq([])
         expect(instance.aggregations).to eq([])
         expect(instance.sort).to be_nil
@@ -36,7 +39,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     context 'with all parameters' do
       let(:from_time) { 1.day.ago }
       let(:to_time) { Time.current }
-      let(:options) do
+      let(:params) do
         {
           select_fields: [:name, :stage_id],
           aggregations: [:mean_duration_in_seconds],
@@ -75,13 +78,9 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     subject(:execute) { instance.execute }
 
     context 'with basic configuration' do
-      let(:options) { { select_fields: [:name] } }
+      let(:params) { { select_fields: [:name] } }
 
-      it { is_expected.to be_a(ServiceResponse) }
-
-      it 'returns query builder in aggregate key of service response payload' do
-        expect(execute.payload[:aggregate]).to be_a(ClickHouse::Client::QueryBuilder)
-      end
+      it { is_expected.to be_a(ClickHouse::Client::QueryBuilder) }
 
       it 'returns executable query' do
         expect(query_result).to be_a(Array)
@@ -90,19 +89,19 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with select fields only' do
-      let(:options) { { select_fields: [:name, :stage_id] } }
+      let(:params) { { select_fields: [:name, :stage_id] } }
 
       it { expect(query_result.first.keys).to contain_exactly('name', 'stage_id') }
     end
 
     context 'with aggregations only' do
-      let(:options) { { aggregations: [:mean_duration_in_seconds] } }
+      let(:params) { { aggregations: [:mean_duration_in_seconds] } }
 
       it { expect { query_result }.not_to raise_error }
     end
 
     context 'with sorting' do
-      let(:options) do
+      let(:params) do
         {
           select_fields: [:name],
           aggregations: [:mean_duration_in_seconds],
@@ -117,7 +116,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with name search' do
-      let(:options) { { select_fields: [:name], name_search: 'compile' } }
+      let(:params) { { select_fields: [:name], name_search: 'compile' } }
 
       it 'builds query with name filtering' do
         expect(query_result.pluck('name').uniq).to contain_exactly('compile', 'compile-slow')
@@ -125,7 +124,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with pipeline attributes' do
-      let(:options) do
+      let(:params) do
         {
           select_fields: [:name],
           source: 'web',
@@ -140,8 +139,8 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
       end
     end
 
-    context 'with all options combined' do
-      let(:options) do
+    context 'with all params combined' do
+      let(:params) do
         {
           select_fields: [:name],
           aggregations: [:mean_duration_in_seconds, :rate_of_success],
@@ -166,9 +165,8 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
         allow(::Gitlab::ClickHouse).to receive(:configured?).and_return(false)
       end
 
-      it 'returns error service response' do
-        expect(execute).to be_error
-        expect(execute.message).to eq('ClickHouse database is not configured')
+      it 'returns nil' do
+        expect(execute).to be_nil
       end
     end
 
@@ -177,15 +175,22 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
         stub_application_setting(use_clickhouse_for_analytics: false)
       end
 
-      it 'returns error service response' do
-        expect(execute).to be_error
-        expect(execute.message).to eq('ClickHouse database is not configured')
+      it 'returns nil' do
+        expect(execute).to be_nil
+      end
+    end
+
+    context 'when the user does not have read_build access to the project' do
+      let(:project) { project2 } # user is not part of project2
+
+      it 'returns nil' do
+        expect(execute).to be_nil
       end
     end
   end
 
   describe '#build_finder' do
-    let(:options) do
+    let(:params) do
       {
         select_fields: [:name],
         aggregations: [:mean_duration_in_seconds],
@@ -239,7 +244,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
   end
 
   describe 'integration with FinishedBuildsFinder' do
-    let(:options) do
+    let(:params) do
       {
         select_fields: [:name],
         aggregations: [:mean_duration_in_seconds],
@@ -261,7 +266,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
   end
 
   describe 'SQL generation' do
-    let(:options) do
+    let(:params) do
       {
         select_fields: [:name],
         aggregations: [:mean_duration_in_seconds]
@@ -296,7 +301,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
 
   describe 'select fields functionality' do
     context 'with valid select fields' do
-      let(:options) { { select_fields: [:name] } }
+      let(:params) { { select_fields: [:name] } }
 
       it 'includes select fields in query' do
         expect(query_result).not_to be_empty
@@ -305,7 +310,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with multiple select fields' do
-      let(:options) { { select_fields: [:name, :stage_id] } }
+      let(:params) { { select_fields: [:name, :stage_id] } }
 
       it 'includes multiple select fields' do
         expect(query_result.first.keys).to contain_exactly('name', 'stage_id')
@@ -314,7 +319,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
   end
 
   describe 'aggregations functionality' do
-    let(:options) { { aggregations: aggregations, select_fields: [:name] } }
+    let(:params) { { aggregations: aggregations, select_fields: [:name] } }
 
     context 'with mean duration aggregation' do
       let(:aggregations) { [:mean_duration_in_seconds] }
@@ -352,7 +357,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
   end
 
   describe 'sorting functionality' do
-    let(:options) do
+    let(:params) do
       {
         select_fields: [:name],
         aggregations: [:mean_duration_in_seconds],
@@ -381,7 +386,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
 
   describe 'name search functionality' do
     context 'with exact match' do
-      let(:options) { { name_search: 'compile' } }
+      let(:params) { { name_search: 'compile' } }
 
       it 'filters by exact name match' do
         expect(query_result.pluck('name').uniq).to contain_exactly('compile', 'compile-slow')
@@ -389,7 +394,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with partial match' do
-      let(:options) { { name_search: 'comp' } }
+      let(:params) { { name_search: 'comp' } }
 
       it 'filters by partial name match' do
         expect(query_result.pluck('name').uniq).to contain_exactly('compile', 'compile-slow')
@@ -397,7 +402,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with case insensitive match' do
-      let(:options) { { name_search: 'COMPILE' } }
+      let(:params) { { name_search: 'COMPILE' } }
 
       it 'filters regardless of case' do
         expect(query_result.pluck('name').uniq).to contain_exactly('compile', 'compile-slow')
@@ -405,7 +410,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with no matches' do
-      let(:options) { { name_search: non_existing_project_hashed_path } }
+      let(:params) { { name_search: non_existing_project_hashed_path } }
 
       it 'returns empty result' do
         expect(query_result).to be_empty
@@ -415,7 +420,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
 
   describe 'pipeline attributes filtering' do
     context 'with time range' do
-      let(:options) do
+      let(:params) do
         {
           from_time: 1.day.ago,
           to_time: Time.current
@@ -430,7 +435,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with source filter' do
-      let(:options) { { source: 'web' } }
+      let(:params) { { source: 'web' } }
 
       it 'filters by pipeline source' do
         expect(query_result.pluck('pipeline_id')).to include(source_pipeline.id)
@@ -438,7 +443,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with ref filter' do
-      let(:options) { { ref: 'feature-branch' } }
+      let(:params) { { ref: 'feature-branch' } }
 
       it 'filters by pipeline ref' do
         expect(query_result.pluck('pipeline_id')).to include(ref_pipeline.id)
@@ -446,7 +451,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
     end
 
     context 'with multiple pipeline filters' do
-      let(:options) do
+      let(:params) do
         {
           from_time: 1.day.ago,
           to_time: Time.current,
@@ -462,8 +467,8 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
   end
 
   describe 'default values' do
-    context 'with minimal options' do
-      let(:options) { {} }
+    context 'with minimal params' do
+      let(:params) { {} }
 
       it 'uses default from_time of 7 days ago' do
         expect(instance.from_time).to be_within(1.minute).of(7.days.ago)
@@ -481,7 +486,7 @@ RSpec.describe Ci::JobAnalytics::QueryBuilderService, :click_house, :freeze_time
 
   describe 'real-time scenarios' do
     context 'with comprehensive query' do
-      let(:options) do
+      let(:params) do
         {
           select_fields: [:name, :stage_id],
           aggregations: [:mean_duration_in_seconds, :rate_of_success],
