@@ -61002,6 +61002,9 @@ msgstr ""
 msgid "Select milestone"
 msgstr ""
 
+msgid "Select organizations"
+msgstr ""
+
 msgid "Select private project"
 msgstr ""
 
@@ -74531,6 +74534,9 @@ msgid "WorkItem|New task"
 msgstr ""
 
 msgid "WorkItem|No assignees"
+msgstr ""
+
+msgid "WorkItem|No available parent for all selected items."
 msgstr ""
 
 msgid "WorkItem|No available status for all selected items."
