@@ -19,7 +19,27 @@ module AppearancesHelper
   end
 
   def brand_title
+    if Onboarding.enabled?
+      title = sign_on_page_title.presence
+      return title if title
+    end
+
     current_appearance&.title.presence || default_brand_title
+  end
+
+  def sign_on_page_title
+    return _("Get started with GitLab") if sign_up_page?
+    return _("Sign in to GitLab") if sign_in_page?
+
+    nil
+  end
+
+  def sign_in_page?
+    current_page?(new_user_session_path)
+  end
+
+  def sign_up_page?
+    current_page?(new_user_registration_path)
   end
 
   def appearance_apple_touch_icon

@@ -285,6 +285,29 @@ RSpec.describe AppearancesHelper do
 
       expect(helper.brand_title).to eq(helper.default_brand_title)
     end
+
+    it 'returns the title if current_appearance is present' do
+      appearance = create(:appearance, title: 'Gitlab.com')
+
+      expect(helper.brand_title).to eq(appearance.title)
+    end
+
+    context 'when onboarding is enabled' do
+      before do
+        stub_saas_features(onboarding: true)
+      end
+
+      it 'returns the title from sign in page' do
+        allow(helper).to receive(:current_page?).with(new_user_registration_path).and_return(false)
+        allow(helper).to receive(:current_page?).with(new_user_session_path).and_return(true)
+        expect(helper.brand_title).to eq('Sign in to GitLab')
+      end
+
+      it 'returns the title from sign up page' do
+        allow(helper).to receive(:current_page?).with(new_user_registration_path).and_return(true)
+        expect(helper.brand_title).to eq('Get started with GitLab')
+      end
+    end
   end
 
   describe '#default_brand_title' do
