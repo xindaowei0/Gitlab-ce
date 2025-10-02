@@ -410,6 +410,18 @@ class WorkItem < Issue
     end
   end
 
+  def user_role_name(user)
+    return unless user
+
+    user_access = if project
+                    project.team.max_member_access(user.id)
+                  else
+                    namespace.max_member_access_for_user(user)
+                  end
+
+    Gitlab::Access.human_access(user_access)&.downcase
+  end
+
   private
 
   override :parent_link_confidentiality

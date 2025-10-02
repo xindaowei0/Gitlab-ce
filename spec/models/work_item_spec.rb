@@ -1044,4 +1044,47 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
       end
     end
   end
+
+  describe '#user_role_name' do
+    let_it_be(:user) { create(:user) }
+
+    context 'for project-level work item' do
+      let_it_be(:project) { create(:project) }
+      let_it_be(:work_item) { create(:work_item, project: project) }
+
+      using RSpec::Parameterized::TableSyntax
+
+      where(:role, :expected_name) do
+        :guest      | 'guest'
+        :reporter   | 'reporter'
+        :developer  | 'developer'
+        :maintainer | 'maintainer'
+        :owner      | 'owner'
+      end
+
+      with_them do
+        before do
+          project.add_member(user, role)
+        end
+
+        it 'returns the correct role name' do
+          expect(work_item.user_role_name(user)).to eq(expected_name)
+        end
+      end
+
+      context 'when user has no access' do
+        let(:user_without_access) { create(:user) }
+
+        it 'returns nil' do
+          expect(work_item.user_role_name(user_without_access)).to be_nil
+        end
+      end
+
+      context 'when user is nil' do
+        it 'returns nil' do
+          expect(work_item.user_role_name(nil)).to be_nil
+        end
+      end
+    end
+  end
 end
