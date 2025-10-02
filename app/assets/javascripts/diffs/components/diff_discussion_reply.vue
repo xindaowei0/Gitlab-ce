@@ -33,13 +33,9 @@ export default {
     ...mapState(useNotes, {
       currentUser: 'getUserData',
       userCanReply: 'userCanReply',
-      getNoteableData: 'getNoteableData',
     }),
     isLoggedIn() {
       return this.currentUser?.id;
-    },
-    canCreateNote() {
-      return this.userCanReply && this.getNoteableData.current_user.can_create_note;
     },
   },
 };
@@ -48,7 +44,7 @@ export default {
 <template>
   <div class="discussion-reply-holder gl-flex gl-clearfix">
     <discussion-locked-widget
-      v-if="!canCreateNote && isLoggedIn"
+      v-if="!userCanReply && isLoggedIn"
       :issuable-type="$options.i18n.COMMENT_FORM.mergeRequest"
       class="!gl-mt-0 gl-grow"
     />
