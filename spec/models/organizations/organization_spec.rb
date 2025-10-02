@@ -26,7 +26,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
     it { is_expected.to have_many :projects }
     it { is_expected.to have_many :snippets }
-    it { is_expected.to have_many :snippet_repositories }
     it { is_expected.to have_many :topics }
   end
 
@@ -130,55 +129,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
         end
       end
     end
-
-    describe 'check_organization_reserved_name validation', :aggregate_failures do
-      context 'for an existing record' do
-        let(:existing_namespace) { instance_double(Namespace, full_path: 'o') }
-
-        before do
-          allow(Namespace).to receive(:find_by_full_path).with('o').and_return(existing_namespace)
-        end
-
-        it 'skips reserved name validation' do
-          expect(organization).not_to receive(:check_organization_reserved_name)
-          expect(organization).to be_valid
-        end
-      end
-
-      context 'when creating a new organization' do
-        let(:organization) { build(:organization, name: 'Test Org', path: 'test-org') }
-
-        it 'is valid' do
-          expect(organization).to be_valid
-        end
-
-        context 'when reserved path "o" exists as a namespace' do
-          let(:existing_namespace) { instance_double(Namespace, full_path: 'o') }
-
-          before do
-            allow(Namespace).to receive_message_chain(:filter_by_path, :top_level, :exists?).and_return(true)
-          end
-
-          it 'is invalid and adds error' do
-            expect(organization).not_to be_valid
-            expect(organization.errors[:base])
-              .to include(
-                _('Cannot create organization. The `o` namespace is a reserved path. ' \
-                  'Please rename the group or user before creating an organization.')
-              )
-          end
-
-          context 'when organization is the default organization' do
-            let(:organization) { build(:organization, :default, name: 'Default', path: 'default') }
-
-            it 'skips validation and is valid' do
-              expect(organization).to be_valid
-              expect(organization.errors[:base]).to be_empty
-            end
-          end
-        end
-      end
-    end
   end
 
   describe 'delegations' do
@@ -217,10 +167,14 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     end
 
     describe '.with_user' do
-      let_it_be(:user) { create(:user, organization: organization) }
+      let_it_be(:user) { create(:user) }
       let_it_be(:second_organization) { create(:organization, users: [user]) }
 
       subject(:organizations_for_user) { described_class.with_user(user) }
+
+      before do
+        organization.users << user
+      end
 
       it { is_expected.to eq([organization, second_organization]) }
     end
@@ -359,14 +313,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
       expect(Gitlab::UrlBuilder).to receive(:build).with(organization, only_path: nil).and_return(web_url)
       expect(organization.web_url).to eq(web_url)
     end
-  end
-
-  describe '#scoped_paths?' do
-    it { expect(organization.scoped_paths?).to eq(true) }
-  end
-
-  describe '#full_path' do
-    it { expect(organization.full_path).to eq("/o/#{organization.path}") }
   end
 
   describe '.search' do
@@ -514,25 +460,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
           expect(default_organization.name).to eq('Default')
         end
       end
-    end
-
-    describe '#scoped_paths?' do
-      it { expect(default_organization.scoped_paths?).to eq(false) }
-    end
-
-    describe '#full_path' do
-      it { expect(default_organization.full_path).to eq('') }
-    end
-  end
-
-  describe 'Feature flagged #scoped_paths?' do
-    # The FF enabled cases are above.
-    context 'when organization_scoped_paths feature flag is disabled' do
-      before do
-        stub_feature_flags(organization_scoped_paths: false)
-      end
-
-      it { expect(organization.scoped_paths?).to eq(false) }
     end
   end
 end

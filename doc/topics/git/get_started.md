@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Work with the Git version control system.
+description: Learn about the Git version control system.
 title: Get started with Git
 ---
 
@@ -15,7 +15,7 @@ However, it is advantageous to understand Git when you use GitLab for source con
 
 Learning Git is part of a larger workflow:
 
-![Use Git in the Create stage of the GitLab DevOps lifecycle.](img/get_started_git_v16_11.png)
+![Workflow](img/get_started_git_v16_11.png)
 
 ## Repositories
 

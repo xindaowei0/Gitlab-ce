@@ -184,7 +184,7 @@ export default {
               :src="creator.avatarUrl"
               :size="16"
               :entity-name="creator.name"
-              class="!gl-mr-3"
+              class="mr-2"
             />
             {{ creator.name }}
           </gl-avatar-link>

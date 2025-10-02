@@ -19,9 +19,9 @@ module Groups
         if requires_authorization_refresh?(group_link_params)
           shared_with_group = group_link.shared_with_group
 
-          AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(
-            shared_with_group.id,
-            { 'priority' => priority_for_refresh.to_s, 'direct_members_only' => true }
+          shared_with_group.refresh_members_authorized_projects(
+            priority: priority_for_refresh(shared_with_group),
+            direct_members_only: true
           )
         end
 

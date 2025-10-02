@@ -41,24 +41,20 @@ GitLab team members with edit access can update the [source](https://lucid.app/l
 
 ### Gitaly setup
 
-GitLab Dedicated deploys Gitaly [in a sharded setup](../gitaly/praefect/_index.md#before-deploying-gitaly-cluster-praefect), not in a Gitaly Cluster (Praefect) configuration.
+GitLab Dedicated deploys Gitaly [in a sharded setup](../gitaly/praefect/_index.md#before-deploying-gitaly-cluster), not a Gitaly Cluster. In this setup:
 
 - Customer repositories are spread across multiple virtual machines.
 - GitLab manages [storage weights](../repository_storage_paths.md#configure-where-new-repositories-are-stored) on behalf of the customer.
 
 ### Geo setup
 
-GitLab Dedicated leverages Geo for [disaster recovery](disaster_recovery.md).
+GitLab Dedicated leverages GitLab Geo for [disaster recovery](../../subscriptions/gitlab_dedicated/data_residency_and_high_availability.md#disaster-recovery).
 
 Geo does not use an active-active failover configuration. For more information, see [Geo](../geo/_index.md).
 
 ### AWS PrivateLink connection
 
-{{< alert type="note" >}}
-
-Required for Geo migrations to Dedicated. Otherwise, optional.
-
-{{< /alert >}}
+>Required for Geo migrations to Dedicated. Otherwise, optional
 
 Optionally, private connectivity is available for your GitLab Dedicated instance, using [AWS PrivateLink](https://aws.amazon.com/privatelink/) as a connection gateway.
 

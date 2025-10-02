@@ -2,19 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Group show page', :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe 'Group show page', feature_category: :groups_and_projects do
   include Features::InviteMembersModalHelpers
 
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
 
   let(:path) { group_path(group) }
-
-  before do
-    # Disable feature flag while it is a WIP.
-    # Feature specs for enabled feature flag will be added in https://gitlab.com/gitlab-org/gitlab/-/issues/519658
-    stub_feature_flags(groups_overview_shared_vue_components: false)
-  end
 
   context 'when signed in' do
     context 'with non-admin group concerns' do
@@ -97,43 +91,18 @@ RSpec.describe 'Group show page', :with_current_organization, feature_category: 
         before do
           group.add_owner(user)
           sign_in(user)
-        end
-
-        subject(:page_content) do
           visit path
-          page
         end
 
         it 'shows `Create subgroup` link' do
           link = new_group_path(parent_id: group.id, anchor: 'create-group-pane')
 
-          expect(page_content).to have_link(s_('GroupsEmptyState|Create subgroup'), href: link)
+          expect(page).to have_link(s_('GroupsEmptyState|Create subgroup'), href: link)
         end
 
-        context 'when current Organization does not have scoped paths' do
-          before do
-            allow(current_organization).to receive(:scoped_paths?).and_return(false)
-          end
-
-          it 'shows `Create project` link' do
-            expect(page_content)
-              .to have_link(s_('GroupsEmptyState|Create project'), href: new_project_path(namespace_id: group.id))
-          end
-        end
-
-        context 'when current Organization has scoped paths' do
-          before do
-            allow(current_organization).to receive(:scoped_paths?).and_return(true)
-          end
-
-          it 'shows `Create project` link' do
-            expected_path = new_organization_project_path(
-              namespace_id: group.id,
-              organization_path: current_organization.path
-            )
-            expect(page_content)
-              .to have_link(s_('GroupsEmptyState|Create project'), href: expected_path)
-          end
+        it 'shows `Create project` link' do
+          expect(page)
+            .to have_link(s_('GroupsEmptyState|Create project'), href: new_project_path(namespace_id: group.id))
         end
       end
     end

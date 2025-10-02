@@ -25,11 +25,12 @@
   --system-footer-height: #{$system-footer-height};
 }
 
-@include gl-container-width-up(sm, panel) {
+@include media-breakpoint-up(sm) {
   .right-sidebar-collapsed {
     --application-bar-right: #{$right-sidebar-collapsed-width};
 
-    &.is-merge-request {
+    &.is-merge-request,
+    &.build-sidebar {
       --application-bar-right: 0px;
     }
   }
@@ -37,9 +38,13 @@
   .right-sidebar-expanded {
     --application-bar-right: #{$right-sidebar-width};
   }
+
+  .build-sidebar {
+    --application-bar-right: 0px;
+  }
 }
 
-@include gl-media-breakpoint-up(xl) {
+@include media-breakpoint-up(xl) {
   .page-with-super-sidebar {
     --application-bar-left: #{$super-sidebar-width};
   }
@@ -76,8 +81,19 @@
 
 .light { @apply gl-text-default; }
 
+.slead {
+  @apply gl-text-default;
+  font-size: 14px;
+  margin-bottom: 12px;
+  font-weight: $gl-font-weight-normal;
+  line-height: 24px;
+}
+
 .tab-content {
   overflow: visible;
+  @include media-breakpoint-down(sm) {
+    isolation: isolate;
+  }
 }
 
 pre {
@@ -107,6 +123,16 @@ hr {
 
   &-100 {
     @include str-truncated(100%);
+  }
+}
+
+.block-truncated {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .str-truncated {
+    display: inline;
   }
 }
 
@@ -281,6 +307,8 @@ li.note {
   🚨 Do not use these classes — they are deprecated and being removed. 🚨
   See https://gitlab.com/gitlab-org/gitlab/-/issues/217418 for more details.
 **/
+.prepend-top-20 { margin-top: 20px; }
+.append-bottom-20 { margin-bottom: 20px; }
 .center { text-align: center; }
 .block { display: block; }
 .vertical-align-text-top { vertical-align: text-top; }
@@ -333,7 +361,7 @@ li.note {
 
 // Make buttons/dropdowns full-width on mobile
 .full-width-mobile {
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     width: 100%;
 
     > .dropdown-menu,
@@ -345,6 +373,14 @@ li.note {
 }
 
 .gl-font-size-0 { font-size: 0; }
+
+.border-section {
+  padding-top: $gl-spacing-scale-6;
+  padding-bottom: $gl-spacing-scale-6;
+  margin: 0;
+
+  @apply gl-border-t;
+}
 
 .gl-pseudo-placeholder:empty::before {
   content: attr(data-placeholder);

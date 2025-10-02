@@ -17,7 +17,7 @@ User contribution mapping is implemented within each importer to assign contribu
 | Placeholder user         | `User` with `user_type: 'placeholder'`   | A `User` record that satisfies foreign key constraints during migration intended to be reassigned to a real user after import. Placeholder users cannot log in and have no rights in GitLab.                |
 | Assignee user, real user | `User` with `user_type: 'human'`         | The human user assigned to a placeholder user.                                                                                                                                                              |
 | User contribution        | Any GitLab ActiveRecord model            | Any ActiveRecord model imported during a migration that belongs to a `User`. E.g. merge request assignees, notes, memberships, etc.                                                                         |
-| Placeholder reference    | `Import::SourceUserPlaceholderReference` | A separate model to track all placeholder user contributions across the database except memberships.                                                                                                    |
+| Placeholder reference    | `Import::SourceUserPlaceholderReference` | A separate model to track all placeholder user contributions across the database **except** memberships.                                                                                                    |
 | Placeholder membership   | `Import::Placeholders::Membership`       | A separate model to track imported memberships belonging to placeholder users. `Member` records are not created for placeholder users during a migration to prevent placeholders from appearing as members. |
 | Import user              | `Import::NamespaceImportUser`            | A placeholder user used when records can't be assigned to a regular placeholder. E.g. when the [placeholder user limit](../user/project/import/_index.md#placeholder-user-limits) has been reached.                                                                     |
 | Placeholder detail       | `Import::PlaceholderUserDetail`          | A record that tracks which namespaces have placeholder users so that placeholder users can be deleted when their top-level group is deleted.                                                                |
@@ -38,15 +38,15 @@ flowchart
     }}
 
     FetchInfo[
-        Fetch information
+        Fetch information 
         about the contribution
     ]
-
+    
     FetchUserInfo[
-        Fetch information about
-        the user who is associated
+        Fetch information about 
+        the user who is associated 
         with the contribution.
-    ]
+    ] 
 
     CheckSourceUser{
         Has a user in the destination
@@ -64,23 +64,23 @@ flowchart
     }
 
     CreatePlaceholderUser[
-        Create a placeholder user and
+        Create a placeholder user and 
         save the details of the source user
     ]
 
     AssignContributionPlaceholder[
-        Assign contribution
+        Assign contribution 
         to placeholder user
     ]
 
     AssignImportUser[
         Assign contributions to the
-        ImportUser and save source user
+        ImportUser and save source user 
         details
     ]
 
     ImportContribution[
-        Save contribution
+        Save contribution 
         into the database
     ]
 
@@ -94,7 +94,7 @@ flowchart
         into the database
     )))
 
-    %%% connections
+    %%% connections 
     Start --> FetchInfo
     FetchInfo --> FetchUserInfo
     FetchUserInfo --> CheckSourceUser
@@ -114,7 +114,7 @@ flowchart
 
 1. Implement a feature flag for user mapping within the importer.
 
-1. Ensure that the feature flag state is stored at the beginning of the importer so that changing the flag state during an import does not affect the ongoing import.
+1. Ensure that the feature flag state is stored at the beginning of the importer so that changing the flag state during an import does not affect the ongoing import. The `importer_user_mapping` feature flag state, which affects the state of user mapping in all importers, must also be respected if it hasn't been removed yet (see this flag's [cleanup issue](https://gitlab.com/gitlab-org/gitlab/-/issues/508944)).
 
    - Third-party importers accomplish this by setting `project.import_data[:data][:user_contribution_mapping_enabled]` at the start of the import. See [`Gitlab::GithubImport::Settings`](https://gitlab.com/gitlab-org/gitlab/-/blob/5849575ce96582fb00ee9ad7cc58034c08006a22/lib/gitlab/github_import/settings.rb#L57) or [`Gitlab::BitbucketServerImport::ProjectCreator`](https://gitlab.com/gitlab-org/gitlab/-/blob/5849575ce96582fb00ee9ad7cc58034c08006a22/lib/gitlab/bitbucket_server_import/project_creator.rb#L45) as examples.
    - direct transfer uses `EphemeralData` in [`BulkImports::CreateService`](https://gitlab.com/gitlab-org/gitlab/-/blob/5849575ce96582fb00ee9ad7cc58034c08006a22/app/services/bulk_imports/create_service.rb#L59) to cache the feature flag states.
@@ -127,14 +127,7 @@ flowchart
 
 1. Persist the cached `Import::SourceUserPlaceholderReference`s asynchronously using the `LoadPlaceholderReferencesWorker`. This worker uses `Import::PlaceholderReferences::LoadService` to persist the placeholder references. It's best to periodically call this worker throughout the import, e.g., at the end of a stage, as well as at the end of the import.
 
-   {{< alert type="note" >}}
-
-   Placeholder user references are cached before loading to avoid too many concurrent writes on the
-   `import_source_user_placeholder_references` table. If a database record references a placeholder
-   user's ID but a placeholder reference is not persisted for some reason, the contribution cannot
-   be reassigned and the placeholder user may not be deleted.
-
-   {{< /alert >}}
+   - **Important:** Placeholder user references are cached before loading to avoid too many concurrent writes on the `import_source_user_placeholder_references` table. If a database record references a placeholder user's ID but a placeholder reference is not persisted for some reason, the contribution **cannot be reassigned and the placeholder user may not be deleted**.
 
 1. Delay finishing the import until all cached placeholder references have been loaded.
 
@@ -152,8 +145,8 @@ Placeholder user reassignment takes place after an import has completed. The rea
 flowchart TD
 %% Nodes
     OwnerAssigns{{
-        Group owner requests a
-        source user to be assigned
+        Group owner requests a 
+        source user to be assigned 
         to a user in the destination
     }}
     Notification[
@@ -161,33 +154,33 @@ flowchart TD
         to the user
     ]
     ReceivesNotification[
-        User receives the notification and
+        User receives the notification and 
         clicks the button to see more details
     ]
     ClickMoreDetails[
         The user is redirected to the more details page
     ]
     CheckRequestStatus{
-        Group owner has canceled
+        Group owner has cancelled 
         the request?
     }
-    RequestCanceledPage(((
-        Shows request canceled
+    RequestCancelledPage(((
+        Shows request cancelled 
         by the owner message
     )))
     OwnerCancel(
-        Group owner chooses to cancel
+        Group owner chooses to cancel 
         the assignment request
     )
     ReassigmentOptions{
         Show reassignment options
     }
     ReassigmentStarts(((
-        Start the reassignment
+        Start the reassignment 
         of the contributions
     )))
     ReassigmentRejected(((
-        Shows request rejected
+        Shows request rejected 
         by the user message
     )))
 
@@ -195,12 +188,12 @@ flowchart TD
     OwnerAssigns --> Notification --> ReceivesNotification --> ClickMoreDetails
     OwnerAssigns --> OwnerCancel
     ClickMoreDetails --> CheckRequestStatus
-    CheckRequestStatus -- Yes --> RequestCanceledPage
+    CheckRequestStatus -- Yes --> RequestCancelledPage
     CheckRequestStatus -- No --> ReassigmentOptions
     ReassigmentOptions -- User accepts --> ReassigmentStarts
     ReassigmentOptions -- User rejects --> ReassigmentRejected
     OwnerCancel-.->CheckRequestStatus
-
+    
 ```
 
 Each step of the reassignment flow corresponds to a source user state:
@@ -214,9 +207,9 @@ awaiting_approval --> reassignment_in_progress: Accept reassignment
 reassignment_in_progress --> completed: Contribution reassignment completed successfully
 reassignment_in_progress --> failed: Error reassigning contributions
 pending_reassignment --> awaiting_approval: Reassign user
-awaiting_approval --> pending_reassignment: Cancel reassignment
-awaiting_approval --> rejected: Reject reassignment
-rejected --> pending_reassignment: Cancel reassignment
+awaiting_approval --> pending_reassignment: Cancel reassignment 
+awaiting_approval --> rejected: Reject reassignment 
+rejected --> pending_reassignment: Cancel reassignment 
 rejected --> keep_as_placeholder: Keep as placeholder
 pending_reassignment --> keep_as_placeholder: Keeps as placeholder
 ```
@@ -267,7 +260,7 @@ flowchart LR
 
 Bypassing an assignee's confirmation can only be done in the following situations:
 
-- An administrator reassigns a placeholder user on a GitLab Self-Managed instance with the application setting `allow_bypass_placeholder_confirmation` enabled. The `Import::UserMapping::AdminBypassAuthorizer` module determines if all criteria are met.
+- An administrator reassigns a placeholder user on a self-managed instance with the application setting `allow_bypass_placeholder_confirmation` enabled. The `Import::UserMapping::AdminBypassAuthorizer` module determines if all criteria are met.
 - An enterprise group owner with GitLab Premium or Ultimate reassigns a placeholder user to a real user within their enterprise on `.com` with the group setting `allow_enterprise_bypass_placeholder_confirmation` enabled. The `Import::UserMappingEnterpriseBypassAuthorizer` module determines if all criteria are met.
 
 ### User contribution reassignment
@@ -282,14 +275,10 @@ When a real user accepts their reassignment, the process of replacing all foreig
 
 1. The service sets the source user's state to `complete`.
 
-   {{< alert type="note" >}}
+   - **Note:** there are valid scenarios where a placeholder reference may not be able to be reassigned. For example, if a user is added as a reviewer to a merge request with a placeholder user reviewer, then the user accepts reassignments to the placeholder who was already a reviewer. This will raise an `ActiveRecord::RecordNotUnique` error during contribution reassignment, but it's a valid scenario.
+   - **Note:** there is a possibility that the reassignment may fail due to unhandled errors. We need to investigate the issue since the reassignment is supposed to always succeed.
 
-   - There are valid scenarios where a placeholder reference may not be able to be reassigned. For example, if a user is added as a reviewer to a merge request with a placeholder user reviewer, then the user accepts reassignments to the placeholder who was already a reviewer. This will raise an `ActiveRecord::RecordNotUnique` error during contribution reassignment, but it's a valid scenario.
-   - There is a possibility that the reassignment may fail due to unhandled errors. We need to investigate the issue since the reassignment is supposed to always succeed.
-
-   {{< /alert >}}
-
-1. Once the service finishes, the worker calls `Import::DeletePlaceholderUserWorker` asynchronously to delete the placeholder user. If the placeholder user ID is still referenced in any imported table, it will not be deleted. Check `columns_ignored_on_deletion` in the [AliasResolver](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/import/placeholder_references/alias_resolver.rb#L5) for exceptions.
+1. Once the service finishes, the worker calls `Import::DeletePlaceholderUserWorker` asynchronously to delete the placeholder user. If the placeholder user ID is still referenced in any imported table, it will not be deleted. Check `columns_ignored_on_deletion` in the [AliasResolver](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/import/placeholder_references/alias_resolver.rb#L5) for exceptions. 
 
 1. If the placeholder user was reassigned without confirmation from the reassigned user, an email is sent to the reassigned user notifying them that they have been reassigned.
 
@@ -314,7 +303,7 @@ There are several scenarios where the `Import::PlaceholderReferences::AliasResol
 
 Add the new column key to the latest version of the model's alias. The new column does not need to be added to previous versions unless the new column has been populated with a user ID that could belong to a placeholder user.
 
-Example:
+**Example**
 
 `last_updated_by_id`, a reference to a `User` ID, is added to the `snippets` table. `author_id` is still present and unchanged.
 
@@ -326,13 +315,13 @@ Example:
 +   columns: { "author_id" => "author_id", "last_updated_by_id" => "last_updated_by_id" }
   }
 },
-```
+``` 
 
 #### A user reference column was renamed
 
 Add a new version to the model's alias with the updated column name. Update all previous versions' column values with the updated column name as well to ensure placeholder references that have yet to be reassigned will update the correct, most current column name.
 
-Examples:
+**Examples**
 
 `author_id` was renamed to `user_id` on the `snippets` table. Note that keys in `columns` stays the same:
 
@@ -375,7 +364,7 @@ After some time, `user_id` on the `snippets` table was changed again to `created
 
 Add an alias to the `ALIASES` hash for the newly imported model. The model doesn't need to be new in GitLab, it just needs to be newly imported by at least one importer that implements user contribution mapping.
 
-Example:
+**Example**
 
 Direct transfer was updated to import `Todo`s. `Todo` has two user reference columns, `user_id` and `author_id`:
 
@@ -394,7 +383,7 @@ Direct transfer was updated to import `Todo`s. `Todo` has two user reference col
 
 Add an alias to the `ALIASES` hash as if the renamed model were a newly imported model. Also update all previous versions' model value to the new model name. Do not remove the old alias, even if the model under its old name no longer exists. Unused placeholder references referencing the old model name may still exist.
 
-Example:
+**Example**
 
 `Snippet` is renamed to `Sample`:
 
@@ -414,7 +403,7 @@ Example:
  },
 ```
 
-Edge case example:
+**Edge case example**
 
 Some time after `Snippet` is renamed to `Sample`, the `Snippet` model is reintroduced and imported, but with an entirely different use. The new `Snippet` model belongs to a `User` using `user_id`. In this case, do not update previous versions of the `"Snippet"` alias, as any placeholder reference with `alias_version` 1 is actually a reference to a `Sample`:
 

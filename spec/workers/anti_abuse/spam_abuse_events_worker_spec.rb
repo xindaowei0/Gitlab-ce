@@ -35,20 +35,6 @@ RSpec.describe AntiAbuse::SpamAbuseEventsWorker, :clean_gitlab_redis_shared_stat
     let(:job_args) { [params] }
   end
 
-  context 'when the creation of abuse report fails' do
-    before do
-      service_double = instance_double(AntiAbuse::AbuseReport::CreateService)
-
-      allow(AntiAbuse::AbuseReport::CreateService).to receive(:new).and_return(service_double)
-      allow(service_double).to receive(:execute)
-        .and_return(ServiceResponse.error(message: 'AbuseReport record was not created'))
-    end
-
-    it 'raises an error' do
-      expect { worker.perform(params) }.to raise_error(ActiveRecord::RecordInvalid)
-    end
-  end
-
   context "when the user does not exist" do
     let(:log_payload) { { 'message' => 'User not found.', 'user_id' => user.id } }
 
@@ -72,8 +58,7 @@ RSpec.describe AntiAbuse::SpamAbuseEventsWorker, :clean_gitlab_redis_shared_stat
   context "when the user exists" do
     context 'and there is an existing abuse report' do
       let_it_be(:abuse_report) do
-        create(:abuse_report, user: user, reporter: Users::Internal.for_organization(user.organization).security_bot,
-          message: 'Test report')
+        create(:abuse_report, user: user, reporter: Users::Internal.security_bot, message: 'Test report')
       end
 
       it_behaves_like 'creates an abuse event with the correct data' do
@@ -85,8 +70,7 @@ RSpec.describe AntiAbuse::SpamAbuseEventsWorker, :clean_gitlab_redis_shared_stat
       it 'creates an abuse report with the correct data' do
         expect { worker.perform(params) }.to change { AbuseReport.count }.from(0).to(1)
         expect(AbuseReport.last.attributes).to include({
-          reporter_id: Users::Internal.for_organization(user.organization).security_bot.id,
-          organization_id: Users::Internal.security_bot.organization_id,
+          reporter_id: Users::Internal.security_bot.id,
           user_id: user.id,
           category: "spam",
           message: "User reported for abuse based on spam verdict"

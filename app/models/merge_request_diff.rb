@@ -235,13 +235,6 @@ class MergeRequestDiff < ApplicationRecord
     collected? || without_files? || overflow?
   end
 
-  def preload_gitaly_data
-    ensure_commit_shas
-
-    reversed_compare_commits_preloaded
-    compare_diffs_preloaded
-  end
-
   # Collect information about commits and diff from repository
   # and save it to the database as serialized data
   def save_git_content
@@ -452,6 +445,10 @@ class MergeRequestDiff < ApplicationRecord
     )
   end
 
+  def diff_refs_by_sha?
+    base_commit_sha? && head_commit_sha? && start_commit_sha?
+  end
+
   def diffs_for_streaming(diff_options = {})
     fetching_repository_diffs(diff_options) do |comparison|
       reorder_diff_files!
@@ -588,7 +585,7 @@ class MergeRequestDiff < ApplicationRecord
       end
     else
       strong_memoize(:modified_paths) do
-        merge_request_diff_files.pluck(:new_path, :old_path).flatten.compact.uniq
+        merge_request_diff_files.pluck(:new_path, :old_path).flatten.uniq
       end
     end
   end
@@ -605,10 +602,6 @@ class MergeRequestDiff < ApplicationRecord
   def opening_external_diff
     return yield(nil) unless stored_externally?
     return yield(@external_diff_file) if @external_diff_file
-
-    if use_external_diff? && Gitlab.config.external_diffs.object_store.enabled && external_diff_store == ObjectStorage::Store::LOCAL
-      update_column(:external_diff_store, ObjectStorage::Store::REMOTE)
-    end
 
     external_diff.open do |file|
       @external_diff_file = file
@@ -765,13 +758,8 @@ class MergeRequestDiff < ApplicationRecord
       diff_hash = diff.to_hash.merge(
         binary: false,
         merge_request_diff_id: self.id,
-        relative_order: index,
-        project_id: self.project_id
+        relative_order: index
       )
-
-      if Feature.enabled?(:deduplicate_new_path_value, Project.find(self.project_id))
-        diff_hash[:new_path] = diff.new_path == diff.old_path ? nil : diff.new_path
-      end
 
       # Compatibility with old diffs created with Psych.
       diff_hash.tap do |hash|
@@ -875,7 +863,10 @@ class MergeRequestDiff < ApplicationRecord
     if compare.commits.empty?
       new_attributes[:state] = :empty
     else
-      diff_collection = compare_diffs_preloaded
+      options = Commit.max_diff_options
+      options[:generated_files] = compare.generated_files
+
+      diff_collection = compare.diffs(options)
       new_attributes[:real_size] = diff_collection.real_size
 
       if diff_collection.any?
@@ -898,23 +889,8 @@ class MergeRequestDiff < ApplicationRecord
     assign_attributes(new_attributes)
   end
 
-  def reversed_compare_commits_preloaded
-    strong_memoize(:reversed_commits) do
-      compare.commits.reverse
-    end
-  end
-
-  def compare_diffs_preloaded
-    strong_memoize(:compare_diffs) do
-      options = Commit.max_diff_options
-      options[:generated_files] = compare.generated_files
-
-      compare.diffs(options)
-    end
-  end
-
   def save_commits
-    MergeRequestDiffCommit.create_bulk(self.id, reversed_compare_commits_preloaded, project, skip_commit_data: Feature.enabled?(:optimized_commit_storage, project))
+    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse, project, skip_commit_data: Feature.enabled?(:optimized_commit_storage, project))
     self.class.uncached { merge_request_diff_commits.reset }
   end
 

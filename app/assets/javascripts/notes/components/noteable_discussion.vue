@@ -164,7 +164,6 @@ export default {
       return !this.discussionResolved ? this.discussion.resolve_with_issue_path : '';
     },
     canShowReplyActions() {
-      if (this.isLoggedIn && !this.userCanReply) return false;
       if (this.shouldRenderDiffs) {
         if (this.discussion.diff_file?.diff_refs) {
           return true;
@@ -364,7 +363,7 @@ export default {
                 <li
                   v-else-if="canShowReplyActions && showReplies"
                   data-testid="reply-wrapper"
-                  class="discussion-reply-holder gl-bg-subtle gl-clearfix"
+                  class="discussion-reply-holder clearfix gl-bg-subtle"
                   :class="discussionHolderClass"
                 >
                   <div class="flash-container !gl-mt-0 gl-mb-2"></div>

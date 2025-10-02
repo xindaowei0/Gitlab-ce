@@ -156,7 +156,8 @@ export default {
       if (code === ENTER_KEY || code === NUMPAD_ENTER_KEY) {
         this.setSelectedRevision(target.value);
         const listbox = this.$refs.collapsibleDropdown;
-        listbox.close();
+        const dropdown = listbox.$refs.baseDropdown;
+        dropdown.close();
       }
     },
     onShown() {
@@ -179,9 +180,8 @@ export default {
       ref="collapsibleDropdown"
       block
       searchable
-      class="gl-w-full"
-      toggle-class="compare-dropdown-toggle gl-font-monospace"
-      :selected="selectedRevision"
+      class="gl-w-full gl-font-monospace"
+      toggle-class="form-control compare-dropdown-toggle gl-min-w-0"
       :items="dropdownItems"
       :toggle-text="selectedRevision"
       :header-text="s__('CompareRevisions|Select Git revision')"
@@ -193,12 +193,6 @@ export default {
       @hidden="onHidden"
       @search="searchTerm = $event"
       @select="onClick"
-    >
-      <template #list-item="{ item }">
-        <span class="gl-break-all gl-font-monospace">
-          {{ item.text }}
-        </span>
-      </template>
-    </gl-collapsible-listbox>
+    />
   </div>
 </template>

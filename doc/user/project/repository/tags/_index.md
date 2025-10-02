@@ -35,10 +35,9 @@ setting deployment or release tags automatically.
 
 In the GitLab UI, each tag displays:
 
-![Example of a single tag](img/tag-display_v18_3.png)
+![Example of a single tag](img/tag-display_v15_9.png)
 
-- The tag name ({{< icon name="tag" >}})
-- Copy the tag name ({{< icon name="copy-to-clipboard" >}}).
+- The tag name. ({{< icon name="tag" >}})
 - Optional. If the tag is [protected](../../protected_tags.md), a **protected** badge.
 - The commit SHA ({{< icon name="commit" >}}), linked to the commit's contents.
 - The commit's title and creation date.
@@ -53,12 +52,12 @@ In the GitLab UI, each tag displays:
 To view all existing tags for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
+1. Select **Code > Tags**.
 
 ## View tagged commits in the commits list
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Commits**.
+1. Select **Code > Commits**.
 1. Commits with a tag are labeled with a tag icon ({{< icon name="tag" >}}) and the name of the tag.
    This example shows a commit tagged `v1.26.0`:
 
@@ -95,7 +94,7 @@ To create either a lightweight or annotated tag from the command line, and push 
 To create a tag from the GitLab UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
+1. Select **Code > Tags**.
 1. Select **New tag**.
 1. Provide a **Tag name**.
 1. For **Create from**, select an existing branch name, tag, or commit SHA.
@@ -115,14 +114,6 @@ GitLab enforces these additional rules on all tags:
 - Tag names starting with 40 or 64 hexadecimal characters are prohibited, because they are similar to Git commit hashes.
 - Tag names cannot start with `-`, `refs/heads/`, `refs/tags/`, or `refs/remotes/`
 - Tag names are case-sensitive.
-
-## Copy a tag name
-
-To copy a tag name to your clipboard:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
-1. Next to the tag name, select **Copy tag name** ({{< icon name="copy-to-clipboard" >}}).
 
 ## Prevent tag deletion
 
@@ -218,5 +209,4 @@ policy_job_always:
 
 - [Tagging (Git reference page)](https://git-scm.com/book/en/v2/Git-Basics-Tagging)
 - [Protected tags](../../protected_tags.md)
-- [Compare revisions](../compare_revisions.md)
 - [Tags API](../../../../api/tags.md)

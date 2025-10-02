@@ -24,7 +24,7 @@ module Gitlab
           state.to_s == STATE_SUCCEEDED.to_s
         end
 
-        def failed?
+        def rejected?
           state.to_s == STATE_FAILED.to_s
         end
 
@@ -59,15 +59,6 @@ module Gitlab
           update_session_state(STATE_FAILED)
         end
 
-        # Returns the documentation link for this provider's step-up authentication configuration
-        #
-        # @return [String, nil] the documentation link URL or nil if not configured
-        def documentation_link
-          ::Gitlab::Auth::OAuth::Provider
-            .config_for(provider.to_s)
-            &.dig('step_up_auth', scope.to_s, 'documentation_link')
-        end
-
         private
 
         def state
@@ -75,7 +66,7 @@ module Gitlab
         end
 
         def provider_scope_session_data
-          omniauth_step_up_auth_session_data&.[](provider.to_s)&.[](scope.to_s)
+          omniauth_step_up_auth_session_data[provider.to_s][scope.to_s]
         end
 
         def update_session_state(new_state)

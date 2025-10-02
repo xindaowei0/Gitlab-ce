@@ -10,7 +10,7 @@ module Gitlab
           def failure_reason_message
             [
               self.class.reasons.fetch(subject.failure_reason.to_sym),
-              subject.downstream_errors
+              subject.options[:downstream_errors]
             ].flatten.compact.join(', ')
           end
         end

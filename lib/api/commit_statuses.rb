@@ -105,12 +105,7 @@ module API
             .execute(optional_commit_status_params: optional_commit_status_params)
 
         if response.error?
-          case response.reason
-          when :conflict
-            conflict!(response.message)
-          else
-            render_api_error!(response.message, response.http_status)
-          end
+          render_api_error!(response.message, response.http_status)
         else
           present response.payload[:job], with: Entities::CommitStatus
         end

@@ -37,10 +37,6 @@ export default {
       required: false,
       default: false,
     },
-    creationContext: {
-      type: String,
-      required: true,
-    },
     description: {
       type: String,
       required: false,
@@ -105,7 +101,6 @@ export default {
   data() {
     const draftWorkItemType = getDraftWorkItemType({
       fullPath: this.fullPath,
-      context: this.creationContext,
       relatedItemId: this.relatedItem?.id,
     })?.name;
 
@@ -316,10 +311,10 @@ export default {
       @hide="hideCreateModal"
     >
       <template #modal-header>
-        <div class="gl-flex gl-w-full gl-items-center gl-justify-between gl-gap-x-2 gl-pr-3">
+        <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2">
           <h2 class="modal-title">{{ newWorkItemText }}</h2>
           <gl-button
-            v-gl-tooltip.top
+            v-gl-tooltip.right
             data-testid="new-work-item-modal-link"
             :href="newWorkItemPath"
             :title="__('Open in full page')"
@@ -334,11 +329,10 @@ export default {
       <create-work-item
         :allowed-work-item-types="allowedWorkItemTypes"
         :always-show-work-item-type-select="alwaysShowWorkItemTypeSelect"
-        :creation-context="creationContext"
         :description="description"
         :full-path="fullPath"
         hide-form-title
-        modal-button-alignment
+        sticky-form-submit
         :is-group="isGroup"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"

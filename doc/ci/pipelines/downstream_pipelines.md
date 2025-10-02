@@ -236,6 +236,8 @@ runner for testing, the path separator for the trigger job is `/`. Other CI/CD
 configuration for jobs that use the Windows runner, like scripts, use ` \ `.
 
 You cannot use CI/CD variables in an `include` section in a dynamic child pipeline's configuration.
+[Issue 378717](https://gitlab.com/gitlab-org/gitlab/-/issues/378717) proposes fixing
+this issue.
 
 ### Run child pipelines with merge request pipelines
 
@@ -379,7 +381,7 @@ as soon as one of its jobs fail.
 The parent pipeline only auto-cancels when a job in the child pipeline fails if:
 
 - The parent pipeline is also set up to auto-cancel on job failure.
-- The trigger job is configured with [`strategy: mirror`](../yaml/_index.md#triggerstrategy).
+- The trigger job is configured with [`strategy: depend`](../yaml/_index.md#triggerstrategy).
 
 For example:
 
@@ -393,7 +395,7 @@ For example:
   trigger_job:
     trigger:
       include: child-pipeline.yml
-      strategy: mirror
+      strategy: depend
 
   job3:
     script:
@@ -627,7 +629,7 @@ but not from [merged results pipelines](merged_results_pipelines.md).
 
 ## Pass inputs to a downstream pipeline
 
-You can use the [`inputs`](../inputs/_index.md) keyword to pass input values to downstream pipelines.
+You can use the [`inputs`](../yaml/inputs.md) keyword to pass input values to downstream pipelines.
 Inputs provide advantages over variables including type checking, validation through options,
 descriptions, and default values.
 
@@ -685,11 +687,7 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-{{< alert type="note" >}}
-
-Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
-
-{{< /alert >}}
+_Note: Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility._
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
 These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).

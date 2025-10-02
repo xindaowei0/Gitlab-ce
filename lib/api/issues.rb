@@ -3,13 +3,10 @@
 module API
   class Issues < ::API::Base
     include ::API::Concerns::AiWorkflowsAccess
-    include ::API::Concerns::McpAccess
     include APIGuard
     include PaginationParams
 
     allow_ai_workflows_access
-    allow_mcp_access_read
-    allow_mcp_access_create
 
     helpers Helpers::IssuesHelpers
     helpers SpammableActions::CaptchaCheck::RestApiActionsSupport
@@ -94,6 +91,7 @@ module API
         optional :due_date, type: String, values: %w[0 any today tomorrow overdue week month next_month_and_previous_two_weeks] << '',
           desc: 'Return issues that have no due date (`0`), or whose due date is this week, this month, between two weeks ago and next month, or which are overdue. Accepts: `overdue`, `week`, `month`, `next_month_and_previous_two_weeks`, `0`'
         optional :issue_type, type: String, values: WorkItems::Type.allowed_types_for_issues, desc: "The type of the issue. Accepts: #{WorkItems::Type.allowed_types_for_issues.join(', ')}"
+
         use :issues_stats_params
         use :pagination
       end
@@ -217,21 +215,10 @@ module API
       end
       params do
         use :issues_params
-        optional :cursor, type: String, desc: 'Cursor for obtaining the next set of records'
       end
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization,
-        job_token_policies: :read_work_items,
-        allow_public_access_for_enabled_project_features: :issues
       get ":id/issues" do
         validate_search_rate_limit! if declared_params[:search].present?
-
-        if declared_params[:order_by] && Issue.supported_keyset_orderings.keys
-                                              .exclude?(declared_params[:order_by].to_sym)
-          params.delete("pagination")
-        end
-
-        issues = find_issues(project_id: user_project.id)
+        issues = paginate(find_issues(project_id: user_project.id))
 
         options = {
           with: Entities::Issue,
@@ -241,7 +228,7 @@ module API
           include_subscribed: false
         }
 
-        present paginate_with_strategies(issues), options
+        present issues, options
       end
 
       desc 'Get statistics for the list of project issues'
@@ -260,11 +247,6 @@ module API
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
-      route_setting :mcp, tool_name: :get_issue, params: [:id, :issue_iid]
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization,
-        job_token_policies: :read_work_items,
-        allow_public_access_for_enabled_project_features: :issues
       get ":id/issues/:issue_iid", as: :api_v4_project_issue do
         issue = find_project_issue(params[:issue_iid])
         present issue, with: Entities::Issue, current_user: current_user, project: user_project
@@ -286,8 +268,6 @@ module API
 
         use :issue_params
       end
-      route_setting :mcp, tool_name: :create_issue, params: Helpers::IssuesHelpers.create_issue_mcp_params
-      route_setting :authorization, permissions: :create_issue, boundary_type: :project
       post ':id/issues' do
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/21140')
 
@@ -460,7 +440,7 @@ module API
         authorize!(:destroy_issue, issue)
 
         destroy_conditionally!(issue) do |issue|
-          ::Issues::DestroyService.new(container: user_project, current_user: current_user).execute(issue)
+          Issuable::DestroyService.new(container: user_project, current_user: current_user).execute(issue)
         end
       end
       # rubocop: enable CodeReuse/ActiveRecord

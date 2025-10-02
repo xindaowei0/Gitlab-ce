@@ -23,9 +23,10 @@ RSpec.describe Snippets::CreateService, feature_category: :source_code_managemen
 
     let(:extra_opts) { {} }
     let(:creator) { admin }
-    let(:snippet) { subject.payload[:snippet] }
 
     subject { described_class.new(project: project, current_user: creator, params: opts).execute }
+
+    let(:snippet) { subject.payload[:snippet] }
 
     shared_examples 'a service that creates a snippet' do
       it 'creates a snippet with the provided attributes' do
@@ -59,7 +60,7 @@ RSpec.describe Snippets::CreateService, feature_category: :source_code_managemen
         end
       end
 
-      context 'when user is an admin', :enable_admin_mode do
+      context 'when user is an admin' do
         it 'responds with success' do
           expect(subject).to be_success
         end
@@ -408,9 +409,9 @@ RSpec.describe Snippets::CreateService, feature_category: :source_code_managemen
       end
 
       context 'when Current.organization is not set' do
-        it 'uses user organization' do
+        it 'uses user first organization' do
           expect(snippet.organization_id)
-            .to eq(user.organization.id)
+            .to eq(user.organizations.first.id)
         end
       end
 
@@ -428,12 +429,12 @@ RSpec.describe Snippets::CreateService, feature_category: :source_code_managemen
           "text: [text.txt](/uploads#{text_file})"
         end
 
-        let(:extra_opts) { { description: description, title: title, files: files } }
-
         before do
           allow(FileUtils).to receive(:mkdir_p)
           allow(FileUtils).to receive(:move)
         end
+
+        let(:extra_opts) { { description: description, title: title, files: files } }
 
         it 'stores the snippet description correctly' do
           stub_file_mover(text_file)

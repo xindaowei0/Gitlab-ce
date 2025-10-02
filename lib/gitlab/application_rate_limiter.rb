@@ -15,7 +15,7 @@ module Gitlab
       # Application rate limits
       #
       # Threshold value can be either an Integer or a Proc
-      # in order to not evaluate its value every time this method is called
+      # in order to not evaluate it's value every time this method is called
       # and only do that when it's needed.
       def rate_limits # rubocop:disable Metrics/AbcSize
         {
@@ -25,7 +25,6 @@ module Gitlab
           autocomplete_users_unauthenticated: { threshold: -> { application_settings.autocomplete_users_unauthenticated_limit }, interval: 1.minute },
           bulk_delete_todos: { threshold: 6, interval: 1.minute },
           bulk_import: { threshold: 6, interval: 1.minute },
-          ci_job_processed_subscription: { threshold: 50, interval: 1.minute },
           code_suggestions_api_endpoint: { threshold: -> { application_settings.code_suggestions_api_rate_limit }, interval: 1.minute },
           create_organization_api: { threshold: -> { application_settings.create_organization_api_limit }, interval: 1.minute },
           delete_all_todos: { threshold: 1, interval: 5.minutes },
@@ -58,7 +57,6 @@ module Gitlab
           namespace_exists: { threshold: 20, interval: 1.minute },
           notes_create: { threshold: -> { application_settings.notes_create_limit }, interval: 1.minute },
           notification_emails: { threshold: 1000, interval: 1.day },
-          oauth_dynamic_registration: { threshold: 5, interval: 1.hour },
           permanent_email_failure: { threshold: 5, interval: 1.day },
           phone_verification_send_code: { threshold: 5, interval: 1.day },
           phone_verification_verify_code: { threshold: 5, interval: 1.day },
@@ -83,9 +81,6 @@ module Gitlab
             threshold: -> { application_settings.projects_api_rate_limit_unauthenticated }, interval: 10.minutes
           },
           raw_blob: { threshold: -> { application_settings.raw_blob_request_limit }, interval: 1.minute },
-          runner_jobs_request_api: { threshold: -> { application_settings.runner_jobs_request_api_limit }, interval: 1.minute },
-          runner_jobs_patch_trace_api: { threshold: -> { application_settings.runner_jobs_patch_trace_api_limit }, interval: 1.minute },
-          runner_jobs_api: { threshold: -> { application_settings.runner_jobs_endpoints_api_limit }, interval: 1.minute },
           search_rate_limit: { threshold: -> { application_settings.search_rate_limit }, interval: 1.minute },
           search_rate_limit_unauthenticated: { threshold: -> { application_settings.search_rate_limit_unauthenticated }, interval: 1.minute },
           temporary_email_failure: { threshold: 300, interval: 1.day },
@@ -244,24 +239,13 @@ module Gitlab
         }
 
         if current_user
-          request_information.merge!(
+          request_information.merge!({
             user_id: current_user.id,
             username: current_user.username
-          )
+          })
         end
 
         logger.error(request_information)
-      end
-
-      # Returns the interval value for a given rate limit key
-      #
-      # @param key [Symbol] Key attribute registered in `.rate_limits`
-      # @return [Integer, nil] The interval value in seconds, or nil if not configured
-      def interval(key)
-        value = rate_limit_value_by_key(key, :interval)
-        raise InvalidKeyError if value.nil?
-
-        rate_limit_value(value)
       end
 
       private
@@ -294,8 +278,6 @@ module Gitlab
                   strategy.increment(cache_key, expiry)
                 end
 
-        return false if value.nil?
-
         report_metrics(key, value, threshold_value, peek)
 
         value > threshold_value
@@ -303,6 +285,12 @@ module Gitlab
 
       def threshold(key)
         value = rate_limit_value_by_key(key, :threshold)
+
+        rate_limit_value(value)
+      end
+
+      def interval(key)
+        value = rate_limit_value_by_key(key, :interval)
 
         rate_limit_value(value)
       end

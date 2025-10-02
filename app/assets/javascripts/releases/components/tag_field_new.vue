@@ -22,7 +22,7 @@ export default {
     return { id: 'release-tag-name', newTagName: '', show: false, isInputDirty: false };
   },
   computed: {
-    ...mapState('editNew', ['release']),
+    ...mapState('editNew', ['release', 'showCreateFrom']),
     ...mapGetters('editNew', ['validationErrors', 'isSearching', 'isCreating']),
     title() {
       return this.isCreating ? this.$options.i18n.createTitle : this.$options.i18n.selectTitle;
@@ -35,6 +35,12 @@ export default {
     },
     buttonText() {
       return this.release?.tagName || s__('Release|Search or create tag name');
+    },
+    buttonVariant() {
+      return this.showTagNameValidationError ? 'danger' : 'default';
+    },
+    createText() {
+      return this.newTagName ? this.$options.i18n.createTag : this.$options.i18n.typeNew;
     },
   },
   mounted() {
@@ -96,7 +102,7 @@ export default {
 <template>
   <div class="row">
     <gl-form-group
-      class="gl-col-md-4 gl-col-sm-10"
+      class="col-md-4 col-sm-10"
       :label="$options.i18n.label"
       :label-for="id"
       :optional-text="$options.i18n.required"

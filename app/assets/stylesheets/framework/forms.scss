@@ -57,21 +57,21 @@ label {
   width: 150px;
 }
 
-@include gl-container-width-up(sm, panel) {
+@include media-breakpoint-up(sm) {
   .custom-form-control {
     width: 150px;
   }
 }
 
 /* Medium devices (desktops, 992px and up) */
-@include gl-container-width-up(md, panel) {
+@include media-breakpoint-up(md) {
   .custom-form-control {
     width: 170px;
   }
 }
 
 /* Large devices (large desktops, 1200px and up) */
-@include gl-container-width-up(lg, panel) {
+@include media-breakpoint-up(lg) {
   .custom-form-control {
     width: 200px;
   }
@@ -85,7 +85,7 @@ label {
     font-family: $monospace-font;
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     padding: 0 $gl-padding;
   }
 }
@@ -104,7 +104,7 @@ label {
   &.input-short {
     width: $input-short-width;
 
-    @include gl-container-width-up(md, panel) {
+    @include media-breakpoint-up(md) {
       width: $input-short-md-width;
     }
   }
@@ -149,7 +149,7 @@ label {
 
 .form-text {
   margin-bottom: 0;
-  margin-top: #{$grid-size * 0.5};
+  margin-top: #{$grid-size / 2};
   font-size: $gl-font-size;
 
   .invisible {
@@ -161,7 +161,6 @@ label {
 .invalid-feedback {
   @apply gl-text-danger;
   font-size: $gl-font-size;
-  margin-top: 0.5rem; // Match Pajamas error message spacing
 }
 
 .gl-show-field-errors {

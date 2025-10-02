@@ -80,10 +80,6 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
       end
     end
 
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { workhorse_headers.merge('PRIVATE-TOKEN' => personal_access_token.token) }
-    end
-
     context 'for use_final_store_path' do
       let(:headers) { workhorse_headers.merge('PRIVATE-TOKEN' => personal_access_token.token) }
 
@@ -126,7 +122,7 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
     shared_examples 'creating a package' do
       it 'creates a package' do
         expect { api_request }
-          .to change { ::Packages::TerraformModule::Package.for_projects(project).count }.by(1)
+          .to change { project.packages.count }.by(1)
           .and change { Packages::PackageFile.count }.by(1)
         expect(response).to have_gitlab_http_status(:created)
       end
@@ -135,7 +131,7 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
     shared_examples 'not creating a package' do |expected_status|
       it 'does not create a package' do
         expect { api_request }
-          .to not_change { ::Packages::TerraformModule::Package.for_projects(project).count }
+          .to not_change { project.packages.count }
           .and not_change { Packages::PackageFile.count }
         expect(response).to have_gitlab_http_status(expected_status)
       end
@@ -282,10 +278,6 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
           end
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { workhorse_headers.merge('PRIVATE-TOKEN' => personal_access_token.token) }
     end
   end
 end

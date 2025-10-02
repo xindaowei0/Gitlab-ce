@@ -95,7 +95,7 @@ all projects that have visibility level set to [Internal](../../user/public_acce
 To create a project access token:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Access tokens**.
+1. Select **Settings > Access tokens**.
 1. Select **Add new token**
 1. Enter a name. The token name is visible to any user with permissions to view
    the group or project.
@@ -247,11 +247,11 @@ runners to Google Compute Engine:
 
 ## View runners with the same configuration
 
-Now that you've automated your runner creation and registration, you can view
+Now that you've automated your runner creation and automation, you can view
 the runners that use the same configuration in the GitLab UI.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. Select **CI/CD > Runners**.
 1. In the search box, enter the runner description or search the list of runners.
 1. To view the runners that use the same configuration, in the **Details** tab,
    next to **Runners**, select **Show details**.

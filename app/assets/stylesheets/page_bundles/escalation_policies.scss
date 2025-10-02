@@ -23,18 +23,18 @@ $stroke-size: 1px;
 }
 
 .escalation-rule-row {
-  @include gl-container-width-down(lg, panel) {
+  @media (max-width: $breakpoint-lg) {
     flex-wrap: wrap;
   }
 }
 
 .rule-condition {
-  @include gl-container-width-up(lg, panel) {
+  @media (min-width: $breakpoint-lg) {
     flex-basis: 25%;
     flex-shrink: 0;
   }
 
-  @include gl-container-width-down(lg, panel) {
+  @media (max-width: $breakpoint-lg) {
     width: 100%;
   }
 }
