@@ -59569,6 +59569,12 @@ msgstr ""
 msgid "SecurityOrchestration|Security teams will be notified of this exception"
 msgstr ""
 
+msgid "SecurityOrchestration|Select Source, Currently selected: %{selected}"
+msgstr ""
+
+msgid "SecurityOrchestration|Select Type, Currently selected: %{selected}"
+msgstr ""
+
 msgid "SecurityOrchestration|Select a cadence"
 msgstr ""
 
@@ -61006,6 +61012,9 @@ msgid "Select merge moment"
 msgstr ""
 
 msgid "Select milestone"
+msgstr ""
+
+msgid "Select organizations"
 msgstr ""
 
 msgid "Select private project"
