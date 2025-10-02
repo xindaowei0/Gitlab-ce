@@ -275,6 +275,7 @@ export default {
       workItemsSlim: [],
       workItemStateCounts: {},
       activeItem: null,
+      isRefetching: false,
       hasStateToken: false,
       initialLoadWasFiltered: false,
       showLocalBoard: false,
@@ -460,7 +461,7 @@ export default {
       return Boolean(this.searchQuery);
     },
     isLoading() {
-      return this.$apollo.queries.workItemsSlim.loading;
+      return this.$apollo.queries.workItemsSlim.loading && !this.isRefetching;
     },
     isOpenTab() {
       return this.state === STATUS_OPEN;

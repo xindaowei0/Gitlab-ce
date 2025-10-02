@@ -9,12 +9,8 @@ module API
           @manager = manager
         end
 
-        def invoke(current_user)
-          tools_hash = manager.tools
-
-          tools = tools_hash.filter_map do |name, tool|
-            next nil if exclude_tool?(name, current_user)
-
+        def invoke
+          tools = manager.tools.map do |name, tool|
             {
               name: name,
               description: tool.description,
@@ -26,12 +22,6 @@ module API
         end
 
         private
-
-        def exclude_tool?(tool_name, current_user)
-          return Feature.disabled?(:code_snippet_search_graphqlapi, current_user) if tool_name == 'get_code_context'
-
-          false
-        end
 
         attr_reader :manager
       end
