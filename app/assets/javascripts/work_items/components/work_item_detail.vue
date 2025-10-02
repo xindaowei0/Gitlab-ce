@@ -272,7 +272,6 @@ export default {
         this.$emit('work-item-updated', this.workItem);
         if (isEmpty(this.workItem)) {
           this.setEmptyState();
-          return;
         }
         if (!res.error) {
           this.error = null;
@@ -1157,7 +1156,6 @@ export default {
                   v-if="hasDescriptionWidget"
                   :edit-mode="editMode"
                   :full-path="workItemFullPath"
-                  :is-group="isGroupWorkItem"
                   :work-item-id="workItem.id"
                   :work-item-iid="workItem.iid"
                   :update-in-progress="updateInProgress"
@@ -1206,13 +1204,13 @@ export default {
                       <duo-workflow-action
                         v-if="isDuoWorkflowEnabled"
                         :project-path="workItemFullPath"
+                        :title="__('Generate MR with Duo')"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"
                         workflow-definition="issue_to_merge_request"
                         :agent-privileges="agentPrivileges"
                         size="medium"
-                        >{{ __('Generate MR with Duo') }}</duo-workflow-action
-                      >
+                      />
                     </div>
                   </div>
                 </div>

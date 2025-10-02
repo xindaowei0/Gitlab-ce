@@ -167,89 +167,6 @@ To import a compliance framework by using a JSON template:
 
 If the import is successful, the new compliance framework appears in the list. Any errors are displayed for correction.
 
-### JSON template structure and schema
-
-Compliance framework JSON templates follow a specific schema structure that defines the framework metadata, requirements, and associated controls. Understanding this structure helps you create custom templates or modify existing ones to meet your organization's specific compliance needs.
-
-#### Framework properties
-
-Each JSON template contains the following top-level properties:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | String | Yes | The display name of the compliance framework. |
-| `description` | String | Yes | A detailed description of the framework's purpose. |
-| `color` | String | Yes | Hexadecimal color code for the framework (for example, `#1f75cb`). |
-| `requirements` | Array | No | Array of requirement objects that define the compliance controls. |
-
-#### Requirements structure
-
-Each requirement in the `requirements` array contains:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | String | Yes | The name of the compliance requirement. |
-| `description` | String | Yes | Detailed description of what the requirement enforces. |
-| `controls` | Array | Yes | Array of control objects that implement the requirement. |
-
-#### Control structure
-
-Each control in the `controls` array defines a specific check:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | String | Yes | The GitLab control ID (for example, `scanner_sast_running`). |
-| `control_type` | String | Yes | Always `"internal"` for GitLab controls. |
-| `expression` | Object | Yes | Defines the evaluation logic for the control. |
-
-#### Expression object
-
-The `expression` object defines how the control is evaluated:
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `field` | String | Yes | The field name to evaluate (matches the control name). |
-| `operator` | String | Yes | Comparison operator (`=`, `>=`, `<=`, `>`, `<`). |
-| `value` | Mixed | Yes | Expected value (boolean, number, or string). |
-
-#### Example JSON template structure
-
-Here's a simplified example that shows the complete structure:
-
-```json
-{
-  "name": "Example Compliance Framework",
-  "description": "Example framework demonstrating JSON structure",
-  "color": "#1f75cb",
-  "requirements": [
-    {
-      "name": "Security Scanning Requirement",
-      "description": "Ensure security scanning is enabled for all projects",
-      "controls": [
-        {
-          "name": "scanner_sast_running",
-          "control_type": "internal",
-          "expression": {
-            "field": "scanner_sast_running",
-            "operator": "=",
-            "value": true
-          }
-        },
-        {
-          "name": "minimum_approvals_required_2",
-          "control_type": "internal",
-          "expression": {
-            "field": "minimum_approvals_required",
-            "operator": ">=",
-            "value": 2
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
 ## Requirements
 
 {{< details >}}
@@ -293,7 +210,7 @@ Combine GitLab compliance controls to help you meet
 | Author approved merge request is forbidden               | `merge_request_prevent_author_approval`                    | Ensures that the author of a merge request [cannot approve their own changes](../../project/merge_requests/approvals/_index.md). |
 | Branch deletion disabled                                 | `branch_deletion_disabled`                                 | Ensures that [branches can't be deleted](../../project/repository/branches/protected.md). |
 | CI/CD job token scope enabled                            | `cicd_job_token_scope_enabled`                             | Ensures that [CI/CD job token](../../../ci/jobs/ci_job_token.md) scope restrictions are enabled. |
-| Code changes require code owners                         | `code_changes_requires_code_owners`                        | Ensures that code changes require approval from [code owners](../../project/codeowners/_index.md). |
+| Code changes requires code owners                        | `code_changes_requires_code_owners`                        | Ensures that code changes require approval from [code owners](../../project/codeowners/_index.md). |
 | Code owner approval required                             | `code_owner_approval_required`                             | Ensures that [code owners file](../../project/codeowners/_index.md) is configured. |
 | Code quality running                                     | `scanner_code_quality_running`                             | Ensures that [code quality scanning](../../../ci/testing/code_quality.md) is configured and running in the project's default branch pipeline. Requires a successful pipeline run. |
 | Committers approved merge request is forbidden           | `merge_request_prevent_committers_approval`                | Ensures that users who have [committed to a merge request cannot approve it](../../project/merge_requests/approvals/_index.md). |
@@ -315,7 +232,7 @@ Combine GitLab compliance controls to help you meet
 | Internal visibility is forbidden                         | `project_visibility_not_internal`                          | Ensures that projects are not set to [internal visibility](../../public_access.md). |
 | Issue tracking enabled                                   | `issue_tracking_enabled`                                   | Ensures that [issue tracking](../../project/issues/_index.md) is enabled for the project. |
 | License compliance running                               | `scanner_license_compliance_running`                       | Ensures that [license compliance scanning](../license_approval_policies.md) is configured and running in the project's default branch pipeline. Requires a successful pipeline run. |
-| Merge request commit resets approvals                    | `merge_request_commit_reset_approvals`                     | Ensures that [new commits to merge requests reset approvals](../../project/merge_requests/approvals/settings.md). |
+| Merge request commit reset approvals                     | `merge_request_commit_reset_approvals`                     | Ensures that [new commits to merge requests reset approvals](../../project/merge_requests/approvals/settings.md). |
 | Merge requests approval rules prevent editing            | `merge_requests_approval_rules_prevent_editing`            | Ensures that [merge request approval rules](../../project/merge_requests/approvals/settings.md) can't be edited. |
 | Merge requests require code owner approval               | `merge_requests_require_code_owner_approval`               | Ensures that merge requests require approval from [code owners](../../project/codeowners/_index.md). |
 | More members than admins                                 | `more_members_than_admins`                                 | Ensures fewer [administrators](../../project/members/_index.md) are assigned to the project than total members. |
@@ -387,11 +304,7 @@ To add an external control when creating or editing a framework:
 External controls have an **asynchronous** workflow. [Compliance scans](../compliance_center/compliance_status_report.md#scan-timing-and-triggers) emit a payload to an external service whenever.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Workflow for external compliance controls
-    accDescr: GitLab sends a requirement payload to an external service and receives a control response for compliance validation.
-
     GitLab->>+External service: Requirement payload
     External service-->>-GitLab: Control response
     Note over External service,GitLab: Response includes SHA at HEAD

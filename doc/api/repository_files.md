@@ -185,13 +185,10 @@ Example response:
 ]
 ```
 
-### Get file blame metadata only
+### Get file metadata only
 
-Use the `HEAD` method to return just file blame metadata.
-
-```plaintext
-HEAD /projects/:id/repository/files/:file_path/blame
-```
+Use the `HEAD` method to return just file metadata, as in
+[Get file from repository](repository_files.md#get-file-from-repository):
 
 ```shell
 curl --head --header "PRIVATE-TOKEN: <your_access_token>" \

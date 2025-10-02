@@ -69,7 +69,7 @@ with a malicious `.gitlab-ci.yml` file could allow an attacker to exfiltrate gro
 GitLab Self-Managed administrators can reduce their attack surface by disabling import sources they don't need:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Import and export settings**.
 1. Scroll to **Import sources**.
 1. Clear checkboxes for importers that are not required.
@@ -252,7 +252,7 @@ To view placeholder users created during imports to a top-level group and its su
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 
 #### Filter for placeholder users
@@ -277,7 +277,7 @@ Placeholder users are created on the destination instance while a group or proje
 To filter for placeholder users created during imports for an entire instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Users**.
+1. Select **Overview > Users**.
 1. In the search box, filter users by **type**.
 
 #### Creating placeholder users
@@ -350,7 +350,7 @@ To view your current placeholder user usage and limits:
 
 1. On the left sidebar, select **Search or go to** and
    find your group. This group must be at the top level.
-1. Select **Settings** > **Usage quotas**.
+1. Select **Settings > Usage quotas**.
 1. Select the **Import** tab.
 
 You cannot determine the number of placeholder users you need in advance.
@@ -511,7 +511,7 @@ To request reassignment of contributions and memberships:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. For each placeholder, review information in table columns **Placeholder user** and **Source**.
@@ -561,7 +561,7 @@ All other rows are skipped.
 To request reassignment of contributions and memberships by using a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Select **Reassign with CSV**.
 1. Download the prefilled CSV template.
@@ -593,12 +593,6 @@ see [Group placeholder reassignments API](../../../api/group_placeholder_reassig
 
 #### Keep as placeholder
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/535431) in GitLab 18.5, the operation can be undone.
-
-{{< /history >}}
-
 You might not want to reassign contributions and memberships to users on the destination instance. For example, you
 might have former employees that contributed on the source instance, but they do not exist as users on the destination
 instance.
@@ -608,6 +602,10 @@ membership information because they [cannot be members of projects or groups](#p
 
 Because names and usernames of placeholder users resemble names and usernames of source users, you keep a lot of
 historical context.
+
+Remember that if you keep remaining placeholder users as placeholders, you cannot reassign their contributions to
+actual users later. Ensure all required reassignments are completed before keeping the remaining placeholder users as
+placeholders.
 
 You can keep contributions assigned to placeholder users either one at a time or in bulk.
 When you reassign contributions in bulk, the entire namespace and users with the following
@@ -620,7 +618,7 @@ To keep placeholder users one at a time:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Find placeholder user you want to keep by reviewing **Placeholder user** and **Source** columns.
@@ -631,19 +629,10 @@ To keep placeholder users in bulk:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Above the list, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Keep all as placeholders**.
 1. On the confirmation dialog, select **Confirm**.
-
-To undo the operation:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
-1. Select **Manage** > **Members**.
-1. Select the **Placeholders** tab.
-1. Go to **Reassigned** sub-tab, where placeholders are listed in a table.
-1. Select **Undo** in the correct row.
 
 #### Cancel reassignment request
 
@@ -651,7 +640,7 @@ Before a user accepts a reassignment request, you can cancel the request:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Select **Cancel** in the correct row.
@@ -662,7 +651,7 @@ If a user is not acting on a reassignment request, you can prompt them again by 
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Select **Notify** in the correct row.
@@ -673,7 +662,7 @@ To view the reassignment status of all placeholder users:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. See the status of each placeholder user in **Reassignment status** column.
@@ -910,6 +899,6 @@ For GitLab.com (GitLab team members only):
 
 Check the information gathered in [Review logs](#review-logs) against the following common issues:
 
-- Interrupted jobs: If you see a high `interrupted_count` or `job_status` indicating failure, the import job may have been interrupted multiple times and placed in a dead queue.
-- S3 connectivity: For imports using S3, check for any S3-related error messages in the logs.
-- Large repository: If the repository is very large, the import might time out. Consider using [Direct transfer](../../group/import/_index.md) in this case.
+- **Interrupted jobs**: If you see a high `interrupted_count` or `job_status` indicating failure, the import job may have been interrupted multiple times and placed in a dead queue.
+- **S3 connectivity**: For imports using S3, check for any S3-related error messages in the logs.
+- **Large repository**: If the repository is very large, the import might time out. Consider using [Direct transfer](../../group/import/_index.md) in this case.

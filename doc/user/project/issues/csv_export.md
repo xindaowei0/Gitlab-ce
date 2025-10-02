@@ -14,7 +14,7 @@ title: Export issues to CSV
 
 {{< history >}}
 
-- The `IID`, `Type`, `Start Date`, and `Parent IID` columns [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199945) in GitLab 18.4.
+- The `IID`, `Type`, `Start Date`, and `Parent IID` columns [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199945) in GitLab 18.4, [with a flag](../../../administration/feature_flags/_index.md) named `work_items_project_issues_list`. Enabled by default.
 
 {{< /history >}}
 
@@ -48,7 +48,7 @@ Prerequisites:
 - You must have at least the Guest role.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. Above the list of issues, select **Search or filter results**.
 1. In the dropdown list that appears, select the attributes to filter by.
    For more information about filter options, see
