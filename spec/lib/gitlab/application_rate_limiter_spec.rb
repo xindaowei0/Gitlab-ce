@@ -73,6 +73,12 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
       end
     end
 
+    context 'when the scope is invalid' do
+      it 'raises an InvalidScopeError exception when scope is nil' do
+        expect { subject.throttled?(:test_action, scope: nil) }.to raise_error(Gitlab::ApplicationRateLimiter::InvalidScopeError)
+      end
+    end
+
     context 'when the key is valid' do
       it 'records the checked key in request storage', :request_store do
         subject.throttled?(:test_action, scope: [user])
