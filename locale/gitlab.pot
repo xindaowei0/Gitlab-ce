@@ -8025,6 +8025,9 @@ msgstr ""
 msgid "An example showing how to use Jsonnet with GitLab dynamic child pipelines"
 msgstr ""
 
+msgid "An export is already in progress for this project. Please wait for it to complete or try again later."
+msgstr ""
+
 msgid "An incident has been resolved in %{project_path}."
 msgstr ""
 

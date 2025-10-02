@@ -2664,6 +2664,7 @@ class Project < ApplicationRecord
 
   def add_export_job(current_user:, after_export_strategy: nil, params: {})
     check_project_export_limit!
+    check_duplicate_export!(current_user)
 
     params[:exported_by_admin] = current_user.can_admin_all_resources?
 
@@ -3684,6 +3685,12 @@ class Project < ApplicationRecord
   end
 
   private
+
+  def check_duplicate_export!(current_user)
+    return unless export_jobs.by_user_id(current_user.id).queued_or_started.exists?
+
+    raise ExportLimitExceeded, _('An export is already in progress for this project. Please wait for it to complete or try again later.')
+  end
 
   def with_redis(&block)
     Gitlab::Redis::Cache.with(&block)
