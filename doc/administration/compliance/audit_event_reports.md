@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Audit events administration
-description: View, export, and manage audit events for the GitLab instance, including CSV encoding and user impersonation.
 ---
 
 In addition to [audit events](../../user/compliance/audit_events.md), as an administrator, you can access additional
@@ -22,7 +21,7 @@ You can view audit events from user actions across an entire GitLab instance.
 To view instance audit events:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Audit events**.
+1. Select **Monitoring > Audit events**.
 1. Filter by the following:
    - Member of the project (user) who performed the action
    - Group
@@ -50,7 +49,7 @@ You can export the current view (including filters) of your instance audit event
 CSV(comma-separated values) file. To export the instance audit events to CSV:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Audit events**.
+1. Select **Monitoring > Audit events**.
 1. Select the available search filters.
 1. Select **Export as CSV**.
 

@@ -4,10 +4,6 @@ module Types
   class SubscriptionType < ::Types::BaseObject
     graphql_name 'Subscription'
 
-    field :ci_job_processed,
-      subscription: Subscriptions::Ci::Jobs::JobProcessed, null: true,
-      description: 'Triggered when a job changes state.'
-
     field :ci_job_status_updated,
       subscription: Subscriptions::Ci::Jobs::StatusUpdated, null: true,
       description: 'Triggered when a job status is updated.'
@@ -16,11 +12,6 @@ module Types
       subscription: Subscriptions::Ci::Pipelines::StatusUpdated, null: true,
       description: 'Triggered when a pipeline status is updated.',
       experiment: { milestone: '17.10' }
-
-    field :ci_pipeline_schedule_status_updated,
-      subscription: Subscriptions::Ci::PipelineSchedule::StatusUpdated, null: true,
-      description: 'Triggered when a pipeline schedule is updated.',
-      experiment: { milestone: '18.4' }
 
     field :issuable_assignees_updated,
       subscription: Subscriptions::IssuableUpdated, null: true,

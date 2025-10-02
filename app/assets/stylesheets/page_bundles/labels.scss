@@ -82,7 +82,7 @@
   }
 }
 
-@include gl-container-width-down(md, panel) {
+@media (max-width: map-get($grid-breakpoints, md)-1) {
   .manage-labels-list {
     > li:not(.empty-message):not(.no-border) .label-content {
       flex-wrap: wrap;

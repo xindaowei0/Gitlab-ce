@@ -28,7 +28,7 @@ module RapidDiffs
       {
         text: _('Edit in single-file editor'),
         href: editor_path,
-        position: 2
+        position: 1
       }
     end
   end

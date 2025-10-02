@@ -15,7 +15,6 @@ class Member < ApplicationRecord
   include UpdateHighestRole
   include RestrictedSignup
   include Gitlab::Experiment::Dsl
-  include Ci::PipelineScheduleOwnershipValidator
 
   ignore_column :last_activity_on, remove_with: '17.8', remove_after: '2024-12-23'
 
@@ -468,17 +467,17 @@ class Member < ApplicationRecord
       select(member_columns_with_no_access)
     end
 
-    def with_group_group_sharing_access(group)
-      columns = member_columns_with_group_sharing_access(group)
+    def with_group_group_sharing_access(shared_groups, custom_role_for_group_link_enabled)
+      columns = member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
 
       joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
         .select(columns)
-        .where(group_group_links: { shared_group_id: group.self_and_ancestors })
+        .where(group_group_links: { shared_group_id: shared_groups })
     end
 
     private
 
-    def member_columns_with_group_sharing_access(group)
+    def member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
       group_group_link_table = GroupGroupLink.arel_table
 
       column_names.map do |column_name|
@@ -487,7 +486,7 @@ class Member < ApplicationRecord
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
         when 'member_role_id'
-          member_role_id(group)
+          member_role_id(group_group_link_table, custom_role_for_group_link_enabled)
         else
           arel_table[column_name]
         end
@@ -507,7 +506,7 @@ class Member < ApplicationRecord
     end
 
     # overriden in EE
-    def member_role_id(_group)
+    def member_role_id(_group_link_table, _custom_role_for_group_link_enabled)
       Arel::Nodes::As.new(Arel::Nodes::SqlLiteral.new('NULL'), Arel::Nodes::SqlLiteral.new('member_role_id'))
     end
   end
@@ -654,21 +653,8 @@ class Member < ApplicationRecord
     end
   end
 
-  def prevent_role_assignement?(current_user, params)
-    return false if current_user.can_admin_all_resources?
-
-    # access_level will already be set for accepting access request invites
-    assigning_access_level = params[:access_level] || access_level
-    current_access_level = params[:current_access_level]
-
-    # check if it's a valid downgrade, if the member's current access level encompasses the target level
-    return false if Authz::Role.access_level_encompasses?(
-      current_access_level: current_access_level,
-      level_to_assign: assigning_access_level
-    )
-
-    # prevent assignement in case the role access level is higher than current user's role
-    source.assigning_role_too_high?(current_user, assigning_access_level)
+  def prevent_role_assignement?(_current_user, _params)
+    false
   end
 
   private
@@ -728,10 +714,6 @@ class Member < ApplicationRecord
       run_after_commit { notification_service.updated_member_access_level(self) }
     end
 
-    if pipeline_schedule_ownership_revoked?
-      run_after_commit { notify_unavailable_owned_pipeline_schedules(user.id, source) }
-    end
-
     if saved_change_to_expires_at?
       run_after_commit { notification_service.updated_member_expiration(self) }
     end
@@ -740,10 +722,6 @@ class Member < ApplicationRecord
   end
 
   def post_destroy_member_hook
-    if access_level&.>=(Gitlab::Access::DEVELOPER)
-      run_after_commit { notify_unavailable_owned_pipeline_schedules(user.id, source) }
-    end
-
     system_hook_service.execute_hooks_for(self, :destroy)
   end
 

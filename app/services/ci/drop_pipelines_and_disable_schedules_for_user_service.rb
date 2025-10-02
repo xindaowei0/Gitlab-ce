@@ -26,8 +26,7 @@ module Ci
       end
 
       drop_pipelines_for_user(user, reason)
-
-      user.notify_and_disable_all_pipeline_schedules_for_user(user.id)
+      disable_schedules_for_user(user)
     end
 
     private

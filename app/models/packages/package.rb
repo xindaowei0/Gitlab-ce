@@ -15,7 +15,6 @@ module Packages
     DETAILED_INFO_STATUSES = [:default, :deprecated].freeze
     STATUS_MESSAGE_MAX_LENGTH = 255
 
-    attribute :package_type, :integer, limit: 2
     enum :package_type, {
       maven: 1,
       npm: 2,
@@ -30,8 +29,7 @@ module Packages
       helm: 11,
       terraform_module: 12,
       rpm: 13,
-      ml_model: 14,
-      cargo: 15
+      ml_model: 14
     }
 
     enum :status, { default: 0, hidden: 1, processing: 2, error: 3, pending_destruction: 4, deprecated: 5 }
@@ -61,10 +59,7 @@ module Packages
 
     scope :for_projects, ->(project_ids) { where(project_id: project_ids) }
     scope :with_name, ->(name) { where(name: name) }
-
-    scope :with_name_like, ->(name, case_sensitive: false) do
-      where(arel_table[:name].matches(name, nil, case_sensitive))
-    end
+    scope :with_name_like, ->(name) { where(arel_table[:name].matches(name)) }
 
     scope :with_case_insensitive_version, ->(version) do
       where('LOWER(version) = ?', version.downcase)
@@ -78,6 +73,7 @@ module Packages
     scope :with_version, ->(version) { where(version: version) }
     scope :with_version_like, ->(version) { where(arel_table[:version].matches(version)) }
     scope :without_version_like, ->(version) { where.not(arel_table[:version].matches(version)) }
+    scope :with_package_type, ->(package_type) { where(package_type: package_type) }
     scope :without_package_type, ->(package_type) { where.not(package_type: package_type) }
     scope :displayable, -> { with_status(DISPLAYABLE_STATUSES) }
     scope :including_project_route, -> { includes(project: :route) }
@@ -93,7 +89,6 @@ module Packages
     end
 
     scope :preload_tags, -> { preload(:tags) }
-    scope :preload_project, -> { preload(:project) }
     scope :limit_recent, ->(limit) { order_created_desc.limit(limit) }
     scope :select_distinct_name, -> { select(:name).distinct }
 
@@ -140,15 +135,14 @@ module Packages
         conan: 'Packages::Conan::Package',
         rpm: 'Packages::Rpm::Package',
         debian: 'Packages::Debian::Package',
-        composer: 'Packages::Composer::Sti::Package',
+        composer: 'Packages::Composer::Package',
         helm: 'Packages::Helm::Package',
         generic: 'Packages::Generic::Package',
         pypi: 'Packages::Pypi::Package',
         terraform_module: 'Packages::TerraformModule::Package',
         nuget: 'Packages::Nuget::Package',
         npm: 'Packages::Npm::Package',
-        maven: 'Packages::Maven::Package',
-        cargo: 'Packages::Cargo::Package'
+        maven: 'Packages::Maven::Package'
       }.freeze
     end
 
@@ -198,15 +192,14 @@ module Packages
     end
 
     def versions
-      self.class.inheritance_column_to_class_map[package_type.to_sym]
-                .constantize
-                .for_projects(project)
-                .preload_pipelines
-                .including_tags
-                .displayable
-                .with_name(name)
-                .where.not(version: version)
-                .order(:version)
+      project.packages
+             .preload_pipelines
+             .including_tags
+             .displayable
+             .with_name(name)
+             .where.not(version: version)
+             .with_package_type(package_type)
+             .order(:version)
     end
 
     # Technical debt: to be removed in https://gitlab.com/gitlab-org/gitlab/-/issues/281937

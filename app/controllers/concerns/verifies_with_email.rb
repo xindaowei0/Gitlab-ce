@@ -6,13 +6,7 @@
 module VerifiesWithEmail
   extend ActiveSupport::Concern
   include ActionView::Helpers::DateHelper
-  include VerifiesWithEmailHelper
-
-  VERIFICATION_REASON_UNTRUSTED_IP = 'sign in from untrusted IP address'
-  VERIFICATION_REASON_NEW_TOKEN_NEEDED = 'new unlock token needed'
-  VERIFICATION_REASON_EMAIL_OTP = 'email_otp'
-  VERIFICATION_REASON_LOCK_RESEND = 'resend lock verification code'
-  VERIFICATION_REASON_EMAIL_OTP_RESEND = 'resend email_otp code'
+  include SessionsHelper
 
   included do
     prepend_before_action :verify_with_email, only: :create, unless: -> { skip_verify_with_email? }
@@ -36,44 +30,17 @@ module VerifiesWithEmail
   end
 
   def resend_verification_code
-    # Only a user who has started email verification can request a
-    # resend
     return unless user = find_verification_user
 
     if send_rate_limited?(user)
       render_send_rate_limited
     else
-      # If an email is provided, validate that it belongs to the user.
-      # It is nil otherwise.
-      secondary_email = fetch_confirmed_user_secondary_email(user, email_params[:email])
+      secondary_email = user_secondary_email(user, email_params[:email])
 
-      # Both `send_` methods will regenerate the respective code, making
-      # the old one invalid.
-      # Only send email OTP when they're not locked and the FF is still
-      # enabled.
-      if !treat_as_locked?(user)
-        if Feature.enabled?(:email_based_mfa, user)
-          send_otp_with_email(
-            user,
-            secondary_email: secondary_email,
-            reason: VERIFICATION_REASON_EMAIL_OTP_RESEND
-          )
-        else
-          render json: {
-            status: :failure,
-            message: s_('IdentityVerification|Email Verification has ' \
-              'been disabled and resending a code is not required. ' \
-              'Log in again.')
-          }
-          return
-        end
-      # Only lock & send when they are locked.
-      else
-        lock_and_send_verification_instructions(
-          user,
-          secondary_email: secondary_email,
-          reason: VERIFICATION_REASON_LOCK_RESEND
-        )
+      if email_params[:email].present? && secondary_email.present?
+        lock_and_send_verification_instructions(user, secondary_email: secondary_email)
+      elsif email_params[:email].blank?
+        lock_and_send_verification_instructions(user)
       end
 
       render json: { status: :success }
@@ -85,32 +52,6 @@ module VerifiesWithEmail
     @redirect_url = after_sign_in_path_for(current_user) # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
     render layout: 'minimal'
-  end
-
-  def skip_verification_for_now
-    return unless user = find_verification_user
-    return unless permitted_to_skip_email_otp_in_grace_period?(user)
-
-    # remove verification_user_id from session to indicate that verification process is done for this user
-    session.delete(:verification_user_id)
-    sign_in(user)
-    # If an email-otp was set, e.g. by this or a concurrent sign in attempt,
-    # clear it since user chose to skip verification so the previous otp no longer applies.
-    # In rare cases if email otp failed to clear,
-    # we don't want to block the workflow as the email otp will be reset in the next user login.
-    # As a result we will just log the event and move on
-    if user.email_otp.present? && !user.update(email_otp: nil)
-      log_verification(
-        user,
-        :email_otp_clear_failed,
-        "Failed to clear email_otp: #{user.errors.full_messages.join(', ')}"
-      )
-    end
-
-    log_verification(user, :skipped, 'user chose to skip verification in grace period')
-    log_user_activity(user)
-
-    render json: { status: :success }
   end
 
   private
@@ -130,44 +71,20 @@ module VerifiesWithEmail
     raw_token, encrypted_token = service.execute
     user.unlock_token = encrypted_token
     user.lock_access!({ send_instructions: false, reason: reason })
-    send_verification_instructions_email(user, raw_token, secondary_email, reason)
+    send_verification_instructions_email(user, raw_token, secondary_email)
   end
 
-  def send_verification_instructions_email(user, token, secondary_email, reason)
+  def send_verification_instructions_email(user, token, secondary_email)
     email = secondary_email || user.email
     Notify.verification_instructions_email(email, token: token).deliver_later
 
-    log_verification(user, :instructions_sent, reason)
-  end
-
-  def send_otp_with_email(user, secondary_email: nil, reason: VERIFICATION_REASON_EMAIL_OTP)
-    service = Users::EmailVerification::GenerateTokenService.new(attr: :email_otp, user: user)
-    raw_token, encrypted_token = service.execute
-
-    user.email_otp = encrypted_token
-    user.email_otp_last_sent_at = Time.current
-    user.email_otp_last_sent_to = secondary_email || user.email
-
-    # The login flow is a critical path.
-    # Similar to how Devise's lock & unlock use `save(validate:false),
-    # we also will fall back to saving without validation. This reduces
-    # the likelihood of an unrelated validation error cascading into a
-    # bug that prevents users from being able to sign in.
-    # However we will capture the error so that we can fix it.
-    begin
-      user.save!
-    rescue ActiveRecord::RecordInvalid => e
-      log_verification(user, :error, e.to_s)
-      user.save(validate: false)
-    end
-
-    send_verification_instructions_email(user, raw_token, secondary_email, reason)
+    log_verification(user, :instructions_sent)
   end
 
   # As this is a prepended controller action, we only want to block
   # log in if the VerifiesWithEmail is required
   def requires_verify_email?(user)
-    treat_as_locked?(user) || !trusted_ip_address?(user) || require_email_based_otp?(user)
+    user.access_locked? || user.unlock_token || !trusted_ip_address?(user)
   end
 
   def verify_email(user)
@@ -177,23 +94,17 @@ module VerifiesWithEmail
     unless send_rate_limited?(user)
       # If access is locked but there's no unlock_token, or the token has
       # expired, send a new one
-      if treat_as_locked?(user)
-        if !user.unlock_token || token_expired?(user, :unlock_token)
-          lock_and_send_verification_instructions(user, reason: VERIFICATION_REASON_NEW_TOKEN_NEEDED)
+      if user.access_locked?
+        if !user.unlock_token || unlock_token_expired?(user) # rubocop:disable Style/IfUnlessModifier -- This is easier to read
+          lock_and_send_verification_instructions(user)
         end
       # If they're not already locked but from a new IP, lock and send a
       # code
       elsif !trusted_ip_address?(user)
         lock_and_send_verification_instructions(
           user,
-          reason: VERIFICATION_REASON_UNTRUSTED_IP
+          reason: 'sign in from untrusted IP address'
         )
-      elsif require_email_based_otp?(user)
-        # We don't lock accounts for Email-based MFA. We just require
-        # the token for successful sign in.
-        if !user.email_otp || token_expired?(user, :email_otp) # rubocop:disable Style/IfUnlessModifier -- This is easier to read
-          send_otp_with_email(user)
-        end
       end
     end
 
@@ -202,43 +113,8 @@ module VerifiesWithEmail
     prompt_for_email_verification(user)
   end
 
-  # Checks whether email-based OTP is required for the current sign-in
-  # attempt.
-  #
-  # This feature uses a two-part rollout mechanism:
-  #   - Feature Flag acts as a kill switch that can be quickly disabled
-  #     via ChatOps
-  #   - User enrollment is controlled by setting the attribute
-  #     email_otp_required_after
-  #
-  # This allows us to halt or revert the rollout immediately while
-  # preserving per-user enrollment dates.
-  #
-  # Later, the Feature Flag will be changed to an ApplicationSetting so
-  # that self-managed administrators can turn this feature on after
-  # validating that they have mail delivery correctly configured.
-  def require_email_based_otp?(user)
-    return false unless Feature.enabled?(:email_based_mfa, user)
-
-    password_based_login? &&
-      # Skip on first log in (which occurs for most during account
-      # creation), to avoid double email verification with
-      # Devise::Confirmable
-      user.last_sign_in_at.present? &&
-      user.email_otp_required_after.present? &&
-      (user.email_otp_required_after <= Time.zone.now || in_email_otp_grace_period?(user))
-  end
-
   def verify_token(user, token)
-    # Account locks take precendent over Email-based OTP. If the account
-    # is locked, they need to receive and enter their unlock token.
-    validation_attr = if treat_as_locked?(user)
-                        :unlock_token
-                      else
-                        :email_otp
-                      end
-
-    service = Users::EmailVerification::ValidateTokenService.new(attr: validation_attr, user: user, token: token)
+    service = Users::EmailVerification::ValidateTokenService.new(attr: :unlock_token, user: user, token: token)
     result = service.execute
 
     if result[:status] == :success
@@ -281,11 +157,7 @@ module VerifiesWithEmail
   end
 
   def handle_verification_success(user)
-    # Unlock the user
     user.unlock_access!
-    # If an email-otp was set, e.g. by this or a concurrent sign in
-    # attempt, clear it, so that a new sign in must be performed.
-    user.update(email_otp: nil)
     log_verification(user, :successful)
 
     sign_in(user)
@@ -293,6 +165,10 @@ module VerifiesWithEmail
     log_audit_event(current_user, user, with: authentication_method)
     log_user_activity(user)
     verify_known_sign_in
+  end
+
+  def trusted_ip_address?(user)
+    AuthenticationEvent.initial_login_or_known_ip_address?(user, request.ip)
   end
 
   def prompt_for_email_verification(user)
@@ -311,9 +187,7 @@ module VerifiesWithEmail
     params.require(:user).permit(:email)
   end
 
-  # This method must return nil if email is not confirmed and belonging
-  # to user
-  def fetch_confirmed_user_secondary_email(user, email)
+  def user_secondary_email(user, email)
     user.emails.confirmed.find_by_email(email)&.email
   end
 
@@ -332,9 +206,9 @@ module VerifiesWithEmail
       Feature.disabled?(:skip_require_email_verification, user, type: :ops)
   end
 
-  def token_expired?(user, attr)
+  def unlock_token_expired?(user)
     Users::EmailVerification::ValidateTokenService.new(
-      attr: attr,
+      attr: :unlock_token,
       user: user,
       # We explicitly pass nil - we're only checking expiry, not the
       # token itself

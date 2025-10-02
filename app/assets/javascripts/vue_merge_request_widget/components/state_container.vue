@@ -2,7 +2,6 @@
 import { GlButton, GlTooltipDirective, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
-import { BV_HIDE_TOOLTIP } from '~/lib/utils/constants';
 import StatusIcon from './mr_widget_status_icon.vue';
 import Actions from './action_buttons.vue';
 
@@ -68,11 +67,6 @@ export default {
       return this.$scopedSlots.actions?.()?.length;
     },
   },
-  methods: {
-    hideTooltips() {
-      this.$root.$emit(BV_HIDE_TOOLTIP);
-    },
-  },
 };
 </script>
 
@@ -100,7 +94,7 @@ export default {
         <div
           :class="{
             'gl-flex gl-items-center': actions.length,
-            'gl-flex-wrap gl-items-center gl-gap-3 @md/panel:gl-flex': !actions.length,
+            'gl-flex-wrap gl-items-center gl-gap-3 md:gl-flex': !actions.length,
           }"
           class="media-body gl-leading-normal"
         >
@@ -108,8 +102,8 @@ export default {
         </div>
         <div
           :class="{
-            'state-container-action-buttons gl-flex-wrap @lg/panel:gl-justify-end': !actions.length,
-            'gl-pt-3 @md/panel:gl-pt-0': hasActionsSlot,
+            'state-container-action-buttons gl-flex-wrap lg:gl-justify-end': !actions.length,
+            'gl-pt-3 md:gl-pt-0': hasActionsSlot,
           }"
           class="gl-font-size-0 gl-flex gl-gap-3"
         >
@@ -119,7 +113,7 @@ export default {
         </div>
         <div
           v-if="isCollapsible"
-          :class="{ '@md/panel:gl-hidden': !collapseOnDesktop }"
+          :class="{ 'md:gl-hidden': !collapseOnDesktop }"
           class="gl-border-l gl-ml-3 gl-h-6 gl-border-l-section gl-pl-3"
         >
           <gl-button
@@ -131,7 +125,6 @@ export default {
             size="small"
             class="btn-icon"
             data-testid="widget-toggle"
-            @mouseout="hideTooltips"
             @click="() => $emit('toggle')"
           >
             <gl-animated-chevron-lg-down-up-icon :is-on="!collapsed" />
