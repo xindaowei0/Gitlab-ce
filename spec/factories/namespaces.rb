@@ -9,7 +9,7 @@ FactoryBot.define do
 
     path { name.downcase.gsub(/\s/, '_') }
 
-    owner { association(:user, strategy: :build, namespace: instance, username: path, organization: organization) }
+    owner { association(:user, strategy: :build, namespace: instance, username: path) }
 
     after(:build) do |namespace, evaluator|
       namespace.organization ||= evaluator.parent&.organization ||
