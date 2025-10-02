@@ -21,6 +21,7 @@ Gitlab/FeatureFlagWithoutActor:
     - 'app/models/clusters/instance.rb'
     - 'app/models/concerns/counter_attribute.rb'
     - 'app/models/concerns/reset_on_column_errors.rb'
+    - 'app/models/concerns/cells/unique.rb'
     - 'app/models/concerns/web_hooks/auto_disabling.rb'
     - 'app/models/merge_request.rb'
     - 'app/models/namespace.rb'

@@ -165,6 +165,10 @@ class ApplicationRecord < ActiveRecord::Base
     @sharding_keys ||= Gitlab::Database::Dictionary.entry(table_name).sharding_key || {}
   end
 
+  def sharding_keys
+    @sharding_keys ||= self.class.sharding_keys.transform_keys(&method(:public_send)).invert
+  end
+
   def readable_by?(user)
     Ability.allowed?(user, :"read_#{to_ability_name}", self)
   end

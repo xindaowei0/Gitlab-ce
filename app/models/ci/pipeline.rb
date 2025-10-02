@@ -1089,9 +1089,6 @@ module Ci
     def environments_in_self_and_project_descendants(deployment_status: nil)
       # We limit to 100 unique environments for application safety.
       # See: https://gitlab.com/gitlab-org/gitlab/-/issues/340781#note_699114700
-      #
-      # TODO: This metadata query can be removed when historical job environment
-      # records have been backfilled.
       expanded_environment_names =
         jobs_in_self_and_project_descendants.joins(:metadata)
                                       .where.not(Ci::BuildMetadata.table_name => { expanded_environment_name: nil })
@@ -1099,11 +1096,13 @@ module Ci
                                       .limit(100)
                                       .pluck(:expanded_environment_name)
 
-      expanded_environment_names += Environments::Job
-        .where(ci_pipeline_id: self_and_project_descendants.pluck(:id))
-        .limit(100)
-        .distinct
-        .pluck(:expanded_environment_name)
+      if use_job_environment_for_environment_lookup?
+        expanded_environment_names += Environments::Job
+          .where(ci_pipeline_id: self_and_project_descendants.pluck(:id))
+          .limit(100)
+          .distinct
+          .pluck(:expanded_environment_name)
+      end
 
       Environment.where(project: project, name: expanded_environment_names.uniq).with_deployment(sha, status: deployment_status)
     end
@@ -1382,23 +1381,6 @@ module Ci
       end
     end
 
-    # Returns the changed paths from Gitaly ChangedPaths RPC
-    #
-    # The returned value is
-    # * Array: List of Gitlab::Git::ChangedPath objects
-    # * empty list: No paths were changed
-    def changed_paths
-      strong_memoize(:changed_paths) do
-        if merge_request?
-          merge_request.changed_paths
-        elsif branch_updated?
-          push_details.changed_paths
-        elsif external_pull_request?
-          external_pull_request.changed_paths
-        end
-      end
-    end
-
     def all_worktree_paths
       strong_memoize(:all_worktree_paths) do
         project.repository.ls_files(sha)
@@ -1586,7 +1568,7 @@ module Ci
     def merge_request_diff
       return unless merge_request?
 
-      merge_request.merge_request_diff_for(merge_request_diff_sha, order_by: :id_desc)
+      merge_request.merge_request_diff_for(merge_request_diff_sha)
     end
 
     def auto_cancel_on_job_failure
@@ -1717,6 +1699,10 @@ module Ci
 
     rescue Repository::AmbiguousRefError
       false
+    end
+
+    def use_job_environment_for_environment_lookup?
+      Feature.enabled?(:environment_attributes_from_job_environment, project)
     end
   end
 end

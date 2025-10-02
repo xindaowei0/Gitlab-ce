@@ -53,8 +53,6 @@ FactoryBot.define do
     granular { true }
 
     after(:create) do |token, evaluator|
-      next unless evaluator.permissions.present?
-
       granular_scope = Authz::GranularScope.create!(
         namespace: evaluator.namespace,
         permissions: Array(evaluator.permissions),
@@ -79,7 +77,9 @@ FactoryBot.define do
     before(:create) do |token, evaluator|
       bot_namespace = evaluator.resource.is_a?(Group) ? evaluator.resource : evaluator.resource.project_namespace
       token.user.update!(bot_namespace: bot_namespace)
+    end
 
+    after(:create) do |token, evaluator|
       evaluator.resource.add_member(token.user, evaluator.access_level)
     end
 

@@ -37,12 +37,19 @@ module Gitlab
       @filters = filters
     end
 
-    def objects(scope, page: nil, per_page: DEFAULT_PER_PAGE, preload_method: nil)
+    def objects(scope, page: nil, per_page: DEFAULT_PER_PAGE, without_count: true, preload_method: nil)
       should_preload = preload_method.present?
       collection = collection_for(scope)
+
+      if collection.nil?
+        should_preload = false
+        collection = Kaminari.paginate_array([])
+      end
+
       collection = collection.public_send(preload_method) if should_preload # rubocop:disable GitlabSecurity/PublicSend
       collection = collection.page(page).per(per_page)
-      collection.without_count
+
+      without_count ? collection.without_count : collection
     end
 
     def formatted_count(scope)
@@ -205,10 +212,15 @@ module Gitlab
       apply_sort(issues, scope: 'issues')
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def milestones
       milestones = Milestone.search(query)
-      filter_milestones_by_project(milestones).order_updated_desc
+
+      milestones = filter_milestones_by_project(milestones)
+
+      milestones.reorder('updated_at DESC')
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def merge_requests
       merge_requests = MergeRequestsFinder.new(current_user, issuable_params).execute

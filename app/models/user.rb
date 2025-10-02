@@ -35,6 +35,14 @@ class User < ApplicationRecord
   include Todoable
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
+  include Cells::Unique
+
+  # cells_unique_attribute :email # This clashes with emails.email
+  cells_unique_attribute :username, type: BUCKET_TYPE::UNSPECIFIED # TODO: USERNAME?
+  cells_unique_has_many :gpg_keys
+  cells_unique_has_many :emails
+
+  cells_config type: OWNER_TYPE::USER, source_table: SOURCE_TABLE::UNSPECIFIED
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -1449,10 +1457,6 @@ class User < ApplicationRecord
     end
   end
 
-  def authorized_root_ancestor_ids
-    authorized_groups&.top_level&.pluck(:id)
-  end
-
   # Used to search on the user's authorized_groups effeciently by using a CTE
   def search_on_authorized_groups(query, use_minimum_char_limit: true)
     authorized_groups_cte = Gitlab::SQL::CTE.new(:authorized_groups, authorized_groups)
@@ -2798,7 +2802,7 @@ class User < ApplicationRecord
 
   def ban_and_report
     msg = 'Potential spammer account deletion'
-    attrs = { user_id: id, reporter: Users::Internal.for_organization(organization).security_bot, category: 'spam' }
+    attrs = { user_id: id, reporter: Users::Internal.security_bot, category: 'spam' }
     abuse_report = AbuseReport.find_by(attrs)
 
     if abuse_report.nil?

@@ -5,6 +5,11 @@ require 'spec_helper'
 RSpec.describe Email do
   let_it_be(:user) { create(:user) }
 
+  it_behaves_like 'cells unique model',
+    type: Cells::Unique::OWNER_TYPE::UNSPECIFIED,
+    source_table: Cells::Unique::SOURCE_TABLE::UNSPECIFIED,
+    unique_attributes: [:email]
+
   describe 'modules' do
     subject { described_class }
 

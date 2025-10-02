@@ -1,0 +1,4 @@
+Gemfile
+Gemfile.lock
+gitlab-topology-service-client.gemspec
+lib/

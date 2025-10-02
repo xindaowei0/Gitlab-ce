@@ -438,7 +438,7 @@ export const USAGE_OVERVIEW_METADATA = {
     options: { title: __('Users'), titleIcon: 'user' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_ISSUES]: {
-    options: { title: __('Issues'), titleIcon: 'issue-type-issue' },
+    options: { title: __('Issues'), titleIcon: 'issues' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS]: {
     options: { title: __('Merge requests'), titleIcon: 'merge-request' },
@@ -462,9 +462,3 @@ export const USAGE_OVERVIEW_GROUP_ONLY_IDENTIFIERS = [
   USAGE_OVERVIEW_IDENTIFIER_USERS,
   USAGE_OVERVIEW_IDENTIFIER_PROJECTS,
 ];
-
-export const CHART_TOOLTIP_TITLE_FORMATTERS = {
-  DATE: 'DATE',
-  TITLE_CASE: 'TITLE_CASE',
-  VALUE_ONLY: 'VALUE_ONLY',
-};

@@ -273,7 +273,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'todos' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/562437',
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
-      "admin_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553437",
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "abuse_report_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "achievement_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
@@ -328,7 +327,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "jira_connect_installations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524682",
       "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215"
     }
-
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 
     columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }
