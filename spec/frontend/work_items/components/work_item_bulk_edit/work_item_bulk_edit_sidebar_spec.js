@@ -636,4 +636,119 @@ describe('WorkItemBulkEditSidebar component', () => {
       expect(wrapper.emitted('finish')).toHaveLength(1);
     });
   });
+
+  describe('chunked bulk edit', () => {
+    it('chunks 80 items into 3 groups of 25 and 1 group of 5 when problematic fields are present', async () => {
+      const manyItems = Array.from({ length: 80 }, (_, i) => ({
+        id: `gid://gitlab/WorkItem/${i + 1}`,
+        title: `Work Item ${i + 1}`,
+        workItemType: { id: 'gid://gitlab/WorkItems::Type/5' },
+      }));
+
+      createComponent({
+        items: manyItems,
+        props: { isEpicsList: false, fullPath: 'group/project' },
+      });
+      await waitForPromises();
+
+      findStateComponent().vm.$emit('input', 'reopen');
+      findForm().vm.$emit('submit', { preventDefault: () => {} });
+      await waitForPromises();
+
+      expect(workItemBulkUpdateHandler).toHaveBeenCalledTimes(4);
+
+      expect(workItemBulkUpdateHandler).toHaveBeenNthCalledWith(1, {
+        input: {
+          fullPath: 'group/project',
+          ids: manyItems.slice(0, 25).map((item) => item.id),
+          stateEvent: 'REOPEN',
+        },
+      });
+
+      expect(workItemBulkUpdateHandler).toHaveBeenNthCalledWith(2, {
+        input: {
+          fullPath: 'group/project',
+          ids: manyItems.slice(25, 50).map((item) => item.id),
+          stateEvent: 'REOPEN',
+        },
+      });
+
+      expect(workItemBulkUpdateHandler).toHaveBeenNthCalledWith(3, {
+        input: {
+          fullPath: 'group/project',
+          ids: manyItems.slice(50, 75).map((item) => item.id),
+          stateEvent: 'REOPEN',
+        },
+      });
+
+      expect(workItemBulkUpdateHandler).toHaveBeenNthCalledWith(4, {
+        input: {
+          fullPath: 'group/project',
+          ids: manyItems.slice(75, 80).map((item) => item.id),
+          stateEvent: 'REOPEN',
+        },
+      });
+    });
+
+    it('does not chunk when only non-problematic fields are present', async () => {
+      const manyItems = Array.from({ length: 80 }, (_, i) => ({
+        id: `gid://gitlab/WorkItem/${i + 1}`,
+        title: `Work Item ${i + 1}`,
+        workItemType: { id: 'gid://gitlab/WorkItems::Type/5' },
+      }));
+
+      createComponent({
+        items: manyItems,
+        props: { isEpicsList: false, fullPath: 'group/project' },
+      });
+      await waitForPromises();
+
+      findMilestoneComponent().vm.$emit('input', 'gid://gitlab/Milestone/30');
+      findSubscriptionComponent().vm.$emit('input', 'subscribe');
+      findForm().vm.$emit('submit', { preventDefault: () => {} });
+      await waitForPromises();
+
+      expect(workItemBulkUpdateHandler).toHaveBeenCalledTimes(1);
+      expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
+        input: {
+          fullPath: 'group/project',
+          ids: manyItems.map((item) => item.id),
+          milestoneWidget: {
+            milestoneId: 'gid://gitlab/Milestone/30',
+          },
+          subscriptionEvent: 'SUBSCRIBE',
+        },
+      });
+    });
+
+    it('shows error when some chunks fail during bulk edit', async () => {
+      const manyItems = Array.from({ length: 26 }, (_, i) => ({
+        id: `gid://gitlab/WorkItem/${i + 1}`,
+        title: `Work Item ${i + 1}`,
+        workItemType: { id: 'gid://gitlab/WorkItems::Type/5' },
+      }));
+
+      const failingHandler = jest
+        .fn()
+        .mockResolvedValueOnce({ data: { workItemBulkUpdate: { updatedWorkItemCount: 25 } } })
+        .mockRejectedValueOnce(new Error('Network error'));
+
+      createComponent({
+        items: manyItems,
+        mutationHandler: failingHandler,
+        props: { isEpicsList: false, fullPath: 'group/project' },
+      });
+      await waitForPromises();
+
+      findStateComponent().vm.$emit('input', 'reopen');
+      findForm().vm.$emit('submit', { preventDefault: () => {} });
+      await waitForPromises();
+
+      expect(createAlert).toHaveBeenCalledWith({
+        captureError: true,
+        error: expect.any(Error),
+        message: 'Something went wrong while bulk editing.',
+      });
+    });
+  });
 });

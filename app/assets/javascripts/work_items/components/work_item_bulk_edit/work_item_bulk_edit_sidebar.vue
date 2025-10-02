@@ -1,5 +1,5 @@
 <script>
-import { camelCase } from 'lodash';
+import { camelCase, chunk } from 'lodash';
 import { GlForm } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__ } from '~/locale';
@@ -180,42 +180,88 @@ export default {
         this.$emit('finish');
       }
     },
-    performBulkEdit() {
+    async performBulkEdit() {
+      const PROBLEMATIC_BULK_EDIT_FIELDS = ['stateEvent', 'labelsWidget', 'hierarchyWidget'];
+
       let assigneeIds;
       if (this.assigneeId === BULK_EDIT_NO_VALUE) {
         assigneeIds = [null];
       } else if (this.assigneeId) {
         assigneeIds = [this.assigneeId];
       }
+
       const hasLabelsToUpdate = this.addLabelIds.length > 0 || this.removeLabelIds.length > 0;
+
+      const baseInput = {
+        fullPath: this.fullPath,
+        labelsWidget: hasLabelsToUpdate
+          ? {
+              addLabelIds: this.addLabelIds,
+              removeLabelIds: this.removeLabelIds,
+            }
+          : undefined,
+        assigneesWidget: assigneeIds
+          ? {
+              assigneeIds,
+            }
+          : undefined,
+        confidential: this.confidentiality ? this.confidentiality === 'true' : undefined,
+        healthStatusWidget: this.formatValue({
+          name: 'healthStatus',
+          value: this.healthStatus,
+        }),
+        iterationWidget: this.formatValue({ name: 'iterationId', value: this.iterationId }),
+        milestoneWidget: this.formatValue({ name: 'milestoneId', value: this.milestoneId }),
+        statusWidget: this.formatValue({ name: 'status', value: this.statusId }),
+        stateEvent: this.state && this.state.toUpperCase(),
+        subscriptionEvent: this.subscription && this.subscription.toUpperCase(),
+        hierarchyWidget: this.formatValue({ name: 'parentId', value: this.parentId }),
+      };
+
+      const hasProblematicFields = PROBLEMATIC_BULK_EDIT_FIELDS.some(
+        (field) => baseInput[field] !== undefined,
+      );
+
+      if (hasProblematicFields) {
+        // Chunk the items into groups of 25, max 100 items total
+        const itemsToProcess = this.checkedItems.slice(0, 100);
+        const chunkedItems = chunk(itemsToProcess, 25);
+
+        // Process all chunks in parallel, only if chunk has items
+        const mutations = chunkedItems
+          .filter((itemsChunk) => itemsChunk.length > 0)
+          .map((itemsChunk) => {
+            return this.$apollo.mutate({
+              mutation: workItemBulkUpdateMutation,
+              variables: {
+                input: {
+                  ...baseInput,
+                  ids: itemsChunk.map((item) => item.id),
+                },
+              },
+            });
+          });
+
+        const results = await Promise.allSettled(mutations);
+
+        // Check if any failed
+        const failedChunks = results.filter((result) => result.status === 'rejected');
+        if (failedChunks.length > 0) {
+          throw new Error(
+            `${failedChunks.length} out of ${results.length} chunk(s) failed to update`,
+          );
+        }
+
+        return results;
+      }
+
+      // Regular single mutation for non-problematic fields
       return this.$apollo.mutate({
         mutation: workItemBulkUpdateMutation,
         variables: {
           input: {
-            fullPath: this.fullPath,
+            ...baseInput,
             ids: this.checkedItems.map((item) => item.id),
-            labelsWidget: hasLabelsToUpdate
-              ? {
-                  addLabelIds: this.addLabelIds,
-                  removeLabelIds: this.removeLabelIds,
-                }
-              : undefined,
-            assigneesWidget: assigneeIds
-              ? {
-                  assigneeIds,
-                }
-              : undefined,
-            confidential: this.confidentiality ? this.confidentiality === 'true' : undefined,
-            healthStatusWidget: this.formatValue({
-              name: 'healthStatus',
-              value: this.healthStatus,
-            }),
-            iterationWidget: this.formatValue({ name: 'iterationId', value: this.iterationId }),
-            milestoneWidget: this.formatValue({ name: 'milestoneId', value: this.milestoneId }),
-            statusWidget: this.formatValue({ name: 'status', value: this.statusId }),
-            stateEvent: this.state && this.state.toUpperCase(),
-            subscriptionEvent: this.subscription && this.subscription.toUpperCase(),
-            hierarchyWidget: this.formatValue({ name: 'parentId', value: this.parentId }),
           },
         },
       });
