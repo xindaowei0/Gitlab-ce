@@ -80,6 +80,7 @@ export const branchRulesMockResponse = {
                 edges: accessLevelsMockResponse,
                 __typename: 'PushAccessLevelConnection',
               },
+              isGroupLevel: false,
             },
             __typename: 'BranchRule',
           },
@@ -98,6 +99,7 @@ export const branchRulesMockResponse = {
                 edges: [],
                 __typename: 'PushAccessLevelConnection',
               },
+              isGroupLevel: false,
             },
             __typename: 'BranchRule',
           },
@@ -169,6 +171,7 @@ export const branchRulePropsMock = {
     pushAccessLevels: {
       edges: accessLevelsMockResponse,
     },
+    isGroupLevel: false,
   },
   approvalRulesTotal: 0,
   statusChecksTotal: 0,
