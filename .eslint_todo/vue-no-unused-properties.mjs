@@ -51,8 +51,6 @@ export default {
     'app/assets/javascripts/wikis/wiki_notes/components/placeholder_note.vue',
     'app/assets/javascripts/wikis/wiki_notes/components/wiki_discussion.vue',
     'app/assets/javascripts/wikis/wiki_notes/components/wiki_notes_app.vue',
-    'ee/app/assets/javascripts/oncall_schedules/components/schedule/components/preset_days/days_header_sub_item.vue',
-    'ee/app/assets/javascripts/oncall_schedules/components/schedule/components/preset_weeks/weeks_header_item.vue',
   ],
   rules: {
     'vue/no-unused-properties': 'off',
