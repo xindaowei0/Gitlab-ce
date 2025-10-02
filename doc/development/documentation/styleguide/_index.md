@@ -114,7 +114,7 @@ Hard-coded HTML is valid, although it's discouraged for a few reasons:
 - Custom markup has potential to break future site-wide changes or design system updates.
 - Custom markup does not have test coverage to ensure consistency across the site.
 - Custom markup might not be responsive or accessible.
-- Custom markup might not adhere to [Pajamas](https://design.gitlab.com) guidelines.
+- Custom markup might not adhere to Pajamas guidelines.
 - HTML and CSS in Markdown do not render on `/help`.
 - Hand-coding HTML can be error-prone. It's possible to break the page layout or other components with malformed HTML.
 
@@ -187,7 +187,6 @@ GitLab documentation uses the following shortcodes:
 - [Tabs](#tabs)
 - [Cards](#cards)
 - [Maintained versions](#maintained-versions)
-- [Collapsible panels](#collapsible-panels)
 
 ## Language
 
@@ -1972,24 +1971,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
-
-## Collapsible panels
-
-Collapsible panels are closed by default and require a title. In the rendered documentation,
-you must expand the panel to view the content inside it.
-
-```markdown
-{{</* collapsible title="Collapsible panel example" */>}}
-
-This content appears inside the collapsible panel.
-
-{{</* /collapsible */>}}
-```
-
-Only use collapsible panels on GitLab Duo pages in the [availability details](availability_details.md)
-section for information about supported LLMs, editors, and self-hosted model availability.
-
-Do not use collapsible panels for other content.
 
 ## Cards
 

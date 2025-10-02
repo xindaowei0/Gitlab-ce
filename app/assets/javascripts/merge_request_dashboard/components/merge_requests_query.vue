@@ -34,7 +34,6 @@ export default {
           this.$apollo.queries.mergeRequests.refetch();
         } else {
           this.error = true;
-          this.loading = false;
         }
       },
       result({ data, error }) {
@@ -53,7 +52,7 @@ export default {
         } else {
           this.updateCurrentMergeRequestIds();
 
-          if (!data?.currentUser?.mergeRequests?.pageInfo?.hasNextPage && window.gon.dot_com) {
+          if (!data?.currentUser?.mergeRequests?.pageInfo?.hasNextPage) {
             const countWatcher = this.$watch(
               'count',
               () => {
@@ -61,19 +60,10 @@ export default {
                   if (this.count > this.mergeRequests?.nodes?.length) {
                     // eslint-disable-next-line @gitlab/require-i18n-strings
                     Sentry.captureException(new Error('Count mismatch - possible SAML issue'), {
-                      level: 'debug',
                       tags: {
                         samlBannerVisible: Boolean(
                           document.querySelector('.js-saml-reauth-notice'),
                         ).toString(),
-                        gitlabTeamMember: [...document.querySelectorAll('.js-saml-reauth-notice a')]
-                          .some((el) => el.innerText === 'gitlab-com')
-                          .toString(),
-                      },
-                      extra: {
-                        error,
-                        count: this.count,
-                        mergeRequestsCount: this.mergeRequests?.nodes?.length,
                       },
                     });
                   }
@@ -91,7 +81,6 @@ export default {
             error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
           !error
         ) {
-          this.loadedCount += 1;
           this.loading = false;
         }
       },
@@ -101,7 +90,7 @@ export default {
         return QUERIES[this.query].countQuery;
       },
       update(d) {
-        return d.currentUser?.mergeRequests?.count ?? 0;
+        return d.currentUser?.mergeRequests?.count;
       },
       variables() {
         return this.mergeRequestQueryVariables;
@@ -160,7 +149,6 @@ export default {
       fromSubscription: false,
       draftsCount: null,
       retryCount: 0,
-      loadedCount: 0,
     };
   },
   computed: {
@@ -236,7 +224,7 @@ export default {
     return this.$scopedSlots.default({
       mergeRequests: this.mergeRequests?.nodes || [],
       newMergeRequestIds: this.newMergeRequestIds || [],
-      count: this.loadedCount ? this.count : null,
+      count: this.count,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
       loading: this.loading,
