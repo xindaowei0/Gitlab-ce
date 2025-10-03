@@ -2774,9 +2774,6 @@ msgstr ""
 msgid "AICatalog|System prompt is required."
 msgstr ""
 
-msgid "AICatalog|Test"
-msgstr ""
-
 msgid "AICatalog|Test run"
 msgstr ""
 
@@ -3596,9 +3593,6 @@ msgstr ""
 msgid "AccessTokens|Description"
 msgstr ""
 
-msgid "AccessTokens|Description is too long (maximum is 255 characters)."
-msgstr ""
-
 msgid "AccessTokens|Disable access tokens"
 msgstr ""
 
@@ -3767,9 +3761,6 @@ msgid "AccessTokens|Static object token"
 msgstr ""
 
 msgid "AccessTokens|Status"
-msgstr ""
-
-msgid "AccessTokens|The form contains the following errors:"
 msgstr ""
 
 msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
@@ -13935,6 +13926,9 @@ msgstr ""
 msgid "CiVariable|Variable %{key} has been updated."
 msgstr ""
 
+msgid "Classic Chat Placeholder"
+msgstr ""
+
 msgid "Classification Label (optional)"
 msgstr ""
 
@@ -16345,9 +16339,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Description is required and must be less than %{maxLength} characters"
 msgstr ""
 
-msgid "ComplianceFrameworks|Disabled"
-msgstr ""
-
 msgid "ComplianceFrameworks|Edit compliance framework"
 msgstr ""
 
@@ -16355,9 +16346,6 @@ msgid "ComplianceFrameworks|Edit compliance framework: %{frameworkName}"
 msgstr ""
 
 msgid "ComplianceFrameworks|Edit requirement"
-msgstr ""
-
-msgid "ComplianceFrameworks|Enable ping"
 msgstr ""
 
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
@@ -16535,9 +16523,6 @@ msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try
 msgstr ""
 
 msgid "ComplianceFrameworks|Unknown"
-msgstr ""
-
-msgid "ComplianceFrameworks|When enabled, GitLab pings this external control every 12 hours to reset its status to 'pending'. To manage the control status exclusively through the API, disable this setting."
 msgstr ""
 
 msgid "ComplianceFrameworks|You are about to permanently delete the compliance framework %{framework} from all projects which currently have it applied, which may remove other functionality. This cannot be undone."
@@ -19378,9 +19363,6 @@ msgid "Copy file path"
 msgstr ""
 
 msgid "Copy file permalink"
-msgstr ""
-
-msgid "Copy image link"
 msgstr ""
 
 msgid "Copy issue URL to clipboard"
@@ -30152,16 +30134,25 @@ msgstr ""
 msgid "GitLab Duo"
 msgstr ""
 
+msgid "GitLab Duo Active Chat"
+msgstr ""
+
 msgid "GitLab Duo Agentic Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat"
 msgstr ""
 
+msgid "GitLab Duo Chat History"
+msgstr ""
+
 msgid "GitLab Duo Chat with Amazon Q"
 msgstr ""
 
 msgid "GitLab Duo Core is on"
+msgstr ""
+
+msgid "GitLab Duo New Chat"
 msgstr ""
 
 msgid "GitLab Duo Sessions"
@@ -33956,12 +33947,6 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-msgid "Image could not be loaded."
-msgstr ""
-
-msgid "Image viewer"
-msgstr ""
-
 msgid "ImageDiffViewer|2-up"
 msgstr ""
 
@@ -36073,6 +36058,12 @@ msgstr ""
 msgid "Issues closed"
 msgstr ""
 
+msgid "Issues exist in projects. Select a project to create an issue, or create a project."
+msgstr ""
+
+msgid "Issues exist in projects. To create an issue, first create a project."
+msgstr ""
+
 msgid "Issues must match this scope to appear in this list."
 msgstr ""
 
@@ -36141,16 +36132,7 @@ msgstr ""
 msgid "Issues|An error occurred while importing issues."
 msgstr ""
 
-msgid "Issues|Create issue"
-msgstr ""
-
 msgid "Issues|Move selected"
-msgstr ""
-
-msgid "Issues|No closed issues"
-msgstr ""
-
-msgid "Issues|No open issues"
 msgstr ""
 
 msgid "Issues|Tasks and test cases can not be moved."
@@ -36163,12 +36145,6 @@ msgid "Issues|Test cases can not be moved."
 msgstr ""
 
 msgid "Issues|There was an error while moving the issues."
-msgstr ""
-
-msgid "Issues|Track bugs, plan features, and organize your work with issues"
-msgstr ""
-
-msgid "Issues|Use issues (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project."
 msgstr ""
 
 msgid "Issue|Title"
@@ -36764,6 +36740,9 @@ msgstr ""
 msgid "JiraService| on branch %{branch_link}"
 msgstr ""
 
+msgid "JiraService|%{jiraDocsLinkStart}Enable the Jira integration%{jiraDocsLinkEnd} to view your Jira issues in GitLab."
+msgstr ""
+
 msgid "JiraService|%{jira_docs_link_start}Enable the Jira integration%{jira_docs_link_end} to view your Jira issues in GitLab."
 msgstr ""
 
@@ -36939,9 +36918,6 @@ msgid "JiraService|Ready, In Progress, Review"
 msgstr ""
 
 msgid "JiraService|Recommended. Only available for Jira Data Center and Jira Server."
-msgstr ""
-
-msgid "JiraService|See integration options"
 msgstr ""
 
 msgid "JiraService|Select issue type"
@@ -38349,6 +38325,9 @@ msgid "Learn more about groups."
 msgstr ""
 
 msgid "Learn more about importing GitLab projects"
+msgstr ""
+
+msgid "Learn more about issues."
 msgstr ""
 
 msgid "Learn more about linking epics"
@@ -43080,9 +43059,6 @@ msgstr ""
 msgid "Next file in diff"
 msgstr ""
 
-msgid "Next image"
-msgstr ""
-
 msgid "Next open thread"
 msgstr ""
 
@@ -43231,6 +43207,9 @@ msgid "No data"
 msgstr ""
 
 msgid "No data available"
+msgstr ""
+
+msgid "No data available."
 msgstr ""
 
 msgid "No data found for this query."
@@ -48168,9 +48147,6 @@ msgstr ""
 msgid "Pipelines|Active"
 msgstr ""
 
-msgid "Pipelines|An error occurred while loading pipelines"
-msgstr ""
-
 msgid "Pipelines|An error occurred while trying to fetch the active merge train."
 msgstr ""
 
@@ -49599,9 +49575,6 @@ msgid "Previous design"
 msgstr ""
 
 msgid "Previous file in diff"
-msgstr ""
-
-msgid "Previous image"
 msgstr ""
 
 msgid "Previous open thread"
@@ -60253,15 +60226,6 @@ msgstr ""
 msgid "SecurityReports|1 vulnerability attached to 1 issue"
 msgstr ""
 
-msgid "SecurityReports|30 days"
-msgstr ""
-
-msgid "SecurityReports|60 days"
-msgstr ""
-
-msgid "SecurityReports|90 days"
-msgstr ""
-
 msgid "SecurityReports|A comment is required when changing the severity."
 msgstr ""
 
@@ -60792,9 +60756,6 @@ msgstr ""
 msgid "SecurityReports|This selection is required."
 msgstr ""
 
-msgid "SecurityReports|Time period"
-msgstr ""
-
 msgid "SecurityReports|To widen your search, change or remove filters above"
 msgstr ""
 
@@ -61057,9 +61018,6 @@ msgid "Select merge moment"
 msgstr ""
 
 msgid "Select milestone"
-msgstr ""
-
-msgid "Select organizations"
 msgstr ""
 
 msgid "Select private project"
@@ -65533,6 +65491,9 @@ msgstr ""
 msgid "The discussion in this %{noteableTypeText} is locked."
 msgstr ""
 
+msgid "The discussion in this Wiki is locked. Only project members can comment."
+msgstr ""
+
 msgid "The discussion in this merge request is locked."
 msgstr ""
 
@@ -66674,6 +66635,9 @@ msgid "This group has no active access tokens."
 msgstr ""
 
 msgid "This group has no inactive access tokens."
+msgstr ""
+
+msgid "This group is archived and cannot be commented on."
 msgstr ""
 
 msgid "This group is archived. Its subgroups, projects, and data are %{strong_open}read-only%{strong_close}."
@@ -70262,6 +70226,9 @@ msgstr ""
 msgid "Use issue weight"
 msgstr ""
 
+msgid "Use issues to collaborate on ideas, solve problems, and plan work"
+msgstr ""
+
 msgid "Use merge requests to propose, collaborate, and review code changes with others."
 msgstr ""
 
@@ -70643,9 +70610,6 @@ msgstr ""
 msgid "UserMapping|Full user details missing"
 msgstr ""
 
-msgid "UserMapping|Group or project bot does not belong to top level group."
-msgstr ""
-
 msgid "UserMapping|How do I accept reassignments?"
 msgstr ""
 
@@ -70832,9 +70796,6 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
-msgid "UserMapping|Service account does not belong to top level group."
-msgstr ""
-
 msgid "UserMapping|Something went wrong while uploading the CSV file."
 msgstr ""
 
@@ -70880,10 +70841,10 @@ msgstr ""
 msgid "UserMapping|When to restore user confirmation"
 msgstr ""
 
-msgid "UserMapping|You can assign active users with regular or auditor access, service accounts and group or project bots only."
+msgid "UserMapping|You can assign active users with regular or auditor access only."
 msgstr ""
 
-msgid "UserMapping|You can assign active users with regular, auditor, or administrator access, service accounts and group or project bots only."
+msgid "UserMapping|You can assign active users with regular, auditor, or administrator access only."
 msgstr ""
 
 msgid "UserMapping|You can assign only enterprise users in the top-level group you're importing to."
@@ -70892,10 +70853,10 @@ msgstr ""
 msgid "UserMapping|You can assign only users with linked SAML and SCIM identities. Ensure the user has signed into GitLab through your SAML SSO provider and has an active SCIM identity for this group."
 msgstr ""
 
-msgid "UserMapping|You can assign users with regular or auditor access, service accounts and group or project bots only."
+msgid "UserMapping|You can assign users with regular or auditor access only."
 msgstr ""
 
-msgid "UserMapping|You can assign users with regular, auditor, or administrator access, service accounts and group or project bots only."
+msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
 msgstr ""
 
 msgid "UserMapping|You cannot reassign user contributions of imports to a personal namespace."
@@ -71640,9 +71601,6 @@ msgstr ""
 msgid "View group pipeline usage quota"
 msgstr ""
 
-msgid "View image"
-msgstr ""
-
 msgid "View incident details at"
 msgstr ""
 
@@ -71796,9 +71754,6 @@ msgstr[1] ""
 msgid "VirtualRegistry|-- artifacts"
 msgstr ""
 
-msgid "VirtualRegistry|Actions"
-msgstr ""
-
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
 
@@ -71882,9 +71837,6 @@ msgstr ""
 msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Edit upstream %{name}"
-msgstr ""
-
 msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
 msgstr ""
 
@@ -71907,9 +71859,6 @@ msgid "VirtualRegistry|Failed to delete cache entry."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to fetch list of maven upstream registries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
@@ -72059,9 +72008,6 @@ msgid "VirtualRegistry|URL"
 msgstr ""
 
 msgid "VirtualRegistry|Updated %{date}"
-msgstr ""
-
-msgid "VirtualRegistry|Upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Upstream URL"
@@ -73936,6 +73882,9 @@ msgstr ""
 msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
 
+msgid "WorkItem|%{count} items currently use the status '%{status}'. Select a new status for these items."
+msgstr ""
+
 msgid "WorkItem|%{count} more assignees"
 msgstr ""
 
@@ -74450,7 +74399,7 @@ msgstr ""
 msgid "WorkItem|It must have a header row and at least two columns: the first column is the work item title and the second column is the work item description. The separator is automatically detected."
 msgstr ""
 
-msgid "WorkItem|Items in archived projects are counted but not shown."
+msgid "WorkItem|Items from archived projects will not be shown."
 msgstr ""
 
 msgid "WorkItem|Iteration"

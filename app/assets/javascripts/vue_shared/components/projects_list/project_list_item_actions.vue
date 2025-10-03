@@ -178,7 +178,7 @@ export default {
     <gl-loading-icon v-if="actionsLoading" size="sm" class="gl-px-3" />
     <list-actions
       v-else
-      data-testid="projects-list-item-actions"
+      data-testid="groups-projects-more-actions-dropdown"
       :actions="actions"
       :available-actions="project.availableActions"
     />

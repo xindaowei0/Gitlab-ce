@@ -135,8 +135,7 @@ module Gitlab
 
         ::PersonalAccessTokens::LastUsedService.new(access_token).execute
 
-        user = access_token.user || raise(UnauthorizedError)
-        resolve_composite_identity_user(user)
+        access_token.user || raise(UnauthorizedError)
       end
 
       def find_user_from_access_token

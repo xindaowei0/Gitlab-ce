@@ -217,7 +217,7 @@ export default {
     notesArray() {
       const notes = this.notesSource.nodes || [];
 
-      let visibleNotes = collapseSystemNotes(notes, this.initialSortOrder);
+      let visibleNotes = collapseSystemNotes(notes);
 
       visibleNotes = visibleNotes.filter((note) => {
         const isSystemNote = this.isSystemNote(note);
