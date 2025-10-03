@@ -331,7 +331,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
         user = create(:user)
         project = create(:project, creator: user)
         issue = create(:issue, project: project, author: user)
-        create(:issue, project: project, author: Users::Internal.support_bot)
+        create(:issue, project: project, author: Users::Internal.for_organization(project.organization_id).support_bot)
         create(:note, project: project, noteable: issue, author: user)
         create(:todo, project: project, target: issue, author: user)
         create(:jira_integration, active: true, project: create(:project, :jira_dvcs_server, creator: user))
@@ -362,7 +362,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
         user = create(:user)
         project = create(:project, creator: user)
         create(:issue, project: project, author: user)
-        create(:issue, project: project, author: Users::Internal.support_bot)
+        create(:issue, project: project, author: Users::Internal.for_organization(project.organization_id).support_bot)
       end
 
       expect(described_class.usage_activity_by_stage_plan({})).to include(issues: 3)
@@ -645,7 +645,8 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
     let(:project) { create(:project, :service_desk_enabled) }
 
     it 'gathers Service Desk data' do
-      create_list(:issue, 2, :confidential, author: Users::Internal.support_bot, project: project)
+      create_list(:issue, 2, :confidential,
+        author: Users::Internal.for_organization(project.organization_id).support_bot, project: project)
 
       expect(subject).to eq(service_desk_enabled_projects: 1, service_desk_issues: 2)
     end
