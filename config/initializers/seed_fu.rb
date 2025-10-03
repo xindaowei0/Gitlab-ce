@@ -19,3 +19,17 @@ seed_timer = Module.new do
 end
 
 SeedFu::Runner.prepend seed_timer
+
+# Required for `Gitlab::Seeder.parallel_each` which only used for seeding
+# development fixtures.
+if Rails.env.development? || Rails.env.test?
+  grpc_fork_support = Module.new do
+    def seed(...)
+      ENV['GRPC_ENABLE_FORK_SUPPORT'] = '1'
+
+      super
+    end
+  end
+
+  SeedFu.singleton_class.prepend grpc_fork_support
+end
