@@ -1,7 +1,7 @@
 - user = spam_log.user
 %tr
   %td{ data: { label: _('Date') } }
-    %div{ class: "@md/panel:gl-whitespace-nowrap" }= time_ago_with_tooltip(spam_log.created_at)
+    .md:gl-whitespace-nowrap= time_ago_with_tooltip(spam_log.created_at)
   %td{ data: { label: _('User') } }
     %div
       - if user
@@ -15,12 +15,12 @@
         = sprite_icon('earth', css_class: "gl-mr-1 gl-fill-icon-subtle gl-icon", size: 12)
         = _('Source IP:')
         = spam_log.source_ip
-      .gl-mt-2{ class: "@md/panel:gl-whitespace-nowrap" }
-        = render Pajamas::BadgeComponent.new(moderation_status(user), variant: :neutral)
+      .md:gl-whitespace-nowrap.gl-mt-2
+        = render Pajamas::BadgeComponent.new(moderation_status(user), variant: :muted)
         - if spam_log.via_api?
-          = render Pajamas::BadgeComponent.new(_('API'), variant: :neutral)
+          = render Pajamas::BadgeComponent.new(_('API'), variant: :muted)
         - if spam_log.recaptcha_verified?
-          = render Pajamas::BadgeComponent.new(_('Recaptcha verified'), variant: :neutral)
+          = render Pajamas::BadgeComponent.new(_('Recaptcha verified'), variant: :muted)
   %td{ data: { label: _('Type') } }
     = spam_log.noteable_type
   %td{ data: { label: _('Details') } }

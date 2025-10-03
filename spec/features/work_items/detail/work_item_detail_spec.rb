@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   include ListboxHelpers
 
-  let_it_be_with_refind(:user) { create(:user) }
-  let_it_be_with_refind(:user2) { create(:user, name: 'John') }
+  let_it_be_with_reload(:user) { create(:user) }
+  let_it_be_with_reload(:user2) { create(:user, name: 'John') }
 
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :public, :repository, group: group) }
@@ -57,7 +57,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it 'shows breadcrumb links', :aggregate_failures do
       within_testid('breadcrumb-links') do
         expect(page).to have_link(project.name, href: project_path(project))
-        expect(page).to have_link('Issues', href: project_issues_path(project))
+        expect(page).to have_link('Issues', href: project_work_items_path(project))
         expect(find('nav:last-of-type li:last-of-type')).to have_link("##{work_item.iid}", href: work_items_path)
       end
     end

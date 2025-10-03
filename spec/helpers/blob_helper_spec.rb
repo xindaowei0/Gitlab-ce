@@ -405,39 +405,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       allow(helper).to receive_messages(selected_branch: ref, current_user: user)
     end
 
-    context 'when there is no ignore revs file' do
-      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: nil) }
-
-      before do
-        allow(project).to receive(:repository).and_return(repo_double)
-      end
-
-      it 'includes has_revs_file as false' do
-        assign(:ref, ref)
-
-        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
-          has_revs_file: 'false'
-        )
-      end
-    end
-
-    context 'when there is an ignore revs file' do
-      let(:ignore_revs_blob) { fake_blob(path: '.git-blame-ignore-revs') }
-      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: ignore_revs_blob) }
-
-      before do
-        allow(project).to receive(:repository).and_return(repo_double)
-      end
-
-      it 'includes has_revs_file as true' do
-        assign(:ref, ref)
-
-        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
-          has_revs_file: 'true'
-        )
-      end
-    end
-
     it 'returns data related to blob app' do
       assign(:ref, ref)
 
@@ -508,10 +475,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
           empty_repo: 'false',
           blob_name: blob.name,
           branch_allows_collaboration: 'false',
-          last_commit_sha: '782426692977b2cedb4452ee6501a404410f9b00',
-          project_id: project.id,
-          project_path: project.full_path,
-          new_merge_request_path: project_new_merge_request_path(project)
+          last_commit_sha: '782426692977b2cedb4452ee6501a404410f9b00'
         })
       end
 
@@ -525,10 +489,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
           can_push_code: 'true',
           can_push_to_branch: 'true',
           empty_repo: 'false',
-          blob_name: nil,
-          project_id: project.id,
-          project_path: project.full_path,
-          new_merge_request_path: project_new_merge_request_path(project)
+          blob_name: nil
         })
       end
     end

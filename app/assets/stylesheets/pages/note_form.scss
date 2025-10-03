@@ -1,4 +1,3 @@
-@use "sass:map";
 /**
  * Note Form
  */
@@ -45,7 +44,7 @@
 .gfm-form .note-textarea, .md .ProseMirror {
   overflow-y: auto !important;
   resize: vertical !important;
-  max-height: 70vh !important;
+  max-height: unset !important;
 }
 
 .note-image-attach {
@@ -216,7 +215,7 @@
 .discussion-form {
   @apply gl-bg-default;
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .user-avatar-link {
       display: none;
     }
@@ -238,12 +237,12 @@ table {
 }
 
 .notes.notes-form > li.timeline-entry {
-  @include notes-media('md') {
+  @include notes-media('max', map-get($grid-breakpoints, md) - 1) {
     padding: 0;
   }
 
   .timeline-content {
-    @include notes-media('md') {
+    @include notes-media('max', map-get($grid-breakpoints, md) - 1) {
       margin: 0;
     }
   }
@@ -341,7 +340,7 @@ table {
 }
 
 .discussion-with-resolve-btn {
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     display: flex;
   }
 
@@ -374,7 +373,7 @@ table {
     transition: border-color ease-in-out 0.15s,
       box-shadow ease-in-out 0.15s;
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       margin-bottom: $gl-padding-8;
     }
 
@@ -384,7 +383,7 @@ table {
   }
 
   .reply-placeholder-input-field {
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       margin-bottom: $gl-padding-8;
     }
   }
@@ -407,7 +406,7 @@ table {
     outline: 0;
   }
 
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     float: left;
     margin-right: $gl-padding;
 
@@ -426,7 +425,7 @@ table {
 .note-form-actions {
   @apply gl-text-default;
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .btn {
       float: none;
       width: 100%;
@@ -435,7 +434,7 @@ table {
 }
 
 .comment-type-dropdown {
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     display: flex;
     width: 100%;
     margin-bottom: 10px;
@@ -451,7 +450,7 @@ table {
 .uploading-container {
   float: right;
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     float: left;
     margin-top: 5px;
   }
@@ -467,7 +466,7 @@ table {
 }
 
 .uploading-error-message {
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     &::after {
       content: '\a';
       white-space: pre;

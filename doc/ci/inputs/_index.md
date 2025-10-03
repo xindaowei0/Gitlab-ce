@@ -86,8 +86,6 @@ With `spec:inputs`:
 - A string containing an input must be less than 1 MB.
 - A string inside an input must be less than 1 KB.
 - Inputs can use CI/CD variables, but have the same [variable limitations as the `include` keyword](../yaml/includes.md#use-variables-with-include).
-- If the file that defines `spec:inputs` also contains job definitions, add a YAML document
-  separator (`---`) after the header.
 
 Then you set the values for the inputs when you:
 
@@ -241,10 +239,8 @@ Array inputs must be formatted as JSON, for example `["array-input-1", "array-in
 when manually passing inputs for:
 
 - [Manually triggered pipelines](../pipelines/_index.md#run-a-pipeline-manually).
-- The [pipeline triggers API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token).
-- The [pipelines API](../../api/pipelines.md#create-a-new-pipeline).
 - Git [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd)
-- [Pipeline schedules](../pipelines/schedules.md#create-a-pipeline-schedule)
+- [Pipeline schedules](../pipelines/schedules.md#add-a-pipeline-schedule)
 
 #### Multi-line input string values
 
@@ -354,7 +350,7 @@ You can set input values with:
 - The [pipeline triggers API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token)
 - The [pipelines API](../../api/pipelines.md#create-a-new-pipeline)
 - Git [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd)
-- [Pipeline schedules](../pipelines/schedules.md#create-a-pipeline-schedule)
+- [Pipeline schedules](../pipelines/schedules.md#add-a-pipeline-schedule)
 - The [`trigger` keyword](../pipelines/downstream_pipelines.md#pass-inputs-to-a-downstream-pipeline)
 
 A pipeline can take up to 20 inputs.

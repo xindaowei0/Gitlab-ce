@@ -41,8 +41,7 @@ FactoryBot.define do
         if instance.project&.catalog_resource
           association :ci_catalog_resource_version,
             catalog_resource: instance.project&.catalog_resource,
-            release: instance,
-            semver: tag
+            release: instance
         end
       end
     end

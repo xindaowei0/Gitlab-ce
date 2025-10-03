@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Internal Event Tracking
@@ -39,4 +39,3 @@ This page is a work in progress. If you have access to the GitLab Slack workspac
 - [Internal Events CLI contribution guide](../cli_contribution_guidelines.md)
 - [Internal Events Payload Samples](internal_events_payload.md)
 - [Standard context fields description](standard_context_fields.md)
-- [Duo Classification](duo_classification.md)

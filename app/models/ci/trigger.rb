@@ -10,8 +10,6 @@ module Ci
 
     TRIGGER_TOKEN_PREFIX = 'glptt-'
 
-    EXPIRED_TOKEN_RETENTION = 30.days
-
     self.limit_name = 'pipeline_triggers'
     self.limit_scope = :project
 
@@ -62,11 +60,9 @@ module Ci
       end
     }
 
-    scope :ready_for_deletion, -> {
-      where(expires_at: ...EXPIRED_TOKEN_RETENTION.ago)
-    }
-
     def self.prefix_for_trigger_token
+      return TRIGGER_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
+
       ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(TRIGGER_TOKEN_PREFIX)
     end
 

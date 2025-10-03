@@ -38,7 +38,10 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      tags: [],
+      tagsPageInfo: {},
+    };
   },
   computed: {
     hasNoTags() {

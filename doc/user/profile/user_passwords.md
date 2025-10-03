@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: User passwords
-description: Secure user passwords through requirements enforcement and password reset procedures.
 ---
 
 {{< details >}}
@@ -30,9 +29,16 @@ authorization provider, you do not need to choose a password. GitLab
 
 ## Change your password
 
-You can change your password. The new password must meet the password requirements.
+{{< history >}}
 
-To change your password:
+- Password reset emails sent to any verified email address [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/16311) in GitLab 16.1.
+
+{{< /history >}}
+
+You can change your password. GitLab enforces [password requirements](#password-requirements) when you choose your new
+password.
+
+### Change a known password
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -41,27 +47,19 @@ To change your password:
 1. In the **New password** and **Password confirmation** text box, enter your new password.
 1. Select **Save password**.
 
-## Reset your password
+### Change an unknown password
 
-{{< history >}}
+If you do not know your current password, select **Forgot your password?**
+from the GitLab sign-in page and complete the form.
 
-- Password reset emails sent to any verified email address [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/16311) in GitLab 16.1.
+If you enter a verified email address for an existing account, GitLab sends a password reset email.
+If the provided email address isn't associated with an existing account, no email is sent.
 
-{{< /history >}}
+In both situations, you are redirected to the sign-in page and see the following message:
 
-If you forget your password, you can submit a request to reset your password.
-
-To reset your password:
-
-1. Go to the GitLab sign-in page.
-   - On GitLab.com, this is available at [https://gitlab.com/users/sign_in](https://gitlab.com/users/sign_in/).
-   - On GitLab Self-Managed and GitLab Dedicated, use your domain. For example, `gitlab.example.com/users/sign_in`.
-1. Select **Forgot your password?**.
-1. Enter your email.
-1. Select **Reset password**.
-
-You are redirected to the sign-in page. If the provided email is verified and associated with an
-existing account, GitLab sends a password reset email.
+```plaintext
+If your email address exists in our database, you will receive a password recovery link at your email address in a few minutes.
+```
 
 {{< alert type="note" >}}
 

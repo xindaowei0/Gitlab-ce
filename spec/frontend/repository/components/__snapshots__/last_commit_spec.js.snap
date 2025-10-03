@@ -3,7 +3,7 @@
 exports[`Repository last commit component renders commit widget 1`] = `
 <div>
   <commit-info-stub
-    class="@sm/panel:gl-flex gl-hidden"
+    class="gl-hidden sm:gl-flex"
     commit="[object Object]"
   >
     <div
@@ -39,7 +39,6 @@ exports[`Repository last commit component renders commit widget 1`] = `
         <clipboard-button-stub
           category="secondary"
           class="dark:!gl-border-l-section input-group-text"
-          icon="copy-to-clipboard"
           size="medium"
           text="123456789"
           title="Copy commit SHA"
@@ -64,7 +63,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
     </div>
   </commit-info-stub>
   <collapsible-commit-info-stub
-    class="!gl-border-t-0 @sm/panel:gl-hidden gl-block"
+    class="!gl-border-t-0 gl-block sm:gl-hidden"
     commit="[object Object]"
     historyurl="/history"
   />

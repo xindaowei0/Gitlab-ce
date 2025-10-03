@@ -38,7 +38,6 @@ Consult these topics for information on contributing to specific GitLab features
   possible
 - [Guidelines for reusing abstractions](reusing_abstractions.md)
 - [Ruby 3 gotchas](ruby3_gotchas.md)
-- [Development Considerations and Caveats](rollbacks.md)
 
 ### Rails Framework related
 
@@ -209,5 +208,5 @@ The following integration guides are internal. Some integrations require access 
 ## Other GitLab Development Kit (GDK) guides
 
 - [Using GitLab Runner with the GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/runner.md)
-- [Using the Web IDE terminal with the GDK](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/web_ide_terminal_gdk_setup/)
+- [Using the Web IDE terminal with the GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/web_ide_terminal_gdk_setup.md)
 - [Gitpod configuration internals page](gitpod_internals.md)

@@ -28,7 +28,7 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
       end
     end
 
-    context 'when HTTP is disabled' do
+    context 'when HTTP is enabled' do
       let(:https) { false }
 
       it 'sets the secure flag to false' do
@@ -79,41 +79,39 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
       end
     end
 
-    context 'when current_organization is set', :with_current_organization do
-      subject(:add_gon_variables) { helper.add_gon_variables }
+    context 'when ui_for_organizations feature flag is enabled' do
+      context 'when current_organization is set', :with_current_organization do
+        subject(:add_gon_variables) { helper.add_gon_variables }
 
+        before do
+          Current.organization = current_organization
+        end
+
+        it 'exposes current_organization' do
+          expect(gon).to receive(:current_organization=).with(
+            current_organization.slice(:id, :name, :full_path, :web_url, :avatar_url)
+          )
+
+          add_gon_variables
+        end
+
+        it_behaves_like 'internal event not tracked'
+      end
+
+      context 'when current_organization is not set' do
+        it 'does not expose current_organization' do
+          expect(gon).not_to receive(:current_organization=)
+
+          helper.add_gon_variables
+        end
+      end
+    end
+
+    context 'when ui_for_organizations feature flag is disabled', :with_current_organization do
       before do
-        Current.organization = current_organization
+        stub_feature_flags(ui_for_organizations: false)
       end
 
-      it 'exposes current_organization' do
-        expect(gon).to receive(:current_organization=).with(
-          current_organization.slice(:id, :name, :full_path, :web_url, :avatar_url)
-        )
-
-        add_gon_variables
-      end
-
-      it_behaves_like 'internal event not tracked'
-    end
-
-    context 'when current_organization is not set' do
-      it 'does not expose current_organization' do
-        expect(gon).not_to receive(:current_organization=)
-
-        helper.add_gon_variables
-      end
-    end
-
-    context 'when ui_for_organizations_enabled? is true' do
-      it 'does expose current_organization' do
-        expect(gon).not_to receive(:current_organization=)
-
-        helper.add_gon_variables
-      end
-    end
-
-    context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
       it 'does not expose current_organization' do
         expect(gon).not_to receive(:current_organization=)
 
@@ -231,6 +229,56 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
 
       expect(url).to match(/^http/)
       expect(url).to match(/no_avatar.*png$/)
+    end
+  end
+
+  describe '#add_browsersdk_tracking' do
+    let(:gon) { double('gon').as_null_object }
+    let(:analytics_url) { 'https://analytics.gitlab.com' }
+    let(:is_gitlab_com) { true }
+
+    before do
+      allow(helper).to receive(:gon).and_return(gon)
+      allow(Gitlab).to receive(:com?).and_return(is_gitlab_com)
+    end
+
+    context 'when environment variables are set' do
+      before do
+        stub_env('GITLAB_ANALYTICS_URL', analytics_url)
+        stub_env('GITLAB_ANALYTICS_ID', 'analytics-id')
+      end
+
+      it 'sets the analytics_url and analytics_id' do
+        expect(gon).to receive(:analytics_url=).with(analytics_url)
+        expect(gon).to receive(:analytics_id=).with('analytics-id')
+
+        helper.add_browsersdk_tracking
+      end
+
+      context 'when Gitlab.com? is false' do
+        let(:is_gitlab_com) { false }
+
+        it "doesn't set the analytics_url and analytics_id" do
+          expect(gon).not_to receive(:analytics_url=)
+          expect(gon).not_to receive(:analytics_id=)
+
+          helper.add_browsersdk_tracking
+        end
+      end
+    end
+
+    context 'when environment variables are not set' do
+      before do
+        stub_env('GITLAB_ANALYTICS_URL', nil)
+        stub_env('GITLAB_ANALYTICS_ID', nil)
+      end
+
+      it "doesn't set the analytics_url and analytics_id" do
+        expect(gon).not_to receive(:analytics_url=)
+        expect(gon).not_to receive(:analytics_id=)
+
+        helper.add_browsersdk_tracking
+      end
     end
   end
 end

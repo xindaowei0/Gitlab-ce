@@ -14,8 +14,6 @@ title: External controls API
 
 Use the external controls API to set the status of a check that uses an external service.
 
-You can configure external controls with periodic ping functionality. When ping is enabled (default), GitLab automatically resets the control status to `pending` every 12 hours. When ping is disabled, the control status is updated only through API calls.
-
 ## Set status of an external control
 
 {{< history >}}
@@ -33,7 +31,7 @@ External controls API requires HMAC, Timestamp, and Nonce authentication for sec
 ### Endpoint
 
 ```plaintext
-PATCH /api/v4/projects/:id/compliance_external_controls/:external_control_id/status
+POST /api/v4/projects/:id/compliance_external_controls/:external_control_id/status
 ```
 
 HTTP Headers:
@@ -62,7 +60,7 @@ response attributes:
 Example request:
 
 ```shell
-curl --request PATCH \
+curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "X-Gitlab-Timestamp: <X-Gitlab-Timestamp>" \
   --header "X-Gitlab-Nonce: <X-Gitlab-Nonce>" \
@@ -82,4 +80,4 @@ Example response:
 
 ## Related topics
 
-- [Compliance frameworks](../user/compliance/compliance_frameworks/_index.md)
+- [External controls](../user/compliance/compliance_frameworks/_index.md)
