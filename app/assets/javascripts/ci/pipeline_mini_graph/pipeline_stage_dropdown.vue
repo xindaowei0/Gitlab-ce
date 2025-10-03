@@ -56,10 +56,7 @@ export default {
   apollo: {
     stageJobs: {
       context() {
-        return {
-          ...getQueryHeaders(this.graphqlEtag),
-          featureCategory: 'continuous_integration',
-        };
+        return getQueryHeaders(this.graphqlEtag);
       },
       query: getPipelineStageJobsQuery,
       variables() {
