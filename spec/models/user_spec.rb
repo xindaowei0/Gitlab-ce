@@ -276,7 +276,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:achievements).through(:user_achievements).class_name('Achievements::Achievement').inverse_of(:users) }
     it { is_expected.to have_many(:namespace_commit_emails).class_name('Users::NamespaceCommitEmail') }
     it { is_expected.to have_many(:audit_events).with_foreign_key(:author_id).inverse_of(:user) }
-    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore').dependent(:destroy) }
+    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore') }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
@@ -3424,6 +3424,23 @@ RSpec.describe User, feature_category: :user_profile do
                    pipeline_schedules.map(&:reload).map(&:active?).uniq
                  }.from([true]).to([false])
         end
+
+        context 'when feature flag disabled' do
+          before do
+            stub_feature_flags(notify_pipeline_schedule_owner_unavailable: false)
+            allow(NotificationService).to receive(:new).and_return(notification_service)
+            allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
+          end
+
+          it "does not send notifications" do
+            expect(notification_service).not_to receive(:pipeline_schedule_owner_unavailable)
+
+            expect do
+              user.deactivate
+              user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
+            end.not_to change { pipeline_schedules.map(&:reload).map(&:active?) }
+          end
+        end
       end
     end
 
@@ -5642,29 +5659,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#authorized_root_ancestor_ids' do
-    let_it_be(:user) { create(:user) }
-
-    subject { user.authorized_root_ancestor_ids }
-
-    context 'when user has authorized groups' do
-      let!(:root_group_1) { create(:group, developers: user) }
-      let!(:root_group_2) { create(:group) }
-      let!(:root_group_3) { create(:group) }
-      let!(:project) { create(:project, group: root_group_2, developers: user) }
-
-      it 'returns only the root group IDs' do
-        expect(subject).to contain_exactly(root_group_1.id, root_group_2.id)
-      end
-    end
-
-    context 'when user has no authorized groups' do
-      it 'returns an empty array' do
-        expect(subject).to be_empty
-      end
-    end
-  end
-
   describe '#search_on_authorized_groups' do
     let_it_be(:user) { create(:user) }
     let_it_be(:group_1) { create(:group, name: 'test', path: 'blah') }
@@ -6775,7 +6769,7 @@ RSpec.describe User, feature_category: :user_profile do
       cache_mock = double
 
       expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count'])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
 
@@ -6865,31 +6859,12 @@ RSpec.describe User, feature_category: :user_profile do
     let_it_be_with_refind(:archived_project) { create(:project, :public, :archived) }
     let(:cached_only) { false }
 
-    before do
-      create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
-      create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
+    it 'returns number of open merge requests from non-archived projects' do
+      create(:merge_request, source_project: project, author: user, assignees: [user])
       create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
       create(:merge_request, source_project: archived_project, author: user, assignees: [user])
 
-      mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-      mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-
-      mr.merge_request_reviewers.update_all(state: :reviewed)
-      mr2.merge_request_reviewers.update_all(state: :requested_changes)
-    end
-
-    it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
-      is_expected.to eq 4
-    end
-
-    context 'when merge_request_dashboard_list_type is role_based' do
-      before do
-        user.user_preference.update!(merge_request_dashboard_list_type: 'role_based')
-      end
-
-      it 'returns number of open merge requests from non-archived projects' do
-        is_expected.to eq 4
-      end
+      is_expected.to eq 1
     end
 
     context 'when fetching only cached' do
@@ -6897,6 +6872,27 @@ RSpec.describe User, feature_category: :user_profile do
 
       it 'returns nil' do
         is_expected.to be_nil
+      end
+    end
+
+    context 'when merge_request_dashboard_author_or_assignee feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
+
+      it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
+        create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
+        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
+        create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
+        create(:merge_request, source_project: archived_project, author: user, assignees: [user])
+
+        mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+
+        mr.merge_request_reviewers.update_all(state: :reviewed)
+        mr2.merge_request_reviewers.update_all(state: :requested_changes)
+
+        is_expected.to eq 3
       end
     end
 
@@ -6968,12 +6964,7 @@ RSpec.describe User, feature_category: :user_profile do
       create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
     end
 
-    it 'returns number of open merge requests from non-archived projects where a reviewer has not reviewed' do
-      mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, reviewers: [user])
-
-      mr.merge_request_reviewers.update_all(state: :unreviewed)
-      mr2.merge_request_reviewers.update_all(state: :requested_changes)
-
+    it 'returns number of open merge requests from non-archived projects' do
       is_expected.to eq 1
     end
 
@@ -6982,6 +6973,21 @@ RSpec.describe User, feature_category: :user_profile do
 
       it 'returns nil' do
         is_expected.to be_nil
+      end
+    end
+
+    context 'when merge_request_dashboard feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
+
+      it 'returns number of open merge requests from non-archived projects where a reviewer has not reviewed' do
+        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, reviewers: [user])
+
+        mr.merge_request_reviewers.update_all(state: :unreviewed)
+        mr2.merge_request_reviewers.update_all(state: :requested_changes)
+
+        is_expected.to eq 1
       end
     end
   end
@@ -7476,7 +7482,7 @@ RSpec.describe User, feature_category: :user_profile do
           it 'creates an abuse report with the correct data' do
             expect { delete_async }.to change { AbuseReport.count }.from(0).to(1)
             expect(AbuseReport.last.attributes).to include({
-              reporter_id: Users::Internal.for_organization(user.organization).security_bot.id,
+              reporter_id: Users::Internal.security_bot.id,
               organization_id: Users::Internal.security_bot.organization_id,
               user_id: user.id,
               category: "spam",
@@ -7499,7 +7505,7 @@ RSpec.describe User, feature_category: :user_profile do
 
           context 'when there is an existing abuse report' do
             let!(:abuse_report) do
-              create(:abuse_report, user: user, reporter: Users::Internal.for_organization(user.organization).security_bot, message: 'Existing')
+              create(:abuse_report, user: user, reporter: Users::Internal.security_bot, message: 'Existing')
             end
 
             it 'updates the abuse report' do
@@ -8800,7 +8806,8 @@ RSpec.describe User, feature_category: :user_profile do
             { user_type: :support_bot },
             { user_type: :security_bot },
             { user_type: :automation_bot },
-            { user_type: :admin_bot }
+            { user_type: :admin_bot },
+            { user_type: :llm_bot }
           ]
         end
 

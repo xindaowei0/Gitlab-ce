@@ -1,7 +1,6 @@
 import { GlBadge } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SuperTopbar from '~/super_sidebar/components/super_topbar.vue';
-import SuperSidebarToggle from '~/super_sidebar/components/super_sidebar_toggle.vue';
 import BrandLogo from 'jh_else_ce/super_sidebar/components/brand_logo.vue';
 import CreateMenu from '~/super_sidebar/components/create_menu.vue';
 import OrganizationSwitcher from '~/super_sidebar/components/organization_switcher.vue';
@@ -24,7 +23,6 @@ describe('SuperTopbar', () => {
   const findSigninButton = () => wrapper.findByTestId('topbar-signin-button');
   const findSignupButton = () => wrapper.findByTestId('topbar-signup-button');
   const findBrandLogo = () => wrapper.findComponent(BrandLogo);
-  const findSidebarToggle = () => wrapper.findComponent(SuperSidebarToggle);
   const findCreateMenu = () => wrapper.findComponent(CreateMenu);
   const findNextBadge = () => wrapper.findComponent(GlBadge);
   const findOrganizationSwitcher = () => wrapper.findComponent(OrganizationSwitcherStub);
@@ -58,23 +56,6 @@ describe('SuperTopbar', () => {
 
     it('renders the header element with correct `super-topbar` class', () => {
       expect(wrapper.find('header').classes()).toContain('super-topbar');
-    });
-
-    describe('Mobile sidebar toggle', () => {
-      it('has the correct class', () => {
-        expect(findSidebarToggle().props('icon')).toBe('hamburger');
-      });
-
-      it('is not shown on large screens', () => {
-        expect(findSidebarToggle().classes()).toContain('xl:gl-hidden');
-      });
-
-      it('is not shown when the sidebar has no menu items', () => {
-        createComponent({
-          sidebarData: { ...mockSidebarData, current_menu_items: [] },
-        });
-        expect(findSidebarToggle().exists()).toBe(false);
-      });
     });
 
     describe('Organization switcher', () => {
@@ -154,7 +135,7 @@ describe('SuperTopbar', () => {
     });
 
     it('does not render UserMenu when user is not logged in', () => {
-      createComponent({ sidebarData: { ...mockSidebarData, is_logged_in: false } });
+      createComponent({ sidebarData: { is_logged_in: false } });
 
       expect(findUserMenu().exists()).toBe(false);
     });
@@ -164,7 +145,7 @@ describe('SuperTopbar', () => {
     });
 
     it('does not render UserCounts when user is not logged in', () => {
-      createComponent({ sidebarData: { ...mockSidebarData, is_logged_in: false } });
+      createComponent({ sidebarData: { is_logged_in: false } });
 
       expect(findUserCounts().exists()).toBe(false);
     });

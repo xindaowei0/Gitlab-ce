@@ -23,7 +23,7 @@ module Ci
       before_validation :ensure_metadata, on: :create, if: :can_write_metadata?
 
       scope :with_project_and_metadata, -> do
-        preload(:project, :metadata, :job_definition)
+        joins(:metadata).includes(:metadata).preload(:project, :job_definition)
       end
 
       def self.any_with_exposed_artifacts?
@@ -63,7 +63,6 @@ module Ci
       artifacts_exposed_as.present?
     end
 
-    # Remove this method with FF `stop_writing_builds_metadata`
     def ensure_metadata
       metadata || build_metadata(project: project)
     end
@@ -157,9 +156,8 @@ module Ci
       valid?
     end
 
-    # metadata has `unknown_timeout_source` as default
     def timeout_source_value
-      (read_from_new_destination? && timeout_source) || metadata&.timeout_source || 'unknown_timeout_source'
+      (read_from_new_destination? && timeout_source) || metadata&.timeout_source
     end
 
     def artifacts_exposed_as

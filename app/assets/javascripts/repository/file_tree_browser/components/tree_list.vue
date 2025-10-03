@@ -91,7 +91,7 @@ export default {
       const pattern = terms.length > 1 ? `(${terms.join('|')})` : terms[0];
 
       return this.flatFilesList.filter((item) =>
-        micromatch.contains(item.path || '', pattern, { nocase: true }),
+        micromatch.contains(item.path, pattern, { nocase: true }),
       );
     },
     currentRouterPath() {
@@ -398,7 +398,6 @@ export default {
             :level="item.level"
             :opened="item.opened"
             :loading="item.loading"
-            :aria-current="isCurrentPath(item.path)"
             :style="{ '--level': item.level }"
             :class="{
               'tree-list-parent': item.level > 0,

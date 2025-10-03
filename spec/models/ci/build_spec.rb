@@ -28,6 +28,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   before do
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
+    stub_feature_flags(ci_validate_config_options: false)
   end
 
   it { is_expected.to belong_to(:runner) }
@@ -167,42 +168,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         expect(described_class.with_token_present).not_to include(old_build)
       end
     end
-
-    describe 'with_secure_reports_from_config_options' do
-      let_it_be(:pipeline) { create(:ci_empty_pipeline) }
-      let!(:job_definition) { create(:ci_job_definition, config: {}) }
-      let!(:build) { create(:ci_build, pipeline: pipeline, job_definition: job_definition) }
-      let(:job_types) { %w[sast secret_detection] }
-
-      subject(:query) { described_class.with_secure_reports_from_config_options(job_types) }
-
-      it { expect(query).to be_empty }
-
-      context 'when job definition has secure report options' do
-        let!(:job_definition) { create(:ci_job_definition, config: { options: { artifacts: { reports: ['sast'] } } }) }
-
-        it { expect(query).to contain_exactly(build) }
-      end
-    end
-
-    describe 'with_secure_reports_from_metadata_config_options' do
-      let_it_be(:pipeline) { create(:ci_empty_pipeline) }
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
-      let_it_be_with_refind(:build_metadata) { build.ensure_metadata.tap(&:save!) }
-      let(:job_types) { %w[sast secret_detection] }
-
-      subject(:query) { described_class.with_secure_reports_from_metadata_config_options(job_types) }
-
-      it { expect(query).to be_empty }
-
-      context 'when build metadata has secure report options' do
-        before do
-          build_metadata.update_columns(config_options: { artifacts: { reports: ['sast'] } })
-        end
-
-        it { expect(query).to contain_exactly(build) }
-      end
-    end
   end
 
   describe 'callbacks' do
@@ -257,63 +222,46 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       context 'with rate limiting enabled' do
         before do
           allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_processed_subscription, scope: build.project)
+                                                     .with(:ci_job_created_subscription, scope: build.project)
                                                      .and_return(true)
         end
 
-        %w[cancel! drop! run! skip! success!].each do |action|
-          shared_examples "when build receives #{action} event" do
-            it 'does not trigger GraphQL subscription ciJobProcessed' do
-              expect(GraphqlTriggers).not_to receive(:ci_job_processed).with(build)
+        it 'does not trigger GraphQL subscription when rate limited' do
+          expect_next(described_class).to receive(:execute_hooks)
+          expect(GraphqlTriggers).not_to receive(:ci_job_created)
 
-              build.public_send(action)
-            end
-          end
+          create(:ci_build, pipeline: pipeline)
         end
       end
 
       context 'without rate limiting enabled' do
         before do
           allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_processed_subscription, scope: build.project)
+                                                     .with(:ci_job_created_subscription, scope: build.project)
                                                      .and_return(false)
         end
 
-        context 'with ci_job_created_subscription turned on' do
-          %w[cancel! drop! run! skip! success!].each do |action|
-            shared_examples "when build receives #{action} event" do
-              it 'triggers GraphQL subscription ciJobProcessed' do
-                expect(GraphqlTriggers).to receive(:ci_job_processed).with(build)
+        context 'with feature flag enabled' do
+          it 'triggers GraphQL subscription ciJobCreated' do
+            expect_next(described_class).to receive(:execute_hooks)
 
-                build.public_send(action)
-              end
-            end
+            expect(GraphqlTriggers).to receive(:ci_job_created).with(instance_of(described_class))
 
-            it_behaves_like "when build receives #{action} event"
-
-            context 'when FF `stop_writing_builds_metadata` is disabled' do
-              before do
-                stub_feature_flags(stop_writing_builds_metadata: false)
-              end
-
-              it_behaves_like "when build receives #{action} event"
-            end
+            create(:ci_build, pipeline: pipeline)
           end
         end
 
-        context 'with ci_job_created_subscription feature flag turned off' do
+        context 'with feature flag turned off' do
           before do
             stub_feature_flags(ci_job_created_subscription: false)
           end
 
-          %w[cancel! drop! run! skip! success!].each do |action|
-            shared_examples "when build receives #{action} event" do
-              it 'does not trigger GraphQL subscription ciJobProcessed' do
-                expect(GraphqlTriggers).not_to receive(:ci_job_processed).with(build)
+          it 'does not trigger GraphQL subscription ciJobCreated' do
+            expect_next(described_class).to receive(:execute_hooks)
 
-                build.public_send(action)
-              end
-            end
+            expect(GraphqlTriggers).not_to receive(:ci_job_created).with(instance_of(described_class))
+
+            create(:ci_build, pipeline: pipeline)
           end
         end
       end
@@ -2313,16 +2261,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       expect(build.options['image']).to be_nil
     end
 
-    context 'when allowed to write metadata' do
-      before do
-        stub_feature_flags(stop_writing_builds_metadata: false)
-      end
-
-      let(:build) { create(:ci_build, pipeline: pipeline, yaml_variables: []) }
-
-      it 'persist data in build metadata' do
-        expect(build.metadata.read_attribute(:config_options)).to eq(options.symbolize_keys)
-      end
+    it 'persist data in build metadata' do
+      expect(build.metadata.read_attribute(:config_options)).to eq(options.symbolize_keys)
     end
 
     it 'does not persist data in build' do
@@ -3010,8 +2950,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         let(:options) { { environment: { name: 'production', deployment_tier: 'development' } } }
 
         it 'uses tier from options' do
-          build.clear_memoization(:expanded_deployment_tier)
-
           is_expected.to include({ key: 'CI_ENVIRONMENT_TIER', value: 'development', public: true, masked: false })
         end
       end
@@ -4036,14 +3974,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     it_behaves_like 'having consistent representation'
 
-    context 'when allowed to write to metadata' do
-      before do
-        stub_feature_flags(stop_writing_builds_metadata: false)
-      end
-
-      it 'persist data in build metadata' do
-        expect(build.metadata.read_attribute(:config_variables)).not_to be_nil
-      end
+    it 'persist data in build metadata' do
+      expect(build.metadata.read_attribute(:config_variables)).not_to be_nil
     end
 
     it 'does not persist data in build' do
@@ -5103,20 +5035,32 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   it_behaves_like 'a degenerable job' do
-    before do
-      stub_feature_flags(stop_writing_builds_metadata: false)
-    end
-
     subject(:job) { create(:ci_build, pipeline: pipeline) }
   end
 
   describe '#invalid_dependencies' do
-    it 'returns invalid dependencies' do
-      dependencies_double = instance_double(Ci::BuildDependencies)
-      allow(Ci::BuildDependencies).to receive(:new).with(build).and_return(dependencies_double)
-      expect(dependencies_double).to receive(:invalid).and_return(['invalid_job'])
+    let!(:pre_stage_job_valid) { create(:ci_build, :manual, pipeline: pipeline, name: 'test1', stage_idx: 0) }
+    let!(:pre_stage_job_invalid) { create(:ci_build, :success, :expired, pipeline: pipeline, name: 'test2', stage_idx: 1) }
+    let!(:job) { create(:ci_build, :pending, pipeline: pipeline, stage_idx: 2, options: { dependencies: %w[test1 test2] }) }
 
-      expect(build.invalid_dependencies).to eq(['invalid_job'])
+    context 'when pipeline is locked' do
+      before do
+        build.pipeline.unlocked!
+      end
+
+      it 'returns invalid dependencies when expired' do
+        expect(job.invalid_dependencies).to eq([pre_stage_job_invalid])
+      end
+    end
+
+    context 'when pipeline is not locked' do
+      before do
+        build.pipeline.artifacts_locked!
+      end
+
+      it 'returns no invalid dependencies when expired' do
+        expect(job.invalid_dependencies).to eq([])
+      end
     end
   end
 
