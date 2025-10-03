@@ -74,15 +74,15 @@ describe('FollowersTab', () => {
         .wrappers.map((avatarLabeledWrapper) => ({
           label: avatarLabeledWrapper.props('label'),
           subLabel: avatarLabeledWrapper.props('subLabel'),
-          size: avatarLabeledWrapper.props('size'),
-          entityName: avatarLabeledWrapper.props('entityName'),
-          entityId: avatarLabeledWrapper.props('entityId'),
-          src: avatarLabeledWrapper.props('src'),
+          size: avatarLabeledWrapper.attributes('size'),
+          entityName: avatarLabeledWrapper.attributes('entity-name'),
+          entityId: avatarLabeledWrapper.attributes('entity-id'),
+          src: avatarLabeledWrapper.attributes('src'),
         }));
       const expectedAvatarLabeledProps = users.map((user) => ({
         src: user.avatar_url,
-        size: 48,
-        entityId: user.id,
+        size: '48',
+        entityId: user.id.toString(),
         entityName: user.name,
         label: user.name,
         subLabel: user.username,

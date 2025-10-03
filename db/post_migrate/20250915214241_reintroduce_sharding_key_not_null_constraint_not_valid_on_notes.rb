@@ -5,12 +5,15 @@ class ReintroduceShardingKeyNotNullConstraintNotValidOnNotes < Gitlab::Database:
   milestone '18.5'
 
   def up
-    # no-op
-    # This was causing some errors in old notes records that were getting updated
-    # without using activerecord callbacks
+    add_multi_column_not_null_constraint :notes,
+      :project_id,
+      :namespace_id,
+      :organization_id,
+      operator: '>=',
+      validate: false
   end
 
   def down
-    # no-op
+    remove_multi_column_not_null_constraint :notes, :project_id, :namespace_id, :organization_id
   end
 end

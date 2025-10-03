@@ -135,7 +135,7 @@ module API
               when 'tools/call'
                 Handlers::CallTool.new(namespace_setting(:mcp_manager)).invoke(request, params[:params], current_user)
               when 'tools/list'
-                Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke(current_user)
+                Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke
               else
                 invoke_basic_handler
               end

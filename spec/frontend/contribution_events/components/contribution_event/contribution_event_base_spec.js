@@ -35,9 +35,11 @@ describe('ContributionEventBase', () => {
     const avatarLabeled = avatarLink.findComponent(GlAvatarLabeled);
 
     expect(avatarLink.attributes('href')).toBe(defaultPropsData.event.author.web_url);
-    expect(avatarLabeled.props()).toMatchObject({
+    expect(avatarLabeled.attributes()).toMatchObject({
       src: defaultPropsData.event.author.avatar_url,
-      size: 24,
+      size: '24',
+    });
+    expect(avatarLabeled.props()).toMatchObject({
       label: defaultPropsData.event.author.name,
       subLabel: `@${defaultPropsData.event.author.username}`,
     });

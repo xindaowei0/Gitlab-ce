@@ -1,3 +1,4 @@
+@use "sass:map";
 @import 'page_bundles/mixins_and_variables_and_functions';
 
 .file-editor {
@@ -36,11 +37,11 @@
     max-width: 250px;
     float: left;
 
-    @include gl-container-width-down(lg, panel) {
+    @media(max-width: map.get($grid-breakpoints, lg)-1) {
       width: 180px;
     }
 
-    @include gl-container-width-down(xl, panel) {
+    @media (max-width: 1360px) {
       width: auto;
     }
   }
@@ -51,6 +52,7 @@
 
   .soft-wrap-toggle {
     font-family: $regular-font;
+    margin-left: $gl-padding-8;
 
     .soft-wrap {
       display: inline-flex;
@@ -94,12 +96,20 @@
       display: flex;
       flex-direction: row;
       justify-content: space-between;
-      align-items: flex-start;
       width: 100%;
       padding: $gl-padding-8 0 0;
 
-      .soft-wrap-toggle {
+      .md-header-toolbar {
         margin-left: 0;
+      }
+
+      .soft-wrap-toggle {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      @media(max-width: map.get($grid-breakpoints, md)-1) {
+        clear: both;
       }
     }
   }
@@ -108,6 +118,11 @@
 @include gl-container-width-down(md, panel) {
   .file-editor .file-buttons {
     flex-direction: column;
+    padding: $gl-padding-8 0 0;
+
+    .md-header-toolbar {
+      margin: $gl-padding-8 0;
+    }
   }
 }
 
@@ -117,7 +132,7 @@
   vertical-align: top;
   display: inline-block;
 
-  @include gl-container-width-down(lg, panel) {
+  @media(max-width: map.get($grid-breakpoints, lg)-1) {
     display: block;
     margin: 19px 0 12px;
   }
@@ -127,7 +142,7 @@
   display: flex;
   vertical-align: top;
 
-  @include gl-container-width-down(lg, panel) {
+  @media(max-width: map.get($grid-breakpoints, lg)-1) {
     display: inline-block;
     width: 100%;
     padding: 0;
@@ -139,7 +154,7 @@
   display: flex;
   vertical-align: top;
 
-  @include gl-container-width-down(lg, panel) {
+  @media(max-width: map.get($grid-breakpoints, lg)-1) {
     display: block;
     width: 100%;
     margin: 0 0 16px;
