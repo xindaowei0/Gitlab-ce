@@ -6,6 +6,7 @@ import {
   formatMetadataLines,
   formatInputLines,
   formatInputsForDisplay,
+  evaluateConditions,
 } from '~/ci/common/pipeline_inputs/utils';
 
 describe('Skeleton utils', () => {
@@ -302,6 +303,66 @@ describe('Input Formatter Utils', () => {
         { content: '+   value: ""', type: 'new' },
         { content: '', type: '' },
       ]);
+    });
+  });
+});
+
+describe('Pipeline Inputs Rule Evaluator', () => {
+  const mockInputs = [
+    { name: 'cloud_provider', value: 'aws', isSelected: true },
+    { name: 'environment', value: 'dev', isSelected: true },
+    { name: 'region', value: 'us-east-1', isSelected: true },
+    { name: 'instance_count', value: '5', isSelected: true },
+  ];
+
+  describe('evaluateConditions', () => {
+    it('evaluates simple equality condition', () => {
+      const condition = { field: 'cloud_provider', operator: 'equals', value: 'aws' };
+      expect(evaluateConditions(condition, mockInputs)).toBe(true);
+    });
+
+    it('evaluates simple non-equality condition', () => {
+      const condition = { field: 'cloud_provider', operator: 'not_equals', value: 'gcp' };
+      expect(evaluateConditions(condition, mockInputs)).toBe(true);
+    });
+
+    it('evaluates AND conditions', () => {
+      const conditions = {
+        operator: 'AND',
+        children: [
+          { field: 'cloud_provider', operator: 'equals', value: 'aws' },
+          { field: 'environment', operator: 'equals', value: 'dev' },
+        ],
+      };
+      expect(evaluateConditions(conditions, mockInputs)).toBe(true);
+    });
+
+    it('evaluates OR conditions', () => {
+      const conditions = {
+        operator: 'OR',
+        children: [
+          { field: 'cloud_provider', operator: 'equals', value: 'gcp' },
+          { field: 'environment', operator: 'equals', value: 'dev' },
+        ],
+      };
+      expect(evaluateConditions(conditions, mockInputs)).toBe(true);
+    });
+
+    it('evaluates nested conditions', () => {
+      const conditions = {
+        operator: 'OR',
+        children: [
+          {
+            operator: 'AND',
+            children: [
+              { field: 'cloud_provider', operator: 'equals', value: 'aws' },
+              { field: 'environment', operator: 'equals', value: 'dev' },
+            ],
+          },
+          { field: 'cloud_provider', operator: 'equals', value: 'gcp' },
+        ],
+      };
+      expect(evaluateConditions(conditions, mockInputs)).toBe(true);
     });
   });
 });

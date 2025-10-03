@@ -138,3 +138,62 @@ export function formatInputLines(input) {
 export function formatInputsForDisplay(inputs) {
   return inputs.flatMap(formatInputLines);
 }
+
+/**
+ * Evaluates a condition tree against current input values
+ * @param {Object} conditions - The condition tree (either a single condition or logical operator)
+ * @param {Array} inputs - Array of input objects with name, value, and isSelected properties
+ * @returns {Boolean} - Whether the conditions are satisfied
+ */
+export function evaluateConditions(conditions, inputs) {
+  function evaluate(node) {
+    if (node.field !== undefined) {
+      const { field, operator, value } = node;
+      const input = inputs.find((i) => i.name === field);
+
+      if (!input) {
+        return false;
+      }
+
+      switch (operator) {
+        case 'equals':
+          return input.value === value;
+        case 'not_equals':
+          return input.value !== value;
+        case 'greater_than':
+          return Number(input.value) > Number(value);
+        case 'less_than':
+          return Number(input.value) < Number(value);
+        case 'greater_than_or_equal':
+          return Number(input.value) >= Number(value);
+        case 'less_than_or_equal':
+          return Number(input.value) <= Number(value);
+        default:
+          return false;
+      }
+    }
+
+    if (node.operator && node.children) {
+      const { operator, children } = node;
+
+      if (!Array.isArray(children) || children.length === 0) {
+        return false;
+      }
+
+      switch (operator) {
+        case 'AND':
+          return children.every((child) => evaluate(child));
+        case 'OR':
+          return children.some((child) => evaluate(child));
+        case 'NOT':
+          return children.length === 1 && !evaluate(children[0]);
+        default:
+          return false;
+      }
+    }
+
+    return false;
+  }
+
+  return evaluate(conditions);
+}

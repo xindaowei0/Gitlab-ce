@@ -8,6 +8,7 @@ query ciPipelineCreationInputs($fullPath: ID!, $ref: String!) {
       options
       regex
       required
+      rules @client
       type
     }
   }
