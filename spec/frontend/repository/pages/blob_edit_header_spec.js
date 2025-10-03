@@ -11,11 +11,13 @@ import {
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import BlobEditHeader from '~/repository/pages/blob_edit_header.vue';
+import { saveAlertToLocalStorage } from '~/repository/local_storage_alert/save_alert_to_local_storage';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { stubComponent } from 'helpers/stub_component';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 jest.mock('~/alert');
+jest.mock('~/repository/local_storage_alert/save_alert_to_local_storage');
 jest.mock('lodash/uniqueId', () => {
   return jest.fn((input) => `${input}1`);
 });
@@ -36,7 +38,7 @@ describe('BlobEditHeader', () => {
     },
   };
 
-  const createWrapper = ({ action = 'update', glFeatures = {} } = {}) => {
+  const createWrapper = ({ action = 'update', glFeatures = {}, provided = {} } = {}) => {
     return shallowMountExtended(BlobEditHeader, {
       provide: {
         action,
@@ -54,6 +56,7 @@ describe('BlobEditHeader', () => {
         projectId: 123,
         projectPath: 'gitlab-org/gitlab',
         newMergeRequestPath: 'merge_request/new/123',
+        ...provided,
         glFeatures: { blobEditRefactor: true, ...glFeatures },
       },
       mixins: [glFeatureFlagMixin()],
@@ -138,7 +141,7 @@ describe('BlobEditHeader', () => {
         );
       });
 
-      it('on submit, redirects to the updated file', async () => {
+      it('on submit, saves success message to localStorage and redirects to the updated file', async () => {
         // First click the commit button to open the modal and set up the file content
         clickCommitChangesButton();
         mock.onPut().replyOnce(HTTP_STATUS_OK, {
@@ -147,10 +150,74 @@ describe('BlobEditHeader', () => {
         });
         await submitForm();
 
+        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
+          message:
+            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original branch.',
+          messageLinks: {
+            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+          },
+          variant: 'info',
+        });
+
         expect(mock.history.put).toHaveLength(1);
         expect(mock.history.put[0].url).toBe('/api/v4/projects/123/repository/files/test.js');
         const putData = JSON.parse(mock.history.put[0].data);
         expect(putData.content).toBe(content);
+        expect(visitUrlSpy).toHaveBeenCalledWith(
+          'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+        );
+      });
+
+      it('on submit to same branch, saves shorter success message to localStorage', async () => {
+        mock.onPut().replyOnce(HTTP_STATUS_OK, {
+          branch: 'main', // Same as originalBranch
+          file_path: 'test.js',
+        });
+
+        const formData = new FormData();
+        formData.append('commit_message', 'Test commit');
+        formData.append('branch_name', 'main');
+        formData.append('original_branch', 'main');
+
+        findCommitChangesModal().vm.$emit('submit-form', formData);
+        await axios.waitForAll();
+
+        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
+          message:
+            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully.',
+          messageLinks: {
+            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
+          },
+          variant: 'info',
+        });
+
+        expect(visitUrlSpy).toHaveBeenCalledWith(
+          'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
+        );
+      });
+
+      it('on submit to new branch to a fork repo, saves success message with "original project" text', async () => {
+        // Create wrapper with canPushToBranch: false to simulate fork scenario
+        wrapper = createWrapper({
+          glFeatures: { blobEditRefactor: true },
+          provided: { canPushToBranch: false },
+        });
+
+        mock.onPut().replyOnce(HTTP_STATUS_OK, {
+          branch: 'feature',
+          file_path: 'test.js',
+        });
+        await submitForm();
+
+        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
+          message:
+            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original project.',
+          messageLinks: {
+            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+          },
+          variant: 'info',
+        });
+
         expect(visitUrlSpy).toHaveBeenCalledWith(
           'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
         );
