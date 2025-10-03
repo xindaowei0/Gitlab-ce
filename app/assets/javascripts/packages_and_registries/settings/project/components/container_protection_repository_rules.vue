@@ -88,6 +88,7 @@ export default {
   },
   data() {
     return {
+      protectionRules: [],
       protectionRulesQueryPayload: { nodes: [], pageInfo: {} },
       protectionRulesQueryPaginationParams: { first: PAGINATION_DEFAULT_PER_PAGE },
       protectionRuleMutationInProgress: false,
@@ -135,13 +136,13 @@ export default {
       return this.isLoadingprotectionRules && !this.containsTableItems;
     },
     drawerTitle() {
-      return this.protectionRuleMutationItem
+      return this.mutationItem
         ? s__('ContainerRegistry|Edit protection rule')
         : s__('ContainerRegistry|Add protection rule');
     },
     toastMessage() {
-      return this.protectionRuleMutationItem
-        ? s__('ContainerRegistry|Changes saved.')
+      return this.mutationItem
+        ? s__('ContainerRegistry|Protection rule updated.')
         : s__('ContainerRegistry|Protection rule created.');
     },
     getDrawerHeaderHeight() {
@@ -149,6 +150,9 @@ export default {
     },
   },
   methods: {
+    showProtectionRuleForm() {
+      this.$refs.containerProtectionCrud.showForm();
+    },
     hideProtectionRuleForm() {
       this.$refs.containerProtectionCrud.hideForm();
     },
@@ -178,6 +182,9 @@ export default {
       this.protectionRuleMutationItem = null;
       this.protectionRuleMutationInProgress = false;
     },
+    isMinimumAccessLevelForPushDisabled(item) {
+      return this.isProtectionRuleMutationInProgress(item);
+    },
     isDeleteActionDisabled(item) {
       return this.isProtectionRuleMutationInProgress(item);
     },
@@ -190,11 +197,11 @@ export default {
       this.refetchProtectionRules();
     },
     openEditFormDrawer(item) {
-      this.protectionRuleMutationItem = item;
+      this.mutationItem = item;
       this.showDrawer = true;
     },
     openNewFormDrawer() {
-      this.protectionRuleMutationItem = null;
+      this.mutationItem = null;
       this.showDrawer = true;
     },
     closeDrawer() {
@@ -354,7 +361,7 @@ export default {
           </template>
           <template #default>
             <container-protection-repository-rule-form
-              :rule="protectionRuleMutationItem"
+              :rule="mutationItem"
               @cancel="closeDrawer"
               @submit="handleSubmit"
             />

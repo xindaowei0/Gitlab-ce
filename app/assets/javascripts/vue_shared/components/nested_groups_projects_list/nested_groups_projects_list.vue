@@ -31,16 +31,7 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    includeMicrodata: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    /**
-     * Allows the parent component to override `isExpanded`.
-     * This is needed when searching as we want the tree to be open after searching.
-     */
-    expandedOverride: {
+    initialExpanded: {
       type: Boolean,
       required: false,
       default: false,
@@ -57,13 +48,9 @@ export default {
       :key="`${item.type}-${item.id}`"
       :item="item"
       :timestamp-type="timestampType"
-      :include-microdata="includeMicrodata"
-      :expanded-override="expandedOverride"
+      :initial-expanded="initialExpanded"
       @load-children="$emit('load-children', $event)"
       @refetch="$emit('refetch')"
-      @hover-visibility="$emit('hover-visibility', $event)"
-      @hover-stat="$emit('hover-stat', $event)"
-      @click-avatar="$emit('click-avatar')"
     />
     <slot></slot>
   </ul>

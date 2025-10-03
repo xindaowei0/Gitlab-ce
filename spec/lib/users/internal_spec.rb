@@ -69,7 +69,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       end
 
       context 'when user belongs to another organization' do
-        let!(:user) { create(:user, :with_namespace, username: bot_username, organization: first_organization) }
+        let!(:user) { create(:user, :with_namespace, username: bot_username, in_organization: first_organization) }
 
         it 'creates a non-conflicting global username and simple per-org username' do
           expect do
@@ -198,6 +198,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
   it_behaves_like 'bot users', :security_bot, 'GitLab-Security-Bot', 'security-bot@example.com'
   it_behaves_like 'bot users', :ghost, 'ghost', 'ghost@example.com'
   it_behaves_like 'bot users', :automation_bot, 'automation-bot', 'automation@example.com'
+  it_behaves_like 'bot users', :llm_bot, 'GitLab-Llm-Bot', 'llm-bot@example.com'
   it_behaves_like 'bot users', :duo_code_review_bot, 'GitLabDuo', 'gitlab-duo@example.com'
   it_behaves_like 'bot users', :admin_bot, 'GitLab-Admin-Bot', 'admin-bot@example.com'
 
@@ -205,6 +206,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
   it_behaves_like 'bot user avatars', :support_bot, 'support-bot.png'
   it_behaves_like 'bot user avatars', :security_bot, 'security-bot.png'
   it_behaves_like 'bot user avatars', :automation_bot, 'support-bot.png'
+  it_behaves_like 'bot user avatars', :llm_bot, 'support-bot.png'
   it_behaves_like 'bot user avatars', :duo_code_review_bot, 'duo-bot.png'
   it_behaves_like 'bot user avatars', :admin_bot, 'admin-bot.png'
 
@@ -245,30 +247,6 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       subject { described_class.for_organization(organization).support_bot_id }
 
       it { is_expected.to eq(described_class.for_organization(organization).support_bot.id) }
-    end
-  end
-
-  context 'when organization_id is passed instead of organization' do
-    let_it_be(:organization_id) { organization.id }
-
-    subject(:get_admin_bot) { described_class.for_organization(organization_id).admin_bot }
-
-    context 'and bot exists' do
-      let_it_be(:admin_bot) { create(:user, :admin_bot, organization: organization) }
-
-      it 'does not load full organization' do
-        expect(::Organizations::Organization).not_to receive(:find_by_id)
-
-        expect(get_admin_bot).to eq(admin_bot)
-      end
-    end
-
-    context 'and bot does not yet exist' do
-      it 'loads full organization to create new user' do
-        expect(::Organizations::Organization).to receive(:find_by_id).and_call_original
-
-        expect(get_admin_bot).to be_admin_bot
-      end
     end
   end
 

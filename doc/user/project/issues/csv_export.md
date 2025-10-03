@@ -12,12 +12,6 @@ title: Export issues to CSV
 
 {{< /details >}}
 
-{{< history >}}
-
-- The `IID`, `Type`, `Start Date`, and `Parent IID` columns [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199945) in GitLab 18.4.
-
-{{< /history >}}
-
 You can export issues from GitLab to a plain-text CSV
 ([comma-separated values](https://en.wikipedia.org/wiki/Comma-separated_values))
 file. The CSV file is attached to an email, and sent to your default
@@ -48,7 +42,7 @@ Prerequisites:
 - You must have at least the Guest role.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. Above the list of issues, select **Search or filter results**.
 1. In the dropdown list that appears, select the attributes to filter by.
    For more information about filter options, see
@@ -68,45 +62,34 @@ The CSV file has this format:
 - Fields are quoted with double quotes (`"`) if needed.
 - Newline characters separate rows.
 
-{{< alert type="note" >}}
-
-For information about CSV parsing requirements that can affect how exported files display when viewed
-in GitLab, see [CSV parsing considerations](../repository/files/csv.md#csv-parsing-considerations).
-
-{{< /alert >}}
-
 ## Columns
 
 The following columns are included in the CSV file.
 
 | Column            | Description |
-| ----------------- | ----------- |
-| ID                | Issue `id`  |
-| IID               | Issue `iid` |
+|-------------------|-------------|
 | Title             | Issue `title` |
 | Description       | Issue `description` |
-| Type              | Issue `type` |
+| Issue ID          | Issue `iid` |
 | URL               | A link to the issue on GitLab |
 | State             | `Open` or `Closed` |
-| Confidential      | `Yes` or `No` |
-| Locked            | `Yes` or `No` |
-| Milestone         | Title of the issue milestone |
-| Labels            | Labels, separated by commas |
 | Author            | Full name of the issue author |
 | Author Username   | Username of the author, with the `@` symbol omitted |
 | Assignee          | Full name of the issue assignee |
-| Assignee Username | Username of the assignee, with the `@` symbol omitted |
+| Assignee Username | Username of the author, with the `@` symbol omitted |
+| Confidential      | `Yes` or `No` |
+| Locked            | `Yes` or `No` |
+| Due Date          | Formatted as `YYYY-MM-DD` |
 | Created At (UTC)  | Formatted as `YYYY-MM-DD HH:MM:SS` |
 | Updated At (UTC)  | Formatted as `YYYY-MM-DD HH:MM:SS` |
 | Closed At (UTC)   | Formatted as `YYYY-MM-DD HH:MM:SS` |
-| Due Date          | Formatted as `YYYY-MM-DD` |
-| Start Date        | Formatted as `YYYY-MM-DD` |
-| Parent ID         | ID of the parent |
-| Parent IID        | IID of the parent |
-| Parent Title      | Title of the parent |
+| Milestone         | Title of the issue milestone |
+| Weight            | Issue weight |
+| Labels            | Labels, separated by commas |
 | Time Estimate     | [Time estimate](../time_tracking.md#estimates) in seconds |
 | Time Spent        | [Time spent](../time_tracking.md#time-spent) in seconds |
-| Weight            | Issue weight |
+| Epic ID           | ID of the parent epic |
+| Epic Title        | Title of the parent epic |
 
 ## Troubleshooting
 

@@ -95,27 +95,21 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
   describe 'GET #index' do
     let_it_be(:public_project) { create(:project, :public) }
 
-    it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit, use_second_scope: false do
-      let(:current_user) { user }
+    it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit do
+      let_it_be(:current_user) { user }
 
       before do
         sign_in current_user
       end
 
       def request
-        get project_merge_requests_path(public_project), params: { scope: 'merge_requests', search: 'test' }
+        get project_merge_requests_path(public_project), params: { scope: 'all', search: 'test' }
       end
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit_unauthenticated do
       def request
-        get project_merge_requests_path(public_project), params: { scope: 'merge_requests', search: 'test' }
-      end
-
-      def request_with_second_scope
-        get project_merge_requests_path(public_project),
-          params: { scope: 'merge_requests', search: 'test' },
-          headers: { 'REMOTE_ADDR' => '1.2.3.5' }
+        get project_merge_requests_path(public_project), params: { scope: 'all', search: 'test' }
       end
     end
   end
@@ -197,8 +191,7 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
     end
 
     it 'avoids N+1 queries', :use_sql_query_cache do
-      pipeline_1 = create_pipeline
-      add_manual_stage(pipeline_1)
+      create_pipeline
 
       # warm up
       get pipelines_project_merge_request_path(project, merge_request, format: :json)
@@ -210,8 +203,7 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
       expect(response).to have_gitlab_http_status(:ok)
       expect(Gitlab::Json.parse(response.body)['count']['all']).to eq(1)
 
-      pipeline_2 = create_pipeline
-      add_manual_stage(pipeline_2)
+      create_pipeline
 
       expect do
         get pipelines_project_merge_request_path(project, merge_request, format: :json)
@@ -263,6 +255,25 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
     end
 
     describe '#rapid_diffs' do
+      context 'when the feature flag rapid_diffs is disabled' do
+        before do
+          stub_feature_flags(rapid_diffs: false)
+        end
+
+        it 'returns 404' do
+          get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
+
+        it 'uses diffs action when rapid_diffs query parameter doesnt exist' do
+          get diffs_project_merge_request_path(project, merge_request)
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response.body).to include('data-page="projects:merge_requests:diffs"')
+        end
+      end
+
       it 'returns 200' do
         get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
 
@@ -293,12 +304,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         ref: merge_request.source_branch,
         sha: merge_request.diff_head_sha
       )
-    end
-
-    def add_manual_stage(pipeline)
-      stage = create(:ci_stage, name: 'manual-stage', status: 'skipped', pipeline: pipeline)
-      create(:ci_build, :manual, stage: stage)
-      create(:ci_build, :manual, stage: stage)
     end
   end
 

@@ -1,7 +1,7 @@
 - hide_class = 'gl-hidden' if form_errors(@trigger)
 
 .row.gl-mt-3.gl-mb-3
-  .gl-col-lg-12
+  .col-lg-12
     = render ::Layouts::CrudComponent.new(_("Active pipeline trigger tokens"),
       icon: 'token',
       count: @triggers.size,
@@ -54,7 +54,7 @@
             script:
               - "curl -X POST --fail -F token=TOKEN -F ref=REF_NAME #{builds_trigger_url(@project.id)}"
         %h5.gl-mt-3
-          = _('Use webhook (POST requests only)')
+          = _('Use webhook')
 
         %pre
           :plain
@@ -77,7 +77,7 @@
                  -F "variables[RUN_NIGHTLY_BUILD]=true" \
                  #{builds_trigger_url(@project.id)}
         %p.gl-text-subtle
-          = _('Webhook (POST requests only):')
+          = _('Webhook:')
 
         %pre.gl-mb-0
           :plain

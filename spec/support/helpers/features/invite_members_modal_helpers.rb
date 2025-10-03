@@ -46,8 +46,7 @@ module Features
 
     def select_members(names)
       Array.wrap(names).each do |name|
-        # use `clear: nil` to prevent events that can trap the browser focus
-        find(member_dropdown_selector).set(name, clear: nil)
+        find(member_dropdown_selector).set(name)
 
         wait_for_requests
         click_button name
@@ -79,7 +78,6 @@ module Features
         toggle_listbox
         select_listbox_item(role, exact_text: use_exact_text_match)
       end
-
       fill_in 'YYYY-MM-DD', with: expires_at.to_date.iso8601 if expires_at
     end
 
@@ -158,11 +156,11 @@ module Features
     end
 
     def expect_to_have_group(group)
-      expect(page).to have_selector("[data-testid='group-select-avatar-#{group.id}']")
+      expect(page).to have_selector("[entity-id='#{group.id}']")
     end
 
     def expect_not_to_have_group(group)
-      expect(page).not_to have_selector("[data-testid='group-select-avatar-#{group.id}']")
+      expect(page).not_to have_selector("[entity-id='#{group.id}']")
     end
   end
 end

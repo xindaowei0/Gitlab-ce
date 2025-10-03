@@ -18,7 +18,6 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
       project.add_developer(user)
       project.update!(auto_devops_attributes: { enabled: false })
-      stub_feature_flags(pipelines_page_graphql: false)
     end
 
     describe 'GET /:project/-/pipelines' do
@@ -112,13 +111,13 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         end
 
         context 'when canceling support is disabled' do
-          it 'indicates that pipeline can be canceled', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514469' do
+          it 'indicates that pipeline can be canceled' do
             expect(page).to have_selector('.js-pipelines-cancel-button')
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
 
           context 'when canceling' do
-            it 'indicates that pipeline was canceled', :sidekiq_inline, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/541901' do
+            it 'indicates that pipeline was canceled', :sidekiq_inline do
               find('.js-pipelines-cancel-button').click
               click_button 'Stop pipeline'
 
@@ -128,7 +127,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Canceled')
             end
 
-            it 'targets the pipeline the cancel action was invoked on', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514513' do
+            it 'targets the pipeline the cancel action was invoked on' do
               allow_next_instance_of(Gitlab::EtagCaching::Store) do |instance|
                 allow(instance).to receive(:get).and_return(nil)
               end
@@ -162,7 +161,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         context 'when canceling support is enabled' do
           include_context 'when canceling support'
 
-          it 'indicates that pipeline can be canceled', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514542' do
+          it 'indicates that pipeline can be canceled' do
             expect(page).to have_selector('.js-pipelines-cancel-button')
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
@@ -174,7 +173,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               wait_for_requests
             end
 
-            it 'indicates that pipeline is canceling', :sidekiq_inline, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514463' do
+            it 'indicates that pipeline is canceling', :sidekiq_inline do
               expect(page).not_to have_selector('.js-pipelines-cancel-button')
               expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Canceling')
             end
@@ -962,9 +961,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
   context 'when user is not logged in' do
     before do
-      stub_feature_flags(pipelines_page_graphql: false)
       project.update!(auto_devops_attributes: { enabled: false })
-
       visit project_pipelines_path(project)
     end
 

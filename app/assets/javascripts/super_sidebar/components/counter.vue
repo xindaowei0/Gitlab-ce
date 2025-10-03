@@ -48,11 +48,9 @@ export default {
     :is="component"
     :aria-label="ariaLabel"
     :href="href"
-    class="dashboard-shortcuts-button gl-relative gl-flex gl-items-center gl-justify-center"
+    class="user-bar-button gl-block gl-grow gl-rounded-base gl-py-3 gl-text-center gl-text-sm gl-leading-1 hover:gl-no-underline"
   >
-    <gl-icon aria-hidden="true" :name="icon" class="gl-shrink-0" />
-    <span v-if="count" aria-hidden="true" class="gl-text-sm gl-font-semibold">{{
-      formattedCount
-    }}</span>
+    <gl-icon aria-hidden="true" :name="icon" />
+    <span v-if="count" aria-hidden="true" class="gl-ml-1">{{ formattedCount }}</span>
   </component>
 </template>

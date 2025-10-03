@@ -4,9 +4,10 @@ require 'spec_helper'
 
 RSpec.describe MergeRequests::Mergeability::Logger, :request_store, feature_category: :code_review_workflow do
   let_it_be(:merge_request) { create(:merge_request) }
-  let(:caller_id) { 'a' }
 
   subject(:logger) { described_class.new(merge_request: merge_request) }
+
+  let(:caller_id) { 'a' }
 
   before do
     allow(Gitlab::ApplicationContext).to receive(:current_context_attribute).with(:caller_id).and_return(caller_id)
@@ -103,6 +104,41 @@ RSpec.describe MergeRequests::Mergeability::Logger, :request_store, feature_cate
           end
 
           logger.commit
+        end
+      end
+
+      context 'when its a query' do
+        context 'with a single query' do
+          it 'includes SQL metrics' do
+            expect_next_instance_of(Gitlab::AppJsonLogger) do |app_logger|
+              expect(app_logger).to receive(:info) do |logged_args|
+                expect(logged_args).to include(
+                  'mergeability.expensive_operation.db_main_count.values' => a_kind_of(Array)
+                )
+              end
+            end
+
+            expect(logger.instrument(mergeability_name: :expensive_operation) { MergeRequest.count }).to eq(1)
+
+            logger.commit
+          end
+        end
+
+        context 'with multiple queries' do
+          it 'includes SQL metrics' do
+            expect_next_instance_of(Gitlab::AppJsonLogger) do |app_logger|
+              expect(app_logger).to receive(:info) do |logged_args|
+                expect(logged_args).to include(
+                  'mergeability.expensive_operation.db_main_count.values' => a_kind_of(Array)
+                )
+              end
+            end
+
+            expect(logger.instrument(mergeability_name: :expensive_operation) { Project.count + MergeRequest.count })
+              .to eq(2)
+
+            logger.commit
+          end
         end
       end
     end

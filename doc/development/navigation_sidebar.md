@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Navigation sidebar
 ---
@@ -50,7 +50,7 @@ Do not use the `SidebarPortalTarget` component. It is internal to the sidebar.
 
 All clicks on the nav items should be automatically tracked in Snowplow, but may require additional input.
 We use `data-tracking` attributes on all the elements in the nav to send the data up to Snowplow.
-You can test that they're working by [setting up snowplow on your GDK](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/).
+You can test that they're working by [setting up snowplow on your GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md).
 
 | Field    | Data attribute           | Example            | Notes |
 |----------|--------------------------|--------------------|-------|

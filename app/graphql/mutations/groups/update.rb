@@ -8,7 +8,7 @@ module Mutations
       include ::Gitlab::Allowable
       include Mutations::ResolvesGroup
 
-      authorize :admin_group_or_admin_runners
+      authorize :admin_group_or_admin_runner
 
       field :group, Types::GroupType,
         null: true,
@@ -32,9 +32,6 @@ module Mutations
       argument :shared_runners_setting, Types::Namespace::SharedRunnersSettingEnum,
         required: false,
         description: copy_field_description(Types::GroupType, :shared_runners_setting)
-      argument :step_up_auth_required_oauth_provider, GraphQL::Types::String,
-        required: false,
-        description: 'OAuth provider required for step-up authentication.'
       argument :visibility, Types::VisibilityLevelsEnum,
         required: false,
         description: copy_field_description(Types::GroupType, :visibility)
@@ -58,7 +55,7 @@ module Mutations
       def authorized_args(group, args)
         return args if can?(current_user, :admin_group, group)
 
-        if can?(current_user, :admin_runners, group) && args.keys == [:shared_runners_setting]
+        if can?(current_user, :admin_runner, group) && args.keys == [:shared_runners_setting]
           return { shared_runners_setting: args[:shared_runners_setting] }
         end
 

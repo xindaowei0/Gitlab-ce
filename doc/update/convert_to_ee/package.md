@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Convert a Linux package CE instance to EE
 ---
@@ -82,7 +82,7 @@ To convert a Linux package CE instance to EE:
    {{< /tabs >}}
 
    To use `dpkg` or `rpm` instead of using `apt-get` or `yum` follow
-   [Upgrade using a manually downloaded package](../package/_index.md#upgrade-by-using-a-downloaded-package).
+   [Upgrade using a manually downloaded package](../package/_index.md#by-using-a-downloaded-package).
 
 1. Install the `gitlab-ee` Linux package. The install automatically uninstalls the `gitlab-ce` package on your GitLab.
 
