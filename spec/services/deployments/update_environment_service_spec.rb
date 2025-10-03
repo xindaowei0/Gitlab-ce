@@ -231,47 +231,6 @@ RSpec.describe Deployments::UpdateEnvironmentService, feature_category: :continu
           end
         end
       end
-
-      context 'when tier is set using a variable' do
-        let(:options) { { name: environment_name, deployment_tier: '$DEPLOYMENT_TIER' } }
-        let(:yaml_variables) { [{ key: 'DEPLOYMENT_TIER', value: 'production' }] }
-
-        let(:job) do
-          create(:ci_build,
-            :with_deployment,
-            pipeline: pipeline,
-            ref: 'master',
-            tag: false,
-            environment: environment_name,
-            options: { environment: options },
-            yaml_variables: yaml_variables,
-            user: user,
-            project: project)
-        end
-
-        before do
-          environment.update_column(:tier, Environment.tiers[:staging])
-        end
-
-        context 'when the variable has valid value' do
-          it 'overwrites the tier by the specified deployment tier' do
-            expect { subject.execute }
-              .to change { environment.reset.tier }.from('staging').to('production')
-          end
-        end
-
-        context 'when the deployment_tier has an invalid value' do
-          before do
-            environment.update_column(:tier, Environment.tiers[:production])
-          end
-
-          it 'does not overwrite the tier by the specified deployment tier' do
-            allow(job).to receive(:expanded_deployment_tier).and_return('invalid')
-
-            expect { subject.execute }.not_to change { environment.reset.tier }
-          end
-        end
-      end
     end
 
     context 'when deployment tier is not specified' do
@@ -341,17 +300,7 @@ RSpec.describe Deployments::UpdateEnvironmentService, feature_category: :continu
     context 'when kubernetes namespace is specified' do
       let(:agent) { create(:cluster_agent, project: project) }
       let(:namespace) { 'my-namespace' }
-      let(:options) do
-        {
-          name: environment_name,
-          kubernetes: {
-            agent: agent_path,
-            dashboard: {
-              namespace: namespace
-            }
-          }
-        }
-      end
+      let(:options) { { name: environment_name, kubernetes: { agent: agent_path, namespace: namespace } } }
 
       context 'when the agent does not exist' do
         let(:agent_path) { "#{project.full_path}:non-existent-agent" }
@@ -400,28 +349,6 @@ RSpec.describe Deployments::UpdateEnvironmentService, feature_category: :continu
       end
     end
 
-    context 'when kubernetes namespace is specified with the deprecated format' do
-      let(:agent) { create(:cluster_agent, project: project) }
-      let(:namespace) { 'my-namespace' }
-      let(:options) do
-        {
-          name: environment_name,
-          kubernetes: {
-            agent: agent_path,
-            namespace: namespace
-          }
-        }
-      end
-
-      let(:agent_path) { "#{project.full_path}:#{agent.name}" }
-
-      it 'assigns the kubernetes namespace to the environment' do
-        agent.user_access_project_authorizations.create!(project: project, config: {})
-
-        expect { subject.execute }.to change { environment.kubernetes_namespace }.from(nil).to(namespace)
-      end
-    end
-
     context 'when flux resource path is specified' do
       let(:agent) { create(:cluster_agent, project: project) }
       let(:namespace) { 'my-namespace' }
@@ -431,10 +358,8 @@ RSpec.describe Deployments::UpdateEnvironmentService, feature_category: :continu
           name: environment_name,
           kubernetes: {
             agent: agent_path,
-            dashboard: {
-              namespace: namespace,
-              flux_resource_path: flux_resource_path
-            }
+            namespace: namespace,
+            flux_resource_path: flux_resource_path
           }
         }
       end
@@ -500,30 +425,6 @@ RSpec.describe Deployments::UpdateEnvironmentService, feature_category: :continu
             end
           end
         end
-      end
-    end
-
-    context 'when the flux resource path is specified with the deprecated format' do
-      let(:agent) { create(:cluster_agent, project: project) }
-      let(:namespace) { 'my-namespace' }
-      let(:flux_resource_path) { 'path/to/flux/resource' }
-      let(:options) do
-        {
-          name: environment_name,
-          kubernetes: {
-            agent: agent_path,
-            namespace: namespace,
-            flux_resource_path: flux_resource_path
-          }
-        }
-      end
-
-      let(:agent_path) { "#{project.full_path}:#{agent.name}" }
-
-      it 'assigns the flux resource path to the environment' do
-        agent.user_access_project_authorizations.create!(project: project, config: {})
-
-        expect { subject.execute }.to change { environment.flux_resource_path }.from(nil).to(flux_resource_path)
       end
     end
   end

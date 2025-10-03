@@ -1,6 +1,6 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_packer
-description: Count of distinct projects that included the Packer.gitlab-ci.yml template in a pipeline
+description: ''
 product_group: pipeline_authoring
 value_type: number
 status: active
@@ -9,15 +9,13 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/69204
 time_frame:
 - 28d
 - 7d
-data_source: internal_events
+data_source: redis_hll
 data_category: optional
+instrumentation_class: RedisHLLMetric
 tiers:
 - free
 - premium
 - ultimate
-events:
-- name: ci_template_included
-  unique: project.id
-  filter:
-    label: packer
-    property: 'false'
+options:
+  events:
+  - p_ci_templates_packer

@@ -65,7 +65,7 @@
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     width: $award-emoji-width-xs;
   }
 }
@@ -299,7 +299,7 @@
 }
 
 .add-reaction-search {
-  $input-focus-ring-border-radius: $gl-border-radius-lg-inner;
+  $input-focus-ring-border-radius: calc(#{$gl-border-radius-large} - #{$gl-border-size-1});
 
   input {
     border-top-left-radius: $input-focus-ring-border-radius !important;

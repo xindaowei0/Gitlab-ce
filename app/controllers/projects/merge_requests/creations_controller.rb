@@ -5,14 +5,12 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   include DiffHelper
   include RendersCommits
   include ProductAnalyticsTracking
-  include Projects::TargetProjects
   include RapidDiffs::Resource
 
   skip_before_action :merge_request
   before_action :authorize_create_merge_request_from!
   before_action :apply_diff_view_cookie!, only: [:diffs, :diff_for_path]
   before_action :build_merge_request, except: [:create]
-  before_action :start_covered_experience_create_mr, only: [:create]
 
   feature_category :continuous_integration, [:pipelines]
 
@@ -33,7 +31,10 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def new
     define_new_vars
+    return unless rapid_diffs?
 
+    # load 'rapid_diffs' javascript entrypoint instead of 'new'
+    @js_action_name = 'rapid_diffs'
     @rapid_diffs_presenter = ::RapidDiffs::MergeRequestCreationPresenter.new(
       @merge_request,
       project,
@@ -41,6 +42,7 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
       diff_options,
       { merge_request: merge_request_params }
     )
+    render action: :rapid_diffs
   end
 
   def create
@@ -114,11 +116,21 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     render layout: false
   end
 
+  def target_projects
+    render json: ProjectSerializer.new.represent(get_target_projects)
+  end
+
   def diffs_resource(options = {})
     @merge_request&.compare&.diffs(options)
   end
 
   private
+
+  def get_target_projects
+    MergeRequestTargetProjectFinder
+      .new(current_user: current_user, source_project: @project, project_feature: :repository)
+      .execute(include_routes: false, include_fork_networks: true, search: params[:search]).limit(20)
+  end
 
   def define_new_vars
     @noteable = @merge_request
@@ -143,6 +155,16 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @labels = LabelsFinder.new(current_user, project_id: @project.id).execute
 
     set_pipeline_variables
+  end
+
+  def rapid_diffs?
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :beta) &&
+      ::Feature.enabled?(:rapid_diffs_on_mr_creation, current_user, type: :beta) &&
+      !rapid_diffs_disabled?
+  end
+
+  def rapid_diffs_disabled?
+    ::Feature.enabled?(:rapid_diffs_debug, current_user, type: :ops) && params[:rapid_diffs_disabled] == 'true'
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
@@ -185,10 +207,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def tracking_namespace_source
     @project.namespace
-  end
-
-  def start_covered_experience_create_mr
-    Gitlab::CoveredExperience.start_covered_experience_create_merge_request(project)
   end
 end
 

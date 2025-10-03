@@ -17,6 +17,7 @@ Style/RedundantReturn:
     - 'ee/app/controllers/projects/vulnerability_feedback_controller.rb'
     - 'ee/app/helpers/ee/application_helper.rb'
     - 'ee/app/helpers/ee/boards_helper.rb'
+    - 'ee/app/models/geo/upload_registry.rb'
     - 'ee/app/serializers/vulnerabilities/feedback_entity.rb'
     - 'ee/app/serializers/vulnerabilities/finding_entity.rb'
     - 'ee/app/serializers/vulnerabilities/issue_link_entity.rb'
@@ -42,3 +43,4 @@ Style/RedundantReturn:
     - 'qa/qa/specs/helpers/context_selector.rb'
     - 'qa/qa/support/formatters/context_formatter.rb'
     - 'rubocop/cop/background_migration/dictionary_file.rb'
+    - 'tooling/lib/tooling/mappings/graphql_base_type_mappings.rb'

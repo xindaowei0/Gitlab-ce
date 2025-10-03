@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: GitLab Advanced SAST uses cross-file, cross-function taint analysis to detect complex vulnerabilities with high accuracy.
 title: GitLab Advanced SAST
 ---
 
@@ -25,7 +24,7 @@ title: GitLab Advanced SAST
 
 {{< /history >}}
 
-GitLab Advanced SAST is a static application security testing (SAST) analyzer
+GitLab Advanced SAST is a Static Application Security Testing (SAST) analyzer
 designed to discover vulnerabilities by performing cross-function and cross-file taint analysis.
 
 GitLab Advanced SAST is an opt-in feature.
@@ -110,7 +109,7 @@ In some cases, Semgrep vulnerabilities may still appear as duplicates if the [de
 
 GitLab Advanced SAST supports the following languages with cross-function and cross-file taint analysis:
 
-- C# (up to and including 10.0)
+- C#
 - Go
 - Java, including Java Server Pages (JSP)
 - JavaScript, TypeScript
@@ -138,6 +137,7 @@ GitLab Advanced SAST can be configured using the following CI/CD variables.
 | CI/CD variable                 | Default | Description                                                                   |
 |--------------------------------|---------|-------------------------------------------------------------------------------|
 | `GITLAB_ADVANCED_SAST_ENABLED` | `false` | Set to `true` to enable GitLab Advanced SAST scanning, or `false` to disable. |
+| `FF_GLAS_ENABLE_PHP_SUPPORT`   | `true`  | Set to `true` to analyze PHP files, or false to disable.                      |
 
 ### Requirements
 
@@ -184,7 +184,7 @@ You can set this variable by:
 
 To enable GitLab Advanced SAST by using the pipeline editor:
 
-1. In your project, select **Build** > **Pipeline editor**.
+1. In your project, select **Build > Pipeline editor**.
 1. If no `.gitlab-ci.yml` file exists, select **Configure pipeline**, then delete the example
    content.
 1. Update the CI/CD configuration to:
@@ -304,7 +304,7 @@ expected, reach out to GitLab Support for further assistance with the following 
 To identify the GitLab Advanced SAST analyzer version:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Jobs**.
+1. Select **Build > Jobs**.
 1. Locate the `gitlab-advanced-sast` job.
 1. In the output of the job, search for the string `GitLab GitLab Advanced SAST analyzer`.
 

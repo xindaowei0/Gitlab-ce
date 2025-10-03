@@ -70,8 +70,8 @@ RSpec.describe ProtectableDropdown do
     end
   end
 
-  describe '#array' do
-    subject { dropdown.array }
+  describe '#hash' do
+    subject { dropdown.hash }
 
     context 'for branches' do
       let(:ref_type) { :branches }

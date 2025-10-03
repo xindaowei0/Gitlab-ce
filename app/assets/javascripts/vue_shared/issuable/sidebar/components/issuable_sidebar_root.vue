@@ -1,6 +1,6 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { getCookie, setCookie, parseBoolean } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 
@@ -21,7 +21,7 @@ export default {
     // 2. isExpanded reflect actual sidebar state.
     return {
       userExpanded,
-      isExpanded: userExpanded ? PanelBreakpointInstance.isDesktop() : userExpanded,
+      isExpanded: userExpanded ? bp.isDesktop() : userExpanded,
     };
   },
   computed: {
@@ -56,7 +56,7 @@ export default {
     },
     handleWindowResize() {
       if (this.userExpanded) {
-        this.isExpanded = PanelBreakpointInstance.isDesktop();
+        this.isExpanded = bp.isDesktop();
         this.updatePageContainerClass();
       }
     },

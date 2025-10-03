@@ -128,11 +128,20 @@ export default {
     listStatusIconName() {
       return this.listStatus?.iconName;
     },
+    isIterationList() {
+      return this.listType === ListType.iteration;
+    },
     showListHeaderButton() {
       return !this.disabled && this.listType !== ListType.closed;
     },
+    showMilestoneListDetails() {
+      return this.listType === ListType.milestone && this.list.milestone && this.showListDetails;
+    },
     showAssigneeListDetails() {
       return this.listType === ListType.assignee && this.showListDetails;
+    },
+    showIterationListDetails() {
+      return this.isIterationList && this.showListDetails;
     },
     showListDetails() {
       return !this.list.collapsed || !this.isSwimlanesHeader;
@@ -470,7 +479,7 @@ export default {
           'gl-p-0': list.collapsed,
         }"
       >
-        <span class="gl-inline-flex gl-items-center" :class="{ 'gl-rotate-90': list.collapsed }">
+        <span class="gl-inline-flex" :class="{ 'gl-rotate-90': list.collapsed }">
           <gl-button
             ref="itemCount"
             v-gl-tooltip

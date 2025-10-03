@@ -6,7 +6,6 @@ module ResolvesGroups
   include LooksAhead
 
   PRELOADS = {
-    archived: [:namespace_settings_with_ancestors_inherited_settings],
     container_repositories_count: [:container_repositories],
     description: [:namespace_details],
     description_html: [:namespace_details],
@@ -29,7 +28,7 @@ module ResolvesGroups
       resolve_groups(
         *args,
         **kwargs,
-        with_statistics: lookahead.selection(:nodes).selects?(:project_statistics, selected_type: ::Types::GroupType)
+        with_statistics: lookahead.selection(:nodes).selects?(:project_statistics)
       )
     )
   end

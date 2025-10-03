@@ -94,35 +94,13 @@ echo "$CI_DEPLOY_PASSWORD" | docker login $CI_REGISTRY -u $CI_DEPLOY_USER --pass
 
 In GitLab 15.0 and earlier, the special handling for the `gitlab-deploy-token` deploy token does not
 work for group deploy tokens. To make a group deploy token available for CI/CD jobs, set the
-`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings** > **CI/CD** > **Variables** to the
+`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings > CI/CD > Variables** to the
 name and token of the group deploy token.
 
 {{< /alert >}}
 
 When `gitlab-deploy-token` is defined in a group, the `CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD`
 CI/CD variables are available only to immediate child projects of the group.
-
-## Deploy token expiration
-
-{{< history >}}
-
-- Email notifications for deploy token expiration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512197) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `project_deploy_token_expiring_notifications`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-Deploy tokens expire on the date you define at 00:00 AM UTC.
-
-GitLab checks every day at 01:00 AM UTC for deploy tokens that are about to expire.
-Project owners and maintainers are notified by email 60, 30, and 7 days before these tokens expire.
-
-These email notifications are sent only once per interval for active (non-revoked) deploy tokens.
 
 ### GitLab deploy token security
 
@@ -154,7 +132,7 @@ Prerequisites:
 - To create a project deploy token, you must have at least the Maintainer role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy tokens**.
 1. Select **Add token**.
 1. Complete the fields, and select the desired [scopes](#scope).
@@ -175,7 +153,7 @@ Prerequisites:
 To revoke a deploy token:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy tokens**.
 1. In the **Active Deploy Tokens** section, by the token you want to revoke, select **Revoke**.
 

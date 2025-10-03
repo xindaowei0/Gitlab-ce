@@ -72,11 +72,7 @@ export default {
       'coverageLoaded',
       'selectedCommentPosition',
     ]),
-    ...mapState(useNotes, [
-      'selectedCommentPosition',
-      'selectedCommentPositionHover',
-      'userCanReply',
-    ]),
+    ...mapState(useNotes, ['selectedCommentPosition', 'selectedCommentPositionHover']),
     diffLinesLength() {
       return this.diffLines.length;
     },
@@ -191,9 +187,6 @@ export default {
     lineHasDrafts(line, side) {
       return this.lineDrafts(line, side).length > 0;
     },
-    isFullWidthGridComment(line) {
-      return line.left?.type === null && line.right?.type === null;
-    },
   },
 };
 </script>
@@ -250,7 +243,6 @@ export default {
         :index="index"
         :file-line-coverage="fileLineCoverage"
         :coverage-loaded="coverageLoaded"
-        :user-can-reply="userCanReply"
         @showCommentForm="(code) => singleLineComment(code, line)"
         @setHighlightedRow="setHighlightedRow"
         @toggleLineDiscussions="
@@ -264,12 +256,8 @@ export default {
       <div
         v-if="line.renderCommentRow"
         :key="`dcr-${line.lineCode}`"
-        data-testid="notes-holder"
-        :class="[
-          line.commentRowClasses,
-          isFullWidthGridComment(line) ? 'diff-grid-comments-full-width' : '',
-        ]"
-        class="diff-tr notes_holder diff-grid-comments"
+        :class="line.commentRowClasses"
+        class="diff-grid-comments diff-tr notes_holder"
       >
         <div
           v-if="line.left || !inline"

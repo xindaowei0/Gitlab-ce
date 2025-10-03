@@ -46,7 +46,7 @@
   }
 
   .right-block {
-    @include gl-container-width-up(md, panel) {
+    @media (min-width: map-get($grid-breakpoints, md)) {
       min-width: 200px;
     }
   }

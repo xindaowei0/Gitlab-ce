@@ -2,7 +2,7 @@
 stage: none
 group: none
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Deploy and manage dependencies.
+description: Learn how to deploy and manage dependencies.
 title: Get started deploying and releasing your application
 ---
 
@@ -13,7 +13,7 @@ and incremental rollouts to release the application in a controlled manner.
 
 These processes are part of a larger workflow:
 
-![Diagram of the main things to do in GitLab with the "Deploy and release your app" section highlighted.](img/get_started_release_v16_11.png)
+![Workflow](img/get_started_release_v16_11.png)
 
 ## Step 1: Store and access your project's artifacts
 

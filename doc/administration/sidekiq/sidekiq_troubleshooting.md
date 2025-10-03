@@ -236,7 +236,7 @@ It requires at least the `SYS_PTRACE` capability, otherwise it terminates with a
 
 {{< tabs >}}
 
-{{< tab title="Kubernetes" >}}
+::: TabTitle Kubernetes
 
 ```yaml
 securityContext:
@@ -244,8 +244,6 @@ securityContext:
     add:
       - SYS_PTRACE
 ```
-
-{{< /tab >}}
 
 {{< tab title="Docker" >}}
 
@@ -476,7 +474,7 @@ queue = Sidekiq::Queue.new('<queue name>')
 queue.each { |job| job.delete if <condition>}
 ```
 
-Have a look at the section below for canceling running jobs.
+Have a look at the section below for cancelling running jobs.
 
 In the method documented previously, `<queue-name>` is the name of the queue that contains the jobs you want to delete and `<condition>` decides which jobs get deleted.
 
@@ -496,7 +494,7 @@ queue.each { |job| job.delete if job.args[0] == 125 and job.args[4] == 'ref/head
 ```
 
 ```ruby
-# Canceling jobs like: `RepositoryImportWorker.new.perform_async(100)`
+# Cancelling jobs like: `RepositoryImportWorker.new.perform_async(100)`
 id_list = [100]
 
 queue = Sidekiq::Queue.new('repository_import')
@@ -539,11 +537,21 @@ that proper rollback of transactions is implemented.
 Gitlab::SidekiqDaemon::Monitor.cancel_job('job-id')
 ```
 
-This requires the Sidekiq to be run with `SIDEKIQ_MONITOR_WORKER=1`
-environment variable.
+> This requires the Sidekiq to be run with `SIDEKIQ_MONITOR_WORKER=1`
+> environment variable.
 
 To perform of the interrupt we use `Thread.raise` which
-has number of drawbacks, as mentioned in [Why Ruby's Timeout is dangerous (and `Thread.raise` is terrifying)](https://jvns.ca/blog/2015/11/27/why-rubys-timeout-is-dangerous-and-thread-dot-raise-is-terrifying/#timeout-how-it-works-and-why-thread-raise-is-terrifying).
+has number of drawbacks, as mentioned in [Why Ruby's Timeout is dangerous (and Thread.raise is terrifying)](https://jvns.ca/blog/2015/11/27/why-rubys-timeout-is-dangerous-and-thread-dot-raise-is-terrifying/):
+
+> This is where the implications get interesting, and terrifying. This means that an exception can get raised:
+>
+> - during a network request (ok, as long as the surrounding code is prepared to catch Timeout::Error)
+> - during the cleanup for the network request
+> - during a rescue block
+> - while creating an object to save to the database afterwards
+> - in any of your code, regardless of whether it could have possibly raised an exception before
+>
+> Nobody writes code to defend against an exception being raised on literally any line. That's not even possible. So Thread.raise is basically like a sneak attack on your code that could result in almost anything. It would probably be okay if it were pure-functional code that did not modify any state. But this is Ruby, so that's unlikely :)
 
 ## Manually trigger a cron job
 

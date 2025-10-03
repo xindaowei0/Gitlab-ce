@@ -1,5 +1,3 @@
-@use "sass:color";
-
 .dropdown {
   position: relative;
 
@@ -47,7 +45,7 @@
       max-height: $dropdown-max-height;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       width: 100%;
     }
 
@@ -309,7 +307,7 @@
 
   .divider {
     height: 1px;
-    margin: #{$grid-size * 0.5} 0;
+    margin: #{$grid-size / 2} 0;
     padding: 0;
     @apply gl-border-t gl-border-t-dropdown;
   }
@@ -494,7 +492,7 @@
 .dropdown-select {
   width: $dropdown-width;
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     width: 100%;
   }
 }
@@ -574,7 +572,7 @@
   outline: 0;
 
   &:hover {
-    color: color.adjust($dropdown-title-btn-color, $lightness: -15%);
+    color: darken($dropdown-title-btn-color, 15%);
   }
 }
 
@@ -864,7 +862,7 @@
 }
 
 // This class won't be needed once we can add a prop for this in the GitLab UI component
-// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966 [CLOSED]
+// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966
 .gl-dropdown {
   .gl-dropdown-menu-wide {
     width: $gl-dropdown-width-wide;
@@ -872,7 +870,7 @@
 }
 
 // This class won't be needed once we can add a prop for this in the GitLab UI component
-// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966 [CLOSED]
+// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966
 .gl-dropdown.gl-dropdown-menu-full-width {
   .dropdown-menu {
     width: 100%;

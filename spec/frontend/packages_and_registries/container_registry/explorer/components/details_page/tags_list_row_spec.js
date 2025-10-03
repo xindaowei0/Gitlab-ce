@@ -34,7 +34,7 @@ describe('tags list row', () => {
   const tagWithOCIMediaType = tagsMock[2];
   const tagWithListMediaType = tagsMock[3];
 
-  const defaultProps = { tag, index: 0, canDelete: true };
+  const defaultProps = { tag, isMobile: false, index: 0 };
 
   const findCheckbox = () => wrapper.findComponent(GlFormCheckbox);
   const findName = () => wrapper.findByTestId('name');
@@ -80,8 +80,10 @@ describe('tags list row', () => {
       expect(findCheckbox().exists()).toBe(true);
     });
 
-    it('is hidden when canDelete is false', () => {
-      mountComponent({ ...defaultProps, canDelete: false });
+    it("does not exist when the row can't be deleted", () => {
+      const customTag = { ...tag, userPermissions: { destroyContainerRepositoryTag: false } };
+
+      mountComponent({ ...defaultProps, tag: customTag });
 
       expect(findCheckbox().exists()).toBe(false);
     });
@@ -95,7 +97,7 @@ describe('tags list row', () => {
     `(
       'disabled attribute is set to $isDisabled when the digest $digest and disabled is $disabled',
       ({ digest, disabled, isDisabled }) => {
-        mountComponent({ ...defaultProps, tag: { ...tag, digest }, disabled });
+        mountComponent({ tag: { ...tag, digest }, disabled });
 
         expect(findCheckbox().attributes().disabled).toBe(isDisabled);
       },
@@ -133,6 +135,12 @@ describe('tags list row', () => {
       mountComponent();
 
       expect(getTooltipFor(findName()).value).toBe(tag.name);
+    });
+
+    it('on mobile has gl-max-w-20 class', () => {
+      mountComponent({ ...defaultProps, isMobile: true });
+
+      expect(findName().classes('gl-max-w-20')).toBe(true);
     });
   });
 
@@ -347,8 +355,11 @@ describe('tags list row', () => {
       expect(findAdditionalActionsMenu().classes('gl-pointer-events-none')).toBe(false);
     });
 
-    it('is not rendered when canDelete is false', () => {
-      mountComponent({ ...defaultProps, canDelete: false });
+    it('is not rendered when tag.userPermissions.destroyContainerRegistryTag is false', () => {
+      mountComponent({
+        ...defaultProps,
+        tag: { ...tag, userPermissions: { destroyContainerRepositoryTag: false } },
+      });
 
       expect(findAdditionalActionsMenu().exists()).toBe(false);
     });
@@ -508,7 +519,7 @@ describe('tags list row', () => {
 
       it('shows the signed badge with the expected settings', () => {
         expect(findSignedBadge().text()).toBe('Signed');
-        expect(findSignedBadge().props('variant')).toBe('neutral');
+        expect(findSignedBadge().props('variant')).toBe('muted');
       });
 
       it('shows the signed badge tooltip', () => {
@@ -584,24 +595,6 @@ describe('tags list row', () => {
         expect(findIndexBadge().text()).toBe('index');
       }
       expect(findSize().exists()).toBe(expectedSize);
-    });
-  });
-
-  describe('when `selectable` prop is false', () => {
-    beforeEach(() => {
-      mountComponent({ ...defaultProps, selectable: false });
-    });
-
-    it('disables checkbox', () => {
-      expect(findCheckbox().attributes().disabled).toBe('true');
-    });
-
-    it('disables additional actions menu', () => {
-      expect(findAdditionalActionsMenu().props('disabled')).toBe(true);
-    });
-
-    it('does not disable clipboard button', () => {
-      expect(findClipboardButton().attributes('disabled')).not.toBeDefined();
     });
   });
 });

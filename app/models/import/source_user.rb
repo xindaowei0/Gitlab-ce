@@ -66,11 +66,6 @@ module Import
         state status_name, value: value
       end
 
-      before_transition any => :pending_reassignment do |source_user|
-        source_user.reassign_to_user = nil
-        source_user.reassigned_by_user = nil
-      end
-
       before_transition awaiting_approval: any do |source_user|
         source_user.reassignment_token = nil
       end
@@ -93,10 +88,6 @@ module Import
 
       event :keep_as_placeholder do
         transition REASSIGNABLE_STATUSES => :keep_as_placeholder
-      end
-
-      event :undo_keep_as_placeholder do
-        transition keep_as_placeholder: :pending_reassignment
       end
 
       event :accept do
@@ -187,18 +178,22 @@ module Import
 
     private
 
-    # Overridden in EE
     def bypass_placeholder_confirmation_allowed?
-      admin_bypass_placeholder_confirmation_allowed? || project_bot_reassignment?
+      admin_bypass_placeholder_confirmation_allowed? || enterprise_bypass_placeholder_confirmation_allowed?
     end
 
     def admin_bypass_placeholder_confirmation_allowed?
       Import::UserMapping::AdminBypassAuthorizer.new(reassigned_by_user).allowed?
     end
 
-    def project_bot_reassignment?
-      Import::UserMapping::ProjectBotBypassAuthorizer.new(namespace, reassign_to_user, reassigned_by_user).allowed?
+    # rubocop:disable Gitlab/NoCodeCoverageComment -- method is tested in EE
+    # :nocov:
+    # Overridden in EE
+    def enterprise_bypass_placeholder_confirmation_allowed?
+      false
     end
+    # :nocov:
+    # rubocop:enable Gitlab/NoCodeCoverageComment
   end
 end
 

@@ -1,16 +1,7 @@
-mutation updatePreferences(
-  $mergeRequestDashboardListType: MergeRequestsDashboardListType
-  $mergeRequestDashboardShowDrafts: Boolean
-) {
-  userPreferencesUpdate(
-    input: {
-      mergeRequestDashboardListType: $mergeRequestDashboardListType
-      mergeRequestDashboardShowDrafts: $mergeRequestDashboardShowDrafts
-    }
-  ) {
+mutation updatePreferences($mergeRequestDashboardListType: MergeRequestsDashboardListType) {
+  userPreferencesUpdate(input: { mergeRequestDashboardListType: $mergeRequestDashboardListType }) {
     userPreferences {
       mergeRequestDashboardListType: mergeRequestDashboardListType
-      mergeRequestDashboardShowDrafts
     }
   }
 }

@@ -54,7 +54,7 @@ the following sections and tables provide an alternative.
 | `enabled` | `boolean` | true | Flag to enable (`true`) or disable (`false`) the policy. |
 | `content` | `object` of [`content`](#content-type) | true | Reference to the CI/CD configuration to inject into project pipelines. |
 | `pipeline_config_strategy` | `string` | false | Can be `inject_policy`, `inject_ci` (deprecated), or `override_project_ci`. See [pipeline strategies](#pipeline-configuration-strategies) for more information. |
-| `policy_scope` | `object` of [`policy_scope`](_index.md#configure-the-policy-scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
+| `policy_scope` | `object` of [`policy_scope`](_index.md#scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
 | `suffix` | `string` | false | Can either be `on_conflict` (default), or `never`. Defines the behavior for handling job naming conflicts. `on_conflict` applies a unique suffix to the job names for jobs that would break the uniqueness. `never` causes the pipeline to fail if the job names across the project and all applicable policies are not unique. |
 | `skip_ci` | `object` of [`skip_ci`](pipeline_execution_policies.md#skip_ci-type) | false | Defines whether users can apply the `skip-ci` directive. By default, the use of `skip-ci` is ignored and as a result, pipelines with pipeline execution policies cannot be skipped. |
 | `variables_override` | `object` of [`variables_override`](pipeline_execution_policies.md#variables_override-type) | false | Controls whether users can override the behavior of policy variables. By default, the policy variables are enforced with the highest precedence and users cannot override them. |
@@ -68,51 +68,12 @@ Note the following:
   - `.pipeline-policy-post` at the very end of the pipeline, after the `.post` stage.
 - Injecting jobs in any of the reserved stages is guaranteed to always work. Execution policy jobs can also be assigned to any standard (build, test, deploy) or user-declared stages. However, in this case, the jobs may be ignored depending on the project pipeline configuration.
 - It is not possible to assign jobs to reserved stages outside of a pipeline execution policy.
+- Regardless of the `needs` keyword, jobs in a pipeline do not begin until the `.pipeline-policy-pre` stage completes. To run non-blocking jobs at the beginning of the pipeline, add a custom stage that runs before the `.pre` stage. For example: `stages: [custom-non-blocking-stage, .pre]`.
 - Choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names, which can lead to unwanted results if a job name exists multiple times in the same pipeline. For example, the `needs` keyword makes one job dependent on another. If there are multiple jobs with the name `example`, a job that `needs` the `example` job name depends on only one of the `example` job instances at random.
 - Pipeline execution policies remain in effect even if the project lacks a CI/CD configuration file.
 - The order of the policies matters for the applied suffix.
 - If any policy applied to a given project has `suffix: never`, the pipeline fails if another job with the same name is already present in the pipeline.
-- Pipeline execution policies are enforced on all branches and pipeline sources. However, for [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines), some `rules:` or `workflow:rules` configurations can prevent jobs from running. Use [workflow rules](../../../ci/yaml/workflow.md) to control when pipeline execution policies are enforced.
-
-### `.pipeline-policy-pre` stage
-
-Jobs in the `.pipeline-policy-pre` stage always execute. This stage is designed for security and compliance use cases.
-Jobs in the pipeline do not begin until the `.pipeline-policy-pre` stage completes.
-
-If you don't require this behavior for your workflow, you can use the `.pre` stage or a custom stage instead.
-
-#### Ensure that `.pipeline-policy-pre` succeeds
-
-{{< details >}}
-
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="note" >}}
-
-This feature is experimental and might change in future releases. Test it thoroughly in
-non-production environments only, as it might be unstable in production.
-
-{{< /alert >}}
-
-To ensure that `.pipeline-policy-pre` completes and succeeds, enable the `ensure_pipeline_policy_pre_succeeds`
-experiment in the security policy configuration. The `.gitlab/security-policies/policy.yml` YAML
-configuration file is stored in your security policy project:
-
-```yaml
-experiments:
-  ensure_pipeline_policy_pre_succeeds:
-    enabled: true
-```
-
-If the `.pipeline-policy-pre` stage fails or all jobs in the stage are skipped, all jobs in later stages are skipped, including:
-
-- Jobs with `needs: []`
-- Jobs with `when: always`
-
-When multiple pipeline execution policies apply, the experiment takes effect if enabled in any of them,
-ensuring that `.pipeline-policy-pre` must succeed.
+- Pipeline execution policies are enforced on all branches and pipeline sources. You can use [workflow rules](../../../ci/yaml/workflow.md) to control when pipeline execution policies are enforced.
 
 ### Job naming best practice
 
@@ -340,7 +301,56 @@ the policy configuration is not as well protected as when using the `allowlist` 
 
 To customize policy enforcement, you can define a policy's scope to either include, or exclude,
 specified projects, groups, or compliance framework labels. For more details, see
-[Scope](_index.md#configure-the-policy-scope).
+[Scope](_index.md#scope).
+
+## Pipeline execution policy limits
+
+For performance reasons, GitLab limits the number of pipeline execution policies that can run as part of a security policy project or pipeline. By default, these are the maximum number of pipelines execution policies:
+
+- Five per security policy project
+- Five per pipeline
+
+### Adjust policy limits
+
+{{< history >}}
+
+- [Configurable limits introduced](https://gitlab.com/groups/gitlab-org/-/epics/16929) in GitLab 17.11.
+
+{{< /history >}}
+
+The *Maximum 5 pipeline execution policies per security policy project* limit can be adjusted at different levels:
+
+#### Adjust the limit for an instance
+
+{{< details >}}
+
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+On GitLab Self-Managed instances, administrators can adjust the limits for the entire instance, up to a maximum of 20 pipeline execution policies:
+
+1. Go to **Admin Area** > **Settings** > **Security and compliance**.
+1. Expand the **Security policies** section.
+1. Set a new value for **Maximum number of pipeline execution policies allowed per security policy configuration**.
+1. Select **Save changes**.
+
+#### Adjust the limit for a top-level group
+
+GitLab instance administrators can modify the limits for top-level groups. These group limits can exceed the configured or default instance limits.
+
+{{< alert type="note" >}}
+Increasing these limits can affect system performance, especially for complex policies or when applying many policies simultaneously.
+{{< /alert >}}
+
+To adjust the limit for a top-level group:
+
+1. Go to **Admin Area** > **Overview** > **Groups**.
+1. In the row of the top-level group you want to modify, select **Edit**.
+1. Set a new value for **Maximum number of pipeline execution policies allowed per security policy configuration**.
+1. Select **Save changes**.
+
+When the limit for an individual group is set to zero, the system will fall back to using the instance-wide default value. This ensures that groups with a zero limit can still create pipeline execution policies according to the instance default configuration.
 
 ## Manage access to the CI/CD configuration
 
@@ -370,15 +380,15 @@ The project becomes a security policy project, and the setting becomes available
 {{< alert type="note" >}}
 
 To create downstream pipelines using `$CI_JOB_TOKEN`, you need to make sure that projects and groups are authorized to request the security policy project.
-In the security policy project, go to **Settings** > **CI/CD** > **Job token permissions** and add the authorized groups and projects to the allowlist.
-If you don't see the **CI/CD** settings, go to **Settings** > **General** > **Visibility, project features, permissions** and enable **CI/CD**.
+In the security policy project, go to **Settings > CI/CD > Job token permissions** and add the authorized groups and projects to the allowlist.
+If you don't see the **CI/CD** settings, go to **Settings > General > Visibility, project features, permissions** and enable **CI/CD**.
 
 {{< /alert >}}
 
 #### Configuration
 
 1. In the policy project, select **Settings** > **General** > **Visibility, project features, permissions**.
-1. Enable the **Pipeline execution policies** setting.
+1. Enable the setting **Pipeline execution policies: Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies**.
 1. In the policy project, create a file for the policy CI/CD configuration.
 
    ```yaml
@@ -565,27 +575,6 @@ Special cases:
 
 - If the `.gitlab-ci.yml` specified stages as `[check, publish]`, the resulting pipeline has the following stages: `[check, policy-stage, publish]`
 
-#### Default stage order
-
-When stages are not defined in a policy, GitLab enforces the default stages order:
-
-1. `.pre`
-1. `build`
-1. `test`
-1. `deploy`
-1. `.post`.
-
-The default order may conflict with projects that use any of these default stages in a different order. For example, using `test` before `build` in `stages: [test, build, deploy]`.
-
-#### Avoiding cyclic dependencies
-
-Cyclic dependency errors occur when the stage order in a policy conflicts with the stage order in a project. To avoid these errors:
-
-- Always explicitly define the stages in your policy to ensure the stage order is clear and compatible with your projects. If your policy uses the default stages `build`, `test`, or `deploy`, be aware that the order will be enforced on all projects.
-- When you use only reserved stages (`.pipeline-policy-pre` and `.pipeline-policy-post`), you don't need to define the default stages in your policy as these reserved stages are always placed at the beginning and end of the pipeline.
-
-By following these guidelines, you can create policies that work reliably across projects with different stage configurations.
-
 ### `inject_ci` (deprecated)
 
 {{< alert type="warning" >}}
@@ -635,8 +624,6 @@ The following diagram illustrates how variables defined at the project and polic
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Variable precedence in pipeline execution policies
-    accDescr: Policy variables take precedence over project variables when jobs are combined into the resulting pipeline.
 
 classDef yaml text-align:left
 
@@ -762,7 +749,7 @@ in a Git repository.
 {{< /alert >}}
 
 Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
-and cannot be overwritten from the outside, unless permitted by the [`variables_override` type](#variables_override-type).
+and cannot be overwritten from the outside, unless permitted by the [variables_override type](#variables_override-type) type.
 
 Variables can be shared with pipeline execution policies using group or project settings, which follow the standard [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence) rules. However, the precedence rules are more complex when using a pipeline execution policy as they can vary depending on the pipeline execution policy strategy:
 
@@ -816,7 +803,7 @@ These examples demonstrate what you can achieve with pipeline execution policies
 ### Pipeline execution policy
 
 You can use the following example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](enforcement/security_policy_projects.md):
+[security policy project](security_policy_projects.md):
 
 ```yaml
 ---
@@ -838,75 +825,27 @@ pipeline_execution_policy:
 
 ### Customize enforced jobs based on project variables
 
-Pipeline execution policies adapt their behavior based on project-specific variables.
-You can create flexible policies that provide sensible defaults while allowing individual
-projects to customize certain aspects of the enforced jobs.
-
-#### Variable evaluation
-
-Rules in pipeline execution policies (such as `if: $PROJECT_CS_IMAGE`) are evaluated during policy execution, not based on the project's context. This means:
-
-- Project variables are available in the policy using their standard names (for example, `$PROJECT_CS_IMAGE`).
-- Project variables can take precedence over the policy-defined variables.
-- The evaluation on which variable to use happens when GitLab constructs the policy pipeline.
-
-#### Variable naming patterns
-
-When you create customizable policies, follow these naming conventions:
-
-- Policy variables: Use standard names (for example, `CS_IMAGE`) for default values.
-- Project override variables: Use descriptive prefixes (for example, `PROJECT_CS_IMAGE`) to clearly indicate their purpose.
-
-This pattern prevents naming conflicts and makes the intent clear.
-
-#### Example: Container scanning with customizable image
-
-This example shows how to create a policy that uses a default container image but allows projects to specify their own image:
+You can customize enforced jobs, based on the presence of a project variable. In this example,
+the value of `CS_IMAGE` is defined in the policy as `alpine:latest`. However, if the project
+also defines the value of `PROJECT_CS_IMAGE`, that value is used instead. The CI/CD variable must be a
+predefined project variable, not defined in the project's `.gitlab-ci.yml` file.
 
 ```yaml
 variables:
   CS_ANALYZER_IMAGE: "$CI_TEMPLATE_REGISTRY_HOST/security-products/container-scanning:8"
-  CS_IMAGE: alpine:latest  # Default fallback value
+  CS_IMAGE: alpine:latest
 
 policy::container-security:
   stage: .pipeline-policy-pre
   rules:
-    - if: $PROJECT_CS_IMAGE  # Check if project defined a custom image
+    - if: $PROJECT_CS_IMAGE
       variables:
-        CS_IMAGE: $PROJECT_CS_IMAGE  # Use project's custom image
-    - when: always  # Always run the job (with default or custom image)
+        CS_IMAGE: $PROJECT_CS_IMAGE
+    - when: always
   script:
     - echo "CS_ANALYZER_IMAGE:$CS_ANALYZER_IMAGE"
     - echo "CS_IMAGE:$CS_IMAGE"
 ```
-
-How this works:
-
-1. Default behavior: If no `PROJECT_CS_IMAGE` is defined in the project, `CS_IMAGE` remains `alpine:latest`.
-1. Custom behavior: If a project defines `PROJECT_CS_IMAGE`, that value overrides `CS_IMAGE`.
-1. Rule evaluation: The `if: $PROJECT_CS_IMAGE` condition is evaluated in the policy context and can access project variables.
-1. Variable precedence: The policy's variable assignment takes precedence over the default value.
-
-To customize the container image, projects must define `PROJECT_CS_IMAGE` as a [project variable](../../../ci/variables/_index.md#for-a-project), not specify it in the `.gitlab-ci.yml` file.
-
-#### Summary of variable considerations
-
-Variable sources:
-
-- Project variables must be defined in the project's CI/CD settings, not in `.gitlab-ci.yml`.
-- Policies can also access group variables and instance variables using their standard names.
-- Policy variables take precedence over project variables when both are defined with the same name.
-
-Rule evaluation:
-
-- All `rules:` conditions in pipeline execution policies are evaluated when the policy executes. This means policies can access and react to project-specific variables.
-- The evaluation happens during pipeline construction, before any jobs execute.
-
-Best practices:
-
-- Use descriptive variable names with prefixes (for example, `PROJECT_*`) for project overrides.
-- Always provide sensible defaults in the policy.
-- Document the available customization variables for your users.
 
 ### Customize enforced jobs using `.gitlab-ci.yml` and artifacts
 
@@ -946,7 +885,7 @@ To do so, use the `override_project_ci` strategy in the policy and include the p
 # policy.yml
 type: pipeline_execution_policy
 name: Secret detection
-description: >
+description: >-
   This policy enforces secret detection and allows projects to override the
   behavior of the scanner.
 enabled: true

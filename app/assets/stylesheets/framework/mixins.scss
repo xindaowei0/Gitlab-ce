@@ -1,10 +1,25 @@
-@use 'sass:map';
-@import '@gitlab/ui/src/scss/variables';
-
 /**
  * Prefilled mixins
  * Mixins with fixed values
  */
+
+@keyframes blinking-dot {
+  0% {
+    opacity: 1;
+  }
+
+  25% {
+    opacity: 0.4;
+  }
+
+  75% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
 
 @mixin str-truncated($max-width: 82%) {
   display: inline-block;
@@ -190,22 +205,21 @@
   }
 }
 
-@mixin job-log-top-bar {
+// Used in EE for Web Terminal
+@mixin build-log-bar($height) {
   height: auto;
-  min-height: 50px;
+  min-height: $height;
   padding: $grid-size;
   @apply gl-bg-section gl-border gl-border-section gl-text-default;
   box-shadow: 0 -6px 0 0 var(--gl-background-color-default);
+}
+
+@mixin job-log-top-bar {
+  @include build-log-bar(50px);
   z-index: 2;
   position: sticky;
-  @apply gl-rounded-t-lg;
-
   top: calc(#{$calc-application-header-height} - 1px);
-
-  .page-with-panels & {
-    // Project studio overrides, should become the default.
-    top: -1px;
-  }
+  @apply gl-rounded-t-lg;
 }
 
 /*
@@ -239,24 +253,6 @@
 }
 
 @mixin build-loader-animation {
-  @keyframes blinking-dot {
-    0% {
-      opacity: 1;
-    }
-
-    25% {
-      opacity: 0.4;
-    }
-
-    75% {
-      opacity: 0.4;
-    }
-
-    100% {
-      opacity: 1;
-    }
-  }
-
   position: relative;
   white-space: initial;
 
@@ -377,18 +373,17 @@
   }
 }
 
-@mixin notes-media($breakpoint-name) {
-  @include gl-container-width-down($breakpoint-name) { @content; }
+@mixin notes-media($condition, $breakpoint-width) {
+  @media (#{$condition}-width: ($breakpoint-width)) {
+    @content;
+  }
 
   // Diff is side by side
   .notes-content.parallel & {
-    $breakpoint-keys: map-keys($grid-breakpoints);
-    $current-index: index($breakpoint-keys, $breakpoint-name);
-
-    @if $current-index < length($breakpoint-keys) {
-      $parallel-breakpoint: nth($breakpoint-keys, $current-index + 1);
-
-      @include gl-container-width-down($parallel-breakpoint) { @content; }
+    // We hide at double what we normally hide at because
+    // there are two columns of notes
+    @media (#{$condition}-width: (2 * $breakpoint-width)) {
+      @content;
     }
   }
 }
@@ -461,100 +456,6 @@
 
     .gl-dark & {
       background-color: rgb(from #{$bgcolor} r g b / 84%) !important;
-    }
-  }
-}
-
-@mixin make-container-grid-columns($columns: $grid-columns, $gutter: $grid-gutter-width, $breakpoints: $grid-breakpoints) {
-  // Common properties for all breakpoints
-  %grid-column {
-    position: relative;
-    width: 100%;
-    padding-right: $gutter * .5;
-    padding-left: $gutter * .5;
-  }
-
-  .gl-row {
-    @include make-row();
-  }
-
-  // Remove the negative margin from default .row, then the horizontal padding
-  // from all immediate children columns (to prevent runaway style inheritance).
-  .gl-no-gutters {
-    margin-right: 0;
-    margin-left: 0;
-
-    > .gl-col,
-    > [class*="gl-col-"] {
-      padding-right: 0;
-      padding-left: 0;
-    }
-  }
-
-  @each $breakpoint in map.keys($breakpoints) {
-    $breakpoint-value: breakpoint-min($breakpoint, $breakpoints);
-    $infix: breakpoint-infix($breakpoint, $breakpoints);
-
-    @if $columns > 0 {
-      // Allow columns to stretch full width below their breakpoints
-      @for $i from 1 through $columns {
-        .gl-col#{$infix}-#{$i} {
-          @extend %grid-column; // stylelint-disable-line at-rule-disallowed-list
-        }
-      }
-    }
-
-    .gl-col#{$infix},
-    .gl-col#{$infix}-auto {
-      @extend %grid-column; // stylelint-disable-line at-rule-disallowed-list
-    }
-
-    @include gl-container-width-up($breakpoint) {
-      // Provide basic `.gl-col-{bp}` classes for equal-width flexbox columns
-      .gl-col#{$infix} {
-        flex-basis: 0;
-        flex-grow: 1;
-        max-width: 100%;
-      }
-
-      @if $grid-row-columns > 0 {
-        @for $i from 1 through $grid-row-columns {
-          .gl-row-cols#{$infix}-#{$i} {
-            @include row-cols($i);
-          }
-        }
-      }
-
-      .gl-col#{$infix}-auto {
-        @include make-col-auto();
-      }
-
-      @if $columns > 0 {
-        @for $i from 1 through $columns {
-          .gl-col#{$infix}-#{$i} {
-            @include make-col($i, $columns);
-          }
-        }
-      }
-
-     .gl-order#{$infix}-first { order: -1; }
-
-     .gl-order#{$infix}-last { order: $columns + 1; }
-
-      @for $i from 0 through $columns {
-       .gl-order#{$infix}-#{$i} { order: $i; }
-      }
-
-      @if $columns > 0 {
-        // `$columns - 1` because offsetting by the width of an entire row isn't possible
-        @for $i from 0 through ($columns - 1) {
-          @if not ($infix == "" and $i == 0) { // Avoid emitting useless.gl-offset-0
-           .gl-offset#{$infix}-#{$i} {
-              @include make-col-offset($i, $columns);
-            }
-          }
-        }
-      }
     }
   }
 }

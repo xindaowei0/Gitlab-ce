@@ -12,9 +12,9 @@ module InternalEventsCli
       PROPERTY_EXAMPLES = {
         'label' => "'string'",
         'property' => "'string'",
-        'value' => '72'
+        'value' => '72',
+        'custom_key' => 'custom_value'
       }.freeze
-      DEFAULT_PROPERTY_VALUE = "'custom_value'"
 
       attr_reader :cli, :event
 
@@ -252,8 +252,8 @@ module InternalEventsCli
           #{format_warning('const trackingMixin = InternalEvents.mixin();')}
 
           export default {
-            components: { GlButton },
             #{format_warning('mixins: [trackingMixin]')},
+            components: { GlButton },
             methods: {
               performAction() {
                 #{format_warning("this.trackEvent#{args}")}
@@ -291,7 +291,7 @@ module InternalEventsCli
 
       def format_additional_properties
         additional_properties.map do |property, details|
-          example_value = PROPERTY_EXAMPLES.fetch(property, DEFAULT_PROPERTY_VALUE)
+          example_value = PROPERTY_EXAMPLES[property]
           description = details['description'] || 'TODO'
 
           yield(property, example_value, description)
@@ -301,7 +301,7 @@ module InternalEventsCli
       def rspec_composable_matchers
         identifier_args = identifiers.map do |identifier|
           "    #{identifier}: #{identifier}"
-        end
+        end.join(",\n")
 
         property_args = format_additional_properties do |property, value|
           "  #{property}: #{value}"
@@ -315,10 +315,7 @@ module InternalEventsCli
           TEXT
         end
 
-        args = []
-        args += [*identifier_args] unless identifier_args.empty?
-        args += [*property_args] unless property_args.empty?
-        args = args.join(",\n")
+        args = [*identifier_args, *property_args].compact.join(",\n")
 
         unless args.empty?
           args = <<~TEXT.chomp
@@ -328,27 +325,15 @@ module InternalEventsCli
           TEXT
         end
 
-        non_sum_metrics_list = []
-        sum_metrics_list = []
-        related_metrics.map do |metric|
-          target_array = metric.operator == 'sum(value)' ? sum_metrics_list : non_sum_metrics_list
-          target_array << "    '#{metric.key_path}'"
-        end
+        metrics_list = related_metrics.map do |metric|
+          "    '#{metric.key_path}'"
+        end.join(",\n")
 
-        metrics_list = ""
-        unless non_sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
+        unless metrics_list.empty?
+          metrics_list = <<~TEXT.chomp
             .and increment_usage_metrics(
-            #{non_sum_metrics_list.join(",\n")}
+            #{metrics_list}
               )
-          TEXT
-        end
-
-        unless sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
-            .and increment_usage_metrics(
-            #{sum_metrics_list.join(",\n")}
-              ).by(#{PROPERTY_EXAMPLES.fetch('value')})
           TEXT
         end
 
@@ -445,7 +430,7 @@ module InternalEventsCli
 
           2. View metric updates within the terminal
 
-          3. [Optional] Configure gdk with snowplow micro to see individual events: https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/
+          3. [Optional] Configure gdk with snowplow micro to see individual events: https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
 
           #{divider}
           #{format_help('# RAILS CONSOLE -- generate service ping payload, including most recent usage data')}

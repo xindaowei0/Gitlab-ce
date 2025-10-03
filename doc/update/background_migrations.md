@@ -2,7 +2,7 @@
 stage: Data Access
 group: Database Frameworks
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Check migrations before upgrade
+title: Migrations for upgrades
 ---
 
 {{< details >}}
@@ -12,9 +12,12 @@ title: Check migrations before upgrade
 
 {{< /details >}}
 
-Before you upgrade GitLab, you must check that all existing background migrations are complete.
+When upgrading GitLab, there are two types of migrations to check:
 
-## Check for pending database background migrations
+- Database migrations.
+- Advanced search migrations.
+
+## Database background migrations
 
 {{< history >}}
 
@@ -22,6 +25,21 @@ Before you upgrade GitLab, you must check that all existing background migration
 - For GitLab Self-Managed, administrators can opt to disable it.
 
 {{< /history >}}
+
+Certain releases may require different migrations to be finished before you
+update to the newer version. Two kinds of migrations exist. They differ, and you
+should check that both are complete before upgrading GitLab:
+
+- [Batched background migrations](#batched-background-migrations) were introduced
+  in GitLab 14.0. All migrations in GitLab 15.1 and later use this format exclusively.
+- [Background migrations](#background-migrations) that are not batched.
+  Used in GitLab 15.0 and earlier.
+
+To decrease the time required to complete these migrations, increase the number of
+[Sidekiq workers](../administration/sidekiq/extra_sidekiq_processes.md)
+that can process jobs in the `background_migration` queue.
+
+### Batched background migrations
 
 To update database tables in batches, GitLab can use batched background migrations. These migrations
 are created by GitLab developers and run automatically on upgrade. However, such migrations are
@@ -36,11 +54,7 @@ batched background migrations are run. You should
 [Actively monitor the Sidekiq status](../administration/admin_area.md#background-jobs)
 until all migrations are completed.
 
-To decrease the time required to complete these migrations, increase the number of
-[Sidekiq workers](../administration/sidekiq/extra_sidekiq_processes.md)
-that can process jobs in the `background_migration` queue.
-
-### Check the status of batched background migrations
+#### Check the status of batched background migrations
 
 You can check the status of batched background migrations in the GitLab UI, or
 by querying the database directly. Before you upgrade GitLab, all migrations must
@@ -58,7 +72,7 @@ If you get this error,
 [review the options](background_migrations_troubleshooting.md#database-migrations-failing-because-of-batched-background-migration-not-finished) for
 how to complete the batched background migrations needed for the GitLab upgrade.
 
-#### From the GitLab UI
+##### From the GitLab UI
 
 Prerequisites:
 
@@ -67,11 +81,11 @@ Prerequisites:
 To check the status of batched background migrations:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Background migrations**.
+1. Select **Monitoring > Background migrations**.
 1. Select **Queued** or **Finalizing** to see incomplete migrations,
    and **Failed** for failed migrations.
 
-#### From the database
+##### From the database
 
 Prerequisites:
 
@@ -103,13 +117,13 @@ gitlab-psql -c "SELECT job_class_name, table_name, column_name, job_arguments FR
 
 If the query returns zero rows, all batched background migrations are complete.
 
-### Enable or disable advanced features
+#### Enable or disable advanced features
 
 Batched background migrations provide feature flags that enable you to customize
 migrations or pause them entirely. These feature flags should only be disabled by
 advanced users who understand the risks of doing so.
 
-#### Pause batched background migrations
+##### Pause batched background migrations
 
 {{< alert type="warning" >}}
 
@@ -167,12 +181,11 @@ Use the following database queries to see the state of the current batched backg
    command mentioned previously) to proceed with the batch when ready. On larger instances,
    background migrations can take as long as 48 hours to complete each batch.
 
-#### Automatic batch size optimization
+##### Automatic batch size optimization
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/60133) in GitLab 13.2 [with a flag](../administration/feature_flags/_index.md) named `optimize_batched_migrations`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204173) in GitLab 18.4. Feature flag `optimize_batched_migrations` removed.
 
 {{< /history >}}
 
@@ -183,9 +196,16 @@ Refer to this feature's history for more details.
 
 {{< /alert >}}
 
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags/_index.md) named `optimize_batched_migrations`.
+On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
+
+{{< /alert >}}
+
 To maximize throughput of batched background migrations (in terms of the number of tuples updated per time unit), batch sizes are automatically adjusted based on how long the previous batches took to complete.
 
-#### Parallel execution
+##### Parallel execution
 
 {{< history >}}
 
@@ -211,7 +231,7 @@ the number of batched background migrations executed in parallel:
 ApplicationSetting.update_all(database_max_running_batched_background_migrations: 4)
 ```
 
-### Resolve failed batched background migrations
+#### Resolve failed batched background migrations
 
 If a batched background migration fails, [fix and retry](#fix-and-retry-the-migration) it.
 If the migration continues to fail with an error, either:
@@ -219,7 +239,7 @@ If the migration continues to fail with an error, either:
 - [Finish the failed migration manually](#finish-a-failed-migration-manually)
 - [Mark the failed migration finished](#mark-a-failed-migration-finished)
 
-#### Fix and retry the migration
+##### Fix and retry the migration
 
 All failed batched background migrations must be resolved to upgrade to a newer
 version of GitLab. If you [check the status](#check-the-status-of-batched-background-migrations)
@@ -237,7 +257,7 @@ Prerequisites:
 - You must have administrator access to the instance.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Background migrations**.
+1. Select **Monitoring > Background migrations**.
 1. Select the **Failed** tab. This displays a list of failed batched background migrations.
 1. Select the failed **Migration** to see the migration parameters and the jobs that failed.
 1. Under **Failed jobs**, select each **ID** to see why the job failed.
@@ -252,7 +272,7 @@ Prerequisites:
 - You must have administrator access to the instance.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Background migrations**.
+1. Select **Monitoring > Background migrations**.
 1. Select the **Failed** tab. This displays a list of failed batched background migrations.
 1. Select a failed batched background migration to retry by clicking on the retry button ({{< icon name="retry" >}}).
 
@@ -260,7 +280,7 @@ To monitor the retried batched background migrations, you can
 [check the status of batched background migrations](#check-the-status-of-batched-background-migrations)
 on a regular interval.
 
-#### Finish a failed migration manually
+##### Finish a failed migration manually
 
 To manually finish a batched background migration that failed with an error,
 use the information in the failure error logs or the database:
@@ -303,37 +323,37 @@ use the information in the failure error logs or the database:
 
 {{< tab title="From the database" >}}
 
-1. [Check the status](#check-the-status-of-batched-background-migrations) of the
-   migration in the database.
-1. Use the query results to construct a migration command, replacing the values
-   in angle brackets with the correct arguments:
+  1. [Check the status](#check-the-status-of-batched-background-migrations) of the
+     migration in the database.
+  1. Use the query results to construct a migration command, replacing the values
+     in angle brackets with the correct arguments:
+
+     ```shell
+     sudo gitlab-rake gitlab:background_migrations:finalize[<job_class_name>,<table_name>,<column_name>,'<job_arguments>']
+     ```
+
+     For example, if the query returns this data:
+
+     - `job_class_name`: `CopyColumnUsingBackgroundMigrationJob`
+     - `table_name`: `events`
+     - `column_name`: `id`
+     - `job_arguments`: `[["id"], ["id_convert_to_bigint"]]`
+
+   When dealing with multiple arguments, such as `[["id"],["id_convert_to_bigint"]]`, escape the
+   comma between each argument with a backslash ` \ ` to prevent an invalid character error.
+   Every comma in the `job_arguments` parameter value must be escaped with a backslash.
+
+   For example:
 
    ```shell
-   sudo gitlab-rake gitlab:background_migrations:finalize[<job_class_name>,<table_name>,<column_name>,'<job_arguments>']
-   ```
-
-   For example, if the query returns this data:
-
-   - `job_class_name`: `CopyColumnUsingBackgroundMigrationJob`
-   - `table_name`: `events`
-   - `column_name`: `id`
-   - `job_arguments`: `[["id"], ["id_convert_to_bigint"]]`
-
- When dealing with multiple arguments, such as `[["id"],["id_convert_to_bigint"]]`, escape the
- comma between each argument with a backslash ` \ ` to prevent an invalid character error.
- Every comma in the `job_arguments` parameter value must be escaped with a backslash.
-
- For example:
-
- ```shell
- sudo gitlab-rake gitlab:background_migrations:finalize[CopyColumnUsingBackgroundMigrationJob,ci_builds,id,'[["id"\, "stage_id"]\,["id_convert_to_bigint"\,"stage_id_convert_to_bigint"]]']
+   sudo gitlab-rake gitlab:background_migrations:finalize[CopyColumnUsingBackgroundMigrationJob,ci_builds,id,'[["id"\, "stage_id"]\,["id_convert_to_bigint"\,"stage_id_convert_to_bigint"]]']
    ```
 
 {{< /tab >}}
 
 {{< /tabs >}}
 
-#### Mark a failed migration finished
+##### Mark a failed migration finished
 
 {{< alert type="warning" >}}
 
@@ -375,7 +395,7 @@ Gitlab::Database::SharedModel.using_connection(connection) do
 end
 ```
 
-### Run all background migrations synchronously
+#### Run all background migrations synchronously
 
 There may be cases where you want to force background migrations to run in the foreground during a maintenance window.
 
@@ -403,7 +423,88 @@ Gitlab::Database.database_base_models.each do |database_name, model|
 end
 ```
 
-## Check for pending advanced search migrations
+<!--- start_remove The following content will be removed on remove_date: '2025-05-10' -->
+<!-- This page needs significant revision after 15.0 becomes unsupported -->
+<!--- end_remove -->
+
+### Background migrations
+
+Non-batched migrations are superseded by batched background migrations. Non-batched
+migrations were gradually phased out during GitLab 14, with the last one
+used in GitLab 15.0.
+
+#### Check for pending background migrations
+
+To check for pending non-batched background migrations:
+
+{{< tabs >}}
+
+{{< tab title="Linux package (Omnibus)" >}}
+
+```shell
+sudo gitlab-rails runner -e production 'puts Gitlab::BackgroundMigration.remaining'
+sudo gitlab-rails runner -e production 'puts Gitlab::Database::BackgroundMigration::BatchedMigration.queued.count'
+```
+
+{{< /tab >}}
+
+{{< tab title="Self-compiled (source)" >}}
+
+```shell
+cd /home/git/gitlab
+sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::BackgroundMigration.remaining'
+sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::Database::BackgroundMigration::BatchedMigration.queued.count'
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
+#### Check for failed background migrations
+
+To check for non-batched background migrations that have failed:
+
+{{< tabs >}}
+
+{{< tab title="Linux package (Omnibus)" >}}
+
+For GitLab versions 14.10 and later:
+
+```shell
+sudo gitlab-rails runner -e production 'puts Gitlab::Database::BackgroundMigration::BatchedMigration.with_status(:failed).count'
+```
+
+For GitLab versions 14.0-14.9:
+
+```shell
+sudo gitlab-rails runner -e production 'puts Gitlab::Database::BackgroundMigration::BatchedMigration.failed.count'
+```
+
+{{< /tab >}}
+
+{{< tab title="Self-compiled (source)" >}}
+
+For GitLab versions 14.10 and later:
+
+```shell
+cd /home/git/gitlab
+sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::Database::BackgroundMigration::BatchedMigration.with_status(:failed).count'
+```
+
+For GitLab versions 14.0-14.9:
+
+```shell
+cd /home/git/gitlab
+sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::Database::BackgroundMigration::BatchedMigration.failed.count'
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
+## Advanced search migrations
+
+### Check for pending migrations
 
 {{< details >}}
 
@@ -440,9 +541,9 @@ sudo -u git -H bundle exec rake gitlab:elastic:list_pending_migrations
 {{< /tabs >}}
 
 If you're on a long upgrade path and have many pending migrations, you might want to configure
-**Requeue indexing workers** and **Number of shards for non-code indexing** to speed up indexing.
+`Requeue indexing workers` and `Number of shards for non-code indexing` to speed up indexing.
 Another option is to ignore the pending migrations and [reindex the instance](../integration/advanced_search/elasticsearch.md#index-the-instance) after you upgrade GitLab to the target version.
-You can also disable advanced search during this process with the [**Search with advanced search**](../integration/advanced_search/elasticsearch.md#advanced-search-configuration) setting.
+You can also disable advanced search during this process with the [`Search with Elasticsearch enabled`](../integration/advanced_search/elasticsearch.md#advanced-search-configuration) setting.
 
 {{< alert type="warning" >}}
 

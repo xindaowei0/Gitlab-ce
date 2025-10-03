@@ -12,36 +12,55 @@ title: Moving repositories managed by GitLab
 
 {{< /details >}}
 
-Move all repositories managed by GitLab to another file system or another server.
+You can move all repositories managed by GitLab to another file system or another server.
 
-## Move data in a GitLab instance
+## Moving data in a GitLab instance
 
-Use the GitLab API to move Git repositories:
+The GitLab API is the recommended way to move Git repositories:
 
 - Between servers.
 - Between different storages.
-- From single-node Gitaly to Gitaly Cluster (Praefect).
+- From single-node Gitaly to Gitaly Cluster.
 
-GitLab repositories can be associated with projects, groups, and snippets. Each of these types has a separate API for
-moving the repositories. To move all repositories on a GitLab instance, each of type of repository must be moved for
-each storage.
+For more information, see:
 
-Each repository is made read-only for the duration of the move and is not writable until the move is finished.
+- [Configuring additional storage for Gitaly](../gitaly/configure_gitaly.md#network-architecture). This
+  example configures additional storage called `storage1` and `storage2`.
+- [The API documentation](../../api/project_repository_storage_moves.md) details the endpoints for
+  querying and scheduling project repository moves.
+- [The API documentation](../../api/snippet_repository_storage_moves.md) details the endpoints for
+  querying and scheduling snippet repository moves.
+- [The API documentation](../../api/group_repository_storage_moves.md) details the endpoints for
+  querying and scheduling group repository moves.
+- [Migrate to Gitaly Cluster](../gitaly/praefect/_index.md#migrate-to-gitaly-cluster).
+
+### Moving Repositories
+
+GitLab repositories can be associated with projects, groups, and snippets. Each of these types
+has a separate API to schedule the respective repositories to move. To move all repositories
+on a GitLab instance, each of these types must be scheduled to move for each storage.
+
+Each repository is made read-only for the duration of the move. The repository is not writable
+until the move has completed.
 
 To move repositories:
 
 1. Ensure all [local and cluster storages](../gitaly/configure_gitaly.md#mixed-configuration) are accessible to the GitLab instance. In
    this example, these are `<original_storage_name>` and `<cluster_storage_name>`.
 1. [Configure repository storage weights](../repository_storage_paths.md#configure-where-new-repositories-are-stored)
-   so that the new storages receives all new projects. This stops new projects from being created on existing storages
-   while the migration is in progress.
-1. Schedule repository moves for projects, snippets, and group.
-1. If you use [Geo](../geo/_index.md),
+   so that the new storages receives all new projects. This stops new projects from being created
+   on existing storages while the migration is in progress.
+1. Schedule repository moves for:
+   - [All projects](#move-all-projects) or
+     [individual projects](../../api/project_repository_storage_moves.md#schedule-a-repository-storage-move-for-a-project).
+   - [All snippets](#move-all-snippets) or
+     [individual snippets](../../api/snippet_repository_storage_moves.md#schedule-a-repository-storage-move-for-a-snippet).
+   - [All groups](#move-all-groups) or
+     [individual groups](../../api/group_repository_storage_moves.md#schedule-a-repository-storage-move-for-a-group).
+1. If [Geo](../geo/_index.md) is enabled,
    [resync all repositories](../geo/replication/troubleshooting/synchronization_verification.md#resync-all-resources-of-one-component).
 
-### Move projects
-
-You can move all projects or individual projects.
+#### Move all projects
 
 To move all projects by using the API:
 
@@ -61,16 +80,16 @@ To move all projects by using the API:
    - The moves are in progress. Re-query the repository move until it completes successfully.
    - The moves have failed. Most failures are temporary and are solved by rescheduling the move.
 
-1. After the moves are complete, use the API to [query projects](../../api/projects.md#list-all-projects) and confirm
-   that all projects have moved. None of the projects should be returned with the `repository_storage` field set to the
-   old storage. For example:
+1. After the moves are complete, use the API to [query projects](../../api/projects.md#list-all-projects) and confirm that all projects have moved. None of the projects should be returned with the
+   `repository_storage` field set to the old storage. For example:
 
    ```shell
    curl --header "Private-Token: <your_access_token>" --header "Content-Type: application/json" \
    "https://gitlab.example.com/api/v4/projects?repository_storage=<original_storage_name>"
    ```
 
-   Alternatively, use the Rails console to confirm that all projects have moved:
+   Alternatively use [the rails console](rails_console.md) to confirm that all
+   projects have moved. Run the following in the rails console:
 
    ```ruby
    ProjectRepository.for_repository_storage('<original_storage_name>')
@@ -78,12 +97,7 @@ To move all projects by using the API:
 
 1. Repeat for each storage as required.
 
-If you don't want to move all projects, follow the instructions for
-[moving individual projects](../../api/project_repository_storage_moves.md#schedule-a-repository-storage-move-for-a-project).
-
-### Move snippets
-
-You can move all snippets or individual snippets.
+#### Move all snippets
 
 To move all snippets by using the API:
 
@@ -102,20 +116,17 @@ To move all snippets by using the API:
    - The moves are in progress. Re-query the repository move until it completes successfully.
    - The moves have failed. Most failures are temporary and are solved by rescheduling the move.
 
-1. After the moves are complete, use the Rails console to confirm that all snippets have moved:
+1. After the moves are complete, use [the rails console](rails_console.md) to confirm
+   that all snippets have moved. No snippets should be returned for the original storage. Run the
+   following in the rails console:
 
    ```ruby
    SnippetRepository.for_repository_storage('<original_storage_name>')
    ```
 
-   The command should not return snippets for the original storage.
-
 1. Repeat for each storage as required.
 
-If you don't want to move all snippets, follow the instructions for
-[individual snippets](../../api/snippet_repository_storage_moves.md#schedule-a-repository-storage-move-for-a-snippet).
-
-### Move groups
+#### Move all groups
 
 {{< details >}}
 
@@ -123,8 +134,6 @@ If you don't want to move all snippets, follow the instructions for
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
-
-You can move all groups or individual groups.
 
 To move all groups by using the API:
 
@@ -144,122 +153,121 @@ To move all groups by using the API:
    - The moves are in progress. Re-query the repository move until it completes successfully.
    - The moves have failed. Most failures are temporary and are solved by rescheduling the move.
 
-1. After the moves are complete, use the Rails console to confirm that all groups have moved:
+1. After the moves are complete, use [the rails console](rails_console.md) to confirm
+   that all groups have moved. No groups should be returned for the original storage. Run the
+   following in the rails console:
 
    ```ruby
    GroupWikiRepository.for_repository_storage('<original_storage_name>')
    ```
 
-   The command should not return groups for the original storage.
-
 1. Repeat for each storage as required.
 
-If you don't want to move all groups, follow the instructions for
-[individual groups](../../api/group_repository_storage_moves.md#schedule-a-repository-storage-move-for-a-group).
+## Migrating to another GitLab instance
 
-## Migrate to another GitLab instance
-
-You can't [move data by using the API](#move-data-in-a-gitlab-instance) if you are migrating to a new GitLab
-environment. For example:
+[Using the API](#moving-data-in-a-gitlab-instance) isn't an option if you are migrating to a new
+GitLab environment, for example:
 
 - From a single-node GitLab to a scaled-out architecture.
 - From a GitLab instance in your private data center to a cloud provider.
 
-In this case, there are ways you can copy all your repositories from `/var/opt/gitlab/git-data/repositories` to
-`/mnt/gitlab/repositories` depending on the scenario:
+The rest of the document looks
+at some of the ways you can copy all your repositories from
+`/var/opt/gitlab/git-data/repositories` to `/mnt/gitlab/repositories`.
+
+We look at three scenarios:
 
 - The target directory is empty.
 - The target directory contains an outdated copy of the repositories.
-- When you have thousands of repositories.
+- How to deal with thousands of repositories.
 
 {{< alert type="warning" >}}
 
-Each of the approaches can or does overwrite data in the target directory `/mnt/gitlab/repositories`. You must correctly
-specify the source and the target.
+Each of the approaches we list can or does overwrite data in the target directory
+`/mnt/gitlab/repositories`. Do not mix up the source and the target.
 
 {{< /alert >}}
 
-### Use backup and restore (recommended)
+### Recommended approach in all cases
 
-For either Gitaly or Gitaly Cluster (Praefect) targets, you should use the GitLab
-[backup and restore capability](../backup_restore/_index.md). Git repositories are accessed, managed, and stored on
-GitLab servers by Gitaly as a database. You can experience data loss if you directly access and copy Gitaly files using
-tools like `rsync`. You can:
+For either Gitaly or Gitaly Cluster targets, the GitLab [backup and restore capability](../backup_restore/_index.md)
+should be used. Git repositories are accessed, managed, and stored on GitLab servers by Gitaly as a database. Data loss
+can result from directly accessing and copying Gitaly files using tools like `rsync`.
 
-- Improve backup performance by
+- Backup performance can be improved by
   [processing multiple repositories concurrently](../backup_restore/backup_gitlab.md#back-up-git-repositories-concurrently).
-- Create backups of just the repositories by using the
+- Backups can be created of just the repositories using the
   [skip feature](../backup_restore/backup_gitlab.md#excluding-specific-data-from-the-backup).
 
-You must use the back up and restore method for Gitaly Cluster (Praefect) targets.
+No other method works for Gitaly Cluster targets.
 
-### Use `tar`
+### Target directory is empty: use a `tar` pipe
 
-You can use a `tar` pipe to move repositories if:
+For Gitaly targets (use [recommended approach](#recommended-approach-in-all-cases) for Gitaly Cluster targets), if the
+target directory `/mnt/gitlab/repositories` is empty the simplest thing to do is to use a `tar` pipe. This method has
+low overhead and `tar` is almost always already installed on your system.
 
-- You specify Gitaly targets and not Gitaly Cluster targets.
-- The target directory `/mnt/gitlab/repositories` is empty.
-
-This method has low overhead and `tar` is usually pre-installed on your system. However, you cannot resume an
-interrupted `tar` pipe. If `tar` is interrupted, you must empty the target directory and copy all the data again.
-
-To see progress of the `tar` process, replace `-xf` with `-xvf`.
+However, it is not possible to resume an interrupted `tar` pipe; if that happens then all data must be copied again.
 
 ```shell
 sudo -u git sh -c 'tar -C /var/opt/gitlab/git-data/repositories -cf - -- . |\
   tar -C /mnt/gitlab/repositories -xf -'
 ```
 
-#### Use a `tar` pipe to another server
+If you want to see progress, replace `-xf` with `-xvf`.
 
-For Gitaly targets, you can use a `tar` pipe to copy data to another server. If your `git` user has SSH access to the
-new server as `git@<newserver>`, you can pipe the data through SSH.
+#### `tar` pipe to another server
 
-If you want to compress the data before it goes over the network (which increases CPU usage) you can replace
-`ssh` with `ssh -C`.
+For Gitaly targets (use [recommended approach](#recommended-approach-in-all-cases) for Gitaly Cluster targets), you can
+also use a `tar` pipe to copy data to another server. If your `git` user has SSH access to the new server as
+`git@newserver`, you can pipe the data through SSH.
 
 ```shell
 sudo -u git sh -c 'tar -C /var/opt/gitlab/git-data/repositories -cf - -- . |\
   ssh git@newserver tar -C /mnt/gitlab/repositories -xf -'
 ```
 
-### Use `rsync`
+If you want to compress the data before it goes over the network
+(which costs you CPU cycles) you can replace `ssh` with `ssh -C`.
 
-You can use a `rsync` to move repositories if:
-
-- You specify Gitaly targets and not Gitaly Cluster targets.
-- The target directory already contains a partial or outdated copy of the repositories, which means copying all the data
-  again with `tar` is inefficient.
+### The target directory contains an outdated copy of the repositories: use `rsync`
 
 {{< alert type="warning" >}}
 
-You must use the `--delete` option when using `rsync`. Using `rsync` without `--delete` can cause data loss and
-repository corruption. For more information, see [issue 270422](https://gitlab.com/gitlab-org/gitlab/-/issues/270422).
+Using `rsync` to migrate Git data can cause data loss and repository corruption.
+[These instructions are being reviewed](https://gitlab.com/gitlab-org/gitlab/-/issues/270422).
 
 {{< /alert >}}
 
-The `/.` in the following command is very important, otherwise you can get the wrong directory structure in the target
-directory. If you want to see progress, replace `-a` with `-av`.
+If the target directory already contains a partial or outdated copy of the repositories it may be wasteful to copy all
+the data again with `tar`. In this scenario it is better to use `rsync` for Gitaly targets (use
+[recommended approach](#recommended-approach-in-all-cases) for Gitaly Cluster targets).
+
+This utility is either already installed on your system, or installable using `apt` or `yum`.
 
 ```shell
 sudo -u git  sh -c 'rsync -a --delete /var/opt/gitlab/git-data/repositories/. \
   /mnt/gitlab/repositories'
 ```
 
-#### Use `rsync` to another server
+The `/.` in the previous command is very important, without it you can
+get the wrong directory structure in the target directory.
+If you want to see progress, replace `-a` with `-av`.
 
-For Gitaly targets, you can send the repositories over the network with `rsync` if the `git` user on your source system
-has SSH access to the target server.
+#### Single `rsync` to another server
+
+{{< alert type="warning" >}}
+
+Using `rsync` to migrate Git data can cause data loss and repository corruption.
+[These instructions are being reviewed](https://gitlab.com/gitlab-org/gitlab/-/issues/270422).
+
+{{< /alert >}}
+
+For Gitaly targets (use [recommended approach](#recommended-approach-in-all-cases) for Gitaly Cluster targets), if the
+`git` user on your source system has SSH access to the target server you can send the repositories over the network with
+`rsync`.
 
 ```shell
 sudo -u git sh -c 'rsync -a --delete /var/opt/gitlab/git-data/repositories/. \
   git@newserver:/mnt/gitlab/repositories'
 ```
-
-## Related topics
-
-- [Configure Gitaly](../gitaly/configure_gitaly.md)
-- [Gitaly Cluster (Praefect)](../gitaly/praefect/_index.md)
-- [Project repository storage moves API](../../api/project_repository_storage_moves.md)
-- [Group repository storage moves API](../../api/group_repository_storage_moves.md)
-- [Snippet repository storage moves API](../../api/snippet_repository_storage_moves.md)
