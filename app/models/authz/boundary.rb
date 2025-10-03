@@ -10,7 +10,7 @@ module Authz
                          ProjectBoundary
                        when ::User
                          UserBoundary
-                       when :instance
+                       when nil
                          InstanceBoundary
                        end
 
@@ -59,10 +59,6 @@ module Authz
     end
 
     class InstanceBoundary < Base
-      def namespace
-        nil
-      end
-
       def path
         'instance'
       end

@@ -2,7 +2,7 @@
 RSpec/BeforeAllRoleAssignment:
   Exclude:
     - 'ee/spec/controllers/autocomplete_controller_spec.rb'
-    - 'ee/spec/controllers/ee/dashboard_controller_spec.rb'
+    - 'ee/spec/controllers/dashboard_controller_spec.rb'
     - 'ee/spec/controllers/ee/groups/settings/ci_cd_controller_spec.rb'
     - 'ee/spec/controllers/ee/groups/usage_quotas_controller_spec.rb'
     - 'ee/spec/controllers/ee/groups_controller_spec.rb'
@@ -938,6 +938,7 @@ RSpec/BeforeAllRoleAssignment:
     - 'spec/lib/gitlab/project_authorizations_spec.rb'
     - 'spec/lib/gitlab/project_search_results_spec.rb'
     - 'spec/lib/gitlab/reference_extractor_spec.rb'
+    - 'spec/lib/gitlab/search_results_spec.rb'
     - 'spec/lib/gitlab/tree_summary_spec.rb'
     - 'spec/models/ci/pipeline_spec.rb'
     - 'spec/models/ci/processable_spec.rb'

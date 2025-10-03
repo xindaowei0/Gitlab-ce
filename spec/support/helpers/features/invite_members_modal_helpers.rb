@@ -60,11 +60,7 @@ module Features
       click_on 'Select a group'
       wait_for_requests
       find('[role="option"]', text: name).click
-
-      # Find the modal that contains the selected group and scope to that
-      within(page.find('[data-testid="invite-modal"], .js-invite-groups-modal', text: name)) do
-        choose_options(role, expires_at, use_exact_text_match)
-      end
+      choose_options(role, expires_at, use_exact_text_match)
 
       submit_invites
     end
@@ -158,11 +154,11 @@ module Features
     end
 
     def expect_to_have_group(group)
-      expect(page).to have_selector("[data-testid='group-select-avatar-#{group.id}']")
+      expect(page).to have_selector("[entity-id='#{group.id}']")
     end
 
     def expect_not_to_have_group(group)
-      expect(page).not_to have_selector("[data-testid='group-select-avatar-#{group.id}']")
+      expect(page).not_to have_selector("[entity-id='#{group.id}']")
     end
   end
 end

@@ -45,16 +45,11 @@ the top of the vulnerability's page.
 - Tier: Ultimate
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -117,17 +112,12 @@ The following data is shared with third-party AI APIs:
 - Tier: Ultimate
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -509,7 +499,7 @@ Be aware of the following conditions between a vulnerability and a linked Jira i
 For some vulnerabilities a solution is already known but needs to be implemented manually. The
 **Solution** field in the Vulnerability page is provided by the security scanning tool that
 reported the security finding, or entered during the [manual creation of a vulnerability](../vulnerability_report/_index.md#manually-add-a-vulnerability).
-The GitLab tools utilize information from the [GitLab advisory database](../gitlab_advisory_database/_index.md).
+The GitLab tools utilize information from the [GitLab Advisory Database](../gitlab_advisory_database/_index.md).
 
 Additionally, some tools may include a software patch to apply the suggested solution. In those instances,
 a vulnerability's page includes a **Resolve with merge request** option.

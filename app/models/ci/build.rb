@@ -19,6 +19,11 @@ module Ci
 
     self.allow_legacy_sti_class = true
 
+    # The `RUNNER_ACK_QUEUE_EXPIRY_TIME` indicates the longest interval that GitLab will wait for a ping from a Runner
+    #   supporting 2-phase commit to either continue waiting (status=pending) or accept (status=running) a job that is
+    #   pending for that runner.
+    RUNNER_ACK_QUEUE_EXPIRY_TIME = 2.minutes
+
     belongs_to :project, inverse_of: :builds
     belongs_to :runner
     belongs_to :erased_by, class_name: 'User'
@@ -165,10 +170,6 @@ module Ci
 
     delegate :name, to: :project, prefix: true
 
-    delegate :set_waiting_for_runner_ack,
-      :heartbeat_runner_ack_wait, :cancel_wait_for_runner_ack, :runner_manager_id_waiting_for_ack,
-      to: :runner_ack_queue
-
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
 
@@ -259,6 +260,7 @@ module Ci
       run_after_commit { build.execute_hooks }
     end
 
+    after_commit :trigger_job_create_subscription, on: :create
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
 
@@ -420,7 +422,6 @@ module Ci
       after_transition any => any do |build|
         build.run_after_commit do
           trigger_job_status_change_subscription
-          trigger_job_processed_subscription
         end
       end
     end
@@ -469,15 +470,15 @@ module Ci
       GraphqlTriggers.ci_job_status_updated(self)
     end
 
-    def trigger_job_processed_subscription
+    def trigger_job_create_subscription
       return unless Feature.enabled?(:ci_job_created_subscription, project)
 
       return if Gitlab::ApplicationRateLimiter.throttled?(
-        :ci_job_processed_subscription,
+        :ci_job_created_subscription,
         scope: project
       )
 
-      GraphqlTriggers.ci_job_processed(self)
+      GraphqlTriggers.ci_job_created(self)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -980,7 +981,7 @@ module Ci
     end
 
     def invalid_dependencies
-      dependencies.invalid
+      dependencies.invalid_local
     end
 
     def valid_dependency?
@@ -1247,6 +1248,40 @@ module Ci
       pending? && runner_id.present? && runner_manager_id_waiting_for_ack.present?
     end
 
+    # Create a Redis cache entry containing the runner manager id on which we're waiting on
+    # for acknowledgement (job accepted or job declined)
+    def set_waiting_for_runner_ack(runner_manager_id)
+      return unless runner_manager_id.present?
+
+      with_redis do |redis|
+        # Store runner manager ID for this job, only if key does not yet exist
+        redis.set(runner_build_ack_queue_key, runner_manager_id, ex: RUNNER_ACK_QUEUE_EXPIRY_TIME, nx: true)
+      end
+    end
+
+    # Update the ttl for the Redis cache entry containing the runner manager id on which we're waiting on
+    # for acknowledgement (job accepted or job declined)
+    def heartbeat_runner_ack_wait(runner_manager_id)
+      return unless runner_manager_id.present?
+
+      with_redis do |redis|
+        # Update TTL, only if key already exists
+        redis.set(runner_build_ack_queue_key, runner_manager_id, ex: RUNNER_ACK_QUEUE_EXPIRY_TIME, nx: false)
+      end
+    end
+
+    # Remove the Redis cache entry containing the runner manager id on which we're waiting on
+    # for acknowledgement (job accepted or job declined)
+    def cancel_wait_for_runner_ack
+      with_redis do |redis|
+        redis.del(runner_build_ack_queue_key)
+      end
+    end
+
+    def runner_manager_id_waiting_for_ack
+      with_redis { |redis| redis.get(runner_build_ack_queue_key)&.to_i }
+    end
+
     protected
 
     def run_status_commit_hooks!
@@ -1406,8 +1441,13 @@ module Ci
       TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
     end
 
-    def runner_ack_queue
-      @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
+    def with_redis(&block)
+      # Use SharedState to avoid cache evictions
+      Gitlab::Redis::SharedState.with(&block)
+    end
+
+    def runner_build_ack_queue_key
+      "runner:build_ack_queue:#{token}"
     end
   end
 end

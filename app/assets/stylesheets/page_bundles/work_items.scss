@@ -55,7 +55,7 @@ $work-item-overview-gap-width: 2rem;
 }
 
 .work-item-overview:not(.sidebar-hidden) {
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     display: grid;
     // allow the main content area to shrink
     // grid items have "max-width: auto" so without the minmax the content can
@@ -83,7 +83,7 @@ $work-item-overview-gap-width: 2rem;
 .create-work-item-description {
   .markdown-area,
   .rte-text-box {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       min-height: 38vh;
     }
   }
@@ -130,7 +130,7 @@ $work-item-overview-gap-width: 2rem;
 
 .editable-wi-title {
   width: 100%;
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     width: calc(100% - #{$work-item-overview-right-sidebar-width} - #{$work-item-overview-gap-width});
   }
 }
@@ -148,7 +148,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
 }
 
 .disclosure-hierarchy {
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     margin-right: $gl-spacing-scale-7;
   }
 }
@@ -412,7 +412,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   .work-item-design-widget-container {
     container-type: unset;
 
-    @include gl-container-width-up(sm, panel) {
+    @media (min-width: $breakpoint-sm) {
       .work-item-design-grid {
         @apply gl-grid-cols-3;
       }
@@ -426,13 +426,13 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
       }
     }
 
-    @include gl-container-width-up(md, panel) {
+    @media (min-width: $breakpoint-md) {
       .work-item-design-grid {
         @apply gl-grid-cols-4;
       }
     }
 
-    @include gl-container-width-up(xl, panel) {
+    @media (min-width: $breakpoint-xl) {
       .work-item-design-grid {
         @apply gl-grid-cols-6;
       }
@@ -446,7 +446,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   .work-item-notes .note-container-query-wrapper {
     container-type: unset !important;
 
-    @include gl-container-width-down(sm, panel) {
+    @media (max-width: $breakpoint-sm) {
       .note-hidden-xs {
         @apply gl-hidden
       }

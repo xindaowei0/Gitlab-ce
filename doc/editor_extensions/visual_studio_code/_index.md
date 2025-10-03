@@ -15,9 +15,9 @@ To get started, [install and configure the extension](setup.md).
 
 When configured, this extension brings the GitLab features you use every day directly into your VS Code environment:
 
-- Create and view issues.
-- Create, view, and review merge requests.
+- View issues and merge requests.
 - [Run common commands](settings.md#command-palette-commands) from the Visual Studio Code Command Palette.
+- Create and review merge requests.
 - [Test your GitLab CI/CD configuration](cicd.md#test-gitlab-cicd-configuration).
 - [View pipeline status](cicd.md) and [job outputs](cicd.md#view-cicd-job-output).
 - Create and manage snippets.
@@ -174,31 +174,6 @@ To view issues and merge requests for a specific project:
 
 Select an issue or merge request to open it in a new VS Code tab.
 
-## Create an issue
-
-To create an issue in the current project:
-
-1. Open the Command Palette:
-   - For macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - For Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. In the Command Palette, search for **GitLab: Create new issue on current project**
-   and press <kbd>Enter</kbd>.
-
-GitLab opens the **New issue** page in your default browser.
-
-## Create a merge request
-
-To create a merge request in the current project, on the bottom status bar, select
-**Create MR** ({{< icon name="merge-request-open" >}}) or:
-
-1. Open the Command Palette:
-   - For macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - For Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. In the Command Palette, search for **GitLab: Create new merge request from current project**
-   and press <kbd>Enter</kbd>.
-
-GitLab opens the **New merge request** page in your default browser.
-
 ## Review a merge request
 
 Use this extension to review, comment on, and approve merge requests without leaving VS Code:
@@ -257,9 +232,9 @@ Prerequisites:
 
 - You're using GitLab Workflow version 3.74.0 or later.
 - Your project includes [Security Risk Management](https://about.gitlab.com/features/?stage=secure) features, such as
-  static application security testing (SAST), dynamic application security testing (DAST),
-  container scanning, or dependency scanning.
-- You configured the [security risk management](../../user/application_security/secure_your_application.md) features.
+  Static Application Security Testing (SAST), Dynamic Application Security Testing (DAST),
+  Container Scanning, or Dependency Scanning.
+- You configured the [Security Risk Management](../../user/application_security/secure_your_application.md) features.
 
 To view security findings:
 
@@ -318,7 +293,7 @@ To perform SAST scanning of a file in VS Code:
         <kbd>Enter</kbd>.
 1. View the results of the SAST scan.
    1. View the **Primary Side Bar**.
-   1. Select GitLab Workflow ({{< icon name="tanuki">}}) to display the extension sidebar.
+   1. Select GitLab Workflow ({tanuki}) to display the extension sidebar.
    1. Expand the **GITLAB REMOTE SCAN (SAST)** section.
 
    The results of the SAST scan are listed in descending order by severity. To see details of a
@@ -407,7 +382,7 @@ To update your extension to the latest version:
 1. In Visual Studio Code, go to **Settings** > **Extensions**.
 1. Search for **GitLab Workflow** published by **GitLab (`gitlab.com`)**.
 1. From **Extension: GitLab Workflow**, select **Update to {later version}**.
-1. Optional. To enable automatic updates in the future, select **Auto-Update**.
+1. Optional. To enable automatic updates in the future, select **Auto-Update**
 
 ## Check status
 

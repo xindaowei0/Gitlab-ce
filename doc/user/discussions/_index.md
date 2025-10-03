@@ -28,7 +28,7 @@ Comments support [Markdown](../markdown.md) and [quick actions](../project/quick
 Two types of comments are available:
 
 - A standard comment.
-- A comment in a thread, which you can [resolve](../project/merge_requests/_index.md#manage-comment-threads).
+- A comment in a thread, which you can [resolve](../project/merge_requests/_index.md#resolve-a-thread).
 
 You can [suggest code changes](../project/merge_requests/reviews/suggestions.md) in your commit diff comment,
 which the user can accept through the user interface.
@@ -355,7 +355,7 @@ To resolve a thread:
    - Below the last reply, in the **Reply** field, select **Resolve thread**.
    - Below the last reply, in the **Reply** field, enter text, select the **Resolve thread** checkbox, and select **Add comment now**.
 
-Merge requests provide more flexible [thread management options](../project/merge_requests/_index.md#manage-comment-threads),
+Additionally, in merge requests, you can [do more with threads](../project/merge_requests/_index.md#resolve-a-thread),
 such as:
 
 - Move open threads to a new issue.
@@ -368,17 +368,12 @@ such as:
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 

@@ -2,7 +2,6 @@ import Vue, { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
 import { PiniaVuePlugin } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import FileBrowserHeight from '~/diffs/components/file_browser_height.vue';
 import StickyViewportFillerHeight from '~/diffs/components/sticky_viewport_filler_height.vue';
 import { globalAccessorPlugin } from '~/pinia/plugins';
@@ -18,7 +17,6 @@ describe('FileBrowserHeight', () => {
   let wrapper;
   let pinia;
   let screenChangeCallback;
-  let mockBreakpointSize;
 
   const minHeight = 300;
   const topPadding = 16;
@@ -43,12 +41,12 @@ describe('FileBrowserHeight', () => {
     });
   };
   const mockMatchMedia = (matches = false) => {
-    mockBreakpointSize = matches ? 'sm' : 'lg';
-    jest
-      .spyOn(PanelBreakpointInstance, 'getBreakpointSize')
-      .mockImplementation(() => mockBreakpointSize);
-    jest.spyOn(PanelBreakpointInstance, 'addResizeListener').mockImplementation((callback) => {
-      screenChangeCallback = callback;
+    jest.spyOn(window, 'matchMedia').mockReturnValue({
+      matches,
+      addEventListener: jest.fn((_, callback) => {
+        screenChangeCallback = callback;
+      }),
+      removeEventListener: jest.fn(),
     });
   };
 
@@ -74,8 +72,7 @@ describe('FileBrowserHeight', () => {
     it('swaps to narrow view', async () => {
       createComponent();
       await nextTick();
-      mockBreakpointSize = 'sm';
-      screenChangeCallback();
+      screenChangeCallback({ matches: true });
       await nextTick();
       expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(false);
       expect(findSlotContent().exists()).toBe(true);
@@ -106,8 +103,7 @@ describe('FileBrowserHeight', () => {
     it('swaps to widescreen view', async () => {
       createComponent();
       await nextTick();
-      mockBreakpointSize = 'lg';
-      screenChangeCallback();
+      screenChangeCallback({ matches: false });
       await nextTick();
       expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(true);
       expect(findSlotContent().exists()).toBe(true);

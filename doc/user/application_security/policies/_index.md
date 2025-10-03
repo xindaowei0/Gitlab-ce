@@ -119,7 +119,7 @@ Development teams:
 To enforce a security policy project on a group, subgroup, or project, you must have either:
 
 - The Owner role in that group, subgroup, or project.
-- A custom role in that group, subgroup, or project with the `manage_security_policy_link` permission.
+- A [custom role](../../custom_roles/_index.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
 
 The Owner role and custom roles with the `manage_security_policy_link` permission follow the standard hierarchy rules across groups, subgroups, and projects:
 
@@ -170,7 +170,7 @@ occurs:
 Branch name `update-policy-<timestamp>` does not follow the pattern `<branch_name_regex>`.
 ```
 
-In GitLab 17.4 and later, security policy
+In [GitLab 17.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/463064), security policy
 projects are excluded from push rules that enforce branch name validation.
 
 ### Security policy projects
@@ -221,15 +221,21 @@ Use the policy editor to create, edit, and delete policies:
 
    The policy editor has two modes:
 
-   Rule mode
-   : Construct and preview policy rules using rule blocks and related controls.
+   - The visual **Rule mode** allows you to construct and preview policy
+     rules using rule blocks and related controls.
 
-   YAML mode
-   : Enter a policy definition in YAML format. Suitable for expert users and cases that the rule
-   mode doesn't support.
+     ![Policy Editor Rule Mode](img/policy_rule_mode_v15_9.png)
 
-   You can switch between rule mode and YAML mode at any time. If your YAML has errors or
-   unsupported data, rule mode turns off automatically. Fix the YAML first to use rule mode again.
+   - **YAML mode** allows you to enter a policy definition in `.yaml` format
+     and is aimed at expert users and cases that the Rule mode doesn't
+     support.
+
+     ![Policy Editor YAML Mode](img/policy_yaml_mode_v15_9.png)
+
+     You can use both modes interchangeably and switch between them at any time. If a YAML resource
+     is incorrect or contains data not supported by the Rule mode, Rule mode is automatically
+     disabled. If the YAML is incorrect, you must use YAML mode to fix your policy before Rule mode
+     is available again.
 
 1. Select **Configure with a merge request** to save and apply the changes.
 

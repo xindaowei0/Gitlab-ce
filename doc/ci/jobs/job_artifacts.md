@@ -14,6 +14,8 @@ title: Job artifacts
 
 Jobs can output an archive of files and directories. This output is known as a job artifact.
 
+You can download job artifacts by using the GitLab UI or the API.
+
 ## Create job artifacts
 
 To create job artifacts, use the `artifacts` keyword in your `.gitlab-ci.yml` file:
@@ -194,9 +196,7 @@ You can download or delete individual artifacts from this list.
 
 ## Download job artifacts
 
-You can download job artifacts by using the GitLab UI or the API.
-
-From the GitLab UI, you can download job artifacts from:
+You can download job artifacts from:
 
 - Any **Pipelines** list. On the right of the pipeline, select **Download artifacts** ({{< icon name="download" >}}).
 - Any **Jobs** list. On the right of the job, select **Download artifacts** ({{< icon name="download" >}}).
@@ -257,18 +257,6 @@ build_submodule:
 ```
 
 To fetch artifacts from a job in the same pipeline, use the `needs:artifacts` keyword.
-
-### Control who can download artifacts
-
-To restrict who can download job artifacts, use the `artifacts:access` keyword in your `.gitlab-ci.yml` file. For example:
-
-```yaml
-job:
-  artifacts:
-    access: maintainer
-    paths:
-      - build/
-```
 
 ## Browse the contents of the artifacts archive
 
@@ -348,7 +336,7 @@ You can delete multiple artifacts at the same time:
 
 ## Link to job artifacts in the merge request UI
 
-Use the `artifacts:expose_as` keyword to provide direct access to artifacts from the merge request UI.
+Use the `artifacts:expose_as` keyword to display a link to job artifacts in the merge request UI.
 
 For example, for an artifact with a single file:
 
@@ -360,9 +348,8 @@ test:
     paths: ['file.txt']
 ```
 
-With this configuration, the **View exposed artifact** section displays a link to `file.txt` labeled **artifact 1**.
-
-![A merge request widget that links to exposed artifacts.](img/mr_artifact_expose_v18_4.png)
+With this configuration, GitLab adds **artifact 1** as a link to `file.txt` to the
+**View exposed artifact** section of the relevant merge request.
 
 ## Keep artifacts from most recent successful jobs
 

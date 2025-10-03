@@ -1,5 +1,5 @@
 - container_queries_enabled = Feature.enabled?(:tailwind_container_queries, current_user)
-- @main_wrapper_class =  "container-queries-enabled gl-@container/panel js-container-queries-enabled" if container_queries_enabled
+- @main_wrapper_class =  "container-queries-enabled gl-@container/panel" if container_queries_enabled
 
 .layout-page{ class: page_with_sidebar_class }
   -# this is required to exactly match the main container width to the viewport inner width, which includes scrollbar
@@ -28,8 +28,8 @@
   = render_if_exists "layouts/session_expire_modal"
 
   - if project_studio_enabled?
-    .panels-container.gl-flex.gl-gap-3
-      .content-panels.gl-flex-1.gl-w-full.gl-flex.gl-gap-3.gl-relative.js-content-panels{ class: 'gl-@container/content-panels' }
+    .panels-container.gl-flex{ class: 'gl-h-[100vh] gl-gap-3' }
+      .content-panels.gl-flex-1.gl-w-full.gl-flex.gl-gap-3.gl-relative{ class: 'gl-@container/content-panels' }
         #static-panel-portal.js-static-panel.static-panel.content-wrapper.gl-relative.paneled-view.gl-flex-1.gl-overflow-y-auto.gl-bg-default{ class: "#{@content_wrapper_class}" }
           .panel-header
             -# Broadcast messages
@@ -47,9 +47,7 @@
               = render 'layouts/alerts', alert_class: alert_class, context: context
 
               %div{ class: "#{container_class unless @no_container} #{@content_class}" }
-                %main#content-body.content{ class: "gl-@container/panel", **page_itemtype }
-                  -# mount drawers here for better page performance
-                  #js-drawer-container
+                %main.content{ id: "content-body", class: "gl-@container/panel", **page_itemtype }
                   -# Sticky alerts
                   = render "layouts/flash" unless @hide_flash
                   = yield :after_flash_content
@@ -68,7 +66,6 @@
       #duo-chat-panel
 
   - else
-    - @content_wrapper_class = "#{@content_wrapper_class || ""} gl-@container" if container_queries_enabled
     .content-wrapper{ class: "#{@content_wrapper_class}" }
       -# Broadcast messages
       .broadcast-wrapper
@@ -83,8 +80,6 @@
 
       %div{ class: "#{container_class unless @no_container} #{@content_class}" }
         %main.content{ id: "content-body", **page_itemtype, class: @main_wrapper_class }
-          -# mount drawers here for better page performance
-          #js-drawer-container
           = render "layouts/flash" unless @hide_flash
           = yield :after_flash_content
           = yield :before_content

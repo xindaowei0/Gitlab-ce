@@ -57,7 +57,7 @@ const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
  * @param currentNotes
  * @param newNote
  */
-export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = false } = {}) => {
+export const updateCacheAfterCreatingNote = (currentNotes, newNote) => {
   if (!newNote) {
     return currentNotes;
   }
@@ -76,12 +76,7 @@ export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = 
       return;
     }
 
-    if (prepend) {
-      notesWidget.discussions.nodes.unshift(newNote.discussion);
-    } else {
-      notesWidget.discussions.nodes.push(newNote.discussion);
-    }
-
+    notesWidget.discussions.nodes.push(newNote.discussion);
     updateNotesWidgetDataInDraftData(draftData, notesWidget);
   });
 };
