@@ -112,11 +112,11 @@ module Ci
     has_many :build_trace_chunks, class_name: 'Ci::BuildTraceChunk', through: :builds, source: :trace_chunks
     has_many :variables, ->(pipeline) { in_partition(pipeline) }, class_name: 'Ci::PipelineVariable', inverse_of: :pipeline, partition_foreign_key: :partition_id
     has_many :latest_builds, ->(pipeline) { in_partition(pipeline).latest.with_project_and_metadata }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'Ci::Build'
-    has_many :latest_successful_jobs, ->(pipeline) { in_partition(pipeline).latest.success.with_project_and_metadata }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'Ci::Processable'
-    has_many :latest_finished_jobs, ->(pipeline) { in_partition(pipeline).latest.finished.with_project_and_metadata }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'Ci::Processable'
     has_many :downloadable_artifacts, -> do
       not_expired.or(where_exists(Ci::Pipeline.artifacts_locked.where("#{Ci::Pipeline.quoted_table_name}.id = #{Ci::Build.quoted_table_name}.commit_id"))).downloadable.with_job
     end, through: :latest_builds, source: :job_artifacts
+    has_many :latest_successful_jobs, ->(pipeline) { in_partition(pipeline).latest.success.with_project_and_metadata }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'Ci::Processable'
+    has_many :latest_finished_jobs, ->(pipeline) { in_partition(pipeline).latest.finished.with_project_and_metadata }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'Ci::Processable'
 
     has_many :messages, class_name: 'Ci::PipelineMessage', inverse_of: :pipeline
 
@@ -191,7 +191,7 @@ module Ci
     validates :yaml_errors, bytesize: { maximum: -> { YAML_ERRORS_MAX_LENGTH } }, if: :yaml_errors_changed?
 
     after_create :keep_around_commits, unless: :importing?
-    after_commit :trigger_status_change_subscriptions, if: :saved_change_to_status?
+    after_commit :trigger_pipeline_status_change_subscription, if: :saved_change_to_status?
     after_commit :track_ci_pipeline_created_event, on: :create, if: :internal_pipeline?
     after_find :observe_age_in_minutes, unless: :importing?
 
@@ -342,14 +342,6 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
-        pipeline.run_after_commit do
-          Gitlab::EventStore.publish(
-            ::Ci::PipelineFinishedEvent.new(data: { pipeline_id: pipeline.id, status: pipeline.status })
-          )
-        end
-      end
-
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
           AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
@@ -482,15 +474,9 @@ module Ci
       where_exists(Ci::Build.latest.scoped_pipeline.with_artifacts(reports_scope))
     end
 
-    scope :legacy_conservative_interruptible, -> do
-      where_not_exists(
-        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).with_metadata_interruptible_false
-      )
-    end
-
     scope :conservative_interruptible, -> do
       where_not_exists(
-        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).with_interruptible_false
+        Ci::Build.scoped_pipeline.with_status(STARTED_STATUSES).not_interruptible
       )
     end
 
@@ -526,7 +512,9 @@ module Ci
       relation = order(id: :desc)
       relation = relation.where(ref: ref) if ref
       relation = relation.where(sha: sha) if sha
-      relation = relation.where(source: source) if source
+      if source && Feature.enabled?(:source_filter_pipelines, :current_request)
+        relation = relation.where(source: source)
+      end
 
       if limit
         ids = relation.limit(limit).select(:id)
@@ -534,10 +522,6 @@ module Ci
       end
 
       relation
-    end
-
-    def self.newest_without_schedules(ref: nil, sha: nil)
-      newest_first(ref: ref, sha: sha).where.not(source: :schedule)
     end
 
     def self.latest_status(ref = nil)
@@ -652,12 +636,8 @@ module Ci
       :ci_pipelines
     end
 
-    def trigger_status_change_subscriptions
+    def trigger_pipeline_status_change_subscription
       GraphqlTriggers.ci_pipeline_status_updated(self)
-
-      return unless self.pipeline_schedule_id.present?
-
-      GraphqlTriggers.ci_pipeline_schedule_status_updated(self.pipeline_schedule)
     end
 
     def uses_needs?
@@ -1089,9 +1069,6 @@ module Ci
     def environments_in_self_and_project_descendants(deployment_status: nil)
       # We limit to 100 unique environments for application safety.
       # See: https://gitlab.com/gitlab-org/gitlab/-/issues/340781#note_699114700
-      #
-      # TODO: This metadata query can be removed when historical job environment
-      # records have been backfilled.
       expanded_environment_names =
         jobs_in_self_and_project_descendants.joins(:metadata)
                                       .where.not(Ci::BuildMetadata.table_name => { expanded_environment_name: nil })
@@ -1099,13 +1076,7 @@ module Ci
                                       .limit(100)
                                       .pluck(:expanded_environment_name)
 
-      expanded_environment_names += Environments::Job
-        .where(ci_pipeline_id: self_and_project_descendants.pluck(:id))
-        .limit(100)
-        .distinct
-        .pluck(:expanded_environment_name)
-
-      Environment.where(project: project, name: expanded_environment_names.uniq).with_deployment(sha, status: deployment_status)
+      Environment.where(project: project, name: expanded_environment_names).with_deployment(sha, status: deployment_status)
     end
 
     # With multi-project and parent-child pipelines
@@ -1382,23 +1353,6 @@ module Ci
       end
     end
 
-    # Returns the changed paths from Gitaly ChangedPaths RPC
-    #
-    # The returned value is
-    # * Array: List of Gitlab::Git::ChangedPath objects
-    # * empty list: No paths were changed
-    def changed_paths
-      strong_memoize(:changed_paths) do
-        if merge_request?
-          merge_request.changed_paths
-        elsif branch_updated?
-          push_details.changed_paths
-        elsif external_pull_request?
-          external_pull_request.changed_paths
-        end
-      end
-    end
-
     def all_worktree_paths
       strong_memoize(:all_worktree_paths) do
         project.repository.ls_files(sha)
@@ -1586,7 +1540,7 @@ module Ci
     def merge_request_diff
       return unless merge_request?
 
-      merge_request.merge_request_diff_for(merge_request_diff_sha, order_by: :id_desc)
+      merge_request.merge_request_diff_for(merge_request_diff_sha)
     end
 
     def auto_cancel_on_job_failure

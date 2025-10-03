@@ -90,7 +90,7 @@ send the payload body:
     --data '{"name":"<example-name>", "description":"<example-description>"}' "https://gitlab.example.com/api/v4/projects"
   ```
 
-URL-encoded query strings have a length limitation. Requests that are too large
+URL encoded query strings have a length limitation. Requests that are too large
 result in a `414 Request-URI Too Large` error message. This can be resolved by
 using a payload body instead.
 
@@ -125,7 +125,7 @@ the URL-encoded path parameters.
 ### `id` vs `iid`
 
 Some API resources have two similarly-named fields. For example, [issues](../issues.md),
-[merge requests](../merge_requests.md), and [project milestones](../milestones.md).
+[merge requests](../merge_requests.md), and [project milestones](../merge_requests.md).
 The fields are:
 
 - `id`: ID that is unique across all projects.

@@ -8,7 +8,6 @@ import { __ } from '~/locale';
 import { clearDraft } from '~/lib/utils/autosave';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import ResolveDiscussionButton from '~/notes/components/discussion_resolve_button.vue';
-import { ASC, DESC } from '~/notes/constants';
 import { updateCacheAfterCreatingNote } from '../../graphql/cache_utils';
 import createNoteMutation from '../../graphql/notes/create_work_item_note.mutation.graphql';
 import workItemNotesByIidQuery from '../../graphql/notes/work_item_notes_by_iid.query.graphql';
@@ -132,11 +131,6 @@ export default {
       type: String,
       required: true,
     },
-    discussionsSortOrder: {
-      type: String,
-      default: ASC,
-      required: false,
-    },
   },
   data() {
     return {
@@ -205,7 +199,7 @@ export default {
     },
     parentClass() {
       return {
-        'gl-relative gl-flex gl-items-start gl-flex-wrap @sm/panel:gl-flex-nowrap': !this.isEditing,
+        'gl-relative gl-flex gl-items-start gl-flex-wrap sm:gl-flex-nowrap': !this.isEditing,
       };
     },
     isProjectArchived() {
@@ -223,7 +217,8 @@ export default {
     timelineEntryClass() {
       return {
         'timeline-entry note-form': this.isNewDiscussion,
-        '!gl-pb-5 note note-wrapper note-comment discussion-reply-holder gl-clearfix':
+        // eslint-disable-next-line @gitlab/require-i18n-strings
+        '!gl-pb-5 note note-wrapper note-comment discussion-reply-holder clearfix':
           !this.isNewDiscussion,
         'is-replying': this.isEditing,
         'internal-note': this.isInternalThread,
@@ -234,9 +229,6 @@ export default {
     },
     hasEmailParticipantsWidget() {
       return Boolean(findEmailParticipantsWidget(this.workItem));
-    },
-    showLockedBanner() {
-      return !this.isLoading && !this.canCreateNote && !this.isProjectArchived;
     },
   },
   watch: {
@@ -327,9 +319,7 @@ export default {
       }
       cache.writeQuery({
         ...queryArgs,
-        data: updateCacheAfterCreatingNote(sourceData, newNote, {
-          prepend: this.discussionsSortOrder === DESC,
-        }),
+        data: updateCacheAfterCreatingNote(sourceData, newNote),
       });
     },
     onNoteUpdate(cache, { data }) {
@@ -372,8 +362,12 @@ export default {
 <template>
   <li :class="timelineEntryClass">
     <work-item-note-signed-out v-if="!signedIn" />
-    <work-item-comment-locked v-else-if="showLockedBanner" :work-item-type="workItemType" />
-    <div v-else-if="!isProjectArchived" :class="timelineEntryInnerClass">
+    <work-item-comment-locked
+      v-else-if="!isLoading && !canCreateNote"
+      :work-item-type="workItemType"
+      :is-project-archived="isProjectArchived"
+    />
+    <div v-else :class="timelineEntryInnerClass">
       <div :class="timelineContentClass">
         <gl-alert
           v-if="messages"

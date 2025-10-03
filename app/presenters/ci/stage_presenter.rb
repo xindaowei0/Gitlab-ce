@@ -19,7 +19,7 @@ module Ci
     private
 
     def preload_statuses(statuses)
-      ::Ci::Preloaders::CommitStatusPreloader.new(statuses).execute(PRELOADED_RELATIONS)
+      Preloaders::CommitStatusPreloader.new(statuses).execute(PRELOADED_RELATIONS)
 
       statuses
     end

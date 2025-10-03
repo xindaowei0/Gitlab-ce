@@ -19,7 +19,7 @@ RSpec.describe QueueBackfillPackagesRpmMetadataProjectId, feature_category: :pac
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
           sub_batch_size: described_class::SUB_BATCH_SIZE,
-          gitlab_schema: :gitlab_main_org,
+          gitlab_schema: :gitlab_main_cell,
           job_arguments: [
             :project_id,
             :packages_packages,

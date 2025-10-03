@@ -452,6 +452,10 @@ class MergeRequestDiff < ApplicationRecord
     )
   end
 
+  def diff_refs_by_sha?
+    base_commit_sha? && head_commit_sha? && start_commit_sha?
+  end
+
   def diffs_for_streaming(diff_options = {})
     fetching_repository_diffs(diff_options) do |comparison|
       reorder_diff_files!
@@ -588,7 +592,7 @@ class MergeRequestDiff < ApplicationRecord
       end
     else
       strong_memoize(:modified_paths) do
-        merge_request_diff_files.pluck(:new_path, :old_path).flatten.compact.uniq
+        merge_request_diff_files.pluck(:new_path, :old_path).flatten.uniq
       end
     end
   end
@@ -606,7 +610,7 @@ class MergeRequestDiff < ApplicationRecord
     return yield(nil) unless stored_externally?
     return yield(@external_diff_file) if @external_diff_file
 
-    if use_external_diff? && Gitlab.config.external_diffs.object_store.enabled && external_diff_store == ObjectStorage::Store::LOCAL
+    if ::Feature.enabled?(:update_external_diff_storage, project) && use_external_diff? && Gitlab.config.external_diffs.object_store.enabled && external_diff_store == ObjectStorage::Store::LOCAL
       update_column(:external_diff_store, ObjectStorage::Store::REMOTE)
     end
 
@@ -765,13 +769,8 @@ class MergeRequestDiff < ApplicationRecord
       diff_hash = diff.to_hash.merge(
         binary: false,
         merge_request_diff_id: self.id,
-        relative_order: index,
-        project_id: self.project_id
+        relative_order: index
       )
-
-      if Feature.enabled?(:deduplicate_new_path_value, Project.find(self.project_id))
-        diff_hash[:new_path] = diff.new_path == diff.old_path ? nil : diff.new_path
-      end
 
       # Compatibility with old diffs created with Psych.
       diff_hash.tap do |hash|

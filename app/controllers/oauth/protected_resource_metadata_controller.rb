@@ -16,10 +16,7 @@ module Oauth
 
     def resource_metadata
       {
-        resource: [
-          "#{request.base_url}/api/v4/mcp",
-          "#{request.base_url}/api/v4/mcp_server"
-        ],
+        resource: "#{request.base_url}/api/v4/mcp",
         authorization_servers: [
           request.base_url
         ]

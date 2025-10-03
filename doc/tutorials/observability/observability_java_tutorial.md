@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Use GitLab Observability with a Java Spring application'
@@ -32,7 +32,7 @@ First, create a GitLab project and a corresponding access token.
 1. Enter the project details.
    - In the **Project name** field, enter a name such as `test-spring-o11y`
 1. Select **Create project**.
-1. In the `test-sprint-o11y` project, on the left sidebar, select **Settings** > **Access tokens**.
+1. In the `test-sprint-o11y` project, on the left sidebar, select **Settings > Access tokens**.
 1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe.
    You'll need it later.
 

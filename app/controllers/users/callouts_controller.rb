@@ -2,7 +2,7 @@
 
 module Users
   class CalloutsController < ApplicationController
-    feature_category :navigation, [:create]
+    feature_category :navigation
     urgency :low
 
     def create
@@ -30,5 +30,3 @@ module Users
     end
   end
 end
-
-Users::CalloutsController.prepend_mod

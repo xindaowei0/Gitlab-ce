@@ -154,7 +154,7 @@ export const WORK_ITEM_TO_ISSUABLE_MAP = {
   [WIDGET_TYPE_START_AND_DUE_DATE]: 'dueDate',
   [WIDGET_TYPE_HEALTH_STATUS]: 'healthStatus',
   [WIDGET_TYPE_AWARD_EMOJI]: 'awardEmoji',
-  [WIDGET_TYPE_TIME_TRACKING]: 'humanTimeEstimate',
+  [WIDGET_TYPE_TIME_TRACKING]: 'timeEstimate',
   [WIDGET_TYPE_COLOR]: 'color',
   [WIDGET_TYPE_STATUS]: 'status',
 };
@@ -459,10 +459,4 @@ export const WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS = [
     icon: 'thumb-up',
     isPresentInGroup: true,
   },
-];
-
-export const WORK_ITEMS_NO_PARENT_LIST = [
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
 ];

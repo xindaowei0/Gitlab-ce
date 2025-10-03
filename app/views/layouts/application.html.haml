@@ -8,12 +8,14 @@
   %body{ class: body_classes, data: body_data }
     -# all tooltips from GitLab UI will mount here by default
     #js-tooltips-container
+    -# mount drawers here for better page performance
+    #js-drawer-container
     = render "layouts/init_auto_complete" if @gfm_form
     = render "layouts/init_client_detection_flags"
     = render 'peek/bar'
     = header_message
 
-    - if project_studio_enabled?
+    - if current_user && Feature.enabled?(:global_topbar, current_user)
       %header.super-topbar.js-super-topbar
     - elsif !current_user
       = render partial: "layouts/header/super_sidebar_logged_out"

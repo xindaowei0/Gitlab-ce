@@ -21,7 +21,7 @@ import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql'
 import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
 import applicationInfoQuery from '~/repository/queries/application_info.query.graphql';
 import createRouter from '~/repository/router';
-import OpenMrBadge from '~/badges/components/open_mr_badge/open_mr_badge.vue';
+import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
 import ForkSuggestionModal from '~/repository/components/header_area/fork_suggestion_modal.vue';
 import {
   blobControlsDataMock,
@@ -165,7 +165,7 @@ describe('Blob controls component', () => {
     });
 
     it('does not render on mobile layout', () => {
-      expect(findFindButton().classes()).toContain('gl-hidden', '@sm/panel:gl-inline-flex');
+      expect(findFindButton().classes()).toContain('gl-hidden', 'sm:gl-inline-flex');
     });
 
     it('correctly formats tooltip', () => {
@@ -206,7 +206,7 @@ describe('Blob controls component', () => {
     });
 
     it('does not render on mobile layout', () => {
-      expect(findBlameButton().classes()).toContain('gl-hidden', '@sm/panel:gl-inline-flex');
+      expect(findBlameButton().classes()).toContain('gl-hidden', 'sm:gl-inline-flex');
     });
 
     it('does not render blame button when blobInfo.storedExternally is true', async () => {

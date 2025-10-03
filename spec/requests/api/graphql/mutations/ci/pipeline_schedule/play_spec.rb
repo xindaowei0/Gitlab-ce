@@ -40,21 +40,18 @@ RSpec.describe 'PipelineSchedulePlay', feature_category: :continuous_integration
     end
 
     context 'when mutation succeeds' do
-      let(:service_response) { ServiceResponse.success(payload: new_pipeline) }
+      let(:service_response) { instance_double('ServiceResponse', payload: new_pipeline) }
       let(:new_pipeline) { instance_double('Ci::Pipeline', persisted?: true) }
 
       it do
         expect(Ci::CreatePipelineService).to receive_message_chain(:new, :execute).and_return(service_response)
-        expect(service_response).to receive(:error?).and_call_original
         post_graphql_mutation(mutation, current_user: current_user)
 
         expect(mutation_response['pipelineSchedule']['id']).to include(pipeline_schedule.id.to_s)
+        new_next_run_at = DateTime.parse(mutation_response['pipelineSchedule']['nextRunAt'])
+        expect(new_next_run_at).not_to eq(pipeline_schedule.next_run_at)
+        expect(new_next_run_at).to eq(pipeline_schedule.reset.next_run_at)
         expect(mutation_response['errors']).to eq([])
-      end
-
-      it 'does not change next_run_at' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .not_to change { pipeline_schedule.reload.next_run_at }
       end
     end
 

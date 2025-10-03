@@ -8,7 +8,7 @@ import RecentlyViewedWidget from '~/homepage/components/recently_viewed_widget.v
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import RecentlyViewedItemsQuery from '~/homepage/graphql/queries/recently_viewed_items.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import BaseWidget from '~/homepage/components/base_widget.vue';
+import VisibilityChangeDetector from '~/homepage/components/visibility_change_detector.vue';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import {
   EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
@@ -34,7 +34,7 @@ describe('RecentlyViewedWidget', () => {
             itemType: 'MergeRequest',
             item: {
               __typename: 'MergeRequest',
-              id: '!gl-mr-2',
+              id: 'mr-1',
               title: 'Implement authentication improvements',
               webUrl: '/project/-/merge_requests/456',
             },
@@ -73,7 +73,7 @@ describe('RecentlyViewedWidget', () => {
             itemType: 'MergeRequest',
             item: {
               __typename: 'MergeRequest',
-              id: '!gl-mr-3',
+              id: 'mr-2',
               title: 'Update documentation for API endpoints',
               webUrl: '/project/-/merge_requests/457',
             },
@@ -105,7 +105,7 @@ describe('RecentlyViewedWidget', () => {
   const findItemLinks = () => wrapper.findAll('a[href^="/"]');
   const findItemIcons = () => wrapper.findAllComponents(GlIcon);
   const findTooltipComponents = () => wrapper.findAllComponents(TooltipOnTruncate);
-  const findBaseWidget = () => wrapper.findComponent(BaseWidget);
+  const findDetector = () => wrapper.findComponent(VisibilityChangeDetector);
 
   describe('loading state', () => {
     it('shows skeleton loaders while fetching data', () => {
@@ -217,7 +217,7 @@ describe('RecentlyViewedWidget', () => {
 
     it('refreshes on becoming visible again', async () => {
       const refetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.items, 'refetch');
-      findBaseWidget().vm.$emit('visible');
+      findDetector().vm.$emit('visible');
       await waitForPromises();
 
       expect(refetchSpy).toHaveBeenCalled();
@@ -238,12 +238,12 @@ describe('RecentlyViewedWidget', () => {
     it('sorts items by viewedAt in descending order (most recent first)', () => {
       const { items } = wrapper.vm;
 
-      // Should be sorted by viewedAt (backend already sorts): !gl-mr-2, issue-1, epic-1, issue-2, !gl-mr-3
-      expect(items[0].id).toBe('!gl-mr-2');
+      // Should be sorted by viewedAt (backend already sorts): mr-1, issue-1, epic-1, issue-2, mr-2
+      expect(items[0].id).toBe('mr-1');
       expect(items[1].id).toBe('issue-1');
       expect(items[2].id).toBe('epic-1');
       expect(items[3].id).toBe('issue-2');
-      expect(items[4].id).toBe('!gl-mr-3');
+      expect(items[4].id).toBe('mr-2');
     });
 
     it('limits items to MAX_ITEMS', async () => {
@@ -284,7 +284,7 @@ describe('RecentlyViewedWidget', () => {
       const mrItems = wrapper.vm.items.filter((item) => item.icon === 'merge-request');
 
       expect(mrItems).toHaveLength(2);
-      expect(mrItems[0].id).toBe('!gl-mr-2');
+      expect(mrItems[0].id).toBe('mr-1');
     });
 
     it('adds correct icon to epics', () => {
