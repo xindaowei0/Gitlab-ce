@@ -447,8 +447,6 @@ The availability of support for pipeline execution policies is controlled by a f
 |--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
 | `unblock_rules_using_execution_policies` | `boolean` | false    | `true`, `false` | When enabled, approval rules do not block merge requests when a scan is required by a scan execution policy or a pipeline execution policy but a required scan artifact is missing from the target branch. This option only works when the project or group has an existing scan execution policy or pipeline execution policy with matching scanners. |
 
-You can only exclude [license finding rules](#license_finding-rule-type) if they target newly detected states only (`license_states` is set to `newly_detected`).
-
 ### Examples
 
 #### Example of `policy_tuning` with a scan execution policy
@@ -544,12 +542,12 @@ For a video walkthrough, see [Security policies: Recreate a pipeline execution p
 To recreate a pipeline execution policy:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Policies**.
+1. Select **Secure > Policies**.
 1. Select the pipeline execution policy you want to recreate.
 1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
 1. Next to the policies table, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and select **Delete**.
 1. Merge the generated merge request.
-1. Go back to **Secure** > **Policies** and select **New policy**.
+1. Go back to **Secure > Policies** and select **New policy**.
 1. In the **Pipeline execution policy** section, select **Select policy**.
 1. In the **.YAML mode**, paste the contents of the old policy.
 1. Select **Update via merge request** and merge the generated merge request.

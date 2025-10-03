@@ -27,6 +27,8 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
           @shared = @project.import_export_shared
 
           stub_all_feature_flags
+          stub_feature_flags(ci_validate_config_options: false)
+
           setup_import_export_config('complex')
           setup_reader
 
@@ -603,11 +605,6 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
               .each do |(pipeline, expected_status_size)|
               expect(pipeline.statuses.size).to eq(expected_status_size)
             end
-          end
-
-          it 'does not restore jobs metadata' do
-            expect(Ci::Build.for_project(@project).count).to eq(7)
-            expect(Ci::BuildMetadata.count).to eq(0)
           end
         end
 
