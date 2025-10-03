@@ -3,57 +3,116 @@
 
 require 'google/protobuf'
 
+require 'google/protobuf/any_pb'
+require 'google/protobuf/timestamp_pb'
+require 'proto/autz_pb'
 require 'proto/cell_info_pb'
 
 Google::Protobuf::DescriptorPool.generated_pool.build do
   add_file("proto/claim_service.proto", :syntax => :proto3) do
-    add_message "gitlab.cells.topology_service.ClaimRecord" do
-      optional :bucket, :enum, 1, "gitlab.cells.topology_service.ClaimRecord.Bucket", json_name: "bucket"
-      optional :value, :string, 2, json_name: "value"
+    add_message "gitlab.cells.topology_service.ClaimBucket" do
+      optional :bucket_type, :enum, 1, "gitlab.cells.topology_service.ClaimBucket.BucketType", json_name: "bucketType"
+      optional :bucket_value, :string, 2, json_name: "bucketValue"
     end
-    add_enum "gitlab.cells.topology_service.ClaimRecord.Bucket" do
+    add_enum "gitlab.cells.topology_service.ClaimBucket.BucketType" do
       value :UNSPECIFIED, 0
       value :ROUTES, 1
     end
-    add_message "gitlab.cells.topology_service.ParentRecord" do
-      optional :model, :enum, 1, "gitlab.cells.topology_service.ParentRecord.ApplicationModel", json_name: "model"
-      optional :id, :int64, 2, json_name: "id"
+    add_message "gitlab.cells.topology_service.ClaimOwner" do
+      optional :owner_type, :enum, 1, "gitlab.cells.topology_service.ClaimOwner.OwnerType", json_name: "ownerType"
+      optional :owner_id, :int64, 2, json_name: "ownerId"
     end
-    add_enum "gitlab.cells.topology_service.ParentRecord.ApplicationModel" do
+    add_enum "gitlab.cells.topology_service.ClaimOwner.OwnerType" do
       value :UNSPECIFIED, 0
-      value :GROUP, 1
-      value :PROJECT, 2
+      value :ORGANIZATION, 1
+      value :GROUP, 2
       value :USER_NAMESPACE, 3
+      value :PROJECT, 4
+      value :USER, 5
     end
-    add_message "gitlab.cells.topology_service.OwnerRecord" do
-      optional :table, :enum, 1, "gitlab.cells.topology_service.OwnerRecord.Table", json_name: "table"
-      optional :id, :int64, 2, json_name: "id"
+    add_message "gitlab.cells.topology_service.ClaimSource" do
+      optional :source_table, :enum, 1, "gitlab.cells.topology_service.ClaimSource.SourceTable", json_name: "sourceTable"
+      optional :source_record_id, :int64, 2, json_name: "sourceRecordId"
     end
-    add_enum "gitlab.cells.topology_service.OwnerRecord.Table" do
+    add_enum "gitlab.cells.topology_service.ClaimSource.SourceTable" do
       value :UNSPECIFIED, 0
       value :ROUTES, 1
+      value :ORGANIZATIONS, 2
     end
-    add_message "gitlab.cells.topology_service.ClaimDetails" do
-      optional :claim, :message, 1, "gitlab.cells.topology_service.ClaimRecord", json_name: "claim"
-      optional :parent, :message, 2, "gitlab.cells.topology_service.ParentRecord", json_name: "parent"
-      optional :owner, :message, 3, "gitlab.cells.topology_service.OwnerRecord", json_name: "owner"
+    add_message "gitlab.cells.topology_service.ClaimData" do
+      optional :bucket, :message, 1, "gitlab.cells.topology_service.ClaimBucket", json_name: "bucket"
+      optional :owner, :message, 2, "gitlab.cells.topology_service.ClaimOwner", json_name: "owner"
+      optional :source, :message, 3, "gitlab.cells.topology_service.ClaimSource", json_name: "source"
     end
-    add_message "gitlab.cells.topology_service.ClaimInfo" do
-      proto3_optional :uuid, :string, 1, json_name: "uuid"
-      optional :details, :message, 2, "gitlab.cells.topology_service.ClaimDetails", json_name: "details"
-      proto3_optional :cell_info, :message, 3, "gitlab.cells.topology_service.CellInfo", json_name: "cellInfo"
+    add_message "gitlab.cells.topology_service.ClaimDataLease" do
+      optional :lease_operation, :enum, 1, "gitlab.cells.topology_service.ClaimDataLease.LeaseOperation", json_name: "leaseOperation"
+      optional :lease_uuid, :string, 2, json_name: "leaseUuid"
     end
-    add_message "gitlab.cells.topology_service.CreateClaimRequest" do
-      optional :details, :message, 1, "gitlab.cells.topology_service.ClaimDetails", json_name: "details"
+    add_enum "gitlab.cells.topology_service.ClaimDataLease.LeaseOperation" do
+      value :UNSPECIFIED, 0
+      value :CREATE, 1
+      value :DESTROY, 2
     end
-    add_message "gitlab.cells.topology_service.CreateClaimResponse" do
-      optional :claim, :message, 1, "gitlab.cells.topology_service.ClaimInfo", json_name: "claim"
+    add_message "gitlab.cells.topology_service.ClaimRecord" do
+      optional :uuid, :string, 1, json_name: "uuid"
+      optional :data, :message, 2, "gitlab.cells.topology_service.ClaimData", json_name: "data"
+      optional :cell_id, :int64, 3, json_name: "cellId"
+      proto3_optional :lease_info, :message, 4, "gitlab.cells.topology_service.ClaimDataLease", json_name: "leaseInfo"
+      optional :created_at, :message, 5, "google.protobuf.Timestamp", json_name: "createdAt"
+      optional :updated_at, :message, 6, "google.protobuf.Timestamp", json_name: "updatedAt"
+    end
+    add_message "gitlab.cells.topology_service.ClaimLease" do
+      optional :uuid, :string, 1, json_name: "uuid"
+      optional :cell_id, :int64, 2, json_name: "cellId"
+    end
+    add_message "gitlab.cells.topology_service.ClaimLeaseRecord" do
+      optional :lease, :message, 1, "gitlab.cells.topology_service.ClaimLease", json_name: "lease"
+      optional :created_at, :message, 2, "google.protobuf.Timestamp", json_name: "createdAt"
+      optional :updated_at, :message, 3, "google.protobuf.Timestamp", json_name: "updatedAt"
     end
     add_message "gitlab.cells.topology_service.GetClaimRequest" do
-      optional :claim, :message, 1, "gitlab.cells.topology_service.ClaimRecord", json_name: "claim"
+      optional :bucket, :message, 1, "gitlab.cells.topology_service.ClaimBucket", json_name: "bucket"
     end
     add_message "gitlab.cells.topology_service.GetClaimResponse" do
-      optional :claim, :message, 1, "gitlab.cells.topology_service.ClaimInfo", json_name: "claim"
+      optional :record, :message, 1, "gitlab.cells.topology_service.ClaimRecord", json_name: "record"
+      optional :cell_info, :message, 2, "gitlab.cells.topology_service.CellInfo", json_name: "cellInfo"
+    end
+    add_message "gitlab.cells.topology_service.BeginClaimUpdateRequest" do
+      repeated :create_records, :message, 1, "gitlab.cells.topology_service.ClaimData", json_name: "createRecords"
+      repeated :destroy_records, :message, 2, "gitlab.cells.topology_service.ClaimBucket", json_name: "destroyRecords"
+      optional :cell_id, :int64, 3, json_name: "cellId"
+    end
+    add_message "gitlab.cells.topology_service.BeginClaimUpdateResponse" do
+      optional :lease, :message, 1, "gitlab.cells.topology_service.ClaimLease", json_name: "lease"
+    end
+    add_message "gitlab.cells.topology_service.CommitClaimUpdateRequest" do
+      optional :lease, :message, 1, "gitlab.cells.topology_service.ClaimLease", json_name: "lease"
+    end
+    add_message "gitlab.cells.topology_service.CommitClaimUpdateResponse" do
+    end
+    add_message "gitlab.cells.topology_service.RollbackClaimUpdateRequest" do
+      optional :lease, :message, 1, "gitlab.cells.topology_service.ClaimLease", json_name: "lease"
+    end
+    add_message "gitlab.cells.topology_service.RollbackClaimUpdateResponse" do
+    end
+    add_message "gitlab.cells.topology_service.ListClaimsLeasesRequest" do
+      optional :cell_id, :int64, 1, json_name: "cellId"
+      optional :next, :message, 2, "google.protobuf.Any", json_name: "next"
+    end
+    add_message "gitlab.cells.topology_service.ListClaimsLeasesResponse" do
+      repeated :leases, :message, 1, "gitlab.cells.topology_service.ClaimLeaseRecord", json_name: "leases"
+      optional :next, :message, 2, "google.protobuf.Any", json_name: "next"
+      optional :continue, :bool, 3, json_name: "continue"
+    end
+    add_message "gitlab.cells.topology_service.ListClaimsRequest" do
+      optional :cell_id, :int64, 1, json_name: "cellId"
+      optional :source_table, :enum, 2, "gitlab.cells.topology_service.ClaimSource.SourceTable", json_name: "sourceTable"
+      optional :next, :message, 3, "google.protobuf.Any", json_name: "next"
+    end
+    add_message "gitlab.cells.topology_service.ListClaimsResponse" do
+      repeated :records, :message, 1, "gitlab.cells.topology_service.ClaimRecord", json_name: "records"
+      optional :next, :message, 2, "google.protobuf.Any", json_name: "next"
+      optional :continue, :bool, 3, json_name: "continue"
     end
   end
 end
@@ -61,18 +120,30 @@ end
 module Gitlab
   module Cells
     module TopologyService
+      ClaimBucket = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimBucket").msgclass
+      ClaimBucket::BucketType = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimBucket.BucketType").enummodule
+      ClaimOwner = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimOwner").msgclass
+      ClaimOwner::OwnerType = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimOwner.OwnerType").enummodule
+      ClaimSource = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimSource").msgclass
+      ClaimSource::SourceTable = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimSource.SourceTable").enummodule
+      ClaimData = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimData").msgclass
+      ClaimDataLease = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimDataLease").msgclass
+      ClaimDataLease::LeaseOperation = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimDataLease.LeaseOperation").enummodule
       ClaimRecord = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimRecord").msgclass
-      ClaimRecord::Bucket = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimRecord.Bucket").enummodule
-      ParentRecord = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ParentRecord").msgclass
-      ParentRecord::ApplicationModel = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ParentRecord.ApplicationModel").enummodule
-      OwnerRecord = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.OwnerRecord").msgclass
-      OwnerRecord::Table = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.OwnerRecord.Table").enummodule
-      ClaimDetails = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimDetails").msgclass
-      ClaimInfo = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimInfo").msgclass
-      CreateClaimRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.CreateClaimRequest").msgclass
-      CreateClaimResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.CreateClaimResponse").msgclass
+      ClaimLease = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimLease").msgclass
+      ClaimLeaseRecord = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ClaimLeaseRecord").msgclass
       GetClaimRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.GetClaimRequest").msgclass
       GetClaimResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.GetClaimResponse").msgclass
+      BeginClaimUpdateRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.BeginClaimUpdateRequest").msgclass
+      BeginClaimUpdateResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.BeginClaimUpdateResponse").msgclass
+      CommitClaimUpdateRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.CommitClaimUpdateRequest").msgclass
+      CommitClaimUpdateResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.CommitClaimUpdateResponse").msgclass
+      RollbackClaimUpdateRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.RollbackClaimUpdateRequest").msgclass
+      RollbackClaimUpdateResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.RollbackClaimUpdateResponse").msgclass
+      ListClaimsLeasesRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ListClaimsLeasesRequest").msgclass
+      ListClaimsLeasesResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ListClaimsLeasesResponse").msgclass
+      ListClaimsRequest = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ListClaimsRequest").msgclass
+      ListClaimsResponse = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.cells.topology_service.ListClaimsResponse").msgclass
     end
   end
 end

@@ -18,8 +18,12 @@ module Gitlab
           self.service_name = 'gitlab.cells.topology_service.ClaimService'
 
           rpc :GetCells, ::Gitlab::Cells::TopologyService::GetCellsRequest, ::Gitlab::Cells::TopologyService::GetCellsResponse
-          rpc :CreateClaim, ::Gitlab::Cells::TopologyService::CreateClaimRequest, ::Gitlab::Cells::TopologyService::CreateClaimResponse
-          rpc :GetClaim, ::Gitlab::Cells::TopologyService::GetClaimRequest, ::Gitlab::Cells::TopologyService::GetClaimResponse
+          rpc :Get, ::Gitlab::Cells::TopologyService::GetClaimRequest, ::Gitlab::Cells::TopologyService::GetClaimResponse
+          rpc :BeginUpdate, ::Gitlab::Cells::TopologyService::BeginClaimUpdateRequest, ::Gitlab::Cells::TopologyService::BeginClaimUpdateResponse
+          rpc :CommitUpdate, ::Gitlab::Cells::TopologyService::CommitClaimUpdateRequest, ::Gitlab::Cells::TopologyService::CommitClaimUpdateResponse
+          rpc :RollbackUpdate, ::Gitlab::Cells::TopologyService::RollbackClaimUpdateRequest, ::Gitlab::Cells::TopologyService::RollbackClaimUpdateResponse
+          rpc :ListLeases, ::Gitlab::Cells::TopologyService::ListClaimsLeasesRequest, ::Gitlab::Cells::TopologyService::ListClaimsLeasesResponse
+          rpc :ListClaims, ::Gitlab::Cells::TopologyService::ListClaimsRequest, ::Gitlab::Cells::TopologyService::ListClaimsResponse
         end
 
         Stub = Service.rpc_stub_class
