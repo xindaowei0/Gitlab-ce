@@ -14078,6 +14078,9 @@ msgstr ""
 msgid "CiVariable|Variable %{key} has been updated."
 msgstr ""
 
+msgid "Classic Chat Placeholder"
+msgstr ""
+
 msgid "Classification Label (optional)"
 msgstr ""
 
@@ -22460,9 +22463,6 @@ msgstr ""
 msgid "Delete group"
 msgstr ""
 
-msgid "Delete group immediately"
-msgstr ""
-
 msgid "Delete group immediately?"
 msgstr ""
 
@@ -22488,9 +22488,6 @@ msgid "Delete pipeline"
 msgstr ""
 
 msgid "Delete project"
-msgstr ""
-
-msgid "Delete project immediately"
 msgstr ""
 
 msgid "Delete release"
@@ -23817,6 +23814,11 @@ msgstr ""
 
 msgid "Developer (default)"
 msgstr ""
+
+msgid "Developers may dismiss findings to proceed or%{requireStart}receive%{requireEnd} %{approvalsRequired} %{approvalStart}approval%{approvalEnd} from:"
+msgid_plural "Developers may dismiss findings to proceed or%{requireStart}receive%{requireEnd} %{approvalsRequired} %{approvalStart}approvals%{approvalEnd} from:"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Development widget is not enabled for this work item type"
 msgstr ""
@@ -30316,16 +30318,25 @@ msgstr ""
 msgid "GitLab Duo"
 msgstr ""
 
+msgid "GitLab Duo Active Chat"
+msgstr ""
+
 msgid "GitLab Duo Agentic Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat"
 msgstr ""
 
+msgid "GitLab Duo Chat History"
+msgstr ""
+
 msgid "GitLab Duo Chat with Amazon Q"
 msgstr ""
 
 msgid "GitLab Duo Core is on"
+msgstr ""
+
+msgid "GitLab Duo New Chat"
 msgstr ""
 
 msgid "GitLab Duo Sessions"
@@ -32404,6 +32415,9 @@ msgstr ""
 msgid "GroupSelect|Select a group"
 msgstr ""
 
+msgid "GroupSettings|%{link_start}How do I immediately delete a group?%{link_end}"
+msgstr ""
+
 msgid "GroupSettings|Add additional webhook triggers for group access token expiration"
 msgstr ""
 
@@ -32480,6 +32494,12 @@ msgid "GroupSettings|Customize this group's badges."
 msgstr ""
 
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
+msgstr ""
+
+msgid "GroupSettings|Delete group"
+msgstr ""
+
+msgid "GroupSettings|Delete immediately"
 msgstr ""
 
 msgid "GroupSettings|Disable personal access tokens"
@@ -51331,6 +51351,9 @@ msgstr ""
 msgid "ProjectService|Trigger event when an issue is created, updated, or closed."
 msgstr ""
 
+msgid "ProjectSettings|%{link_start}How do I immediately delete a project?%{link_end}"
+msgstr ""
+
 msgid "ProjectSettings|%{link_start}What are description templates?%{link_end}"
 msgstr ""
 
@@ -51443,6 +51466,12 @@ msgid "ProjectSettings|Cube API URL"
 msgstr ""
 
 msgid "ProjectSettings|Data sources"
+msgstr ""
+
+msgid "ProjectSettings|Delete immediately"
+msgstr ""
+
+msgid "ProjectSettings|Delete project"
 msgstr ""
 
 msgid "ProjectSettings|Determine what happens to the commit history when you merge a merge request."

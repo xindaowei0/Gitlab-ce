@@ -9,6 +9,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
   include ActionView::Helpers::TagHelper
 
   let_it_be(:user) { create(:user, organization: current_organization) }
+  let_it_be(:admin) { create(:user, :admin, organization: current_organization) }
   let_it_be_with_reload(:group) { create(:group, path: 'foo', owners: [user]) }
 
   before do
@@ -392,29 +393,95 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
     end
   end
 
-  describe 'delayed project deletion' do
+  describe 'group deletion', :js do
     def remove_with_confirm(button_text, confirm_with, confirm_button_text = 'Confirm')
       click_button button_text
       fill_in 'confirm_name_input', with: confirm_with
       click_button confirm_button_text
     end
 
-    context 'when group is marked for deletion', :js do
+    context 'when group is not marked for deletion' do
+      before do
+        visit edit_group_path(group)
+      end
+
+      it 'allows delayed deletion' do
+        remove_with_confirm('Delete', group.path)
+
+        expect(page).to have_content "This group and its subgroups and projects are pending deletion"
+      end
+    end
+
+    context 'when group is marked for deletion' do
       before do
         create(:group_deletion_schedule, group: group)
       end
 
-      context 'when the :disallow_immediate_deletion feature flag is disabled' do
+      context 'when "Allow immediate deletion" setting is enabled' do
         before do
-          stub_feature_flags(disallow_immediate_deletion: false)
-
+          stub_application_setting(usage_ping_enabled: true)
           visit edit_group_path(group)
         end
 
-        it 'deletes the project immediately', :sidekiq_inline do
-          expect { remove_with_confirm('Delete group immediately', group.path) }.to change { Group.count }.by(-1)
+        it 'allows immediate deletion', :sidekiq_inline do
+          expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
           expect(page).to have_content "is being deleted"
+        end
+      end
+
+      context 'when there are subgroups and projects' do
+        let_it_be(:subgroup) { create(:group, parent: group) }
+        let_it_be(:project) { create(:project, namespace: group) }
+
+        it 'does not allow immediate deletion of subgroup' do
+          visit edit_group_path(subgroup)
+
+          expect(page).not_to have_button('Delete immediately')
+          expect(page).to have_content "because its parent group is scheduled for deletion."
+        end
+
+        it 'does not allow immediate deletion of project' do
+          visit edit_project_path(project)
+
+          expect(page).not_to have_button('Delete immediately')
+          expect(page).to have_content "because its parent group is scheduled for deletion."
+        end
+      end
+
+      context 'when "Allow immediate deletion" setting is disabled' do
+        before do
+          stub_application_setting(allow_immediate_namespaces_deletion: false)
+        end
+
+        context 'when allow_immediate_namespaces_deletion feature flag is disabled' do
+          before do
+            stub_feature_flags(allow_immediate_namespaces_deletion: false)
+            visit edit_group_path(group)
+          end
+
+          it 'allows immediate deletion', :sidekiq_inline do
+            expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
+
+            expect(page).to have_content "is being deleted"
+          end
+        end
+
+        it 'allows immediate deletion for admins', :enable_admin_mode, :sidekiq_inline do
+          sign_in(admin)
+          visit edit_group_path(group)
+
+          expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
+
+          expect(page).to have_content "is being deleted"
+        end
+
+        it 'does not allow immediate deletion' do
+          visit edit_group_path(group)
+
+          expect(page).not_to have_button('Delete immediately')
+          expect(page).to have_content "This group and its subgroups and projects are pending deletion"
+          expect(page).to have_link("How do I immediately delete a group?", href: help_page_path('user/group/_index.md', anchor: 'delete-a-group-immediately'))
         end
       end
     end
