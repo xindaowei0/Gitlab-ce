@@ -9,35 +9,6 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthenticationFlow, feature_category: :
 
   subject(:flow) { described_class.new(session: session, provider: provider, scope: scope) }
 
-  describe '#initialize' do
-    using RSpec::Parameterized::TableSyntax
-
-    shared_examples 'a valid flow' do
-      it { is_expected.to have_attributes(scope: scope) }
-    end
-
-    shared_examples 'an invalid flow' do
-      it 'raises an error' do
-        expect { flow }
-          .to raise_error(ArgumentError, "Invalid scope '#{scope}'. Allowed scopes are: admin_mode, namespace")
-      end
-    end
-
-    where(:scope, :expected_example) do
-      'admin_mode'   | 'a valid flow'
-      :admin_mode    | 'a valid flow'
-      'namespace'    | 'a valid flow'
-      :namespace     | 'a valid flow'
-      'custom_scope' | 'an invalid flow'
-      :invalid_scope | 'an invalid flow'
-      nil            | 'an invalid flow'
-    end
-
-    with_them do
-      it_behaves_like params[:expected_example]
-    end
-  end
-
   describe '#requested?, #succeeded?, #failed?' do
     using RSpec::Parameterized::TableSyntax
 
@@ -136,43 +107,6 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthenticationFlow, feature_category: :
   describe '#fail!' do
     it 'sets the state to failed' do
       expect { flow.fail! }.to change { flow.failed? }.from(false).to(true)
-    end
-  end
-
-  describe '#documentation_link' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:provider_name) { 'openid_connect' }
-    let(:scope) { 'admin_mode' }
-    let(:session) { {} }
-
-    let(:omniauth_provider_config) do
-      GitlabSettings::Options.new(
-        name: 'openid_connect',
-        **provider_config
-      )
-    end
-
-    subject(:flow) { described_class.new(session: session, provider: provider_name, scope: scope) }
-
-    before do
-      stub_omniauth_setting(enabled: true, providers: [omniauth_provider_config])
-    end
-
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:provider_config, :provider_name, :scope, :expected_result) do
-      { 'step_up_auth' => { 'admin_mode' => { 'documentation_link' => 'https://example.com/company/internal/auth-help' } } }          | 'openid_connect' | 'admin_mode'   | 'https://example.com/company/internal/auth-help'
-      { 'step_up_auth' => { 'admin_mode' => { 'documentation_link' => 'https://example.com/company/internal/auth-help' } } }          | :openid_connect  | 'admin_mode'   | 'https://example.com/company/internal/auth-help'
-      { 'step_up_auth' => { 'namespace' => { 'documentation_link' => 'https://example.com/company/internal/namespace-auth-help' } } } | 'openid_connect' | 'namespace'    | 'https://example.com/company/internal/namespace-auth-help'
-      { 'step_up_auth' => { 'admin_mode' => {} } }                                                                                    | 'openid_connect' | 'admin_mode'   | nil
-      {}                                                                                                                              | 'openid_connect' | 'admin_mode'   | nil
-    end
-    # rubocop:enable Layout/LineLength
-
-    with_them do
-      it 'returns the correct documentation link' do
-        expect(flow.documentation_link).to eq(expected_result)
-      end
     end
   end
 end

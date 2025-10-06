@@ -127,7 +127,6 @@ describe('CE IssuesListApp component', () => {
     hasIssuableHealthStatusFeature: true,
     hasIssueWeightsFeature: true,
     hasIterationsFeature: true,
-    hasStatusFeature: false,
     hasOkrsFeature: false,
     hasQualityManagementFeature: false,
     hasScopedLabelsFeature: true,
@@ -145,6 +144,7 @@ describe('CE IssuesListApp component', () => {
     signInPath: 'sign/in/path',
     groupId: '',
     timeTrackingLimitToHours: false,
+    hasStatusFeature: true,
   };
 
   let defaultQueryResponse = getIssuesQueryResponse;
@@ -159,7 +159,6 @@ describe('CE IssuesListApp component', () => {
       id: 'gid://gitlab/Epic/1',
     };
     defaultQueryResponse.data.project.issues.nodes[0].status = {
-      category: 'canceled',
       color: '#DD2B0E',
       iconName: 'status-cancelled',
       id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/4',

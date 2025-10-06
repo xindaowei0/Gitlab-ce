@@ -162,8 +162,7 @@ module Gitlab
         end
 
         def execute_query(query)
-          clickhouse_connection = context[:connection] || ::ClickHouse::Connection.new(:main)
-          clickhouse_connection.select(query)
+          context[:connection].select(query)
         end
       end
       # rubocop: enable CodeReuse/ActiveRecord

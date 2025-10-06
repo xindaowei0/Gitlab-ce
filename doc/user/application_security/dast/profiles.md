@@ -98,36 +98,42 @@ Each of the site validation methods are equivalent in functionality, so use whic
 To create a site profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
-1. Select **New** > **Site profile**.
+1. Select **New > Site profile**.
 1. Complete the fields then select **Save profile**.
 
 The site profile is saved, for use in an on-demand scan.
 
 ### Edit a site profile
 
-Edit a site profile to change its settings before a scan.
-
-If a site profile is linked to a security policy, you cannot edit the profile from this page. See
-[scan execution policies](../policies/scan_execution_policies.md) for more information.
-
-To activate the site validation pipeline, you must define a runner with the tag `dast-validation-runner` or define a runner that can run untagged jobs.
-
 Prerequisites:
 
 - If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
 
+{{< alert type="note" >}}
+
+If a site profile is linked to a security policy, you cannot edit the profile from this page. See
+[Scan execution policies](../policies/scan_execution_policies.md) for more information.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+If a site profile's Target URL or Authenticated URL is updated, the request headers and password fields associated with that profile are cleared.
+{{< /alert >}}
+
+When a validated site profile's file, header, or meta tag is edited, the site's
+[validation status](#site-profile-validation) is revoked.
+
 To edit a site profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
 1. In the profile's row select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Edit**.
 1. Edit the fields then select **Save profile**.
-
-If a site profile's target or authenticated URL is updated, the request headers and password fields associated with that profile are cleared.
 
 ### Delete a site profile
 
@@ -145,7 +151,7 @@ See [Scan execution policies](../policies/scan_execution_policies.md) for more i
 To delete a site profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
 1. In the profile's row, select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Delete**.
@@ -162,7 +168,7 @@ Prerequisites:
 To validate a site profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
 1. In the profile's row, select **Validate**.
@@ -195,7 +201,7 @@ page.
 To retry a site profile's failed validation:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
 1. In the profile's row, select **Retry validation**.
@@ -212,7 +218,7 @@ have their validation status revoked.
 To revoke a site profile's validation status:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Beside the validated profile, select **Revoke validation**.
 
@@ -304,9 +310,9 @@ dast:
 To create a scanner profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
-1. Select **New** > **Scanner profile**.
+1. Select **New > Scanner profile**.
 1. Complete the form. For details of each field, see [Scanner profile](#scanner-profile).
 1. Select **Save profile**.
 
@@ -326,7 +332,7 @@ For more information, see [Scan execution policies](../policies/scan_execution_p
 To edit a scanner profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Scanner profiles** tab.
 1. In the scanner's row, select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Edit**.
@@ -349,7 +355,7 @@ page. For more information, see [Scan execution policies](../policies/scan_execu
 To delete a scanner profile:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Scanner profiles** tab.
 1. In the scanner's row, select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Delete**.

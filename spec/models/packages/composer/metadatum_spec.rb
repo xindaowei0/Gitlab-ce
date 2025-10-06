@@ -3,7 +3,7 @@ require 'spec_helper'
 
 RSpec.describe Packages::Composer::Metadatum, type: :model, feature_category: :package_registry do
   describe 'relationships' do
-    it { is_expected.to belong_to(:package).class_name('Packages::Composer::Sti::Package').inverse_of(:composer_metadatum) }
+    it { is_expected.to belong_to(:package).class_name('Packages::Composer::Package').inverse_of(:composer_metadatum) }
   end
 
   describe 'validations' do
@@ -17,8 +17,8 @@ RSpec.describe Packages::Composer::Metadatum, type: :model, feature_category: :p
     let_it_be(:json) { { 'name' => package_name } }
     let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, :custom_repo, files: { 'composer.json' => json.to_json }, group: group) }
-    let_it_be(:package1) { create(:composer_package_sti, :with_metadatum, project: project, name: package_name, version: '1.0.0', json: json) }
-    let_it_be(:package2) { create(:composer_package_sti, :with_metadatum, project: project, name: 'other-name', version: '1.0.0', json: json) }
+    let_it_be(:package1) { create(:composer_package, :with_metadatum, project: project, name: package_name, version: '1.0.0', json: json) }
+    let_it_be(:package2) { create(:composer_package, :with_metadatum, project: project, name: 'other-name', version: '1.0.0', json: json) }
     let_it_be(:package3) { create(:pypi_package, name: package_name, project: project) }
 
     describe '.for_package' do
