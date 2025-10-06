@@ -9,13 +9,9 @@ module API
           @manager = manager
         end
 
-        def invoke(request, params, current_user = nil)
+        def invoke(request, params)
           tool = find_tool!(params[:name])
-
-          # only custom_service needs the current_user injected
-          tool.set_cred(current_user: current_user) if tool.is_a? ::Mcp::Tools::CustomService
-
-          tool.execute(request: request, params: params)
+          tool.execute(request, params)
         end
 
         private

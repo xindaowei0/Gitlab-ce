@@ -48,7 +48,7 @@ To install the GDK:
    In this example, create and change to the `dev` directory:
 
    ```shell
-   mkdir ~/dev && cd ~/dev
+   mkdir ~/dev && cd "$_"
    ```
 
 1. Run the one-line installation command:

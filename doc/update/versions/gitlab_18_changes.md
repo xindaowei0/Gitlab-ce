@@ -53,15 +53,11 @@ GitLab 18.4.1, 18.3.3, and 18.2.7 introduced limits on JSON inputs to prevent de
 GitLab responds to HTTP requests that exceed these limits with a `400 Bad Request` status.
 For more information, see [HTTP request limits](../../administration/instance_limits.md#http-request-limits).
 
-## 18.4.0
-
-- In secondary Geo sites, [a bug](https://gitlab.com/gitlab-org/gitlab/-/issues/571455) causes replication events to fail with the error message `no implicit conversion of String into Array (TypeError)`. Redundancies such as re-verification ensure eventual consistency, but RPO is significantly increased. The fix is in GitLab 18.5.0, and is being backported to GitLab 18.4.X.
-
 ## 18.3.0
 
 ### GitLab Duo
 
-- A new worker `LdapAddOnSeatSyncWorker` was introduced, which could unintentionally remove all users from
+A new worker `LdapAddOnSeatSyncWorker` was introduced, which could unintentionally remove all users from
 GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 and 18.3.2. See
 [issue 565064](https://gitlab.com/gitlab-org/gitlab/-/issues/565064) for details.
 
@@ -94,13 +90,6 @@ GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 a
 - GitLab 18.1.0 includes a fix for [issue 559196](https://gitlab.com/gitlab-org/gitlab/-/issues/559196) where Geo verification could fail for Pages deployments with long filenames. The fix prevents filename trimming on Geo secondary sites to maintain consistency during replication and verification.
 
 ## 18.0.0
-
-### Migrate Gitaly configuration from `git_data_dirs` to `storage`
-
-In GitLab 18.0 and later, you can no longer use the `git_data_dirs` setting to configure Gitaly storage locations.
-
-If you are still using `git_data_dirs`, you must
-[migrate your Gitaly configuration](https://docs.gitlab.com/omnibus/settings/configuration/#migrating-from-git_data_dirs) before upgrading to GitLab 18.0.
 
 ### Geo installations 18.0.0
 
