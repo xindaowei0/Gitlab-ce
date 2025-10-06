@@ -3,7 +3,6 @@ import { GlAlert } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
@@ -49,7 +48,6 @@ export default {
     WorkItemRolledUpCount,
     WorkItemToggleClosedItems,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['hasSubepicsFeature'],
   provide() {
     return {
@@ -255,9 +253,7 @@ export default {
       return this.workItem?.namespace?.fullName;
     },
     showTaskWeight() {
-      return (
-        this.glFeatures.useCachedRolledUpWeights || this.workItemType !== WORK_ITEM_TYPE_NAME_EPIC
-      );
+      return this.workItemType !== WORK_ITEM_TYPE_NAME_EPIC;
     },
     allowedChildrenByType() {
       return this.workItemTypes.reduce((acc, type) => {
@@ -408,12 +404,12 @@ export default {
     <template #count>
       <work-item-rolled-up-count
         v-if="!isLoadingChildren"
-        class="gl-ml-2 @sm/panel:gl-ml-0"
+        class="gl-ml-2 sm:gl-ml-0"
         :rolled-up-counts-by-type="rolledUpCountsByType"
       />
       <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-hidden @sm/panel:gl-flex"
+        class="gl-hidden sm:gl-flex"
         :work-item-iid="workItemIid"
         :work-item-type="workItemType"
         :full-path="fullPath"
@@ -423,7 +419,7 @@ export default {
     <template #description>
       <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-mt-2 @sm/panel:gl-hidden"
+        class="gl-mt-2 sm:gl-hidden"
         :work-item-iid="workItemIid"
         :work-item-type="workItemType"
         :full-path="fullPath"
@@ -485,7 +481,6 @@ export default {
           :parent="workItem"
           :can-update="canUpdateChildren"
           :full-path="fullPath"
-          :is-group="isGroup"
           :work-item-id="workItemId"
           :work-item-type="workItemType"
           :show-labels="showLabels"

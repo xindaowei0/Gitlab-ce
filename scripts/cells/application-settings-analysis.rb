@@ -181,7 +181,6 @@ class ApplicationSettingsAnalysis
       mirror_capacity_threshold
       mirror_max_capacity
       mirror_max_delay
-      namespace_deletion_settings
       namespace_storage_forks_cost_factor
       notes_create_limit
       notes_create_limit_allowlist
@@ -211,7 +210,6 @@ class ApplicationSettingsAnalysis
       repository_storages_weighted
       require_admin_approval_after_user_signup
       require_admin_two_factor_authentication
-      response_limits
       restricted_visibility_levels
       runners_registration_token_encrypted
       search

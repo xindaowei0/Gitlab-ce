@@ -25,10 +25,6 @@ Performance/RegexpMatch:
     - lib/gitlab/utils.rb
 
 Rails/OutputSafety:
-  Exclude:
-    - 'lib/gitlab/utils.rb'
-
-Gitlab/UseParamKeyForConvertingClassName:
-  Enabled: true
+  Details: grace period
   Exclude:
     - 'lib/gitlab/utils.rb'

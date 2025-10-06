@@ -392,8 +392,8 @@ describe('CI Variable Drawer', () => {
           createComponent({ props: { areHiddenVariablesAvailable: true } });
         });
 
-        it('is set to masked by default', () => {
-          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_MASKED);
+        it('is set to visible by default', () => {
+          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_VISIBLE);
         });
 
         it.each`
@@ -423,15 +423,16 @@ describe('CI Variable Drawer', () => {
             props: {
               selectedVariable: {
                 ...mockProjectVariableFileType,
-                masked: false,
+                masked: true,
+                hidden: true,
               },
             },
           });
 
-          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_VISIBLE);
+          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_HIDDEN);
           await wrapper.setProps({ mutationResponse: { message: 'Success', hasError: false } });
 
-          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_MASKED);
+          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_VISIBLE);
         });
       });
 

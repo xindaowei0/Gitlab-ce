@@ -13,8 +13,7 @@ module Mutations
 
     field :errors, [GraphQL::Types::String],
       null: false,
-      description: 'Errors encountered during the mutation.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'Errors encountered during the mutation.'
 
     def current_user
       context[:current_user]

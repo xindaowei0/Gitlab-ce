@@ -9,10 +9,6 @@ module Gitlab
       'gitlab.com'
     end
 
-    def self.promo_host
-      'about.gitlab.com'
-    end
-
     def self.com_url
       'https://gitlab.com'
     end
@@ -49,27 +45,24 @@ module Gitlab
       'https://status.gitlab.com'
     end
 
+    def self.about_pricing_url
+      "https://about.gitlab.com/pricing/"
+    end
+
+    def self.about_pricing_faq_url
+      "https://about.gitlab.com/pricing#faq"
+    end
+
+    def self.about_feature_comparison_url
+      "https://about.gitlab.com/pricing/gitlab-com/feature-comparison"
+    end
+
     def self.doc_url
       'https://docs.gitlab.com'
     end
 
     def self.community_forum_url
       'https://forum.gitlab.com'
-    end
-
-    # overridden in EE
-    def self.feature_available?(_feature)
-      false
-    end
-
-    # overridden in EE
-    def self.enabled?
-      false
-    end
-
-    # overridden in EE
-    def self.feature_file_path(_feature)
-      nil
     end
   end
 end

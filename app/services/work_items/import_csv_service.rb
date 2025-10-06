@@ -21,7 +21,12 @@ module WorkItems
       }
     end
 
+    def self.required_headers
+      %w[title type].freeze
+    end
+
     def execute
+      raise FeatureNotAvailableError if ::Feature.disabled?(:import_export_work_items_csv, project)
       raise NotAuthorizedError unless Ability.allowed?(user, :import_work_items, project)
 
       super
@@ -46,6 +51,17 @@ module WorkItems
     override :attributes_for
     def attributes_for(row)
       super.merge({ work_item_type: match_work_item_type(csv_work_item_type_symbol(row)) })
+    end
+
+    override :validate_headers_presence!
+    def validate_headers_presence!(headers)
+      required_headers = self.class.required_headers
+
+      headers.downcase!
+      return if headers && required_headers.all? { |rh| headers.include?(rh) }
+
+      required_headers_message = "Required headers are missing. Required headers are #{required_headers.join(', ')}"
+      raise CSV::MalformedCSVError.new(required_headers_message, 1)
     end
 
     def match_work_item_type(work_item_type)
@@ -88,8 +104,7 @@ module WorkItems
       row_type = row[:type]
 
       strong_memoize_with(:csv_work_item_type_symbol, row_type) do
-        # If the row type wasn't provided at all or is blank, fallback to issue
-        row_type.blank? ? 'issue' : row_type.strip.downcase
+        row_type&.strip&.downcase
       end
     end
 
@@ -99,8 +114,7 @@ module WorkItems
 
     def work_item_type_allowed?(work_item_type)
       strong_memoize_with(:work_item_type_allowed, work_item_type) do
-        # .tr is needed for work items with spaces in their names (e.g. Key Result)
-        create_issue_type_allowed?(project, work_item_type.tr(' ', '_'))
+        create_issue_type_allowed?(project, work_item_type)
       end
     end
 
@@ -114,15 +128,5 @@ module WorkItems
       finder_params[:group_ids] = project.group.self_and_ancestors.select(:id) if project.group
       @available_milestones = MilestonesFinder.new(finder_params).execute
     end
-
-    def extra_create_service_params
-      { perform_spam_check: perform_spam_check? }
-    end
-
-    def perform_spam_check?
-      !user.can_admin_all_resources?
-    end
   end
 end
-
-WorkItems::ImportCsvService.prepend_mod

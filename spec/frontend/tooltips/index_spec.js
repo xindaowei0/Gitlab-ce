@@ -32,7 +32,7 @@ describe('tooltips/index.js', () => {
   };
 
   const buildTooltipsApp = () => {
-    tooltipsApp = initTooltips({ selector: '.has-tooltip', triggers: 'hover focus click' });
+    tooltipsApp = initTooltips({ selector: '.has-tooltip' });
   };
 
   const triggerEvent = (target, eventName = 'mouseenter') => {

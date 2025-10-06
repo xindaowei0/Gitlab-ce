@@ -54,7 +54,7 @@ The diff also includes navigation and comment aids to the left of the file, in t
 Use the file browser to view a list of files changed in a merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. Select **Show file browser** ({{< icon name="file-tree" >}}) or press <kbd>F</kbd> to show
    the file tree.
@@ -66,7 +66,7 @@ Use the file browser to view a list of files changed in a merge request:
 To view the diff of changes included in a merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. If the merge request changes many files, you can jump directly to a specific file:
    1. Select **Show file browser** ({{< icon name="file-tree" >}}) or press <kbd>F</kbd> to show the file tree.
@@ -96,7 +96,7 @@ When you share a merge request link with a team member, you might want to show a
 first in the list of changed files. To copy a merge request link that shows your desired file first:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. Find the file you want to show first. Right-click the name of the file to copy the link to it.
 1. When you visit that link, your chosen file is shown at the top of the list. The file browser
@@ -138,7 +138,7 @@ in your [`.gitattributes` file](../repository/files/git_attributes.md).
 ### View a collapsed file
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. Find the file you want to view, and select **Expand file**.
 
@@ -181,7 +181,7 @@ setting in a merge request, it updates your user settings as well.
 {{< tab title="In a merge request" >}}
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 
 1. Select **Preferences** ({{< icon name="preferences" >}}).
@@ -221,7 +221,7 @@ You can view the changes in a merge request either:
 To change how a merge request shows changed lines:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the title, select **Changes**.
 1. Select **Preferences** ({{< icon name="preferences" >}}). Select either **Side-by-side** or **Inline**.
    This example shows how GitLab renders the same change in both inline and side-by-side mode:
@@ -249,16 +249,11 @@ To change how a merge request shows changed lines:
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Pro or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -283,7 +278,7 @@ Prerequisites:
 To explain the code in a merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests**, then select your merge request.
+1. Select **Code > Merge requests**, then select your merge request.
 1. Select **Changes**.
 1. On the file you would like explained, select the three dots ({{< icon name="ellipsis_v" >}}) and select **View File @ $SHA**.
 
@@ -310,7 +305,7 @@ You can also explain code in:
 When reviewing code changes, you can hide inline comments:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the title, select **Changes**.
 1. Scroll to the file that contains the comments you want to hide.
 1. Scroll to the line the comment is attached to. In the gutter margin, select **Collapse** ({{< icon name="collapse" >}}):
@@ -319,7 +314,7 @@ When reviewing code changes, you can hide inline comments:
 To expand inline comments and show them again:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the title, select **Changes**.
 1. Scroll to the file that contains the collapsed comments you want to show.
 1. Scroll to the line the comment is attached to. In the gutter margin, select the user avatar:
@@ -331,7 +326,7 @@ Whitespace changes can make it more difficult to see the substantive changes in
 a merge request. You can choose to hide or show whitespace changes:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the title, select **Changes**.
 1. Before the list of changed files, select **Preferences** ({{< icon name="preferences" >}}).
 1. Select or clear **Show whitespace changes**:
@@ -344,7 +339,7 @@ When reviewing a merge request with many files multiple times, you can ignore fi
 you've already reviewed. To hide files that haven't changed after your last review:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Below the title, select **Changes**.
 1. In the file's header, select the **Viewed** checkbox.
 
@@ -377,69 +372,6 @@ You can show scanner findings in the diff. For details, see:
 - [Code Quality findings](../../../ci/testing/code_quality.md#merge-request-changes-view)
 - [Static Analysis findings](../../application_security/sast/_index.md#merge-request-changes-view)
 
-## Download merge request changes
-
-You can download the changes included in a merge request for use outside of GitLab.
-
-### As a diff
-
-To download the changes as a diff:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
-1. Select the merge request.
-1. In the upper-right corner, select **Code** > **Plain diff**.
-
-If you know the URL of the merge request, you can also download the diff from
-the command line by appending `.diff` to the URL. This example downloads the diff
-for merge request `000000`:
-
-```plaintext
-https://gitlab.com/gitlab-org/gitlab/-/merge_requests/000000.diff
-```
-
-To download and apply the diff in a one-line CLI command:
-
-```shell
-curl "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/000000.diff" | git apply
-```
-
-### As a patch file
-
-To download the changes as a patch file:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
-1. Select the merge request.
-1. In the upper-right corner, select **Code** > **Patches**.
-
-If you know the URL of the merge request, you can also download the patch from
-the command line by appending `.patch` to the URL. This example downloads the patch
-file for merge request `000000`:
-
-```plaintext
-https://gitlab.com/gitlab-org/gitlab/-/merge_requests/000000.patch
-```
-
-To download and apply the patch using [`git am`](https://git-scm.com/docs/git-am):
-
-```shell
-# Download and preview the patch
-curl "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/000000.patch" > changes.patch
-git apply --check changes.patch
-
-# Apply the patch
-git am changes.patch
-```
-
-You can also download and apply the patch in a single command:
-
-```shell
-curl "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/000000.patch" | git am
-```
-
-The `git am` uses the `-p1` option by default. For more information, see [`git-apply`](https://git-scm.com/docs/git-apply).
-
 ## Add a comment to a merge request file
 
 {{< history >}}
@@ -455,9 +387,9 @@ rebases and file changes.
 To add a comment to a merge request file:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and find your merge request.
+1. Select **Code > Merge requests** and find your merge request.
 1. Select **Changes**.
-1. In the header for the file you want to comment on, select **Comment on this file** ({{< icon name="comment" >}}).
+1. In the header for the file you want to comment on, select **Comment** ({{< icon name="comment" >}}).
 
 ## Add a comment to an image
 
@@ -468,10 +400,3 @@ This comment can also be a thread.
 1. Select the location where you want to comment.
 
 GitLab shows an icon and a comment field on the image.
-
-## Related topics
-
-- [Compare revisions](../repository/compare_revisions.md)
-- [Download branch comparisons](../repository/branches/_index.md#download-branch-comparisons)
-- [Merge request reviews](reviews/_index.md)
-- [Merge request versions](versions.md)

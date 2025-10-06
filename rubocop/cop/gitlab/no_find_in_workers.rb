@@ -36,7 +36,7 @@ module RuboCop
         PATTERN
 
         def on_send(node)
-          add_offense(node)
+          add_offense(node, message: MSG)
         end
       end
     end

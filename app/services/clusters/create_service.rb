@@ -40,11 +40,11 @@ module Clusters
     def clusterable_params
       case clusterable
       when ::Project
-        { cluster_type: :project_type, projects: [clusterable], project_id: clusterable.id }
+        { cluster_type: :project_type, projects: [clusterable] }
       when ::Group
-        { cluster_type: :group_type, groups: [clusterable], group_id: clusterable.id }
+        { cluster_type: :group_type, groups: [clusterable] }
       when Instance
-        { cluster_type: :instance_type, organization_id: current_user.organization_id }
+        { cluster_type: :instance_type }
       else
         raise NotImplementedError
       end

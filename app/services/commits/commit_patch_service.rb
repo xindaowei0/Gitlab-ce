@@ -34,9 +34,9 @@ module Commits
       branch_result = ::Branches::CreateService.new(project, current_user)
                         .execute(@branch_name, @start_branch)
 
-      return if branch_result[:status] == :success
-
-      raise ChangeError, branch_result[:message]
+      if branch_result[:status] != :success
+        raise ChangeError, branch_result[:message]
+      end
     end
 
     # Overridden from the Commits::CreateService, to skip some validations we

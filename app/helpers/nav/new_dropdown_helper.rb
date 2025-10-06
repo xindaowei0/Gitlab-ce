@@ -61,7 +61,7 @@ module Nav
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_group_work_item',
             title: _('New work item'),
-            component: 'create_new_work_item_modal',
+            component: 'create_new_group_work_item_modal',
             data: {
               track_action: 'click_link_new_group_work_item',
               track_label: 'plus_menu_dropdown',
@@ -109,7 +109,6 @@ module Nav
               id: 'new_issue',
               title: _('New issue'),
               href: new_project_issue_path(project),
-              component: 'create_new_work_item_modal',
               data: {
                 track_action: 'click_link_new_issue',
                 track_label: 'plus_menu_dropdown',
@@ -196,8 +195,8 @@ module Nav
         )
       end
 
-      if Feature.enabled?(:organization_switching, current_user) &&
-          ui_for_organizations_enabled? &&
+      if Feature.enabled?(:ui_for_organizations, current_user) &&
+          Feature.enabled?(:allow_organization_creation, current_user) &&
           current_user.can?(:create_organization)
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(

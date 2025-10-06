@@ -17,9 +17,9 @@ import {
 import {
   LINKED_CATEGORIES_MAP,
   LINKED_ITEMS_ANCHOR,
-  NAME_TO_TEXT_MAP,
   WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
+  sprintfWorkItem,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '../../constants';
 
@@ -184,7 +184,7 @@ export default {
         ),
         { itemCount: this.linkedWorkItemsCount },
       );
-      return sprintf(message, { workItemType: NAME_TO_TEXT_MAP[this.workItemType] });
+      return sprintfWorkItem(message, this.workItemType);
     },
     openRelatesToLinks() {
       return this.displayableLinks(this.linksRelatesTo);
@@ -354,7 +354,7 @@ export default {
       <gl-badge
         :aria-label="countBadgeAriaLabel"
         data-testid="linked-items-count-bage"
-        variant="neutral"
+        variant="muted"
       >
         {{ linkedWorkItemsCount }}
       </gl-badge>
@@ -411,7 +411,6 @@ export default {
         :relationship-type="$options.linkedCategories.BLOCKS"
         :heading="$options.i18n.blockingTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
@@ -433,7 +432,6 @@ export default {
         :relationship-type="$options.linkedCategories.IS_BLOCKED_BY"
         :heading="$options.i18n.blockedByTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
@@ -455,7 +453,6 @@ export default {
         :relationship-type="$options.linkedCategories.RELATES_TO"
         :heading="$options.i18n.relatedToTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"

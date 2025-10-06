@@ -1,4 +1,6 @@
 <script>
+import FILTERED_SVG_URL from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg?url';
+
 import {
   GlAvatarLabeled,
   GlButton,
@@ -13,13 +15,11 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import UserAvatarList from '~/vue_shared/components/user_avatar/user_avatar_list.vue';
 import { NEW_ROUTE_NAME } from '../constants';
 import getGroupAchievements from './graphql/get_group_achievements.query.graphql';
-import AwardButton from './award_button.vue';
 
 const ENTRIES_PER_PAGE = 20;
 
 export default {
   components: {
-    AwardButton,
     PageHeading,
     CrudComponent,
     GlAvatarLabeled,
@@ -31,10 +31,6 @@ export default {
   },
   inject: {
     canAdminAchievement: {
-      type: Boolean,
-      required: true,
-    },
-    canAwardAchievement: {
       type: Boolean,
       required: true,
     },
@@ -121,6 +117,8 @@ export default {
     notYetAwarded: s__('Achievements|Not yet awarded.'),
   },
   NEW_ROUTE_NAME,
+  FILTERED_SVG_URL,
+  svgHeight: 145,
 };
 </script>
 
@@ -129,7 +127,8 @@ export default {
     <gl-empty-state
       v-if="!isLoading && !achievements.length"
       :title="$options.i18n.emptyStateTitle"
-      illustration-name="empty-search-md"
+      :svg-path="$options.FILTERED_SVG_URL"
+      :svg-height="$options.svgHeight"
     >
       <template #description>
         <router-link v-if="canAdminAchievement" :to="{ name: $options.NEW_ROUTE_NAME }">
@@ -164,9 +163,7 @@ export default {
             :sub-label="achievement.description"
           />
         </template>
-        <template v-if="canAwardAchievement" #actions>
-          <award-button :achievement-id="achievement.id" :achievement-name="achievement.name" />
-        </template>
+
         <user-avatar-list
           v-if="achievement.userAchievements.nodes.length"
           :items="uniqueRecipients(achievement.userAchievements.nodes)"

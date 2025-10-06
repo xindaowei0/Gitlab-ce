@@ -46,7 +46,7 @@ export default {
     v-if="badge"
     v-bind="$attrs"
     class="!gl-bg-transparent"
-    variant="neutral"
+    variant="muted"
     :class="badge.classes"
   >
     <span class="gl-truncate">

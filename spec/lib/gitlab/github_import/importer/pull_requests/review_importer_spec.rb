@@ -7,21 +7,26 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
   using RSpec::Parameterized::TableSyntax
 
   let_it_be_with_reload(:project) do
+    create(:project, :with_import_url, :import_user_mapping_enabled, import_type: Import::SOURCE_GITHUB)
+  end
+
+  let_it_be(:source_user) do
     create(
-      :project, :in_group, :github_import,
-      :import_user_mapping_enabled, :user_mapping_to_personal_namespace_owner_enabled
+      :import_source_user,
+      source_user_identifier: 999,
+      source_hostname: project.safe_import_url,
+      import_type: Import::SOURCE_GITHUB,
+      namespace: project.root_ancestor
     )
   end
 
   let_it_be_with_reload(:merge_request) { create(:merge_request, source_project: project) }
-  let_it_be(:source_user) { generate_source_user(project, 999) }
-
   let(:submitted_at) { Time.new(2017, 1, 1, 12).utc }
+
   let(:client_double) do
     instance_double(
       'Gitlab::GithubImport::Client',
-      user: { id: 999, login: 'author', email: 'author@email.com' },
-      web_endpoint: 'https://github.com'
+      user: { id: 999, login: 'author', email: 'author@email.com' }
     )
   end
 
@@ -84,87 +89,51 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
   end
 
   context 'when user mapping is enabled' do
-    shared_examples 'imports without pushing placeholder references' do
-      it 'does not push placeholder references' do
-        subject.execute
+    let_it_be(:author) { source_user.mapped_user }
 
-        expect(user_references).to be_empty
-      end
-    end
+    context 'when the review has no note text' do
+      context 'when the review is "APPROVED"' do
+        let(:review) { create_review(type: 'APPROVED', note: '') }
 
-    shared_examples 'importing a review' do |push_placeholder_references:|
-      context 'when the review has no note text' do
-        context 'when the review is "APPROVED"' do
-          let(:review) { create_review(type: 'APPROVED', note: '') }
+        it_behaves_like 'imports an approval for the Merge Request'
+        it_behaves_like 'imports a reviewer for the Merge Request'
 
-          it_behaves_like 'imports an approval for the Merge Request'
-          it_behaves_like 'imports a reviewer for the Merge Request'
+        it 'creates a note for the review' do
+          expect { subject.execute }.to change { Note.count }.by(1)
 
-          it 'creates a note for the review' do
-            expect { subject.execute }.to change { Note.count }.by(1)
-
-            last_note = merge_request.notes.last
-            expect(last_note.note).to eq('approved this merge request')
-            expect(last_note.author).to eq(author)
-            expect(last_note.created_at).to eq(submitted_at)
-            expect(last_note.system_note_metadata.action).to eq('approved')
-          end
-
-          it 'pushes placeholder references for reviewer and system note', if: push_placeholder_references do
-            subject.execute
-
-            created_approval = merge_request.approvals.last
-            created_reviewer = merge_request.merge_request_reviewers.last
-            system_note = merge_request.notes.last
-
-            expect(user_references).to match_array([
-              ['Approval', created_approval.id, 'user_id', source_user.id],
-              ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
-              ['Note', system_note.id, 'author_id', source_user.id]
-            ])
-          end
-
-          context 'and the author is a real user', unless: push_placeholder_references do
-            include_examples 'imports without pushing placeholder references'
-          end
-
-          context 'when the user already approved the merge request' do
-            before do
-              create(:approval, merge_request: merge_request, user: author)
-            end
-
-            it 'does not import second approve and note' do
-              expect { subject.execute }
-                .to not_change { Note.count }
-                .and not_change { Approval.count }
-            end
-
-            it 'only pushes placeholder references for reviewer', if: push_placeholder_references do
-              subject.execute
-
-              created_reviewer = merge_request.merge_request_reviewers.last
-
-              expect(user_references).to match_array([
-                ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id]
-              ])
-            end
-
-            context 'and the author is a real user', unless: push_placeholder_references do
-              include_examples 'imports without pushing placeholder references'
-            end
-          end
+          last_note = merge_request.notes.last
+          expect(last_note.note).to eq('approved this merge request')
+          expect(last_note.author).to eq(author)
+          expect(last_note.created_at).to eq(submitted_at)
+          expect(last_note.system_note_metadata.action).to eq('approved')
         end
 
-        context 'when the review is "COMMENTED"' do
-          let(:review) { create_review(type: 'COMMENTED', note: '') }
+        it 'pushes placeholder references for reviewer and system note' do
+          subject.execute
 
-          it_behaves_like 'imports a reviewer for the Merge Request'
+          created_approval = merge_request.approvals.last
+          created_reviewer = merge_request.merge_request_reviewers.last
+          system_note = merge_request.notes.last
 
-          it 'does not create note for the review' do
-            expect { subject.execute }.not_to change { Note.count }
+          expect(user_references).to match_array([
+            ['Approval', created_approval.id, 'user_id', source_user.id],
+            ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
+            ['Note', system_note.id, 'author_id', source_user.id]
+          ])
+        end
+
+        context 'when the user already approved the merge request' do
+          before do
+            create(:approval, merge_request: merge_request, user: author)
           end
 
-          it 'only pushes placeholder references for reviewer', if: push_placeholder_references do
+          it 'does not import second approve and note' do
+            expect { subject.execute }
+              .to not_change { Note.count }
+              .and not_change { Approval.count }
+          end
+
+          it 'only pushes placeholder references for reviewer' do
             subject.execute
 
             created_reviewer = merge_request.merge_request_reviewers.last
@@ -173,174 +142,143 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
               ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id]
             ])
           end
-
-          context 'and the author is a real user', unless: push_placeholder_references do
-            include_examples 'imports without pushing placeholder references'
-          end
-        end
-
-        context 'when the review is "CHANGES_REQUESTED"' do
-          let(:review) { create_review(type: 'CHANGES_REQUESTED', note: '') }
-
-          it_behaves_like 'imports a reviewer for the Merge Request'
-
-          it 'does not create a note for the review' do
-            expect { subject.execute }.not_to change { Note.count }
-          end
-
-          it 'only pushes placeholder references for reviewer', if: push_placeholder_references do
-            subject.execute
-
-            created_reviewer = merge_request.merge_request_reviewers.last
-
-            expect(user_references).to match_array([
-              ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id]
-            ])
-          end
-
-          context 'and the author is a real user', unless: push_placeholder_references do
-            include_examples 'imports without pushing placeholder references'
-          end
         end
       end
 
-      context 'when the review has a note text' do
-        context 'when the review is "APPROVED"' do
-          let(:review) { create_review(type: 'APPROVED') }
+      context 'when the review is "COMMENTED"' do
+        let(:review) { create_review(type: 'COMMENTED', note: '') }
 
-          it_behaves_like 'imports an approval for the Merge Request'
-          it_behaves_like 'imports a reviewer for the Merge Request'
+        it_behaves_like 'imports a reviewer for the Merge Request'
 
-          it 'creates a note for the review' do
-            expect { subject.execute }.to change { Note.count }.by(2)
-
-            note = merge_request.notes.where(system: false).last
-            expect(note.note).to eq("**Review:** Approved\n\nnote")
-            expect(note.author).to eq(author)
-            expect(note.created_at).to eq(submitted_at)
-
-            system_note = merge_request.notes.where(system: true).last
-            expect(system_note.note).to eq('approved this merge request')
-            expect(system_note.author).to eq(author)
-            expect(system_note.created_at).to eq(submitted_at)
-            expect(system_note.system_note_metadata.action).to eq('approved')
-          end
-
-          it 'pushes placeholder references for reviewer, system note, and reviewer note',
-            if: push_placeholder_references do
-            subject.execute
-
-            created_approval = merge_request.approvals.last
-            created_reviewer = merge_request.merge_request_reviewers.last
-            system_note = merge_request.notes.where(system: true).last
-            note = merge_request.notes.where(system: false).last
-
-            expect(user_references).to match_array([
-              ['Approval', created_approval.id, 'user_id', source_user.id],
-              ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
-              ['Note', system_note.id, 'author_id', source_user.id],
-              ['Note', note.id, 'author_id', source_user.id]
-            ])
-          end
-
-          context 'and the author is a real user', unless: push_placeholder_references do
-            include_examples 'imports without pushing placeholder references'
-          end
+        it 'does not create note for the review' do
+          expect { subject.execute }.not_to change { Note.count }
         end
 
-        context 'when the review is "COMMENTED"' do
-          let(:review) { create_review(type: 'COMMENTED') }
+        it 'only pushes placeholder references for reviewer' do
+          subject.execute
 
-          it 'creates a note for the review' do
-            expect { subject.execute }
-              .to change { Note.count }.by(1)
-              .and not_change(Approval, :count)
+          created_reviewer = merge_request.merge_request_reviewers.last
 
-            last_note = merge_request.notes.last
+          expect(user_references).to match_array([
+            ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id]
+          ])
+        end
+      end
 
-            expect(last_note.note).to eq("**Review:** Commented\n\nnote")
-            expect(last_note.author).to eq(author)
-            expect(last_note.created_at).to eq(submitted_at)
-          end
+      context 'when the review is "CHANGES_REQUESTED"' do
+        let(:review) { create_review(type: 'CHANGES_REQUESTED', note: '') }
 
-          it 'pushes placeholder references for reviewer and reviewer note', if: push_placeholder_references do
-            subject.execute
+        it_behaves_like 'imports a reviewer for the Merge Request'
 
-            created_reviewer = merge_request.merge_request_reviewers.last
-            note = merge_request.notes.last
-
-            expect(user_references).to match_array([
-              ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
-              ['Note', note.id, 'author_id', source_user.id]
-            ])
-          end
-
-          context 'and the author is a real user', unless: push_placeholder_references do
-            include_examples 'imports without pushing placeholder references'
-          end
+        it 'does not create a note for the review' do
+          expect { subject.execute }.not_to change { Note.count }
         end
 
-        context 'when the review is "CHANGES_REQUESTED"' do
-          let(:review) { create_review(type: 'CHANGES_REQUESTED') }
+        it 'only pushes placeholder references for reviewer' do
+          subject.execute
 
-          it 'creates a note for the review' do
-            expect { subject.execute }
-              .to change { Note.count }.by(1)
-              .and not_change(Approval, :count)
+          created_reviewer = merge_request.merge_request_reviewers.last
 
-            last_note = merge_request.notes.last
-
-            expect(last_note.note).to eq("**Review:** Changes requested\n\nnote")
-            expect(last_note.author).to eq(author)
-            expect(last_note.created_at).to eq(submitted_at)
-          end
-
-          it 'pushes placeholder references for reviewer and reviewer note', if: push_placeholder_references do
-            subject.execute
-
-            created_reviewer = merge_request.merge_request_reviewers.last
-            note = merge_request.notes.last
-
-            expect(user_references).to match_array([
-              ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
-              ['Note', note.id, 'author_id', source_user.id]
-            ])
-          end
-
-          context 'and the author is a real user', unless: push_placeholder_references do
-            include_examples 'imports without pushing placeholder references'
-          end
+          expect(user_references).to match_array([
+            ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id]
+          ])
         end
       end
     end
 
-    context 'and importing into a group' do
-      let_it_be(:author) { source_user.mapped_user }
+    context 'when the review has a note text' do
+      context 'when the review is "APPROVED"' do
+        let(:review) { create_review(type: 'APPROVED') }
 
-      it_behaves_like 'importing a review', push_placeholder_references: true
-    end
+        it_behaves_like 'imports an approval for the Merge Request'
+        it_behaves_like 'imports a reviewer for the Merge Request'
 
-    context 'and importing into a personal namespace' do
-      let_it_be(:user_namespace) { create(:namespace) }
-      let_it_be(:author) { user_namespace.owner } # always map to personal namespace owner in this context
+        it 'creates a note for the review' do
+          expect { subject.execute }.to change { Note.count }.by(2)
 
-      before_all do
-        project.update!(namespace: user_namespace)
-      end
+          note = merge_request.notes.where(system: false).last
+          expect(note.note).to eq("**Review:** Approved\n\nnote")
+          expect(note.author).to eq(author)
+          expect(note.created_at).to eq(submitted_at)
 
-      it_behaves_like 'importing a review', push_placeholder_references: false
-
-      context 'and user_mapping_to_personal_namespace_owner is disabled' do
-        let_it_be(:source_user) { generate_source_user(project, 999) }
-        let_it_be(:author) { source_user.mapped_user }
-
-        before_all do
-          project.build_or_assign_import_data(
-            data: { user_mapping_to_personal_namespace_owner_enabled: false }
-          ).save!
+          system_note = merge_request.notes.where(system: true).last
+          expect(system_note.note).to eq('approved this merge request')
+          expect(system_note.author).to eq(author)
+          expect(system_note.created_at).to eq(submitted_at)
+          expect(system_note.system_note_metadata.action).to eq('approved')
         end
 
-        it_behaves_like 'importing a review', push_placeholder_references: true
+        it 'pushes placeholder references for reviewer, system note, and reviewer note' do
+          subject.execute
+
+          created_approval = merge_request.approvals.last
+          created_reviewer = merge_request.merge_request_reviewers.last
+          system_note = merge_request.notes.where(system: true).last
+          note = merge_request.notes.where(system: false).last
+
+          expect(user_references).to match_array([
+            ['Approval', created_approval.id, 'user_id', source_user.id],
+            ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
+            ['Note', system_note.id, 'author_id', source_user.id],
+            ['Note', note.id, 'author_id', source_user.id]
+          ])
+        end
+      end
+
+      context 'when the review is "COMMENTED"' do
+        let(:review) { create_review(type: 'COMMENTED') }
+
+        it 'creates a note for the review' do
+          expect { subject.execute }
+            .to change { Note.count }.by(1)
+            .and not_change(Approval, :count)
+
+          last_note = merge_request.notes.last
+
+          expect(last_note.note).to eq("**Review:** Commented\n\nnote")
+          expect(last_note.author).to eq(author)
+          expect(last_note.created_at).to eq(submitted_at)
+        end
+
+        it 'pushes placeholder references for reviewer and reviewer note' do
+          subject.execute
+
+          created_reviewer = merge_request.merge_request_reviewers.last
+          note = merge_request.notes.last
+
+          expect(user_references).to match_array([
+            ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
+            ['Note', note.id, 'author_id', source_user.id]
+          ])
+        end
+      end
+
+      context 'when the review is "CHANGES_REQUESTED"' do
+        let(:review) { create_review(type: 'CHANGES_REQUESTED') }
+
+        it 'creates a note for the review' do
+          expect { subject.execute }
+            .to change { Note.count }.by(1)
+            .and not_change(Approval, :count)
+
+          last_note = merge_request.notes.last
+
+          expect(last_note.note).to eq("**Review:** Changes requested\n\nnote")
+          expect(last_note.author).to eq(author)
+          expect(last_note.created_at).to eq(submitted_at)
+        end
+
+        it 'pushes placeholder references for reviewer and reviewer note' do
+          subject.execute
+
+          created_reviewer = merge_request.merge_request_reviewers.last
+          note = merge_request.notes.last
+
+          expect(user_references).to match_array([
+            ['MergeRequestReviewer', created_reviewer.id, 'user_id', source_user.id],
+            ['Note', note.id, 'author_id', source_user.id]
+          ])
+        end
       end
     end
   end

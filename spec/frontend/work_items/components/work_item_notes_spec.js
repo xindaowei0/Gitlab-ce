@@ -3,7 +3,6 @@ import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -20,24 +19,19 @@ import WorkItemAddNote from '~/work_items/components/notes/work_item_add_note.vu
 import WorkItemNotesActivityHeader from '~/work_items/components/notes/work_item_notes_activity_header.vue';
 import WorkItemNotesLoading from '~/work_items/components/notes/work_item_notes_loading.vue';
 import workItemNoteQuery from '~/work_items/graphql/notes/work_item_note.query.graphql';
-import namespacePathsQuery from '~/work_items/graphql/namespace_paths.query.graphql';
 import workItemNotesByIidQuery from '~/work_items/graphql/notes/work_item_notes_by_iid.query.graphql';
 import deleteWorkItemNoteMutation from '~/work_items/graphql/notes/delete_work_item_notes.mutation.graphql';
 import workItemNoteCreatedSubscription from '~/work_items/graphql/notes/work_item_note_created.subscription.graphql';
 import workItemNoteUpdatedSubscription from '~/work_items/graphql/notes/work_item_note_updated.subscription.graphql';
 import workItemNoteDeletedSubscription from '~/work_items/graphql/notes/work_item_note_deleted.subscription.graphql';
-import {
-  DEFAULT_PAGE_SIZE_NOTES,
-  WIDGET_TYPE_NOTES,
-  WORK_ITEM_NOTES_SORT_ORDER_KEY,
-} from '~/work_items/constants';
-import { ASC, DESC, DISCUSSIONS_SORT_ENUM } from '~/notes/constants';
+import { DEFAULT_PAGE_SIZE_NOTES, WIDGET_TYPE_NOTES } from '~/work_items/constants';
+import { ASC, DESC } from '~/notes/constants';
+import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
   workItemQueryResponse,
   mockWorkItemNotesByIidResponse,
   mockWorkItemNotesResponse,
   mockMoreWorkItemNotesResponse,
-  namespacePathsQueryResponse,
   workItemNotesCreateSubscriptionResponse,
   workItemNotesUpdateSubscriptionResponse,
   workItemNotesDeleteSubscriptionResponse,
@@ -96,15 +90,12 @@ describe('WorkItemNotes component', () => {
   const findWorkItemAddNote = () => wrapper.findComponent(WorkItemAddNote);
   const findCommentsSection = () => wrapper.find('.issuable-discussion');
 
-  const { markdownPaths } = namespacePathsQueryResponse.data.namespace;
-
   const workItemNoteQueryHandler = jest.fn().mockResolvedValue(mockWorkItemNoteResponse);
   const workItemNotesQueryHandler = jest.fn().mockResolvedValue(mockWorkItemNotesByIidResponse);
   const workItemMoreNotesQueryHandler = jest.fn().mockResolvedValue(mockMoreWorkItemNotesResponse);
   const workItemNotesWithCommentsQueryHandler = jest
     .fn()
     .mockResolvedValue(mockWorkItemNotesResponseWithComments());
-  const mockNamespacePathsHandler = jest.fn().mockResolvedValue(namespacePathsQueryResponse);
   const deleteWorkItemNoteMutationSuccessHandler = jest.fn().mockResolvedValue({
     data: { destroyNote: { note: null, __typename: 'DestroyNote' } },
   });
@@ -125,6 +116,7 @@ describe('WorkItemNotes component', () => {
     defaultWorkItemNotesQueryHandler = workItemNotesQueryHandler,
     deleteWINoteMutationHandler = deleteWorkItemNoteMutationSuccessHandler,
     canCreateNote = false,
+    isGroup = false,
     isDrawer = false,
     isModal = false,
     isWorkItemConfidential = false,
@@ -141,31 +133,23 @@ describe('WorkItemNotes component', () => {
     `);
     wrapper = shallowMount(WorkItemNotes, {
       attachTo: '#root',
-      apolloProvider: createMockApollo(
-        [
-          [workItemNoteQuery, workItemNoteQueryHandler],
-          [namespacePathsQuery, mockNamespacePathsHandler],
-          [workItemNotesByIidQuery, defaultWorkItemNotesQueryHandler],
-          [deleteWorkItemNoteMutation, deleteWINoteMutationHandler],
-          [workItemNoteCreatedSubscription, notesCreateSubscriptionHandler],
-          [workItemNoteUpdatedSubscription, notesUpdateSubscriptionHandler],
-          [workItemNoteDeletedSubscription, notesDeleteSubscriptionHandler],
-        ],
-        {},
-        {
-          typePolicies: {
-            Namespace: {
-              merge: true,
-            },
-          },
-        },
-      ),
+      apolloProvider: createMockApollo([
+        [workItemNoteQuery, workItemNoteQueryHandler],
+        [workItemNotesByIidQuery, defaultWorkItemNotesQueryHandler],
+        [deleteWorkItemNoteMutation, deleteWINoteMutationHandler],
+        [workItemNoteCreatedSubscription, notesCreateSubscriptionHandler],
+        [workItemNoteUpdatedSubscription, notesUpdateSubscriptionHandler],
+        [workItemNoteDeletedSubscription, notesDeleteSubscriptionHandler],
+      ]),
+      provide: {
+        isGroup,
+      },
       propsData: {
         fullPath: 'test-path',
+        uploadsPath: '/group/project/uploads',
         workItemId,
         workItemIid,
         workItemType: 'task',
-        workItemTypeId: 'gid://gitlab/WorkItems::Type/1',
         isDrawer,
         isModal,
         isWorkItemConfidential,
@@ -200,8 +184,8 @@ describe('WorkItemNotes component', () => {
       expect(findCommentsSection().exists()).toBe(true);
     });
 
-    it('does not render the comment form when markdownPaths is loading', () => {
-      expect(findWorkItemAddNote().exists()).toBe(false);
+    it('renders the comment form even when notes are loading', () => {
+      expect(findWorkItemAddNote().exists()).toBe(true);
     });
 
     it('does not render system notes', () => {
@@ -321,7 +305,6 @@ describe('WorkItemNotes component', () => {
         fullPath: 'test-path',
         iid: '1',
         pageSize: 20,
-        sort: DISCUSSIONS_SORT_ENUM[ASC],
       });
       expect(findAllSystemNotes()).toHaveLength(mockNotesWidgetResponse.discussions.nodes.length);
     });
@@ -347,15 +330,16 @@ describe('WorkItemNotes component', () => {
     });
 
     describe('when there is next page', () => {
-      it('fetch more notes should be called', async () => {
+      beforeEach(async () => {
         createComponent({ defaultWorkItemNotesQueryHandler: workItemMoreNotesQueryHandler });
         await waitForPromises();
+      });
 
+      it('fetch more notes should be called', async () => {
         expect(workItemMoreNotesQueryHandler).toHaveBeenCalledWith({
           fullPath: 'test-path',
           iid: '1',
           pageSize: DEFAULT_PAGE_SIZE_NOTES,
-          sort: DISCUSSIONS_SORT_ENUM[ASC],
         });
 
         await nextTick();
@@ -365,34 +349,6 @@ describe('WorkItemNotes component', () => {
           iid: '1',
           pageSize: DEFAULT_PAGE_SIZE_NOTES,
           after: mockMoreNotesWidgetResponse.discussions.pageInfo.endCursor,
-          sort: DISCUSSIONS_SORT_ENUM[ASC],
-        });
-      });
-
-      describe('when sort order is set to newest first by default', () => {
-        it('fetches notes in descending order', async () => {
-          useLocalStorageSpy();
-          localStorage.setItem(WORK_ITEM_NOTES_SORT_ORDER_KEY, DESC);
-
-          createComponent({ defaultWorkItemNotesQueryHandler: workItemMoreNotesQueryHandler });
-          await waitForPromises();
-
-          expect(workItemMoreNotesQueryHandler).toHaveBeenCalledWith({
-            fullPath: 'test-path',
-            iid: '1',
-            pageSize: DEFAULT_PAGE_SIZE_NOTES,
-            sort: DISCUSSIONS_SORT_ENUM[DESC],
-          });
-
-          await nextTick();
-
-          expect(workItemMoreNotesQueryHandler).toHaveBeenCalledWith({
-            fullPath: 'test-path',
-            iid: '1',
-            pageSize: DEFAULT_PAGE_SIZE_NOTES,
-            after: mockMoreNotesWidgetResponse.discussions.pageInfo.endCursor,
-            sort: DISCUSSIONS_SORT_ENUM[DESC],
-          });
         });
       });
     });
@@ -452,8 +408,14 @@ describe('WorkItemNotes component', () => {
 
       expect(firstDiscussion.props()).toMatchObject({
         discussion: mockDiscussions[commentIndex],
-        autocompleteDataSources: markdownPaths.autocompleteSourcesPath,
-        markdownPreviewPath: markdownPaths.markdownPreviewPath,
+        autocompleteDataSources: autocompleteDataSources({
+          fullPath: 'test-path',
+          iid: mockWorkItemIid,
+        }),
+        markdownPreviewPath: markdownPreviewPath({
+          fullPath: 'test-path',
+          iid: mockWorkItemIid,
+        }),
       });
     });
   });
@@ -636,14 +598,18 @@ describe('WorkItemNotes component', () => {
         },
       };
       createComponent({
+        isGroup: true,
         defaultWorkItemNotesQueryHandler: jest.fn().mockResolvedValue(groupWorkItemNotes),
       });
       await waitForPromises();
 
-      expect(findWorkItemAddNote().props('autocompleteDataSources')).toEqual({
-        ...markdownPaths.autocompleteSourcesPath,
-        statuses: true,
-      });
+      expect(findWorkItemAddNote().props('autocompleteDataSources')).toEqual(
+        autocompleteDataSources({
+          fullPath: 'test-path',
+          iid: mockWorkItemIid,
+          isGroup: true,
+        }),
+      );
     });
   });
 

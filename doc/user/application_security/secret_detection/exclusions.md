@@ -15,7 +15,7 @@ title: Secret detection exclusions
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14878) as an [experiment](../../../policy/development_stages_support.md) in GitLab 17.5 [with a flag](../../../administration/feature_flags/list.md) named `secret_detection_project_level_exclusions`. Enabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14878) as an [experiment](../../../policy/development_stages_support.md) in GitLab 17.5 [with a flag](../../feature_flags.md) named `secret_detection_project_level_exclusions`. Enabled by default.
 - Feature flag `secret_detection_project_level_exclusions` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/499059) in GitLab 17.7.
 
 {{< /history >}}
@@ -41,7 +41,7 @@ The following restrictions apply:
 - The maximum depth for path-based exclusions is 20.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Secret Detection Exclusions - Demo](https://www.youtube.com/watch?v=vh_Uh4_4aoc).
+For an overview, see [Secret Detection Exclusions - Demonstration](https://www.youtube.com/watch?v=vh_Uh4_4aoc).
 <!-- Video published on 2024-10-12 -->
 
 ## Add an exclusion
@@ -60,7 +60,7 @@ Prerequisites:
 To define an exclusion:
 
 1. In the left sidebar, select **Search or go to** and go to your project or group.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. Scroll down to **Secret push protection**.
 1. Turn on the **Secret push protection** toggle.
 1. Select **Configure Secret Detection** ({{< icon name="settings" >}}).

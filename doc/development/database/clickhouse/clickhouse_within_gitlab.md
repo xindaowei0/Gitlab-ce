@@ -133,7 +133,7 @@ bundle exec rake gitlab:clickhouse:migrate
 
 ## Writing database queries
 
-For the ClickHouse database we don't use ORM (Object Relational Mapping). The main reason is that the GitLab application has many customizations for the `ActiveRecord` PostgreSQL adapter and the application generally assumes that all databases are using `PostgreSQL`. Since ClickHouse-related features are still in a very early stage of development, we decided to implement a simple HTTP client to avoid hard to discover bugs and long debugging time when dealing with multiple `ActiveRecord` adapters.
+For the ClickHouse database we don't use ORM (Object Relational Mapping). The main reason is that the GitLab application has many customizations for the `ActiveRecord` PostgresSQL adapter and the application generally assumes that all databases are using `PostgreSQL`. Since ClickHouse-related features are still in a very early stage of development, we decided to implement a simple HTTP client to avoid hard to discover bugs and long debugging time when dealing with multiple `ActiveRecord` adapters.
 
 Additionally, ClickHouse might not be used the same way as other adapters for `ActiveRecord`. The access patterns differ from traditional transactional databases, in that ClickHouse:
 
@@ -199,10 +199,10 @@ In case there are placeholders with the same name but different values the query
 
 ### Writing query conditions
 
-When working with complex forms where multiple filter conditions are present, building queries by concatenating query fragments as string can get out of hands very quickly. For queries with several conditions you may use the `ClickHouse::Client::QueryBuilder` class. The class uses the `Arel` gem to generate queries and provides a similar query interface like `ActiveRecord`.
+When working with complex forms where multiple filter conditions are present, building queries by concatenating query fragments as string can get out of hands very quickly. For queries with several conditions you may use the `ClickHouse::QueryBuilder` class. The class uses the `Arel` gem to generate queries and provides a similar query interface like `ActiveRecord`.
 
 ```ruby
-builder = ClickHouse::Client::QueryBuilder.new('events')
+builder = ClickHouse::QueryBuilder.new('events')
 
 query = builder
   .where(builder.table[:created_at].lteq(Date.today))
@@ -267,7 +267,7 @@ Usage:
 
 ```ruby
 connection = ClickHouse::Connection.new(:main)
-builder = ClickHouse::Client::QueryBuilder.new('events')
+builder = ClickHouse::QueryBuilder.new('events')
 
 iterator = ClickHouse::Iterator.new(query_builder: builder, connection: connection)
 iterator.each_batch(column: :id, of: 100_000) do |scope|
@@ -279,7 +279,7 @@ In case you want to iterate over specific rows, you could add filters to the que
 
 ```ruby
 connection = ClickHouse::Connection.new(:main)
-builder = ClickHouse::Client::QueryBuilder.new('events')
+builder = ClickHouse::QueryBuilder.new('events')
 
 # filtering by target type and stringified traversal ids/path
 builder = builder.where(target_type: 'Issue')
@@ -334,144 +334,6 @@ module ClickHouse
     ...
   end
 end
-```
-
-## GraphQL usage
-
-Use GraphQL to paginate ClickHouse queries with the same external interface as
-`ActiveRecord` queries (keyset pagination).
-
-The pagination interface includes:
-
-- `PageInfo` for pagination-specific data (`endCursor` and `startCursor`).
-- `after`, `before`, `first`, `last` arguments for loading next or previous pages.
-
-To use GraphQL pagination with ClickHouse, ensure your queries meet these
-requirements:
-
-- `ORDER BY` columns must be `NOT NULL`.
-- `ORDER BY` direction must be the same for all columns.
-- `ORDER BY` column values must identify exactly one row (requirement for
-  keyset pagination).
-
-### Resolver implementation example
-
-The GraphQL resolver must return a `ClickHouse::Client::QueryBuilder` object:
-
-```ruby
-def resolve
-  ClickHouse::Client::QueryBuilder
-    .new('events')
-    .order(:created_at, :asc)
-    .order(:id, :asc)
-end
-```
-
-The pagination library handles cursor encoding and decoding. The returned data
-matches the format you get from a direct ClickHouse query: an array of hashes.
-To format the data for GraphQL responses, implement formatting logic in your
-GraphQL types.
-
-### Resolver implementation with a deduplicating query
-
-When you query a `ReplacingMergeTree` engine with `version` and `deleted` columns,
-you must deduplicate rows by the primary keys. Use a nested `SELECT` with
-`GROUP BY` and [`argMax`](https://clickhouse.com/docs/sql-reference/aggregate-functions/reference/argmax)
-for deduplication logic.
-
-The following example lists issues filtered by `gitlab-org` group from the
-`hierarchy_work_items` materialized view table:
-
-```ruby
-def resolve
-  builder = ClickHouse::Client::QueryBuilder.new('hierarchy_work_items')
-
-  columns = %i[id title traversal_path work_item_type_id created_at]
-  deleted_column = :deleted
-  version_column = :version
-  group_by_columns = %i[traversal_path work_item_type_id id]
-
-  # Use argMax to determine the latest column value based on the version column.
-  inner_projections = columns.map do |column|
-    if group_by_columns.include?(column)
-      builder.table[column]
-    else
-      Arel::Nodes::NamedFunction.new('argMax', [
-        builder.table[column],
-        builder.table[version_column]
-      ]).as(column.to_s)
-    end
-  end
-
-  # Add the deleted column to filter deleted rows later.
-  inner_projections << Arel::Nodes::NamedFunction.new('argMax', [
-    builder.table[deleted_column],
-    builder.table[version_column]
-  ]).as(deleted_column.to_s)
-
-  # Select all issues within the gitlab-org group (9970).
-  inner_query = builder
-    .select(*inner_projections)
-    .where(Arel::Nodes::NamedFunction.new('startsWith', [builder.table[:traversal_path], Arel.sql("'1/9970/'")]))
-    .where(work_item_type_id: 1)
-    .group(*group_by_columns)
-
-  builder
-    .select(*columns)
-    .from(inner_query, 'hierarchy_work_items')
-    .where(deleted: false)
-    .order(:created_at, :desc)
-    .order(:id, :desc)
-end
-```
-
-This code generates the following SQL query:
-
-```sql
-SELECT
-    `hierarchy_work_items`.`id`,
-    `hierarchy_work_items`.`title`,
-    `hierarchy_work_items`.`traversal_path`,
-    `hierarchy_work_items`.`work_item_type_id`,
-    `hierarchy_work_items`.`created_at`
-FROM
-    (
-        SELECT
-            `hierarchy_work_items`.`id`,
-            argMax(
-                `hierarchy_work_items`.`title`,
-                `hierarchy_work_items`.`version`
-            ) AS title,
-            `hierarchy_work_items`.`traversal_path`,
-            `hierarchy_work_items`.`work_item_type_id`,
-            argMax(
-                `hierarchy_work_items`.`created_at`,
-                `hierarchy_work_items`.`version`
-            ) AS created_at,
-            argMax(
-                `hierarchy_work_items`.`deleted`,
-                `hierarchy_work_items`.`version`
-            ) AS deleted
-        FROM
-            `hierarchy_work_items`
-        WHERE
-            startsWith(
-                `hierarchy_work_items`.`traversal_path`,
-                '1/9970/'
-            )
-            AND `hierarchy_work_items`.`work_item_type_id` = 1
-        GROUP BY
-            traversal_path,
-            work_item_type_id,
-            id
-    ) hierarchy_work_items
-WHERE
-    `hierarchy_work_items`.`deleted` = 'false'
-ORDER BY
-    `hierarchy_work_items`.`created_at` DESC,
-    `hierarchy_work_items`.`id` DESC
-LIMIT
-    21
 ```
 
 ## Best practices
@@ -576,13 +438,6 @@ To resolve this, you should add a migration to add the column to ClickHouse too.
 
 If you need further assistance, reach out to `#f_siphon` internally.
 
-## Troubleshooting
-
-If you experience `MEMORY_LIMIT_EXCEEDED` errors when executing queries, increase the `clickhouse.max_memory_usage` and `clickhouse.max_server_memory_usage` settings
-in your `gdk.yml` file.
-
-Consult the `gdk.example.yml` file for the default settings. You must reconfigure GDK for changes to take effect.
-
-## Getting help
+### Getting help
 
 For additional information or specific questions, reach out to the ClickHouse Datastore working group in the `#f_clickhouse` Slack channel, or mention `@gitlab-org/maintainers/clickhouse` in a comment on GitLab.com.

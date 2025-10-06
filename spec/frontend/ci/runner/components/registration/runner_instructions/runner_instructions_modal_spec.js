@@ -1,5 +1,5 @@
 import { GlAlert, GlModal, GlButton, GlSkeletonLoader } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { ErrorWrapper } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -25,7 +25,7 @@ const MockResizeObserver = {
     resizeCallback = value;
   },
   mockResize(size) {
-    GlBreakpointInstance.getBreakpointSize.mockReturnValue(size);
+    bp.getBreakpointSize.mockReturnValue(size);
     resizeCallback();
   },
   unbind() {
@@ -35,7 +35,7 @@ const MockResizeObserver = {
 
 Vue.directive('gl-resize-observer', MockResizeObserver);
 
-jest.mock('@gitlab/ui/src/utils');
+jest.mock('@gitlab/ui/dist/utils');
 
 describe('RunnerInstructionsModal component', () => {
   let wrapper;

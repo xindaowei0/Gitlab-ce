@@ -13,7 +13,7 @@ module Sidebars
 
         override :title
         def title
-          _('Authentication log')
+          _('Authentication Log')
         end
 
         override :sprite_icon

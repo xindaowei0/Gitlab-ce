@@ -24,7 +24,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         admin_mode: false,
         ai_action_api_rate_limit: 160,
         akismet_enabled: false,
-        allow_immediate_namespaces_deletion: true,
         allow_account_deletion: true,
         allow_bypass_placeholder_confirmation: false,
         allow_contribution_mapping_to_admins: false,
@@ -84,7 +83,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         default_projects_limit: Settings.gitlab['default_projects_limit'],
         default_snippet_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_syntax_highlighting_theme: 1,
-        deletion_adjourned_period: 30,
+        deletion_adjourned_period: 7,
         deny_all_requests_except_allowed: false,
         dependency_proxy_ttl_group_policy_worker_capacity: 2,
         diagramsnet_enabled: true,
@@ -150,7 +149,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         housekeeping_gc_period: 200,
         housekeeping_incremental_repack_period: 10,
         import_sources: Settings.gitlab['import_sources'],
-        inactive_resource_access_tokens_delete_after_days: 30,
         include_optional_metrics_in_service_ping: Settings.gitlab['usage_ping_enabled'],
         instance_token_prefix: '',
         invitation_flow_enforcement: false,
@@ -193,7 +191,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         package_registry_cleanup_policies_worker_capacity: 2,
         packages_cleanup_package_file_worker_capacity: 2,
         pages_extra_deployments_default_expiry_seconds: 86400,
-        pages_unique_domain_default_enabled: true,
         password_authentication_enabled_for_git: true,
         password_authentication_enabled_for_web: Settings.gitlab['signin_enabled'],
         personal_access_token_prefix: 'glpat-',
@@ -233,9 +230,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         root_moved_permanently_redirection: false,
         ropc_without_client_credentials: true,
         rsa_key_restriction: 0,
-        runner_jobs_request_api_limit: 2000,
-        runner_jobs_patch_trace_api_limit: 200,
-        runner_jobs_endpoints_api_limit: 200,
         search_rate_limit: 30,
         search_rate_limit_allowlist: [],
         search_rate_limit_unauthenticated: 10,
@@ -278,7 +272,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         unique_ips_limit_per_user: 10,
         unique_ips_limit_time_window: 3600,
         usage_ping_enabled: Settings.gitlab['usage_ping_enabled'],
-        usage_ping_generation_enabled: true,
         usage_ping_features_enabled: false,
         use_clickhouse_for_analytics: false,
         user_contributed_projects_api_limit: 100,
@@ -312,6 +305,12 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     subject { described_class::USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS }
 
     it { is_expected.to eq(3) }
+  end
+
+  describe 'INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS' do
+    subject { described_class::INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS }
+
+    it { is_expected.to eq(30) }
   end
 
   describe 'validations' do
@@ -498,11 +497,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { is_expected.not_to allow_value(nil).for(:pypi_package_requests_forwarding) }
     it { is_expected.not_to allow_value(nil).for(:lock_pypi_package_requests_forwarding) }
 
-    it { is_expected.to allow_values([true, false]).for(:pages_unique_domain_default_enabled) }
-    it { is_expected.not_to allow_value(nil).for(:pages_unique_domain_default_enabled) }
-
-    it { is_expected.to allow_values([true, false]).for(:terraform_state_encryption_enabled) }
-
     context 'for validating the group_settings jsonb_column`s atrributes' do
       it { is_expected.to allow_values([true, false]).for(:top_level_group_creation_enabled) }
     end
@@ -545,9 +539,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           projects_api_limit
           projects_api_rate_limit_unauthenticated
           raw_blob_request_limit
-          runner_jobs_request_api_limit
-          runner_jobs_patch_trace_api_limit
-          runner_jobs_endpoints_api_limit
           search_rate_limit
           search_rate_limit_unauthenticated
           sidekiq_job_limiter_compression_threshold_bytes
@@ -1079,66 +1070,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       end
     end
 
-    describe 'usage_ping_generation_enabled setting' do
-      shared_examples 'usage ping generation enabled' do
-        it 'properly reflects generation enabled status' do
-          expect(setting.usage_ping_generation_enabled).to be(true)
-          expect(setting.usage_ping_generation_enabled?).to be(true)
-        end
-      end
-
-      shared_examples 'usage ping generation disabled' do
-        it 'properly reflects generation disabled status' do
-          expect(setting.usage_ping_generation_enabled).to be(false)
-          expect(setting.usage_ping_generation_enabled?).to be(false)
-        end
-      end
-
-      context 'when usage_ping_enabled is true' do
-        before do
-          allow(setting).to receive(:usage_ping_enabled?).and_return(true)
-        end
-
-        context 'with usage_ping_generation_enabled disabled in database' do
-          before do
-            setting.update!(usage_ping_generation_enabled: false)
-          end
-
-          it_behaves_like 'usage ping generation enabled'
-        end
-
-        context 'with usage_ping_generation_enabled enabled in database' do
-          before do
-            setting.update!(usage_ping_generation_enabled: true)
-          end
-
-          it_behaves_like 'usage ping generation enabled'
-        end
-      end
-
-      context 'when usage_ping_enabled is false' do
-        before do
-          allow(setting).to receive(:usage_ping_enabled?).and_return(false)
-        end
-
-        context 'with usage_ping_generation_enabled disabled in database' do
-          before do
-            setting.update!(usage_ping_generation_enabled: false)
-          end
-
-          it_behaves_like 'usage ping generation disabled'
-        end
-
-        context 'with usage_ping_generation_enabled enabled in database' do
-          before do
-            setting.update!(usage_ping_generation_enabled: true)
-          end
-
-          it_behaves_like 'usage ping generation enabled'
-        end
-      end
-    end
-
     describe '#repository_storages_with_default_weight' do
       context 'with no extra storage set-up in the config file', fips_mode: false do
         it 'keeps existing key restrictions' do
@@ -1153,63 +1084,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
         it 'keeps existing key restrictions' do
           expect(setting.repository_storages_with_default_weight).to eq({ 'default' => 100, 'custom' => 0 })
-        end
-      end
-    end
-
-    describe '#allow_immediate_namespaces_deletion_for_user?' do
-      let(:user) { build_stubbed(:user) }
-      let(:admin) { build_stubbed(:admin) }
-
-      before do
-        stub_application_setting(admin_mode: false)
-      end
-
-      context 'with allow_immediate_namespaces_deletion disabled in database' do
-        before do
-          setting.update!(allow_immediate_namespaces_deletion: false)
-        end
-
-        it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(false) }
-
-        context 'when user is an admin' do
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-        end
-
-        context 'when the :allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-          end
-
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-          context 'when user is an admin' do
-            it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-          end
-        end
-      end
-
-      context 'with allow_immediate_namespaces_deletion enabled in database' do
-        before do
-          setting.update!(allow_immediate_namespaces_deletion: true)
-        end
-
-        it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-        context 'when user is an admin' do
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-        end
-
-        context 'when the :allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-          end
-
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-          context 'when user is an admin' do
-            it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-          end
         end
       end
     end
@@ -1831,65 +1705,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
           it { is_expected.not_to allow_value(true).for(:ci_job_live_trace_enabled) }
         end
-      end
-    end
-
-    context 'for resource_access_tokens_settings' do
-      it 'allows inactive_resource_access_tokens_delete_after_days with nil' do
-        is_expected.to allow_value({ inactive_resource_access_tokens_delete_after_days: nil })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with string' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: 'abc' })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with negative integer' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: -1 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with 0' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: 0 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows inactive_resource_access_tokens_delete_after_days with integer greater than 0' do
-        is_expected.to allow_value({ inactive_resource_access_tokens_delete_after_days: 1 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows inactive_resource_access_tokens_delete_after_days with maximum integer value' do
-        is_expected.to allow_value(
-          { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE }
-        ).for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with greater than maximum integer value' do
-        is_expected.not_to allow_value(
-          { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE + 1 }
-        ).for(:resource_access_tokens_settings)
-      end
-    end
-
-    describe 'for allow_immediate_namespaces_deletion' do
-      context 'when on Dedicated' do
-        before do
-          stub_application_setting(gitlab_dedicated_instance: true)
-        end
-
-        it { is_expected.to allow_value(false).for(:allow_immediate_namespaces_deletion) }
-        it { is_expected.not_to allow_value(true).for(:allow_immediate_namespaces_deletion) }
-      end
-
-      context 'when not on Dedicated' do
-        before do
-          stub_application_setting(gitlab_dedicated_instance: false)
-        end
-
-        it { is_expected.to allow_value(false).for(:allow_immediate_namespaces_deletion) }
-        it { is_expected.to allow_value(true).for(:allow_immediate_namespaces_deletion) }
       end
     end
   end
@@ -2562,6 +2377,32 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   describe '.personal_access_tokens_disabled?' do
     it 'is false' do
       expect(setting.personal_access_tokens_disabled?).to be(false)
+    end
+  end
+
+  describe '#session_expire_from_init_enabled?' do
+    subject(:session_expire_from_init_enabled) { setting.session_expire_from_init_enabled? }
+
+    before do
+      setting.session_expire_from_init = true
+    end
+
+    it { is_expected.to be true }
+
+    context 'when session_expire_from_init is set to false' do
+      before do
+        setting.session_expire_from_init = false
+      end
+
+      it { is_expected.to be false }
+    end
+
+    context 'when session_expire_from_init FF is disabled' do
+      before do
+        stub_feature_flags(session_expire_from_init: false)
+      end
+
+      it { is_expected.to be false }
     end
   end
 

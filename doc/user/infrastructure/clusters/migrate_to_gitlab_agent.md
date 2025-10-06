@@ -61,7 +61,7 @@ To migrate generic deployments:
 
 1. Install the [GitLab agent for Kubernetes](../../clusters/agent/install/_index.md).
 1. Follow the CI/CD workflow to [authorize the agent to access](../../clusters/agent/ci_cd_workflow.md#authorize-agent-access) groups and projects, or to [secure access with impersonation](../../clusters/agent/ci_cd_workflow.md#restrict-project-and-group-access-by-using-impersonation).
-1. On the left sidebar, select **Operate** > **Kubernetes clusters**.
+1. On the left sidebar, select **Operate > Kubernetes clusters**.
 1. From the certificate-based clusters section, open the cluster that serves the same environment scope.
 1. Select the **Details** tab and turn off the cluster.
 
@@ -120,20 +120,16 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         # the `.legacy_namespace` produces something like:
-         # '{{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}'
-         # that is compatible with what the certificate-based cluster integration
-         # would have generated.
-         name: '{{ .legacy_namespace }}'
+         name: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
-         name: 'bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}'
-         namespace: '{{ .legacy_namespace }}'
+         name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
+         namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
-           name: 'gitlab:project_env:{{ .project.id }}:{{ .environment.slug }}'
+           name: gitlab:project_env:{{ .project.id }}:{{ .environment.slug }}
        roleRef:
          apiGroup: rbac.authorization.k8s.io
          kind: ClusterRole
@@ -147,16 +143,16 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: '{{ .project.slug }}-{{ .project.id }}'
+         name: {{ .project.slug }}-{{ .project.id }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
-         name: 'bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}'
-         namespace: 'project-{{ .project.id }}'
+         name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
+         namespace: {{ .project.slug }}-{{ .project.id }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
-           name: 'gitlab:project_env:{{ .project.id }}:{{ .environment.slug }}'
+           name: gitlab:project_env:{{ .project.id }}:{{ .environment.slug }}
        roleRef:
          apiGroup: rbac.authorization.k8s.io
          kind: ClusterRole
@@ -164,7 +160,7 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
    ```
 
 1. In your CI/CD configuration, use the agent with the `environment.kubernetes.agent: <path/to/agent/project:agent-name>` syntax.
-1. On the left sidebar, select **Operate** > **Kubernetes clusters**.
+1. On the left sidebar, select **Operate > Kubernetes clusters**.
 1. From the certificate-based clusters section, open the cluster that serves the same environment scope.
 1. Select the **Details** tab and turn off the cluster.
 
@@ -180,34 +176,24 @@ Prerequisites
 To migrate from Auto DevOps:
 
 1. In GitLab, go to the project where you use Auto DevOps.
-1. Add three variables. On the left sidebar, select **Settings** > **CI/CD** and expand **Variables**.
+1. Add three variables. On the left sidebar, select **Settings > CI/CD** and expand **Variables**.
    - Add a key called `KUBE_INGRESS_BASE_DOMAIN` with the application deployment domain as the value.
    - Add a key called `KUBE_CONTEXT` with a value like `path/to/agent/project:agent-name`.
      Select the environment scope of your choice.
      If you are not sure what your agent's context is, edit your `.gitlab-ci.yml` file and add a job to see the available contexts:
 
      ```yaml
-     deploy:
-       image: debian:13-slim
-       variables:
-         KUBECTL_VERSION: v1.34
-         DEBIAN_FRONTEND: noninteractive
+      deploy:
+       image:
+         name: bitnami/kubectl:latest
+         entrypoint: [""]
        script:
-         # Follows https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management
-         - apt-get update
-         - apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl gnupg
-         - curl --fail --silent --show-error --location "https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/Release.key" | gpg --dearmor --output /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-         - chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-         - echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/ /" | tee /etc/apt/sources.list.d/kubernetes.list
-         - chmod 644 /etc/apt/sources.list.d/kubernetes.list
-         - apt-get update
-         - apt-get install -y --no-install-recommends kubectl
-         - kubectl config get-contexts
+       - kubectl config get-contexts
       ```
 
    - Add a key called `KUBE_NAMESPACE` with a value of the Kubernetes namespace for your deployments to target. Set the same environment scope.
 1. Select **Add variable**.
-1. On the left sidebar, select **Operate** > **Kubernetes clusters**.
+1. On the left sidebar, select **Operate > Kubernetes clusters**.
 1. From the certificate-based clusters section, open the cluster that serves the same environment scope.
 1. Select the **Details** tab and disable the cluster.
 1. Edit your `.gitlab-ci.yml` file and ensure it's using the Auto DevOps template. For example:
@@ -222,7 +208,7 @@ To migrate from Auto DevOps:
      KUBE_NAMESPACE: "demo-agent"
    ```
 
-1. To test your pipeline, on the left sidebar, select **Build** > **Pipelines** and then **New pipeline**.
+1. To test your pipeline, on the left sidebar, select **Build > Pipelines** and then **New pipeline**.
 
 For an example, [view this project](https://gitlab.com/gitlab-examples/ops/gitops-demo/hello-world-service).
 

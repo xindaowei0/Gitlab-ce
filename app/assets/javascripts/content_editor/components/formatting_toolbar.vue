@@ -1,5 +1,4 @@
 <script>
-import { GlButton } from '@gitlab/ui';
 import CommentTemplatesModal from '~/vue_shared/components/markdown/comment_templates_modal.vue';
 import { __, sprintf } from '~/locale';
 import { getModifierKey } from '~/constants';
@@ -13,7 +12,6 @@ import ToolbarMoreDropdown from './toolbar_more_dropdown.vue';
 
 export default {
   components: {
-    GlButton,
     ToolbarButton,
     ToolbarTextStyleDropdown,
     ToolbarTableButton,
@@ -97,9 +95,6 @@ export default {
         })
         .run();
     },
-    skipToInput() {
-      this.tiptapEditor.chain().focus().run();
-    },
   },
 };
 </script>
@@ -110,16 +105,6 @@ export default {
     role="toolbar"
     :aria-label="i18n.editorToolbar"
   >
-    <gl-button
-      data-testid="skip-to-input"
-      size="small"
-      category="primary"
-      variant="confirm"
-      class="gl-sr-only !gl-absolute gl-left-3 gl-top-3 focus:gl-not-sr-only"
-      @click="skipToInput"
-      >{{ __('Skip to input') }}</gl-button
-    >
-
     <div class="gl-flex">
       <toolbar-text-style-dropdown
         data-testid="text-styles"
@@ -195,7 +180,7 @@ export default {
       data-testid="bullet-list"
       content-type="bulletList"
       icon-name="list-bulleted"
-      class="gl-hidden @sm/panel:gl-inline"
+      class="gl-hidden sm:gl-inline"
       editor-command="toggleBulletList"
       :label="i18n.bulletList"
       @execute="trackToolbarControlExecution"
@@ -204,7 +189,7 @@ export default {
       data-testid="ordered-list"
       content-type="orderedList"
       icon-name="list-numbered"
-      class="gl-hidden @sm/panel:gl-inline"
+      class="gl-hidden sm:gl-inline"
       editor-command="toggleOrderedList"
       :label="i18n.numberedList"
       @execute="trackToolbarControlExecution"
@@ -214,12 +199,12 @@ export default {
         data-testid="task-list"
         content-type="taskList"
         icon-name="list-task"
-        class="gl-hidden @sm/panel:gl-inline"
+        class="gl-hidden sm:gl-inline"
         editor-command="toggleTaskList"
         :label="i18n.taskList"
         @execute="trackToolbarControlExecution"
       />
-      <div class="gl-hidden @sm/panel:gl-flex">
+      <div class="gl-hidden sm:gl-flex">
         <header-divider />
       </div>
     </div>
@@ -240,7 +225,7 @@ export default {
         data-testid="quick-actions"
         content-type="quickAction"
         icon-name="quick-actions"
-        class="gl-hidden @sm/panel:gl-inline"
+        class="gl-hidden sm:gl-inline"
         editor-command="insertQuickAction"
         :label="__('Add a quick action')"
         @execute="trackToolbarControlExecution"

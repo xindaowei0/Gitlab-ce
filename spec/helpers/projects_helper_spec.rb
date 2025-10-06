@@ -850,16 +850,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
             it { is_expected.to be_falsey }
           end
-
-          context 'when user has dismissed the callout' do
-            before do
-              allow(user).to receive(:dismissed_callout_for_project?)
-                .with(feature_name: :lfs_misconfiguration_banner, project: project)
-                .and_return(true)
-            end
-
-            it { is_expected.to be_falsey }
-          end
         end
       end
 
@@ -1381,6 +1371,44 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe "#show_archived_project_banner?" do
+    subject(:show_archived_project_banner?) { helper.show_archived_project_banner?(project) }
+
+    context 'with nil project' do
+      let_it_be(:project) { nil }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'with unsaved project' do
+      let_it_be(:project) { build(:project) }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'with an active project' do
+      it { is_expected.to be(false) }
+    end
+
+    context 'with an archived project' do
+      before do
+        project.archived = true
+        project.save!
+      end
+
+      it { is_expected.to be(true) }
+    end
+
+    context 'with a project marked for deletion' do
+      before do
+        project.marked_for_deletion_at = Time.current
+        project.save!
+      end
+
+      it { is_expected.to be(false) }
+    end
+  end
+
   describe '#show_inactive_project_deletion_banner?' do
     shared_examples 'does not show the banner' do |pass_project: true|
       it { expect(helper.show_inactive_project_deletion_banner?(pass_project ? project : nil)).to be(false) }
@@ -1423,6 +1451,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         end
 
         it 'shows the banner' do
+          expect(helper.show_archived_project_banner?(project)).to be(false)
           expect(helper.show_inactive_project_deletion_banner?(project)).to be(true)
         end
       end
@@ -1430,13 +1459,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#inactive_project_deletion_date' do
-    let(:tracker) { instance_double(::Gitlab::DormantProjectsDeletionWarningTracker) }
+    let(:tracker) { instance_double(::Gitlab::InactiveProjectsDeletionWarningTracker) }
 
     before do
       stub_application_setting(inactive_projects_delete_after_months: 2)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 1)
 
-      allow(::Gitlab::DormantProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
+      allow(::Gitlab::InactiveProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
       allow(tracker).to receive(:scheduled_deletion_date).and_return('2022-03-01')
     end
 
@@ -1888,7 +1917,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     it { is_expected.to be_falsey }
 
     context 'when beyond identity is disabled for a project' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance, active: false) }
+      let_it_be(:integration) { create(:beyond_identity_integration, active: false) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1898,7 +1927,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     context 'when a GPG key failed external validation and one GPC key is externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance) }
+      let_it_be(:integration) { create(:beyond_identity_integration) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1910,7 +1939,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     context 'when there are no GPG keys externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance) }
+      let_it_be(:integration) { create(:beyond_identity_integration) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1922,7 +1951,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     context 'when GPG keys are missing' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance) }
+      let_it_be(:integration) { create(:beyond_identity_integration) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1949,8 +1978,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
         {
           'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'base_path' => '/'
+          'programming_languages' => ProgrammingLanguage.most_popular
         }
       )
     end
@@ -2016,99 +2044,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         domain_options = pages_domains.map { |domain| [domain.url, domain.url] }
 
         expect(subject).to eq(options_for_select(blank_option + domain_options + gitlab_default_option))
-      end
-    end
-  end
-
-  describe '#project_archive_settings_app_data' do
-    let_it_be(:project) { create(:project) }
-
-    subject { helper.project_archive_settings_app_data(project) }
-
-    it 'returns correct data' do
-      is_expected.to match({
-        resource_type: 'project',
-        resource_id: project.id,
-        resource_path: including(project.full_path),
-        help_path: '/help/user/project/working_with_projects.md#archive-a-project'
-      })
-    end
-  end
-
-  describe '#project_unarchive_settings_app_data' do
-    let_it_be_with_reload(:ancestor) { create(:group) }
-    let_it_be(:project) { create(:project, group: ancestor) }
-
-    subject { helper.project_unarchive_settings_app_data(project) }
-
-    context 'when ancestor is not archived' do
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'project',
-          resource_id: project.id,
-          resource_path: including(project.full_path),
-          ancestors_archived: 'false',
-          help_path: '/help/user/project/working_with_projects.md#unarchive-a-project'
-        })
-      end
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        ancestor.archive
-      end
-
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'project',
-          resource_id: project.id,
-          resource_path: including(project.full_path),
-          ancestors_archived: 'true',
-          help_path: '/help/user/project/working_with_projects.md#unarchive-a-project'
-        })
-      end
-    end
-  end
-
-  describe '#show_archived_badge?' do
-    let_it_be_with_reload(:group) { create(:group) }
-    let_it_be_with_reload(:project) { create(:project, group: group) }
-
-    subject { helper.show_archived_badge?(project) }
-
-    context 'when project is archived' do
-      before do
-        project.update!(archived: true)
-      end
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        group.archive
-      end
-
-      it { is_expected.to be(true) }
-
-      context 'when `archive_group` flag is disabled' do
-        before do
-          stub_feature_flags(archive_group: false)
-        end
-
-        it { is_expected.to be(false) }
-      end
-    end
-
-    context 'when project and ancestor is not archived' do
-      it { is_expected.to be(false) }
-
-      context 'when `archive_group` flag is disabled' do
-        before do
-          stub_feature_flags(archive_group: false)
-        end
-
-        it { is_expected.to be(false) }
       end
     end
   end

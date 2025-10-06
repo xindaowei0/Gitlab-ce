@@ -14,11 +14,14 @@ title: Search API
 
 Every API call to search must be authenticated.
 
-Some scopes are available for [basic search](../user/search/_index.md#available-scopes).
-When [advanced search](../user/search/advanced_search.md#available-scopes) or
-[exact code search](../user/search/exact_code_search.md#available-scopes) is enabled,
-additional scopes are available for [global search](#global-search),
-[group search](#group-search), and [project search](#project-search) APIs.
+When [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search),
+these additional scopes are available for the [global search](#global-search),
+[group search](#group-search), and [project search](#project-search) APIs:
+
+- `wiki_blobs`
+- `commits`
+- `blobs`
+- `notes`
 
 If you want to use basic search instead, see
 [specify a search type](../user/search/_index.md#specify-a-search-type).
@@ -38,7 +41,6 @@ GET /search
 | ------------- | -------- | ---------- | ------------|
 | `scope`       | string   | Yes | The scope to search in. Values include `projects`, `issues`, `merge_requests`, `milestones`, `snippet_titles`, and `users`. Additional scopes are `wiki_blobs`, `commits`, `blobs`, and `notes`. |
 | `search`      | string   | Yes | The search term. |
-| `search_type` | string   | No | The search type to use. Values include `basic`, `advanced`, and `zoekt`. |
 | `confidential` | boolean   | No | Filter by confidentiality. Supports `issues` scope; other scopes are ignored. |
 | `order_by`    | string   | No | Allowed values are `created_at` only. If not set, results are sorted by `created_at` in descending order for basic search, or by the most relevant documents for advanced search.|
 | `sort`    | string   | No | Allowed values are `asc` or `desc` only. If not set, results are sorted by `created_at` in descending order for basic search, or by the most relevant documents for advanced search.|
@@ -312,7 +314,6 @@ Example response:
 {{< /details >}}
 
 Use this scope to search wikis.
-
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 ```shell
@@ -392,9 +393,7 @@ Example response:
 {{< /details >}}
 
 Use this scope to search code.
-
-This scope is available only when [advanced search](../user/search/advanced_search.md#use-advanced-search)
-or [exact code search](../user/search/exact_code_search.md#use-exact-code-search) is enabled.
+This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
 
@@ -487,10 +486,9 @@ GET /groups/:id/search
 
 | Attribute | Type | Required | Description  |
 | --------- | ---- | -------- | -------------|
-| `id`                | integer or string   | Yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`                | integer or string   | Yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `scope`       | string   | Yes | The scope to search in. Values include `projects`, `issues`, `merge_requests`, `milestones`, and `users`. Additional scopes are `wiki_blobs`, `commits`, `blobs`, and `notes`. |
 | `search`      | string   | Yes | The search term. |
-| `search_type` | string   | No | The search type to use. Values include `basic`, `advanced`, and `zoekt`. |
 | `confidential` | boolean   | No | Filter by confidentiality. Supports only `issues` scope; other scopes are ignored. |
 | `order_by`    | string   | No | Allowed values are `created_at` only. If not set, results are sorted by `created_at` in descending order for basic search, or by the most relevant documents for advanced search.|
 | `sort`    | string   | No | Allowed values are `asc` or `desc` only. If not set, results are sorted by `created_at` in descending order for basic search, or by the most relevant documents for advanced search.|
@@ -734,7 +732,6 @@ Example response:
 {{< /details >}}
 
 Use this scope to search wikis.
-
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 ```shell
@@ -814,9 +811,7 @@ Example response:
 {{< /details >}}
 
 Use this scope to search code.
-
-This scope is available only when [advanced search](../user/search/advanced_search.md#use-advanced-search)
-or [exact code search](../user/search/exact_code_search.md#use-exact-code-search) is enabled.
+This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
 
@@ -912,7 +907,6 @@ GET /projects/:id/search
 | `id` | integer or string | Yes | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `scope`       | string   | Yes | The scope to search in. Values include `issues`, `merge_requests`, `milestones`, and `users`. Additional scopes are `wiki_blobs`, `commits`, `blobs`, and `notes`. |
 | `search`      | string   | Yes | The search term. |
-| `search_type` | string   | No | The search type to use. Values include `basic`, `advanced`, and `zoekt`. |
 | `confidential` | boolean   | No | Filter by confidentiality. Supports `issues` scope; other scopes are ignored. |
 | `ref`         | string   | No | The name of a repository branch or tag to search on. The project's default branch is used by default. Applicable only for scopes `blobs`, `commits`, and `wiki_blobs`. |
 | `order_by`    | string   | No | Allowed values are `created_at` only. If not set, results are sorted by `created_at` in descending order for basic search, or by the most relevant documents for advanced search.|
@@ -1117,7 +1111,14 @@ Example response:
 
 ### Scope: `wiki_blobs`
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
+
 Use this scope to search wikis.
+This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
 
@@ -1167,6 +1168,14 @@ Example response:
 
 ### Scope: `commits`
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
+
+This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
+
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=commits&search=bye"
 ```
@@ -1198,7 +1207,14 @@ Example response:
 
 ### Scope: `blobs`
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
+
 Use this scope to search code.
+This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
 
@@ -1245,6 +1261,12 @@ Example response:
 {{< /alert >}}
 
 ### Scope: `notes`
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=notes&search=maxime"

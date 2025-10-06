@@ -14,7 +14,6 @@ query groupWorkItems(
     workItems(
       search: $searchTerm
       types: $types
-      state: opened
       in: $in
       includeAncestors: $includeAncestors
       includeDescendants: $includeDescendants
@@ -24,7 +23,6 @@ query groupWorkItems(
         iid
         title
         confidential
-        webUrl
         namespace {
           id
           fullPath
@@ -59,7 +57,6 @@ query groupWorkItems(
         iid
         title
         confidential
-        webUrl
         namespace {
           id
           fullPath

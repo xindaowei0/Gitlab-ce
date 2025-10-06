@@ -32,11 +32,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
   describe '#connection' do
     it 'returns a connection from the pool' do
-      if Gitlab.next_rails?
-        expect(host.pool).to receive(:lease_connection)
-      else
-        expect(host.pool).to receive(:connection)
-      end
+      expect(host.pool).to receive(:connection)
 
       host.connection
     end
@@ -210,13 +206,6 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
         allow(host)
           .to receive(:check_replica_status?)
           .and_raise(ActiveRecord::ConnectionNotEstablished)
-
-        expect(host).not_to be_online
-      end
-
-      it 'returns false when the pool is discarded' do
-        pool = double(:pool, discarded?: true)
-        allow(host).to receive(:pool).and_return(pool)
 
         expect(host).not_to be_online
       end

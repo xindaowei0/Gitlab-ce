@@ -2,9 +2,8 @@ export default {
   open: false,
   features: [],
   fetching: false,
-  drawerBodyHeight: 0,
+  drawerBodyHeight: null,
   pageInfo: {
     nextPage: null,
   },
-  readArticles: [],
 };

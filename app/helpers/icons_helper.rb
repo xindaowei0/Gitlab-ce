@@ -42,25 +42,8 @@ module IconsHelper
     ActionController::Base.helpers.image_path('file_icons/file_icons.svg', host: sprite_base_url)
   end
 
-  def illustrations_path
-    @illustrations_path ||= begin
-      # SVG Sprites currently don't work across domains, so in the case of a CDN
-      # we have to set the current path deliberately to prevent addition of asset_host
-      sprite_base_url = Gitlab.config.gitlab.url if ActionController::Base.asset_host
-      ActionController::Base.helpers.image_path('illustrations.svg', host: sprite_base_url)
-    end
-  end
-
-  def sprite_icon(
-    icon_name,
-    size: DEFAULT_ICON_SIZE,
-    css_class: nil,
-    file_icon: false,
-    aria_label: nil,
-    variant: nil,
-    color: nil
-  )
-    memoized_icon("#{icon_name}_#{size}_#{css_class}_#{variant}_#{color.presence || ''}") do
+  def sprite_icon(icon_name, size: DEFAULT_ICON_SIZE, css_class: nil, file_icon: false, aria_label: nil, variant: nil)
+    memoized_icon("#{icon_name}_#{size}_#{css_class}_#{variant}") do
       unknown_icon = file_icon ? unknown_file_icon_sprite(icon_name) : unknown_icon_sprite(icon_name)
       if unknown_icon
         exception = ArgumentError.new("#{icon_name} is not a known icon in @gitlab-org/gitlab-svg")
@@ -75,18 +58,12 @@ module IconsHelper
 
       sprite_path = file_icon ? sprite_file_icons_path : sprite_icon_path
 
-      svg_options = {
-        class: css_classes.empty? ? nil : css_classes.join(' '),
-        data: { testid: "#{icon_name}-icon" },
-        'aria-label': aria_label
-      }
-
-      svg_options[:style] = "fill: #{color};" if color.present?
-
       content_tag(
         :svg,
         content_tag(:use, '', { 'href' => "#{sprite_path}##{icon_name}" }),
-        svg_options
+        class: css_classes.empty? ? nil : css_classes.join(' '),
+        data: { testid: "#{icon_name}-icon" },
+        'aria-label': aria_label
       )
     end
   end

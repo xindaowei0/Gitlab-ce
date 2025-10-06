@@ -2,7 +2,7 @@
 import { GlFormSelect, GlSprintf } from '@gitlab/ui';
 import { mapActions } from 'pinia';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { getLineClasses } from './multiline_comment_utils';
+import { getSymbol, getLineClasses } from './multiline_comment_utils';
 
 export default {
   components: { GlFormSelect, GlSprintf },
@@ -24,6 +24,7 @@ export default {
   data() {
     return {
       commentLineStart: {},
+      commentLineEndType: this.lineRange?.end?.line_type || this.line.type,
     };
   },
   computed: {
@@ -48,6 +49,9 @@ export default {
   },
   methods: {
     ...mapActions(useNotes, ['setSelectedCommentPosition']),
+    getSymbol({ type }) {
+      return getSymbol(type);
+    },
     getLineClasses(line) {
       return getLineClasses(line);
     },
@@ -77,7 +81,7 @@ export default {
       "
     >
       <template #select>
-        <label for="comment-line-start" class="gl-sr-only">{{
+        <label for="comment-line-start" class="sr-only">{{
           s__('MergeRequestDiffs|Select comment starting line')
         }}</label>
         <gl-form-select

@@ -3,12 +3,10 @@
 module RuboCop
   module Cop
     module Scalability
-      # Checks for usage of `type: File` in API parameter declarations.
-      # Direct usage of `File` bypasses GitLab's Workhorse upload acceleration and
-      # can lead to scalability and security issues. Instead, developers should use
-      # `::API::Validations::Types::WorkhorseFile` to handle uploads properly.
+      # This cop checks for `File` `params` in API
       #
       # @example
+      #
       #   # bad
       #   params do
       #     requires :file, type: File
@@ -26,11 +24,11 @@ module RuboCop
       #   params do
       #     optional :file, type: ::API::Validations::Types::WorkhorseFile
       #   end
+      #
       class FileUploads < RuboCop::Cop::Base
         MSG = 'Do not upload files without workhorse acceleration. ' \
               'Please refer to https://docs.gitlab.com/ee/development/uploads/'
 
-        # @!method file_in_type(node)
         def_node_matcher :file_in_type, <<~PATTERN
           (send nil? {:requires :optional}
             (sym _)

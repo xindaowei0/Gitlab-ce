@@ -34,11 +34,6 @@ export default {
       type: String,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemType: {
       type: String,
       required: false,
@@ -232,7 +227,7 @@ export default {
           iid,
         },
         update(data) {
-          return data.workspace?.workItem;
+          return data.workspace.workItem;
         },
       });
     },
@@ -577,7 +572,6 @@ export default {
       v-for="child in displayableChildren"
       :key="child.id"
       :can-update="canUpdate"
-      :is-group="isGroup"
       :issuable-gid="child.id"
       :child-item="child"
       :confidential="child.confidential"
