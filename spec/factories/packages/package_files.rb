@@ -268,8 +268,7 @@ FactoryBot.define do
           create :helm_file_metadatum,
             package_file: package_file,
             channel: evaluator.channel,
-            description: evaluator.description,
-            project: package_file.project
+            description: evaluator.description
         end
       end
     end
