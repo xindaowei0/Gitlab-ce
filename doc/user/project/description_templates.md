@@ -36,7 +36,7 @@ You can define templates to use as descriptions
 for your:
 
 - [Issues](issues/_index.md)
-- [Epics](../group/epics/_index.md) (requires [group-level description templates](#set-group-level-description-templates))
+- [Epics](../group/epics/_index.md) ([group-level description templates](#set-group-level-description-templates) must be set up)
 - [Tasks](../tasks.md)
 - [Objectives and key results](../okrs.md)
 - [Incidents](../../operations/incident_management/manage_incidents.md)
@@ -58,7 +58,7 @@ Create a new description template as a Markdown (`.md`) file inside the `.gitlab
 To create a work item description template:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Next to the default branch, select {{< icon name="plus" >}}.
 1. Select **New file**.
 1. Next to the default branch, in the **File name** text box, enter `.gitlab/issue_templates/mytemplate.md`,
@@ -74,15 +74,14 @@ To check if this has worked correctly:
 ## Create a merge request template
 
 Similarly to issue templates, create a new Markdown (`.md`) file inside the
-`.gitlab/merge_request_templates/` directory in your repository.
-Unlike issue templates, merge requests have additional inheritance rules that depend on the contents
-of commit messages and branch names.
-For more information, see [creating merge requests](merge_requests/creating_merge_requests.md).
+`.gitlab/merge_request_templates/` directory in your repository. Unlike issue
+templates, merge requests have [additional inheritance rules](merge_requests/creating_merge_requests.md)
+that depend on the contents of commit messages and branch names.
 
 To create a merge request description template for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Next to the default branch, select {{< icon name="plus" >}}.
 1. Select **New file**.
 1. Next to the default branch, in the **File name** text box, enter `.gitlab/merge_request_templates/mytemplate.md`,
@@ -134,15 +133,14 @@ This feature is available only for
 When you save a merge request for the first time, GitLab replaces these variables in
 your merge request template with their values:
 
-| Variable                                | Description                                                                                                                                                 | Output example                                                                                                                                                                                   |
-|-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `%{all_commits}`                        | Messages from all commits in the merge request. Limited to 100 most recent commits. Skips commit bodies exceeding 100 KiB and merge commit messages.        | `* Feature introduced` <br><br> `This commit implements feature` <br> `Changelog:added` <br><br> `* Bug fixed` <br><br> `* Documentation improved` <br><br>`This commit introduced better docs.` |
-| `%{co_authored_by}`                     | Names and emails of commit authors in a `Co-authored-by` Git commit trailer format. Limited to authors of 100 most recent commits in merge request.         | `Co-authored-by: Zane Doe <zdoe@example.com>` <br> `Co-authored-by: Blake Smith <bsmith@example.com>`                                                                                            |
-| `%{first_commit}`                       | Full message of the first commit in merge request diff.                                                                                                     | `Update README.md`                                                                                                                                                                               |
-| `%{first_multiline_commit}`             | Full message of the first commit that's not a merge commit and has more than one line in message body. Merge request title if all commits aren't multiline. | `Update README.md` <br><br> `Improved project description in readme file.`                                                                                                                       |
-| `%{first_multiline_commit_description}` | Description (without the first line/title) of the first commit that's not a merge commit and has more than one line in message body.                        | `Improved project description in readme file.`                                                                                                                                                   |
-| `%{source_branch}`                      | The name of the branch being merged.                                                                                                                        | `my-feature-branch`                                                                                                                                                                              |
-| `%{target_branch}`                      | The name of the branch that the changes are applied to.                                                                                                     | `main`                                                                                                                                                                                           |
+| Variable | Description | Output example |
+|----------|-------------|----------------|
+| `%{all_commits}` | Messages from all commits in the merge request. Limited to 100 most recent commits. Skips commit bodies exceeding 100 KiB and merge commit messages. | `* Feature introduced` <br><br> `This commit implements feature` <br> `Changelog:added` <br><br> `* Bug fixed` <br><br> `* Documentation improved` <br><br>`This commit introduced better docs.` |
+| `%{co_authored_by}` | Names and emails of commit authors in a `Co-authored-by` Git commit trailer format. Limited to authors of 100 most recent commits in merge request. | `Co-authored-by: Zane Doe <zdoe@example.com>` <br> `Co-authored-by: Blake Smith <bsmith@example.com>` |
+| `%{first_commit}` | Full message of the first commit in merge request diff. | `Update README.md` |
+| `%{first_multiline_commit}` | Full message of the first commit that's not a merge commit and has more than one line in message body. Merge request title if all commits aren't multiline. | `Update README.md` <br><br> `Improved project description in readme file.` |
+| `%{source_branch}` | The name of the branch being merged. | `my-feature-branch`  |
+| `%{target_branch}` | The name of the branch that the changes are applied to. | `main` |
 
 ### Set instance-level description templates
 
@@ -181,7 +179,7 @@ Prerequisites:
 To re-use templates [you've created](description_templates.md#create-a-description-template):
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Templates**.
 1. From the dropdown list, select your template project as the template repository at group level.
 1. Select **Save changes**.
@@ -199,19 +197,18 @@ entered in the template.
 
 Prerequisites:
 
-- On your project's left sidebar, select **Settings** > **General** and expand **Visibility, project features, permissions**.
+- On your project's left sidebar, select **Settings > General** and expand **Visibility, project features, permissions**.
   Ensure issues or merge requests are set to either **Everyone with access** or **Only Project Members**.
 
 To set a default description template for merge requests, either:
 
 - [Create a merge request template](#create-a-merge-request-template) named `Default.md` (case-insensitive)
   and save it in `.gitlab/merge_request_templates/`.
-  The `Default.md` template does not take priority over the default template set in project settings.
-  For more information, see [priority of default description templates](#priority-of-default-description-templates).
+  This [doesn't overwrite](#priority-of-default-description-templates) the default template if one has been set in the project settings.
 - Users on GitLab Premium and Ultimate: set the default template in project settings:
 
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. Select **Settings** > **Merge requests**.
+  1. Select **Settings > Merge requests**.
   1. In the **Default description template for merge requests** section, fill in the text area.
   1. Select **Save changes**.
 
@@ -219,12 +216,11 @@ To set a default description template for issues, either:
 
 - [Create an issue template](#create-a-description-template) named `Default.md` (case-insensitive)
   and save it in `.gitlab/issue_templates/`.
-  The `Default.md` template does not take priority over the default template set in project settings.
-  For more information, see [priority of default description templates](#priority-of-default-description-templates).
+  This [doesn't overwrite](#priority-of-default-description-templates) the default template if one has been set in the project settings.
 - Users on GitLab Premium and Ultimate: set the default template in project settings:
 
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. Select **Settings** > **General**.
+  1. Select **Settings > General**.
   1. Expand **Default description template for issues**.
   1. Fill in the text area.
   1. Select **Save changes**.
@@ -267,7 +263,6 @@ Here is an example of a bug report template:
 ```markdown
 ## Summary
 
-<!-- HTML comments are not displayed -->
 (Summarize the bug encountered concisely)
 
 ## Steps to reproduce

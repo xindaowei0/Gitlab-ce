@@ -4,7 +4,7 @@ class DeploymentPolicy < BasePolicy
   delegate { @subject.project }
 
   condition(:can_retry_deployable) do
-    can?(:retry_job, @subject.deployable)
+    can?(:update_build, @subject.deployable)
   end
 
   condition(:has_deployable) do

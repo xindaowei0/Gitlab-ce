@@ -37,77 +37,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
       it { expect(tag.date).to eq(Time.at(1574261780).utc) }
     end
 
-    describe 'gpg tag' do
-      let(:gitaly_commit_author) { create(:gitaly_commit_author, date: now) }
-      let(:now) { Google::Protobuf::Timestamp.new(seconds: 1574261780) }
-      let(:find_all_tags_double) { double(tags: [gitaly_tag]) }
-      let(:gitaly_tag) { create(:gitaly_tag, signature_type: :PGP, tagger: gitaly_commit_author, id: 'stubbed_id') }
-      let(:signature) { 'stubbed_signature' }
-      let(:gitaly_signature) do
-        Gitaly::GetTagSignaturesResponse::TagSignature.new(signature: signature, tag_id: gitaly_tag.id)
-      end
-
-      let(:get_tag_signature_double) { double(signatures: [gitaly_signature]) }
-      let(:tag) { repository.tags.first }
-
-      before do
-        allow(Gitlab::GitalyClient).to receive(:call).and_call_original
-        allow(Gitlab::GitalyClient).to receive(:call).with(repository.storage, :ref_service, :find_all_tags,
-          any_args).and_return([find_all_tags_double])
-        allow(Gitlab::GitalyClient).to receive(:call).with(repository.storage, :ref_service, :get_tag_signatures,
-          any_args).and_return([get_tag_signature_double])
-      end
-
-      it { expect(tag.signature_type).to eq(:PGP) }
-      it { expect(tag.has_signature?).to be_truthy }
-      it { expect(tag.signature).not_to be_nil }
-      it { expect(tag.user_name).to eq(gitaly_commit_author.name) }
-      it { expect(tag.user_email).to eq(gitaly_commit_author.email) }
-      it { expect(tag.date).to eq(Time.at(1574261780).utc) }
-
-      context 'when render_gpg_signed_tags_verification_status is not enabled' do
-        before do
-          stub_feature_flags(render_gpg_signed_tags_verification_status: false)
-        end
-
-        it { expect(tag.signature).to be_nil }
-      end
-    end
-
-    describe 'ssh signed tag' do
-      let(:gitaly_commit_author) { create(:gitaly_commit_author, email: 'test@example.com') }
-      let(:find_all_tags_double) { double(tags: [gitaly_tag]) }
-      let(:gitaly_tag) { create(:gitaly_tag, signature_type: :SSH, tagger: gitaly_commit_author, id: 'stubbed_id') }
-      let(:signature) { 'stubbed_ssh_signature' }
-      let(:gitaly_signature) do
-        Gitaly::GetTagSignaturesResponse::TagSignature.new(signature: signature, tag_id: gitaly_tag.id)
-      end
-
-      let(:get_tag_signature_double) { double(signatures: [gitaly_signature]) }
-      let(:tag) { repository.tags.first }
-
-      before do
-        allow(Gitlab::GitalyClient).to receive(:call).and_call_original
-        allow(Gitlab::GitalyClient).to receive(:call).with(repository.storage, :ref_service, :find_all_tags,
-          any_args).and_return([find_all_tags_double])
-        allow(Gitlab::GitalyClient).to receive(:call).with(repository.storage, :ref_service, :get_tag_signatures,
-          any_args).and_return([get_tag_signature_double])
-      end
-
-      it { expect(tag.signature_type).to eq(:SSH) }
-      it { expect(tag.has_signature?).to be_truthy }
-      it { expect(tag.signature).not_to be_nil }
-      it { expect(tag.user_email).to eq('test@example.com') }
-
-      context 'when render_ssh_signed_tags_verification_status is not enabled' do
-        before do
-          stub_feature_flags(render_ssh_signed_tags_verification_status: false)
-        end
-
-        it { expect(tag.signature).to be_nil }
-      end
-    end
-
     it { expect(repository.tags.size).to be > 0 }
   end
 
@@ -146,26 +75,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
         expect(signature).to be_a_binary_string
         expect(signed_text).to eq(X509Helpers::User1.signed_tag_base_data)
         expect(signed_text).to be_a_binary_string
-      end
-
-      context 'when fetching tag signatures exceeds timeout' do
-        before do
-          allow(described_class).to receive(:batch_signature_extraction).and_raise(GRPC::DeadlineExceeded)
-        end
-
-        it 'returns empty signature and message as signed text' do
-          signature, signed_text = subject
-
-          expect(signature).to be_empty
-          expect(signed_text).to be_empty
-          expect(signed_text).to be_a_binary_string
-        end
-
-        it 'tracks the exception' do
-          expect(Gitlab::ErrorTracking).to receive(:log_exception).with(a_kind_of(GRPC::DeadlineExceeded))
-
-          subject
-        end
       end
     end
 

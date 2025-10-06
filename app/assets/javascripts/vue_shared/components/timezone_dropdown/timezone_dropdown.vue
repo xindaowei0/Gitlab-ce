@@ -9,11 +9,6 @@ export default {
     GlCollapsibleListbox,
   },
   props: {
-    inputId: {
-      type: String,
-      required: false,
-      default: 'user_timezone',
-    },
     headerText: {
       type: String,
       required: false,
@@ -113,7 +108,7 @@ export default {
   <div class="gl-relative">
     <input
       v-if="name"
-      :id="inputId"
+      id="user_timezone"
       :name="name"
       :value="timezoneIdentifier || value"
       :required="required"

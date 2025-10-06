@@ -27,11 +27,6 @@ class MergeRequestDiffCommit < ApplicationRecord
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
 
-  belongs_to :merge_request_commits_metadata,
-    ->(diff_commit) { where(project_id: diff_commit.project_id) },
-    class_name: 'MergeRequest::CommitsMetadata',
-    inverse_of: :merge_request_diff_commits
-
   sha_attribute :sha
 
   attribute :trailers, ::Gitlab::Database::Type::IndifferentJsonb.new
@@ -46,17 +41,23 @@ class MergeRequestDiffCommit < ApplicationRecord
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
   def self.create_bulk(merge_request_diff_id, commits, project, skip_commit_data: false)
     organization_id = project.organization_id
-    dedup_enabled = Feature.enabled?(:merge_request_diff_commits_dedup, project)
-    partition_enabled = Feature.enabled?(:merge_request_diff_commits_partition, project)
+    with_organization = Feature.enabled?(:add_organization_to_diff_commit_users, project)
     commit_hashes, user_triples = prepare_commits_for_bulk_insert(commits, organization_id)
-    users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_triples)
+    users = MergeRequest::DiffCommitUser.bulk_find_or_create(
+      user_triples,
+      with_organization: with_organization
+    )
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
-      raw_sha = commit_hash.delete(:id)
-      trailers = commit_hash.fetch(:trailers, {})
+      sha = commit_hash.delete(:id)
 
-      author = users[[commit_hash[:author_name], commit_hash[:author_email], organization_id]]
-      committer = users[[commit_hash[:committer_name], commit_hash[:committer_email], organization_id]]
+      if with_organization
+        author = users[[commit_hash[:author_name], commit_hash[:author_email], organization_id]]
+        committer = users[[commit_hash[:committer_name], commit_hash[:committer_email], organization_id]]
+      else
+        author = users[[commit_hash[:author_name], commit_hash[:author_email]]]
+        committer = users[[commit_hash[:committer_name], commit_hash[:committer_email]]]
+      end
 
       # These fields are only used to determine the author/committer IDs, we
       # don't store them in the DB.
@@ -73,35 +74,16 @@ class MergeRequestDiffCommit < ApplicationRecord
         committer_id: committer.id,
         merge_request_diff_id: merge_request_diff_id,
         relative_order: index,
-        sha: Gitlab::Database::ShaAttribute.serialize(raw_sha),
+        sha: Gitlab::Database::ShaAttribute.serialize(sha),
         authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
-        trailers: Gitlab::Json.dump(trailers)
+        trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
       )
 
-      # Need to add `raw_sha` to commit_hash as we will use that when
-      # inserting the `sha` in `merge_request_commits_metadata` table. We
-      # only need to do this when dedup is enabled.
-      commit_hash[:raw_sha] = raw_sha if dedup_enabled
-
-      commit_hash[:project_id] = project.id if partition_enabled
-      commit_hash = commit_hash.merge(message: '') if skip_commit_data
-
-      commit_hash
-    end
-
-    if dedup_enabled
-      commits_metadata_mapping = MergeRequest::CommitsMetadata.bulk_find_or_create(
-        project.id,
-        rows
-      )
-
-      rows.each do |row|
-        row[:merge_request_commits_metadata_id] = commits_metadata_mapping[row[:raw_sha]]
-
-        # At this point, we no longer need the `raw_sha` so we delete it from
-        # the row that will be inserted into `merge_request_diff_commits` table.
-        row.delete(:raw_sha)
+      if skip_commit_data
+        commit_hash.merge(message: '')
+      else
+        commit_hash
       end
     end
 
@@ -170,10 +152,6 @@ class MergeRequestDiffCommit < ApplicationRecord
       'id' => sha,
       message: fetch_message
     })
-  end
-
-  def project_id
-    project.id
   end
 
   private

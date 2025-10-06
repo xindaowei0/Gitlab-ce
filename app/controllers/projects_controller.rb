@@ -42,9 +42,9 @@ class ProjectsController < Projects::ApplicationController
     push_frontend_feature_flag(:edit_branch_rules, @project)
     # TODO: We need to remove the FF eventually when we rollout page_specific_styles
     push_frontend_feature_flag(:page_specific_styles, current_user)
+    push_frontend_feature_flag(:filter_blob_path, current_user)
     push_licensed_feature(:file_locks) if @project.present? && @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
-    push_frontend_feature_flag(:repository_file_tree_browser, @project)
 
     if @project.present? && @project.licensed_feature_available?(:security_orchestration_policies)
       push_licensed_feature(:security_orchestration_policies)
@@ -192,20 +192,14 @@ class ProjectsController < Projects::ApplicationController
   def destroy
     return access_denied! unless can?(current_user, :remove_project, @project)
 
-    if @project.self_deletion_scheduled? &&
-        ::Gitlab::Utils.to_boolean(params.permit(:permanently_delete)[:permanently_delete])
+    return destroy_immediately if @project.marked_for_deletion_at? && params[:permanently_delete].present?
 
-      return access_denied! if Feature.enabled?(:disallow_immediate_deletion, current_user)
+    result = ::Projects::MarkForDeletionService.new(@project, current_user, {}).execute
 
-      return destroy_immediately
-    end
-
-    result = ::Projects::MarkForDeletionService.new(@project, current_user).execute
-
-    if result.success?
+    if result[:status] == :success
       redirect_to project_path(@project), status: :found
     else
-      flash.now[:alert] = result.message
+      flash.now[:alert] = result[:message]
 
       render_edit
     end
@@ -216,14 +210,14 @@ class ProjectsController < Projects::ApplicationController
 
     result = ::Projects::RestoreService.new(@project, current_user, {}).execute
 
-    if result.success?
+    if result[:status] == :success
       flash[:notice] = format(
         _("Project '%{project_name}' has been successfully restored."), project_name: @project.full_name
       )
 
       redirect_to(edit_project_path(@project))
     else
-      flash.now[:alert] = result.message
+      flash.now[:alert] = result[:message]
 
       render_edit
     end
@@ -237,7 +231,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def archive
-    ::Projects::ArchiveService.new(project: @project, current_user: current_user).execute
+    ::Projects::UpdateService.new(@project, current_user, archived: true).execute
 
     respond_to do |format|
       format.html { redirect_to project_path(@project) }
@@ -245,7 +239,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def unarchive
-    ::Projects::UnarchiveService.new(project: @project, current_user: current_user).execute
+    ::Projects::UpdateService.new(@project, current_user, archived: false).execute
 
     respond_to do |format|
       format.html { redirect_to project_path(@project) }
@@ -361,11 +355,7 @@ class ProjectsController < Projects::ApplicationController
     options = {}
 
     if find_branches
-      # Set default sort to 'updated_desc' for branches if no sort specified
-      branch_params = refs_params.merge(per_page: REFS_LIMIT)
-      branch_params[:sort] = 'updated_desc' if branch_params[:sort].blank?
-
-      branches = BranchesFinder.new(@repository, branch_params)
+      branches = BranchesFinder.new(@repository, refs_params.merge(per_page: REFS_LIMIT))
                    .execute(gitaly_pagination: true)
                    .take(REFS_LIMIT)
                    .map(&:name)

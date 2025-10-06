@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :source_code_management do
+  RSpec.describe 'Create', product_group: :source_code do
     describe 'Multiple file snippet' do
       let(:personal_snippet) do
         create(:project_snippet,

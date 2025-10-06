@@ -262,7 +262,11 @@ export default {
         labels = labels.filter(({ id }) => !removeLabelIds.includes(id));
       }
 
-      this.$emit('updateWidgetDraft', { labels });
+      this.$emit('updateWidgetDraft', {
+        workItemType: this.workItemType,
+        fullPath: this.fullPath,
+        labels,
+      });
     },
     async updateLabels({ addLabelIds = [], removeLabelIds = [] }) {
       try {

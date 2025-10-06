@@ -11,11 +11,11 @@ import { resolvers } from './graphql/resolvers';
 
 Vue.use(VueRouter);
 
-export const createRouter = (basePath) => {
+export const createRouter = () => {
   const router = new VueRouter({
     routes,
     mode: 'history',
-    base: basePath,
+    base: gon.relative_url_root || '/',
   });
 
   return router;
@@ -30,7 +30,7 @@ export const initYourWorkGroups = () => {
     dataset: { appData },
   } = el;
 
-  const { initialSort, endpoint, basePath } = convertObjectPropsToCamelCase(JSON.parse(appData));
+  const { initialSort, endpoint } = convertObjectPropsToCamelCase(JSON.parse(appData));
 
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(resolvers(endpoint)),
@@ -43,7 +43,7 @@ export const initYourWorkGroups = () => {
 
   return new Vue({
     el,
-    router: createRouter(basePath),
+    router: createRouter(),
     apolloProvider,
     name: 'YourWorkGroupsRoot',
     render(createElement) {

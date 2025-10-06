@@ -71,7 +71,7 @@ Depending on your subscription add-on, you can use Chat in the GitLab UI, the We
 
 1. Open the Web IDE:
    1. In the GitLab UI, on the left sidebar, select **Search or go to** and find your project.
-   1. Select a file. Then in the upper right, select **Edit** > **Open in Web IDE**.
+   1. Select a file. Then in the upper right, select **Edit > Open in Web IDE**.
 1. Open Chat by using one of these methods:
    - On the left sidebar, select **GitLab Duo Chat**.
    - In the file that you have open in the editor, select some code.
@@ -112,7 +112,7 @@ For more information, see [Use GitLab Duo Chat in VS Code](../../gitlab_duo_chat
 1. Open a project in a JetBrains IDE that supports Python, such as
    [PyCharm](https://www.jetbrains.com/pycharm/), or [IntelliJ IDEA](https://www.jetbrains.com/idea/).
 1. Open GitLab Duo Chat in either a [chat window](../../gitlab_duo_chat/_index.md#in-a-chat-window)
-   or an [editor window](../../gitlab_duo_chat/_index.md#use-chat-while-working-in-the-editor-window).
+   or an [editor window](../../gitlab_duo_chat/_index.md#in-the-editor-window).
 
 For more information, see [Use GitLab Duo Chat in JetBrains IDEs](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-jetbrains-ides).
 
@@ -344,7 +344,7 @@ what you're configuring and why.
 
    If you want to ask Chat what to adjust, do so in the IDE in the `setup.py`
    file, instead of in the GitLab UI. This provides Chat with
-   [the context you're working in](../../gitlab_duo/context.md#gitlab-duo-chat),
+   [the context you're working in](../../gitlab_duo_chat/_index.md#the-context-chat-is-aware-of),
    including the `setup.py` file you just created.
 
    ```plaintext
@@ -1406,12 +1406,14 @@ For more information, see [Using Duo /fix](https://youtu.be/agTqx__j6Ko?si=vpLfV
 - [GitLab Duo use cases](../use_cases.md)
 - [Get started with GitLab Duo](../../get_started/getting_started_gitlab_duo.md).
 - Blog post: [Streamline DevSecOps engineering workflows with GitLab Duo](https://about.gitlab.com/blog/2024/12/05/streamline-devsecops-engineering-workflows-with-gitlab-duo/)
-  <!-- Video published on 2024-04-18 -->
+<!-- markdownlint-disable -->
 - <i class="fa-youtube-play" aria-hidden="true"></i>
   [GitLab Duo Chat](https://youtu.be/ZQBAuf-CTAY?si=0o9-xJ_ATTsL1oew)
-  <!-- Video published on 2024-01-24 -->
+<!-- Video published on 2024-04-18 -->
 - <i class="fa-youtube-play" aria-hidden="true"></i>
   [GitLab Duo Code Suggestions](https://youtu.be/ds7SG1wgcVM?si=MfbzPIDpikGhoPh7)
-  <!-- Video published on 2025-03-18 -->
+<!-- Video published on 2024-01-24 -->
 - <i class="fa-youtube-play" aria-hidden="true"></i>
   [Application modernization with GitLab Duo (C++ to Java)](https://youtu.be/FjoAmt5eeXA?si=SLv9Mv8eSUAVwW5Z)
+<!-- Video published on 2025-03-18 -->
+<!-- markdownlint-enable -->

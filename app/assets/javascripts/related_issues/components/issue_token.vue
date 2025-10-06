@@ -51,7 +51,7 @@ export default {
     :class="{
       'issue-token gl-inline-flex gl-max-w-full gl-items-stretch gl-whitespace-nowrap gl-leading-24':
         isCondensed,
-      'issuable-info-container !gl-flex-row': !isCondensed,
+      'issuable-info-container flex-row': !isCondensed,
     }"
   >
     <component
@@ -73,7 +73,7 @@ export default {
         :class="{
           'issue-token-title issue-token-end gl-flex gl-items-baseline gl-overflow-hidden gl-pl-3 gl-text-subtle':
             isCondensed,
-          'issue-title gl-truncate': !isCondensed,
+          'issue-title block-truncated': !isCondensed,
           'gl-rounded-br-small gl-rounded-tr-small gl-pr-3': !canRemove,
         }"
         class="js-issue-token-title"

@@ -55,8 +55,7 @@ module Groups
       # we have a path change on a root group:
       # check that we don't have any npm package with a scope set to the group path
       npm_packages = ::Packages::GroupPackagesFinder
-                       .new(current_user, group, preload_pipelines: false,
-                         package_type: :npm)
+                       .new(current_user, group, packages_class: ::Packages::Npm::Package, preload_pipelines: false)
                        .execute
                        .with_npm_scope(group.path)
 
@@ -92,6 +91,8 @@ module Groups
       end
 
       update_two_factor_requirement_for_subgroups
+
+      publish_event
     end
 
     def update_two_factor_requirement_for_subgroups
@@ -110,10 +111,6 @@ module Groups
 
     # overridden in EE
     def remove_unallowed_params
-      if Feature.disabled?(:omniauth_step_up_auth_for_namespace, group)
-        params.delete(:step_up_auth_required_oauth_provider)
-      end
-
       params.delete(:emails_enabled) unless can?(current_user, :set_emails_disabled, group)
       params.delete(:max_artifacts_size) unless can?(current_user, :update_max_artifacts_size, group)
 
@@ -188,6 +185,21 @@ module Groups
 
       group.errors.add(:update_shared_runners, result[:message])
       false
+    end
+
+    def publish_event
+      return unless renaming?
+
+      event = Groups::GroupPathChangedEvent.new(
+        data: {
+          group_id: group.id,
+          root_namespace_id: group.root_ancestor.id,
+          old_path: @full_path_before,
+          new_path: group.full_path
+        }
+      )
+
+      Gitlab::EventStore.publish(event)
     end
 
     def non_assignable_group_params

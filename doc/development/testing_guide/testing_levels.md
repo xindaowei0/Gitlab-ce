@@ -9,10 +9,6 @@ title: Testing levels
 
 _This diagram demonstrates the relative priority of each test type we use. `e2e` stands for end-to-end._
 
-To achieve test coverage with stability and speed, we use the testing pyramid to guide test distribution. 
-
-Most of our tests should be at the unit level, with fewer tests as we move up each layer. End-to-end tests at the top are the most expensive to run and maintain. Because of this, they should make up the smallest portion of our total tests.
-
 As of 2025-02-03, we have the following estimated distribution of tests per level:
 
 | Test level                                                        | Community Edition | Enterprise Edition | Community + Enterprise Edition |
@@ -463,7 +459,7 @@ Formal definitions:
 - <https://en.wikipedia.org/wiki/Black-box_testing>
 
 GitLab consists of [multiple pieces](../architecture.md#components) such as [GitLab Shell](https://gitlab.com/gitlab-org/gitlab-shell), [GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab-workhorse),
-[Gitaly](https://gitlab.com/gitlab-org/gitaly), [GitLab Pages](https://gitlab.com/gitlab-org/gitlab-pages), [GitLab Runner](https://gitlab.com/gitlab-org/gitlab-runner), and GitLab Rails. All these pieces
+[Gitaly](https://gitlab.com/gitlab-org/gitaly), [GitLab Pages](https://gitlab.com/gitlab-org/gitlab-pages), [GitLab Runner](https://gitlab.com/gitlab-org/gitlab-runner), and GitLab Rails. All theses pieces
 are configured and packaged by [Omnibus GitLab](https://gitlab.com/gitlab-org/omnibus-gitlab).
 
 The QA framework and instance-level scenarios are [part of GitLab Rails](https://gitlab.com/gitlab-org/gitlab-foss/tree/master/qa) so that

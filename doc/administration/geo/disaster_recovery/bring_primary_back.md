@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Bring a demoted primary site back online
@@ -100,7 +100,7 @@ If there is more than one **secondary** site, the remaining sites can be brought
 When a secondary site is added, if it contains data that would otherwise be synced from the primary, then Geo avoids re-transferring the data.
 
 - Git repositories are transferred by `git fetch`, which only transfers missing refs.
-- Geo's container registry sync code compares tuples of tags and digests, and only pulls missing ones.
+- Geo's container registry sync code compares tags and only pulls missing tags.
 - [Blobs](#skipping-re-transfer-of-blobs) are skipped if they exist on the first sync.
 
 Use-cases:

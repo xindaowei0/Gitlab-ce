@@ -30,13 +30,11 @@ module Gitlab
         21 => 'Int8',
         23 => 'Int64',
         25 => 'String',
-        869 => 'String', # ip address type
         1016 => 'Array(Int64)',
         1043 => 'String',
         1082 => 'Date32',
         1184 => "DateTime64(6, 'UTC')",
-        1114 => "DateTime64(6, 'UTC')",
-        3802 => "String" # JSONB
+        1114 => "DateTime64(6, 'UTC')"
       }.freeze
 
       PG_TO_CH_DEFAULT_MAP = {

@@ -358,7 +358,7 @@ export const fetchDiffFilesMeta = ({ commit, state }) => {
       eventHub.$emit(EVT_PERF_MARK_FILE_TREE_END);
       commit(types.SET_TREE_DATA, {
         treeEntries,
-        tree: sortTree(tree, 'key'),
+        tree: sortTree(tree),
       });
 
       return data;
@@ -669,8 +669,6 @@ export const setTreeOpen = ({ commit }, { path, opened }) => {
 };
 
 export const setCurrentFileHash = ({ commit }, hash) => {
-  if (hash.startsWith('note_')) return;
-
   commit(types.SET_CURRENT_DIFF_FILE, hash);
 };
 

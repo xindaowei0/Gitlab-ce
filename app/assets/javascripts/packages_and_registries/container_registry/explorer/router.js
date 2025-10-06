@@ -6,7 +6,7 @@ import List from './pages/list.vue';
 
 Vue.use(VueRouter);
 
-export default function createRouter(base) {
+export default function createRouter(base, breadCrumbState) {
   const router = new VueRouter({
     base,
     mode: 'history',
@@ -24,6 +24,9 @@ export default function createRouter(base) {
         name: 'details',
         path: '/:id',
         component: Details,
+        meta: {
+          nameGenerator: () => breadCrumbState.name,
+        },
       },
     ],
   });

@@ -15,8 +15,7 @@ module Gitlab
         :changelog_ee,
         :mr_web_url,
         :push_options,
-        :non_housekeeper_changes,
-        :context
+        :non_housekeeper_changes
       attr_reader :assignees,
         :reviewers
 

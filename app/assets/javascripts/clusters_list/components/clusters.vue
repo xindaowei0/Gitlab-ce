@@ -59,7 +59,7 @@ export default {
       'totalClusters',
     ]),
     contentAlignClasses() {
-      return 'gl-flex gl-items-center gl-justify-end @md/panel:gl-justify-start';
+      return 'gl-flex gl-items-center gl-justify-end md:gl-justify-start';
     },
     currentPage: {
       get() {
@@ -269,7 +269,7 @@ export default {
       <template #cell(node_size)="{ item }">
         <span v-if="item.nodes">{{ item.nodes.length }}</span>
 
-        <gl-skeleton-loader v-else-if="loadingNodes" :lines="1" />
+        <gl-skeleton-loader v-else-if="loadingNodes" :lines="1" :class="contentAlignClasses" />
 
         <node-error-help-text
           v-else-if="item.kubernetes_errors"
@@ -290,7 +290,7 @@ export default {
           </gl-sprintf>
         </span>
 
-        <gl-skeleton-loader v-else-if="loadingNodes" :lines="1" />
+        <gl-skeleton-loader v-else-if="loadingNodes" :lines="1" :class="contentAlignClasses" />
 
         <node-error-help-text
           v-else-if="item.kubernetes_errors"
@@ -311,7 +311,7 @@ export default {
           </gl-sprintf>
         </span>
 
-        <gl-skeleton-loader v-else-if="loadingNodes" :lines="1" />
+        <gl-skeleton-loader v-else-if="loadingNodes" :lines="1" :class="contentAlignClasses" />
 
         <node-error-help-text
           v-else-if="item.kubernetes_errors"
@@ -322,7 +322,7 @@ export default {
       </template>
 
       <template #cell(cluster_type)="{ value }">
-        <gl-badge variant="neutral">
+        <gl-badge variant="muted">
           {{ value }}
         </gl-badge>
       </template>

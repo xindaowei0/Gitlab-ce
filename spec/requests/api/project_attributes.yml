@@ -105,7 +105,6 @@ ci_cd_settings:
     - id_token_sub_claim_components
     - delete_pipelines_in_seconds
     - allow_composite_identities_to_run_pipelines
-    - display_pipeline_variables
   remapped_attributes:
     pipeline_variables_minimum_override_role: ci_pipeline_variables_minimum_override_role
     push_repository_for_job_token_allowed: ci_push_repository_for_job_token_allowed
@@ -143,6 +142,7 @@ project_feature:
     - id
     - created_at
     - metrics_dashboard_access_level
+    - package_registry_access_level
     - project_id
     - updated_at
     - operations_access_level
@@ -169,11 +169,13 @@ project_setting:
     - project_id
     - push_rule_id
     - show_default_award_emojis
+    - show_diff_preview_in_email
     - updated_at
     - cve_id_request_enabled
     - mr_default_target_self
     - target_platforms
     - selective_code_owner_removals
+    - show_diff_preview_in_email
     - suggested_reviewers_enabled
     - mirror_branch_regex
     - allow_pipeline_trigger_approve_deployment
@@ -203,7 +205,6 @@ project_setting:
     - model_prompt_cache_enabled
     - web_based_commit_signing_enabled
     - duo_context_exclusion_settings
-    - duo_remote_flows_enabled
 
 build_service_desk_setting: # service_desk_setting
   unexposed_attributes:

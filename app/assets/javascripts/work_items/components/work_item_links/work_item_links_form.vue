@@ -12,10 +12,12 @@ import {
   FORM_TYPES,
   WORK_ITEM_TYPE_NAME_EPIC,
   MAX_WORK_ITEMS,
+  sprintfWorkItem,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_ITERATION,
   WORK_ITEM_TYPE_NAME_TASK,
   NAME_TO_TEXT_LOWERCASE_MAP,
+  NAME_TO_TEXT_MAP,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
 import WorkItemGroupsListbox from './work_item_groups_listbox.vue';
@@ -33,14 +35,7 @@ export default {
     WorkItemGroupsListbox,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: {
-    hasIterationsFeature: {
-      default: false,
-    },
-    projectNamespaceFullPath: {
-      default: '',
-    },
-  },
+  inject: ['hasIterationsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -179,20 +174,17 @@ export default {
     isCreateForm() {
       return this.formType === FORM_TYPES.create;
     },
+    childrenTypeText() {
+      return NAME_TO_TEXT_MAP[this.childrenType];
+    },
     addOrCreateButtonLabel() {
       if (this.isCreateForm) {
-        return sprintf(s__('WorkItem|Create %{workItemType}'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-        });
+        return sprintfWorkItem(s__('WorkItem|Create %{workItemType}'), this.childrenTypeText);
       }
       if (this.workItemsToAdd.length > 1) {
-        return sprintf(s__('WorkItem|Add %{workItemType}s'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-        });
+        return sprintfWorkItem(s__('WorkItem|Add %{workItemType}s'), this.childrenTypeText);
       }
-      return sprintf(s__('WorkItem|Add %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-      });
+      return sprintfWorkItem(s__('WorkItem|Add %{workItemType}'), this.childrenTypeText);
     },
     confidentialityCheckboxLabel() {
       return sprintf(
@@ -203,14 +195,12 @@ export default {
       );
     },
     confidentialityCheckboxTooltip() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
           'WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}.',
         ),
-        {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-          parentWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.parentWorkItemType],
-        },
+        this.childrenTypeText,
+        this.parentWorkItemType,
       );
     },
     showConfidentialityTooltip() {
@@ -274,7 +264,7 @@ export default {
         ),
         {
           invalidWorkItemsList: this.invalidWorkItemsToAdd.map(({ title }) => title).join(', '),
-          childWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
+          childWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenTypeText],
           parentWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.parentWorkItemType],
         },
       );
@@ -411,10 +401,10 @@ export default {
     projectInputLabel: __('Project'),
     groupInputLabel: __('Group'),
     addChildErrorMessage: s__(
-      'WorkItem|Something went wrong when trying to add a child item. Please try again.',
+      'WorkItem|Something went wrong when trying to add a child. Please try again.',
     ),
     createChildErrorMessage: s__(
-      'WorkItem|Something went wrong when trying to create a child item. Please try again.',
+      'WorkItem|Something went wrong when trying to create a child. Please try again.',
     ),
     titleInputPlaceholder: s__('WorkItem|Add a title'),
     projectInputPlaceholder: s__('WorkItem|Select a project'),
@@ -458,7 +448,6 @@ export default {
             :full-path="fullPath"
             :current-project-name="fullName"
             :is-group="isGroup"
-            :project-namespace-full-path="projectNamespaceFullPath"
           />
         </gl-form-group>
         <gl-form-group
@@ -480,7 +469,7 @@ export default {
         ref="confidentialityCheckbox"
         v-model="confidential"
         name="isConfidential"
-        class="gl-mb-5 @md/panel:!gl-mb-3"
+        class="gl-mb-5 md:!gl-mb-3"
         :disabled="parentConfidential"
         >{{ confidentialityCheckboxLabel }}</gl-form-checkbox
       >

@@ -1,9 +1,8 @@
 ---
-stage: Developer Experience
-group: API
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Run GraphQL API queries and mutations
-description: "Guide to running GraphQL queries and mutations with examples."
 ---
 
 {{< details >}}
@@ -51,23 +50,19 @@ Example:
 
 ```shell
 GRAPHQL_TOKEN=<your-token>
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer $GRAPHQL_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data "{\"query\": \"query {currentUser {name}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
+     --header "Content-Type: application/json" --request POST \
+     --data "{\"query\": \"query {currentUser {name}}\"}"
 ```
 
 To nest strings in the query string,
 wrap the data in single quotes or escape the strings with ` \\ `:
 
 ```shell
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer $GRAPHQL_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data '{"query": "query {project(fullPath: \"<group>/<subgroup>/<project>\") {jobs {nodes {id duration}}}}"}'
-  # or "{\"query\": \"query {project(fullPath: \\\"<group>/<subgroup>/<project>\\\") {jobs {nodes {id duration}}}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
+    --header "Content-Type: application/json" --request POST \
+    --data '{"query": "query {project(fullPath: \"<group>/<subgroup>/<project>\") {jobs {nodes {id duration}}}}"}'
+      # or "{\"query\": \"query {project(fullPath: \\\"<group>/<subgroup>/<project>\\\") {jobs {nodes {id duration}}}}\"}"
 ```
 
 ### Rails console

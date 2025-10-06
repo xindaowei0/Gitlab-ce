@@ -45,7 +45,6 @@ describe('Create New Runner Registration', () => {
   const findToken = () => wrapper.findByTestId('token-input');
   const findCopyTokenButton = () => wrapper.findByTestId('copy-token-to-clipboard');
   const findLoadingIcon = () => wrapper.findByTestId('loading-icon-wrapper');
-  const findRunnerRegisteredAlert = () => wrapper.findByTestId('runner-registered-alert');
 
   describe('form', () => {
     beforeEach(() => {
@@ -75,17 +74,15 @@ describe('Create New Runner Registration', () => {
     });
   });
 
-  describe('on form submit', () => {
-    it('displays loading state while runner registration is in progress', () => {
+  describe('loading state', () => {
+    it('shows the loading icon when data is not yet available', () => {
       createComponent();
       expect(findLoadingIcon().exists()).toBe(true);
-      expect(findRunnerRegisteredAlert().exists()).toBe(false);
     });
 
-    it('displays success alert after runner registration completes', async () => {
+    it('removes the loading icon when data is available', async () => {
       await createComponent();
       expect(findLoadingIcon().exists()).toBe(false);
-      expect(findRunnerRegisteredAlert().exists()).toBe(true);
     });
   });
 });

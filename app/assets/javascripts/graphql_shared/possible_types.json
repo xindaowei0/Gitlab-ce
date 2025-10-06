@@ -228,11 +228,6 @@
     "Project",
     "ProjectMinimalAccess"
   ],
-  "RecentlyViewedItemUnion": [
-    "Epic",
-    "Issue",
-    "MergeRequest"
-  ],
   "Registrable": [
     "CiSecureFileRegistry",
     "ContainerRepositoryRegistry",
@@ -348,7 +343,6 @@
     "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
-    "WorkItemDateFieldValue",
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
     "WorkItemTextFieldValue"

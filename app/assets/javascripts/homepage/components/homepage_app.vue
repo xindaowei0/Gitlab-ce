@@ -1,25 +1,19 @@
 <script>
-import GreetingHeader from './greeting_header.vue';
-import HomepagePreferencesBanner from './homepage_preferences_banner.vue';
+import { GlAlert } from '@gitlab/ui';
 import MergeRequestsWidget from './merge_requests_widget.vue';
 import WorkItemsWidget from './work_items_widget.vue';
 import ActivityWidget from './activity_widget.vue';
 import RecentlyViewedWidget from './recently_viewed_widget.vue';
 import TodosWidget from './todos_widget.vue';
-import PickUpWidget from './pick_up_widget.vue';
-import FeedbackWidget from './feedback_widget.vue';
 
 export default {
   components: {
-    GreetingHeader,
-    HomepagePreferencesBanner,
+    GlAlert,
     MergeRequestsWidget,
     WorkItemsWidget,
     ActivityWidget,
     TodosWidget,
     RecentlyViewedWidget,
-    PickUpWidget,
-    FeedbackWidget,
   },
   props: {
     reviewRequestedPath: {
@@ -38,51 +32,74 @@ export default {
       type: String,
       required: true,
     },
-    activityPath: {
-      type: String,
-      required: true,
-    },
-    lastPushEvent: {
-      type: Object,
-      required: false,
-      default: null,
-    },
   },
-  computed: {
-    shouldShowPickUpWidget() {
-      if (!this.lastPushEvent) return false;
-
-      // Show widget if we have a push event and either backend says show OR we have valid data
-      return Boolean(this.lastPushEvent.show_widget || this.lastPushEvent.branch_name);
-    },
+  data() {
+    return {
+      hasMergeRequestsMetadataError: false,
+      hasWorkItemsMetadataError: false,
+    };
   },
 };
 </script>
 
 <template>
   <div>
-    <greeting-header />
-    <homepage-preferences-banner />
-    <div class="gl-grid gl-grid-cols-1 gl-gap-6 @md/panel:gl-grid-cols-3">
-      <section class="gl-flex gl-flex-col gl-gap-6 @md/panel:gl-col-span-2">
-        <div class="gl-grid gl-grid-cols-1 gl-gap-5 @lg/panel:gl-grid-cols-2">
+    <h1 class="gl-mb-6">{{ __("Today's highlights") }}</h1>
+    <div class="gl-grid gl-grid-cols-1 gl-gap-6 md:gl-grid-cols-3">
+      <div class="gl-flex gl-flex-col gl-gap-6 md:gl-col-span-2">
+        <gl-alert
+          v-if="hasMergeRequestsMetadataError"
+          variant="warning"
+          data-testid="merge-requests-fetch-metadata-error"
+          @dismiss="hasMergeRequestsMetadataError = false"
+          >{{
+            s__(
+              'Homepage|The number of merge requests is not available. Please refresh the page to try again.',
+            )
+          }}</gl-alert
+        >
+        <gl-alert
+          v-if="hasWorkItemsMetadataError"
+          variant="warning"
+          data-testid="work-items-fetch-metadata-desktop-error"
+          class="gl-hidden md:gl-block"
+          @dismiss="hasWorkItemsMetadataError = false"
+          >{{
+            s__(
+              'Homepage|The number of issues is not available. Please refresh the page to try again.',
+            )
+          }}</gl-alert
+        >
+        <div class="gl-grid gl-grid-cols-1 gl-gap-5 lg:gl-grid-cols-2">
           <merge-requests-widget
             :review-requested-path="reviewRequestedPath"
             :assigned-to-you-path="assignedMergeRequestsPath"
+            @fetch-metadata-error="hasMergeRequestsMetadataError = true"
           />
+          <gl-alert
+            v-if="hasWorkItemsMetadataError"
+            variant="warning"
+            data-testid="work-items-fetch-metadata-mobile-error"
+            class="gl-block md:gl-hidden"
+            @dismiss="hasWorkItemsMetadataError = false"
+            >{{
+              s__(
+                'Homepage|The number of issues is not available. Please refresh the page to try again.',
+              )
+            }}</gl-alert
+          >
           <work-items-widget
             :assigned-to-you-path="assignedWorkItemsPath"
             :authored-by-you-path="authoredWorkItemsPath"
+            @fetch-metadata-error="hasWorkItemsMetadataError = true"
           />
         </div>
-        <pick-up-widget v-if="shouldShowPickUpWidget" :last-push-event="lastPushEvent" />
         <todos-widget />
-        <activity-widget :activity-path="activityPath" />
-      </section>
-      <aside class="gl-flex gl-flex-col gl-gap-6">
+        <activity-widget />
+      </div>
+      <div>
         <recently-viewed-widget />
-        <feedback-widget />
-      </aside>
+      </div>
     </div>
   </div>
 </template>

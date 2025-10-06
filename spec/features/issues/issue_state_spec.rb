@@ -8,32 +8,37 @@ RSpec.describe 'issue state', :js, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
 
   before do
-    stub_feature_flags(work_item_view_for_issues: true)
     project.add_developer(user)
     sign_in(user)
   end
 
   shared_examples 'issue closed' do |selector|
-    it 'closes an issue' do
-      expect(page).to have_css('.gl-badge', text: 'Open')
+    it 'can close an issue' do
+      expect(page).to have_selector('[data-testid="issue-state-badge"]')
 
-      within_testid(selector) do
+      expect(find_by_testid('issue-state-badge')).to have_content 'Open'
+
+      within selector do
         click_button 'Close issue'
+        wait_for_requests
       end
 
-      expect(page).to have_css('.gl-badge', text: 'Closed')
+      expect(find_by_testid('issue-state-badge')).to have_content 'Closed'
     end
   end
 
   shared_examples 'issue reopened' do |selector|
-    it 'reopens an issue' do
-      expect(page).to have_css('.gl-badge', text: 'Closed')
+    it 'can reopen an issue' do
+      expect(page).to have_selector('[data-testid="issue-state-badge"]')
 
-      within_testid(selector) do
+      expect(find_by_testid('issue-state-badge')).to have_content 'Closed'
+
+      within selector do
         click_button 'Reopen issue'
+        wait_for_requests
       end
 
-      expect(page).to have_css('.gl-badge', text: 'Open')
+      expect(find_by_testid('issue-state-badge')).to have_content 'Open'
     end
   end
 
@@ -43,10 +48,10 @@ RSpec.describe 'issue state', :js, feature_category: :team_planning do
 
       before do
         visit project_issue_path(project, open_issue)
-        click_button 'More actions', match: :first
+        find('#new-actions-header-dropdown > button').click
       end
 
-      it_behaves_like 'issue closed', 'work-item-actions-dropdown'
+      it_behaves_like 'issue closed', '.gl-new-dropdown-contents'
     end
 
     context 'when clicking the bottom `Close issue` button', :aggregate_failures do
@@ -56,7 +61,7 @@ RSpec.describe 'issue state', :js, feature_category: :team_planning do
         visit project_issue_path(project, open_issue)
       end
 
-      it_behaves_like 'issue closed', 'work-item-comment-form-actions'
+      it_behaves_like 'issue closed', '.timeline-content-form'
     end
   end
 
@@ -66,10 +71,10 @@ RSpec.describe 'issue state', :js, feature_category: :team_planning do
 
       before do
         visit project_issue_path(project, closed_issue)
-        click_button 'More actions', match: :first
+        find('#new-actions-header-dropdown > button').click
       end
 
-      it_behaves_like 'issue reopened', 'work-item-actions-dropdown'
+      it_behaves_like 'issue reopened', '.gl-new-dropdown-contents'
     end
 
     context 'when clicking the bottom `Reopen issue` button', :aggregate_failures do
@@ -79,7 +84,7 @@ RSpec.describe 'issue state', :js, feature_category: :team_planning do
         visit project_issue_path(project, closed_issue)
       end
 
-      it_behaves_like 'issue reopened', 'work-item-comment-form-actions'
+      it_behaves_like 'issue reopened', '.timeline-content-form'
     end
   end
 end

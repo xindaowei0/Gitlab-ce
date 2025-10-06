@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Notification emails
 ---
@@ -44,13 +44,13 @@ You might receive notifications for one of the following reasons:
 - You've configured notifications for the [project](#change-level-of-project-notifications) or [group](#group-notifications).
 - You're subscribed to group or project pipeline notifications through the pipeline emails [integration](../project/integrations/_index.md).
 
-GitLab does not send a notification when:
-
-- The account is a project bot.
-- The account is a service account with default email address.
-- The account is blocked (banned) or deactivated.
-- [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
-- An administrator has blocked notifications.
+> GitLab does not send a notification when:
+>
+> - The account is a project bot.
+> - The account is a service account with default email address.
+> - The account is blocked (banned) or deactivated.
+> - [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
+> - An administrator has blocked notifications.
 
 ## Global notification settings
 
@@ -204,8 +204,6 @@ Users are notified of the following events:
 | Personal access tokens have been created | User            | Security email, always sent.                                                                                                            |
 | Personal access tokens have expired      | User            | Security email, always sent.                                                                                                            |
 | Personal access token has been revoked   | User            | Security email, always sent.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98911) in GitLab 15.5.                 |
-| Project deploy tokens expiring soon      | Project owners and maintainers | Security email, always sent. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512197) in GitLab 18.3.           |
-| Personal access token has been rotated   | User            | Security email, always sent. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199360) in GitLab 18.3.                                                                                                           |
 | Group access tokens expiring soon        | Direct Group Owners | Security email, always sent.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367705) in GitLab 16.4.                 |
 | Project access tokens expiring soon      | Direct Project Owners and Maintainers | Security email, always sent.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367706) in GitLab 16.4.                 |
 | Project access level changed             | User            | Sent when user project access level is changed.                                                                                         |
@@ -217,18 +215,6 @@ Users are notified of the following events:
 | Project access expired                   | Project members | Sent when user's access to a project expires in seven days. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3._                                                                                                   |
 | Group scheduled for deletion             | Group Owners    | Sent when group is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_         |
 | Project scheduled for deletion           | Project Owners  | Sent when project is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_          |
-
-To disable `always sent` emails on GitLab Self-Managed and GitLab Dedicated, you must disable individual [background jobs](../../administration/maintenance_mode/_index.md#background-jobs), for example:
-
-- `personal_access_tokens_expiring_worker`
-- `personal_access_tokens_expired_notification_worker`
-- `ssh_keys_expiring_soon_notification_worker`
-- `ssh_keys_expired_notification_worker`
-- `send_recurring_notifications_worker`
-- `deploy_tokens_expiring_worker`
-- `members_expiring_worker`
-
-To disable background jobs, you must be an administrator.
 
 ## Notifications on issues, merge requests, and epics
 
@@ -388,7 +374,7 @@ GitLab uses several methods to identify a known sign-in. All methods must fail f
 - Last sign-in IP: The current sign-in IP address is checked against the last sign-in
   IP address.
 - Current active sessions: If the user has an existing active session from the
-  same IP address. See [Active sessions](active_sessions.md).
+  same IP address. See [Active Sessions](active_sessions.md).
 - Cookie: After successful sign in, an encrypted cookie is stored in the browser.
   This cookie is set to expire 14 days after the last successful sign in.
 
@@ -437,10 +423,8 @@ If you no longer wish to receive any email notifications:
 1. If you belong to any groups or projects, set their notification setting to **Global** or
    **Disabled**.
 
-On GitLab Self-Managed and Dedicated instances, even after doing this, certain event notifications are still sent:
-
-- Your instance administrator [can still email you](../../administration/email_from_gitlab.md)
-- [Notification events](#notification-events) that are `always sent`
+On GitLab Self-Managed instances, even after doing this, your instance administrator
+[can still email you](../../administration/email_from_gitlab.md).
 
 ## Unsubscribe from notification emails
 
@@ -518,9 +502,7 @@ The value is one of the following, in order of priority:
 The reason for the notification is also included in the footer of the notification email.
 For example, an email with the reason `assigned` has this sentence in the footer:
 
-```plaintext
-You are receiving this email because you have been assigned an item on <configured GitLab hostname>.
-```
+> You are receiving this email because you have been assigned an item on \<configured GitLab hostname>.
 
 #### On-call alerts notifications
 

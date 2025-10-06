@@ -27,6 +27,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
           @shared = @project.import_export_shared
 
           stub_all_feature_flags
+
           setup_import_export_config('complex')
           setup_reader
 
@@ -285,35 +286,14 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
           expect(MergeRequestDiffCommit.count).to eq(77)
         end
 
-        it 'has the correct data for merge request commits metadata' do
-          expect(MergeRequest::CommitsMetadata.count).to eq(27)
-        end
-
-        it 'assigns committer and author details to all diff commits and commits metadata' do
+        it 'assigns committer and author details to all diff commits' do
           MergeRequestDiffCommit.all.each do |commit|
             expect(commit.commit_author_id).not_to be_nil
             expect(commit.committer_id).not_to be_nil
           end
-
-          MergeRequest::CommitsMetadata.all.each do |metadata|
-            expect(metadata.commit_author_id).not_to be_nil
-            expect(metadata.committer_id).not_to be_nil
-          end
         end
 
-        it 'assigns the correct commit users to different diff commits and commits metadata' do
-          commit_metadata_1 = MergeRequest::CommitsMetadata
-            .find_by(sha: '0b4bc9a49b562e85de7cc9e834518ea6828729b9')
-
-          commit_metadata_2 = MergeRequest::CommitsMetadata
-            .find_by(sha: 'a4e5dfebf42e34596526acb8611bc7ed80e4eb3f')
-
-          expect(commit_metadata_1.commit_author.name).to eq('Dmitriy Zaporozhets')
-          expect(commit_metadata_1.commit_author.email).to eq('dmitriy.zaporozhets@gmail.com')
-
-          expect(commit_metadata_2.commit_author.name).to eq('James Lopez')
-          expect(commit_metadata_2.commit_author.email).to eq('james@jameslopez.es')
-
+        it 'assigns the correct commit users to different diff commits' do
           commit1 = MergeRequestDiffCommit
             .find_by(sha: '0b4bc9a49b562e85de7cc9e834518ea6828729b9')
 
@@ -322,11 +302,9 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
 
           expect(commit1.commit_author.name).to eq('Dmitriy Zaporozhets')
           expect(commit1.commit_author.email).to eq('dmitriy.zaporozhets@gmail.com')
-          expect(commit1.merge_request_commits_metadata).to eq(commit_metadata_1)
 
           expect(commit2.commit_author.name).to eq('James Lopez')
           expect(commit2.commit_author.email).to eq('james@jameslopez.es')
-          expect(commit2.merge_request_commits_metadata).to eq(commit_metadata_2)
         end
 
         it 'has the correct data for merge request latest_merge_request_diff' do
@@ -441,17 +419,6 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
           award_emoji = @project.issues.first.notes.first.award_emoji.first
 
           expect(award_emoji.name).to eq('clapper')
-        end
-
-        it 'restores work_item_description for issues' do
-          issue = @project.issues.find_by(title: 'Voluptatem')
-          work_item_description = issue.work_item_description
-
-          expect(work_item_description).to be_present
-          expect(work_item_description.description).to eq('Aliquam enim illo et possimus.')
-          expect(work_item_description.description_html).to include('Aliquam enim illo et possimus.')
-          expect(work_item_description.last_edited_at).to eq(Time.parse('2016-06-14T15:02:47.967Z'))
-          expect(work_item_description.last_edited_by_id).to be_present
         end
 
         it 'restores container_expiration_policy' do
@@ -614,11 +581,6 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
               .each do |(pipeline, expected_status_size)|
               expect(pipeline.statuses.size).to eq(expected_status_size)
             end
-          end
-
-          it 'does not restore jobs metadata' do
-            expect(Ci::Build.for_project(@project).count).to eq(7)
-            expect(Ci::BuildMetadata.count).to eq(0)
           end
         end
 

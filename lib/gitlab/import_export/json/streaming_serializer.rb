@@ -279,7 +279,10 @@ module Gitlab
         end
 
         def after_read_callback(record)
-          user_contributions_export_mapper.cache_user_contributions_on_record(record)
+          if Feature.enabled?(:importer_user_mapping, current_user)
+            user_contributions_export_mapper.cache_user_contributions_on_record(record)
+          end
+
           remove_cached_external_diff(record)
         end
 

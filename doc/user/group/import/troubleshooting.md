@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting direct transfer migrations
-description: "Troubleshooting GitLab direct transfer migrations with Rails console commands, error solutions, and configuration tips."
 ---
 
 {{< details >}}
@@ -117,7 +116,7 @@ To solve this, you must change the source group path to include a non-numerical 
 - The GitLab UI:
 
   1. On the left sidebar, select **Search or go to** and find your group.
-  1. Select **Settings** > **General**.
+  1. Select **Settings > General**.
   1. Expand **Advanced**.
   1. Under **Change group URL**, change the group URL to include non-numeric characters.
 

@@ -123,7 +123,7 @@ module QA
       end
 
       def default_branch
-        'main'
+        ENV['QA_DEFAULT_BRANCH'] || 'main'
       end
 
       def colorized_logs?
@@ -184,14 +184,6 @@ module QA
 
       def qa_cookies
         ENV['QA_COOKIES'] && ENV['QA_COOKIES'].split(';')
-      end
-
-      def running_against_cell?
-        return false unless qa_cookies
-
-        qa_cookies.any? do |cookie|
-          cookie.start_with?("_gitlab_session=cell-")
-        end
       end
 
       def signup_disabled?
@@ -703,13 +695,6 @@ module QA
       # @return [Boolean]
       def create_unique_test_users?
         enabled?(ENV["QA_CREATE_UNIQUE_TEST_USERS"], default: true)
-      end
-
-      # Run tests against Project Studio UI
-      #
-      # @return [Boolean]
-      def project_studio_enabled?
-        enabled?(ENV["QA_PROJECT_STUDIO"], default: false)
       end
 
       private

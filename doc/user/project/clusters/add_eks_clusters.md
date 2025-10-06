@@ -44,7 +44,7 @@ Prerequisites:
 - An [Amazon Web Services](https://aws.amazon.com/) account.
 - Permissions to manage IAM resources.
 
-For instance-level clusters, see [additional requirements for GitLab Self-Managed instances](#additional-requirements-for-gitlab-self-managed-instances).
+For instance-level clusters, see [additional requirements for self-managed instances](#additional-requirements-for-self-managed-instances).
 
 To create new Kubernetes clusters for your project, group, or instance through the certificate-based method:
 
@@ -64,7 +64,7 @@ To create new a EKS cluster for your project, group, or instance, through
 cluster certificates:
 
 1. Go to your:
-   - Project's **Operate** > **Kubernetes clusters** page, for a project-level cluster.
+   - Project's **Operate > Kubernetes clusters** page, for a project-level cluster.
    - Group's **Kubernetes** page, for a group-level cluster.
    - The **Admin** area's **Kubernetes** page, for an instance-level cluster.
 1. Select **Integrate with a cluster certificate**.
@@ -219,20 +219,20 @@ if not already enabled. If a wildcard DNS entry was created resolving to the
 Load Balancer, enter it in the `domain` field under the Auto DevOps settings.
 Otherwise, the deployed app isn't externally available outside of the cluster.
 
-![A pipeline deploying the application to EKS.](img/pipeline_v11_0.png)
+![Deploy Pipeline](img/pipeline_v11_0.png)
 
 GitLab creates a new pipeline, which begins to build, test, and deploy the app.
 
 After the pipeline has finished, your app runs in EKS, and is available
-to users. Select **Operate** > **Environments**.
+to users. Select **Operate > Environments**.
 
-![The deployed environment status and access options.](img/environment_v11_0.png)
+![Deployed Environment](img/environment_v11_0.png)
 
 GitLab displays a list of the environments and their deploy status, as well as
 options to browse to the app, view monitoring metrics, and even access a shell
 on the running pod.
 
-## Additional requirements for GitLab Self-Managed instances
+## Additional requirements for self-managed instances
 
 {{< details >}}
 
@@ -267,7 +267,7 @@ To configure Amazon authentication in GitLab, generate an access key for the
 IAM user in the Amazon AWS console, and follow these steps:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Amazon EKS**.
 1. Check **Enable Amazon EKS integration**.
 1. Enter your **Account ID**.
@@ -306,13 +306,13 @@ User `arn:aws:iam::x` is not authorized to perform: `sts:AssumeRole` on resource
 
 Check that:
 
-1. The initial set of AWS credentials [has the AssumeRole policy](#additional-requirements-for-gitlab-self-managed-instances).
+1. The initial set of AWS credentials [has the AssumeRole policy](#additional-requirements-for-self-managed-instances).
 1. The Provision Role has access to create clusters in the given region.
 1. The account ID and
    [external ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html)
    match the value defined in the **Trust relationships** tab in AWS:
 
-   ![Trust relationship settings for the AWS IAM role used for EKS cluster creation.](img/aws_iam_role_trust_v13_7.png)
+   ![AWS IAM Trust relationships](img/aws_iam_role_trust_v13_7.png)
 
 ### Could not load Security Groups for this VPC
 

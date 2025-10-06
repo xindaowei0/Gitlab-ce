@@ -55,7 +55,7 @@ export const DEFAULT_FIELDS = [
   {
     key: 'coverage',
     label: __('Coverage'),
-    tdClass: '!gl-hidden @lg/panel:!gl-table-cell',
+    tdClass: '!gl-hidden lg:!gl-table-cell',
     columnClass: 'gl-w-2/20',
   },
   {
@@ -76,6 +76,3 @@ export const DEFAULT_PAGINATION = {
   before: null,
   after: null,
 };
-
-export const BUILD_KIND = 'BUILD';
-export const BRIDGE_KIND = 'BRIDGE';
