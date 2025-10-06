@@ -2560,13 +2560,7 @@ msgstr ""
 msgid "AICatalog|Choose who can view and interact with this flow after it is published to the public AI catalog."
 msgstr ""
 
-msgid "AICatalog|Configuration"
-msgstr ""
-
 msgid "AICatalog|Connect AI agents to automate complicated tasks."
-msgstr ""
-
-msgid "AICatalog|Copy YAML configuration"
 msgstr ""
 
 msgid "AICatalog|Copy of"
@@ -2816,9 +2810,6 @@ msgid "AICatalog|The test run failed. %{error}"
 msgstr ""
 
 msgid "AICatalog|This %{itemType} is private and can only be added to the project it was created in. Duplicate the agent to use the same configuration in other projects."
-msgstr ""
-
-msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -27809,6 +27800,12 @@ msgid "ExternalAuthorization|Service URL"
 msgstr ""
 
 msgid "ExternalAuthorization|URL to which the projects make authorization requests. If the URL is blank, cross-project features are available and can still specify classification labels for projects."
+msgstr ""
+
+msgid "ExternalConfigEmptyState|This project's pipeline configuration is located outside this repository"
+msgstr ""
+
+msgid "ExternalConfigEmptyState|To view or edit the pipeline configuration, check your project's CI/CD settings for the external file location, then navigate to that project or repository."
 msgstr ""
 
 msgid "ExternalIssueIntegration|Another issue tracker is already in use"
@@ -59829,13 +59826,7 @@ msgstr ""
 msgid "SecurityOrchestration|Select security policy project"
 msgstr ""
 
-msgid "SecurityOrchestration|Select source, currently selected: %{selected}"
-msgstr ""
-
 msgid "SecurityOrchestration|Select suffix"
-msgstr ""
-
-msgid "SecurityOrchestration|Select type, currently selected: %{selected}"
 msgstr ""
 
 msgid "SecurityOrchestration|Send a bot message when the conditions match."
@@ -67232,9 +67223,6 @@ msgstr ""
 msgid "This project will be deleted on %{date} because its parent group is scheduled for deletion."
 msgstr ""
 
-msgid "This project's pipeline configuration is located outside this repository"
-msgstr ""
-
 msgid "This release was created with a date in the past. Evidence collection at the moment of the release is unavailable."
 msgstr ""
 
@@ -67834,9 +67822,6 @@ msgid "To continue, you need to select the link in the confirmation email we sen
 msgstr ""
 
 msgid "To disable the setting, set this value to 0."
-msgstr ""
-
-msgid "To edit the pipeline configuration, you must go to the project or external site that hosts the file."
 msgstr ""
 
 msgid "To ensure %{project_link} is unscheduled for deletion, check that activity has been logged by GitLab. For example:"
