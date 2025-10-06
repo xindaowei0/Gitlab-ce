@@ -257,7 +257,7 @@
 
     .panel-content-inner,
     .vue-portal-target .work-item-drawer-content {
-      height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
+      height: 100%;
 
       @apply gl-overflow-y-auto gl-overflow-x-hidden;
       scrollbar-color: var(--gl-color-neutral-400) transparent;
@@ -269,7 +269,7 @@
       }
 
       .container-fluid {
-        @apply gl-px-0 lg:gl-px-3 gl-pb-3;
+        @apply gl-px-0 lg:gl-px-3;
       }
 
       // Hide alert wrapper if it's empty
@@ -375,7 +375,8 @@
 
   // Panel content
   .panel-content {
-    @apply gl-overflow-clip gl-h-full gl-pb-0;
+    height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
+    @apply gl-overflow-clip;
     contain: strict;
   }
 
