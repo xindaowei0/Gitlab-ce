@@ -444,6 +444,11 @@ module Types
         description: 'ID of the job.'
     end
 
+    field :job_analytics,
+      resolver: Resolvers::Ci::JobAnalyticsResolver,
+      description: 'CI job analytics for the project. Available only when ClickHouse is configured.',
+      experiment: { milestone: '18.5' }
+
     field :pipelines,
       null: true,
       calls_gitaly: true,
