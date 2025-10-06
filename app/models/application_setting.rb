@@ -674,7 +674,6 @@ class ApplicationSetting < ApplicationRecord
       :projects_api_rate_limit_unauthenticated,
       :raw_blob_request_limit,
       :runner_jobs_request_api_limit,
-      :runner_jobs_patch_trace_api_limit,
       :runner_jobs_endpoints_api_limit,
       :search_rate_limit,
       :search_rate_limit_unauthenticated,
@@ -866,8 +865,7 @@ class ApplicationSetting < ApplicationRecord
       :lock_pypi_package_requests_forwarding,
       :maven_package_requests_forwarding,
       :lock_maven_package_requests_forwarding,
-      :pages_unique_domain_default_enabled,
-      :allow_immediate_namespaces_deletion
+      :pages_unique_domain_default_enabled
     )
   end
 
@@ -976,15 +974,6 @@ class ApplicationSetting < ApplicationRecord
   validates :bulk_import_enabled,
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
-
-  jsonb_accessor :namespace_deletion_settings,
-    allow_immediate_namespaces_deletion: [:boolean, { default: true }]
-
-  validates :namespace_deletion_settings, json_schema: { filename: "application_setting_namespace_deletion_settings" }
-
-  validates :allow_immediate_namespaces_deletion,
-    inclusion: { in: [false], message: N_('cannot be enabled on Dedicated') },
-    if: :gitlab_dedicated_instance
 
   validates :allow_runner_registration_token,
     allow_nil: false,
@@ -1176,7 +1165,6 @@ class ApplicationSetting < ApplicationRecord
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
       runner_jobs_request_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_patch_trace_api_limit: [:integer, { default: 200 }],
       runner_jobs_endpoints_api_limit: [:integer, { default: 200 }],
       throttle_authenticated_git_http_enabled: [:boolean, { default: false }],
       throttle_authenticated_git_http_requests_per_period:

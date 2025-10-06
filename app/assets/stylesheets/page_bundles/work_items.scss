@@ -26,7 +26,17 @@ $work-item-overview-gap-width: 2rem;
   transition: none;
 }
 
-@include gl-container-width-down(md, panel) {
+@mixin container-and-media($query) {
+  @container work-item-view (#{$query}) {
+    @content;
+  }
+
+  @media ($query) {
+    @content;
+  }
+}
+
+@include container-and-media("max-width: #{calc($breakpoint-md - 4rem - 0.02px)}") {
   .work-item-overview {
     display: block !important;
   }
@@ -45,7 +55,7 @@ $work-item-overview-gap-width: 2rem;
 }
 
 .work-item-overview:not(.sidebar-hidden) {
-  @include gl-container-width-up(md) {
+  @include media-breakpoint-up(md) {
     display: grid;
     // allow the main content area to shrink
     // grid items have "max-width: auto" so without the minmax the content can
@@ -73,13 +83,13 @@ $work-item-overview-gap-width: 2rem;
 .create-work-item-description {
   .markdown-area,
   .rte-text-box {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       min-height: 38vh;
     }
   }
 }
 
-@include gl-container-width-up(md, panel) {
+@include container-and-media("min-width: #{calc($breakpoint-md)}") {
   .work-item-attributes-wrapper {
     top: calc(#{$calc-application-header-height} + #{$work-item-sticky-header-height});
     height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height});
@@ -120,7 +130,7 @@ $work-item-overview-gap-width: 2rem;
 
 .editable-wi-title {
   width: 100%;
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     width: calc(100% - #{$work-item-overview-right-sidebar-width} - #{$work-item-overview-gap-width});
   }
 }
@@ -138,7 +148,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
 }
 
 .disclosure-hierarchy {
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     margin-right: $gl-spacing-scale-7;
   }
 }
@@ -402,7 +412,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   .work-item-design-widget-container {
     container-type: unset;
 
-    @include gl-container-width-up(sm, panel) {
+    @media (min-width: $breakpoint-sm) {
       .work-item-design-grid {
         @apply gl-grid-cols-3;
       }
@@ -416,13 +426,13 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
       }
     }
 
-    @include gl-container-width-up(md, panel) {
+    @media (min-width: $breakpoint-md) {
       .work-item-design-grid {
         @apply gl-grid-cols-4;
       }
     }
 
-    @include gl-container-width-up(xl, panel) {
+    @media (min-width: $breakpoint-xl) {
       .work-item-design-grid {
         @apply gl-grid-cols-6;
       }
@@ -436,7 +446,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   .work-item-notes .note-container-query-wrapper {
     container-type: unset !important;
 
-    @include gl-container-width-down(sm, panel) {
+    @media (max-width: $breakpoint-sm) {
       .note-hidden-xs {
         @apply gl-hidden
       }
@@ -477,9 +487,4 @@ ul.content-list {
 
 .work-item-drawer [data-testid="work-item-detail"]:has(.issue-sticky-header) .flash-container.sticky {
   top: calc(var(--work-item-sticky-header-height, 3rem) + $gl-spacing-scale-3);
-}
-
-.work-item-bulk-edit-sidebar-wrapper {
-  /* 57px – bulk actions header height */
-  height: calc(var(--panel-content-inner-height, 100%) - 57px);
 }

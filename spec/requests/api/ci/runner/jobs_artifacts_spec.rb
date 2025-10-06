@@ -106,23 +106,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
     describe 'POST /api/v4/jobs/:id/artifacts/authorize' do
       it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
-        let(:job2) { create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
-
         def request
           authorize_artifacts_with_token_in_params(filesize: 100.megabytes.to_i)
-        end
-
-        def request_with_second_scope
-          authorize_artifacts_with_token_in_params({ filesize: 100.megabytes.to_i }, {}, job2)
-        end
-
-        context 'when enforce_runners_request_limit FF is disabled' do
-          before do
-            stub_feature_flags(enforce_runners_request_limit: false)
-            allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_api).and_return(1)
-          end
-
-          it_behaves_like 'unthrottled endpoint', rate_limit_key: :runner_jobs_api
         end
       end
 
@@ -276,54 +261,39 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
       end
 
-      def authorize_artifacts(params = {}, request_headers = headers, target_job = job)
-        post api("/jobs/#{target_job.id}/artifacts/authorize"), params: params, headers: request_headers
+      def authorize_artifacts(params = {}, request_headers = headers)
+        post api("/jobs/#{job.id}/artifacts/authorize"), params: params, headers: request_headers
       end
 
-      def authorize_artifacts_with_token_in_params(params = {}, request_headers = headers, target_job = job)
-        params = params.merge(token: target_job.token)
-        authorize_artifacts(params, request_headers, target_job)
+      def authorize_artifacts_with_token_in_params(params = {}, request_headers = headers)
+        params = params.merge(token: job.token)
+        authorize_artifacts(params, request_headers)
       end
 
-      def authorize_artifacts_with_token_in_headers(params = {}, request_headers = headers_with_token, target_job = job)
-        authorize_artifacts(params, request_headers, target_job)
+      def authorize_artifacts_with_token_in_headers(params = {}, request_headers = headers_with_token)
+        authorize_artifacts(params, request_headers)
       end
     end
 
     describe 'POST /api/v4/jobs/:id/artifacts' do
       it_behaves_like 'API::CI::Runner application context metadata', 'POST /api/:version/jobs/:id/artifacts' do
         let(:send_request) do
-          upload_artifacts(file_upload, headers)
+          upload_artifacts(file_upload, headers_with_token)
         end
       end
 
       it_behaves_like 'runner migrations backoff' do
-        let(:request) { upload_artifacts(file_upload, headers) }
+        let(:request) { upload_artifacts(file_upload, headers_with_token) }
       end
 
       it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
-        let(:job2) { create(:ci_build, :running, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
-
         def request
-          upload_artifacts(fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif'), headers)
-        end
-
-        def request_with_second_scope
-          upload_artifacts(fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif'), headers, {}, job2)
-        end
-
-        context 'when enforce_runners_request_limit FF is disabled' do
-          before do
-            stub_feature_flags(enforce_runners_request_limit: false)
-            allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_api).and_return(1)
-          end
-
-          it_behaves_like 'unthrottled endpoint', rate_limit_key: :runner_jobs_api
+          upload_artifacts(fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif'), headers_with_token)
         end
       end
 
       it "doesn't update runner info" do
-        expect { upload_artifacts(file_upload, headers) }.not_to change { runner.reload.contacted_at }
+        expect { upload_artifacts(file_upload, headers_with_token) }.not_to change { runner.reload.contacted_at }
       end
 
       context 'when the artifact is too large' do
@@ -365,11 +335,11 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           let(:job) { create(:ci_build, erased_at: Time.now) }
 
           before do
-            upload_artifacts(file_upload, headers)
+            upload_artifacts(file_upload, headers_with_token)
           end
 
           it 'responds with forbidden' do
-            upload_artifacts(file_upload, headers)
+            upload_artifacts(file_upload, headers_with_token)
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end
@@ -381,7 +351,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           end
 
           it 'returns 403 Forbidden' do
-            upload_artifacts(file_upload, headers)
+            upload_artifacts(file_upload, headers_with_token)
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end
@@ -393,7 +363,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           end
 
           it 'returns 403 Forbidden' do
-            upload_artifacts(file_upload, headers)
+            upload_artifacts(file_upload, headers_with_token)
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end
@@ -405,7 +375,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           end
 
           it 'returns a 403 Forbidden' do
-            upload_artifacts(file_upload, headers)
+            upload_artifacts(file_upload, headers_with_token)
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end
@@ -421,7 +391,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           context 'when uses accelerated file post' do
             context 'for file stored locally' do
               before do
-                upload_artifacts(file_upload, headers)
+                upload_artifacts(file_upload, headers_with_token)
               end
 
               it_behaves_like 'successful artifacts upload'
@@ -488,9 +458,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
           context 'when using runners token' do
             it 'responds with forbidden' do
-              upload_artifacts(
-                file_upload, headers.merge(API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.project.runners_token)
-              )
+              upload_artifacts(file_upload, headers.merge(API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.project.runners_token))
 
               expect(response).to have_gitlab_http_status(:forbidden)
             end
@@ -519,7 +487,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           it 'fails to post artifacts without GitLab-Workhorse' do
             expect(Gitlab::ErrorTracking).to receive(:track_exception).once
 
-            upload_artifacts(file_upload, headers)
+            upload_artifacts(file_upload, headers_with_token)
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end
@@ -925,19 +893,19 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
 
         it 'fails to post artifacts for outside of tmp path' do
-          upload_artifacts(file_upload, headers)
+          upload_artifacts(file_upload, headers_with_token)
 
           expect(response).to have_gitlab_http_status(:bad_request)
         end
       end
 
-      def upload_artifacts(file, headers = {}, params = {}, target_job = job)
+      def upload_artifacts(file, headers = {}, params = {})
         workhorse_finalize(
-          api("/jobs/#{target_job.id}/artifacts"),
+          api("/jobs/#{job.id}/artifacts"),
           method: :post,
           file_key: :file,
           params: params.merge(file: file),
-          headers: headers.reverse_merge(API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => target_job.token),
+          headers: headers,
           send_rewritten_field: true
         )
       end
@@ -964,25 +932,10 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
       end
 
       it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
-        let(:job2) { create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
+        let(:current_user) { user }
 
         def request
           download_artifact
-        end
-
-        def request_with_second_scope
-          job2.reload
-
-          get api("/jobs/#{job2.id}/artifacts"), params: { token: job2.token }, headers: headers
-        end
-
-        context 'when enforce_runners_request_limit FF is disabled' do
-          before do
-            stub_feature_flags(enforce_runners_request_limit: false)
-            allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_api).and_return(1)
-          end
-
-          it_behaves_like 'unthrottled endpoint', rate_limit_key: :runner_jobs_api
         end
       end
 

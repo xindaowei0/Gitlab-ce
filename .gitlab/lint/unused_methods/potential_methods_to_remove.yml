@@ -407,6 +407,8 @@ find_assignee:
   file: app/models/merge_request.rb
 merge_request_assignees_with:
   file: app/models/merge_request.rb
+diff_refs_by_sha?:
+  file: app/models/merge_request_diff.rb
 migrate_files_to_database!:
   file: app/models/merge_request_diff.rb
 can_be_closed?:
@@ -471,6 +473,8 @@ members_in_project_and_ancestors:
   file: app/models/project_team.rb
 members_with_access_levels:
   file: app/models/project_team.rb
+valid_push?:
+  file: app/models/push_event.rb
 tag_missing?:
   file: app/models/release.rb
 mark_for_retry!:
@@ -503,6 +507,8 @@ for_ssh_key?:
   file: app/models/todo.rb
 self_assigned?:
   file: app/models/todo.rb
+inner_join_local_uploads_projects:
+  file: app/models/upload.rb
 owner_class_attribute_default:
   file: app/models/user.rb
 inactive_message:

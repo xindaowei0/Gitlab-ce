@@ -22,7 +22,7 @@ module Ci
       # Handle two-phase commit workflow for jobs waiting for runner acknowledgment
       if build.waiting_for_runner_ack?
         result = handle_runner_ack_workflow
-        return result unless result.nil? # Continue processing if nil returned
+        return result unless result.status == 100 # Continue processing if returned HTTP 100 Continue
       end
 
       unless accept_available?
@@ -136,14 +136,14 @@ module Ci
         runner_manager = ::Ci::RunnerManager.find_by_id(build.runner_manager_id_waiting_for_ack)
 
         if runner_manager.nil?
-          return Result.new(status: 400) # Bad request: Job is not in pending state or not assigned to a runner
+          return Result.new(status: 409) # Conflict: Job is not in pending state or not assigned to a runner
         end
 
         # Transition job to running state and assign the runner manager
         build.run!
         build.runner_manager = runner_manager
 
-        nil # Continue processing with update_build_state!
+        Result.new(status: 100) # Continue processing with update_build_state!
       else
         # Invalid state for two-phase commit workflow
         Result.new(status: 400)

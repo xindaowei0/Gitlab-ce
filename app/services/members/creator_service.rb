@@ -5,10 +5,6 @@ module Members
   # All roads to add members should take this path.
   class CreatorService
     class << self
-      def cannot_manage_owners?(source, current_user)
-        source.max_member_access_for_user(current_user) < Gitlab::Access::OWNER
-      end
-
       def parsed_access_level(access_level)
         access_levels.fetch(access_level) { access_level.to_i }
       end
@@ -180,7 +176,7 @@ module Members
 
       assign_member_attributes
 
-      return add_authorization_error if role_too_high?
+      return add_member_role_error if member_role_too_high?
 
       commit_changes
     end
@@ -196,11 +192,9 @@ module Members
       end
     end
 
-    def role_too_high?
-      return false if skip_authorization?
-      return false if member_attributes[:access_level].blank?
-
-      member.prevent_role_assignement?(current_user, member_attributes)
+    # overridden in EE:Members::Groups::CreatorService
+    def member_role_too_high?
+      false
     end
 
     def can_create_new_member?
@@ -265,7 +259,7 @@ module Members
       member.errors.add(:base, :unauthorized, message: msg)
     end
 
-    def add_authorization_error
+    def add_member_role_error
       msg = _("the member access level can't be higher than the current user's one")
 
       member.errors.add(:base, msg)

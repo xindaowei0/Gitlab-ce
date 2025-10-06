@@ -135,12 +135,10 @@ You can override the merge request approval rules for a project by either:
 
 Prerequisites:
 
-- The project setting [Prevent editing approval rules](settings.md#prevent-editing-approval-rules-in-merge-requests)
-  is disabled.
-- One of the following must be true:
-  - You have administrator access.
-  - You are the author of the merge request, and have at least the Developer role in the project.
-  - You have at least the Maintainer role for the project.
+- You must have administrator access or all of the following must be true:
+  - You must have at least the Developer role or the project must accept contributions from external members.
+  - You must be the author of the merge request.
+  - The project setting [Prevent editing approval rules](settings.md#prevent-editing-approval-rules-in-merge-requests) is disabled.
 
 To override approvers of a merge request:
 
@@ -148,7 +146,7 @@ To override approvers of a merge request:
    and add or remove your desired approval rules before selecting **Create merge request**.
 1. When viewing an existing merge request:
    1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Code** > **Merge requests** and find your merge request.
+   1. Select **Code > Merge requests** and find your merge request.
    1. Select **Edit**.
    1. Scroll to the **Approval Rules** section.
    1. Add or remove your desired approval rules.

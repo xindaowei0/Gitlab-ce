@@ -22,7 +22,7 @@ RSpec.describe ::Gitlab::Ci::Config::Yaml::Context, feature_category: :pipeline_
     context 'without variables provided' do
       subject(:context) { described_class.new }
 
-      it 'defaults to empty array' do
+      it 'defaults to empty hash' do
         expect(context.variables).to eq([])
       end
     end

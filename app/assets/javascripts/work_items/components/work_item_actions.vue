@@ -670,7 +670,7 @@ export default {
         @action="showChangeTypeModal"
       >
         <template #list-item>
-          <gl-icon name="issue-type-issue" class="gl-mr-2" variant="subtle" />
+          <gl-icon name="work-item-issue" class="gl-mr-2" variant="subtle" />
           {{ $options.i18n.changeWorkItemType }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -833,6 +833,7 @@ export default {
       ref="modal"
       modal-id="work-item-confirm-delete"
       data-testid="work-item-confirm-delete"
+      modal-class="gl-@container"
       :title="i18n.deleteWorkItem"
       :ok-title="i18n.deleteWorkItem"
       ok-variant="danger"

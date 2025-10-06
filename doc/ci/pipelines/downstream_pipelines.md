@@ -236,6 +236,8 @@ runner for testing, the path separator for the trigger job is `/`. Other CI/CD
 configuration for jobs that use the Windows runner, like scripts, use ` \ `.
 
 You cannot use CI/CD variables in an `include` section in a dynamic child pipeline's configuration.
+[Issue 378717](https://gitlab.com/gitlab-org/gitlab/-/issues/378717) proposes fixing
+this issue.
 
 ### Run child pipelines with merge request pipelines
 
@@ -685,11 +687,7 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-{{< alert type="note" >}}
-
-Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
-
-{{< /alert >}}
+_Note: Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility._
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
 These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).

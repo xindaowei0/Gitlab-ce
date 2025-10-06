@@ -27,9 +27,6 @@ To update the documentation:
 1. Find the documentation page you want to update. If you're not sure where the page is,
    look at the URL of the page on <https://docs.gitlab.com>.
    The path is listed there.
-
-   Alternatively, if you are already on the documentation page you would like to update, scroll to the bottom and on the footer, select **View page source**. This link takes you directly to the source file.
-
 1. In the upper right, select **Edit** > **Edit single file**.
 1. Make your updates.
 1. When you're done, in the **Commit message** text box, enter a commit message.
@@ -110,7 +107,7 @@ The changes were added to GitLab in your forked repository, in a branch with the
 Now, create a merge request. This merge request is how the changes from your branch
 are merged into the GitLab `master` branch.
 
-1. On the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Code > Merge requests**.
 1. Select **New merge request**.
 1. For the source branch, select your fork and branch.
 1. For the target branch, select the [GitLab repository](https://gitlab.com/gitlab-org/gitlab) `master` branch.

@@ -1,3 +1,4 @@
+@use "sass:map";
 @import 'mixins_and_variables_and_functions';
 
 .new_project,
@@ -19,7 +20,7 @@
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .input-group > div {
       &:last-child {
         margin-bottom: 0;
@@ -213,12 +214,12 @@
       margin: 0 auto 4px;
       font-size: 24px;
 
-      @include gl-container-width-up(sm, panel) {
+      @media (min-width: map.get($grid-breakpoints, sm)-1) {
         top: 0;
       }
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       .btn-template-icon {
         display: inline-block;
         height: 14px;
@@ -304,7 +305,7 @@
         line-height: $list-text-height;
         @apply gl-text-subtle;
 
-        @include gl-container-width-down(sm, panel) {
+        @include media-breakpoint-down(xs) {
           padding-top: $gl-padding-6;
         }
 
@@ -342,7 +343,7 @@
 
   &:not(.compact) {
     .controls {
-      @include gl-container-width-up(lg, panel) {
+      @include media-breakpoint-up(lg) {
         justify-content: flex-start;
         padding-right: $gl-spacing-scale-9;
       }
@@ -361,17 +362,17 @@
   }
 
   .controls {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       justify-content: flex-end;
     }
 
     .icon-wrapper {
-      @include gl-container-width-down(lg, panel) {
+      @include media-breakpoint-down(md) {
         margin-right: 0;
         margin-left: $gl-spacing-scale-3;
       }
 
-      @include gl-container-width-down(sm, panel) {
+      @include media-breakpoint-down(xs) {
         &:first-child {
           margin-left: 0;
         }
@@ -380,7 +381,7 @@
   }
 
   .icon-container {
-    @include gl-container-width-up(lg, panel) {
+    @include media-breakpoint-up(lg) {
       margin-right: $gl-spacing-scale-7;
     }
   }
@@ -403,7 +404,7 @@
     }
 
     .updated-note {
-      @include gl-container-width-up(sm, panel) {
+      @include media-breakpoint-up(sm) {
         margin-top: $gl-spacing-scale-2;
       }
     }
@@ -414,7 +415,7 @@
     }
   }
 
-  @include gl-container-width-down(lg, panel) {
+  @include media-breakpoint-down(md) {
     .updated-note {
       margin-top: $gl-spacing-scale-3;
       text-align: right;
@@ -427,7 +428,7 @@
     display: flex;
   }
 
-  @include gl-container-width-down(lg, panel) {
+  @include media-breakpoint-down(md) {
     &.explore {
       .pipeline-status,
       .updated-note {
@@ -436,7 +437,7 @@
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .updated-note {
       margin-top: 0;
       text-align: left;
@@ -469,7 +470,7 @@
 }
 
 .compare-revision-cards {
-  @include gl-container-width-up(lg, panel) {
+  @media (min-width: $breakpoint-lg) {
     // stylelint-disable-next-line gitlab/no-gl-class
     .gl-card {
       width: calc(50% - 15px);
@@ -483,7 +484,7 @@
   }
 
   &.form-group {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       margin-bottom: 0;
     }
   }
@@ -506,12 +507,12 @@
 .project-feature {
   padding-top: 10px;
 
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     padding-left: 45px;
   }
 
   &.nested {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       padding-left: 90px;
     }
   }

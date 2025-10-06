@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
 import { GlSprintf } from '@gitlab/ui';
-import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import PickUpWidget from '~/homepage/components/pick_up_widget.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { lastPushEvent } from './mocks/last_push_event_mock';
@@ -18,7 +18,7 @@ describe('PickUpWidget', () => {
   const findProjectLink = () => wrapper.findByTestId('project-link');
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
 
-  function createShallowWrapper(props = {}) {
+  function createWrapper(props = {}) {
     wrapper = shallowMountExtended(PickUpWidget, {
       propsData: {
         ...defaultProps,
@@ -30,20 +30,8 @@ describe('PickUpWidget', () => {
     });
   }
 
-  function createWrapper(props = {}) {
-    wrapper = mountExtended(PickUpWidget, {
-      propsData: {
-        ...defaultProps,
-        ...props,
-      },
-      stubs: {
-        GlSprintf,
-      },
-    });
-  }
-
   beforeEach(() => {
-    createShallowWrapper();
+    createWrapper();
   });
 
   it('displays the push message with branch name', () => {
@@ -81,13 +69,13 @@ describe('PickUpWidget', () => {
 
   describe('when create MR button should not be shown', () => {
     it('does not render the create MR button when createMrPath is empty', () => {
-      createShallowWrapper({ lastPushEvent: { create_mr_path: '' } });
+      createWrapper({ lastPushEvent: { create_mr_path: '' } });
 
       expect(findCreateMrButton().exists()).toBe(false);
     });
 
     it('does not render the create MR button when createMrPath is null', () => {
-      createShallowWrapper({ lastPushEvent: { create_mr_path: null } });
+      createWrapper({ lastPushEvent: { create_mr_path: null } });
 
       expect(findCreateMrButton().exists()).toBe(false);
     });
@@ -95,7 +83,7 @@ describe('PickUpWidget', () => {
 
   describe('when project data is missing', () => {
     beforeEach(() => {
-      createShallowWrapper({
+      createWrapper({
         lastPushEvent: {
           ...lastPushEvent,
           project: null,
@@ -110,7 +98,7 @@ describe('PickUpWidget', () => {
 
   describe('when there is no creation time of the push event', () => {
     it('does not render the time ago tooltip', () => {
-      createShallowWrapper({
+      createWrapper({
         lastPushEvent: {
           ...lastPushEvent,
           created_at: null,
@@ -124,7 +112,6 @@ describe('PickUpWidget', () => {
 
   describe('dismissal functionality', () => {
     beforeEach(() => {
-      localStorage.clear();
       createWrapper();
     });
 
@@ -132,18 +119,6 @@ describe('PickUpWidget', () => {
       expect(findWidget().exists()).toBe(true);
 
       findDismissButton().vm.$emit('click');
-      await nextTick();
-
-      expect(findWidget().exists()).toBe(false);
-    });
-
-    it('updates localStorage value to true', async () => {
-      expect(findWidget().exists()).toBe(true);
-
-      findDismissButton().vm.$emit('click');
-      await nextTick();
-      wrapper.destroy();
-      createWrapper();
       await nextTick();
 
       expect(findWidget().exists()).toBe(false);

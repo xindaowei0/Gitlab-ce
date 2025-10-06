@@ -447,20 +447,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#git_content_hash_for_path' do
-    subject { repository.git_content_hash_for_path(sample_commit.id, '.gitignore') }
-
-    it 'calls blob_at with limit: 0 to avoid loading content' do
-      expect(repository).to receive(:blob_at).with(sample_commit.id, '.gitignore', limit: 0).and_call_original
-      subject
-    end
-
-    it 'returns git content hash for a given path' do
-      expected_hash = repository.blob_at(sample_commit.id, '.gitignore')&.id
-      is_expected.to eq(expected_hash)
-    end
-  end
-
   describe '#commits' do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -1914,16 +1900,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
           expect(::Gitlab::GitalyClient).to have_received(:call)
             .with(anything, anything, :user_create_branch, anything, timeout: anything)
         end
-      end
-    end
-
-    context 'when raise_on_invalid_ref is true' do
-      let(:branch_name) { 'master/123' }
-
-      subject { repository.add_branch(user, branch_name, target, raise_on_invalid_ref: true) }
-
-      it 'raises invalid ref exception' do
-        expect { subject }.to raise_error(Gitlab::Git::Repository::InvalidRef)
       end
     end
   end
