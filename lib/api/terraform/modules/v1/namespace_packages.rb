@@ -48,7 +48,7 @@ module API
 
             def finder_params
               {
-                package_type: :terraform_module,
+                packages_class: ::Packages::TerraformModule::Package,
                 package_name: "#{params[:module_name]}/#{params[:module_system]}",
                 package_version: params[:module_version],
                 exact_name: true,
