@@ -18,7 +18,7 @@ Otherwise, add your license in the Admin area.
 
 1. Sign in to GitLab as an administrator.
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. In the **Add License** area, add a license by either uploading the file or entering the key.
 1. Select the **Terms of Service** checkbox.
 1. Select **Add license**.
@@ -71,7 +71,7 @@ a license, add the license in the **Admin area** in the web user interface.
 
 If you use a license file or key to activate your instance in an offline environment, you are encouraged to submit your license
 usage data monthly to simplify future purchases and renewals.
-To submit the data, [export your license usage](license_usage.md#export-license-usage)
+To submit the data, [export your license usage](../subscriptions/manage_users_and_seats.md#export-license-usage)
 and send it by email to the renewals service, `renewals-service@customers.gitlab.com`. **You must not open the license
 usage file before you send it**. Otherwise, the file's content could be manipulated by the used program (for example,
 timestamps could be converted to another format) and cause failures when the file is being processed.

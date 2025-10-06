@@ -20,14 +20,14 @@ module Gitlab
             return 0 if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
 
             worker_class = worker.is_a?(Class) ? worker : worker.class
-            limit = data[worker_class]&.call
-            return limit.to_i unless limit.nil?
+            limit = data[worker_class]&.call.to_i
+            return limit unless limit == 0
 
-            unless Feature.enabled?(:use_max_concurrency_limit_percentage_as_default_limit, Feature.current_request)
-              return limit.to_i # limit must be nil now, so cast it to 0
+            if Feature.enabled?(:use_max_concurrency_limit_percentage_as_default_limit, Feature.current_request)
+              default_limit_from_max_percentage(worker_class)
+            else
+              limit
             end
-
-            default_limit_from_max_percentage(worker_class)
           end
 
           def over_the_limit?(worker:)
@@ -59,8 +59,8 @@ module Gitlab
           def default_limit_from_max_percentage(worker)
             return 0 unless worker.ancestors.include?(WorkerAttributes)
 
-            max_replicas = ENV.fetch('GITLAB_SIDEKIQ_MAX_REPLICAS', '0').to_i
-            concurrency = ENV.fetch('SIDEKIQ_CONCURRENCY', '0').to_i
+            max_replicas = ENV.fetch('SIDEKIQ_MAX_REPLICAS', 0).to_i
+            concurrency = ENV.fetch('SIDEKIQ_CONCURRENCY', 0).to_i
             max_total_threads = max_replicas * concurrency
             percentage = worker.get_max_concurrency_limit_percentage
 

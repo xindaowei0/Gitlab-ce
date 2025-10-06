@@ -86,15 +86,10 @@ glab mr merge
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku)
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -116,8 +111,8 @@ or provide suggestions on how to run `git` commands to perform other tasks.
 
 ## Install the CLI
 
-Installation instructions are available in
-[the `glab` `README`](https://gitlab.com/gitlab-org/cli/#installation).
+Installation instructions are available in the `glab`
+[`README`](https://gitlab.com/gitlab-org/cli/#installation).
 
 ## Authenticate with GitLab
 
@@ -205,11 +200,6 @@ to send us feedback.
 
 ## Troubleshooting
 
-### Environment variable changes in `glab` 2.0.0
-
-In `glab` version 2.0.0 and later, all `glab` environment variables are prefixed with `GLAB_`.
-For more information about this deprecation, see [issue 7999](https://gitlab.com/gitlab-org/cli/-/issues/7999).
-
 ### `glab completion` commands fail when using the 1Password shell plugin
 
 The [1Password shell plugin](https://developer.1password.com/docs/cli/shell-plugins/gitlab/)
@@ -244,5 +234,5 @@ results if they query the wrong remote. To fix this problem, change the remote `
    with the name of your preferred remote:
 
    ```shell
-   git config set --append remote.origin.glab-resolved base
+   git config --append remote.origin.glab-resolved base
    ```

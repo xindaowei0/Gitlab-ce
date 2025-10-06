@@ -16,14 +16,13 @@ ignore_in_report: true
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16319) in GitLab 18.3 [with the flags](../../../development/feature_flags/_index.md) `secrets_manager` and `ci_tanukey_ui`. Disabled by default.
-- Feature flag `ci_tanukey_ui` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/549940) in GitLab 18.4.
 
 {{< /history >}}
 
 {{< alert type="warning" >}}
 
 This feature is an [experiment](../../../policy/development_stages_support.md#experiment) and subject to change without
-notice. This feature is not ready for public testing or production use.
+notice. This feature is not ready for production use.
 
 {{< /alert >}}
 
@@ -43,7 +42,7 @@ Prerequisites:
 To enable the secrets manager:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Turn on the **Secrets Manager** toggle and wait for the secrets manager to be provisioned.
 
@@ -53,7 +52,7 @@ You can add secrets to the secrets manager so that it can be used for secure CI/
 and workflows.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Secrets manager**.
+1. Select **Secure > Secrets manager**.
 1. Select **Add secret** and fill in the details:
    - **Name**: Must be unique in the project.
    - **Value**: No limitations.

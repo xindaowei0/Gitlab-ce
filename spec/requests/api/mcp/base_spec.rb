@@ -16,29 +16,6 @@ RSpec.describe API::Mcp::Base, feature_category: :mcp_server do
     end
 
     context 'when authenticated' do
-      it 'is successful' do
-        post api('/mcp', user, oauth_access_token: access_token),
-          params: { jsonrpc: '2.0', method: 'initialize', id: '1' }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(Gitlab::Json.parse(response.body)).to eq({
-          "id" => "1",
-          "jsonrpc" => "2.0",
-          "result" => {
-            "capabilities" => {
-              "tools" => {
-                "listChanged" => false
-              }
-            },
-            "protocolVersion" => "2025-06-18",
-            "serverInfo" => {
-              "name" => "Official GitLab MCP Server",
-              "version" => Gitlab::VERSION
-            }
-          }
-        })
-      end
-
       context 'when feature flag is disabled' do
         before do
           stub_feature_flags(mcp_server: false)
@@ -61,17 +38,6 @@ RSpec.describe API::Mcp::Base, feature_category: :mcp_server do
 
       context 'when access token is OAuth without mcp scope' do
         let(:insufficient_access_token) { create(:oauth_access_token, user: user, scopes: [:api]) }
-
-        it 'returns forbidden' do
-          post api('/mcp', user, oauth_access_token: insufficient_access_token),
-            params: { jsonrpc: '2.0', method: 'initialize', id: '1' }
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-
-      context 'when access token OAuth token has multiple scopes' do
-        let(:insufficient_access_token) { create(:oauth_access_token, user: user, scopes: [:api, :mcp]) }
 
         it 'returns forbidden' do
           post api('/mcp', user, oauth_access_token: insufficient_access_token),

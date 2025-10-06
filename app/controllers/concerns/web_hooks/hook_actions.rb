@@ -18,9 +18,7 @@ module WebHooks
     end
 
     def create
-      organization = Current.organization
-
-      result = WebHooks::CreateService.new(current_user).execute(hook_params, relation, organization)
+      result = WebHooks::CreateService.new(current_user).execute(hook_params, relation)
 
       if result.success?
         flash[:notice] = _('Webhook created')

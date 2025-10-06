@@ -12,7 +12,7 @@ end
 namespace :import do
   resources :history, only: [:index], controller: :history
 
-  resource :url, only: [:new], controller: :url do
+  namespace :url do
     post :validate
   end
 

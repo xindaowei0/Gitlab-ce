@@ -46,9 +46,8 @@ describe('UserMenu component', () => {
         ...stubs,
       },
       provide: {
+        glFeatures: { globalTopbar: false },
         isImpersonating: false,
-        projectStudioAvailable: false,
-        projectStudioEnabled: false,
         ...provide,
       },
     });
@@ -104,28 +103,14 @@ describe('UserMenu component', () => {
   describe('Impersonate', () => {
     describe('when not impersonating another user', () => {
       it('does not render the "Stop impersonation" button', () => {
-        createWrapper(
-          {},
-          {},
-          {
-            isImpersonating: false,
-            projectStudioEnabled: true,
-          },
-        );
+        createWrapper({}, {}, { isImpersonating: false, glFeatures: { globalTopbar: true } });
         expect(findStopImpersonationButton().exists()).toBe(false);
       });
     });
 
     describe('when impersonating another user', () => {
       it('renders the "Stop impersonation" button', () => {
-        createWrapper(
-          {},
-          {},
-          {
-            isImpersonating: true,
-            projectStudioEnabled: true,
-          },
-        );
+        createWrapper({}, {}, { isImpersonating: true, glFeatures: { globalTopbar: true } });
         expect(findStopImpersonationButton().exists()).toBe(true);
       });
     });
@@ -525,18 +510,6 @@ describe('UserMenu component', () => {
     });
   });
 
-  describe('mobile user counts', () => {
-    it('do not render when Project Studio is disabled', () => {
-      createWrapper();
-      expect(wrapper.findByTestId('user-counts-item').exists()).toBe(false);
-    });
-
-    it('should render with mobile-only CSS', () => {
-      createWrapper({}, {}, { projectStudioEnabled: true });
-      expect(wrapper.findByTestId('user-counts-item').classes()).toContain('md:gl-hidden');
-    });
-  });
-
   describe('Preferences item', () => {
     let item;
 
@@ -590,46 +563,6 @@ describe('UserMenu component', () => {
         expect(item.exists()).toBe(false);
       });
     });
-  });
-
-  describe('Admin item', () => {
-    const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
-
-    it.each`
-      projectStudioEnabled | isAdmin  | adminModeFeatureEnabled | adminModeActive | isRendered
-      ${false}             | ${false} | ${false}                | ${false}        | ${false}
-      ${false}             | ${false} | ${false}                | ${true}         | ${false}
-      ${false}             | ${false} | ${true}                 | ${false}        | ${false}
-      ${false}             | ${false} | ${true}                 | ${true}         | ${false}
-      ${false}             | ${true}  | ${false}                | ${false}        | ${false}
-      ${false}             | ${true}  | ${false}                | ${true}         | ${false}
-      ${false}             | ${true}  | ${true}                 | ${false}        | ${false}
-      ${false}             | ${true}  | ${true}                 | ${true}         | ${false}
-      ${true}              | ${false} | ${false}                | ${false}        | ${false}
-      ${true}              | ${false} | ${false}                | ${true}         | ${false}
-      ${true}              | ${false} | ${true}                 | ${false}        | ${false}
-      ${true}              | ${false} | ${true}                 | ${true}         | ${false}
-      ${true}              | ${true}  | ${false}                | ${false}        | ${true}
-      ${true}              | ${true}  | ${false}                | ${true}         | ${true}
-      ${true}              | ${true}  | ${true}                 | ${false}        | ${false}
-      ${true}              | ${true}  | ${true}                 | ${true}         | ${true}
-    `(
-      'admin link item rendered is $isRendered when project studio is $projectStudioEnabled, isAdmin is $isAdmin, adminModeFeatureEnabled is $adminModeFeatureEnabled, and adminModeActive is $adminModeActive',
-      ({ projectStudioEnabled, isAdmin, adminModeFeatureEnabled, adminModeActive, isRendered }) => {
-        createWrapper(
-          {
-            admin_mode: {
-              user_is_admin: isAdmin,
-              admin_mode_feature_enabled: adminModeFeatureEnabled,
-              admin_mode_active: adminModeActive,
-            },
-          },
-          {},
-          { projectStudioEnabled },
-        );
-        expect(findAdminLinkItem().exists()).toBe(isRendered);
-      },
-    );
   });
 
   describe('Admin Mode items', () => {

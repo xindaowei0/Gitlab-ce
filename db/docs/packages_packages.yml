@@ -1,8 +1,7 @@
 ---
 table_name: packages_packages
 classes:
-- Packages::Cargo::Package
-- Packages::Composer::Sti::Package
+- Packages::Composer::Package
 - Packages::Conan::Package
 - Packages::Debian::Package
 - Packages::Generic::Package
@@ -22,7 +21,7 @@ feature_categories:
 description: Information for individual packages in the package registry
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/6607
 milestone: '11.3'
-gitlab_schema: gitlab_main_org
+gitlab_schema: gitlab_main_cell
 sharding_key:
   project_id: projects
 table_size: medium

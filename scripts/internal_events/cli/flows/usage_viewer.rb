@@ -252,8 +252,8 @@ module InternalEventsCli
           #{format_warning('const trackingMixin = InternalEvents.mixin();')}
 
           export default {
-            components: { GlButton },
             #{format_warning('mixins: [trackingMixin]')},
+            components: { GlButton },
             methods: {
               performAction() {
                 #{format_warning("this.trackEvent#{args}")}
@@ -445,7 +445,7 @@ module InternalEventsCli
 
           2. View metric updates within the terminal
 
-          3. [Optional] Configure gdk with snowplow micro to see individual events: https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/
+          3. [Optional] Configure gdk with snowplow micro to see individual events: https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
 
           #{divider}
           #{format_help('# RAILS CONSOLE -- generate service ping payload, including most recent usage data')}
