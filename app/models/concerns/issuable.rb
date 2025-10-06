@@ -157,7 +157,7 @@ module Issuable
     attr_mentionable :description
 
     participant :author
-    participant :notes_with_associations
+    participant :notes_for_participants
     participant :assignees
 
     strip_attributes! :title
@@ -646,6 +646,18 @@ module Issuable
 
   def assignee_username_list
     assignees.map(&:username).to_sentence
+  end
+
+  def notes_for_participants
+    includes = []
+    includes << :author unless notes.authors_loaded?
+    includes << :award_emoji unless notes.award_emojis_loaded?
+
+    if persisted? && includes.any?
+      notes.includes(includes)
+    else
+      notes
+    end
   end
 
   def notes_with_associations
