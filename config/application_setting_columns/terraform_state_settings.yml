@@ -5,7 +5,7 @@ clusterwide: true
 column: terraform_state_settings
 db_type: jsonb
 default: "'{}'::jsonb"
-description:
+description: Settings for Terraform/OpenTofu state files
 encrypted: false
 gitlab_com_different_than_default: false
 jihu: false

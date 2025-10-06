@@ -95,7 +95,7 @@ docs code_quality:
     when: always
 
 docs hugo_build:
-  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/technical-writing/docs-gitlab-com/docs-gitlab-com-builder:hugo-0.150.1
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/technical-writing/docs-gitlab-com/docs-gitlab-com-builder:hugo-0.148.2
   extends:
     - .default-retry
     - .docs:rules:docs-all-lint
@@ -218,7 +218,6 @@ docs-i18n-lint paths:
     - .default-retry
     - .docs:rules:docs-i18n-lint
     - .docs-markdown-lint-image
-  allow_failure: true
   stage: lint
   needs: []
   script:

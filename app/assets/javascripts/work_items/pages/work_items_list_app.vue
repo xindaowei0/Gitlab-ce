@@ -13,7 +13,6 @@ import {
 } from '@gitlab/ui';
 import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
-import { createAlert, VARIANT_INFO } from '~/alert';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
@@ -51,7 +50,6 @@ import {
   PARAM_SORT,
   PARAM_STATE,
   urlSortParams,
-  UPDATED_DESC,
   RELATIVE_POSITION_ASC,
 } from '~/issues/list/constants';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
@@ -235,8 +233,6 @@ export default {
     'groupId',
     'canImportWorkItems',
     'canEdit',
-    'isIssueRepositioningDisabled',
-    'hasProjects',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -276,6 +272,7 @@ export default {
       workItemsSlim: [],
       workItemStateCounts: {},
       activeItem: null,
+      isRefetching: false,
       hasStateToken: false,
       initialLoadWasFiltered: false,
       showLocalBoard: false,
@@ -461,7 +458,7 @@ export default {
       return Boolean(this.searchQuery);
     },
     isLoading() {
-      return this.$apollo.queries.workItemsSlim.loading;
+      return this.$apollo.queries.workItemsSlim.loading && !this.isRefetching;
     },
     isOpenTab() {
       return this.state === STATUS_OPEN;
@@ -877,12 +874,6 @@ export default {
         text: s__('WorkItem|Import CSV'),
       };
     },
-    showProjectNewWorkItem() {
-      return this.showNewWorkItem && !this.isGroupIssuesList;
-    },
-    showGroupNewWorkItem() {
-      return this.isGroupIssuesList && this.hasProjects;
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -1060,21 +1051,8 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    showIssueRepositioningMessage() {
-      createAlert({
-        message: s__(
-          'WorkItems|Sort order rebalancing in progress. Reordering is temporarily disabled.',
-        ),
-        variant: VARIANT_INFO,
-      });
-    },
     handleSort(sortKey) {
       if (this.sortKey === sortKey) {
-        return;
-      }
-
-      if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
-        this.showIssueRepositioningMessage();
         return;
       }
 
@@ -1132,13 +1110,6 @@ export default {
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      let sortKey = deriveSortKey({ sort, state });
-
-      if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
-        this.showIssueRepositioningMessage();
-        sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
-      }
-
       this.filterTokens = getFilterTokens(window.location.search, {
         includeStateToken: !this.withTabs,
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
@@ -1159,7 +1130,7 @@ export default {
 
       // Trigger pageSize UI component update based on URL changes
       this.pageSize = this.pageParams.firstPageSize;
-      this.sortKey = sortKey;
+      this.sortKey = deriveSortKey({ sort });
       this.state = state || STATUS_OPEN;
     },
     checkDrawerParams() {
@@ -1415,7 +1386,7 @@ export default {
               {{ __('Bulk edit') }}
             </gl-button>
             <create-work-item-modal
-              v-if="showProjectNewWorkItem"
+              v-if="showNewWorkItem && !isGroupIssuesList"
               :allowed-work-item-types="allowedWorkItemTypes"
               :always-show-work-item-type-select="!isEpicsList"
               :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
@@ -1425,7 +1396,7 @@ export default {
               @workItemCreated="refetchItems"
             />
             <new-resource-dropdown
-              v-if="showGroupNewWorkItem"
+              v-if="showNewWorkItem && isGroupIssuesList"
               :query="$options.searchProjectsQuery"
               :query-variables="newIssueDropdownQueryVariables"
               :extract-projects="extractProjects"
@@ -1469,7 +1440,7 @@ export default {
                 @workItemCreated="refetchItems"
               />
               <new-resource-dropdown
-                v-if="isGroupIssuesList"
+                v-if="showNewWorkItem && isGroupIssuesList"
                 :query="$options.searchProjectsQuery"
                 :query-variables="newIssueDropdownQueryVariables"
                 :extract-projects="extractProjects"
@@ -1526,7 +1497,7 @@ export default {
         </template>
 
         <template #sidebar-items="{ checkedIssuables }">
-          <div class="work-item-bulk-edit-sidebar-wrapper gl-overflow-y-auto">
+          <div class="gl-h-[calc(100%-57px)] gl-overflow-y-auto">
             <work-item-bulk-edit-sidebar
               v-if="showBulkEditSidebar"
               :checked-items="checkedIssuables"
@@ -1586,21 +1557,11 @@ export default {
       <empty-state-without-any-issues :export-csv-path-with-query="exportCsvPathWithQuery">
         <template #new-issue-button>
           <create-work-item-modal
-            v-if="showProjectNewWorkItem"
-            :allowed-work-item-types="allowedWorkItemTypes"
-            :always-show-work-item-type-select="!isEpicsList"
             :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
             :full-path="rootPageFullPath"
             :is-group="isGroup"
             :preselected-work-item-type="preselectedWorkItemType"
             @workItemCreated="handleWorkItemCreated"
-          />
-          <new-resource-dropdown
-            v-if="showGroupNewWorkItem"
-            :query="$options.searchProjectsQuery"
-            :query-variables="newIssueDropdownQueryVariables"
-            :extract-projects="extractProjects"
-            :group-id="groupId"
           />
         </template>
         <template #import-export-buttons

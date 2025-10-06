@@ -3,7 +3,6 @@ import {
   SORT_LABEL_NAME,
   SORT_LABEL_CREATED,
   SORT_LABEL_UPDATED,
-  SORT_LABEL_STARS,
   PAGINATION_TYPE_OFFSET,
   PAGINATION_TYPE_KEYSET,
 } from '~/groups_projects/constants';
@@ -21,6 +20,11 @@ import sharedGroupsQuery from './graphql/queries/shared_groups.query.graphql';
 import subgroupsAndProjectsQuery from './graphql/queries/subgroups_and_projects.query.graphql';
 import sharedProjectsQuery from './graphql/queries/shared_projects.query.graphql';
 
+const transformSortToUpperCase = (variables) => ({
+  ...variables,
+  sort: variables.sort.toUpperCase(),
+});
+
 const subgroupsAndProjectsFormatter = (items) =>
   formatGraphQLGroupsAndProjects(
     items,
@@ -32,30 +36,7 @@ const subgroupsAndProjectsFormatter = (items) =>
     }),
   );
 
-export const SORT_OPTION_NAME = {
-  value: 'name',
-  text: SORT_LABEL_NAME,
-};
-
-export const SORT_OPTION_CREATED = {
-  value: 'created',
-  text: SORT_LABEL_CREATED,
-};
-
-export const SORT_OPTION_UPDATED = {
-  value: 'updated',
-  text: SORT_LABEL_UPDATED,
-};
-
-export const SORT_OPTION_STARS = {
-  value: 'stars',
-  text: SORT_LABEL_STARS,
-};
-
-export const SORT_OPTIONS = [SORT_OPTION_NAME, SORT_OPTION_CREATED, SORT_OPTION_UPDATED];
-export const SORT_OPTIONS_WITH_STARS = [...SORT_OPTIONS, SORT_OPTION_STARS];
-
-const baseSubgroupsAndProjectsTab = {
+const baseTab = {
   query: subgroupsAndProjectsQuery,
   queryPath: 'subgroupsAndProjects',
   paginationType: PAGINATION_TYPE_OFFSET,
@@ -67,12 +48,10 @@ const baseSubgroupsAndProjectsTab = {
   queryErrorMessage: __(
     "Your subgroups and projects couldn't be loaded. Refresh the page to try again.",
   ),
-  sortOptions: SORT_OPTIONS_WITH_STARS,
-  defaultSortOption: SORT_OPTION_UPDATED,
 };
 
 export const SUBGROUPS_AND_PROJECTS_TAB = {
-  ...baseSubgroupsAndProjectsTab,
+  ...baseTab,
   variables: { active: true },
   text: __('Subgroups and projects'),
   value: 'subgroups_and_projects',
@@ -92,9 +71,8 @@ export const SHARED_PROJECTS_TAB = {
   emptyStateComponent: SharedProjectsEmptyState,
   text: __('Shared projects'),
   value: 'shared_projects',
+  transformVariables: transformSortToUpperCase,
   queryErrorMessage: __('Shared projects could not be loaded. Refresh the page to try again.'),
-  sortOptions: SORT_OPTIONS,
-  defaultSortOption: SORT_OPTION_UPDATED,
 };
 
 export const SHARED_GROUPS_TAB = {
@@ -110,30 +88,33 @@ export const SHARED_GROUPS_TAB = {
   emptyStateComponent: SharedGroupsEmptyState,
   text: __('Shared groups'),
   value: 'shared_groups',
-  transformVariables: (variables) => {
-    const sortMap = {
-      created_asc: 'CREATED_AT_ASC',
-      created_desc: 'CREATED_AT_DESC',
-      updated_asc: 'UPDATED_AT_ASC',
-      updated_desc: 'UPDATED_AT_DESC',
-    };
-
-    return {
-      ...variables,
-      sort: sortMap[variables.sort] || variables.sort.toUpperCase(),
-    };
-  },
-  sortOptions: SORT_OPTIONS,
-  defaultSortOption: SORT_OPTION_UPDATED,
+  transformVariables: transformSortToUpperCase,
 };
 
 export const INACTIVE_TAB = {
-  ...baseSubgroupsAndProjectsTab,
+  ...baseTab,
   variables: { active: false },
   text: __('Inactive'),
   value: 'inactive',
   emptyStateComponent: InactiveSubgroupsAndProjectsEmptyState,
 };
+
+export const SORT_OPTION_NAME = {
+  value: 'name',
+  text: SORT_LABEL_NAME,
+};
+
+export const SORT_OPTION_CREATED = {
+  value: 'created_at',
+  text: SORT_LABEL_CREATED,
+};
+
+export const SORT_OPTION_UPDATED = {
+  value: 'updated_at',
+  text: SORT_LABEL_UPDATED,
+};
+
+export const SORT_OPTIONS = [SORT_OPTION_NAME, SORT_OPTION_CREATED, SORT_OPTION_UPDATED];
 
 export const GROUPS_SHOW_TABS = [
   SUBGROUPS_AND_PROJECTS_TAB,

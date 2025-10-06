@@ -114,7 +114,7 @@ Hard-coded HTML is valid, although it's discouraged for a few reasons:
 - Custom markup has potential to break future site-wide changes or design system updates.
 - Custom markup does not have test coverage to ensure consistency across the site.
 - Custom markup might not be responsive or accessible.
-- Custom markup might not adhere to [Pajamas](https://design.gitlab.com) guidelines.
+- Custom markup might not adhere to Pajamas guidelines.
 - HTML and CSS in Markdown do not render on `/help`.
 - Hand-coding HTML can be error-prone. It's possible to break the page layout or other components with malformed HTML.
 
@@ -123,10 +123,6 @@ HTML is permitted if:
 - No equivalent exists in Markdown.
 - The content is reviewed and approved by a technical writer.
 - The need for a custom element is urgent and cannot wait for implementation by Technical Writing engineers.
-
-Any links created with HTML `<a>` tags must use absolute URLs as their
-`href` attributes. Unlike regular links, do not use relative links to
-Markdown files, as Hugo can only process and replace Markdown-formatted links.
 
 If you have an idea or request for a new element that would be useful on the Docs site,
 submit a [feature request](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/issues/new?issuable_template=Default).
@@ -187,7 +183,6 @@ GitLab documentation uses the following shortcodes:
 - [Tabs](#tabs)
 - [Cards](#cards)
 - [Maintained versions](#maintained-versions)
-- [Collapsible panels](#collapsible-panels)
 
 ## Language
 
@@ -860,61 +855,40 @@ For example, use footnotes when you must:
 
 In the table, use the HTML superscript tag `<sup>` for each footnote.
 Put the tag at the end of the sentence. Leave one space between the sentence and the tag.
-
-For example:
-
-```markdown
-| App name | Description |
-|:---------|:------------|
-| App A    | Description text. <sup>1</sup> |
-| App B    | Description text. <sup>2</sup> |
-```
-
-When you add a footnote, do not re-sort the existing tags in the table.
-
-For the footnotes below the table, use `**Footnotes**:` followed by an ordered list.
-
-For example:
+Wrap the entire table in a `footnote-table` shortcode. For example:
 
 ```markdown
-**Footnotes**:
-
-1. This is the first footnote.
-1. This is the second footnote.
-```
-
-The table and footnotes would render as follows:
+{{</* footnote-table */>}}
 
 | App name | Description |
 |:---------|:------------|
 | App A    | Description text. <sup>1</sup> |
 | App B    | Description text. <sup>2</sup> |
 
-**Footnotes**:
+{{</* /footnote-table */>}}
+```
 
-1. This is the first footnote.
-1. This is the second footnote.
-
-##### Five or more footnotes
-
-If you have five or more footnotes that you cannot include in the table itself,
-use consecutive numbers for the list items.
-If you use consecutive numbers, you must disable Markdown rule `029`:
+Below the table, outside the `footnote-list` shortcodes, use `footnote` shortcodes for the footnotes themselves.
+For example:
 
 ```markdown
-**Footnotes**:
-
-<!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
-<!-- markdownlint-disable MD029 -->
-
-1. This is the first footnote.
-2. This is the second footnote.
-3. This is the third footnote.
-4. This is the fourth footnote.
-5. This is the fifth footnote.
-
-<!-- markdownlint-enable MD029 -->
+{{</* footnote 1 */>}}This is the first footnote.{{</* /footnote */>}}
+{{</* footnote 2 */>}}This is the second footnote.{{</* /footnote */>}}
 ```
+
+The table and footnotes render as follows:
+
+{{< footnote-table >}}
+
+| App name | Description |
+|:---------|:------------|
+| App A    | Description text. <sup>1</sup> |
+| App B    | Description text. <sup>2</sup> |
+
+{{< /footnote-table >}}
+
+{{< footnote 1 >}}This is the first footnote.{{< /footnote >}}
+{{< footnote 2 >}}This is the second footnote.{{< /footnote >}}
 
 ## Links
 
@@ -1973,24 +1947,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
 
-## Collapsible panels
-
-Collapsible panels are closed by default and require a title. In the rendered documentation,
-you must expand the panel to view the content inside it.
-
-```markdown
-{{</* collapsible title="Collapsible panel example" */>}}
-
-This content appears inside the collapsible panel.
-
-{{</* /collapsible */>}}
-```
-
-Only use collapsible panels on GitLab Duo pages in the [availability details](availability_details.md)
-section for information about supported LLMs, editors, and self-hosted model availability.
-
-Do not use collapsible panels for other content.
-
 ## Cards
 
 Use cards to create landing pages with links to sub-pages.
@@ -2042,8 +1998,8 @@ documentation site (`https://docs.gitlab.com`). In all other cases and in
 ## Plagiarism
 
 Do not copy and paste content from other sources unless it is a limited
-quotation with the source cited. Typically, it is better to rephrase
-relevant information in your own words or link to the source.
+quotation with the source cited. Typically it is better to rephrase
+relevant information in your own words or link out to the other source.
 
 ## Promising features in future versions
 

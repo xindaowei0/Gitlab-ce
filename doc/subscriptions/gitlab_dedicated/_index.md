@@ -82,18 +82,6 @@ For more information, see [encrypted data at rest (BYOK)](../../administration/d
 
 By default, [Amazon Simple Email Service (Amazon SES)](https://aws.amazon.com/ses/) is used to send emails securely. As an alternative, you can [configure your own email service](../../administration/dedicated/configure_instance/users_notifications.md#smtp-email-service) using SMTP.
 
-#### Web application firewall
-
-{{< details >}}
-
-- Status: Limited availability
-
-{{< /details >}}
-
-Cloudflare is implemented as a web application firewall (WAF) for distributed denial-of-service (DDoS)
-protection and related security capabilities. The WAF implementation and configuration is managed by the GitLab SRE team. 
-Direct access to WAF configuration or logs is not available.
-
 ### Compliance
 
 GitLab Dedicated adheres to various regulations, certifications, and compliance frameworks to ensure the security, and reliability of your data.
@@ -133,60 +121,26 @@ You can access [application logs](../../administration/dedicated/monitor.md) for
 
 ### Bring your own domain
 
-You can use your own custom domain to access your GitLab Dedicated instance
-instead of the default `tenant_name.gitlab-dedicated.com` URL.
-For example, you could use `gitlab.company.com` to access your instance.
+You can use your own hostname to access your GitLab Dedicated instance. Instead of `tenant_name.gitlab-dedicated.com`, you can use a hostname for a domain that you own, like `gitlab.my-company.com`. Optionally, you can also provide a custom hostname for the bundled container registry and KAS services for your GitLab Dedicated instance. For example, `gitlab-registry.my-company.com` and `gitlab-kas.my-company.com`.
 
-Use a custom domain when you need to:
+Add a custom hostname to:
 
-- Migrate from an existing GitLab Self-Managed instance without changing URLs.
-- Maintain consistent branding across your organization's tools.
-- Integrate with existing certificate management or domain policies.
+- Increase control over branding
+- Avoid having to migrate away from an existing domain already configured for a GitLab Self-Managed instance
 
-You can configure a custom domain for your main GitLab instance and for the bundled
-container registry and GitLab agent server for Kubernetes.
+When you add a custom hostname:
 
-For more information, see [bring your own domain (BYOD)](../../administration/dedicated/configure_instance/network_security.md#bring-your-own-domain-byod).
+- The hostname is included in the external URL used to access your instance.
+- Any connections to your instance using the previous domain names are no longer available.
 
-{{< alert type="note" >}}
-
-GitLab Pages does not support custom domains. Pages sites are accessible only at
-`tenant_name.gitlab-dedicated.site`, regardless of any custom domain configured for your
-GitLab Dedicated instance.
-
-{{< /alert >}}
-
-### Object storage downloads
-
-By default, GitLab Dedicated enables direct downloads from S3 for optimal performance (`proxy_download = false`). The object types that support direct downloads include:
-
-- [CI/CD job artifacts](../../administration/cicd/job_artifacts.md)
-- [Dependency Proxy files](../../administration/packages/dependency_proxy.md)
-- [Merge request diffs](../../administration/merge_request_diffs.md)
-- [Git Large File Storage (LFS) objects](../../administration/lfs/_index.md)
-- [Project packages (for example, PyPI, Maven, or NuGet)](../../administration/packages/_index.md)
-- [Container registry containers](../../administration/packages/container_registry.md)
-- [User uploads](../../administration/uploads.md)
-
-When you download one of the above object types, your browser or client connects directly to Amazon S3 rather than routing through GitLab infrastructure.
-
-If your network security policies prevent direct access to S3 endpoints, you can request proxied downloads through GitLab infrastructure. This configuration (`proxy_download = true`) ensures all downloads route through your GitLab Dedicated instance.
-
-#### Request proxied downloads
-
-To request proxied downloads:
-
-1. Contact your account executive with your use case details.
-1. Include information about your network security requirements.
-1. Specify which object types need proxied access.
+For more information about using a custom hostname for your GitLab Dedicated instance, see [bring your own domain (BYOD)](../../administration/dedicated/configure_instance/network_security.md#bring-your-own-domain-byod).
 
 {{< alert type="note" >}}
 
-Proxied downloads impact performance compared to direct S3 access.
+Custom hostnames for GitLab Pages are not supported. If you use GitLab Pages,
+the URL to access the Pages site for your GitLab Dedicated instance would be `tenant_name.gitlab-dedicated.site`.
 
 {{< /alert >}}
-
-For more information, see [proxy download](../../administration/object_storage.md#proxy-download).
 
 ### Application
 

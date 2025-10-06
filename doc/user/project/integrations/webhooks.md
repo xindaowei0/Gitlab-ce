@@ -267,7 +267,7 @@ Prerequisites:
 To configure mutual TLS for webhooks:
 
 1. Prepare a client certificate in PEM format.
-1. Optional. Protect the certificate with a PEM passphrase.
+1. Optional: Protect the certificate with a PEM passphrase.
 1. Configure GitLab to use the certificate.
 
 {{< tabs >}}
@@ -557,13 +557,13 @@ GitLab rewrites relative image references to absolute URLs in webhook bodies.
 If the original image reference in a merge request, comment, or wiki page is:
 
 ```markdown
-![A Markdown image with a relative URL.](/uploads/$sha/image.png)
+![image](/uploads/$sha/image.png)
 ```
 
 The rewritten image reference in the webhook body would be:
 
 ```markdown
-![A Markdown image with an absolute URL.](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
+![image](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
 ```
 
 This example assumes:

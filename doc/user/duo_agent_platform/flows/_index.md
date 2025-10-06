@@ -11,14 +11,9 @@ title: Flows
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -54,7 +49,7 @@ The following flows are available:
   and its structure.
 
 For more focused pieces of work, like understanding selected code,
-use [GitLab Duo Chat (Agentic)](../../gitlab_duo_chat/agentic_chat.md).
+use [GitLab Duo Agentic Chat](../../gitlab_duo_chat/agentic_chat.md).
 
 ## Turn on flows
 

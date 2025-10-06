@@ -4,8 +4,9 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlTooltipDirective,
+  GlResizeObserverDirective,
 } from '@gitlab/ui';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
 import JobDropdownItem from '~/ci/common/private/job_dropdown_item.vue';
 import { FAILED_STATUS } from '~/ci/constants';
 import { JOB_DROPDOWN } from '../constants';
@@ -27,6 +28,7 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
+    GlResizeObserver: GlResizeObserverDirective,
   },
   props: {
     group: {
@@ -86,15 +88,9 @@ export default {
       return this.failedJobs.length > 0;
     },
   },
-  mounted() {
-    PanelBreakpointInstance.addResizeListener(this.onResize);
-  },
-  beforeDestroy() {
-    PanelBreakpointInstance.removeResizeListener(this.onResize);
-  },
   methods: {
-    onResize() {
-      this.isMobile = PanelBreakpointInstance.getBreakpointSize() === 'xs';
+    handleResize() {
+      this.isMobile = GlBreakpointInstance.getBreakpointSize() === 'xs';
     },
     showDropdown() {
       this.showTooltip = true;
@@ -108,6 +104,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     :id="computedJobId"
+    v-gl-resize-observer="handleResize"
     v-gl-tooltip.viewport.left="{ customClass: 'ci-job-component-tooltip' }"
     :title="dropdownTooltip"
     block
