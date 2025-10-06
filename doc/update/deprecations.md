@@ -12,12 +12,12 @@ The following GitLab features are deprecated and no longer recommended for use.
 - Some features cause breaking changes when they are removed.
 - On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
 - To view documentation for a removed feature, see the [GitLab Docs archive](https://docs.gitlab.com/archives/).
-- For GraphQL API deprecations, you should [verify your API calls work without the deprecated items](../api/graphql/_index.md#verify-against-the-future-breaking-change-schema).
+- For GraphQL API deprecations, you should [verify your API calls work without the deprecated items](https://docs.gitlab.com/api/graphql/#verify-against-the-future-breaking-change-schema).
 
 For advanced searching and filtering of this deprecation information, try
 [a tool built by our Customer Success team](https://gitlab-com.gitlab.io/cs-tools/gitlab-cs-tools/what-is-new-since/?tab=deprecations).
 
-[REST API deprecations](../api/rest/deprecations.md) are documented separately.
+[REST API deprecations](https://docs.gitlab.com/api/rest/deprecations/) are documented separately.
 
 {{< icon name="rss" >}} **To be notified of upcoming breaking changes**,
 add this URL to your RSS feed reader: `https://about.gitlab.com/breaking-changes.xml`
@@ -1136,6 +1136,25 @@ and controls.
 <div class="milestone-wrapper" data-milestone="18.6">
 
 ## GitLab 18.6
+
+<div class="deprecation breaking-change" data-milestone="18.6">
+
+### Fix typo in user profile visibility updated audit event type
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.8</span>
+- Removal in GitLab <span class="milestone">18.6</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/474386).
+
+</div>
+
+In GitLab 17.11, we created a duplicate audit event type with the name `user_profile_visibility_updated` to replace the audit event type
+`user_profile_visiblity_updated` that is misspelled. You should begin to migrate to this new audit event type as soon as possible.
+
+In GitLab 18.6, we'll remove the `user_profile_visiblity_updated` event type.
+
+</div>
 
 <div class="deprecation " data-milestone="18.6">
 
