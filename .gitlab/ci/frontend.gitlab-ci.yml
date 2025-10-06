@@ -112,7 +112,6 @@ compile-fe-island:
     - .default-retry
     - .with-ci-node-image
     - .fe-island-compile-cache
-    - .frontend:rules:update-fe-island
   needs: ["cache:fe-island-hash"]
   stage: prepare
   variables:
