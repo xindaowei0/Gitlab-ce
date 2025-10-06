@@ -22959,7 +22959,8 @@ CREATE TABLE pool_repositories (
     shard_id bigint NOT NULL,
     disk_path character varying,
     state character varying,
-    source_project_id bigint
+    source_project_id bigint,
+    organization_id bigint
 );
 
 CREATE SEQUENCE pool_repositories_id_seq
@@ -28442,6 +28443,7 @@ CREATE TABLE vulnerability_occurrences (
     latest_pipeline_id bigint,
     security_project_tracked_context_id bigint,
     detected_at timestamp with time zone,
+    new_uuid uuid,
     CONSTRAINT check_4a3a60f2ba CHECK ((char_length(solution) <= 7000)),
     CONSTRAINT check_ade261da6b CHECK ((char_length(description) <= 15000)),
     CONSTRAINT check_f602da68dd CHECK ((char_length(cve) <= 48400))
