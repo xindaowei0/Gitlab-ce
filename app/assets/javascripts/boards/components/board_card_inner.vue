@@ -295,7 +295,6 @@ export default {
           data-testid="board-card-title-link"
           aria-hidden="true"
           @mousemove.stop
-          @click.prevent
           >{{ item.title }}</a
         >
       </h3>
