@@ -1068,6 +1068,9 @@ Gitlab.ee do
   Settings.cron_jobs['secret_rotation_reminder_batch_worker'] ||= {}
   Settings.cron_jobs['secret_rotation_reminder_batch_worker']['cron'] ||= '* * * * *'
   Settings.cron_jobs['secret_rotation_reminder_batch_worker']['job_class'] = 'SecretsManagement::SecretRotationReminderBatchWorker'
+  Settings.cron_jobs['ai_catalog_foundation_flows_sync_worker'] ||= {}
+  Settings.cron_jobs['ai_catalog_foundation_flows_sync_worker']['cron'] ||= '0 2 * * *'
+  Settings.cron_jobs['ai_catalog_foundation_flows_sync_worker']['job_class'] ||= 'Ai::Catalog::FoundationFlowsSyncWorker'
 
   Gitlab.com do
     Settings.cron_jobs['disable_legacy_open_source_license_for_inactive_projects'] ||= {}
