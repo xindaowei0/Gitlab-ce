@@ -25,6 +25,10 @@ export default {
     EditedAt,
   },
   props: {
+    abuseReportId: {
+      type: String,
+      required: true,
+    },
     note: {
       type: Object,
       required: true,
@@ -93,6 +97,7 @@ export default {
     <div class="timeline-content !gl-pb-4">
       <abuse-report-edit-note
         v-if="isEditing"
+        :abuse-report-id="abuseReportId"
         :note="updatedNote"
         @cancelEditing="cancelEditing"
         @updateNote="updateNote"
@@ -105,7 +110,7 @@ export default {
             :note-id="note.id"
             :note-url="note.url"
           >
-            <span v-if="note.createdAt" class="gl-hidden @sm/panel:gl-inline">&middot;</span>
+            <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
           </note-header>
           <div class="gl-inline-flex">
             <abuse-report-note-actions

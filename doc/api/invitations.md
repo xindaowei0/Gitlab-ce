@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Invitations API
@@ -50,23 +50,19 @@ POST /projects/:id/invitations
 
 | Attribute        | Type           | Required                          | Description |
 |------------------|----------------|-----------------------------------|-------------|
-| `id`             | integer or string | yes                               | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths) |
+| `id`             | integer/string | yes                               | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths) |
 | `email`          | string         | yes (if `user_id` isn't provided) | The email of the new member or multiple emails separated by commas. |
-| `user_id`        | integer or string | yes (if `email` isn't provided)   | The ID of the new member or multiple IDs separated by commas. |
+| `user_id`        | integer/string | yes (if `email` isn't provided)   | The ID of the new member or multiple IDs separated by commas. |
 | `access_level`   | integer        | yes                               | A valid access level |
 | `expires_at`     | string         | no                                | A date string in the format `YEAR-MONTH-DAY` |
-| `invite_source`  | string         | no                                | The source of the invitation that starts the member creation process. |
+| `invite_source`  | string         | no                                | The source of the invitation that starts the member creation process. See [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/327120). |
 | `member_role_id` | integer        | no                                | Assigns the new member to the provided custom role. ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134100)) in GitLab 16.6. Ultimate only. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/:id/invitations" \
-  --data "email=test@example.com&user_id=1&access_level=30"
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/:id/invitations" \
-  --data "email=test@example.com&user_id=1&access_level=30"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --data "email=test@example.com&user_id=1&access_level=30" "https://gitlab.example.com/api/v4/groups/:id/invitations"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --data "email=test@example.com&user_id=1&access_level=30" "https://gitlab.example.com/api/v4/projects/:id/invitations"
 ```
 
 Example responses:
@@ -118,16 +114,14 @@ GET /projects/:id/invitations
 
 | Attribute  | Type           | Required | Description |
 |------------|----------------|----------|-------------|
-| `id`       | integer or string | yes      | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths) |
+| `id`       | integer/string | yes      | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths) |
 | `page`     | integer        | no       | Page to retrieve |
 | `per_page` | integer        | no       | Number of member invitations to return per page |
 | `query`    | string         | no       | A query string to search for invited members by invite email. Query text must match email address exactly. When empty, returns all invitations. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/:id/invitations?query=member@example.org"
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/:id/invitations?query=member@example.org"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/invitations?query=member@example.org"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:id/invitations?query=member@example.org"
 ```
 
 Example response:
@@ -157,18 +151,14 @@ PUT /projects/:id/invitations/:email
 
 | Attribute      | Type           | Required | Description |
 |----------------|----------------|----------|-------------|
-| `id`           | integer or string | yes      | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths). |
+| `id`           | integer/string | yes      | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths). |
 | `email`        | string         | yes      | The email address the invitation was previously sent to. |
 | `access_level` | integer        | no       | A valid access level (defaults: `30`, the Developer role). |
 | `expires_at`   | string         | no       | A date string in ISO 8601 format (`YYYY-MM-DDTHH:MM:SSZ`). |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/55/invitations/email@example.org?access_level=40"
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/55/invitations/email@example.org?access_level=40"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/55/invitations/email@example.org?access_level=40"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/55/invitations/email@example.org?access_level=40"
 ```
 
 Example response:
@@ -191,16 +181,12 @@ DELETE /projects/:id/invitations/:email
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the project or group](rest/_index.md#namespaced-paths) |
 | `email`   | string         | yes      | The email address to which the invitation was previously sent |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/55/invitations/email@example.org"
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/55/invitations/email@example.org"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/55/invitations/email@example.org"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/55/invitations/email@example.org"
 ```
 
 - Returns `204` and no content on success.

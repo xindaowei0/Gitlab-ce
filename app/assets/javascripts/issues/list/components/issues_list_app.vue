@@ -1,6 +1,7 @@
 <script>
 import {
   GlButton,
+  GlButtonGroup,
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlFilteredSearchToken,
@@ -29,6 +30,7 @@ import {
   mapWorkItemWidgetsToIssuableFields,
   updateUpvotesCount,
 } from 'ee_else_ce/issues/list/utils';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import CsvImportExportButtons from '~/issuable/components/csv_import_export_buttons.vue';
@@ -92,7 +94,6 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
-  CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -107,6 +108,9 @@ import {
   CREATED_DESC,
   i18n,
   ISSUE_REFERENCE,
+  ISSUES_GRID_VIEW_KEY,
+  ISSUES_LIST_VIEW_KEY,
+  ISSUES_VIEW_TYPE_KEY,
   MAX_LIST_SIZE,
   PARAM_FIRST_PAGE_SIZE,
   PARAM_LAST_PAGE_SIZE,
@@ -143,10 +147,12 @@ const DateToken = () => import('~/vue_shared/components/filtered_search_bar/toke
 
 export default {
   name: 'IssuesListAppCE',
-  CREATION_CONTEXT_LIST_ROUTE,
   i18n,
   issuableListTabs,
   issuableType: TYPE_ISSUE.toUpperCase(),
+  ISSUES_VIEW_TYPE_KEY,
+  ISSUES_GRID_VIEW_KEY,
+  ISSUES_LIST_VIEW_KEY,
   WORK_ITEM_TYPE_NAME_ISSUE,
   components: {
     CreateWorkItemModal,
@@ -156,11 +162,13 @@ export default {
     EmptyStateWithAnyIssues,
     EmptyStateWithoutAnyIssues,
     GlButton,
+    GlButtonGroup,
     IssuableByEmail,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
     NewResourceDropdown,
+    LocalStorageSync,
     WorkItemDrawer,
   },
   directives: {
@@ -200,7 +208,7 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'hasStatusFeature',
+    'commentTemplatePaths',
   ],
   props: {
     eeSearchTokens: {
@@ -228,6 +236,7 @@ export default {
       sortKey: CREATED_DESC,
       state: STATUS_OPEN,
       pageSize: DEFAULT_PAGE_SIZE,
+      viewType: ISSUES_LIST_VIEW_KEY,
       subscribeDropdownOptions: {
         items: [
           {
@@ -362,7 +371,6 @@ export default {
     apiFilterParams() {
       return convertToApiParams(this.filterTokens, {
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-        hasStatusFeature: this.hasStatusFeature,
       });
     },
     urlFilterParams() {
@@ -551,7 +559,7 @@ export default {
         tokens.push({
           type: TOKEN_TYPE_ORGANIZATION,
           title: TOKEN_TITLE_ORGANIZATION,
-          icon: 'organization',
+          icon: 'users',
           token: CrmOrganizationToken,
           fullPath: this.fullPath,
           isProject: this.isProject,
@@ -580,7 +588,6 @@ export default {
         hasBlockedIssuesFeature: this.hasBlockedIssuesFeature,
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
-        hasStatusFeature: this.hasStatusFeature,
       });
     },
     tabCounts() {
@@ -628,6 +635,12 @@ export default {
           variables: this.queryVariables,
         })
       );
+    },
+    gridViewFeatureEnabled() {
+      return Boolean(this.glFeatures?.issuesGridView);
+    },
+    isGridView() {
+      return this.viewType === ISSUES_GRID_VIEW_KEY;
     },
     isIssuableSelected() {
       return !isEmpty(this.activeIssuable);
@@ -894,6 +907,15 @@ export default {
       this.sortKey = sortKey;
       this.state = state || STATUS_OPEN;
     },
+    switchViewType(type) {
+      // Filter the wrong data from localStorage
+      if (type === ISSUES_GRID_VIEW_KEY) {
+        this.viewType = ISSUES_GRID_VIEW_KEY;
+        return;
+      }
+      // The default view is list view
+      this.viewType = ISSUES_LIST_VIEW_KEY;
+    },
     handleSelectIssuable(issuable) {
       if (
         this.issuesDrawerEnabled &&
@@ -1013,6 +1035,7 @@ export default {
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
+      :new-comment-template-paths="commentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeIssuable = null"
       @work-item-updated="updateIssuablesCache"
@@ -1051,6 +1074,7 @@ export default {
       :show-page-size-selector="showPageSizeSelector"
       :has-next-page="pageInfo.hasNextPage"
       :has-previous-page="pageInfo.hasPreviousPage"
+      :is-grid-view="isGridView"
       :active-issuable="activeIssuable"
       show-work-item-type-icon
       :prevent-redirect="issuesDrawerEnabled"
@@ -1067,6 +1091,30 @@ export default {
     >
       <template #nav-actions>
         <div class="gl-flex gl-gap-3">
+          <local-storage-sync
+            v-if="gridViewFeatureEnabled"
+            :value="viewType"
+            :storage-key="$options.ISSUES_VIEW_TYPE_KEY"
+            @input="switchViewType"
+          >
+            <gl-button-group>
+              <gl-button
+                :variant="isGridView ? 'default' : 'confirm'"
+                data-testid="list-view-type"
+                @click="switchViewType($options.ISSUES_LIST_VIEW_KEY)"
+              >
+                {{ __('List') }}
+              </gl-button>
+              <gl-button
+                :variant="isGridView ? 'confirm' : 'default'"
+                data-testid="grid-view-type"
+                @click="switchViewType($options.ISSUES_GRID_VIEW_KEY)"
+              >
+                {{ __('Grid') }}
+              </gl-button>
+            </gl-button-group>
+          </local-storage-sync>
+
           <gl-button
             v-if="canBulkUpdate"
             :disabled="isBulkEditButtonDisabled"
@@ -1079,7 +1127,6 @@ export default {
             v-if="glFeatures.issuesListCreateModal"
             :allowed-work-item-types="allowedWorkItemTypes"
             always-show-work-item-type-select
-            :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
             :full-path="fullPath"
             :is-group="!isProject"
             :preselected-work-item-type="$options.WORK_ITEM_TYPE_NAME_ISSUE"

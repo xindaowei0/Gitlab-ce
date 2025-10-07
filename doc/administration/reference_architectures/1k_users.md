@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Reference architecture: Up to 20 RPS or 1,000 users'
 ---
@@ -17,12 +17,12 @@ This reference architecture targets a peak load of 20 requests per second (RPS).
 For a full list of reference architectures, see
 [available reference architectures](_index.md#available-reference-architectures).
 
-- **Target Load**: API: 20 RPS, Web: 2 RPS, Git (Pull): 2 RPS, Git (Push): 1 RPS
-- **High Availability**: No. For a high availability environment,
-  follow a modified [3K reference architecture](3k_users.md#supported-modifications-for-lower-user-counts-ha).
-- **Cloud Native Hybrid**: No. For a cloud native hybrid environment, you
-  can follow a [modified hybrid reference architecture](#cloud-native-hybrid-reference-architecture-with-helm-charts).
-- **Unsure which Reference Architecture to use**? For more information, see [deciding which architecture to start with](_index.md#deciding-which-architecture-to-start-with).
+> - **Target Load**: API: 20 RPS, Web: 2 RPS, Git (Pull): 2 RPS, Git (Push): 1 RPS
+> - **High Availability**: No. For a high availability environment,
+>   follow a modified [3K reference architecture](3k_users.md#supported-modifications-for-lower-user-counts-ha).
+> - **Cloud Native Hybrid**: No. For a cloud native hybrid environment, you
+>   can follow a [modified hybrid reference architecture](#cloud-native-hybrid-reference-architecture-with-helm-charts).
+> - **Unsure which Reference Architecture to use?** For more information, see [deciding which architecture to start with](_index.md#deciding-which-architecture-to-start-with).
 
 | Users        | Configuration        | GCP example<sup>1</sup> | AWS example<sup>1</sup> | Azure example<sup>1</sup> |
 |--------------|----------------------|----------------|--------------|----------|

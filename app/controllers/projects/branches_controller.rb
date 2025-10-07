@@ -29,12 +29,8 @@ class Projects::BranchesController < Projects::ApplicationController
         fetch_branches_by_mode
         fetch_merge_requests_for_branches
 
-        @branches.each do |branch|
-          Gitlab::Git::RefPreloader.collect_ref(@project.id, Gitlab::Git::BRANCH_REF_PREFIX + branch.name)
-        end
-
         @refs_pipelines = @project.ci_pipelines.latest_successful_for_refs(@branches.map(&:name))
-        @merged_branch_names = repository.merged_branch_names(@branches.map(&:name), include_identical: true)
+        @merged_branch_names = repository.merged_branch_names(@branches.map(&:name))
         @branch_pipeline_statuses = Ci::CommitStatusesFinder.new(@project, repository, current_user, @branches).execute
 
         # https://gitlab.com/gitlab-org/gitlab/-/issues/22851

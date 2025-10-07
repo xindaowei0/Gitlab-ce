@@ -88,7 +88,7 @@ export default {
       }
       if (upcoming) {
         return {
-          variant: 'neutral',
+          variant: 'muted',
           text: issuableStatusText[STATUS_UPCOMING],
         };
       }
@@ -164,7 +164,7 @@ export default {
     :target="target"
     boundary="viewport"
     :placement="placement"
-    :css-classes="['gl-min-w-34']"
+    :css-classes="['gl-min-w-fit']"
     show
   >
     <div class="gl-flex gl-items-center gl-gap-2">

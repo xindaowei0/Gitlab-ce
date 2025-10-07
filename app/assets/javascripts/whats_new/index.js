@@ -4,12 +4,10 @@ import store from './store';
 
 let whatsNewApp;
 
-export default (dataset = {}, withClose, updateHelpMenuUnreadBadge) => {
+export default (versionDigest, withClose) => {
   if (whatsNewApp) {
     store.dispatch('openDrawer');
   } else {
-    const { versionDigest, initialReadArticles, markAsReadPath, mostRecentReleaseItemsCount } =
-      dataset;
     const el = document.createElement('div');
     document.body.append(el);
     whatsNewApp = new Vue({
@@ -19,11 +17,7 @@ export default (dataset = {}, withClose, updateHelpMenuUnreadBadge) => {
         return createElement(WhatsNewApp, {
           props: {
             versionDigest,
-            initialReadArticles,
-            markAsReadPath,
-            mostRecentReleaseItemsCount,
             withClose,
-            updateHelpMenuUnreadBadge,
           },
         });
       },

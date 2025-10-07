@@ -14,12 +14,7 @@ module Gitlab
               next if database_sequence.nil?
               next if database_sequence.owner == sequence.owner
 
-              details = {
-                current_owner: database_sequence.owner,
-                expected_owner: sequence.owner
-              }
-
-              build_inconsistency(self.class, sequence, database_sequence, details: details)
+              build_inconsistency(self.class, sequence, database_sequence)
             end
           end
         end

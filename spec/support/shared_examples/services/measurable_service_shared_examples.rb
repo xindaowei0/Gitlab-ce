@@ -27,6 +27,6 @@ RSpec.shared_examples 'measurable service' do
   end
 
   def described_class_name
-    ::Gitlab::Utils.param_key(described_class)
+    described_class.name.underscore.tr('/', '_')
   end
 end

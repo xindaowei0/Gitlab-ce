@@ -12,7 +12,8 @@ module Resolvers
 
       argument :statuses, [::Types::Ci::JobStatusEnum],
         required: false,
-        description: 'Filter jobs by status.'
+        description: 'Filter jobs by status.',
+        experiment: { milestone: '16.2' }
 
       alias_method :runner, :object
 

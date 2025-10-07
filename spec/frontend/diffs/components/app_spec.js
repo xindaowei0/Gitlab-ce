@@ -3,6 +3,8 @@ import { createWrapper, shallowMount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
 import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
@@ -46,8 +48,7 @@ import {
   MR_TOGGLE_REVIEW,
 } from '~/behaviors/shortcuts/keybindings';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { useBatchComments } from '~/batch_comments/store';
-import { useFindingsDrawer } from '~/mr_notes/store/findings_drawer';
+import createDiffsStore from '../create_diffs_store';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
 const TEST_ENDPOINT = `${TEST_HOST}/diff/endpoint`;
@@ -56,6 +57,7 @@ const UPDATED_COMMIT_URL = `${TEST_HOST}/COMMIT/NEW`;
 const ENDPOINT_BATCH_URL = `${TEST_HOST}/diff/endpointBatch`;
 const ENDPOINT_METADATA_URL = `${TEST_HOST}/diff/endpointMetadata`;
 
+Vue.use(Vuex);
 Vue.use(VueApollo);
 Vue.use(PiniaVuePlugin);
 
@@ -90,6 +92,7 @@ describe('diffs/components/app', () => {
         changesEmptyStateIllustration: '',
         ...props,
       },
+      store: createDiffsStore(),
       pinia,
     });
   };
@@ -119,8 +122,6 @@ describe('diffs/components/app', () => {
     store.assignDiscussionsToDiff.mockResolvedValue();
 
     useNotes();
-    useBatchComments();
-    useFindingsDrawer();
 
     stubPerformanceWebAPI();
     // setup globals (needed for component to mount :/)
@@ -917,10 +918,8 @@ describe('diffs/components/app', () => {
 
     it('fetches and displays the file', async () => {
       const linkedFile = getDiffFileMock();
-      linkedFile.file_hash = 'linked';
-      const regularFile = getDiffFileMock();
-      store.diffFiles = [regularFile, linkedFile];
-      store.linkedFileHash = linkedFile.file_hash;
+      store.diffFiles = [linkedFile];
+      store.linkedFilehash = linkedFile.file_hash;
       createComponent({ props: { linkedFileUrl } });
       await waitForPromises();
 
@@ -1073,13 +1072,5 @@ describe('diffs/components/app', () => {
 
       expect(trackEventSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('sets diff file active when eventHub receives setFileActive', () => {
-    createComponent();
-
-    eventHub.$emit('setFileActive', '111');
-
-    expect(useLegacyDiffs().setCurrentFileHash).toHaveBeenCalledWith('111');
   });
 });

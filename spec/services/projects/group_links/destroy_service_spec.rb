@@ -51,7 +51,7 @@ RSpec.describe Projects::GroupLinks::DestroyService, '#execute', feature_categor
 
       it_behaves_like 'removes group from project'
 
-      context 'project authorizations refresh', :sidekiq_inline do
+      context 'project authorizations refresh' do
         it 'calls AuthorizedProjectUpdate::ProjectRecalculateWorker to update project authorizations' do
           expect(AuthorizedProjectUpdate::ProjectRecalculateWorker)
             .to receive(:perform_async).with(group_link.project.id)

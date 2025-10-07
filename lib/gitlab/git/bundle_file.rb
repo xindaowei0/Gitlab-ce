@@ -3,11 +3,10 @@
 module Gitlab
   module Git
     class BundleFile
-      # All git bundle files start with one of these strings
+      # All git bundle files start with this string
       #
-      # https://github.com/git/git/blob/v2.50.1/bundle.c#L24
+      # https://github.com/git/git/blob/v2.20.1/bundle.c#L15
       MAGIC = "# v2 git bundle\n"
-      MAGIC_V3 = "# v3 git bundle\n"
 
       InvalidBundleError = Class.new(StandardError)
 
@@ -24,7 +23,7 @@ module Gitlab
       def check!
         data = File.open(filename, 'r') { |f| f.read(MAGIC.size) }
 
-        raise InvalidBundleError, 'Invalid bundle file' unless data == MAGIC || data == MAGIC_V3
+        raise InvalidBundleError, 'Invalid bundle file' unless data == MAGIC
       end
     end
   end

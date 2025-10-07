@@ -2,7 +2,6 @@ import dateFormat from '~/lib/dateformat';
 import { SECONDS_IN_DAY } from '~/lib/utils/datetime_utility';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
-import { formatNumber } from '~/locale';
 import { urlQueryToFilter } from '~/vue_shared/components/filtered_search_bar/filtered_search_utils';
 import {
   dateFormats,
@@ -196,6 +195,19 @@ export const generateMetricLink = ({
 };
 
 /**
+ * Extracts the relevant feature and license flags needed for VSA
+ *
+ * @param {Object} gon the global `window.gon` object populated when the page loads
+ * @returns an object containing the extracted feature flags and their boolean status
+ */
+export const extractVSAFeaturesFromGON = () => ({
+  // licensed feature toggles
+  cycleAnalyticsForGroups: Boolean(gon?.licensed_features?.cycleAnalyticsForGroups),
+  cycleAnalyticsForProjects: Boolean(gon?.licensed_features?.cycleAnalyticsForProjects),
+  groupLevelAnalyticsDashboard: Boolean(gon?.licensed_features?.groupLevelAnalyticsDashboard),
+});
+
+/**
  * Takes a raw GraphQL response which could contain data for a group or project namespace,
  * and returns the data for the namespace which is present in the response.
  *
@@ -244,13 +256,4 @@ export const overviewMetricsRequestParams = (params = {}) => {
     assigneeUsernames,
     ...rest,
   };
-};
-
-export const formatBigInt = (value) => {
-  try {
-    const n = BigInt(value);
-    return formatNumber(n);
-  } catch {
-    return '-';
-  }
 };

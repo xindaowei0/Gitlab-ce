@@ -53,7 +53,8 @@ export default {
     timelineEntryClasses() {
       return this.isNewDiscussion
         ? 'timeline-entry note-form'
-        : 'note note-wrapper note-comment discussion-reply-holder !gl-border-t-0 gl-clearfix';
+        : // eslint-disable-next-line @gitlab/require-i18n-strings
+          'note note-wrapper note-comment discussion-reply-holder !gl-border-t-0 clearfix';
     },
     timelineEntryInnerClasses() {
       return this.isNewDiscussion ? 'timeline-entry-inner' : '';
@@ -128,6 +129,7 @@ export default {
         <div :class="commentFormWrapperClasses" data-testid="abuse-report-comment-form-wrapper">
           <abuse-report-comment-form
             v-if="isEditing"
+            :abuse-report-id="abuseReportId"
             :is-submitting="isSubmitting"
             :autosave-key="autosaveKey"
             :comment-button-text="commentButtonText"

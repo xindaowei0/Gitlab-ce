@@ -2,10 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard Issues', :js, :with_current_organization, feature_category: :team_planning do
+RSpec.describe 'Dashboard Issues', :js, feature_category: :team_planning do
   include FilteredSearchHelpers
 
-  let_it_be(:current_user) { create(:user, organization: current_organization) }
+  let_it_be(:current_user) { create(:user) }
   let_it_be(:user) { current_user } # Shared examples depend on this being available
   let_it_be(:public_project) { create(:project, :public) }
   let_it_be(:project) { create(:project) }
@@ -16,7 +16,6 @@ RSpec.describe 'Dashboard Issues', :js, :with_current_organization, feature_cate
   let_it_be(:other_issue) { create :issue, project: project }
 
   before do
-    stub_feature_flags(work_item_view_for_issues: true)
     [project, project_with_issues_disabled].each { |project| project.add_maintainer(current_user) }
     sign_in(current_user)
   end
@@ -107,10 +106,22 @@ RSpec.describe 'Dashboard Issues', :js, :with_current_organization, feature_cate
 
     it 'shows the new issue page' do
       click_button _('Select project to create issue')
-      click_button project.full_name
+
+      wait_for_requests
+
+      project_path = "/#{project.full_path}"
+
+      within_testid('new-resource-dropdown') do
+        find_button(project.full_name).click
+      end
+
       click_link format(_('New issue in %{project}'), project: project.name)
 
-      expect(page).to have_current_path("/#{project.full_path}/-/issues/new")
+      expect(page).to have_current_path("#{project_path}/-/issues/new")
+
+      page.within('#content-body') do
+        expect(page).to have_selector('.issue-form')
+      end
     end
   end
 end

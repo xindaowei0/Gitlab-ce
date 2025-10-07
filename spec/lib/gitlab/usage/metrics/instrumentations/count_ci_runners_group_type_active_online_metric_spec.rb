@@ -7,9 +7,7 @@ RSpec.describe Gitlab::Usage::Metrics::Instrumentations::CountCiRunnersGroupType
   let(:expected_value) { 1 }
 
   before do
-    create(:ci_runner, :group, :online, groups: [group])
-    create(:ci_runner, :group, :online, :paused, groups: [group])
-    create(:ci_runner, :group, :offline, groups: [group])
+    create(:ci_runner, :group, groups: [group], contacted_at: 1.second.ago)
   end
 
   it_behaves_like 'a correct instrumented metric value', { time_frame: 'all', data_source: 'database' }

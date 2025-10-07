@@ -682,10 +682,6 @@ Gitlab/PolicyRuleBoolean:
     - 'app/policies/**/*'
     - 'ee/app/policies/**/*'
 
-Gitlab/PolicyConditionScope:
-  Include:
-    - '{,ee/,jh/}app/policies/**/*.rb'
-
 Cop/InjectEnterpriseEditionModule:
   Enabled: true
   Exclude:
@@ -709,7 +705,6 @@ Gitlab/AvoidFeatureGet:
 
 Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
-  SafeAutoCorrect: false
 
 RSpec/WebMockEnable:
   Enabled: true
@@ -757,7 +752,7 @@ RSpec/FactoriesInMigrationSpecs:
 RSpec/FeatureCategory:
   Enabled: true
   Exclude:
-    - 'qa/spec/**/*.rb'
+    - 'qa/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:
@@ -827,19 +822,6 @@ API/GrapeArrayMissingCoerce:
     - 'ee/**/api/**/*.rb'
 
 API/ClassLevelAllowAccessWithScope:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionTags:
-  Enabled: true
-  SafeAutoCorrect: false
-  Include:
-  - 'lib/**/api/**/*.rb'
-  - 'ee/lib/**/api/**/*.rb'
-
-API/ParameterDescription:
   Enabled: true
   Include:
     - 'lib/**/api/**/*.rb'
@@ -1050,11 +1032,6 @@ Cop/PutGroupRoutesUnderScope:
     - 'config/routes/group.rb'
     - 'ee/config/routes/group.rb'
 
-Mcp/UseApiService:
-  Enabled: true
-  Include:
-    - 'app/services/mcp/tools/*'
-
 Migration/ComplexIndexesRequireName:
   Exclude:
     - !ruby/regexp /\Adb\/(post_)?migrate\/201.*\.rb\z/
@@ -1071,10 +1048,6 @@ Migration/PreventIndexCreation:
     - !ruby/regexp /\Adb\/(post_)?migrate\/201.*\.rb\z/
     - !ruby/regexp /\Adb\/(post_)?migrate\/2020.*\.rb\z/
     - !ruby/regexp /\Adb\/(post_)?migrate\/20210[1-6].*\.rb\z/
-
-Migration/PreventForeignKeyCreation:
-  Enabled: true
-  EnforcedSince: 20250116000000
 
 Migration/SchemaAdditionMethodsNoPost:
   Enabled: true
@@ -1401,7 +1374,6 @@ Cop/ActiveRecordDependent:
 
 Gitlab/Rails/AttrEncrypted:
   Enabled: true
-  SafeAutoCorrect: false
   Include:
   - '{,ee/,jh/}app/models/**/*.rb'
   - 'db/migrate/*.rb'
@@ -1443,11 +1415,3 @@ RSpec/Dialect:
   # This cop rule produces too many false positives.
   # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173889#note_2232088196
   Enabled: false
-
-Gitlab/UseParamKeyForConvertingClassName:
-  Enabled: true
-
-Gitlab/NoHelpersInPresenters:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}app/presenters/**/*.rb'

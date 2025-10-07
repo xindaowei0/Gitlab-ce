@@ -131,22 +131,12 @@ module ApplicationHelper
     sanitize(str, tags: %w[a span])
   end
 
-  def project_studio_available?
-    Users::ProjectStudio.new(current_user).available?
-  end
-
-  def project_studio_enabled?
-    Users::ProjectStudio.new(current_user).enabled?
-  end
-
   def body_data
     {
       page: body_data_page,
       page_type_id: controller.params[:id],
       group: @group&.path,
-      group_full_path: @group&.full_path,
-      project_studio_available: project_studio_available?.to_s,
-      project_studio_enabled: project_studio_enabled?.to_s
+      group_full_path: @group&.full_path
     }.merge(project_data)
   end
 
@@ -235,6 +225,16 @@ module ApplicationHelper
   end
 
   # This needs to be used outside of Rails
+  def self.promo_host
+    'about.gitlab.com'
+  end
+
+  # Convenient method for Rails helper
+  def promo_host
+    ApplicationHelper.promo_host
+  end
+
+  # This needs to be used outside of Rails
   def self.community_forum
     'https://forum.gitlab.com'
   end
@@ -244,8 +244,16 @@ module ApplicationHelper
     ApplicationHelper.community_forum
   end
 
+  def self.promo_url
+    "https://#{promo_host}"
+  end
+
+  def promo_url
+    ApplicationHelper.promo_url
+  end
+
   def support_url
-    Gitlab::CurrentSettings.current_application_settings.help_page_support_url.presence || promo_url(path: '/get-help/')
+    Gitlab::CurrentSettings.current_application_settings.help_page_support_url.presence || "#{promo_url}/get-help/"
   end
 
   def instance_review_permitted?
@@ -317,10 +325,7 @@ module ApplicationHelper
     class_names << 'issue-boards-page gl-overflow-auto' if current_controller?(:boards)
     class_names << 'epic-boards-page gl-overflow-auto' if current_controller?(:epic_boards)
     class_names << 'with-performance-bar' if performance_bar_enabled?
-    class_names << 'with-header' if @with_header || !current_user || project_studio_enabled?
-    class_names << 'application-chrome' if project_studio_enabled?
-    class_names << 'page-with-panels' if project_studio_enabled?
-    class_names << 'with-gl-container-queries' if project_studio_enabled?
+    class_names << 'with-header' if @with_header || !current_user
     class_names << system_message_class
 
     class_names
@@ -332,7 +337,6 @@ module ApplicationHelper
 
   def body_scroll_classes
     return '' if content_for(:disable_fixed_body_scroll).present?
-    return '' if project_studio_enabled?
 
     # Custom class is used instead of Tailwind so people can discover this, do not replace this with Tailwind analog
     'body-fixed-scrollbar'
@@ -476,25 +480,19 @@ module ApplicationHelper
   def autocomplete_data_sources(object, noteable_type)
     return {} unless object && noteable_type
 
-    extensible_reference_filters_enabled = Feature.enabled?(:extensible_reference_filters, Feature.current_request)
-
     if object.is_a?(Group)
       {
         members: members_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_group_autocomplete_sources_path(object),
-        issuesAlternative: extensible_reference_filters_enabled ? issues_group_autocomplete_sources_path(object) : nil,
-        workItems: extensible_reference_filters_enabled ? issues_group_autocomplete_sources_path(object) : nil,
         mergeRequests: merge_requests_group_autocomplete_sources_path(object),
         labels: labels_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_group_autocomplete_sources_path(object),
         commands: commands_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id])
-      }.compact
+      }
     else
       {
         members: members_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_project_autocomplete_sources_path(object),
-        issuesAlternative: extensible_reference_filters_enabled ? issues_project_autocomplete_sources_path(object) : nil,
-        workItems: extensible_reference_filters_enabled ? issues_project_autocomplete_sources_path(object) : nil,
         mergeRequests: merge_requests_project_autocomplete_sources_path(object),
         labels: labels_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_project_autocomplete_sources_path(object),
@@ -502,7 +500,7 @@ module ApplicationHelper
         snippets: snippets_project_autocomplete_sources_path(object),
         contacts: contacts_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         wikis: object.feature_available?(:wiki, current_user) ? wikis_project_autocomplete_sources_path(object) : nil
-      }.compact
+      }
     end
   end
 

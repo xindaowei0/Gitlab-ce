@@ -9,7 +9,6 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
-	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/assert"
@@ -20,15 +19,12 @@ import (
 )
 
 type mockWebSocketConn struct {
-	readMessages      [][]byte
-	writeMessages     [][]byte
-	readIndex         int
-	readError         error
-	writeError        error
-	closeError        error
-	writeControlError error
-	setDeadlineError  error
-	blockCh           chan bool
+	readMessages  [][]byte
+	writeMessages [][]byte
+	readIndex     int
+	readError     error
+	writeError    error
+	blockCh       chan bool
 }
 
 func (m *mockWebSocketConn) ReadMessage() (int, []byte, error) {
@@ -53,18 +49,6 @@ func (m *mockWebSocketConn) WriteMessage(_ int, data []byte) error {
 	}
 	m.writeMessages = append(m.writeMessages, data)
 	return nil
-}
-
-func (m *mockWebSocketConn) Close() error {
-	return m.closeError
-}
-
-func (m *mockWebSocketConn) WriteControl(_ int, _ []byte, _ time.Time) error {
-	return m.writeControlError
-}
-
-func (m *mockWebSocketConn) SetReadDeadline(_ time.Time) error {
-	return m.setDeadlineError
 }
 
 type mockWorkflowStream struct {
@@ -98,49 +82,6 @@ func (m *mockWorkflowStream) Recv() (*pb.Action, error) {
 	action := m.recvActions[m.recvIndex]
 	m.recvIndex++
 	return action, nil
-}
-
-func (m *mockWorkflowStream) CloseSend() error {
-	return nil
-}
-
-func Test_newRunner(t *testing.T) {
-	server := setupTestServer(t)
-	mockConn := &mockWebSocketConn{}
-
-	apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", api.ResponseContentType)
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer apiServer.Close()
-
-	apiURL, err := url.Parse(apiServer.URL)
-	require.NoError(t, err)
-
-	apiClient := api.NewAPI(apiURL, "test-version", http.DefaultTransport)
-
-	req := httptest.NewRequest("GET", "/duo", nil)
-	cfg := &api.DuoWorkflow{
-		ServiceURI: server.Addr,
-		Headers: map[string]string{
-			"Authorization":        "Bearer test-token",
-			"x-gitlab-oauth-token": "oauth-token-123",
-		},
-		Secure: false,
-	}
-
-	runner, err := newRunner(mockConn, apiClient, req, cfg)
-
-	require.NoError(t, err)
-	require.NotNil(t, runner)
-	require.Equal(t, "oauth-token-123", runner.token)
-	require.Equal(t, req, runner.originalReq)
-	require.Equal(t, mockConn, runner.conn)
-	require.NotNil(t, runner.wf)
-	require.NotNil(t, runner.client)
-	require.Equal(t, apiClient, runner.rails)
-
-	runner.Close()
 }
 
 func TestRunner_Execute(t *testing.T) {
@@ -477,75 +418,10 @@ func TestRunner_handleAgentAction(t *testing.T) {
 			if tt.shouldCallWF {
 				require.Len(t, mockWf.sendEvents, 1, "Expected one workflow event to be sent")
 
-				response := mockWf.sendEvents[0].Response.(*pb.ClientEvent_ActionResponse).ActionResponse
-				responseBody := response.ResponseType.(*pb.ActionResponse_HttpResponse).HttpResponse.Body
-				require.JSONEq(t, `[{"id": 123, "name": "test-project"}]`, responseBody)
+				response := mockWf.sendEvents[0].Response.(*pb.ClientEvent_ActionResponse).ActionResponse.Response
+				require.Equal(t, `[{"id": 123, "name": "test-project"}]`, response)
 			} else {
 				require.Empty(t, mockWf.sendEvents)
-			}
-		})
-	}
-}
-
-func TestRunner_closeWebSocketConnection(t *testing.T) {
-	tests := []struct {
-		name              string
-		writeControlError error
-		setDeadlineError  error
-		closeError        error
-		expectedErrMsg    string
-	}{
-		{
-			name:           "successful close",
-			expectedErrMsg: "",
-		},
-		{
-			name:              "write control error followed by successful close",
-			writeControlError: errors.New("write control failed"),
-			expectedErrMsg:    "failed to send close message: write control failed",
-		},
-		{
-			name:              "write control error followed by close error",
-			writeControlError: errors.New("write control failed"),
-			closeError:        errors.New("close failed"),
-			expectedErrMsg:    "failed to send close message and failed to close connection: close failed",
-		},
-		{
-			name:             "set deadline error followed by successful close",
-			setDeadlineError: errors.New("set deadline failed"),
-			expectedErrMsg:   "failed to set read deadline: set deadline failed",
-		},
-		{
-			name:             "set deadline error followed by close error",
-			setDeadlineError: errors.New("set deadline failed"),
-			closeError:       errors.New("close failed"),
-			expectedErrMsg:   "failed to set read deadline and failed to close connection: close failed",
-		},
-		{
-			name:           "close error after successful control operations",
-			closeError:     errors.New("close failed"),
-			expectedErrMsg: "failed to close connection: close failed",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			mockConn := &mockWebSocketConn{
-				writeControlError: tt.writeControlError,
-				setDeadlineError:  tt.setDeadlineError,
-				closeError:        tt.closeError,
-			}
-
-			r := &runner{
-				conn: mockConn,
-			}
-
-			err := r.closeWebSocketConnection()
-
-			if tt.expectedErrMsg != "" {
-				require.EqualError(t, err, tt.expectedErrMsg)
-			} else {
-				require.NoError(t, err)
 			}
 		})
 	}

@@ -57,7 +57,7 @@ const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
  * @param currentNotes
  * @param newNote
  */
-export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = false } = {}) => {
+export const updateCacheAfterCreatingNote = (currentNotes, newNote) => {
   if (!newNote) {
     return currentNotes;
   }
@@ -76,12 +76,7 @@ export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = 
       return;
     }
 
-    if (prepend) {
-      notesWidget.discussions.nodes.unshift(newNote.discussion);
-    } else {
-      notesWidget.discussions.nodes.push(newNote.discussion);
-    }
-
+    notesWidget.discussions.nodes.push(newNote.discussion);
     updateNotesWidgetDataInDraftData(draftData, notesWidget);
   });
 };
@@ -313,19 +308,13 @@ export const getNewWorkItemSharedCache = ({
   workItemAttributesWrapperOrder,
   widgetDefinitions,
   fullPath,
-  context,
   workItemType,
   relatedItemId,
   isValidWorkItemDescription,
   workItemDescription = '',
 }) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({ fullPath, context, relatedItemId });
-  const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({
-    fullPath,
-    context,
-    workItemType,
-    relatedItemId,
-  });
+  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({ fullPath, relatedItemId });
+  const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({ fullPath, workItemType, relatedItemId });
   const workItemTypeSpecificWidgets =
     getWorkItemWidgets(JSON.parse(getDraft(fullDraftAutosaveKey))) || {};
   const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
@@ -547,9 +536,6 @@ export const getNewWorkItemSharedCache = ({
         widgets.push({
           type: 'TIME_TRACKING',
           timeEstimate: 0,
-          humanReadableAttributes: {
-            timeEstimate: '',
-          },
           timelogs: {
             nodes: [],
             __typename: 'WorkItemTimelogConnection',
@@ -626,7 +612,6 @@ export const getNewWorkItemSharedCache = ({
 
 export const setNewWorkItemCache = async ({
   fullPath,
-  context,
   widgetDefinitions,
   workItemType,
   workItemTypeId,
@@ -665,7 +650,7 @@ export const setNewWorkItemCache = async ({
   const isValidWorkItemTitle = workItemTitle.trim().length > 0;
   const isValidWorkItemDescription = workItemDescription.trim().length > 0;
 
-  const autosaveKey = getNewWorkItemAutoSaveKey({ fullPath, context, workItemType, relatedItemId });
+  const autosaveKey = getNewWorkItemAutoSaveKey({ fullPath, workItemType, relatedItemId });
   const getStorageDraftString = getDraft(autosaveKey);
 
   const draftData = JSON.parse(getDraft(autosaveKey));
@@ -675,7 +660,6 @@ export const setNewWorkItemCache = async ({
     workItemAttributesWrapperOrder,
     widgetDefinitions,
     fullPath,
-    context,
     workItemType,
     isValidWorkItemDescription,
     workItemDescription,
@@ -740,8 +724,6 @@ export const setNewWorkItemCache = async ({
           movedToWorkItemUrl: null,
           duplicatedToWorkItemUrl: null,
           promotedToEpicUrl: null,
-          showPlanUpgradePromotion: false,
-          userDiscussionsCount: 0,
           project: null,
           namespace: {
             id: newWorkItemPath,

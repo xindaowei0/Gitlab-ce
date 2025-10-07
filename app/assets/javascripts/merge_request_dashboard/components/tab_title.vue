@@ -27,15 +27,9 @@ export default {
   methods: {
     fetchAllCounts() {
       this.queries.forEach(({ query, variables }, index) => {
-        const countVariables = { ...variables };
-
-        if (countVariables.draft) {
-          delete countVariables.draft;
-        }
-
         this.$apollo.addSmartQuery(`${query}_${index}`, {
           query: QUERIES[query].countQuery,
-          variables: countVariables,
+          variables,
           manual: true,
           context: { batchKey: `MergeRequestTabsCounts_${camelCase(this.title)}` },
           result({ data }) {

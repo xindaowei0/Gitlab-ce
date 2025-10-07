@@ -49,6 +49,7 @@ export default {
     'issuableType',
     'isGroupBoard',
     'fullPath',
+    'commentTemplatePaths',
   ],
   props: {
     boardId: {
@@ -88,6 +89,7 @@ export default {
   },
   data() {
     return {
+      boardHeight: null,
       highlightedLists: [],
       columnsThatCannotFindActiveItem: 0,
       draggedType: null,
@@ -276,7 +278,7 @@ export default {
       v-if="!isSwimlanesOn"
       ref="list"
       v-bind="draggableOptions"
-      class="boards-list gl-w-full gl-overflow-x-auto gl-whitespace-nowrap gl-py-5 gl-pl-0 gl-pr-5 @xl/panel:gl-pl-3 @xl/panel:gl-pr-6"
+      class="boards-list gl-w-full gl-overflow-x-auto gl-whitespace-nowrap gl-py-5 gl-pl-0 gl-pr-5 xl:gl-pl-3 xl:gl-pr-6"
       @end="updateListPosition"
     >
       <board-column
@@ -289,7 +291,7 @@ export default {
         :filters="filterParams"
         :highlighted-lists="highlightedLists"
         :data-draggable-item-type="$options.draggableItemTypes.list"
-        :class="{ '!gl-hidden @sm/panel:!gl-inline-block': addColumnFormVisible }"
+        :class="{ '!gl-hidden sm:!gl-inline-block': addColumnFormVisible }"
         :last="isLastList(index)"
         :list-query-variables="listQueryVariables"
         :lists="boardListsById"
@@ -379,6 +381,7 @@ export default {
           :open="Boolean(activeIssuable && activeIssuable.iid)"
           :active-item="activeIssuable"
           :issuable-type="issuableType"
+          :new-comment-template-paths="commentTemplatePaths"
           click-outside-exclude-selector=".board-card"
           is-board
           @close="

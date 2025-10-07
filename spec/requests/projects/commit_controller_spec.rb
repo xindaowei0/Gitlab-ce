@@ -24,6 +24,25 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
       sign_in(user)
     end
 
+    context 'when the feature flag rapid_diffs is disabled' do
+      before do
+        stub_feature_flags(rapid_diffs: false)
+      end
+
+      it 'returns 404' do
+        send_request
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+
+      it 'uses show action when rapid_diffs query parameter doesnt exist' do
+        get project_commit_path(project, commit)
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(response.body).to include('data-page="projects:commit:show"')
+      end
+    end
+
     it 'returns 200' do
       send_request
 
@@ -164,15 +183,15 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
       end
 
       context 'with signed in user' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :expanded_diff_files, use_second_scope: false do
-          let(:current_user) { user }
+        it_behaves_like 'rate limited endpoint', rate_limit_key: :expanded_diff_files do
+          let_it_be(:current_user) { user }
 
           before do
             sign_in current_user
           end
 
           def request
-            get diff_files_namespace_project_commit_url(params)
+            get diff_files_namespace_project_commit_url(params), params: { scope: user }
           end
         end
       end
@@ -185,10 +204,6 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
           def request
             get diff_files_namespace_project_commit_url(params),
               params: { scope: request_ip }, env: { REMOTE_ADDR: request_ip }
-          end
-
-          def request_with_second_scope
-            get diff_files_namespace_project_commit_url(params), env: { REMOTE_ADDR: '1.2.3.5' }
           end
         end
       end

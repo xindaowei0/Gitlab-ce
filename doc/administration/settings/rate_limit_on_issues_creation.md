@@ -14,7 +14,7 @@ title: Rate limits on issue and epic creation
 
 Rate limits control the pace at which new epics and issues can be created.
 For example, if you set the limit to `300`, the
-[`Projects::IssuesController#create`](https://gitlab.com/gitlab-org/gitlab/blob/master/app/controllers/projects/issues_controller.rb)
+[Projects::IssuesController#create](https://gitlab.com/gitlab-org/gitlab/blob/master/app/controllers/projects/issues_controller.rb)
 action blocks requests that exceed a rate of 300 per minute. Access to the endpoint is available after one minute.
 
 ## Set the rate limit
@@ -22,7 +22,7 @@ action blocks requests that exceed a rate of 300 per minute. Access to the endpo
 To limit the number of requests made to the issue and epic creation endpoints:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Network**.
+1. Select **Settings > Network**.
 1. Expand **Issues Rate Limits**.
 1. Under **Max requests per minute**, enter the new value.
 1. Select **Save changes**.

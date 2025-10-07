@@ -15,8 +15,7 @@ module InternalEventsCli
     :data_source,
     :data_category,
     :tiers,
-    :events,
-    :instrumentation_class
+    :events
   ].freeze
 
   ADDITIONAL_METRIC_FIELDS = [
@@ -65,30 +64,24 @@ module InternalEventsCli
     # Enables comparison with new metrics
     def unique_ids
       prefix = [
-        operator,
         (actions || []).sort.join('+'),
+        identifier,
         'filter-',
         filtered?
       ].join('_')
 
       Array(time_frame).map { |t| prefix + t }
     end
-
-    def operator
-      events&.dig(0, 'operator') || "count(#{identifier})"
-    end
   end
 
-  NewMetric = Struct.new(*NEW_METRIC_FIELDS, :identifier, :actions, :key, :filters, :operator, keyword_init: true) do
+  NewMetric = Struct.new(*NEW_METRIC_FIELDS, :identifier, :actions, :key, :filters, keyword_init: true) do
     def formatted_output
-      extra_keys = event_metric? ? { events: events } : {}
-
       METRIC_DEFAULTS
         .merge(to_h.compact)
+        .merge(time_frame: assign_time_frame)
         .merge(
-          time_frame: assign_time_frame,
-          key_path: key_path
-        ).merge(extra_keys)
+          key_path: key_path,
+          events: events)
         .slice(*NEW_METRIC_FIELDS)
         .transform_keys(&:to_s)
         .to_yaml(line_width: 150)
@@ -111,12 +104,11 @@ module InternalEventsCli
     end
 
     def file_name
-      name = event_metric? ? key.value : key_path
-      "#{name}.yml"
+      "#{key.value}.yml"
     end
 
     def key_path
-      event_metric? ? key.full_path : self[:key_path]
+      key.full_path
     end
 
     def time_frame
@@ -128,22 +120,18 @@ module InternalEventsCli
     end
 
     def key
-      Metric::Key.new(self[:key] || actions, time_frame, identifier, operator)
+      Metric::Key.new(self[:key] || actions, time_frame, identifier)
     end
 
     def filters
       Metric::Filters.new(self[:filters])
     end
 
-    def operator
-      Metric::Operator.new(self[:operator])
-    end
-
     # Enables comparison with existing metrics
     def unique_ids
       prefix = [
-        operator.reference(identifier),
         actions.sort.join('+'),
+        identifier.value,
         'filter-',
         filtered?
       ].join('_')
@@ -165,9 +153,8 @@ module InternalEventsCli
 
     def event_params(action, filter = nil)
       params = { 'name' => action }
-      params['unique'] = identifier.reference if operator.value == 'unique_count'
+      params['unique'] = identifier.reference if identifier.value
       params['filter'] = filter if filter&.any?
-      params['operator'] = operator.reference(identifier) if operator.value == 'sum'
 
       params
     end
@@ -200,8 +187,8 @@ module InternalEventsCli
     def description_prefix
       [
         (time_frame.description if time_frame.single?),
-        (operator.description if event_metric?),
-        *(identifier.plural if identifier.default? && event_metric?)
+        identifier.prefix,
+        *(identifier.plural if identifier.default?)
       ].compact.join(' ').capitalize
     end
 
@@ -212,8 +199,7 @@ module InternalEventsCli
       event_name ||= 'the selected events'
       [
         (time_frame.description if time_frame.single?),
-        (operator.description if event_metric?),
-        ((identifier.description % event_name).to_s if event_metric?)
+        (identifier.description % event_name).to_s
       ].compact.join(' ').capitalize
     end
 
@@ -225,10 +211,6 @@ module InternalEventsCli
     # TODO: Remove once we can deduplicate and merge metric files
     def assign_time_frame
       time_frame.single? ? time_frame.value.first : time_frame.value
-    end
-
-    def event_metric?
-      data_source == 'internal_events'
     end
   end
 
@@ -258,16 +240,16 @@ module InternalEventsCli
 
     Identifier = Struct.new(:value) do
       # returns a description of the identifier with appropriate
-      # grammar to interpolate a description of events
+      # grammer to interpolate a description of events
       def description
         if value.nil?
-          "%s occurrences"
+          "#{prefix} %s occurrences"
         elsif value == 'user'
-          "users who triggered %s"
+          "#{prefix} users who triggered %s"
         elsif %w[project namespace].include?(value)
-          "#{plural} where %s occurred"
+          "#{prefix} #{plural} where %s occurred"
         else
-          "#{plural} from %s occurrences"
+          "#{prefix} #{plural} from %s occurrences"
         end
       end
 
@@ -276,17 +258,18 @@ module InternalEventsCli
         default? ? "#{value}s" : "values for '#{value}'"
       end
 
+      def prefix
+        if value
+          "count of unique"
+        else
+          "count of"
+        end
+      end
+
       # returns a slug which can be used in the
       # metric's key_path and filepath
-      def key_path(operator)
-        case operator.value
-        when 'unique_count'
-          "distinct_#{reference.tr('.', '_')}_from"
-        when 'count'
-          'total'
-        when 'sum'
-          "#{reference.tr('.', '_')}_from"
-        end
+      def key_path
+        value ? "distinct_#{reference.tr('.', '_')}_from" : 'total'
       end
 
       # Returns the identifier string that will be included in the yml
@@ -301,23 +284,21 @@ module InternalEventsCli
       end
     end
 
-    Key = Struct.new(:events, :time_frame, :identifier, :operator) do
+    Key = Struct.new(:events, :time_frame, :identifier) do
       # @param name_to_display [String] return the key with the
       #          provided name instead of a list of event names
       def value(name_to_display = nil)
         [
-          operator.verb,
-          identifier&.key_path(operator),
+          'count',
+          identifier&.key_path,
           name_to_display || name_for_events,
           time_frame&.key_path
         ].compact.join('_')
       end
 
       def full_path
-        "#{operator.key_path}.#{value}"
+        "#{prefix}.#{value}"
       end
-
-      private
 
       # Refers to the middle portion of a metric's `key_path`
       # pertaining to the relevent events; This does not include
@@ -327,6 +308,14 @@ module InternalEventsCli
         return events unless events.respond_to?(:join)
 
         events.join('_and_')
+      end
+
+      def prefix
+        if identifier.value
+          'redis_hll_counters'
+        else
+          'counts'
+        end
       end
     end
 
@@ -349,44 +338,6 @@ module InternalEventsCli
 
       def describe_filter(filter)
         filter.map { |k, v| "#{k}=#{v}" }.join(',')
-      end
-    end
-
-    Operator = Struct.new(:value) do
-      def description
-        if qualifier
-          "#{verb} of #{qualifier}"
-        else
-          "#{verb} of"
-        end
-      end
-
-      def verb
-        value == 'unique_count' ? 'count' : value
-      end
-
-      def reference(identifier)
-        "#{verb}(#{identifier.value})"
-      end
-
-      def key_path
-        case value
-        when 'unique_count'
-          'redis_hll_counters'
-        when 'count'
-          'counts'
-        when 'sum'
-          'sums'
-        end
-      end
-
-      def qualifier
-        case value
-        when 'unique_count'
-          'unique'
-        when 'sum'
-          'all'
-        end
       end
     end
 

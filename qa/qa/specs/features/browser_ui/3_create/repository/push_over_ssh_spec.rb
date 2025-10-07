@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :source_code_management do
-    describe 'SSH key support' do
+  RSpec.describe 'Create' do
+    describe 'SSH key support', product_group: :source_code do
       # Note: If you run these tests against GDK make sure you've enabled sshd
       # See: https://gitlab.com/gitlab-org/gitlab-qa/blob/master/docs/run_qa_against_gdk.md
 
@@ -13,7 +13,7 @@ module QA
         Flow::Login.sign_in
       end
 
-      it 'pushes code to the repository via SSH', :smoke, :health_check, :skip_fips_env, :skip_cells,
+      it 'pushes code to the repository via SSH', :smoke, :health_check, :skip_fips_env,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347825' do
         Resource::Repository::ProjectPush.fabricate! do |push|
           push.project = project
@@ -31,7 +31,7 @@ module QA
         end
       end
 
-      it 'pushes multiple branches and tags together', :smoke, :health_check, :skip_fips_env, :skip_cells,
+      it 'pushes multiple branches and tags together', :smoke, :health_check, :skip_fips_env,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347826' do
         branches = []
         tags = []

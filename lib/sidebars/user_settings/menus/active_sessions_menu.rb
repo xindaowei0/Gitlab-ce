@@ -13,7 +13,7 @@ module Sidebars
 
         override :title
         def title
-          _('Active sessions')
+          _('Active Sessions')
         end
 
         override :sprite_icon

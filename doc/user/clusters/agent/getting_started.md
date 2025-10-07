@@ -114,7 +114,7 @@ You can do this by bootstrapping the agent with the GitLab CLI (`glab`).
 1. In the repository where you bootstrapped Flux, run the `glab cluster agent bootstrap` command:
 
    ```shell
-   glab cluster agent bootstrap --manifest-path clusters/testing testing
+   glab cluster agent bootstrap --manifest-path clusters/testing testing 
    ```
 
 By default, the command:
@@ -136,7 +136,7 @@ The `glab cluster agent bootstrap` created an environment within GitLab and [con
 To view your dashboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Environments**.
+1. Select **Operate > Environments**.
 1. Select your environment. For example, `flux-system/gitlab-agent`.
 1. Select the **Kubernetes overview** tab.
 

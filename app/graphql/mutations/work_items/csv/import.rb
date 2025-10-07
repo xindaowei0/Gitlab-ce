@@ -28,6 +28,8 @@ module Mutations
           project_path = args.delete(:project_path)
           project = authorized_find!(project_path)
 
+          validate_import_available_for!(project)
+
           file = args[:file]
 
           unless file_is_valid?(file)
@@ -45,6 +47,12 @@ module Mutations
         end
 
         private
+
+        def validate_import_available_for!(project)
+          return if Feature.enabled?(:import_export_work_items_csv, project)
+
+          raise_resource_not_available_error! '`import_export_work_items_csv` feature flag is disabled.'
+        end
 
         def file_is_valid?(file)
           return false unless file.respond_to?(:original_filename)

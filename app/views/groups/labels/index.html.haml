@@ -2,19 +2,14 @@
 - can_admin_label = can?(current_user, :admin_label, @group)
 - search = params[:search]
 - subscribed = params[:subscribed]
-- archived = params[:archived]
-- labels_or_filters = @labels.exists? || search.present? || subscribed.present? || archived.present?
+- labels_or_filters = @labels.exists? || search.present? || subscribed.present?
 - add_page_specific_style 'page_bundles/labels'
 
 %h1.gl-sr-only= page_title
 
-- if Feature.enabled?(:labels_archive, :instance)
-  = render 'shared/labels/nav', labels_or_filters: labels_or_filters, can_admin_label: can_admin_label
-
 - if labels_or_filters
   #js-promote-label-modal
-  - if Feature.disabled?(:labels_archive, :instance)
-    = render 'shared/labels/nav', labels_or_filters: labels_or_filters, can_admin_label: can_admin_label
+  = render 'shared/labels/nav', labels_or_filters: labels_or_filters, can_admin_label: can_admin_label
 
   .labels-container.gl-mt-5
     - if @labels.any?
@@ -33,8 +28,5 @@
     - elsif subscribed.present?
       .nothing-here-block
         = _('You do not have any subscriptions yet')
-    - elsif archived.present?
-      .nothing-here-block
-        = _('No archived labels')
 - else
   = render 'shared/empty_states/labels'

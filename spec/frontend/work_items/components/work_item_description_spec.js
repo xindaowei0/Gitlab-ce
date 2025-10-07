@@ -3,7 +3,6 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { mockTracking } from 'helpers/tracking_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import EditedAt from '~/issues/show/components/edited.vue';
 import { updateDraft } from '~/lib/utils/autosave';
@@ -16,21 +15,17 @@ import WorkItemDescriptionTemplatesListbox from '~/work_items/components/work_it
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
-import namespacePathsQuery from '~/work_items/graphql/namespace_paths.query.graphql';
 import projectPermissionsQuery from '~/work_items/graphql/ai_permissions_for_project.query.graphql';
-import { newWorkItemId } from '~/work_items/utils';
-import { ROUTES } from '~/work_items/constants';
+import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
+import { ROUTES, NEW_WORK_ITEM_IID, NEW_WORK_ITEM_GID } from '~/work_items/constants';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-  namespacePathsQueryResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
-
-const { markdownPaths } = namespacePathsQueryResponse.data.namespace;
 
 describe('WorkItemDescription', () => {
   let wrapper;
@@ -82,8 +77,6 @@ describe('WorkItemDescription', () => {
     .fn()
     .mockResolvedValue(mockWorkspacePermissionsResponse);
 
-  const mockNamespacePathsHandler = jest.fn().mockResolvedValue(namespacePathsQueryResponse);
-
   const mockFullPath = 'test-project-path';
 
   const createComponent = async ({
@@ -117,7 +110,6 @@ describe('WorkItemDescription', () => {
         [updateWorkItemMutation, mutationHandler],
         [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
         [projectPermissionsQuery, workspacePermissionsHandler],
-        [namespacePathsQuery, mockNamespacePathsHandler],
       ]),
       propsData: {
         fullPath,
@@ -128,9 +120,11 @@ describe('WorkItemDescription', () => {
         editMode,
         showButtonsBelowField,
         isCreateFlow,
-        isGroup,
         hideFullscreenMarkdownButton,
         uploadsPath: 'http://127.0.0.1:3000/test-project-path/uploads',
+      },
+      provide: {
+        isGroup,
       },
       mocks: {
         $route: {
@@ -155,12 +149,116 @@ describe('WorkItemDescription', () => {
 
   describe('editing description', () => {
     it('passes correct autocompletion data and preview markdown sources and enables quick actions', async () => {
+      const {
+        iid,
+        namespace: { fullPath },
+      } = workItemQueryResponse.data.workItem;
+
       await createComponent({ isEditing: true });
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
-        autocompleteDataSources: markdownPaths.autocompleteSourcesPath,
+        renderMarkdownPath: markdownPreviewPath({ fullPath, iid }),
+        autocompleteDataSources: autocompleteDataSources({ fullPath, iid }),
+      });
+    });
+
+    it('passes correct autocompletion data sources when it is a group work item', async () => {
+      const {
+        iid,
+        namespace: { fullPath },
+      } = workItemQueryResponse.data.workItem;
+
+      const workItemResponse = workItemByIidResponseFactory();
+
+      const groupWorkItem = {
+        data: {
+          workspace: {
+            __typename: 'Group',
+            id: 'gid://gitlab/Group/24',
+            workItem: {
+              ...workItemResponse.data.workspace.workItem,
+              namespace: {
+                id: 'gid://gitlab/Group/24',
+                fullPath: 'gitlab-org',
+                name: 'Gitlab Org',
+                fullName: 'Gitlab Org',
+                webUrl: 'http://127.0.0.1:3000/test-project-path',
+                __typename: 'Namespace',
+              },
+            },
+          },
+        },
+      };
+
+      createComponent({ isEditing: true, workItemResponse: groupWorkItem, isGroup: true });
+
+      await waitForPromises();
+
+      expect(findMarkdownEditor().props()).toMatchObject({
+        supportsQuickActions: true,
+        renderMarkdownPath: markdownPreviewPath({ fullPath, iid, isGroup: true }),
+        autocompleteDataSources: autocompleteDataSources({
+          fullPath,
+          iid,
+          isGroup: true,
+        }),
+      });
+    });
+
+    it('passes correct autocompletion data sources when it is a new group work item', async () => {
+      const workItemResponse = workItemByIidResponseFactory({
+        iid: NEW_WORK_ITEM_IID,
+        id: NEW_WORK_ITEM_GID,
+      });
+
+      const newGroupWorkItem = {
+        data: {
+          workspace: {
+            __typename: 'Group',
+            id: 'gid://gitlab/Group/24',
+            workItem: {
+              ...workItemResponse.data.workspace.workItem,
+              namespace: {
+                id: 'gid://gitlab/Group/24',
+                fullPath: 'gitlab-org',
+                name: 'Gitlab Org',
+                fullName: 'Gitlab Org',
+                webUrl: 'http://127.0.0.1:3000/test-project-path',
+                __typename: 'Namespace',
+              },
+            },
+          },
+        },
+      };
+
+      const {
+        namespace: { fullPath },
+      } = newGroupWorkItem.data.workspace.workItem;
+
+      createComponent({
+        isEditing: true,
+        isGroup: true,
+        workItemResponse: newGroupWorkItem,
+        workItemIid: NEW_WORK_ITEM_IID,
+        fullPath,
+      });
+
+      await waitForPromises();
+
+      expect(findMarkdownEditor().props()).toMatchObject({
+        supportsQuickActions: true,
+        renderMarkdownPath: markdownPreviewPath({
+          fullPath,
+          iid: NEW_WORK_ITEM_IID,
+          isGroup: true,
+        }),
+        autocompleteDataSources: autocompleteDataSources({
+          fullPath,
+          iid: NEW_WORK_ITEM_IID,
+          isGroup: true,
+          workItemTypeId: 'gid://gitlab/WorkItems::Type/5',
+        }),
       });
     });
 
@@ -263,35 +361,24 @@ describe('WorkItemDescription', () => {
   });
 
   describe('when edit mode is active', () => {
-    it('does not show markdown editor while markdown paths are loading', () => {
+    it('shows markdown editor in edit mode only when the correct props are passed', () => {
       createComponent({ editMode: true });
-
-      expect(findMarkdownEditor().exists()).toBe(false);
-    });
-
-    it('shows markdown editor in edit mode only when the correct props are passed', async () => {
-      createComponent({ editMode: true });
-      await waitForPromises();
 
       expect(findMarkdownEditor().exists()).toBe(true);
     });
 
-    it('emits the `updateDraft` event when the description is updated', async () => {
+    it('emits the `updateDraft` event when the description is updated', () => {
       createComponent({ editMode: true });
       const updatedDesc = 'updated desc with inline editing disabled';
-
-      await waitForPromises();
 
       findMarkdownEditor().vm.$emit('input', updatedDesc);
 
       expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
     });
 
-    it('does not emit the `updateDraft` event when the description is updated from mounted hook of markdown-editor', async () => {
+    it('does not emit the `updateDraft` event when the description is updated from mounted hook of markdown-editor', () => {
       createComponent({ editMode: true, isCreateFlow: true });
       const updatedDesc = 'updated desc with inline editing disabled';
-
-      await waitForPromises();
 
       findMarkdownEditor().vm.$emit('input', updatedDesc, true);
 
@@ -307,21 +394,6 @@ describe('WorkItemDescription', () => {
       );
 
       expect(wrapper.emitted('updateWorkItem')).toEqual([[{ clearDraft: expect.any(Function) }]]);
-    });
-
-    it('tracks saved using editor event on submit', async () => {
-      const trackingSpy = mockTracking(undefined, null, jest.spyOn);
-      await createComponent({ isEditing: true });
-      editDescription('updated description');
-      findMarkdownEditor().vm.$emit(
-        'keydown',
-        new KeyboardEvent('keydown', { key: ENTER_KEY, ctrlKey: true }),
-      );
-
-      expect(trackingSpy).toHaveBeenCalledWith(undefined, 'save_markdown', {
-        label: 'markdown_editor',
-        property: 'WorkItem_Description',
-      });
     });
 
     describe('description templates', () => {

@@ -152,6 +152,7 @@ describe('WikiForm', () => {
         renderMarkdownPath: pageInfoPersisted.markdownPreviewPath,
         uploadsPath: pageInfoPersisted.uploadsPath,
         autofocus: pageInfoPersisted.persisted,
+        markdownDocsPath: pageInfoPersisted.markdownHelpPath,
       }),
     );
 
@@ -168,27 +169,6 @@ describe('WikiForm', () => {
     expect(findTitle().element.value).toBe('');
 
     restoreLocation();
-  });
-
-  it.each`
-    title   | display
-    ${''}   | ${'empty string'}
-    ${' '}  | ${'whitespace only'}
-    ${null} | ${'null'}
-  `('shows an error on attempted submit if the title is $display', async ({ title }) => {
-    createWrapper({ persisted: true, mountFn: mount });
-
-    expect(findTitle().props('state')).toBe(null);
-
-    findTitle().setValue(title);
-    await findForm().trigger('submit');
-
-    expect(findTitle().props('state')).toBe(false);
-
-    findTitle().setValue('my page');
-    await findForm().trigger('submit');
-
-    expect(findTitle().props('state')).toBe(true);
   });
 
   describe('when wiki page is a template', () => {
@@ -349,7 +329,9 @@ describe('WikiForm', () => {
   it('shows correct link for wiki specific markdown docs', () => {
     createWrapper({ mountFn: mount });
 
-    expect(findMarkdownHelpLink().attributes().href).toBe('/help/user/project/wiki/markdown#links');
+    expect(findMarkdownHelpLink().attributes().href).toBe(
+      '/help/user/markdown#wiki-specific-markdown',
+    );
   });
 
   describe('when wiki content is updated', () => {

@@ -57,6 +57,7 @@ describe('Abuse Report Add Note', () => {
     it('should show the comment form', () => {
       expect(findAbuseReportCommentForm().exists()).toBe(true);
       expect(findAbuseReportCommentForm().props()).toMatchObject({
+        abuseReportId: mockAbuseReportId,
         isSubmitting: false,
         autosaveKey: `${mockAbuseReportId}-comment`,
         commentButtonText: 'Comment',
@@ -93,7 +94,7 @@ describe('Abuse Report Add Note', () => {
           'note-comment',
           'discussion-reply-holder',
           '!gl-border-t-0',
-          'gl-clearfix',
+          'clearfix',
         ]),
       );
 
