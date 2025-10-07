@@ -249,6 +249,14 @@ module Issues
       SystemNoteService.change_issue_type(issue, current_user, old_work_item_type)
 
       ::IncidentManagement::IssuableEscalationStatuses::CreateService.new(issue).execute if issue.supports_escalation?
+
+      update_status_after_work_item_type_change(issue)
+    end
+
+    def update_status_after_work_item_type_change(issue)
+      default_status_required = lifecycle_for(issue)&.custom? && !lifecycle_for(issue).has_status_id?(issue&.status_with_fallback&.id)
+
+      ::WorkItems::Widgets::Statuses::UpdateService.new(issue, current_user, :default).execute if default_status_required
     end
 
     def move_to_same_container?(issue, target_container)
