@@ -22,6 +22,7 @@ class AuthenticationEvent < ApplicationRecord
   scope :ldap, -> { where('provider LIKE ?', 'ldap%') }
   scope :for_user, ->(user) { where(user: user) }
   scope :order_by_created_at_desc, -> { reorder(created_at: :desc) }
+  scope :created_before, ->(cutoff_time) { where(created_at: ..cutoff_time) }
 
   def self.providers
     STATIC_PROVIDERS | Devise.omniauth_providers.map(&:to_s)
