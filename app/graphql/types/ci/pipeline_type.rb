@@ -221,6 +221,14 @@ module Types
 
       field :manual_variables, PipelineManualVariableType.connection_type, null: true, method: :variables, description: 'CI/CD variables added to a manual pipeline.'
 
+      field :manual_actions, GraphQL::Types::Boolean,
+        null: false,
+        description: 'Indicates if the pipeline has manual actions.'
+
+      field :scheduled_actions, GraphQL::Types::Boolean,
+        null: false,
+        description: 'Indicates if the pipeline has scheduled actions.'
+
       def commit
         BatchLoader::GraphQL.wrap(object.commit)
       end
@@ -274,6 +282,14 @@ module Types
         return pipeline.short_sha if format == Types::ShaFormatEnum.enum[:short]
 
         pipeline.sha
+      end
+
+      def manual_actions
+        object.manual_actions.exists?
+      end
+
+      def scheduled_actions
+        object.scheduled_actions.exists?
       end
 
       alias_method :pipeline, :object

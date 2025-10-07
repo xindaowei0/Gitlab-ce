@@ -723,4 +723,55 @@ RSpec.describe 'Query.project(fullPath).pipelines', feature_category: :continuou
       end
     end
   end
+
+  describe 'manualActions and scheduledActions' do
+    let_it_be(:merge_request) { create(:merge_request, source_project: project) }
+    let_it_be(:pipeline_with_manual) do
+      create(:ci_pipeline, project: project, user: user, merge_request: merge_request)
+    end
+
+    let_it_be(:manual_build) { create(:ci_build, :manual, pipeline: pipeline_with_manual) }
+    let_it_be(:pipeline_with_scheduled) do
+      create(:ci_pipeline, project: project, user: user, merge_request: merge_request)
+    end
+
+    let_it_be(:scheduled_build) { create(:ci_build, :scheduled, pipeline: pipeline_with_scheduled) }
+    let_it_be(:pipeline_with_neither) do
+      create(:ci_pipeline, project: project, user: user, merge_request: merge_request)
+    end
+
+    let(:query) do
+      %(
+        query {
+          project(fullPath: "#{project.full_path}") {
+            pipelines {
+              nodes {
+                manualActions
+                scheduledActions
+              }
+            }
+          }
+        }
+      )
+    end
+
+    it 'avoids N1 queries' do
+      first_user = create(:user)
+      second_user = create(:user)
+
+      control_count = ActiveRecord::QueryRecorder.new do
+        post_graphql(query, current_user: first_user)
+      end
+
+      pipeline_4 = create(:ci_pipeline, project: project, merge_request: merge_request)
+      create(:ci_build, :manual, pipeline: pipeline_4)
+
+      pipeline_5 = create(:ci_pipeline, project: project, merge_request: merge_request)
+      create(:ci_build, :scheduled, pipeline: pipeline_5)
+
+      expect do
+        post_graphql(query, current_user: second_user)
+      end.not_to exceed_query_limit(control_count).with_threshold(4)
+    end
+  end
 end
