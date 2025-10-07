@@ -2206,6 +2206,9 @@ msgstr ""
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
 msgstr ""
 
+msgid "A WebAuthn device has been deleted from your GitLab account."
+msgstr ""
+
 msgid "A WebAuthn device has been registered to your GitLab account."
 msgstr ""
 
@@ -2291,6 +2294,9 @@ msgid "A non-confidential issue cannot have a confidential parent."
 msgstr ""
 
 msgid "A non-confidential work item cannot have a confidential parent."
+msgstr ""
+
+msgid "A one-time password (OTP) authenticator has been deleted from your GitLab account."
 msgstr ""
 
 msgid "A one-time password (OTP) authenticator has been registered to your GitLab account."
@@ -3967,6 +3973,9 @@ msgid "Actions for"
 msgstr ""
 
 msgid "Activate Service Desk"
+msgstr ""
+
+msgid "Activate large-scale search optimizations after this many projects (experimental)"
 msgstr ""
 
 msgid "Activated"
@@ -45733,6 +45742,9 @@ msgstr ""
 msgid "One-time password authenticator (OTP)"
 msgstr ""
 
+msgid "One-time password authenticator deleted"
+msgstr ""
+
 msgid "One-time password authenticator has been deleted!"
 msgstr ""
 
@@ -60626,6 +60638,9 @@ msgstr ""
 msgid "SecurityReports|Dismissed as…"
 msgstr ""
 
+msgid "SecurityReports|Dismissed in MR"
+msgstr ""
+
 msgid "SecurityReports|Does not have a solution"
 msgstr ""
 
@@ -60840,6 +60855,9 @@ msgid "SecurityReports|Parsing errors in pipeline"
 msgstr ""
 
 msgid "SecurityReports|Parsing warnings in pipeline"
+msgstr ""
+
+msgid "SecurityReports|Policy violations"
 msgstr ""
 
 msgid "SecurityReports|Possibly active secret"
@@ -73187,6 +73205,9 @@ msgid "Web IDE"
 msgstr ""
 
 msgid "Web terminal"
+msgstr ""
+
+msgid "WebAuthn device deleted"
 msgstr ""
 
 msgid "WebAuthn devices"
