@@ -19,4 +19,6 @@ RSpec.describe Repositories::Tags::GpgSignature, feature_category: :source_code_
     it { is_expected.to validate_uniqueness_of(:object_name).scoped_to(:project_id).case_insensitive }
     it { is_expected.to validate_presence_of(:gpg_key_primary_keyid) }
   end
+
+  it_behaves_like 'signature with type checking', :gpg
 end

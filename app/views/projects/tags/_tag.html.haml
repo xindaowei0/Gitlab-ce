@@ -28,7 +28,12 @@
 
   .gl-grow-0.gl-shrink-0.gl-flex.gl-flex-row.gl-items-center.gl-gap-3.gl-mt-2
     - if tag.has_signature?
-      = render partial: 'projects/commit/signature', object: tag.signature
+      - if tag.signature_type == :PGP && Feature.enabled?(:render_gpg_signed_tags_verification_status, @project) || tag.signature_type == :SSH && Feature.enabled?(:render_ssh_signed_tags_verification_status, @project)
+        - signature_object = tag.lazy_cached_signature
+      - else
+        - signature_object = tag.signature
+
+      = render partial: 'projects/commit/signature', object: signature_object
 
     - if commit_status
       = render 'ci/status/icon', status: commit_status, option_css_classes: 'gl-inline-flex gl-align-middle'

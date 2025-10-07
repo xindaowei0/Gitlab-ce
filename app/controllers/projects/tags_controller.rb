@@ -26,8 +26,7 @@ class Projects::TagsController < Projects::ApplicationController
 
       @tags = Kaminari.paginate_array(@tags).page(tags_params[:page])
 
-      # Instantiate signed tags so signatures can be batch loaded
-      @tags.each(&:signed_tag)
+      batch_load_tag_signature_data
 
       tag_names = @tags.map(&:name)
       @tags_pipelines = @project.ci_pipelines.latest_successful_for_refs(tag_names)
@@ -115,5 +114,16 @@ class Projects::TagsController < Projects::ApplicationController
     return unless evidence_pipeline_sha
 
     @project.ci_pipelines.for_sha(evidence_pipeline_sha).last
+  end
+
+  def batch_load_tag_signature_data
+    @tags.each do |t|
+      if (t.signature_type == :PGP && Feature.enabled?(:render_gpg_signed_tags_verification_status, @project)) ||
+          (t.signature_type == :SSH && Feature.enabled?(:render_ssh_signed_tags_verification_status, @project))
+        t.lazy_cached_signature
+      else
+        t.signed_tag&.signature_data
+      end
+    end
   end
 end

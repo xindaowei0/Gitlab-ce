@@ -66,6 +66,14 @@ module Gitlab
         signed_by_key&.user_id
       end
 
+      def attributes
+        {
+          key_id: signed_by_key&.id,
+          key_fingerprint_sha256: key_fingerprint,
+          verification_status: verification_status
+        }
+      end
+
       private
 
       attr_reader :commit, :committer_email, :author_email
