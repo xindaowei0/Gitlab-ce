@@ -29,7 +29,8 @@ module Gitlab
       def access_control_is_forced?
         return false unless ::Gitlab.config.pages.access_control
 
-        ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
+        settings = ::Gitlab::CurrentSettings.current_application_settings
+        settings.pages_access_control_internal_members? || settings.pages_access_control_project_members?
       end
 
       def enabled?

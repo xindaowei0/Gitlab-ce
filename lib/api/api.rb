@@ -36,7 +36,6 @@ module API
       include: [
         Gitlab::GrapeLogging::Loggers::FilterParameters.new(LOG_FILTERS),
         Gitlab::GrapeLogging::Loggers::ClientEnvLogger.new,
-        Gitlab::GrapeLogging::Loggers::JsonMetadataLogger.new,
         Gitlab::GrapeLogging::Loggers::RouteLogger.new,
         Gitlab::GrapeLogging::Loggers::UserLogger.new,
         Gitlab::GrapeLogging::Loggers::TokenLogger.new,
@@ -296,8 +295,8 @@ module API
         mount ::API::MarkdownUploads
         mount ::API::MavenPackages
         mount ::API::Members
-        mount ::API::MergeRequests
         mount ::API::MergeRequestApprovals
+        mount ::API::MergeRequests
         mount ::API::MergeRequestDiffs
         mount ::API::Metadata
         mount ::API::MlModelPackages
@@ -347,7 +346,6 @@ module API
         mount ::API::Statistics
         mount ::API::Submodules
         mount ::API::Suggestions
-        mount ::API::SupplyChain::Attestations
         mount ::API::SystemHooks
         mount ::API::Tags
         mount ::API::Terraform::Modules::V1::NamespacePackages

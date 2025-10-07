@@ -121,13 +121,11 @@ export default {
         }));
     },
     selectedProjectNamespace() {
-      return this.projects?.find((project) => project?.id === this.selectedProjectId);
+      return this.projects?.find((project) => project?.id === this.selectedProjectId)
+        ?.nameWithNamespace;
     },
-    namespaceNameText() {
-      return this.selectedProjectNamespace?.nameWithNamespace || s__('WorkItem|Select project');
-    },
-    namespaceFullPathText() {
-      return this.selectedProjectNamespace?.fullPath;
+    toggleText() {
+      return this.selectedProjectNamespace || s__('WorkItem|Select project');
     },
     actionPrimary() {
       return {
@@ -211,6 +209,7 @@ export default {
 <template>
   <gl-modal
     modal-id="move-work-item-modal"
+    modal-class="gl-@container"
     :visible="isModalVisible"
     size="sm"
     :title="s__('WorkItem|Move')"
@@ -239,7 +238,7 @@ export default {
       fluid-width
       searchable
       :searching="isLoadingProjects"
-      :toggle-text="namespaceNameText"
+      :toggle-text="toggleText"
       :no-results-text="noResultsText"
       :disabled="moveInProgress"
       @shown="onDropdownShown"
@@ -254,7 +253,7 @@ export default {
       class="gl-mt-2 gl-text-secondary"
       data-testid="selected-project-namespace"
     >
-      {{ namespaceFullPathText }}
+      {{ selectedProjectNamespace }}
     </p>
 
     <p v-if="showChildrenWarning" data-testid="child-items-warning">

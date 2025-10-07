@@ -3,7 +3,6 @@ stage: Data Access
 group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Back up GitLab
-description: Guide to backing up GitLab instances, covering backup strategies, data types, command options, and scaling considerations.
 ---
 
 {{< details >}}
@@ -1651,7 +1650,7 @@ You can copy Git repository data using any method, as long as writes are prevent
    rsync -aR --delete --checksum source destination # be extra safe with the order as it will delete existing data if inverted
    ```
 
-1. Use a [`tar` pipe to copy the entire repository's directory to another server or location](../operations/moving_repositories.md#use-a-tar-pipe-to-another-server).
+1. Use a [`tar` pipe to copy the entire repository's directory to another server or location](../operations/moving_repositories.md#tar-pipe-to-another-server).
 
 1. Use `sftp`, `scp`, `cp`, or any other copying method.
 

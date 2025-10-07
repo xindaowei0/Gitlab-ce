@@ -318,6 +318,14 @@ class ProjectPolicy < BasePolicy
     Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
   end
 
+  condition(:pages_access_control_internal_members, scope: :global) do
+    ::Gitlab::CurrentSettings.current_application_settings.pages_access_control_internal_members?
+  end
+
+  condition(:pages_access_control_project_members, scope: :global) do
+    ::Gitlab::CurrentSettings.current_application_settings.pages_access_control_project_members?
+  end
+
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
   rule { guest | admin | organization_owner }.enable :read_project_for_iids
@@ -363,10 +371,6 @@ class ProjectPolicy < BasePolicy
     enable :set_show_diff_preview_in_email
     enable :set_warn_about_potentially_unwanted_characters
     enable :manage_owners
-
-    enable :create_group_link
-    enable :update_group_link
-    enable :delete_group_link
 
     enable :add_catalog_resource
 
@@ -693,7 +697,7 @@ class ProjectPolicy < BasePolicy
     enable :create_freeze_period
     enable :read_freeze_period
     enable :update_freeze_period
-    enable :delete_freeze_period
+    enable :destroy_freeze_period
     enable :admin_feature_flags_client
     enable :admin_project_google_cloud
     enable :admin_project_aws
@@ -1263,7 +1267,9 @@ class ProjectPolicy < BasePolicy
     enable :invite_project_members
   end
 
-  rule { can?(:read_project) }.enable :read_attestation
+  rule { pages_access_control_project_members & ~guest }.prevent :read_pages_content
+
+  rule { pages_access_control_internal_members & anonymous }.prevent :read_pages_content
 
   private
 

@@ -43,6 +43,7 @@ class ApplicationSetting < ApplicationRecord
 
   enum :whats_new_variant, { all_tiers: 0, current_tier: 1, disabled: 2 }, prefix: true
   enum :email_confirmation_setting, { off: 0, soft: 1, hard: 2 }, prefix: true
+  enum :pages_access_control, { disabled: 0, internal_members: 1, project_members: 2 }, prefix: true
 
   # We won't add a prefix here as this token is deprecated and being
   # disabled in 17.0
@@ -673,9 +674,6 @@ class ApplicationSetting < ApplicationRecord
       :projects_api_limit,
       :projects_api_rate_limit_unauthenticated,
       :raw_blob_request_limit,
-      :runner_jobs_request_api_limit,
-      :runner_jobs_patch_trace_api_limit,
-      :runner_jobs_endpoints_api_limit,
       :search_rate_limit,
       :search_rate_limit_unauthenticated,
       :sidekiq_job_limiter_compression_threshold_bytes,
@@ -866,8 +864,7 @@ class ApplicationSetting < ApplicationRecord
       :lock_pypi_package_requests_forwarding,
       :maven_package_requests_forwarding,
       :lock_maven_package_requests_forwarding,
-      :pages_unique_domain_default_enabled,
-      :allow_immediate_namespaces_deletion
+      :pages_unique_domain_default_enabled
     )
   end
 
@@ -976,15 +973,6 @@ class ApplicationSetting < ApplicationRecord
   validates :bulk_import_enabled,
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
-
-  jsonb_accessor :namespace_deletion_settings,
-    allow_immediate_namespaces_deletion: [:boolean, { default: true }]
-
-  validates :namespace_deletion_settings, json_schema: { filename: "application_setting_namespace_deletion_settings" }
-
-  validates :allow_immediate_namespaces_deletion,
-    inclusion: { in: [false], message: N_('cannot be enabled on Dedicated') },
-    if: :gitlab_dedicated_instance
 
   validates :allow_runner_registration_token,
     allow_nil: false,
@@ -1175,9 +1163,6 @@ class ApplicationSetting < ApplicationRecord
       group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_request_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_patch_trace_api_limit: [:integer, { default: 200 }],
-      runner_jobs_endpoints_api_limit: [:integer, { default: 200 }],
       throttle_authenticated_git_http_enabled: [:boolean, { default: false }],
       throttle_authenticated_git_http_requests_per_period:
         [:integer, { default: DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT }],

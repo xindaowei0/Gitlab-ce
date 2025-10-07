@@ -20,9 +20,12 @@ title: GitLab for Eclipse
 
 {{< /history >}}
 
-The GitLab for Eclipse plugin integrates with GitLab Duo.
+{{< alert type="disclaimer" />}}
 
-To install and configure the extension, see [Install and set up](setup.md).
+The GitLab for Eclipse plugin integrates with GitLab Duo.
+This feature is an [experiment](../../policy/development_stages_support.md).
+
+[Install and configure the extension](setup.md).
 
 ## Update the plugin
 

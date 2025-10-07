@@ -156,7 +156,8 @@ class ProjectFeature < ApplicationRecord
   def public_pages?
     return true unless Gitlab.config.pages.access_control
 
-    return false if ::Gitlab::Pages.access_control_is_forced?
+    settings = ::Gitlab::CurrentSettings.current_application_settings
+    return false if settings.pages_access_control_internal_members? || settings.pages_access_control_project_members?
 
     pages_access_level == PUBLIC || (pages_access_level == ENABLED && project.public?)
   end
@@ -184,10 +185,14 @@ class ProjectFeature < ApplicationRecord
   private
 
   def set_pages_access_level
-    self.pages_access_level ||= if ::Gitlab::Pages.access_control_is_forced?
-                                  PRIVATE
-                                else
+    settings = ::Gitlab::CurrentSettings.current_application_settings
+
+    self.pages_access_level ||= if settings.pages_access_control_disabled?
                                   self.project&.public? ? ENABLED : PRIVATE
+                                elsif settings.pages_access_control_internal_members?
+                                  ENABLED
+                                elsif settings.pages_access_control_project_members?
+                                  PRIVATE
                                 end
   end
 

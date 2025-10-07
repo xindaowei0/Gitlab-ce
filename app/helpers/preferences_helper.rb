@@ -168,6 +168,14 @@ module PreferencesHelper
     )
   end
 
+  def pages_visibility_choices
+    [
+      [s_('Pages|Public access'), 'disabled'],
+      [s_('Pages|Authenticated users'), 'internal_members'],
+      [s_('Pages|Project members'), 'project_members']
+    ]
+  end
+
   def integration_views
     [].tap do |views|
       if Gitlab::CurrentSettings.gitpod_enabled

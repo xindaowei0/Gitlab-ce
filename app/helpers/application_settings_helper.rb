@@ -342,7 +342,7 @@ module ApplicationSettingsHelper
       :failed_login_attempts_unlock_period_in_minutes,
       :first_day_of_week,
       :floc_enabled,
-      :force_pages_access_control,
+      :pages_access_control,
       :gitaly_timeout_default,
       :gitaly_timeout_medium,
       :gitaly_timeout_fast,
@@ -640,10 +640,7 @@ module ApplicationSettingsHelper
       :anonymous_searches_allowed,
       :git_push_pipeline_limit,
       :delay_user_account_self_deletion,
-      :resource_usage_limits,
-      :runner_jobs_request_api_limit,
-      :runner_jobs_patch_trace_api_limit,
-      :runner_jobs_endpoints_api_limit
+      :resource_usage_limits
     ].tap do |settings|
       unless Gitlab.com?
         settings << :deactivate_dormant_users

@@ -48,9 +48,7 @@ class JiraConnect::EventsController < JiraConnect::ApplicationController
   end
 
   def update_params
-    transformed_params
-      .permit(:shared_secret, :base_url)
-      .merge(organization_id: Current.organization.id)
+    transformed_params.permit(:shared_secret, :base_url)
   end
 
   def transformed_params

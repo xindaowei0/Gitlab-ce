@@ -1268,45 +1268,11 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
   You can use a job token for authentication in `after_script` commands, but the token
   immediately becomes invalid if the job is canceled. See [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473376)
   for more details.
-- For jobs that time out:
-  - `after_script` commands do not execute by default.
-  - You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
 
-**Execution timing and file inclusion**:
+For jobs that time out:
 
-`after_script` commands execute before cache and artifact upload operations.
-
-- If you configured artifact collection:
-  - Files created or modified in `after_script` are included in artifacts.
-  - Changes made in `after_script` are included in cache uploads.
-- Any files that `after_script` creates or modifies in the specified cache or artifact paths are captured and uploaded. You can use this timing for scenarios like:
-  - Generating test reports or coverage data after the main script.
-  - Creating summary files or logs.
-  - Post-processing build outputs.
-
-In the following example, the only files that are not included are those created or modified after the artifact or cache upload stages:
-
-```yaml
-job:
-  script:
-    - echo "main" > output.txt
-    - build_something
-
-  after_script:
-    - echo "modified in after_script" >> output.txt  # This WILL be in the artifact
-    - generate_test_report > report.html            # This WILL be in the artifact
-
-  artifacts:
-    paths:
-      - output.txt
-      - report.html
-
-  cache:
-    paths:
-      - output.txt  # Will include the "modified in after_script" line
-```
-
-For more information, see [job execution flow](../jobs/job_execution.md).
+- `after_script` commands do not execute by default.
+- You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
 
 **Related topics**:
 
@@ -1591,7 +1557,7 @@ job:
 #### `artifacts:expose_as`
 
 Use the `artifacts:expose_as` keyword to
-[expose artifacts in the merge request UI](../jobs/job_artifacts.md#link-to-job-artifacts-in-the-merge-request-ui).
+[expose job artifacts in the merge request UI](../jobs/job_artifacts.md#link-to-job-artifacts-in-the-merge-request-ui).
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1613,17 +1579,22 @@ test:
 
 **Additional details**:
 
-- You can use `expose_as` only once per job, with a maximum of 10 jobs per merge request.
-- Glob patterns are not supported.
-- Artifacts are always sent to GitLab. They are displayed in the UI unless `artifacts:paths` values:
+- Artifacts are saved, but do not display in the UI if the `artifacts:paths` values:
   - Use [CI/CD variables](../variables/_index.md).
   - Define a directory, but do not end with `/`. For example, `directory/` works with `artifacts:expose_as`,
     but `directory` does not.
-- If `artifacts:paths` only includes a single file, the link opens the file directly.
-  In all other cases, the link opens the [artifacts browser](../jobs/job_artifacts.md#download-job-artifacts).
-- Linked files are downloaded by default.
-  If [GitLab Pages](../../administration/pages/_index.md) is enabled, you can preview some artifacts file extensions directly in your browser.
-  See [Browse the contents of the artifacts archive](../jobs/job_artifacts.md#browse-the-contents-of-the-artifacts-archive) for details.
+  - Start with `./`. For example, `file` works with `artifacts:expose_as`, but `./file` does not.
+- A maximum of 10 job artifacts per merge request can be exposed.
+- Glob patterns are unsupported.
+- If a directory is specified and there is more than one file in the directory,
+  the link is to the job [artifacts browser](../jobs/job_artifacts.md#download-job-artifacts).
+- If [GitLab Pages](../../administration/pages/_index.md) is enabled, GitLab automatically
+  renders the artifacts when the artifacts is a single file with one of these extensions:
+  - `.html` or `.htm`
+  - `.txt`
+  - `.json`
+  - `.xml`
+  - `.log`
 
 **Related topics**:
 
@@ -2768,12 +2739,6 @@ the namespace `my-namespace` and the `flux_resource_path` set to
 
 #### `environment:deployment_tier`
 
-{{< history >}}
-
-- Support for CI/CD variables [added](https://gitlab.com/gitlab-org/gitlab/-/issues/365402) in GitLab 18.5.
-
-{{< /history >}}
-
 Use the `deployment_tier` keyword to specify the tier of the deployment environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
@@ -2785,9 +2750,6 @@ Use the `deployment_tier` keyword to specify the tier of the deployment environm
 - `testing`
 - `development`
 - `other`
-- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file),
-  including predefined, project, group, instance, or variables defined in the
-  `.gitlab-ci.yml` file. You can't use variables defined in a `script` section.
 
 **Example of `environment:deployment_tier`**:
 
@@ -5125,6 +5087,11 @@ docker-build-2:
 ```
 
 In this example, both jobs have the same behavior.
+
+**Additional details**:
+
+- In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
+  See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 
 ---
 

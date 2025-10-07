@@ -86,15 +86,10 @@ glab mr merge
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku)
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -167,7 +162,7 @@ To start a CI/CD pipeline that includes the contents of `variables.json`, run th
 the path to the file as needed:
 
 ```shell
-$ glab ci run --variables-file /tmp/variables.json
+$ glab ci run --variables-file /tmp/variables.json`
 
 $ echo $EXAMPLE_VARIABLE_1
 example value 1

@@ -1,5 +1,6 @@
 - return unless Gitlab.config.pages.access_control
-- forced_by_instance = ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
+- instance_setting = ::Gitlab::CurrentSettings.current_application_settings
+- forced_by_instance = !instance_setting.pages_access_control_disabled?
 - return if forced_by_instance || group.pages_access_control_forced_by_ancestor?
 
 %h5= s_('GitLabPages|Pages public access')

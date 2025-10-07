@@ -4,14 +4,11 @@ module Gitlab
   module Lograge
     module CustomOptions
       include ::Gitlab::Logging::CloudflareHelper
-      include ::Gitlab::Logging::JsonMetadataHelper
 
       LIMITED_ARRAY_SENTINEL = { key: 'truncated', value: '...' }.freeze
       IGNORE_PARAMS = Set.new(%w[controller action format]).freeze
       KNOWN_PAYLOAD_PARAMS = [:remote_ip, :user_id, :username, :ua, :queue_duration_s,
-                              :etag_route, :request_urgency, :target_duration_s] + \
-        CLOUDFLARE_CUSTOM_HEADERS.values + \
-        JSON_METADATA_HEADERS
+                              :etag_route, :request_urgency, :target_duration_s] + CLOUDFLARE_CUSTOM_HEADERS.values
 
       def self.call(event)
         params = event
@@ -26,13 +23,9 @@ module Gitlab
         optional_payload_params = event.payload.slice(*KNOWN_PAYLOAD_PARAMS).compact
         payload.merge!(optional_payload_params)
 
-        # Add JSON metadata params (they have json_ prefix)
-        json_metadata_params = event.payload.select { |key, _| key.to_s.start_with?('json_') }
-        payload.merge!(json_metadata_params)
-
         ::Gitlab::InstrumentationHelper.add_instrumentation_data(payload)
 
-        payload[Labkit::Fields::CORRELATION_ID] = event.payload[Labkit::Fields::CORRELATION_ID] || Labkit::Correlation::CorrelationId.current_id
+        payload[Labkit::Correlation::CorrelationId::LOG_KEY] = event.payload[Labkit::Correlation::CorrelationId::LOG_KEY] || Labkit::Correlation::CorrelationId.current_id
 
         # https://github.com/roidrage/lograge#logging-errors--exceptions
         exception = event.payload[:exception_object]

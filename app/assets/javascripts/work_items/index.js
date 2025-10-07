@@ -78,8 +78,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     isGroupIssuesList,
     canEdit,
     exportCsvPath,
-    isIssueRepositioningDisabled,
-    hasProjects,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -170,8 +168,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       canEdit: parseBoolean(canEdit),
       exportCsvPath,
       showNewIssueLink: parseBoolean(showNewWorkItem),
-      isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
-      hasProjects: parseBoolean(hasProjects),
     },
     mounted() {
       performanceMarkAndMeasure({

@@ -68,13 +68,6 @@ describe('SuperTopbar', () => {
       it('is not shown on large screens', () => {
         expect(findSidebarToggle().classes()).toContain('xl:gl-hidden');
       });
-
-      it('is not shown when the sidebar has no menu items', () => {
-        createComponent({
-          sidebarData: { ...mockSidebarData, current_menu_items: [] },
-        });
-        expect(findSidebarToggle().exists()).toBe(false);
-      });
     });
 
     describe('Organization switcher', () => {
@@ -154,7 +147,7 @@ describe('SuperTopbar', () => {
     });
 
     it('does not render UserMenu when user is not logged in', () => {
-      createComponent({ sidebarData: { ...mockSidebarData, is_logged_in: false } });
+      createComponent({ sidebarData: { is_logged_in: false } });
 
       expect(findUserMenu().exists()).toBe(false);
     });
@@ -164,53 +157,21 @@ describe('SuperTopbar', () => {
     });
 
     it('does not render UserCounts when user is not logged in', () => {
-      createComponent({ sidebarData: { ...mockSidebarData, is_logged_in: false } });
+      createComponent({ sidebarData: { is_logged_in: false } });
 
       expect(findUserCounts().exists()).toBe(false);
     });
 
     describe('Admin link', () => {
-      describe('when user is admin and admin mode feature is not enabled', () => {
+      describe('when user is admin', () => {
         it('renders', () => {
           createComponent({
             sidebarData: {
               ...mockSidebarData,
-              admin_mode: { user_is_admin: true, admin_mode_feature_enabled: false },
+              admin_mode: { user_is_admin: true },
             },
           });
           expect(findAdminLink().attributes('href')).toBe(mockSidebarData.admin_url);
-        });
-      });
-
-      describe('when user is admin and admin mode is active', () => {
-        it('renders', () => {
-          createComponent({
-            sidebarData: {
-              ...mockSidebarData,
-              admin_mode: {
-                user_is_admin: true,
-                admin_mode_feature_enabled: true,
-                admin_mode_active: true,
-              },
-            },
-          });
-          expect(findAdminLink().attributes('href')).toBe(mockSidebarData.admin_url);
-        });
-      });
-
-      describe('when user is admin but admin mode feature is enabled and not active', () => {
-        it('does not render', () => {
-          createComponent({
-            sidebarData: {
-              ...mockSidebarData,
-              admin_mode: {
-                user_is_admin: true,
-                admin_mode_feature_enabled: true,
-                admin_mode_active: false,
-              },
-            },
-          });
-          expect(findAdminLink().exists()).toBe(false);
         });
       });
 

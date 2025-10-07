@@ -288,6 +288,7 @@ delete_work_item
 destroy_alert_management_alert
 destroy_alert_management_metric_image
 destroy_approvers
+destroy_branch_rule
 destroy_build
 destroy_cluster
 destroy_commit_status
@@ -297,11 +298,14 @@ destroy_container_registry_protection_tag_rule
 destroy_deploy_token
 destroy_deployment
 destroy_design
+destroy_duo_workflow
 destroy_environment
 destroy_epic
 destroy_feature_flag
 destroy_feature_flags_client
+destroy_freeze_period
 destroy_group_member
+destroy_issuable_metric_image
 destroy_issue
 destroy_issue_board
 destroy_issue_board_list
