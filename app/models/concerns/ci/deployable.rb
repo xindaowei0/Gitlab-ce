@@ -121,7 +121,7 @@ module Ci
       strong_memoize(:expanded_environment_name) do
         # We're using a persisted expanded environment name in order to avoid
         # variable expansion per request.
-        if job_environment&.expanded_environment_name.present?
+        if use_job_environment_for_environment_options? && job_environment&.expanded_environment_name.present?
           job_environment.expanded_environment_name
         elsif metadata&.expanded_environment_name.present?
           metadata.expanded_environment_name
@@ -188,16 +188,12 @@ module Ci
       environment_permanent_metadata.fetch(:action, 'start')
     end
 
-    def expanded_deployment_tier
-      deployment_tier = environment_permanent_metadata[:deployment_tier]
-      return unless deployment_tier.present?
-
-      ExpandVariables.expand(deployment_tier, -> { simple_variables })
+    def environment_tier_from_options
+      environment_permanent_metadata[:deployment_tier]
     end
-    strong_memoize_attr :expanded_deployment_tier
 
     def environment_tier
-      expanded_deployment_tier || persisted_environment.try(:tier)
+      environment_tier_from_options || persisted_environment.try(:tier)
     end
 
     def environment_url
@@ -224,7 +220,7 @@ module Ci
     end
 
     def environment_permanent_metadata
-      if job_environment.present?
+      if use_job_environment_for_environment_options? && job_environment.present?
         job_environment.options
       else
         # TODO: This fallback can be removed when historical job environment
@@ -239,6 +235,10 @@ module Ci
     # retrieve options for historical jobs, use `#environment_permanent_metadata`.
     def environment_processing_metadata
       options&.fetch(:environment, {}) || {}
+    end
+
+    def use_job_environment_for_environment_options?
+      Feature.enabled?(:environment_attributes_from_job_environment, project)
     end
   end
 end

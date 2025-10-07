@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project and group visibility
@@ -121,7 +121,7 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
-1. Expand **Naming, description, visibility**.
+1. Expand **Naming, visibility**.
 1. For **Visibility level**, select an option.
    The visibility setting for a project must be at least as restrictive
    as the visibility of its parent group.

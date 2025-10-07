@@ -24,6 +24,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       group_members
       project_members
       created_namespace_details
+      admin_abuse_report_assignees
       resolved_abuse_reports
       abuse_events
       builds
@@ -147,6 +148,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       merge_requests_merge_data
       namespace_uploads
       organization_detail_uploads
+      note_uploads
       packages_composer_packages
       packages_debian_group_distributions
       packages_debian_project_distributions

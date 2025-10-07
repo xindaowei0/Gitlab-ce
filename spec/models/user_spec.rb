@@ -49,6 +49,11 @@ RSpec.describe User, feature_category: :user_profile do
 
   it_behaves_like 'having unique enum values'
 
+  it_behaves_like 'cells unique model',
+    owner_type: Cells::Unique::OWNER_TYPE::USER,
+    source_table: Cells::Unique::SOURCE_TABLE::UNSPECIFIED,
+    unique_attributes: [:username]
+
   describe 'modules' do
     subject { described_class }
 
@@ -279,6 +284,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore').dependent(:destroy) }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
+    it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
 
     describe '#triggers' do
@@ -301,6 +307,12 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.triggers).to contain_exactly(expired_trigger, valid_trigger)
         end
       end
+    end
+
+    it do
+      is_expected.to have_many(:assigned_abuse_reports).class_name('AbuseReport')
+        .through(:admin_abuse_report_assignees)
+        .source(:abuse_report)
     end
 
     it do
@@ -5635,29 +5647,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#authorized_root_ancestor_ids' do
-    let_it_be(:user) { create(:user) }
-
-    subject { user.authorized_root_ancestor_ids }
-
-    context 'when user has authorized groups' do
-      let!(:root_group_1) { create(:group, developers: user) }
-      let!(:root_group_2) { create(:group) }
-      let!(:root_group_3) { create(:group) }
-      let!(:project) { create(:project, group: root_group_2, developers: user) }
-
-      it 'returns only the root group IDs' do
-        expect(subject).to contain_exactly(root_group_1.id, root_group_2.id)
-      end
-    end
-
-    context 'when user has no authorized groups' do
-      it 'returns an empty array' do
-        expect(subject).to be_empty
-      end
-    end
-  end
-
   describe '#search_on_authorized_groups' do
     let_it_be(:user) { create(:user) }
     let_it_be(:group_1) { create(:group, name: 'test', path: 'blah') }
@@ -7469,7 +7458,7 @@ RSpec.describe User, feature_category: :user_profile do
           it 'creates an abuse report with the correct data' do
             expect { delete_async }.to change { AbuseReport.count }.from(0).to(1)
             expect(AbuseReport.last.attributes).to include({
-              reporter_id: Users::Internal.for_organization(user.organization).security_bot.id,
+              reporter_id: Users::Internal.security_bot.id,
               organization_id: Users::Internal.security_bot.organization_id,
               user_id: user.id,
               category: "spam",
@@ -7492,7 +7481,7 @@ RSpec.describe User, feature_category: :user_profile do
 
           context 'when there is an existing abuse report' do
             let!(:abuse_report) do
-              create(:abuse_report, user: user, reporter: Users::Internal.for_organization(user.organization).security_bot, message: 'Existing')
+              create(:abuse_report, user: user, reporter: Users::Internal.security_bot, message: 'Existing')
             end
 
             it 'updates the abuse report' do

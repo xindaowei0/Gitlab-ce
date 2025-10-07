@@ -5,6 +5,11 @@ require 'spec_helper'
 RSpec.describe GpgKey, feature_category: :source_code_management do
   subject { build(:gpg_key) }
 
+  it_behaves_like 'cells unique model',
+    owner_type: Cells::Unique::OWNER_TYPE::UNSPECIFIED,
+    source_table: Cells::Unique::SOURCE_TABLE::UNSPECIFIED,
+    unique_attributes: [:key, :fingerprint, :primary_keyid]
+
   describe "associations" do
     it { is_expected.to belong_to(:user) }
     it { is_expected.to have_many(:subkeys) }

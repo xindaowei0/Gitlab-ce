@@ -2945,65 +2945,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#changed_paths' do
-    let(:pipeline) { create(:ci_empty_pipeline, :created, project: project) }
-
-    context 'when old and new revisions are set' do
-      before do
-        pipeline.update!(before_sha: '1234abcd', sha: '2345bcde')
-      end
-
-      it 'fetches stats for changes between commits' do
-        expect(project.repository)
-          .to receive(:find_changed_paths).with(
-            array_including((an_instance_of(Gitlab::Git::DiffTree).and have_attributes(left_tree_id: "1234abcd", right_tree_id: "2345bcde"))),
-            hash_including(merge_commit_diff_mode: :all_parents)
-          )
-          .and_call_original
-
-        pipeline.changed_paths
-      end
-    end
-
-    context 'when either old or new revision is missing' do
-      before do
-        pipeline.update!(before_sha: Gitlab::Git::SHA1_BLANK_SHA)
-      end
-
-      it 'returns nil' do
-        expect(pipeline.changed_paths).to be_nil
-      end
-    end
-
-    context 'when source is merge request' do
-      let(:pipeline) do
-        create(:ci_pipeline, source: :merge_request_event, merge_request: merge_request)
-      end
-
-      let(:merge_request) do
-        create(:merge_request, :simple, source_project: project, target_project: project)
-      end
-
-      it 'returns merge request modified paths' do
-        expect(pipeline.changed_paths).to match(merge_request.changed_paths)
-      end
-    end
-
-    context 'when source is an external pull request' do
-      let(:pipeline) do
-        create(:ci_pipeline, source: :external_pull_request_event, external_pull_request: external_pull_request)
-      end
-
-      let(:external_pull_request) do
-        create(:external_pull_request, project: project, target_sha: '281d3a7', source_sha: '498214d')
-      end
-
-      it 'returns external pull request modified paths' do
-        expect(pipeline.changed_paths).to match(external_pull_request.changed_paths)
-      end
-    end
-  end
-
   describe '#modified_paths_since' do
     let(:project) do
       create(:project, :custom_repo, files: { 'file1.txt' => 'file 1' })
@@ -4279,11 +4220,19 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         context 'when the environment is linked via Environments::Job instead of CI metadata' do
           before do
-            job.metadata&.destroy!
+            job.metadata.destroy!
           end
 
           it 'returns the environment' do
             expect(subject).to contain_exactly(job.deployment.environment)
+          end
+
+          context 'when the environment_attributes_from_job_environment feature flag is disabled' do
+            before do
+              stub_feature_flags(environment_attributes_from_job_environment: false)
+            end
+
+            it { is_expected.to be_empty }
           end
         end
 
@@ -4292,11 +4241,21 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
           before do
             job.job_environment.destroy!
-            job.ensure_metadata.update!(expanded_environment_name: job.expanded_environment_name)
+            staging_job.metadata.destroy!
           end
 
           it 'includes environments from both sources' do
             expect(subject).to contain_exactly(job.deployment.environment, staging_job.deployment.environment)
+          end
+
+          context 'when the environment_attributes_from_job_environment feature flag is disabled' do
+            before do
+              stub_feature_flags(environment_attributes_from_job_environment: false)
+            end
+
+            it 'includes only the environment fetched from metadata' do
+              expect(subject).to contain_exactly(job.deployment.environment)
+            end
           end
         end
       end
@@ -4307,7 +4266,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let_it_be(:environment) { create(:environment, project: pipeline.project) }
 
         before_all do
-          job.link_to_environment(environment)
+          job.metadata.update!(expanded_environment_name: environment.name)
         end
 
         it 'does not return environments' do
@@ -6649,25 +6608,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     context 'when the pipeline has a merge request' do
-      context 'when there are multiple diffs for the mr' do
-        let(:merge_request) { create(:merge_request, source_project: project) }
-        let(:pipeline) { create(:ci_pipeline, project: project, merge_request: merge_request) }
-
-        context 'when pipeline is for a merge request' do
-          let!(:diff1) { merge_request.merge_request_diffs.create!(head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
-          let!(:diff2) { merge_request.merge_request_diffs.create!(head_commit_sha: '5937ac0a7beb003549fc5fd26fc247adbce4a52e') }
-          let!(:diff3) { merge_request.merge_request_diffs.create!(head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
-
-          before do
-            pipeline.update!(sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9')
-          end
-
-          it 'returns the most recent diff when multiple diffs match the same SHA' do
-            expect(pipeline.merge_request_diff).to eq(diff3)
-          end
-        end
-      end
-
       context 'when the pipeline is a merged result pipeline' do
         it 'returns the diff for the source sha' do
           pipeline = create(:ci_pipeline, :merged_result_pipeline)

@@ -5,6 +5,15 @@ class GpgKey < ApplicationRecord
   KEY_SUFFIX = '-----END PGP PUBLIC KEY BLOCK-----'
 
   include ShaAttribute
+  include Cells::Unique
+
+  cells_unique_attribute :key, type: BUCKET_TYPE::UNSPECIFIED
+  cells_unique_attribute :fingerprint, type: BUCKET_TYPE::UNSPECIFIED
+  cells_unique_attribute :primary_keyid, type: BUCKET_TYPE::UNSPECIFIED
+
+  cells_config subject_type: SUBJECT_TYPE::UNSPECIFIED
+
+  cells_unique_has_many :subkeys
 
   sha_attribute :primary_keyid
   sha_attribute :fingerprint

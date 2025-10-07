@@ -3,6 +3,11 @@
 class Email < ApplicationRecord
   include Sortable
   include Gitlab::SQL::Pattern
+  include Cells::Unique
+
+  cells_unique_attribute :email, type: BUCKET_TYPE::UNSPECIFIED # TODO: EMAIL?
+
+  cells_config subject_type: SUBJECT_TYPE::USER, subject_key: :user_id
 
   belongs_to :user, optional: false
   belongs_to :banned_user, class_name: '::Users::BannedUser', foreign_key: 'user_id', inverse_of: 'emails'

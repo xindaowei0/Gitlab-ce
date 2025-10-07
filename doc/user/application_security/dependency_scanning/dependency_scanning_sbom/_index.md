@@ -37,7 +37,7 @@ pipeline produces an SBOM report, security findings are identified and compared 
 and target branches. Findings and their severity are listed in the merge request, enabling you to
 proactively address the risk to your application, before the code change is committed. Security
 findings for reported SBOM components are also identified by
-[continuous vulnerability scanning](../../continuous_vulnerability_scanning/_index.md)
+[Continuous Vulnerability Scanning](../../continuous_vulnerability_scanning/_index.md)
 when new security advisories are published, independently from CI/CD pipelines.
 
 GitLab offers both dependency scanning and [container scanning](../../container_scanning/_index.md) to
@@ -531,7 +531,7 @@ After you are confident in the dependency scanning with SBOM results for a singl
 ## Supported package types
 
 For the security analysis to be effective, the components listed in your SBOM report must have corresponding
-entries in the [GitLab advisory database](../../gitlab_advisory_database/_index.md).
+entries in the [GitLab Advisory Database](../../gitlab_advisory_database/_index.md).
 
 The GitLab SBOM Vulnerability Scanner can report dependency scanning vulnerabilities for components with the
 following [PURL types](https://github.com/package-url/purl-spec/blob/346589846130317464b677bc4eab30bf5040183a/PURL-TYPES.rst):
@@ -629,7 +629,7 @@ The dependency scanning using SBOM approach relies on two distinct phases:
   document.
 - Second, after the CI/CD pipeline completes, the GitLab platform processes your SBOM report and performs
   a thorough security analysis using the built-in GitLab SBOM Vulnerability Scanner. It is the same scanner
-  that provides [continuous vulnerability scanning](../../continuous_vulnerability_scanning/_index.md).
+  that provides [Continuous Vulnerability Scanning](../../continuous_vulnerability_scanning/_index.md).
 
 This separation of concerns and the modularity of this architecture allows to better support customers through expansion
 of language support, a tighter integration and experience within the GitLab platform, and a shift towards industry standard
@@ -655,14 +655,15 @@ When using GitLab-provided analyzers, these requirements are met.
 ## Security analysis
 
 After a compatible CycloneDX SBOM document is uploaded, GitLab automatically performs the security analysis
-with the GitLab SBOM Vulnerability Scanner. Each component is checked against the GitLab advisory database and
+with the GitLab SBOM Vulnerability Scanner. Each component is checked against the GitLab Advisory Database and
 scan results are processed in the following manners:
 
 If the SBOM report is declared by a CI/CD job on the default branch: vulnerabilities are created,
 and can be seen in the [vulnerability report](../../vulnerability_report/_index.md).
 
 If the SBOM report is declared by a CI/CD job on a non-default branch: security findings are created,
-and can be seen in the [security tab of the pipeline view](../../detect/security_scanning_results.md) and MR security widget.
+and can be seen in the [security tab of the pipeline view](../../vulnerability_report/pipeline.md) and MR security widget.
+This functionality is behind a feature flag and tracked in [Epic 14636](https://gitlab.com/groups/gitlab-org/-/epics/14636).
 
 ## Offline support
 

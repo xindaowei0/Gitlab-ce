@@ -3518,16 +3518,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_retry_stuck_waiting_job
-  :worker_name: Ci::RetryStuckWaitingJobWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_runners_process_runner_version_update
   :worker_name: Ci::Runners::ProcessRunnerVersionUpdateWorker
   :feature_category: :fleet_visibility
@@ -4512,16 +4502,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
-- :name: observability_create_group_o11y_setting
-  :worker_name: Observability::CreateGroupO11ySettingWorker
-  :feature_category: :observability
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :cpu
-  :weight: 2
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: pages
   :worker_name: PagesWorker
   :feature_category: :pages
@@ -4913,7 +4893,7 @@
   :worker_name: Releases::CreateEvidenceWorker
   :feature_category: :release_evidence
   :has_external_dependencies: false
-  :urgency: :throttled
+  :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
@@ -5108,6 +5088,16 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
+  :tags: []
+  :queue_namespace:
+- :name: web_hooks_log_destroy
+  :worker_name: WebHooks::LogDestroyWorker
+  :feature_category: :webhooks
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
   :tags: []
   :queue_namespace:
 - :name: web_hooks_log_execution

@@ -42,17 +42,6 @@ approval_merge_request_rules:
   - table: approval_policy_rules
     column: approval_policy_rule_id
     on_delete: async_nullify
-background_operation_jobs:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-background_operation_workers:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_delete
 backup_finding_evidences:
   - table: projects
     column: project_id
@@ -613,10 +602,6 @@ p_ci_job_inputs:
 p_ci_job_messages:
   - table: projects
     column: project_id
-    on_delete: async_delete
-p_ci_pipeline_artifact_states:
-  - table: ci_pipeline_artifacts
-    column: pipeline_artifact_id
     on_delete: async_delete
 p_ci_pipelines:
   - table: merge_requests

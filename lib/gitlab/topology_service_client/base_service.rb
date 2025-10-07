@@ -7,6 +7,10 @@ module Gitlab
         raise NotImplementedError unless enabled?
       end
 
+      def cell_id
+        @cell_id ||= Gitlab.config.cell.id
+      end
+
       private
 
       def client
@@ -15,10 +19,6 @@ module Gitlab
           service_credentials,
           interceptors: [MetadataInterceptor.new]
         )
-      end
-
-      def cell_id
-        @cell_id ||= Gitlab.config.cell.id
       end
 
       def service_credentials

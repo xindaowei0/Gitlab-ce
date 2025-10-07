@@ -36,7 +36,6 @@ RSpec.describe 'Database schema',
       ai_duo_chat_events: %w[user_id],
       ai_troubleshoot_job_events: %w[user_id job_id],
       ai_usage_events: %w[user_id],
-      ai_events_counts: %w[user_id namespace_id],
       application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
         eks_access_key_id],
       approvals: %w[user_id project_id],
@@ -149,6 +148,7 @@ RSpec.describe 'Database schema',
       # merge_request_diff_commits_b5377a7a34 is the temporary table for the merge_request_diff_commits partitioning
       # backfill. It will get foreign keys after the partitioning is finished.
       merge_request_diff_commits_b5377a7a34: %w[merge_request_diff_id commit_author_id committer_id project_id],
+      merge_requests_merge_data: %w[merge_request_id project_id merge_user_id],
       namespaces: %w[owner_id parent_id],
       namespace_descendants: %w[namespace_id],
       notes: %w[author_id commit_id noteable_id updated_by_id resolved_by_id confirmed_by_id discussion_id],
@@ -174,7 +174,6 @@ RSpec.describe 'Database schema',
       p_ci_job_annotations: %w[partition_id job_id project_id],
       p_ci_job_artifacts: %w[partition_id project_id job_id],
       p_ci_job_definitions: %w[partition_id],
-      p_ci_pipeline_artifact_states: %w[partition_id pipeline_artifact_id],
       p_ci_pipeline_variables: %w[partition_id pipeline_id project_id],
       p_ci_pipelines_config: %w[partition_id project_id],
       p_ci_builds_execution_configs: %w[partition_id],
@@ -214,6 +213,7 @@ RSpec.describe 'Database schema',
       import_export_upload_uploads: %w[model_id],
       issuable_metric_image_uploads: %w[model_id],
       namespace_uploads: %w[model_id],
+      note_uploads: %w[model_id],
       organization_detail_uploads: %w[model_id],
       project_import_export_relation_export_upload_uploads: %w[model_id],
       project_topic_uploads: %w[model_id],
@@ -303,9 +303,7 @@ RSpec.describe 'Database schema',
       # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
       work_item_related_link_restrictions: %w[source_type_id target_type_id],
       sbom_vulnerability_scans: %w[project_id build_id], # referenced records are in different DB and no LFK as the table contains references to object storage
-      security_trainings: %w[training_provider_id], # training_provider_id is a fixed items model reference.
-      background_operation_jobs_cell_local: %w[worker_id], # background operation workers partitions have to dropped independently.
-      background_operation_jobs: %w[worker_id] # background operation workers partitions have to dropped independently.
+      security_trainings: %w[training_provider_id] # training_provider_id is a fixed items model reference.
     }.with_indifferent_access.freeze
   end
 
@@ -327,7 +325,6 @@ RSpec.describe 'Database schema',
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 16,
-      personal_access_tokens: 17, # We will be able to remove 3 indexes added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193375 after https://gitlab.com/gitlab-org/gitlab/-/issues/561260 is complete.
       projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
@@ -486,8 +483,7 @@ RSpec.describe 'Database schema',
         'ResourceLabelEvent' => %w[action],
         'User' => %w[layout dashboard project_view role],
         'Users::Callout' => %w[feature_name],
-        'Vulnerability' => %w[confidence], # this enum is in the process of being deprecated
-        'Packages::Composer::Package' => %w[package_type] # temporary, until the packages_packages table is split
+        'Vulnerability' => %w[confidence] # this enum is in the process of being deprecated
       }.freeze
     end
 
@@ -565,8 +561,7 @@ RSpec.describe 'Database schema',
 
         models.each do |model|
           # Skip migration models
-          next if model.name.match?(/Gitlab::Background(?:Migration|Operation)/)
-
+          next if model.name.include?('Gitlab::BackgroundMigration')
           next if ignored_jsonb_columns(model.name).include?(column_name)
 
           has_validator = model.validators.any? do |v|

@@ -18,6 +18,16 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :organization, :organization_assigned
   attribute :token_info
 
+  attribute :cells_claim_leases
+
+  def cells_claim_leases?
+    if cells_claim_leases.nil?
+      self.cells_claim_leases = Gitlab.config.cell.enabled && Feature.enabled?(:cells_unique_claims)
+    end
+
+    cells_claim_leases
+  end
+
   def organization=(value)
     # We want to explicitly allow only one organization assignment per thread
     # This fits the request/response cycle, but of course for rake tasks/background jobs that use the same thread,

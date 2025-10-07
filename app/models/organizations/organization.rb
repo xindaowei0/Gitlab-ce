@@ -6,6 +6,11 @@ module Organizations
     include Gitlab::SQL::Pattern
     include Gitlab::VisibilityLevel
     include FeatureGate
+    include Cells::Unique
+
+    cells_unique_attribute :path, type: BUCKET_TYPE::UNSPECIFIED # TODO: PATH?
+
+    cells_config subject_type: SUBJECT_TYPE::ORGANIZATION
 
     DEFAULT_ORGANIZATION_ID = 1
 
@@ -25,10 +30,8 @@ module Organizations
     has_many :root_groups, -> { roots }, class_name: 'Group', inverse_of: :organization
     has_many :projects
     has_many :snippets
-    has_many :snippet_repositories, inverse_of: :organization
     has_many :topics, class_name: "Projects::Topic"
     has_many :integrations
-    has_many :system_hooks
 
     has_one :settings, class_name: "OrganizationSetting"
     has_one :organization_detail, inverse_of: :organization, autosave: true

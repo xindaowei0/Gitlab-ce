@@ -5,6 +5,11 @@ require 'spec_helper'
 RSpec.describe Organizations::Organization, type: :model, feature_category: :organization do
   let_it_be_with_refind(:organization) { create(:organization) }
 
+  it_behaves_like 'cells unique model',
+    owner_type: Cells::Unique::OWNER_TYPE::ORGANIZATION,
+    source_table: Cells::Unique::SOURCE_TABLE::ORGANIZATIONS,
+    unique_attributes: [:path]
+
   describe 'associations' do
     it { is_expected.to have_one(:organization_detail).inverse_of(:organization).autosave(true) }
 
@@ -26,7 +31,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
     it { is_expected.to have_many :projects }
     it { is_expected.to have_many :snippets }
-    it { is_expected.to have_many :snippet_repositories }
     it { is_expected.to have_many :topics }
   end
 

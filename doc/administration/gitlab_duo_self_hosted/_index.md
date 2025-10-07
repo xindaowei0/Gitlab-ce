@@ -64,9 +64,9 @@ The following tables state:
 
 {{< alert type="note" >}}
 
-You must have the GitLab Duo Enterprise add-on to use these features with GitLab Duo Self-Hosted.
-This applies even if you can use these features with GitLab Duo Core or GitLab Duo Pro
-when GitLab hosts and connects to those models through the cloud-based [AI gateway](../../user/gitlab_duo/gateway.md).
+To use these features with GitLab Duo Self-Hosted, you must have the Duo Enterprise add-on. This applies regardless
+of whether you can use these features with Duo Core or Duo Pro when
+[GitLab hosts the models and connects to those models through the cloud-based AI gateway](../../user/gitlab_duo/gateway.md).
 
 {{< /alert >}}
 
@@ -145,7 +145,7 @@ While you deploy your own AI gateway, you can still use cloud-based LLM services
 
 If you have an offline environment with physical barriers or security policies that prevent or limit internet access, and comprehensive LLM controls, you should use this fully self-hosted configuration.
 
-For licensing, you must have a GitLab Premium or Ultimate subscription, and [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial). Offline Enterprise licenses are available for those customers with fully isolated offline environments. To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/billing_account.md).
+For licensing, you must have a GitLab Premium or Ultimate subscription, and [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial). Offline Enterprise licenses are available for those customers with fully isolated offline environments. To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/customers_portal.md).
 
 For more information, see:
 
@@ -190,7 +190,7 @@ When features are configured to use GitLab AI vendor models:
 
 {{< /alert >}}
 
-For licensing, you must have a GitLab Premium or Ultimate subscription, and [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial). Offline licenses are not supported to use this configuration. To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/billing_account.md).
+For licensing, you must have a GitLab Premium or Ultimate subscription, and [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial). Offline licenses are not supported to use this configuration. To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/customers_portal.md).
 
 For more information, see:
 
@@ -213,6 +213,8 @@ When you configure a feature to use GitLab managed models:
 - The configuration is not fully self-hosted or isolated.
 
 {{< /alert >}}
+
+For more information, see [Model selection](../../user/gitlab_duo/model_selection.md#on-gitlab-self-managed).
 
 ### GitLab.com AI gateway with default GitLab external vendor LLMs
 
