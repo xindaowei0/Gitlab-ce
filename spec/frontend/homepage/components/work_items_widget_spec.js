@@ -6,7 +6,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { useFakeDate } from 'helpers/fake_date';
 import WorkItemsWidget from '~/homepage/components/work_items_widget.vue';
-import BaseWidget from '~/homepage/components/base_widget.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import workItemsWidgetMetadataQuery from '~/homepage/graphql/queries/work_items_widget_metadata.query.graphql';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
@@ -16,16 +15,9 @@ import {
   TRACKING_PROPERTY_ASSIGNED_TO_YOU,
   TRACKING_PROPERTY_AUTHORED_BY_YOU,
 } from '~/homepage/tracking_constants';
-import { userCounts } from '~/super_sidebar/user_counts_manager';
 import { withItems, withoutItems } from './mocks/work_items_widget_metadata_query_mocks';
 
-jest.mock('~/super_sidebar/user_counts_manager', () => ({
-  userCounts: { assigned_issues: 0 },
-  createUserCountsManager: jest.fn(),
-  useCachedUserCounts: jest.fn(),
-}));
 jest.mock('~/sentry/sentry_browser_wrapper');
-jest.mock('~/super_sidebar/user_counts_fetch');
 
 describe('WorkItemsWidget', () => {
   Vue.use(VueApollo);
@@ -40,7 +32,6 @@ describe('WorkItemsWidget', () => {
 
   let wrapper;
 
-  const findBaseWidget = () => wrapper.findComponent(BaseWidget);
   const findAssignedCard = () => wrapper.findAllComponents(GlLink).at(0);
   const findAuthoredCard = () => wrapper.findAllComponents(GlLink).at(1);
   const findAssignedCount = () => wrapper.findByTestId('assigned-count');
@@ -48,16 +39,9 @@ describe('WorkItemsWidget', () => {
   const findAuthoredCount = () => wrapper.findByTestId('authored-count');
   const findAuthoredLastUpdatedAt = () => wrapper.findByTestId('authored-last-updated-at');
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
   function createWrapper({
     workItemsWidgetMetadataQueryHandler = workItemsWidgetMetadataQuerySuccessHandler(withItems),
-    assignedIssuesCount = 0,
   } = {}) {
-    userCounts.assigned_issues = assignedIssuesCount;
-
     const mockApollo = createMockApollo([
       [workItemsWidgetMetadataQuery, workItemsWidgetMetadataQueryHandler],
     ]);
@@ -69,14 +53,10 @@ describe('WorkItemsWidget', () => {
       },
       stubs: {
         GlSprintf,
-        BaseWidget,
+        'visibility-change-detector': true,
       },
     });
   }
-
-  afterEach(() => {
-    userCounts.assigned_issues = 0;
-  });
 
   describe('cards', () => {
     beforeEach(() => {
@@ -99,11 +79,23 @@ describe('WorkItemsWidget', () => {
   });
 
   describe('metadata', () => {
+    it("shows the counts' loading state and no timestamp until the query has resolved", () => {
+      createWrapper();
+
+      expect(findAssignedLastUpdatedAt().exists()).toBe(false);
+      expect(findAuthoredLastUpdatedAt().exists()).toBe(false);
+
+      expect(findAssignedCount().text()).toBe('-');
+      expect(findAuthoredCount().text()).toBe('-');
+    });
+
     it('shows the metadata once the query has resolved', async () => {
       createWrapper();
       await waitForPromises();
 
+      expect(findAssignedCount().text()).toBe('5');
       expect(findAssignedLastUpdatedAt().text()).toBe('1 day ago');
+      expect(findAuthoredCount().text()).toBe('32');
       expect(findAuthoredLastUpdatedAt().text()).toBe('4 days ago');
     });
 
@@ -160,91 +152,19 @@ describe('WorkItemsWidget', () => {
     });
   });
 
-  describe('BaseWidget integration', () => {
-    beforeEach(() => {
-      createWrapper();
-    });
+  describe('refresh functionality', () => {
+    it('refreshes on becoming visible again', async () => {
+      const reloadSpy = jest.spyOn(WorkItemsWidget.methods, 'reload').mockImplementation(() => {});
 
-    it('renders BaseWidget without styling', () => {
-      const baseWidget = findBaseWidget();
-
-      expect(baseWidget.exists()).toBe(true);
-      expect(baseWidget.props('applyDefaultStyling')).toBe(false);
-    });
-
-    it('handles visible event from BaseWidget', async () => {
-      const workItemsWidgetMetadataQueryHandler =
-        workItemsWidgetMetadataQuerySuccessHandler(withItems);
-
-      createWrapper({ workItemsWidgetMetadataQueryHandler });
-      await waitForPromises();
-      expect(workItemsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(1);
-
-      const baseWidget = findBaseWidget();
-      baseWidget.vm.$emit('visible');
-
-      await waitForPromises();
-      expect(workItemsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(2);
-    });
-
-    it('calls reload method directly', async () => {
       createWrapper();
       await waitForPromises();
-
-      const refetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.metadata, 'refetch');
+      reloadSpy.mockClear();
 
       wrapper.vm.reload();
-
-      expect(wrapper.vm.hasError).toBe(false);
-      expect(refetchSpy).toHaveBeenCalled();
-    });
-
-    it('handles visibility change when document is not hidden', async () => {
-      let mockTime = Date.now();
-      jest.spyOn(Date, 'now').mockImplementation(() => mockTime);
-
-      const workItemsWidgetMetadataQueryHandler =
-        workItemsWidgetMetadataQuerySuccessHandler(withItems);
-
-      createWrapper({ workItemsWidgetMetadataQueryHandler });
       await waitForPromises();
 
-      Object.defineProperty(document, 'hidden', {
-        writable: true,
-        value: false,
-      });
-
-      // Initial visibility change - sets timestamp but doesn't reload
-      document.dispatchEvent(new Event('visibilitychange'));
-      expect(workItemsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(1);
-
-      // Advance time and trigger another visibility change
-      mockTime += 6000; // 6 seconds
-      document.dispatchEvent(new Event('visibilitychange'));
-
-      await waitForPromises();
-      expect(workItemsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(2);
-
-      Date.now.mockRestore();
-    });
-
-    it('does not reload when document is hidden', async () => {
-      const workItemsWidgetMetadataQueryHandler =
-        workItemsWidgetMetadataQuerySuccessHandler(withItems);
-
-      createWrapper({ workItemsWidgetMetadataQueryHandler });
-      await waitForPromises();
-
-      Object.defineProperty(document, 'hidden', {
-        writable: true,
-        value: true,
-      });
-
-      document.dispatchEvent(new Event('visibilitychange'));
-      await waitForPromises();
-
-      // Should not have queried again since document is hidden
-      expect(workItemsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(1);
+      expect(reloadSpy).toHaveBeenCalled();
+      reloadSpy.mockRestore();
     });
   });
 
@@ -283,84 +203,11 @@ describe('WorkItemsWidget', () => {
 
       createWrapper({
         workItemsWidgetMetadataQueryHandler: workItemsWidgetMetadataQuerySuccessHandler(mockData),
-        assignedIssuesCount: 15000,
       });
       await waitForPromises();
 
       expect(findAssignedCount().text()).toBe('15K');
       expect(findAuthoredCount().text()).toBe('1.5M');
-    });
-
-    it('formats small counts with grouping', async () => {
-      const mockData = {
-        data: {
-          currentUser: {
-            id: 'gid://gitlab/User/1',
-            assigned: {
-              count: 1234,
-              nodes: [
-                {
-                  id: 'gid://gitlab/WorkItem/1',
-                  updatedAt: '2025-06-28T18:13:25Z',
-                  __typename: 'WorkItem',
-                },
-              ],
-              __typename: 'WorkItemConnection',
-            },
-            authored: {
-              count: 5678,
-              nodes: [
-                {
-                  id: 'gid://gitlab/WorkItem/2',
-                  updatedAt: '2025-06-25T18:13:25Z',
-                  __typename: 'WorkItem',
-                },
-              ],
-              __typename: 'WorkItemConnection',
-            },
-            __typename: 'CurrentUser',
-          },
-        },
-      };
-
-      createWrapper({
-        workItemsWidgetMetadataQueryHandler: workItemsWidgetMetadataQuerySuccessHandler(mockData),
-        assignedIssuesCount: 1234,
-      });
-      await waitForPromises();
-
-      expect(findAssignedCount().text()).toBe('1,234');
-      expect(findAuthoredCount().text()).toBe('5,678');
-    });
-
-    it('formats negative counts correctly', async () => {
-      const mockData = {
-        data: {
-          currentUser: {
-            id: 'gid://gitlab/User/1',
-            assigned: {
-              count: -1234,
-              nodes: [],
-              __typename: 'WorkItemConnection',
-            },
-            authored: {
-              count: -25000,
-              nodes: [],
-              __typename: 'WorkItemConnection',
-            },
-            __typename: 'CurrentUser',
-          },
-        },
-      };
-
-      createWrapper({
-        workItemsWidgetMetadataQueryHandler: workItemsWidgetMetadataQuerySuccessHandler(mockData),
-        assignedIssuesCount: -1234,
-      });
-      await waitForPromises();
-
-      expect(findAssignedCount().text()).toBe('-1,234');
-      expect(findAuthoredCount().text()).toBe('-25K');
     });
   });
 

@@ -32,7 +32,9 @@ module API
       # See: https://modelcontextprotocol.io/specification/2025-06-18/schema#common-types
       JSONRPC_METHOD_HANDLERS = {
         'initialize' => Handlers::InitializeRequest,
-        'notifications/initialized' => Handlers::InitializedNotificationRequest
+        'notifications/initialized' => Handlers::InitializedNotificationRequest,
+        'tools/list' => Handlers::ListToolsRequest,
+        'tools/call' => Handlers::CallToolRequest
       }.freeze
 
       feature_category :mcp_server
@@ -49,8 +51,12 @@ module API
         def invoke_basic_handler
           method_name = params[:method]
           handler_class = JSONRPC_METHOD_HANDLERS[method_name] || method_not_found!(method_name)
-          handler = handler_class.new(params[:params] || {}, oauth_access_token, current_user)
+          handler = handler_class.new(params[:params] || {})
           handler.invoke
+        end
+
+        def find_handler_class(method_name)
+          JSONRPC_METHOD_HANDLERS[method_name] || method_not_found!(method_name)
         end
 
         def method_not_found!(method_name)
@@ -69,6 +75,14 @@ module API
           )
           unauthorized! unless token
           token
+        end
+
+        def create_handler(handler_class, handler_params)
+          if handler_class == Handlers::CallToolRequest
+            handler_class.new(handler_params, oauth_access_token)
+          else
+            handler_class.new(handler_params)
+          end
         end
 
         def format_jsonrpc_response(result)
@@ -120,13 +134,19 @@ module API
           status :ok
 
           result =
-            case params[:method]
-            when 'tools/call'
-              Handlers::CallTool.new(namespace_setting(:mcp_manager)).invoke(request, params[:params], current_user)
-            when 'tools/list'
-              Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke(current_user)
+            if Feature.enabled?(:mcp_server_new_implementation, current_user)
+              case params[:method]
+              when 'tools/call'
+                Handlers::CallTool.new(namespace_setting(:mcp_manager)).invoke(request, params[:params])
+              when 'tools/list'
+                Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke
+              else
+                invoke_basic_handler
+              end
             else
-              invoke_basic_handler
+              handler_class = find_handler_class(params[:method])
+              handler = create_handler(handler_class, params[:params] || {})
+              handler.invoke
             end
 
           format_jsonrpc_response(result)

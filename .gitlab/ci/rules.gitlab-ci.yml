@@ -148,6 +148,9 @@
 .if-merge-request-labels-run-review-app: &if-merge-request-labels-run-review-app
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-review-app/'
 
+.if-merge-request-labels-run-cs-evaluation: &if-merge-request-labels-run-cs-evaluation
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-CS-evaluation/'
+
 .if-merge-request-labels-skip-rspec-fail-fast: &if-merge-request-labels-skip-rspec-fail-fast
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-rspec-fail-fast/'
 
@@ -162,9 +165,6 @@
 
 .if-merge-request-labels-pipeline-expedite: &if-merge-request-labels-pipeline-expedite
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline::expedited/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/)'
-
-.if-merge-request-labels-pipeline-skip-performance: &if-merge-request-labels-pipeline-skip-performance
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-performance/'
 
 .if-merge-request-labels-frontend-and-feature-flag: &if-merge-request-labels-frontend-and-feature-flag
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
@@ -351,18 +351,10 @@
   - "tooling/eslint-config/eslint-local-rules/**/*"
 
 .docs-i18n-patterns: &docs-i18n-patterns
-  - ".gitlab/ci/docs.gitlab-ci.yml"
   - "doc-locale/**/*"
   - "doc-locale/.markdownlint/.markdownlint-cli2.yaml"
   - "scripts/i18n_lint_doc.sh"
   - "scripts/i18n_verify_paths.sh"
-
-.docs-ja-jp-patterns: &docs-ja-jp-patterns
-  - ".gitlab/ci/docs.gitlab-ci.yml"
-  - "scripts/i18n_lint_language_vale.sh"
-  - "doc-locale/ja-jp/**/*"
-  - "doc-locale/ja-jp/.*"
-  - "doc-locale/ja-jp/.vale/**/*"
 
 .if-tech-docs-localization: &if-tech-docs-localization
   if: '($CI_PROJECT_PATH == "gitlab-com/localization" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH) ||
@@ -393,15 +385,11 @@
   - '{Gemfile.next.lock,*/Gemfile.next.lock,*/*/Gemfile.next.lock}'
   - '{go.sum,*/go.sum,*/*/go.sum}'
   - '{yarn.lock,*/yarn.lock,*/*/yarn.lock}'
-  # FE island changes
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
 
 .frontend-dependency-patterns: &frontend-dependency-patterns
   - "{package.json,yarn.lock}"
   - "config/webpack.config.js"
   - "config/helpers/*.js"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
 
 .frontend-build-patterns: &frontend-build-patterns
   - "{package.json,yarn.lock}"
@@ -409,17 +397,9 @@
   - "babel.config.js"
   - "vite.config.js"
   - "config/webpack.config.js"
-  - "**/tsconfig*.json"
-  - "**/*.config.{js,ts,cjs}"
   - "config/**/*.js"
   - "{,ee/,jh/}app/assets/**/*"
   - "vendor/assets/**/*"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs,mjs}"
 
 # This list should match the list in Tasks::Gitlab::Assets.assets_impacting_compilation
 .assets-compilation-patterns: &assets-compilation-patterns
@@ -487,18 +467,6 @@
   - "data/whats_new/*.yml"
   - "doc/_index.md"
   - "doc/api/settings.md"
-
-  # Backend patterns  - .ci-patterns
-.backend-only-patterns: &backend-only-patterns
-  - "{,jh/}Gemfile{,.lock}"
-  - "{,jh/}Gemfile.next{,.lock}"
-  - "Rakefile"
-  - "config.ru"
-  - "keeps/**/*"
-  - "*_VERSION"
-  # List explicitly all the app/ dirs that are backend (i.e. all except app/assets).
-  - "{,ee/,jh/}{app/channels,app/components,app/controllers,app/finders,app/graphql,app/helpers,app/mailers,app/models,app/policies,app/presenters,app/serializers,app/services,app/uploaders,app/validators,app/views,app/workers}/**/*"
-  - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
 
 .search-backend-patterns: &search-backend-patterns
   - "{,jh/}Gemfile.lock"
@@ -581,26 +549,13 @@
 # for the reasons why we only match those patterns.
 .frontend-predictive-patterns: &frontend-predictive-patterns
   - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
-  - "ee/frontend_islands/apps/**/*"
 
 .frontend-code-patterns: &frontend-code-patterns
   - "**/{package.json,yarn.lock}"
-  - "**/*.{js,cjs,mjs,ts,tsx,vue,graphql}"
-  - "**/*.{css,scss,sass}"
-  - "**/*.html"
-  - "**/tsconfig*.json"
-  - "**/*.config.{js,ts,cjs}"
+  - "**/*.{js,cjs,mjs,vue,graphql}"
   - ".eslint_todo/*.mjs"
   # match the .rc config files like .browserslistrc, .stylelintrc etc.,
   - "{.,}*rc"
-
-.code-fe-island-patterns: &code-fe-island-patterns
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/*/src/**/*.{js,cjs,mjs,ts,tsx,vue,graphql,css}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs}"
 
 # Code patterns + .ci-patterns
 .code-patterns: &code-patterns
@@ -632,12 +587,6 @@
   - "data/whats_new/*.yml"
   - "doc/_index.md"
   - "doc/api/settings.md"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs,mjs}"
 
 # .code-patterns + .backstage-patterns
 .code-backstage-patterns: &code-backstage-patterns
@@ -677,12 +626,6 @@
   - "{,ee/,jh/}spec/**/*"
   - "scripts/**/*"
   - "{,spec/}tooling/**/*"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs,mjs}"
 
 # .code-patterns + .qa-patterns
 .code-qa-patterns: &code-qa-patterns
@@ -716,12 +659,6 @@
   # QA changes
   - ".dockerignore"
   - "{,jh/}qa/**/*"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs,mjs}"
 
 .code-rest-api-patterns: &code-rest-api-patterns
   - "{,ee/,jh/}lib/{,ee/,jh/}api/**/*"
@@ -772,12 +709,6 @@
   - "data/whats_new/*.yml"
   - "doc/_index.md"
   - "doc/api/settings.md"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs,mjs}"
 
 # .code-backstage-qa-patterns + .workhorse-patterns
 # NOTE: `setup-test-env-patterns` intentionally does not include docs files, because this would
@@ -835,12 +766,6 @@
   # CI Templates changes
   - "scripts/lint_templates_bash.rb"
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
-  # FE island changes
-  - "ee/frontend_islands/apps/**/.{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
-  - "ee/frontend_islands/apps/**/{package.json,yarn.lock}"
-  - "ee/frontend_islands/apps/**/tsconfig*.json"
-  - "ee/frontend_islands/apps/**/components.json"
-  - "ee/frontend_islands/apps/**/*.config.{js,ts,cjs,mjs}"
 
 .static-analysis-patterns: &static-analysis-patterns
   - ".{haml-lint,haml-lint_todo}.yml"
@@ -855,7 +780,6 @@
   - "{,ee/,jh/}Gemfile.next.lock"  # This should include gitlab-styles, rubocop itself, and any plugins we might be using
   - "lib/gitlab_edition.rb"  # This is required in RuboCop::CodeReuseHelpers
   - ".gitlab/ci/static-analysis.gitlab-ci.yml"
-  - "config/bounded_contexts.yml"  # Used by Gitlab/BoundedContexts
   - "config/feature_categories.yml"  # Used by RSpec/FeatureCategory
 
 .danger-patterns: &danger-patterns
@@ -1254,6 +1178,7 @@
     - <<: *if-dot-com-gitlab-org-schedule
     - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-merge-request-labels-run-cs-evaluation
     - <<: *if-force-ci
       when: manual
     # The rest is included to be consistent with .qa:rules:e2e:test-on-gdk
@@ -1318,9 +1243,9 @@
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
     - if: '$ENABLE_COMPILE_TEST_ASSETS == "true"'
     - !reference [.frontend:rules:compile-test-assets, rules]
-    - !reference [.build-images:rules:build-gdk-image, rules]
     - !reference [.frontend:rules:assets-shared, rules]
     - !reference [.releases:rules:canonical-dot-com-security-gitlab-stable-branch-only, rules]
+    - !reference [.build-images:rules:build-gdk-image, rules]
 
 ######################
 # CI Templates Rules #
@@ -1385,11 +1310,6 @@
       changes: *docs-patterns
     - <<: *if-tech-docs-localization
       changes: *docs-i18n-patterns
-
-.docs:rules:docs-i18n-lint-japanese:
-  rules:
-    - <<: *if-tech-docs-localization
-      changes: *docs-ja-jp-patterns
 
 .docs:rules:deprecations-and-removals:
   rules:
@@ -1648,26 +1568,6 @@
         - '{,ee/}app/**/*.vue'
         - '{,ee/}app/**/*.stories.js'
 
-.frontend:rules:fe-island:test:
-  rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-fork-merge-request
-      when: never
-    - <<: *if-automated-merge-request
-      changes: *code-fe-island-patterns
-    - <<: *if-security-merge-request
-      changes: *code-fe-island-patterns
-    - <<: *if-merge-request-labels-run-all-jest
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *code-fe-island-patterns
-    - <<: *if-merge-request
-      changes: *code-fe-island-patterns
-    - <<: *if-merge-request
-      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]
-    - <<: *if-default-refs
-      changes: *code-fe-island-patterns
-
 .frontend:rules:jest:
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
@@ -1804,14 +1704,6 @@
   rules:
     - if: $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
       changes: *code-backstage-patterns
-
-.frontend:rules:update-fe-island:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - !reference [.frontend:rules:compile-production-assets, rules]
-    - !reference [.frontend:rules:compile-test-assets, rules]
-    - !reference [.build-images:rules:build-gdk-image, rules]
 
 ################
 # Memory rules #
@@ -1989,6 +1881,32 @@
     - <<: *if-dot-com-gitlab-org-schedule
       variables: *qa-e2e-test-schedule-variables
 
+.qa:rules:code-suggestions-eval-base:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".qa:rules:e2e-test-never-run", rules]
+    - <<: *if-fork-merge-request
+      when: never
+    - <<: *if-merge-request-targeting-stable-branch
+      when: never
+    - <<: *if-merge-request-labels-run-cs-evaluation
+    # Otherwise, only run in pipeline::tier-2 and above
+    - !reference [".prevent-tier-1", rules]
+
+.qa:rules:code-suggestions-eval:
+  rules:
+    - !reference [".qa:rules:code-suggestions-eval-base", rules]
+    - <<: *if-merge-request
+      changes: *code-patterns
+      when: manual
+      allow_failure: true
+
+.qa:rules:code-suggestions-eval-results:
+  rules:
+    - !reference [".qa:rules:code-suggestions-eval-base", rules]
+    - <<: *if-merge-request
+      changes: *code-patterns
+
 # test-on-omnibus-ee rules, these tests are executed in following cases:
 # * for dependency changes to validate omnibus build
 # * stable branch merge request to validate release fixes
@@ -2107,8 +2025,6 @@
   rules:
     - <<: *if-merge-request-targeting-stable-branch
       when: never
-    - <<: *if-merge-request-labels-pipeline-skip-performance
-      when: never
     - if: '$CI_PROJECT_NAMESPACE == "gitlab-org/security"'
       when: never
     - <<: *if-not-canonical-namespace
@@ -2119,15 +2035,14 @@
     # Do not run for scheduled pipeline for rails-next branch
     - <<: *if-rails-branch-schedule
       when: never
-    - !reference [".qa:rules:e2e-blocking-base-before", rules]
-    - !reference [".prevent-tier-2-and-below", rules]
-    - !reference [".qa:rules:e2e-schedule-nightly", rules]
     - <<: *if-merge-request
       changes: *cng-dependency-patterns
       when: manual
-    - <<: *if-merge-request
-      changes: *backend-only-patterns
-    - <<: *if-dot-com-gitlab-org-schedule
+    - !reference [".qa:rules:e2e-blocking-base-before", rules]
+    - !reference [".prevent-tier-2-and-below", rules]
+    - !reference [".qa:rules:e2e-blocking-base-after", rules]
+    - !reference [".qa:rules:e2e-schedule-nightly", rules]
+    - *if-dot-com-gitlab-org-schedule
 
 .qa:rules:test-on-omnibus-nightly:
   rules:
