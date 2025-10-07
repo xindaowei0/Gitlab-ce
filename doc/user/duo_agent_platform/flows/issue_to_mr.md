@@ -2,22 +2,21 @@
 stage: AI-powered
 group: Agent Foundations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Issue to Merge Request Flow
+title: Issue to MR flow
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
-- Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci`. Disabled by default, but can be enabled for the instance or a user.
-- The `duo_workflow` flag must also be enabled, but it is enabled by default.
+- Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci`. Disabled by default. The `duo_workflow` flag must also be enabled.
 
 {{< /history >}}
 
@@ -28,7 +27,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The Issue to Merge Request Flow streamlines the process of converting issues into actionable merge requests. This flow:
+The **Issue to MR** flow streamlines the process of converting issues into actionable merge requests. This flow:
 
 - Analyzes the issue description and requirements.
 - Opens a draft merge request that's linked to the original issue.
@@ -40,15 +39,16 @@ This flow is available in the GitLab UI only.
 
 ## Prerequisites
 
-To create a merge request from an issue, you must:
+Before you can create a merge request from an issue, you must have:
 
-- Have an existing GitLab issue with clear requirements.
-- Have at least the Developer role in the project.
-- Meet [the other prerequisites](../../duo_agent_platform/_index.md#prerequisites).
+- An existing GitLab issue with clear requirements.
+- At least Developer role in the project.
+- GitLab Duo [turned on for your group or project](../../gitlab_duo/turn_on_off.md).
+- Feature flags [`duo_workflow` and `duo_workflow_in_ci` enabled](../../../administration/feature_flags/_index.md).
 
-## Use the flow
+## Use the Issue to MR flow
 
-To convert your issue to a merge request:
+To use the **Issue to MR** flow:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan** > **Issues**.

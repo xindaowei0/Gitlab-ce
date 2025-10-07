@@ -4,6 +4,17 @@ module SidebarsHelper
   include MergeRequestsHelper
   include Nav::NewDropdownHelper
 
+  def sidebar_tracking_attributes_by_object(object)
+    sidebar_attributes_for_object(object).fetch(:tracking_attrs, {})
+  end
+
+  def scope_avatar_classes(object)
+    %w[avatar-container rect-avatar s32].tap do |klasses|
+      klass = sidebar_attributes_for_object(object).fetch(:scope_avatar_class, nil)
+      klasses << klass if klass
+    end
+  end
+
   def organization_sidebar_context(organization, user, **args)
     Sidebars::Context.new(container: organization, current_user: user, **args)
   end
@@ -31,7 +42,7 @@ module SidebarsHelper
     super_sidebar_logged_in_context(user, group: group, project: project, panel: panel, panel_type: panel_type)
   end
 
-  def super_sidebar_shared_context(panel:, panel_type:)
+  def super_sidebar_logged_out_context(panel:, panel_type:)
     super_sidebar_instance_version_data.merge(super_sidebar_whats_new_data).merge({
       is_logged_in: false,
       compare_plans_url: compare_plans_url,
@@ -49,26 +60,13 @@ module SidebarsHelper
     })
   end
 
-  def super_sidebar_logged_out_context(panel:, panel_type:)
-    sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
-
-    return sidebar_context unless Users::ProjectStudio.new(current_user).enabled?
-
-    sidebar_context.merge({
-      sign_in_visible: header_link?(:sign_in).to_s,
-      allow_signup: allow_signup?.to_s,
-      new_user_registration_path: new_user_registration_path,
-      sign_in_path: new_session_path(:user, redirect_to_referer: 'yes')
-    })
-  end
-
   def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:)
-    super_sidebar_shared_context(panel: panel, panel_type: panel_type).merge({
+    super_sidebar_logged_out_context(panel: panel, panel_type: panel_type).merge({
       is_logged_in: true,
       is_admin: user.can_admin_all_resources?,
       name: user.name,
       username: user.username,
-      admin_url: admin_root_path,
+      admin_url: admin_root_url,
       admin_mode: {
         admin_mode_feature_enabled: Gitlab::CurrentSettings.admin_mode,
         admin_mode_active: current_user_mode.admin_mode?,
@@ -96,17 +94,18 @@ module SidebarsHelper
       can_sign_out: current_user_menu?(:sign_out),
       sign_out_link: destroy_user_session_path,
       issues_dashboard_path: issues_dashboard_path(assignee_username: user.username),
-      merge_request_dashboard_path: merge_requests_dashboard_path,
+      merge_request_dashboard_path: user.merge_request_dashboard_enabled? ? merge_requests_dashboard_path : nil,
       todos_dashboard_path: dashboard_todos_path,
       compare_plans_url: compare_plans_url(user: user, project: project, group: group),
       create_new_menu_groups: create_new_menu_groups(group: group, project: project),
+      merge_request_menu: create_merge_request_menu(user),
       projects_path: dashboard_projects_path,
       groups_path: dashboard_groups_path,
       gitlab_com_but_not_canary: Gitlab.com_but_not_canary?,
       gitlab_com_and_canary: Gitlab.com_and_canary?,
       canary_toggle_com_url: Gitlab::Saas.canary_toggle_com_url,
       current_context: super_sidebar_current_context(project: project, group: group),
-      pinned_items: user.pinned_nav_items[panel_type] || super_sidebar_default_pins(panel_type, user),
+      pinned_items: user.pinned_nav_items[panel_type] || super_sidebar_default_pins(panel_type),
       update_pins_url: pins_path,
       is_impersonating: impersonating?,
       stop_impersonation_path: admin_impersonation_path,
@@ -130,9 +129,7 @@ module SidebarsHelper
 
     {
       whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
-      whats_new_version_digest: whats_new_version_digest,
-      whats_new_read_articles: whats_new_read_articles,
-      whats_new_mark_as_read_path: whats_new_mark_as_read_path
+      whats_new_version_digest: whats_new_version_digest
     }
   end
 
@@ -291,6 +288,87 @@ module SidebarsHelper
     end
   end
 
+  def create_merge_request_menu(user)
+    return if user.merge_request_dashboard_enabled?
+
+    [
+      {
+        name: _('Merge requests'),
+        items: [
+          {
+            text: _('Assigned'),
+            href: merge_requests_dashboard_path(assignee_username: user.username),
+            count: user.assigned_open_merge_requests_count(cached_only: true),
+            userCount: 'assigned_merge_requests',
+            extraAttrs: {
+              'data-track-action': 'click_link',
+              'data-track-label': 'merge_requests_assigned',
+              'data-track-property': 'nav_core_menu',
+              class: 'dashboard-shortcuts-merge_requests'
+            }
+          },
+          {
+            text: _('Review requests'),
+            href: merge_requests_dashboard_path(reviewer_username: user.username),
+            count: user.review_requested_open_merge_requests_count(cached_only: true),
+            userCount: 'review_requested_merge_requests',
+            extraAttrs: {
+              'data-track-action': 'click_link',
+              'data-track-label': 'merge_requests_to_review',
+              'data-track-property': 'nav_core_menu',
+              class: 'dashboard-shortcuts-review_requests'
+            }
+          }
+        ]
+      }
+    ]
+  end
+
+  def sidebar_attributes_for_object(object)
+    case object
+    when Project
+      sidebar_project_attributes
+    when Group
+      sidebar_group_attributes
+    when User
+      sidebar_user_attributes
+    else
+      {}
+    end
+  end
+
+  def sidebar_project_attributes
+    {
+      tracking_attrs: sidebar_project_tracking_attrs,
+      scope_avatar_class: 'project_avatar'
+    }
+  end
+
+  def sidebar_group_attributes
+    {
+      tracking_attrs: sidebar_group_tracking_attrs,
+      scope_avatar_class: 'group_avatar'
+    }
+  end
+
+  def sidebar_user_attributes
+    {
+      tracking_attrs: sidebar_user_profile_tracking_attrs
+    }
+  end
+
+  def sidebar_project_tracking_attrs
+    tracking_attrs('projects_side_navigation', 'render', 'projects_side_navigation')
+  end
+
+  def sidebar_group_tracking_attrs
+    tracking_attrs('groups_side_navigation', 'render', 'groups_side_navigation')
+  end
+
+  def sidebar_user_profile_tracking_attrs
+    tracking_attrs('user_side_navigation', 'render', 'user_side_navigation')
+  end
+
   def project_sidebar_context_data(project, user, current_ref, ref_type: nil)
     {
       current_user: user,
@@ -433,23 +511,15 @@ module SidebarsHelper
     shortcut_links
   end
 
-  def super_sidebar_default_pins(panel_type, user)
+  def super_sidebar_default_pins(panel_type)
     case panel_type
     when 'project'
-      project_default_pins(user)
+      [:project_issue_list, :project_merge_request_list]
     when 'group'
-      group_default_pins(user)
+      [:group_issue_list, :group_merge_request_list]
     else
       []
     end
-  end
-
-  def project_default_pins(_user)
-    [:project_issue_list, :project_merge_request_list]
-  end
-
-  def group_default_pins(_user)
-    [:group_issue_list, :group_merge_request_list]
   end
 
   def terms_link

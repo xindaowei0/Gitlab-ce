@@ -5,10 +5,66 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:common_organization) }
+  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
 
   before do
     Current.organization = current_organization
+  end
+
+  describe '#sidebar_tracking_attributes_by_object' do
+    subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
+
+    before do
+      stub_application_setting(snowplow_enabled: true)
+    end
+
+    context 'when object is a project' do
+      let(:object) { build(:project) }
+
+      it 'returns tracking attrs for project' do
+        attrs = {
+          track_label: 'projects_side_navigation',
+          track_property: 'projects_side_navigation',
+          track_action: 'render'
+        }
+
+        expect(tracking_attrs[:data]).to eq(attrs)
+      end
+    end
+
+    context 'when object is a group' do
+      let(:object) { build(:group) }
+
+      it 'returns tracking attrs for group' do
+        attrs = {
+          track_label: 'groups_side_navigation',
+          track_property: 'groups_side_navigation',
+          track_action: 'render'
+        }
+
+        expect(tracking_attrs[:data]).to eq(attrs)
+      end
+    end
+
+    context 'when object is a user' do
+      let(:object) { build(:user) }
+
+      it 'returns tracking attrs for user' do
+        attrs = {
+          track_label: 'user_side_navigation',
+          track_property: 'user_side_navigation',
+          track_action: 'render'
+        }
+
+        expect(tracking_attrs[:data]).to eq(attrs)
+      end
+    end
+
+    context 'when object is something else' do
+      let(:object) { build(:ci_pipeline) }
+
+      it { is_expected.to eq({}) }
+    end
   end
 
   describe '#super_sidebar_context' do
@@ -103,7 +159,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         is_admin: false,
         name: user.name,
         username: user.username,
-        admin_url: admin_root_path,
+        admin_url: admin_root_url,
         admin_mode: {
           admin_mode_feature_enabled: true,
           admin_mode_active: false,
@@ -184,9 +240,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         it do
           is_expected.to include({
             whats_new_most_recent_release_items_count: helper.whats_new_most_recent_release_items_count,
-            whats_new_version_digest: helper.whats_new_version_digest,
-            whats_new_read_articles: helper.whats_new_read_articles,
-            whats_new_mark_as_read_path: whats_new_mark_as_read_path
+            whats_new_version_digest: helper.whats_new_version_digest
           })
         end
       end
@@ -284,6 +338,50 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
             ])
           end
         end
+      end
+    end
+
+    it 'returns "Merge requests" menu', :use_clean_rails_memory_store_caching do
+      expect(subject[:merge_request_menu]).to eq([
+        {
+          name: _('Merge requests'),
+          items: [
+            {
+              text: _('Assigned'),
+              href: merge_requests_dashboard_path(assignee_username: user.username),
+              count: 4,
+              userCount: 'assigned_merge_requests',
+              extraAttrs: {
+                'data-track-action': 'click_link',
+                'data-track-label': 'merge_requests_assigned',
+                'data-track-property': 'nav_core_menu',
+                class: 'dashboard-shortcuts-merge_requests'
+              }
+            },
+            {
+              text: _('Review requests'),
+              href: merge_requests_dashboard_path(reviewer_username: user.username),
+              count: 0,
+              userCount: 'review_requested_merge_requests',
+              extraAttrs: {
+                'data-track-action': 'click_link',
+                'data-track-label': 'merge_requests_to_review',
+                'data-track-property': 'nav_core_menu',
+                class: 'dashboard-shortcuts-review_requests'
+              }
+            }
+          ]
+        }
+      ])
+    end
+
+    context 'when merge_request_dashboard feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
+
+      it 'returns nil for merge_request_menu' do
+        expect(subject[:merge_request_menu]).to be_nil
       end
     end
 

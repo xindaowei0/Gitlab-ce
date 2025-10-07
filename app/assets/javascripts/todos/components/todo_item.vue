@@ -31,11 +31,6 @@ export default {
       required: false,
       default: false,
     },
-    trackingAdditional: {
-      type: Object,
-      required: false,
-      default: null,
-    },
   },
   computed: {
     isHiddenBySaml() {
@@ -55,9 +50,6 @@ export default {
     trackingLabel() {
       return this.todo.targetType ?? 'UNKNOWN';
     },
-    trackingAdditionalData() {
-      return this.trackingAdditional ? JSON.stringify(this.trackingAdditional) : null;
-    },
   },
 };
 </script>
@@ -69,7 +61,7 @@ export default {
   >
     <gl-form-checkbox
       v-if="selectable"
-      class="gl-mt-[0.675rem] gl-inline-block"
+      class="gl-mt-1 gl-inline-block"
       :aria-label="__('Select')"
       :checked="selected"
       @change="(checked) => $emit('select-change', todo.id, checked)"
@@ -79,18 +71,17 @@ export default {
       :data-event-tracking="$options.TRACK_ACTION"
       :data-event-label="trackingLabel"
       :data-event-property="todo.action"
-      :data-event-additional="trackingAdditionalData"
-      class="gl-flex gl-min-w-0 gl-grow gl-flex-col gl-flex-nowrap gl-justify-between gl-gap-3 gl-gap-y-3 !gl-text-default !gl-no-underline @sm/panel:gl-flex-row @sm/panel:gl-items-center"
+      class="gl-flex gl-min-w-0 gl-grow gl-flex-col gl-flex-nowrap gl-justify-between gl-gap-3 gl-gap-y-3 !gl-text-default !gl-no-underline sm:gl-flex-row sm:gl-items-center"
     >
       <todo-item-body :todo="todo" :is-hidden-by-saml="isHiddenBySaml" />
       <todo-item-timestamp
         :todo="todo"
         :is-snoozed="isSnoozed"
-        class="gl-mr-2 gl-mt-2 gl-self-start gl-whitespace-nowrap @sm/panel:gl-w-auto"
+        class="gl-self-start gl-whitespace-nowrap sm:gl-w-auto"
       />
     </gl-link>
     <todo-item-actions
-      class="gl-mt-3 gl-self-start"
+      class="gl-self-start"
       :todo="todo"
       :is-snoozed="isSnoozed"
       @change="$emit('change')"

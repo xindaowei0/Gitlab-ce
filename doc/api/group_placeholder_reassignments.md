@@ -55,7 +55,7 @@ Supported attributes:
 
 | Attribute | Type              | Required | Description |
 | --------- | ----------------- | -------- | ----------- |
-| `id`      | integer or string | yes      | ID of the group or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`      | integer or string | yes      | ID of the group or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
 Example request:
 
@@ -85,7 +85,7 @@ Supported attributes:
 
 | Attribute | Type              | Required | Description |
 | --------- | ----------------- | -------- | ----------- |
-| `id`      | integer or string | yes      | ID of the group or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`      | integer or string | yes      | ID of the group or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
 Example request:
 

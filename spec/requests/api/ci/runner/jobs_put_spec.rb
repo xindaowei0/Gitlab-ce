@@ -24,8 +24,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
     describe 'PUT /api/v4/jobs/:id' do
       let_it_be_with_reload(:job) do
         create(:ci_build, :pending, :trace_live, pipeline: pipeline, project: project, user: user,
-          runner_id: runner.id, runner_manager: runner_manager,
-          options: { allow_failure_criteria: { exit_codes: [1] } })
+          runner_id: runner.id, runner_manager: runner_manager)
       end
 
       before do
@@ -38,20 +37,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
       it_behaves_like 'runner migrations backoff' do
         let(:request) { update_job(state: 'success') }
-      end
-
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
-        let(:job2) do
-          create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id)
-        end
-
-        def request
-          update_job
-        end
-
-        def request_with_second_scope
-          update_job(job2.id, job2.token)
-        end
       end
 
       it 'updates runner info' do
@@ -108,6 +93,11 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         context 'when an exit_code is provided' do
           context 'when the exit_codes are acceptable' do
+            before do
+              job.options[:allow_failure_criteria] = { exit_codes: [1] }
+              job.save!
+            end
+
             it 'accepts an exit code' do
               update_job(state: 'failed', exit_code: 1)
 
@@ -117,9 +107,9 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             end
           end
 
-          context 'when the exit_codes are not acceptable' do
+          context 'when the exit_codes are not defined' do
             it 'ignore the exit code' do
-              update_job(state: 'failed', exit_code: 2)
+              update_job(state: 'failed', exit_code: 1)
 
               expect(job.reload).to be_failed
               expect(job.allow_failure).to be_falsy

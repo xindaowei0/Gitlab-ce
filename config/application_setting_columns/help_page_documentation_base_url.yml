@@ -1,11 +1,11 @@
 ---
-api_type: string
+api_type:
 attr: help_page_documentation_base_url
 clusterwide: true
 column: help_page_documentation_base_url
 db_type: text
 default:
-description: Alternate documentation pages URL.
+description:
 encrypted: false
 gitlab_com_different_than_default: true
 jihu: false

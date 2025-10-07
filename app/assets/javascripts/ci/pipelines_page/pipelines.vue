@@ -45,7 +45,6 @@ export default {
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
   mixins: [PipelinesMixin, Tracking.mixin()],
-  inject: ['usesExternalConfig'],
   props: {
     store: {
       type: Object,
@@ -128,10 +127,7 @@ export default {
         return stateMap.tableList;
       }
 
-      if (
-        (this.scope !== 'all' && this.scope !== null) ||
-        (this.hasGitlabCi && !this.usesExternalConfig)
-      ) {
+      if ((this.scope !== 'all' && this.scope !== null) || this.hasGitlabCi) {
         return stateMap.emptyTab;
       }
 
@@ -153,10 +149,6 @@ export default {
 
     shouldRenderButtons() {
       return (this.newPipelinePath || this.resetCachePath) && this.shouldRenderTabs;
-    },
-
-    shouldRenderSearchBar() {
-      return this.shouldRenderTabs;
     },
 
     shouldRenderPagination() {
@@ -370,9 +362,9 @@ export default {
       />
     </div>
 
-    <div v-if="shouldRenderSearchBar" class="gl-flex">
+    <div v-if="stateToRender !== $options.stateMap.emptyState" class="gl-flex">
       <div
-        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
+        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 sm:gl-flex-nowrap"
       >
         <pipelines-filtered-search
           class="gl-flex gl-max-w-full gl-flex-grow"
@@ -381,7 +373,7 @@ export default {
         />
         <gl-collapsible-listbox
           v-model="visibilityPipelineIdType"
-          class="gl-grow @sm/panel:gl-grow-0"
+          class="gl-grow sm:gl-grow-0"
           toggle-class="gl-grow"
           :toggle-text="selectedPipelineKeyOption.text"
           :items="$options.pipelineKeyOptions"

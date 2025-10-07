@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Account email verification
-description: Confirm user identity with email verification.
 ---
 
 {{< details >}}
@@ -45,10 +44,7 @@ An account is locked when either:
 
 A locked account without 2FA is not unlocked automatically.
 
-After a successful sign in, an email with a six-digit verification code is sent to your account's
-primary email address. If you cannot access your primary email address, you can instead send the
-verification code to any of your secondary email addresses.
-
+After a successful sign in, an email with a six-digit verification code is sent.
 The verification code expires after 60 minutes.
 
 To unlock your account, sign in and enter the verification code. You can also
