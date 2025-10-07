@@ -236,7 +236,6 @@ export default {
     'canImportWorkItems',
     'canEdit',
     'isIssueRepositioningDisabled',
-    'hasProjects',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -877,12 +876,6 @@ export default {
         text: s__('WorkItem|Import CSV'),
       };
     },
-    showProjectNewWorkItem() {
-      return this.showNewWorkItem && !this.isGroupIssuesList;
-    },
-    showGroupNewWorkItem() {
-      return this.isGroupIssuesList && this.hasProjects;
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -1415,7 +1408,7 @@ export default {
               {{ __('Bulk edit') }}
             </gl-button>
             <create-work-item-modal
-              v-if="showProjectNewWorkItem"
+              v-if="showNewWorkItem && !isGroupIssuesList"
               :allowed-work-item-types="allowedWorkItemTypes"
               :always-show-work-item-type-select="!isEpicsList"
               :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
@@ -1425,7 +1418,7 @@ export default {
               @workItemCreated="refetchItems"
             />
             <new-resource-dropdown
-              v-if="showGroupNewWorkItem"
+              v-if="showNewWorkItem && isGroupIssuesList"
               :query="$options.searchProjectsQuery"
               :query-variables="newIssueDropdownQueryVariables"
               :extract-projects="extractProjects"
@@ -1469,7 +1462,7 @@ export default {
                 @workItemCreated="refetchItems"
               />
               <new-resource-dropdown
-                v-if="isGroupIssuesList"
+                v-if="showNewWorkItem && isGroupIssuesList"
                 :query="$options.searchProjectsQuery"
                 :query-variables="newIssueDropdownQueryVariables"
                 :extract-projects="extractProjects"
@@ -1526,7 +1519,7 @@ export default {
         </template>
 
         <template #sidebar-items="{ checkedIssuables }">
-          <div class="work-item-bulk-edit-sidebar-wrapper gl-overflow-y-auto">
+          <div class="gl-h-[calc(100%-57px)] gl-overflow-y-auto">
             <work-item-bulk-edit-sidebar
               v-if="showBulkEditSidebar"
               :checked-items="checkedIssuables"
@@ -1586,21 +1579,11 @@ export default {
       <empty-state-without-any-issues :export-csv-path-with-query="exportCsvPathWithQuery">
         <template #new-issue-button>
           <create-work-item-modal
-            v-if="showProjectNewWorkItem"
-            :allowed-work-item-types="allowedWorkItemTypes"
-            :always-show-work-item-type-select="!isEpicsList"
             :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
             :full-path="rootPageFullPath"
             :is-group="isGroup"
             :preselected-work-item-type="preselectedWorkItemType"
             @workItemCreated="handleWorkItemCreated"
-          />
-          <new-resource-dropdown
-            v-if="showGroupNewWorkItem"
-            :query="$options.searchProjectsQuery"
-            :query-variables="newIssueDropdownQueryVariables"
-            :extract-projects="extractProjects"
-            :group-id="groupId"
           />
         </template>
         <template #import-export-buttons

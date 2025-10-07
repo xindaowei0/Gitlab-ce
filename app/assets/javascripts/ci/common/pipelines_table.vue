@@ -195,16 +195,12 @@ export default {
     getAdditionalContext(item) {
       return [
         {
-          Category: 'merge_request',
+          Category: 'agent_user_environment',
           Content: JSON.stringify({
-            url: this.mergeRequestPath,
-          }),
-        },
-        {
-          Category: 'pipeline',
-          Content: JSON.stringify({
+            merge_request_url: this.mergeRequestPath,
             source_branch: this.currentBranch(item),
           }),
+          Metadata: '{}',
         },
       ];
     },

@@ -711,8 +711,6 @@
   - 1
 - - object_storage
   - 1
-- - observability_create_group_o11y_setting
-  - 2
 - - onboarding_add_on_seat_assignment_iterable_trigger
   - 1
 - - onboarding_create_iterable_trigger
@@ -962,8 +960,6 @@
 - - security_configuration_set_group_secret_push_protection
   - 1
 - - security_configuration_set_group_validity_checks
-  - 1
-- - security_create_default_tracked_context
   - 1
 - - security_create_security_policy_project
   - 1

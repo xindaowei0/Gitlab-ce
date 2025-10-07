@@ -768,7 +768,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         stub_ci_pipeline_yaml_file(YAML.dump({
           rspec: { script: 'rspec', retry: retry_value }
         }))
-        stub_ci_job_definition(rspec_job, options: { retry: retry_value })
+        allow(rspec_job).to receive(:options).and_return({ retry: retry_value })
       end
 
       context 'as an integer' do
@@ -889,6 +889,15 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
       it_behaves_like 'with resource group'
       it_behaves_like 'when resource group is defined for review app deployment'
+
+      context 'when FF `read_from_new_ci_destinations` is disabled' do
+        before do
+          stub_feature_flags(read_from_new_ci_destinations: false)
+        end
+
+        it_behaves_like 'with resource group'
+        it_behaves_like 'when resource group is defined for review app deployment'
+      end
     end
 
     context 'with timeout' do

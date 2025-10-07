@@ -279,6 +279,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore').dependent(:destroy) }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
+    it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
 
     describe '#triggers' do
@@ -301,6 +302,12 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.triggers).to contain_exactly(expired_trigger, valid_trigger)
         end
       end
+    end
+
+    it do
+      is_expected.to have_many(:assigned_abuse_reports).class_name('AbuseReport')
+        .through(:admin_abuse_report_assignees)
+        .source(:abuse_report)
     end
 
     it do
@@ -5631,29 +5638,6 @@ RSpec.describe User, feature_category: :user_profile do
       #   ActiveRecord::StatementInvalid: PG::SyntaxError: ERROR:  each UNION query must have the same number of columns
       it 'will not raise errors' do
         expect { subject.count }.not_to raise_error
-      end
-    end
-  end
-
-  describe '#authorized_root_ancestor_ids' do
-    let_it_be(:user) { create(:user) }
-
-    subject { user.authorized_root_ancestor_ids }
-
-    context 'when user has authorized groups' do
-      let!(:root_group_1) { create(:group, developers: user) }
-      let!(:root_group_2) { create(:group) }
-      let!(:root_group_3) { create(:group) }
-      let!(:project) { create(:project, group: root_group_2, developers: user) }
-
-      it 'returns only the root group IDs' do
-        expect(subject).to contain_exactly(root_group_1.id, root_group_2.id)
-      end
-    end
-
-    context 'when user has no authorized groups' do
-      it 'returns an empty array' do
-        expect(subject).to be_empty
       end
     end
   end

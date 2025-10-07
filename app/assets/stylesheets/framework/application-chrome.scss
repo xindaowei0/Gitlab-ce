@@ -269,7 +269,7 @@
       }
 
       .container-fluid {
-        @apply gl-px-0 lg:gl-px-3 gl-pb-3;
+        @apply gl-px-4 gl-pb-3;
       }
 
       // Hide alert wrapper if it's empty
@@ -357,7 +357,7 @@
   // Panel header
   .panel-header .top-bar-fixed,
   .work-item-drawer-header {
-    @apply gl-bg-default gl-shadow-none gl-relative gl-px-3 lg:gl-px-5 #{!important};
+    @apply gl-bg-default gl-shadow-none gl-relative gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
   }
@@ -398,6 +398,12 @@
   // Work item spacing adjustment
   .vue-portal-target .work-item-drawer-content {
     @apply gl-px-5 #{!important};
+  }
+
+  // Work item modal footer
+  #create-work-item-modal {
+    container-type: inline-size;
+    container-name: panel;
   }
 
   // Content adjustments within panels
@@ -446,6 +452,13 @@
       }
     }
 
+    // Issue sidebar
+    @include media-breakpoint-up(md) {
+      .work-item-attributes-wrapper {
+        top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
+        height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height} - #{$gl-spacing-scale-6});
+      }
+    }
 
     // Project sidebar
     @include media-breakpoint-up(lg) {
@@ -564,7 +577,7 @@
       @apply gl-left-5 #{!important};
       top: var(--header-height);
       width: calc(100% - #{$gl-spacing-scale-5 * 2});
-      height: calc(100% - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height) + 0.5rem); // 0.5rem is to balance the -0.25rem top margin
+      height: calc(100% - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height));
       z-index: 999;
     }
   }
@@ -794,16 +807,6 @@
       /* stylelint-disable-next-line property-no-unknown */
       interpolate-size: allow-keywords;
       transition: width .25s $gl-easing-out-cubic !important;
-    }
-  }
-}
-
-// Issue sidebar
-@include gl-container-width-up(md, panel) {
-  &:where(.application-chrome) {
-    .work-item-attributes-wrapper {
-      top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
-      height: calc(var(--panel-content-inner-height) - var(--work-item-sticky-header-height) - 1.5rem + 1px) !important; // 1.5rem is to account for padding, the +1px is to account for a border
     }
   }
 }

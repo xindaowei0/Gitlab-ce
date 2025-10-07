@@ -66,7 +66,7 @@ generate-apollo-graphql-schema:
     - .static-analysis-base
   needs:
     - generate-apollo-graphql-schema
-    - job: compile-fe-island
+    - job: cache:frontend-islands-hash
       optional: true
   variables:
     USE_BUNDLE_INSTALL: "false"
@@ -74,8 +74,10 @@ generate-apollo-graphql-schema:
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
+    - scripts/build_frontend_islands
   cache:
     - !reference [.yarn-cache, cache]
+    - !reference [.frontend-islands-cache-pull]
 
 eslint-changed-files:
   extends:
@@ -94,20 +96,20 @@ eslint:
     reports:
       codequality: gl-code-quality-report.json
 
-eslint:fe-island:
+eslint:frontend-islands:
   extends:
     - .eslint-base
-    - .frontend:rules:fe-island:test
+    - .frontend:rules:fe-islands:test
   needs:
-    - cache:fe-island-hash
-    - job: compile-fe-island
+    - job: cache:frontend-islands-hash
       optional: true
   cache:
     - !reference [.yarn-cache, cache]
-    - !reference [.fe-island-yarn-cache, cache]
+    - !reference [.frontend-islands-cache-pull]
   before_script:
     - !reference [.default-before_script, before_script]
     - yarn_install_script
+    - scripts/build_frontend_islands
   script:
     - cd ee/frontend_islands/apps/duo_next
     - yarn run lint --format gitlab

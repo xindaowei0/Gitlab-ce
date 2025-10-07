@@ -57,6 +57,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       import_export_upload_uploads.project_id import_export_upload_uploads.namespace_id
       issuable_metric_image_uploads.namespace_id
       namespace_uploads.namespace_id
+      note_uploads.namespace_id
       organization_detail_uploads.organization_id
       project_import_export_relation_export_upload_uploads.project_id
       project_topic_uploads.organization_id
@@ -118,7 +119,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'packages_nuget_symbols.project_id',
       'packages_package_files.project_id',
       'merge_request_commits_metadata.project_id',
-      'sbom_vulnerability_scans.project_id'
+      'sbom_vulnerability_scans.project_id',
+      'merge_requests_merge_data.project_id' # This is temporary to fix production incident
     ]
   end
 
@@ -267,6 +269,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
       "bulk_import_configurations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/536521",
+      "integrations" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186439",
       'todos' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/562437',
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
@@ -284,6 +287,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "import_export_upload_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "issuable_metric_image_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "namespace_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
+      "note_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "organization_detail_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "project_import_export_relation_export_upload_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "project_topic_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
@@ -311,6 +315,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ci_runner_taggings_group_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549027",
       "ci_runner_taggings_project_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549028",
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
+      "issue_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549030",
       "jira_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549032",
       "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435",
       "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
@@ -321,6 +326,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
       "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
       "notes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
+      "jira_connect_installations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524682",
       "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215"
     }
 
