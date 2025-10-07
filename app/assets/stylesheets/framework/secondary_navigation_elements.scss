@@ -54,7 +54,7 @@
 .top-area {
   @apply gl-flex gl-border-b;
 
-  @include gl-container-width-down(lg, panel) {
+  @include gl-container-width-down(md, panel) {
     flex-flow: column-reverse wrap;
   }
 
@@ -65,10 +65,7 @@
     display: inline-block;
     line-height: 28px;
     white-space: normal;
-
-    @include gl-container-width-down(sm, panel) {
-      width: 100%;
-    }
+    width: 100%;
   }
 
   .nav-links {
@@ -84,7 +81,7 @@
       float: left;
     }
 
-    @include gl-container-width-down(md, panel) {
+    @include gl-container-width-down(sm, panel) {
       width: 100%;
     }
   }
@@ -126,12 +123,12 @@
       align-items: center;
     }
 
-    @include gl-container-width-down(lg, panel) {
+    @include gl-container-width-down(md, panel) {
       flex: 0 0 100%;
       margin-top: $gl-padding-8;
     }
 
-    @include gl-container-width-down(md, panel) {
+    @include gl-container-width-down(sm, panel) {
       padding-bottom: 0;
       width: 100%;
 
@@ -190,11 +187,7 @@
   &.adjust {
     .nav-text,
     .nav-controls {
-      width: auto;
-
-      @include gl-container-width-down(sm, panel) {
-        width: 100%;
-      }
+      width: 100%;
     }
   }
 
@@ -327,13 +320,9 @@
 
   &.activities {
     @apply gl-border-b;
-    display: flex;
     align-items: center;
-
-    @include gl-container-width-down(sm, panel) {
-      display: block;
-      overflow: visible;
-    }
+    display: block;
+    overflow: visible;
 
     .nav-links {
       border-bottom: 0;

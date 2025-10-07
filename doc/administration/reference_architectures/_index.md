@@ -266,11 +266,8 @@ For more information, see the [recommended cloud providers and services](#recomm
 Read through the guidance documented previously in full first before you refer to the following decision tree.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
+%%{init: { 'theme': 'base' } }%%
 graph TD
-    accTitle: Decision tree for reference architecture selection
-    accDescr: Key considerations for selecting architecture including expected load, HA requirements, and additional workload factors.
-
    L0A(<b>What Reference Architecture should I use?</b>)
    L1A(<b>What is your <a href=#expected-load-rps--user-count>expected load</a>?</b>)
 
@@ -624,13 +621,13 @@ While we try to have a good range of support for GitLab environment designs, cer
 
 #### Stateful components in Kubernetes
 
-[Running stateful components in Kubernetes, such as Postgres and Redis, is not supported](https://docs.gitlab.com/charts/installation/#configure-the-helm-chart-to-use-external-stateful-data).
+[Running stateful components in Kubernetes, such as Gitaly Cluster (Praefect), is not supported](https://docs.gitlab.com/charts/installation/#configure-the-helm-chart-to-use-external-stateful-data).
 
-You can use other supported cloud provider services, unless specifically called out as unsupported.
+Gitaly Cluster (Praefect) is only supported on conventional virtual machines. Kubernetes strictly limits memory usage. However, the memory usage of Git is unpredictable, which
+can cause sporadic out of memory (OOM) termination of Gitaly pods. The OOM termination leads to significant disruptions and potential data loss. Hence, Gitaly is not tested
+or supported in Kubernetes. For more information, see [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
 
-Running Gitaly nodes on Kubernetes is in limited availability with [plans to go Generally Available](../gitaly/kubernetes.md#timeline).
-This means that in a Gitaly Cluster, the Postgres database cannot be
-deployed on Kubernetes but the individual Gitaly nodes can be.
+This applies to stateful components such as Postgres and Redis. You can use other supported cloud provider services, unless specifically called out as unsupported.
 
 #### Autoscaling of stateful nodes
 
@@ -821,7 +818,7 @@ You can find a full history of changes [on the GitLab project](https://gitlab.co
 - [2023-02-17](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110379): Updated Praefect configuration examples to the new format.
 - [2023-02-14](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/109798): Added examples of what automation may be considered additional workloads.
 - [2023-02-13](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111018): Added a new before you start section that gives more context about what's involved with running production software self-managed. Also added more details for Standalone setups and cloud provider services in the decision tree section.
-- [2023-02-01](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110641): Switched to using the word "complex" instead of the less clear "involved".
+- [2023-02-01](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110641): Switched to use more common complex terminology instead of the less known **involved**.
 - [2023-01-31](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110328): Expanded and centralized the requirements section on the main page.
 - [2023-01-26](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110183): Added notes on migrating Git data from NFS, that object data is still supported on NFS and handling SSH keys correctly across multiple Rails nodes.
 

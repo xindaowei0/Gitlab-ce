@@ -33,6 +33,17 @@ RSpec.shared_context 'project navbar structure' do
         ]
       },
 
+      if Gitlab.ee?
+        {
+          nav_item: _('Automate'),
+          nav_sub_items: [
+            _('Agent sessions'),
+            s_('AICatalog|Agents'),
+            s_('AICatalog|Flows')
+          ]
+        }
+      end,
+
       {
         nav_item: _('Code'),
         nav_sub_items: [
@@ -231,7 +242,10 @@ RSpec.shared_context 'dashboard navbar structure' do
       },
       {
         nav_item: _("Merge requests"),
-        nav_sub_items: []
+        nav_sub_items: [
+          _('Assigned'),
+          _('Review requests')
+        ]
       },
       {
         nav_item: _("To-Do List"),

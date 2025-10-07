@@ -213,7 +213,7 @@ to monitor it.
 
 After successfully deploying your application, you can view its website and check
 on its health on the **Environments** page by navigating to
-**Operate** > **Environments**. This page displays details about
+**Operate > Environments**. This page displays details about
 the deployed applications, and the right-hand column displays icons that link
 you to common environment tasks:
 
@@ -241,7 +241,7 @@ takes you to the pod's logs page.
 
 The example shows only one pod hosting the application at the moment, but you can add
 more pods by defining the [`REPLICAS` CI/CD variable](../cicd_variables.md)
-in **Settings** > **CI/CD** > **Variables**.
+in **Settings > CI/CD > Variables**.
 
 {{< /alert >}}
 

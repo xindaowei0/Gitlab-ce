@@ -669,7 +669,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
        ldap:
          servers:
            main:
-             duo_add_on_groups: ['duo_group_1', 'duo_group_2']
+            duo_add_on_groups: ['duo_group_1', 'duo_group_2']
    ```
 
 1. Save the file and apply the new values:
@@ -736,15 +736,12 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
 This section outlines what LDAP queries are executed and what behavior you
 can expect from group sync.
 
-If a user's LDAP group membership changes, their group access level may be downgraded.
-For example, if a user has the Owner role in a group and the
+Group member access are downgraded from a higher level if their LDAP group
+membership changes. For example, if a user the Owner role in a group and the
 next group sync reveals they should only have the Developer role, their
 access is adjusted accordingly. The only exception is if the user is the
 last owner in a group. Groups need at least one owner to fulfill
-administrative duties. When seat control is set to restricted access and no
-subscription seats remain available, users are automatically assigned the Minimal
-Access role during group synchronization. This way, users can be synchronized
-without consuming a seat.
+administrative duties.
 
 #### Supported LDAP group types/attributes
 
@@ -783,7 +780,7 @@ is ignored.
   filter `(cn=<cn_from_group_link>)`.
 - If the LDAP group has the `memberuid` attribute, GitLab executes another
   LDAP query per member to obtain each user's full DN. These queries are
-  executed with base `base`, scope `baseObject`, and a filter depending on
+  executed with base `base`, scope 'base object', and a filter depending on
   whether `user_filter` is set. Filter may be `(uid=<uid_from_group>)` or a
   joining of `user_filter`.
 

@@ -594,22 +594,12 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
         it 'changes `/jobs/request` rate limits settings' do
           within_testid('runner-settings') do
-            fill_in 'Maximum requests per minute to the POST /jobs/request endpoint', with: 0
+            fill_in 'Maximum requests per minute to /jobs/request endpoint', with: 0
             click_button 'Save changes'
           end
 
           expect(page).to have_content 'Application settings saved successfully'
           expect(current_settings.runner_jobs_request_api_limit).to eq(0)
-        end
-
-        it 'changes `PATCH /jobs/:id/trace` rate limits settings' do
-          within_testid('runner-settings') do
-            fill_in 'Maximum requests per minute to the PATCH /jobs/:id/trace endpoint', with: 0
-            click_button 'Save changes'
-          end
-
-          expect(page).to have_content 'Application settings saved successfully'
-          expect(current_settings.runner_jobs_patch_trace_api_limit).to eq(0)
         end
 
         it 'changes Runner Jobs rate limits settings' do

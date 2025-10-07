@@ -10,16 +10,11 @@ title: GitLab Duo Chat (Classic)
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLMs: Anthropic Claude and Vertex AI Search. The LLM depends on the question asked.
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible>}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -86,7 +81,7 @@ To use GitLab Duo Chat in the GitLab UI:
    - It may take a few seconds for the interactive AI chat to produce an answer.
 1. Optional. Ask a follow-up question.
 
-To ask a new, unrelated question, type `/reset` and select **Send** to clear the context.
+To ask a new, unrelated question, clear the context by typing `/reset` or `/clear` and selecting **Send**.
 
 ### View the Chat history
 
@@ -211,7 +206,7 @@ After Quick Chat opens:
 
 1. In the message box, enter your question. You can also:
    - Type `/` to display all available commands.
-   - Type `/re` to display `/refactor` and `/reset`.
+   - Type `/re` to display `/refactor`.
 1. To send your question, select **Send**, or press <kbd>Command</kbd>+<kbd>Enter</kbd>.
 1. To interact with the responses, above the code blocks, use the **Copy Snippet** and **Insert Snippet** links.
 1. To exit chat, select the chat icon in the gutter, or press **Escape** while focused on the chat.

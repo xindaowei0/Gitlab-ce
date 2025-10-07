@@ -111,8 +111,7 @@ For incoming connections to GitLab.com, you must allow CIDR blocks of Cloudflare
 
 ## Diff display limits
 
-The settings for the display of diff files cannot be changed on GitLab.com. These limits
-apply to both the GitLab UI and API endpoints.
+The settings for the display of diff files cannot be changed on GitLab.com.
 
 | Setting                 | Definition                                     | GitLab.com |
 |-------------------------|------------------------------------------------|------------|
@@ -488,7 +487,6 @@ The following table describes the rate limits for GitLab.com:
 | Groups list requests (`/api/v4/groups`)                            | 200 requests each minute       |
 | Single group requests (`/api/v4/groups/:id`)                       | 400 requests each minute       |
 | Runner jobs requests using a runner token (`/api/v4/jobs/request`) | 2,000 requests each minute     |
-| Runner job trace patch requests using a job token (`/api/v4/jobs/trace`) | 2,000 requests each minute     |
 | Runner jobs requests using a job token (`/api/v4/jobs/*`)          | 200 requests each minute       |
 
 More details are available on the rate limits for

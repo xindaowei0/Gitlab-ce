@@ -185,7 +185,7 @@ Next, submit your review.
 
 ### Resolve or reopen thread with a comment
 
-Review comments can also resolve or reopen comment threads.
+Review comments can also resolve or reopen [resolvable threads](../_index.md#resolve-a-thread).
 To resolve or reopen a thread when replying to a comment:
 
 1. In the comment text area, write your comment.
@@ -334,6 +334,6 @@ Merge requests are related to these features:
 ## Related topics
 
 - [Compare changes in merge requests](../changes.md)
-- [Compare revisions](../../repository/compare_revisions.md)
+- [Compare branches](../../repository/branches/_index.md#compare-branches)
 - [Merge methods](../methods/_index.md)
 - [Draft Notes API](../../../../api/draft_notes.md)

@@ -6,10 +6,20 @@ class AddMultiColumnNotNullConstraintToIssueTrackerData < Gitlab::Database::Migr
   disable_ddl_transaction!
 
   def up
-    # no-op
+    add_multi_column_not_null_constraint(
+      :issue_tracker_data,
+      :group_id,
+      :project_id,
+      :organization_id
+    )
   end
 
   def down
-    # no-op
+    remove_multi_column_not_null_constraint(
+      :issue_tracker_data,
+      :group_id,
+      :project_id,
+      :organization_id
+    )
   end
 end

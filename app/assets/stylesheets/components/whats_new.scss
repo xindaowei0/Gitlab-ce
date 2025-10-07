@@ -2,8 +2,8 @@
   box-shadow: none;
   overflow-y: hidden;
 
-  // setting custom width above mobile breakpoint
-  @include gl-media-breakpoint-up(md) {
+   // setting custom width above mobile breakpoint
+  @media (min-width: $breakpoint-md) {
     width: 500px;
   }
 
@@ -64,7 +64,7 @@
 }
 
 .whats-new-article-drawer {
-  @include gl-media-breakpoint-up(md) {
+  @media (min-width: $breakpoint-md) {
     width: 500px;
   }
 }

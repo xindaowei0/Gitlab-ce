@@ -26,44 +26,43 @@ describe('migrateCSSUtils', () => {
   const file = 'file.scss';
 
   it('replaces Bootstrap responsive column utils with their container queries equivalent', () => {
-    const input = 'gl-col-12 gl-col-sm-9 gl-col-md-6 gl-col-lg-3 gl-col-xl-2';
+    const input = 'col-12 col-sm-9 col-md-6 col-lg-3 col-xl-2';
     const output = 'gl-col-12 gl-col-sm-9 gl-col-md-6 gl-col-lg-3 gl-col-xl-2';
 
     expect(migrateCSSUtils(file, input)).toBe(output);
   });
 
   it.each`
-    input                 | output
-    ${'!gl-border-0'}     | ${'!gl-border-0'}
-    ${'gl-order-1'}       | ${'gl-order-1'}
-    ${'gl-order-md-1'}    | ${'gl-order-md-1'}
-    ${'gl-col-lg-auto'}   | ${'gl-col-lg-auto'}
-    ${'gl-row-cols-2'}    | ${'gl-row-cols-2'}
-    ${'gl-row-cols-md-0'} | ${'gl-row-cols-md-0'}
-    ${'gl-offset-2'}      | ${'gl-offset-2'}
-    ${'gl-offset-sm-2'}   | ${'gl-offset-sm-2'}
-    ${'gl-no-gutters'}    | ${'gl-no-gutters'}
+    input              | output
+    ${'border-0'}      | ${'!gl-border-0'}
+    ${'order-1'}       | ${'gl-order-1'}
+    ${'order-md-1'}    | ${'gl-order-md-1'}
+    ${'col-lg-auto'}   | ${'gl-col-lg-auto'}
+    ${'row-cols-2'}    | ${'gl-row-cols-2'}
+    ${'row-cols-md-0'} | ${'gl-row-cols-md-0'}
+    ${'offset-2'}      | ${'gl-offset-2'}
+    ${'offset-sm-2'}   | ${'gl-offset-sm-2'}
+    ${'no-gutters'}    | ${'gl-no-gutters'}
   `('replaces Bootstrap grid util $input with $output', ({ input, output }) => {
     expect(migrateCSSUtils(file, input)).toBe(output);
   });
 
   it('replaces Bootstrap utils with their Tailwind equivalent', () => {
-    const input = 'visible @xl/panel:!gl-flex-nowrap';
+    const input = 'visible flex-xl-nowrap';
     const output = 'visible @xl/panel:!gl-flex-nowrap';
 
     expect(migrateCSSUtils(file, input)).toBe(output);
   });
 
   it('replaces Tailwind media query utils with their container query equivalent', () => {
-    const input = '<div class="@sm/panel:gl-max-w-6/12 @lg/panel:gl-hidden">';
+    const input = '<div class="sm:gl-max-w-6/12 lg:gl-hidden">';
     const output = '<div class="@sm/panel:gl-max-w-6/12 @lg/panel:gl-hidden">';
 
     expect(migrateCSSUtils(file, input)).toBe(output);
   });
 
   it('replaces Tailwind media query utils with important modifier', () => {
-    const input =
-      '<div class="@sm/panel:!gl-flex-row @md/panel:!gl-items-center @lg/panel:gl-hidden">';
+    const input = '<div class="sm:!gl-flex-row md:!gl-items-center lg:gl-hidden">';
     const output =
       '<div class="@sm/panel:!gl-flex-row @md/panel:!gl-items-center @lg/panel:gl-hidden">';
 
@@ -91,28 +90,22 @@ describe('migrateMediaQueries', () => {
   const file = 'file.vue';
 
   it.each`
-    input                                                     | output
-    ${'@include media-breakpoint-up(md)'}                     | ${'@include gl-container-width-up(md, panel)'}
-    ${'@include media-breakpoint-down(md)'}                   | ${'@include gl-container-width-down(lg, panel)'}
-    ${'@include gl-media-breakpoint-up(md)'}                  | ${'@include gl-container-width-up(md, panel)'}
-    ${'@include gl-media-breakpoint-down(md)'}                | ${'@include gl-container-width-down(md, panel)'}
-    ${'@media (min-width: $breakpoint-md)'}                   | ${'@include gl-container-width-up(md, panel)'}
-    ${'@media(min-width: $breakpoint-md)'}                    | ${'@include gl-container-width-up(md, panel)'}
-    ${'@media (min-width: map.get($grid-breakpoints, md))'}   | ${'@include gl-container-width-up(md, panel)'}
-    ${'@media (min-width: map.get($grid-breakpoints, md)-1)'} | ${'@include gl-container-width-up(md, panel)'}
-    ${'@media(min-width: map.get($grid-breakpoints, md)-1)'}  | ${'@include gl-container-width-up(md, panel)'}
-    ${'@media (max-width: $breakpoint-md)'}                   | ${'@include gl-container-width-down(md, panel)'}
-    ${'@media (max-width: map.get($grid-breakpoints, md))'}   | ${'@include gl-container-width-down(md, panel)'}
-    ${'@media (max-width: map.get($grid-breakpoints, md)-1)'} | ${'@include gl-container-width-down(md, panel)'}
-    ${'@media(max-width: map.get($grid-breakpoints, md)-1)'}  | ${'@include gl-container-width-down(md, panel)'}
+    input                                      | output
+    ${'@include media-breakpoint-up(md)'}      | ${'@include gl-container-width-up(md, panel)'}
+    ${'@include media-breakpoint-down(md)'}    | ${'@include gl-container-width-down(lg, panel)'}
+    ${'@include gl-media-breakpoint-up(md)'}   | ${'@include gl-container-width-up(md, panel)'}
+    ${'@include gl-media-breakpoint-down(md)'} | ${'@include gl-container-width-down(md, panel)'}
+    ${'@media (min-width: $breakpoint-md)'}    | ${'@include gl-container-width-up(md, panel)'}
+    ${'@media (max-width: $breakpoint-md)'}    | ${'@include gl-container-width-down(md, panel)'}
   `('rewrites $input to $output', ({ input, output }) => {
     expect(migrateMediaQueries(file, input)).toBe(output);
   });
 
   it.each`
-    input                                              | query
-    ${'@media (min-width: 420px) { \n somerule; \n }'} | ${'@media (min-width: 420px) { '}
-    ${'@media (max-width: 100px) { \n somerule; \n }'} | ${'@media (max-width: 100px) { '}
+    input                                                     | query
+    ${'@media (min-width: 420px) { \n somerule; \n }'}        | ${'@media (min-width: 420px) { '}
+    ${'@media (max-width: 100px) { \n somerule; \n }'}        | ${'@media (max-width: 100px) { '}
+    ${'@media (max-width: map.get($grid-breakpoints, lg)-1)'} | ${'@media (max-width: map.get($grid-breakpoints, lg)-1)'}
   `('does not migrate and shows warning with query "$query"', ({ input, query }) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 

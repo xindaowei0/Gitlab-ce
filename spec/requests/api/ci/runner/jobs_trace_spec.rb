@@ -19,42 +19,43 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_trace_chunks, feature_catego
     let(:pipeline) { create(:ci_pipeline, project: project, ref: 'master') }
     let(:runner) { create(:ci_runner, :project, projects: [project]) }
     let(:user) { create(:user) }
-    let(:job) { create(:ci_build, *job_traits, **job_args) }
-    let(:job_traits) { [:artifacts, :extended_options] }
-    let(:job_args) do
-      {
+    let(:job) do
+      create(
+        :ci_build,
+        :artifacts,
+        :extended_options,
         pipeline: pipeline,
         name: 'spinach',
         stage: 'test',
         stage_idx: 0
-      }
+      )
     end
 
     describe 'PATCH /api/v4/jobs/:id/trace' do
-      let(:headers) { { API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.token, 'Content-Type' => 'text/plain' } }
-      let(:headers_with_range) { headers.merge({ 'Content-Range' => '11-20' }) }
-      let(:update_interval) { 10.seconds }
-      let(:job_traits) { [:running, :trace_live] }
-      let(:job_args) do
-        {
+      let(:job) do
+        create(
+          :ci_build,
+          :running,
+          :trace_live,
           project: project,
           user: user,
           runner_id: runner.id,
           pipeline: pipeline
-        }
+        )
       end
 
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_patch_trace_api do
-        let(:job2) { create(:ci_build, *job_traits, **job_args) }
+      let(:headers) { { API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.token, 'Content-Type' => 'text/plain' } }
+      let(:headers_with_range) { headers.merge({ 'Content-Range' => '11-20' }) }
+      let(:update_interval) { 10.seconds }
+
+      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
+        before do
+          # Disable check in Ci::Build#trigger_job_create_subscription
+          stub_feature_flags(ci_job_created_subscription: false)
+        end
 
         def request
           patch api("/jobs/#{job.id}/trace"), params: ' appended', headers: headers_with_range
-        end
-
-        def request_with_second_scope
-          patch api("/jobs/#{job2.id}/trace"),
-            params: ' appended',
-            headers: headers_with_range.merge(API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job2.token)
         end
       end
 
@@ -315,7 +316,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_trace_chunks, feature_catego
           it { expect(response).to have_gitlab_http_status(:bad_request) }
         end
 
-        context 'when job has been erased' do
+        context 'when job has been errased' do
           let(:job) { create(:ci_build, runner_id: runner.id, erased_at: Time.now) }
 
           it { expect(response).to have_gitlab_http_status(:forbidden) }

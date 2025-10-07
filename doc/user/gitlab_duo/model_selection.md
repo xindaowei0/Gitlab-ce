@@ -10,7 +10,7 @@ title: GitLab Duo model selection
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro or Enterprise
-- Offering: GitLab.com
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
 
@@ -76,9 +76,6 @@ To select a different LLM for a feature:
 
 - In the IDE, model selection for Agentic Chat is applied only when the "Connection type" is set to websockets. The default connection type is gRPC.
 
-- The OpenAI models used in Agentic Duo Chat have experimental support, specifically for GPT-5, GPT-5 mini, and GPT-5-Codex.
-  Please leave your feedback about using OpenAI models in Agentic Duo Chat in this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/572864).
-
 {{< /alert >}}
 
 #### Assign a default GitLab Duo namespace
@@ -113,6 +110,76 @@ To select a default namespace:
 1. Go to the **Behavior** section.
 1. From the **Default GitLab Duo namespace** dropdown list, select the namespace to set as your default.
 1. Select **Save changes**.
+
+#### Select a model to use in GitLab Duo Agentic Chat
+
+{{< details >}}
+
+- Status: Beta
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
+
+{{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+On GitLab.com, in the GitLab Duo Agentic Chat panel, you can select the model to use for conversations with Agentic Chat in the GitLab UI. Model selection in the IDE is not supported.
+
+If you open a previous chat from the chat history and continue the conversation, the model currently selected in Agentic Chat is used.
+
+Prerequisites:
+
+- No model has been selected for the GitLab Duo Agent Platform feature by the top-level group Owner. If a model is already selected for the group, you cannot change the model for Agentic Chat.
+
+To select a model:
+
+1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}). A drawer opens on the right side of your screen.
+1. Turn on the **Agentic mode (Beta)** toggle.
+1. Select a model from the dropdown list.
+
+### On GitLab Self-Managed
+
+{{< details >}}
+
+- Add-on: GitLab Duo Enterprise
+- Status: Beta
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19144) in GitLab 18.4 with a [flag](../../administration/feature_flags/_index.md) named `instance_level_model_selection`. Set to beta and disabled by default.
+
+{{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+On GitLab Self-Managed, you can select a model for a feature that applies to the entire instance. If you don't select a specific model, all GitLab Duo features inherit the default GitLab model.
+
+Prerequisites:
+
+- You must be an administrator.
+
+To select a model for a feature:
+
+1. In the left sidebar, at the bottom, select **Admin**.
+1. Select **GitLab Duo**.
+1. On **Configure AI features**, select **Configure models for GitLab Duo**. If **Configure AI features** is not displayed, verify that the GitLab Duo Enterprise add-on is configured for your instance.
+1. For the feature you want to configure, select an LLM from the dropdown list.
 
 ## Troubleshooting
 

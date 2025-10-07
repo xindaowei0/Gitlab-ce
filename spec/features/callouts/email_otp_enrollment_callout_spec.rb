@@ -29,9 +29,7 @@ RSpec.describe 'Email OTP enrollment callout', :js, feature_category: :system_ac
         end
 
         # The 'x' button top right
-        within('body.page-initialised') do
-          find('[data-feature-id="email_otp_enrollment_callout"] button[aria-label="Dismiss"]').click
-        end
+        find('[data-feature-id="email_otp_enrollment_callout"] button[aria-label="Dismiss"]').click
 
         expect(page).not_to have_content(expected_title)
 
@@ -42,9 +40,7 @@ RSpec.describe 'Email OTP enrollment callout', :js, feature_category: :system_ac
 
       it 'allows dismissing the callout with the action button' do
         visit root_path
-        within('body.page-initialised') do
-          click_link(s_('EmailOTP|Review email addresses'))
-        end
+        click_link(s_('EmailOTP|Review email addresses'))
 
         expect(URI.parse(current_url).path).to eq(profile_emails_path)
         expect(page).not_to have_content(expected_title)

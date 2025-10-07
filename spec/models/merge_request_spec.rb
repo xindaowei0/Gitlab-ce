@@ -2695,128 +2695,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     it { is_expected.to eq(AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS) }
   end
 
-  describe '#preload_commits_metadata' do
-    let(:merge_request) { create(:merge_request) }
-
-    context 'when merge_request_diff is persisted' do
-      it 'preloads commit metadata associations' do
-        preloader = double('preloader')
-        expect(ActiveRecord::Associations::Preloader).to receive(:new).with(
-          hash_including(
-            records: merge_request.merge_request_diff.merge_request_diff_commits,
-            associations: {
-              merge_request_commits_metadata: [:commit_author, :committer]
-            })
-        ).and_return(preloader)
-
-        expect(preloader).to receive(:call)
-
-        merge_request.preload_commits_metadata
-      end
-    end
-
-    context 'when merge_request_diff is not persisted' do
-      before do
-        allow(merge_request.merge_request_diff).to receive(:persisted?).and_return(false)
-      end
-
-      it 'returns early without preloading' do
-        expect(ActiveRecord::Associations::Preloader).not_to receive(:new)
-
-        merge_request.preload_commits_metadata
-      end
-    end
-  end
-
-  describe '#recent_commits' do
-    let(:merge_request) { create(:merge_request) }
-
-    context 'with preload_metadata parameter' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: true)
-      end
-
-      context 'when feature flag is enabled' do
-        it 'ensures no N+1 queries when preload_metadata is true and not loading from gitaly' do
-          merge_request = create(:merge_request)
-
-          existing_count = merge_request.merge_request_diff.merge_request_diff_commits.count
-
-          2.times do |i|
-            create(:merge_request_diff_commit,
-              merge_request_diff: merge_request.merge_request_diff,
-              commit_author: create(:merge_request_diff_commit_user),
-              committer: create(:merge_request_diff_commit_user),
-              relative_order: existing_count + i)
-          end
-
-          control = ActiveRecord::QueryRecorder.new do
-            commits = merge_request.recent_commits(preload_metadata: true, load_from_gitaly: false)
-            # force loading of associations
-            commits.each do |commit|
-              commit.author if commit.respond_to?(:author)
-              commit.committer if commit.respond_to?(:committer)
-            end
-          end
-
-          3.times do |i|
-            create(:merge_request_diff_commit,
-              merge_request_diff: merge_request.merge_request_diff,
-              commit_author: create(:merge_request_diff_commit_user),
-              committer: create(:merge_request_diff_commit_user),
-              relative_order: existing_count + 2 + i)
-          end
-
-          merge_request.reload
-
-          expect do
-            commits = merge_request.recent_commits(preload_metadata: true, load_from_gitaly: false)
-            commits.each do |commit|
-              commit.author if commit.respond_to?(:author)
-              commit.committer if commit.respond_to?(:committer)
-            end
-          end.not_to exceed_query_limit(control)
-        end
-
-        it 'does not preload metadata when loading from gitaly' do
-          expect(merge_request).not_to receive(:preload_commits_metadata)
-
-          merge_request.recent_commits(preload_metadata: true, load_from_gitaly: true)
-        end
-
-        it 'does not preload metadata when preload_metadata is false' do
-          expect(merge_request).not_to receive(:preload_commits_metadata)
-
-          merge_request.recent_commits(preload_metadata: false)
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(merge_request_diff_commits_dedup: false)
-        end
-
-        it 'does not preload metadata even when preload_metadata is true' do
-          expect(merge_request).not_to receive(:preload_commits_metadata)
-
-          merge_request.recent_commits(preload_metadata: true)
-        end
-      end
-
-      it 'passes through the limit parameter' do
-        expect(merge_request).to receive(:commits).with(limit: 5, load_from_gitaly: false, page: nil).and_call_original
-
-        merge_request.recent_commits(limit: 5)
-      end
-
-      it 'passes through the page parameter' do
-        expect(merge_request).to receive(:commits).with(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: 2).and_call_original
-
-        merge_request.recent_commits(page: 2)
-      end
-    end
-  end
-
   describe '#committers' do
     let(:commits) { double }
     let(:committers) { double }
@@ -2853,53 +2731,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
             .and_return(committers)
 
           subject.committers(with_merge_commits: true, lazy: true, include_author_when_signed: true)
-        end
-      end
-    end
-
-    context 'with metadata preloading' do
-      let(:merge_request) { create(:merge_request) }
-
-      before do
-        allow(merge_request).to receive(:commits).and_return(commits)
-        allow(commits).to receive(:committers).and_return(committers)
-      end
-
-      context 'when feature flag is enabled' do
-        before do
-          stub_feature_flags(merge_request_diff_commits_dedup: true)
-        end
-
-        it 'preloads commits metadata' do
-          expect(merge_request).to receive(:preload_commits_metadata)
-
-          merge_request.committers
-        end
-
-        it 'memoizes the result with the same parameters' do
-          expect(merge_request).to receive(:preload_commits_metadata).once
-
-          merge_request.committers
-          merge_request.committers
-        end
-
-        it 'preloads metadata for different parameter combinations' do
-          expect(merge_request).to receive(:preload_commits_metadata).twice
-
-          merge_request.committers(with_merge_commits: false)
-          merge_request.committers(with_merge_commits: true)
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(merge_request_diff_commits_dedup: false)
-        end
-
-        it 'does not preload commits metadata' do
-          expect(merge_request).not_to receive(:preload_commits_metadata)
-
-          merge_request.committers
         end
       end
     end
@@ -3467,21 +3298,19 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   describe '#has_codequality_reports?' do
     subject { merge_request.has_codequality_reports? }
 
-    let_it_be(:project) { create(:project, :repository) }
+    let(:project) { create(:project, :repository) }
 
     context 'when head pipeline has a codequality report' do
-      let_it_be(:merge_request) { create(:merge_request, :with_codequality_reports, source_project: project) }
+      let(:merge_request) { create(:merge_request, :with_codequality_reports, source_project: project) }
 
       it { is_expected.to be_truthy }
     end
 
     context 'when head pipeline does not have a codequality report' do
-      let_it_be(:merge_request) { create(:merge_request, source_project: project) }
+      let(:merge_request) { create(:merge_request, source_project: project) }
 
       it { is_expected.to be_falsey }
     end
-
-    it_behaves_like 'reports in child pipelines', :codequality_reports
   end
 
   describe '#has_terraform_reports?' do
@@ -5491,90 +5320,35 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#merge_request_diff_for' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:merge_request) { create(:merge_request, importing: true, source_project: project) }
+    let(:project) { create(:project, :repository) }
 
-    let!(:merge_request_diff1) { merge_request.merge_request_diffs.create!(head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
-    let!(:merge_request_diff2) { merge_request.merge_request_diffs.create!(head_commit_sha: nil) }
-    let!(:merge_request_diff3) { merge_request.merge_request_diffs.create!(head_commit_sha: '5937ac0a7beb003549fc5fd26fc247adbce4a52e') }
-    let!(:merge_request_diff4) { merge_request.merge_request_diffs.create!(base_commit_sha: '5937ac0a7beb003549fc5fd26fc247adbce4a52e', head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
+    let!(:merge_request_diff1) { subject.merge_request_diffs.create!(head_commit_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
+    let!(:merge_request_diff2) { subject.merge_request_diffs.create!(head_commit_sha: nil) }
+    let!(:merge_request_diff3) { subject.merge_request_diffs.create!(head_commit_sha: '5937ac0a7beb003549fc5fd26fc247adbce4a52e') }
 
-    context 'when order_by is asc' do
-      subject(:merge_request_diff_for) { merge_request.merge_request_diff_for(param, order_by: :id_asc) }
+    subject { create(:merge_request, importing: true, source_project: project) }
 
-      context 'with diff refs' do
-        let(:param) { merge_request_diff1.diff_refs }
-
-        it 'returns the diffs' do
-          expect(merge_request_diff_for).to eq(merge_request_diff1)
-        end
-      end
-
-      context 'with a commit SHA' do
-        let(:param) { merge_request_diff3.head_commit_sha }
-
-        it 'returns the diffs' do
-          expect(merge_request_diff_for).to eq(merge_request_diff3)
-        end
-
-        context 'when multiple diffs match' do
-          let(:param) { merge_request_diff4.head_commit_sha }
-
-          it 'returns the first diff' do
-            expect(merge_request_diff_for).to eq(merge_request_diff1)
-          end
-        end
-      end
-
-      it 'runs a single query on the initial call, and none afterwards' do
-        expect { merge_request.merge_request_diff_for(merge_request_diff1.diff_refs, order_by: :id_asc) }
-          .not_to exceed_query_limit(1)
-
-        expect { merge_request.merge_request_diff_for(merge_request_diff2.diff_refs, order_by: :id_asc) }
-          .not_to exceed_query_limit(0)
-
-        expect { merge_request.merge_request_diff_for(merge_request_diff3.head_commit_sha, order_by: :id_asc) }
-          .not_to exceed_query_limit(0)
+    context 'with diff refs' do
+      it 'returns the diffs' do
+        expect(subject.merge_request_diff_for(merge_request_diff1.diff_refs)).to eq(merge_request_diff1)
       end
     end
 
-    context 'when when order_by is :desc' do
-      subject(:merge_request_diff_for) { merge_request.merge_request_diff_for(param, order_by: :id_desc) }
-
-      context 'with diff refs' do
-        let(:param) { merge_request_diff1.diff_refs }
-
-        it 'returns the diffs' do
-          expect(merge_request_diff_for).to eq(merge_request_diff1)
-        end
+    context 'with a commit SHA' do
+      it 'returns the diffs' do
+        expect(subject.merge_request_diff_for(merge_request_diff3.head_commit_sha)).to eq(merge_request_diff3)
       end
+    end
 
-      context 'with a commit SHA' do
-        let(:param) { merge_request_diff3.head_commit_sha }
+    it 'runs a single query on the initial call, and none afterwards' do
+      expect { subject.merge_request_diff_for(merge_request_diff1.diff_refs) }
+        .not_to exceed_query_limit(1)
 
-        it 'returns the diffs' do
-          expect(merge_request_diff_for).to eq(merge_request_diff3)
-        end
+      expect { subject.merge_request_diff_for(merge_request_diff2.diff_refs) }
+        .not_to exceed_query_limit(0)
 
-        context 'when multiple diffs match' do
-          let(:param) { merge_request_diff1.head_commit_sha }
-
-          it 'returns the latest diff' do
-            expect(merge_request_diff_for).to eq(merge_request_diff4)
-          end
-        end
-      end
-
-      it 'runs a single query on the initial call, and none afterwards' do
-        expect { merge_request.merge_request_diff_for(merge_request_diff1.diff_refs, order_by: :id_desc) }
-          .not_to exceed_query_limit(1)
-
-        expect { merge_request.merge_request_diff_for(merge_request_diff2.diff_refs, order_by: :id_desc) }
-          .not_to exceed_query_limit(0)
-
-        expect { merge_request.merge_request_diff_for(merge_request_diff3.head_commit_sha, order_by: :id_desc) }
-          .not_to exceed_query_limit(0)
-      end
+      expect { subject.merge_request_diff_for(merge_request_diff3.head_commit_sha) }
+        .not_to exceed_query_limit(0)
     end
   end
 
@@ -7768,60 +7542,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
             expect(subject).to be_nil
           end
         end
-      end
-    end
-  end
-
-  describe '#commit_exists?' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
-    let_it_be(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
-
-    let_it_be(:commits_metadata) do
-      create(
-        :merge_request_commits_metadata,
-        project: project,
-        sha: 'abc123'
-      )
-    end
-
-    let_it_be(:diff_commit_with_metadata) do
-      create(
-        :merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        merge_request_commits_metadata_id: commits_metadata.id,
-        relative_order: 0,
-        sha: nil
-      )
-    end
-
-    let_it_be(:diff_commit_without_metadata) do
-      create(
-        :merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        relative_order: 1,
-        sha: 'def456'
-      )
-    end
-
-    it 'checks existence of commit by SHA from merge_request_commits_metadata table' do
-      expect(merge_request.commit_exists?(commits_metadata.sha)).to eq(true)
-    end
-
-    context 'when SHA only matches a record in merge_request_diff_commits table' do
-      it 'checks existence of commit by SHA from merge_request_diff_commits_table' do
-        expect(merge_request.commit_exists?(diff_commit_without_metadata.sha)).to eq(true)
-      end
-    end
-
-    context 'when merge_request_diff_commits_dedup is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it 'checks existence of commit by SHA from merge_request_diff_commits_table' do
-        expect(merge_request.commit_exists?(commits_metadata.sha)).to eq(false)
-        expect(merge_request.commit_exists?(diff_commit_without_metadata.sha)).to eq(true)
       end
     end
   end

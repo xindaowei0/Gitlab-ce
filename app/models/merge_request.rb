@@ -39,6 +39,8 @@ class MergeRequest < ApplicationRecord
     updated_by_id_convert_to_bigint
   ], remove_with: '18.3', remove_after: '2025-07-17'
 
+  ignore_column :sprint_id, remove_with: '18.5', remove_after: '2025-09-18'
+
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
@@ -861,31 +863,8 @@ class MergeRequest < ApplicationRecord
     Feature.enabled?(:unstick_locked_merge_requests_redis)
   end
 
-  def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil, preload_metadata: false)
-    if preload_metadata && Feature.enabled?(:merge_request_diff_commits_dedup, project) && !load_from_gitaly
-      preload_commits_metadata
-    end
-
-    commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
-  end
-
-  def preload_commits_metadata
-    return unless merge_request_diff.persisted?
-
-    ActiveRecord::Associations::Preloader.new(
-      records: merge_request_diff.merge_request_diff_commits,
-      associations: {
-        merge_request_commits_metadata: [:commit_author, :committer]
-      }
-    ).call
-  end
-
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
     strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
-      if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        preload_commits_metadata
-      end
-
       commits.committers(
         with_merge_commits: with_merge_commits,
         lazy: lazy,
@@ -935,6 +914,10 @@ class MergeRequest < ApplicationRecord
                   end
 
     CommitCollection.new(source_project, commits_arr, source_branch)
+  end
+
+  def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil)
+    commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
   end
 
   def commits_count
@@ -1363,7 +1346,11 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def merge_request_diff_for(diff_refs_or_sha, order_by: :id_asc)
+  def viewable_diffs
+    @viewable_diffs ||= merge_request_diffs.viewable.to_a
+  end
+
+  def merge_request_diff_for(diff_refs_or_sha)
     matcher =
       if diff_refs_or_sha.is_a?(Gitlab::Diff::DiffRefs)
         {
@@ -1375,7 +1362,7 @@ class MergeRequest < ApplicationRecord
         { 'head_commit_sha' => diff_refs_or_sha }
       end
 
-    viewable_diffs(order_by: order_by).find do |diff|
+    viewable_diffs.find do |diff|
       diff.attributes.slice(*matcher.keys) == matcher
     end
   end
@@ -1647,10 +1634,6 @@ class MergeRequest < ApplicationRecord
       .user
       .where(project_id: [source_project_id, target_project_id])
       .for_commit_id(commit_ids)
-  end
-
-  def duo_code_review_progress_note
-    # Overridden in EE
   end
 
   def mergeable_discussions_state?
@@ -2150,11 +2133,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_codequality_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
-    else
-      diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
-    end
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
   end
 
   def compare_codequality_reports
@@ -2224,13 +2203,13 @@ class MergeRequest < ApplicationRecord
   def compare_sast_reports(current_user)
     return missing_report_error("SAST") unless has_sast_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'sast')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'sast')
   end
 
   def compare_secret_detection_reports(current_user)
     return missing_report_error("secret detection") unless has_secret_detection_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'secret_detection')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'secret_detection')
   end
 
   def calculate_reactive_cache(identifier, current_user_id = nil, report_type = nil, *args)
@@ -2696,35 +2675,7 @@ class MergeRequest < ApplicationRecord
     merge_head_diff&.patch_id_sha
   end
 
-  def commit_exists?(sha)
-    return all_commits.exists?(sha: sha) if Feature.disabled?(:merge_request_diff_commits_dedup, project)
-
-    # We query the SHA from `merge_request_commits_metadata` table first and
-    # fallback to querying them from `merge_request_diff_commits` if doesn't match
-    # anything. That is to check if commit exists but the records are old and there
-    # are no `merge_request_commits_metadata_id` set for them since they're not
-    # backfilled yet.
-    return true if MergeRequest::CommitsMetadata
-      .where(project: project, sha: sha)
-      .where_exists(
-        MergeRequestDiffCommit
-          .where('merge_request_diff_commits.merge_request_commits_metadata_id = merge_request_commits_metadata.id')
-          .where_exists(
-            merge_request_diffs.where('merge_request_diffs.id = merge_request_diff_commits.merge_request_diff_id')
-          )
-      )
-      .exists?
-
-    all_commits.exists?(sha: sha)
-  end
-
   private
-
-  def viewable_diffs(order_by: :id_asc)
-    strong_memoize_with(:viewable_diffs, order_by) do
-      merge_request_diffs.viewable.order_by(order_by).to_a
-    end
-  end
 
   def target_branch_pipelines_for(sha:)
     project.ci_pipelines

@@ -108,14 +108,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
       end
 
       it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_request_api do
-        let(:runner2) { create(:ci_runner, :project, projects: [project]) }
-
         def request
           request_job
-        end
-
-        def request_with_second_scope
-          request_job(runner2.token)
         end
       end
 
@@ -136,19 +130,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
       end
 
       context 'when valid token is provided' do
-        context 'when authenticated with legacy private_token' do
-          # Pre-17.11 GitLab runners send PRIVATE-TOKEN value instead of token parameter
-          # These tests document the current behavior and ensure we handle this authentication method correctly
-
-          it 'successfully authenticates using token parameter and ignores private_token parameter' do
-            request_job(private_token: 'ignored_token')
-
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['id']).to eq(job.id)
-            expect(json_response['token']).to eq(job.token)
-          end
-        end
-
         context 'when runner is paused' do
           let(:runner) { create(:ci_runner, :inactive) }
           let(:update_value) { runner.ensure_runner_queue_value }

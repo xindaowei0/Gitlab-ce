@@ -1,5 +1,5 @@
 - container_queries_enabled = Feature.enabled?(:tailwind_container_queries, current_user)
-- @main_wrapper_class =  "container-queries-enabled gl-@container/panel js-container-queries-enabled" if container_queries_enabled
+- @main_wrapper_class =  "container-queries-enabled gl-@container/panel" if container_queries_enabled
 
 .layout-page{ class: page_with_sidebar_class }
   -# this is required to exactly match the main container width to the viewport inner width, which includes scrollbar
@@ -28,8 +28,8 @@
   = render_if_exists "layouts/session_expire_modal"
 
   - if project_studio_enabled?
-    .panels-container.gl-flex.gl-gap-3
-      .content-panels.gl-flex-1.gl-w-full.gl-flex.gl-gap-3.gl-relative.js-content-panels{ class: 'gl-@container/content-panels' }
+    .panels-container.gl-flex{ class: 'gl-h-[100vh] gl-gap-3' }
+      .content-panels.gl-flex-1.gl-w-full.gl-flex.gl-gap-3.gl-relative{ class: 'gl-@container/content-panels' }
         #static-panel-portal.js-static-panel.static-panel.content-wrapper.gl-relative.paneled-view.gl-flex-1.gl-overflow-y-auto.gl-bg-default{ class: "#{@content_wrapper_class}" }
           .panel-header
             -# Broadcast messages
@@ -47,9 +47,7 @@
               = render 'layouts/alerts', alert_class: alert_class, context: context
 
               %div{ class: "#{container_class unless @no_container} #{@content_class}" }
-                %main#content-body.content{ class: "gl-@container/panel", **page_itemtype }
-                  -# mount drawers here for better page performance
-                  #js-drawer-container
+                %main.content{ id: "content-body", class: "gl-@container/panel", **page_itemtype }
                   -# Sticky alerts
                   = render "layouts/flash" unless @hide_flash
                   = yield :after_flash_content
@@ -65,26 +63,9 @@
         }
 
     .paneled-view.ai-panels
-      - if defined?(::Gitlab::Llm::TanukiBot) && ::Gitlab::Llm::TanukiBot.enabled_for?(user: current_user, container: nil)
-        - resource_id = Gitlab::Llm::TanukiBot.resource_id
-        - root_namespace_id = Gitlab::Llm::TanukiBot.root_namespace_id
-        - is_agentic_available = Gitlab::Llm::TanukiBot.agentic_mode_available?(user: current_user, project: @project, group: @group)
-        - user_model_selection_enabled = Gitlab::Llm::TanukiBot.user_model_selection_enabled?(user: current_user)
-        - chat_title = ::Ai::AmazonQ.enabled? ? s_('GitLab Duo Chat with Amazon Q') : s_('GitLab Duo Chat')
-
-        #duo-chat-panel{ data: {
-          user_id: current_user.to_global_id,
-          project_id: @project&.to_global_id,
-          namespace_id: @group&.to_global_id,
-          root_namespace_id: root_namespace_id,
-          resource_id: resource_id,
-          metadata: Gitlab::DuoWorkflow::Client.metadata(current_user).to_json,
-          user_model_selection_enabled: user_model_selection_enabled.to_s,
-          agentic_available: is_agentic_available.to_s,
-          chat_title: chat_title } }
+      #duo-chat-panel
 
   - else
-    - @content_wrapper_class = "#{@content_wrapper_class || ""} gl-@container" if container_queries_enabled
     .content-wrapper{ class: "#{@content_wrapper_class}" }
       -# Broadcast messages
       .broadcast-wrapper
@@ -99,8 +80,6 @@
 
       %div{ class: "#{container_class unless @no_container} #{@content_class}" }
         %main.content{ id: "content-body", **page_itemtype, class: @main_wrapper_class }
-          -# mount drawers here for better page performance
-          #js-drawer-container
           = render "layouts/flash" unless @hide_flash
           = yield :after_flash_content
           = yield :before_content

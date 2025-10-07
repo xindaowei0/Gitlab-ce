@@ -20,8 +20,8 @@ module Gitlab
       gon.markdown_automatic_lists      = current_user&.markdown_automatic_lists
       gon.markdown_maintain_indentation = current_user&.markdown_maintain_indentation
       gon.math_rendering_limits_enabled = Gitlab::CurrentSettings.math_rendering_limits_enabled
-      gon.allow_immediate_namespaces_deletion =
-        Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
+
+      add_browsersdk_tracking
 
       # Sentry configurations for the browser client are done
       # via `Gitlab::CurrentSettings` from the Admin panel:
@@ -98,6 +98,7 @@ module Gitlab
       # To be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/399248
       push_frontend_feature_flag(:remove_monitor_metrics)
       push_frontend_feature_flag(:work_item_view_for_issues)
+      push_frontend_feature_flag(:merge_request_dashboard, current_user, type: :beta)
       push_frontend_feature_flag(:new_project_creation_form, current_user, type: :wip)
       push_frontend_feature_flag(:work_items_client_side_boards, current_user)
       push_frontend_feature_flag(:glql_work_items, current_user, type: :wip)
@@ -106,7 +107,7 @@ module Gitlab
       push_frontend_feature_flag(:whats_new_featured_carousel)
       push_frontend_feature_flag(:extensible_reference_filters, current_user)
       push_frontend_feature_flag(:paneled_view, current_user)
-      push_frontend_feature_flag(:image_lightboxes, current_user)
+      push_frontend_feature_flag(:disallow_immediate_deletion, current_user)
 
       # Expose the Project Studio user preference as if it were a feature flag
       push_force_frontend_feature_flag(:project_studio_enabled, Users::ProjectStudio.new(current_user).enabled?)
@@ -164,6 +165,15 @@ module Gitlab
       # may be an absolute URL.
       URI.join(Gitlab.config.gitlab.url,
         ActionController::Base.helpers.image_path('no_avatar.png')).to_s
+    end
+
+    def add_browsersdk_tracking
+      return unless Gitlab.com?
+
+      return if ENV['GITLAB_ANALYTICS_URL'].blank? || ENV['GITLAB_ANALYTICS_ID'].blank?
+
+      gon.analytics_url = ENV['GITLAB_ANALYTICS_URL']
+      gon.analytics_id = ENV['GITLAB_ANALYTICS_ID']
     end
 
     # `::Current.organization` is only valid within the context of a request,

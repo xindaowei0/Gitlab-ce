@@ -7,7 +7,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { useFakeDate } from 'helpers/fake_date';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import MergeRequestsWidget from '~/homepage/components/merge_requests_widget.vue';
-import BaseWidget from '~/homepage/components/base_widget.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import mergeRequestsWidgetMetadataQuery from '~/homepage/graphql/queries/merge_requests_widget_metadata.query.graphql';
 import {
@@ -35,7 +34,6 @@ describe('MergeRequestsWidget', () => {
 
   let wrapper;
 
-  const findBaseWidget = () => wrapper.findComponent(BaseWidget);
   const findReviewRequestedCard = () => wrapper.findAllComponents(GlLink).at(0);
   const findAssignedToYouCard = () => wrapper.findAllComponents(GlLink).at(1);
   const findReviewRequestedCount = () => wrapper.findByTestId('review-requested-count');
@@ -43,10 +41,6 @@ describe('MergeRequestsWidget', () => {
     wrapper.findByTestId('review-requested-last-updated-at');
   const findAssignedCount = () => wrapper.findByTestId('assigned-count');
   const findAssignedLastUpdatedAt = () => wrapper.findByTestId('assigned-last-updated-at');
-
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
 
   function createWrapper({
     mergeRequestsWidgetMetadataQueryHandler = mergeRequestsWidgetMetadataQuerySuccessHandler(
@@ -67,7 +61,7 @@ describe('MergeRequestsWidget', () => {
       },
       stubs: {
         GlSprintf,
-        BaseWidget,
+        'visibility-change-detector': true,
       },
     });
   }
@@ -169,95 +163,21 @@ describe('MergeRequestsWidget', () => {
     });
   });
 
-  describe('BaseWidget integration', () => {
-    beforeEach(() => {
-      createWrapper();
-    });
+  describe('refresh functionality', () => {
+    it('refreshes on becoming visible again', async () => {
+      const reloadSpy = jest
+        .spyOn(MergeRequestsWidget.methods, 'reload')
+        .mockImplementation(() => {});
 
-    it('renders BaseWidget without styling', () => {
-      const baseWidget = findBaseWidget();
-
-      expect(baseWidget.exists()).toBe(true);
-      expect(baseWidget.props('applyDefaultStyling')).toBe(false);
-    });
-
-    it('handles visible event from BaseWidget', async () => {
-      const mergeRequestsWidgetMetadataQueryHandler =
-        mergeRequestsWidgetMetadataQuerySuccessHandler(withItems);
-
-      createWrapper({ mergeRequestsWidgetMetadataQueryHandler });
-      await waitForPromises();
-
-      // queried on initial mount
-      expect(mergeRequestsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(1);
-
-      const baseWidget = findBaseWidget();
-      baseWidget.vm.$emit('visible');
-
-      await waitForPromises();
-
-      // queried after visibility change
-      expect(mergeRequestsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(2);
-    });
-
-    it('calls reload method directly', async () => {
       createWrapper();
       await waitForPromises();
-
-      const refetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.metadata, 'refetch');
+      reloadSpy.mockClear();
 
       wrapper.vm.reload();
-
-      expect(wrapper.vm.hasError).toBe(false);
-      expect(refetchSpy).toHaveBeenCalled();
-    });
-
-    it('handles visibility change when document is not hidden', async () => {
-      let mockTime = Date.now();
-      jest.spyOn(Date, 'now').mockImplementation(() => mockTime);
-
-      const mergeRequestsWidgetMetadataQueryHandler =
-        mergeRequestsWidgetMetadataQuerySuccessHandler(withItems);
-
-      createWrapper({ mergeRequestsWidgetMetadataQueryHandler });
       await waitForPromises();
 
-      Object.defineProperty(document, 'hidden', {
-        writable: true,
-        value: false,
-      });
-
-      // Initial visibility change - sets timestamp but doesn't reload
-      document.dispatchEvent(new Event('visibilitychange'));
-      expect(mergeRequestsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(1);
-
-      // Advance time and trigger another visibility change
-      mockTime += 6000; // 6 seconds
-      document.dispatchEvent(new Event('visibilitychange'));
-
-      await waitForPromises();
-      expect(mergeRequestsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(2);
-
-      Date.now.mockRestore();
-    });
-
-    it('does not reload when document is hidden', async () => {
-      const mergeRequestsWidgetMetadataQueryHandler =
-        mergeRequestsWidgetMetadataQuerySuccessHandler(withItems);
-
-      createWrapper({ mergeRequestsWidgetMetadataQueryHandler });
-      await waitForPromises();
-
-      Object.defineProperty(document, 'hidden', {
-        writable: true,
-        value: true,
-      });
-
-      document.dispatchEvent(new Event('visibilitychange'));
-      await waitForPromises();
-
-      // Should not have queried again since document is hidden
-      expect(mergeRequestsWidgetMetadataQueryHandler).toHaveBeenCalledTimes(1);
+      expect(reloadSpy).toHaveBeenCalled();
+      reloadSpy.mockRestore();
     });
   });
 
@@ -302,78 +222,6 @@ describe('MergeRequestsWidget', () => {
 
       expect(findReviewRequestedCount().text()).toBe('25K');
       expect(findAssignedCount().text()).toBe('750K');
-    });
-
-    it('formats small counts without grouping', async () => {
-      const mockData = {
-        data: {
-          currentUser: {
-            id: 'gid://gitlab/User/1',
-            reviewRequestedMergeRequests: {
-              count: 1234,
-              nodes: [
-                {
-                  id: 'gid://gitlab/MergeRequest/1',
-                  updatedAt: '2025-06-11T18:13:25Z',
-                  __typename: 'MergeRequest',
-                },
-              ],
-              __typename: 'MergeRequestConnection',
-            },
-            assignedMergeRequests: {
-              count: 5678,
-              nodes: [
-                {
-                  id: 'gid://gitlab/MergeRequest/2',
-                  updatedAt: '2025-06-10T18:13:25Z',
-                  __typename: 'MergeRequest',
-                },
-              ],
-              __typename: 'MergeRequestConnection',
-            },
-            __typename: 'CurrentUser',
-          },
-        },
-      };
-
-      createWrapper({
-        mergeRequestsWidgetMetadataQueryHandler:
-          mergeRequestsWidgetMetadataQuerySuccessHandler(mockData),
-      });
-      await waitForPromises();
-
-      expect(findReviewRequestedCount().text()).toBe('1234');
-      expect(findAssignedCount().text()).toBe('5678');
-    });
-
-    it('formats negative counts correctly', async () => {
-      const mockData = {
-        data: {
-          currentUser: {
-            id: 'gid://gitlab/User/1',
-            reviewRequestedMergeRequests: {
-              count: -1234,
-              nodes: [],
-              __typename: 'MergeRequestConnection',
-            },
-            assignedMergeRequests: {
-              count: -25000,
-              nodes: [],
-              __typename: 'MergeRequestConnection',
-            },
-            __typename: 'CurrentUser',
-          },
-        },
-      };
-
-      createWrapper({
-        mergeRequestsWidgetMetadataQueryHandler:
-          mergeRequestsWidgetMetadataQuerySuccessHandler(mockData),
-      });
-      await waitForPromises();
-
-      expect(findReviewRequestedCount().text()).toBe('-1234');
-      expect(findAssignedCount().text()).toBe('-25K');
     });
   });
 
