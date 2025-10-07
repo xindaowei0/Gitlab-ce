@@ -36,7 +36,7 @@ RSpec.describe WebIdeTerminal do
     end
 
     before do
-      stub_ci_job_definition(build, options: config)
+      allow(build).to receive(:options).and_return(config)
     end
 
     context 'when image does not have an alias' do

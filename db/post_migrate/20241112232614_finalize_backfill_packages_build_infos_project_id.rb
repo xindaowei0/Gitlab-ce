@@ -5,7 +5,7 @@ class FinalizeBackfillPackagesBuildInfosProjectId < Gitlab::Database::Migration[
 
   disable_ddl_transaction!
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   def up
     ensure_batched_background_migration_is_finished(

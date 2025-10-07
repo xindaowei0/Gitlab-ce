@@ -5,13 +5,11 @@
   ],
   "AiCatalogItem": [
     "AiCatalogAgent",
-    "AiCatalogFlow",
-    "AiCatalogThirdPartyFlow"
+    "AiCatalogFlow"
   ],
   "AiCatalogItemVersion": [
     "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion",
-    "AiCatalogThirdPartyFlowVersion"
+    "AiCatalogFlowVersion"
   ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
@@ -350,7 +348,6 @@
     "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
-    "WorkItemDateFieldValue",
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
     "WorkItemTextFieldValue"

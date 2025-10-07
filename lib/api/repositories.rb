@@ -18,8 +18,7 @@ module API
           type: String,
           regexp: Gitlab::Regex.unbounded_semver_regex,
           desc: 'The version of the release, using the semantic versioning format',
-          documentation: { example: '1.0.0' },
-          allow_blank: false
+          documentation: { example: '1.0.0' }
 
         optional :from,
           type: String,

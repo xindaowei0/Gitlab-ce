@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Spamcheck anti-spam service
 ---
@@ -48,7 +48,7 @@ Spamcheck is only available for package-based installations:
 ## Configure GitLab to use Spamcheck
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Reporting**.
+1. Select **Settings > Reporting**.
 1. Expand **Spam and Anti-bot Protection**.
 1. Update the Spam Check settings:
    1. Check the "Enable Spam Check via external API endpoint" checkbox.
