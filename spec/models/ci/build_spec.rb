@@ -188,7 +188,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     describe 'with_secure_reports_from_metadata_config_options' do
       let_it_be(:pipeline) { create(:ci_empty_pipeline) }
       let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
-      let_it_be_with_refind(:build_metadata) { build.ensure_metadata.tap(&:save!) }
+      let_it_be_with_refind(:build_metadata) { build.metadata }
       let(:job_types) { %w[sast secret_detection] }
 
       subject(:query) { described_class.with_secure_reports_from_metadata_config_options(job_types) }
@@ -219,38 +219,15 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       subject(:create_ci_build) { create(:ci_build, user: user, project: project, name: name) }
 
-      context 'when merge_additional_properties_for_snowplow feature flag is enabled' do
-        before do
-          stub_feature_flags(merge_additional_properties_for_snowplow: true)
-        end
-
-        it 'tracks creation event with merged properties' do
-          expect { create_ci_build }
-            .to trigger_internal_events('create_ci_build')
-            .with(
-              category: 'InternalEventTracking',
-              user: user,
-              project: project,
-              property: name
-            )
-        end
-      end
-
-      context 'when merge_additional_properties_for_snowplow feature flag is disabled' do
-        before do
-          stub_feature_flags(merge_additional_properties_for_snowplow: false)
-        end
-
-        it 'tracks creation event with additional_properties structure' do
-          expect { create_ci_build }
-            .to trigger_internal_events('create_ci_build')
-            .with(
-              category: 'InternalEventTracking',
-              user: user,
-              project: project,
-              additional_properties: { property: name }
-            )
-        end
+      it 'tracks creation event' do
+        expect { create_ci_build }
+          .to trigger_internal_events('create_ci_build')
+          .with(
+            category: 'InternalEventTracking',
+            user: user,
+            project: project,
+            additional_properties: { property: name }
+          )
       end
     end
 
@@ -280,63 +257,46 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       context 'with rate limiting enabled' do
         before do
           allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_processed_subscription, scope: build.project)
+                                                     .with(:ci_job_created_subscription, scope: build.project)
                                                      .and_return(true)
         end
 
-        %w[cancel! drop! run! skip! success!].each do |action|
-          shared_examples "when build receives #{action} event" do
-            it 'does not trigger GraphQL subscription ciJobProcessed' do
-              expect(GraphqlTriggers).not_to receive(:ci_job_processed).with(build)
+        it 'does not trigger GraphQL subscription when rate limited' do
+          expect_next(described_class).to receive(:execute_hooks)
+          expect(GraphqlTriggers).not_to receive(:ci_job_created)
 
-              build.public_send(action)
-            end
-          end
+          create(:ci_build, pipeline: pipeline)
         end
       end
 
       context 'without rate limiting enabled' do
         before do
           allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                     .with(:ci_job_processed_subscription, scope: build.project)
+                                                     .with(:ci_job_created_subscription, scope: build.project)
                                                      .and_return(false)
         end
 
-        context 'with ci_job_created_subscription turned on' do
-          %w[cancel! drop! run! skip! success!].each do |action|
-            shared_examples "when build receives #{action} event" do
-              it 'triggers GraphQL subscription ciJobProcessed' do
-                expect(GraphqlTriggers).to receive(:ci_job_processed).with(build)
+        context 'with feature flag enabled' do
+          it 'triggers GraphQL subscription ciJobCreated' do
+            expect_next(described_class).to receive(:execute_hooks)
 
-                build.public_send(action)
-              end
-            end
+            expect(GraphqlTriggers).to receive(:ci_job_created).with(instance_of(described_class))
 
-            it_behaves_like "when build receives #{action} event"
-
-            context 'when FF `stop_writing_builds_metadata` is disabled' do
-              before do
-                stub_feature_flags(stop_writing_builds_metadata: false)
-              end
-
-              it_behaves_like "when build receives #{action} event"
-            end
+            create(:ci_build, pipeline: pipeline)
           end
         end
 
-        context 'with ci_job_created_subscription feature flag turned off' do
+        context 'with feature flag turned off' do
           before do
             stub_feature_flags(ci_job_created_subscription: false)
           end
 
-          %w[cancel! drop! run! skip! success!].each do |action|
-            shared_examples "when build receives #{action} event" do
-              it 'does not trigger GraphQL subscription ciJobProcessed' do
-                expect(GraphqlTriggers).not_to receive(:ci_job_processed).with(build)
+          it 'does not trigger GraphQL subscription ciJobCreated' do
+            expect_next(described_class).to receive(:execute_hooks)
 
-                build.public_send(action)
-              end
-            end
+            expect(GraphqlTriggers).not_to receive(:ci_job_created).with(instance_of(described_class))
+
+            create(:ci_build, pipeline: pipeline)
           end
         end
       end
@@ -1417,7 +1377,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when build has cache' do
       before do
-        stub_ci_job_definition(build, options: options)
+        allow(build).to receive(:options).and_return(options)
       end
 
       context 'when build has multiple caches' do
@@ -1598,8 +1558,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it do
-          is_expected.to eq(
-            options[:cache].map { |entry| entry.merge(key: "#{entry[:key]}-non_protected").merge(fallback_keys: []) })
+          is_expected.to eq(options[:cache].map { |entry| entry.merge(key: "#{entry[:key]}-non_protected") })
         end
 
         context 'and the cache have fallback keys' do
@@ -1621,7 +1580,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when build does not have cache' do
       before do
-        stub_ci_job_definition(build, options: {})
+        allow(build).to receive(:options).and_return({})
       end
 
       it { is_expected.to be_empty }
@@ -1637,7 +1596,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context "with fallbacks keys" do
       before do
-        stub_ci_job_definition(build, options: {
+        allow(build).to receive(:options).and_return({
           cache: [{
             key: "key1",
             fallback_keys: %w[key2]
@@ -2337,16 +2296,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       expect(build.options['image']).to be_nil
     end
 
-    context 'when allowed to write metadata' do
-      before do
-        stub_feature_flags(stop_writing_builds_metadata: false)
-      end
-
-      let(:build) { create(:ci_build, pipeline: pipeline, yaml_variables: []) }
-
-      it 'persist data in build metadata' do
-        expect(build.metadata.read_attribute(:config_options)).to eq(options.symbolize_keys)
-      end
+    it 'persist data in build metadata' do
+      expect(build.metadata.read_attribute(:config_options)).to eq(options.symbolize_keys)
     end
 
     it 'does not persist data in build' do
@@ -2786,7 +2737,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
               allow(builder).to receive(:pipeline_variables_builder) { pipeline_variables_builder }
             end
 
-            stub_ci_job_definition(build, yaml_variables: [build_yaml_var])
+            allow(build).to receive(:yaml_variables) { [build_yaml_var] }
             allow(build).to receive(:persisted_variables) { [] }
             allow(build).to receive(:job_jwt_variables) { [job_jwt_var] }
             allow(build).to receive(:dependency_variables) { [job_dependency_var] }
@@ -2820,7 +2771,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           before do
             environment = create(:environment, project: build.project, name: 'staging')
 
-            stub_ci_job_definition(build, yaml_variables: [{ key: 'YAML_VARIABLE', value: 'var', public: true }])
+            allow(build).to receive(:yaml_variables) { [{ key: 'YAML_VARIABLE', value: 'var', public: true }] }
             build.environment = 'staging'
 
             insert_expected_predefined_variables(
@@ -2861,7 +2812,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
             context 'when options is set' do
               before do
-                stub_ci_job_definition(build, options: options)
+                allow(build).to receive(:options).and_return(options)
               end
 
               context 'when options is empty' do
@@ -2890,7 +2841,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       context 'when the build has ID tokens' do
         before do
-          stub_ci_job_definition(build, id_tokens: { 'TEST_ID_TOKEN' => { 'aud' => 'https://client.test' } })
+          allow(build).to receive(:id_tokens).and_return({ 'TEST_ID_TOKEN' => { 'aud' => 'https://client.test' } })
         end
 
         it 'includes the tokens and excludes the predefined JWT variables' do
@@ -3765,7 +3716,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
-        stub_ci_job_definition(build, id_tokens: {
+        allow(build).to receive(:id_tokens).and_return({
           'ID_TOKEN_1' => { 'aud' => 'developers' },
           'ID_TOKEN_2' => { 'aud' => 'maintainers' }
         })
@@ -3813,7 +3764,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
-        stub_ci_job_definition(build, id_tokens: {
+        allow(build).to receive(:id_tokens).and_return({
           'ID_TOKEN_1' => { 'aud' => '$CI_SERVER_URL' },
           'ID_TOKEN_2' => { 'aud' => 'https://$CI_SERVER_HOST' },
           'ID_TOKEN_3' => { 'aud' => ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
@@ -3855,7 +3806,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         build.update!(environment: 'production')
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
-        stub_ci_job_definition(build, id_tokens: {
+        allow(build).to receive(:id_tokens).and_return({
           'ID_TOKEN_1' => { 'aud' => '$ENVIRONMENT_SCOPED_VAR' },
           'ID_TOKEN_2' => { 'aud' => ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
         })
@@ -4060,14 +4011,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     it_behaves_like 'having consistent representation'
 
-    context 'when allowed to write to metadata' do
-      before do
-        stub_feature_flags(stop_writing_builds_metadata: false)
-      end
-
-      it 'persist data in build metadata' do
-        expect(build.metadata.read_attribute(:config_variables)).not_to be_nil
-      end
+    it 'persist data in build metadata' do
+      expect(build.metadata.read_attribute(:config_variables)).not_to be_nil
     end
 
     it 'does not persist data in build' do
@@ -4289,6 +4234,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it_behaves_like 'saves data on transition'
+
+        context 'when FF `read_from_new_ci_destinations` is disabled' do
+          before do
+            stub_feature_flags(read_from_new_ci_destinations: false)
+          end
+
+          it_behaves_like 'saves data on transition'
+        end
       end
     end
 
@@ -4308,6 +4261,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it_behaves_like 'saves data on transition'
+
+        context 'when FF `read_from_new_ci_destinations` is disabled' do
+          before do
+            stub_feature_flags(read_from_new_ci_destinations: false)
+          end
+
+          it_behaves_like 'saves data on transition'
+        end
       end
     end
   end
@@ -4528,7 +4489,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       before do
         stub_pages_setting(enabled: enabled)
         build.update!(name: name)
-        stub_ci_job_definition(build, options: { pages: pages_config })
+        allow(build).to receive(:options).and_return({ pages: pages_config })
         stub_feature_flags(customizable_pages_job_name: true)
       end
 
@@ -4556,7 +4517,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     with_them do
       before do
-        stub_ci_job_definition(build, options: options)
+        allow(build).to receive_messages(options: options)
         allow(build).to receive(:pages_generator?).and_return(pages_generator)
         # Create custom variables to test that they are properly expanded in the `build.pages.publish` property
         create(:ci_job_variable, key: 'CUSTOM_FOLDER', value: 'custom_folder', job: build)
@@ -5078,7 +5039,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:options) { { allow_failure_criteria: { exit_codes: [1] } } }
 
       before do
-        stub_ci_job_definition(build, options: options)
+        allow(build).to receive(:options).and_return(options)
       end
 
       context 'when runner provides given feature' do
@@ -5111,10 +5072,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   it_behaves_like 'a degenerable job' do
-    before do
-      stub_feature_flags(stop_writing_builds_metadata: false)
-    end
-
     subject(:job) { create(:ci_build, pipeline: pipeline) }
   end
 
@@ -5189,7 +5146,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when threshold variable is defined' do
       before do
-        stub_ci_job_definition(build, yaml_variables: [
+        allow(build).to receive(:yaml_variables).and_return([
           { key: 'SOME_VAR_1', value: 'SOME_VAL_1' },
           { key: 'DEGRADATION_THRESHOLD', value: '5' },
           { key: 'SOME_VAR_2', value: 'SOME_VAL_2' }
@@ -5201,7 +5158,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when threshold variable is not defined' do
       before do
-        stub_ci_job_definition(build, yaml_variables: [
+        allow(build).to receive(:yaml_variables).and_return([
           { key: 'SOME_VAR_1', value: 'SOME_VAL_1' },
           { key: 'SOME_VAR_2', value: 'SOME_VAL_2' }
         ])
@@ -5277,7 +5234,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it 'when in yaml variables' do
-          stub_ci_job_definition(build, yaml_variables: [{ key: 'CI_DEBUG_TRACE', value: value.to_s }])
+          allow(build).to receive(:yaml_variables).and_return([{ key: 'CI_DEBUG_TRACE', value: value.to_s }])
 
           is_expected.to eq true
         end
@@ -5317,7 +5274,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it 'when in yaml variables' do
-          stub_ci_job_definition(build, yaml_variables: [{ key: 'CI_DEBUG_SERVICES', value: value.to_s }])
+          allow(build).to receive(:yaml_variables).and_return([{ key: 'CI_DEBUG_SERVICES', value: value.to_s }])
 
           is_expected.to eq true
         end
@@ -5441,7 +5398,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     let(:options) { {} }
 
     before do
-      stub_ci_job_definition(build, options: options)
+      allow(build).to receive(:options).and_return(options)
     end
 
     subject(:exit_codes_defined) do

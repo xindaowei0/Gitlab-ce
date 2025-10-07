@@ -432,16 +432,6 @@ Instead of:
 
 - Select the **Run pipelines** button.
 
-## canceled, cancelled
-
-Use **canceled** (one L) instead of **cancelled** (two Ls).
-
-Similarly, use **canceling** instead of **cancelling**.
-
-Use two Ls for the noun **cancellation**.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
 ## cannot, can not
 
 Use **cannot** instead of **can not**.
@@ -1577,16 +1567,6 @@ Licenses are different than subscriptions.
 - A license grants users access to the subscription they purchased. The license includes information like the number of seats and subscription dates.
 - A subscription is the subscription tier that the user purchases.
 
-Use:
-
-- Add a license to your instance.
-- Purchase a subscription.
-
-Instead of:
-
-- Buy a license.
-- Purchase a license.
-
 Avoid the terms [**cloud license** or **cloud licensing**](#cloud-licensing) if possible.
 
 The following terms are displayed in the UI and in emails. You can use them when necessary:
@@ -1600,6 +1580,16 @@ describing the files that customers receive by email as part of the overall
 licensing and synchronization process.
 
 However, if you can, rather than the relying on the term, use the more specific description instead.
+
+Use:
+
+- Add a license to your instance.
+- Purchase a subscription.
+
+Instead of:
+
+- Buy a license.
+- Purchase a license.
 
 ## lifecycle, life cycle, life-cycle
 

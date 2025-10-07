@@ -44,7 +44,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_trace_chunks, feature_catego
         }
       end
 
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_patch_trace_api do
+      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_patch_trace_api, use_second_scope: true do
         let(:job2) { create(:ci_build, *job_traits, **job_args) }
 
         def request
@@ -55,6 +55,29 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_trace_chunks, feature_catego
           patch api("/jobs/#{job2.id}/trace"),
             params: ' appended',
             headers: headers_with_range.merge(API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job2.token)
+        end
+
+        context 'when enforce_runners_request_limit FF is disabled' do
+          before do
+            allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).and_return(0)
+            stub_feature_flags(enforce_runners_request_limit: false)
+          end
+
+          context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
+            before do
+              allow(Gitlab::ApplicationRateLimiter)
+                .to receive(:threshold).with(:runner_jobs_patch_trace_api).and_return(1)
+            end
+
+            it 'logs request and accepts it when endpoint called more than the threshold' do
+              expect(Gitlab::AuthLogger).to receive(:error)
+
+              request
+              request
+
+              expect(response).not_to have_gitlab_http_status(:too_many_requests)
+            end
+          end
         end
       end
 

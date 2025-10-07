@@ -16,10 +16,7 @@ module Environments
         end
 
         job.persisted_environment = environment
-
-        if Feature.disabled?(:stop_writing_builds_metadata, job.project)
-          job.assign_attributes(metadata_attributes: { expanded_environment_name: environment.name })
-        end
+        job.assign_attributes(metadata_attributes: { expanded_environment_name: environment.name })
 
         track_environment_usage(job, environment)
       else

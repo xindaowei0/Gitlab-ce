@@ -40,7 +40,7 @@
       width: 180px;
     }
 
-    @include gl-container-width-down(xl, panel) {
+    @media (max-width: 1360px) {
       width: auto;
     }
   }

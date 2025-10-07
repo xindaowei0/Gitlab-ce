@@ -25,7 +25,7 @@ module Gitlab
           autocomplete_users_unauthenticated: { threshold: -> { application_settings.autocomplete_users_unauthenticated_limit }, interval: 1.minute },
           bulk_delete_todos: { threshold: 6, interval: 1.minute },
           bulk_import: { threshold: 6, interval: 1.minute },
-          ci_job_processed_subscription: { threshold: 50, interval: 1.minute },
+          ci_job_created_subscription: { threshold: 50, interval: 1.minute },
           code_suggestions_api_endpoint: { threshold: -> { application_settings.code_suggestions_api_rate_limit }, interval: 1.minute },
           create_organization_api: { threshold: -> { application_settings.create_organization_api_limit }, interval: 1.minute },
           delete_all_todos: { threshold: 1, interval: 5.minutes },
@@ -244,24 +244,13 @@ module Gitlab
         }
 
         if current_user
-          request_information.merge!(
+          request_information.merge!({
             user_id: current_user.id,
             username: current_user.username
-          )
+          })
         end
 
         logger.error(request_information)
-      end
-
-      # Returns the interval value for a given rate limit key
-      #
-      # @param key [Symbol] Key attribute registered in `.rate_limits`
-      # @return [Integer, nil] The interval value in seconds, or nil if not configured
-      def interval(key)
-        value = rate_limit_value_by_key(key, :interval)
-        raise InvalidKeyError if value.nil?
-
-        rate_limit_value(value)
       end
 
       private
@@ -303,6 +292,12 @@ module Gitlab
 
       def threshold(key)
         value = rate_limit_value_by_key(key, :threshold)
+
+        rate_limit_value(value)
+      end
+
+      def interval(key)
+        value = rate_limit_value_by_key(key, :interval)
 
         rate_limit_value(value)
       end

@@ -1,3 +1,4 @@
+@use "sass:map";
 @import './page_bundles/notes/diff_comments';
 @import './page_bundles/notes/image_comments';
 
@@ -83,7 +84,7 @@ $diff-file-header: 41px;
     }
   }
 
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: map.get($grid-breakpoints, md)) {
     &.conflict .file-title,
     &.conflict .file-title-flex-parent {
       top: $calc-application-header-height;

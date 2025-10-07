@@ -194,7 +194,7 @@ module API
         parser :build_json, ::Grape::Parser::Json
 
         post '/request', urgency: :low, feature_category: :continuous_integration do
-          check_rate_limit!(:runner_jobs_request_api, scope: [Gitlab::CryptoHelper.sha256(params[:token])], user: nil)
+          check_runner_request_rate_limit!(:runner_jobs_request_api, scope: [Gitlab::CryptoHelper.sha256(params[:token])])
 
           authenticate_runner!(creation_state: :finished)
 
@@ -236,13 +236,12 @@ module API
             [202, 'Update accepted'],
             [400, 'Unknown parameters'],
             [403, 'Forbidden'],
-            [409, 'Conflict'],
             [429, 'Too Many Requests']]
         end
         params do
           requires :token, type: String, desc: 'Job token'
           requires :id, type: Integer, desc: "Job's ID"
-          optional :state, type: String, desc: "Job's status: pending, running, success, failed"
+          optional :state, type: String, desc: "Job's status: success, failed"
           optional :checksum, type: String, desc: "Job's trace CRC32 checksum"
           optional :failure_reason, type: String, desc: "Job's failure_reason"
           optional :output, type: Hash, desc: 'Build log state' do
@@ -252,14 +251,14 @@ module API
           optional :exit_code, type: Integer, desc: "Job's exit code"
         end
         put '/:id', urgency: :low, feature_category: :continuous_integration do
-          check_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
+          check_runner_request_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)])
 
           job = authenticate_job!(heartbeat_runner: true)
 
           Gitlab::Metrics.add_event(:update_build)
 
-          # Handle job state updates through the service (including two-phase commit workflow)
-          service = ::Ci::UpdateBuildStateService.new(job, declared_params(include_missing: false))
+          service = ::Ci::UpdateBuildStateService
+            .new(job, declared_params(include_missing: false))
 
           service.execute.then do |result|
             track_ci_minutes_usage!(job)
@@ -284,7 +283,7 @@ module API
           optional :debug_trace, type: Boolean, desc: 'Enable or Disable the debug trace'
         end
         patch '/:id/trace', urgency: :low, feature_category: :continuous_integration do
-          check_rate_limit!(:runner_jobs_patch_trace_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
+          check_runner_request_rate_limit!(:runner_jobs_patch_trace_api, scope: [Gitlab::CryptoHelper.sha256(job_token)])
 
           job = authenticate_job!(heartbeat_runner: true)
 
@@ -333,7 +332,7 @@ module API
             default: 'archive', values: ::Ci::JobArtifact.file_types.keys
         end
         post '/:id/artifacts/authorize', feature_category: :job_artifacts, urgency: :low do
-          check_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
+          check_runner_request_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)])
 
           not_allowed! unless Gitlab.config.artifacts.enabled
           require_gitlab_workhorse!
@@ -373,7 +372,7 @@ module API
           optional :accessibility, type: String, desc: 'Specify accessibility level of artifact private/public'
         end
         post '/:id/artifacts', feature_category: :job_artifacts, urgency: :low do
-          check_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
+          check_runner_request_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)])
 
           not_allowed! unless Gitlab.config.artifacts.enabled
           require_gitlab_workhorse!
@@ -412,7 +411,7 @@ module API
         route_setting :authorization, job_token_policies: :read_jobs,
           allow_public_access_for_enabled_project_features: [:repository, :builds]
         get '/:id/artifacts', feature_category: :job_artifacts do
-          check_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
+          check_runner_request_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)])
 
           authenticate_job_via_dependent_job!
           authorize_job_token_policies!(current_job.project)

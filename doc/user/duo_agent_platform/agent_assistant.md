@@ -120,13 +120,13 @@ GitLab-managed credentials are available only for Anthropic Claude.
 
 Prerequisites:
 
-- On GitLab.com, you must have the Owner role for the top-level group the project belongs to.
-- On GitLab Self-Managed and GitLab Dedicated, you must have one of the following:
-  - Administrator access to the instance.
-  - The Owner role for a top-level group and
-    [permission to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
+- On GitLab.com, you must have the Owner role in the top-level group that the project belongs to.
+- On GitLab Self-Managed and GitLab Dedicated, you must either:
 
-A unique [service account](../../user/profile/service_accounts.md) must exist
+  - Be an administrator for the instance.
+  - Have the Owner role in a top-level group and [be allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
+
+There must be a unique [service account](../../user/profile/service_accounts.md)
 for each project where you want to mention a CLI agent. The service account username
 is the name you mention when giving the CLI agent a task.
 
@@ -154,22 +154,22 @@ of the service account. If you enter the wrong name, the CLI agent does not work
 
 Prerequisites:
 
-- You must have at least the Maintainer role for the project.
+- You must have at least the Maintainer role in the project.
 
 Add the following CI/CD variables to your project's settings:
 
-| Integration                | Environment variable         | Description |
-|----------------------------|------------------------------|-------------|
-| All                        | `GITLAB_TOKEN_<integration>` | Personal access token for the service account user. |
-| All                        | `GITLAB_HOST`                | GitLab instance hostname (for example, `gitlab.com`). |
-| Anthropic Claude, Opencode | `ANTHROPIC_API_KEY`          | Anthropic API key (optional when `injectGatewayToken: true` is set). |
-| OpenAI Codex               | `OPENAI_API_KEY`             | OpenAI API key. |
-| Amazon Q                   | `AWS_SECRET_NAME`            | AWS Secret Manager secret name. |
-| Amazon Q                   | `AWS_REGION_NAME`            | AWS region name. |
-| Amazon Q                   | `AMAZON_Q_SIGV4`             | Amazon Q Sig V4 credentials. |
-| Google Gemini CLI          | `GOOGLE_CREDENTIALS`         | JSON credentials file contents. |
-| Google Gemini CLI          | `GOOGLE_CLOUD_PROJECT`       | Google Cloud project ID. |
-| Google Gemini CLI          | `GOOGLE_CLOUD_LOCATION`      | Google Cloud project location. |
+| Integration         | Environment Variable      | Definition |
+|---------------------|---------------------------|------------|
+| All                 | `GITLAB_TOKEN_<integration>`   | Personal access token for the service account user |
+| All                 | `GITLAB_HOST`                  | GitLab instance hostname (for example, `gitlab.com`) |
+| Anthropic Claude, Opencode | `ANTHROPIC_API_KEY`  | Anthropic API key (optional when `injectGatewayToken: true` is set) |
+| OpenAI Codex        | `OPENAI_API_KEY`               | OpenAI API key |
+| Amazon Q            | `AWS_SECRET_NAME`              | AWS Secret Manager secret name |
+| Amazon Q            | `AWS_REGION_NAME`              | AWS region name |
+| Amazon Q            | `AMAZON_Q_SIGV4`               | Amazon Q Sig V4 credentials |
+| Google Gemini CLI   | `GOOGLE_CREDENTIALS`           | JSON credentials file contents |
+| Google Gemini CLI   | `GOOGLE_CLOUD_PROJECT`         | Google Cloud project ID |
+| Google Gemini CLI   | `GOOGLE_CLOUD_LOCATION`        | Google Cloud project location |
 
 To add or update a variable in the project settings:
 
@@ -197,7 +197,7 @@ For more information, see how to [add CI/CD variables to a project's settings](.
 
 Prerequisites:
 
-- You must have at least the Developer role for the project.
+- You must have at least the Developer role in the project.
 
 To tell GitLab how to run the CLI agent for your environment, in your project,
 create a flow configuration file. For example, `.gitlab/duo/flows/claude.yaml`.
@@ -257,9 +257,9 @@ commands:
     `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
 
     If you are asked to summarize a merge request or issue, or asked to provide more information, then please post back a note to the merge request / issue so that the user can see it.
-
+    
     </important>
-    "
+    "  
 variables:
   - GITLAB_TOKEN_CLAUDE
   - GITLAB_HOST
@@ -302,7 +302,7 @@ commands:
     `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
 
     If you are asked to summarize a merge request or issue, or asked to provide more information then please post back a note to the merge request / issue so that the user can see it.
-
+    
     </important>
     "
 variables:
@@ -353,7 +353,7 @@ commands:
     `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
 
     If you are asked to summarize a merge request or issue, or asked to provide more information then please post back a note to the merge request / issue so that the user can see it.
-
+    
     </important>
     "
 variables:
@@ -426,7 +426,7 @@ commands:
   - echo "Running q"
   - |
     AMAZON_Q_SIGV4=1 q chat --trust-all-tools --no-interactive --verbose "
-    You are an AI assistant helping with GitLab operations.
+   You are an AI assistant helping with GitLab operations.
 
     Context: $AI_FLOW_CONTEXT
     Task: $AI_FLOW_INPUT
@@ -445,7 +445,7 @@ commands:
     `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
 
     If you are asked to summarize a merge request or issue, or asked to provide more information then please post back a note to the merge request / issue so that the user can see it.
-
+    
     </important>
     "
 variables:
@@ -494,7 +494,7 @@ commands:
     `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
 
     If you are asked to summarize a merge request or issue, or asked to provide more information then please post back a note to the merge request / issue so that the user can see it.
-
+    
     </important>
     "
 variables:
@@ -503,52 +503,6 @@ variables:
   - GOOGLE_CREDENTIALS
   - GOOGLE_CLOUD_PROJECT
   - GOOGLE_CLOUD_LOCATION
-```
-
-#### Cursor CLI
-
-```yaml
-image: node:22-slim
-commands:
-  - echo "Installing Cursor"
-  - apt-get update --quiet && apt-get install --yes curl wget gnupg2 gpg git && rm --recursive --force /var/lib/apt/lists/*
-  - curl --silent --show-error --location "https://cursor.com/install" | bash
-  - echo "Installing glab"
-  - export GITLAB_TOKEN=$GITLAB_TOKEN_CURSOR
-  - curl --silent --show-error --location "https://raw.githubusercontent.com/upciti/wakemeops/main/assets/install_repository" | bash
-  - apt-get install --yes glab
-  - echo "Configuring Git"
-  - git config --global user.email "cursor@gitlab.com"
-  - git config --global user.name "Cursor"
-  - echo "Running Cursor"
-  - |
-    $HOME/.local/bin/cursor-agent -p --force --output-format stream-json "--prompt "
-    You are an AI assistant helping with GitLab operations.
-
-    Context: $AI_FLOW_CONTEXT
-    Task: $AI_FLOW_INPUT
-    Event: $AI_FLOW_EVENT
-
-    Please execute the requested task using the available GitLab tools.
-    Be thorough in your analysis and provide clear explanations.
-
-    <important>
-    Use the glab CLI to access data from GitLab. The glab CLI has already been authenticated. You can run the corresponding commands.
-
-    When you complete your work create a new Git branch, if you aren't already working on a feature branch, with the format of 'feature/<short description of feature>' and check in/push code.
-
-    When you check in and push code you will need to use the access token stored in GITLAB_TOKEN and the user Cursor.
-    Lastly, after pushing the code, if a merge request doesn't already exist, create a new merge request for the branch and link it to the issue using:
-    `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
-
-    If you are asked to summarize a merge request or issue, or asked to provide more information then please post back a note to the merge request / issue so that the user can see it.
-
-    </important>
-    "
-variables:
-  - GITLAB_TOKEN_CURSOR
-  - GITLAB_HOST
-  - CURSOR_API_KEY
 ```
 
 ## Create a flow trigger
@@ -570,7 +524,7 @@ To create a flow trigger:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Flow triggers**.
-1. Select **New flow trigger**.
+1. Select **Create flow trigger**.
 1. Complete the fields:
    - In **Description**, enter a description for the flow trigger.
    - From the **Event types** dropdown list, select one or more event types:
@@ -605,7 +559,7 @@ a task. The CLI agent then tries to accomplish that task, using the flow trigger
 
 Prerequisites:
 
-- You must have at least the Developer role for the project.
+- You must have at least the Developer role in the project.
 
 1. In your project, open an issue, merge request, or epic.
 1. Add a comment on the task you want the CLI agent to complete, mentioning the service account user.

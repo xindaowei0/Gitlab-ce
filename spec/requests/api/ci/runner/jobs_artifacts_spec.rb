@@ -105,7 +105,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
     end
 
     describe 'POST /api/v4/jobs/:id/artifacts/authorize' do
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
+      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api, use_second_scope: true do
         let(:job2) { create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
 
         def request
@@ -114,6 +114,27 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         def request_with_second_scope
           authorize_artifacts_with_token_in_params({ filesize: 100.megabytes.to_i }, {}, job2)
+        end
+
+        context 'when enforce_runners_request_limit FF is disabled' do
+          before do
+            stub_feature_flags(enforce_runners_request_limit: false)
+          end
+
+          context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
+            before do
+              allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_api).and_return(1)
+            end
+
+            it 'logs request and accepts it when endpoint called more than the threshold' do
+              expect(Gitlab::AuthLogger).to receive(:error)
+
+              request
+              request
+
+              expect(response).not_to have_gitlab_http_status(:too_many_requests)
+            end
+          end
         end
       end
 
@@ -292,7 +313,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         let(:request) { upload_artifacts(file_upload, headers) }
       end
 
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
+      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api, use_second_scope: true do
         let(:job2) { create(:ci_build, :running, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
 
         def request
@@ -301,6 +322,27 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         def request_with_second_scope
           upload_artifacts(fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif'), headers, {}, job2)
+        end
+
+        context 'when enforce_runners_request_limit FF is disabled' do
+          before do
+            stub_feature_flags(enforce_runners_request_limit: false)
+          end
+
+          context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
+            before do
+              allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_api).and_return(1)
+            end
+
+            it 'logs request and accepts it when endpoint called more than the threshold' do
+              expect(Gitlab::AuthLogger).to receive(:error)
+
+              request
+              request
+
+              expect(response).not_to have_gitlab_http_status(:too_many_requests)
+            end
+          end
         end
       end
 
@@ -945,7 +987,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         let(:request) { download_artifact }
       end
 
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api do
+      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_api, use_second_scope: true do
+        let(:current_user) { user }
         let(:job2) { create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
 
         def request
@@ -956,6 +999,27 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           job2.reload
 
           get api("/jobs/#{job2.id}/artifacts"), params: { token: job2.token }, headers: headers
+        end
+
+        context 'when enforce_runners_request_limit FF is disabled' do
+          before do
+            stub_feature_flags(enforce_runners_request_limit: false)
+          end
+
+          context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
+            before do
+              allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_api).and_return(1)
+            end
+
+            it 'logs request and accepts it when endpoint called more than the threshold' do
+              expect(Gitlab::AuthLogger).to receive(:error)
+
+              request
+              request
+
+              expect(response).not_to have_gitlab_http_status(:too_many_requests)
+            end
+          end
         end
       end
 

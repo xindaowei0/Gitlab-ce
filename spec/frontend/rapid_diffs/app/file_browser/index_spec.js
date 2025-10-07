@@ -1,13 +1,13 @@
 import MockAdapter from 'axios-mock-adapter';
 import { setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
-import { pinia } from '~/pinia/instance';
 import axios from '~/lib/utils/axios_utils';
 import { resetHTMLFixture, setHTMLFixture } from 'helpers/fixtures';
 import { initFileBrowser } from '~/rapid_diffs/app/file_browser';
 import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
-import { useMainContainer } from '~/pinia/global_stores/main_container';
+import { useViewport } from '~/pinia/global_stores/viewport';
+import { pinia } from '~/pinia/instance';
 import { useApp } from '~/rapid_diffs/stores/app';
 
 jest.mock('~/rapid_diffs/app/file_browser/file_browser.vue', () => ({
@@ -122,11 +122,9 @@ describe('Init file browser', () => {
   };
 
   beforeEach(() => {
-    // createTestingPinia wouldn't work here because Pinia instance is explicitly imported
     setActivePinia(pinia);
     initAppData();
-    // eslint-disable-next-line no-underscore-dangle
-    useMainContainer()._setCurrentBreakpoint('md');
+    useViewport().reset();
     useApp().$reset();
 
     mockAxios = new MockAdapter(axios);
@@ -155,15 +153,14 @@ describe('Init file browser', () => {
   });
 
   describe.each`
-    breakpoint | getBrowserElement       | getBrowserToggleElement
-    ${'lg'}    | ${getFileBrowser}       | ${getFileBrowserToggle}
-    ${'sm'}    | ${getFileBrowserDrawer} | ${getFileBrowserDrawerToggle}
+    isNarrowScreen | getBrowserElement       | getBrowserToggleElement
+    ${false}       | ${getFileBrowser}       | ${getFileBrowserToggle}
+    ${true}        | ${getFileBrowserDrawer} | ${getFileBrowserDrawerToggle}
   `(
-    'when breakpoint is $breakpoint',
-    ({ breakpoint, getBrowserElement, getBrowserToggleElement }) => {
+    'when narrow screen is $isNarrowScreen',
+    ({ isNarrowScreen, getBrowserElement, getBrowserToggleElement }) => {
       beforeEach(() => {
-        // eslint-disable-next-line no-underscore-dangle
-        useMainContainer()._setCurrentBreakpoint(breakpoint);
+        useViewport().setViewportState({ isNarrowScreen });
       });
 
       it('mounts the components', async () => {
@@ -207,8 +204,7 @@ describe('Init file browser', () => {
   });
 
   it('hides drawer toggle when app is hidden', async () => {
-    // eslint-disable-next-line no-underscore-dangle
-    useMainContainer()._setCurrentBreakpoint('sm');
+    useViewport().setViewportState({ isNarrowScreen: true });
     await init();
     useApp().appVisible = false;
     await nextTick();

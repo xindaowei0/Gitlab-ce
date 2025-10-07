@@ -8,15 +8,8 @@
 # - error_message # optional
 
 RSpec.shared_examples 'rate limited endpoint' do |rate_limit_key:, graphql: false, with_redirect: false,
-  use_second_scope: true|
+  use_second_scope: false|
   let(:error_message) { _('This endpoint has been requested too many times. Try again later.') }
-
-  before do
-    if use_second_scope && !respond_to?(:request_with_second_scope)
-      raise "The 'rate limited endpoint' shared example requires a 'request_with_second_scope' method " \
-        "when use_second_scope is true. Please define this method in your test context."
-    end
-  end
 
   context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
     let(:expected_logger_attributes) do
@@ -61,7 +54,6 @@ RSpec.shared_examples 'rate limited endpoint' do |rate_limit_key:, graphql: fals
 
         if response.content_type == 'application/json' # it is API spec
           expect(response.body).to eq({ message: { error: error_message } }.to_json)
-          expect(response.headers).to include('Retry-After' => Gitlab::ApplicationRateLimiter.interval(rate_limit_key))
         else
           expect(response.body).to eq(error_message)
         end
@@ -95,12 +87,12 @@ RSpec.shared_examples 'rate limited endpoint' do |rate_limit_key:, graphql: fals
   end
 end
 
-RSpec.shared_examples 'unthrottled endpoint' do |rate_limit_key:, graphql: false|
+RSpec.shared_examples 'unthrottled endpoint' do |graphql: false|
   let(:error_message) { _('This endpoint has been requested too many times. Try again later.') }
 
   context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
     it 'does not log request and accepts it when endpoint called more than the threshold' do
-      expect(Gitlab::ApplicationRateLimiter).not_to receive(:threshold).with(rate_limit_key)
+      expect(Gitlab::ApplicationRateLimiter).not_to receive(:threshold)
       expect(Gitlab::AuthLogger).not_to receive(:error)
 
       request

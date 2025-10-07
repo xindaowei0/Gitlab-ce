@@ -285,26 +285,23 @@ export default {
     </template>
 
     <div v-else-if="shouldRenderTable">
-      <div
+      <gl-button
         v-if="canRenderPipelineButton"
-        class="gl-flex gl-w-full gl-justify-end gl-px-4 gl-pt-3 @lg/panel:gl-hidden"
+        block
+        class="gl-mb-3 gl-mt-3 @lg/panel:gl-hidden"
+        variant="confirm"
+        data-testid="run_pipeline_button_mobile"
+        :loading="state.isRunningMergeRequestPipeline"
+        @click="tryRunPipeline"
       >
-        <gl-button
-          class="gl-mb-3 gl-mt-3 gl-w-full @md/panel:gl-w-auto"
-          data-testid="run_pipeline_button_mobile"
-          :loading="state.isRunningMergeRequestPipeline"
-          @click="tryRunPipeline"
-        >
-          {{ $options.i18n.runPipelineText }}
-        </gl-button>
-      </div>
+        {{ $options.i18n.runPipelineText }}
+      </gl-button>
 
       <pipelines-table
         :is-creating-pipeline="state.isRunningMergeRequestPipeline"
         :pipeline-id-type="$options.pipelineIdKey"
         :pipelines="state.pipelines"
         :view-type="viewType"
-        class="@lg/panel:-gl-mt-px"
         @cancel-pipeline="onCancelPipeline"
         @refresh-pipelines-table="onRefreshPipelinesTable"
         @retry-pipeline="onRetryPipeline"

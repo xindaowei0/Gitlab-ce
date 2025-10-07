@@ -107,7 +107,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         let(:request) { post api('/jobs/request') }
       end
 
-      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_request_api do
+      it_behaves_like 'rate limited endpoint', rate_limit_key: :runner_jobs_request_api, use_second_scope: true do
         let(:runner2) { create(:ci_runner, :project, projects: [project]) }
 
         def request
@@ -116,6 +116,27 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         def request_with_second_scope
           request_job(runner2.token)
+        end
+
+        context 'when enforce_runners_request_limit FF is disabled' do
+          before do
+            stub_feature_flags(enforce_runners_request_limit: false)
+          end
+
+          context 'when rate limiter enabled', :freeze_time, :clean_gitlab_redis_rate_limiting do
+            before do
+              allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:runner_jobs_request_api).and_return(1)
+            end
+
+            it 'logs request and accepts it when endpoint called more than the threshold' do
+              expect(Gitlab::AuthLogger).to receive(:error)
+
+              request
+              request
+
+              expect(response).not_to have_gitlab_http_status(:too_many_requests)
+            end
+          end
         end
       end
 
@@ -136,19 +157,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
       end
 
       context 'when valid token is provided' do
-        context 'when authenticated with legacy private_token' do
-          # Pre-17.11 GitLab runners send PRIVATE-TOKEN value instead of token parameter
-          # These tests document the current behavior and ensure we handle this authentication method correctly
-
-          it 'successfully authenticates using token parameter and ignores private_token parameter' do
-            request_job(private_token: 'ignored_token')
-
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['id']).to eq(job.id)
-            expect(json_response['token']).to eq(job.token)
-          end
-        end
-
         context 'when runner is paused' do
           let(:runner) { create(:ci_runner, :inactive) }
           let(:update_value) { runner.ensure_runner_queue_value }
