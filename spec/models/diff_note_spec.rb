@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe DiffNote do
+RSpec.describe DiffNote, feature_category: :code_review_workflow do
   include RepoHelpers
 
   let_it_be(:merge_request) { create(:merge_request) }
@@ -238,6 +238,7 @@ RSpec.describe DiffNote do
               it 'creates a diff note file' do
                 subject.save!
                 expect(subject.note_diff_file).to be_present
+                expect(subject.note_diff_file.reload.namespace_id).to eq(merge_request.project.project_namespace_id)
               end
             end
 
@@ -274,6 +275,7 @@ RSpec.describe DiffNote do
               it 'creates a diff note file' do
                 subject.save!
                 expect(subject.reload.note_diff_file).to be_present
+                expect(subject.note_diff_file.namespace_id).to eq(merge_request.project.project_namespace_id)
               end
             end
           end
@@ -311,6 +313,7 @@ RSpec.describe DiffNote do
 
       it 'creates a diff note file' do
         expect(diff_note.reload.note_diff_file).to be_present
+        expect(diff_note.note_diff_file.namespace_id).to eq(diff_note.project.project_namespace_id)
       end
 
       it 'does not create diff note file if it is a reply' do
