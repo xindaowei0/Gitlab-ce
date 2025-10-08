@@ -58207,9 +58207,6 @@ msgstr ""
 msgid "Security Policy project already exists."
 msgstr ""
 
-msgid "Security Reports|Vulnerabilities average score"
-msgstr ""
-
 msgid "Security and compliance"
 msgstr ""
 
@@ -60503,7 +60500,16 @@ msgstr ""
 msgid "SecurityReports|%{rating} risk score"
 msgstr ""
 
-msgid "SecurityReports|%{riskFactor}x"
+msgid "SecurityReports|%{supStart}1%{supEnd}Base score (associated with severity level) + EPSS modifier + KEV modifier"
+msgstr ""
+
+msgid "SecurityReports|%{supStart}2%{supEnd}Sum of vulnerability ages in months * 0.005"
+msgstr ""
+
+msgid "SecurityReports|%{supStart}3%{supEnd}Diminishing factor = 1.0 / √(vulnerability count)"
+msgstr ""
+
+msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}1%{supEnd} + Age penalty%{supStart}2%{supEnd}) * Diminishing factor%{supStart}3%{supEnd}"
 msgstr ""
 
 msgid "SecurityReports|1 vulnerability attached to %{nrIssues} issues"
@@ -60779,9 +60785,6 @@ msgstr ""
 msgid "SecurityReports|Inactive secret"
 msgstr ""
 
-msgid "SecurityReports|Includes Severity, Age, Exploitation status, EPSS score, Reachability, and/or Secret validity"
-msgstr ""
-
 msgid "SecurityReports|Investigate this vulnerability by creating an issue"
 msgstr ""
 
@@ -60936,6 +60939,9 @@ msgid "SecurityReports|Results show vulnerability findings from the latest succe
 msgstr ""
 
 msgid "SecurityReports|Risk score"
+msgstr ""
+
+msgid "SecurityReports|Risk score formula"
 msgstr ""
 
 msgid "SecurityReports|Scan details"
