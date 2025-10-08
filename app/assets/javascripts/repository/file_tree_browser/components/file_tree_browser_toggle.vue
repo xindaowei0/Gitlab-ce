@@ -28,13 +28,12 @@ export default {
   data() {
     return {
       shouldShowPopover: true,
-      showPopover: false,
     };
   },
   computed: {
-    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
+    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserVisible']),
     toggleFileBrowserTitle() {
-      return this.fileTreeBrowserIsVisible
+      return this.fileTreeBrowserVisible
         ? __('Hide file tree browser')
         : __('Show file tree browser');
     },
@@ -42,31 +41,13 @@ export default {
       return !shouldDisableShortcuts();
     },
   },
-  mounted() {
-    if (this.shouldShowPopover) {
-      this.popoverTimeout = setTimeout(() => {
-        this.showPopover = true;
-      }, 500);
-    }
-  },
-  beforeDestroy() {
-    if (this.popoverTimeout) {
-      clearTimeout(this.popoverTimeout);
-    }
-  },
-
   methods: {
-    ...mapActions(useFileTreeBrowserVisibility, ['handleFileTreeBrowserToggleClick']),
+    ...mapActions(useFileTreeBrowserVisibility, ['toggleFileTreeVisibility']),
     onClickToggle() {
-      this.handleFileTreeBrowserToggleClick();
-
-      if (this.showPopover) {
-        this.showPopover = false;
-        this.setShouldShowPopover(false);
-      }
+      this.toggleFileTreeVisibility();
 
       this.trackEvent(
-        this.fileTreeBrowserIsVisible
+        this.fileTreeBrowserVisible
           ? EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE
           : EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
         {
@@ -76,10 +57,6 @@ export default {
     },
     setShouldShowPopover(value) {
       this.shouldShowPopover = value;
-    },
-    onPopoverClose() {
-      this.showPopover = false;
-      this.setShouldShowPopover(false);
     },
   },
 };
@@ -97,7 +74,6 @@ export default {
     <gl-tooltip
       custom-class="file-browser-toggle-tooltip"
       target="file-tree-browser-toggle"
-      placement="left"
       trigger="hover focus"
     >
       {{ toggleFileBrowserTitle }}
@@ -115,13 +91,11 @@ export default {
     >
       <gl-popover
         v-if="shouldShowPopover"
-        :show="showPopover"
         :show-close-button="true"
         placement="bottom"
         boundary="viewport"
         target="file-tree-browser-toggle"
-        triggers=""
-        @close-button-clicked="onPopoverClose"
+        @close-button-clicked="setShouldShowPopover(false)"
       >
         <template #title>
           <div class="gl-flex gl-items-center gl-justify-between gl-gap-3">

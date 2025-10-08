@@ -45,7 +45,7 @@
 }
 
 .issuable-gutter-toggle {
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     margin-left: $btn-side-margin;
   }
 }
@@ -69,7 +69,7 @@
     width: 100%;
   }
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     margin-bottom: $gl-padding;
   }
 }
@@ -108,7 +108,7 @@
     align-items: flex-start;
   }
 
-  @include gl-container-width-up(sm, panel) {
+  @include gl-media-breakpoint-up(sm) {
     padding: 5rem 1rem 0;
   }
 

@@ -59,7 +59,7 @@ export default {
       return false;
     },
     shouldShowMergeImmediatelyDropdown() {
-      return this.isAutoMergeAvailable && this.mr.isMergeAllowed;
+      return this.isAutoMergeAvailable && this.isMergeAllowed;
     },
     isMergeImmediatelyDangerous() {
       return false;
