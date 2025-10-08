@@ -120,6 +120,10 @@ export default {
                 },
               ];
             case 'name':
+              if (!this.glFeatures.feSearchBuildByName) {
+                return acc;
+              }
+
               return [
                 ...acc,
                 {
@@ -145,11 +149,19 @@ export default {
 
 <template>
   <gl-filtered-search
+    v-if="glFeatures.feSearchBuildByName"
     :placeholder="s__('Jobs|Search or filter jobs…')"
     :available-tokens="tokens"
     :value="filteredSearchValue"
-    :search-text-option-label="__('Search for this text')"
+    :search-text-option-label="__('Search for this text (experiment)')"
     terms-as-tokens
+    @submit="onSubmit"
+  />
+  <gl-filtered-search
+    v-else
+    :placeholder="s__('Jobs|Filter jobs')"
+    :available-tokens="tokens"
+    :value="filteredSearchValue"
     @submit="onSubmit"
   />
 </template>
