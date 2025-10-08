@@ -142,7 +142,7 @@ Prerequisites:
 
 To update multiple epics at the same time:
 
-1. In a group, go to **Epics** > **List**.
+1. In a group, go to **Epics > List**.
 1. Select **Bulk edit**. A sidebar on the right appears with editable fields.
 1. Select the checkboxes next to each epic you want to edit.
 1. Select the appropriate fields and their values from the sidebar.
@@ -270,11 +270,11 @@ Epic colors are visible in [roadmaps](../roadmap/_index.md) and [epic boards](ep
 
 On roadmaps, the timeline bars match the epic's color:
 
-![Epics differentiated by color in v17.0](img/epic_color_roadmap_v17_0.png)
+![Epic color on roadmap](img/epic_color_roadmap_v17_0.png)
 
 On epic boards, the color shows on the epic's card accent:
 
-![Cards accented with their associated epic color in v17.0](img/epic_accent_boards_v17_0.png)
+![Epic color on epic boards](img/epic_accent_boards_v17_0.png)
 
 ### Change an epic's color
 
@@ -470,7 +470,7 @@ To open an epic in the full page view:
 
 - Open the epic in a new tab. From the list of epics, either:
   - Right-click the epic and open it in a new browser tab.
-  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and select the epic.
+  - Hold <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> and select the epic.
 - Select an epic, and from the drawer, in the top-left corner, select **Open in full page** ({{< icon name="maximize" >}}).
 
 #### Set preference whether to open epics in a drawer
@@ -932,7 +932,7 @@ Prerequisites:
 
 To add a new epic as child epic:
 
-1. In an epic, in the **Child items** section, select **Add** > **Add a new epic**.
+1. In an epic, in the **Child items** section, select **Add > Add a new epic**.
 1. Select a group from the dropdown list. The epic's group is selected by default.
 1. Enter a title for the new epic.
 1. Select **Create epic**.
@@ -941,7 +941,7 @@ To add a new epic as child epic:
 
 To add an existing epic as child epic:
 
-1. In an epic, in the **Child items** section, select **Add** > **Add an existing epic**.
+1. In an epic, in the **Child items** section, select **Add > Add an existing epic**.
 1. Identify the epic to be added, using either of the following methods:
    - Paste the link of the epic.
    - Search for the desired issue by entering part of the epic's title, then selecting the desired match. This search is only available for epics in the same group hierarchy.
