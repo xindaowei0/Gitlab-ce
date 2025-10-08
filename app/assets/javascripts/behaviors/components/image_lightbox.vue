@@ -73,9 +73,20 @@ export default {
       this.isVisible = newVal;
 
       if (newVal) {
-        this.openLightbox();
+        this.previouslyFocusedElement = document.activeElement;
+        this.addBodyClass();
+        this.$nextTick(() => {
+          this.addKeydownListener();
+          this.focusLightbox();
+          this.setupFocusTrap();
+        });
       } else {
-        this.close();
+        this.removeBodyClass();
+        this.removeKeydownListener();
+        this.removeFocusTrap();
+        if (this.previouslyFocusedElement) {
+          this.previouslyFocusedElement.focus();
+        }
       }
     },
     startingImage(newVal) {
@@ -99,16 +110,6 @@ export default {
     this.removeFocusTrap();
   },
   methods: {
-    openLightbox() {
-      this.currentImage = this.startingImage;
-      this.previouslyFocusedElement = document.activeElement;
-      this.addBodyClass();
-      this.$nextTick(() => {
-        this.addKeydownListener();
-        this.focusLightbox();
-        this.setupFocusTrap();
-      });
-    },
     close() {
       this.isVisible = false;
       this.$emit('change', false);

@@ -116,13 +116,9 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def destroy_webauthn
-    result = Webauthn::DestroyService.new(current_user, current_user, params[:id]).execute
+    Webauthn::DestroyService.new(current_user, current_user, params[:id]).execute
 
-    if result[:status] == :success
-      redirect_to profile_two_factor_auth_path, status: :found, notice: _("Successfully deleted WebAuthn device.")
-    else
-      redirect_to profile_two_factor_auth_path, status: :found, alert: result[:message]
-    end
+    redirect_to profile_two_factor_auth_path, status: :found, notice: _("Successfully deleted WebAuthn device.")
   end
 
   def skip
