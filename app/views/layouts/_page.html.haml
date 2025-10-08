@@ -1,4 +1,6 @@
 - @main_wrapper_class =  "container-queries-enabled gl-@container/panel js-container-queries-enabled" if project_studio_enabled?
+- amazon_q_enabled = ::Ai::AmazonQ.enabled?
+- duo_enabled_for_project_or_group = ::Gitlab::Llm::TanukiBot.show_breadcrumbs_entry_point?(user: current_user, container: @group || @project)
 
 .layout-page{ class: page_with_sidebar_class }
   -# this is required to exactly match the main container width to the viewport inner width, which includes scrollbar
@@ -63,8 +65,9 @@
           class: 'gl-@container/panel !gl-absolute gl-shadow-lg @xl/content-panels:gl-w-1/2 @xl/content-panels:gl-shadow-none @xl/content-panels:!gl-relative'
         }
 
-    .paneled-view.ai-panels
-      = dispensable_render_if_exists 'layouts/duo_chat_panel'
+    - if !amazon_q_enabled && duo_enabled_for_project_or_group
+      .paneled-view.ai-panels
+        = dispensable_render_if_exists 'layouts/duo_chat_panel'
 
   - else
     - @content_wrapper_class = "#{@content_wrapper_class || ""} gl-@container" if project_studio_enabled?

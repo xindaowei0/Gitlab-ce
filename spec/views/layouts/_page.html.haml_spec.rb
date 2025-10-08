@@ -4,6 +4,7 @@ require 'spec_helper'
 
 RSpec.describe 'layouts/_page', feature_category: :geo_replication do
   let(:user) { build_stubbed(:user) }
+  let(:group) { build(:group) }
 
   before do
     allow(view).to receive(:current_user).and_return(user)
@@ -54,6 +55,53 @@ RSpec.describe 'layouts/_page', feature_category: :geo_replication do
         render
 
         expect(rendered).to render_template('layouts/_broadcast')
+      end
+    end
+  end
+
+  describe 'ai panel visibility' do
+    before do
+      allow(view).to receive(:current_user).and_return(user)
+      allow(view).to receive(:project_studio_enabled?).and_return(true)
+      assign(:group, group)
+
+      allow(::Ai::AmazonQ).to receive(:enabled?).and_return(amazon_q_enabled)
+      allow(::Gitlab::Llm::TanukiBot)
+        .to receive(:show_breadcrumbs_entry_point?)
+        .with(user: user, container: group)
+        .and_return(duo_enabled)
+    end
+
+    context 'when duo is enabled' do
+      let(:amazon_q_enabled) { false }
+      let(:duo_enabled) { true }
+
+      it 'renders the ai panel' do
+        render
+
+        expect(rendered).to have_css('.paneled-view.ai-panels')
+      end
+    end
+
+    context 'when amazon_q is enabled' do
+      let(:amazon_q_enabled) { true }
+      let(:duo_enabled) { true }
+
+      it 'does not render the ai panel' do
+        render
+
+        expect(rendered).not_to have_css('.paneled-view.ai-panels')
+      end
+    end
+
+    context 'when duo is disabled' do
+      let(:amazon_q_enabled) { false }
+      let(:duo_enabled) { false }
+
+      it 'does not render the ai panel' do
+        render
+
+        expect(rendered).not_to have_css('.paneled-view.ai-panels')
       end
     end
   end
