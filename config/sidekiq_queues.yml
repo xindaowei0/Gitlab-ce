@@ -37,8 +37,6 @@
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
   - 1
-- - ai_duo_workflows_code_review_timeout
-  - 1
 - - ai_duo_workflows_update_workflow_status_event
   - 1
 - - ai_knowledge_graph_indexing_task
@@ -489,6 +487,8 @@
   - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
+- - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
+  - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_group_seats
   - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_project_seats
@@ -711,8 +711,6 @@
   - 1
 - - object_storage
   - 1
-- - observability_create_group_o11y_setting
-  - 2
 - - onboarding_add_on_seat_assignment_iterable_trigger
   - 1
 - - onboarding_create_iterable_trigger

@@ -5,11 +5,10 @@ module Gitlab
     class Config
       module Yaml
         class Context
-          attr_reader :variables, :component
+          attr_reader :variables
 
-          def initialize(variables: [], component: {})
+          def initialize(variables: [])
             @variables = variables
-            @component = component
           end
         end
       end

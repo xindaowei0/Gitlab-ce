@@ -19,6 +19,11 @@ export default {
     NoteSignedOutWidget,
   },
   props: {
+    hasForm: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     renderReplyPlaceholder: {
       type: Boolean,
       required: true,
@@ -28,9 +33,13 @@ export default {
     ...mapState(useNotes, {
       currentUser: 'getUserData',
       userCanReply: 'userCanReply',
+      getNoteableData: 'getNoteableData',
     }),
     isLoggedIn() {
       return this.currentUser?.id;
+    },
+    canCreateNote() {
+      return this.userCanReply && this.getNoteableData.current_user.can_create_note;
     },
   },
 };
@@ -38,16 +47,19 @@ export default {
 
 <template>
   <div class="discussion-reply-holder gl-flex gl-clearfix">
-    <note-signed-out-widget v-if="!isLoggedIn" />
     <discussion-locked-widget
-      v-else-if="!userCanReply"
+      v-if="!canCreateNote && isLoggedIn"
       :issuable-type="$options.i18n.COMMENT_FORM.mergeRequest"
       class="!gl-mt-0 gl-grow"
     />
-    <slot v-else name="form">
-      <gl-button v-if="renderReplyPlaceholder" @click="$emit('showNewDiscussionForm')">
-        {{ $options.i18n.START_THREAD }}
-      </gl-button>
-    </slot>
+    <template v-else-if="isLoggedIn">
+      <slot v-if="hasForm" name="form"></slot>
+      <template v-else-if="renderReplyPlaceholder">
+        <gl-button @click="$emit('showNewDiscussionForm')">
+          {{ $options.i18n.START_THREAD }}
+        </gl-button>
+      </template>
+    </template>
+    <note-signed-out-widget v-else />
   </div>
 </template>
