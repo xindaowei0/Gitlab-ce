@@ -1670,6 +1670,34 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         end
       end
 
+      # TODO: Uncomment this test once Gitaly gem includes ReferenceUpdateError definitions
+      # This test is commented out because the current Gitaly gem doesn't include our
+      # ReferenceUpdateError field yet. Once gitaly!8088 is merged and a new gem version
+      # is released, uncomment this test.
+      #
+      # context 'with ReferenceUpdateError' do
+      #   before do
+      #     expect_any_instance_of(Gitaly::OperationService::Stub)
+      #       .to receive(:user_commit_files).with(kind_of(Enumerator), kind_of(Hash))
+      #       .and_raise(raised_error)
+      #   end
+      #
+      #   let(:raised_error) do
+      #     new_detailed_error(
+      #       GRPC::Core::StatusCodes::FAILED_PRECONDITION,
+      #       "reference update failed",
+      #       Gitaly::UserCommitFilesError.new(
+      #         reference_update: Gitaly::ReferenceUpdateError.new(
+      #           reference_name: "refs/heads/main",
+      #           old_oid: "abc123"
+      #         )))
+      #   end
+      #
+      #   it 'raises a CommitError' do
+      #     expect { subject }.to raise_error(Gitlab::Git::CommitError, "Could not update refs/heads/main. Please refresh and try again.")
+      #   end
+      # end
+
       context 'with an invalid target_sha' do
         context 'when the target_sha is not in a valid format' do
           let(:target_sha) { 'asdf' }
