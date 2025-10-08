@@ -7,10 +7,21 @@ class AddPartitionedFkToProjectDailyStatisticsProjectId < Gitlab::Database::Migr
   milestone '18.5'
 
   def up
-    # no-op due to https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20625
+    add_concurrent_partitioned_foreign_key(
+      :project_daily_statistics_b8088ecbd2,
+      :projects,
+      column: :project_id,
+      on_delete: :cascade
+    )
   end
 
   def down
-    # no-op due to https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20625
+    with_lock_retries do
+      remove_foreign_key_if_exists(
+        :project_daily_statistics_b8088ecbd2,
+        :projects,
+        column: :project_id
+      )
+    end
   end
 end

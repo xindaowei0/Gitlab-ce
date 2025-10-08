@@ -15,8 +15,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
   describe '#work_items_data' do
     before do
       allow(helper).to receive(:current_user).and_return(current_user)
-      allow(helper).to receive(:generate_feed_token).with(:atom).and_return('atom-feed-token')
-      allow(helper).to receive(:generate_feed_token).with(:ics).and_return('ics-feed-token')
+      allow(helper).to receive(:generate_feed_token).with(:atom).and_return('test-feed-token')
     end
 
     shared_examples 'show new work item link' do
@@ -58,12 +57,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
       let_it_be(:current_user) { build(:user, owner_of: project) }
 
       before do
-        allow(helper).to receive_messages(
-          can?: true,
-          safe_params: ActionController::Parameters.new(
-            namespace_id: project.namespace.to_param,
-            project_id: project.to_param
-          ).permit!)
+        allow(helper).to receive(:can?).and_return(true)
       end
 
       it 'returns the expected data properties' do
@@ -89,16 +83,11 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
             releases_path: project_releases_path(project, format: :json),
             project_import_jira_path: project_import_jira_path(project),
             can_read_crm_contact: 'true',
-            rss_path: project_work_items_path(project, format: :atom, feed_token: 'atom-feed-token'),
-            calendar_path: project_work_items_path(project,
-              format: :ics,
-              feed_token: 'ics-feed-token',
-              due_date: Issue::DueNextMonthAndPreviousTwoWeeks.name,
-              sort: 'closest_future_date'),
+            rss_path: project_work_items_path(project, format: :atom, feed_token: 'test-feed-token'),
+            calendar_path: project_work_items_path(project, format: :ics),
             can_import_work_items: "true",
             can_edit: "true",
-            export_csv_path: export_csv_project_issues_path(project),
-            has_projects: 'false'
+            export_csv_path: export_csv_project_issues_path(project)
           }
         )
       end
@@ -111,8 +100,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
           expect(helper.work_items_data(group_project, current_user)).to include(
             {
               group_path: group_project.group.full_path,
-              show_new_work_item: 'true',
-              has_projects: 'false'
+              show_new_work_item: 'true'
             }
           )
         end
@@ -167,12 +155,6 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
       let_it_be(:group) { build(:group) }
       let_it_be(:current_user) { build(:user, owner_of: group) }
 
-      before do
-        allow(helper).to receive_messages(
-          safe_params: ActionController::Parameters.new(group_id: group.to_param).permit!
-        )
-      end
-
       it 'returns the expected group_path' do
         expect(helper.work_items_data(group, current_user)).to include(
           {
@@ -181,12 +163,8 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
             project_namespace_full_path: group.full_path,
             default_branch: nil,
             is_issue_repositioning_disabled: 'false',
-            rss_path: group_work_items_path(group, format: :atom, feed_token: 'atom-feed-token'),
-            calendar_path: group_work_items_path(group,
-              format: :ics,
-              feed_token: 'ics-feed-token',
-              due_date: Issue::DueNextMonthAndPreviousTwoWeeks.name,
-              sort: 'closest_future_date')
+            rss_path: group_work_items_path(group, format: :atom, feed_token: 'test-feed-token'),
+            calendar_path: group_work_items_path(group, format: :ics)
           }
         )
       end
@@ -217,36 +195,6 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
           it 'returns is_issue_repositioning_disabled as false' do
             expect(helper.work_items_data(group, current_user)).to include(
               { is_issue_repositioning_disabled: 'false' }
-            )
-          end
-        end
-      end
-
-      describe 'has_projects' do
-        context 'when a group has a project' do
-          before do
-            expect_next_instance_of(GroupProjectsFinder) do |finder|
-              allow(finder).to receive_message_chain(:execute, :exists?).and_return(true)
-            end
-          end
-
-          it 'returns true' do
-            expect(helper.work_items_data(group, current_user)).to include(
-              { has_projects: 'true' }
-            )
-          end
-        end
-
-        context 'when a group has no projects' do
-          before do
-            expect_next_instance_of(GroupProjectsFinder) do |finder|
-              allow(finder).to receive_message_chain(:execute, :exists?).and_return(false)
-            end
-          end
-
-          it 'returns false' do
-            expect(helper.work_items_data(group, current_user)).to include(
-              { has_projects: 'false' }
             )
           end
         end

@@ -16,7 +16,7 @@ description: Learn about an upcoming redesign of GitLab user interface.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18710) in GitLab 18.5 [with flags](../administration/feature_flags/_index.md) named `paneled_view`.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18710) in GitLab 18.5 [with flags](../administration/feature_flags/_index.md) named `paneled_view` and `tailwind_container_queries`.
   Disabled by default. This feature is an [experiment](../policy/development_stages_support.md).
 
 {{< /history >}}
@@ -38,7 +38,7 @@ and reduces navigation complexity.
 This feature is an [experiment](../policy/development_stages_support.md).
 To test this feature on GitLab Self-Managed: Contact your GitLab administrator.
 
-To report a bug, create an issue under [epic 19602](https://gitlab.com/groups/gitlab-org/-/epics/19602).
+GitLab team members can share their feedback in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/564999`.
 
 ![Projects page with the new UI.](img/paneled_view_projects_v18_5.png)
 

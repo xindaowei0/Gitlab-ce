@@ -24,10 +24,14 @@ module Ci
 
           pipelines = pipelines.limit(LIMIT).to_a
 
-          Ci::DestroyPipelineService.new(project, nil).unsafe_execute(pipelines, skip_cancel: true)
+          if use_improved_logic?(project)
+            Ci::DestroyPipelineService.new(project, nil).unsafe_execute(pipelines, skip_cancel: true)
 
-          # Requeue project if there are more pipelines to remove
-          cleanup_queue.enqueue!(project) if pipelines.size == LIMIT
+            # Requeue project if there are more pipelines to remove
+            cleanup_queue.enqueue!(project) if pipelines.size == LIMIT
+          else
+            Ci::DestroyPipelineService.new(project, nil).unsafe_execute(pipelines)
+          end
 
           log_extra_metadata_on_done(:removed_count, pipelines.size)
           log_extra_metadata_on_done(:project, project.full_path)
@@ -55,6 +59,10 @@ module Ci
 
     def skip_locked_pipelines?(project)
       Feature.enabled?(:ci_skip_locked_pipelines, project.root_namespace, type: :wip)
+    end
+
+    def use_improved_logic?(project)
+      Feature.enabled?(:ci_improved_destroy_old_pipelines_worker, project.root_namespace)
     end
   end
 end
