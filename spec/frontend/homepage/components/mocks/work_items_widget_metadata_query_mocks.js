@@ -1,4 +1,4 @@
-export const workItemsDataWithItems = {
+export const withItems = {
   data: {
     currentUser: {
       id: 'gid://gitlab/User/1',
@@ -29,7 +29,7 @@ export const workItemsDataWithItems = {
   },
 };
 
-export const workItemsDataWithoutItems = {
+export const withoutItems = {
   data: {
     currentUser: {
       id: 'gid://gitlab/User/1',

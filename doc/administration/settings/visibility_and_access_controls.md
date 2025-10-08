@@ -23,6 +23,7 @@ For example, you can define:
 - Allowed types and lengths for SSH keys.
 - Git settings, such as accepted protocols (SSH or HTTPS) and clone URLs.
 - Allow or prevent push mirroring and pull mirroring.
+- Allow or prevent invitations to groups and projects.
 
 Prerequisites:
 
@@ -98,6 +99,8 @@ To disable the restriction:
 - Enabled delayed deletion for projects by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 - [Changed to default behavior for groups](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) on the Premium and Ultimate tier in GitLab 16.0.
 - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
+- Support for disallowing immediate deletion for groups or projects scheduled for deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201957) in GitLab 18.4 [with a flag](../../administration/feature_flags/_index.md) named `disallow_immediate_deletion`. Disabled by default.
+- [Replaced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) in GitLab 18.5 by an instance setting to allow immediate deletion of groups and projects scheduled for deletion. [Controlled by a flag](../feature_flags/_index.md) named `allow_immediate_namespaces_deletion`. Enabled on GitLab Self-Managed.
 
 {{< /history >}}
 
@@ -124,8 +127,10 @@ To configure deletion protection for groups and projects:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/561680) in GitLab 18.4 [with a flag](../../administration/feature_flags/_index.md) named `disallow_immediate_deletion`. Disabled by default.
-- [Replaced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) in GitLab 18.5 by an instance setting to allow immediate deletion of groups and projects scheduled for deletion. [Controlled by a flag](../feature_flags/_index.md) named `allow_immediate_namespaces_deletion`. Feature flag is disabled by default.
+- Instance setting to allow immediate deletion for groups or projects scheduled for deletion
+  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5
+  [with a flag](../feature_flags/_index.md) named `allow_immediate_namespaces_deletion`.
+  Enabled by default on GitLab Self-Managed. Disabled on GitLab.com and GitLab Dedicated.
 
 {{< /history >}}
 
@@ -136,9 +141,9 @@ For more information, see the history.
 
 {{< /alert >}}
 
-Immediately delete groups and projects scheduled for deletion. This action bypasses the configured retention period and deletes groups or projects immediately.
+By default, immediately delete groups and projects scheduled for deletion. This setting bypasses the configured retention period.
 
-To turn off immediate deletion for groups and projects:
+To turn off immediate deletion:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
@@ -148,7 +153,7 @@ To turn off immediate deletion for groups and projects:
 
 {{< alert type="note" >}}
 
-Administrators can still delete groups and projects when this setting is turned off.
+Administrators can always immediately delete groups and projects through the Admin pages.
 
 {{< /alert >}}
 
@@ -407,11 +412,13 @@ Features such as [sharing](../../user/project/members/sharing_projects_groups.md
 
 {{< /alert >}}
 
+Administrators can also [prevent user invitations to a specific group](../../user/group/manage.md#prevent-invitations-to-a-group).
+
 Prerequisites:
 
 - You must be an administrator.
 
-To prevent invitations:
+To prevent invitations to an instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.

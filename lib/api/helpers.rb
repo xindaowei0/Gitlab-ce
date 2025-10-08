@@ -430,10 +430,6 @@ module API
       authorize! :admin_member_role
     end
 
-    def authorize_read_attestations!
-      authorize! :read_attestation, user_project
-    end
-
     def authorize_read_builds!
       authorize! :read_build, user_project
     end
@@ -1110,14 +1106,17 @@ module API
       return unless access_token.try(:granular?)
 
       case authorization_settings[:boundary_type]
-      when :standalone
-        ::Authz::Boundary.for(nil)
+      when :instance
+        ::Authz::Boundary.for(:instance)
       when :group
         group = find_group(params[:group_id] || params[:id])
         ::Authz::Boundary.for(group) if group
       when :project
         project = find_project(params[:project_id] || params[:id])
         ::Authz::Boundary.for(project) if project
+      when :user
+        user = find_user(params[:user_id] || params[:id])
+        ::Authz::Boundary.for(user) if user
       end
     end
   end

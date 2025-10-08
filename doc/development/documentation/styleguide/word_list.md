@@ -188,7 +188,7 @@ in a workspace and is used to access the workspace. Do not use title case for **
 
 When referring to the specific component in technical contexts, use `agentw` in backticks.
 
-Do not confuse with [agent for Kubernetes](#agent-for-kubernetes).
+Do not confuse with [agent for Kubernetes](#agent-for-kubernetes). 
 Use **agent for workspace** if **agent** on its own is not clear,
 or to distinguish it from other types of agents.
 
@@ -434,11 +434,11 @@ Instead of:
 
 ## canceled, cancelled
 
-Use **canceled** (one L) instead of **cancelled** (two Ls).
+Use **canceled** (one L) for US English instead of the British **cancelled** (two Ls).
 
 Similarly, use **canceling** instead of **cancelling**.
 
-Use two Ls for the noun **cancellation**.
+The noun **cancellation** retains both Ls even in US English.
 
 ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
 
@@ -1577,16 +1577,6 @@ Licenses are different than subscriptions.
 - A license grants users access to the subscription they purchased. The license includes information like the number of seats and subscription dates.
 - A subscription is the subscription tier that the user purchases.
 
-Use:
-
-- Add a license to your instance.
-- Purchase a subscription.
-
-Instead of:
-
-- Buy a license.
-- Purchase a license.
-
 Avoid the terms [**cloud license** or **cloud licensing**](#cloud-licensing) if possible.
 
 The following terms are displayed in the UI and in emails. You can use them when necessary:
@@ -1600,6 +1590,16 @@ describing the files that customers receive by email as part of the overall
 licensing and synchronization process.
 
 However, if you can, rather than the relying on the term, use the more specific description instead.
+
+Use:
+
+- Add a license to your instance.
+- Purchase a subscription.
+
+Instead of:
+
+- Buy a license.
+- Purchase a license.
 
 ## lifecycle, life cycle, life-cycle
 
@@ -1798,7 +1798,7 @@ capitalization inconsistencies.
 Use **namespace** when distinguishing between personal and group namespaces.
 Don't use **namespace** as a synonym for **group** or **top-level group**.
 
-On GitLab.com, top-level group Owners have full control over their groups and projects.
+On GitLab.com, top-level group Owners have full control over their groups and projects. 
 Regular users can't have administrator access, as GitLab.com is managed by the GitLab team.
 
 For example:

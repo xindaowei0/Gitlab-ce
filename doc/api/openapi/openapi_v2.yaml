@@ -38161,37 +38161,6 @@ paths:
       tags:
       - projects
       operationId: putApiV4ProjectsIdRepositorySubmodulesSubmodule
-  "/api/v4/projects/{id}/attestations/{subject_digest}":
-    get:
-      summary: Fetch the list of all attestations for a specific project and artifact
-        hash
-      description: This feature was introduced in GitLab 18.5
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: subject_digest
-        description: The SHA-256 hash of the artifact
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Fetch the list of all attestations for a specific project and
-            artifact hash
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Artifact not found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdAttestationsSubjectDigest
   "/api/v4/projects/{id}/repository/tags":
     get:
       description: Get a project repository tags
@@ -40731,8 +40700,6 @@ paths:
           description: Conflict
         '422':
           description: Runner is orphaned
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsRequest
@@ -40764,10 +40731,6 @@ paths:
           description: Unknown parameters
         '403':
           description: Forbidden
-        '409':
-          description: Conflict
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: putApiV4JobsId
@@ -40799,8 +40762,6 @@ paths:
           description: Forbidden
         '416':
           description: Range not satisfiable
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: patchApiV4JobsIdTrace
@@ -40832,8 +40793,6 @@ paths:
           description: Artifacts support not enabled
         '413':
           description: File too large
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsIdArtifactsAuthorize
@@ -40867,8 +40826,6 @@ paths:
           description: Artifacts support not enabled
         '413':
           description: File too large
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsIdArtifacts
@@ -40906,8 +40863,6 @@ paths:
           description: Forbidden
         '404':
           description: Artifact not found
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: getApiV4JobsIdArtifacts
@@ -52167,12 +52122,12 @@ definitions:
         type: integer
         format: int32
         enum:
-        - 5
         - 10
         - 15
         - 20
         - 30
         - 40
+        - 5
         example: 40
       admin_merge_request:
         type: boolean
@@ -62729,10 +62684,6 @@ definitions:
         type: boolean
       enable_ssl_verification:
         type: boolean
-      organization_id:
-        type: integer
-        format: int32
-        example: 1
       alert_status:
         type: symbol
         example: executable
@@ -67589,10 +67540,10 @@ definitions:
     properties:
       token:
         type: string
-        description: Job's authentication token
+        description: Job token
       state:
         type: string
-        description: 'Job''s status: pending, running, success, failed'
+        description: 'Job''s status: success, failed'
       checksum:
         type: string
         description: Job's trace CRC32 checksum
@@ -67625,7 +67576,7 @@ definitions:
         description: Job's authentication token
       debug_trace:
         type: boolean
-        description: Enable or disable the debug trace
+        description: Enable or Disable the debug trace
     description: Append a patch to the job trace
   postApiV4JobsIdArtifactsAuthorize:
     type: object
@@ -70010,10 +69961,6 @@ definitions:
         type: boolean
       enable_ssl_verification:
         type: boolean
-      organization_id:
-        type: integer
-        format: int32
-        example: 1
       alert_status:
         type: symbol
         example: executable

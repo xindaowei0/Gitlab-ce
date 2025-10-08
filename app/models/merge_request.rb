@@ -882,10 +882,6 @@ class MergeRequest < ApplicationRecord
 
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
     strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
-      if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        preload_commits_metadata
-      end
-
       commits.committers(
         with_merge_commits: with_merge_commits,
         lazy: lazy,
@@ -2150,11 +2146,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_codequality_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
-    else
-      diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
-    end
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
   end
 
   def compare_codequality_reports
@@ -2224,13 +2216,13 @@ class MergeRequest < ApplicationRecord
   def compare_sast_reports(current_user)
     return missing_report_error("SAST") unless has_sast_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'sast')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'sast')
   end
 
   def compare_secret_detection_reports(current_user)
     return missing_report_error("secret detection") unless has_secret_detection_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'secret_detection')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'secret_detection')
   end
 
   def calculate_reactive_cache(identifier, current_user_id = nil, report_type = nil, *args)
@@ -2694,28 +2686,6 @@ class MergeRequest < ApplicationRecord
     return latest_merge_request_diff&.patch_id_sha if cannot_be_merged?
 
     merge_head_diff&.patch_id_sha
-  end
-
-  def commit_exists?(sha)
-    return all_commits.exists?(sha: sha) if Feature.disabled?(:merge_request_diff_commits_dedup, project)
-
-    # We query the SHA from `merge_request_commits_metadata` table first and
-    # fallback to querying them from `merge_request_diff_commits` if doesn't match
-    # anything. That is to check if commit exists but the records are old and there
-    # are no `merge_request_commits_metadata_id` set for them since they're not
-    # backfilled yet.
-    return true if MergeRequest::CommitsMetadata
-      .where(project: project, sha: sha)
-      .where_exists(
-        MergeRequestDiffCommit
-          .where('merge_request_diff_commits.merge_request_commits_metadata_id = merge_request_commits_metadata.id')
-          .where_exists(
-            merge_request_diffs.where('merge_request_diffs.id = merge_request_diff_commits.merge_request_diff_id')
-          )
-      )
-      .exists?
-
-    all_commits.exists?(sha: sha)
   end
 
   private

@@ -37,8 +37,6 @@
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
   - 1
-- - ai_duo_workflows_code_review_timeout
-  - 1
 - - ai_duo_workflows_update_workflow_status_event
   - 1
 - - ai_knowledge_graph_indexing_task
@@ -232,8 +230,6 @@
 - - ci_low_urgency_cancel_redundant_pipelines
   - 1
 - - ci_parse_secure_file_metadata
-  - 1
-- - ci_retry_stuck_waiting_job
   - 1
 - - ci_runners_export_usage_csv
   - 1
@@ -489,6 +485,8 @@
   - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
+- - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
+  - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_group_seats
   - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_project_seats
@@ -665,8 +663,6 @@
   - 1
 - - merge_requests_process_merge_audit_event
   - 1
-- - merge_requests_refresh_pipeline
-  - 1
 - - merge_requests_refresh_web_hooks
   - 1
 - - merge_requests_remove_user_approval_rules
@@ -713,8 +709,6 @@
   - 1
 - - object_storage
   - 1
-- - observability_create_group_o11y_setting
-  - 2
 - - onboarding_add_on_seat_assignment_iterable_trigger
   - 1
 - - onboarding_create_iterable_trigger
@@ -955,8 +949,6 @@
   - 1
 - - security_attributes_cleanup_batch
   - 1
-- - security_attributes_cleanup_project_to_security_attribute
-  - 1
 - - security_attributes_cleanup_schedule
   - 1
 - - security_collect_policies_limit_audit_events
@@ -964,8 +956,6 @@
 - - security_configuration_set_group_secret_push_protection
   - 1
 - - security_configuration_set_group_validity_checks
-  - 1
-- - security_create_default_tracked_context
   - 1
 - - security_create_security_policy_project
   - 1
@@ -992,8 +982,6 @@
 - - security_pipeline_analyzers_status_update
   - 1
 - - security_pipeline_execution_policies_run_schedule
-  - 1
-- - security_policies_dismissal_preserve
   - 1
 - - security_policies_failed_pipelines_audit
   - 1
@@ -1162,6 +1150,8 @@
 - - vulnerability_external_issue_links_update_vulnerability_read
   - 1
 - - web_hook
+  - 1
+- - web_hooks_log_destroy
   - 1
 - - web_hooks_log_execution
   - 1
