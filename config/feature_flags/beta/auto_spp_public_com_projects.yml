@@ -1,0 +1,10 @@
+---
+name: auto_spp_public_com_projects
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/551949
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207017
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/574641
+milestone: '18.5'
+group: group::secret detection
+type: beta
+default_enabled: false

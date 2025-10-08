@@ -65,8 +65,7 @@ module WorkItemsHelper
       max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
       can_read_crm_organization: can?(current_user, :read_crm_organization, resource_parent.crm_group).to_s,
       rss_path: rss_path_for(resource_parent),
-      calendar_path: calendar_path_for(resource_parent),
-      has_projects: has_group_projects?(resource_parent).to_s
+      calendar_path: calendar_path_for(resource_parent)
     }
   end
 
@@ -79,32 +78,18 @@ module WorkItemsHelper
   end
 
   def rss_path_for(resource_parent)
-    params = safe_params.merge(rss_url_options)
-
     if resource_parent.is_a?(Group)
-      # Remove id and use group_id instead for the route
-      params = params.except(:id)
-      url_for(params.merge(controller: 'groups/work_items', action: 'index', group_id: resource_parent.to_param))
+      group_work_items_path(resource_parent, format: :atom, feed_token: generate_feed_token(:atom))
     else
-      url_for(params.merge(controller: 'projects/work_items',
-        action: 'rss',
-        namespace_id: resource_parent.namespace.to_param,
-        project_id: resource_parent.to_param))
+      project_work_items_path(resource_parent, format: :atom, feed_token: generate_feed_token(:atom))
     end
   end
 
   def calendar_path_for(resource_parent)
-    params = safe_params.merge(calendar_url_options)
-
     if resource_parent.is_a?(Group)
-      # Remove id and use group_id instead for the route
-      params = params.except(:id)
-      url_for(params.merge(controller: 'groups/work_items', action: 'index', group_id: resource_parent.to_param))
+      group_work_items_path(resource_parent, format: :ics)
     else
-      url_for(params.merge(controller: 'projects/work_items',
-        action: 'calendar',
-        namespace_id: resource_parent.namespace.to_param,
-        project_id: resource_parent.to_param))
+      project_work_items_path(resource_parent, format: :ics)
     end
   end
 
@@ -126,11 +111,5 @@ module WorkItemsHelper
     elsif resource_parent.is_a?(Project)
       resource_parent.root_namespace.issue_repositioning_disabled?
     end
-  end
-
-  def has_group_projects?(group)
-    return false unless group.is_a?(Group)
-
-    GroupProjectsFinder.new(group: group, current_user: current_user).execute.exists?
   end
 end

@@ -60,7 +60,7 @@ their personal details are used on invoices, and for license and subscription-re
 To change profile details, including name and email address:
 
 1. Sign in to [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **My profile** > **Profile settings**.
+1. Select **My profile > Profile settings**.
 1. Edit **Your personal details**.
 1. Select **Save changes**.
 
@@ -78,20 +78,9 @@ To change your company details, including company name and tax ID:
 
 ## Subscription and billing contacts
 
-Users involved in subscription management can have three distinct roles
-with varying levels of permissions and visibility into the subscription:
-
-- Billing account manager: Has access to view and edit subscriptions, payment methods, and billing account settings, and can pay and download invoices in the Customers Portal.
-- Subscription contact (or "Sold to" contact): The subscription owner and primary contact
-  for your billing account. Receives notifications about subscription events and information
-  about applying the subscription. This role is also a billing account manager by default.
-- Billing contact (or "Bill to" contact): Receives all invoices and notifications about
-  subscription events. Does not have a Customers Portal account with access to the subscription
-  unless this role is also a billing account manager.
-
-One user can have all three roles.
-
 ### Change your subscription contact
+
+The subscription contact is the primary contact for your billing account. They receive subscription event notifications and information about applying subscription.
 
 To change the subscription contact:
 
@@ -103,6 +92,8 @@ To change the subscription contact:
 1. Select **Save changes**.
 
 ### Add a billing account manager
+
+Billing account managers can view and edit subscriptions, payment methods, and account settings, as well as pay and download invoices.
 
 To add another billing account manager for your account:
 
@@ -226,7 +217,7 @@ To link a GitLab.com account to your Customers Portal profile:
 
 1. Trigger a one-time sign-in link to your email from your [Customers Portal](https://customers.gitlab.com/customers/sign_in?legacy=true) account.
 1. Locate the email and select the one-time sign-in link to sign in to your Customers Portal account.
-1. Select **My profile** > **Profile settings**.
+1. Select **My profile > Profile settings**.
 1. Under **Your GitLab.com account**, select **Link account**.
 1. Sign in to the [GitLab.com](https://gitlab.com/users/sign_in) account you want to link to the Customers Portal profile.
 
@@ -249,7 +240,7 @@ To change the GitLab.com account linked to your Customers Portal profile:
 
 1. Sign in to [Customers Portal](https://customers.gitlab.com/customers/sign_in).
 1. In a separate browser tab, go to [GitLab.com](https://gitlab.com/users/sign_in) and ensure you are not logged in.
-1. On the Customers Portal page, select **My profile** > **Profile settings**.
+1. On the Customers Portal page, select **My profile > Profile settings**.
 1. Under **Your GitLab.com account**, select **Change linked account**.
 1. Sign in to the [GitLab.com](https://gitlab.com/users/sign_in) account you want to link to the Customers Portal profile.
 

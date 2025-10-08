@@ -65,7 +65,7 @@ To create an agent:
 
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog**.
-1. Select **New agent**.
+1. Select **New Agent**.
 1. Complete the fields:
    1. **Project**: From the dropdown list, select a project. This is the agent's associated project.
    1. **Name**: Enter the name of your agent.
@@ -73,6 +73,8 @@ To create an agent:
    1. **Tools**: Optional. Select which built-in tools the agent can use.
       For example, select **Create issue** if you want the agent to be able to create issues automatically.
    1. **System prompt**: Enter guidelines to define the agent's personality or shape how it behaves.
+   1. **User prompt**: Enter instructions or ask a question. When you execute a test run, this is the prompt the agent uses.
+      When you use an agent with GitLab Duo Chat (Agentic), the user prompt is ignored.
    1. **Visibility level**: Choose whether the agent is public or private.
 1. Select **Create agent**.
 
@@ -94,7 +96,7 @@ The agent appears on the project's **Agents** page.
 
 ## Run an agent
 
-Execute a test run to start a session with the agent.
+Execute a test run to start a session that uses the agent's user prompt.
 
 Prerequisites:
 

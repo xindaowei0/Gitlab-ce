@@ -156,9 +156,10 @@ Exercise extreme caution or use MCP tools only on GitLab objects you trust.
 
 {{< /alert >}}
 
-## Available tools
+## Available tools and capabilities
 
-The GitLab MCP server provides the following tools.
+The GitLab MCP server provides the following capabilities.
+For more information, see [epic 18413](https://gitlab.com/groups/gitlab-org/-/epics/18413).
 
 ### `get_mcp_server_version`
 
@@ -170,20 +171,30 @@ Example:
 What version of the GitLab MCP server am I connected to?
 ```
 
+### `get_issue`
+
+Retrieves detailed information about a specific GitLab issue.
+
+| Parameter    | Required | Description |
+|--------------|----------|-------------|
+| `project_id` | Yes      | ID or URL-encoded path of the project. |
+| `issue_iid`  | Yes      | Internal ID of the issue. |
+
+Example:
+
+```plaintext
+Get details for issue 42 in project 123
+```
+
 ### `create_issue`
 
 Creates a new issue in a GitLab project.
 
-| Parameter      | Type    | Required | Description |
-|----------------|---------|----------|-------------|
-| `id`           | string  | Yes      | ID or URL-encoded path of the project. |
-| `title`        | string  | Yes      | Title of the issue. |
-| `description`  | string  | No       | Description of the issue. |
-| `assignee_ids` | array   | No       | IDs of assigned users. |
-| `milestone_id` | integer | No       | ID of the milestone. |
-| `labels`       | string  | No       | Comma-separated list of label names. |
-| `confidential` | boolean | No       | Sets the issue to confidential. Default is `false`. |
-| `epic_id`      | integer | No       | ID of the linked epic. |
+| Parameter     | Required | Description |
+|---------------|----------|-------------|
+| `project_id`  | Yes      | ID or URL-encoded path of the project. |
+| `title`       | Yes      | Title of the issue. |
+| `description` | No       | Description of the issue. |
 
 Example:
 
@@ -192,19 +203,100 @@ Create a new issue titled "Fix login bug" in project 123 with description
 "Users cannot log in with special characters in password"
 ```
 
-### `get_issue`
+### `get_merge_request`
 
-Retrieves detailed information about a specific GitLab issue.
+Retrieves detailed information about a specific GitLab merge request.
 
-| Parameter   | Type    | Required | Description |
-|-------------|---------|----------|-------------|
-| `id`        | string  | Yes      | ID or URL-encoded path of the project. |
-| `issue_iid` | integer | Yes      | Internal ID of the issue. |
+| Parameter           | Required | Description |
+|---------------------|----------|-------------|
+| `project_id`        | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | Yes      | Internal ID of the merge request. |
 
 Example:
 
 ```plaintext
-Get details for issue 42 in project 123
+Get details for merge request 15 in project gitlab-org/gitlab
+```
+
+### `get_merge_request_commits`
+
+Retrieves the list of commits in a specific merge request.
+
+| Parameter           | Required | Description |
+|---------------------|----------|-------------|
+| `project_id`        | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | Yes      | Internal ID of the merge request. |
+
+Example:
+
+```plaintext
+Show me all commits in merge request 42 from project 123
+```
+
+### `get_merge_request_changes`
+
+Retrieves the file changes (diffs) for a specific merge request.
+
+| Parameter           | Required | Description |
+|---------------------|----------|-------------|
+| `project_id`        | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | Yes      | Internal ID of the merge request. |
+
+Example:
+
+```plaintext
+What files were changed in merge request 25 in the gitlab project?
+```
+
+### `get_pipeline_jobs`
+
+Retrieves the jobs for a specific CI/CD pipeline.
+
+| Parameter     | Required | Description |
+|---------------|----------|-------------|
+| `project_id`  | Yes      | ID or URL-encoded path of the project. |
+| `pipeline_id` | Yes      | ID of the pipeline. |
+
+Example:
+
+```plaintext
+Show me all jobs in pipeline 12345 for project gitlab-org/gitlab
+```
+
+### `get_merge_request_pipelines_service`
+
+Retrieves the pipelines for a specific merge request.
+
+| Parameter           | Required | Description |
+|---------------------|----------|-------------|
+| `project_id`        | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | Yes      | Internal ID of the merge request. |
+
+Example:
+
+```plaintext
+Show me all pipelines for merge request 42 in project gitlab-org/gitlab
+```
+
+### `gitlab_search`
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/566143) in GitLab 18.4.
+
+{{< /history >}}
+
+Searches for a term across the entire GitLab instance with the search API.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `search`  | Yes      | Search term. |
+| `scope`   | Yes      | Search scope (for example, `issues`, `merge_requests`, or `projects`). |
+
+Example:
+
+```plaintext
+Search issues for "flaky test" across GitLab
 ```
 
 ### `create_merge_request`
@@ -217,157 +309,19 @@ Get details for issue 42 in project 123
 
 Creates a merge request in a project.
 
-| Parameter           | Type    | Required | Description |
-|---------------------|---------|----------|-------------|
-| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
-| `title`             | string  | Yes      | Title of the merge request. |
-| `source_branch`     | string  | Yes      | Name of the source branch. |
-| `target_branch`     | string  | Yes      | Name of the target branch. |
-| `target_project_id` | integer | No       | ID of the target project. |
+| Parameter              | Required | Description |
+|------------------------|----------|-------------|
+| `project_id`           | Yes      | ID or URL-encoded path of the project. |
+| `source_branch`        | Yes      | Name of the branch to merge from. |
+| `target_branch`        | Yes      | Name of the branch to merge into. |
+| `title`                | Yes      | Title of the merge request. |
+| `description`          | No       | Description text. |
+| `remove_source_branch` | No       | Delete the source branch on merge (default is `false`). |
+| `squash`               | No       | Squash commits on merge (default is `false`). |
 
 Example:
 
 ```plaintext
 Create a merge request in project gitlab-org/gitlab titled "Bug fix broken specs"
 from branch "fix/specs-broken" into "master" and enable squash
-```
-
-### `get_merge_request`
-
-Retrieves detailed information about a specific GitLab merge request.
-
-| Parameter           | Type    | Required | Description |
-|---------------------|---------|----------|-------------|
-| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
-| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
-
-Example:
-
-```plaintext
-Get details for merge request 15 in project gitlab-org/gitlab
-```
-
-### `get_merge_request_commits`
-
-Retrieves the list of commits in a specific merge request.
-
-| Parameter           | Type    | Required | Description |
-|---------------------|---------|----------|-------------|
-| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
-| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
-| `per_page`          | integer | No       | Number of commits per page. |
-| `page`              | integer | No       | Current page number. |
-
-Example:
-
-```plaintext
-Show me all commits in merge request 42 from project 123
-```
-
-### `get_merge_request_diffs`
-
-Retrieves the diffs for a specific merge request.
-
-| Parameter           | Type    | Required | Description |
-|---------------------|---------|----------|-------------|
-| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
-| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
-| `per_page`          | integer | No       | Number of diffs per page. |
-| `page`              | integer | No       | Current page number. |
-
-Example:
-
-```plaintext
-What files were changed in merge request 25 in the gitlab project?
-```
-
-### `get_merge_request_pipelines`
-
-Retrieves the pipelines for a specific merge request.
-
-| Parameter           | Type    | Required | Description |
-|---------------------|---------|----------|-------------|
-| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
-| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
-
-Example:
-
-```plaintext
-Show me all pipelines for merge request 42 in project gitlab-org/gitlab
-```
-
-### `get_pipeline_jobs`
-
-Retrieves the jobs for a specific CI/CD pipeline.
-
-| Parameter     | Type    | Required | Description |
-|---------------|---------|----------|-------------|
-| `id`          | string  | Yes      | ID or URL-encoded path of the project. |
-| `pipeline_id` | integer | Yes      | ID of the pipeline. |
-| `per_page`    | integer | No       | Number of jobs per page. |
-| `page`        | integer | No       | Current page number. |
-
-Example:
-
-```plaintext
-Show me all jobs in pipeline 12345 for project gitlab-org/gitlab
-```
-
-### `gitlab_search`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/566143) in GitLab 18.4.
-
-{{< /history >}}
-
-Searches for a term across the entire GitLab instance with the search API.
-This tool is available only for global search.
-
-| Parameter      | Type    | Required | Description |
-|----------------|---------|----------|-------------|
-| `scope`        | string  | Yes      | Search scope (for example, `issues`, `merge_requests`, or `projects`). |
-| `search`       | string  | Yes      | Search term. |
-| `state`        | string  | No       | State of search results. |
-| `confidential` | boolean | No       | Filters results by confidentiality. Default is `false`. |
-| `per_page`     | integer | No       | Number of results per page. |
-| `page`         | integer | No       | Current page number. |
-| `fields`       | string  | No       | Comma-separated list of fields you want to search. |
-
-Example:
-
-```plaintext
-Search issues for "flaky test" across GitLab
-```
-
-### `get_code_context`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569624) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `code_snippet_search_graphqlapi`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-Searches for relevant code snippets in a project.
-
-| Parameter        | Type    | Required | Description |
-|------------------|---------|----------|-------------|
-| `search_term`    | string  | Yes      | Search term. |
-| `project_id`     | integer | Yes      | ID of the project. |
-| `directory_path` | string  | No       | Path of the directory (for example, `app/services/`). |
-| `knn`            | integer | No       | Number of nearest neighbors used to find similar code snippets. Default is `64`. |
-| `limit`          | integer | No       | Maximum number of results to return. Default is `20`. |
-
-Example:
-
-```plaintext
-Search for relevant code snippets that show how authorizations are managed in GitLab
 ```

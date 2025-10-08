@@ -524,7 +524,7 @@ RSpec.shared_examples 'a deployable job' do
       let(:options) { { environment: { url: nil } } }
 
       before do
-        stub_ci_job_definition(job, options: options)
+        allow(job).to receive(:options).and_return(options)
         job.persisted_environment.update!(external_url: 'http://prd.example.com/$CI_JOB_NAME')
       end
 
@@ -614,7 +614,7 @@ RSpec.shared_examples 'a deployable job' do
 
         context 'when job metadata has already persisted the expanded environment name' do
           before do
-            job.ensure_metadata.expanded_environment_name = 'review/foo'
+            job.metadata.expanded_environment_name = 'review/foo'
           end
 
           it 'returns a persisted expanded environment name without a list of variables' do
@@ -672,7 +672,7 @@ RSpec.shared_examples 'a deployable job' do
 
         context 'when the job metadata has the namespace persisted' do
           before do
-            job.ensure_metadata.expanded_environment_name = 'name-from-metadata'
+            job.metadata.expanded_environment_name = 'name-from-metadata'
           end
 
           it { is_expected.to eq('name-from-job-env') }
@@ -680,7 +680,7 @@ RSpec.shared_examples 'a deployable job' do
 
         context 'when the job metadata does not exist' do
           before do
-            job.metadata&.destroy!
+            job.metadata.destroy!
           end
 
           it { is_expected.to eq('name-from-job-env') }
@@ -785,7 +785,7 @@ RSpec.shared_examples 'a deployable job' do
         end
 
         before do
-          stub_ci_job_definition(job, yaml_variables: yaml_variables)
+          allow(job).to receive(:yaml_variables).and_return(yaml_variables)
         end
 
         it { is_expected.to eq('2 days') }
@@ -794,7 +794,7 @@ RSpec.shared_examples 'a deployable job' do
 
     shared_examples 'environment actions' do
       before do
-        stub_ci_job_definition(job, options: options) if try(:options)
+        allow(job).to receive(:options).and_return(options) if try(:options)
       end
 
       context 'when environment is defined' do
@@ -862,7 +862,7 @@ RSpec.shared_examples 'a deployable job' do
 
     describe '#stops_environment?' do
       before do
-        stub_ci_job_definition(job, options: options) if try(:options)
+        allow(job).to receive(:options).and_return(options) if try(:options)
       end
 
       subject { job.stops_environment? }

@@ -383,7 +383,7 @@ The table includes:
 - Elapsed time of the request
 - Relative time the request was made
 
-![Webhook event log showing status codes and response times](img/webhook_logs_v14_4.png)
+![Recent deliveries](img/webhook_logs_v14_4.png)
 
 #### Inspect request and response details
 
@@ -429,7 +429,7 @@ To test a webhook:
 
 Alternatively, you can test a webhook from its edit page.
 
-![Dropdown list with options for testing a webhook.](img/webhook_testing_v9_4.png)
+![Webhook testing](img/webhook_testing_v9_4.png)
 
 Testing is not supported for some types of events for project and group webhooks.
 For more information, see [issue 379201](https://gitlab.com/gitlab-org/gitlab/-/issues/379201).
@@ -497,7 +497,7 @@ In the webhook list, auto-disabled webhooks display as:
 - **Temporarily disabled** if they fail four consecutive times
 - **Disabled** if they fail 40 consecutive times
 
-![Webhook list showing disabled and temporarily disabled status badges.](img/failed_badges_v17_11.png)
+![Badges on failing webhooks](img/failed_badges_v17_11.png)
 
 #### Temporarily disabled webhooks
 
@@ -557,13 +557,13 @@ GitLab rewrites relative image references to absolute URLs in webhook bodies.
 If the original image reference in a merge request, comment, or wiki page is:
 
 ```markdown
-![A Markdown image with a relative URL.](/uploads/$sha/image.png)
+![image](/uploads/$sha/image.png)
 ```
 
 The rewritten image reference in the webhook body would be:
 
 ```markdown
-![A Markdown image with an absolute URL.](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
+![image](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
 ```
 
 This example assumes:
