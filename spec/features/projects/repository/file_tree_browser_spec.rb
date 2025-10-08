@@ -35,10 +35,6 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
       end
     end
 
-    it 'passes axe automated accessibility testing' do
-      expect(page).to be_axe_clean.within('.file-tree-browser')
-    end
-
     it 'navigates to a file' do
       within('.file-tree-browser') do
         click_file('README.md')
@@ -63,14 +59,14 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
 
       within('.file-tree-browser') do
         # Should auto-expand parent directories
-        files_folder = find_button('files')
+        files_folder = find('[aria-label="files"]').ancestor('.file-row')
         expect(files_folder[:class]).to include('is-open')
 
-        ruby_folder = find_button('ruby')
+        ruby_folder = find('[aria-label="ruby"]').ancestor('.file-row')
         expect(ruby_folder[:class]).to include('is-open')
 
         # Should highlight the current file
-        popen_row = find_button('popen.rb')
+        popen_row = find('[aria-label="popen.rb"]').ancestor('.file-row')
         expect(popen_row['aria-current']).to eq('true')
       end
     end
@@ -125,11 +121,11 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
   private
 
   def click_file(name)
-    find(".file-row[aria-label=\"#{name}\"]").click
+    find("[aria-label=\"#{name}\"]").click
     wait_for_requests
   end
 
   def have_file(name)
-    have_css(".file-row[aria-label=\"#{name}\"]")
+    have_css("[aria-label=\"#{name}\"]")
   end
 end

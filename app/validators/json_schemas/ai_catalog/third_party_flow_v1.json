@@ -21,10 +21,7 @@
       "type": "boolean"
     },
     "variables": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
+      "type": "object"
     }
   }
 }
