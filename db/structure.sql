@@ -10119,6 +10119,8 @@ CREATE TABLE ai_catalog_items (
     latest_version_id bigint,
     latest_released_version_id bigint,
     verification_level smallint DEFAULT 0 NOT NULL,
+    identifier text,
+    CONSTRAINT check_5a87fd2753 CHECK ((char_length(identifier) <= 255)),
     CONSTRAINT check_7e02a4805b CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_edddd6e1fe CHECK ((char_length(name) <= 255))
 );
@@ -38393,6 +38395,8 @@ CREATE INDEX index_ai_catalog_items_on_latest_released_version_id ON ai_catalog_
 CREATE INDEX index_ai_catalog_items_on_latest_version_id ON ai_catalog_items USING btree (latest_version_id);
 
 CREATE INDEX index_ai_catalog_items_on_organization_id ON ai_catalog_items USING btree (organization_id);
+
+CREATE INDEX index_ai_catalog_items_on_organization_id_identifier_item_type ON ai_catalog_items USING btree (organization_id, identifier, item_type);
 
 CREATE INDEX index_ai_catalog_items_on_project_id ON ai_catalog_items USING btree (project_id);
 
