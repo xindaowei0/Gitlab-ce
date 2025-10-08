@@ -179,8 +179,9 @@ module SystemNotes
     #   "changed title from **Old** to **New**"
     #
     # Returns the created Note object
-    def change_title(old_title)
-      new_title = noteable.title
+    def change_title(org_title)
+      new_title = ERB::Util.html_escape(noteable.title)
+      old_title = ERB::Util.html_escape(org_title)
 
       old_diffs, new_diffs = Gitlab::Diff::InlineDiff.new(old_title, new_title).inline_diffs
 
@@ -250,9 +251,7 @@ module SystemNotes
     def cross_reference(mentioned_in)
       return if cross_reference_disallowed?(mentioned_in)
 
-      from = noteable.project || noteable.try(:group) || noteable.try(:namespace)
-
-      gfm_reference = mentioned_in.gfm_reference(from)
+      gfm_reference = mentioned_in.gfm_reference(noteable.project || noteable.group)
       body = cross_reference_note_content(gfm_reference)
 
       if noteable.is_a?(ExternalIssue)
@@ -267,7 +266,7 @@ module SystemNotes
         track_cross_reference_action
 
         created_at = mentioned_in.created_at if USE_COMMIT_DATE_FOR_CROSS_REFERENCE_NOTE && mentioned_in.is_a?(Commit)
-        create_note(NoteSummary.new(noteable, noteable.project, author, body, action: 'cross_reference', created_at: created_at), skip_touch_noteable: true)
+        create_note(NoteSummary.new(noteable, noteable.project, author, body, action: 'cross_reference', created_at: created_at))
       end
     end
 
@@ -485,9 +484,7 @@ module SystemNotes
         text = "#{self.class.cross_reference_note_prefix}%#{mentioned_in.to_reference(nil)}"
         notes.like_note_or_capitalized_note(text)
       else
-        from = noteable.project || noteable.try(:group) || noteable.try(:namespace)
-
-        gfm_reference = mentioned_in.gfm_reference(from)
+        gfm_reference = mentioned_in.gfm_reference(noteable.project || noteable.group)
         text = cross_reference_note_content(gfm_reference)
         notes.for_note_or_capitalized_note(text)
       end

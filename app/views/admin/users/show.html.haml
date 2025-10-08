@@ -1,11 +1,11 @@
 - add_to_breadcrumbs _("Users"), admin_users_path
 - breadcrumb_title @user.name
 - page_title @user.name, _("Users")
-- list_item_classes = '!gl-grid @md/panel:gl-grid-cols-3 gl-gap-x-3'
+- list_item_classes = '!gl-grid md:gl-grid-cols-3 gl-gap-x-3'
 = render 'admin/users/head'
 
 .row
-  .gl-col-md-6
+  .col-md-6
     = render Pajamas::CardComponent.new(card_options: { class: 'gl-mb-5' }, body_options: { class: 'gl-py-2'}) do |c|
       - c.with_header do
         = @user.name
@@ -19,7 +19,7 @@
               = link_to user_path(@user) do
                 = @user.username
     -# Rendered on mobile only so order of cards can be different on desktop vs mobile
-    %div{ class: "@md/panel:gl-hidden" }
+    .md:gl-hidden
       = render 'admin/users/profile', user: @user
       = render 'admin/users/user_detail_note'
     = render Pajamas::CardComponent.new(card_options: { class: 'gl-mb-5' }, body_options: { class: 'gl-py-2'}) do |c|
@@ -86,8 +86,7 @@
               %strong{ class: @user.two_factor_enabled? ? 'gl-text-success' : 'gl-text-danger' }
                 - if @user.two_factor_enabled?
                   = _('Enabled')
-                  - if current_user.admin?
-                    = link_button_to _('Disable'), disable_two_factor_admin_user_path(@user), aria: { label: _('Disable') }, data: { confirm: _('Are you sure?'), 'confirm-btn-variant': 'danger' }, method: :patch, class: 'gl-float-right', title: _('Disable Two-factor Authentication'), variant: :danger, size: :small
+                  = link_button_to _('Disable'), disable_two_factor_admin_user_path(@user), aria: { label: _('Disable') }, data: { confirm: _('Are you sure?'), 'confirm-btn-variant': 'danger' }, method: :patch, class: 'gl-float-right', title: _('Disable Two-factor Authentication'), variant: :danger, size: :small
                 - else
                   = _('Disabled')
 
@@ -159,6 +158,11 @@
               %strong= Gitlab::Access.human_access_with_none(@user.highest_role)
 
           %li{ class: list_item_classes }
+            %span.gl-text-subtle= _("Email reset removed at:")
+            .gl-col-span-2
+              %strong= @user.email_reset_offered_at || _('never')
+
+          %li{ class: list_item_classes }
             %span.gl-text-subtle= s_("Profiles|Support Pin:")
             .gl-col-span-2
               %strong
@@ -197,6 +201,6 @@
     = render 'shared/custom_attributes', custom_attributes: @user.custom_attributes
 
   -# Rendered on desktop only so order of cards can be different on desktop vs mobile
-  .gl-col-md-6.gl-hidden{ class: "@md/panel:gl-block" }
+  .col-md-6.gl-hidden.md:gl-block
     = render 'admin/users/profile', user: @user
     = render 'admin/users/user_detail_note'

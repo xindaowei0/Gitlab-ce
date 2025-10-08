@@ -2,10 +2,8 @@
 
 class ProjectPolicy < BasePolicy
   include ArchivedAbilities
-  include ::Ci::JobAbilities
 
-  # https://docs.gitlab.com/18.2/ci/pipelines/settings/#change-which-users-can-view-your-pipelines
-  desc "Project-based pipeline visibility enabled"
+  desc "Project has public builds enabled"
   condition(:public_builds, scope: :subject, score: 0) { project.public_builds? }
 
   # For guest access we use #team_member? so we can use
@@ -154,9 +152,6 @@ class ProjectPolicy < BasePolicy
     public_project? || internal_access? || project_allowed_for_job_token_by_scope?
   end
 
-  desc "If the user is via CI job token and project visibility allows access"
-  condition(:job_token_repository) { job_token_access_allowed_to?(:repository) }
-
   desc "If the user is via CI job token and project container registry visibility allows access"
   condition(:job_token_container_registry) { job_token_access_allowed_to?(:container_registry) }
 
@@ -258,7 +253,11 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:push_repository_for_job_token_allowed) do
-    @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
+    if ::Feature.enabled?(:allow_push_repository_for_job_token, @subject)
+      @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
+    else
+      false
+    end
   end
 
   condition(:packages_disabled, scope: :subject) { !@subject.packages_enabled }
@@ -605,7 +604,9 @@ class ProjectPolicy < BasePolicy
     enable :update_merge_request
     enable :reopen_merge_request
     enable :create_commit_status
+    enable :update_commit_status
     enable :create_build
+    enable :update_build
     enable :cancel_build
     enable :read_resource_group
     enable :update_resource_group
@@ -625,6 +626,7 @@ class ProjectPolicy < BasePolicy
     enable :update_deployment
     enable :read_cluster # Deprecated as certificate-based cluster integration (`Clusters::Cluster`).
     enable :read_cluster_agent
+    enable :use_k8s_proxies
     enable :create_release
     enable :update_release
     enable :destroy_release
@@ -642,8 +644,6 @@ class ProjectPolicy < BasePolicy
     enable :update_escalation_status
     enable :read_secure_files
     enable :update_sentry_issue
-
-    enable(*all_job_update_abilities)
   end
 
   rule { can?(:developer_access) & user_confirmed? }.policy do
@@ -667,6 +667,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :admin_project
     enable :admin_integrations
+    enable :admin_commit_status
     enable :admin_build
     enable :admin_container_image
     enable :admin_pipeline
@@ -683,7 +684,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_cluster
     enable :create_environment_terminal
     enable :destroy_release
-    enable :delete_job_artifact
+    enable :destroy_artifacts
     enable :admin_operations
     enable :admin_sentry
     enable :read_deploy_token
@@ -693,8 +694,14 @@ class ProjectPolicy < BasePolicy
     enable :create_freeze_period
     enable :read_freeze_period
     enable :update_freeze_period
-    enable :delete_freeze_period
+    enable :destroy_freeze_period
     enable :admin_feature_flags_client
+    enable :register_project_runners
+    enable :create_runner
+    enable :admin_project_runners
+    enable :read_project_runners
+    enable :read_runners_registration_token
+    enable :update_runners_registration_token
     enable :admin_project_google_cloud
     enable :admin_project_aws
     enable :admin_secure_files
@@ -705,6 +712,7 @@ class ProjectPolicy < BasePolicy
     enable :read_import_error
     enable :admin_cicd_variables
     enable :admin_push_rules
+    enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
     enable :manage_protected_tags
@@ -713,15 +721,6 @@ class ProjectPolicy < BasePolicy
     enable :create_branch_rule
     enable :admin_protected_branch
     enable :admin_protected_environments
-
-    # doc/ci/runners/runners_scope.md#project-runners
-    # doc/user/permissions.md#cicd
-    enable :create_runners
-    enable :admin_runners
-    enable :read_runners
-    enable :read_runners_registration_token
-    enable :register_project_runners
-    enable :update_runners_registration_token
   end
 
   rule { can?(:manage_protected_tags) }.policy do
@@ -732,6 +731,7 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
+  rule { can?(:admin_runner) }.enable :read_runner
 
   rule { public_project & metrics_dashboard_allowed }.policy do
     enable :metrics_dashboard
@@ -849,12 +849,12 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { builds_disabled | repository_disabled }.policy do
-    prevent(*all_job_write_abilities)
-
     prevent :read_build
     prevent :create_build
+    prevent :update_build
     prevent :admin_build
     prevent :destroy_build
+    prevent :cancel_build
 
     prevent :read_pipeline_schedule
     prevent :create_pipeline_schedule
@@ -893,6 +893,8 @@ class ProjectPolicy < BasePolicy
 
     prevent :read_commit_status
     prevent :create_commit_status
+    prevent :update_commit_status
+    prevent :admin_commit_status
     prevent :destroy_commit_status
   end
 
@@ -903,6 +905,7 @@ class ProjectPolicy < BasePolicy
     prevent :download_code
     prevent :build_download_code
     prevent :fork_project
+    prevent :read_commit_status
     prevent :read_pipeline
     prevent :read_pipeline_schedule
 
@@ -969,14 +972,8 @@ class ProjectPolicy < BasePolicy
     enable :read_project
   end
 
-  rule { public_or_internal & job_token_repository }.policy do
-    enable :read_project
-  end
-
   rule { public_or_internal & job_token_builds }.policy do
-    # this is additionally needed to download artifacts
-    enable :read_commit_status
-    enable :read_build
+    enable :read_commit_status # this is additionally needed to download artifacts
   end
 
   rule { public_or_internal & job_token_releases }.policy do
@@ -1003,7 +1000,6 @@ class ProjectPolicy < BasePolicy
     enable :read_environment
     enable :read_deployment
     enable :read_commit_status
-    enable :read_build
     enable :read_container_image
     enable :read_code
     enable :download_code
@@ -1019,19 +1015,18 @@ class ProjectPolicy < BasePolicy
     enable :read_issue
   end
 
-  rule { public_builds & can?(:public_access) }.policy do
+  rule { can?(:public_access) & public_builds }.policy do
     enable :read_ci_cd_analytics
     enable :read_pipeline_schedule
   end
 
-  rule { public_builds & can?(:guest_access) }.policy do
+  rule { public_builds }.policy do
     enable :read_build
-    enable :read_pipeline
-    enable :read_pipeline_schedule
   end
 
-  rule { ~public_builds & ~can?(:reporter_access) }.policy do
-    prevent :read_build
+  rule { public_builds & can?(:guest_access) }.policy do
+    enable :read_pipeline
+    enable :read_pipeline_schedule
   end
 
   # These rules are included to allow maintainers of projects to push to certain
@@ -1190,7 +1185,7 @@ class ProjectPolicy < BasePolicy
 
   rule { ~admin & ~organization_owner & ~project_runner_registration_allowed }.policy do
     prevent :register_project_runners
-    prevent :create_runners
+    prevent :create_runner
   end
 
   rule { ~runner_registration_token_enabled }.policy do
@@ -1262,8 +1257,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:admin_project_member) }.policy do
     enable :invite_project_members
   end
-
-  rule { can?(:read_project) }.enable :read_attestation
 
   private
 

@@ -8,18 +8,17 @@ RSpec.describe Resolvers::Users::GroupsResolver do
 
   describe '#resolve' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:organization) { user.organization }
     let_it_be(:guest_group) { create(:group, name: 'public guest', path: 'public-guest') }
     let_it_be(:private_maintainer_group) { create(:group, :private, name: 'b private maintainer', path: 'b-private-maintainer') }
     let_it_be(:public_developer_group) { create(:group, project_creation_level: nil, name: 'c public developer', path: 'c-public-developer') }
     let_it_be(:public_maintainer_group) { create(:group, name: 'a public maintainer', path: 'a-public-maintainer') }
     let_it_be(:public_owner_group) { create(:group, name: 'a public owner', path: 'a-public-owner') }
 
+    subject(:resolved_items) { resolve_groups(args: group_arguments, current_user: current_user, obj: resolver_object) }
+
     let(:group_arguments) { {} }
     let(:current_user) { user }
     let(:resolver_object) { user }
-
-    subject(:resolved_items) { resolve_groups(args: group_arguments, current_user: current_user, obj: resolver_object) }
 
     before_all do
       guest_group.add_guest(user)
@@ -126,6 +125,6 @@ RSpec.describe Resolvers::Users::GroupsResolver do
   end
 
   def resolve_groups(args:, current_user:, obj:)
-    resolve(described_class, args: args, ctx: { current_user: current_user, current_organization: organization }, obj: obj, arg_style: :internal)&.items
+    resolve(described_class, args: args, ctx: { current_user: current_user }, obj: obj, arg_style: :internal)&.items
   end
 end

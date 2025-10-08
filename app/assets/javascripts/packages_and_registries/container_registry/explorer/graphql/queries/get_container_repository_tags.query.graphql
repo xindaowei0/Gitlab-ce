@@ -9,6 +9,7 @@ query getContainerRepositoryTags(
   $before: String
   $name: String
   $sort: ContainerRepositoryTagSort
+  $referrers: Boolean = false
 ) {
   containerRepository(id: $id) {
     id
@@ -23,7 +24,7 @@ query getContainerRepositoryTags(
       last: $last
       name: $name
       sort: $sort
-      referrers: true
+      referrers: $referrers
     ) {
       nodes {
         digest

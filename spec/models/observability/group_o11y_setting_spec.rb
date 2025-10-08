@@ -12,6 +12,10 @@ RSpec.describe Observability::GroupO11ySetting, feature_category: :observability
   describe 'validations' do
     subject(:group_o11y_setting) { build(:observability_group_o11y_setting, group: group) }
 
+    it { is_expected.to validate_presence_of(:o11y_service_user_email) }
+    it { is_expected.to validate_presence_of(:o11y_service_password) }
+    it { is_expected.to validate_presence_of(:o11y_service_post_message_encryption_key) }
+    it { is_expected.to validate_presence_of(:o11y_service_url) }
     it { is_expected.to validate_length_of(:o11y_service_url).is_at_most(255) }
     it { is_expected.to validate_length_of(:o11y_service_password).is_at_most(510) }
     it { is_expected.to validate_length_of(:o11y_service_post_message_encryption_key).is_at_most(510) }
@@ -27,8 +31,7 @@ RSpec.describe Observability::GroupO11ySetting, feature_category: :observability
       it 'is invalid with empty email' do
         group_o11y_setting.o11y_service_user_email = ''
         expect(group_o11y_setting).to be_invalid
-        expect(group_o11y_setting.errors[:o11y_service_user_email]).to include(I18n.t(:invalid,
-          scope: 'activerecord.errors.messages'))
+        expect(group_o11y_setting.errors[:o11y_service_user_email]).to include("can't be blank")
       end
     end
 
@@ -37,16 +40,14 @@ RSpec.describe Observability::GroupO11ySetting, feature_category: :observability
         it "is invalid with #{invalid_url}" do
           group_o11y_setting.o11y_service_url = invalid_url
           expect(group_o11y_setting).to be_invalid
-          expect(group_o11y_setting.errors[:o11y_service_url]).to include("is invalid")
+          expect(group_o11y_setting.errors[:o11y_service_url]).to include("can't be blank")
         end
       end
 
       it 'is invalid with malformed url' do
         group_o11y_setting.o11y_service_url = 'not-a-valid-url'
         expect(group_o11y_setting).to be_invalid
-        expect(group_o11y_setting.errors[:o11y_service_url]).to include(
-          "is blocked: Only allowed schemes are http, https"
-        )
+        expect(group_o11y_setting.errors[:o11y_service_url]).to be_present
       end
 
       it 'is invalid with url exceeding maximum length' do
@@ -128,29 +129,6 @@ RSpec.describe Observability::GroupO11ySetting, feature_category: :observability
       include_examples 're-encrypts field when changed', :o11y_service_password, 'new-super-secret-password'
       include_examples 're-encrypts field when changed', :o11y_service_post_message_encryption_key,
         'new-super-secret-key'
-    end
-  end
-
-  describe '.find_by_group_id' do
-    let_it_be(:group1) { create(:group) }
-    let_it_be(:group2) { create(:group) }
-    let_it_be(:setting1) { create(:observability_group_o11y_setting, group: group1) }
-    let_it_be(:setting2) { create(:observability_group_o11y_setting, group: group2) }
-
-    it 'finds the setting by group_id' do
-      result = described_class.find_by_group_id(group1.id)
-      expect(result).to eq(setting1)
-    end
-
-    it 'returns nil when no setting exists for the group_id' do
-      non_existing_group_id = non_existing_record_id
-      result = described_class.find_by_group_id(non_existing_group_id)
-      expect(result).to be_nil
-    end
-
-    it 'finds the correct setting when multiple settings exist' do
-      result = described_class.find_by_group_id(group2.id)
-      expect(result).to eq(setting2)
     end
   end
 

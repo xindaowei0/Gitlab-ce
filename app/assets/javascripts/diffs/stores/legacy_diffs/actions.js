@@ -360,7 +360,7 @@ export function fetchDiffFilesMeta() {
       eventHub.$emit(EVT_PERF_MARK_FILE_TREE_END);
       this[types.SET_TREE_DATA]({
         treeEntries,
-        tree: sortTree(tree, 'key'),
+        tree: sortTree(tree),
       });
 
       return data;
@@ -714,8 +714,6 @@ export function setTreeOpen({ path, opened }) {
 }
 
 export function setCurrentFileHash(hash) {
-  if (hash.startsWith('note_')) return;
-
   this[types.SET_CURRENT_DIFF_FILE](hash);
 }
 
@@ -1167,8 +1165,7 @@ export function fetchLinkedFile(linkedFileUrl) {
 
 export function fetchLinkedExpandedLine({ fileHash, oldLine, newLine }) {
   const file = this.linkedFile;
-  if (!file || file.file_hash !== fileHash || oldLine === 0 || newLine === 0)
-    return Promise.resolve();
+  if (!file || file.file_hash !== fileHash) return Promise.resolve();
 
   const lines = file[INLINE_DIFF_LINES_KEY];
   if (lineExists(lines, oldLine, newLine)) return Promise.resolve();

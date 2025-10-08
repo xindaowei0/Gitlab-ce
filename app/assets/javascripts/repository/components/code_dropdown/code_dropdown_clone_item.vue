@@ -4,14 +4,10 @@ import {
   GlDisclosureDropdownItem,
   GlFormGroup,
   GlFormInputGroup,
-  GlToast,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import Vue from 'vue';
 import { __ } from '~/locale';
-import { InternalEvents } from '~/tracking';
 
-Vue.use(GlToast);
 export default {
   components: {
     GlDisclosureDropdownItem,
@@ -22,7 +18,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     label: {
       type: String,
@@ -45,25 +40,6 @@ export default {
     testId: {
       type: String,
       required: true,
-    },
-    tracking: {
-      type: Object,
-      required: false,
-      default: () => ({ action: null }),
-    },
-  },
-  methods: {
-    onCopyUrl() {
-      this.$toast.show(__('Copied'));
-
-      this.trackCopyClick();
-    },
-
-    trackCopyClick() {
-      const { action } = this.tracking;
-      if (action) {
-        this.trackEvent(action);
-      }
     },
   },
   copyURLTooltip: __('Copy URL'),
@@ -95,7 +71,6 @@ export default {
             :data-testid="testId"
             icon="copy-to-clipboard"
             class="gl-inline-flex"
-            @click="onCopyUrl"
           />
         </template>
       </gl-form-input-group>

@@ -1,22 +1,18 @@
 <script>
 import { GlTooltip, GlDisclosureDropdown, GlBadge } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { __ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import GlqlPopover from './glql_popover.vue';
+import { __ } from '~/locale';
 
 export default {
   components: {
     GlDisclosureDropdown,
     GlTooltip,
     GlBadge,
-    GlqlPopover,
   },
   inject: ['tiptapEditor', 'contentEditor'],
   data() {
     return {
-      isDropdownOpen: false,
-      glqlPopoverVisible: true,
       toggleId: uniqueId('dropdown-toggle-btn-'),
       items: [
         {
@@ -28,33 +24,33 @@ export default {
           action: () => this.insert('codeBlock'),
         },
         {
-          text: __('Collapsible section'),
+          text: __('Details block'),
           action: () => this.insertList('details', 'detailsContent'),
         },
         {
           text: __('Bullet list'),
           action: () => this.insertList('bulletList', 'listItem'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Ordered list'),
           action: () => this.insertList('orderedList', 'listItem'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Task list'),
           action: () => this.insertList('taskList', 'taskItem'),
-          wrapperClass: '@sm/panel:!gl-hidden',
+          wrapperClass: 'sm:!gl-hidden',
         },
         {
           text: __('Horizontal rule'),
           action: () => this.execute('setHorizontalRule', 'horizontalRule'),
         },
         {
-          text: __('Embedded view'),
+          text: __('GitLab Query Language (GLQL) view'),
           action: () => this.execute('insertGLQLView', 'glqlView'),
           badge: {
-            text: __('New'),
+            text: __('Beta'),
             variant: 'info',
             size: 'small',
             target: '_blank',
@@ -63,11 +59,11 @@ export default {
         },
         {
           text: __('Mermaid diagram'),
-          action: () => this.execute('insertMermaid', 'diagram'),
+          action: () => this.insert('diagram', { language: 'mermaid' }),
         },
         {
           text: __('PlantUML diagram'),
-          action: () => this.execute('insertPlantUML', 'diagram'),
+          action: () => this.insert('diagram', { language: 'plantuml' }),
         },
         ...(this.contentEditor.drawioEnabled
           ? [
@@ -116,9 +112,7 @@ export default {
 </script>
 <template>
   <div class="gl-inline-flex gl-align-middle">
-    <glql-popover v-model="glqlPopoverVisible" target="toolbar-more-dropdown" />
     <gl-disclosure-dropdown
-      id="toolbar-more-dropdown"
       :items="items"
       :toggle-id="toggleId"
       size="small"
@@ -127,9 +121,6 @@ export default {
       :toggle-text="__('More options')"
       text-sr-only
       right
-      @click="glqlPopoverVisible = false"
-      @shown="isDropdownOpen = true"
-      @hidden="isDropdownOpen = false"
     >
       <template #list-item="{ item }">
         <span class="gl-flex gl-items-center gl-justify-between">
@@ -140,8 +131,6 @@ export default {
         </span>
       </template>
     </gl-disclosure-dropdown>
-    <gl-tooltip v-if="!isDropdownOpen" :target="toggleId" placement="top">
-      {{ __('More options') }}
-    </gl-tooltip>
+    <gl-tooltip :target="toggleId" placement="top">{{ __('More options') }}</gl-tooltip>
   </div>
 </template>

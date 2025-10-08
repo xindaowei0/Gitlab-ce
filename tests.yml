@@ -100,8 +100,6 @@ mapping:
       - '(?<prefix>ee/)?spec/factories/(?<model>.+)\.rb'
       - '(?<prefix>ee/)?spec/factories/(?<model>.+)s\.rb'
     test:
-      - 'spec/factories_specs/%{model}_spec.rb'
-      - '%{prefix}spec/factories_specs/%{model}_spec.rb'
       - 'spec/models/%{model}_spec.rb'
       - 'ee/spec/models/ee/%{model}_spec.rb'
       - '%{prefix}spec/models/%{model}_spec.rb'
@@ -394,9 +392,3 @@ mapping:
   # Docs related checks
   - source: 'doc/api/settings\.md'
     test: 'spec/scripts/cells/application_settings_analysis_spec.rb'
-
-  # Devfile and root yaml related checks
-  - source:
-      - '.*\.yaml'
-      - '\.devfile/.*\.yaml'
-    test: 'spec/dot_gitlab_ci/rules_spec.rb'

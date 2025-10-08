@@ -43,7 +43,7 @@ export function initShow() {
   initRelatedIssues();
   initRelatedMergeRequests();
   initSentryErrorStackTrace();
-  initSidebarBundle();
+  initSidebarBundle(store);
   initWorkItemLinks();
 
   import(/* webpackChunkName: 'design_management' */ '~/design_management')

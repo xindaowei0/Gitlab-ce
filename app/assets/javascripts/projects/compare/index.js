@@ -16,16 +16,13 @@ export default function init() {
     createMrPath,
     sourceProject,
     targetProject,
-    targetProjectsPath,
+    projectsFrom,
   } = el.dataset;
 
   return new Vue({
     el,
     components: {
       CompareApp,
-    },
-    provide: {
-      targetProjectsPath,
     },
     render(createElement) {
       return createElement(CompareApp, {
@@ -40,6 +37,7 @@ export default function init() {
           createMrPath,
           sourceProject: JSON.parse(sourceProject),
           targetProject: JSON.parse(targetProject),
+          projects: JSON.parse(projectsFrom),
         },
       });
     },

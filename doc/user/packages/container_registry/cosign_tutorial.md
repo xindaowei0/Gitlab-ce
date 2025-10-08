@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Annotate container images with build provenance data'
-description: Use Cosign to annotate and sign container images with build provenance data in GitLab CI/CD pipelines.
 ---
 
 Annotations provide valuable metadata about the build process. This information is used for auditing and traceability. In a security incident, having detailed provenance data can significantly speed up the investigation and remediation process.
@@ -95,7 +94,6 @@ In the `script` section of the `.gitlab-ci.yml` file, enter the following comman
 - IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_URI")
 - |
   cosign sign "$IMAGE_DIGEST" \
-    --registry-referrers-mode oci-1-1 \
     --annotations "com.gitlab.ci.user.name=$GITLAB_USER_NAME" \
     --annotations "com.gitlab.ci.pipeline.id=$CI_PIPELINE_ID" \
     # Additional annotations removed for readability
@@ -171,7 +169,6 @@ build_and_sign:
     # the tag->digest mapping (https://github.com/sigstore/cosign?tab=readme-ov-file#tag-signing)
     - |
       cosign sign "$IMAGE_DIGEST" \
-        --registry-referrers-mode oci-1-1 \
         --annotations "com.gitlab.ci.user.name=$GITLAB_USER_NAME" \
         --annotations "com.gitlab.ci.pipeline.id=$CI_PIPELINE_ID" \
         --annotations "com.gitlab.ci.pipeline.url=$CI_PIPELINE_URL" \

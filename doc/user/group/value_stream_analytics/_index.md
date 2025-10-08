@@ -70,25 +70,24 @@ Value stream analytics supports the following events:
 
 - Issue closed
 - Issue created
-- Issue first added to a board
+- Issue first added to board
 - Issue first added to iteration
 - Issue first assigned
-- Issue first associated with a milestone
-- Issue first mentioned in a commit
+- Issue first associated with milestone
+- Issue first mentioned
 - Issue label added
 - Issue label removed
-- Merge request closed
-- Merge request created
-- Merge request first assigned
-- Merge request first committed
-- Merge request first deployed to production
-- Merge request label added
-- Merge request label removed
-- Merge request last approved
-- Merge request last build finished
-- Merge request last build started
-- Merge request merged
-- Merge request reviewer first assigned
+- MR closed
+- MR merged
+- MR created
+- MR first commit time
+- MR first assigned
+- MR first reviewer assigned
+- MR first deployed
+- MR label added
+- MR label removed
+- MR last pipeline duration
+- MR last approved at
 
 You can share your ideas or feedback about stage events in
 [issue 520962](https://gitlab.com/gitlab-org/gitlab/-/issues/520962).
@@ -298,7 +297,7 @@ Prerequisites:
 To view value stream analytics for your group or project:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. To view metrics for a particular stage, select a stage below the **Filter results** text box.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
@@ -393,7 +392,7 @@ Prerequisites:
 To view lifecycle metrics:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
    Lifecycle metrics display below the **Filter results** text box.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
@@ -407,7 +406,7 @@ To view lifecycle metrics:
 To view the [Value Streams Dashboard](../../analytics/value_streams_dashboard.md) and [DORA metrics](../../analytics/dora_metrics.md):
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
 1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL
    (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
@@ -419,7 +418,7 @@ Value stream analytics shows the median time spent by issues or merge requests i
 To view the median time spent in each stage by a group:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
    1. Select a parameter.
@@ -452,7 +451,7 @@ The chart uses the global page filters to display data based on the selected gro
 To view tasks by type:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. Below the **Filter results** text box, select **Overview**. The **Tasks by type** chart displays below the **Total time** chart.
 1. Optional. To filter the tasks by type, select **Settings** ({{< icon name="settings" >}}), then **Issues** or **Merge Requests**.
 1. Optional. To filter the tasks by label, select **Settings** ({{< icon name="settings" >}}), then one or more labels. By default the top group labels (maximum 10) are selected. You can select a maximum of 15 labels.
@@ -478,7 +477,7 @@ To view tasks by type:
 To create a value stream with default stages:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value Stream analytics**.
+1. Select **Analyze > Value Stream analytics**.
 1. Select **New Value Stream**.
 1. Enter a name for the value stream.
 1. Select **Create from default template**.
@@ -501,7 +500,7 @@ If you have recently upgraded to GitLab Premium, it can take up to 30 minutes fo
 To create a value stream with custom stages:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value Stream analytics**.
+1. Select **Analyze > Value Stream analytics**.
 1. Select **New value stream**.
 1. For each stage:
    - Enter a name for the stage.
@@ -558,7 +557,7 @@ The first value stream uses standard timestamp-based events for defining the sta
 After you create a value stream, you can customize it to suit your purposes. To edit a value stream:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. From the value stream dropdown list, select the value stream you want to edit.
 1. Next to the value stream dropdown list, select **Edit**.
 1. Optional:
@@ -582,7 +581,7 @@ After you create a value stream, you can customize it to suit your purposes. To 
 To delete a custom value stream:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. From the value stream dropdown list, select the value stream you want to delete, then **Delete (name of value stream)**.
 1. To confirm, select **Delete**.
 
@@ -599,7 +598,7 @@ The **Total time chart** shows the average number of days it takes for developme
 The chart shows data for the last 500 workflow items.
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze** > **Value stream analytics**.
+1. Select **Analyze > Value stream analytics**.
 1. Above the **Filter results** box, select a stage:
    - To view a summary of the cycle time for all stages, select **Overview**.
    - To view the cycle time for specific stage, select a stage.
@@ -784,6 +783,48 @@ group(fullPath: "your-group-path") {
 - For periodic reporting, you can create a script and use the [scheduled pipelines](../../../ci/pipelines/schedules.md) feature to export the data in a timely manner.
 - When invoking the API, you get the current data from the database. Over time, the same metrics might change due to changes in the underlying data in the database. For example, moving or removing a project from the group might affect group-level metrics.
 - Re-requesting the metrics for previous periods and comparing them to the previously collected metrics can show skews in the data, which can help in discovering and explaining changing trends.
+
+## Forecast deployment frequency
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Experiment
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [experiment](../../../policy/development_stages_support.md#experiment).
+
+{{< /history >}}
+
+Improve your planning and decision-making by predicting productivity metrics and
+identifying anomalies across your software development lifecycle.
+
+Prerequisites:
+
+- You must belong to at least one group with the [experiment and beta features setting](../../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) enabled.
+- You must have permission to view the CI/CD analytics.
+
+To view a forecast of deployment frequency in CI/CD Analytics:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > CI/CD analytics**.
+1. Select the **Deployment frequency** tab.
+1. Turn on the **Show forecast** toggle.
+1. On the confirmation dialog, select **Accept testing terms**.
+
+The forecast is displayed as a dotted line on the chart. Data is forecasted for
+a duration that is half of the selected date range.
+
+For example, if you select a 30-day range, a forecast for the following 15 days
+is displayed.
+
+![Forecast deployment frequency](img/forecast_deployment_frequency_v16_5.png)
+
+Provide feedback on this experimental feature in [issue 416833](https://gitlab.com/gitlab-org/gitlab/-/issues/416833).
 
 ## Feature availability
 

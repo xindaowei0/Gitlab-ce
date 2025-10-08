@@ -57,12 +57,7 @@ Test the regex patterns carefully. Tool output formats can change over time, and
 
 <!-- vale gitlab_base.Spelling = NO -->
 <!-- markdownlint-disable MD056 -->
-<!--
-Verify regex patterns carefully, especially patterns containing the pipe (`|`) character.
-To use `|` in the text of a table cell (not as cell delimiters), you must escape it with a backslash (`\|`).
-Verify all tables render as expected both in GitLab and on docs.gitlab.com.
-See: https://docs.gitlab.com/user/markdown/#tables
--->
+<!-- Verify regex patterns on docs.gitlab.com as escape characters render differently than in `.md` files rendered via GitLab code browser -->
 
 {{< tabs >}}
 
@@ -70,8 +65,8 @@ See: https://docs.gitlab.com/user/markdown/#tables
 
 | Tool       | Language | Command        | Regex pattern |
 |------------|----------|----------------|---------------|
-| pytest-cov | Python   | `pytest --cov` | `/TOTAL.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/` |
-| Simplecov-html  | Ruby     | `rspec spec`   | `/Line\sCoverage:\s\d+\.\d+%/` |
+| pytest-cov | Python   | `pytest --cov` | `/TOTAL.*? (100(?:\.0+)?\%\\|[1-9]?\d(?:\.\d+)?\%)$/` |
+| Simplecov  | Ruby     | `rspec spec`   | `/\(\d+.\d+\%\) covered/` |
 
 {{< /tab >}}
 
@@ -89,7 +84,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 | Tool      | Language    | Command                            | Regex pattern |
 |-----------|-------------|------------------------------------|---------------|
 | JaCoCo    | Java/Kotlin | `./gradlew test jacocoTestReport`  | `/Total.*?([0-9]{1,3})%/` |
-| Scoverage | Scala       | `sbt coverage test coverageReport` | `/(?i)total.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/` |
+| Scoverage | Scala       | `sbt coverage test coverageReport` | `/(?i)total.*? (100(?:\.0+)?\%\\|[1-9]?\d(?:\.\d+)?\%)$/` |
 
 {{< /tab >}}
 
@@ -127,7 +122,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 |-----------|------------|---------|---------------|
 | OpenCover | .NET       | None    | `/(Visited Points).*\((.*)\)/` |
 | dotnet test ([MSBuild](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/MSBuildIntegration.md)) | .NET | `dotnet test` | `/Total\s*\\|*\s(\d+(?:\.\d+)?)/` |
-| Pester    | PowerShell | None    | `/Covered (\d{1,3}(\.|,)?\d{0,2}%)/` |
+| Pester    | PowerShell | None    | `/Covered (\d+\.\d+%)/` |
 
 {{< /tab >}}
 
@@ -136,7 +131,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 | Tool        | Command            | Regex pattern |
 |-------------|--------------------|---------------|
 | excoveralls | None               | `/\[TOTAL\]\s+(\d+\.\d+)%/` |
-| mix         | `mix test --cover` | `/\d+.\d+\%\s+\|\s+Total/` |
+| mix         | `mix test --cover` | `/\d+.\d+\%\s+\\|\s+Total/` |
 
 {{< /tab >}}
 
@@ -212,7 +207,7 @@ Prerequisites:
 
 To add a `Coverage-Check` approval rule:
 
-1. Go to your project and select **Settings** > **Merge requests**.
+1. Go to your project and select **Settings > Merge requests**.
 1. Under **Merge request approvals**, do one of the following:
    - Next to the `Coverage-Check` approval rule, select **Enable**.
    - For manual setup, select **Add approval rule**, then enter `Coverage-Check` as the **Rule name**.
@@ -220,12 +215,6 @@ To add a `Coverage-Check` approval rule:
 1. Set the number of **Required number of approvals**.
 1. Select the **Users** or **Groups** to provide approval.
 1. Select **Save changes**.
-
-{{< alert type="note" >}}
-
-The `Coverage-Check` approval rule requires approval when the merge base pipeline contains no coverage data, even if the merge request improves overall coverage.
-
-{{< /alert >}}
 
 ## View coverage results
 
@@ -247,7 +236,7 @@ You can track the evolution of code coverage for your project or group over time
 To view the code coverage history for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Analyze** > **Repository analytics**.
+1. Select **Analyze > Repository analytics**.
 1. From the dropdown list, select the job you want to view historical data for.
 1. Optional. To view a CSV file of the data, select **Download raw data (.csv)**.
 
@@ -262,7 +251,7 @@ To view the code coverage history for a project:
 To view the code coverage history for all projects in a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Analyze** > **Repository analytics**.
+1. Select **Analyze > Repository analytics**.
 1. Optional. To view a CSV file of the data, select **Download historic test coverage data (.csv)**.
 
 ## Display coverage badges

@@ -3,16 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::UserOrganizationsFinder, '#execute', feature_category: :organization do
-  let_it_be(:organization) { create(:organization) }
-  let_it_be(:another_organization) { create(:organization, name: 'other') }
+  let_it_be(:admin) { create(:user, :admin) }
+  let_it_be(:another_user) { create(:user) }
 
-  let_it_be(:admin) { create(:user, :admin, organization: organization) }
-  let_it_be(:another_user) { create(:user, organization: organization) }
-  let_it_be(:member) { create(:user, organization: organization) }
+  let_it_be_with_reload(:organization_user) { create(:organization_user) }
 
-  let_it_be_with_reload(:organization_user) do
-    Organizations::OrganizationUser.find_by(organization: organization, user: member)
-  end
+  let_it_be(:organization) { organization_user.organization }
+  let_it_be(:another_organization) { create(:organization) }
 
   let(:current_user) { organization_user.user }
   let(:target_user) { organization_user.user }
@@ -52,6 +49,18 @@ RSpec.describe Organizations::UserOrganizationsFinder, '#execute', feature_categ
     let(:target_user) { nil }
 
     it { is_expected.to be_empty }
+  end
+
+  context 'when searching by name' do
+    let(:params) { { search: 'Organization' } }
+
+    it { is_expected.to contain_exactly(organization) }
+  end
+
+  context 'when searching by path' do
+    let(:params) { { search: 'organization' } }
+
+    it { is_expected.to contain_exactly(organization) }
   end
 
   context 'when solo_owned parameter is true' do

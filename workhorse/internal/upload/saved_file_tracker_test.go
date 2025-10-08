@@ -3,7 +3,7 @@ package upload
 import (
 	"context"
 
-	jwt "github.com/golang-jwt/jwt/v5"
+	"github.com/golang-jwt/jwt/v5"
 
 	"net/http"
 	"testing"

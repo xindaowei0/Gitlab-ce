@@ -2,7 +2,7 @@
 @import 'components/content_editor';
 
 .wiki-page-header {
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     &.has-sidebar-toggle {
       padding-right: 0;
     }
@@ -183,29 +183,5 @@ ul.wiki-pages-list.content-list {
 .discussion {
   .toggle-replies-widget {
     border: 0;
-  }
-}
-
-.page-with-panels .paneled-view .wiki-overview {
-  @include gl-container-width-up(lg, panel) {
-    $overview-gap-width: 2rem;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: $overview-gap-width;
-
-    .right-sidebar {
-      height: calc(100vh - #{$header-height} - #{$top-bar-height} - 0.5rem - 1px);
-    }
-  }
-}
-
-.paneled-view.content-wrapper:has(.wiki-page-header),
-.paneled-view.content-wrapper:has(.wiki-page-details) {
-  .container-limited.project-highlight-puc {
-    max-width: 100%;
-  }
-
-  @include gl-container-width-up(lg, panel) {
-    padding-right: 0 !important;
   }
 }

@@ -1,4 +1,5 @@
 import { parseBoolean, getCookie } from '~/lib/utils/common_utils';
+import store from '~/mr_notes/stores';
 import { getLocationHash, getParameterValues } from '~/lib/utils/url_utility';
 import eventHub from '~/notes/event_hub';
 import { initDiscussionCounter } from '~/mr_notes/discussion_counter';
@@ -17,17 +18,16 @@ function setupMrNotesState(notesDataset, diffsDataset = {}) {
   noteableData.noteableType = notesDataset.noteableType;
   noteableData.targetType = notesDataset.targetType;
   noteableData.discussion_locked = parseBoolean(notesDataset.isLocked);
-  noteableData.archived = parseBoolean(notesDataset.archived);
   const notesData = JSON.parse(notesDataset.notesData);
   const currentUserData = JSON.parse(notesDataset.currentUserData);
   const endpoints = { metadata: notesDataset.endpointMetadata };
 
   const { mrPath } = getDerivedMergeRequestInformation({ endpoint: diffsDataset.endpoint });
 
-  useNotes().setNotesData(notesData);
-  useNotes().setNoteableData(noteableData);
-  useNotes().setUserData(currentUserData);
-  useNotes().setTargetNoteHash(getLocationHash());
+  store.dispatch('setNotesData', notesData);
+  store.dispatch('setNoteableData', noteableData);
+  store.dispatch('setUserData', currentUserData);
+  store.dispatch('setTargetNoteHash', getLocationHash());
   useMrNotes(pinia).setEndpoints(endpoints);
   useLegacyDiffs(pinia).setBaseConfig({
     endpoint: diffsDataset.endpoint,
@@ -62,7 +62,7 @@ export function initMrStateLazyLoad() {
     // prevent loading MR state on commits and pipelines pages
     // this is due to them having a shared controller with the Overview page
     if (['diffs', 'show'].includes(useMrNotes(pinia).activeTab)) {
-      eventHub.$once('fetchNotesData', () => useNotes().fetchNotes());
+      eventHub.$once('fetchNotesData', () => store.dispatch('fetchNotes'));
 
       requestIdleCallback(() => {
         initOverviewTabCounter();

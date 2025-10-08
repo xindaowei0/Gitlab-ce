@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo PostgreSQL replication
@@ -217,21 +217,6 @@ Example error message in Patroni logs (located at `/var/log/gitlab/patroni/curre
 
 The workaround is to increase the memory available to the secondary site's PostgreSQL nodes to match the memory requirements of the primary site's PostgreSQL nodes.
 
-## Message: `could not open certificate file "/root/.postgresql/postgresql.crt"`
-
-If you see this error:
-
-```plaintext
-sql: error: connection to server at "x.x.x.x", port 5432 failed:
-could not open certificate file "/root/.postgresql/postgresql.crt": Permission denied...
-```
-
-This error happens because PostgreSQL clients, such as `psql` or applications using `libpq`,
-look for client SSL certificates in specific default locations like `/root/.postgresql/postgresql.crt`.
-However, this error message can be misleading. It often appears when authentication fails for other
-reasons, such as using an incorrect password for the GitLab replicator user. Before you troubleshoot
-SSL certificate issues, first confirm your authentication credentials are correct.
-
 ## Investigate causes of database replication lag
 
 If the output of `sudo gitlab-rake geo:status` shows that `Database replication lag` remains significantly high over time, the primary node in database replication can be checked to determine the status of lag for
@@ -261,12 +246,10 @@ If one or more of these values is significantly high, this could indicate a prob
 
 ## Stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`
 
-If the initial replication is stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`, this means that the primary Geo site
+If the initial replication is stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`, this means that the Primary node
 is not actively used. This mostly happens on a non-production GitLab server or on a brand new GitLab installation.
 
-The workaround is to cause some database writes. For example, you can sign in to the primary site and create some issues and comments.
-
-An alternative workaround is to run the SQL query `CHECKPOINT;` on the database of the primary site:
+The workaround is to run the SQL query `CHECKPOINT;` on the database of the primary node:
 
 ```shell
 sudo gitlab-psql -xc 'CHECKPOINT;

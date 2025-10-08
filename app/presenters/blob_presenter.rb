@@ -38,7 +38,13 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
   def plain_data
     return if blob.binary?
 
-    highlight(plain: false)
+    Gitlab::Highlight.highlight(
+      blob.path,
+      blob_data(nil),
+      language: blob_language,
+      plain: false,
+      used_on: :blob
+    )
   end
 
   def trimmed_blob_data(trim_length)
@@ -151,7 +157,7 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
   end
 
   def archived?
-    project.self_or_ancestors_archived?
+    project.archived
   end
 
   def ide_edit_path

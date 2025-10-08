@@ -56,10 +56,7 @@ export default {
   apollo: {
     stageJobs: {
       context() {
-        return {
-          ...getQueryHeaders(this.graphqlEtag),
-          featureCategory: 'continuous_integration',
-        };
+        return getQueryHeaders(this.graphqlEtag);
       },
       query: getPipelineStageJobsQuery,
       variables() {
@@ -199,12 +196,8 @@ export default {
         </gl-disclosure-dropdown-group>
       </template>
       <template v-else>
-        <gl-disclosure-dropdown-group v-if="hasFailedJobs" class="gl-text-left">
-          <template #group-label
-            ><span class="gl-inline-block gl-w-full gl-text-left">{{
-              s__('Pipelines|Failed jobs')
-            }}</span></template
-          >
+        <gl-disclosure-dropdown-group v-if="hasFailedJobs">
+          <template #group-label>{{ s__('Pipelines|Failed jobs') }}</template>
           <job-dropdown-item
             v-for="job in failedJobs"
             :key="job.id"

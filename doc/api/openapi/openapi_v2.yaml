@@ -53,8 +53,6 @@ tags:
   description: Operations about cargo_packages
 - name: commits
   description: Operations about commits
-- name: issues
-  description: Operations about issues
 - name: pages
   description: Operations about pages
 - name: pages_domains
@@ -99,8 +97,6 @@ tags:
   description: Operations about namespaces
 - name: organizations
   description: Operations about organizations
-- name: search
-  description: Operations about searches
 - name: snippets
   description: Operations about snippets
 - name: hooks
@@ -119,8 +115,6 @@ tags:
   description: Operations about imports
 - name: slack
   description: Operations about slacks
-- name: issues_statistics
-  description: Operations about issues_statistics
 - name: topics
   description: Operations about topics
 - name: web_commits
@@ -2424,6 +2418,68 @@ paths:
       tags:
       - groups
       operationId: getApiV4GroupsIdProvisionedUsers
+  "/api/v4/groups/{id}/users":
+    get:
+      description: Get a list of users for the group
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: search
+        description: Search users by name, email or username
+        type: string
+        required: false
+      - in: query
+        name: active
+        description: Filters only active users
+        type: boolean
+        default: false
+        required: false
+      - in: query
+        name: include_saml_users
+        description: Return users with a SAML identity in this group
+        type: boolean
+        required: false
+      - in: query
+        name: include_service_accounts
+        description: Return service accounts owned by this group
+        type: boolean
+        required: false
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get a list of users for the group
+          schema:
+            "$ref": "#/definitions/API_Entities_UserPublic"
+        '400':
+          description: Bad request
+        '403':
+          description: Forbidden
+        '404':
+          description: 404 Not Found
+      tags:
+      - groups
+      operationId: getApiV4GroupsIdUsers
   "/api/v4/groups/{id}/ssh_certificates":
     get:
       summary: Get a list of Groups::SshCertificate for a Group.
@@ -4127,7 +4183,6 @@ paths:
         - terraform_module
         - rpm
         - ml_model
-        - cargo
         required: false
       - in: query
         name: package_name
@@ -5219,41 +5274,6 @@ paths:
       tags:
       - integrations
       operationId: putApiV4GroupsIdIntegrationsJiraCloudApp
-  "/api/v4/groups/{id}/integrations/linear":
-    put:
-      summary: Create/Edit Linear integration
-      description: Set Linear integration.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - name: putApiV4GroupsIdIntegrationsLinear
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4GroupsIdIntegrationsLinear"
-      responses:
-        '200':
-          description: Create/Edit Linear integration
-          schema:
-            "$ref": "#/definitions/API_Entities_IntegrationBasic"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - integrations
-      operationId: putApiV4GroupsIdIntegrationsLinear
   "/api/v4/groups/{id}/integrations/matrix":
     put:
       summary: Create/Edit Matrix integration
@@ -6270,7 +6290,6 @@ paths:
         - jenkins
         - jira
         - jira-cloud-app
-        - linear
         - matrix
         - mattermost-slash-commands
         - slack-slash-commands
@@ -6351,7 +6370,6 @@ paths:
         - jenkins
         - jira
         - jira-cloud-app
-        - linear
         - matrix
         - mattermost-slash-commands
         - slack-slash-commands
@@ -6529,601 +6547,6 @@ paths:
       tags:
       - invitations
       operationId: deleteApiV4GroupsIdInvitationsEmail
-  "/api/v4/groups/{id}/issues":
-    get:
-      description: Get a list of group issues
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      - in: query
-        name: with_labels_details
-        description: Return titles of labels and other details
-        type: boolean
-        default: false
-        required: false
-      - in: query
-        name: state
-        description: Return opened, closed, or all issues
-        type: string
-        default: all
-        enum:
-        - opened
-        - closed
-        - all
-        required: false
-      - in: query
-        name: closed_by_id
-        description: Return issues which were closed by the user with the given ID.
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: order_by
-        description: Return issues ordered by `created_at`, `due_date`, `label_priority`,
-          `milestone_due`, `popularity`, `priority`, `relative_position`, `title`,
-          or `updated_at` fields.
-        type: string
-        default: created_at
-        enum:
-        - created_at
-        - due_date
-        - label_priority
-        - milestone_due
-        - popularity
-        - priority
-        - relative_position
-        - title
-        - updated_at
-        - weight
-        required: false
-      - in: query
-        name: sort
-        description: Return issues sorted in `asc` or `desc` order.
-        type: string
-        default: desc
-        enum:
-        - asc
-        - desc
-        required: false
-      - in: query
-        name: due_date
-        description: 'Return issues that have no due date (`0`), or whose due date
-          is this week, this month, between two weeks ago and next month, or which
-          are overdue. Accepts: `overdue`, `week`, `month`, `next_month_and_previous_two_weeks`,
-          `0`'
-        type: string
-        enum:
-        - '0'
-        - any
-        - today
-        - tomorrow
-        - overdue
-        - week
-        - month
-        - next_month_and_previous_two_weeks
-        - ''
-        required: false
-      - in: query
-        name: issue_type
-        description: 'The type of the issue. Accepts: issue, incident, test_case,
-          requirement, task, ticket'
-        type: string
-        enum:
-        - issue
-        - incident
-        - test_case
-        - requirement
-        - task
-        - ticket
-        required: false
-      - in: query
-        name: labels
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: milestone
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: milestone_id
-        description: Return issues assigned to milestones with the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: iids
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: search
-        description: Search issues for text present in the title, description, or
-          any combination of these
-        type: string
-        required: false
-      - in: query
-        name: in
-        description: "`title`, `description`, or a string joining them with comma"
-        type: string
-        required: false
-      - in: query
-        name: author_id
-        description: Return issues which are authored by the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: author_username
-        description: Return issues which are authored by the user with the given username
-        type: string
-        required: false
-      - in: query
-        name: assignee_id
-        description: Return issues which are assigned to the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: assignee_username
-        description: Return issues which are assigned to the user with the given username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: created_after
-        description: Return issues created after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: created_before
-        description: Return issues created before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_after
-        description: Return issues updated after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_before
-        description: Return issues updated before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: not[labels]
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[milestone]
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: not[milestone_id]
-        description: Return issues assigned to milestones without the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: not[iids]
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: not[author_id]
-        description: Return issues which are not authored by the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[author_username]
-        description: Return issues which are not authored by the user with the given
-          username
-        type: string
-        required: false
-      - in: query
-        name: not[assignee_id]
-        description: Return issues which are not assigned to the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[assignee_username]
-        description: Return issues which are not assigned to the user with the given
-          username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[weight]
-        description: Return issues without the specified weight
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_id]
-        description: Return issues which are not assigned to the iteration with the
-          given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_title]
-        description: Return issues which are not assigned to the iteration with the
-          given title
-        type: string
-        required: false
-      - in: query
-        name: scope
-        description: 'Return issues for the given scope: `created_by_me`, `assigned_to_me`
-          or `all`'
-        type: string
-        enum:
-        - created-by-me
-        - assigned-to-me
-        - created_by_me
-        - assigned_to_me
-        - all
-        required: false
-      - in: query
-        name: my_reaction_emoji
-        description: Return issues reacted by the authenticated user by the given
-          emoji
-        type: string
-        required: false
-      - in: query
-        name: confidential
-        description: Filter confidential or public issues
-        type: boolean
-        required: false
-      - in: query
-        name: weight
-        description: The weight of the issue
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: epic_id
-        description: The ID of an epic associated with the issues
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: health_status
-        description: 'The health status of the issue. Must be one of: on_track, needs_attention,
-          at_risk, none, any'
-        type: string
-        enum:
-        - on_track
-        - needs_attention
-        - at_risk
-        - none
-        - any
-        required: false
-      - in: query
-        name: iteration_id
-        description: Return issues which are assigned to the iteration with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: iteration_title
-        description: Return issues which are assigned to the iteration with the given
-          title
-        type: string
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      - in: query
-        name: non_archived
-        description: Return issues from non archived projects
-        type: boolean
-        default: true
-        required: false
-      responses:
-        '200':
-          description: Get a list of group issues
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - groups
-      operationId: getApiV4GroupsIdIssues
-  "/api/v4/groups/{id}/issues_statistics":
-    get:
-      description: Get statistics for the list of group issues
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      - in: query
-        name: labels
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: milestone
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: milestone_id
-        description: Return issues assigned to milestones with the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: iids
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: search
-        description: Search issues for text present in the title, description, or
-          any combination of these
-        type: string
-        required: false
-      - in: query
-        name: in
-        description: "`title`, `description`, or a string joining them with comma"
-        type: string
-        required: false
-      - in: query
-        name: author_id
-        description: Return issues which are authored by the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: author_username
-        description: Return issues which are authored by the user with the given username
-        type: string
-        required: false
-      - in: query
-        name: assignee_id
-        description: Return issues which are assigned to the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: assignee_username
-        description: Return issues which are assigned to the user with the given username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: created_after
-        description: Return issues created after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: created_before
-        description: Return issues created before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_after
-        description: Return issues updated after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_before
-        description: Return issues updated before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: not[labels]
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[milestone]
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: not[milestone_id]
-        description: Return issues assigned to milestones without the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: not[iids]
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: not[author_id]
-        description: Return issues which are not authored by the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[author_username]
-        description: Return issues which are not authored by the user with the given
-          username
-        type: string
-        required: false
-      - in: query
-        name: not[assignee_id]
-        description: Return issues which are not assigned to the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[assignee_username]
-        description: Return issues which are not assigned to the user with the given
-          username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[weight]
-        description: Return issues without the specified weight
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_id]
-        description: Return issues which are not assigned to the iteration with the
-          given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_title]
-        description: Return issues which are not assigned to the iteration with the
-          given title
-        type: string
-        required: false
-      - in: query
-        name: scope
-        description: 'Return issues for the given scope: `created_by_me`, `assigned_to_me`
-          or `all`'
-        type: string
-        enum:
-        - created-by-me
-        - assigned-to-me
-        - created_by_me
-        - assigned_to_me
-        - all
-        required: false
-      - in: query
-        name: my_reaction_emoji
-        description: Return issues reacted by the authenticated user by the given
-          emoji
-        type: string
-        required: false
-      - in: query
-        name: confidential
-        description: Filter confidential or public issues
-        type: boolean
-        required: false
-      - in: query
-        name: weight
-        description: The weight of the issue
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: epic_id
-        description: The ID of an epic associated with the issues
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: health_status
-        description: 'The health status of the issue. Must be one of: on_track, needs_attention,
-          at_risk, none, any'
-        type: string
-        enum:
-        - on_track
-        - needs_attention
-        - at_risk
-        - none
-        - any
-        required: false
-      - in: query
-        name: iteration_id
-        description: Return issues which are assigned to the iteration with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: iteration_title
-        description: Return issues which are assigned to the iteration with the given
-          title
-        type: string
-        required: false
-      responses:
-        '200':
-          description: Get statistics for the list of group issues
-      tags:
-      - groups
-      operationId: getApiV4GroupsIdIssuesStatistics
   "/api/v4/groups/{id}/uploads":
     get:
       description: Get the list of uploads of a group
@@ -8104,14 +7527,13 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         enum:
         - created-by-me
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -8941,84 +8363,6 @@ paths:
       tags:
       - personal_access_tokens
       operationId: postApiV4GroupsIdAccessTokensSelfRotate
-  "/api/v4/groups/{id}/(-/)search":
-    get:
-      summary: Search on GitLab
-      description: This feature was introduced in GitLab 10.5.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      - in: query
-        name: search
-        description: The expression it should be searched for
-        type: string
-        required: true
-      - in: query
-        name: scope
-        description: The scope of the search
-        type: string
-        enum:
-        - wiki_blobs
-        - blobs
-        - commits
-        - notes
-        - projects
-        - issues
-        - merge_requests
-        - milestones
-        - users
-        required: true
-      - in: query
-        name: state
-        description: Filter results by state
-        type: string
-        enum:
-        - all
-        - opened
-        - closed
-        - merged
-        required: false
-      - in: query
-        name: confidential
-        description: Filter results by confidentiality
-        type: boolean
-        required: false
-      - in: query
-        name: fields
-        description: Array of fields you wish to search
-        type: array
-        items:
-          type: string
-          enum:
-          - title
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Search on GitLab
-      tags:
-      - groups
-      operationId: getApiV4GroupsId(-)search
   "/api/v4/groups/{id}/wikis":
     get:
       description: Get a list of wiki pages
@@ -14581,12 +13925,6 @@ paths:
         type: string
         required: true
         example: Hello*
-      - in: query
-        name: ignorecase
-        description: Ignore case when searching (case-insensitive search)
-        type: boolean
-        required: false
-        example: 'False'
       responses:
         '200':
           description: Search for packages
@@ -15664,12 +15002,6 @@ paths:
         type: string
         required: true
         example: Hello*
-      - in: query
-        name: ignorecase
-        description: Ignore case when searching (case-insensitive search)
-        type: boolean
-        required: false
-        example: 'False'
       responses:
         '200':
           description: Search for packages
@@ -18054,14 +17386,13 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         enum:
         - created-by-me
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -19367,7 +18698,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19396,7 +18727,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19438,7 +18769,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19476,7 +18807,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19505,7 +18836,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19536,7 +18867,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19566,7 +18897,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -19594,7 +18925,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: file_path
-        description: The URL-encoded path to the file.
+        description: The url encoded path to the file.
         type: string
         required: true
         example: lib%2Fclass%2Erb
@@ -21017,41 +20348,6 @@ paths:
       tags:
       - integrations
       operationId: putApiV4ProjectsIdServicesJiraCloudApp
-  "/api/v4/projects/{id}/services/linear":
-    put:
-      summary: Create/Edit Linear integration
-      description: Set Linear integration.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - name: putApiV4ProjectsIdServicesLinear
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdServicesLinear"
-      responses:
-        '200':
-          description: Create/Edit Linear integration
-          schema:
-            "$ref": "#/definitions/API_Entities_IntegrationBasic"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - integrations
-      operationId: putApiV4ProjectsIdServicesLinear
   "/api/v4/projects/{id}/services/matrix":
     put:
       summary: Create/Edit Matrix integration
@@ -22068,7 +21364,6 @@ paths:
         - jenkins
         - jira
         - jira-cloud-app
-        - linear
         - matrix
         - mattermost-slash-commands
         - slack-slash-commands
@@ -22149,7 +21444,6 @@ paths:
         - jenkins
         - jira
         - jira-cloud-app
-        - linear
         - matrix
         - mattermost-slash-commands
         - slack-slash-commands
@@ -23087,41 +22381,6 @@ paths:
       tags:
       - integrations
       operationId: putApiV4ProjectsIdIntegrationsJiraCloudApp
-  "/api/v4/projects/{id}/integrations/linear":
-    put:
-      summary: Create/Edit Linear integration
-      description: Set Linear integration.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - name: putApiV4ProjectsIdIntegrationsLinear
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdIntegrationsLinear"
-      responses:
-        '200':
-          description: Create/Edit Linear integration
-          schema:
-            "$ref": "#/definitions/API_Entities_IntegrationBasic"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - integrations
-      operationId: putApiV4ProjectsIdIntegrationsLinear
   "/api/v4/projects/{id}/integrations/matrix":
     put:
       summary: Create/Edit Matrix integration
@@ -24138,7 +23397,6 @@ paths:
         - jenkins
         - jira
         - jira-cloud-app
-        - linear
         - matrix
         - mattermost-slash-commands
         - slack-slash-commands
@@ -24219,7 +23477,6 @@ paths:
         - jenkins
         - jira
         - jira-cloud-app
-        - linear
         - matrix
         - mattermost-slash-commands
         - slack-slash-commands
@@ -24599,1210 +23856,6 @@ paths:
       tags:
       - issue_links
       operationId: deleteApiV4ProjectsIdIssuesIssueIidLinksIssueLinkId
-  "/api/v4/projects/{id}/issues/{issue_iid}/time_estimate":
-    post:
-      summary: Set a time estimate for a issue
-      description: Sets an estimated time of work for this issue.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of the issue.
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdIssuesIssueIidTimeEstimate
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdIssuesIssueIidTimeEstimate"
-      responses:
-        '201':
-          description: Set a time estimate for a issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableTimeStats"
-        '401':
-          description: Unauthorized
-        '400':
-          description: Bad request
-        '404':
-          description: Not found
-      tags:
-      - issues
-      operationId: postApiV4ProjectsIdIssuesIssueIidTimeEstimate
-  "/api/v4/projects/{id}/issues/{issue_iid}/reset_time_estimate":
-    post:
-      summary: Reset the time estimate for a project issue
-      description: Resets the estimated time for this issue to 0 seconds.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of the issue.
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '201':
-          description: Reset the time estimate for a project issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableTimeStats"
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - issues
-      operationId: postApiV4ProjectsIdIssuesIssueIidResetTimeEstimate
-  "/api/v4/projects/{id}/issues/{issue_iid}/add_spent_time":
-    post:
-      summary: Add spent time for a issue
-      description: Adds spent time for this issue.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of the issue.
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdIssuesIssueIidAddSpentTime
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdIssuesIssueIidAddSpentTime"
-      responses:
-        '201':
-          description: Add spent time for a issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableTimeStats"
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - issues
-      operationId: postApiV4ProjectsIdIssuesIssueIidAddSpentTime
-  "/api/v4/projects/{id}/issues/{issue_iid}/reset_spent_time":
-    post:
-      summary: Reset spent time for a issue
-      description: Resets the total spent time for this issue to 0 seconds.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of the issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '201':
-          description: Reset spent time for a issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableTimeStats"
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - issues
-      operationId: postApiV4ProjectsIdIssuesIssueIidResetSpentTime
-  "/api/v4/projects/{id}/issues/{issue_iid}/time_stats":
-    get:
-      summary: Get time tracking stats
-      description: Get time tracking stats
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of the issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get time tracking stats
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableTimeStats"
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - issues
-      operationId: getApiV4ProjectsIdIssuesIssueIidTimeStats
-  "/api/v4/projects/{id}/issues":
-    get:
-      description: Get a list of project issues
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: query
-        name: with_labels_details
-        description: Return titles of labels and other details
-        type: boolean
-        default: false
-        required: false
-      - in: query
-        name: state
-        description: Return opened, closed, or all issues
-        type: string
-        default: all
-        enum:
-        - opened
-        - closed
-        - all
-        required: false
-      - in: query
-        name: closed_by_id
-        description: Return issues which were closed by the user with the given ID.
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: order_by
-        description: Return issues ordered by `created_at`, `due_date`, `label_priority`,
-          `milestone_due`, `popularity`, `priority`, `relative_position`, `title`,
-          or `updated_at` fields.
-        type: string
-        default: created_at
-        enum:
-        - created_at
-        - due_date
-        - label_priority
-        - milestone_due
-        - popularity
-        - priority
-        - relative_position
-        - title
-        - updated_at
-        - weight
-        required: false
-      - in: query
-        name: sort
-        description: Return issues sorted in `asc` or `desc` order.
-        type: string
-        default: desc
-        enum:
-        - asc
-        - desc
-        required: false
-      - in: query
-        name: due_date
-        description: 'Return issues that have no due date (`0`), or whose due date
-          is this week, this month, between two weeks ago and next month, or which
-          are overdue. Accepts: `overdue`, `week`, `month`, `next_month_and_previous_two_weeks`,
-          `0`'
-        type: string
-        enum:
-        - '0'
-        - any
-        - today
-        - tomorrow
-        - overdue
-        - week
-        - month
-        - next_month_and_previous_two_weeks
-        - ''
-        required: false
-      - in: query
-        name: issue_type
-        description: 'The type of the issue. Accepts: issue, incident, test_case,
-          requirement, task, ticket'
-        type: string
-        enum:
-        - issue
-        - incident
-        - test_case
-        - requirement
-        - task
-        - ticket
-        required: false
-      - in: query
-        name: labels
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: milestone
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: milestone_id
-        description: Return issues assigned to milestones with the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: iids
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: search
-        description: Search issues for text present in the title, description, or
-          any combination of these
-        type: string
-        required: false
-      - in: query
-        name: in
-        description: "`title`, `description`, or a string joining them with comma"
-        type: string
-        required: false
-      - in: query
-        name: author_id
-        description: Return issues which are authored by the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: author_username
-        description: Return issues which are authored by the user with the given username
-        type: string
-        required: false
-      - in: query
-        name: assignee_id
-        description: Return issues which are assigned to the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: assignee_username
-        description: Return issues which are assigned to the user with the given username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: created_after
-        description: Return issues created after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: created_before
-        description: Return issues created before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_after
-        description: Return issues updated after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_before
-        description: Return issues updated before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: not[labels]
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[milestone]
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: not[milestone_id]
-        description: Return issues assigned to milestones without the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: not[iids]
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: not[author_id]
-        description: Return issues which are not authored by the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[author_username]
-        description: Return issues which are not authored by the user with the given
-          username
-        type: string
-        required: false
-      - in: query
-        name: not[assignee_id]
-        description: Return issues which are not assigned to the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[assignee_username]
-        description: Return issues which are not assigned to the user with the given
-          username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[weight]
-        description: Return issues without the specified weight
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_id]
-        description: Return issues which are not assigned to the iteration with the
-          given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_title]
-        description: Return issues which are not assigned to the iteration with the
-          given title
-        type: string
-        required: false
-      - in: query
-        name: scope
-        description: 'Return issues for the given scope: `created_by_me`, `assigned_to_me`
-          or `all`'
-        type: string
-        enum:
-        - created-by-me
-        - assigned-to-me
-        - created_by_me
-        - assigned_to_me
-        - all
-        required: false
-      - in: query
-        name: my_reaction_emoji
-        description: Return issues reacted by the authenticated user by the given
-          emoji
-        type: string
-        required: false
-      - in: query
-        name: confidential
-        description: Filter confidential or public issues
-        type: boolean
-        required: false
-      - in: query
-        name: weight
-        description: The weight of the issue
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: epic_id
-        description: The ID of an epic associated with the issues
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: health_status
-        description: 'The health status of the issue. Must be one of: on_track, needs_attention,
-          at_risk, none, any'
-        type: string
-        enum:
-        - on_track
-        - needs_attention
-        - at_risk
-        - none
-        - any
-        required: false
-      - in: query
-        name: iteration_id
-        description: Return issues which are assigned to the iteration with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: iteration_title
-        description: Return issues which are assigned to the iteration with the given
-          title
-        type: string
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      - in: query
-        name: cursor
-        description: Cursor for obtaining the next set of records
-        type: string
-        required: false
-      responses:
-        '200':
-          description: Get a list of project issues
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssues
-    post:
-      description: Create a new project issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - name: postApiV4ProjectsIdIssues
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdIssues"
-      responses:
-        '201':
-          description: Create a new project issue
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdIssues
-  "/api/v4/projects/{id}/issues_statistics":
-    get:
-      description: Get statistics for the list of project issues
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: query
-        name: labels
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: milestone
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: milestone_id
-        description: Return issues assigned to milestones with the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: iids
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: search
-        description: Search issues for text present in the title, description, or
-          any combination of these
-        type: string
-        required: false
-      - in: query
-        name: in
-        description: "`title`, `description`, or a string joining them with comma"
-        type: string
-        required: false
-      - in: query
-        name: author_id
-        description: Return issues which are authored by the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: author_username
-        description: Return issues which are authored by the user with the given username
-        type: string
-        required: false
-      - in: query
-        name: assignee_id
-        description: Return issues which are assigned to the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: assignee_username
-        description: Return issues which are assigned to the user with the given username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: created_after
-        description: Return issues created after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: created_before
-        description: Return issues created before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_after
-        description: Return issues updated after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_before
-        description: Return issues updated before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: not[labels]
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[milestone]
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: not[milestone_id]
-        description: Return issues assigned to milestones without the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: not[iids]
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: not[author_id]
-        description: Return issues which are not authored by the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[author_username]
-        description: Return issues which are not authored by the user with the given
-          username
-        type: string
-        required: false
-      - in: query
-        name: not[assignee_id]
-        description: Return issues which are not assigned to the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[assignee_username]
-        description: Return issues which are not assigned to the user with the given
-          username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[weight]
-        description: Return issues without the specified weight
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_id]
-        description: Return issues which are not assigned to the iteration with the
-          given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_title]
-        description: Return issues which are not assigned to the iteration with the
-          given title
-        type: string
-        required: false
-      - in: query
-        name: scope
-        description: 'Return issues for the given scope: `created_by_me`, `assigned_to_me`
-          or `all`'
-        type: string
-        enum:
-        - created-by-me
-        - assigned-to-me
-        - created_by_me
-        - assigned_to_me
-        - all
-        required: false
-      - in: query
-        name: my_reaction_emoji
-        description: Return issues reacted by the authenticated user by the given
-          emoji
-        type: string
-        required: false
-      - in: query
-        name: confidential
-        description: Filter confidential or public issues
-        type: boolean
-        required: false
-      - in: query
-        name: weight
-        description: The weight of the issue
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: epic_id
-        description: The ID of an epic associated with the issues
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: health_status
-        description: 'The health status of the issue. Must be one of: on_track, needs_attention,
-          at_risk, none, any'
-        type: string
-        enum:
-        - on_track
-        - needs_attention
-        - at_risk
-        - none
-        - any
-        required: false
-      - in: query
-        name: iteration_id
-        description: Return issues which are assigned to the iteration with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: iteration_title
-        description: Return issues which are assigned to the iteration with the given
-          title
-        type: string
-        required: false
-      responses:
-        '200':
-          description: Get statistics for the list of project issues
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesStatistics
-  "/api/v4/projects/{id}/issues/{issue_iid}":
-    get:
-      description: Get a single project issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get a single project issue
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesIssueIid
-    put:
-      description: Update an existing issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      - name: putApiV4ProjectsIdIssuesIssueIid
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdIssuesIssueIid"
-      responses:
-        '200':
-          description: Update an existing issue
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: putApiV4ProjectsIdIssuesIssueIid
-    delete:
-      description: Delete a project issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '204':
-          description: Delete a project issue
-      tags:
-      - projects
-      operationId: deleteApiV4ProjectsIdIssuesIssueIid
-  "/api/v4/projects/{id}/issues/{issue_iid}/reorder":
-    put:
-      description: Reorder an existing issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      - name: putApiV4ProjectsIdIssuesIssueIidReorder
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdIssuesIssueIidReorder"
-      responses:
-        '200':
-          description: Reorder an existing issue
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: putApiV4ProjectsIdIssuesIssueIidReorder
-  "/api/v4/projects/{id}/issues/{issue_iid}/move":
-    post:
-      description: Move an existing issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdIssuesIssueIidMove
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdIssuesIssueIidMove"
-      responses:
-        '201':
-          description: Move an existing issue
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdIssuesIssueIidMove
-  "/api/v4/projects/{id}/issues/{issue_iid}/clone":
-    post:
-      description: Clone an existing issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdIssuesIssueIidClone
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdIssuesIssueIidClone"
-      responses:
-        '201':
-          description: Clone an existing issue
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdIssuesIssueIidClone
-  "/api/v4/projects/{id}/issues/{issue_iid}/related_merge_requests":
-    get:
-      description: List merge requests that are related to the issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: List merge requests that are related to the issue
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesIssueIidRelatedMergeRequests
-  "/api/v4/projects/{id}/issues/{issue_iid}/closed_by":
-    get:
-      description: List merge requests closing issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: List merge requests closing issue
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesIssueIidClosedBy
-  "/api/v4/projects/{id}/issues/{issue_iid}/participants":
-    get:
-      description: List participants for an issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: List participants for an issue
-          schema:
-            "$ref": "#/definitions/API_Entities_UserBasic"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesIssueIidParticipants
-  "/api/v4/projects/{id}/issues/{issue_iid}/user_agent_detail":
-    get:
-      description: Get the user agent details for an issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        description: The internal ID of a project issue
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get the user agent details for an issue
-          schema:
-            "$ref": "#/definitions/API_Entities_UserAgentDetail"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesIssueIidUserAgentDetail
-  "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/authorize":
-    post:
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '201':
-          description: created Authorize
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdIssuesIssueIidMetricImagesAuthorize
-  "/api/v4/projects/{id}/issues/{issue_iid}/metric_images":
-    post:
-      description: Upload a metric image for an issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdIssuesIssueIidMetricImages
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdIssuesIssueIidMetricImages"
-      responses:
-        '201':
-          description: Upload a metric image for an issue
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdIssuesIssueIidMetricImages
-    get:
-      description: Metric Images for issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: issue_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Metric Images for issue
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdIssuesIssueIidMetricImages
-  "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}":
-    put:
-      description: Update a metric image for an issue
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: metric_image_id
-        description: The ID of metric image
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: issue_iid
-        type: integer
-        format: int32
-        required: true
-      - name: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId"
-      responses:
-        '200':
-          description: Update a metric image for an issue
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
-      tags:
-      - projects
-      operationId: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
-    delete:
-      description: Remove a metric image for an issue
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: metric_image_id
-        description: The ID of metric image
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: issue_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Remove a metric image for an issue
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
-      tags:
-      - projects
-      operationId: deleteApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
   "/api/v4/projects/{id}/ci/lint":
     get:
       summary: Validates a CI YAML configuration with a namespace
@@ -26498,6 +24551,187 @@ paths:
       tags:
       - members
       operationId: getApiV4ProjectsIdMembersAllUserId
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approvals":
+    get:
+      description: List approvals for merge request
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: List approvals for merge request
+          schema:
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
+        '404':
+          description: Not found
+      tags:
+      - projects
+      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
+    post:
+      summary: 'Deprecated in 16.0: Use the merge request approvals API instead. Change
+        approval-related configuration'
+      description: This feature was introduced in 10.6 and deprecated in 16.0
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: path
+        name: merge_request_iid
+        description: The IID of a merge request
+        type: integer
+        format: int32
+        required: true
+      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals"
+      responses:
+        '201':
+          description: 'Deprecated in 16.0: Use the merge request approvals API instead.
+            Change approval-related configuration'
+          schema:
+            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
+      deprecated: true
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve":
+    post:
+      description: Approve a merge request
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove"
+      responses:
+        '201':
+          description: Approve a merge request
+          schema:
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
+        '404':
+          description: Not found
+        '401':
+          description: Unauthorized
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/unapprove":
+    post:
+      description: Remove an approval from a merge request
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '201':
+          description: Remove an approval from a merge request
+          schema:
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
+        '404':
+          description: Not found
+        '401':
+          description: Unauthorized
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidUnapprove
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_approvals":
+    put:
+      summary: Remove all merge request approvals
+      description: Clear all approvals of merge request. This feature was added in
+        GitLab 15.4
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Remove all merge request approvals
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not found
+      tags:
+      - merge_requests
+      operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidResetApprovals
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_state":
+    get:
+      description: Get approval state of merge request
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: path
+        name: merge_request_iid
+        description: The IID of a merge request
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get approval state of merge request
+          schema:
+            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
+      tags:
+      - projects
+      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
   "/api/v4/projects/{id}/create_ci_config":
     post:
       description: Creates merge request for missing ci config in project
@@ -26864,14 +25098,13 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         enum:
         - created-by-me
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -27299,12 +25532,6 @@ paths:
         description: The ID or URL-encoded path of the project.
         type: string
         required: true
-      - in: path
-        name: merge_request_iid
-        description: The internal ID of the merge request.
-        type: integer
-        format: int32
-        required: true
       - in: query
         name: page
         description: Current page number
@@ -27321,6 +25548,11 @@ paths:
         default: 20
         required: false
         example: 20
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
       responses:
         '200':
           description: Get single merge request commits
@@ -27474,12 +25706,6 @@ paths:
         description: The ID or URL-encoded path of the project.
         type: string
         required: true
-      - in: path
-        name: merge_request_iid
-        description: The internal ID of the merge request.
-        type: integer
-        format: int32
-        required: true
       - in: query
         name: page
         description: Current page number
@@ -27502,6 +25728,11 @@ paths:
         type: boolean
         default: false
         required: false
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
       responses:
         '200':
           description: Get the merge request diffs
@@ -27555,7 +25786,6 @@ paths:
         required: true
       - in: path
         name: merge_request_iid
-        description: The internal ID of the merge request.
         type: integer
         format: int32
         required: true
@@ -27840,187 +26070,6 @@ paths:
       tags:
       - merge_requests
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidRelatedIssues
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approvals":
-    get:
-      description: List approvals for merge request
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: List approvals for merge request
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
-        '404':
-          description: Not found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
-    post:
-      summary: 'Deprecated in 16.0: Use the merge request approvals API instead. Change
-        approval-related configuration'
-      description: This feature was introduced in 10.6 and deprecated in 16.0
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: merge_request_iid
-        description: The IID of a merge request
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals"
-      responses:
-        '201':
-          description: 'Deprecated in 16.0: Use the merge request approvals API instead.
-            Change approval-related configuration'
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
-      deprecated: true
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve":
-    post:
-      description: Approve a merge request
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove"
-      responses:
-        '201':
-          description: Approve a merge request
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
-        '404':
-          description: Not found
-        '401':
-          description: Unauthorized
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/unapprove":
-    post:
-      description: Remove an approval from a merge request
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '201':
-          description: Remove an approval from a merge request
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
-        '404':
-          description: Not found
-        '401':
-          description: Unauthorized
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidUnapprove
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_approvals":
-    put:
-      summary: Remove all merge request approvals
-      description: Clear all approvals of merge request. This feature was added in
-        GitLab 15.4
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Remove all merge request approvals
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - merge_requests
-      operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidResetApprovals
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_state":
-    get:
-      description: Get approval state of merge request
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: merge_request_iid
-        description: The IID of a merge request
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get approval state of merge request
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/versions":
     get:
       summary: Get a list of merge request diff versions
@@ -29202,42 +27251,6 @@ paths:
       tags:
       - package_files
       operationId: deleteApiV4ProjectsIdPackagesPackageIdPackageFilesPackageFileId
-  "/api/v4/projects/{id}/packages/{package_id}/package_files/{package_file_id}/download":
-    get:
-      summary: Download a package file
-      description: This feature was introduced in GitLab 18.4
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_id
-        description: ID of a package
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: package_file_id
-        description: ID of a package file
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Download a package file
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - package_files
-      operationId: getApiV4ProjectsIdPackagesPackageIdPackageFilesPackageFileIdDownload
   "/api/v4/projects/{id}/pages":
     delete:
       summary: Unpublish pages
@@ -31356,21 +29369,6 @@ paths:
         - enabled
         required: false
       - in: formData
-        name: override_params[package_registry_access_level]
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        type: string
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
-        required: false
-      - in: formData
         name: override_params[pages_access_level]
         description: Pages access level. One of `disabled`, `private`, `enabled` or
           `public`
@@ -31520,16 +29518,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[resource_group_default_process_mode]
-        description: The process mode of the resource group
-        type: string
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
-        required: false
-      - in: formData
         name: override_params[resolve_outdated_diff_discussions]
         description: Automatically resolve merge request diff threads on lines changed
           with a push
@@ -31538,12 +29526,6 @@ paths:
       - in: formData
         name: override_params[remove_source_branch_after_merge]
         description: Remove the source branch by default after merge
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[packages_enabled]
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
         type: boolean
         required: false
       - in: formData
@@ -31706,6 +29688,11 @@ paths:
         type: string
         required: false
       - in: formData
+        name: override_params[packages_enabled]
+        description: Enable project packages feature
+        type: boolean
+        required: false
+      - in: formData
         name: override_params[squash_option]
         description: Squash default for project. One of `never`, `always`, `default_on`,
           or `default_off`.
@@ -31776,11 +29763,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -32053,21 +30035,6 @@ paths:
         - enabled
         required: false
       - in: formData
-        name: override_params[package_registry_access_level]
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        type: string
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
-        required: false
-      - in: formData
         name: override_params[pages_access_level]
         description: Pages access level. One of `disabled`, `private`, `enabled` or
           `public`
@@ -32217,16 +30184,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[resource_group_default_process_mode]
-        description: The process mode of the resource group
-        type: string
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
-        required: false
-      - in: formData
         name: override_params[resolve_outdated_diff_discussions]
         description: Automatically resolve merge request diff threads on lines changed
           with a push
@@ -32235,12 +30192,6 @@ paths:
       - in: formData
         name: override_params[remove_source_branch_after_merge]
         description: Remove the source branch by default after merge
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[packages_enabled]
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
         type: boolean
         required: false
       - in: formData
@@ -32403,6 +30354,11 @@ paths:
         type: string
         required: false
       - in: formData
+        name: override_params[packages_enabled]
+        description: Enable project packages feature
+        type: boolean
+        required: false
+      - in: formData
         name: override_params[squash_option]
         description: Squash default for project. One of `never`, `always`, `default_on`,
           or `default_off`.
@@ -32473,11 +30429,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -32829,21 +30780,6 @@ paths:
         - enabled
         required: false
       - in: formData
-        name: override_params[package_registry_access_level]
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        type: string
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
-        required: false
-      - in: formData
         name: override_params[pages_access_level]
         description: Pages access level. One of `disabled`, `private`, `enabled` or
           `public`
@@ -32993,16 +30929,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[resource_group_default_process_mode]
-        description: The process mode of the resource group
-        type: string
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
-        required: false
-      - in: formData
         name: override_params[resolve_outdated_diff_discussions]
         description: Automatically resolve merge request diff threads on lines changed
           with a push
@@ -33011,12 +30937,6 @@ paths:
       - in: formData
         name: override_params[remove_source_branch_after_merge]
         description: Remove the source branch by default after merge
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[packages_enabled]
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
         type: boolean
         required: false
       - in: formData
@@ -33179,6 +31099,11 @@ paths:
         type: string
         required: false
       - in: formData
+        name: override_params[packages_enabled]
+        description: Enable project packages feature
+        type: boolean
+        required: false
+      - in: formData
         name: override_params[squash_option]
         description: Squash default for project. One of `never`, `always`, `default_on`,
           or `default_off`.
@@ -33249,11 +31174,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -33630,7 +31550,6 @@ paths:
         - terraform_module
         - rpm
         - ml_model
-        - cargo
         required: false
       - in: query
         name: package_name
@@ -34146,7 +32065,7 @@ paths:
         required: true
       - in: path
         name: file_path
-        description: The URL-encoded path to the file, like lib%2Fclass%2Erb
+        description: The url encoded path to the file, e.g. lib%2Fclass%2Erb
         type: string
         required: true
       - in: path
@@ -38039,89 +35958,6 @@ paths:
       tags:
       - rubygem_packages
       operationId: getApiV4ProjectsIdPackagesRubygemsApiV1Dependencies
-  "/api/v4/projects/{id}/(-/)search":
-    get:
-      summary: Search on GitLab
-      description: This feature was introduced in GitLab 10.5.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: query
-        name: search
-        description: The expression it should be searched for
-        type: string
-        required: true
-      - in: query
-        name: scope
-        description: The scope of the search
-        type: string
-        enum:
-        - issues
-        - merge_requests
-        - milestones
-        - notes
-        - wiki_blobs
-        - commits
-        - blobs
-        - users
-        required: true
-      - in: query
-        name: ref
-        description: The name of a repository branch or tag. If not given, the default
-          branch is used
-        type: string
-        required: false
-      - in: query
-        name: state
-        description: Filter results by state
-        type: string
-        enum:
-        - all
-        - opened
-        - closed
-        - merged
-        required: false
-      - in: query
-        name: confidential
-        description: Filter results by confidentiality
-        type: boolean
-        required: false
-      - in: query
-        name: fields
-        description: Array of fields you wish to search
-        type: array
-        items:
-          type: string
-          enum:
-          - title
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Search on GitLab
-      tags:
-      - projects
-      operationId: getApiV4ProjectsId(-)search
   "/api/v4/projects/{id}/repository/submodules/{submodule}":
     put:
       description: Update existing submodule reference in repository
@@ -38138,7 +35974,7 @@ paths:
         example: gitlab-org/gitlab
       - in: path
         name: submodule
-        description: URL-encoded full path to submodule.
+        description: Url encoded full path to submodule.
         type: string
         required: true
         example: gitlab-org/gitlab-shell
@@ -38161,37 +35997,6 @@ paths:
       tags:
       - projects
       operationId: putApiV4ProjectsIdRepositorySubmodulesSubmodule
-  "/api/v4/projects/{id}/attestations/{subject_digest}":
-    get:
-      summary: Fetch the list of all attestations for a specific project and artifact
-        hash
-      description: This feature was introduced in GitLab 18.5
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: subject_digest
-        description: The SHA-256 hash of the artifact
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Fetch the list of all attestations for a specific project and
-            artifact hash
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Artifact not found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdAttestationsSubjectDigest
   "/api/v4/projects/{id}/repository/tags":
     get:
       description: Get a project repository tags
@@ -38229,7 +36034,7 @@ paths:
         required: false
       - in: query
         name: page_token
-        description: Name of tag to start the pagination from
+        description: Name of tag to start the paginaition from
         type: string
         required: false
       - in: query
@@ -38611,8 +36416,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       - name: postApiV4ProjectsIdTerraformStateName
         in: body
@@ -38646,8 +36451,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       responses:
         '204':
@@ -38677,8 +36482,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       responses:
         '200':
@@ -38710,8 +36515,8 @@ paths:
         required: true
       - in: path
         name: name
-        description: The name of a Terraform state
-        type: string
+        type: integer
+        format: int32
         required: true
       - name: postApiV4ProjectsIdTerraformStateNameLock
         in: body
@@ -38743,16 +36548,16 @@ paths:
         description: The ID or URL-encoded path of the project
         type: string
         required: true
-      - in: path
-        name: name
-        description: The name of a Terraform state
-        type: string
-        required: true
       - in: query
         name: ID
         description: Terraform state lock ID
         type: string
         required: false
+      - in: path
+        name: name
+        type: integer
+        format: int32
+        required: true
       responses:
         '204':
           description: Unlock a Terraform state of a certain name
@@ -40731,8 +38536,6 @@ paths:
           description: Conflict
         '422':
           description: Runner is orphaned
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsRequest
@@ -40764,10 +38567,6 @@ paths:
           description: Unknown parameters
         '403':
           description: Forbidden
-        '409':
-          description: Conflict
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: putApiV4JobsId
@@ -40799,8 +38598,6 @@ paths:
           description: Forbidden
         '416':
           description: Range not satisfiable
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: patchApiV4JobsIdTrace
@@ -40832,8 +38629,6 @@ paths:
           description: Artifacts support not enabled
         '413':
           description: File too large
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsIdArtifactsAuthorize
@@ -40867,8 +38662,6 @@ paths:
           description: Artifacts support not enabled
         '413':
           description: File too large
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsIdArtifacts
@@ -40906,8 +38699,6 @@ paths:
           description: Forbidden
         '404':
           description: Artifact not found
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: getApiV4JobsIdArtifacts
@@ -41065,12 +38856,6 @@ paths:
         type: string
         required: true
         example: Hello*
-      - in: query
-        name: ignorecase
-        description: Ignore case when searching (case-insensitive search)
-        type: boolean
-        required: false
-        example: 'False'
       responses:
         '200':
           description: Search for packages
@@ -43608,371 +41393,6 @@ paths:
       tags:
       - jira_connect_subscriptions
       operationId: postApiV4IntegrationsJiraConnectSubscriptions
-  "/api/v4/issues":
-    get:
-      description: Get currently authenticated user's issues
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: with_labels_details
-        description: Return titles of labels and other details
-        type: boolean
-        default: false
-        required: false
-      - in: query
-        name: state
-        description: Return opened, closed, or all issues
-        type: string
-        default: all
-        enum:
-        - opened
-        - closed
-        - all
-        required: false
-      - in: query
-        name: closed_by_id
-        description: Return issues which were closed by the user with the given ID.
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: order_by
-        description: Return issues ordered by `created_at`, `due_date`, `label_priority`,
-          `milestone_due`, `popularity`, `priority`, `relative_position`, `title`,
-          or `updated_at` fields.
-        type: string
-        default: created_at
-        enum:
-        - created_at
-        - due_date
-        - label_priority
-        - milestone_due
-        - popularity
-        - priority
-        - relative_position
-        - title
-        - updated_at
-        - weight
-        required: false
-      - in: query
-        name: sort
-        description: Return issues sorted in `asc` or `desc` order.
-        type: string
-        default: desc
-        enum:
-        - asc
-        - desc
-        required: false
-      - in: query
-        name: due_date
-        description: 'Return issues that have no due date (`0`), or whose due date
-          is this week, this month, between two weeks ago and next month, or which
-          are overdue. Accepts: `overdue`, `week`, `month`, `next_month_and_previous_two_weeks`,
-          `0`'
-        type: string
-        enum:
-        - '0'
-        - any
-        - today
-        - tomorrow
-        - overdue
-        - week
-        - month
-        - next_month_and_previous_two_weeks
-        - ''
-        required: false
-      - in: query
-        name: issue_type
-        description: 'The type of the issue. Accepts: issue, incident, test_case,
-          requirement, task, ticket'
-        type: string
-        enum:
-        - issue
-        - incident
-        - test_case
-        - requirement
-        - task
-        - ticket
-        required: false
-      - in: query
-        name: labels
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: milestone
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: milestone_id
-        description: Return issues assigned to milestones with the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: iids
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: search
-        description: Search issues for text present in the title, description, or
-          any combination of these
-        type: string
-        required: false
-      - in: query
-        name: in
-        description: "`title`, `description`, or a string joining them with comma"
-        type: string
-        required: false
-      - in: query
-        name: author_id
-        description: Return issues which are authored by the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: author_username
-        description: Return issues which are authored by the user with the given username
-        type: string
-        required: false
-      - in: query
-        name: assignee_id
-        description: Return issues which are assigned to the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: assignee_username
-        description: Return issues which are assigned to the user with the given username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: created_after
-        description: Return issues created after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: created_before
-        description: Return issues created before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_after
-        description: Return issues updated after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_before
-        description: Return issues updated before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: not[labels]
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[milestone]
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: not[milestone_id]
-        description: Return issues assigned to milestones without the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: not[iids]
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: not[author_id]
-        description: Return issues which are not authored by the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[author_username]
-        description: Return issues which are not authored by the user with the given
-          username
-        type: string
-        required: false
-      - in: query
-        name: not[assignee_id]
-        description: Return issues which are not assigned to the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[assignee_username]
-        description: Return issues which are not assigned to the user with the given
-          username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[weight]
-        description: Return issues without the specified weight
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_id]
-        description: Return issues which are not assigned to the iteration with the
-          given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_title]
-        description: Return issues which are not assigned to the iteration with the
-          given title
-        type: string
-        required: false
-      - in: query
-        name: scope
-        description: 'Return issues for the given scope: `created_by_me`, `assigned_to_me`
-          or `all`'
-        type: string
-        default: created_by_me
-        enum:
-        - created-by-me
-        - assigned-to-me
-        - created_by_me
-        - assigned_to_me
-        - all
-        required: false
-      - in: query
-        name: my_reaction_emoji
-        description: Return issues reacted by the authenticated user by the given
-          emoji
-        type: string
-        required: false
-      - in: query
-        name: confidential
-        description: Filter confidential or public issues
-        type: boolean
-        required: false
-      - in: query
-        name: weight
-        description: The weight of the issue
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: epic_id
-        description: The ID of an epic associated with the issues
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: health_status
-        description: 'The health status of the issue. Must be one of: on_track, needs_attention,
-          at_risk, none, any'
-        type: string
-        enum:
-        - on_track
-        - needs_attention
-        - at_risk
-        - none
-        - any
-        required: false
-      - in: query
-        name: iteration_id
-        description: Return issues which are assigned to the iteration with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: iteration_title
-        description: Return issues which are assigned to the iteration with the given
-          title
-        type: string
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      - in: query
-        name: non_archived
-        description: Return issues from non archived projects
-        type: boolean
-        default: true
-        required: false
-      responses:
-        '200':
-          description: Get currently authenticated user's issues
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - issues
-      operationId: getApiV4Issues
-  "/api/v4/issues/{id}":
-    get:
-      description: Get specified issue (admin only)
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of the Issue
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Get specified issue (admin only)
-          schema:
-            "$ref": "#/definitions/API_Entities_Issue"
-      tags:
-      - issues
-      operationId: getApiV4IssuesId
   "/api/v4/keys/{id}":
     get:
       summary: Get single ssh key by id. Only available to admin users
@@ -44219,7 +41639,7 @@ paths:
       - in: query
         name: scope
         description: 'Returns merge requests for the given scope: `created_by_me`,
-          `assigned_to_me`, `reviews_for_me` or `all`'
+          `assigned_to_me` or `all`'
         type: string
         default: created_by_me
         enum:
@@ -44227,7 +41647,6 @@ paths:
         - assigned-to-me
         - created_by_me
         - assigned_to_me
-        - reviews_for_me
         - all
         required: false
       - in: query
@@ -44692,8 +42111,7 @@ paths:
       description: |-
         This feature was introduced in GitLab 17.5. \
                             This feature is currently in an experimental state. \
-                            This feature is behind the `allow_organization_creation` feature flag. \
-                            In GitLab 18.3, feature flag changed to `organization_switching`.
+                            This feature is behind the `allow_organization_creation` feature flag.
       produces:
       - application/json
       consumes:
@@ -45036,80 +42454,6 @@ paths:
       tags:
       - personal_access_tokens
       operationId: postApiV4PersonalAccessTokensIdRotate
-  "/api/v4/search":
-    get:
-      summary: Search on GitLab
-      description: This feature was introduced in GitLab 10.5.
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: search
-        description: The expression it should be searched for
-        type: string
-        required: true
-      - in: query
-        name: scope
-        description: The scope of the search
-        type: string
-        enum:
-        - wiki_blobs
-        - blobs
-        - commits
-        - notes
-        - projects
-        - issues
-        - merge_requests
-        - milestones
-        - snippet_titles
-        - users
-        required: true
-      - in: query
-        name: state
-        description: Filter results by state
-        type: string
-        enum:
-        - all
-        - opened
-        - closed
-        - merged
-        required: false
-      - in: query
-        name: confidential
-        description: Filter results by confidentiality
-        type: boolean
-        required: false
-      - in: query
-        name: fields
-        description: Array of fields you wish to search
-        type: array
-        items:
-          type: string
-          enum:
-          - title
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Search on GitLab
-      tags:
-      - search
-      operationId: getApiV4Search
   "/api/v4/snippets":
     get:
       summary: Get a snippets list for an authenticated user
@@ -45392,7 +42736,7 @@ paths:
       parameters:
       - in: path
         name: file_path
-        description: The URL-encoded path to the file, like lib%2Fclass%2Erb
+        description: The url encoded path to the file, e.g. lib%2Fclass%2Erb
         type: string
         required: true
       - in: path
@@ -46594,245 +43938,6 @@ paths:
       tags:
       - slack
       operationId: postApiV4SlackTrigger
-  "/api/v4/issues_statistics":
-    get:
-      description: Get currently authenticated user's issues statistics
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: labels
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: milestone
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: milestone_id
-        description: Return issues assigned to milestones with the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: iids
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: search
-        description: Search issues for text present in the title, description, or
-          any combination of these
-        type: string
-        required: false
-      - in: query
-        name: in
-        description: "`title`, `description`, or a string joining them with comma"
-        type: string
-        required: false
-      - in: query
-        name: author_id
-        description: Return issues which are authored by the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: author_username
-        description: Return issues which are authored by the user with the given username
-        type: string
-        required: false
-      - in: query
-        name: assignee_id
-        description: Return issues which are assigned to the user with the given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: assignee_username
-        description: Return issues which are assigned to the user with the given username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: created_after
-        description: Return issues created after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: created_before
-        description: Return issues created before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_after
-        description: Return issues updated after the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: updated_before
-        description: Return issues updated before the specified time
-        type: string
-        format: date-time
-        required: false
-      - in: query
-        name: not[labels]
-        description: Comma-separated list of label names
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[milestone]
-        description: Milestone title
-        type: string
-        required: false
-      - in: query
-        name: not[milestone_id]
-        description: Return issues assigned to milestones without the specified timebox
-          value ("Any", "None", "Upcoming" or "Started")
-        type: string
-        enum:
-        - Any
-        - None
-        - Upcoming
-        - Started
-        required: false
-      - in: query
-        name: not[iids]
-        description: The IID array of issues
-        type: array
-        items:
-          type: integer
-          format: int32
-        required: false
-      - in: query
-        name: not[author_id]
-        description: Return issues which are not authored by the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[author_username]
-        description: Return issues which are not authored by the user with the given
-          username
-        type: string
-        required: false
-      - in: query
-        name: not[assignee_id]
-        description: Return issues which are not assigned to the user with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[assignee_username]
-        description: Return issues which are not assigned to the user with the given
-          username
-        type: array
-        items:
-          type: string
-        required: false
-      - in: query
-        name: not[weight]
-        description: Return issues without the specified weight
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_id]
-        description: Return issues which are not assigned to the iteration with the
-          given ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: not[iteration_title]
-        description: Return issues which are not assigned to the iteration with the
-          given title
-        type: string
-        required: false
-      - in: query
-        name: scope
-        description: 'Return issues for the given scope: `created_by_me`, `assigned_to_me`
-          or `all`'
-        type: string
-        default: created_by_me
-        enum:
-        - created_by_me
-        - assigned_to_me
-        - all
-        required: false
-      - in: query
-        name: my_reaction_emoji
-        description: Return issues reacted by the authenticated user by the given
-          emoji
-        type: string
-        required: false
-      - in: query
-        name: confidential
-        description: Filter confidential or public issues
-        type: boolean
-        required: false
-      - in: query
-        name: weight
-        description: The weight of the issue
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: epic_id
-        description: The ID of an epic associated with the issues
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: health_status
-        description: 'The health status of the issue. Must be one of: on_track, needs_attention,
-          at_risk, none, any'
-        type: string
-        enum:
-        - on_track
-        - needs_attention
-        - at_risk
-        - none
-        - any
-        required: false
-      - in: query
-        name: iteration_id
-        description: Return issues which are assigned to the iteration with the given
-          ID
-        type: integer
-        format: int32
-        required: false
-      - in: query
-        name: iteration_title
-        description: Return issues which are assigned to the iteration with the given
-          title
-        type: string
-        required: false
-      responses:
-        '200':
-          description: Get currently authenticated user's issues statistics
-      tags:
-      - issues_statistics
-      operationId: getApiV4IssuesStatistics
   "/api/v4/metadata":
     get:
       summary: Retrieve metadata information for this GitLab instance
@@ -47283,8 +44388,6 @@ definitions:
         type: boolean
       emails_enabled:
         type: boolean
-      show_diff_preview_in_email:
-        type: boolean
       mentions_disabled:
         type: string
       lfs_enabled:
@@ -47368,8 +44471,6 @@ definitions:
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
-        type: string
-      auto_duo_code_review_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -47648,9 +44749,6 @@ definitions:
         - default_on
         - default_off
         - never_on
-      duo_remote_flows_availability:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -47666,7 +44764,7 @@ definitions:
         properties:
           duo_workflow_mcp_enabled:
             type: boolean
-            description: Enable MCP support for Duo Agent Platform
+            description: Enable MCP support for Duo Workflow
     required:
     - name
     - path
@@ -47848,9 +44946,6 @@ definitions:
         - default_on
         - default_off
         - never_on
-      duo_remote_flows_availability:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -47866,15 +44961,11 @@ definitions:
         properties:
           duo_workflow_mcp_enabled:
             type: boolean
-            description: Enable MCP support for Duo Agent Platform
+            description: Enable MCP support for Duo Workflow
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
           outside the namespace. Only available on top-level groups.
-      step_up_auth_required_oauth_provider:
-        type: string
-        description: OAuth provider required for step-up authentication. Pass empty
-          string to disable.
       lock_math_rendering_limits_enabled:
         type: boolean
         description: Indicates if math rendering limits are locked for all descendent
@@ -47939,9 +45030,6 @@ definitions:
         type: boolean
         description: Indicates if the GitLab Duo features enabled setting is enforced
           for all subgroups
-      auto_duo_code_review_enabled:
-        type: boolean
-        description: Enable automatic reviews by GitLab Duo on merge requests
       web_based_commit_signing_enabled:
         type: boolean
         description: Enable web based commit signing for this group
@@ -47976,8 +45064,6 @@ definitions:
       emails_disabled:
         type: boolean
       emails_enabled:
-        type: boolean
-      show_diff_preview_in_email:
         type: boolean
       mentions_disabled:
         type: string
@@ -48063,8 +45149,6 @@ definitions:
         type: string
       lock_duo_features_enabled:
         type: string
-      auto_duo_code_review_enabled:
-        type: string
       web_based_commit_signing_enabled:
         type: string
       shared_with_groups:
@@ -48075,9 +45159,6 @@ definitions:
         type: string
       prevent_sharing_groups_outside_hierarchy:
         type: string
-      step_up_auth_required_oauth_provider:
-        type: string
-        description: OAuth provider required for step-up authentication.
       projects:
         "$ref": "#/definitions/API_Entities_Project"
       shared_projects:
@@ -48312,14 +45393,9 @@ definitions:
       model_registry_access_level:
         type: string
         example: enabled
-      package_registry_access_level:
-        type: string
-        example: enabled
       emails_disabled:
         type: boolean
       emails_enabled:
-        type: boolean
-      show_diff_preview_in_email:
         type: boolean
       shared_runners_enabled:
         type: boolean
@@ -48390,9 +45466,6 @@ definitions:
         example: 3600
       group_runners_enabled:
         type: boolean
-      resource_group_default_process_mode:
-        type: string
-        example: unordered
       auto_cancel_pending_pipelines:
         type: string
         example: enabled
@@ -48511,8 +45584,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      duo_remote_flows_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -48875,9 +45946,6 @@ definitions:
         example: 'null'
       commit_email:
         type: string
-      preferred_language:
-        type: string
-        example: en
       shared_runners_minutes_limit:
         type: string
       extra_shared_runners_minutes_limit:
@@ -49727,16 +46795,16 @@ definitions:
         type: string
         description: The value of a variable
       protected:
-        type: boolean
+        type: string
         description: Whether the variable is protected
       masked_and_hidden:
-        type: boolean
+        type: string
         description: Whether the variable is masked and hidden
       masked:
-        type: boolean
+        type: string
         description: Whether the variable is masked
       raw:
-        type: boolean
+        type: string
         description: Whether the variable will be expanded
       variable_type:
         type: string
@@ -49761,13 +46829,13 @@ definitions:
         type: string
         description: The value of a variable
       protected:
-        type: boolean
+        type: string
         description: Whether the variable is protected
       masked:
-        type: boolean
+        type: string
         description: Whether the variable is masked
       raw:
-        type: boolean
+        type: string
         description: Whether the variable will be expanded
       variable_type:
         type: string
@@ -50636,24 +47704,6 @@ definitions:
         type: boolean
         description: When set to `true`, opens a prefilled form on the Jira instancewhen
           creating a Jira issue from a vulnerability.
-      jira_check_enabled:
-        type: boolean
-        description: Verify Jira issues referenced in commit messages exist before
-          allowing the push.
-      jira_exists_check_enabled:
-        type: boolean
-        description: Verify the Jira issues referenced in commit messages exist in
-          Jira.
-      jira_assignee_check_enabled:
-        type: boolean
-        description: Verify the committer is the assignee of the Jira issues referenced
-          in commit messages.
-      jira_status_check_enabled:
-        type: boolean
-        description: Verify the status of Jira issues referenced in commit messages.
-      jira_allowed_statuses_as_string:
-        type: string
-        description: Comma-separated list of allowed Jira issue statuses.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -50689,22 +47739,6 @@ definitions:
         description: Indicates whether to inherit the default settings. Defaults to
           `false`.
     description: Create/Edit Jira Cloud App integration
-  putApiV4GroupsIdIntegrationsLinear:
-    type: object
-    properties:
-      workspace_url:
-        type: string
-        description: Linear workspace URL (for example, https://linear.app/example)
-      push_events:
-        type: boolean
-        description: Trigger event for pushes to the repository.
-      use_inherited_settings:
-        type: boolean
-        description: Indicates whether to inherit the default settings. Defaults to
-          `false`.
-    required:
-    - workspace_url
-    description: Create/Edit Linear integration
   putApiV4GroupsIdIntegrationsMatrix:
     type: object
     properties:
@@ -51828,237 +48862,6 @@ definitions:
         format: int32
         description: The ID of a member role for the invited user
     description: Updates a group or project invitation.
-  API_Entities_Issue:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 84
-      iid:
-        type: integer
-        format: int32
-        example: 14
-      project_id:
-        type: integer
-        format: int32
-        example: 4
-      title:
-        type: string
-        example: Impedit et ut et dolores vero provident ullam est
-      description:
-        type: string
-        example: Repellendus impedit et vel velit dignissimos.
-      state:
-        type: string
-        example: closed
-      created_at:
-        type: string
-        format: date-time
-        example: '2022-08-17T12:46:35.053Z'
-      updated_at:
-        type: string
-        format: date-time
-        example: '2022-11-14T17:22:01.470Z'
-      closed_at:
-        type: string
-        format: date-time
-        example: '2022-11-15T08:30:55.232Z'
-      closed_by:
-        "$ref": "#/definitions/API_Entities_UserBasic"
-      labels:
-        type: array
-        items:
-          type: string
-        example: bug
-      milestone:
-        "$ref": "#/definitions/API_Entities_Milestone"
-      assignees:
-        "$ref": "#/definitions/API_Entities_UserBasic"
-      author:
-        "$ref": "#/definitions/API_Entities_UserBasic"
-      type:
-        type: string
-        example: ISSUE
-        description: One of ["ISSUE", "INCIDENT", "TEST_CASE", "REQUIREMENT", "TASK",
-          "TICKET"]
-      assignee:
-        "$ref": "#/definitions/API_Entities_UserBasic"
-      user_notes_count:
-        type: string
-      merge_requests_count:
-        type: string
-      upvotes:
-        type: string
-      downvotes:
-        type: string
-      due_date:
-        type: string
-        format: date
-        example: '2022-11-20'
-      confidential:
-        type: boolean
-      discussion_locked:
-        type: boolean
-      issue_type:
-        type: string
-        example: issue
-      web_url:
-        type: string
-        example: http://example.com/example/example/issues/14
-      time_stats:
-        "$ref": "#/definitions/API_Entities_IssuableTimeStats"
-      task_completion_status:
-        type: string
-      weight:
-        type: string
-      blocking_issues_count:
-        type: string
-      has_tasks:
-        type: string
-      task_status:
-        type: string
-      _links:
-        type: object
-        properties:
-          self:
-            type: string
-          notes:
-            type: string
-          award_emoji:
-            type: string
-          project:
-            type: string
-          closed_as_duplicate_of:
-            type: string
-      references:
-        "$ref": "#/definitions/API_Entities_IssuableReferences"
-      severity:
-        type: string
-        description: One of ["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
-      subscribed:
-        type: string
-      moved_to_id:
-        type: string
-      imported:
-        type: string
-      imported_from:
-        type: string
-        example: github
-      service_desk_reply_to:
-        type: string
-      epic_iid:
-        type: string
-      epic:
-        "$ref": "#/definitions/EpicBaseEntity"
-      iteration:
-        "$ref": "#/definitions/API_Entities_Iteration"
-      health_status:
-        type: string
-    description: API_Entities_Issue model
-  API_Entities_Milestone:
-    type: object
-    properties:
-      id:
-        type: string
-      iid:
-        type: string
-      project_id:
-        type: string
-      group_id:
-        type: string
-      title:
-        type: string
-      description:
-        type: string
-      state:
-        type: string
-      created_at:
-        type: string
-      updated_at:
-        type: string
-      due_date:
-        type: string
-      start_date:
-        type: string
-      expired:
-        type: string
-      web_url:
-        type: string
-  API_Entities_IssuableTimeStats:
-    type: object
-    properties:
-      time_estimate:
-        type: integer
-        format: int32
-        example: 12600
-      total_time_spent:
-        type: integer
-        format: int32
-        example: 3600
-      human_time_estimate:
-        type: string
-        example: 3h 30m
-      human_total_time_spent:
-        type: string
-        example: 1h
-    description: API_Entities_IssuableTimeStats model
-  API_Entities_IssuableReferences:
-    type: object
-    properties:
-      short:
-        type: string
-        example: "&6"
-      relative:
-        type: string
-        example: "&6"
-      full:
-        type: string
-        example: test&6
-  EpicBaseEntity:
-    type: object
-    properties:
-      id:
-        type: string
-      iid:
-        type: string
-      title:
-        type: string
-      url:
-        type: string
-      group_id:
-        type: string
-      human_readable_end_date:
-        type: string
-      human_readable_timestamp:
-        type: string
-  API_Entities_Iteration:
-    type: object
-    properties:
-      id:
-        type: string
-      iid:
-        type: string
-      sequence:
-        type: string
-      group_id:
-        type: string
-      title:
-        type: string
-      description:
-        type: string
-      state:
-        type: string
-      created_at:
-        type: string
-      updated_at:
-        type: string
-      start_date:
-        type: string
-      due_date:
-        type: string
-      web_url:
-        type: string
   API_Entities_MarkdownUploadAdmin:
     type: object
     properties:
@@ -52133,8 +48936,6 @@ definitions:
         type: string
       group_saml_identity:
         "$ref": "#/definitions/API_Entities_Identity"
-      group_scim_identity:
-        "$ref": "#/definitions/API_Entities_ScimIdentity"
       email:
         type: string
       is_using_seat:
@@ -52167,12 +48968,12 @@ definitions:
         type: integer
         format: int32
         enum:
-        - 5
         - 10
         - 15
         - 20
         - 30
         - 40
+        - 5
         example: 40
       admin_merge_request:
         type: boolean
@@ -52182,7 +48983,7 @@ definitions:
         type: boolean
       remove_project:
         type: boolean
-      admin_security_attributes:
+      admin_security_labels:
         type: boolean
       manage_security_policy_link:
         type: boolean
@@ -52227,10 +49028,6 @@ definitions:
       read_crm_contact:
         type: boolean
       read_dependency:
-        type: boolean
-      read_admin_groups:
-        type: boolean
-      read_admin_projects:
         type: boolean
       read_code:
         type: boolean
@@ -52453,6 +49250,65 @@ definitions:
       approvals_before_merge:
         type: string
     description: API_Entities_MergeRequestBasic model
+  API_Entities_Milestone:
+    type: object
+    properties:
+      id:
+        type: string
+      iid:
+        type: string
+      project_id:
+        type: string
+      group_id:
+        type: string
+      title:
+        type: string
+      description:
+        type: string
+      state:
+        type: string
+      created_at:
+        type: string
+      updated_at:
+        type: string
+      due_date:
+        type: string
+      start_date:
+        type: string
+      expired:
+        type: string
+      web_url:
+        type: string
+  API_Entities_IssuableReferences:
+    type: object
+    properties:
+      short:
+        type: string
+        example: "&6"
+      relative:
+        type: string
+        example: "&6"
+      full:
+        type: string
+        example: test&6
+  API_Entities_IssuableTimeStats:
+    type: object
+    properties:
+      time_estimate:
+        type: integer
+        format: int32
+        example: 12600
+      total_time_spent:
+        type: integer
+        format: int32
+        example: 3600
+      human_time_estimate:
+        type: string
+        example: 3h 30m
+      human_total_time_spent:
+        type: string
+        example: 1h
+    description: API_Entities_IssuableTimeStats model
   API_Entities_NpmPackageTag:
     type: object
     properties:
@@ -54213,15 +51069,9 @@ definitions:
     type: object
     properties:
       total:
-        type: object
-        example:
-          time: 0.42
-          count: 2
-          success: 2
-          failed: 0
-          skipped: 0
-          error: 0
-          suite_error:
+        type: integer
+        format: int32
+        example: 3363
       test_suites:
         "$ref": "#/definitions/TestSuiteSummaryEntity"
     description: TestReportSummaryEntity model
@@ -54933,10 +51783,6 @@ definitions:
       diff:
         type: string
         example: "@@ -71,6 +71,8 @@\\n..."
-      collapsed:
-        type: boolean
-      too_large:
-        type: boolean
       new_path:
         type: string
         example: doc/update/5.4-to-6.0.md
@@ -57386,24 +54232,6 @@ definitions:
         type: boolean
         description: When set to `true`, opens a prefilled form on the Jira instancewhen
           creating a Jira issue from a vulnerability.
-      jira_check_enabled:
-        type: boolean
-        description: Verify Jira issues referenced in commit messages exist before
-          allowing the push.
-      jira_exists_check_enabled:
-        type: boolean
-        description: Verify the Jira issues referenced in commit messages exist in
-          Jira.
-      jira_assignee_check_enabled:
-        type: boolean
-        description: Verify the committer is the assignee of the Jira issues referenced
-          in commit messages.
-      jira_status_check_enabled:
-        type: boolean
-        description: Verify the status of Jira issues referenced in commit messages.
-      jira_allowed_statuses_as_string:
-        type: string
-        description: Comma-separated list of allowed Jira issue statuses.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -57439,22 +54267,6 @@ definitions:
         description: Indicates whether to inherit the default settings. Defaults to
           `false`.
     description: Create/Edit Jira Cloud App integration
-  putApiV4ProjectsIdServicesLinear:
-    type: object
-    properties:
-      workspace_url:
-        type: string
-        description: Linear workspace URL (for example, https://linear.app/example)
-      push_events:
-        type: boolean
-        description: Trigger event for pushes to the repository.
-      use_inherited_settings:
-        type: boolean
-        description: Indicates whether to inherit the default settings. Defaults to
-          `false`.
-    required:
-    - workspace_url
-    description: Create/Edit Linear integration
   putApiV4ProjectsIdServicesMatrix:
     type: object
     properties:
@@ -59246,24 +56058,6 @@ definitions:
         type: boolean
         description: When set to `true`, opens a prefilled form on the Jira instancewhen
           creating a Jira issue from a vulnerability.
-      jira_check_enabled:
-        type: boolean
-        description: Verify Jira issues referenced in commit messages exist before
-          allowing the push.
-      jira_exists_check_enabled:
-        type: boolean
-        description: Verify the Jira issues referenced in commit messages exist in
-          Jira.
-      jira_assignee_check_enabled:
-        type: boolean
-        description: Verify the committer is the assignee of the Jira issues referenced
-          in commit messages.
-      jira_status_check_enabled:
-        type: boolean
-        description: Verify the status of Jira issues referenced in commit messages.
-      jira_allowed_statuses_as_string:
-        type: string
-        description: Comma-separated list of allowed Jira issue statuses.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -59299,22 +56093,6 @@ definitions:
         description: Indicates whether to inherit the default settings. Defaults to
           `false`.
     description: Create/Edit Jira Cloud App integration
-  putApiV4ProjectsIdIntegrationsLinear:
-    type: object
-    properties:
-      workspace_url:
-        type: string
-        description: Linear workspace URL (for example, https://linear.app/example)
-      push_events:
-        type: boolean
-        description: Trigger event for pushes to the repository.
-      use_inherited_settings:
-        type: boolean
-        description: Indicates whether to inherit the default settings. Defaults to
-          `false`.
-    required:
-    - workspace_url
-    description: Create/Edit Linear integration
   putApiV4ProjectsIdIntegrationsMatrix:
     type: object
     properties:
@@ -60511,6 +57289,50 @@ definitions:
       link_updated_at:
         type: string
     description: API_Entities_RelatedIssue model
+  EpicBaseEntity:
+    type: object
+    properties:
+      id:
+        type: string
+      iid:
+        type: string
+      title:
+        type: string
+      url:
+        type: string
+      group_id:
+        type: string
+      human_readable_end_date:
+        type: string
+      human_readable_timestamp:
+        type: string
+  API_Entities_Iteration:
+    type: object
+    properties:
+      id:
+        type: string
+      iid:
+        type: string
+      sequence:
+        type: string
+      group_id:
+        type: string
+      title:
+        type: string
+      description:
+        type: string
+      state:
+        type: string
+      created_at:
+        type: string
+      updated_at:
+        type: string
+      start_date:
+        type: string
+      due_date:
+        type: string
+      web_url:
+        type: string
   postApiV4ProjectsIdIssuesIssueIidLinks:
     type: object
     properties:
@@ -60628,289 +57450,6 @@ definitions:
         type: string
       blocking_issues_count:
         type: string
-  postApiV4ProjectsIdIssuesIssueIidTimeEstimate:
-    type: object
-    properties:
-      duration:
-        type: string
-        description: The duration in human format.
-        example: 3h30m
-    required:
-    - duration
-    description: Set a time estimate for a issue
-  postApiV4ProjectsIdIssuesIssueIidAddSpentTime:
-    type: object
-    properties:
-      duration:
-        type: string
-        description: The duration in human format.
-    required:
-    - duration
-    description: Add spent time for a issue
-  postApiV4ProjectsIdIssues:
-    type: object
-    properties:
-      title:
-        type: string
-        description: The title of an issue
-      created_at:
-        type: string
-        format: date-time
-        description: Date time when the issue was created. Available only for admins
-          and project owners.
-      merge_request_to_resolve_discussions_of:
-        type: integer
-        format: int32
-        description: The IID of a merge request for which to resolve discussions
-      discussion_to_resolve:
-        type: string
-        description: The ID of a discussion to resolve, also pass `merge_request_to_resolve_discussions_of`
-      iid:
-        type: integer
-        format: int32
-        description: The internal ID of a project issue. Available only for admins
-          and project owners.
-      description:
-        type: string
-        description: The description of an issue
-      assignee_ids:
-        type: array
-        description: The array of user IDs to assign issue
-        items:
-          type: integer
-          format: int32
-      assignee_id:
-        type: integer
-        format: int32
-        description: "[Deprecated] The ID of a user to assign issue"
-      milestone_id:
-        type: integer
-        format: int32
-        description: The ID of a milestone to assign issue
-      labels:
-        type: array
-        description: Comma-separated list of label names
-        items:
-          type: string
-      add_labels:
-        type: array
-        description: Comma-separated list of label names
-        items:
-          type: string
-      remove_labels:
-        type: array
-        description: Comma-separated list of label names
-        items:
-          type: string
-      due_date:
-        type: string
-        description: Date string in the format YEAR-MONTH-DAY
-      confidential:
-        type: boolean
-        description: Boolean parameter if the issue should be confidential
-      discussion_locked:
-        type: boolean
-        description: " Boolean parameter indicating if the issue's discussion is locked"
-      issue_type:
-        type: string
-        description: 'The type of the issue. Accepts: issue, incident, test_case,
-          requirement, task, ticket'
-        enum:
-        - issue
-        - incident
-        - test_case
-        - requirement
-        - task
-        - ticket
-      weight:
-        type: integer
-        format: int32
-        description: The weight of the issue
-      epic_id:
-        type: integer
-        format: int32
-        description: The ID of an epic to associate the issue with
-      epic_iid:
-        type: integer
-        format: int32
-        description: The IID of an epic to associate the issue with (deprecated)
-    required:
-    - title
-    description: Create a new project issue
-  putApiV4ProjectsIdIssuesIssueIid:
-    type: object
-    properties:
-      title:
-        type: string
-        description: The title of an issue
-      updated_at:
-        type: string
-        format: date-time
-        description: Date time when the issue was updated. Available only for admins
-          and project owners.
-      state_event:
-        type: string
-        description: State of the issue
-        enum:
-        - reopen
-        - close
-      description:
-        type: string
-        description: The description of an issue
-      assignee_ids:
-        type: array
-        description: The array of user IDs to assign issue
-        items:
-          type: integer
-          format: int32
-      assignee_id:
-        type: integer
-        format: int32
-        description: "[Deprecated] The ID of a user to assign issue"
-      milestone_id:
-        type: integer
-        format: int32
-        description: The ID of a milestone to assign issue
-      labels:
-        type: array
-        description: Comma-separated list of label names
-        items:
-          type: string
-      add_labels:
-        type: array
-        description: Comma-separated list of label names
-        items:
-          type: string
-      remove_labels:
-        type: array
-        description: Comma-separated list of label names
-        items:
-          type: string
-      due_date:
-        type: string
-        description: Date string in the format YEAR-MONTH-DAY
-      confidential:
-        type: boolean
-        description: Boolean parameter if the issue should be confidential
-      discussion_locked:
-        type: boolean
-        description: " Boolean parameter indicating if the issue's discussion is locked"
-      issue_type:
-        type: string
-        description: 'The type of the issue. Accepts: issue, incident, test_case,
-          requirement, task, ticket'
-        enum:
-        - issue
-        - incident
-        - test_case
-        - requirement
-        - task
-        - ticket
-      weight:
-        type: integer
-        format: int32
-        description: The weight of the issue
-      epic_id:
-        type: integer
-        format: int32
-        description: The ID of an epic to associate the issue with
-      epic_iid:
-        type: integer
-        format: int32
-        description: The IID of an epic to associate the issue with (deprecated)
-      created_at:
-        type: string
-    description: Update an existing issue
-  putApiV4ProjectsIdIssuesIssueIidReorder:
-    type: object
-    properties:
-      move_after_id:
-        type: integer
-        format: int32
-        description: The ID of the issue we want to be after
-      move_before_id:
-        type: integer
-        format: int32
-        description: The ID of the issue we want to be before
-    description: Reorder an existing issue
-  postApiV4ProjectsIdIssuesIssueIidMove:
-    type: object
-    properties:
-      to_project_id:
-        type: integer
-        format: int32
-        description: The ID of the new project
-    required:
-    - to_project_id
-    description: Move an existing issue
-  postApiV4ProjectsIdIssuesIssueIidClone:
-    type: object
-    properties:
-      to_project_id:
-        type: integer
-        format: int32
-        description: The ID of the new project
-      with_notes:
-        type: boolean
-        description: Clone issue with notes
-        default: false
-    required:
-    - to_project_id
-    description: Clone an existing issue
-  API_Entities_UserAgentDetail:
-    type: object
-    properties:
-      user_agent:
-        type: string
-        example: AppleWebKit/537.36
-      ip_address:
-        type: string
-        example: 127.0.0.1
-      akismet_submitted:
-        type: boolean
-        example: false
-    description: API_Entities_UserAgentDetail model
-  postApiV4ProjectsIdIssuesIssueIidMetricImages:
-    type: object
-    properties:
-      file:
-        type: file
-        description: The image file to be uploaded
-      url:
-        type: string
-        description: The url to view more metric info
-      url_text:
-        type: string
-        description: A description of the image or URL
-    required:
-    - file
-    description: Upload a metric image for an issue
-  EE_API_Entities_IssuableMetricImage:
-    type: object
-    properties:
-      id:
-        type: string
-      created_at:
-        type: string
-      filename:
-        type: string
-      file_path:
-        type: string
-      url:
-        type: string
-      url_text:
-        type: string
-    description: EE_API_Entities_IssuableMetricImage model
-  putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId:
-    type: object
-    properties:
-      url:
-        type: string
-        description: The url to view more metric info
-      url_text:
-        type: string
-        description: A description of the image or URL
-    description: Update a metric image for an issue
   API_Entities_Ci_Lint_Result:
     type: object
     properties:
@@ -61081,6 +57620,204 @@ definitions:
     required:
     - access_level
     description: Updates a member of a group or project.
+  API_Entities_MergeRequestApprovals:
+    type: object
+    properties:
+      user_has_approved:
+        type: boolean
+      user_can_approve:
+        type: boolean
+      approved:
+        type: boolean
+      approved_by:
+        "$ref": "#/definitions/API_Entities_Approvals"
+    description: API_Entities_MergeRequestApprovals model
+  API_Entities_Approvals:
+    type: object
+    properties:
+      user:
+        "$ref": "#/definitions/API_Entities_UserBasic"
+  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove:
+    type: object
+    properties:
+      sha:
+        type: string
+        description: When present, must have the HEAD SHA of the source branch
+      approval_password:
+        type: string
+        description: Current user's password if project is set to require explicit
+          auth on approval
+        example: secret
+    description: Approve a merge request
+  EE_API_Entities_MergeRequestApprovalState:
+    type: object
+    properties:
+      approval_rules_overwritten:
+        type: boolean
+      rules:
+        type: array
+        items:
+          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
+    description: EE_API_Entities_MergeRequestApprovalState model
+  EE_API_Entities_MergeRequestApprovalStateRule:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      name:
+        type: string
+        example: QA
+      rule_type:
+        type: string
+        example: regular
+      eligible_approvers:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      approvals_required:
+        type: integer
+        format: int32
+        example: 2
+      users:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      groups:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_Group"
+      contains_hidden_groups:
+        type: boolean
+      report_type:
+        type: string
+      section:
+        type: string
+        example: Backend
+      source_rule:
+        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
+      overridden:
+        type: boolean
+      code_owner:
+        type: boolean
+      approved_by:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      approved:
+        type: boolean
+  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
+    type: object
+    properties:
+      approvals_required:
+        type: integer
+        format: int32
+        example: 2
+  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals:
+    type: object
+    properties:
+      approvals_required:
+        type: integer
+        format: int32
+        description: The amount of approvals required. Must be higher than the project
+          approvals
+        example: 2
+    required:
+    - approvals_required
+    description: 'Deprecated in 16.0: Use the merge request approvals API instead.
+      Change approval-related configuration'
+  EE_API_Entities_ApprovalState:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 84
+      iid:
+        type: integer
+        format: int32
+        example: 14
+      project_id:
+        type: integer
+        format: int32
+        example: 4
+      title:
+        type: string
+        example: Impedit et ut et dolores vero provident ullam est
+      description:
+        type: string
+        example: Repellendus impedit et vel velit dignissimos.
+      state:
+        type: string
+        example: closed
+      created_at:
+        type: string
+        format: date-time
+        example: '2022-08-17T12:46:35.053Z'
+      updated_at:
+        type: string
+        format: date-time
+        example: '2022-11-14T17:22:01.470Z'
+      merge_status:
+        type: string
+        example: can_be_merged
+      approved:
+        type: boolean
+      approvals_required:
+        type: integer
+        format: int32
+        example: 2
+      approvals_left:
+        type: integer
+        format: int32
+        example: 2
+      require_password_to_approve:
+        type: boolean
+      approved_by:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_Approvals"
+      suggested_approvers:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      approvers:
+        type: string
+      approver_groups:
+        type: string
+      user_has_approved:
+        type: boolean
+      user_can_approve:
+        type: boolean
+      approval_rules_left:
+        type: array
+        items:
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+      has_approval_rules:
+        type: boolean
+      merge_request_approvers_available:
+        type: boolean
+      multiple_approval_rules_available:
+        type: boolean
+      invalid_approvers_rules:
+        type: array
+        items:
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+    description: EE_API_Entities_ApprovalState model
+  EE_API_Entities_ApprovalRuleShort:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      name:
+        type: string
+        example: QA
+      rule_type:
+        type: string
+        example: regular
   postApiV4ProjectsIdMergeRequestsMergeRequestIidTimeEstimate:
     type: object
     properties:
@@ -61670,208 +58407,6 @@ definitions:
       author:
         "$ref": "#/definitions/API_Entities_UserBasic"
     description: API_Entities_MRNote model
-  API_Entities_MergeRequestApprovals:
-    type: object
-    properties:
-      user_has_approved:
-        type: boolean
-      user_can_approve:
-        type: boolean
-      approved:
-        type: boolean
-      approved_by:
-        "$ref": "#/definitions/API_Entities_Approvals"
-    description: API_Entities_MergeRequestApprovals model
-  API_Entities_Approvals:
-    type: object
-    properties:
-      user:
-        "$ref": "#/definitions/API_Entities_UserBasic"
-      approved_at:
-        type: string
-        format: date-time
-        example: '2025-01-01T10:00:00Z'
-  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove:
-    type: object
-    properties:
-      sha:
-        type: string
-        description: When present, must have the HEAD SHA of the source branch
-      approval_password:
-        type: string
-        description: Current user's password if project is set to require explicit
-          auth on approval
-        example: secret
-    description: Approve a merge request
-  EE_API_Entities_MergeRequestApprovalState:
-    type: object
-    properties:
-      approval_rules_overwritten:
-        type: boolean
-      rules:
-        type: array
-        items:
-          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
-    description: EE_API_Entities_MergeRequestApprovalState model
-  EE_API_Entities_MergeRequestApprovalStateRule:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      name:
-        type: string
-        example: QA
-      rule_type:
-        type: string
-        example: regular
-      eligible_approvers:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      approvals_required:
-        type: integer
-        format: int32
-        example: 2
-      users:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      groups:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_Group"
-      contains_hidden_groups:
-        type: boolean
-      report_type:
-        type: string
-      section:
-        type: string
-        example: Backend
-      source_rule:
-        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
-      overridden:
-        type: boolean
-      code_owner:
-        type: boolean
-      approved_by:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      approved:
-        type: boolean
-  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
-    type: object
-    properties:
-      approvals_required:
-        type: integer
-        format: int32
-        example: 2
-  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals:
-    type: object
-    properties:
-      approvals_required:
-        type: integer
-        format: int32
-        description: The amount of approvals required. Must be higher than the project
-          approvals
-        example: 2
-    required:
-    - approvals_required
-    description: 'Deprecated in 16.0: Use the merge request approvals API instead.
-      Change approval-related configuration'
-  EE_API_Entities_ApprovalState:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 84
-      iid:
-        type: integer
-        format: int32
-        example: 14
-      project_id:
-        type: integer
-        format: int32
-        example: 4
-      title:
-        type: string
-        example: Impedit et ut et dolores vero provident ullam est
-      description:
-        type: string
-        example: Repellendus impedit et vel velit dignissimos.
-      state:
-        type: string
-        example: closed
-      created_at:
-        type: string
-        format: date-time
-        example: '2022-08-17T12:46:35.053Z'
-      updated_at:
-        type: string
-        format: date-time
-        example: '2022-11-14T17:22:01.470Z'
-      merge_status:
-        type: string
-        example: can_be_merged
-      approved:
-        type: boolean
-      approvals_required:
-        type: integer
-        format: int32
-        example: 2
-      approvals_left:
-        type: integer
-        format: int32
-        example: 2
-      require_password_to_approve:
-        type: boolean
-      approved_by:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_Approvals"
-      suggested_approvers:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      approvers:
-        type: string
-      approver_groups:
-        type: string
-      user_has_approved:
-        type: boolean
-      user_can_approve:
-        type: boolean
-      approval_rules_left:
-        type: array
-        items:
-          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
-      has_approval_rules:
-        type: boolean
-      merge_request_approvers_available:
-        type: boolean
-      multiple_approval_rules_available:
-        type: boolean
-      invalid_approvers_rules:
-        type: array
-        items:
-          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
-    description: EE_API_Entities_ApprovalState model
-  EE_API_Entities_ApprovalRuleShort:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      name:
-        type: string
-        example: QA
-      rule_type:
-        type: string
-        example: regular
   API_Entities_MergeRequestDiff:
     type: object
     properties:
@@ -62729,10 +59264,6 @@ definitions:
         type: boolean
       enable_ssl_verification:
         type: boolean
-      organization_id:
-        type: integer
-        format: int32
-        example: 1
       alert_status:
         type: symbol
         example: executable
@@ -63426,6 +59957,19 @@ definitions:
           required:
           - action
     description: Update an existing project snippet
+  API_Entities_UserAgentDetail:
+    type: object
+    properties:
+      user_agent:
+        type: string
+        example: AppleWebKit/537.36
+      ip_address:
+        type: string
+        example: 127.0.0.1
+      akismet_submitted:
+        type: boolean
+        example: false
+    description: API_Entities_UserAgentDetail model
   API_Entities_ProjectDailyStatistics:
     type: object
     properties:
@@ -63617,19 +60161,6 @@ definitions:
         - disabled
         - private
         - enabled
-      package_registry_access_level:
-        type: string
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
       pages_access_level:
         type: string
         description: Pages access level. One of `disabled`, `private`, `enabled` or
@@ -63741,14 +60272,6 @@ definitions:
       group_runners_enabled:
         type: boolean
         description: Flag indication if group runners are enabled for that project
-      resource_group_default_process_mode:
-        type: string
-        description: The process mode of the resource group
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
       resolve_outdated_diff_discussions:
         type: boolean
         description: Automatically resolve merge request diff threads on lines changed
@@ -63756,10 +60279,6 @@ definitions:
       remove_source_branch_after_merge:
         type: boolean
         description: Remove the source branch by default after merge
-      packages_enabled:
-        type: boolean
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
       container_registry_enabled:
         type: boolean
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
@@ -63866,6 +60385,9 @@ definitions:
       repository_storage:
         type: string
         description: Which storage shard the repository is on. Available only to admins
+      packages_enabled:
+        type: boolean
+        description: Enable project packages feature
       squash_option:
         type: string
         description: Squash default for project. One of `never`, `always`, `default_on`,
@@ -63915,9 +60437,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -64058,19 +60577,6 @@ definitions:
         - disabled
         - private
         - enabled
-      package_registry_access_level:
-        type: string
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
       pages_access_level:
         type: string
         description: Pages access level. One of `disabled`, `private`, `enabled` or
@@ -64182,14 +60688,6 @@ definitions:
       group_runners_enabled:
         type: boolean
         description: Flag indication if group runners are enabled for that project
-      resource_group_default_process_mode:
-        type: string
-        description: The process mode of the resource group
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
       resolve_outdated_diff_discussions:
         type: boolean
         description: Automatically resolve merge request diff threads on lines changed
@@ -64197,10 +60695,6 @@ definitions:
       remove_source_branch_after_merge:
         type: boolean
         description: Remove the source branch by default after merge
-      packages_enabled:
-        type: boolean
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
       container_registry_enabled:
         type: boolean
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
@@ -64307,6 +60801,9 @@ definitions:
       repository_storage:
         type: string
         description: Which storage shard the repository is on. Available only to admins
+      packages_enabled:
+        type: boolean
+        description: Enable project packages feature
       squash_option:
         type: string
         description: Squash default for project. One of `never`, `always`, `default_on`,
@@ -64356,9 +60853,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -64602,14 +61096,9 @@ definitions:
       model_registry_access_level:
         type: string
         example: enabled
-      package_registry_access_level:
-        type: string
-        example: enabled
       emails_disabled:
         type: boolean
       emails_enabled:
-        type: boolean
-      show_diff_preview_in_email:
         type: boolean
       shared_runners_enabled:
         type: boolean
@@ -64680,9 +61169,6 @@ definitions:
         example: 3600
       group_runners_enabled:
         type: boolean
-      resource_group_default_process_mode:
-        type: string
-        example: unordered
       auto_cancel_pending_pipelines:
         type: string
         example: enabled
@@ -64801,8 +61287,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      duo_remote_flows_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -64980,19 +61464,6 @@ definitions:
         - disabled
         - private
         - enabled
-      package_registry_access_level:
-        type: string
-        description: Controls visibility of the package registry. One of `disabled`,
-          `private`, `enabled` or `public`. `private` will make the package registry
-          accessible only to project members (reporter role and above). `enabled`
-          will make the package registry accessible to everyone who has access to
-          the project. `public` will make the package registry accessible to everyone.
-          `disabled` will disable the package registry
-        enum:
-        - disabled
-        - private
-        - enabled
-        - public
       pages_access_level:
         type: string
         description: Pages access level. One of `disabled`, `private`, `enabled` or
@@ -65104,14 +61575,6 @@ definitions:
       group_runners_enabled:
         type: boolean
         description: Flag indication if group runners are enabled for that project
-      resource_group_default_process_mode:
-        type: string
-        description: The process mode of the resource group
-        enum:
-        - unordered
-        - oldest_first
-        - newest_first
-        - newest_ready_first
       resolve_outdated_diff_discussions:
         type: boolean
         description: Automatically resolve merge request diff threads on lines changed
@@ -65119,10 +61582,6 @@ definitions:
       remove_source_branch_after_merge:
         type: boolean
         description: Remove the source branch by default after merge
-      packages_enabled:
-        type: boolean
-        description: 'Deprecated: Use :package_registry_access_level instead. Enable
-          project packages feature'
       container_registry_enabled:
         type: boolean
         description: 'Deprecated: Use :container_registry_access_level instead. Flag
@@ -65229,6 +61688,9 @@ definitions:
       repository_storage:
         type: string
         description: Which storage shard the repository is on. Available only to admins
+      packages_enabled:
+        type: boolean
+        description: Enable project packages feature
       squash_option:
         type: string
         description: Squash default for project. One of `never`, `always`, `default_on`,
@@ -65278,9 +61740,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -66093,18 +62552,9 @@ definitions:
       auth_method:
         type: string
         example: password
-      host_keys:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_MirrorHostKey"
       mirror_branch_regex:
         type: string
     description: API_Entities_RemoteMirror model
-  API_Entities_MirrorHostKey:
-    type: object
-    properties:
-      fingerprint_sha256:
-        type: string
   postApiV4ProjectsIdRemoteMirrors:
     type: object
     properties:
@@ -67565,9 +64015,6 @@ definitions:
               gpus:
                 type: string
                 description: GPUs enabled
-          labels:
-            type: object
-            description: Runner's labels
       session:
         type: object
         description: Runner's session data
@@ -67589,10 +64036,10 @@ definitions:
     properties:
       token:
         type: string
-        description: Job's authentication token
+        description: Job token
       state:
         type: string
-        description: 'Job''s status: pending, running, success, failed'
+        description: 'Job''s status: success, failed'
       checksum:
         type: string
         description: Job's trace CRC32 checksum
@@ -67625,7 +64072,7 @@ definitions:
         description: Job's authentication token
       debug_trace:
         type: boolean
-        description: Enable or disable the debug trace
+        description: Enable or Disable the debug trace
     description: Append a patch to the job trace
   postApiV4JobsIdArtifactsAuthorize:
     type: object
@@ -69240,9 +65687,6 @@ definitions:
         example: 'null'
       commit_email:
         type: string
-      preferred_language:
-        type: string
-        example: en
       shared_runners_minutes_limit:
         type: string
       extra_shared_runners_minutes_limit:
@@ -69257,6 +65701,8 @@ definitions:
         type: string
       created_by:
         "$ref": "#/definitions/API_Entities_UserBasic"
+      email_reset_offered_at:
+        type: string
       using_license_seat:
         type: string
       is_auditor:
@@ -70010,10 +66456,6 @@ definitions:
         type: boolean
       enable_ssl_verification:
         type: boolean
-      organization_id:
-        type: integer
-        format: int32
-        example: 1
       alert_status:
         type: symbol
         example: executable

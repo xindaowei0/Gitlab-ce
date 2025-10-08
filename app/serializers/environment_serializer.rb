@@ -95,11 +95,9 @@ class EnvironmentSerializer < BaseSerializer
       deployable: {
         user: [],
         metadata: [],
-        job_environment: [],
-        job_definition: [],
         pipeline: {
-          manual_actions: [:metadata, :job_definition, :deployment],
-          scheduled_actions: [:metadata, :job_definition],
+          manual_actions: [:metadata, :deployment],
+          scheduled_actions: [:metadata],
           latest_successful_jobs: []
         },
         project: project_associations

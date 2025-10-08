@@ -106,6 +106,7 @@ describe('ide/init_gitlab_web_ide', () => {
 
   beforeEach(() => {
     gon.current_username = TEST_USERNAME;
+    gon.features = { webIdeLanguageServer: true };
     process.env.GITLAB_WEB_IDE_PUBLIC_PATH = TEST_GITLAB_WEB_IDE_PUBLIC_PATH;
     ideContainer = {
       element: document.createElement('div'),
@@ -156,8 +157,7 @@ describe('ide/init_gitlab_web_ide', () => {
           signIn: TEST_SIGN_IN_PATH,
         },
         featureFlags: {
-          languageServerWebIDE: true,
-          additionalSourceControlOperations: true,
+          languageServerWebIDE: gon.features.webIdeLanguageServer,
         },
         editorFont: {
           fallbackFontFamily: 'monospace',

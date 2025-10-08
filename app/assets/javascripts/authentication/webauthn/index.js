@@ -1,28 +1,17 @@
-import Vue from 'vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
-import WebAuthnAuthenticate from './components/authenticate.vue';
+import $ from 'jquery';
+import WebAuthnAuthenticate from './authenticate';
 
 export const initWebauthnAuthenticate = () => {
-  const el = document.getElementById('js-authentication-webauthn');
-
-  if (!el) {
-    return false;
+  if (!gon.webauthn) {
+    return;
   }
 
-  const { targetPath, renderRememberMe, rememberMe } = el.dataset;
-
-  return new Vue({
-    el,
-    name: 'WebAuthnRoot',
-    render(createElement) {
-      return createElement(WebAuthnAuthenticate, {
-        props: {
-          webauthnParams: JSON.parse(gon.webauthn.options),
-          targetPath,
-          renderRememberMe: parseBoolean(renderRememberMe),
-          rememberMe,
-        },
-      });
-    },
-  });
+  const webauthnAuthenticate = new WebAuthnAuthenticate(
+    $('#js-authenticate-token-2fa'),
+    '#js-login-token-2fa-form',
+    gon.webauthn,
+    document.querySelector('#js-login-2fa-device'),
+    document.querySelector('.js-2fa-form'),
+  );
+  webauthnAuthenticate.start();
 };

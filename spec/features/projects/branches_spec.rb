@@ -469,7 +469,9 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
   end
 
   def view_branch_rules
-    find_by_testid('view-branch-rules').click
+    page.within('.nav-controls') do
+      click_link s_("Branches|View branch rules")
+    end
     wait_for_requests
   end
 end

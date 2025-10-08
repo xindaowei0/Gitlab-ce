@@ -20,10 +20,14 @@ describe('Pipelines Artifacts dropdown', () => {
       path: '/download/path-two',
     },
   ];
+  const pipelineId = 108;
 
   const createComponent = ({ mockArtifacts = artifacts } = {}) => {
     wrapper = shallowMount(PipelineArtifacts, {
-      propsData: { artifacts: mockArtifacts },
+      propsData: {
+        pipelineId,
+        artifacts: mockArtifacts,
+      },
       stubs: {
         GlSprintf,
         GlDisclosureDropdown,

@@ -4,9 +4,10 @@ module Gitlab
   module GithubImport
     module Importer
       class IssueImporter
-        include ::Import::PlaceholderReferences::Pusher
+        include Gitlab::GithubImport::PushPlaceholderReferences
 
-        attr_reader :project, :issue, :client, :user_finder, :milestone_finder, :issuable_finder
+        attr_reader :project, :issue, :client, :user_finder, :milestone_finder,
+          :issuable_finder, :mapper
 
         # Imports an issue if it's a regular issue and not a pull request.
         def self.import_if_issue(issue, project, client)
@@ -23,6 +24,7 @@ module Gitlab
           @user_finder = GithubImport::UserFinder.new(project, client)
           @milestone_finder = MilestoneFinder.new(project)
           @issuable_finder = GithubImport::IssuableFinder.new(project, issue)
+          @mapper = Gitlab::GithubImport::ContributionsMapper.new(project)
         end
 
         def execute
@@ -51,8 +53,7 @@ module Gitlab
         def create_issue
           author_id, author_found = user_finder.author_id_for(issue)
 
-          description = MarkdownText.format(issue.description, issue.author, author_found, project: project,
-            client: client)
+          description = MarkdownText.format(issue.description, issue.author, author_found, project: project)
           assignee_ids = issue_assignee_map.keys
 
           attributes = {
@@ -75,17 +76,21 @@ module Gitlab
         end
 
         def push_issue_placeholder_references(new_issue)
-          push_reference(project, new_issue, :author_id, issue.author&.id)
+          return unless mapper.user_mapping_enabled?
+
+          user_mapper = mapper.user_mapper
+
+          push_with_record(new_issue, :author_id, issue.author&.id, user_mapper)
 
           new_issue.issue_assignees.each do |issue_assignee|
             github_user_id = issue_assignee_map[issue_assignee.user_id]
 
-            push_reference_with_composite_key(
-              project,
+            push_with_composite_key(
               issue_assignee,
               :user_id,
               { 'user_id' => issue_assignee.user_id, 'issue_id' => issue_assignee.issue_id },
-              github_user_id
+              github_user_id,
+              user_mapper
             )
           end
         end

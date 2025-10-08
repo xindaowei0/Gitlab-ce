@@ -14,25 +14,16 @@ export default () => {
 
   const {
     reviewRequestedPath,
-    activityPath,
     assignedMergeRequestsPath,
     assignedWorkItemsPath,
     authoredWorkItemsPath,
     duoCodeReviewBotUsername,
-    mergeRequestsReviewRequestedTitle,
-    mergeRequestsYourMergeRequestsTitle,
-    lastPushEvent,
   } = el.dataset;
-
-  // Parse lastPushEvent - it's already JSON string from backend
-  const parsedLastPushEvent = lastPushEvent ? JSON.parse(lastPushEvent) : null;
 
   return new Vue({
     el,
     provide: {
       duoCodeReviewBotUsername,
-      mergeRequestsReviewRequestedTitle,
-      mergeRequestsYourMergeRequestsTitle,
     },
     apolloProvider: new VueApollo({
       defaultClient: createDefaultClient(),
@@ -41,11 +32,9 @@ export default () => {
       return createElement(HomepageApp, {
         props: {
           reviewRequestedPath,
-          activityPath,
           assignedMergeRequestsPath,
           assignedWorkItemsPath,
           authoredWorkItemsPath,
-          lastPushEvent: parsedLastPushEvent,
         },
       });
     },

@@ -66,7 +66,7 @@ describe('Transfer group form', () => {
 
     it('renders the hidden input field', () => {
       expect(findHiddenInput().exists()).toBe(true);
-      expect(findHiddenInput().element.value).toBe('');
+      expect(findHiddenInput().attributes('value')).toBeUndefined();
     });
 
     it('does not render the alert', () => {

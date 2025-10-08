@@ -1,11 +1,11 @@
 import { mapActions } from 'pinia';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   methods: {
-    ...mapActions(useLegacyDiffs, ['toggleFileDiscussion']),
+    ...mapActions(useNotes, ['toggleDiscussion']),
     clickedToggle(discussion) {
-      this.toggleFileDiscussion(discussion);
+      this.toggleDiscussion({ discussionId: discussion.id });
     },
     toggleText(discussion, index) {
       return index + 1;
