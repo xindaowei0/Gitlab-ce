@@ -44,5 +44,21 @@ module MergeRequests
         )
         .limit(1)
     end
+
+    def self.oldest_merge_request_id_per_commit(project_id, shas)
+      fields = [
+        'p_generated_ref_commits.id AS id, p_generated_ref_commits.commit_sha AS commit_sha',
+        'min(merge_requests.id) AS merge_request_id'
+      ]
+      select(fields)
+        .where(commit_sha: shas, project_id: project_id)
+        .joins(:merge_request)
+        .where(
+          merge_requests: {
+            state_id: MergeRequest.available_states[:merged]
+          }
+        )
+        .group(:commit_sha, :id)
+    end
   end
 end
