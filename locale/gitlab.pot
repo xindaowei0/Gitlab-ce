@@ -2206,9 +2206,6 @@ msgstr ""
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
 msgstr ""
 
-msgid "A WebAuthn device has been deleted from your GitLab account."
-msgstr ""
-
 msgid "A WebAuthn device has been registered to your GitLab account."
 msgstr ""
 
@@ -2294,9 +2291,6 @@ msgid "A non-confidential issue cannot have a confidential parent."
 msgstr ""
 
 msgid "A non-confidential work item cannot have a confidential parent."
-msgstr ""
-
-msgid "A one-time password (OTP) authenticator has been deleted from your GitLab account."
 msgstr ""
 
 msgid "A one-time password (OTP) authenticator has been registered to your GitLab account."
@@ -2569,9 +2563,6 @@ msgstr ""
 msgid "AICatalog|Configuration"
 msgstr ""
 
-msgid "AICatalog|Configuration is required."
-msgstr ""
-
 msgid "AICatalog|Connect AI agents to automate complicated tasks."
 msgstr ""
 
@@ -2651,9 +2642,6 @@ msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to remove flow. %{error}"
-msgstr ""
-
-msgid "AICatalog|Flow"
 msgstr ""
 
 msgid "AICatalog|Flow added successfully to %{name}."
@@ -2773,9 +2761,6 @@ msgstr ""
 msgid "AICatalog|Select agent"
 msgstr ""
 
-msgid "AICatalog|Select the type of your flow."
-msgstr ""
-
 msgid "AICatalog|Select tools that this agent will have access to."
 msgstr ""
 
@@ -2830,13 +2815,10 @@ msgstr ""
 msgid "AICatalog|The test run failed. %{error}"
 msgstr ""
 
-msgid "AICatalog|Third-party flow"
-msgstr ""
-
 msgid "AICatalog|This %{itemType} is private and can only be added to the project it was created in. Duplicate the agent to use the same configuration in other projects."
 msgstr ""
 
-msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
+msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -8075,9 +8057,6 @@ msgstr ""
 msgid "An example showing how to use Jsonnet with GitLab dynamic child pipelines"
 msgstr ""
 
-msgid "An export is already running or queued for this project. Please try again once it's done."
-msgstr ""
-
 msgid "An incident has been resolved in %{project_path}."
 msgstr ""
 
@@ -10267,10 +10246,16 @@ msgstr ""
 msgid "BillingPlans|10 GiB adjustable storage"
 msgstr ""
 
+msgid "BillingPlans|10,000 CI/CD minutes per month"
+msgstr ""
+
 msgid "BillingPlans|10,000 compute minutes per month"
 msgstr ""
 
 msgid "BillingPlans|10000 compute minutes"
+msgstr ""
+
+msgid "BillingPlans|400 CI/CD minutes per month"
 msgstr ""
 
 msgid "BillingPlans|400 compute minutes"
@@ -10280,6 +10265,9 @@ msgid "BillingPlans|400 compute minutes per month"
 msgstr ""
 
 msgid "BillingPlans|5 users per top-level group"
+msgstr ""
+
+msgid "BillingPlans|50,000 CI/CD minutes per month"
 msgstr ""
 
 msgid "BillingPlans|50,000 compute minutes per month"
@@ -10324,6 +10312,9 @@ msgstr ""
 msgid "BillingPlans|Billed annually at $348 USD"
 msgstr ""
 
+msgid "BillingPlans|Billed annually at %{price_per_year} USD"
+msgstr ""
+
 msgid "BillingPlans|Billing"
 msgstr ""
 
@@ -10339,6 +10330,9 @@ msgstr ""
 msgid "BillingPlans|Choose Ultimate"
 msgstr ""
 
+msgid "BillingPlans|Code Ownership and Protected Branches"
+msgstr ""
+
 msgid "BillingPlans|Company wide portfolio management"
 msgstr ""
 
@@ -10351,6 +10345,9 @@ msgstr ""
 msgid "BillingPlans|Congratulations, your free trial is activated."
 msgstr ""
 
+msgid "BillingPlans|Container Scanning"
+msgstr ""
+
 msgid "BillingPlans|Cross-team project management"
 msgstr ""
 
@@ -10358,6 +10355,12 @@ msgid "BillingPlans|Current subscription"
 msgstr ""
 
 msgid "BillingPlans|Currently trialing"
+msgstr ""
+
+msgid "BillingPlans|Custom Roles"
+msgstr ""
+
+msgid "BillingPlans|Dependency Scanning"
 msgstr ""
 
 msgid "BillingPlans|Don't lose access to advanced features, make the switch now to maintain your team's productivity gains."
@@ -10369,7 +10372,16 @@ msgstr ""
 msgid "BillingPlans|Duo Pro"
 msgstr ""
 
+msgid "BillingPlans|Dynamic Application Security Testing"
+msgstr ""
+
+msgid "BillingPlans|Enterprise Agile Planning"
+msgstr ""
+
 msgid "BillingPlans|Enterprise Agile Planning Seats"
+msgstr ""
+
+msgid "BillingPlans|Enterprise User and Incident Management"
 msgstr ""
 
 msgid "BillingPlans|Everything from Free, plus:"
@@ -10384,13 +10396,22 @@ msgstr ""
 msgid "BillingPlans|Features include:"
 msgstr ""
 
+msgid "BillingPlans|For enterprises looking to deliver software faster"
+msgstr ""
+
 msgid "BillingPlans|For individuals working on personal projects and open source contributions."
+msgstr ""
+
+msgid "BillingPlans|For scaling organizations and multi-team usage"
 msgstr ""
 
 msgid "BillingPlans|For scaling organizations seeking enhanced productivity and collaboration."
 msgstr ""
 
 msgid "BillingPlans|Free"
+msgstr ""
+
+msgid "BillingPlans|Free forever features:"
 msgstr ""
 
 msgid "BillingPlans|Free guest users"
@@ -10417,6 +10438,12 @@ msgstr ""
 msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr ""
 
+msgid "BillingPlans|Learn more about Premium"
+msgstr ""
+
+msgid "BillingPlans|Learn more about Ultimate"
+msgstr ""
+
 msgid "BillingPlans|Learn more about each plan by visiting our %{pricing_page_link}."
 msgstr ""
 
@@ -10432,6 +10459,12 @@ msgstr ""
 msgid "BillingPlans|Manage seats"
 msgstr ""
 
+msgid "BillingPlans|Merge Request Approval Rules"
+msgstr ""
+
+msgid "BillingPlans|Multi-Level Epics"
+msgstr ""
+
 msgid "BillingPlans|Multi-region support"
 msgstr ""
 
@@ -10445,6 +10478,12 @@ msgid "BillingPlans|Not ready to trial the full suite of GitLab and GitLab Duo f
 msgstr ""
 
 msgid "BillingPlans|Now with AI features included"
+msgstr ""
+
+msgid "BillingPlans|Per user/month"
+msgstr ""
+
+msgid "BillingPlans|Portfolio Management"
 msgstr ""
 
 msgid "BillingPlans|Premium"
@@ -10468,6 +10507,9 @@ msgstr ""
 msgid "BillingPlans|Seats in use"
 msgstr ""
 
+msgid "BillingPlans|Security Dashboards"
+msgstr ""
+
 msgid "BillingPlans|See all %{plan_name} features"
 msgstr ""
 
@@ -10489,6 +10531,9 @@ msgstr ""
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-native features."
 msgstr ""
 
+msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-native features. You can try it for free, no credit card required."
+msgstr ""
+
 msgid "BillingPlans|Start free trial"
 msgstr ""
 
@@ -10505,6 +10550,12 @@ msgid "BillingPlans|Storage"
 msgstr ""
 
 msgid "BillingPlans|Strategic Portfolio Management"
+msgstr ""
+
+msgid "BillingPlans|Suggested Reviewers"
+msgstr ""
+
+msgid "BillingPlans|Support"
 msgstr ""
 
 msgid "BillingPlans|Talk to an expert"
@@ -10549,6 +10600,9 @@ msgstr ""
 msgid "BillingPlans|Upgrade to Ultimate"
 msgstr ""
 
+msgid "BillingPlans|Use GitLab for personal projects"
+msgstr ""
+
 msgid "BillingPlans|Value Stream Management"
 msgstr ""
 
@@ -10559,6 +10613,9 @@ msgid "BillingPlans|You don't have any groups. You'll need to %{create_group_lin
 msgstr ""
 
 msgid "BillingPlans|You have successfully started an Ultimate and GitLab Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
+msgstr ""
+
+msgid "BillingPlans|Your current plan"
 msgstr ""
 
 msgid "BillingPlans|Your group is on %{planName}"
@@ -21939,13 +21996,7 @@ msgstr ""
 msgid "DataExplorer|Copy query"
 msgstr ""
 
-msgid "DataExplorer|Data explorer"
-msgstr ""
-
 msgid "DataExplorer|Data query"
-msgstr ""
-
-msgid "DataExplorer|Explore GitLab data in a single place. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "DataExplorer|Preview not available"
@@ -22570,7 +22621,7 @@ msgstr ""
 msgid "Deletion scheduled at: %{time}"
 msgstr ""
 
-msgid "DeletionSettings|Immediate deletion"
+msgid "DeletionSettings|Deletion protection"
 msgstr ""
 
 msgid "DeletionSettings|Maximum deletion protection duration is 90 days."
@@ -22580,9 +22631,6 @@ msgid "DeletionSettings|Minimum deletion protection duration is 1 day."
 msgstr ""
 
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for."
-msgstr ""
-
-msgid "DeletionSettings|Retention period"
 msgstr ""
 
 msgid "Denied authorization of account nickname %{user_name}."
@@ -22664,9 +22712,6 @@ msgstr ""
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
-msgid "Dependencies|Focused vulnerability reporting"
-msgstr ""
-
 msgid "Dependencies|Follow the link below to download the export."
 msgstr ""
 
@@ -22707,9 +22752,6 @@ msgid "Dependencies|Software Bill of Materials (SBOM) based on the latest succes
 msgstr ""
 
 msgid "Dependencies|The Dependency List was successfully exported from %{exportable}."
-msgstr ""
-
-msgid "Dependencies|The dependency list shows only active, currently detected issues. Vulnerabilities that are no longer detected are filtered out."
 msgstr ""
 
 msgid "Dependencies|The dependency list was successfully exported."
@@ -33403,6 +33445,9 @@ msgstr ""
 msgid "HomePageMergeRequestsWidget|Merge requests waiting for your review"
 msgstr ""
 
+msgid "HomePageMergeRequestsWidget|Merge requests with review requested"
+msgstr ""
+
 msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard."
 msgstr ""
 
@@ -33419,6 +33464,12 @@ msgid "HomePageWorkItemsWidget|Issues authored by you"
 msgstr ""
 
 msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
+msgstr ""
+
+msgid "HomePageWorkItemsWidget|Work items assigned to you"
+msgstr ""
+
+msgid "HomePageWorkItemsWidget|Work items authored by you"
 msgstr ""
 
 msgid "Homepage"
@@ -33819,12 +33870,6 @@ msgstr ""
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend changing your password (%{password_link}) and setting up Two-Factor Authentication (%{two_fa_link}) to keep your account safe."
 msgstr ""
 
-msgid "IdentityVerification|If you have not tried to sign into your account, we recommend %{password_link_start}changing your password%{link_end} and %{two_fa_link_start}setting up Two-Factor Authentication%{link_end} to keep your account safe."
-msgstr ""
-
-msgid "IdentityVerification|If you have not tried to sign into your account, we recommend changing your password (%{password_link}) and setting up Two-Factor Authentication (%{two_fa_link}) to keep your account safe."
-msgstr ""
-
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
 msgstr ""
 
@@ -33891,12 +33936,6 @@ msgstr ""
 msgid "IdentityVerification|The code is incorrect. Enter it again, or send a new code."
 msgstr ""
 
-msgid "IdentityVerification|To stop using this email with your GitLab account, remove it in your %{account_settings_link_start}account settings%{link_end}."
-msgstr ""
-
-msgid "IdentityVerification|To stop using this email with your GitLab account, remove it in your account settings (%{account_settings_link})."
-msgstr ""
-
 msgid "IdentityVerification|Verification code"
 msgstr ""
 
@@ -33904,9 +33943,6 @@ msgid "IdentityVerification|Verification code can't be blank."
 msgstr ""
 
 msgid "IdentityVerification|Verification code must be a number."
-msgstr ""
-
-msgid "IdentityVerification|Verification code sent to your secondary email address"
 msgstr ""
 
 msgid "IdentityVerification|Verification successful"
@@ -33934,12 +33970,6 @@ msgid "IdentityVerification|Verify with a phone number instead?"
 msgstr ""
 
 msgid "IdentityVerification|Verify your identity"
-msgstr ""
-
-msgid "IdentityVerification|We received a request to access your GitLab account with your secondary email address %{user_secondary_email}."
-msgstr ""
-
-msgid "IdentityVerification|We received a request to access your GitLab account with your secondary email address (%{user_secondary_email})."
 msgstr ""
 
 msgid "IdentityVerification|We sent a new code to +%{phoneNumber}"
@@ -34150,12 +34180,6 @@ msgid "ImageViewerDimensions|W"
 msgstr ""
 
 msgid "Images with incorrect dimensions are not resized automatically, and may result in unexpected behavior."
-msgstr ""
-
-msgid "ImmediateNamespacesDeletionSettings|Allow immediate deletion"
-msgstr ""
-
-msgid "ImmediateNamespacesDeletionSettings|Immediately delete groups and projects scheduled for deletion and bypass the configured retention period. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "Immutable tag rules require an Ultimate license"
@@ -45713,9 +45737,6 @@ msgid "One or more of your personal access tokens will expire in %{days_to_expir
 msgstr ""
 
 msgid "One-time password authenticator (OTP)"
-msgstr ""
-
-msgid "One-time password authenticator deleted"
 msgstr ""
 
 msgid "One-time password authenticator has been deleted!"
@@ -57979,23 +58000,7 @@ msgstr[1] ""
 msgid "SecretDetection|What are validity checks?"
 msgstr ""
 
-msgid "SecretRotation|%d secret has not been rotated after the configured rotation reminder intervals"
-msgid_plural "SecretRotation|%d secrets have not been rotated after the configured rotation reminder intervals"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "SecretRotation|%d secret needs to be manually rotated soon to maintain security"
-msgid_plural "SecretRotation|%d secrets need to be manually rotated soon to maintain security"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "SecretRotation|%{date} (Every %{days} days)"
-msgstr ""
-
 msgid "SecretRotation|After a set number of days, send a reminder to rotate the secret. Minimum 7 days."
-msgstr ""
-
-msgid "SecretRotation|An error occurred while fetching secrets needing rotation. Please try again."
 msgstr ""
 
 msgid "SecretRotation|Hi %{name}!"
@@ -58004,22 +58009,10 @@ msgstr ""
 msgid "SecretRotation|Please change the secret value to maintain security."
 msgstr ""
 
-msgid "SecretRotation|Rotation overdue"
-msgstr ""
-
-msgid "SecretRotation|Rotation reminder"
-msgstr ""
-
 msgid "SecretRotation|Rotation reminder period"
 msgstr ""
 
-msgid "SecretRotation|Rotation reminder: This secret needs to be updated soon."
-msgstr ""
-
 msgid "SecretRotation|Secret rotation reminder"
-msgstr ""
-
-msgid "SecretRotation|Some secrets require your attention"
 msgstr ""
 
 msgid "SecretRotation|You can %{secret_link_start}update the secret%{secret_link_end} in your project settings."
@@ -58301,9 +58294,6 @@ msgstr ""
 msgid "SecurityApprovals|Requires approval for decreases in test coverage."
 msgstr ""
 
-msgid "SecurityAttributes|+ Add security attributes"
-msgstr ""
-
 msgid "SecurityAttributes|+%{additionalAttributeCount} more"
 msgstr ""
 
@@ -58311,9 +58301,6 @@ msgid "SecurityAttributes|Add attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Add security attribute"
-msgstr ""
-
-msgid "SecurityAttributes|Attributes"
 msgstr ""
 
 msgid "SecurityAttributes|Cancel"
@@ -58404,21 +58391,6 @@ msgid "SecurityAttributes|Selection type"
 msgstr ""
 
 msgid "SecurityAttributes|Single selection"
-msgstr ""
-
-msgid "SecurityAttributes|Successfully added %{addedCount} and removed %{removedCount} security attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Successfully added %{addedCount} security attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Successfully removed \"%{name}\" security attribute from this project"
-msgstr ""
-
-msgid "SecurityAttributes|Successfully removed %{removedCount} security attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Successfully updated the security attributes"
 msgstr ""
 
 msgid "SecurityAttributes|Update attribute"
@@ -58737,9 +58709,6 @@ msgstr ""
 msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
 msgstr ""
 
-msgid "SecurityInventory|Advanced SAST (SAST)"
-msgstr ""
-
 msgid "SecurityInventory|An error occurred while fetching subgroups and projects. Please try again."
 msgstr ""
 
@@ -58749,25 +58718,16 @@ msgstr ""
 msgid "SecurityInventory|Basic SAST"
 msgstr ""
 
-msgid "SecurityInventory|Basic SAST (SAST)"
-msgstr ""
-
 msgid "SecurityInventory|CS"
 msgstr ""
 
 msgid "SecurityInventory|Container scanning"
 msgstr ""
 
-msgid "SecurityInventory|Container scanning (CS)"
-msgstr ""
-
 msgid "SecurityInventory|Container scanning (standard)"
 msgstr ""
 
 msgid "SecurityInventory|Container scanning for registry"
-msgstr ""
-
-msgid "SecurityInventory|Container scanning for registry (CS)"
 msgstr ""
 
 msgid "SecurityInventory|DAST"
@@ -58779,16 +58739,7 @@ msgstr ""
 msgid "SecurityInventory|Dependency scanning"
 msgstr ""
 
-msgid "SecurityInventory|Dependency scanning (DS)"
-msgstr ""
-
-msgid "SecurityInventory|Dynamic Application Security Testing (DAST)"
-msgstr ""
-
 msgid "SecurityInventory|Dynamic application security testing (DAST)"
-msgstr ""
-
-msgid "SecurityInventory|Edit security attributes"
 msgstr ""
 
 msgid "SecurityInventory|GitLab Advanced SAST"
@@ -58798,9 +58749,6 @@ msgid "SecurityInventory|Group vulnerabilities"
 msgstr ""
 
 msgid "SecurityInventory|IaC"
-msgstr ""
-
-msgid "SecurityInventory|Infrastructure as Code (IaC)"
 msgstr ""
 
 msgid "SecurityInventory|Infrastructure as code scanning (IaC)"
@@ -58821,9 +58769,6 @@ msgstr ""
 msgid "SecurityInventory|Pipeline secret detection"
 msgstr ""
 
-msgid "SecurityInventory|Pipeline secret detection (SD)"
-msgstr ""
-
 msgid "SecurityInventory|Project vulnerabilities"
 msgstr ""
 
@@ -58842,28 +58787,7 @@ msgstr ""
 msgid "SecurityInventory|Secret push protection"
 msgstr ""
 
-msgid "SecurityInventory|Secret push protection (SD)"
-msgstr ""
-
 msgid "SecurityInventory|Security inventory"
-msgstr ""
-
-msgid "SecurityInventory|Severity critical"
-msgstr ""
-
-msgid "SecurityInventory|Severity high"
-msgstr ""
-
-msgid "SecurityInventory|Severity info"
-msgstr ""
-
-msgid "SecurityInventory|Severity low"
-msgstr ""
-
-msgid "SecurityInventory|Severity medium"
-msgstr ""
-
-msgid "SecurityInventory|Severity unknown"
 msgstr ""
 
 msgid "SecurityInventory|Static application security testing (SAST)"
@@ -59065,9 +58989,6 @@ msgstr ""
 msgid "SecurityOrchestration|After this merge request is merged, go to [%{framework}](%{link}) and remove the compliance pipeline so that the new pipeline execution policy can take precedence."
 msgstr ""
 
-msgid "SecurityOrchestration|All policy requirements will be bypassed for this MR and can be merged immediately"
-msgstr ""
-
 msgid "SecurityOrchestration|All projects in linked groups"
 msgstr ""
 
@@ -59173,10 +59094,7 @@ msgstr ""
 msgid "SecurityOrchestration|CI/CD template edition to be enforced. The default template is stable, but may not have all the features of the latest template."
 msgstr ""
 
-msgid "SecurityOrchestration|CI/CD template edition to be enforced. The latest edition may introduce breaking changes."
-msgstr ""
-
-msgid "SecurityOrchestration|CI/CD template version to be enforced. Specific versions offer stability but may not include the latest features."
+msgid "SecurityOrchestration|CI/CD template edition to be enforced. The latest edition may introduce breaking changes."
 msgstr ""
 
 msgid "SecurityOrchestration|Cadence is invalid"
@@ -59895,9 +59813,6 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "SecurityOrchestration|Security policy violated"
-msgstr ""
-
 msgid "SecurityOrchestration|Security scans to execute"
 msgstr ""
 
@@ -60508,9 +60423,6 @@ msgid "SecurityOrchestration|the default branch"
 msgstr ""
 
 msgid "SecurityOrchestration|type: scan_result_policy is replaced with %{linkStart}type: approval_policy%{linkEnd}"
-msgstr ""
-
-msgid "SecurityOrchestration|v2"
 msgstr ""
 
 msgid "SecurityOrchestration|with %{exceptionType}"
@@ -67316,6 +67228,9 @@ msgstr ""
 msgid "This project is %{strongStart}NOT%{strongEnd} a fork. This process deletes the project repository and all related resources."
 msgstr ""
 
+msgid "This project is archived and cannot be commented on."
+msgstr ""
+
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
 msgstr ""
 
@@ -70018,10 +69933,16 @@ msgstr ""
 msgid "UsageBilling|Credits used this month"
 msgstr ""
 
+msgid "UsageBilling|Current month"
+msgstr ""
+
 msgid "UsageBilling|Current month usage"
 msgstr ""
 
 msgid "UsageBilling|Current overage"
+msgstr ""
+
+msgid "UsageBilling|Custom dates"
 msgstr ""
 
 msgid "UsageBilling|Daily average use"
@@ -70037,6 +69958,12 @@ msgid "UsageBilling|Export usage data"
 msgstr ""
 
 msgid "UsageBilling|Increase monthly commitment"
+msgstr ""
+
+msgid "UsageBilling|Last 3 months"
+msgstr ""
+
+msgid "UsageBilling|Last month"
 msgstr ""
 
 msgid "UsageBilling|Last updated:"
@@ -72641,9 +72568,6 @@ msgstr ""
 msgid "VulnerabilityExport|Vulnerability ID"
 msgstr ""
 
-msgid "VulnerabilityManagement|%{statusStart}Bypassed%{statusEnd} · %{timeago}"
-msgstr ""
-
 msgid "VulnerabilityManagement|%{statusStart}Confirmed%{statusEnd} · %{timeago} by %{user}"
 msgstr ""
 
@@ -72681,9 +72605,6 @@ msgid "VulnerabilityManagement|Add vulnerability finding"
 msgstr ""
 
 msgid "VulnerabilityManagement|An unverified non-confirmed finding"
-msgstr ""
-
-msgid "VulnerabilityManagement|Bypassed by %{user} in merge request %{mr}"
 msgstr ""
 
 msgid "VulnerabilityManagement|Change severity"
@@ -72741,12 +72662,6 @@ msgid "VulnerabilityManagement|No longer detected %{timeago} as of commit %{comm
 msgstr ""
 
 msgid "VulnerabilityManagement|Read more about related issues"
-msgstr ""
-
-msgid "VulnerabilityManagement|Reason category: %{reasons}"
-msgstr ""
-
-msgid "VulnerabilityManagement|Reason detail: %{comment}"
 msgstr ""
 
 msgid "VulnerabilityManagement|Related Jira issues"
@@ -73284,9 +73199,6 @@ msgid "Web IDE"
 msgstr ""
 
 msgid "Web terminal"
-msgstr ""
-
-msgid "WebAuthn device deleted"
 msgstr ""
 
 msgid "WebAuthn devices"
@@ -74761,6 +74673,9 @@ msgstr ""
 msgid "WorkItem|It must have a header row and at least two columns: the first column is the work item title and the second column is the work item description. The separator is automatically detected."
 msgstr ""
 
+msgid "WorkItem|Items in archived projects are counted but not shown."
+msgstr ""
+
 msgid "WorkItem|Iteration"
 msgstr ""
 
@@ -75100,9 +75015,6 @@ msgid "WorkItem|Select a namespace"
 msgstr ""
 
 msgid "WorkItem|Select a new lifecycle to continue."
-msgstr ""
-
-msgid "WorkItem|Select a new status to use for any items currently using this status."
 msgstr ""
 
 msgid "WorkItem|Select a project"
@@ -75460,6 +75372,9 @@ msgid "WorkItem|Used on types: %{workItemTypes}. Changes affect all items in all
 msgstr ""
 
 msgid "WorkItem|View current version"
+msgstr ""
+
+msgid "WorkItem|View items"
 msgstr ""
 
 msgid "WorkItem|View on a roadmap"
@@ -78185,9 +78100,6 @@ msgstr ""
 msgid "epic"
 msgstr ""
 
-msgid "equal to"
-msgstr ""
-
 msgid "error"
 msgstr ""
 
@@ -78283,9 +78195,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "frontmatter"
-msgstr ""
-
-msgid "greater than or equal to"
 msgstr ""
 
 msgid "group"
@@ -78585,9 +78494,6 @@ msgid "leave %{group_name}"
 msgstr ""
 
 msgid "less than a minute"
-msgstr ""
-
-msgid "less than or equal to"
 msgstr ""
 
 msgid "level: %{level}"

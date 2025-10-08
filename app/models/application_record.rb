@@ -165,6 +165,12 @@ class ApplicationRecord < ActiveRecord::Base
     @sharding_keys ||= Gitlab::Database::Dictionary.entry(table_name).sharding_key || {}
   end
 
+  def sharding_keys
+    @sharding_keys ||= self.class.sharding_keys.transform_keys do |key|
+      public_send(key) # rubocop:disable GitlabSecurity/PublicSend -- this works by definition
+    end.invert
+  end
+
   def readable_by?(user)
     Ability.allowed?(user, :"read_#{to_ability_name}", self)
   end

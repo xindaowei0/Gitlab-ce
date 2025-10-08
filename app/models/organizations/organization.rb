@@ -7,6 +7,9 @@ module Organizations
     include Gitlab::VisibilityLevel
     include Gitlab::Routing.url_helpers
     include FeatureGate
+    include Cells::Unique
+
+    cells_unique_attribute :path, type: BUCKET_TYPE::UNSPECIFIED # TODO: PATH?
 
     DEFAULT_ORGANIZATION_ID = 1
 

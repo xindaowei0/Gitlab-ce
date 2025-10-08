@@ -6,6 +6,11 @@ RSpec.describe Route do
   let(:group) { create(:group, path: 'git_lab', name: 'git_lab') }
   let(:route) { group.route }
 
+  it_behaves_like 'cells unique model',
+    type: Cells::Unique::SUBJECT_TYPE::UNSPECIFIED,
+    source_type: Cells::Unique::SOURCE_TYPE::RAILS_TABLE_ROUTES,
+    unique_attributes: [:path]
+
   describe 'relationships' do
     it { is_expected.to belong_to(:source) }
     it { is_expected.to belong_to(:namespace) }

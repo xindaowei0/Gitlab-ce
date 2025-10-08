@@ -2,6 +2,9 @@
 
 class GpgKeySubkey < ApplicationRecord
   include ShaAttribute
+  include Cells::Unique
+
+  cells_unique_attribute :fingerprint, type: BUCKET_TYPE::UNSPECIFIED
 
   sha_attribute :keyid
   sha_attribute :fingerprint

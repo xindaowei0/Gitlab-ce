@@ -5,6 +5,11 @@ require 'spec_helper'
 RSpec.describe Key, :mailer, feature_category: :system_access do
   it_behaves_like 'having unique enum values'
 
+  it_behaves_like 'cells unique model',
+    type: Cells::Unique::SUBJECT_TYPE::UNSPECIFIED,
+    source_type: Cells::Unique::SOURCE_TYPE::UNSPECIFIED,
+    unique_attributes: [:key, :fingerprint_sha256]
+
   describe "Associations" do
     it { is_expected.to belong_to(:user) }
     it { is_expected.to have_many(:todos).dependent(:destroy) }

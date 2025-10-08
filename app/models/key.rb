@@ -8,6 +8,10 @@ class Key < ApplicationRecord
   include FromUnion
   include Todoable
   include CreatedAtFilterable
+  include Cells::Unique
+
+  cells_unique_attribute :key, type: BUCKET_TYPE::UNSPECIFIED # TODO: KEY?
+  cells_unique_attribute :fingerprint_sha256, type: BUCKET_TYPE::UNSPECIFIED # TODO: KEY_FINGERPRINT?
 
   sha256_attribute :fingerprint_sha256
 

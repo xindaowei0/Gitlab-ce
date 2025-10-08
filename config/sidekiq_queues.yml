@@ -37,8 +37,6 @@
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
   - 1
-- - ai_duo_workflows_code_review_timeout
-  - 1
 - - ai_duo_workflows_update_workflow_status_event
   - 1
 - - ai_knowledge_graph_indexing_task
@@ -489,6 +487,8 @@
   - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
+- - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
+  - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_group_seats
   - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_project_seats
@@ -664,8 +664,6 @@
 - - merge_requests_process_draft_note_published
   - 1
 - - merge_requests_process_merge_audit_event
-  - 1
-- - merge_requests_refresh_pipeline
   - 1
 - - merge_requests_refresh_web_hooks
   - 1
@@ -992,8 +990,6 @@
 - - security_pipeline_analyzers_status_update
   - 1
 - - security_pipeline_execution_policies_run_schedule
-  - 1
-- - security_policies_dismissal_preserve
   - 1
 - - security_policies_failed_pipelines_audit
   - 1

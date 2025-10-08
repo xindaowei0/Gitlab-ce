@@ -5,6 +5,11 @@ require 'spec_helper'
 RSpec.describe Organizations::Organization, type: :model, feature_category: :organization do
   let_it_be_with_refind(:organization) { create(:organization) }
 
+  it_behaves_like 'cells unique model',
+    type: Cells::Unique::SUBJECT_TYPE::ORGANIZATION,
+    source_type: Cells::Unique::SOURCE_TYPE::RAILS_TABLE_ORGANIZATIONS,
+    unique_attributes: [:path]
+
   describe 'associations' do
     it { is_expected.to have_one(:organization_detail).inverse_of(:organization).autosave(true) }
 

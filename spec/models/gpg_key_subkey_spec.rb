@@ -14,4 +14,9 @@ RSpec.describe GpgKeySubkey do
     it { is_expected.to validate_presence_of(:fingerprint) }
     it { is_expected.to validate_presence_of(:keyid) }
   end
+
+  it_behaves_like 'cells unique model',
+    type: Cells::Unique::SUBJECT_TYPE::UNSPECIFIED,
+    source_type: Cells::Unique::SOURCE_TYPE::UNSPECIFIED,
+    unique_attributes: [:fingerprint]
 end

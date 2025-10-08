@@ -18,6 +18,13 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :organization, :organization_assigned
   attribute :token_info
 
+  attribute :feature_cells_unique_claims
+  resets :reset_feature_cells_unique_claims
+
+  def initialize
+    reset
+  end
+
   def organization=(value)
     # We want to explicitly allow only one organization assignment per thread
     # This fits the request/response cycle, but of course for rake tasks/background jobs that use the same thread,
@@ -43,6 +50,10 @@ class Current < ActiveSupport::CurrentAttributes
     Gitlab::Organizations::FallbackOrganizationTracker.trigger
 
     super
+  end
+
+  def reset_feature_cells_unique_claims
+    self.feature_cells_unique_claims = Feature.enabled?(:cells_unique_claims) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- We can't easily tie this to an actor
   end
 
   private

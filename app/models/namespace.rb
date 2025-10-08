@@ -21,6 +21,9 @@ class Namespace < ApplicationRecord
   include UseSqlFunctionForPrimaryKeyLookups
   include SafelyChangeColumnDefault
   include Todoable
+  include Cells::Unique
+
+  cells_config type: SUBJECT_TYPE::GROUP
 
   extend Gitlab::Utils::Override
 
