@@ -25780,6 +25780,7 @@ CREATE TABLE security_policy_dismissals (
     security_findings_uuids text[] DEFAULT '{}'::text[],
     dismissal_types smallint[] DEFAULT '{}'::smallint[] NOT NULL,
     comment text,
+    status smallint DEFAULT 0 NOT NULL,
     CONSTRAINT check_654ff06528 CHECK ((char_length(comment) <= 255))
 );
 
@@ -40970,6 +40971,8 @@ CREATE UNIQUE INDEX index_oauth_access_grants_on_token ON oauth_access_grants US
 CREATE INDEX index_oauth_access_token_archived_records_on_organization_id ON oauth_access_token_archived_records USING btree (organization_id);
 
 CREATE INDEX index_oauth_access_tokens_on_application_id ON oauth_access_tokens USING btree (application_id);
+
+CREATE INDEX index_oauth_access_tokens_on_id_where_revoked ON oauth_access_tokens USING btree (id) WHERE (revoked_at IS NOT NULL);
 
 CREATE UNIQUE INDEX index_oauth_access_tokens_on_refresh_token ON oauth_access_tokens USING btree (refresh_token);
 
