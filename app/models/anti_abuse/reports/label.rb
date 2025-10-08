@@ -14,7 +14,9 @@ module AntiAbuse
 
       validates :title, uniqueness: true
       validates :description, length: { maximum: 500 }
-      validates :organization_id, presence: true, on: :create
+      validates :organization_id, presence: true, on: :create, if: -> {
+        Feature.enabled?(:abuse_report_populate_organization, :instance)
+      }
     end
   end
 end
