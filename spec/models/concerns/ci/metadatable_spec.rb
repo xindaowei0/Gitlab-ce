@@ -625,37 +625,21 @@ RSpec.describe Ci::Metadatable, feature_category: :continuous_integration do
     context 'when metadata interruptible is present' do
       before do
         processable.job_definition = nil
-        processable.temp_job_definition = nil
         processable.ensure_metadata.write_attribute(:interruptible, true)
       end
 
       it 'returns metadata interruptible' do
-        expect(interruptible).to be(true)
+        expect(interruptible).to be_truthy
       end
 
-      context 'when temp job definition interruptible is present' do
+      context 'when job definition interruptible is present' do
         before do
           processable.ensure_metadata.write_attribute(:interruptible, nil)
-          temp_job_definition = Ci::JobDefinition.fabricate(
-            config: { interruptible: false },
-            partition_id: processable.partition_id,
-            project_id: processable.project_id
-          )
-          processable.temp_job_definition = temp_job_definition
+          processable.build_job_definition.write_attribute(:interruptible, false)
         end
 
-        it 'returns temp job definition interruptible' do
-          expect(interruptible).to be(false)
-        end
-
-        context 'when job definition interruptible is present' do
-          before do
-            processable.build_job_definition.write_attribute(:interruptible, true)
-          end
-
-          it 'returns job definition interruptible' do
-            expect(interruptible).to be(true)
-          end
+        it 'returns job definition interruptible' do
+          expect(interruptible).to be false
         end
       end
     end

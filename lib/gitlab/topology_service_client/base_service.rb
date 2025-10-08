@@ -2,13 +2,9 @@
 
 module Gitlab
   module TopologyServiceClient
-    DEFAULT_TIMEOUT_IN_SECONDS = 1
-
     class BaseService
-      def initialize(timeout: nil)
+      def initialize
         raise NotImplementedError unless enabled?
-
-        @timeout = timeout
       end
 
       private
@@ -17,13 +13,8 @@ module Gitlab
         @client ||= service_class.new(
           topology_service_address,
           service_credentials,
-          interceptors: [MetadataInterceptor.new],
-          **options
+          interceptors: [MetadataInterceptor.new]
         )
-      end
-
-      def options
-        { timeout: @timeout || DEFAULT_TIMEOUT_IN_SECONDS }
       end
 
       def cell_id
