@@ -6,10 +6,6 @@
  */
 
 :where(.application-chrome) {
-  // Scroll bars styles
-  * {
-    scrollbar-color: var(--gl-color-neutral-400) transparent;
-  }
 
   // Variable overrides
   @include media-breakpoint-up(xl) {
@@ -89,13 +85,6 @@
   .page-with-super-sidebar-collapsed {
     .super-sidebar {
       @apply gl-m-0;
-    }
-  }
-
-  @media (max-width: $breakpoint-xl - 1) {
-    .super-sidebar.super-sidebar-loading {
-      position: static;
-      width: 0 !important;
     }
   }
 
@@ -245,6 +234,12 @@
     }
   }
 
+  // Super sidebar scollbar.
+  .super-sidebar-inner-scrollbar {
+    scrollbar-color: var(--gl-color-neutral-400) transparent;
+    scrollbar-width: thin;
+  }
+
   // Panels container
   .panels-container {
     @apply gl-relative gl-grow gl-flex gl-pr-0 gl-pb-0;
@@ -265,6 +260,8 @@
       height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
 
       @apply gl-overflow-y-auto gl-overflow-x-hidden;
+      scrollbar-color: var(--gl-color-neutral-400) transparent;
+      scrollbar-width: thin;
 
       // This prevents the scrollbar transparency rule above from breaking scrollbars in dropdown menus
       .dropdown-menu {
@@ -286,12 +283,10 @@
   // Add some left margin on pages with no left sidebar (like /search)
   .panels-container { margin-left: 0.5rem; }
 
-  @media (min-width: $breakpoint-xl) {
-    .page-with-super-sidebar {
-      .super-sidebar-loading ~ .panels-container,
-      .super-sidebar-wrapper ~ .panels-container {
-        margin-left: 0;
-      }
+  .page-with-super-sidebar:not(.page-with-super-sidebar-collapsed) {
+    .super-sidebar-loading ~ .panels-container,
+    .super-sidebar-wrapper ~ .panels-container {
+      margin-left: 0;
     }
   }
 
@@ -311,9 +306,6 @@
   // AI panel
   .paneled-view.ai-panels {
     @apply gl-px-0 sm:gl-px-3 lg:gl-px-2 lg:-gl-mx-2;
-    --ai-panel-width: 400px;
-    --ai-panels-gap: var(--gl-spacing-scale-3);
-    --ai-navigation-rail-size: #{$gl-button-medium-size};
 
     .ai-panel-header {
       z-index: $top-bar-z-index;
@@ -326,10 +318,6 @@
     .ai-nav-icon:hover {
       background-color: var(--super-sidebar-nav-item-current-bg);
       color: var(--super-sidebar-accent-color-fg);
-    }
-
-    @media (max-width: $breakpoint-lg - 1) {
-      --ai-navigation-rail-size: calc(#{$gl-button-medium-size} + var(--gl-spacing-scale-3) * 2);
     }
   }
 
@@ -552,6 +540,14 @@
       @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
         padding-right: $right-sidebar-collapsed-width;
       }
+    }
+  }
+
+  // Linux scrollbar adjustment
+  .gl-platform-linux .panels-container {
+    .panel-content-inner,
+    .vue-portal-target [data-testid="work-item-detail"] {
+      scrollbar-width: auto;
     }
   }
 
@@ -818,21 +814,5 @@
       top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
       height: calc(var(--panel-content-inner-height) - var(--work-item-sticky-header-height) - 1.5rem + 1px) !important; // 1.5rem is to account for padding, the +1px is to account for a border
     }
-  }
-}
-
-.duo-chat-panel {
-  @media (min-width: $breakpoint-lg) {
-    width: var(--ai-navigation-rail-size);
-  }
-
-  @media (max-width: $breakpoint-lg - 1) {
-    height: var(--ai-navigation-rail-size);
-  }
-}
-
-.duo-chat-panel[data-expanded] {
-  @media (min-width: $breakpoint-lg) {
-    width: calc(var(--ai-panel-width) + var(--ai-panels-gap) + var(--ai-navigation-rail-size));
   }
 }

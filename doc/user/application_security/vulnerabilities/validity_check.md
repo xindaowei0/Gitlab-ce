@@ -7,7 +7,7 @@ title: Validity checks
 
 {{< details >}}
 
-Status: Experiment
+Status: Beta
 
 - Tier: Ultimate
 - Offering: GitLab.com
@@ -17,6 +17,9 @@ Status: Experiment
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/520923) in GitLab 18.0 [with a flag](../../../api/feature_flags.md) named `validity_checks`. Disabled by default.
+- Feature flag `validity_checks` enabled by default in GitLab 18.2.
+- Feature flags `secret_detection_validity_checks_refresh_token` and `secret_detection_validity_checks_refresh_token` introduced in GitLab 18.2 for additional validity check access and refresh logic. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206929) from experiment to beta in GitLab 18.5.
 
 {{< /history >}}
 
