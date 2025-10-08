@@ -124,7 +124,7 @@ This chart contains several types of items:
     A -->|"Virtual Scroller is
     disabled when
     Find in page search
-    (Command/Control+f) is used."|codeForFiles
+    (Cmd/Ctrl+f) is used."|codeForFiles
     descVirtualScroller --> codeForFiles
     codeForFiles --> B --> C --> D
     B --> E

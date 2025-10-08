@@ -44,17 +44,11 @@ export default {
   },
   mounted() {
     if (this.shouldShowPopover) {
-      this.popoverTimeout = setTimeout(() => {
+      setTimeout(() => {
         this.showPopover = true;
       }, 500);
     }
   },
-  beforeDestroy() {
-    if (this.popoverTimeout) {
-      clearTimeout(this.popoverTimeout);
-    }
-  },
-
   methods: {
     ...mapActions(useFileTreeBrowserVisibility, ['handleFileTreeBrowserToggleClick']),
     onClickToggle() {

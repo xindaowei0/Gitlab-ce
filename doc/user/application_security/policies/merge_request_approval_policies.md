@@ -360,9 +360,9 @@ the bot message is sent as long as at least one of those policies has the `send_
 
 ### Example bot messages
 
-![Example bot message showing vulnerabilities detected by security scans.](img/scan_result_policy_example_bot_message_vulnerabilities_v17_0.png)
+![scan_results_example_bot_message_v17_0](img/scan_result_policy_example_bot_message_vulnerabilities_v17_0.png)
 
-![Example bot message showing missing or incomplete scan artifacts required for policy evaluation.](img/scan_result_policy_example_bot_message_artifacts_v17_0.png)
+![scan_results_example_bot_message_v17_0](img/scan_result_policy_example_bot_message_artifacts_v17_0.png)
 
 ## Warn mode
 
@@ -545,8 +545,6 @@ For a video walkthrough, see [Security policies: Recreate a pipeline execution p
 
 To recreate a pipeline execution policy:
 
-<!-- markdownlint-disable MD044 -->
-
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Policies**.
 1. Select the pipeline execution policy you want to recreate.
@@ -555,17 +553,14 @@ To recreate a pipeline execution policy:
 1. Merge the generated merge request.
 1. Go back to **Secure** > **Policies** and select **New policy**.
 1. In the **Pipeline execution policy** section, select **Select policy**.
-1. In the **.yaml mode**, paste the contents of the old policy.
+1. In the **.YAML mode**, paste the contents of the old policy.
 1. Select **Update via merge request** and merge the generated merge request.
-
-<!-- markdownlint-enable MD044 -->
 
 ### `security_report_time_window`
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525509) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `approval_policy_time_window`.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/543027) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -597,10 +592,6 @@ The `bypass_settings` field allows you to specify exceptions to the policy for c
 | `branches`        | array   | false    | List of source and target branches (by name or pattern) that bypass the policy. |
 | `access_tokens`   | array   | false    | List of access token IDs that bypass the policy.                                |
 | `service_accounts`| array   | false    | List of service account IDs that bypass the policy.                             |
-| `users`           | array   | false    | List of user IDs that can bypass the policy.                                        |
-| `groups`          | array   | false    | List of group IDs that can bypass the policy.                                       |
-| `roles`           | array   | false    | List of default roles that can bypass the policy.                                   |
-| `custom_roles`    | array   | false    | List of custom role IDs that can bypass the policy.                                 |
 
 ### Source branch exceptions
 
@@ -633,27 +624,6 @@ With access token and service account exceptions, you can designate specific ser
 |-------|---------|----------|------------------------------------------------|
 | `id`  | integer | true     | The ID of the access token or service account. |
 
-### Allowing users to bypass security policies
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18114) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_group_roles`.
-
-{{< /history >}}
-
-You can prepare for urgent situations by designating specific users, groups, roles, or custom roles that can bypass merge request approval policies. This capability provides flexibility for emergency responses, while providing comprehensive audit trails and maintaining governance controls. To allow a user, group, role, or custom role the ability to bypass security policies, you grant them an exception.
-
-Users who have these exceptions can bypass at two levels:
-
-- Merge request approval requirements: The user can bypass an approval requirement by providing a reason from the merge request UI.
-- Branch protections: The user can push directly to a branch with push protection from merge request approval policy by providing a reason in the [`security_policy.bypass_reason` Git push options](../../../topics/git/commit.md#push-options-for-security-policy)
-
-{{< alert type="note" >}}
-
-The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [approval_settings](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
-
-{{< /alert >}}
-
 #### Example YAML
 
 ```yaml
@@ -662,18 +632,6 @@ bypass_settings:
     - id: 123
     - id: 456
   service_accounts:
-    - id: 789
-    - id: 1011
-  users:
-    - id: 123
-    - id: 456
-  groups:
-    - id: 789
-    - id: 1011
-  roles:
-    - maintainer
-    - developer
-  custom_roles:
     - id: 789
     - id: 1011
 ```

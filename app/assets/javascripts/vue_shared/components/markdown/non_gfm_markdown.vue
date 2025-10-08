@@ -122,7 +122,7 @@ export default {
 <style scoped lang="scss">
 /* This is to override a margin caused by bootstrap */
 .non-gfm-markdown-block {
-  :deep(p:last-of-type) {
+  p {
     margin-bottom: 0;
   }
   /* All code blocks here should break to avoid overflow issues in consumer components */
