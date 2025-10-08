@@ -266,6 +266,11 @@
     --performance-bar-height: 0px; // stylelint-disable-line length-zero-no-unit
     --header-height: 0px; // stylelint-disable-line length-zero-no-unit
     --top-bar-height: 0px; // stylelint-disable-line length-zero-no-unit
+    --broadcast-banner-height: 0px; // stylelint-disable-line length-zero-no-unit
+
+    &:has(.gl-broadcast-message.banner) {
+      --broadcast-banner-height: 48px;
+    }
 
     .panel-content-inner {
       @apply gl-h-full;
@@ -457,7 +462,11 @@
 
     // Issue boards height
     .boards-app {
-      height: calc(#{$calc-application-viewport-height} - 1.5rem);
+      // 7rem below is calculated based on the following logic;
+      // `.top-bar-container` (breadcrumb container) = 48px (or 3rem)
+      // `.issues-filters` (filtered search container) = 65px (or ~4rem)
+      // Additionally, we use `--broadcast-banner-height` (dynamically updated) to further offset height
+      height: calc(#{$calc-application-viewport-height} - var(--broadcast-banner-height) - 7rem);
     }
 
     // MR sidebar
