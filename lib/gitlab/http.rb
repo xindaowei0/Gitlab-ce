@@ -9,6 +9,7 @@ module Gitlab
     SilentModeBlockedError = Gitlab::HTTP_V2::SilentModeBlockedError
     ResponseSizeTooLarge = Gitlab::HTTP_V2::ResponseSizeTooLarge
     MaxDecompressionSizeError = Gitlab::HTTP_V2::MaxDecompressionSizeError
+    InvalidResponseError = Gitlab::HTTP_V2::InvalidResponseError
 
     HTTP_TIMEOUT_ERRORS = Gitlab::HTTP_V2::HTTP_TIMEOUT_ERRORS
     HTTP_ERRORS = Gitlab::HTTP_V2::HTTP_ERRORS
@@ -75,10 +76,6 @@ module Gitlab
         # TODO: until we remove `allow_object_storage` from all places.
         if options.delete(:allow_object_storage)
           options[:extra_allowed_uris] = ObjectStoreSettings.enabled_endpoint_uris
-        end
-
-        if !options[:parser] && Feature.enabled?(:log_large_json_objects, :instance)
-          options[:parser] = Gitlab::HttpResponseParser
         end
 
         # Configure HTTP_V2 Client

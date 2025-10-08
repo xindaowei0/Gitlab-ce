@@ -77,7 +77,13 @@ describe('Settings Panel', () => {
   let wrapper;
 
   const mountComponent = (
-    { currentSettings = {}, glFeatures = {}, stubs = { GlCard }, ...customProps } = {},
+    {
+      currentSettings = {},
+      glFeatures = {},
+      cascadingSettingsData = {},
+      stubs = { GlCard },
+      ...customProps
+    } = {},
     mountFn = shallowMountExtended,
   ) => {
     const propsData = {
@@ -90,6 +96,7 @@ describe('Settings Panel', () => {
       propsData,
       provide: {
         glFeatures,
+        cascadingSettingsData,
       },
       stubs,
     });

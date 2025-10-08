@@ -11,7 +11,7 @@ RSpec.shared_examples 'User creates wiki page' do
     sign_in(user)
   end
 
-  context "when wiki is empty", quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
+  context "when wiki is empty" do
     before do
       visit wiki_path(wiki)
 
@@ -178,9 +178,7 @@ RSpec.shared_examples 'User creates wiki page' do
 
       page.within('.wiki-form') do
         find('#wiki_format option[value=org]').select_option
-
-        # use `clear: nil` to avoid extra list `*` chars from being added
-        fill_in(:wiki_content, with: org_content, fill_options: { clear: nil })
+        fill_in(:wiki_content, with: org_content)
         click_button('Create page')
       end
 
@@ -193,7 +191,7 @@ RSpec.shared_examples 'User creates wiki page' do
     it_behaves_like 'autocompletes items'
   end
 
-  context "when wiki is not empty", :js, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
+  context "when wiki is not empty", :js do
     before do
       create(:wiki_page, wiki: wiki, title: 'home', content: 'Home page')
 

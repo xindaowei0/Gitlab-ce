@@ -78,7 +78,7 @@ describe('ListItemDescription', () => {
         props: {
           resource: {
             ...project,
-            markedForDeletion: true,
+            markedForDeletionOn: '2024-12-24',
             permanentDeletionDate: '2024-12-31',
           },
         },

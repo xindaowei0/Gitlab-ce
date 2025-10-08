@@ -81,7 +81,7 @@ To add an existing **GKE** cluster, you need:
 To add a Kubernetes cluster to your project, group, or instance:
 
 1. Go to your:
-   1. Project's {{< icon name="cloud-gear" >}} **Operate** > **Kubernetes clusters** page, for a project-level cluster.
+   1. Project's {{< icon name="cloud-gear" >}} **Operate > Kubernetes clusters** page, for a project-level cluster.
    1. Group's {{< icon name="cloud-gear" >}} **Kubernetes** page, for a group-level cluster.
    1. The **Admin** area's **Kubernetes** page, for an instance-level cluster.
 1. On the **Kubernetes clusters** page, select the **Connect with a certificate** option from the **Actions** dropdown list.
@@ -231,7 +231,7 @@ checkbox at creation time, GitLab assumes RBAC is disabled for your cluster
 when interacting with it. If so, you must disable RBAC on your cluster for the
 integration to work properly.
 
-![GitLab Kubernetes cluster integration settings for enabling RBAC.](img/rbac_v13_1.png)
+![RBAC](img/rbac_v13_1.png)
 
 {{< alert type="warning" >}}
 

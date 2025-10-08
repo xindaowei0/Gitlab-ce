@@ -3,7 +3,7 @@
 class RequeueBackfillNamespacesRedirectRoutesNamespaceId < Gitlab::Database::Migration[2.2]
   milestone '17.11'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   MIGRATION = "BackfillNamespacesRedirectRoutesNamespaceId"
   DELAY_INTERVAL = 2.minutes

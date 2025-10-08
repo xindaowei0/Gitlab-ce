@@ -20,7 +20,6 @@ export default {
   directives: {
     SafeHtml,
   },
-  inheritAttrs: false,
   props: {
     resource: {
       type: Object,
@@ -32,7 +31,7 @@ export default {
       return this.resource.descriptionHtml;
     },
     isPendingDeletion() {
-      return Boolean(this.resource.markedForDeletion);
+      return Boolean(this.resource.markedForDeletion || this.resource.markedForDeletionOn);
     },
     formattedDate() {
       return formatDate(newDate(this.resource.permanentDeletionDate), SHORT_DATE_FORMAT);
@@ -64,7 +63,6 @@ export default {
   >
     <div
       v-safe-html="descriptionHtml"
-      v-bind="$attrs"
       class="md md-child-content-text-subtle gl-text-sm"
       data-testid="description"
     ></div>

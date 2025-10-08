@@ -15,7 +15,9 @@
 #   Project.touch
 # end
 
-return if ::Gitlab.next_rails?
+if ActiveRecord::ConnectionAdapters::NullTransaction.new.respond_to?(:before_commit)
+  raise 'This version of Rails natively supports transaction callbacks. Please remove this patch.'
+end
 
 ActiveRecord::ConnectionAdapters::NullTransaction.prepend(
   GemExtensions::ActiveRecord::ConnectionAdapters::Transaction::NullTransactionCallbacks)

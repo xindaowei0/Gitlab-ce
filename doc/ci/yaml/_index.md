@@ -121,7 +121,7 @@ is not used.
 **Supported values**: These keywords can have custom defaults:
 
 - [`after_script`](#after_script)
-- [`artifacts`](#artifacts), though due to [issue 404563](https://gitlab.com/gitlab-org/gitlab/-/issues/404563), the nested keyword `artifacts:expire_in` has no effect.
+- [`artifacts`](#artifacts)
 - [`before_script`](#before_script)
 - [`cache`](#cache)
 - [`hooks`](#hooks)
@@ -1166,9 +1166,6 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 - Do not enclose the regular expression with the `/` character. For example, use `regex.*`,
   not `/regex.*/`.
 - `inputs:regex` uses [RE2](https://github.com/google/re2/wiki/Syntax) to parse regular expressions.
-- Validation of the input against the regular expression happens before variable expansion.
-  If the input text includes a variable name, the raw value of the input (the variable name)
-  is validated, not the variable value.
 
 ---
 
@@ -1268,45 +1265,11 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
   You can use a job token for authentication in `after_script` commands, but the token
   immediately becomes invalid if the job is canceled. See [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473376)
   for more details.
-- For jobs that time out:
-  - `after_script` commands do not execute by default.
-  - You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
 
-**Execution timing and file inclusion**:
+For jobs that time out:
 
-`after_script` commands execute before cache and artifact upload operations.
-
-- If you configured artifact collection:
-  - Files created or modified in `after_script` are included in artifacts.
-  - Changes made in `after_script` are included in cache uploads.
-- Any files that `after_script` creates or modifies in the specified cache or artifact paths are captured and uploaded. You can use this timing for scenarios like:
-  - Generating test reports or coverage data after the main script.
-  - Creating summary files or logs.
-  - Post-processing build outputs.
-
-In the following example, the only files that are not included are those created or modified after the artifact or cache upload stages:
-
-```yaml
-job:
-  script:
-    - echo "main" > output.txt
-    - build_something
-
-  after_script:
-    - echo "modified in after_script" >> output.txt  # This WILL be in the artifact
-    - generate_test_report > report.html            # This WILL be in the artifact
-
-  artifacts:
-    paths:
-      - output.txt
-      - report.html
-
-  cache:
-    paths:
-      - output.txt  # Will include the "modified in after_script" line
-```
-
-For more information, see [job execution flow](../jobs/job_execution.md).
+- `after_script` commands do not execute by default.
+- You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
 
 **Related topics**:
 
@@ -1591,7 +1554,7 @@ job:
 #### `artifacts:expose_as`
 
 Use the `artifacts:expose_as` keyword to
-[expose artifacts in the merge request UI](../jobs/job_artifacts.md#link-to-job-artifacts-in-the-merge-request-ui).
+[expose job artifacts in the merge request UI](../jobs/job_artifacts.md#link-to-job-artifacts-in-the-merge-request-ui).
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1613,17 +1576,22 @@ test:
 
 **Additional details**:
 
-- You can use `expose_as` only once per job, with a maximum of 10 jobs per merge request.
-- Glob patterns are not supported.
-- Artifacts are always sent to GitLab. They are displayed in the UI unless `artifacts:paths` values:
+- Artifacts are saved, but do not display in the UI if the `artifacts:paths` values:
   - Use [CI/CD variables](../variables/_index.md).
   - Define a directory, but do not end with `/`. For example, `directory/` works with `artifacts:expose_as`,
     but `directory` does not.
-- If `artifacts:paths` only includes a single file, the link opens the file directly.
-  In all other cases, the link opens the [artifacts browser](../jobs/job_artifacts.md#download-job-artifacts).
-- Linked files are downloaded by default.
-  If [GitLab Pages](../../administration/pages/_index.md) is enabled, you can preview some artifacts file extensions directly in your browser.
-  See [Browse the contents of the artifacts archive](../jobs/job_artifacts.md#browse-the-contents-of-the-artifacts-archive) for details.
+  - Start with `./`. For example, `file` works with `artifacts:expose_as`, but `./file` does not.
+- A maximum of 10 job artifacts per merge request can be exposed.
+- Glob patterns are unsupported.
+- If a directory is specified and there is more than one file in the directory,
+  the link is to the job [artifacts browser](../jobs/job_artifacts.md#download-job-artifacts).
+- If [GitLab Pages](../../administration/pages/_index.md) is enabled, GitLab automatically
+  renders the artifacts when the artifacts is a single file with one of these extensions:
+  - `.html` or `.htm`
+  - `.txt`
+  - `.json`
+  - `.xml`
+  - `.log`
 
 **Related topics**:
 
@@ -1711,7 +1679,6 @@ job:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145206) in GitLab 16.11.
-- `maintainer` option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454398) in GitLab 18.4.
 
 {{< /history >}}
 
@@ -1727,7 +1694,6 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
 - `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
-- `maintainer`: Artifacts in the job are only available for download by users with the Maintainer role or higher.
 - `none`: Artifacts in the job are not available for download by anyone.
 
 **Example of `artifacts:access`**:
@@ -2012,9 +1978,9 @@ cache-job:
 
 ##### `cache:key:files`
 
-Use `cache:key:files` to generate a new cache key when the content of the specified files change.
-If the content remains unchanged, the cache key remains consistent across branches and pipelines.
-You can reuse caches and rebuild them less often, which speeds up subsequent pipeline runs.
+Use the `cache:key:files` keyword to generate a new key when files matching either of the defined paths or patterns
+change. `cache:key:files` lets you reuse some caches, and rebuild them less often,
+which speeds up subsequent pipeline runs.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2049,50 +2015,11 @@ use the new cache, instead of rebuilding the dependencies.
 
 **Additional details**:
 
-- The cache `key` is a SHA computed from the content of the listed files. If a file doesn't exist, it's ignored in the key calculation.
-  If none of the specified files exist, the fallback key is `default`.
+- The cache `key` is a SHA computed from the most recent commits
+  that changed each listed file.
+  If neither file is changed in any commits, the fallback key is `default`.
 - Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
   exists to increase the number of paths or patterns allowed for a cache key.
-
----
-
-##### `cache:key:files_commits`
-
-Use `cache:key:files_commits` to generate a new cache key when the latest commit changes
-for the specified files. `cache:key:files_commits` cache keys change whenever
-the specified files have a new commit, even if the file content remains identical.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-- An array of up to two file paths or patterns.
-
-**Example of `cache:key:files_commits`**:
-
-```yaml
-cache-job:
-  script:
-    - echo "This job uses a commit-based cache."
-  cache:
-    key:
-      files_commits:
-        - package.json
-        - yarn.lock
-    paths:
-      - node_modules
-```
-
-This example creates a cache based on the commit history of `package.json` and `yarn.lock`.
-If the commit history changes for these files, a new cache key is computed and a new cache is created.
-
-**Additional details**:
-
-- The cache `key` is a SHA computed from the most recent commit for each specified file.
-- If a file doesn't exist, it's ignored in the key calculation.
-- If none of the specified files exist, the fallback key is `default`.
-- Cannot be used together with [`cache:key:files`](#cachekeyfiles) in the same cache configuration.
 
 ---
 
@@ -2691,27 +2618,20 @@ Some actions can be used to reset the scheduled stop time for the environment. F
 
 - `agent` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467912) in GitLab 17.6.
 - `namespace` and `flux_resource_path` keywords [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/500164) in GitLab 17.7.
-- `namespace` and `flux_resource_path` keywords [deprecated](deprecated_keywords.md) in GitLab 18.4.
-- `dashboard:namespace` and `dashboard:flux_resource_path` keywords [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/515854) in GitLab 18.4.
 
 {{< /history >}}
 
 Use the `kubernetes` keyword to configure the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md)
-and [GitLab-managed Kubernetes resources](../../user/clusters/agent/managed_kubernetes_resources.md) for an environment.
+for an environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
 
 - `agent`: A string specifying the [GitLab agent for Kubernetes](../../user/clusters/agent/_index.md). The format is `path/to/agent/project:agent-name`. If the agent is connected to the project running the pipeline, use `$CI_PROJECT_PATH:agent-name`.
-- `dashboard:namespace`: A string representing the Kubernetes namespace where the environment is deployed. The namespace must be set together with the `agent` keyword. `namespace` is [deprecated](deprecated_keywords.md#environmentkubernetesnamespace-and-environmentkubernetesflux_resource_path).
-- `dashboard:flux_resource_path`: A string representing the full path to the Flux resource, such as a `HelmRelease`. The Flux resource must be set together with the
-  `agent` and `dashboard:namespace` keywords. `flux_resource_path` is [deprecated](deprecated_keywords.md#environmentkubernetesnamespace-and-environmentkubernetesflux_resource_path).
-- `managed_resources`: A hash with the `enabled` keyword to configure the
-  [GitLab-managed Kubernetes resources](../../user/clusters/agent/managed_kubernetes_resources.md) for the environment.
-  - `managed_resources:enabled`: A boolean value indicating whether GitLab-managed Kubernetes resources are enabled for the environment.
-- `dashboard`: A hash with the `dashboard:namespace` and `dashboard:flux_resource_path` keywords to configure the
-  [dashboard for Kubernetes](../environments/kubernetes_dashboard.md) for the environment.
+- `namespace`: A string representing the Kubernetes namespace where the environment is deployed. The namespace must be set together with the `agent` keyword.
+- `flux_resource_path`: A string representing the full path to the Flux resource, such as a HelmRelease. The Flux resource must be set together with the
+  `agent` and `namespace` keywords.
 
 **Example of `environment:kubernetes`**:
 
@@ -2723,26 +2643,8 @@ deploy:
     name: production
     kubernetes:
       agent: path/to/agent/project:agent-name
-      dashboard:
-        namespace: my-namespace
-        flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource
-```
-
-**Example of `environment:kubernetes`** when disabling managed resources:
-
-```yaml
-deploy:
-  stage: deploy
-  script: make deploy-app
-  environment:
-    name: production
-    kubernetes:
-      agent: path/to/agent/project:agent-name
-      managed_resources:
-        enabled: false
-      dashboard:
-        namespace: my-namespace
-        flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource
+      namespace: my-namespace
+      flux_resource_path: helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource
 ```
 
 This configuration:
@@ -2768,12 +2670,6 @@ the namespace `my-namespace` and the `flux_resource_path` set to
 
 #### `environment:deployment_tier`
 
-{{< history >}}
-
-- Support for CI/CD variables [added](https://gitlab.com/gitlab-org/gitlab/-/issues/365402) in GitLab 18.5.
-
-{{< /history >}}
-
 Use the `deployment_tier` keyword to specify the tier of the deployment environment.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
@@ -2785,9 +2681,6 @@ Use the `deployment_tier` keyword to specify the tier of the deployment environm
 - `testing`
 - `development`
 - `other`
-- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file),
-  including predefined, project, group, instance, or variables defined in the
-  `.gitlab-ci.yml` file. You can't use variables defined in a `script` section.
 
 **Example of `environment:deployment_tier`**:
 
@@ -3014,7 +2907,7 @@ job_with_workload_identity:
 
 {{< /history >}}
 
-Use `id_tokens` to create [ID tokens](../secrets/id_token_authentication.md) to authenticate with third party services. All
+Use `id_tokens` to create [JSON web tokens (JWT)](https://www.rfc-editor.org/rfc/rfc7519) to authenticate with third party services. All
 JWTs created this way support OIDC authentication. The required `aud` sub-keyword is used to configure the `aud` claim for the JWT.
 
 **Supported values**:
@@ -4303,14 +4196,14 @@ deploystacks: [vultr, processing]
 
 Use `release` to create a [release](../../user/project/releases/_index.md).
 
-The release job must have access to the [`glab` CLI](https://gitlab.com/gitlab-org/cli),
+The release job must have access to the [`release-cli`](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs),
 which must be in the `$PATH`.
 
 If you use the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html),
-you can use this image from the GitLab container registry: `registry.gitlab.com/gitlab-org/cli:latest`
+you can use this image from the GitLab container registry: `registry.gitlab.com/gitlab-org/release-cli:latest`
 
 If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.html) or similar,
-[install `glab` CLI](https://gitlab.com/gitlab-org/cli#installation) on the server where the runner is registered.
+[install `release-cli`](../../user/project/releases/release_cli.md) on the server where the runner is registered.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -4330,7 +4223,7 @@ If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.h
 ```yaml
 release_job:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
     - if: $CI_COMMIT_TAG                  # Run this job when a tag is created manually
   script:
@@ -4338,13 +4231,13 @@ release_job:
   release:
     tag_name: $CI_COMMIT_TAG
     name: 'Release $CI_COMMIT_TAG'
-    description: 'Release created using the CLI.'
+    description: 'Release created using the release-cli.'
 ```
 
 This example creates a release:
 
 - When you push a Git tag.
-- When you add a Git tag in the UI at **Code** > **Tags**.
+- When you add a Git tag in the UI at **Code > Tags**.
 
 **Additional details**:
 
@@ -4419,6 +4312,12 @@ job:
 
 #### `release:tag_message`
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363024) in GitLab 15.3. Supported by `release-cli` v0.12.0 or later.
+
+{{< /history >}}
+
 If the tag does not exist, the newly created tag is annotated with the message specified by `tag_message`.
 If omitted, a lightweight tag is created.
 
@@ -4487,7 +4386,7 @@ job:
 
 **Additional details**:
 
-- The `description` is evaluated by the shell that runs `glab`.
+- The `description` is evaluated by the shell that runs `release-cli`.
   You can use CI/CD variables to define the description, but some shells
   [use different syntax](../variables/job_scripts.md)
   to reference variables. Similarly, some shells might require special characters
@@ -4536,6 +4435,8 @@ released_at: '2021-03-15T08:00:00Z'
 #### `release:assets:links`
 
 Use `release:assets:links` to include [asset links](../../user/project/releases/release_fields.md#release-assets) in the release.
+
+Requires `release-cli` version v0.4.0 or later.
 
 **Example of `release:assets:links`**:
 
@@ -4916,8 +4817,6 @@ In this example:
 - You can use the `$` character for both variables and paths. For example, if the
   `$VAR` variable exists, its value is used. If it does not exist, the `$` is interpreted
   as being part of a path.
-- Do not use `./`, double slashes (`//`), or any other kind of relative path.
-  Paths are matched with exact string comparison, they are not evaluated like in a shell.
 
 **Related topics**:
 
@@ -5009,10 +4908,7 @@ relative to `refs/heads/branch1` and the pipeline source is a merge request even
 
 **Additional details**:
 
-- Using `compare_to` in some situation can cause unexpected results:
-  - With [merged results pipelines](../pipelines/merged_results_pipelines.md#troubleshooting),
-    because the comparison base is an internal commit that GitLab creates.
-  - In a forked project, see [issue 424584](https://gitlab.com/gitlab-org/gitlab/-/issues/424584).
+- Using `compare_to` with [merged results pipelines](../pipelines/merged_results_pipelines.md#troubleshooting) can cause unexpected results, because the comparison base is an internal commit that GitLab creates.
 
 **Related topics**:
 
@@ -5043,7 +4939,7 @@ Use `exists` to run a job when certain files or directories exist in the reposit
 **Example of `rules:exists`**:
 
 ```yaml
-job1:
+job:
   script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
   rules:
     - exists:
@@ -5128,6 +5024,11 @@ docker-build-2:
 ```
 
 In this example, both jobs have the same behavior.
+
+**Additional details**:
+
+- In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
+  See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 
 ---
 
@@ -6159,7 +6060,7 @@ trigger-multi-project-pipeline:
 - [CI/CD variables](#variables) defined in a top-level `variables` section (globally) or in the trigger job are forwarded
   to the downstream pipeline as [trigger variables](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
 - [Pipeline variables](../variables/_index.md#cicd-variable-precedence) are not passed
-  to downstream pipelines by default. Use [`trigger:forward`](#triggerforward) to forward
+  to downstream pipelines by default. Use [trigger:forward](#triggerforward) to forward
   these variables to downstream pipelines.
 - [Job-only variables](../variables/predefined_variables.md#variable-availability)
   are not available in trigger jobs.
@@ -6202,6 +6103,12 @@ trigger:
 Use `trigger:include` to declare that a job is a "trigger job" which starts a
 [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines).
 
+Additionally, use:
+
+- `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
+- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+  uses [`spec:inputs`](#specinputs).
+
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
@@ -6215,31 +6122,6 @@ trigger-child-pipeline:
   trigger:
     include: path/to/child-pipeline.gitlab-ci.yml
 ```
-
-**Additional details**:
-
-Use:
-
-- `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
-- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
-  uses [`spec:inputs`](#specinputs).
-- `trigger:include:local` for a path to a child pipeline configuration file when:
-  - Combining [multiple child pipeline configuration files](../pipelines/downstream_pipelines.md#combine-multiple-child-pipeline-configuration-files).
-  - Combined with `trigger:include:inputs` to pass inputs to the child pipeline. For example:
-
-    ```yaml
-    staging-job:
-      trigger:
-        include:
-          - local: path/to/child-pipeline.yml
-            inputs:
-              environment: staging
-    ```
-
-- `trigger:include:project` to trigger a child pipeline [with a configuration file in a different project](../pipelines/downstream_pipelines.md#use-a-child-pipeline-configuration-file-in-a-different-project).
-  If the file contains additional [`include`](#include) entries, GitLab looks for the files
-  in the project running the pipeline, not the project hosting the file.
-- `trigger:include:template` to trigger a child pipeline with a CI/CD template.
 
 **Related topics**:
 
@@ -6331,8 +6213,8 @@ This setting makes your pipeline execution linear rather than parallel.
 **Supported values**:
 
 - `mirror`: Mirrors the status of the downstream pipeline exactly.
-- `depend`: Not recommended, use `mirror` instead. The trigger job status shows **failed**, **success**,
-  or **running**, depending on the downstream pipeline status. See additional details.
+- `depend`: The trigger job status shows **failed**, **success** or **running**,
+  depending on the downstream pipeline status. See additional details.
 
 **Example of `trigger:strategy`**:
 
@@ -6354,7 +6236,7 @@ successfully complete before starting.
 - By default, jobs in later stages do not start until the trigger job completes.
 - [Blocking manual jobs](../jobs/job_control.md#types-of-manual-jobs) in the downstream pipeline
   must run before the trigger job is marked as successful or failed.
-- When using `strategy:depend` (no longer recommended, use `strategy:mirror` instead):
+- When using `stratgy:depend`:
   - The trigger job shows **running** ({{< icon name="status_running" >}}) if the downstream pipeline status is
     **waiting for manual action** ({{< icon name="status_manual" >}}) due to manual jobs.
   - If the downstream pipeline has a failed job, but the job uses [`allow_failure: true`](#allow_failure),
@@ -6530,7 +6412,6 @@ In this example, the script:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18906) in GitLab 17.1.
-- Support for environment stop jobs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/479318) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -6582,8 +6463,8 @@ Variables can be [defined in a CI/CD job](#job-variables), or as a top-level (gl
 - YAML-defined variables are meant for non-sensitive project configuration. Store sensitive information
   in [protected variables](../variables/_index.md#protect-a-cicd-variable) or [CI/CD secrets](../secrets/_index.md).
 - [Manual pipeline variables](../variables/_index.md#use-pipeline-variables)
-  and [scheduled pipeline variables](../pipelines/schedules.md#create-a-pipeline-schedule)
-  are not passed to downstream pipelines by default. Use [`trigger:forward`](#triggerforward)
+  and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
   to forward these variables to downstream pipelines.
 
 **Related topics**:

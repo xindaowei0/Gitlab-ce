@@ -1,14 +1,12 @@
 # frozen_string_literal: true
 
+require 'gitlab/cells/topology_service'
+
 module Gitlab
   module TopologyServiceClient
-    DEFAULT_TIMEOUT_IN_SECONDS = 1
-
     class BaseService
-      def initialize(timeout: nil)
+      def initialize
         raise NotImplementedError unless enabled?
-
-        @timeout = timeout
       end
 
       private
@@ -16,14 +14,8 @@ module Gitlab
       def client
         @client ||= service_class.new(
           topology_service_address,
-          service_credentials,
-          interceptors: [MetadataInterceptor.new],
-          **options
+          service_credentials
         )
-      end
-
-      def options
-        { timeout: @timeout || DEFAULT_TIMEOUT_IN_SECONDS }
       end
 
       def cell_id
