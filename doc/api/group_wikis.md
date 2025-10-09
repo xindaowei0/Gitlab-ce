@@ -106,10 +106,9 @@ POST /projects/:id/wikis
 | `format`  | string         | No       | The format of the wiki page. Available formats are: `markdown` (default), `rdoc`, `asciidoc`, and `org`. |
 
 ```shell
-curl --request POST \
-     --data "format=rdoc&title=Hello&content=Hello world" \
+curl --data "format=rdoc&title=Hello&content=Hello world" \
      --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/groups/1/wikis"
+     "https://gitlab.example.com/api/v4/groups/1/wikis"
 ```
 
 Example response:

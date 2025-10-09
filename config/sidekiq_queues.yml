@@ -125,8 +125,6 @@
   - 1
 - - authz_user_group_member_roles_update_for_shared_group
   - 1
-- - authz_user_project_member_roles_destroy_for_shared_project
-  - 1
 - - auto_devops
   - 2
 - - auto_merge
@@ -491,6 +489,8 @@
   - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
+- - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
+  - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_group_seats
   - 1
 - - gitlab_subscriptions_seat_assignments_member_transfers_create_project_seats
@@ -666,8 +666,6 @@
 - - merge_requests_process_draft_note_published
   - 1
 - - merge_requests_process_merge_audit_event
-  - 1
-- - merge_requests_refresh_pipeline
   - 1
 - - merge_requests_refresh_web_hooks
   - 1
@@ -994,8 +992,6 @@
 - - security_pipeline_analyzers_status_update
   - 1
 - - security_pipeline_execution_policies_run_schedule
-  - 1
-- - security_policies_dismissal_preserve
   - 1
 - - security_policies_failed_pipelines_audit
   - 1

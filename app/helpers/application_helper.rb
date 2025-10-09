@@ -476,12 +476,14 @@ module ApplicationHelper
   def autocomplete_data_sources(object, noteable_type)
     return {} unless object && noteable_type
 
+    extensible_reference_filters_enabled = Feature.enabled?(:extensible_reference_filters, Feature.current_request)
+
     if object.is_a?(Group)
       {
         members: members_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_group_autocomplete_sources_path(object),
-        issuesAlternative: issues_group_autocomplete_sources_path(object),
-        workItems: issues_group_autocomplete_sources_path(object),
+        issuesAlternative: extensible_reference_filters_enabled ? issues_group_autocomplete_sources_path(object) : nil,
+        workItems: extensible_reference_filters_enabled ? issues_group_autocomplete_sources_path(object) : nil,
         mergeRequests: merge_requests_group_autocomplete_sources_path(object),
         labels: labels_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_group_autocomplete_sources_path(object),
@@ -491,8 +493,8 @@ module ApplicationHelper
       {
         members: members_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_project_autocomplete_sources_path(object),
-        issuesAlternative: issues_project_autocomplete_sources_path(object),
-        workItems: issues_project_autocomplete_sources_path(object),
+        issuesAlternative: extensible_reference_filters_enabled ? issues_project_autocomplete_sources_path(object) : nil,
+        workItems: extensible_reference_filters_enabled ? issues_project_autocomplete_sources_path(object) : nil,
         mergeRequests: merge_requests_project_autocomplete_sources_path(object),
         labels: labels_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_project_autocomplete_sources_path(object),
@@ -538,10 +540,6 @@ module ApplicationHelper
     content_tag(:span, class: 'has-tooltip', title: title) do
       sprite_icon('spam', css_class: ['gl-align-text-bottom', css_class].compact_blank.join(' '), variant: variant)
     end
-  end
-
-  def ai_panel_expanded?
-    cookies[:ai_panel_active_tab].present?
   end
 
   private

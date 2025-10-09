@@ -35,7 +35,6 @@ class User < ApplicationRecord
   include Todoable
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
-  include Users::DependentAssociations
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -459,12 +458,7 @@ class User < ApplicationRecord
 
   # Determines if this user should use flipped dashboard enum mapping
   def should_use_flipped_dashboard_mapping_for_rollout?
-    return false unless Feature.enabled?(:personal_homepage, self)
-
-    # Don't flip for SM admins who have no authorized projects as they go through different onboarding flow.
-    return false if self_managed_admin? && !authorized_projects.exists?
-
-    true
+    Feature.enabled?(:personal_homepage, self)
   end
 
   # User's Project preference
@@ -1241,7 +1235,6 @@ class User < ApplicationRecord
   # In constant-time, check both that the password isn't on a denylist AND
   # that the password is the user's password
   def valid_password?(password)
-    return false if password.blank?
     return false unless password_allowed?(password)
     return false if password_automatically_set?
     return false unless allow_password_authentication?
@@ -1336,10 +1329,6 @@ class User < ApplicationRecord
 
   def disable_webauthn!
     self.webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
-  end
-
-  def destroy_webauthn_device(device_id)
-    self.webauthn_registrations.find(device_id).destroy
   end
 
   def reset_backup_codes!
@@ -2803,10 +2792,6 @@ class User < ApplicationRecord
   end
 
   private
-
-  def self_managed_admin?
-    can_admin_all_resources?
-  end
 
   def notification_setting_find_by_source(source)
     notification_settings.find do |notification|
