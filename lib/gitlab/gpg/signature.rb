@@ -19,6 +19,20 @@ module Gitlab
         :gpg
       end
 
+      def attributes
+        {
+          gpg_key: gpg_key,
+          gpg_key_user_name: user_infos[:name],
+          gpg_key_user_email: user_infos[:email] || @email,
+          gpg_key_primary_keyid: gpg_key&.keyid || fingerprint,
+          verification_status: verification_status
+        }
+      end
+
+      def user_infos
+        gpg_key&.verified_user_infos&.first || gpg_key&.user_infos&.first || {}
+      end
+
       def verification_status
         using_keychain do
           break :verified_system if verified_by_gitlab?

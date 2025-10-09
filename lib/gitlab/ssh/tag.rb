@@ -12,6 +12,17 @@ module Gitlab
       end
       strong_memoize_attr :signature
 
+      def attributes
+        signature.attributes.merge(
+          project: @repository.container,
+          object_name: @tag.id
+        )
+      end
+
+      def signature_class
+        ::Repositories::Tags::SshSignature
+      end
+
       private
 
       def tag_commit
