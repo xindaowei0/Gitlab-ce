@@ -31,12 +31,70 @@ module Gitlab
           end
 
           def branch_exists?
+            if ::Feature.enabled?(:branches_and_tags_without_cache_pipelines, project)
+              branch_exists_without_cache?
+            else
+              branch_exists_with_cache?
+            end
+          end
+
+          def branch_exists_without_cache?
+            strong_memoize(:is_branch_without_cache) do
+              if branch_ref?
+                # First check if branch exists using the faster branch_exists? method
+                if project.repository.branch_exists?(ref)
+                  true
+                else
+                  # If branch doesn't exist in cache, expire the branches cache
+                  # and then check again with fresh data from Gitaly
+                  project.repository.expire_branches_cache
+                  result = project.repository.branch_exists?(ref)
+                  log_cache_mismatch(branch_ref: true) if result
+
+                  result
+                end
+              else
+                false
+              end
+            end
+          end
+
+          def branch_exists_with_cache?
             strong_memoize(:is_branch) do
               branch_ref? && project.repository.branch_exists?(ref)
             end
           end
 
           def tag_exists?
+            if ::Feature.enabled?(:branches_and_tags_without_cache_pipelines, project)
+              tag_exists_without_cache?
+            else
+              tag_exists_with_cache?
+            end
+          end
+
+          def tag_exists_without_cache?
+            strong_memoize(:is_tag_without_cache) do
+              if tag_ref?
+                # First check if tag exists using the faster tag_exists? method
+                if project.repository.tag_exists?(ref)
+                  true
+                else
+                  # If tag doesn't exist in cache, expire the tags cache
+                  # and then check again with fresh data from Gitaly
+                  project.repository.expire_tags_cache
+                  result = project.repository.tag_exists?(ref)
+                  log_cache_mismatch(tag_ref: true) if result
+
+                  result
+                end
+              else
+                false
+              end
+            end
+          end
+
+          def tag_exists_with_cache?
             strong_memoize(:is_tag) do
               tag_ref? && project.repository.tag_exists?(ref)
             end
@@ -135,6 +193,18 @@ module Gitlab
           end
 
           private
+
+          def log_cache_mismatch(branch_ref: false, tag_ref: false)
+            Gitlab::AppJsonLogger.info(
+              message: 'Branch or tag exists with cache mismatch',
+              class: self.class.name,
+              namespace_id: project.namespace_id,
+              project_id: project.id,
+              branch_ref: branch_ref,
+              tag_ref: tag_ref,
+              **Gitlab::ApplicationContext.current
+            )
+          end
 
           # Verifies that origin_ref is a fully qualified tag reference (refs/tags/<tag-name>)
           #

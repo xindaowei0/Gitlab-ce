@@ -74,7 +74,23 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
       context 'for existing branch' do
         let(:origin_ref) { 'master' }
 
-        it { is_expected.to eq(true) }
+        it 'uses non-cached branch check' do
+          expect(command).to receive(:branch_exists_without_cache?).and_call_original
+          expect(command).not_to receive(:branch_exists_with_cache?)
+
+          is_expected.to eq(true)
+        end
+      end
+
+      context 'for non-existing branch' do
+        let(:origin_ref) { 'non-existing-branch' }
+
+        it 'uses non-cached branch check' do
+          expect(command).to receive(:branch_exists_without_cache?).and_call_original
+          expect(command).not_to receive(:branch_exists_with_cache?)
+
+          is_expected.to eq(false)
+        end
       end
 
       context 'for fully described tag ref' do
@@ -94,15 +110,154 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
 
         it { is_expected.to eq(false) }
       end
+
+      context 'when branches_and_tags_without_cache_pipelines feature flag is disabled' do
+        before do
+          stub_feature_flags(branches_and_tags_without_cache_pipelines: false)
+        end
+
+        context 'for existing branch' do
+          let(:origin_ref) { 'master' }
+
+          it 'uses cached branch check' do
+            expect(command).to receive(:branch_exists_with_cache?).and_call_original
+            expect(command).not_to receive(:branch_exists_without_cache?)
+
+            is_expected.to eq(true)
+          end
+        end
+
+        context 'for non-existing branch' do
+          let(:origin_ref) { 'non-existing-branch' }
+
+          it 'uses cached branch check' do
+            expect(command).to receive(:branch_exists_with_cache?).and_call_original
+            expect(command).not_to receive(:branch_exists_without_cache?)
+
+            is_expected.to eq(false)
+          end
+        end
+      end
+    end
+
+    describe '#branch_exists_with_cache?' do
+      subject { command.branch_exists_with_cache? }
+
+      context 'when origin_ref is a branch reference' do
+        let(:origin_ref) { 'refs/heads/master' }
+
+        it 'checks branch existence using cached method' do
+          expect(project.repository).to receive(:branch_exists?).with('master').and_return(true)
+
+          is_expected.to eq(true)
+        end
+      end
+
+      context 'when origin_ref is not a branch reference' do
+        let(:origin_ref) { 'refs/tags/v1.0.0' }
+
+        it { is_expected.to eq(false) }
+      end
+
+      context 'when origin_ref is a short ref' do
+        let(:origin_ref) { 'master' }
+
+        it 'falls back to true for backward compatibility' do
+          expect(project.repository).to receive(:branch_exists?).with('master').and_return(true)
+
+          is_expected.to eq(true)
+        end
+      end
+    end
+
+    describe '#branch_exists_without_cache?' do
+      let(:origin_ref) { 'refs/heads/master' }
+
+      subject { command.branch_exists_without_cache? }
+
+      context 'when origin_ref is a branch reference' do
+        context 'when branch exists in cache' do
+          it 'returns true without expiring cache' do
+            expect(project.repository).to receive(:branch_exists?).with('master').and_return(true)
+            expect(project.repository).not_to receive(:expire_branches_cache)
+
+            is_expected.to eq(true)
+          end
+        end
+
+        context 'when branch does not exist in cache' do
+          it 'expires cache and checks again' do
+            expect(project.repository).to receive(:branch_exists?).with('master').and_return(false, true)
+            expect(project.repository).to receive(:expire_branches_cache).once
+
+            is_expected.to eq(true)
+          end
+        end
+
+        context 'when branch does not exist at all' do
+          it 'expires cache and returns false' do
+            expect(project.repository).to receive(:branch_exists?).with('master').and_return(false, false)
+            expect(project.repository).to receive(:expire_branches_cache).once
+
+            is_expected.to eq(false)
+          end
+        end
+      end
+
+      context 'when origin_ref is not a branch reference' do
+        let(:origin_ref) { 'refs/tags/v1.0.0' }
+
+        it 'returns false without checking repository' do
+          expect(project.repository).not_to receive(:branch_exists?)
+          expect(project.repository).not_to receive(:expire_branches_cache)
+
+          is_expected.to eq(false)
+        end
+      end
+
+      context 'when origin_ref is a short ref' do
+        let(:origin_ref) { 'master' }
+
+        it 'falls back to true for backward compatibility and checks repository' do
+          expect(project.repository).to receive(:branch_exists?).with('master').and_return(true)
+
+          is_expected.to eq(true)
+        end
+      end
+
+      it 'memoizes the result' do
+        allow(project.repository).to receive(:branch_exists?).and_return(true)
+
+        expect(command.branch_exists_without_cache?).to eq(true)
+        expect(command.branch_exists_without_cache?).to eq(true)
+
+        expect(project.repository).to have_received(:branch_exists?).once
+      end
     end
 
     describe '#tag_exists?' do
       subject { command.tag_exists? }
 
-      context 'for existing ref' do
+      context 'for existing tag' do
         let(:origin_ref) { 'v1.0.0' }
 
-        it { is_expected.to eq(true) }
+        it 'uses non-cached tag check' do
+          expect(command).to receive(:tag_exists_without_cache?).and_call_original
+          expect(command).not_to receive(:tag_exists_with_cache?)
+
+          is_expected.to eq(true)
+        end
+      end
+
+      context 'for non-existing tag' do
+        let(:origin_ref) { 'non-existing-tag' }
+
+        it 'uses non-cached tag check' do
+          expect(command).to receive(:tag_exists_without_cache?).and_call_original
+          expect(command).not_to receive(:tag_exists_with_cache?)
+
+          is_expected.to eq(false)
+        end
       end
 
       context 'for fully described tag ref' do
@@ -121,6 +276,128 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
         let(:origin_ref) { 'something' }
 
         it { is_expected.to eq(false) }
+      end
+
+      context 'when branches_and_tags_without_cache_pipelines feature flag is disabled' do
+        before do
+          stub_feature_flags(branches_and_tags_without_cache_pipelines: false)
+        end
+
+        context 'for existing tag' do
+          let(:origin_ref) { 'v1.0.0' }
+
+          it 'uses cached tag check' do
+            expect(command).to receive(:tag_exists_with_cache?).and_call_original
+            expect(command).not_to receive(:tag_exists_without_cache?)
+
+            is_expected.to eq(true)
+          end
+        end
+
+        context 'for non-existing tag' do
+          let(:origin_ref) { 'non-existing-tag' }
+
+          it 'uses cached tag check' do
+            expect(command).to receive(:tag_exists_with_cache?).and_call_original
+            expect(command).not_to receive(:tag_exists_without_cache?)
+
+            is_expected.to eq(false)
+          end
+        end
+      end
+    end
+
+    describe '#tag_exists_with_cache?' do
+      subject { command.tag_exists_with_cache? }
+
+      context 'when origin_ref is a tag reference' do
+        let(:origin_ref) { 'refs/tags/v1.0.0' }
+
+        it 'checks tag existence using cached method' do
+          expect(project.repository).to receive(:tag_exists?).with('v1.0.0').and_return(true)
+
+          is_expected.to eq(true)
+        end
+      end
+
+      context 'when origin_ref is not a tag reference' do
+        let(:origin_ref) { 'refs/heads/master' }
+
+        it { is_expected.to eq(false) }
+      end
+
+      context 'when origin_ref is a short ref' do
+        let(:origin_ref) { 'v1.0.0' }
+
+        it 'falls back to true for backward compatibility' do
+          expect(project.repository).to receive(:tag_exists?).with('v1.0.0').and_return(true)
+
+          is_expected.to eq(true)
+        end
+      end
+    end
+
+    describe '#tag_exists_without_cache?' do
+      let(:origin_ref) { 'refs/tags/v1.0.0' }
+
+      subject { command.tag_exists_without_cache? }
+
+      context 'when origin_ref is a tag reference' do
+        context 'when tag exists in cache' do
+          it 'returns true without expiring cache' do
+            expect(project.repository).to receive(:tag_exists?).with('v1.0.0').and_return(true)
+            expect(project.repository).not_to receive(:expire_tags_cache)
+
+            is_expected.to eq(true)
+          end
+        end
+
+        context 'when tag does not exist in cache' do
+          it 'expires cache and checks again' do
+            expect(project.repository).to receive(:tag_exists?).with('v1.0.0').and_return(false, true)
+            expect(project.repository).to receive(:expire_tags_cache).once
+
+            is_expected.to eq(true)
+          end
+        end
+
+        context 'when tag does not exist at all' do
+          it 'expires cache and returns false' do
+            expect(project.repository).to receive(:tag_exists?).with('v1.0.0').and_return(false, false)
+            expect(project.repository).to receive(:expire_tags_cache).once
+
+            is_expected.to eq(false)
+          end
+        end
+      end
+
+      context 'when origin_ref is not a tag reference' do
+        let(:origin_ref) { 'refs/heads/master' }
+
+        it 'returns false without checking repository' do
+          expect(project.repository).not_to receive(:tag_exists?)
+
+          is_expected.to eq(false)
+        end
+      end
+
+      context 'when origin_ref is a short ref' do
+        let(:origin_ref) { 'v1.0.0' }
+
+        it 'falls back to true for backward compatibility and checks repository' do
+          expect(project.repository).to receive(:tag_exists?).with('v1.0.0').and_return(true)
+
+          is_expected.to eq(true)
+        end
+      end
+
+      it 'memoizes the result' do
+        allow(project.repository).to receive(:tag_exists?).and_return(true)
+
+        expect(command.tag_exists_without_cache?).to eq(true)
+        expect(command.tag_exists_without_cache?).to eq(true)
+
+        expect(project.repository).to have_received(:tag_exists?).once
       end
     end
 

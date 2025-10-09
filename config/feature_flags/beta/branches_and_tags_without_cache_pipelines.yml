@@ -1,0 +1,10 @@
+---
+name: branches_and_tags_without_cache_pipelines
+description: Use Gitaly calls directly for branches and tags in pipelines creation
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/572341
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206806
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/573848
+milestone: '18.5'
+group: group::source code
+type: beta
+default_enabled: false
