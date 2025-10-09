@@ -10,10 +10,22 @@ module GRPC
   def self.logger
     GRPC_LOGGER
   end
+
+  # Required for `Gitlab::Seeder.parallel_each` which used seeding
+  # development fixtures.
+  def self.enable_fork_support!
+    # Fork support does not work on non-Linux systems.
+    return unless RbConfig::CONFIG['host_os'] == 'linux'
+
+    ENV['GRPC_ENABLE_FORK_SUPPORT'] = '1'
+
+    @fork_support_enabled = true
+  end
+
+  def self.fork_support_enabled?
+    @fork_support_enabled
+  end
 end
 
-if Rails.env.development? || Gitlab::Utils.to_boolean(ENV['CI'])
-  # Required for `Gitlab::Seeder.parallel_each` which used seeding
-  # fixtures locally or in CI.
-  ENV['GRPC_ENABLE_FORK_SUPPORT'] = '1'
-end
+# Production fixtures do not use `parallel_each`.
+GRPC.enable_fork_support! unless Rails.env.production?

@@ -56,16 +56,16 @@ module Gitlab
       Gitlab::GitalyClient.clear_stubs!
 
       # Notify gRPC library that fork is about to happen
-      GRPC.prefork
+      GRPC.prefork if GRPC.fork_support_enabled?
 
       Parallel.each(array, in_processes: Parallel.processor_count) do |record|
         # Reinitialize gRPC once per child
-        @grpc_postfork_child ||= GRPC.postfork_child || true
+        @grpc_postfork_child ||= (GRPC.fork_support_enabled? && GRPC.postfork_child) || true
         yield(record)
       end
     ensure
       @parallel = false
-      GRPC.postfork_parent
+      GRPC.postfork_parent if GRPC.fork_support_enabled?
     end
 
     def self.log_message(message)
