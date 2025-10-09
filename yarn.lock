@@ -1387,13 +1387,12 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^11.4.0":
-  version "11.4.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-11.4.0.tgz#3fd2d81ebb1f4502e1994eec4818f15d959c9ebf"
-  integrity sha512-4Gjl2w/4L27rbBxjWSFt6IRL+rjiZYGY4Wh16slQtWqLr5ZF72vEF5vzwAO/Oz0go/6TJIvkaBwT5+5K+1Gcqg==
+"@gitlab/duo-ui@^11.2.2":
+  version "11.2.2"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-11.2.2.tgz#5063c72025fa83b5ca12ea8fe76843fbb160bcd9"
+  integrity sha512-b+1ZnEtt5QDz+LAc3D7nPlxoWNMY+AwdHIwgDKH2IznvkgJr36/ExwFJlTzJ9IBX+QX9rArUllHTqVvkcvTXVw==
   dependencies:
     "@floating-ui/dom" "1.7.4"
-    diff "^8.0.2"
     echarts "^5.3.2"
     iframe-resizer "^4.3.2"
     lodash "^4.17.20"
@@ -1458,10 +1457,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.147.0.tgz#94317211774a720accee80de448606d28e8f008f"
   integrity sha512-SrewOFmd9pXSRxXKL2eqAzI9aRf9I1rnUUyJZwsRSnFOirMICTUqZ0bAwwqfIkDlABmfVpBIyLyj7OXn6bx98Q==
 
-"@gitlab/ui@123.6.1":
-  version "123.6.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-123.6.1.tgz#cccc7522c903930b5ce5e39ee2f8cfc1ff031619"
-  integrity sha512-pZuXxoN7wnRm/LsWqZF8j8OBx+WYtlRCbqzYX0sXqQK/IKEDGWkGaBTHnAK0oVSGZ6QgVVMqNx0hVPH4Opbm7Q==
+"@gitlab/ui@123.4.0":
+  version "123.4.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-123.4.0.tgz#90dfde4d6a34419282f9cd898a125786d1c6c14c"
+  integrity sha512-BexPq5K8EYKKOH/MrqZ2gedpNt+VpLOlZnFy7c51747stT9PdRb+4D09ihURcLtrjX8ZdebTPAwxzQoBSLsQGQ==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
@@ -3897,10 +3896,10 @@
     "@typescript-eslint/types" "7.16.0"
     eslint-visitor-keys "^3.4.3"
 
-"@vitejs/plugin-vue2@^2.3.4":
-  version "2.3.4"
-  resolved "https://registry.yarnpkg.com/@vitejs/plugin-vue2/-/plugin-vue2-2.3.4.tgz#6240f34fa400c32437b458611e176e0b435cf56e"
-  integrity sha512-LgqtRRedJb1KdmgcllwGX0gtlPvOvtR6pITXmqxGwQhBZaAysg0Hd7wvj3sjCsj4+PENWsqS7O+ceYSOgJ+H9g==
+"@vitejs/plugin-vue2@^2.3.3":
+  version "2.3.3"
+  resolved "https://registry.yarnpkg.com/@vitejs/plugin-vue2/-/plugin-vue2-2.3.3.tgz#6e1772caeb66914bfcc49bea21d08949d43b3fde"
+  integrity sha512-qexY6+bbwY8h0AZerzUuGywNTi0cLOkbiSbggr0R3WEW95iB2hblQFyv4MAkkc2vm4gZN1cO5kzT1Kp6xlVzZw==
 
 "@vue/apollo-components@^4.0.0-beta.4":
   version "4.0.0-beta.4"
@@ -6894,11 +6893,6 @@ diff@^5.0.0:
   version "5.0.0"
   resolved "https://registry.yarnpkg.com/diff/-/diff-5.0.0.tgz#7ed6ad76d859d030787ec35855f5b1daf31d852b"
   integrity sha512-/VTCrvm5Z0JGty/BWHljh+BAiw3IK+2j87NGMu8Nwc/f48WoDAC395uomO9ZD117ZOBaHmkX1oyLvkVM/aIT3w==
-
-diff@^8.0.2:
-  version "8.0.2"
-  resolved "https://registry.yarnpkg.com/diff/-/diff-8.0.2.tgz#712156a6dd288e66ebb986864e190c2fc9eddfae"
-  integrity sha512-sSuxWU5j5SR9QQji/o2qMvqRNYRDOcBTgsJ/DeCf4iSN4gW+gNMXM7wFIP+fdXZxoNiAnHUTGjCr+TSWXdRDKg==
 
 diffie-hellman@^5.0.0:
   version "5.0.2"
@@ -15336,10 +15330,10 @@ vite-plugin-ruby@^5.1.1:
     debug "^4.3.4"
     fast-glob "^3.3.2"
 
-vite@7.1.9:
-  version "7.1.9"
-  resolved "https://registry.yarnpkg.com/vite/-/vite-7.1.9.tgz#ba844410e5d0c0f2a4eaf17a52af60ebea322cbf"
-  integrity sha512-4nVGliEpxmhCL8DslSAUdxlB6+SMrhB0a1v5ijlh1xB1nEPuy1mxaHxysVucLHuWryAxLWg6a5ei+U4TLn/rFg==
+vite@7.1.7:
+  version "7.1.7"
+  resolved "https://registry.yarnpkg.com/vite/-/vite-7.1.7.tgz#ed3f9f06e21d6574fe1ad425f6b0912d027ffc13"
+  integrity sha512-VbA8ScMvAISJNJVbRDTJdCwqQoAareR/wutevKanhR2/1EkoXVZVkkORaYm/tNVCjP/UDTKtcw3bAkwOUdedmA==
   dependencies:
     esbuild "^0.25.0"
     fdir "^6.5.0"

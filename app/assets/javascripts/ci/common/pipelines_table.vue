@@ -206,6 +206,14 @@ export default {
             source_branch: this.currentBranch(item),
           }),
         },
+        {
+          Category: 'agent_user_environment',
+          Content: JSON.stringify({
+            merge_request_url: this.mergeRequestPath,
+            source_branch: this.currentBranch(item),
+          }),
+          Metadata: '{}',
+        },
       ];
     },
   },
@@ -291,7 +299,7 @@ export default {
               :agent-privileges="agentPrivileges"
               :source-branch="currentBranch(item)"
               :additional-context="getAdditionalContext(item)"
-              workflow-definition="fix_pipeline/v1"
+              workflow-definition="fix_pipeline/experimental"
               size="medium"
             />
           </template>

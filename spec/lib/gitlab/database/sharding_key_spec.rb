@@ -13,8 +13,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'ci_gitlab_hosted_runner_monthly_usages', # https://gitlab.com/gitlab-org/gitlab/-/issues/553104
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
-      'notes_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191155
-      'label_links_archived' # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206448
+      'notes_archived' # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191155
     ]
   end
 
@@ -119,9 +118,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'packages_nuget_symbols.project_id',
       'packages_package_files.project_id',
       'merge_request_commits_metadata.project_id',
-      'sbom_vulnerability_scans.project_id',
-      'p_duo_workflows_checkpoints.project_id',
-      'p_duo_workflows_checkpoints.namespace_id'
+      'sbom_vulnerability_scans.project_id'
     ]
   end
 
@@ -270,7 +267,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
       "bulk_import_configurations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/536521",
-      "pool_repositories" => "https://gitlab.com/gitlab-org/gitlab/-/issues/490484",
+      "integrations" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186439",
       'todos' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/562437',
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
@@ -320,12 +317,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
       "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429",
       "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "spam_logs" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553470",
       "abuse_report_assignees" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553428",
       "labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/563889",
       "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
       "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
       "notes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
+      "jira_connect_installations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524682",
       "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215"
     }
 

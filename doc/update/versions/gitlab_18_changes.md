@@ -21,16 +21,6 @@ Ensure you review these instructions for:
 For additional information for Helm chart installations, see
 [the Helm chart 9.0 upgrade notes](https://docs.gitlab.com/charts/releases/9_0.html).
 
-## Required upgrade stops
-
-To provide a predictable upgrade schedule for instance administrators,
-required upgrade stops occur at versions:
-
-- `18.2`
-- `18.5`
-- `18.8`
-- `18.11`
-
 ## Issues to be aware of when upgrading from 16.11
 
 - [PostgreSQL 14 is not supported starting from GitLab 18](../deprecations.md#postgresql-14-and-15-no-longer-supported). Upgrade PostgreSQL to at least version 16.8 before upgrading to GitLab 18.0 or later.
@@ -56,18 +46,6 @@ required upgrade stops occur at versions:
   $ sudo gitlab-rails console
   Rails.cache.delete_matched("pipeline:*:create_persistent_ref_service")
   ```
-
-## 18.5.0
-
-- A [post deployment migration](../../development/database/post_deployment_migrations.md)
-  `20250922202128_finalize_correct_design_management_designs_backfill` finalizes a
-  batched [background migration](../background_migrations.md) that was scheduled in 18.4.
-  If you skipped 18.4 in the upgrade path, the migration is fully executed when
-  post deployment migrations are run.
-  Execution time is directly related to the size of your `design_management_designs` table.
-  For most instances the migration should not take longer than 2 minutes, but for some larger instances,
-  it could take up to 10 minutes.
-  Please be patient and don't interrupt the migration process.
 
 ## 18.4.1
 

@@ -101,7 +101,7 @@ To find a domain expert:
 
 {{< alert type="note" >}}
 
-[Reviewer roulette](https://gitlab-org.gitlab.io/gitlab-roulette/) is an internal tool for use on GitLab.com, and not available for use on customer installations.
+Reviewer roulette is an internal tool for use on GitLab.com, and not available for use on customer installations.
 
 {{< /alert >}}
 
@@ -155,6 +155,8 @@ The [Roulette dashboard](https://gitlab-org.gitlab.io/gitlab-roulette/) contains
 - Sorting by different criteria.
 - A manual reviewer roulette.
 - Local time information.
+
+For more information, review [the roulette README](https://gitlab.com/gitlab-org/gitlab-roulette/).
 
 ### Approval guidelines
 

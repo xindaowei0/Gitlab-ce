@@ -383,7 +383,7 @@ The table includes:
 - Elapsed time of the request
 - Relative time the request was made
 
-![Webhook event log showing status codes and response times](img/webhook_logs_v14_4.png)
+![Recent deliveries](img/webhook_logs_v14_4.png)
 
 #### Inspect request and response details
 
@@ -423,14 +423,13 @@ Prerequisites:
 To test a webhook:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Webhooks** to see all webhooks for this project.
-1. To test a webhook directly from the list of configured webhooks:
-   1. Locate the webhook you want to test.
-   1. From the **Test** dropdown list, select the type of event to test.
-1. To test a webhook while editing it:
-   1. Locate the webhook you want to test, and select **Edit**.
-   1. Make your changes to the webhook.
-   1. Select the **Test** dropdown list, then select the type of event to test.
+1. Select **Settings** > **Webhooks**.
+1. In the list of configured webhooks, locate the webhook you want to test.
+1. From the **Test** dropdown list, select the type of event to test.
+
+Alternatively, you can test a webhook from its edit page.
+
+![Webhook testing](img/webhook_testing_v9_4.png)
 
 Testing is not supported for some types of events for project and group webhooks.
 For more information, see [issue 379201](https://gitlab.com/gitlab-org/gitlab/-/issues/379201).
@@ -498,7 +497,7 @@ In the webhook list, auto-disabled webhooks display as:
 - **Temporarily disabled** if they fail four consecutive times
 - **Disabled** if they fail 40 consecutive times
 
-![Webhook list showing disabled and temporarily disabled status badges.](img/failed_badges_v17_11.png)
+![Badges on failing webhooks](img/failed_badges_v17_11.png)
 
 #### Temporarily disabled webhooks
 
@@ -558,13 +557,13 @@ GitLab rewrites relative image references to absolute URLs in webhook bodies.
 If the original image reference in a merge request, comment, or wiki page is:
 
 ```markdown
-![A Markdown image with a relative URL.](/uploads/$sha/image.png)
+![image](/uploads/$sha/image.png)
 ```
 
 The rewritten image reference in the webhook body would be:
 
 ```markdown
-![A Markdown image with an absolute URL.](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
+![image](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
 ```
 
 This example assumes:

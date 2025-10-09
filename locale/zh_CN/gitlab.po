@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: zh-CN\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-10-03 11:02\n"
+"PO-Revision-Date: 2025-09-16 07:12\n"
 
 msgid " %{start} to %{end}"
 msgstr "从%{start}到%{end}"
@@ -628,6 +628,9 @@ msgstr "%{total} 议题中的 %{completed} 个已关闭"
 msgid "%{completed} of %{total} weight completed"
 msgstr "总权重 %{total} 中的 %{completed} 已完成"
 
+msgid "%{completed}/%{total} completed"
+msgstr "%{completed}/%{total} 已完成"
+
 msgid "%{component} is not an allowed sub claim component"
 msgstr "%{component} 不是允许的子声明组件"
 
@@ -747,10 +750,6 @@ msgstr "总权重%{count}"
 msgid "%{count} vulnerability set to %{severity} severity"
 msgid_plural "%{count} vulnerabilities set to %{severity} severity"
 msgstr[0] "%{count} 个漏洞被设置为 %{severity} 严重性"
-
-msgid "%{days} day remaining"
-msgid_plural "%{days} days remaining"
-msgstr[0] ""
 
 msgid "%{days} days until tags are automatically removed"
 msgstr "%{days}天，直到标签被自动删除"
@@ -897,9 +896,6 @@ msgstr "%{issuesSize}个，上限为%{maxIssueCount}"
 
 msgid "%{italic_start}What's new%{italic_end} is inactive and cannot be viewed."
 msgstr "%{italic_start}新增功能%{italic_end} 处于未激活状态且无法查看。"
-
-msgid "%{itemType} number %{itemIid}"
-msgstr ""
 
 msgid "%{item_ids} could not be removed due to insufficient permissions"
 msgstr "由于权限不足而无法删除 %{item_ids}"
@@ -1190,7 +1186,7 @@ msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{re
 msgstr "%{redirect_link_start} 点击此处重定向到 %{redirect_uri_val} %{redirect_link_end}"
 
 msgid "%{reference} %{author} %{stats} %{milestone}"
-msgstr ""
+msgstr "%{reference} %{author} %{stats} %{milestone}"
 
 msgid "%{ref} cannot be added: %{error}"
 msgstr "无法添加%{ref}：%{error}"
@@ -1782,9 +1778,6 @@ msgstr "- 创建或关闭议题。"
 msgid "- Create, update, or delete a merge request."
 msgstr "- 创建、更新或删除合并请求。"
 
-msgid "- Device name: %{device_name}"
-msgstr ""
-
 msgid "- Event"
 msgid_plural "- Events"
 msgstr[0] "- 事件"
@@ -2025,9 +2018,6 @@ msgstr "Gitpod通过Spring和Java配置的Web应用程序"
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
 msgstr "验证你的域名之前，我们无法获取 Encrype SSL 证书。"
 
-msgid "A WebAuthn device has been registered to your GitLab account."
-msgstr ""
-
 msgid "A basic folder structure and sample files for a CI/CD components project."
 msgstr "CI/CD 组件项目的基本文件夹结构和示例文件。"
 
@@ -2111,9 +2101,6 @@ msgstr "非私密议题不能有私密父项。"
 
 msgid "A non-confidential work item cannot have a confidential parent."
 msgstr "非私密工作项不能有私密父项。"
-
-msgid "A one-time password (OTP) authenticator has been registered to your GitLab account."
-msgstr ""
 
 msgid "A parent must be provided when bulk updating issuables"
 msgstr "批量更新议题时必须提供一个父级议题。"
@@ -2283,7 +2270,7 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Access rights"
+msgid "AICatalog|AI agents complete specialized tasks."
 msgstr ""
 
 msgid "AICatalog|Add this %{itemType} to a project"
@@ -2295,9 +2282,6 @@ msgstr ""
 msgid "AICatalog|Agent added successfully to %{name}."
 msgstr ""
 
-msgid "AICatalog|Agent configuration"
-msgstr ""
-
 msgid "AICatalog|Agent could not be added: %{agentName}"
 msgstr ""
 
@@ -2305,9 +2289,6 @@ msgid "AICatalog|Agent created successfully."
 msgstr ""
 
 msgid "AICatalog|Agent deleted successfully."
-msgstr ""
-
-msgid "AICatalog|Agent does not exist"
 msgstr ""
 
 msgid "AICatalog|Agent not found."
@@ -2331,9 +2312,6 @@ msgstr ""
 msgid "AICatalog|Anyone can view and use the flow without authorization. Only maintainers and owners of this project can edit or delete the flow."
 msgstr ""
 
-msgid "AICatalog|Anyone in your organization can view and use agents unless you make it private. Private agents can only be viewed and run in their source project."
-msgstr ""
-
 msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
@@ -2350,12 +2328,6 @@ msgid "AICatalog|Automate tasks and processes using agents."
 msgstr ""
 
 msgid "AICatalog|Automate tasks and processes using flows."
-msgstr ""
-
-msgid "AICatalog|Available tools"
-msgstr ""
-
-msgid "AICatalog|Basic information"
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
@@ -2412,22 +2384,13 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Display name"
-msgstr ""
-
 msgid "AICatalog|Duplicate"
 msgstr ""
 
 msgid "AICatalog|Duplicate agent"
 msgstr ""
 
-msgid "AICatalog|Duplicate flow"
-msgstr ""
-
 msgid "AICatalog|Duplicate this agent with all its settings and configuration."
-msgstr ""
-
-msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2460,9 +2423,6 @@ msgstr ""
 msgid "AICatalog|Flow added successfully to %{name}."
 msgstr ""
 
-msgid "AICatalog|Flow configuration"
-msgstr ""
-
 msgid "AICatalog|Flow could not be added: %{flowName}"
 msgstr ""
 
@@ -2470,9 +2430,6 @@ msgid "AICatalog|Flow created successfully."
 msgstr ""
 
 msgid "AICatalog|Flow deleted successfully."
-msgstr ""
-
-msgid "AICatalog|Flow does not exist"
 msgstr ""
 
 msgid "AICatalog|Flow node"
@@ -2508,9 +2465,6 @@ msgstr ""
 msgid "AICatalog|Name is required."
 msgstr ""
 
-msgid "AICatalog|New"
-msgstr ""
-
 msgid "AICatalog|New agent"
 msgstr ""
 
@@ -2541,7 +2495,7 @@ msgstr ""
 msgid "AICatalog|Project members will be able to run this %{itemType}."
 msgstr ""
 
-msgid "AICatalog|Prompts"
+msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
@@ -2580,9 +2534,6 @@ msgstr ""
 msgid "AICatalog|Selected %{itemType}"
 msgstr ""
 
-msgid "AICatalog|Source project"
-msgstr ""
-
 msgid "AICatalog|Steps"
 msgstr ""
 
@@ -2592,19 +2543,19 @@ msgstr ""
 msgid "AICatalog|System prompt is required."
 msgstr ""
 
-msgid "AICatalog|Test"
-msgstr ""
-
 msgid "AICatalog|Test run"
 msgstr ""
 
 msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
-msgid "AICatalog|Test run executed successfully, see %{linkStart}Session %{workflowId}%{linkEnd}."
+msgid "AICatalog|Test run executed successfully, see %{linkStart}Session %{formattedId}%{linkEnd}."
 msgstr ""
 
-msgid "AICatalog|The agent could not be added to the project. Check that the project meets the %{link_start}prerequisites%{link_end} and try again."
+msgid "AICatalog|The agent could not be added to the project. Try again. %{error}"
+msgstr ""
+
+msgid "AICatalog|The agent could not be added. Try again."
 msgstr ""
 
 msgid "AICatalog|The agent could not be updated. Try again."
@@ -2614,9 +2565,6 @@ msgid "AICatalog|The flow could not be added to the project. Try again. %{error}
 msgstr ""
 
 msgid "AICatalog|The flow could not be added. Try again."
-msgstr ""
-
-msgid "AICatalog|The flow could not be created. Try again."
 msgstr ""
 
 msgid "AICatalog|The flow could not be updated. Try again."
@@ -2646,13 +2594,7 @@ msgstr ""
 msgid "AICatalog|Tools"
 msgstr ""
 
-msgid "AICatalog|Use agents in flows and with GitLab Duo Chat."
-msgstr ""
-
 msgid "AICatalog|Use agents in your project."
-msgstr ""
-
-msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer complex questions."
 msgstr ""
 
 msgid "AICatalog|Use flows in your project."
@@ -2665,9 +2607,6 @@ msgid "AICatalog|User prompt is required."
 msgstr ""
 
 msgid "AICatalog|Version"
-msgstr ""
-
-msgid "AICatalog|Visibility"
 msgstr ""
 
 msgid "AICatalog|Visibility level is required."
@@ -2685,9 +2624,6 @@ msgstr ""
 msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
 msgstr ""
 
-msgid "AICatalog|cannot be changed from public to private as it is used by other flows"
-msgstr ""
-
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
 msgstr ""
 
@@ -2695,9 +2631,6 @@ msgid "AICatalog|flow"
 msgstr ""
 
 msgid "AICatalog|is private to another project"
-msgstr ""
-
-msgid "AICatalog|must have at least one node"
 msgstr ""
 
 msgid "AICatalog|organization must match the item consumer's organization"
@@ -3414,9 +3347,6 @@ msgstr "创建于"
 msgid "AccessTokens|Description"
 msgstr "描述"
 
-msgid "AccessTokens|Description is too long (maximum is 255 characters)."
-msgstr ""
-
 msgid "AccessTokens|Disable access tokens"
 msgstr "禁用访问令牌"
 
@@ -3585,9 +3515,6 @@ msgstr "静态对象令牌"
 
 msgid "AccessTokens|Status"
 msgstr "状态"
-
-msgid "AccessTokens|The form contains the following errors:"
-msgstr ""
 
 msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
 msgstr "最后 5 个从令牌被使用地方的不同 IP 地址"
@@ -4029,6 +3956,9 @@ msgstr "添加图片评论"
 
 msgid "Add internal note"
 msgstr "添加内部备注"
+
+msgid "Add interval"
+msgstr "添加间隔"
 
 msgid "Add key"
 msgstr "添加密钥"
@@ -4485,6 +4415,9 @@ msgstr "当前域名与 Web IDE OAuth 配置不匹配"
 msgid "AdminArea|Developer"
 msgstr "开发人员"
 
+msgid "AdminArea|Documentation"
+msgstr "文档"
+
 msgid "AdminArea|Edit OAuth configuration"
 msgstr "编辑 OAuth 配置"
 
@@ -4657,6 +4590,15 @@ msgid "AdminMode|Learn more about authentication requirements: "
 msgstr ""
 
 msgid "AdminMode|Step-up authentication failed."
+msgstr ""
+
+msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
+msgstr ""
+
+msgid "AdminProjects|Delete"
+msgstr ""
+
+msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
 msgid "AdminSelfHostedModels|A unique and descriptive name for your deployment."
@@ -4932,6 +4874,9 @@ msgstr "删除超过的休眠项目"
 msgid "AdminSettings|Delete project after"
 msgstr "删除项目前的非活跃时长"
 
+msgid "AdminSettings|Disable Elasticsearch until indexing completes."
+msgstr "禁用 Elasticsearch，直到索引完成。"
+
 msgid "AdminSettings|Disable feed token"
 msgstr "禁用信息流令牌"
 
@@ -4949,6 +4894,9 @@ msgstr "休眠项目删除"
 
 msgid "AdminSettings|Download payload"
 msgstr "下载有效负载"
+
+msgid "AdminSettings|Elasticsearch indexing"
+msgstr "Elasticsearch 索引"
 
 msgid "AdminSettings|Enable Registration Features"
 msgstr "启用注册功能"
@@ -5151,8 +5099,8 @@ msgstr ""
 msgid "AdminSettings|Package registry metadata to sync"
 msgstr "要同步的软件包库元数据"
 
-msgid "AdminSettings|Pause indexing for advanced search"
-msgstr ""
+msgid "AdminSettings|Pause Elasticsearch indexing"
+msgstr "暂停Elasticsearch 索引"
 
 msgid "AdminSettings|Pipeline limit per Git push"
 msgstr "每次 Git 推送的流水线限制"
@@ -5190,8 +5138,8 @@ msgstr "限制可见性级别"
 msgid "AdminSettings|Save %{name} limits"
 msgstr "保存 %{name} 限制"
 
-msgid "AdminSettings|Search with advanced search"
-msgstr ""
+msgid "AdminSettings|Search with Elasticsearch enabled"
+msgstr "启用 Elasticsearch 的搜索"
 
 msgid "AdminSettings|Secret Push Protection"
 msgstr "私密推送保护"
@@ -5330,12 +5278,6 @@ msgstr "为了帮助改善 GitLab 及其用户体验，GitLab 会定期收集使
 
 msgid "AdminSettings|Total number of jobs in currently active pipelines"
 msgstr "当前活动流水线中的作业总数"
-
-msgid "AdminSettings|Turn off advanced search until indexing is complete."
-msgstr ""
-
-msgid "AdminSettings|Turn on indexing for advanced search"
-msgstr ""
 
 msgid "AdminSettings|Use AWS OpenSearch Service with IAM credentials"
 msgstr "以 IMA 凭据使用 AWS 的 OpenSearch 服务"
@@ -5778,6 +5720,9 @@ msgstr "此用户的访问级别由 LDAP 管理。删除用户的映射或更改
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr "要确认，请输入 %{name}"
 
+msgid "AdminUsers|To confirm, type %{projectName}"
+msgstr ""
+
 msgid "AdminUsers|To confirm, type %{username}."
 msgstr "要确认，请输入 %{username}."
 
@@ -6039,8 +5984,8 @@ msgstr "高级导出选项"
 msgid "Advanced search"
 msgstr ""
 
-msgid "Advanced search indexing in progress. It might take a few minutes to create indices and initiate indexing. Please use gitlab:elastic:info rake task to check progress."
-msgstr ""
+msgid "Advanced search indexing in progress. It might take a few minutes to create indices and initiate indexing.Please use gitlab:elastic:info rake task to check progress."
+msgstr "正在进行高级搜索索引。这可能需要几分钟来创建索引和启动索引。请使用 gitlab:elastic:info rake 任务来检查进度。"
 
 msgid "Advanced search indexing restrictions"
 msgstr ""
@@ -6168,25 +6113,25 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
 msgstr "每月 GitLab Duo 代码建议接受/生成的代码建议总数。"
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned."
-msgstr ""
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr "每月用户与AI代码建议的互动情况。百分比比例计算为每月唯一代码建议用户/过去30天内总唯一代码贡献者。%{linkStart}了解更多%{linkEnd}。"
 
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio of total monthly unique Duo Root Cause Analysis users / total Duo seats assigned."
-msgstr ""
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
+msgstr "每月用户与 AI 代码建议的互动。按百分比计算的比率，计算方法为每月唯一代码建议用户/每月唯一代码贡献者总数。"
+
+msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users."
+msgstr "Duo 根本原因分析的每月用户参与度。百分比比率计算为每月唯一 Duo 根本原因分析用户总数 / 每月唯一 Duo 聊天用户总数。"
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr "每月用户与 GitLab Duo 代码建议的互动。按百分比计算的比率，计算方法为每月唯一代码建议用户/每月唯一代码贡献者总数。"
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Code Suggestions / total number of unique code contributors with Duo seats. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that interacted with Duo Chat. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Duo Chat / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that used at least one Duo feature. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that used at least one Duo feature / total Duo seats assigned. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions accepted / code suggestions generated. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions generated / code suggestions accepted. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -6318,9 +6263,6 @@ msgstr "根据会话最后更新时间过期会话。"
 msgid "AiPowered|Explore GitLab Duo Core"
 msgstr "探索 GitLab Duo Core"
 
-msgid "AiPowered|Explore usage metrics and performance insights for GitLab Duo AI assistant features across your organization."
-msgstr ""
-
 msgid "AiPowered|Failed to disable GitLab Duo Agent Platform."
 msgstr ""
 
@@ -6425,12 +6367,6 @@ msgstr "参与早期访问计划，帮助改进极狐GitLab"
 
 msgid "AiPowered|Purchase Duo Pro seats"
 msgstr "购买 Duo Pro 席位"
-
-msgid "AiPowered|See GitLab usage analytics"
-msgstr ""
-
-msgid "AiPowered|See dashboard"
-msgstr ""
 
 msgid "AiPowered|Self-hosted beta models and features"
 msgstr "自托管测试版模型和功能"
@@ -9960,6 +9896,9 @@ msgstr "因为您启用了自动封禁，所以我们同时也在 %{scope} 自�
 msgid "Before inserting code, be sure to read the comment that separated each code group."
 msgstr "在插入代码之前，请务必阅读分隔每个代码组的注释。"
 
+msgid "Begin with the selected commit"
+msgstr "从选定的提交开始"
+
 msgid "Below are the fingerprints for the current instance SSH host keys."
 msgstr "下面是当前实例SSH主机密钥的指纹。"
 
@@ -10866,9 +10805,6 @@ msgstr ""
 msgid "Boards|An error occurred while fetching the board lists. Please reload the page."
 msgstr "获取看板列表时发生错误。请重新加载页面。"
 
-msgid "Boards|An error occurred while fetching the statuses. Please try again."
-msgstr ""
-
 msgid "Boards|An error occurred while fetching unassigned issues. Please try again."
 msgstr "获取未指派议题时出错，请重试。"
 
@@ -11232,9 +11168,6 @@ msgstr "管理状态检查"
 msgid "BranchRules|Merge requests"
 msgstr "合并请求"
 
-msgid "BranchRules|No branch rules found"
-msgstr ""
-
 msgid "BranchRules|No data to display"
 msgstr "没有要显示的数据"
 
@@ -11289,11 +11222,8 @@ msgstr "角色"
 msgid "BranchRules|Rule target"
 msgstr "规则目标"
 
-msgid "BranchRules|Select an existing branch, create a branch rule, or use wildcards such as %{stable} or %{production}. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "BranchRules|Select branch or create rule"
-msgstr ""
+msgid "BranchRules|Select Branch or create wildcard"
+msgstr "选择分支或创建通配符"
 
 msgid "BranchRules|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests. %{linkStart}What is squashing?%{linkEnd}"
 msgstr "在合并请求中设置此选项的默认行为。对这些更改也应用于现有合并请求。 %{linkStart}什么是压缩？%{linkEnd}"
@@ -11357,6 +11287,9 @@ msgstr "用户和群组"
 
 msgid "BranchRules|View details"
 msgstr "查看详情"
+
+msgid "BranchRules|Wildcards such as %{stable} or %{production} are supported. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
 
 msgid "BranchRules|You are about to delete the %{name} status check."
 msgstr "您即将删除 %{name} 状态检查。"
@@ -12961,6 +12894,9 @@ msgstr "剩余字符"
 msgid "Characters over limit"
 msgstr "字符超过限制"
 
+msgid "Chat content placeholder"
+msgstr ""
+
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr "%{project_link}：由%{user_combined_name}触发的%{ref_type} %{ref_link} 流水线 %{pipeline_link}，状态为%{humanized_status}，耗时 %{duration}"
 
@@ -13123,9 +13059,6 @@ msgstr "选择一个模板"
 msgid "Choose an option"
 msgstr "选择一个选项"
 
-msgid "Choose emoji"
-msgstr ""
-
 msgid "Choose file…"
 msgstr "选择文件…"
 
@@ -13279,8 +13212,8 @@ msgstr "搜索关键字必须至少有 3 个字符"
 msgid "CiCatalog|Set component project as a CI/CD Catalog project. %{linkStart}What is the CI/CD Catalog?%{linkEnd}"
 msgstr "将组件项目标记为 CI/CD 目录项目。%{linkStart}什么是 CI/CD 目录？%{linkEnd}"
 
-msgid "CiCatalog|The number of projects that used a component from this catalog resource in their pipelines in the last 30 days."
-msgstr ""
+msgid "CiCatalog|The number of projects that used a component from this project in a pipeline, by using \"include:component\", in the last 30 days."
+msgstr "过去 30 天内使用 \"include:component\" 在流水线中使用此项目组件的项目数量。"
 
 msgid "CiCatalog|The project and any released versions will be removed from the CI/CD Catalog. If you re-enable this toggle, the project's existing releases are not re-added to the catalog. You must %{linkStart}create a new release%{linkEnd}."
 msgstr "项目和任何已发布的版本将从 CI/CD 目录中删除。如果重新启用此切换，项目的现有版本不会重新添加到目录中。您必须 %{linkStart}创建新版本%{linkEnd}。"
@@ -15441,9 +15374,6 @@ msgstr "获取史诗颜色时出错。"
 msgid "Colorize messages"
 msgstr "为消息着色"
 
-msgid "Columns charts require an aggregation to be defined"
-msgstr ""
-
 msgid "Comma-separated list of branches to be automatically inspected. Leave blank to include all branches."
 msgstr "将自动检查以逗号分隔的分支列表。留空则包含所有分支。"
 
@@ -15763,8 +15693,8 @@ msgstr "创建合并请求"
 msgid "CompareRevisions|Filter by Git revision"
 msgstr "按Git版本筛选"
 
-msgid "CompareRevisions|Include changes to target after source was created"
-msgstr ""
+msgid "CompareRevisions|Include changes to target since source was created"
+msgstr "包括自创建源以来对目标的更改"
 
 msgid "CompareRevisions|Only incoming changes from source"
 msgstr "仅来自源的传入更改"
@@ -16123,9 +16053,6 @@ msgstr "描述是必需的"
 msgid "ComplianceFrameworks|Description is required and must be less than %{maxLength} characters"
 msgstr "描述是必需的，且必须少于 %{maxLength} 个字符"
 
-msgid "ComplianceFrameworks|Disabled"
-msgstr ""
-
 msgid "ComplianceFrameworks|Edit compliance framework"
 msgstr "编辑合规框架"
 
@@ -16134,9 +16061,6 @@ msgstr "编辑合规性框架：%{frameworkName}"
 
 msgid "ComplianceFrameworks|Edit requirement"
 msgstr "编辑要求"
-
-msgid "ComplianceFrameworks|Enable ping"
-msgstr ""
 
 msgid "ComplianceFrameworks|Error fetching compliance frameworks data. Please refresh the page or try a different framework"
 msgstr "获取合规框架数据时出错。请刷新页面或尝试其它的框架"
@@ -16314,9 +16238,6 @@ msgstr "无法保存此合规性框架。请重试"
 
 msgid "ComplianceFrameworks|Unknown"
 msgstr "未知"
-
-msgid "ComplianceFrameworks|When enabled, GitLab pings this external control every 12 hours to reset its status to 'pending'. To manage the control status exclusively through the API, disable this setting."
-msgstr ""
 
 msgid "ComplianceFrameworks|You are about to permanently delete the compliance framework %{framework} from all projects which currently have it applied, which may remove other functionality. This cannot be undone."
 msgstr "您即将从所有当前应用的项目中永久删除合规框架 %{framework} ，这可能会删除其它功能。此操作无法撤消。"
@@ -16727,7 +16648,7 @@ msgstr "检查"
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr "检查"
 
-msgid "ComplianceStandardsAdherence|Code changes require code owners"
+msgid "ComplianceStandardsAdherence|Code changes requires code owners"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Code owner approval required"
@@ -17246,7 +17167,7 @@ msgstr "锁定批准规则"
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
 msgstr "合并请求的批准规则"
 
-msgid "ComplianceStandardsAdherence|Merge request commit resets approvals"
+msgid "ComplianceStandardsAdherence|Merge request commit reset approvals"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Merge requests approval rules prevent editing"
@@ -17810,9 +17731,6 @@ msgstr "在 `.gitlab-ci.yml` 中配置 Secret 检测，如果该文件不存在�
 msgid "Configure Sentry integration for error tracking"
 msgstr "配置 Sentry 集成以进行错误跟踪"
 
-msgid "Configure a pipeline to automate your builds, tests, and deployments"
-msgstr ""
-
 msgid "Configure advanced permissions"
 msgstr "配置高级权限"
 
@@ -17858,13 +17776,13 @@ msgstr "配置仓库镜像。"
 msgid "Configure repository storage."
 msgstr "配置仓库存储。"
 
-msgid "Configure runner management and registration settings."
-msgstr ""
+msgid "Configure runner version management and registration settings."
+msgstr "配置 Runner 版本管理和注册设置。"
 
 msgid "Configure search access and visibility settings for search scopes."
 msgstr "配置搜索范围的搜索访问和可见性设置。"
 
-msgid "Configure settings for advanced search."
+msgid "Configure settings for Advanced search with Elasticsearch or OpenSearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
@@ -19154,9 +19072,6 @@ msgstr "复制文件路径"
 msgid "Copy file permalink"
 msgstr "复制文件永久链接"
 
-msgid "Copy image link"
-msgstr ""
-
 msgid "Copy issue URL to clipboard"
 msgstr "复制议题 URL 到剪贴板"
 
@@ -19463,9 +19378,6 @@ msgstr "创建%{humanized_resource_name}"
 msgid "Create %{workspace} label"
 msgstr "创建 %{workspace} 标记"
 
-msgid "Create a %{codeStart}.gitlab-ci.yml%{codeEnd} file in your repository to configure and run your first pipeline."
-msgstr ""
-
 msgid "Create a Kubernetes cluster"
 msgstr "创建 Kubernetes 集群"
 
@@ -19487,11 +19399,11 @@ msgstr "创建合并请求分支目标。"
 msgid "Create a merge request for this change"
 msgstr "为此更改创建合并请求"
 
-msgid "Create a merge request to suggest changes to the repository."
-msgstr ""
-
 msgid "Create a merge request, or edit your criteria and try again."
 msgstr "创建合并请求，或编辑您的标准并重试。"
+
+msgid "Create a new %{codeStart}.gitlab-ci.yml%{codeEnd} file at the root of the repository to get started."
+msgstr "在仓库的根目录创建一个新的 %{codeStart}.gitlab-ci.yml%{codeEnd} 文件以开始操作。"
 
 msgid "Create a new fork"
 msgstr "创建新的派生项目"
@@ -20098,9 +20010,6 @@ msgstr "查看原始数据"
 
 msgid "Current"
 msgstr "当前"
-
-msgid "Current Chat"
-msgstr ""
 
 msgid "Current Project"
 msgstr "当前项目"
@@ -20784,9 +20693,6 @@ msgstr "使用其他变量自定义 DAST 的行为。有关可用变量的完整
 msgid "DastProfiles|%{linkStart}Headers may appear in vulnerability reports%{linkEnd}."
 msgstr "%{linkStart}可能出现在漏洞报告中的表头%{linkEnd}。"
 
-msgid "DastProfiles|(Experimental) Set to a comma-separated list of wildcard URL patterns with at least one `*`. To reduce scan time, the scanner groups and analyzes only one matched URL per pattern."
-msgstr ""
-
 msgid "DastProfiles|/graphql"
 msgstr "/graphql"
 
@@ -21050,9 +20956,6 @@ msgstr "生成身份验证报告"
 
 msgid "DastProfiles|Generate graph"
 msgstr "生成图表"
-
-msgid "DastProfiles|Grouped URLs"
-msgstr ""
 
 msgid "DastProfiles|Hide debug messages"
 msgstr "隐藏调试消息"
@@ -21598,38 +21501,17 @@ msgstr "验证成功。可对目标站点进行主动扫描和被动扫描。"
 msgid "DastSiteValidation|You will not be able to run active scans against %{url}."
 msgstr "您将无法对%{url}运行主动扫描。"
 
+msgid "Data Management"
+msgstr ""
+
 msgid "Data is still calculating…"
 msgstr "数据仍在计算中…"
-
-msgid "Data management"
-msgstr ""
 
 msgid "Data refresh"
 msgstr "数据刷新"
 
 msgid "Data type"
 msgstr "数据类型"
-
-msgid "DataExplorer|// TYPE YOUR QUERY HERE"
-msgstr ""
-
-msgid "DataExplorer|Copy query"
-msgstr ""
-
-msgid "DataExplorer|Data query"
-msgstr ""
-
-msgid "DataExplorer|Preview not available"
-msgstr ""
-
-msgid "DataExplorer|Run query"
-msgstr ""
-
-msgid "DataExplorer|Start by typing a GLQL query."
-msgstr ""
-
-msgid "DataExplorer|What is GLQL?"
-msgstr ""
 
 msgid "Database '%{database_name}' is using PostgreSQL %{pg_version_current}, but this version of GitLab requires PostgreSQL %{pg_version_minimum}. Please upgrade your environment to a supported PostgreSQL version. See %{pg_requirements_url} for details."
 msgstr "数据库“%{database_name}”正在使用 PostgreSQL %{pg_version_current}，但此版本的极狐GitLab 需要 PostgreSQL %{pg_version_minimum}。请将您的环境升级到受支持的 PostgreSQL 版本。详见 %{pg_requirements_url}。"
@@ -22883,14 +22765,8 @@ msgstr "给予批准"
 msgid "DeploymentApprovals|Maintainers"
 msgstr "维护者"
 
-msgid "DeploymentApprovals|Private group"
-msgstr ""
-
 msgid "DeploymentApprovals|Set how approval rules are applied to deployments in protected environments."
 msgstr "设置批准规则如何应用于受保护环境中的部署。"
-
-msgid "DeploymentApprovals|You do not have access to this group, but members of this group can approve this rule."
-msgstr ""
 
 msgid "DeploymentApproval|Approval options"
 msgstr "批准选项"
@@ -23445,9 +23321,6 @@ msgstr ""
 msgid "Device name"
 msgstr "设备名称"
 
-msgid "Device name: %{device_name}"
-msgstr ""
-
 msgid "DeviceAuth|Authorize"
 msgstr "授权"
 
@@ -23471,9 +23344,6 @@ msgstr "设备（可选）"
 
 msgid "DevopsAdoption|%{adoptedCount}/%{featuresCount} %{title} features adopted"
 msgstr "%{adoptedCount}/%{featuresCount} %{title} 功能已采用"
-
-msgid "DevopsAdoption|Actions"
-msgstr ""
 
 msgid "DevopsAdoption|Add a group to get started"
 msgstr "以添加一个群组开始"
@@ -24262,9 +24132,6 @@ msgstr "截止日期"
 msgid "Due date"
 msgstr "截止日期"
 
-msgid "Due date: %{date}"
-msgstr ""
-
 msgid "Due to inactivity, the %{project_link} project is scheduled to be deleted on %{b_open}%{deletion_date}%{b_close}. To unschedule the deletion of %{project_link}, perform some activity on it. For example:"
 msgstr "由于不活跃，计划于 %{b_open}%{deletion_date}%{b_close} 删除 %{project_link} 项目。要取消 %{project_link} 的删除计划，请对其执行一些操作。例如："
 
@@ -24286,16 +24153,10 @@ msgstr ""
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
-msgid "DuoAgentPlatform|%{pStart}%{firstLine}%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
+msgid "DuoAgentPlatform|%{pStart}Access GitLab Duo features throughout this instance by turning on GitLab Duo Core.%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
 msgstr ""
 
 msgid "DuoAgentPlatform|%{pStart}Get early access to new GitLab Duo features before they're generally available. Help improve your development workflow and get started now.%{pEnd} By turning on these features, you accept the %{termsStart}GitLab Testing Agreement%{linkEnd}."
-msgstr ""
-
-msgid "DuoAgentPlatform|Access GitLab Duo features throughout this group by turning on GitLab Duo Core."
-msgstr ""
-
-msgid "DuoAgentPlatform|Access GitLab Duo features throughout this instance by turning on GitLab Duo Core."
 msgstr ""
 
 msgid "DuoAgentPlatform|Access the latest GitLab Duo features"
@@ -24346,12 +24207,6 @@ msgstr ""
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
 msgstr ""
 
-msgid "DuoAgentPlatform|Request has been sent to the group Owner"
-msgstr ""
-
-msgid "DuoAgentPlatform|Request has been sent to the instance Admin"
-msgstr ""
-
 msgid "DuoAgentPlatform|Session ID"
 msgstr ""
 
@@ -24359,12 +24214,6 @@ msgid "DuoAgentPlatform|Session triggered"
 msgstr ""
 
 msgid "DuoAgentPlatform|Start using GitLab Duo Core"
-msgstr ""
-
-msgid "DuoAgentPlatform|The number of users in your group who have requested access to GitLab Duo Core."
-msgstr ""
-
-msgid "DuoAgentPlatform|The number of users in your instance who have requested access to GitLab Duo Core."
 msgstr ""
 
 msgid "DuoAgentPlatform|Turn on Feature Preview"
@@ -24380,9 +24229,6 @@ msgid "DuoAgenticChat|GitLab Duo Agent"
 msgstr ""
 
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
-msgstr ""
-
-msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Action"
@@ -24413,6 +24259,9 @@ msgid "DuoAgentsPlatform|Config Path"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Config path"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Convert Jenkins to CI"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
@@ -24467,6 +24316,9 @@ msgid "DuoAgentsPlatform|Edit trigger"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter a description for this flow trigger"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Event Type"
@@ -24529,6 +24381,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|New flow trigger"
 msgstr ""
 
+msgid "DuoAgentsPlatform|New session"
+msgstr ""
+
 msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
@@ -24539,6 +24394,9 @@ msgid "DuoAgentsPlatform|Once the service account is configured for use with flo
 msgstr ""
 
 msgid "DuoAgentsPlatform|Owner"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Path to configuration file"
@@ -24581,6 +24439,9 @@ msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Start agent session"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Start an agent session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
@@ -24727,9 +24588,6 @@ msgstr "通过 Duo Core 发现专业版"
 msgid "DuoCoreTrialDiscover|Eliminate bottlenecks while meeting security requirements with scalable repositories, advanced branching, granular access controls, and built-in compliance."
 msgstr "通过可扩展的仓库、先进的分支、细粒度的访问控制和内置合规性，在满足安全要求的同时消除瓶颈。"
 
-msgid "DuoCoreTrialDiscover|Enterprise-grade AI-native capabilities to help you move faster while maintaining security and IP protection"
-msgstr ""
-
 msgid "DuoCoreTrialDiscover|Free up time to focus on building great software with streamlined code reviews, automated security checks, and compliance requirements."
 msgstr "通过简化的代码审查、自动化的安全检查和合规要求，腾出时间专注于构建优秀的软件。"
 
@@ -24739,8 +24597,8 @@ msgstr "在整个开发过程中从您的 AI 伴侣那里获得帮助"
 msgid "DuoCoreTrialDiscover|Get real-time guidance across the entire software development lifecycle. Generate tests, explain code, refactor efficiently, and chat directly in your IDE or web interface."
 msgstr "在整个软件开发生命周期中获得实时指导。生成测试，解释代码，高效重构，并直接在您的 IDE 或 Web 界面中聊天。"
 
-msgid "DuoCoreTrialDiscover|GitLab Premium, now with native AI"
-msgstr ""
+msgid "DuoCoreTrialDiscover|GitLab Premium, now with Duo – native AI Code Suggestions and Chat"
+msgstr "GitLab 专业版，现在与 Duo 一起提供 - 原生 AI 代码建议和聊天"
 
 msgid "DuoCoreTrialDiscover|Greater developer productivity, collaboration, and quality"
 msgstr "更高的开发者生产力、协作和质量"
@@ -24748,8 +24606,8 @@ msgstr "更高的开发者生产力、协作和质量"
 msgid "DuoCoreTrialDiscover|Native AI Benefits in Premium"
 msgstr "专业版中的原生 AI 优势"
 
-msgid "DuoCoreTrialDiscover|Now featuring GitLab Duo"
-msgstr ""
+msgid "DuoCoreTrialDiscover|New customers can now get access to GitLab Premium with Duo at a discount. Contact Sales to get started."
+msgstr "新客户现在可以以折扣价获得 GitLab 专业版与 Duo 的访问权限。联系销售以开始。"
 
 msgid "DuoCoreTrialDiscover|Prevent pipeline conflicts with merge trains and push rules, store build outputs with Artifact Registry, and reuse working templates across teams."
 msgstr "通过合并列车和推送规则防止流水线冲突，使用产物仓库存储构建输出，并在团队之间重用工作模板。"
@@ -24817,6 +24675,12 @@ msgstr "通过 AI 原生建议在 20 多种语言中更快地编写安全代码�
 msgid "DuoEnterpriseDiscover|Your end-to-end AI partner"
 msgstr "您的端到端 AI 合作伙伴"
 
+msgid "DuoEnterpriseTrial|Activate my trial"
+msgstr "激活我的试用"
+
+msgid "DuoEnterpriseTrial|Apply your GitLab Duo Enterprise trial to an existing group"
+msgstr "将您的 GitLab Duo Enterprise 试用应用到现有组"
+
 msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
 msgstr "提高安全性并高效修复漏洞"
 
@@ -24835,11 +24699,20 @@ msgstr "保持控制并确保数据安全"
 msgid "DuoEnterpriseTrial|Quickly remedy broken pipelines to deliver products faster"
 msgstr "快速修复损坏的流水线以更快地交付产品"
 
+msgid "DuoEnterpriseTrial|Start your free Duo Enterprise trial"
+msgstr "开始您的免费 Duo Enterprise 试用"
+
 msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial"
 msgstr "开始您的免费 GitLab Duo Enterprise 试用"
 
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
+msgstr "在 %{group_name} 开始您的免费 GitLab Duo Enterprise 试用"
+
 msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hosted model deployment"
 msgstr "通过自托管模型部署保持对监管要求的掌控"
+
+msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
+msgstr "我们只需要一些额外的信息来激活您的试用。"
 
 msgid "DuoEnterpriseTrial|We need a few more details from you to activate your trial."
 msgstr ""
@@ -25451,15 +25324,6 @@ msgstr "不允许您执行此操作。如果您认为这是错误的，请联系
 msgid "EmailError|Your account has been blocked. If you believe this is in error, contact a staff member."
 msgstr "您的帐户已被禁用。如果您认为这是错误的，请联系系统管理员。"
 
-msgid "EmailOTP|Enhanced authentication coming soon"
-msgstr ""
-
-msgid "EmailOTP|On %{date}, GitLab will begin requiring email one-time passcodes for your account. To avoid being locked out, make sure you can access your primary email address before this date."
-msgstr ""
-
-msgid "EmailOTP|Review email addresses"
-msgstr ""
-
 msgid "EmailParticipantsWarning|%{emails} will be notified of your comment."
 msgstr "%{emails} 将收到您的评论通知。"
 
@@ -25825,12 +25689,6 @@ msgstr "输入名称"
 
 msgid "Enter a name for your comment template"
 msgstr "输入您的评论模板的名称"
-
-msgid "Enter a name for your group."
-msgstr ""
-
-msgid "Enter a name for your project."
-msgstr ""
 
 msgid "Enter a number"
 msgstr "输入数字"
@@ -26941,6 +26799,9 @@ msgstr "已更新"
 
 msgid "Every %{action} attempt has failed: %{job_error_message}. Please try again."
 msgstr "所有 %{action} 尝试都已失败： %{job_error_message}。请再试一次。"
+
+msgid "Every 2 weeks"
+msgstr "每两周"
 
 msgid "Every 3 months"
 msgstr "每 3 个月"
@@ -28327,6 +28188,9 @@ msgstr "筛选：%{filter_name}"
 msgid "Finalizing"
 msgstr "正在完成"
 
+msgid "Find"
+msgstr "查找"
+
 msgid "Find File"
 msgstr "查找文件"
 
@@ -28377,6 +28241,9 @@ msgstr "指纹（SHA256）"
 
 msgid "Fingerprints"
 msgstr "指纹"
+
+msgid "Finish"
+msgstr ""
 
 msgid "Finish editing this message first!"
 msgstr "先完成此消息的编辑！"
@@ -28461,9 +28328,6 @@ msgstr "文件夹/%{name}"
 
 msgid "Follow"
 msgstr "关注"
-
-msgid "Follow the latest updates"
-msgstr ""
 
 msgid "Followed Users' Activity"
 msgstr "关注用户的动态"
@@ -28921,10 +28785,6 @@ msgid "Geo|%d group selected"
 msgid_plural "Geo|%d groups selected"
 msgstr[0] "已选择 %d 个群组"
 
-msgid "Geo|%d organization selected"
-msgid_plural "Geo|%d organizations selected"
-msgstr[0] ""
-
 msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] "已选择 %d 个分片"
@@ -29007,11 +28867,8 @@ msgstr "校验和：%{verificationChecksum}"
 msgid "Geo|Checksummed"
 msgstr "已校验"
 
-msgid "Geo|Choose specific groups or storage shards."
-msgstr ""
-
-msgid "Geo|Choose specific groups, storage shards, or organizations."
-msgstr ""
+msgid "Geo|Choose specific groups or storage shards"
+msgstr "选择指定群组或存储分片"
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
 msgstr "请使用逗号分隔，例如 '1.1.1.1, 2.2.2.0/24'"
@@ -29120,9 +28977,6 @@ msgstr "Geo设置"
 
 msgid "Geo|Geo allows you to choose specific groups or storage shards to replicate."
 msgstr "Geo 允许您选择要复制的特定群组或存储分片。"
-
-msgid "Geo|Geo allows you to choose specific groups, storage shards, or organizations to replicate."
-msgstr ""
 
 msgid "Geo|Geo can replicate objects stored in Object Storage (AWS S3, or other compatible object storage)."
 msgstr "Geo 可以复制对象存储中的对象（AWS S3或其它兼容对象存储）。"
@@ -29268,9 +29122,6 @@ msgstr "对象存储复制"
 msgid "Geo|Offline"
 msgstr "离线"
 
-msgid "Geo|Organizations to synchronize"
-msgstr ""
-
 msgid "Geo|Package File"
 msgstr "软件包文件"
 
@@ -29406,12 +29257,6 @@ msgstr "重新校验所有"
 msgid "Geo|Reverify all %{type}"
 msgstr ""
 
-msgid "Geo|Reverify all failed"
-msgstr ""
-
-msgid "Geo|Reverify all failed %{type}"
-msgstr ""
-
 msgid "Geo|Review replication status, and resynchronize and reverify items with the primary site."
 msgstr "查看复制状态并与主要站点重新同步和重新验证项目。"
 
@@ -29427,9 +29272,6 @@ msgstr ""
 msgid "Geo|Scheduled all %{replicableType} with a failed replication status for resynchronization."
 msgstr ""
 
-msgid "Geo|Scheduled all %{replicableType} with a failed verification status for reverification."
-msgstr ""
-
 msgid "Geo|Secondary"
 msgstr "次要节点"
 
@@ -29438,9 +29280,6 @@ msgstr "次要站点"
 
 msgid "Geo|Select groups to replicate"
 msgstr "选择要复制的群组"
-
-msgid "Geo|Select organizations to replicate"
-msgstr ""
 
 msgid "Geo|Select replicable type"
 msgstr "选择可复制类型"
@@ -29562,9 +29401,6 @@ msgstr "获取Geo设置时出错"
 msgid "Geo|There was an error fetching the Geo Sites"
 msgstr "删除Geo站点时出错"
 
-msgid "Geo|There was an error fetching the Site's Organizations"
-msgstr ""
-
 msgid "Geo|There was an error fetching the Sites's Groups"
 msgstr "获取站点群组时出错"
 
@@ -29586,17 +29422,11 @@ msgstr ""
 msgid "Geo|There was an error scheduling all %{replicableType} with a failed replication status for resynchronization."
 msgstr ""
 
-msgid "Geo|There was an error scheduling all %{replicableType} with a failed verification status for reverification."
-msgstr ""
-
 msgid "Geo|There was an error updating the Geo Settings"
 msgstr "更新Geo设置时出错"
 
 msgid "Geo|This GitLab instance is subscribed to the %{insufficient_license} tier. Geo is only available for users who have at least a Premium subscription."
 msgstr "此实例已订阅到 %{insufficient_license} 级别。Geo 仅适用于至少有专业版订阅的用户。"
-
-msgid "Geo|This will schedule a future job to retry the secondary verification process for all %{type} that have a failed verification status. It may take some time to complete. Are you sure you want to continue?"
-msgstr ""
 
 msgid "Geo|This will schedule a future job to retry the secondary verification process for all %{type}. It may take some time to complete. Are you sure you want to continue?"
 msgstr ""
@@ -29766,6 +29596,9 @@ msgstr "Git 本地设置"
 msgid "Git repository URL"
 msgstr "Git仓库URL"
 
+msgid "Git revision"
+msgstr "Git提交版本"
+
 msgid "Git shallow clone"
 msgstr "Git 浅克隆"
 
@@ -29882,9 +29715,6 @@ msgstr "GitLab 社区版"
 
 msgid "GitLab Duo"
 msgstr "极狐GitLab Duo"
-
-msgid "GitLab Duo Agentic Chat"
-msgstr ""
 
 msgid "GitLab Duo Chat"
 msgstr "GitLab Duo 聊天"
@@ -30150,8 +29980,8 @@ msgstr ""
 msgid "GitLabPages|Pages"
 msgstr "Pages"
 
-msgid "GitLabPages|Pages public access"
-msgstr ""
+msgid "GitLabPages|Pages access control"
+msgstr "Pages 访问控制"
 
 msgid "GitLabPages|Primary domain"
 msgstr "主域名"
@@ -30168,8 +29998,8 @@ msgstr "删除域名"
 msgid "GitLabPages|Remove pages"
 msgstr "删除页面"
 
-msgid "GitLabPages|Remove public access"
-msgstr ""
+msgid "GitLabPages|Restrict access to only project members on all group projects"
+msgstr "限制访问仅限于所有群组项目上的项目成员"
 
 msgid "GitLabPages|Save changes"
 msgstr "保存更改"
@@ -30204,8 +30034,8 @@ msgstr ""
 msgid "GitLabPages|When enabled, all access to domains will use HTTPS with %{redirect_code} redirects. Requires valid certificates for all domains. %{docs_link_start}How does HTTPS redirection work?%{link_end}"
 msgstr ""
 
-msgid "GitLabPages|When enabled, public access is removed for all projects in the group and its subgroups. Pages still follow each project's visibility settings."
-msgstr ""
+msgid "GitLabPages|When enabled, all projects in the group and its subgroups become visible only to members."
+msgstr "启用后，群组及其子群组中的所有项目仅对成员可见。"
 
 msgid "GitLabPages|When using Pages under the general domain of a GitLab instance (%{pages_host}), you cannot use HTTPS with subdomains of subdomains. If your namespace or groupname contains a dot, it does not work. This is a limitation of the HTTP Over TLS protocol. HTTP pages work if you don't redirect HTTP to HTTPS. %{docs_link_start}Learn more.%{link_end}"
 msgstr "当在 GitLab 实例 (%{pages_host})的一般域名下使用 Pages 时，您不能使用 HTTPS 与子域的子域名。 如果您的命名空间或群组名称包含一个点，该名称无效。这是一个 HTTP On TLS 协议的限制。 如果您不将 HTTP 重定向到 HTTPS ，HTTP 页面可以正常工作。 %{docs_link_start}了解更多信息。%{link_end}"
@@ -30669,14 +30499,14 @@ msgstr "个人资料"
 msgid "GlobalSearch|Project"
 msgstr "项目"
 
-msgid "GlobalSearch|Project repository data not indexed"
-msgstr ""
-
 msgid "GlobalSearch|Projects"
 msgstr "项目"
 
 msgid "GlobalSearch|Projects I'm a member of"
 msgstr "我是成员的项目"
+
+msgid "GlobalSearch|Projects not indexed"
+msgstr "项目未索引"
 
 msgid "GlobalSearch|Recent epics"
 msgstr "最近的史诗"
@@ -30901,9 +30731,6 @@ msgstr "转到文件"
 
 msgid "Go to find file"
 msgstr "转到查找文件"
-
-msgid "Go to homepage"
-msgstr ""
 
 msgid "Go to issue boards"
 msgstr "转到议题看板"
@@ -32310,14 +32137,14 @@ msgstr "此群组已被 %{linkStart}邀请到%{linkEnd} 的其他群组将显示
 msgid "GroupsEmptyState|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr "使用项目来存储您的代码，并通过项目使用议题、Wiki 以及其它 GitLab 功能。"
 
+msgid "GroupsEmptyState|Projects that are no longer used are displayed here."
+msgstr "不再使用的项目将显示在此处。"
+
 msgid "GroupsEmptyState|Projects this group has been %{linkStart}invited to%{linkEnd} will appear here."
 msgstr "此群组已被 %{linkStart}邀请到%{linkEnd} 的项目将显示在此处。"
 
-msgid "GroupsEmptyState|Subgroups and projects that are archived or pending deletion will appear here."
-msgstr ""
-
-msgid "GroupsEmptyState|There are no inactive subgroups or projects in this group"
-msgstr ""
+msgid "GroupsEmptyState|There are no inactive projects in this group"
+msgstr "此群组中没有不活跃的项目"
 
 msgid "GroupsEmptyState|There are no subgroups or projects in this group"
 msgstr "此群组中没有子群组或项目"
@@ -32756,9 +32583,6 @@ msgstr "健康检查"
 msgid "Health status"
 msgstr "健康状态"
 
-msgid "Health status: %{statusText}"
-msgstr ""
-
 msgid "HealthCheck|Access token"
 msgstr "访问令牌"
 
@@ -33015,6 +32839,9 @@ msgid "HomepageActivityWidget|Activity from users you follow."
 msgstr ""
 
 msgid "HomepageActivityWidget|Activity in projects you have starred."
+msgstr ""
+
+msgid "HomepageActivityWidget|Filter your activity feed to see different types of events."
 msgstr ""
 
 msgid "HomepageActivityWidget|Followed users"
@@ -33678,12 +33505,6 @@ msgstr "已忽略"
 msgid "Image"
 msgstr "镜像"
 
-msgid "Image could not be loaded."
-msgstr ""
-
-msgid "Image viewer"
-msgstr ""
-
 msgid "ImageDiffViewer|2-up"
 msgstr "并列(2-up)"
 
@@ -34122,12 +33943,6 @@ msgstr "在此项目中"
 msgid "In use"
 msgstr "正在使用"
 
-msgid "InProductMarketing|AI Chat in the IDE"
-msgstr ""
-
-msgid "InProductMarketing|AI Code Suggestions in the IDE"
-msgstr ""
-
 msgid "InProductMarketing|Boost efficiency and collaboration"
 msgstr "提高效率和协作"
 
@@ -34136,9 +33951,6 @@ msgstr "内置安全"
 
 msgid "InProductMarketing|End-to-end security and compliance"
 msgstr "端到端的安全性和合规性"
-
-msgid "InProductMarketing|Enjoy %{duration} days of full access to Premium, after which you'll have access to our free tier forever."
-msgstr ""
 
 msgid "InProductMarketing|Enjoy %{duration} days of full access to our best plan, after which you'll have access to our free tier forever. Upgrade to the best plan that suits you at any point - Premium or Ultimate."
 msgstr ""
@@ -34167,9 +33979,6 @@ msgstr "不需要信用卡。"
 msgid "InProductMarketing|One platform for Dev, Sec, and Ops teams"
 msgstr "一个用于 Dev、Sec 和 Ops 团队的平台"
 
-msgid "InProductMarketing|Release Controls"
-msgstr ""
-
 msgid "InProductMarketing|Ship secure software faster"
 msgstr "更快地交付安全软件"
 
@@ -34179,17 +33988,11 @@ msgstr ""
 msgid "InProductMarketing|Start with Self-Managed"
 msgstr ""
 
-msgid "InProductMarketing|Team Project Management"
-msgstr ""
-
 msgid "InProductMarketing|Team members collaborating"
 msgstr "团队成员进行协作"
 
 msgid "InProductMarketing|Trusted by"
 msgstr "受到信任的人员"
-
-msgid "InProductMarketing|Unlimited Licensed Users"
-msgstr ""
 
 msgid "InProductMarketing|Want to host GitLab on your servers?"
 msgstr "想在您的服务器上托管 GitLab？"
@@ -34748,9 +34551,6 @@ msgstr "权限不足"
 
 msgid "Insufficient permissions for dast_configuration keyword"
 msgstr "dast_configuration 关键字权限不足"
-
-msgid "Insufficient permissions to assign this member"
-msgstr ""
 
 msgid "Insufficient permissions to update relation"
 msgstr "权限不足，无法更新关系"
@@ -35653,9 +35453,6 @@ msgstr "议题已升级为事件"
 msgid "Issue label"
 msgstr "议题标记"
 
-msgid "Issue number %{itemIid}: %{title}"
-msgstr ""
-
 msgid "Issue or merge request ID is required"
 msgstr "问题或合并请求 ID 是必需的"
 
@@ -35788,6 +35585,12 @@ msgstr "议题可以是缺陷，任务或要讨论的想法。此外，可以通
 msgid "Issues closed"
 msgstr "关闭议题"
 
+msgid "Issues exist in projects. Select a project to create an issue, or create a project."
+msgstr "项目中存在的议题。选择一个项目以创建议题，或创建一个项目。"
+
+msgid "Issues exist in projects. To create an issue, first create a project."
+msgstr "项目中存在的议题。要创建议题，请先创建一个项目。"
+
 msgid "Issues must match this scope to appear in this list."
 msgstr "议题必须与此范围匹配才能出现在此列表中。"
 
@@ -35855,17 +35658,8 @@ msgstr "总计："
 msgid "Issues|An error occurred while importing issues."
 msgstr ""
 
-msgid "Issues|Create issue"
-msgstr ""
-
 msgid "Issues|Move selected"
 msgstr "移动所选"
-
-msgid "Issues|No closed issues"
-msgstr ""
-
-msgid "Issues|No open issues"
-msgstr ""
 
 msgid "Issues|Tasks and test cases can not be moved."
 msgstr "任务和测试用例不能被移动。"
@@ -35878,12 +35672,6 @@ msgstr "测试用例不能被移动。"
 
 msgid "Issues|There was an error while moving the issues."
 msgstr "移动议题时出错。"
-
-msgid "Issues|Track bugs, plan features, and organize your work with issues"
-msgstr ""
-
-msgid "Issues|Use issues (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project."
-msgstr ""
 
 msgid "Issue|Title"
 msgstr "标题"
@@ -35925,9 +35713,6 @@ msgstr "项目已关联"
 msgid "Items below are excluded from the active count"
 msgstr "下面的项目不计入活动计数"
 
-msgid "Items that need your attention"
-msgstr ""
-
 msgid "Iteration"
 msgstr "迭代"
 
@@ -35945,9 +35730,6 @@ msgstr "迭代已删除"
 
 msgid "Iteration updated"
 msgstr "迭代已更新"
-
-msgid "Iteration: %{iterationDate}"
-msgstr ""
 
 msgid "Iterations"
 msgstr "迭代"
@@ -36477,6 +36259,9 @@ msgstr "无法连接到 Jira URL。请验证您的 %{config_link_start}Jira 集�
 msgid "JiraService| on branch %{branch_link}"
 msgstr "于分支%{branch_link}"
 
+msgid "JiraService|%{jiraDocsLinkStart}Enable the Jira integration%{jiraDocsLinkEnd} to view your Jira issues in GitLab."
+msgstr "%{jiraDocsLinkStart}启用Jira集成%{jiraDocsLinkEnd} ，在GitLab中查看您的Jira议题。"
+
 msgid "JiraService|%{jira_docs_link_start}Enable the Jira integration%{jira_docs_link_end} to view your Jira issues in GitLab."
 msgstr "%{jira_docs_link_start}启用Jira集成%{jira_docs_link_end}以在GitLab中查看您的Jira议题。"
 
@@ -36653,9 +36438,6 @@ msgstr ""
 
 msgid "JiraService|Recommended. Only available for Jira Data Center and Jira Server."
 msgstr "推荐。仅适用于 Jira Data Center 和 Jira Server。"
-
-msgid "JiraService|See integration options"
-msgstr ""
 
 msgid "JiraService|Select issue type"
 msgstr "选择问题类型"
@@ -37004,6 +36786,9 @@ msgstr "您确定要重试此作业吗？"
 
 msgid "Jobs|Create CI/CD configuration file"
 msgstr "创建CI/CD配置文件"
+
+msgid "Jobs|Filter jobs"
+msgstr "筛选作业"
 
 msgid "Jobs|Finished"
 msgstr "已完成"
@@ -38061,6 +37846,9 @@ msgstr "了解关于群组的更多信息。"
 msgid "Learn more about importing GitLab projects"
 msgstr "了解有关导入 GitLab 项目的更多信息"
 
+msgid "Learn more about issues."
+msgstr "了解有关议题的更多信息。"
+
 msgid "Learn more about linking epics"
 msgstr "了解更多关于关联史诗的信息"
 
@@ -38087,6 +37875,13 @@ msgstr "了解更多：%{url}"
 
 msgid "Learn what Duo Chat can do."
 msgstr "了解 Duo Chat 可以做什么。"
+
+msgid "LearnGitLab|%d task to go"
+msgid_plural "LearnGitLab|%d tasks to go"
+msgstr[0] "%d个任务待完成"
+
+msgid "LearnGitLab|%{percentage}%{percentSymbol} completed"
+msgstr "%{percentage}%{percentSymbol} 已完成"
 
 msgid "LearnGitLab|10 best practices for using GitLab Duo"
 msgstr "使用 GitLab Duo 的 10 个最佳实践"
@@ -38249,6 +38044,9 @@ msgstr "使用您 IDE 中的打开文件、光标前后的内容、文件名和�
 
 msgid "LearnGitLab|Works with various programming languages supported by your development environment."
 msgstr "适用于您的开发环境支持的各种编程语言。"
+
+msgid "LearnGitLab|You completed all tasks!"
+msgstr "你完成了所有任务！"
 
 msgid "LearnGitLab|You don't have sufficient access to perform this action"
 msgstr "您没有足够的权限来执行此操作"
@@ -38902,6 +38700,9 @@ msgstr ""
 msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
 msgstr ""
 
+msgid "Make a merge request to propose changes to this project."
+msgstr ""
+
 msgid "Make adjustments to how your GitLab instance is set up."
 msgstr "调整您 GitLab 实例的设置方式。"
 
@@ -39106,23 +38907,11 @@ msgstr "支持 Markdown。"
 msgid "MarkdownEditor|%{currentHighlight} of %{totalHighlights}"
 msgstr ""
 
-msgid "MarkdownEditor|Add a bullet list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a checklist"
-msgstr ""
-
 msgid "MarkdownEditor|Add a link (%{modifierKey}K)"
 msgstr "添加链接(%{modifierKey}K)"
 
 msgid "MarkdownEditor|Add a link (%{modifier_key}K)"
 msgstr "添加链接(%{modifier_key}K)"
-
-msgid "MarkdownEditor|Add a numbered list"
-msgstr ""
-
-msgid "MarkdownEditor|Add a quick action"
-msgstr ""
 
 msgid "MarkdownEditor|Add bold text (%{modifierKey}B)"
 msgstr "添加粗体文本(%{modifierKey}B)"
@@ -39145,16 +38934,10 @@ msgstr "添加删除线文本 (%{modifierKey}⇧X)"
 msgid "MarkdownEditor|Add strikethrough text (%{modifier_key}⇧X)"
 msgstr "添加带删除线的文本（%{modifier_key}⇧X）"
 
-msgid "MarkdownEditor|Attach a file or image"
-msgstr ""
-
 msgid "MarkdownEditor|Close find and replace bar"
 msgstr ""
 
 msgid "MarkdownEditor|Continue editing (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Find"
 msgstr ""
 
 msgid "MarkdownEditor|Find and replace"
@@ -39166,26 +38949,11 @@ msgstr ""
 msgid "MarkdownEditor|Find previous"
 msgstr ""
 
-msgid "MarkdownEditor|Go full screen"
-msgstr ""
-
 msgid "MarkdownEditor|Indent line (%{modifierKey}])"
 msgstr "缩进行（%{modifierKey}）"
 
 msgid "MarkdownEditor|Indent line (%{modifier_key}])"
 msgstr "缩进行 (%{modifier_key}])"
-
-msgid "MarkdownEditor|Insert a quote"
-msgstr ""
-
-msgid "MarkdownEditor|Insert code"
-msgstr ""
-
-msgid "MarkdownEditor|Insert suggestion"
-msgstr ""
-
-msgid "MarkdownEditor|New! Suggest changes directly"
-msgstr ""
 
 msgid "MarkdownEditor|No records"
 msgstr ""
@@ -39197,9 +38965,6 @@ msgid "MarkdownEditor|Outdent line (%{modifier_key}[)"
 msgstr "减少缩进行(%{modifier_key}[)"
 
 msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr ""
 
 msgid "MarkdownEditor|header"
@@ -40463,15 +40228,6 @@ msgstr "分配审查员"
 msgid "MergeChecks|Bypass"
 msgstr ""
 
-msgid "MergeChecks|Bypass security policies"
-msgstr ""
-
-msgid "MergeChecks|Bypassed"
-msgstr ""
-
-msgid "MergeChecks|Bypassing a policy violation creates an audit event. When merged into the default branch, bypassed vulnerability findings are marked as policy violations in the vulnerability report."
-msgstr ""
-
 msgid "MergeChecks|Enable \"Pipelines must succeed\" first."
 msgstr "首先启用“流水线必须成功”。"
 
@@ -40535,17 +40291,11 @@ msgstr "更改行数"
 msgid "MergeRequestAnalytics|Merge Request"
 msgstr "合并请求"
 
-msgid "MergeRequestAnalytics|Merge request analytics is moving"
-msgstr ""
-
 msgid "MergeRequestAnalytics|Milestone"
 msgstr "里程碑"
 
 msgid "MergeRequestAnalytics|Pipelines"
 msgstr "流水线"
-
-msgid "MergeRequestAnalytics|This page will move to %{dashboardsListLinkStart}Analytics dashboards%{dashboardsListLinkEnd} &gt; %{mrDashboardLinkStart}Merge request analytics%{mrDashboardLinkEnd} in GitLab 18.6."
-msgstr ""
 
 msgid "MergeRequestAnalytics|Time to merge"
 msgstr "合并时间"
@@ -40922,9 +40672,6 @@ msgstr "当前许可证无法使用里程碑列表"
 
 msgid "Milestone(s) not found: %{milestones}"
 msgstr "未找到里程碑：%{milestones}"
-
-msgid "Milestone: %{milestoneTitle}"
-msgstr ""
 
 msgid "MilestoneCombobox|Group milestones"
 msgstr "群组里程碑"
@@ -42520,9 +42267,6 @@ msgstr "新增"
 msgid "New %{type} in %{project}"
 msgstr "在 %{project} 中新建 %{type}"
 
-msgid "New Chat"
-msgstr ""
-
 msgid "New File"
 msgstr "新建文件"
 
@@ -42704,6 +42448,9 @@ msgstr "新主题"
 msgid "New work item"
 msgstr "新工作项"
 
+msgid "New! Suggest changes directly"
+msgstr "新特性！直接建议变更内容"
+
 msgid "New, streamlined merge request homepage!"
 msgstr "新的、简化的合并请求主页！"
 
@@ -42769,9 +42516,6 @@ msgstr "下一个设计"
 
 msgid "Next file in diff"
 msgstr "差异中的下一个文件"
-
-msgid "Next image"
-msgstr ""
 
 msgid "Next open thread"
 msgstr ""
@@ -42923,6 +42667,9 @@ msgstr "无数据"
 msgid "No data available"
 msgstr "无可用数据"
 
+msgid "No data available."
+msgstr ""
+
 msgid "No data found for this query."
 msgstr "未找到此查询的数据。"
 
@@ -42970,9 +42717,6 @@ msgstr "没有提供群组"
 
 msgid "No groups or projects found"
 msgstr "未找到组或项目"
-
-msgid "No issues"
-msgstr ""
 
 msgid "No issues found"
 msgstr "未发现议题"
@@ -44367,9 +44111,6 @@ msgstr ""
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr "从此页面创建问题，以在这里将其视为相关项。"
 
-msgid "Observability|Created at"
-msgstr ""
-
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr "自动为可观测性相关错误创建警报。"
 
@@ -44389,12 +44130,6 @@ msgid "Observability|Distributed Tracing"
 msgstr ""
 
 msgid "Observability|Dive deep into your data with comprehensive analytics, custom visualizations, and intelligent insights for better decision-making."
-msgstr ""
-
-msgid "Observability|Edit"
-msgstr ""
-
-msgid "Observability|Edit O11y service settings"
 msgstr ""
 
 msgid "Observability|Email Notification"
@@ -44448,9 +44183,6 @@ msgstr "加载观察性使用数据失败。"
 msgid "Observability|Failed to load related issues. Try reloading the page."
 msgstr "加载相关问题失败。请尝试重新加载页面。"
 
-msgid "Observability|Failed to update O11y service settings"
-msgstr ""
-
 msgid "Observability|Filter data by month:"
 msgstr "按月份筛选数据："
 
@@ -44470,9 +44202,6 @@ msgid "Observability|Group ID"
 msgstr ""
 
 msgid "Observability|Group is required"
-msgstr ""
-
-msgid "Observability|Group name"
 msgstr ""
 
 msgid "Observability|Group not found"
@@ -44529,9 +44258,6 @@ msgstr ""
 msgid "Observability|Loading metrics..."
 msgstr ""
 
-msgid "Observability|Manage your o11y service connection settings."
-msgstr ""
-
 msgid "Observability|Message validation failed"
 msgstr ""
 
@@ -44541,9 +44267,6 @@ msgstr ""
 msgid "Observability|Native Kubernetes monitoring with pod-level metrics and cluster health insights"
 msgstr ""
 
-msgid "Observability|New O11y service setting"
-msgstr ""
-
 msgid "Observability|No Cost"
 msgstr ""
 
@@ -44551,9 +44274,6 @@ msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|O11y service configuration"
-msgstr ""
-
-msgid "Observability|O11y service configurations"
 msgstr ""
 
 msgid "Observability|O11y service settings"
@@ -44578,9 +44298,6 @@ msgid "Observability|Observability service settings updated successfully."
 msgstr ""
 
 msgid "Observability|Observability settings for group ID %{group_id} created successfully."
-msgstr ""
-
-msgid "Observability|Observability settings for group ID %{group_id} updated successfully."
 msgstr ""
 
 msgid "Observability|OpenTelemetry Native"
@@ -44649,9 +44366,6 @@ msgstr ""
 msgid "Observability|The ID of the group for this o11y service configuration."
 msgstr ""
 
-msgid "Observability|The name of the group for this o11y service configuration."
-msgstr ""
-
 msgid "Observability|The name of your o11y service instance."
 msgstr ""
 
@@ -44668,9 +44382,6 @@ msgid "Observability|Unified Platform"
 msgstr ""
 
 msgid "Observability|Up to one business day"
-msgstr ""
-
-msgid "Observability|Update your o11y service connection settings."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -45345,9 +45056,6 @@ msgid "Open issue"
 msgid_plural "Open issues"
 msgstr[0] "打开议题"
 
-msgid "Open navigation menu"
-msgstr ""
-
 msgid "Open new window"
 msgstr "打开新窗口"
 
@@ -45443,6 +45151,9 @@ msgstr ""
 
 msgid "Optimize repository period"
 msgstr "优化代码库周期"
+
+msgid "Optimize your workflow with CI/CD Pipelines"
+msgstr "使用 CI/CD 流水线优化您的工作流程"
 
 msgid "Optional"
 msgstr "可选"
@@ -45743,6 +45454,9 @@ msgstr "其他版本"
 msgid "Other visibility settings have been disabled by the administrator."
 msgstr "其他可见性设置已被管理员禁用。"
 
+msgid "Others can contribute by pushing commits to the same branch."
+msgstr ""
+
 msgid "Otherwise, click the link below to complete the process."
 msgstr "否则，点击下面的链接来完成这一进程。"
 
@@ -45914,8 +45628,8 @@ msgstr "联系销售"
 msgid "PQL|Hello %{userName}. Before putting you in touch with our sales team, we would like you to verify and complete the information below."
 msgstr "您好 %{userName}。在与我们的销售团队联系之前，我们希望您验证并完成下面的信息。"
 
-msgid "PQL|Message for the Sales team"
-msgstr ""
+msgid "PQL|Message for the Sales team (optional)"
+msgstr "给销售团队的消息（可选）"
 
 msgid "PQL|Submit information"
 msgstr "提交信息"
@@ -47269,9 +46983,6 @@ msgstr "流水线设置"
 msgid "Pipeline status emails"
 msgstr "流水线状态电子邮件"
 
-msgid "Pipeline status: %{status}"
-msgstr ""
-
 msgid "Pipeline subscriptions"
 msgstr "流水线订阅"
 
@@ -47846,9 +47557,6 @@ msgstr "访问极狐GitLab University"
 msgid "Pipelines|Active"
 msgstr "活跃的"
 
-msgid "Pipelines|An error occurred while loading pipelines"
-msgstr ""
-
 msgid "Pipelines|An error occurred while trying to fetch the active merge train."
 msgstr "尝试获取活动的合并列车时出现错误。"
 
@@ -48182,9 +47890,6 @@ msgstr "此项目当前未配置运行流水线。"
 msgid "Pipelines|Time"
 msgstr "时间"
 
-msgid "Pipelines|To enable automatic pipeline execution for composite identities, visit %{link_start}CI/CD Settings.%{link_end}"
-msgstr ""
-
 msgid "Pipelines|To run new jobs and pipelines in this namespace's projects, %{link_start}buy additional compute minutes%{link_end}."
 msgstr "要在此命名空间的项目中运行新的作业和流水线，请 %{link_start}购买额外的计算分钟%{link_end}。"
 
@@ -48238,9 +47943,6 @@ msgstr "验证"
 
 msgid "Pipelines|Validating GitLab CI configuration…"
 msgstr "验证GitLab CI配置中…"
-
-msgid "Pipelines|Verify changes"
-msgstr ""
 
 msgid "Pipelines|View analytics"
 msgstr "查看分析"
@@ -48442,9 +48144,6 @@ msgstr "阶段"
 
 msgid "Pipeline|Status"
 msgstr "状态"
-
-msgid "Pipeline|Status: %{status}"
-msgstr ""
 
 msgid "Pipeline|Stop pipeline"
 msgstr "停止流水线"
@@ -49278,9 +48977,6 @@ msgstr "上一个设计"
 msgid "Previous file in diff"
 msgstr "差异中的上一个文件"
 
-msgid "Previous image"
-msgstr ""
-
 msgid "Previous open thread"
 msgstr ""
 
@@ -49634,18 +49330,6 @@ msgstr "配置文件参数丢失"
 
 msgid "ProfileSession|on"
 msgstr "于"
-
-msgid "ProfilesAuthentication|Add a passkey to sign in securely with your trusted device. %{link_start}Learn more about passkeys%{link_end}."
-msgstr ""
-
-msgid "ProfilesAuthentication|Add passkey"
-msgstr ""
-
-msgid "ProfilesAuthentication|Sign in faster with passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|You currently use passkeys for secure and faster sign in. %{link_start}Manage passkeys%{link_end}."
-msgstr ""
 
 msgid "Profiles| You are about to permanently delete %{yourAccount}, and all of the issues, merge requests, and groups linked to your account. Once you confirm %{deleteAccount}, it cannot be undone or recovered."
 msgstr "您即将永久删除 %{yourAccount}，以及与您的帐户关联的所有议题，合并请求和群组。一旦确认 %{deleteAccount}，此操作便无法撤销和恢复。"
@@ -51613,9 +51297,6 @@ msgstr "仅限群组中的项目"
 msgid "ProjectsNew|Bitbucket Server URL"
 msgstr "Bitbucket Server URL"
 
-msgid "ProjectsNew|Both project name and project path are already taken. Please choose different values for both."
-msgstr ""
-
 msgid "ProjectsNew|Choose a group"
 msgstr "选择一个群组"
 
@@ -51780,12 +51461,6 @@ msgstr "项目描述%{tag_start}(可选)%{tag_end}"
 
 msgid "ProjectsNew|Project name"
 msgstr "项目名称"
-
-msgid "ProjectsNew|Project name is already taken. Please choose a different project name."
-msgstr ""
-
-msgid "ProjectsNew|Project path is already taken. Please choose a different project path."
-msgstr ""
 
 msgid "ProjectsNew|Project slug"
 msgstr "项目标识"
@@ -52984,9 +52659,6 @@ msgstr ""
 
 msgid "RapidDiffs|View controls"
 msgstr "查看控制"
-
-msgid "RapidDiffs|View file at %{commitId}"
-msgstr ""
 
 msgid "Rate Limits"
 msgstr "速率限制"
@@ -54219,21 +53891,6 @@ msgstr "已开始重新计算仓库使用情况"
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr "仓库: %{counter_repositories} / Wikis: %{counter_wikis} / 构建产物: %{counter_build_artifacts} / 流水线产物：%{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / 代码片段: %{counter_snippets} / 软件包: %{counter_packages} / 上传文件: %{counter_uploads}"
 
-msgid "RepositoryGraph|Display full history"
-msgstr ""
-
-msgid "RepositoryGraph|Display up to revision"
-msgstr ""
-
-msgid "RepositoryGraph|Enter a Git revision..."
-msgstr ""
-
-msgid "RepositoryGraph|Search revision and rerender the graph"
-msgstr ""
-
-msgid "RepositoryGraph|Select display option"
-msgstr ""
-
 msgid "Repository|Filter files (*.vue, *.rb...)"
 msgstr ""
 
@@ -54284,6 +53941,9 @@ msgstr "请求数据过大"
 
 msgid "Request details"
 msgstr "请求详情"
+
+msgid "Request has been sent to the instance Admin"
+msgstr ""
 
 msgid "Request queued for administrator approval."
 msgstr "请求已排队等待管理员批准。"
@@ -54644,6 +54304,9 @@ msgstr "请求审查"
 
 msgid "Review requested from %{reviewerName}"
 msgstr "请求来自 %{reviewerName} 的审查"
+
+msgid "Review requests"
+msgstr "审核请求"
 
 msgid "Review started"
 msgstr "审核开始"
@@ -55319,15 +54982,6 @@ msgstr "最后联系：%{timeAgo}"
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr "在 %{linkStart}Google Cloud 文档%{linkEnd}中了解更多。"
 
-msgid "Runners|Limits how many API requests a runner can make to jobs endpoints within a 1-minute window, per job token."
-msgstr ""
-
-msgid "Runners|Limits how many API requests a runner can make to patch the job trace within a 1-minute window, per job token."
-msgstr ""
-
-msgid "Runners|Limits how many API requests a runner can make to request jobs within a 1-minute window."
-msgstr ""
-
 msgid "Runners|Loading"
 msgstr ""
 
@@ -55360,15 +55014,6 @@ msgstr "Runner 在结束前可以运行的最大时间。 如果一个项目的�
 
 msgid "Runners|Maximum job timeout"
 msgstr "最大作业超时"
-
-msgid "Runners|Maximum requests per minute to other Runner Jobs API endpoints"
-msgstr ""
-
-msgid "Runners|Maximum requests per minute to the PATCH /jobs/:id/trace endpoint"
-msgstr ""
-
-msgid "Runners|Maximum requests per minute to the POST /jobs/request endpoint"
-msgstr ""
 
 msgid "Runners|Median"
 msgstr "中位数"
@@ -57163,6 +56808,9 @@ msgstr "搜索项目、议题等等…"
 msgid "Search for this text"
 msgstr "搜索此文本"
 
+msgid "Search for this text (experiment)"
+msgstr ""
+
 msgid "Search forks"
 msgstr "搜索派生"
 
@@ -57422,30 +57070,6 @@ msgstr[0] "警告：检测到潜在的密钥"
 msgid "SecretDetection|What are validity checks?"
 msgstr ""
 
-msgid "SecretRotation|After a set number of days, send a reminder to rotate the secret. Minimum 7 days."
-msgstr ""
-
-msgid "SecretRotation|Hi %{name}!"
-msgstr ""
-
-msgid "SecretRotation|Please change the secret value to maintain security."
-msgstr ""
-
-msgid "SecretRotation|Rotation reminder period"
-msgstr ""
-
-msgid "SecretRotation|Secret rotation reminder"
-msgstr ""
-
-msgid "SecretRotation|You can %{secret_link_start}update the secret%{secret_link_end} in your project settings."
-msgstr ""
-
-msgid "SecretRotation|You can update the secret at: %{target_url}!"
-msgstr ""
-
-msgid "SecretRotation|Your secret '%{secret_name}' in project %{project_name} requires rotation."
-msgstr ""
-
 msgid "Secrets"
 msgstr "Secret"
 
@@ -57460,6 +57084,9 @@ msgstr "按照下面表格中的说明添加一个新的密钥。"
 
 msgid "Secrets|Add a new secret to the project by following the instructions in the form below."
 msgstr "按照下面表单中的说明添加项目的新秘密。"
+
+msgid "Secrets|Add custom interval."
+msgstr "添加自定义间隔。"
 
 msgid "Secrets|Add secret"
 msgstr "添加密钥"
@@ -57536,6 +57163,9 @@ msgstr ""
 msgid "Secrets|Failed to load secret. Please try again later."
 msgstr "加载密钥失败。请稍后重试。"
 
+msgid "Secrets|Intervals"
+msgstr "间隔"
+
 msgid "Secrets|Last used"
 msgstr "上次使用"
 
@@ -57559,6 +57189,12 @@ msgstr "正在配置"
 
 msgid "Secrets|Remove secrets manager permission?"
 msgstr ""
+
+msgid "Secrets|Rotation period"
+msgstr "轮换周期"
+
+msgid "Secrets|Rotation reminder"
+msgstr "轮换提醒"
 
 msgid "Secrets|Secret %{secretName} has been deleted."
 msgstr "密钥 %{secretName} 已被删除。"
@@ -57586,6 +57222,9 @@ msgstr ""
 
 msgid "Secrets|Secure your sensitive information"
 msgstr "保护您的敏感信息"
+
+msgid "Secrets|Select a reminder interval"
+msgstr "选择提醒间隔"
 
 msgid "Secrets|Select the access scopes to grant to this user for the Secret Manager and related API endpoints."
 msgstr ""
@@ -57667,9 +57306,6 @@ msgstr "安全政策项目已经存在，但没有链接。"
 
 msgid "Security Policy project already exists."
 msgstr "安全策略项目已经存在。"
-
-msgid "Security Reports|Vulnerabilities average score"
-msgstr ""
 
 msgid "Security and compliance"
 msgstr "安全和合规"
@@ -57777,9 +57413,6 @@ msgid "SecurityAttributes|Edit security attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Limited edits allowed"
-msgstr ""
-
-msgid "SecurityAttributes|Manage security attributes"
 msgstr ""
 
 msgid "SecurityAttributes|Multiple selection"
@@ -58286,6 +57919,9 @@ msgstr "%{branchName}（在 %{codeStart}%{fullPath}%{codeEnd} 中）"
 msgid "SecurityOrchestration|%{cadence} on %{branches}%{timeWindowInfo}%{branchExceptionsString}"
 msgstr ""
 
+msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
+msgstr "%{frameworkName} 有 %{projectLength} 个 %{projects}"
+
 msgid "SecurityOrchestration|%{hours}"
 msgstr ""
 
@@ -58346,9 +57982,6 @@ msgstr "合规性框架是一个标签，用于标识您的项目具有某些合
 
 msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr "咨询师将出现在机器人评论中，如果需要，开发人员应该向他们寻求帮助。"
-
-msgid "SecurityOrchestration|A formal exception record will be created and linked to this merge requests"
-msgstr ""
 
 msgid "SecurityOrchestration|A new project will be created to be used to store security policies. If a project already exists with security policies, link it via the policy list page."
 msgstr "将创建一个新项目用于存储安全策略。如果已经存在具有安全策略的项目，请通过策略列表页面链接它。"
@@ -58428,7 +58061,7 @@ msgstr "除以下项目外，所有链接到此项目的项目"
 msgid "SecurityOrchestration|All scanners"
 msgstr "所有扫描器"
 
-msgid "SecurityOrchestration|All selected policy requirements will be bypassed."
+msgid "SecurityOrchestration|All selected policy requirements will be bypassed"
 msgstr ""
 
 msgid "SecurityOrchestration|All sources"
@@ -58448,9 +58081,6 @@ msgstr "分配您的安全策略项目时出错"
 
 msgid "SecurityOrchestration|An error occurred unassigning your security policy project"
 msgstr "取消分配您的安全策略项目时出错"
-
-msgid "SecurityOrchestration|An error occurred while attempting to bypass policies. Please refresh the page and try again."
-msgstr ""
 
 msgid "SecurityOrchestration|An error occurred while fetching the scan result policies."
 msgstr "获取扫描结果策略时出错。"
@@ -58481,9 +58111,6 @@ msgstr "确定要删除此策略吗？此操作无法撤消。"
 
 msgid "SecurityOrchestration|At least one framework label should be selected"
 msgstr "至少选择一个框架标签"
-
-msgid "SecurityOrchestration|Authorized business risk acceptance"
-msgstr ""
 
 msgid "SecurityOrchestration|Automate %{strongStart}vulnerability management%{strongEnd} workflows."
 msgstr "自动化 %{strongStart}漏洞管理%{strongEnd} 工作流。"
@@ -58542,9 +58169,6 @@ msgstr "选择核准人类型"
 msgid "SecurityOrchestration|Choose exception branches"
 msgstr "选择异常分支"
 
-msgid "SecurityOrchestration|Choose from the options below based on how you would like to proceed."
-msgstr ""
-
 msgid "SecurityOrchestration|Choose optimization preset %{linkStart}Help me choose%{linkEnd}"
 msgstr ""
 
@@ -58595,9 +58219,6 @@ msgstr "使用新策略创建新项目"
 
 msgid "SecurityOrchestration|Create security policy"
 msgstr "创建安全策略"
-
-msgid "SecurityOrchestration|Critical business deadline"
-msgstr ""
 
 msgid "SecurityOrchestration|Custom"
 msgstr ""
@@ -58689,9 +58310,6 @@ msgstr "编辑漏洞管理策略"
 msgid "SecurityOrchestration|Emergency hotfix"
 msgstr ""
 
-msgid "SecurityOrchestration|Emergency production issue"
-msgstr ""
-
 msgid "SecurityOrchestration|Empty policy name"
 msgstr "空策略名称"
 
@@ -58721,9 +58339,6 @@ msgstr "例外"
 
 msgid "SecurityOrchestration|Except for following users:"
 msgstr "以下用户除外："
-
-msgid "SecurityOrchestration|Exception Bypass (pre-approved)"
-msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
 msgstr "异常分支"
@@ -58817,9 +58432,6 @@ msgstr "如果任何扫描器发现一个 %{strongStart}漏洞%{strongEnd}，该
 
 msgid "SecurityOrchestration|In each pipeline, a %{boldStart}maximum of 1000%{boldEnd} vulnerabilities that are %{italicStart}no longer detected%{italicEnd} will be set to status %{italicStart}Resolved%{italicEnd} until all have been auto-resolved."
 msgstr "在每个流水线中，最多有%{boldStart}1000%{boldEnd}个漏洞将被设置为状态%{italicStart}已解决%{italicEnd}，直到所有漏洞都被自动解决。"
-
-msgid "SecurityOrchestration|In warn mode, project settings are checked and violations are reported, but fixes for the violations are not mandatory. License scanning is not supported in warn mode. %{linkStart}Learn more%{linkEnd}"
-msgstr ""
 
 msgid "SecurityOrchestration|Individual users"
 msgstr "个人用户"
@@ -58947,9 +58559,6 @@ msgstr "无例外"
 msgid "SecurityOrchestration|No linked groups"
 msgstr "没有链接的群组"
 
-msgid "SecurityOrchestration|No other actions are allowed in warn mode"
-msgstr ""
-
 msgid "SecurityOrchestration|No policies found"
 msgstr "未找到策略"
 
@@ -59026,9 +58635,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy Type"
 msgstr "策略类型"
 
-msgid "SecurityOrchestration|Policy bypass failed"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy cannot be enabled for non-existing branches (%{branches})"
 msgstr "无法为不存在的分支启用策略 (%{branches})"
 
@@ -59046,9 +58652,6 @@ msgstr "策略定义"
 
 msgid "SecurityOrchestration|Policy editor"
 msgstr "策略编辑器"
-
-msgid "SecurityOrchestration|Policy enforcement"
-msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr "策略超过最大值 %{limit} 个操作"
@@ -59215,9 +58818,6 @@ msgstr "安全扫描"
 msgid "SecurityOrchestration|Security job template"
 msgstr "安全作业模板"
 
-msgid "SecurityOrchestration|Security policies cannot be enforced due to invalid YAML syntax in the linked security policy project's %{linkStart}policy.yml%{linkEnd}."
-msgstr ""
-
 msgid "SecurityOrchestration|Security policy overwrites this setting"
 msgstr "安全策略覆盖此设置"
 
@@ -59231,9 +58831,6 @@ msgid "SecurityOrchestration|Security policy projects store your organization's 
 msgstr "安全策略项目存储您组织的安全策略。它们在创建策略或将项目链接为安全策略项目时被识别。%{linkStart}了解更多%{linkEnd}。"
 
 msgid "SecurityOrchestration|Security scans to execute"
-msgstr ""
-
-msgid "SecurityOrchestration|Security teams will be notified of this exception"
 msgstr ""
 
 msgid "SecurityOrchestration|Select a cadence"
@@ -59344,25 +58941,16 @@ msgstr "标准角色"
 msgid "SecurityOrchestration|Status"
 msgstr "状态"
 
-msgid "SecurityOrchestration|Strictly enforced"
-msgstr ""
-
 msgid "SecurityOrchestration|Summary"
 msgstr "摘要"
 
 msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr "语法更改摘要："
 
-msgid "SecurityOrchestration|Technical limitation"
-msgstr ""
-
 msgid "SecurityOrchestration|Template"
 msgstr ""
 
-msgid "SecurityOrchestration|The action will be logged in the audit log with your justification"
-msgstr ""
-
-msgid "SecurityOrchestration|The action will be logged in the audit log."
+msgid "SecurityOrchestration|The action will be logged in the audit log"
 msgstr ""
 
 msgid "SecurityOrchestration|The compliance pipeline will continue to override the new pipeline execution policy until it is removed from the compliance framework configuration."
@@ -59397,9 +58985,6 @@ msgstr "尚未有异常分支。"
 
 msgid "SecurityOrchestration|There was a problem creating the new security policy"
 msgstr "创建新的安全策略时出现问题"
-
-msgid "SecurityOrchestration|These policies are configured in warn mode. This allows you to bypass violations with proper justification."
-msgstr ""
 
 msgid "SecurityOrchestration|This %{namespaceType} does not contain any security policies."
 msgstr "此 %{namespaceType} 不包含任何安全策略。"
@@ -59448,9 +59033,6 @@ msgstr "此策略继承自 %{linkStart}namespace%{linkEnd}，必须在那里进�
 
 msgid "SecurityOrchestration|This policy is inherited from %{namespace}"
 msgstr "此策略继承自 %{namespace}"
-
-msgid "SecurityOrchestration|This policy was previously in warn mode, which was an experimental feature. Due to changes in the feature, warn mode is now disabled. To enable the new warn mode setting, update this property."
-msgstr ""
 
 msgid "SecurityOrchestration|This project"
 msgstr "此项目"
@@ -59572,11 +59154,8 @@ msgstr "漏洞管理"
 msgid "SecurityOrchestration|Vulnerability management policy"
 msgstr "漏洞管理策略"
 
-msgid "SecurityOrchestration|Warn mode"
-msgstr ""
-
-msgid "SecurityOrchestration|Warn mode (bypass eligible)"
-msgstr ""
+msgid "SecurityOrchestration|Warn in merge request"
+msgstr "在合并请求中警告"
 
 msgid "SecurityOrchestration|Warn users with a bot comment and contact the following users as security consultants for support: %{approvers}"
 msgstr "使用机器人评论警告用户，并联系以下用户作为安全顾问以获得支持： %{approvers}"
@@ -59634,12 +59213,6 @@ msgstr ""
 
 msgid "SecurityOrchestration|You don't have any security policies yet"
 msgstr "您还没有任何安全策略"
-
-msgid "SecurityOrchestration|You have been granted bypass permissions for these policies based on organizational role or custom role assignments."
-msgstr ""
-
-msgid "SecurityOrchestration|You have permissions to bypass all checks in this merge request or selectively only bypass Warn Mode policies."
-msgstr ""
 
 msgid "SecurityOrchestration|You must edit the policy and replace the deprecated syntax (%{deprecatedProperties}). For details on its replacement, see the %{linkStart}policy documentation%{linkEnd}."
 msgstr "您必须编辑策略并替换已弃用的语法 (%{deprecatedProperties})。有关其替代方案的详细信息，请参阅 %{linkStart}策略文档%{linkEnd}。"
@@ -59794,9 +59367,6 @@ msgstr "每"
 msgid "SecurityOrchestration|pipeline sources"
 msgstr ""
 
-msgid "SecurityOrchestration|policy.yml file has syntax errors"
-msgstr ""
-
 msgid "SecurityOrchestration|projects with compliance frameworks"
 msgstr "使用合规框架的项目"
 
@@ -59872,23 +59442,11 @@ msgstr "%{nrVulnerabilities} 个漏洞附加到 1 个议题"
 msgid "SecurityReports|%{rating} risk score"
 msgstr ""
 
-msgid "SecurityReports|%{riskFactor}x"
-msgstr ""
-
 msgid "SecurityReports|1 vulnerability attached to %{nrIssues} issues"
 msgstr "1 个漏洞附加到 %{nrIssues} 个议题"
 
 msgid "SecurityReports|1 vulnerability attached to 1 issue"
 msgstr "1 个漏洞附加到 1 个议题"
-
-msgid "SecurityReports|30 days"
-msgstr ""
-
-msgid "SecurityReports|60 days"
-msgstr ""
-
-msgid "SecurityReports|90 days"
-msgstr ""
 
 msgid "SecurityReports|A comment is required when changing the severity."
 msgstr "更改严重性时需要添加评论。"
@@ -60145,9 +59703,6 @@ msgstr "镜像"
 msgid "SecurityReports|Inactive secret"
 msgstr ""
 
-msgid "SecurityReports|Includes Severity, Age, Exploitation status, EPSS score, Reachability, and/or Secret validity"
-msgstr ""
-
 msgid "SecurityReports|Investigate this vulnerability by creating an issue"
 msgstr "通过创建议题来调查该漏洞"
 
@@ -60180,9 +59735,6 @@ msgstr "管理和跟踪在您的项目中识别出的漏洞。当配置了安全
 
 msgid "SecurityReports|Manage and track vulnerabilities identified in your selected projects. Vulnerabilities for selected projects are shown here when security testing is configured and a pipeline has been run on the default branch."
 msgstr "管理和跟踪在您选择的项目中识别出的漏洞。当配置了安全测试并在默认分支上运行了管道时，选定项目中的漏洞将显示在这里。"
-
-msgid "SecurityReports|Max project limit reached"
-msgstr ""
 
 msgid "SecurityReports|Maximum selected projects limit reached"
 msgstr "已达到最大选定项目限制"
@@ -60239,9 +59791,6 @@ msgid "SecurityReports|OWASP Top 10 2017"
 msgstr ""
 
 msgid "SecurityReports|OWASP Top 10 2021"
-msgstr ""
-
-msgid "SecurityReports|Only %{count} projects with the highest risk scores are shown. Use the filter at the top of the dashboard to narrow down your results."
 msgstr ""
 
 msgid "SecurityReports|Oops, something doesn't seem right."
@@ -60419,17 +59968,11 @@ msgstr "此项目正在接近其可包含的最大漏洞数。"
 msgid "SecurityReports|This selection is required."
 msgstr "此选择是必需的。"
 
-msgid "SecurityReports|Time period"
-msgstr ""
-
 msgid "SecurityReports|To widen your search, change or remove filters above"
 msgstr "要扩大搜索范围，请更改或删除上面的筛选器。"
 
 msgid "SecurityReports|Tool"
 msgstr "工具"
-
-msgid "SecurityReports|Total count of %{severity} vulnerabilities. Click View to see these vulnerabilities in the vulnerability report."
-msgstr ""
 
 msgid "SecurityReports|Unable to add %{invalidProjectsMessage}: %{errorMessage}"
 msgstr "无法添加%{invalidProjectsMessage}: %{errorMessage}"
@@ -60437,10 +59980,7 @@ msgstr "无法添加%{invalidProjectsMessage}: %{errorMessage}"
 msgid "SecurityReports|Undo dismiss"
 msgstr "取消忽略"
 
-msgid "SecurityReports|Validity check"
-msgstr ""
-
-msgid "SecurityReports|Validity check couldn't confirm whether the secret is active or inactive."
+msgid "SecurityReports|Validity Check"
 msgstr ""
 
 msgid "SecurityReports|Vulnerabilities over time"
@@ -60454,9 +59994,6 @@ msgstr "漏洞解决方法不可用"
 
 msgid "SecurityReports|Vulnerability report"
 msgstr "漏洞报告"
-
-msgid "SecurityReports|Vulnerability trends over time"
-msgstr ""
 
 msgid "SecurityReports|Vulnerability will be archived on %{date}"
 msgstr "漏洞将在 %{date} 被归档"
@@ -60587,9 +60124,6 @@ msgstr "选择一个项目"
 msgid "Select a repository containing templates for common files."
 msgstr "选择一个包含常见文件模板的仓库。"
 
-msgid "Select a status to use for each current status. Items using these statuses will automatically be updated to the new status."
-msgstr ""
-
 msgid "Select a template repository"
 msgstr "选择模板仓库"
 
@@ -60685,9 +60219,6 @@ msgstr "选择合并时间"
 
 msgid "Select milestone"
 msgstr "选择里程碑"
-
-msgid "Select organizations"
-msgstr ""
 
 msgid "Select private project"
 msgstr "选择私有项目"
@@ -61613,9 +61144,6 @@ msgstr "共享群组"
 msgid "Shared projects"
 msgstr "共享项目"
 
-msgid "Shared projects could not be loaded. Refresh the page to try again."
-msgstr ""
-
 msgid "Shared runners enabled cannot be enabled until identity verification is completed"
 msgstr "无法启用共享运行程序，直到完成身份验证。"
 
@@ -61765,9 +61293,6 @@ msgstr "一次显示一个文件"
 
 msgid "Show open epics"
 msgstr "显示开放中的史诗"
-
-msgid "Show or hide draft merge requests in your merge requests list."
-msgstr ""
 
 msgid "Show or hide sidebar"
 msgstr "显示或隐藏侧边栏"
@@ -63380,6 +62905,9 @@ msgstr "步骤 %{step}"
 msgid "Step 1."
 msgstr "第 1 步."
 
+msgid "Step 2"
+msgstr ""
+
 msgid "Step 2."
 msgstr "第 2 步."
 
@@ -63802,6 +63330,9 @@ msgstr "成功取消信任"
 
 msgid "Successfully updated %{last_updated_timeago}."
 msgstr "成功更新 %{last_updated_timeago}."
+
+msgid "Suggest code changes which can be immediately applied in one click. Try it out!"
+msgstr "可以一键应用的建议代码更改功能。试试看！"
 
 msgid "Suggested change"
 msgstr "变更建议"
@@ -65397,20 +64928,14 @@ msgstr "克隆仓库时要从 GitLab 获取的更改数量，较低的值可以�
 msgid "The number of direct members in the current group. Members in subgroups are not included. %{link_start}What is a direct member%{link_end}?"
 msgstr "当前组中的直接成员数量。子组中的成员不包括在内。%{link_start}什么是直接成员%{link_end}？"
 
-msgid "The number of documents waiting for full indexing. This includes new content, project imports, transfers, and search migrations that require complete reindexing."
-msgstr ""
-
-msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
-msgstr ""
-
 msgid "The number of merge requests merged by month."
 msgstr "每月合并的合并请求数"
 
-msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
-msgstr ""
-
 msgid "The number of times an upload record could not find its file"
 msgstr "上载记录无法找到相应文件的次数"
+
+msgid "The number of users in your instance who have requested access to GitLab Duo Core."
+msgstr ""
 
 msgid "The only thread is resolved"
 msgid_plural "All %{resolvableDiscussionsCount} threads resolved"
@@ -66454,8 +65979,8 @@ msgstr "此项作业已过时，无法部署到 %{environmentLink}。"
 msgid "This job is an out-of-date deployment to %{environmentLink}. View the %{deploymentLink}."
 msgstr "该作业是到%{environmentLink}的过期部署。查看%{deploymentLink}。"
 
-msgid "This job is archived."
-msgstr ""
+msgid "This job is archived. Only the complete pipeline can be retried."
+msgstr "这个作业已归档。只能重试整个流水线。"
 
 msgid "This job is creating a deployment to %{environmentLink} using cluster %{clusterNameOrLink} and namespace %{kubernetesNamespace}."
 msgstr "该作业正在创建集群%{clusterNameOrLink}命名空间%{kubernetesNamespace}上到%{environmentLink}的部署。"
@@ -66844,9 +66369,6 @@ msgstr "从创建合并请求到被合并或关闭的时间"
 
 msgid "Time estimate"
 msgstr "预计时间"
-
-msgid "Time estimate: %{estimate}"
-msgstr ""
 
 msgid "Time from first comment to last commit"
 msgstr "第一次评论到最后一次提交的时间"
@@ -67411,6 +66933,9 @@ msgstr "要扩大搜索范围，请更改或删除上面的筛选器。"
 msgid "To-Do List"
 msgstr "待办事项列表"
 
+msgid "To-do items"
+msgstr ""
+
 msgid "Today"
 msgstr "今日"
 
@@ -67451,9 +66976,6 @@ msgstr "需要批准"
 msgid "Todos|Assigned"
 msgstr "已分配"
 
-msgid "Todos|Assignments"
-msgstr ""
-
 msgid "Todos|At"
 msgstr "于"
 
@@ -67481,14 +67003,8 @@ msgstr "到期 %{when}"
 msgid "Todos|Due today"
 msgstr "今天到期"
 
-msgid "Todos|Everything"
-msgstr ""
-
 msgid "Todos|Failed adding todo. Try again later."
 msgstr "添加待办事项失败。请稍后再试。"
-
-msgid "Todos|Failed builds"
-msgstr ""
 
 msgid "Todos|Failed to snooze todo. Try again later."
 msgstr "无法静音待办事项。请稍后再试。"
@@ -67498,6 +67014,9 @@ msgstr "无法取消静音待办事项。请稍后再试。"
 
 msgid "Todos|Filter to-do items"
 msgstr "筛选待办事项"
+
+msgid "Todos|Filter your to-do items to focus on what needs your attention."
+msgstr ""
 
 msgid "Todos|For one hour"
 msgstr "一小时"
@@ -67563,9 +67082,6 @@ msgstr "成员访问请求"
 msgid "Todos|Mentioned"
 msgstr "已提及"
 
-msgid "Todos|Mentions"
-msgstr ""
-
 msgid "Todos|Merge request"
 msgstr "合并请求"
 
@@ -67617,9 +67133,6 @@ msgstr "已从合并队列中删除"
 msgid "Todos|Removed snooze from 1 to-do"
 msgid_plural "Todos|Removed snooze from %d to-dos"
 msgstr[0] ""
-
-msgid "Todos|Requested reviews"
-msgstr ""
 
 msgid "Todos|Restored 1 to-do"
 msgid_plural "Todos|Restored %d to-dos"
@@ -67716,9 +67229,6 @@ msgstr "撤销"
 msgid "Todos|Unmergeable"
 msgstr "无法合并"
 
-msgid "Todos|Unmergeable changes"
-msgstr ""
-
 msgid "Todos|Until a specific time and date"
 msgstr "直到特定的时间和日期"
 
@@ -67814,9 +67324,6 @@ msgstr "开关提交描述"
 
 msgid "Toggle commit list"
 msgstr "展开或隐藏提交列表"
-
-msgid "Toggle drafts visibility"
-msgstr ""
 
 msgid "Toggle emoji reaction"
 msgstr "切换表情符号反应"
@@ -68233,18 +67740,6 @@ msgstr "转移失败: %{error_message}"
 msgid "TransferGroup|You don't have enough permissions."
 msgstr "您没有足够的权限。"
 
-msgid "TransferOrganization|Group is already in the target organization."
-msgstr ""
-
-msgid "TransferOrganization|Group organization transfer failed: %{error_message}"
-msgstr ""
-
-msgid "TransferOrganization|Only root groups can be transferred to a different organization."
-msgstr ""
-
-msgid "TransferOrganization|You must be an owner of both the group and new organization."
-msgstr ""
-
 msgid "TransferProject|Please select a new namespace for your project."
 msgstr "请为项目选择新命名空间。"
 
@@ -68509,12 +68004,6 @@ msgstr "双重认证"
 msgid "Two-factor authentication disabled"
 msgstr "双重认证已禁用"
 
-msgid "Two-factor authentication enabled - OTP"
-msgstr ""
-
-msgid "Two-factor authentication enabled - WebAuthn"
-msgstr ""
-
 msgid "Two-factor authentication for admin mode"
 msgstr "管理员模式的双重身份认证"
 
@@ -68538,12 +68027,6 @@ msgstr "此用户未启用双重验证"
 
 msgid "Two-factor grace period"
 msgstr "双因素宽限期"
-
-msgid "TwoFactorEmailNotification|To manage your two-factor authentication, visit %{two_factor_link}"
-msgstr ""
-
-msgid "TwoFactorEmailNotification|To manage your two-factor authentication, visit the %{settings_link_to} page."
-msgstr ""
 
 msgid "Type"
 msgstr "类型"
@@ -69275,16 +68758,6 @@ msgstr "本月使用量"
 msgid "Usage trends"
 msgstr "使用趋势"
 
-msgid "UsageBilling|%{percentage}%{percentSymbol} utilized"
-msgstr ""
-
-msgid "UsageBilling|%{poolCreditsRemaining} pool credit remaining"
-msgid_plural "UsageBilling|%{poolCreditsRemaining} pool credits remaining"
-msgstr[0] ""
-
-msgid "UsageBilling|Action"
-msgstr ""
-
 msgid "UsageBilling|Allocation used"
 msgstr ""
 
@@ -69294,25 +68767,10 @@ msgstr ""
 msgid "UsageBilling|Blocked"
 msgstr ""
 
-msgid "UsageBilling|Credit amount"
-msgstr ""
-
-msgid "UsageBilling|Credits"
-msgstr ""
-
-msgid "UsageBilling|Credits used from pool this month"
-msgstr ""
-
-msgid "UsageBilling|Credits used this month"
-msgstr ""
-
 msgid "UsageBilling|Current month"
 msgstr ""
 
 msgid "UsageBilling|Current month usage"
-msgstr ""
-
-msgid "UsageBilling|Current overage"
 msgstr ""
 
 msgid "UsageBilling|Custom dates"
@@ -69322,9 +68780,6 @@ msgid "UsageBilling|Daily average use"
 msgstr ""
 
 msgid "UsageBilling|Daily usage"
-msgstr ""
-
-msgid "UsageBilling|Date and time"
 msgstr ""
 
 msgid "UsageBilling|Export usage data"
@@ -69342,9 +68797,6 @@ msgstr ""
 msgid "UsageBilling|Last updated:"
 msgstr ""
 
-msgid "UsageBilling|Location"
-msgstr ""
-
 msgid "UsageBilling|No user data available"
 msgstr ""
 
@@ -69360,13 +68812,13 @@ msgstr ""
 msgid "UsageBilling|Purchase a monthly commitment"
 msgstr ""
 
-msgid "UsageBilling|Purchase monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Status"
 msgstr ""
 
-msgid "UsageBilling|Total credits used"
+msgid "UsageBilling|Tokens"
+msgstr ""
+
+msgid "UsageBilling|Total units used"
 msgstr ""
 
 msgid "UsageBilling|Total users (active users)"
@@ -69399,10 +68851,7 @@ msgstr ""
 msgid "UsageBilling|Using pool"
 msgstr ""
 
-msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
-msgstr ""
-
-msgid "UsageBilling|You can purchase a monthly allocation of GitLab Credits to be shared across users."
+msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of tokens."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -69813,6 +69262,9 @@ msgstr "使用 .gitlab-ci.yml"
 msgid "Use Amazon Q to streamline development workflow and project upgrades"
 msgstr "使用 Amazon Q 简化开发工作流和项目升级"
 
+msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
+msgstr "使用 CRON 语法。%{linkStart}了解更多。%{linkEnd}"
+
 msgid "Use Regular Expression"
 msgstr "使用正则表达式"
 
@@ -69849,8 +69301,8 @@ msgstr "使用议题计数"
 msgid "Use issue weight"
 msgstr "使用议题权重"
 
-msgid "Use merge requests to propose, collaborate, and review code changes with others."
-msgstr ""
+msgid "Use issues to collaborate on ideas, solve problems, and plan work"
+msgstr "使用议题就想法进行协作、解决问题和计划工作"
 
 msgid "Use one line per URI"
 msgstr "每个URI占一行"
@@ -70166,9 +69618,6 @@ msgstr "删除%{name}吗？"
 msgid "UserList|created %{timeago}"
 msgstr "创建于%{timeago}"
 
-msgid "UserMappingKeepAsPlaceholder|Status could not be changed."
-msgstr ""
-
 msgid "UserMapping|%{count} placeholder user was kept as a placeholder."
 msgid_plural "UserMapping|%{count} placeholder users were kept as placeholders."
 msgstr[0] "%{count} 个占位符用户被保留为占位符。"
@@ -70226,9 +69675,6 @@ msgstr "无法从源实例获取完整用户详细信息。 %{linkStart}为什�
 
 msgid "UserMapping|Full user details missing"
 msgstr "完整用户详细信息缺失"
-
-msgid "UserMapping|Group or project bot does not belong to top level group."
-msgstr ""
 
 msgid "UserMapping|How do I accept reassignments?"
 msgstr "我如何接受重新分配？"
@@ -70416,9 +69862,6 @@ msgstr "搜索占位符用户"
 msgid "UserMapping|Select user"
 msgstr "选择用户"
 
-msgid "UserMapping|Service account does not belong to top level group."
-msgstr ""
-
 msgid "UserMapping|Something went wrong while uploading the CSV file."
 msgstr "上传 CSV 文件时出错。"
 
@@ -70464,11 +69907,11 @@ msgstr "用户 ID"
 msgid "UserMapping|When to restore user confirmation"
 msgstr ""
 
-msgid "UserMapping|You can assign active users with regular or auditor access, service accounts and group or project bots only."
-msgstr ""
+msgid "UserMapping|You can assign active users with regular or auditor access only."
+msgstr "您只能分配具有常规或审计员访问权限的活跃用户。"
 
-msgid "UserMapping|You can assign active users with regular, auditor, or administrator access, service accounts and group or project bots only."
-msgstr ""
+msgid "UserMapping|You can assign active users with regular, auditor, or administrator access only."
+msgstr "您只能分配具有常规、审计员或管理员访问权限的活跃用户。"
 
 msgid "UserMapping|You can assign only enterprise users in the top-level group you're importing to."
 msgstr "您只能在导入的顶级群组中分配企业用户。"
@@ -70476,11 +69919,11 @@ msgstr "您只能在导入的顶级群组中分配企业用户。"
 msgid "UserMapping|You can assign only users with linked SAML and SCIM identities. Ensure the user has signed into GitLab through your SAML SSO provider and has an active SCIM identity for this group."
 msgstr "您只能分配具有链接的 SAML 和 SCIM 身份的用户。确保用户已通过您的 SAML SSO 提供商登录极狐GitLab，并且该群组具有活跃的 SCIM 身份。"
 
-msgid "UserMapping|You can assign users with regular or auditor access, service accounts and group or project bots only."
-msgstr ""
+msgid "UserMapping|You can assign users with regular or auditor access only."
+msgstr "您只能分配具有常规或审计员访问权限的用户。"
 
-msgid "UserMapping|You can assign users with regular, auditor, or administrator access, service accounts and group or project bots only."
-msgstr ""
+msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
+msgstr "您只能分配具有常规、审计员或管理员访问权限的用户。"
 
 msgid "UserMapping|You cannot reassign user contributions of imports to a personal namespace."
 msgstr "您不能将导入的用户贡献重新分配到个人命名空间。"
@@ -70869,9 +70312,6 @@ msgstr "DORA"
 msgid "Value field is required."
 msgstr ""
 
-msgid "Value rendered as plain text."
-msgstr ""
-
 msgid "Value stream"
 msgstr "价值流"
 
@@ -71216,9 +70656,6 @@ msgstr "查看群组标记"
 msgid "View group pipeline usage quota"
 msgstr "查看群组流水线用量配额"
 
-msgid "View image"
-msgstr ""
-
 msgid "View incident details at"
 msgstr "查看事件详细信息于"
 
@@ -71351,22 +70788,11 @@ msgid "VirtualRegistry|%{count} artifact"
 msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] "%{count} 产物"
 
-msgid "VirtualRegistry|%{count} registry"
-msgid_plural "VirtualRegistry|%{count} registries"
-msgstr[0] ""
-
-msgid "VirtualRegistry|%{count} upstream"
-msgid_plural "VirtualRegistry|%{count} upstreams"
-msgstr[0] ""
-
 msgid "VirtualRegistry|%{hours} hour"
 msgid_plural "VirtualRegistry|%{hours} hours"
 msgstr[0] ""
 
 msgid "VirtualRegistry|-- artifacts"
-msgstr ""
-
-msgid "VirtualRegistry|Actions"
 msgstr ""
 
 msgid "VirtualRegistry|Add upstream"
@@ -71401,12 +70827,6 @@ msgid "VirtualRegistry|Clear cache"
 msgstr "清除缓存"
 
 msgid "VirtualRegistry|Clear cache for %{upstreamName}?"
-msgstr ""
-
-msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Connection successful."
@@ -71451,12 +70871,6 @@ msgstr "编辑仓库"
 msgid "VirtualRegistry|Edit upstream"
 msgstr "编辑上游"
 
-msgid "VirtualRegistry|Edit upstream %{name}"
-msgstr ""
-
-msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
-msgstr ""
-
 msgid "VirtualRegistry|Enter password"
 msgstr "输入密码"
 
@@ -71476,9 +70890,6 @@ msgid "VirtualRegistry|Failed to delete cache entry."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to fetch list of maven upstream registries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
@@ -71508,12 +70919,6 @@ msgstr "管理跨多个来源的软件包并简化开发工作流程。%{learn_m
 msgid "VirtualRegistry|Maven"
 msgstr "Maven"
 
-msgid "VirtualRegistry|Maven registries"
-msgstr ""
-
-msgid "VirtualRegistry|Maven registries and upstreams"
-msgstr ""
-
 msgid "VirtualRegistry|Maven upstream"
 msgstr "Maven 上游"
 
@@ -71521,9 +70926,6 @@ msgid "VirtualRegistry|Maven upstream has been deleted."
 msgstr ""
 
 msgid "VirtualRegistry|Maven upstream has been updated."
-msgstr ""
-
-msgid "VirtualRegistry|Maven upstreams"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registries"
@@ -71570,9 +70972,6 @@ msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
 msgid "VirtualRegistry|Position of the upstream has been updated successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Registries"
 msgstr ""
 
 msgid "VirtualRegistry|Registry cache cleared successfully."
@@ -71629,9 +71028,6 @@ msgstr ""
 msgid "VirtualRegistry|Updated %{date}"
 msgstr "更新于 %{date}"
 
-msgid "VirtualRegistry|Upstream"
-msgstr ""
-
 msgid "VirtualRegistry|Upstream URL"
 msgstr "上游 URL"
 
@@ -71662,9 +71058,6 @@ msgstr "虚拟仓库"
 msgid "VirtualRegistry|You are about to delete this upstream used by %{count} registry:"
 msgid_plural "VirtualRegistry|You are about to delete this upstream used by %{count} registries:"
 msgstr[0] ""
-
-msgid "VirtualRegistry|You can add GitLab-hosted repositories as upstreams. Use your GitLab username and a personal access token as the password."
-msgstr ""
 
 msgid "VirtualRegistry|last checked %{date}"
 msgstr ""
@@ -72914,9 +72307,6 @@ msgstr "权重 - %{maxIssueWeight}"
 msgid "Weight conflict warning"
 msgstr ""
 
-msgid "Weight: %{weighted}"
-msgstr ""
-
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr "欢迎回来！您的帐户之前因为没有活动而被冻结，但目前已被重新激活。"
 
@@ -73243,8 +72633,8 @@ msgstr "提示：您可以为新文件指定完整路径。我们将自动创建
 msgid "WikiPage|Title"
 msgstr "标题"
 
-msgid "WikiPage|To link to a (new) page, type %{linkExample}. %{linkStart}What types of links are supported?%{linkEnd}"
-msgstr ""
+msgid "WikiPage|To link to a (new) page, simply type %{linkExample}. More examples are in the %{linkStart}documentation%{linkEnd}."
+msgstr "要链接到（新）页面，只需键入 %{linkExample}。更多示例请查看 %{linkStart}文档%{linkEnd}。"
 
 msgid "WikiPage|Update %{pageTitle}"
 msgstr "更新 %{pageTitle}"
@@ -73492,9 +72882,6 @@ msgstr ""
 msgid "WorkItems|Options applied to all views"
 msgstr ""
 
-msgid "WorkItems|Sort order rebalancing in progress. Reordering is temporarily disabled."
-msgstr ""
-
 msgid "WorkItems|Your preferences"
 msgstr ""
 
@@ -73506,9 +72893,6 @@ msgstr "%{count} 个更多的指派人"
 
 msgid "WorkItem|%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again."
 msgstr "无法添加 %{invalidWorkItemsList}：无法将非私密 %{childWorkItemType} 分配给私密的上级 %{parentWorkItemType}。将选定的 %{childWorkItemType} 标记为私密，然后重试。"
-
-msgid "WorkItem|%{state} default"
-msgstr ""
 
 msgid "WorkItem|%{usersLength} assignees"
 msgstr "%{usersLength} 名受让人"
@@ -73582,9 +72966,6 @@ msgstr "一次最多添加 10 个项目。"
 
 msgid "WorkItem|All activity"
 msgstr "所有活动"
-
-msgid "WorkItem|All current statuses must be mapped to a new value."
-msgstr ""
 
 msgid "WorkItem|An error occurred while exporting issues."
 msgstr ""
@@ -73698,9 +73079,6 @@ msgid "WorkItem|Cancel"
 msgstr "取消"
 
 msgid "WorkItem|Canceled"
-msgstr ""
-
-msgid "WorkItem|Cannot remove status"
 msgstr ""
 
 msgid "WorkItem|Change appearance for all issues, epics, and tasks"
@@ -73817,9 +73195,6 @@ msgstr "创建此%{workItemType}将解决线程中的"
 msgid "WorkItem|Current lifecycle"
 msgstr ""
 
-msgid "WorkItem|Current status"
-msgstr ""
-
 msgid "WorkItem|Custom fields"
 msgstr "自定义字段"
 
@@ -73861,9 +73236,6 @@ msgstr ""
 
 msgid "WorkItem|Due"
 msgstr "截止日期"
-
-msgid "WorkItem|Duplicate"
-msgstr ""
 
 msgid "WorkItem|Duplicate default"
 msgstr ""
@@ -74010,9 +73382,6 @@ msgstr "议题设置"
 msgid "WorkItem|It must have a header row and at least two columns: the first column is the work item title and the second column is the work item description. The separator is automatically detected."
 msgstr ""
 
-msgid "WorkItem|Items in archived projects are counted but not shown."
-msgstr ""
-
 msgid "WorkItem|Iteration"
 msgstr "迭代"
 
@@ -74082,7 +73451,7 @@ msgstr "加载更多"
 msgid "WorkItem|Magenta"
 msgstr "洋红色"
 
-msgid "WorkItem|Make default for %{defaultState} items"
+msgid "WorkItem|Make default for %{defaultState} issues"
 msgstr ""
 
 msgid "WorkItem|Mark as done"
@@ -74152,17 +73521,11 @@ msgstr "新的相关 %{workItemType}"
 msgid "WorkItem|New related item"
 msgstr "新的相关项"
 
-msgid "WorkItem|New status"
-msgstr ""
-
 msgid "WorkItem|New task"
 msgstr "新建任务"
 
 msgid "WorkItem|No assignees"
 msgstr "无受让人"
-
-msgid "WorkItem|No available parent for all selected items."
-msgstr ""
 
 msgid "WorkItem|No available status for all selected items."
 msgstr ""
@@ -74253,9 +73616,6 @@ msgstr ""
 
 msgid "WorkItem|Only 10 items can be added at a time."
 msgstr "一次只能添加 10 个项目。"
-
-msgid "WorkItem|Open"
-msgstr ""
 
 msgid "WorkItem|Open default"
 msgstr ""
@@ -74350,9 +73710,6 @@ msgstr "选择一个群组"
 msgid "WorkItem|Select a namespace"
 msgstr ""
 
-msgid "WorkItem|Select a new lifecycle to continue."
-msgstr ""
-
 msgid "WorkItem|Select a project"
 msgstr "选择一个项目"
 
@@ -74369,9 +73726,6 @@ msgid "WorkItem|Select lifecycle"
 msgstr ""
 
 msgid "WorkItem|Select new lifecycle"
-msgstr ""
-
-msgid "WorkItem|Select new status"
 msgstr ""
 
 msgid "WorkItem|Select parent"
@@ -74518,9 +73872,6 @@ msgstr "删除子项时出错。"
 msgid "WorkItem|Something went wrong while undoing child removal."
 msgstr "撤销删除子项时出错。"
 
-msgid "WorkItem|Something went wrong while updating mappings."
-msgstr ""
-
 msgid "WorkItem|Something went wrong while updating the %{workItemType}. Please try again."
 msgstr "更新 %{workItemType} 时出现问题。请再试一次。"
 
@@ -74614,15 +73965,6 @@ msgstr ""
 msgid "WorkItem|This item is hidden because its author has been banned."
 msgstr ""
 
-msgid "WorkItem|This status is set as the %{state} default. Select a new %{state} default to remove this status."
-msgstr ""
-
-msgid "WorkItem|This status is set as the Closed default, and no other Closed statuses exist. Create a \"Done\" or \"Canceled\" status to remove this status."
-msgstr ""
-
-msgid "WorkItem|This status is set as the Open default, and no other Open statuses exist. Create a \"Triage\", \"To do\", or \"In progress\" status to remove this status."
-msgstr ""
-
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
 msgstr "此工作项不可用。它可能不存在，或者您没有查看它的权限。"
 
@@ -74661,9 +74003,6 @@ msgstr "类型"
 
 msgid "WorkItem|Type changed."
 msgstr "类型已更改。"
-
-msgid "WorkItem|Type lifecycle updated."
-msgstr ""
 
 msgid "WorkItem|Unable to fetch destination projects."
 msgstr ""
@@ -74709,9 +74048,6 @@ msgstr ""
 
 msgid "WorkItem|View current version"
 msgstr "查看当前版本"
-
-msgid "WorkItem|View items"
-msgstr ""
 
 msgid "WorkItem|View on a roadmap"
 msgstr "在路线图上查看"
@@ -74780,10 +74116,10 @@ msgid "WorkItem|issue weight completed"
 msgstr "问题权重已完成"
 
 msgid "WorkItem|item"
-msgstr "工作项"
+msgstr "项目"
 
 msgid "WorkItem|items"
-msgstr "工作项"
+msgstr "项"
 
 msgid "WorkItem|key result"
 msgstr "关键结果"
@@ -76824,9 +76160,6 @@ msgstr "无法启用，因为父群组不允许"
 msgid "cannot be enabled because parent group has shared Runners disabled"
 msgstr "无法启用，因为父群组已禁用共享Runner"
 
-msgid "cannot be enabled on Dedicated"
-msgstr ""
-
 msgid "cannot be enabled unless all domains have TLS certificates"
 msgstr "除非所有域都具有TLS证书，否则无法启用"
 
@@ -76844,9 +76177,6 @@ msgstr "无法使用，因为它属于已损坏的私钥。停止使用此密钥
 
 msgid "cannot be used for user namespace"
 msgstr "不能用于用户命名空间"
-
-msgid "cannot belong to both an organization and a project"
-msgstr ""
 
 msgid "cannot contain HTML/XML tags, including any word between angle brackets (&lt;,&gt;)."
 msgstr "不能包含 HTML/XML 标签，包括尖括号（&lt;,&gt;）之间的任何文字。"
@@ -77008,9 +76338,6 @@ msgstr "检测您的 Web 应用程序中的已知漏洞。"
 msgid "ciReport|Detects secrets and credentials vulnerabilities in your source code."
 msgstr "检测源代码中的 secrets 和凭据漏洞。"
 
-msgid "ciReport|Diff-based"
-msgstr ""
-
 msgid "ciReport|Download Patch"
 msgstr "下载补丁"
 
@@ -77049,12 +76376,6 @@ msgstr "找到%{issuesWithCount}"
 
 msgid "ciReport|Full report"
 msgstr "完整报告"
-
-msgid "ciReport|Full scan"
-msgstr ""
-
-msgid "ciReport|Full scan is not enabled for this project."
-msgstr ""
 
 msgid "ciReport|Generic Report"
 msgstr "通用报告"
@@ -77101,9 +76422,6 @@ msgstr "新漏洞是安全扫描在合并请求中检测到的，与默认分支
 
 msgid "ciReport|No code quality issues found"
 msgstr "未发现代码质量问题"
-
-msgid "ciReport|No new vulnerabilities were found."
-msgstr ""
 
 msgid "ciReport|Parsing schema failed. Check the validity of your .gitlab-ci.yml content."
 msgstr "解析模式失败。检查您的 .gitlab-ci.yml 内容的有效性。"
@@ -77164,9 +76482,6 @@ msgstr "TTFB P95"
 
 msgid "ciReport|There was an error creating the merge request. Please try again."
 msgstr "创建合并请求时出错。请再试一次。"
-
-msgid "ciReport|This project uses diff-based scanning for GitLab Advanced SAST. For quicker results, GitLab scans only modified files. The results exclude any fixed findings. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
 
 msgid "ciReport|This report contains all Code Quality issues in the source branch."
 msgstr "此报表包含源分支中所有代码质量问题。"
@@ -77705,9 +77020,6 @@ msgstr "其中之一"
 
 msgid "is read-only"
 msgstr "只读"
-
-msgid "is reserved and cannot be used"
-msgstr ""
 
 msgid "is too large. Maximum size allowed is %{size}"
 msgstr ""
@@ -78328,12 +77640,6 @@ msgstr "必须在策略中的状态和经过时间上是唯一的"
 msgid "must be unique. This CA has already been configured for another namespace."
 msgstr "必须是唯一的。该 CA 已为另一个命名空间配置。"
 
-msgid "must belong to either a project or an organization"
-msgstr ""
-
-msgid "must belong to either an organization or a project"
-msgstr ""
-
 msgid "must belong to same project of its requirement object."
 msgstr "必须属于需求对象所在的同一项目。"
 
@@ -78544,6 +77850,9 @@ msgstr "已过期"
 
 msgid "pending comment"
 msgstr "待处理的评论"
+
+msgid "per user/month"
+msgstr "每用户/月"
 
 msgid "personal access token"
 msgstr "个人访问令牌"

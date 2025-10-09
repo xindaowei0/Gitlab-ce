@@ -2,7 +2,6 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to manage GitLab issues including editing, moving, closing, bulk operations, and using various issue features like assignees, health status, and automation.
 title: Manage issues
 ---
 
@@ -87,7 +86,7 @@ Prerequisites:
 To generate an issue description:
 
 1. Create a new issue.
-1. Above the **Description** field, select **GitLab Duo** ({{< icon name="tanuki-ai" >}}) > **Generate issue description**.
+1. Above the **Description** field, select **GitLab Duo** ({{< icon name="tanuki-ai" >}}) **> Generate issue description**.
 1. Write a short description and select **Submit**.
 
 The issue description is replaced with AI-generated text.
@@ -806,9 +805,9 @@ You can use the OR operator (**is one of: `||`**) when you [filter the list of i
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan** > **Issues**.
-1. In the **Search** box, type `#` followed by the issue ID. For example, enter filter `#362255` to return only issue 362255.
+1. In the **Search** box, type `#` followed by the issue ID. For example, enter filter `#10` to return only issue 10.
 
-![Search results showing issues filtered by a specific ID, '362255'.](img/issue_search_by_id_v15_0.png)
+![filter issues by specific ID](img/issue_search_by_id_v15_0.png)
 
 ### Open issues in a drawer
 
@@ -839,7 +838,7 @@ To open the issue in full view:
 
 - Open the issue in a new tab. From the list of issues, either:
   - Right-click the issue and open it in a new browser tab.
-  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and click the issue.
+  - Hold <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> and click the issue.
 - From the drawer, in the top-left corner, select **Open in full view**.
 
 ![Issue opened in a drawer.](img/issue_drawer_v17_4.png)

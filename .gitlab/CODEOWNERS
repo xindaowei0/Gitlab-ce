@@ -1899,8 +1899,8 @@ ee/app/workers/ai/repository_xray/
 /jh/doc/
 
 [Geo]
-/doc/**/geo/**.md @luciezhao @nhxnguyen @axil @phillipwells @aqualls @kpaizee @sselhorn @fneill
-geo_**.md @luciezhao @nhxnguyen @axil @phillipwells @aqualls @kpaizee @sselhorn @fneill
+/doc/**/geo/**.md @luciezhao @nhxnguyen @axil @phillipwells @aqualls
+geo_**.md @luciezhao @nhxnguyen @axil @phillipwells @aqualls
 /ee/**/geo/ @gitlab-org/geo-team/geo-backend
 /qa/**/geo/ @gitlab-org/geo-team/geo-backend
 /node_modules/**/geo/ @gitlab-org/geo-team/geo-backend
@@ -1920,6 +1920,3 @@ frontend/**/geo_* @zcuddy
 /.gitlab/merge_request_templates/Security\ Fix.md @gitlab-org/delivery
 /.gitlab/merge_request_templates/Stable\ Branch.md @gitlab-org/delivery
 /.gitlab/issue_templates/Security\ developer\ workflow.md @gitlab-org/delivery
-
-[API Team]
-/gems/gitlab-grape-openapi/**/*.rb @cfeick @mwoolf @vwolanyk
