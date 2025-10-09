@@ -418,8 +418,8 @@ export const getNewWorkItemSharedCache = ({
           weight: sharedCacheWidgets[WIDGET_TYPE_WEIGHT]
             ? sharedCacheWidgets[WIDGET_TYPE_WEIGHT]?.weight || null
             : null,
-          rolledUpWeight: null,
-          rolledUpCompletedWeight: null,
+          rolledUpWeight: 0,
+          rolledUpCompletedWeight: 0,
           widgetDefinition: {
             editable: weightWidgetData?.editable,
             rollUp: weightWidgetData?.rollUp,

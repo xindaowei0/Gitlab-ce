@@ -181,7 +181,6 @@ RSpec.describe 'Database schema',
       p_ci_builds_execution_configs: %w[partition_id],
       p_ci_stages: %w[partition_id project_id pipeline_id],
       pool_repositories: %w[organization_id],
-      p_duo_workflows_checkpoints: %w[project_id namespace_id],
       project_build_artifacts_size_refreshes: %w[last_job_artifact_id],
       project_data_transfers: %w[project_id namespace_id],
       project_error_tracking_settings: %w[sentry_project_id],
@@ -296,6 +295,7 @@ RSpec.describe 'Database schema',
       security_finding_token_statuses: %w[security_finding_id project_id],
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
+      system_note_metadata: %w[namespace_id organization_id], # Adding FK after indexes are created over the weekend
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code

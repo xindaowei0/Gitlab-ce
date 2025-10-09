@@ -5,8 +5,109 @@ require 'spec_helper'
 RSpec.describe PoolRepository, feature_category: :source_code_management do
   describe 'associations' do
     it { is_expected.to belong_to(:shard) }
+    it { is_expected.to belong_to(:organization).optional(true) }
     it { is_expected.to belong_to(:source_project) }
     it { is_expected.to have_many(:member_projects) }
+  end
+
+  describe 'setting organization id' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:other_organization) { create(:organization) }
+    let_it_be(:default_organization) { create(:organization, id: 1) }
+    let_it_be(:shard) { create(:shard) }
+
+    context 'when organization is not set' do
+      it 'assigns organization from the source project' do
+        pool_repo = build(
+          :pool_repository,
+          source_project: project,
+          organization: nil
+        )
+
+        expect(pool_repo.organization).to be_nil
+        pool_repo.valid?
+        expect(pool_repo.organization).to eq(pool_repo.source_project.organization)
+      end
+    end
+
+    # This is an edge case because the key would initially be based on the
+    # project's key, but the test exists to prove that we early return if
+    # the organization exists.
+    context 'when organization is set' do
+      it 'retains the same organization' do
+        pool_repo = build(
+          :pool_repository,
+          source_project: project,
+          organization: other_organization
+        )
+
+        expect(pool_repo.organization).not_to be_nil
+        pool_repo.valid?
+        expect(pool_repo.organization).not_to eq(project.organization)
+        expect(pool_repo.organization).to eq(other_organization)
+      end
+    end
+
+    context 'when model hooks are bypassed' do
+      context 'when source project is available' do
+        it 'sets organization_id from the source project via database trigger' do
+          # Use insert_all to bypass ActiveRecord callbacks and model hooks
+          result = described_class.insert_all([{
+            source_project_id: project.id,
+            organization_id: nil,
+            disk_path: 'pool/trigger_test',
+            state: 'ready',
+            shard_id: shard.id
+          }], returning: [:id, :organization_id])
+
+          pool_repo = described_class.find(result.rows.first[0])
+          expect(pool_repo.organization_id).to eq(project.organization_id)
+        end
+      end
+
+      context 'when source project is not available' do
+        it 'sets default organization_id via database trigger' do
+          # Use insert_all to bypass ActiveRecord callbacks and model hooks
+          result = described_class.insert_all([{
+            source_project_id: nil,
+            organization_id: nil,
+            disk_path: 'pool/trigger_default_test',
+            state: 'ready',
+            shard_id: shard.id
+          }], returning: [:id, :organization_id])
+
+          pool_repo = described_class.find(result.rows.first[0])
+          expect(pool_repo.organization_id).to eq(1)
+        end
+      end
+
+      context 'when organization_id is already set' do
+        it 'preserves existing organization_id' do
+          # Use insert_all to bypass ActiveRecord callbacks and model hooks
+          result = described_class.insert_all([{
+            source_project_id: project.id,
+            organization_id: other_organization.id,
+            disk_path: 'pool/trigger_preserve_test',
+            state: 'ready',
+            shard_id: shard.id
+          }], returning: [:id, :organization_id])
+
+          pool_repo = described_class.find(result.rows.first[0])
+          expect(pool_repo.organization_id).to eq(other_organization.id)
+        end
+      end
+
+      it 'works during updates when organization_id is cleared' do
+        pool_repo = create(:pool_repository, source_project: project)
+        original_org_id = pool_repo.organization_id
+
+        # Use update_all to bypass ActiveRecord callbacks
+        described_class.where(id: pool_repo.id).update_all(organization_id: nil)
+
+        pool_repo.reload
+        expect(pool_repo.organization_id).to eq(original_org_id)
+      end
+    end
   end
 
   describe 'validations' do

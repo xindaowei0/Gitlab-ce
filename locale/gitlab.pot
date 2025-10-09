@@ -529,11 +529,6 @@ msgid_plural "%d templates found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d unsaved change"
-msgid_plural "%d unsaved changes"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d user"
 msgid_plural "%d users"
 msgstr[0] ""
@@ -14029,6 +14024,9 @@ msgstr ""
 msgid "CiVariable|Variable %{key} has been updated."
 msgstr ""
 
+msgid "Classic Chat Placeholder"
+msgstr ""
+
 msgid "Classification Label (optional)"
 msgstr ""
 
@@ -20875,6 +20873,9 @@ msgstr ""
 msgid "DORA4Metrics|Filtered by"
 msgstr ""
 
+msgid "DORA4Metrics|Go to docs"
+msgstr ""
+
 msgid "DORA4Metrics|Has no calculated data."
 msgid_plural "DORA4Metrics|Have no calculated data."
 msgstr[0] ""
@@ -20911,9 +20912,6 @@ msgid "DORA4Metrics|Lead time for changes (Velocity)"
 msgstr ""
 
 msgid "DORA4Metrics|Lead time for changes (median days)"
-msgstr ""
-
-msgid "DORA4Metrics|Learn more"
 msgstr ""
 
 msgid "DORA4Metrics|Looking for DORA metrics?"
@@ -25001,9 +24999,6 @@ msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr ""
 
 msgid "DuoChat|Ask a question about GitLab"
-msgstr ""
-
-msgid "DuoChat|Duo Chat is not yet supported on this page"
 msgstr ""
 
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
@@ -31309,6 +31304,9 @@ msgid "Go to commits"
 msgstr ""
 
 msgid "Go to definition"
+msgstr ""
+
+msgid "Go to docs"
 msgstr ""
 
 msgid "Go to environments"
@@ -40240,15 +40238,6 @@ msgstr ""
 msgid "MemberRole|Change role"
 msgstr ""
 
-msgid "MemberRole|Code review workflow"
-msgstr ""
-
-msgid "MemberRole|Compliance management"
-msgstr ""
-
-msgid "MemberRole|Continuous delivery"
-msgstr ""
-
 msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
@@ -40360,9 +40349,6 @@ msgstr ""
 msgid "MemberRole|Group cn:"
 msgstr ""
 
-msgid "MemberRole|Infrastructure as code"
-msgstr ""
-
 msgid "MemberRole|Learn more about %{linkStart}available custom permissions%{linkEnd}."
 msgstr ""
 
@@ -40388,6 +40374,9 @@ msgid "MemberRole|No description"
 msgstr ""
 
 msgid "MemberRole|Overridden"
+msgstr ""
+
+msgid "MemberRole|Permission"
 msgstr ""
 
 msgid "MemberRole|Remove LDAP synchronization"
@@ -40432,13 +40421,7 @@ msgstr ""
 msgid "MemberRole|Save role"
 msgstr ""
 
-msgid "MemberRole|Secrets management"
-msgstr ""
-
 msgid "MemberRole|Security policy dependency"
-msgstr ""
-
-msgid "MemberRole|Security policy management"
 msgstr ""
 
 msgid "MemberRole|Select a %{linkStart} default role%{linkEnd} to predefine a set of permissions."
@@ -40453,9 +40436,6 @@ msgstr ""
 msgid "MemberRole|Server:"
 msgstr ""
 
-msgid "MemberRole|Source code management"
-msgstr ""
-
 msgid "MemberRole|Sync all"
 msgstr ""
 
@@ -40463,12 +40443,6 @@ msgid "MemberRole|Sync scheduled"
 msgstr ""
 
 msgid "MemberRole|Sync status:"
-msgstr ""
-
-msgid "MemberRole|System access"
-msgstr ""
-
-msgid "MemberRole|Team planning"
 msgstr ""
 
 msgid "MemberRole|The CSV report contains a list of users, assigned role and access in all groups, subgroups, and projects. When the export is completed, it will be sent as an attachment to %{email}."
@@ -41215,6 +41189,9 @@ msgid "MergeRequest|No files found"
 msgstr ""
 
 msgid "MergeRequest|Remove reviewer"
+msgstr ""
+
+msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
 msgstr ""
 
 msgid "MergeRequest|Reviewer approved changes"
@@ -50180,31 +50157,7 @@ msgstr ""
 msgid "ProfilesAuthentication|Add passkey"
 msgstr ""
 
-msgid "ProfilesAuthentication|Default 2FA method:"
-msgstr ""
-
-msgid "ProfilesAuthentication|One-time password authenticator"
-msgstr ""
-
-msgid "ProfilesAuthentication|Passkey"
-msgstr ""
-
-msgid "ProfilesAuthentication|Passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|Register another 2FA method above to automatically use passkeys as default 2FA."
-msgstr ""
-
 msgid "ProfilesAuthentication|Sign in faster with passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|Use passkey as 2FA"
-msgstr ""
-
-msgid "ProfilesAuthentication|Use your passkey as a 2FA method after entering your password. Note that passkeys can’t be used as your only 2FA method."
-msgstr ""
-
-msgid "ProfilesAuthentication|WebAuthn device"
 msgstr ""
 
 msgid "ProfilesAuthentication|You currently use passkeys for secure and faster sign in. %{link_start}Manage passkeys%{link_end}."
@@ -58303,6 +58256,9 @@ msgstr ""
 msgid "Security Policy project already exists."
 msgstr ""
 
+msgid "Security Reports|Vulnerabilities average score"
+msgstr ""
+
 msgid "Security and compliance"
 msgstr ""
 
@@ -58348,7 +58304,7 @@ msgstr ""
 msgid "SecurityApprovals|Requires approval for decreases in test coverage."
 msgstr ""
 
-msgid "SecurityAttributes|+ Add attributes"
+msgid "SecurityAttributes|+ Add security attributes"
 msgstr ""
 
 msgid "SecurityAttributes|+%{additionalAttributeCount} more"
@@ -58358,9 +58314,6 @@ msgid "SecurityAttributes|Add attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Add security attribute"
-msgstr ""
-
-msgid "SecurityAttributes|All changes saved"
 msgstr ""
 
 msgid "SecurityAttributes|An error has occurred while deleting the security attribute."
@@ -58411,9 +58364,6 @@ msgstr ""
 msgid "SecurityAttributes|Category saved"
 msgstr ""
 
-msgid "SecurityAttributes|Changed the selection type"
-msgstr ""
-
 msgid "SecurityAttributes|Color"
 msgstr ""
 
@@ -58421,9 +58371,6 @@ msgid "SecurityAttributes|Create attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Create category"
-msgstr ""
-
-msgid "SecurityAttributes|Created the attribute \"%{name}\""
 msgstr ""
 
 msgid "SecurityAttributes|Delete"
@@ -58519,16 +58466,7 @@ msgstr ""
 msgid "SecurityAttributes|Successfully updated the security attributes"
 msgstr ""
 
-msgid "SecurityAttributes|Unsaved changes"
-msgstr ""
-
 msgid "SecurityAttributes|Update attribute"
-msgstr ""
-
-msgid "SecurityAttributes|Updated the category description"
-msgstr ""
-
-msgid "SecurityAttributes|Updated the category name"
 msgstr ""
 
 msgid "SecurityAttributes|Use security attributes to categorize projects by business context, security needs, and more. Categories are shared across your groups, enabling consistent and scalable classification of assets. These attributes can help prioritize security efforts, filter dashboards, and apply consistent governance across projects."
@@ -60656,16 +60594,7 @@ msgstr ""
 msgid "SecurityReports|%{rating} risk score"
 msgstr ""
 
-msgid "SecurityReports|%{supStart}*%{supEnd}Base score (associated with severity level) + EPSS modifier + KEV modifier"
-msgstr ""
-
-msgid "SecurityReports|%{supStart}†%{supEnd}Sum of vulnerability ages in months * 0.005"
-msgstr ""
-
-msgid "SecurityReports|%{supStart}‡%{supEnd}Diminishing factor = 1.0 / √(vulnerability count)"
-msgstr ""
-
-msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd}"
+msgid "SecurityReports|%{riskFactor}x"
 msgstr ""
 
 msgid "SecurityReports|1 vulnerability attached to %{nrIssues} issues"
@@ -60941,6 +60870,9 @@ msgstr ""
 msgid "SecurityReports|Inactive secret"
 msgstr ""
 
+msgid "SecurityReports|Includes Severity, Age, Exploitation status, EPSS score, Reachability, and/or Secret validity"
+msgstr ""
+
 msgid "SecurityReports|Investigate this vulnerability by creating an issue"
 msgstr ""
 
@@ -61095,9 +61027,6 @@ msgid "SecurityReports|Results show vulnerability findings from the latest succe
 msgstr ""
 
 msgid "SecurityReports|Risk score"
-msgstr ""
-
-msgid "SecurityReports|Risk score formula"
 msgstr ""
 
 msgid "SecurityReports|Scan details"
@@ -70725,6 +70654,9 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
+msgid "Used by"
+msgstr ""
+
 msgid "Used by %d package"
 msgid_plural "Used by %d packages"
 msgstr[0] ""
@@ -71740,10 +71672,10 @@ msgstr ""
 msgid "ValueStreamAnalytics|Failed to load usage overview data"
 msgstr ""
 
-msgid "ValueStreamAnalytics|High vulnerabilities over time."
+msgid "ValueStreamAnalytics|Go to docs"
 msgstr ""
 
-msgid "ValueStreamAnalytics|Learn more"
+msgid "ValueStreamAnalytics|High vulnerabilities over time."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Lifecycle metrics"
@@ -72862,13 +72794,13 @@ msgstr ""
 msgid "VulnerabilityManagement|Reason detail: %{comment}"
 msgstr ""
 
-msgid "VulnerabilityManagement|Recheck"
-msgstr ""
-
 msgid "VulnerabilityManagement|Related Jira issues"
 msgstr ""
 
 msgid "VulnerabilityManagement|Requires assessment"
+msgstr ""
+
+msgid "VulnerabilityManagement|Retry"
 msgstr ""
 
 msgid "VulnerabilityManagement|Select a method"
