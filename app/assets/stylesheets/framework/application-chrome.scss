@@ -51,6 +51,7 @@
     .topbar-search-button-placeholder {
       font-weight: 320;
       line-height: 1.25;
+      color: var(--gl-control-placeholder-color);
     }
   }
 
@@ -104,16 +105,8 @@
   }
 
   // Search button
-  .super-topbar .topbar-search-button {
-    @apply gl-text-subtle gl-border-alpha-dark-24 #{!important};
-    
-    kbd {
-      @apply gl-border-strong gl-font-semibold gl-text-subtle gl-shadow-none dark:gl-border-transparent;
-    }
-  }
-  
-  .super-topbar .topbar-search-button:not(:hover):not(:focus):not(:active) {
-    @apply dark:gl-bg-alpha-light-8 dark:gl-border-alpha-light-16 #{!important};
+  .gl-dark .super-topbar .topbar-search-button:not(:hover):not(:focus):not(:active) {
+    @apply gl-bg-alpha-light-8;
   }
 
   // Quick search overlay
@@ -267,12 +260,10 @@
     --header-height: 0px; // stylelint-disable-line length-zero-no-unit
     --top-bar-height: 0px; // stylelint-disable-line length-zero-no-unit
 
-    .panel-content-inner {
-      @apply gl-h-full;
-    }
-
     .panel-content-inner,
     .vue-portal-target .work-item-drawer-content {
+      height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
+
       @apply gl-overflow-y-auto gl-overflow-x-hidden;
 
       // This prevents the scrollbar transparency rule above from breaking scrollbars in dropdown menus
@@ -281,7 +272,7 @@
       }
 
       .container-fluid {
-        @apply gl-px-0 lg:gl-px-3;
+        @apply gl-px-0 lg:gl-px-3 gl-pb-3;
       }
 
       // Hide alert wrapper if it's empty
@@ -396,8 +387,7 @@
 
   // Panel content
   .panel-content {
-    height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
-    @apply gl-overflow-clip;
+    @apply gl-overflow-clip gl-h-full gl-pb-0;
     contain: strict;
   }
 
@@ -420,7 +410,6 @@
   // Work item spacing adjustment
   .vue-portal-target .work-item-drawer-content {
     @apply gl-px-5 #{!important};
-    height: calc(100% - #{$header-height} - #{$gl-spacing-scale-3});
   }
 
   // Content adjustments within panels
@@ -723,7 +712,6 @@
       color: var(--super-sidebar-accent-color-fg);
       background-color: var(--super-sidebar-nav-item-current-bg);
     }
-
   }
 
   .super-topbar,

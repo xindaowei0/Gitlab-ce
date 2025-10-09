@@ -35,7 +35,6 @@ class User < ApplicationRecord
   include Todoable
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
-  include Users::DependentAssociations
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -1330,10 +1329,6 @@ class User < ApplicationRecord
 
   def disable_webauthn!
     self.webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
-  end
-
-  def destroy_webauthn_device(device_id)
-    self.webauthn_registrations.find(device_id).destroy
   end
 
   def reset_backup_codes!
