@@ -69,7 +69,6 @@ import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_
 import getWorkItemsFullQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
 import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
-import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -149,7 +148,6 @@ describeSkipVue3(skipReason, () => {
   const findImportIssuesButton = () => wrapper.findByTestId('import-issues-dropdown');
   const findImportCSVButton = () => wrapper.findByTestId('import-csv-button');
   const findImportJiraIssueButton = () => wrapper.findByTestId('import-from-jira-link');
-  const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
 
   const mountComponent = ({
     provide = {},
@@ -165,7 +163,6 @@ describeSkipVue3(skipReason, () => {
     canReadCrmOrganization = true,
     canReadCrmContact = true,
     isIssueRepositioningDisabled = false,
-    hasProjects = true,
     stubs = {},
   } = {}) => {
     window.gon = {
@@ -227,7 +224,6 @@ describeSkipVue3(skipReason, () => {
         canEdit: true,
         canImportWorkItems: true,
         isIssueRepositioningDisabled,
-        hasProjects,
         ...provide,
       },
       propsData: {
@@ -285,7 +281,7 @@ describeSkipVue3(skipReason, () => {
         currentTab: STATUS_OPEN,
         error: '',
         initialSortBy: CREATED_DESC,
-        namespace: 'full/path',
+        namespace: 'work-items',
         recentSearchesStorageKey: 'issues',
         showWorkItemTypeIcon: true,
         tabs: WorkItemsListApp.issuableListTabs,
@@ -926,37 +922,6 @@ describeSkipVue3(skipReason, () => {
         expect(tokens).toContain(TOKEN_TYPE_RELEASE);
       });
     });
-
-    describe('multiSelect property', () => {
-      beforeEach(async () => {
-        mountComponent();
-        await waitForPromises();
-      });
-
-      it('sets multiSelect to true for assignee token', () => {
-        const assigneeToken = findIssuableList()
-          .props('searchTokens')
-          .find((token) => token.type === TOKEN_TYPE_ASSIGNEE);
-
-        expect(assigneeToken.multiSelect).toBe(true);
-      });
-
-      it('sets multiSelect to true for author token', () => {
-        const authorToken = findIssuableList()
-          .props('searchTokens')
-          .find((token) => token.type === TOKEN_TYPE_AUTHOR);
-
-        expect(authorToken.multiSelect).toBe(true);
-      });
-
-      it('sets multiSelect to true for label token', () => {
-        const labelToken = findIssuableList()
-          .props('searchTokens')
-          .find((token) => token.type === TOKEN_TYPE_LABEL);
-
-        expect(labelToken.multiSelect).toBe(true);
-      });
-    });
   });
 
   describe('events', () => {
@@ -1474,23 +1439,14 @@ describeSkipVue3(skipReason, () => {
       closed: 0,
       opened: 0,
     };
-    const getEmptyQueryHandler = ({
-      emptyWorkItems = emptyWorkItemsResponse,
-      emptyWorkItemsSlim = emptyWorkItemsSlimResponse,
-      emptyCounts = emptyCountsResponse,
-    } = {}) => {
-      return {
-        queryHandler: jest.fn().mockResolvedValue(emptyWorkItems),
-        slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlim),
-        countsQueryHandler: jest.fn().mockResolvedValue(emptyCounts),
-      };
-    };
 
     describe('when filters are applied and no work items match', () => {
       beforeEach(async () => {
         setWindowLocation('?label_name=bug');
         mountComponent({
-          ...getEmptyQueryHandler(),
+          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
+          slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
+          countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
         });
         await waitForPromises();
       });
@@ -1501,13 +1457,14 @@ describeSkipVue3(skipReason, () => {
       });
     });
 
-    describe('when there are no work items in group context', () => {
+    describe('when there are no work items', () => {
       beforeEach(async () => {
         mountComponent({
-          ...getEmptyQueryHandler(),
+          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
+          slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
+          countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
           provide: {
             isProject: false,
-            isGroupIssuesList: true,
           },
         });
         await waitForPromises();
@@ -1527,28 +1484,6 @@ describeSkipVue3(skipReason, () => {
       it('does not render the import issues dropdown', () => {
         expect(findImportIssuesButton().exists()).toBe(false);
       });
-
-      it('renders the new resource dropdown when group has projects', () => {
-        expect(findNewResourceDropdown().exists()).toBe(true);
-        expect(findCreateWorkItemModal().exists()).toBe(false);
-      });
-
-      describe('when group has no projects', () => {
-        beforeEach(async () => {
-          mountComponent({
-            ...getEmptyQueryHandler(),
-            provide: {
-              isGroupIssuesList: true,
-              hasProjects: false,
-            },
-          });
-          await waitForPromises();
-        });
-
-        it('does not render the new resource dropdown when group has projects', () => {
-          expect(findNewResourceDropdown().exists()).toBe(false);
-        });
-      });
     });
 
     describe('when there are no work items in project context', () => {
@@ -1562,7 +1497,9 @@ describeSkipVue3(skipReason, () => {
         },
       };
       const emptyStateConfig = {
-        ...getEmptyQueryHandler({ emptyCounts: projectEmptyCountsResponse }),
+        queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
+        slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
+        countsQueryHandler: jest.fn().mockResolvedValue(projectEmptyCountsResponse),
         provide: {
           isGroup: false,
           isProject: true,
@@ -1637,7 +1574,9 @@ describeSkipVue3(skipReason, () => {
 
       it('does not render the import issues dropdown when user not signed in', async () => {
         mountComponent({
-          ...getEmptyQueryHandler({ emptyCounts: projectEmptyCountsResponse }),
+          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
+          slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
+          countsQueryHandler: jest.fn().mockResolvedValue(projectEmptyCountsResponse),
           provide: {
             isGroup: false,
             isProject: true,
@@ -1886,24 +1825,6 @@ describeSkipVue3(skipReason, () => {
 
       expect(defaultQueryHandler).not.toHaveBeenCalled();
       expect(defaultSlimQueryHandler).not.toHaveBeenCalled();
-    });
-
-    it('renders total items count when work items exist', async () => {
-      mountComponent({ workItemPlanningView: true });
-      await waitForPromises();
-
-      expect(wrapper.text()).toContain('3 items');
-    });
-
-    it('includes closed/opened in tab counts', async () => {
-      mountComponent({ workItemPlanningView: true });
-      await waitForPromises();
-
-      const tabCounts = findIssuableList().props('tabCounts');
-
-      expect(tabCounts.all).toBe(3);
-      expect(tabCounts.closed).toBeDefined();
-      expect(tabCounts.opened).toBeDefined();
     });
   });
 

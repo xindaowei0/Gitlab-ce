@@ -161,7 +161,7 @@ Example response:
   "bulk_import_max_download_file_size": 5120,
   "project_jobs_api_rate_limit": 600,
   "runner_jobs_request_api_limit": 2000,
-  "runner_jobs_patch_trace_api_limit": 200,
+  "runner_jobs_patch_trace_api_limit": 2000,
   "runner_jobs_endpoints_api_limit": 200,
   "security_txt_content": null,
   "bulk_import_concurrent_pipeline_batch_limit": 25,
@@ -359,7 +359,7 @@ Example response:
   "user_defaults_to_private_profile": true,
   "projects_api_rate_limit_unauthenticated": 400,
   "runner_jobs_request_api_limit": 2000,
-  "runner_jobs_patch_trace_api_limit": 200,
+  "runner_jobs_patch_trace_api_limit": 2000,
   "runner_jobs_endpoints_api_limit": 200,
   "users_api_limit_followers": 100,
   "users_api_limit_following": 100,
@@ -463,7 +463,6 @@ to configure other related settings. These requirements are
 | `allowed_integrations`                   | array of strings | no                                   | When `allow_all_integrations` is `false`, only integrations in this list are allowed on the instance. Ultimate only. |
 | `allow_account_deletion`                 | boolean          | no                                   | Set to `true` to allow users to delete their accounts. Premium and Ultimate only. |
 | `allow_group_owners_to_manage_ldap`      | boolean          | no                                   | Set to `true` to allow group owners to manage LDAP. Premium and Ultimate only. |
-| `allow_immediate_namespaces_deletion`    | boolean           | no                                   | Immediately delete groups and projects scheduled for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) in GitLab 18.5. Behind a [feature flag](../administration/feature_flags/_index.md) named `allow_immediate_namespaces_deletion`. Disabled by default. |
 | `allow_local_requests_from_hooks_and_services` | boolean    | no                                   | (Deprecated: Use `allow_local_requests_from_web_hooks_and_services` instead) Allow requests to the local network from webhooks and integrations. |
 | `allow_local_requests_from_system_hooks` | boolean          | no                                   | Allow requests to the local network from system hooks. |
 | `allow_local_requests_from_web_hooks_and_services` | boolean | no                                  | Allow requests to the local network from webhooks and integrations. |

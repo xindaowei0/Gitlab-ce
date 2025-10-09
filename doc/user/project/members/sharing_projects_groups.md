@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Sharing projects and groups
@@ -357,9 +357,9 @@ This option is only available for top-level groups.
 
 For example, in the following group and project hierarchy:
 
-- **Animals** > **Dogs** > **Dog Project**
-- **Animals** > **Cats**
-- **Plants** > **Trees**
+- **Animals > Dogs > Dog Project**
+- **Animals > Cats**
+- **Plants > Trees**
 
 If you prevent inviting groups outside the hierarchy for the **Animals** group:
 

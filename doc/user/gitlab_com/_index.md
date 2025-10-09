@@ -111,8 +111,7 @@ For incoming connections to GitLab.com, you must allow CIDR blocks of Cloudflare
 
 ## Diff display limits
 
-The settings for the display of diff files cannot be changed on GitLab.com. These limits
-apply to both the GitLab UI and API endpoints.
+The settings for the display of diff files cannot be changed on GitLab.com.
 
 | Setting                 | Definition                                     | GitLab.com |
 |-------------------------|------------------------------------------------|------------|
@@ -373,14 +372,7 @@ GitLab.com sets these requirements for passwords on new accounts and password ch
 
 ## Group creation
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/506673) in GitLab 18.0
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/560840) the GitLab SAAS administrator exception in GitLab 18.5
-
-{{< /history >}}
-
-On GitLab.com, [top-level group creation](../../api/groups.md#create-a-group) is only allowed through the UI. Only administrators can use the API to create top-level groups.
+On GitLab.com, [top-level group creation](../../api/groups.md#create-a-group) is not available through the API. It must be performed through the UI.
 
 ## Project and group deletion
 
@@ -710,4 +702,4 @@ For GitLab Self-Managed instance limits, see:
 - [Webhook rate limit](../../administration/instance_limits.md#webhook-rate-limit).
 - [Number of webhooks](../../administration/instance_limits.md#number-of-webhooks).
 - [Webhook timeout](../../administration/instance_limits.md#webhook-timeout).
-- [Parallel Pages deployments](../../administration/instance_limits.md#number-of-parallel-pages-deployments).
+- [Parallel Pages deployments](../../administration/instance_limits.md#number-of-parallel-pages-deployments)..

@@ -32,7 +32,9 @@ module API
       # See: https://modelcontextprotocol.io/specification/2025-06-18/schema#common-types
       JSONRPC_METHOD_HANDLERS = {
         'initialize' => Handlers::InitializeRequest,
-        'notifications/initialized' => Handlers::InitializedNotificationRequest
+        'notifications/initialized' => Handlers::InitializedNotificationRequest,
+        'tools/list' => Handlers::ListToolsRequest,
+        'tools/call' => Handlers::CallToolRequest
       }.freeze
 
       feature_category :mcp_server
@@ -41,8 +43,11 @@ module API
 
       before do
         authenticate!
-        not_found! unless Feature.enabled?(:mcp_server, current_user)
-        forbidden! unless AccessTokenValidationService.new(access_token).include_any_scope?([Gitlab::Auth::MCP_SCOPE])
+
+        not_found! unless Feature.enabled?(:mcp_server, current_user) &&
+          ::Gitlab::CurrentSettings.instance_level_ai_beta_features_enabled?
+
+        forbidden! unless access_token&.scopes&.map(&:to_s) == [Gitlab::Auth::MCP_SCOPE.to_s]
       end
 
       helpers do
@@ -51,6 +56,10 @@ module API
           handler_class = JSONRPC_METHOD_HANDLERS[method_name] || method_not_found!(method_name)
           handler = handler_class.new(params[:params] || {}, oauth_access_token, current_user)
           handler.invoke
+        end
+
+        def find_handler_class(method_name)
+          JSONRPC_METHOD_HANDLERS[method_name] || method_not_found!(method_name)
         end
 
         def method_not_found!(method_name)
@@ -69,6 +78,10 @@ module API
           )
           unauthorized! unless token
           token
+        end
+
+        def create_handler(handler_class, handler_params)
+          handler_class.new(handler_params, oauth_access_token, current_user)
         end
 
         def format_jsonrpc_response(result)
@@ -120,13 +133,19 @@ module API
           status :ok
 
           result =
-            case params[:method]
-            when 'tools/call'
-              Handlers::CallTool.new(namespace_setting(:mcp_manager)).invoke(request, params[:params], current_user)
-            when 'tools/list'
-              Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke(current_user)
+            if Feature.enabled?(:mcp_server_new_implementation, current_user)
+              case params[:method]
+              when 'tools/call'
+                Handlers::CallTool.new(namespace_setting(:mcp_manager)).invoke(request, params[:params], current_user)
+              when 'tools/list'
+                Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke(current_user)
+              else
+                invoke_basic_handler
+              end
             else
-              invoke_basic_handler
+              handler_class = find_handler_class(params[:method])
+              handler = create_handler(handler_class, params[:params] || {})
+              handler.invoke
             end
 
           format_jsonrpc_response(result)
@@ -134,7 +153,7 @@ module API
 
         # See: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#listening-for-messages-from-the-server
         get do
-          status :method_not_allowed
+          status :not_implemented
         end
       end
     end

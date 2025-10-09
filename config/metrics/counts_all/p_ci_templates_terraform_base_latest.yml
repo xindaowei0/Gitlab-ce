@@ -10,7 +10,11 @@ status: active
 time_frame:
 - 28d
 - 7d
-data_source: internal_events
+data_source: redis_hll
+instrumentation_class: RedisHLLMetric
+options:
+  events:
+  - p_ci_templates_terraform_base_latest
 tiers:
 - free
 - premium
@@ -18,9 +22,3 @@ tiers:
 performance_indicator_type: []
 milestone: "<13.9"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332
-events:
-- name: ci_template_included
-  unique: project.id
-  filter:
-    label: terraform_base_latest
-    property: 'false'

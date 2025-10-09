@@ -388,9 +388,6 @@ class MergeRequest < ApplicationRecord
   scope :by_merged_or_merge_or_squash_commit_sha, ->(sha) do
     from_union([by_squash_commit_sha(sha), by_merge_commit_sha(sha), by_merged_commit_sha(sha)])
   end
-  scope :by_generated_ref_commit_sha, ->(sha) do
-    joins(:generated_ref_commits).where(p_generated_ref_commits: { commit_sha: sha })
-  end
   scope :by_related_commit_sha, ->(sha) do
     if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
@@ -404,8 +401,7 @@ class MergeRequest < ApplicationRecord
         by_commit_sha(sha),
         by_squash_commit_sha(sha),
         by_merge_commit_sha(sha),
-        by_merged_commit_sha(sha),
-        by_generated_ref_commit_sha(sha)
+        by_merged_commit_sha(sha)
       ]
     )
   end
@@ -886,10 +882,6 @@ class MergeRequest < ApplicationRecord
 
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
     strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
-      if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        preload_commits_metadata
-      end
-
       commits.committers(
         with_merge_commits: with_merge_commits,
         lazy: lazy,

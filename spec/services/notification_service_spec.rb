@@ -1010,28 +1010,10 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
   describe '#disabled_two_factor' do
     let_it_be(:user) { create(:user) }
 
-    describe 'Two Factor' do
-      subject { notification.disabled_two_factor(user) }
+    subject { notification.disabled_two_factor(user) }
 
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_email')
-      end
-    end
-
-    describe 'Time-based OTP' do
-      subject { notification.disabled_two_factor(user, :otp) }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_otp_email')
-      end
-    end
-
-    describe 'WebAuthn' do
-      subject { notification.disabled_two_factor(user, :webauthn, device_name: 'Macbook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'Macbook Touch ID', mail: 'disabled_two_factor_webauthn_email')
-      end
+    it 'sends email to the user' do
+      expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_email')
     end
   end
 

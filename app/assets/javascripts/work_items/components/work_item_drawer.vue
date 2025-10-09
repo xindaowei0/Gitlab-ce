@@ -121,17 +121,6 @@ export default {
       },
     },
   },
-  mounted() {
-    if (this.paneledViewEnabled) {
-      document.addEventListener('keydown', this.handleKeydown);
-    }
-  },
-  beforeDestroy() {
-    if (this.paneledViewEnabled) {
-      document.removeEventListener('keydown', this.handleKeydown);
-    }
-  },
-
   methods: {
     async deleteWorkItem({ workItemId }) {
       try {
@@ -201,7 +190,6 @@ export default {
       if (
         (this.isWaitingForMutation && !bypassPendingRequests) ||
         document.body.classList.contains('modal-open') ||
-        document.body.classList.contains('image-lightbox-open') ||
         document.activeElement?.closest('.js-editor') != null ||
         document.activeElement.classList.contains('gl-form-input')
       ) {
@@ -260,11 +248,6 @@ export default {
         setTimeout(() => {
           this.handleClose(false, true);
         }, 100);
-      }
-    },
-    handleKeydown({ key }) {
-      if (key === 'Escape' && this.open) {
-        this.handleClose();
       }
     },
   },

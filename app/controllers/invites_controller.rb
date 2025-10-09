@@ -21,10 +21,12 @@ class InvitesController < ApplicationController
   end
 
   def accept
-    if current_user_matches_invite? && member.accept_invite!(current_user)
+    response = Members::ApproveInviteService.new(current_user, member: @member).execute
+
+    if response[:status] == :success
       redirect_to invite_details[:path], notice: helpers.invite_accepted_notice(member)
     else
-      redirect_back_or_default(options: { alert: _("The invitation could not be accepted.") })
+      redirect_back_or_default(options: { alert: response[:message] })
     end
   end
 

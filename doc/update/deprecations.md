@@ -12,12 +12,12 @@ The following GitLab features are deprecated and no longer recommended for use.
 - Some features cause breaking changes when they are removed.
 - On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
 - To view documentation for a removed feature, see the [GitLab Docs archive](https://docs.gitlab.com/archives/).
-- For GraphQL API deprecations, you should [verify your API calls work without the deprecated items](../api/graphql/_index.md#verify-against-the-future-breaking-change-schema).
+- For GraphQL API deprecations, you should [verify your API calls work without the deprecated items](https://docs.gitlab.com/api/graphql/#verify-against-the-future-breaking-change-schema).
 
 For advanced searching and filtering of this deprecation information, try
 [a tool built by our Customer Success team](https://gitlab-com.gitlab.io/cs-tools/gitlab-cs-tools/what-is-new-since/?tab=deprecations).
 
-[REST API deprecations](../api/rest/deprecations.md) are documented separately.
+[REST API deprecations](https://docs.gitlab.com/api/rest/deprecations/) are documented separately.
 
 {{< icon name="rss" >}} **To be notified of upcoming breaking changes**,
 add this URL to your RSS feed reader: `https://about.gitlab.com/breaking-changes.xml`
@@ -47,37 +47,6 @@ For deprecation reviewers (Technical Writers only):
 -->
 
 <div class="js-deprecation-filters"></div>
-<div class="milestone-wrapper" data-milestone="21.0">
-
-## GitLab 21.0
-
-<div class="deprecation " data-milestone="21.0">
-
-### Container Registry legacy metadata storage
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.5</span>
-- Removal in GitLab <span class="milestone">21.0</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/571531).
-
-</div>
-
-The GitLab container registry's legacy metadata storage approach is deprecated in favor of the container registry metadata database.
-
-GitLab.com already uses the metadata database. This deprecation affects GitLab Self-Managed instances currently using the legacy container registry that stores metadata information directly in the storage backend (whether object storage or a local filesystem).
-
-The legacy metadata storage method will remain supported in maintenance mode, but will not receive new features or improvements. We strongly recommend migrating to the container registry metadata database at your earliest convenience.
-
-This change only affects how the container registry stores metadata about your images and tags. Your choice of storage backend (object storage or filesystem) remains the same. You can continue using [object storage](https://docs.gitlab.com/administration/packages/container_registry/#use-object-storage) or filesystem storage with the metadata database.
-
-To migrate from legacy metadata storage to the metadata database, follow the [container registry metadata database migration guide](https://docs.gitlab.com/administration/packages/container_registry_metadata_database/). The migration process involves enabling the metadata database feature and running the import tool to transfer your existing registry data.
-
-The metadata database provides better performance, reliability, and enables new container registry features that are not available with the legacy metadata storage approach.
-
-</div>
-</div>
-
 <div class="milestone-wrapper" data-milestone="20.0">
 
 ## GitLab 20.0
@@ -326,23 +295,21 @@ If you encounter any issues after making these changes, try regenerating your AW
 
 </div>
 
-<div class="deprecation " data-milestone="19.0">
+<div class="deprecation breaking-change" data-milestone="19.0">
 
 ### Azure storage driver for the container registry
 
 <div class="deprecation-notes">
 
 - Announced in GitLab <span class="milestone">17.10</span>
-- Removal in GitLab <span class="milestone">19.0</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/523096).
 
 </div>
 
-The legacy Azure storage driver for the container registry is deprecated in GitLab 17.10 and will be removed in GitLab 19.0.
-If you use Azure object storage for your container registry, and would like to use the new driver earlier, you'll need to update your configuration to use the new `azure_v2` driver. In GitLab 19.0, the deprecated Azure driver will become an alias for `azure_v2` driver and no manual action will be needed.
+The legacy Azure storage driver for the container registry is deprecated in GitLab 17.10 and will be removed in GitLab 19.0. If you use Azure object storage for your container registry, you'll need to update your configuration to use the new `azure_v2` driver.
 
-The `azure_v2` storage driver provides improved reliability, better performance, and uses a more maintainable codebase compared to the legacy driver.
-These improvements help prevent performance issues as your registry usage scales.
+The `azure_v2` storage driver provides improved reliability, better performance, and uses a more maintainable codebase compared to the legacy driver. These improvements help prevent performance issues as your registry usage scales.
 
 To migrate to the `azure_v2` driver:
 
@@ -498,7 +465,7 @@ The Dependency Scanning feature is upgrading to the GitLab SBOM Vulnerability Sc
 It is replaced with the [Dependency Scanning using SBOM](https://docs.gitlab.com/user/application_security/dependency_scanning/dependency_scanning_sbom/) feature and
 the [new Dependency Scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning) that focuses on detecting dependencies and their relationships (dependency graph).
 This upgrade represents a fundamental shift: instead of performing security analysis within CI pipelines, the new system uses GitLab's built-in SBOM Vulnerability Scanner, which is already employed by
-[continuous vulnerability scanning](https://docs.gitlab.com/user/application_security/continuous_vulnerability_scanning/).
+[Continuous Vulnerability Scanning](https://docs.gitlab.com/user/application_security/continuous_vulnerability_scanning/).
 
 As of GitLab 17.9, this new feature is in Beta. Therefore, until it reaches General Availability, GitLab will continue to support the Gemnasium analyzer. Only then,
 the Gemnasium analyzer will reach [end of support](https://docs.gitlab.com/update/terminology/#end-of-support).
@@ -644,7 +611,7 @@ Use `dependencyProxyTotalSizeBytes` instead, introduced in GitLab 16.1.
 - Announced in GitLab <span class="milestone">17.11</span>
 - End of Support in GitLab <span class="milestone">19.0</span>
 - Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/573447).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/475152).
 
 </div>
 
@@ -787,26 +754,22 @@ GitLab has [required client authentication for ROPC on GitLab.com](https://about
 
 </div>
 
-<div class="deprecation " data-milestone="19.0">
+<div class="deprecation breaking-change" data-milestone="19.0">
 
 ### S3 storage driver (AWS SDK v1) for the container registry
 
 <div class="deprecation-notes">
 
 - Announced in GitLab <span class="milestone">17.10</span>
-- Removal in GitLab <span class="milestone">19.0</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/523095).
 
 </div>
 
-The S3 storage driver for the container registry that uses AWS SDK v1 is deprecated and will be removed in GitLab 19.0.
-If you use S3 object storage for your container registry, and would like to use the new driver sooner, you must update your configuration to use the new `s3_v2` driver. In GitLab 19.0, the deprecated s3 driver will become an alias for the `s3_v2` driver, and no manual action will be needed.
+The S3 storage driver for the container registry that uses AWS SDK v1 is deprecated and will be removed in GitLab 19.0. If you use S3 object storage for your container registry, you'll need to update your configuration to use the new `s3_v2` driver.
 
-The `s3_v2` storage driver is based on AWS SDK v2 and provides improved performance, better security, and continued support from AWS.
-It will be available starting May 2025 to replace the deprecated [AWS SDK v1](https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-go-v1-on-july-31-2025/), which reaches end-of-support on July 31, 2025.
+The `s3_v2` storage driver is based on AWS SDK v2 and provides improved performance, better security, and continued support from AWS. It will be available starting May 2025 to replace the deprecated [AWS SDK v1](https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-go-v1-on-july-31-2025/), which reaches end-of-support on July 31, 2025.
 
-The `s3_v2` driver no longer supports Signature Signing Algorithm v2.
-If `v4auth: false` option is set in the configuration, it will be transparently ignored by the `s3_v2` driver and the more secure V4 algorithm will be used.
 To migrate to the `s3_v2` driver:
 
 1. Update your registry configuration file to use the `s3_v2` configuration instead of `s3`.
@@ -1136,6 +1099,25 @@ and controls.
 <div class="milestone-wrapper" data-milestone="18.6">
 
 ## GitLab 18.6
+
+<div class="deprecation breaking-change" data-milestone="18.6">
+
+### Fix typo in user profile visibility updated audit event type
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.8</span>
+- Removal in GitLab <span class="milestone">18.6</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/474386).
+
+</div>
+
+In GitLab 17.11, we created a duplicate audit event type with the name `user_profile_visibility_updated` to replace the audit event type
+`user_profile_visiblity_updated` that is misspelled. You should begin to migrate to this new audit event type as soon as possible.
+
+In GitLab 18.6, we'll remove the `user_profile_visiblity_updated` event type.
+
+</div>
 
 <div class="deprecation " data-milestone="18.6">
 
@@ -6376,8 +6358,8 @@ Deploy these Helm charts in production by calling commands through GitLab
 As part of this change, the following specific capabilities within GitLab
 are now deprecated, and are scheduled for removal in GitLab 15.0:
 
-- The **Security & Compliance** > **Threat Monitoring** page.
-- The `Network Policy` security policy type, as found on the **Security & Compliance** > **Policies** page.
+- The **Security & Compliance > Threat Monitoring** page.
+- The `Network Policy` security policy type, as found on the **Security & Compliance > Policies** page.
 - The ability to manage integrations with the following technologies through GitLab: AppArmor, Cilium, Falco, FluentD, and Pod Security Policies.
 - All APIs related to the above functionality.
 
@@ -7518,7 +7500,7 @@ If you monitor Value Stream Analytics metrics and rely on the date filter, to av
 
 </div>
 
-The vulnerability check feature is deprecated in GitLab 14.8 and scheduled for removal in GitLab 15.0. We encourage you to migrate to the new security approvals feature instead. You can do so by navigating to **Security & Compliance** > **Policies** and creating a new Scan Result Policy.
+The vulnerability check feature is deprecated in GitLab 14.8 and scheduled for removal in GitLab 15.0. We encourage you to migrate to the new security approvals feature instead. You can do so by navigating to **Security & Compliance > Policies** and creating a new Scan Result Policy.
 
 The new security approvals feature is similar to vulnerability check. For example, both can require approvals for MRs that contain security vulnerabilities. However, security approvals improve the previous experience in several ways:
 

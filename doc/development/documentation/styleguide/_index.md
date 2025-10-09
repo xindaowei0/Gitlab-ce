@@ -114,7 +114,7 @@ Hard-coded HTML is valid, although it's discouraged for a few reasons:
 - Custom markup has potential to break future site-wide changes or design system updates.
 - Custom markup does not have test coverage to ensure consistency across the site.
 - Custom markup might not be responsive or accessible.
-- Custom markup might not adhere to [Pajamas](https://design.gitlab.com) guidelines.
+- Custom markup might not adhere to Pajamas guidelines.
 - HTML and CSS in Markdown do not render on `/help`.
 - Hand-coding HTML can be error-prone. It's possible to break the page layout or other components with malformed HTML.
 
@@ -613,14 +613,7 @@ To represent missing information in a code block, use a comment or an [ellipsis]
 
 ### Keyboard commands
 
-When writing about keystroke presses:
-
-- Use the HTML `<kbd>` tag.
-- Spell out the full name of the key, except for `Alt` ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml)).
-- Capitalize the first letter of the key if it's an action key, for example: `Shift`, `Command`, `Delete`.
-  Use lowercase if it's a letter, and use `↑`, `↓`, `←`, and `→` for arrows.
-
-For example:
+Use the HTML `<kbd>` tag when referring to keystroke presses. For example:
 
 ```plaintext
 To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
@@ -2049,8 +2042,8 @@ documentation site (`https://docs.gitlab.com`). In all other cases and in
 ## Plagiarism
 
 Do not copy and paste content from other sources unless it is a limited
-quotation with the source cited. Typically, it is better to rephrase
-relevant information in your own words or link to the source.
+quotation with the source cited. Typically it is better to rephrase
+relevant information in your own words or link out to the other source.
 
 ## Promising features in future versions
 

@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlAvatar, GlAvatarLabeled, GlIcon, GlTooltip } from '@gitlab/ui';
+import { GlAvatarLabeled, GlIcon, GlTooltip } from '@gitlab/ui';
 import { stubComponent } from 'helpers/stub_component';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
@@ -52,7 +52,7 @@ describe('ProjectsListItem', () => {
   const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
   const findStorageSizeBadge = () => wrapper.findByTestId('storage-size');
   const findCiCatalogBadge = () => wrapper.findByTestId('ci-catalog-badge');
-  const findProjectDescription = () => wrapper.findByTestId('description-html');
+  const findProjectDescription = () => wrapper.findByTestId('description');
   const findInactiveBadge = () => wrapper.findComponent(ListItemInactiveBadge);
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
   const findTopicBadges = () => wrapper.findComponent(TopicBadges);
@@ -93,7 +93,7 @@ describe('ProjectsListItem', () => {
         labelLinkAttrs: { itemprop: 'name' },
       });
 
-      expect(avatarLabeled.findComponent(GlAvatar).attributes()).toMatchObject({
+      expect(avatarLabeled.attributes()).toMatchObject({
         itemprop: 'image',
       });
     });
@@ -111,8 +111,11 @@ describe('ProjectsListItem', () => {
     expect(avatarLabeled.props()).toMatchObject({
       label: project.nameWithNamespace,
       labelLink: project.relativeWebUrl,
-      entityId: project.id,
-      entityName: project.nameWithNamespace,
+    });
+
+    expect(avatarLabeled.attributes()).toMatchObject({
+      'entity-id': project.id.toString(),
+      'entity-name': project.nameWithNamespace,
       src: project.avatarUrl,
       shape: 'rect',
     });

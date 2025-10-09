@@ -27,7 +27,6 @@ import {
   getInitialPageParams,
   getSortOptions,
   getTypeTokenOptions,
-  groupMultiSelectFilterTokens,
 } from 'ee_else_ce/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
 import { TYPENAME_NAMESPACE, TYPENAME_USER } from '~/graphql_shared/constants';
@@ -61,7 +60,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { __, s__, n__ } from '~/locale';
+import { __, s__ } from '~/locale';
 import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
@@ -237,7 +236,6 @@ export default {
     'canImportWorkItems',
     'canEdit',
     'isIssueRepositioningDisabled',
-    'hasProjects',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -277,6 +275,7 @@ export default {
       workItemsSlim: [],
       workItemStateCounts: {},
       activeItem: null,
+      isRefetching: false,
       hasStateToken: false,
       initialLoadWasFiltered: false,
       showLocalBoard: false,
@@ -462,7 +461,7 @@ export default {
       return Boolean(this.searchQuery);
     },
     isLoading() {
-      return this.$apollo.queries.workItemsSlim.loading;
+      return this.$apollo.queries.workItemsSlim.loading && !this.isRefetching;
     },
     isOpenTab() {
       return this.state === STATUS_OPEN;
@@ -526,13 +525,11 @@ export default {
           isProject: !this.isGroup,
           recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-assignee`,
           preloadedUsers,
-          multiSelect: true,
         },
         {
           type: TOKEN_TYPE_AUTHOR,
           title: TOKEN_TITLE_AUTHOR,
           icon: 'pencil',
-          unique: true, // need not to be unique but the BE supports only one author in "IS" condition
           token: UserToken,
           dataType: 'user',
           defaultUsers: [],
@@ -541,7 +538,6 @@ export default {
           isProject: !this.isGroup,
           recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-author`,
           preloadedUsers,
-          multiSelect: true,
         },
         {
           type: TOKEN_TYPE_LABEL,
@@ -552,7 +548,6 @@ export default {
           fetchLabels: this.fetchLabels,
           fetchLatestLabels: this.fetchLatestLabels,
           recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-label`,
-          multiSelect: true,
         },
         {
           type: TOKEN_TYPE_MILESTONE,
@@ -882,26 +877,6 @@ export default {
         text: s__('WorkItem|Import CSV'),
       };
     },
-    showProjectNewWorkItem() {
-      return this.showNewWorkItem && !this.isGroupIssuesList;
-    },
-    showGroupNewWorkItem() {
-      return this.isGroupIssuesList && this.hasProjects;
-    },
-    workItemTotalStateCount() {
-      const stateToken = this.filterTokens?.find((token) => token.type === TOKEN_TYPE_STATE);
-      const stateValue = stateToken?.value?.data;
-
-      let count = this.workItemStateCounts?.all || 0;
-
-      if (stateValue === STATUS_OPEN) {
-        count = this.workItemStateCounts?.opened || 0;
-      } else if (stateValue === STATUS_CLOSED) {
-        count = this.workItemStateCounts?.closed || 0;
-      }
-
-      return n__('WorkItem|%d item', 'WorkItem|%d items', count);
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -1158,12 +1133,10 @@ export default {
         sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
       }
 
-      const tokens = getFilterTokens(window.location.search, {
+      this.filterTokens = getFilterTokens(window.location.search, {
         includeStateToken: !this.withTabs,
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
       });
-      this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
-
       if (!this.hasStateToken && this.state === STATUS_ALL) {
         this.filterTokens = this.filterTokens.filter(
           (filterToken) => filterToken.type !== TOKEN_TYPE_STATE,
@@ -1229,6 +1202,7 @@ export default {
       return this.filterTokens.some((filterToken) => filterToken.type === TOKEN_TYPE_STATE);
     },
     handleWorkItemCreated() {
+      this.isInitialLoadComplete = false;
       this.refetchItems({ refetchCounts: true });
     },
     fetchReleases(search) {
@@ -1383,8 +1357,7 @@ export default {
         :issuables-loading="isLoading"
         :is-manual-ordering="isManualOrdering"
         :show-bulk-edit-sidebar="showBulkEditSidebar"
-        label-filter-param="label_name"
-        :namespace="rootPageFullPath"
+        namespace="work-items"
         :full-path="rootPageFullPath"
         recent-searches-storage-key="issues"
         :search-tokens="searchTokens"
@@ -1419,7 +1392,7 @@ export default {
           />
         </template>
         <template v-if="!isPlanningViewsEnabled" #nav-actions>
-          <div class="gl-flex gl-justify-end gl-gap-3">
+          <div class="gl-flex gl-gap-3">
             <gl-button
               v-if="enableClientSideBoardsExperiment"
               data-testid="show-local-board-button"
@@ -1436,17 +1409,17 @@ export default {
               {{ __('Bulk edit') }}
             </gl-button>
             <create-work-item-modal
-              v-if="showProjectNewWorkItem"
+              v-if="showNewWorkItem && !isGroupIssuesList"
               :allowed-work-item-types="allowedWorkItemTypes"
               :always-show-work-item-type-select="!isEpicsList"
               :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
               :full-path="rootPageFullPath"
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
-              @workItemCreated="handleWorkItemCreated"
+              @workItemCreated="refetchItems"
             />
             <new-resource-dropdown
-              v-if="showGroupNewWorkItem"
+              v-if="showNewWorkItem && isGroupIssuesList"
               :query="$options.searchProjectsQuery"
               :query-variables="newIssueDropdownQueryVariables"
               :extract-projects="extractProjects"
@@ -1463,7 +1436,7 @@ export default {
 
         <template v-if="isPlanningViewsEnabled" #list-header>
           <work-item-list-heading>
-            <div class="gl-flex gl-justify-end gl-gap-3">
+            <div class="gl-flex gl-gap-3">
               <gl-button
                 v-if="enableClientSideBoardsExperiment"
                 data-testid="show-local-board-button"
@@ -1487,10 +1460,10 @@ export default {
                 :full-path="rootPageFullPath"
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
-                @workItemCreated="handleWorkItemCreated"
+                @workItemCreated="refetchItems"
               />
               <new-resource-dropdown
-                v-if="isGroupIssuesList"
+                v-if="showNewWorkItem && isGroupIssuesList"
                 :query="$options.searchProjectsQuery"
                 :query-variables="newIssueDropdownQueryVariables"
                 :extract-projects="extractProjects"
@@ -1504,13 +1477,6 @@ export default {
               />
             </div>
           </work-item-list-heading>
-        </template>
-
-        <template v-if="isPlanningViewsEnabled && workItems.length" #before-list-items>
-          <!-- state-count -->
-          <div class="gl-border-b gl-py-3">
-            {{ workItemTotalStateCount }}
-          </div>
         </template>
 
         <template #timeframe="{ issuable = {} }">
@@ -1554,7 +1520,7 @@ export default {
         </template>
 
         <template #sidebar-items="{ checkedIssuables }">
-          <div class="work-item-bulk-edit-sidebar-wrapper gl-overflow-y-auto">
+          <div class="gl-h-[calc(100%-57px)] gl-overflow-y-auto">
             <work-item-bulk-edit-sidebar
               v-if="showBulkEditSidebar"
               :checked-items="checkedIssuables"
@@ -1614,21 +1580,11 @@ export default {
       <empty-state-without-any-issues :export-csv-path-with-query="exportCsvPathWithQuery">
         <template #new-issue-button>
           <create-work-item-modal
-            v-if="showProjectNewWorkItem"
-            :allowed-work-item-types="allowedWorkItemTypes"
-            :always-show-work-item-type-select="!isEpicsList"
             :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
             :full-path="rootPageFullPath"
             :is-group="isGroup"
             :preselected-work-item-type="preselectedWorkItemType"
             @workItemCreated="handleWorkItemCreated"
-          />
-          <new-resource-dropdown
-            v-if="showGroupNewWorkItem"
-            :query="$options.searchProjectsQuery"
-            :query-variables="newIssueDropdownQueryVariables"
-            :extract-projects="extractProjects"
-            :group-id="groupId"
           />
         </template>
         <template #import-export-buttons

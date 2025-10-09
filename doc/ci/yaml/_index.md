@@ -5009,10 +5009,7 @@ relative to `refs/heads/branch1` and the pipeline source is a merge request even
 
 **Additional details**:
 
-- Using `compare_to` in some situation can cause unexpected results:
-  - With [merged results pipelines](../pipelines/merged_results_pipelines.md#troubleshooting),
-    because the comparison base is an internal commit that GitLab creates.
-  - In a forked project, see [issue 424584](https://gitlab.com/gitlab-org/gitlab/-/issues/424584).
+- Using `compare_to` with [merged results pipelines](../pipelines/merged_results_pipelines.md#troubleshooting) can cause unexpected results, because the comparison base is an internal commit that GitLab creates.
 
 **Related topics**:
 
@@ -5043,7 +5040,7 @@ Use `exists` to run a job when certain files or directories exist in the reposit
 **Example of `rules:exists`**:
 
 ```yaml
-job1:
+job:
   script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
   rules:
     - exists:
@@ -5128,6 +5125,11 @@ docker-build-2:
 ```
 
 In this example, both jobs have the same behavior.
+
+**Additional details**:
+
+- In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
+  See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 
 ---
 
