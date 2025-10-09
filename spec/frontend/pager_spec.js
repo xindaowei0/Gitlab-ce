@@ -17,6 +17,11 @@ describe('pager', () => {
   let axiosMock;
 
   beforeEach(() => {
+    window.gon = {
+      features: {
+        projectStudioEnabled: false,
+      },
+    };
     axiosMock = new MockAdapter(axios);
   });
 
@@ -30,6 +35,7 @@ describe('pager', () => {
     beforeEach(() => {
       setHTMLFixture('<div class="content_list"></div><div class="loading"></div>');
       jest.spyOn($.fn, 'endlessScroll').mockImplementation();
+      jest.spyOn(Pager, 'initLoadMoreForProjectStudio');
     });
 
     afterEach(() => {
@@ -43,6 +49,18 @@ describe('pager', () => {
       Pager.init();
 
       expect(Pager.offset).toBe(100);
+    });
+
+    it('should setup scroll container listener for project studio when projectStudioEnabled is true', () => {
+      window.gon = {
+        features: { projectStudioEnabled: true },
+      };
+
+      window.history.replaceState({}, null, '?offset=100');
+      Pager.init();
+
+      expect(Pager.initLoadMoreForProjectStudio).toHaveBeenCalled();
+      expect(Pager.loadingObserver).toBeInstanceOf(IntersectionObserver);
     });
   });
 
