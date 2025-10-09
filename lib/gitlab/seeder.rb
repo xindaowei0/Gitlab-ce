@@ -45,29 +45,6 @@ module Gitlab
       end
     end
 
-    def self.parallel_each(array)
-      raise 'Nested Gitlab::Seeder.parallel_each calls are not allowed.' if @parallel
-
-      @parallel = true
-
-      # Closing gRPC channels before forking prevents segfaults when Ruby
-      # finalizes inherited gRPC objects in the child process.
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/480716#note_2787476778
-      Gitlab::GitalyClient.clear_stubs!
-
-      # Notify gRPC library that fork is about to happen
-      GRPC.prefork
-
-      Parallel.each(array, in_processes: Parallel.processor_count) do |record|
-        # Reinitialize gRPC once per child
-        @grpc_postfork_child ||= GRPC.postfork_child || true
-        yield(record)
-      end
-    ensure
-      @parallel = false
-      GRPC.postfork_parent
-    end
-
     def self.log_message(message)
       puts "#{Time.current}: #{message}"
     end
@@ -117,21 +94,7 @@ module Gitlab
       without_database_logging do
         without_statement_timeout do
           without_new_note_notifications do
-            # Request store benefits development seeders the most because it
-            # saves us about 30% of seeding time, and production seeds are minimal.
-            if Rails.env.development?
-              Gitlab::SafeRequestStore.ensure_request_store do
-                disable_request_limits = ENV['GITALY_DISABLE_REQUEST_LIMITS']
-                # We need this because seeders shouldn't be limited by Gitaly
-                # since we're not actually in a request-response environment.
-                ENV['GITALY_DISABLE_REQUEST_LIMITS'] = 'true'
-                yield
-              ensure
-                ENV['GITALY_DISABLE_REQUEST_LIMITS'] = disable_request_limits
-              end
-            else
-              yield
-            end
+            yield
           end
         end
       end

@@ -13,7 +13,7 @@ import {
   GlSkeletonLoader,
   GlResizeObserverDirective,
 } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import { __, s__ } from '~/locale';
 import getRunnerPlatformsQuery from './graphql/get_runner_platforms.query.graphql';
 import {
@@ -147,8 +147,7 @@ export default {
       this.showErrorAlert = state;
     },
     onPlatformsButtonResize() {
-      // Note, this component is a modal, so it should not be migrated to PanelBreakpointInstance
-      if (GlBreakpointInstance.getBreakpointSize() === 'xs') {
+      if (bp.getBreakpointSize() === 'xs') {
         this.platformsButtonGroupVertical = true;
       } else {
         this.platformsButtonGroupVertical = false;

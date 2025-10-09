@@ -41,9 +41,7 @@ export default {
             await this.$nextTick();
 
             const el = document.getElementById(lineNumber);
-            const topBarHeight = document.querySelector('.js-job-log-top-bar')?.offsetHeight || 0;
-            scrollToElement(el, { offset: topBarHeight * -1 });
-
+            scrollToElement(el);
             this.unwatchJobLog();
           }
         },

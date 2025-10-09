@@ -111,9 +111,6 @@ function mountPipelines() {
       mergeRequestId: mrWidgetData ? mrWidgetData.iid : null,
       sourceProjectFullPath: mrWidgetData?.source_project_full_path || '',
       useFailedJobsWidget: true,
-      mergeRequestPath: mrWidgetData?.merge_request_path
-        ? `${gon.gitlab_url}${mrWidgetData.merge_request_path}`
-        : null,
     },
     render(createElement) {
       return createElement('merge-request-pipelines-table', {
@@ -615,11 +612,9 @@ export default class MergeRequestTabs {
   }
 
   expandViewContainer() {
-    if (this.contentWrapper.classList.contains('container-limited')) {
-      this.contentWrapper.classList.remove('container-limited');
-      this.contentWrapper.classList.remove('rd-page-container');
-      this.contentWrapper.classList.add('diffs-container-limited');
-    }
+    this.contentWrapper.classList.remove('container-limited');
+    this.contentWrapper.classList.remove('rd-page-container');
+    this.contentWrapper.classList.add('diffs-container-limited');
   }
 
   resetViewContainer() {
