@@ -355,7 +355,7 @@ RSpec.configure do |config|
       stub_feature_flags(personal_homepage: false)
 
       # New paneled view is still a WIP and not functional.
-      stub_feature_flags(paneled_view: false)
+      stub_feature_flags(paneled_view: true)
 
       # Handle dynamic partitions creation
       stub_feature_flags(disallow_database_ddl_feature_flags: false)
