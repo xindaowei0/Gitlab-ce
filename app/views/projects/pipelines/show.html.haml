@@ -8,11 +8,13 @@
 - add_page_specific_style 'page_bundles/ci_status'
 - add_page_specific_style 'page_bundles/merge_request'
 - add_page_startup_graphql_call('pipelines/get_pipeline_details', { projectPath: @project.full_path, iid: @pipeline.iid })
+- identity_verification_required = identity_verification_required?(@pipeline)
 
 #js-pipeline-header{ data: js_pipeline_header_data(@project, @pipeline) }
 
 - if pipeline_has_errors
   - has_composite_identity_forbidden = @pipeline.composite_identity_forbidden?
+  - has_no_identity_verification = @pipeline.user_not_verified?
   - if has_composite_identity_forbidden
     = render Pajamas::AlertComponent.new(title: s_('Pipelines|Unable to create pipeline'),
       variant: :warning,
@@ -26,6 +28,17 @@
         - path = @pipeline.merge_request.present? ? diffs_project_merge_request_path(@project, @pipeline.merge_request, commit_id: @pipeline.commit.id) : project_commit_path(@project, @pipeline.commit)
         = render Pajamas::ButtonComponent.new(href: path, variant: :confirm) do
           = s_("Pipelines|Verify changes")
+  - elsif has_no_identity_verification
+    - if identity_verification_required
+      = render Pajamas::AlertComponent.new(title: s_('IdentityVerification|Before you can run pipelines, we need to verify your account.'),
+        variant: :danger,
+        dismissible: true,
+        alert_options: { class: 'gl-my-5' }) do |c|
+        - c.with_body do
+          %p= safe_format(s_("Pipelines|We won't ask you for this information again. It will never be used for marketing purposes."))
+        - c.with_actions do
+          = render Pajamas::ButtonComponent.new(href: identity_verification_path, variant: :confirm) do
+            = s_("Pipelines|Verify my account")
   - else
     = render Pajamas::AlertComponent.new(title: s_('Pipelines|Unable to create pipeline'),
       variant: :danger,

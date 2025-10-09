@@ -45,8 +45,6 @@ export default {
     HeaderActions,
     HeaderBadges,
     TimeAgoTooltip,
-    PipelineAccountVerificationAlert: () =>
-      import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
     HeaderMergeTrainsLink: () =>
       import('ee_component/ci/pipeline_details/header/components/header_merge_trains_link.vue'),
   },
@@ -456,7 +454,5 @@ export default {
         />
       </template>
     </page-heading>
-
-    <pipeline-account-verification-alert class="gl-mt-4" />
   </div>
 </template>

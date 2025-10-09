@@ -71,6 +71,58 @@ RSpec.describe 'projects/pipelines/show', feature_category: :pipeline_compositio
       end
     end
 
+    context 'with user_not_verified' do
+      before do
+        allow(pipeline).to receive_messages(user_not_verified?: true)
+        allow(view).to receive(:identity_verification_required?).and_return(true)
+        create(:ci_pipeline_message, pipeline: pipeline, content: 'some errors', severity: :error)
+      end
+
+      it 'shows the identity verification alert with the correct copy' do
+        render
+
+        expect(rendered).to have_content('Before you can run pipelines, we need to verify your account.')
+        expect(rendered).to have_content(
+          "We won't ask you for this information again. It will never be used for marketing purposes.")
+      end
+
+      it 'renders a CTA to verify the account' do
+        render
+
+        expect(rendered).to have_link('Verify my account', href: identity_verification_path)
+      end
+
+      it 'does not render the pipeline editor button even if the user can view the editor' do
+        project.add_developer(user)
+
+        render
+
+        expect(rendered).not_to have_link('Go to the pipeline editor')
+      end
+
+      it 'does not show the generic "Unable to create pipeline" danger alert' do
+        render
+
+        expect(rendered).not_to have_content('Unable to create pipeline')
+      end
+
+      context 'when current user has already verified their identity' do
+        before do
+          allow(pipeline).to receive_messages(user_not_verified?: true)
+          allow(view).to receive(:identity_verification_required?).and_return(false)
+          create(:ci_pipeline_message, pipeline: pipeline, content: 'some errors', severity: :error)
+        end
+
+        it 'does not show the identity verification alert' do
+          render
+
+          expect(rendered).not_to have_content('Before you can run pipelines, we need to verify your account.')
+          expect(rendered).not_to have_content(
+            "We won't ask you for this information again. It will never be used for marketing purposes.")
+        end
+      end
+    end
+
     context 'with other errors' do
       before do
         allow(pipeline).to receive(:read_attribute).with(:failure_reason).and_return('some_other_reason')
