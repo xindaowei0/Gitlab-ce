@@ -1306,6 +1306,15 @@ class Project < ApplicationRecord
     def project_namespace_for(id:)
       find_by(id: id)&.project_namespace
     end
+
+    def group_by_traversal_ids(project_batch)
+      by_ids(project_batch)
+        .with_namespace
+        .limit(project_batch.size)
+        .pluck(:id, 'namespaces.traversal_ids')
+        .group_by { |_, traversal_ids| traversal_ids }
+        .transform_values { |projects| projects.map(&:first) }
+    end
   end
 
   def initialize(attributes = nil)
