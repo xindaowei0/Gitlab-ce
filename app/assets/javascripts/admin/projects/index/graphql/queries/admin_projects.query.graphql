@@ -4,7 +4,7 @@
 #import "~/graphql_shared/fragments/project_interface.fragment.graphql"
 #import "~/admin/projects/index/graphql/fragments/admin_project.fragment.graphql"
 
-query getAdminProjects(
+query getAdminProjectsNew(
   $active: Boolean
   $first: Int
   $last: Int
@@ -16,7 +16,6 @@ query getAdminProjects(
   $visibilityLevel: VisibilityLevelsEnum
   $programmingLanguageName: String
   $namespacePath: ID
-  $lastRepositoryCheckFailed: Boolean
 ) {
   projects: adminProjects(
     active: $active
@@ -30,7 +29,6 @@ query getAdminProjects(
     programmingLanguageName: $programmingLanguageName
     visibilityLevel: $visibilityLevel
     namespacePath: $namespacePath
-    lastRepositoryCheckFailed: $lastRepositoryCheckFailed
   ) {
     count
     nodes {

@@ -65,7 +65,6 @@ module Ci
     scope :in_pipelines, ->(pipelines) { where(pipeline: pipelines) }
     scope :by_name, ->(names) { where(name: names) }
     scope :by_position, ->(positions) { where(position: positions) }
-    scope :preload_pipeline, -> { preload(:pipeline) }
 
     with_options unless: :importing? do
       validates :project, presence: true

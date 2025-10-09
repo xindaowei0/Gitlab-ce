@@ -70,7 +70,7 @@ export default {
         </template>
       </gl-tab>
     </gl-tabs>
-    <div class="nav-controls gl-justify-end">
+    <div class="nav-controls">
       <slot name="nav-actions"></slot>
     </div>
   </div>

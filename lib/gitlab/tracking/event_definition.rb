@@ -7,8 +7,6 @@ module Gitlab
     class EventDefinition
       attr_reader :path
 
-      IDENTIFIERS = [:user, :namespace, :project].freeze
-
       class << self
         include Gitlab::Utils::StrongMemoize
 
@@ -59,7 +57,7 @@ module Gitlab
       end
 
       def additional_properties
-        @attributes.fetch(:additional_properties, {}).except(*IDENTIFIERS)
+        @attributes.fetch(:additional_properties, {})
       end
 
       def internal_events?
