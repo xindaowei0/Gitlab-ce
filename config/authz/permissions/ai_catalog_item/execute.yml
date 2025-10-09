@@ -1,0 +1,4 @@
+---
+name: execute_ai_catalog_item
+description: Grants the ability to execute AI Catalog items
+feature_category: workflow_catalog
