@@ -10,7 +10,7 @@ module Gitlab
           AVAILABLE_TAGS = [Config::Yaml::Tags::Reference].freeze
           MAX_DOCUMENTS = 2
 
-          def initialize(content, inputs: {}, context: Config::Yaml::Context.new)
+          def initialize(content, inputs: {}, context: nil)
             @content = content
             @inputs = inputs
             @context = context
@@ -21,7 +21,8 @@ module Gitlab
 
             return yaml_result unless yaml_result.valid?
 
-            interpolator = Interpolation::Interpolator.new(yaml_result, inputs, context)
+            variables = context&.variables || []
+            interpolator = Interpolation::Interpolator.new(yaml_result, inputs, variables)
 
             interpolator.interpolate!
 
