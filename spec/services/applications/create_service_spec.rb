@@ -19,6 +19,18 @@ RSpec.describe ::Applications::CreateService, feature_category: :system_access d
     end
   end
 
+  describe '.disable_ropc_available_again?' do
+    it 'is not true' do
+      expect(described_class.disable_ropc_available_again?).to be_falsey
+    end
+  end
+
+  describe '.disable_ropc_available?' do
+    it 'is false' do
+      expect(described_class.disable_ropc_available?).to be_falsey
+    end
+  end
+
   context 'when scopes are missing' do
     let(:params) { attributes_for(:application) }
 

@@ -9,6 +9,10 @@ module Applications
       false
     end
 
+    def self.disable_ropc_available_again?
+      false
+    end
+
     # EE would override and use `request` arg
     def initialize(current_user, request, params)
       @current_user = current_user
