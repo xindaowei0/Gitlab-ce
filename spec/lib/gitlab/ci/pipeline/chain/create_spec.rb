@@ -57,15 +57,14 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
     end
   end
 
-  context 'when pipeline has duplicate iid' do
+  shared_examples 'when pipeline has duplicate iid' do
     let_it_be(:old_pipeline) do
-      create(:ci_empty_pipeline, project: project, ref: 'master', user: user)
+      create(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: 100)
     end
 
     let(:pipeline) do
-      build(:ci_empty_pipeline, project: project, ref: 'master', user: user).tap do |pipeline|
-        pipeline.write_attribute(:iid, old_pipeline.iid)
-      end
+      build(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: partition_id)
+        .tap { |pipeline| pipeline.write_attribute(:iid, old_pipeline.iid) }
     end
 
     it 'breaks the chain' do
@@ -92,6 +91,58 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
       expect { step.perform! }
         .to raise_error(ActiveRecord::RecordNotUnique)
         .and not_change { InternalId.count }
+    end
+  end
+
+  context 'when pipeline iid already exists in the same partition' do
+    let(:partition_id) { old_pipeline.partition_id }
+
+    it_behaves_like 'when pipeline has duplicate iid'
+
+    context 'when FF `ci_validate_uniq_pipeline_iid_across_partitions` is disabled' do
+      before do
+        stub_feature_flags(ci_validate_uniq_pipeline_iid_across_partitions: false)
+      end
+
+      it_behaves_like 'when pipeline has duplicate iid'
+    end
+  end
+
+  context 'when pipeline iid already exists in a different partition' do
+    let(:partition_id) { old_pipeline.partition_id + 1 }
+
+    it_behaves_like 'when pipeline has duplicate iid'
+
+    context 'when FF `ci_validate_uniq_pipeline_iid_across_partitions` is disabled' do
+      before do
+        stub_feature_flags(ci_validate_uniq_pipeline_iid_across_partitions: false)
+      end
+
+      let_it_be(:old_pipeline) do
+        create(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: 100)
+      end
+
+      let(:pipeline) do
+        build(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: partition_id)
+          .tap { |pipeline| pipeline.write_attribute(:iid, old_pipeline.iid) }
+      end
+
+      it 'does not break the chain' do
+        step.perform!
+
+        expect(step.break?).to be(false)
+      end
+
+      it 'persists the pipeline with the duplicate iid' do
+        step.perform!
+
+        expect(pipeline.errors).to be_empty
+        expect(pipeline.reload.read_attribute(:iid)).to eq(old_pipeline.iid)
+      end
+
+      it 'does not flush internal id records for pipelines' do
+        expect { step.perform! }.to not_change { InternalId.count }
+      end
     end
   end
 

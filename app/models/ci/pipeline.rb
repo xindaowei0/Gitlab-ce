@@ -190,6 +190,7 @@ module Ci
     validates :target_sha, length: { maximum: MAX_SHA_LENGTH }, if: :target_sha_changed?
     validates :yaml_errors, bytesize: { maximum: -> { YAML_ERRORS_MAX_LENGTH } }, if: :yaml_errors_changed?
 
+    after_create :validate_unique_iid!, if: :iid?
     after_create :keep_around_commits, unless: :importing?
     after_commit :trigger_status_change_subscriptions, if: :saved_change_to_status?
     after_commit :track_ci_pipeline_created_event, on: :create, if: :internal_pipeline?
@@ -1712,6 +1713,30 @@ module Ci
     rescue Repository::AmbiguousRefError
       false
     end
+
+    # The unique index on (project_id, iid, partition_id) only ensures iid uniqueness
+    # within the same partition. This method ensures iid uniqueness across all partitions.
+    # We run this only on `after_create` to: (1) avoid querying the DB on pipeline creation
+    # dry runs, and (2) allow the database to catch duplicates in the same partition first.
+    def validate_unique_iid!
+      return if Feature.disabled?(:ci_validate_uniq_pipeline_iid_across_partitions, project)
+
+      prevent_concurrent_duplicate_iids_on_different_partitions
+
+      # By now we know the iid is unique and visible in the current partition, so we exclude it.
+      return unless project.all_pipelines.where.not(partition_id: partition_id).for_iid(iid).exists?
+
+      raise ActiveRecord::RecordNotUnique, 'iid already exists for project in a different partition'
+    end
+
+    # Safeguard against the rare case where duplicate iids are inserted just as we switch to a new partition.
+    # rubocop: disable Database/AvoidUsingConnectionExecute -- Must use primary to block write transactions.
+    def prevent_concurrent_duplicate_iids_on_different_partitions
+      lock_key = ['pipelines', project_id, iid].join('-')
+      lock_expression = "hashtext(#{connection.quote(lock_key)})"
+      connection.execute("SELECT pg_advisory_xact_lock(#{lock_expression})")
+    end
+    # rubocop: enable Database/AvoidUsingConnectionExecute
   end
 end
 

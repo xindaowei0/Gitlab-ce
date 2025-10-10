@@ -1,0 +1,10 @@
+---
+name: ci_validate_uniq_pipeline_iid_across_partitions
+description: Adds CI pipeline IID uniqueness validation across partitions on create.
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/545167
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208178
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/575604
+milestone: '18.5'
+group: group::ci platform
+type: gitlab_com_derisk
+default_enabled: false

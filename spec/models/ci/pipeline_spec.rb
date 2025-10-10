@@ -7064,4 +7064,77 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
     end
   end
+
+  describe '#validate_unique_iid!' do
+    let(:pipeline) { build(:ci_pipeline, project: project) }
+
+    it 'runs iid validation when iid is present' do
+      expect(pipeline).to receive(:validate_unique_iid!).once
+
+      pipeline.save!
+    end
+
+    it 'does not run iid validation when iid is nil' do
+      allow(pipeline).to receive(:iid).and_return(nil)
+
+      expect(pipeline).not_to receive(:validate_unique_iid!)
+
+      pipeline.save!
+    end
+
+    it 'executes advisory lock' do
+      expected_lock_expression = "'pipelines-#{project.id}-#{pipeline.iid}'"
+
+      expect(pipeline.connection)
+        .to receive(:execute)
+        .with("SELECT pg_advisory_xact_lock(hashtext(#{expected_lock_expression}))")
+
+      pipeline.save!
+    end
+
+    context 'when pipeline has duplicate iid' do
+      let_it_be(:old_pipeline) { create(:ci_pipeline, project: project, partition_id: 100) }
+
+      let(:pipeline) { build(:ci_pipeline, project: project, partition_id: partition_id, iid: old_pipeline.iid) }
+
+      context 'when iid already exists in the same partition' do
+        let(:partition_id) { old_pipeline.partition_id }
+
+        it 'raises error from database' do
+          expect { pipeline.save! }
+            .to raise_error(ActiveRecord::RecordNotUnique, /PG::UniqueViolation.*duplicate key value/)
+        end
+
+        context 'when FF `ci_validate_uniq_pipeline_iid_across_partitions` is disabled' do
+          before do
+            stub_feature_flags(ci_validate_uniq_pipeline_iid_across_partitions: false)
+          end
+
+          it 'raises error from database' do
+            expect { pipeline.save! }
+              .to raise_error(ActiveRecord::RecordNotUnique, /PG::UniqueViolation.*duplicate key value/)
+          end
+        end
+      end
+
+      context 'when iid already exists in a different partition' do
+        let(:partition_id) { old_pipeline.partition_id + 1 }
+
+        it 'raises error from model' do
+          expect { pipeline.save! }
+            .to raise_error(ActiveRecord::RecordNotUnique, /iid already exists for project in a different partition/)
+        end
+
+        context 'when FF `ci_validate_uniq_pipeline_iid_across_partitions` is disabled' do
+          before do
+            stub_feature_flags(ci_validate_uniq_pipeline_iid_across_partitions: false)
+          end
+
+          it 'does not raise error' do
+            expect { pipeline.save! }.not_to raise_error
+          end
+        end
+      end
+    end
+  end
 end
