@@ -370,15 +370,15 @@ The project becomes a security policy project, and the setting becomes available
 {{< alert type="note" >}}
 
 To create downstream pipelines using `$CI_JOB_TOKEN`, you need to make sure that projects and groups are authorized to request the security policy project.
-In the security policy project, go to **Settings** > **CI/CD** > **Job token permissions** and add the authorized groups and projects to the allowlist.
-If you don't see the **CI/CD** settings, go to **Settings** > **General** > **Visibility, project features, permissions** and enable **CI/CD**.
+In the security policy project, go to **Settings > CI/CD > Job token permissions** and add the authorized groups and projects to the allowlist.
+If you don't see the **CI/CD** settings, go to **Settings > General > Visibility, project features, permissions** and enable **CI/CD**.
 
 {{< /alert >}}
 
 #### Configuration
 
 1. In the policy project, select **Settings** > **General** > **Visibility, project features, permissions**.
-1. Enable the **Pipeline execution policies** setting.
+1. Enable the setting **Pipeline execution policies: Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies**.
 1. In the policy project, create a file for the policy CI/CD configuration.
 
    ```yaml
@@ -635,8 +635,6 @@ The following diagram illustrates how variables defined at the project and polic
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Variable precedence in pipeline execution policies
-    accDescr: Policy variables take precedence over project variables when jobs are combined into the resulting pipeline.
 
 classDef yaml text-align:left
 
@@ -762,7 +760,7 @@ in a Git repository.
 {{< /alert >}}
 
 Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
-and cannot be overwritten from the outside, unless permitted by the [`variables_override` type](#variables_override-type).
+and cannot be overwritten from the outside, unless permitted by the [variables_override type](#variables_override-type) type.
 
 Variables can be shared with pipeline execution policies using group or project settings, which follow the standard [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence) rules. However, the precedence rules are more complex when using a pipeline execution policy as they can vary depending on the pipeline execution policy strategy:
 
@@ -838,75 +836,27 @@ pipeline_execution_policy:
 
 ### Customize enforced jobs based on project variables
 
-Pipeline execution policies adapt their behavior based on project-specific variables.
-You can create flexible policies that provide sensible defaults while allowing individual
-projects to customize certain aspects of the enforced jobs.
-
-#### Variable evaluation
-
-Rules in pipeline execution policies (such as `if: $PROJECT_CS_IMAGE`) are evaluated during policy execution, not based on the project's context. This means:
-
-- Project variables are available in the policy using their standard names (for example, `$PROJECT_CS_IMAGE`).
-- Project variables can take precedence over the policy-defined variables.
-- The evaluation on which variable to use happens when GitLab constructs the policy pipeline.
-
-#### Variable naming patterns
-
-When you create customizable policies, follow these naming conventions:
-
-- Policy variables: Use standard names (for example, `CS_IMAGE`) for default values.
-- Project override variables: Use descriptive prefixes (for example, `PROJECT_CS_IMAGE`) to clearly indicate their purpose.
-
-This pattern prevents naming conflicts and makes the intent clear.
-
-#### Example: Container scanning with customizable image
-
-This example shows how to create a policy that uses a default container image but allows projects to specify their own image:
+You can customize enforced jobs, based on the presence of a project variable. In this example,
+the value of `CS_IMAGE` is defined in the policy as `alpine:latest`. However, if the project
+also defines the value of `PROJECT_CS_IMAGE`, that value is used instead. The CI/CD variable must be a
+predefined project variable, not defined in the project's `.gitlab-ci.yml` file.
 
 ```yaml
 variables:
   CS_ANALYZER_IMAGE: "$CI_TEMPLATE_REGISTRY_HOST/security-products/container-scanning:8"
-  CS_IMAGE: alpine:latest  # Default fallback value
+  CS_IMAGE: alpine:latest
 
 policy::container-security:
   stage: .pipeline-policy-pre
   rules:
-    - if: $PROJECT_CS_IMAGE  # Check if project defined a custom image
+    - if: $PROJECT_CS_IMAGE
       variables:
-        CS_IMAGE: $PROJECT_CS_IMAGE  # Use project's custom image
-    - when: always  # Always run the job (with default or custom image)
+        CS_IMAGE: $PROJECT_CS_IMAGE
+    - when: always
   script:
     - echo "CS_ANALYZER_IMAGE:$CS_ANALYZER_IMAGE"
     - echo "CS_IMAGE:$CS_IMAGE"
 ```
-
-How this works:
-
-1. Default behavior: If no `PROJECT_CS_IMAGE` is defined in the project, `CS_IMAGE` remains `alpine:latest`.
-1. Custom behavior: If a project defines `PROJECT_CS_IMAGE`, that value overrides `CS_IMAGE`.
-1. Rule evaluation: The `if: $PROJECT_CS_IMAGE` condition is evaluated in the policy context and can access project variables.
-1. Variable precedence: The policy's variable assignment takes precedence over the default value.
-
-To customize the container image, projects must define `PROJECT_CS_IMAGE` as a [project variable](../../../ci/variables/_index.md#for-a-project), not specify it in the `.gitlab-ci.yml` file.
-
-#### Summary of variable considerations
-
-Variable sources:
-
-- Project variables must be defined in the project's CI/CD settings, not in `.gitlab-ci.yml`.
-- Policies can also access group variables and instance variables using their standard names.
-- Policy variables take precedence over project variables when both are defined with the same name.
-
-Rule evaluation:
-
-- All `rules:` conditions in pipeline execution policies are evaluated when the policy executes. This means policies can access and react to project-specific variables.
-- The evaluation happens during pipeline construction, before any jobs execute.
-
-Best practices:
-
-- Use descriptive variable names with prefixes (for example, `PROJECT_*`) for project overrides.
-- Always provide sensible defaults in the policy.
-- Document the available customization variables for your users.
 
 ### Customize enforced jobs using `.gitlab-ci.yml` and artifacts
 
