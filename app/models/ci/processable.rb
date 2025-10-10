@@ -149,6 +149,21 @@ module Ci
       end
     end
 
+    # Remove can_write_metadata arg when the FF `stop_writing_builds_metadata` is removed.
+    def self.fabricate(attrs, can_write_metadata: false)
+      build_attrs = can_write_metadata ? attrs : attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES)
+
+      new(build_attrs).tap do |build|
+        job_definition = ::Ci::JobDefinition.fabricate(
+          config: attrs,
+          project_id: build.project_id,
+          partition_id: build.partition_id
+        )
+
+        build.temp_job_definition = job_definition
+      end
+    end
+
     def self.select_with_aggregated_needs(project)
       aggregated_needs_names = Ci::BuildNeed
         .scoped_build
