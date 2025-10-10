@@ -1,0 +1,11 @@
+query getPipelinePermissions($projectPath: ID!, $iid: ID!) {
+  project(fullPath: $projectPath) {
+    id
+    pipeline(iid: $iid) {
+      id
+      userPermissions {
+        updatePipeline
+      }
+    }
+  }
+}

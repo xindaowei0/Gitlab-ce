@@ -5,6 +5,7 @@ import mockPipelineResponse from 'test_fixtures/pipelines/pipeline_details.json'
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import getPipelineDetails from 'shared_queries/pipelines/get_pipeline_details.query.graphql';
+import getPipelinePermissions from '~/ci/pipeline_details/graph/graphql/queries/get_pipeline_permissions.query.graphql';
 import {
   DOWNSTREAM,
   UPSTREAM,
@@ -17,7 +18,11 @@ import LinkedPipelinesColumn from '~/ci/pipeline_details/graph/components/linked
 import * as parsingUtils from '~/ci/pipeline_details/utils/parsing_utils';
 import { LOAD_FAILURE } from '~/ci/pipeline_details/constants';
 
-import { pipelineWithUpstreamDownstream, wrappedPipelineReturn } from '../mock_data';
+import {
+  pipelineWithUpstreamDownstream,
+  wrappedPipelineReturn,
+  mockPipelinePermissions,
+} from '../mock_data';
 
 const processedPipeline = pipelineWithUpstreamDownstream(mockPipelineResponse);
 
@@ -55,9 +60,13 @@ describe('Linked Pipelines Column', () => {
   const createComponentWithApollo = ({
     mountFn = shallowMount,
     getPipelineDetailsHandler = jest.fn().mockResolvedValue(wrappedPipelineReturn),
+    getPipelinePermissionsHandler = jest.fn().mockResolvedValue(mockPipelinePermissions),
     props = {},
   } = {}) => {
-    const requestHandlers = [[getPipelineDetails, getPipelineDetailsHandler]];
+    const requestHandlers = [
+      [getPipelineDetails, getPipelineDetailsHandler],
+      [getPipelinePermissions, getPipelinePermissionsHandler],
+    ];
 
     const apolloProvider = createMockApollo(requestHandlers);
     createComponent({ apolloProvider, mountFn, props });
@@ -207,6 +216,72 @@ describe('Linked Pipelines Column', () => {
           expect(findPipelineGraph().exists()).toBe(false);
           await clickExpandButton();
           expect(findPipelineGraph().exists()).toBe(false);
+        });
+      });
+    });
+  });
+
+  describe('permissions handling', () => {
+    let getPipelinePermissionsHandler;
+
+    const clickExpandButton = async () => {
+      await findExpandButton().trigger('click');
+      await waitForPromises();
+    };
+
+    describe('when user expands and collapses a pipeline multiple times', () => {
+      beforeEach(async () => {
+        getPipelinePermissionsHandler = jest.fn().mockResolvedValue(mockPipelinePermissions);
+
+        createComponentWithApollo({
+          mountFn: mount,
+          getPipelinePermissionsHandler,
+        });
+
+        // Expand, collapse, expand again
+        await clickExpandButton();
+        await clickExpandButton();
+        await clickExpandButton();
+      });
+
+      it('only fetches permissions once', () => {
+        expect(getPipelinePermissionsHandler).toHaveBeenCalledTimes(1);
+      });
+
+      it('passes permissions to the graph component', () => {
+        expect(findPipelineGraph().props('userPermissions')).toEqual({
+          updatePipeline: true,
+        });
+      });
+    });
+
+    describe('when permissions query fails', () => {
+      beforeEach(async () => {
+        getPipelinePermissionsHandler = jest
+          .fn()
+          .mockRejectedValueOnce(new Error('Network error'))
+          .mockResolvedValueOnce(mockPipelinePermissions);
+
+        createComponentWithApollo({
+          mountFn: mount,
+          getPipelinePermissionsHandler,
+        });
+
+        // First expand fails
+        await clickExpandButton();
+        // Collapse
+        await clickExpandButton();
+        // Expand again should retry
+        await clickExpandButton();
+      });
+
+      it('retries fetching permissions on next expansion', () => {
+        expect(getPipelinePermissionsHandler).toHaveBeenCalledTimes(2);
+      });
+
+      it('eventually shows permissions when successful', () => {
+        expect(findPipelineGraph().props('userPermissions')).toEqual({
+          updatePipeline: true,
         });
       });
     });

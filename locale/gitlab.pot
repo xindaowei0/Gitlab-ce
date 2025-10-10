@@ -36339,9 +36339,6 @@ msgstr ""
 msgid "Issues|An error occurred while importing issues."
 msgstr ""
 
-msgid "Issues|Create issue"
-msgstr ""
-
 msgid "Issues|Move selected"
 msgstr ""
 
@@ -57686,6 +57683,9 @@ msgid "Scheduled pipelines cannot run more frequently than once per %{limit} min
 msgstr ""
 
 msgid "Scheduled to merge this merge request (%{strategy})."
+msgstr ""
+
+msgid "ScheduledJob|delayed manual action (%{remainingTime})"
 msgstr ""
 
 msgid "Schedules"

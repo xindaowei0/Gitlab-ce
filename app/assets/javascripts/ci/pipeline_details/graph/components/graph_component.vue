@@ -56,6 +56,10 @@ export default {
       required: false,
       default: MAIN,
     },
+    userPermissions: {
+      type: Object,
+      required: true,
+    },
   },
   pipelineTypeConstants: {
     DOWNSTREAM,
@@ -225,7 +229,7 @@ export default {
                 :source-job-hovered="hoveredSourceJobName"
                 :pipeline-expanded="pipelineExpanded"
                 :pipeline-id="pipeline.id"
-                :user-permissions="pipeline.userPermissions"
+                :user-permissions="userPermissions"
                 @refreshPipelineGraph="$emit('refreshPipelineGraph')"
                 @setSkipRetryModal="$emit('setSkipRetryModal')"
                 @jobHover="setJob"

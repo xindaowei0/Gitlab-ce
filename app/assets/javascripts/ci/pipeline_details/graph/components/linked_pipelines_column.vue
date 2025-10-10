@@ -1,6 +1,7 @@
 <script>
 import getPipelineDetails from 'shared_queries/pipelines/get_pipeline_details.query.graphql';
 import { reportToSentry } from '~/ci/utils';
+import getPipelinePermissions from '../graphql/queries/get_pipeline_permissions.query.graphql';
 import { LOAD_FAILURE } from '../../constants';
 import { ONE_COL_WIDTH, UPSTREAM, LAYER_VIEW, STAGE_VIEW } from '../constants';
 import {
@@ -14,6 +15,7 @@ import {
 import LinkedPipeline from './linked_pipeline.vue';
 
 export default {
+  name: 'LinkedPipelinesColumn',
   components: {
     LinkedPipeline,
     PipelineGraph: () => import(/* webpackChunkName: 'pipeline_graph' */ './graph_component.vue'),
@@ -56,6 +58,7 @@ export default {
       loadingPipelineId: null,
       pipelineLayers: {},
       pipelineExpanded: false,
+      permissionsCache: {},
     };
   },
   titleClasses: ['gl-font-bold', 'gl-pipeline-job-width', 'gl-truncate', 'gl-leading-36'],
@@ -85,6 +88,12 @@ export default {
     },
     minWidth() {
       return this.isUpstream ? 0 : this.$options.minWidth;
+    },
+    userPermissions() {
+      if (!this.currentPipeline) {
+        return {};
+      }
+      return this.permissionsCache[this.currentPipeline.iid] || {};
     },
   },
   methods: {
@@ -125,13 +134,40 @@ export default {
           this.$emit('error', { type: LOAD_FAILURE, skipSentry: true });
 
           reportToSentry(
-            'linked_pipelines_column',
+            this.$options.name,
             `error type: ${LOAD_FAILURE}, error: ${serializeLoadErrors(err)}`,
           );
         },
       });
 
       toggleQueryPollingByVisibility(this.$apollo.queries.currentPipeline);
+    },
+    checkPermissions(pipeline) {
+      const projectPath = pipeline.project.fullPath;
+      const { iid } = pipeline;
+
+      if (!this.permissionsCache[iid]) {
+        this.$apollo
+          .query({
+            query: getPipelinePermissions,
+            variables: { projectPath, iid },
+          })
+          .then(({ data }) => {
+            const permissions = data?.project?.pipeline?.userPermissions;
+            if (permissions) {
+              this.permissionsCache = {
+                ...this.permissionsCache,
+                [iid]: permissions,
+              };
+            }
+          })
+          .catch((err) => {
+            reportToSentry(
+              this.$options.name,
+              `error type: ${LOAD_FAILURE}, error: ${serializeLoadErrors(err)}`,
+            );
+          });
+      }
     },
     getPipelineLayers(id) {
       if (this.viewType === LAYER_VIEW && !this.pipelineLayers[id]) {
@@ -170,6 +206,7 @@ export default {
       this.pipelineExpanded = true;
 
       this.getPipelineData(pipeline);
+      this.checkPermissions(pipeline);
     },
     onDownstreamHovered(jobName) {
       this.$emit('downstreamHovered', jobName);
@@ -222,6 +259,7 @@ export default {
               class="gl-inline-block"
               :config-paths="configPaths"
               :pipeline="currentPipeline"
+              :user-permissions="userPermissions"
               :computed-pipeline-info="getPipelineLayers(pipeline.id)"
               :show-links="showLinks"
               :skip-retry-modal="skipRetryModal"

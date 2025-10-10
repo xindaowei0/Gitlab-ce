@@ -7,6 +7,7 @@ import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { DEFAULT, DRAW_FAILURE, LOAD_FAILURE } from '~/ci/pipeline_details/constants';
 import getPipelineQuery from '~/ci/pipeline_details/header/graphql/queries/get_pipeline_header_data.query.graphql';
 import { reportToSentry } from '~/ci/utils';
+import getPipelinePermissions from './graphql/queries/get_pipeline_permissions.query.graphql';
 import DismissPipelineGraphCallout from './graphql/mutations/dismiss_pipeline_notification.graphql';
 import {
   ACTION_FAILURE,
@@ -66,6 +67,7 @@ export default {
       showAlert: false,
       showJobCountWarning: false,
       showLinks: false,
+      userPermissions: {},
     };
   },
   errors: {
@@ -173,6 +175,21 @@ export default {
         if (!error && this.alertType === LOAD_FAILURE) {
           this.hideAlert();
         }
+      },
+    },
+    userPermissions: {
+      query: getPipelinePermissions,
+      variables() {
+        return {
+          projectPath: this.pipelineProjectPath,
+          iid: this.pipelineIid,
+        };
+      },
+      update(data) {
+        return data.project?.pipeline?.userPermissions || {};
+      },
+      error(err) {
+        reportToSentry(this.$options.name, new Error(err));
       },
     },
   },
@@ -322,6 +339,7 @@ export default {
       v-if="pipeline"
       :config-paths="configPaths"
       :pipeline="pipeline"
+      :user-permissions="userPermissions"
       :computed-pipeline-info="getPipelineInfo()"
       :skip-retry-modal="skipRetryModal"
       :show-links="showLinks"
