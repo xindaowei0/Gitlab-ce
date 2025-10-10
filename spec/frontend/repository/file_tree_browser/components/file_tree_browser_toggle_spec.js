@@ -125,36 +125,35 @@ describe('FileTreeBrowserToggle', () => {
   });
 
   describe('tooltip', () => {
-    it('displays "Hide file tree browser" tooltip when browser is expanded and shortcuts are enabled', () => {
-      shouldDisableShortcuts.mockReturnValue(false);
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
+    it.each`
+      browserState   | shortcutState | expectedTooltipText         | shouldShowShortcut
+      ${'expanded'}  | ${'enabled'}  | ${'Hide file tree browser'} | ${true}
+      ${'collapsed'} | ${'enabled'}  | ${'Show file tree browser'} | ${true}
+      ${'expanded'}  | ${'disabled'} | ${'Hide file tree browser'} | ${false}
+      ${'collapsed'} | ${'disabled'} | ${'Show file tree browser'} | ${false}
+    `(
+      'displays $expectedTooltipText tooltip when browser is $browserState and shortcuts are $shortcutState',
+      async ({ browserState, shortcutState, expectedTooltipText, shouldShowShortcut }) => {
+        const isExpanded = browserState === 'expanded';
+        const areShortcutsDisabled = shortcutState === 'disabled';
 
-      createComponent();
+        shouldDisableShortcuts.mockReturnValue(areShortcutsDisabled);
 
-      expect(findTooltip().text()).toContain('Hide file tree browser');
-      expect(findShortcut().exists()).toBe(true);
-    });
+        if (isExpanded) {
+          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
+        }
 
-    it('displays "Show file tree browser" tooltip when browser is collapsed and shortcuts are enabled', async () => {
-      shouldDisableShortcuts.mockReturnValue(false);
+        createComponent();
 
-      createComponent();
+        if (!isExpanded) {
+          useFileBrowser().fileTreeBrowserIsVisible = false;
+          await nextTick();
+        }
 
-      useFileBrowser().fileTreeBrowserIsVisible = false;
-      await nextTick();
-
-      expect(findTooltip().text()).toContain('Show file tree browser');
-      expect(findShortcut().exists()).toBe(true);
-    });
-
-    it('does not render tooltip when shortcuts are disabled', () => {
-      shouldDisableShortcuts.mockReturnValue(true);
-      fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
-
-      createComponent();
-
-      expect(findShortcut().exists()).toBe(false);
-    });
+        expect(findTooltip().text()).toContain(expectedTooltipText);
+        expect(findShortcut().exists()).toBe(shouldShowShortcut);
+      },
+    );
   });
 
   describe('FileTreeBrowserToggle popover', () => {
