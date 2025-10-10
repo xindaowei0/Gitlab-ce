@@ -25,16 +25,14 @@ RSpec.describe Gitlab::X509::Tag, feature_category: :source_code_management do
           subject_key_identifier: X509Helpers::User2.tag_certificate_subject_key_identifier,
           subject: X509Helpers::User2.certificate_subject,
           email: X509Helpers::User2.certificate_email,
-          serial_number: X509Helpers::User2.tag_certificate_serial,
-          project_id: project.id
+          serial_number: X509Helpers::User2.tag_certificate_serial
         }
       end
 
       let(:issuer_attributes) do
         {
           subject_key_identifier: X509Helpers::User2.tag_issuer_subject_key_identifier,
-          subject: X509Helpers::User2.tag_certificate_issuer,
-          project_id: project.id
+          subject: X509Helpers::User2.tag_certificate_issuer
         }
       end
 

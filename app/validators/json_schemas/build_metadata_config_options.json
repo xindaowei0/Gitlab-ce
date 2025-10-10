@@ -7,14 +7,18 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "after_script": true,
+    "after_script": {
+      "$ref": "#/definitions/scriptArray"
+    },
     "allow_failure_criteria": {
       "$ref": "#/definitions/allowFailureCriteria"
     },
     "artifacts": {
       "$ref": "#/definitions/artifactsConfig"
     },
-    "before_script": true,
+    "before_script": {
+      "$ref": "#/definitions/scriptArray"
+    },
     "bridge_needs": {
       "$ref": "#/definitions/bridgeNeedsDefinition"
     },
@@ -30,9 +34,15 @@
     "dast_configuration": {
       "$ref": "#/definitions/dastConfigurationDefinition"
     },
-    "dependencies": true,
-    "downstream_errors": true,
-    "enqueue_immediately": true,
+    "dependencies": {
+      "$ref": "#/definitions/stringArray"
+    },
+    "downstream_errors": {
+      "$ref": "#/definitions/stringArray"
+    },
+    "enqueue_immediately": {
+      "type": "boolean"
+    },
     "environment": {
       "$ref": "#/definitions/environmentDefinition"
     },
@@ -51,14 +61,19 @@
     "hooks": {
       "$ref": "#/definitions/hooksDefinition"
     },
-    "identity": true,
+    "identity": {
+      "type": "string"
+    },
     "image": {
       "$ref": "#/definitions/imageDefinition"
     },
-    "inputs": true,
-    "instance": true,
+    "instance": {
+      "type": "integer"
+    },
     "job_timeout": true,
-    "manual_confirmation": true,
+    "manual_confirmation": {
+      "type": "string"
+    },
     "pages": {
       "$ref": "#/definitions/pagesDefinition"
     },
@@ -69,25 +84,43 @@
     "release": {
       "$ref": "#/definitions/releaseDefinition"
     },
-    "resource_group_key": true,
+    "resource_group_key": {
+      "type": "string"
+    },
     "retry": {
       "$ref": "#/definitions/retryDefinition"
     },
-    "scoped_user_id": true,
-    "script": true,
+    "scoped_user_id": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "script": {
+      "$ref": "#/definitions/scriptArray"
+    },
     "services": {
       "$ref": "#/definitions/servicesDefinition"
     },
-    "start_in": true,
+    "start_in": {
+      "type": "string"
+    },
     "trigger": {
       "$ref": "#/definitions/triggerDefinition"
     }
   },
   "definitions": {
     "allowFailureCriteria": {
+      "type": "object",
       "additionalProperties": false,
       "properties": {
-        "exit_codes": true
+        "exit_codes": {
+          "$ref": "#/definitions/integerOrArrayOfIntegers"
+        }
       }
     },
     "artifactReports": {
@@ -103,13 +136,7 @@
         "api_fuzzing": {
           "$ref": "#/definitions/reportPath"
         },
-        "archive": {
-          "$ref": "#/definitions/reportPath"
-        },
         "browser_performance": {
-          "$ref": "#/definitions/reportPath"
-        },
-        "cluster_applications": {
           "$ref": "#/definitions/reportPath"
         },
         "cluster_image_scanning": {
@@ -131,9 +158,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "coverage_format": true,
-            "path": true
-          }
+            "coverage_format": {
+              "type": "string",
+              "enum": [
+                "cobertura",
+                "jacoco"
+              ]
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "coverage_format",
+            "path"
+          ]
         },
         "cyclonedx": {
           "$ref": "#/definitions/reportPath"
@@ -145,12 +184,6 @@
           "$ref": "#/definitions/reportPath"
         },
         "dotenv": {
-          "$ref": "#/definitions/reportPath"
-        },
-        "file": {
-          "$ref": "#/definitions/reportPath"
-        },
-        "jacoco": {
           "$ref": "#/definitions/reportPath"
         },
         "junit": {
@@ -165,16 +198,7 @@
         "lsif": {
           "$ref": "#/definitions/reportPath"
         },
-        "metadata": {
-          "$ref": "#/definitions/reportPath"
-        },
         "metrics": {
-          "$ref": "#/definitions/reportPath"
-        },
-        "metrics_referee": {
-          "$ref": "#/definitions/reportPath"
-        },
-        "network_referee": {
           "$ref": "#/definitions/reportPath"
         },
         "performance": {
@@ -197,9 +221,6 @@
         },
         "terraform": {
           "$ref": "#/definitions/reportPath"
-        },
-        "trace": {
-          "$ref": "#/definitions/reportPath"
         }
       }
     },
@@ -211,7 +232,6 @@
         "exclude": true,
         "expire_in": true,
         "expose_as": true,
-        "file": true,
         "name": true,
         "paths": true,
         "public": true,
@@ -226,21 +246,41 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pipeline": true
-      }
+        "pipeline": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pipeline"
+      ]
     },
     "cacheConfigBase": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "fallback_keys": true,
+        "fallback_keys": {
+          "$ref": "#/definitions/stringArray"
+        },
         "key": {
           "$ref": "#/definitions/cacheKeyDefinition"
         },
-        "paths": true,
-        "policy": true,
-        "unprotect": true,
-        "untracked": true,
+        "paths": {
+          "$ref": "#/definitions/stringArray"
+        },
+        "policy": {
+          "type": "string",
+          "enum": [
+            "pull",
+            "push",
+            "pull-push"
+          ]
+        },
+        "unprotect": {
+          "type": "boolean"
+        },
+        "untracked": {
+          "type": "boolean"
+        },
         "when": true
       }
     },
@@ -267,8 +307,16 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "files": true,
-            "prefix": true
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2
+            },
+            "prefix": {
+              "type": "string"
+            }
           }
         }
       ]
@@ -277,11 +325,21 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "artifacts": true,
-        "job": true,
-        "pipeline": true,
-        "project": true,
-        "ref": true
+        "artifacts": {
+          "type": "boolean"
+        },
+        "job": {
+          "type": "string"
+        },
+        "pipeline": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        }
       }
     },
     "dastConfigurationDefinition": {
@@ -296,8 +354,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "platform": true,
-        "user": true
+        "platform": {
+          "type": "string"
+        },
+        "user": {
+          "type": "string"
+        }
       }
     },
     "environmentDefinition": {
@@ -309,39 +371,78 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "action": true,
-            "auto_stop_in": true,
-            "deployment_tier": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "start",
+                "prepare",
+                "stop",
+                "verify",
+                "access"
+              ]
+            },
+            "auto_stop_in": {
               "type": "string"
+            },
+            "deployment_tier": {
+              "type": "string",
+              "enum": [
+                "production",
+                "staging",
+                "testing",
+                "development",
+                "other"
+              ]
             },
             "kubernetes": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "agent": true,
-                "flux_resource_path": true,
-                "namespace": true,
+                "agent": {
+                  "type": "string"
+                },
+                "flux_resource_path": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string"
+                },
                 "managed_resources": {
                   "type": "object",
                   "additionalProperties": false,
                   "properties": {
-                    "enabled": true
+                    "enabled": {
+                      "type": "boolean"
+                    }
                   }
                 },
                 "dashboard": {
                   "type": "object",
                   "additionalProperties": false,
                   "properties": {
-                    "namespace": true,
-                    "flux_resource_path": true
+                    "namespace": {
+                      "type": "string"
+                    },
+                    "flux_resource_path": {
+                      "type": "string"
+                    }
                   }
                 }
               }
             },
-            "name": true,
-            "on_stop": true,
-            "url": true
-          }
+            "name": {
+              "type": "string"
+            },
+            "on_stop": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
         }
       ]
     },
@@ -349,15 +450,21 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "allowed": true,
-        "exceptions": true
+        "allowed": {
+          "type": "boolean"
+        },
+        "exceptions": {
+          "$ref": "#/definitions/stringArray"
+        }
       }
     },
     "hooksDefinition": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pre_get_sources_script": true
+        "pre_get_sources_script": {
+          "$ref": "#/definitions/stringArray"
+        }
       }
     },
     "imageDefinition": {
@@ -369,7 +476,9 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "entrypoint": true,
+            "entrypoint": {
+              "type": "string"
+            },
             "executor_opts": {
               "type": "object",
               "additionalProperties": false,
@@ -382,8 +491,9 @@
                 }
               }
             },
-            "name": true,
-            "ports": true,
+            "name": {
+              "type": "string"
+            },
             "pull_policy": {
               "$ref": "#/definitions/pullPolicyOptions"
             }
@@ -394,11 +504,33 @@
         }
       ]
     },
+    "integerOrArrayOfIntegers": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
     "kubernetesOptions": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "user": true
+        "user": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        }
       }
     },
     "pagesDefinition": {
@@ -412,7 +544,9 @@
           "properties": {
             "expire_in": true,
             "path_prefix": true,
-            "publish": true
+            "publish": {
+              "type": "string"
+            }
           }
         }
       ]
@@ -434,13 +568,37 @@
                 "type": "object"
               }
             },
-            "number": true,
-            "total": true
+            "number": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
           }
         }
       ]
     },
-    "pullPolicyOptions": true,
+    "pullPolicyEnum": {
+      "type": "string",
+      "enum": [
+        "always",
+        "if-not-present",
+        "never"
+      ]
+    },
+    "pullPolicyOptions": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/pullPolicyEnum"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/pullPolicyEnum"
+          }
+        }
+      ]
+    },
     "releaseDefinition": {
       "type": "object",
       "additionalProperties": false,
@@ -455,40 +613,100 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "filepath": true,
-                  "link_type": true,
-                  "name": true,
-                  "url": true
-                }
+                  "filepath": {
+                    "type": "string"
+                  },
+                  "link_type": {
+                    "type": "string",
+                    "enum": [
+                      "other",
+                      "runbook",
+                      "package",
+                      "image"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "url"
+                ]
               }
             }
           }
         },
-        "description": true,
-        "milestones": true,
-        "name": true,
-        "ref": true,
-        "released_at": true,
-        "tag_message": true,
-        "tag_name": true
-      }
+        "description": {
+          "type": "string"
+        },
+        "milestones": {
+          "$ref": "#/definitions/stringArray"
+        },
+        "name": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "released_at": {
+          "type": "string"
+        },
+        "tag_message": {
+          "type": "string"
+        },
+        "tag_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag_name",
+        "description"
+      ]
     },
-    "reportPath": true,
+    "reportPath": {
+      "$ref": "#/definitions/stringOrArrayOfStrings"
+    },
     "retryDefinition": {
       "oneOf": [
         {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
         },
         {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "exit_codes": true,
-            "max": true,
-            "when": true
-          }
+            "exit_codes": {
+              "$ref": "#/definitions/integerOrArrayOfIntegers"
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "when": {
+              "oneOf": [
+                true,
+                {
+                  "type": "array",
+                  "items": true
+                }
+              ]
+            }
+          },
+          "required": [
+            "max"
+          ]
         }
       ]
+    },
+    "scriptArray": {
+      "$ref": "#/definitions/stringOrArrayOfStrings"
     },
     "serviceDefinition": {
       "oneOf": [
@@ -499,34 +717,31 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "alias": true,
-            "command": true,
+            "alias": {
+              "type": "string"
+            },
+            "command": {
+              "$ref": "#/definitions/scriptArray"
+            },
             "docker": {
               "$ref": "#/definitions/dockerOptions"
             },
-            "entrypoint": true,
-            "executor_opts": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "docker": {
-                  "$ref": "#/definitions/dockerOptions"
-                },
-                "kubernetes": {
-                  "$ref": "#/definitions/kubernetesOptions"
-                }
-              }
+            "entrypoint": {
+              "type": "string"
             },
             "kubernetes": {
               "$ref": "#/definitions/kubernetesOptions"
             },
-            "name": true,
-            "ports": true,
+            "name": {
+              "type": "string"
+            },
             "pull_policy": {
               "$ref": "#/definitions/pullPolicyOptions"
-            },
-            "variables": true
-          }
+            }
+          },
+          "required": [
+            "name"
+          ]
         }
       ]
     },
@@ -536,11 +751,27 @@
         "$ref": "#/definitions/serviceDefinition"
       }
     },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "stringMap": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
       }
+    },
+    "stringOrArrayOfStrings": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/stringArray"
+        }
+      ]
     },
     "triggerDefinition": {
       "oneOf": [
@@ -551,20 +782,25 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "branch": true,
-            "file": true,
+            "branch": {
+              "type": "string"
+            },
             "forward": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "pipeline_variables": true,
-                "yaml_variables": true
+                "pipeline_variables": {
+                  "type": "boolean"
+                },
+                "yaml_variables": {
+                  "type": "boolean"
+                }
               }
             },
             "include": {
               "oneOf": [
                 {
-                  "$ref": "#/definitions/triggerIncludeItem"
+                  "type": "string"
                 },
                 {
                   "type": "array",
@@ -577,8 +813,16 @@
             "inputs": {
               "$ref": "#/definitions/stringMap"
             },
-            "project": true,
-            "strategy": true
+            "project": {
+              "type": "string"
+            },
+            "strategy": {
+              "type": "string",
+              "enum": [
+                "depend",
+                "mirror"
+              ]
+            }
           }
         }
       ]
@@ -592,15 +836,27 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "artifact": true,
-            "file": true,
+            "artifact": {
+              "type": "string"
+            },
+            "file": {
+              "$ref": "#/definitions/stringOrArrayOfStrings"
+            },
             "inputs": {
               "$ref": "#/definitions/stringMap"
             },
-            "job": true,
-            "local": true,
-            "project": true,
-            "ref": true
+            "job": {
+              "type": "string"
+            },
+            "local": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "string"
+            }
           }
         }
       ]
