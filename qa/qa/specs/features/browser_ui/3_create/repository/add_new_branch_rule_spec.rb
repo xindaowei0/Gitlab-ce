@@ -23,6 +23,7 @@ module QA
       end
 
       it 'adds a new branch rule',
+        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/575326',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/397587' do
         Runtime::Feature.disable(:edit_branch_rules, project: project)
         project.visit!
