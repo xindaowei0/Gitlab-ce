@@ -14,6 +14,9 @@ module Gitlab
           foreign_key: :worker_id,
           inverse_of: :worker,
           partition_foreign_key: :worker_partition
+
+        # TODO: Use the new Queueable API to enqueue cell-local background operations
+        def self.enqueue(*args); end
       end
     end
   end
