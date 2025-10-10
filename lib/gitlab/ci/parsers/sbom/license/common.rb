@@ -6,9 +6,8 @@ module Gitlab
       module Sbom
         module License
           class Common
-            def self.parse(data, is_container_scanning)
-              license = is_container_scanning ? ContainerScanning.new(data) : new(data)
-              license.parse
+            def self.parse(data)
+              new(data).parse
             end
 
             def initialize(data)
@@ -17,10 +16,7 @@ module Gitlab
 
             def parse
               license = data['license']
-              return unless license
-
-              # A license must have either id or name
-              return unless license['id'].present? || license['name'].present?
+              return unless license && license['id'].present?
 
               parsed_license(license)
             end
