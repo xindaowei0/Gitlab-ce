@@ -230,6 +230,18 @@ module Emails
       )
     end
 
+    def enabled_two_factor_passkey_email(user, device_name)
+      return unless user
+
+      @user = user
+      @device_name = device_name
+
+      email_with_layout(
+        to: @user.notification_email_or_default,
+        subject: subject(_("Passkey registered"))
+      )
+    end
+
     def enabled_two_factor_otp_email(user)
       return unless user
 
@@ -261,6 +273,18 @@ module Emails
       email_with_layout(
         to: @user.notification_email_or_default,
         subject: subject(_("Two-factor authentication disabled"))
+      )
+    end
+
+    def disabled_two_factor_passkey_email(user, device_name)
+      return unless user
+
+      @user = user
+      @device_name = device_name
+
+      email_with_layout(
+        to: @user.notification_email_or_default,
+        subject: subject(_("Passkey deleted"))
       )
     end
 

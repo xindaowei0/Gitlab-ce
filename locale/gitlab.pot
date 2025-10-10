@@ -1168,6 +1168,9 @@ msgstr ""
 msgid "%{link_start}Communication Preference Center%{link_end}."
 msgstr ""
 
+msgid "%{link_start}Visit your account settings%{link_end} to manage your passkeys and other authentication methods."
+msgstr ""
+
 msgid "%{link}How to use SSH keys%{link_end}?"
 msgstr ""
 
@@ -36339,9 +36342,6 @@ msgstr ""
 msgid "Issues|An error occurred while importing issues."
 msgstr ""
 
-msgid "Issues|Create issue"
-msgstr ""
-
 msgid "Issues|Move selected"
 msgstr ""
 
@@ -43323,6 +43323,12 @@ msgstr ""
 msgid "Next step in review workflow"
 msgstr ""
 
+msgid "Next time you sign in, select the sign-in with passkey option and follow your device's instructions to authenticate and access your account. %{link_start}Learn more about passkeys.%{link_end}"
+msgstr ""
+
+msgid "Next time you sign in, select the sign-in with passkey option and follow your device's instructions to authenticate and access your account. To learn more about passkeys, visit %{learn_more}"
+msgstr ""
+
 msgid "Next update"
 msgstr ""
 
@@ -47390,6 +47396,12 @@ msgid "Passed"
 msgstr ""
 
 msgid "Passed on"
+msgstr ""
+
+msgid "Passkey deleted"
+msgstr ""
+
+msgid "Passkey registered"
 msgstr ""
 
 msgid "Password"
@@ -68207,6 +68219,9 @@ msgstr ""
 msgid "To manage seats for all members associated with this group and its subgroups and projects, visit the %{link_start}usage quotas page%{link_end}."
 msgstr ""
 
+msgid "To manage your passkeys and other authentication methods, visit %{two_factor_link}"
+msgstr ""
+
 msgid "To merge, either the title or description must reference a Jira issue."
 msgstr ""
 
@@ -76695,6 +76710,12 @@ msgstr ""
 msgid "You have declined the invitation to join %{title} %{name}."
 msgstr ""
 
+msgid "You have deleted the passkey \"%{device_name}\" from your account."
+msgstr ""
+
+msgid "You have deleted the passkey %{codeOpen}%{device_name}%{codeClose} from your account."
+msgstr ""
+
 msgid "You have imported from this project %{numberOfPreviousImports} times before. Each new import will create duplicate issues."
 msgstr ""
 
@@ -76876,6 +76897,12 @@ msgid "You requested changes"
 msgstr ""
 
 msgid "You should run a new pipeline, because the target branch has changed for this merge request."
+msgstr ""
+
+msgid "You successfully added a new passkey %{codeOpen}%{device_name}%{codeClose} to your account."
+msgstr ""
+
+msgid "You successfully added a new passkey, %{device_name}, to your account."
 msgstr ""
 
 msgid "You successfully declined the invitation"

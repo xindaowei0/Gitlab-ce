@@ -990,6 +990,14 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
   describe '#enabled_two_factor' do
     let_it_be(:user) { create(:user) }
 
+    describe 'Passkey' do
+      subject { notification.enabled_two_factor(user, :passkey, device_name: 'Macbook Touch ID') }
+
+      it 'sends email to the user' do
+        expect { subject }.to have_enqueued_email(user, 'Macbook Touch ID', mail: 'enabled_two_factor_passkey_email')
+      end
+    end
+
     describe 'Time-based OTP' do
       subject { notification.enabled_two_factor(user, :otp) }
 
@@ -1015,6 +1023,14 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
       it 'sends email to the user' do
         expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_email')
+      end
+    end
+
+    describe 'Passkey' do
+      subject { notification.disabled_two_factor(user, :passkey, device_name: 'Macbook Touch ID') }
+
+      it 'sends email to the user' do
+        expect { subject }.to have_enqueued_email(user, 'Macbook Touch ID', mail: 'disabled_two_factor_passkey_email')
       end
     end
 

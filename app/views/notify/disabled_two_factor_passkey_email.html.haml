@@ -1,0 +1,6 @@
+%p
+  = say_hi(@user)
+%p
+  = safe_format(_('You have deleted the passkey %{codeOpen}%{device_name}%{codeClose} from your account.'), tag_pair(tag.code, :codeOpen, :codeClose), device_name: @device_name)
+%p
+  = manage_passkeys(format: :html)
