@@ -529,11 +529,6 @@ msgid_plural "%d templates found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d unsaved change"
-msgid_plural "%d unsaved changes"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d user"
 msgid_plural "%d users"
 msgstr[0] ""
@@ -4002,9 +3997,6 @@ msgid "Activated"
 msgstr ""
 
 msgid "Active"
-msgstr ""
-
-msgid "Active GitLab Duo Chat"
 msgstr ""
 
 msgid "Active group access tokens"
@@ -15675,13 +15667,10 @@ msgstr ""
 msgid "Collapse"
 msgstr ""
 
-msgid "Collapse %{accessibleLabel}"
-msgstr ""
-
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
-msgid "Collapse GitLab Duo panel"
+msgid "Collapse GitLab Duo Panel"
 msgstr ""
 
 msgid "Collapse all files"
@@ -19454,9 +19443,6 @@ msgid "Copy commands"
 msgstr ""
 
 msgid "Copy commit SHA"
-msgstr ""
-
-msgid "Copy commit SHA %{sha}"
 msgstr ""
 
 msgid "Copy contents"
@@ -27485,9 +27471,6 @@ msgstr ""
 msgid "Expand"
 msgstr ""
 
-msgid "Expand %{accessibleLabel}"
-msgstr ""
-
 msgid "Expand %{section} merge requests"
 msgstr ""
 
@@ -30308,13 +30291,16 @@ msgstr ""
 msgid "GitLab Duo"
 msgstr ""
 
+msgid "GitLab Duo Active Chat"
+msgstr ""
+
 msgid "GitLab Duo Agentic Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat"
 msgstr ""
 
-msgid "GitLab Duo Chat history"
+msgid "GitLab Duo Chat History"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
@@ -30323,16 +30309,19 @@ msgstr ""
 msgid "GitLab Duo Core is on"
 msgstr ""
 
+msgid "GitLab Duo New Chat"
+msgstr ""
+
+msgid "GitLab Duo Sessions"
+msgstr ""
+
+msgid "GitLab Duo Suggestions"
+msgstr ""
+
 msgid "GitLab Duo code features"
 msgstr ""
 
 msgid "GitLab Duo features"
-msgstr ""
-
-msgid "GitLab Duo sessions"
-msgstr ""
-
-msgid "GitLab Duo suggestions"
 msgstr ""
 
 msgid "GitLab Enterprise Edition"
@@ -39829,7 +39818,7 @@ msgstr ""
 msgid "Max size of this project's repository. %{repository_size_limit_link}."
 msgstr ""
 
-msgid "Maximize Duo panel"
+msgid "Maximize Duo Panel"
 msgstr ""
 
 msgid "Maximum 20 characters"
@@ -41594,7 +41583,7 @@ msgstr ""
 msgid "Minimal Access"
 msgstr ""
 
-msgid "Minimize Duo panel"
+msgid "Minimize Duo Panel"
 msgstr ""
 
 msgid "Minimum GitLab Language Server client version"
@@ -43049,9 +43038,6 @@ msgid "New Chat"
 msgstr ""
 
 msgid "New File"
-msgstr ""
-
-msgid "New GitLab Duo Chat"
 msgstr ""
 
 msgid "New Group"
@@ -50189,31 +50175,7 @@ msgstr ""
 msgid "ProfilesAuthentication|Add passkey"
 msgstr ""
 
-msgid "ProfilesAuthentication|Default 2FA method:"
-msgstr ""
-
-msgid "ProfilesAuthentication|One-time password authenticator"
-msgstr ""
-
-msgid "ProfilesAuthentication|Passkey"
-msgstr ""
-
-msgid "ProfilesAuthentication|Passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|Register another 2FA method above to automatically use passkeys as default 2FA."
-msgstr ""
-
 msgid "ProfilesAuthentication|Sign in faster with passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|Use passkey as 2FA"
-msgstr ""
-
-msgid "ProfilesAuthentication|Use your passkey as a 2FA method after entering your password. Note that passkeys can’t be used as your only 2FA method."
-msgstr ""
-
-msgid "ProfilesAuthentication|WebAuthn device"
 msgstr ""
 
 msgid "ProfilesAuthentication|You currently use passkeys for secure and faster sign in. %{link_start}Manage passkeys%{link_end}."
@@ -58357,7 +58319,7 @@ msgstr ""
 msgid "SecurityApprovals|Requires approval for decreases in test coverage."
 msgstr ""
 
-msgid "SecurityAttributes|+ Add attributes"
+msgid "SecurityAttributes|+ Add security attributes"
 msgstr ""
 
 msgid "SecurityAttributes|+%{additionalAttributeCount} more"
@@ -58367,9 +58329,6 @@ msgid "SecurityAttributes|Add attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Add security attribute"
-msgstr ""
-
-msgid "SecurityAttributes|All changes saved"
 msgstr ""
 
 msgid "SecurityAttributes|An error has occurred while deleting the security attribute."
@@ -58420,9 +58379,6 @@ msgstr ""
 msgid "SecurityAttributes|Category saved"
 msgstr ""
 
-msgid "SecurityAttributes|Changed the selection type"
-msgstr ""
-
 msgid "SecurityAttributes|Color"
 msgstr ""
 
@@ -58430,9 +58386,6 @@ msgid "SecurityAttributes|Create attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Create category"
-msgstr ""
-
-msgid "SecurityAttributes|Created the attribute \"%{name}\""
 msgstr ""
 
 msgid "SecurityAttributes|Delete"
@@ -58528,16 +58481,7 @@ msgstr ""
 msgid "SecurityAttributes|Successfully updated the security attributes"
 msgstr ""
 
-msgid "SecurityAttributes|Unsaved changes"
-msgstr ""
-
 msgid "SecurityAttributes|Update attribute"
-msgstr ""
-
-msgid "SecurityAttributes|Updated the category description"
-msgstr ""
-
-msgid "SecurityAttributes|Updated the category name"
 msgstr ""
 
 msgid "SecurityAttributes|Use security attributes to categorize projects by business context, security needs, and more. Categories are shared across your groups, enabling consistent and scalable classification of assets. These attributes can help prioritize security efforts, filter dashboards, and apply consistent governance across projects."
@@ -58853,9 +58797,6 @@ msgstr ""
 msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
 msgstr ""
 
-msgid "SecurityInventory|Advanced SAST"
-msgstr ""
-
 msgid "SecurityInventory|Advanced SAST (SAST)"
 msgstr ""
 
@@ -58991,9 +58932,6 @@ msgstr ""
 msgid "SecurityInventory|This group doesn't have any subgroups."
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage"
-msgstr ""
-
 msgid "SecurityInventory|Tool coverage: %{coverage}"
 msgstr ""
 
@@ -59007,27 +58945,6 @@ msgid "SecurityInventory|View subgroup"
 msgstr ""
 
 msgid "SecurityInventory|View vulnerability report"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count critical"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count high"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count info"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count low"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count medium"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count unknown"
 msgstr ""
 
 msgid "SecurityInventory|You're already viewing this subgroup"
@@ -66255,9 +66172,6 @@ msgstr ""
 msgid "The number of times an upload record could not find its file"
 msgstr ""
 
-msgid "The observability service is initializing. Please try again in a few minutes."
-msgstr ""
-
 msgid "The only thread is resolved"
 msgid_plural "All %{resolvableDiscussionsCount} threads resolved"
 msgstr[0] ""
@@ -70158,6 +70072,9 @@ msgstr ""
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
+msgid "UsageBilling|Blocked"
+msgstr ""
+
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
@@ -70200,6 +70117,9 @@ msgstr ""
 msgid "UsageBilling|No user data available"
 msgstr ""
 
+msgid "UsageBilling|Normal usage"
+msgstr ""
+
 msgid "UsageBilling|Peak daily use"
 msgstr ""
 
@@ -70240,6 +70160,12 @@ msgid "UsageBilling|Users blocked"
 msgstr ""
 
 msgid "UsageBilling|Users using allocation"
+msgstr ""
+
+msgid "UsageBilling|Using overage"
+msgstr ""
+
+msgid "UsageBilling|Using pool"
 msgstr ""
 
 msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
@@ -70750,6 +70676,9 @@ msgid "Use your smart card to authenticate with the LDAP server."
 msgstr ""
 
 msgid "Used"
+msgstr ""
+
+msgid "Used by"
 msgstr ""
 
 msgid "Used by %d package"
@@ -73006,13 +72935,7 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
-msgid "Vulnerability|AI Confidence Score"
-msgstr ""
-
 msgid "Vulnerability|AI Generating Fix"
-msgstr ""
-
-msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
@@ -73096,9 +73019,6 @@ msgstr ""
 msgid "Vulnerability|Detection method"
 msgstr ""
 
-msgid "Vulnerability|Dismissed as false positive detected by Duo AI"
-msgstr ""
-
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
 msgstr ""
 
@@ -73124,9 +73044,6 @@ msgid "Vulnerability|GitLab Security Report"
 msgstr ""
 
 msgid "Vulnerability|GitLab checks if detected secrets are active. You should revoke and replace active secrets immediately, because they can be used to impersonate legitimate activity."
-msgstr ""
-
-msgid "Vulnerability|Gitlab Duo has identified this vulnerability as a false positive"
 msgstr ""
 
 msgid "Vulnerability|Identifier"
@@ -73156,9 +73073,6 @@ msgstr ""
 msgid "Vulnerability|Information related to how the vulnerability was discovered and its impact on the system."
 msgstr ""
 
-msgid "Vulnerability|Likely FP"
-msgstr ""
-
 msgid "Vulnerability|Links"
 msgstr ""
 
@@ -73168,16 +73082,10 @@ msgstr ""
 msgid "Vulnerability|Namespace:"
 msgstr ""
 
-msgid "Vulnerability|Possible FP"
-msgstr ""
-
 msgid "Vulnerability|Possibly active secret"
 msgstr ""
 
 msgid "Vulnerability|Project:"
-msgstr ""
-
-msgid "Vulnerability|Remove False Positive Flag"
 msgstr ""
 
 msgid "Vulnerability|Remove identifier row"
@@ -73214,9 +73122,6 @@ msgid "Vulnerability|Severity"
 msgstr ""
 
 msgid "Vulnerability|Severity:"
-msgstr ""
-
-msgid "Vulnerability|Something went wrong while dismissing the vulnerability."
 msgstr ""
 
 msgid "Vulnerability|Something went wrong while trying to get the source file."
@@ -73313,9 +73218,6 @@ msgid "Vulnerability|What is a validity check?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
-msgstr ""
-
-msgid "Vulnerability|Why it is likely a false positive"
 msgstr ""
 
 msgid "Vulnerability|circular dependency"
@@ -74416,11 +74318,6 @@ msgstr ""
 
 msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
-
-msgid "WorkItem|%d item"
-msgid_plural "WorkItem|%d items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|%{count} more assignees"
 msgstr ""
