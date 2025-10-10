@@ -36339,9 +36339,6 @@ msgstr ""
 msgid "Issues|An error occurred while importing issues."
 msgstr ""
 
-msgid "Issues|Create issue"
-msgstr ""
-
 msgid "Issues|Move selected"
 msgstr ""
 
@@ -72004,11 +72001,6 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-msgid "View %d registry"
-msgid_plural "View %d registries"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "View %{project} project"
 msgstr ""
 
@@ -72567,6 +72559,9 @@ msgid "VirtualRegistry|Use the arrow buttons to reorder upstreams. Artifacts are
 msgstr ""
 
 msgid "VirtualRegistry|Username (optional)"
+msgstr ""
+
+msgid "VirtualRegistry|View registries"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registry"
