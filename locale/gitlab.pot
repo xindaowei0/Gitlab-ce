@@ -50,6 +50,9 @@ msgid_plural " except branches:"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid " hook: %{hook_name} (ID: %{hook_id})."
+msgstr ""
+
 msgid " or "
 msgstr ""
 
@@ -4001,9 +4004,6 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-msgid "Active GitLab Duo Chat"
-msgstr ""
-
 msgid "Active group access tokens"
 msgstr ""
 
@@ -6393,9 +6393,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Code contributors with assigned Duo seats who used Code Suggestions."
 msgstr ""
 
-msgid "AiImpactAnalytics|Code contributors with assigned Duo seats who used Code Suggestions. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.0. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -6405,10 +6402,13 @@ msgstr ""
 msgid "AiImpactAnalytics|Duo RCA usage"
 msgstr ""
 
-msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
+msgid "AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned."
 msgstr ""
 
-msgid "AiImpactAnalytics|Users with assigned Duo seats who used Duo Chat."
+msgid "AiImpactAnalytics|Percentage ratio of Duo seats assigned that interacted with Code Suggestions / total number of unique code contributors with Duo seats. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|Users with assigned Duo seats who used Duo Chat. %{linkStart}Learn more%{linkEnd}."
@@ -9413,12 +9413,6 @@ msgid "Attribute 'container-overrides' is not yet supported"
 msgstr ""
 
 msgid "Attribute 'pod-overrides' is not yet supported"
-msgstr ""
-
-msgid "Attributes you add will appear here."
-msgstr ""
-
-msgid "Attributes you create will appear here."
 msgstr ""
 
 msgid "Audit events"
@@ -14035,9 +14029,6 @@ msgstr ""
 msgid "CiVariable|Variable %{key} has been updated."
 msgstr ""
 
-msgid "Classic Chat Placeholder"
-msgstr ""
-
 msgid "Classification Label (optional)"
 msgstr ""
 
@@ -15415,12 +15406,6 @@ msgstr ""
 msgid "Code snippet copied. Insert it in the correct location in the YAML file."
 msgstr ""
 
-msgid "CodeGenerationVolumeTrendsChart|Lines of code accepted"
-msgstr ""
-
-msgid "CodeGenerationVolumeTrendsChart|Lines of code shown"
-msgstr ""
-
 msgid "CodeIntelligence|This is the definition"
 msgstr ""
 
@@ -15687,13 +15672,10 @@ msgstr ""
 msgid "Collapse"
 msgstr ""
 
-msgid "Collapse %{accessibleLabel}"
-msgstr ""
-
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
-msgid "Collapse GitLab Duo panel"
+msgid "Collapse GitLab Duo Panel"
 msgstr ""
 
 msgid "Collapse all files"
@@ -19466,9 +19448,6 @@ msgid "Copy commands"
 msgstr ""
 
 msgid "Copy commit SHA"
-msgstr ""
-
-msgid "Copy commit SHA %{sha}"
 msgstr ""
 
 msgid "Copy contents"
@@ -24757,9 +24736,6 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
-msgid "DuoAgenticChat|Duo Agent"
-msgstr ""
-
 msgid "DuoAgenticChat|Duo is your general development assistant"
 msgstr ""
 
@@ -25025,6 +25001,9 @@ msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr ""
 
 msgid "DuoChat|Ask a question about GitLab"
+msgstr ""
+
+msgid "DuoChat|Duo Chat is not yet supported on this page"
 msgstr ""
 
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
@@ -27495,9 +27474,6 @@ msgid "Exit full screen"
 msgstr ""
 
 msgid "Expand"
-msgstr ""
-
-msgid "Expand %{accessibleLabel}"
 msgstr ""
 
 msgid "Expand %{section} merge requests"
@@ -30320,13 +30296,16 @@ msgstr ""
 msgid "GitLab Duo"
 msgstr ""
 
+msgid "GitLab Duo Active Chat"
+msgstr ""
+
 msgid "GitLab Duo Agentic Chat"
 msgstr ""
 
 msgid "GitLab Duo Chat"
 msgstr ""
 
-msgid "GitLab Duo Chat history"
+msgid "GitLab Duo Chat History"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
@@ -30335,16 +30314,19 @@ msgstr ""
 msgid "GitLab Duo Core is on"
 msgstr ""
 
+msgid "GitLab Duo New Chat"
+msgstr ""
+
+msgid "GitLab Duo Sessions"
+msgstr ""
+
+msgid "GitLab Duo Suggestions"
+msgstr ""
+
 msgid "GitLab Duo code features"
 msgstr ""
 
 msgid "GitLab Duo features"
-msgstr ""
-
-msgid "GitLab Duo sessions"
-msgstr ""
-
-msgid "GitLab Duo suggestions"
 msgstr ""
 
 msgid "GitLab Enterprise Edition"
@@ -36342,6 +36324,9 @@ msgstr ""
 msgid "Issues|An error occurred while importing issues."
 msgstr ""
 
+msgid "Issues|Create issue"
+msgstr ""
+
 msgid "Issues|Move selected"
 msgstr ""
 
@@ -39838,7 +39823,7 @@ msgstr ""
 msgid "Max size of this project's repository. %{repository_size_limit_link}."
 msgstr ""
 
-msgid "Maximize Duo panel"
+msgid "Maximize Duo Panel"
 msgstr ""
 
 msgid "Maximum 20 characters"
@@ -41603,7 +41588,7 @@ msgstr ""
 msgid "Minimal Access"
 msgstr ""
 
-msgid "Minimize Duo panel"
+msgid "Minimize Duo Panel"
 msgstr ""
 
 msgid "Minimum GitLab Language Server client version"
@@ -41719,19 +41704,10 @@ msgstr[1] ""
 msgid "MlExperimentTracking|(Optional)"
 msgstr ""
 
-msgid "MlExperimentTracking|-"
-msgstr ""
-
 msgid "MlExperimentTracking|Artifacts"
 msgstr ""
 
-msgid "MlExperimentTracking|Author"
-msgstr ""
-
 msgid "MlExperimentTracking|CI Info"
-msgstr ""
-
-msgid "MlExperimentTracking|CI Job"
 msgstr ""
 
 msgid "MlExperimentTracking|Complete the form below to promote run to a model version."
@@ -41744,12 +41720,6 @@ msgid "MlExperimentTracking|Create an experiment using MLflow"
 msgstr ""
 
 msgid "MlExperimentTracking|Create experiments using MLflow"
-msgstr ""
-
-msgid "MlExperimentTracking|Create new candidates"
-msgstr ""
-
-msgid "MlExperimentTracking|Created at"
 msgstr ""
 
 msgid "MlExperimentTracking|Creating an experiment"
@@ -41770,9 +41740,6 @@ msgstr ""
 msgid "MlExperimentTracking|Delete run?"
 msgstr ""
 
-msgid "MlExperimentTracking|Deleting this experiment will also delete its candidates and their associated metadata."
-msgstr ""
-
 msgid "MlExperimentTracking|Deleting this experiment will also delete its runs and their associated metadata."
 msgstr ""
 
@@ -41780,9 +41747,6 @@ msgid "MlExperimentTracking|Deleting this run will delete the associated paramet
 msgstr ""
 
 msgid "MlExperimentTracking|Description"
-msgstr ""
-
-msgid "MlExperimentTracking|Details"
 msgstr ""
 
 msgid "MlExperimentTracking|Details & Metadata"
@@ -41812,13 +41776,13 @@ msgstr ""
 msgid "MlExperimentTracking|Experiments keep track of comparable model runs, and determine which parameters provides the best performance."
 msgstr ""
 
+msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
+msgstr ""
+
 msgid "MlExperimentTracking|Failed to load experiments with error: %{error}"
 msgstr ""
 
 msgid "MlExperimentTracking|Failed to remove run"
-msgstr ""
-
-msgid "MlExperimentTracking|Filter candidates"
 msgstr ""
 
 msgid "MlExperimentTracking|For example 1.0.0"
@@ -41834,9 +41798,6 @@ msgid "MlExperimentTracking|Last activity"
 msgstr ""
 
 msgid "MlExperimentTracking|MLflow run ID"
-msgstr ""
-
-msgid "MlExperimentTracking|Machine learning experiment tracking"
 msgstr ""
 
 msgid "MlExperimentTracking|Metric"
@@ -41857,13 +41818,7 @@ msgstr ""
 msgid "MlExperimentTracking|Name"
 msgstr ""
 
-msgid "MlExperimentTracking|No artifacts"
-msgstr ""
-
-msgid "MlExperimentTracking|No candidates"
-msgstr ""
-
-msgid "MlExperimentTracking|No candidates logged for the query. Create new candidates using the MLflow client."
+msgid "MlExperimentTracking|No candidates associated with this experiment"
 msgstr ""
 
 msgid "MlExperimentTracking|No logged artifacts."
@@ -41876,9 +41831,6 @@ msgid "MlExperimentTracking|No logged metrics"
 msgstr ""
 
 msgid "MlExperimentTracking|No logged parameters"
-msgstr ""
-
-msgid "MlExperimentTracking|No name"
 msgstr ""
 
 msgid "MlExperimentTracking|No results"
@@ -41927,6 +41879,9 @@ msgid "MlExperimentTracking|To learn more about MLflow client compatibility, see
 msgstr ""
 
 msgid "MlExperimentTracking|Triggered by"
+msgstr ""
+
+msgid "MlExperimentTracking|Use candidates to track performance, parameters, and metadata"
 msgstr ""
 
 msgid "MlExperimentTracking|Using the MLflow client"
@@ -43088,9 +43043,6 @@ msgid "New Chat"
 msgstr ""
 
 msgid "New File"
-msgstr ""
-
-msgid "New GitLab Duo Chat"
 msgstr ""
 
 msgid "New Group"
@@ -50228,34 +50180,7 @@ msgstr ""
 msgid "ProfilesAuthentication|Add passkey"
 msgstr ""
 
-msgid "ProfilesAuthentication|Added on"
-msgstr ""
-
-msgid "ProfilesAuthentication|Are you sure you want to delete this passkey?"
-msgstr ""
-
-msgid "ProfilesAuthentication|Are you sure you want to delete this passkey? Enter your password to continue."
-msgstr ""
-
 msgid "ProfilesAuthentication|Default 2FA method:"
-msgstr ""
-
-msgid "ProfilesAuthentication|Delete passkey"
-msgstr ""
-
-msgid "ProfilesAuthentication|Increase your account's security by enabling passkeys and two-factor authentication."
-msgstr ""
-
-msgid "ProfilesAuthentication|Last used"
-msgstr ""
-
-msgid "ProfilesAuthentication|Manage authentication"
-msgstr ""
-
-msgid "ProfilesAuthentication|Manage passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|No passkeys added."
 msgstr ""
 
 msgid "ProfilesAuthentication|One-time password authenticator"
@@ -50267,19 +50192,10 @@ msgstr ""
 msgid "ProfilesAuthentication|Passkeys"
 msgstr ""
 
-msgid "ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. Learn more about passkeys."
-msgstr ""
-
-msgid "ProfilesAuthentication|Passkeys sign-in"
-msgstr ""
-
 msgid "ProfilesAuthentication|Register another 2FA method above to automatically use passkeys as default 2FA."
 msgstr ""
 
 msgid "ProfilesAuthentication|Sign in faster with passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|To use passkeys as your default two-factor authentication, please register at least one backup 2FA method first below."
 msgstr ""
 
 msgid "ProfilesAuthentication|Use passkey as 2FA"
@@ -51080,28 +50996,16 @@ msgstr ""
 msgid "ProjectFileTree|Show more"
 msgstr ""
 
-msgid "ProjectImportByURL|Check connection"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection failed: %{error}"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection successful."
-msgstr ""
-
-msgid "ProjectImportByURL|Enter a valid URL"
-msgstr ""
-
-msgid "ProjectImportByURL|Import repository by URL"
-msgstr ""
-
-msgid "ProjectImportByURL|The repository must be accessible over http://, https:// or git://"
-msgstr ""
-
 msgid "ProjectImport|Bitbucket Cloud"
 msgstr ""
 
 msgid "ProjectImport|Bitbucket Server"
+msgstr ""
+
+msgid "ProjectImport|Check connection"
+msgstr ""
+
+msgid "ProjectImport|Connection failed: %{error}"
 msgstr ""
 
 msgid "ProjectImport|FogBugz"
@@ -51116,10 +51020,16 @@ msgstr ""
 msgid "ProjectImport|Gitea"
 msgstr ""
 
+msgid "ProjectImport|Import repository by URL"
+msgstr ""
+
 msgid "ProjectImport|Manifest file"
 msgstr ""
 
 msgid "ProjectImport|Project URL"
+msgstr ""
+
+msgid "ProjectImport|The repository must be accessible over http://, https:// or git://"
 msgstr ""
 
 msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
@@ -52918,9 +52828,6 @@ msgstr ""
 msgid "ProtectedBranch|Giving merge rights to a protected branch also gives elevated permissions for certain CI/CD features."
 msgstr ""
 
-msgid "ProtectedBranch|How do I use branch rules?"
-msgstr ""
-
 msgid "ProtectedBranch|Inherited - This setting can be changed at the group level"
 msgstr ""
 
@@ -52958,9 +52865,6 @@ msgid "ProtectedBranch|Protected branch was successfully created"
 msgstr ""
 
 msgid "ProtectedBranch|Protected branches"
-msgstr ""
-
-msgid "ProtectedBranch|Protected branches is moving to %{branch_rules_link_start}Branch rules%{branch_rules_link_end}."
 msgstr ""
 
 msgid "ProtectedBranch|Reject code pushes that change files listed in the CODEOWNERS file."
@@ -53009,9 +52913,6 @@ msgid "ProtectedBranch|What are the security implications?"
 msgstr ""
 
 msgid "ProtectedBranch|You can add only groups that have this project shared. %{learn_more_link}"
-msgstr ""
-
-msgid "ProtectedBranch|You can now manage branch protections, approval rules, and status checks in one place."
 msgstr ""
 
 msgid "ProtectedBranch|default"
@@ -58456,9 +58357,6 @@ msgstr ""
 msgid "SecurityAttributes|Add attribute"
 msgstr ""
 
-msgid "SecurityAttributes|Add attributes"
-msgstr ""
-
 msgid "SecurityAttributes|Add security attribute"
 msgstr ""
 
@@ -58577,9 +58475,6 @@ msgid "SecurityAttributes|Name"
 msgstr ""
 
 msgid "SecurityAttributes|Name is required"
-msgstr ""
-
-msgid "SecurityAttributes|No security attributes added yet"
 msgstr ""
 
 msgid "SecurityAttributes|Remove attribute"
@@ -58949,9 +58844,6 @@ msgstr ""
 msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
 msgstr ""
 
-msgid "SecurityInventory|Advanced SAST"
-msgstr ""
-
 msgid "SecurityInventory|Advanced SAST (SAST)"
 msgstr ""
 
@@ -59087,9 +58979,6 @@ msgstr ""
 msgid "SecurityInventory|This group doesn't have any subgroups."
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage"
-msgstr ""
-
 msgid "SecurityInventory|Tool coverage: %{coverage}"
 msgstr ""
 
@@ -59103,27 +58992,6 @@ msgid "SecurityInventory|View subgroup"
 msgstr ""
 
 msgid "SecurityInventory|View vulnerability report"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count critical"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count high"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count info"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count low"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count medium"
-msgstr ""
-
-msgid "SecurityInventory|Vulnerability count unknown"
 msgstr ""
 
 msgid "SecurityInventory|You're already viewing this subgroup"
@@ -66351,9 +66219,6 @@ msgstr ""
 msgid "The number of times an upload record could not find its file"
 msgstr ""
 
-msgid "The observability service is initializing. Please try again in a few minutes."
-msgstr ""
-
 msgid "The only thread is resolved"
 msgid_plural "All %{resolvableDiscussionsCount} threads resolved"
 msgstr[0] ""
@@ -66591,9 +66456,6 @@ msgid "There are no archived requirements"
 msgstr ""
 
 msgid "There are no archived test cases"
-msgstr ""
-
-msgid "There are no attributes in this category."
 msgstr ""
 
 msgid "There are no changed labels"
@@ -70257,6 +70119,9 @@ msgstr ""
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
+msgid "UsageBilling|Blocked"
+msgstr ""
+
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
@@ -70299,6 +70164,9 @@ msgstr ""
 msgid "UsageBilling|No user data available"
 msgstr ""
 
+msgid "UsageBilling|Normal usage"
+msgstr ""
+
 msgid "UsageBilling|Peak daily use"
 msgstr ""
 
@@ -70339,6 +70207,12 @@ msgid "UsageBilling|Users blocked"
 msgstr ""
 
 msgid "UsageBilling|Users using allocation"
+msgstr ""
+
+msgid "UsageBilling|Using overage"
+msgstr ""
+
+msgid "UsageBilling|Using pool"
 msgstr ""
 
 msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
@@ -72058,6 +71932,11 @@ msgstr ""
 msgid "View"
 msgstr ""
 
+msgid "View %d registry"
+msgid_plural "View %d registries"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "View %{project} project"
 msgstr ""
 
@@ -72299,9 +72178,6 @@ msgid_plural "VirtualRegistry|%{count} artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{count} of %{max}"
-msgstr ""
-
 msgid "VirtualRegistry|%{count} registry"
 msgid_plural "VirtualRegistry|%{count} registries"
 msgstr[0] ""
@@ -72356,9 +72232,6 @@ msgid "VirtualRegistry|Clear cache"
 msgstr ""
 
 msgid "VirtualRegistry|Clear cache for %{upstreamName}?"
-msgstr ""
-
-msgid "VirtualRegistry|Clearing the cache deletes all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
 msgstr ""
 
 msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
@@ -72496,12 +72369,6 @@ msgstr ""
 msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
 
-msgid "VirtualRegistry|Maximum number of registries reached."
-msgstr ""
-
-msgid "VirtualRegistry|Maximum number of upstreams reached."
-msgstr ""
-
 msgid "VirtualRegistry|Metadata cache: %{hours} hour"
 msgid_plural "VirtualRegistry|Metadata cache: %{hours} hours"
 msgstr[0] ""
@@ -72579,6 +72446,9 @@ msgstr ""
 msgid "VirtualRegistry|This will delete all cached packages for exclusive upstream registries in this virtual registry. If any upstream is unavailable or misconfigured after clearing, jobs that rely on those packages might fail. Are you sure you want to continue?"
 msgstr ""
 
+msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
+msgstr ""
+
 msgid "VirtualRegistry|Time in hours"
 msgstr ""
 
@@ -72618,9 +72488,6 @@ msgstr ""
 msgid "VirtualRegistry|Username (optional)"
 msgstr ""
 
-msgid "VirtualRegistry|View registries"
-msgstr ""
-
 msgid "VirtualRegistry|Virtual registry"
 msgstr ""
 
@@ -72630,12 +72497,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "VirtualRegistry|You can add GitLab-hosted repositories as upstreams. Use your GitLab username and a personal access token as the password."
-msgstr ""
-
-msgid "VirtualRegistry|You can add up to 20 registries per top-level group."
-msgstr ""
-
-msgid "VirtualRegistry|You can add up to 20 upstreams per registry."
 msgstr ""
 
 msgid "VirtualRegistry|last checked %{date}"
@@ -72926,7 +72787,7 @@ msgstr ""
 msgid "VulnerabilityManagement|A verified true-positive vulnerability"
 msgstr ""
 
-msgid "VulnerabilityManagement|Add reason for the severity change (required)"
+msgid "VulnerabilityManagement|Add reason for severity change (Required)"
 msgstr ""
 
 msgid "VulnerabilityManagement|Add vulnerability finding"
@@ -73118,13 +72979,7 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
-msgid "Vulnerability|AI Confidence Score"
-msgstr ""
-
 msgid "Vulnerability|AI Generating Fix"
-msgstr ""
-
-msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
@@ -73208,9 +73063,6 @@ msgstr ""
 msgid "Vulnerability|Detection method"
 msgstr ""
 
-msgid "Vulnerability|Dismissed as false positive detected by Duo AI"
-msgstr ""
-
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
 msgstr ""
 
@@ -73236,9 +73088,6 @@ msgid "Vulnerability|GitLab Security Report"
 msgstr ""
 
 msgid "Vulnerability|GitLab checks if detected secrets are active. You should revoke and replace active secrets immediately, because they can be used to impersonate legitimate activity."
-msgstr ""
-
-msgid "Vulnerability|Gitlab Duo has identified this vulnerability as a false positive"
 msgstr ""
 
 msgid "Vulnerability|Identifier"
@@ -73268,9 +73117,6 @@ msgstr ""
 msgid "Vulnerability|Information related to how the vulnerability was discovered and its impact on the system."
 msgstr ""
 
-msgid "Vulnerability|Likely FP"
-msgstr ""
-
 msgid "Vulnerability|Links"
 msgstr ""
 
@@ -73280,16 +73126,10 @@ msgstr ""
 msgid "Vulnerability|Namespace:"
 msgstr ""
 
-msgid "Vulnerability|Possible FP"
-msgstr ""
-
 msgid "Vulnerability|Possibly active secret"
 msgstr ""
 
 msgid "Vulnerability|Project:"
-msgstr ""
-
-msgid "Vulnerability|Remove False Positive Flag"
 msgstr ""
 
 msgid "Vulnerability|Remove identifier row"
@@ -73326,9 +73166,6 @@ msgid "Vulnerability|Severity"
 msgstr ""
 
 msgid "Vulnerability|Severity:"
-msgstr ""
-
-msgid "Vulnerability|Something went wrong while dismissing the vulnerability."
 msgstr ""
 
 msgid "Vulnerability|Something went wrong while trying to get the source file."
@@ -73425,9 +73262,6 @@ msgid "Vulnerability|What is a validity check?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
-msgstr ""
-
-msgid "Vulnerability|Why it is likely a false positive"
 msgstr ""
 
 msgid "Vulnerability|circular dependency"
@@ -73572,6 +73406,9 @@ msgid "WebAuthn devices"
 msgstr ""
 
 msgid "WebAuthn only works with HTTPS-enabled websites. Contact your administrator for more details."
+msgstr ""
+
+msgid "WebHooks|%{reason}. Update or delete the following "
 msgstr ""
 
 msgid "WebIDE|Quickly and easily edit multiple files in your project."
@@ -74525,11 +74362,6 @@ msgstr ""
 
 msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
-
-msgid "WorkItem|%d item"
-msgid_plural "WorkItem|%d items"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|%{count} more assignees"
 msgstr ""

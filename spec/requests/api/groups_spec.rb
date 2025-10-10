@@ -3346,30 +3346,27 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
   describe "DELETE /groups/:id" do
     let(:group) { group1 }
     let(:user) { user1 }
-    let(:admin_mode) { false }
     let(:params) { {} }
 
-    subject(:api_request) { delete api("/groups/#{group.id}", user, admin_mode: admin_mode), params: params }
+    subject { delete api("/groups/#{group.id}", user), params: params }
 
     shared_examples_for 'immediately enqueues the job to delete the group' do
       it 'immediately enqueues the job to delete the group', :clean_gitlab_redis_queues do
         Sidekiq::Testing.fake! do
-          expect { api_request }.to change(GroupDestroyWorker.jobs, :size).by(1)
+          expect { subject }.to change(GroupDestroyWorker.jobs, :size).by(1)
         end
 
         expect(response).to have_gitlab_http_status(:accepted)
       end
     end
 
-    shared_examples_for 'does not immediately enqueues the job to delete the group' do
-      let(:expected_http_status) { :bad_request }
-
+    shared_examples_for 'does not immediately enqueues the job to delete the group' do |error_message|
       it 'does not immediately enqueues the job to delete the group', :clean_gitlab_redis_queues do
         Sidekiq::Testing.fake! do
-          expect { api_request }.not_to change(GroupDestroyWorker.jobs, :size)
+          expect { subject }.not_to change(GroupDestroyWorker.jobs, :size)
         end
 
-        expect(response).to have_gitlab_http_status(expected_http_status)
+        expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']).to eq(error_message)
       end
     end
@@ -3377,7 +3374,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     shared_examples_for 'marks group for delayed deletion' do
       it 'marks group for delayed deletion', :clean_gitlab_redis_queues do
         Sidekiq::Testing.fake! do
-          expect { api_request }.not_to change(GroupDestroyWorker.jobs, :size)
+          expect { subject }.not_to change(GroupDestroyWorker.jobs, :size)
         end
 
         group.reload
@@ -3415,92 +3412,64 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       let(:params) { { permanently_remove: true } }
 
       context 'if group is a subgroup' do
-        let(:parent_group) { create(:group) }
+        let(:subgroup) { create(:group, parent: group) }
 
-        before do
-          group.update!(parent: parent_group)
+        subject { delete api("/groups/#{subgroup.id}", user), params: params }
+
+        context 'forbidden by the :disallow_immediate_deletion feature flag' do
+          it_behaves_like 'does not immediately enqueues the job to delete the group',
+            '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).'
         end
 
-        describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
+        context 'when the :disallow_immediate_deletion feature flag is disabled' do
           before do
-            stub_application_setting(allow_immediate_namespaces_deletion: false)
+            stub_feature_flags(disallow_immediate_deletion: false)
           end
 
-          it_behaves_like 'does not immediately enqueues the job to delete the group' do
-            let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
+          context 'when group is not marked for deletion' do
+            it_behaves_like 'does not immediately enqueues the job to delete the group', 'Group must be marked for deletion first.'
           end
 
-          context 'when current user is an admin' do
-            let_it_be(:user) { admin }
-            let(:admin_mode) { true }
+          context 'when group is already marked for deletion' do
+            before do
+              create(:group_deletion_schedule, group: subgroup, marked_for_deletion_on: Date.current)
+            end
 
-            context 'when group is already marked for deletion' do
-              let(:params) { { permanently_remove: true, full_path: group.full_path } }
+            context 'when full_path param is not passed' do
+              it_behaves_like 'does not immediately enqueues the job to delete the group',
+                '`full_path` is incorrect. You must enter the complete path for the subgroup.'
+            end
 
-              before do
-                create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-                group.add_owner(admin)
-              end
+            context 'when full_path param is not equal to full_path' do
+              let(:params) { { permanently_remove: true, full_path: subgroup.path } }
+
+              it_behaves_like 'does not immediately enqueues the job to delete the group',
+                '`full_path` is incorrect. You must enter the complete path for the subgroup.'
+            end
+
+            context 'when the full_path param is passed and it matches the full path of subgroup' do
+              let(:params) { { permanently_remove: true, full_path: subgroup.full_path } }
 
               it_behaves_like 'immediately enqueues the job to delete the group'
-
-              context 'when admin_mode is false' do
-                let(:admin_mode) { false }
-
-                it_behaves_like 'does not immediately enqueues the job to delete the group' do
-                  let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-                end
-              end
             end
-          end
-        end
-
-        context 'when group is not marked for deletion' do
-          it_behaves_like 'does not immediately enqueues the job to delete the group' do
-            let(:error_message) { 'Group must be marked for deletion first.' }
-          end
-        end
-
-        context 'when group is already marked for deletion' do
-          before do
-            create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-          end
-
-          context 'when full_path param is not passed' do
-            it_behaves_like 'does not immediately enqueues the job to delete the group' do
-              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the subgroup.' }
-            end
-          end
-
-          context 'when full_path param is not equal to full_path' do
-            let(:params) { { permanently_remove: true, full_path: group.path } }
-
-            it_behaves_like 'does not immediately enqueues the job to delete the group' do
-              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the subgroup.' }
-            end
-          end
-
-          context 'when the full_path param is passed and it matches the full path of subgroup' do
-            let(:params) { { permanently_remove: true, full_path: group.full_path } }
-
-            it_behaves_like 'immediately enqueues the job to delete the group'
           end
         end
       end
 
       context 'if group is not a subgroup' do
-        describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
-          before do
-            stub_application_setting(allow_immediate_namespaces_deletion: false)
-          end
+        subject { delete api("/groups/#{group.id}", user), params: params }
 
-          it_behaves_like 'does not immediately enqueues the job to delete the group' do
-            let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-          end
+        context 'forbidden by the :disallow_immediate_deletion feature flag' do
+          it_behaves_like 'does not immediately enqueues the job to delete the group',
+            '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).'
         end
 
-        it_behaves_like 'does not immediately enqueues the job to delete the group' do
-          let(:error_message) { '`permanently_remove` option is only available for subgroups.' }
+        context 'when the :disallow_immediate_deletion feature flag is disabled' do
+          before do
+            stub_feature_flags(disallow_immediate_deletion: false)
+          end
+
+          it_behaves_like 'does not immediately enqueues the job to delete the group', '`permanently_remove` option is only available for subgroups.'
         end
       end
     end
@@ -3512,7 +3481,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it 'returns an error' do
-        api_request
+        subject
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']).to eq('error')

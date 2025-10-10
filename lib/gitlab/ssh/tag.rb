@@ -8,7 +8,7 @@ module Gitlab
       def signature
         super
 
-        Ssh::Signature.new(signature_text, signed_text, nil, tag_commit)
+        Ssh::Signature.new(signature_text, signed_text, nil, tag_commit, @tag.user_email)
       end
       strong_memoize_attr :signature
 
