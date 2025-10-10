@@ -57,6 +57,19 @@ To view the security inventory:
    - To view a group's subgroups, projects, and security assets, select the group.
    - To view a group or project's scanner coverage, search for the group or project.
 
+## Filter projects in the security inventory
+
+You can filter projects in the security inventory to focus on specific areas of interest.
+The following filters are available:
+
+- **Vulnerability count** – Filter projects based on the number of identified vulnerabilities.
+  - **Example:** Show projects with *critical vulnerabilities ≥ 10*.
+- **Analyzer statuses** – Filter projects by the status of security analyzers (for example, enabled, not enabled, or failed).
+  - **Example:** Show projects where *Advanced SAST = enabled*.
+- **Project name** – Search for specific projects by name.
+
+These filters help you narrow down large inventories and make it easier to identify projects that require immediate attention.
+
 ## Related topics
 
 - [Security dashboard](../security_dashboard/_index.md)
