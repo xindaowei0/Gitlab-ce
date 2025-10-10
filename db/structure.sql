@@ -1045,6 +1045,83 @@ RETURN NULL;
 END
 $$;
 
+CREATE FUNCTION sync_project_push_rules_on_delete() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+ BEGIN
+    IF (OLD.project_id IS NOT NULL) THEN
+      DELETE FROM project_push_rules WHERE project_id = OLD.project_id;
+    END IF;
+   RETURN OLD;
+  END;
+ $$;
+
+CREATE FUNCTION sync_project_push_rules_on_insert_update() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+ BEGIN
+    IF (NEW.project_id IS NOT NULL) THEN
+      INSERT INTO project_push_rules (
+        id,
+        project_id,
+        max_file_size,
+        member_check,
+        prevent_secrets,
+        regexp_uses_re2,
+        commit_committer_name_check,
+        deny_delete_tag,
+        reject_unsigned_commits,
+        commit_committer_check,
+        reject_non_dco_commits,
+        commit_message_regex,
+        branch_name_regex,
+        commit_message_negative_regex,
+        author_email_regex,
+        file_name_regex,
+        created_at,
+        updated_at
+      ) VALUES (
+        NEW.id,
+        NEW.project_id,
+        NEW.max_file_size,
+        NEW.member_check,
+        NEW.prevent_secrets,
+        NEW.regexp_uses_re2,
+        NEW.commit_committer_name_check,
+        NEW.deny_delete_tag,
+        NEW.reject_unsigned_commits,
+        NEW.commit_committer_check,
+        NEW.reject_non_dco_commits,
+        NEW.commit_message_regex,
+        NEW.branch_name_regex,
+        NEW.commit_message_negative_regex,
+        NEW.author_email_regex,
+        NEW.file_name_regex,
+        NEW.created_at,
+        NEW.updated_at
+      )
+      ON CONFLICT (project_id) DO UPDATE SET
+        id = NEW.id,
+        max_file_size = NEW.max_file_size,
+        member_check = NEW.member_check,
+        prevent_secrets = NEW.prevent_secrets,
+        regexp_uses_re2 = NEW.regexp_uses_re2,
+        commit_committer_name_check = NEW.commit_committer_name_check,
+        deny_delete_tag = NEW.deny_delete_tag,
+        reject_unsigned_commits = NEW.reject_unsigned_commits,
+        commit_committer_check = NEW.commit_committer_check,
+        reject_non_dco_commits = NEW.reject_non_dco_commits,
+        commit_message_regex = NEW.commit_message_regex,
+        branch_name_regex = NEW.branch_name_regex,
+        commit_message_negative_regex = NEW.commit_message_negative_regex,
+        author_email_regex = NEW.author_email_regex,
+        file_name_regex = NEW.file_name_regex,
+        updated_at = NEW.updated_at;
+    END IF;
+   RETURN NEW;
+  END;
+ $$;
+
 CREATE FUNCTION sync_push_rules_to_group_push_rules() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -23887,6 +23964,41 @@ CREATE TABLE project_pages_metadata (
     onboarding_complete boolean DEFAULT false NOT NULL
 );
 
+CREATE TABLE project_push_rules (
+    id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    project_id bigint NOT NULL,
+    max_file_size integer DEFAULT 0 NOT NULL,
+    member_check boolean DEFAULT false NOT NULL,
+    prevent_secrets boolean DEFAULT false NOT NULL,
+    commit_committer_name_check boolean DEFAULT false NOT NULL,
+    regexp_uses_re2 boolean DEFAULT true,
+    deny_delete_tag boolean,
+    reject_unsigned_commits boolean,
+    commit_committer_check boolean,
+    reject_non_dco_commits boolean,
+    commit_message_regex text,
+    branch_name_regex text,
+    commit_message_negative_regex text,
+    author_email_regex text,
+    file_name_regex text,
+    CONSTRAINT check_02434ac6ef CHECK ((char_length(author_email_regex) <= 511)),
+    CONSTRAINT check_295b330afd CHECK ((char_length(commit_message_regex) <= 511)),
+    CONSTRAINT check_5423d3cb99 CHECK ((char_length(commit_message_negative_regex) <= 2047)),
+    CONSTRAINT check_b99be14656 CHECK ((char_length(file_name_regex) <= 511)),
+    CONSTRAINT check_c0e6f89741 CHECK ((char_length(branch_name_regex) <= 511))
+);
+
+CREATE SEQUENCE project_push_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE project_push_rules_id_seq OWNED BY project_push_rules.id;
+
 CREATE TABLE project_relation_export_uploads (
     id bigint NOT NULL,
     project_relation_export_id bigint NOT NULL,
@@ -27996,7 +28108,6 @@ CREATE TABLE vulnerabilities (
     finding_id bigint,
     cvss jsonb DEFAULT '[]'::jsonb,
     auto_resolved boolean DEFAULT false NOT NULL,
-    uuid uuid,
     CONSTRAINT check_4d8a873f1f CHECK ((finding_id IS NOT NULL))
 );
 
@@ -31366,6 +31477,8 @@ ALTER TABLE ONLY project_group_links ALTER COLUMN id SET DEFAULT nextval('projec
 ALTER TABLE ONLY project_import_data ALTER COLUMN id SET DEFAULT nextval('project_import_data_id_seq'::regclass);
 
 ALTER TABLE ONLY project_mirror_data ALTER COLUMN id SET DEFAULT nextval('project_mirror_data_id_seq'::regclass);
+
+ALTER TABLE ONLY project_push_rules ALTER COLUMN id SET DEFAULT nextval('project_push_rules_id_seq'::regclass);
 
 ALTER TABLE ONLY project_relation_export_uploads ALTER COLUMN id SET DEFAULT nextval('project_relation_export_uploads_id_seq'::regclass);
 
@@ -34777,6 +34890,9 @@ ALTER TABLE ONLY project_mirror_data
 
 ALTER TABLE ONLY project_pages_metadata
     ADD CONSTRAINT project_pages_metadata_pkey PRIMARY KEY (project_id);
+
+ALTER TABLE ONLY project_push_rules
+    ADD CONSTRAINT project_push_rules_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY project_relation_export_uploads
     ADD CONSTRAINT project_relation_export_uploads_pkey PRIMARY KEY (id);
@@ -41692,6 +41808,8 @@ CREATE UNIQUE INDEX index_project_mirror_data_on_project_id ON project_mirror_da
 
 CREATE INDEX index_project_mirror_data_on_status ON project_mirror_data USING btree (status);
 
+CREATE UNIQUE INDEX index_project_push_rules_on_project_id ON project_push_rules USING btree (project_id);
+
 CREATE INDEX index_project_relation_export_upload_id ON project_relation_export_uploads USING btree (project_relation_export_id);
 
 CREATE INDEX index_project_relation_export_uploads_on_project_id ON project_relation_export_uploads USING btree (project_id);
@@ -47306,6 +47424,10 @@ CREATE TRIGGER trigger_sync_packages_composer_with_composer_metadata AFTER INSER
 
 CREATE TRIGGER trigger_sync_packages_composer_with_packages AFTER INSERT OR DELETE OR UPDATE ON packages_packages FOR EACH ROW EXECUTE FUNCTION sync_packages_composer_with_packages();
 
+CREATE TRIGGER trigger_sync_project_push_rules_delete AFTER DELETE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_project_push_rules_on_delete();
+
+CREATE TRIGGER trigger_sync_project_push_rules_insert_update AFTER INSERT OR UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_project_push_rules_on_insert_update();
+
 CREATE TRIGGER trigger_sync_push_rules_to_group_push_rules AFTER UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_push_rules_to_group_push_rules();
 
 CREATE TRIGGER trigger_sync_redirect_routes_namespace_id BEFORE INSERT OR UPDATE ON redirect_routes FOR EACH ROW WHEN ((new.namespace_id IS NULL)) EXECUTE FUNCTION sync_redirect_routes_namespace_id();
@@ -48934,6 +49056,9 @@ ALTER TABLE ONLY issue_tracker_data
 
 ALTER TABLE ONLY approval_policy_rule_project_links
     ADD CONSTRAINT fk_9ed5cf0600 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY project_push_rules
+    ADD CONSTRAINT fk_9ed8a48c44 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_rpm_metadata
     ADD CONSTRAINT fk_9f1814eb36 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

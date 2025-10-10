@@ -50,6 +50,9 @@ msgid_plural " except branches:"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid " hook: %{hook_name} (ID: %{hook_id})."
+msgstr ""
+
 msgid " or "
 msgstr ""
 
@@ -9415,12 +9418,6 @@ msgstr ""
 msgid "Attribute 'pod-overrides' is not yet supported"
 msgstr ""
 
-msgid "Attributes you add will appear here."
-msgstr ""
-
-msgid "Attributes you create will appear here."
-msgstr ""
-
 msgid "Audit events"
 msgstr ""
 
@@ -14033,9 +14030,6 @@ msgid "CiVariable|Variable %{key} has been successfully added."
 msgstr ""
 
 msgid "CiVariable|Variable %{key} has been updated."
-msgstr ""
-
-msgid "Classic Chat Placeholder"
 msgstr ""
 
 msgid "Classification Label (optional)"
@@ -24757,9 +24751,6 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
-msgid "DuoAgenticChat|Duo Agent"
-msgstr ""
-
 msgid "DuoAgenticChat|Duo is your general development assistant"
 msgstr ""
 
@@ -25025,6 +25016,9 @@ msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr ""
 
 msgid "DuoChat|Ask a question about GitLab"
+msgstr ""
+
+msgid "DuoChat|Duo Chat is not yet supported on this page"
 msgstr ""
 
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
@@ -36340,6 +36334,9 @@ msgid "IssuesAnalytics|Total:"
 msgstr ""
 
 msgid "Issues|An error occurred while importing issues."
+msgstr ""
+
+msgid "Issues|Create issue"
 msgstr ""
 
 msgid "Issues|Move selected"
@@ -50198,34 +50195,7 @@ msgstr ""
 msgid "ProfilesAuthentication|Add passkey"
 msgstr ""
 
-msgid "ProfilesAuthentication|Added on"
-msgstr ""
-
-msgid "ProfilesAuthentication|Are you sure you want to delete this passkey?"
-msgstr ""
-
-msgid "ProfilesAuthentication|Are you sure you want to delete this passkey? Enter your password to continue."
-msgstr ""
-
 msgid "ProfilesAuthentication|Default 2FA method:"
-msgstr ""
-
-msgid "ProfilesAuthentication|Delete passkey"
-msgstr ""
-
-msgid "ProfilesAuthentication|Increase your account's security by enabling passkeys and two-factor authentication."
-msgstr ""
-
-msgid "ProfilesAuthentication|Last used"
-msgstr ""
-
-msgid "ProfilesAuthentication|Manage authentication"
-msgstr ""
-
-msgid "ProfilesAuthentication|Manage passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|No passkeys added."
 msgstr ""
 
 msgid "ProfilesAuthentication|One-time password authenticator"
@@ -50237,19 +50207,10 @@ msgstr ""
 msgid "ProfilesAuthentication|Passkeys"
 msgstr ""
 
-msgid "ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. Learn more about passkeys."
-msgstr ""
-
-msgid "ProfilesAuthentication|Passkeys sign-in"
-msgstr ""
-
 msgid "ProfilesAuthentication|Register another 2FA method above to automatically use passkeys as default 2FA."
 msgstr ""
 
 msgid "ProfilesAuthentication|Sign in faster with passkeys"
-msgstr ""
-
-msgid "ProfilesAuthentication|To use passkeys as your default two-factor authentication, please register at least one backup 2FA method first below."
 msgstr ""
 
 msgid "ProfilesAuthentication|Use passkey as 2FA"
@@ -51050,28 +51011,16 @@ msgstr ""
 msgid "ProjectFileTree|Show more"
 msgstr ""
 
-msgid "ProjectImportByURL|Check connection"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection failed: %{error}"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection successful."
-msgstr ""
-
-msgid "ProjectImportByURL|Enter a valid URL"
-msgstr ""
-
-msgid "ProjectImportByURL|Import repository by URL"
-msgstr ""
-
-msgid "ProjectImportByURL|The repository must be accessible over http://, https:// or git://"
-msgstr ""
-
 msgid "ProjectImport|Bitbucket Cloud"
 msgstr ""
 
 msgid "ProjectImport|Bitbucket Server"
+msgstr ""
+
+msgid "ProjectImport|Check connection"
+msgstr ""
+
+msgid "ProjectImport|Connection failed: %{error}"
 msgstr ""
 
 msgid "ProjectImport|FogBugz"
@@ -51086,10 +51035,16 @@ msgstr ""
 msgid "ProjectImport|Gitea"
 msgstr ""
 
+msgid "ProjectImport|Import repository by URL"
+msgstr ""
+
 msgid "ProjectImport|Manifest file"
 msgstr ""
 
 msgid "ProjectImport|Project URL"
+msgstr ""
+
+msgid "ProjectImport|The repository must be accessible over http://, https:// or git://"
 msgstr ""
 
 msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
@@ -58417,9 +58372,6 @@ msgstr ""
 msgid "SecurityAttributes|Add attribute"
 msgstr ""
 
-msgid "SecurityAttributes|Add attributes"
-msgstr ""
-
 msgid "SecurityAttributes|Add security attribute"
 msgstr ""
 
@@ -58538,9 +58490,6 @@ msgid "SecurityAttributes|Name"
 msgstr ""
 
 msgid "SecurityAttributes|Name is required"
-msgstr ""
-
-msgid "SecurityAttributes|No security attributes added yet"
 msgstr ""
 
 msgid "SecurityAttributes|Remove attribute"
@@ -66554,9 +66503,6 @@ msgstr ""
 msgid "There are no archived test cases"
 msgstr ""
 
-msgid "There are no attributes in this category."
-msgstr ""
-
 msgid "There are no changed labels"
 msgstr ""
 
@@ -73535,6 +73481,9 @@ msgid "WebAuthn devices"
 msgstr ""
 
 msgid "WebAuthn only works with HTTPS-enabled websites. Contact your administrator for more details."
+msgstr ""
+
+msgid "WebHooks|%{reason}. Update or delete the following "
 msgstr ""
 
 msgid "WebIDE|Quickly and easily edit multiple files in your project."
