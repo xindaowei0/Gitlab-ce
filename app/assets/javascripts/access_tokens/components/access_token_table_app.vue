@@ -319,7 +319,7 @@ export default {
               :aria-label="$options.i18n.button.revokeAriaLabel(name)"
               :data-confirm="modalMessage(name, 'revoke')"
               data-confirm-btn-variant="danger"
-              data-testid="revoke-button"
+              data-testid="revoke-button-test"
               data-method="put"
               :href="revokePath"
               icon="remove"
