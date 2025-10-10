@@ -59,6 +59,12 @@
     @apply gl-w-0 gl-h-0 lg:gl-h-auto;
   }
 
+  @media (max-width: $breakpoint-xl - 1) {
+    #super-sidebar {
+      width: min(80%, 320px);
+    }
+  }
+
   @media (min-width: $breakpoint-xl) {
     $icon-sidebar-width: 48px;
 
@@ -325,7 +331,11 @@
   // Contextual panel
   .paneled-view.contextual-panel {
     @apply gl-overflow-y-auto gl-flex-1 gl-rounded-lg gl-bg-default empty:gl-hidden gl-h-full;
-    @apply gl-z-[252] gl-w-8/10 gl-right-0;
+    @apply gl-z-[252] gl-w-full gl-right-0;
+
+    @include media-breakpoint-up(sm) {
+      @apply gl-w-8/10;
+    }
   }
 
   // AI panel
