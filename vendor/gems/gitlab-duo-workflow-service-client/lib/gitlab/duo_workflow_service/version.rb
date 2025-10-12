@@ -2,6 +2,6 @@
 
 module Gitlab
   module DuoWorkflowService
-    VERSION = "0.5"
+    VERSION = "0.4"
   end
 end

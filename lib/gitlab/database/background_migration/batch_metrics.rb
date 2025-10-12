@@ -2,9 +2,10 @@
 
 module Gitlab
   module Database
-    module Batch
-      class Metrics
-        attr_reader :timings, :affected_rows
+    module BackgroundMigration
+      class BatchMetrics
+        attr_reader :timings
+        attr_reader :affected_rows
 
         def initialize
           @timings = {}

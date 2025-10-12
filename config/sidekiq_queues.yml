@@ -667,8 +667,6 @@
   - 1
 - - merge_requests_process_merge_audit_event
   - 1
-- - merge_requests_refresh_approval
-  - 1
 - - merge_requests_refresh_pipeline
   - 1
 - - merge_requests_refresh_web_hooks
@@ -1152,8 +1150,6 @@
 - - vulnerabilities_remove_all_vulnerabilities
   - 1
 - - vulnerabilities_statistics_adjustment
-  - 1
-- - vulnerabilities_trigger_false_positive_detection_workflow
   - 1
 - - vulnerabilities_update_archived_attribute_of_vulnerability_reads
   - 1
