@@ -40,7 +40,7 @@ If you are on GitLab Self-Managed, create a personal access token.
 
 1. In GitLab, on the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
+1. On the left sidebar, select **Access tokens**.
 1. Select **Add new token**.
 1. Enter a name, description, and expiration date.
 1. Select the `api` scope.
@@ -59,16 +59,6 @@ After you configure the plugin in your IDE, connect it to your GitLab account:
 1. For **GitLab Personal Access Token**, paste in the personal access token you created.
    The token is not displayed, nor is it accessible to others.
 1. Select **Verify setup**.
-1. Select **OK** or **Save**.
-
-## Set the default namespace
-
-The GitLab Duo Agent Platform uses the **Default Namespace** value when the plugin
-can't determine the current GitLab project. To configure this value:
-
-1. In your IDE, on the top bar, select your IDE's name, then select **Settings**.
-1. On the left sidebar, expand **Tools**, then select **GitLab Duo**.
-1. Enter a value for **Default Namespace**.
 1. Select **OK** or **Save**.
 
 ## Install alpha versions of the plugin

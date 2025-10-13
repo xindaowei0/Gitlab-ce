@@ -21,7 +21,7 @@ module Gitlab
         request = Gitaly::UserDeleteTagRequest.new(
           repository: @gitaly_repo,
           tag_name: encode_binary(tag_name),
-          user: gitaly_user(user)
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly
         )
 
         response = gitaly_client_call(@repository.storage, :operation_service, :user_delete_tag, request, timeout: GitalyClient.long_timeout)
@@ -34,7 +34,7 @@ module Gitlab
       def add_tag(tag_name, user, target, message)
         request = Gitaly::UserCreateTagRequest.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           tag_name: encode_binary(tag_name),
           target_revision: encode_binary(target),
           message: encode_binary(message.to_s),
@@ -70,7 +70,7 @@ module Gitlab
         request = Gitaly::UserCreateBranchRequest.new(
           repository: @gitaly_repo,
           branch_name: encode_binary(branch_name),
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           start_point: encode_binary(start_point)
         )
 
@@ -108,7 +108,7 @@ module Gitlab
         request = Gitaly::UserUpdateBranchRequest.new(
           repository: @gitaly_repo,
           branch_name: encode_binary(branch_name),
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           newrev: encode_binary(newrev),
           oldrev: encode_binary(oldrev)
         )
@@ -125,7 +125,7 @@ module Gitlab
         request = Gitaly::UserDeleteBranchRequest.new(
           repository: @gitaly_repo,
           branch_name: encode_binary(branch_name),
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           expected_old_oid: target_sha
         )
 
@@ -151,7 +151,7 @@ module Gitlab
           source_sha: source_sha,
           branch: encode_binary(branch),
           target_ref: encode_binary(target_ref),
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           message: encode_binary(message),
           first_parent_ref: encode_binary(first_parent_ref),
           expected_old_oid: expected_old_oid,
@@ -177,7 +177,7 @@ module Gitlab
         request_enum.push(
           Gitaly::UserMergeBranchRequest.new(
             repository: @gitaly_repo,
-            user: gitaly_user(user),
+            user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
             commit_id: source_sha,
             branch: encode_binary(target_branch),
             expected_old_oid: target_sha,
@@ -225,7 +225,7 @@ module Gitlab
       def user_ff_branch(user, source_sha:, target_branch:, target_sha: nil)
         request = Gitaly::UserFFBranchRequest.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           commit_id: source_sha,
           branch: encode_binary(target_branch),
           expected_old_oid: target_sha
@@ -272,7 +272,7 @@ module Gitlab
       )
         request = Gitaly::UserCherryPickRequest.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           commit: commit.to_gitaly_commit,
           branch_name: encode_binary(branch_name),
           message: encode_binary(message),
@@ -318,17 +318,16 @@ module Gitlab
       end
       # rubocop:enable Metrics/ParameterLists
 
-      def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false, target_sha: nil)
+      def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
         request = Gitaly::UserRevertRequest.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           commit: commit.to_gitaly_commit,
           branch_name: encode_binary(branch_name),
           message: encode_binary(message),
           start_branch_name: encode_binary(start_branch_name.to_s),
           start_repository: start_repository.gitaly_repository,
           dry_run: dry_run,
-          expected_old_oid: target_sha,
           timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
 
@@ -351,8 +350,6 @@ module Gitlab
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
 
-      rescue GRPC::InvalidArgument => ex
-        raise Gitlab::Git::CommandError, ex
       rescue GRPC::BadStatus => e
         detailed_error = GitalyClient.decode_detailed_error(e)
 
@@ -367,11 +364,6 @@ module Gitlab
         when :not_ancestor
           raise Gitlab::Git::CommitError, 'branch diverged'
         else
-          # Handle Internal errors for race conditions with expected_old_oid
-          if e.code == GRPC::Core::StatusCodes::INTERNAL && e.message.include?('expected old object ID')
-            raise Gitlab::Git::CommandError, e
-          end
-
           raise e
         end
       end
@@ -393,7 +385,7 @@ module Gitlab
           Gitaly::UserRebaseConfirmableRequest.new(
             header: Gitaly::UserRebaseConfirmableRequest::Header.new(
               repository: @gitaly_repo,
-              user: gitaly_user(user),
+              user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
               rebase_id: rebase_id.to_s,
               branch: encode_binary(branch),
               branch_sha: branch_sha,
@@ -437,7 +429,7 @@ module Gitlab
 
       def user_rebase_to_ref(user, source_sha:, target_ref:, first_parent_ref:, expected_old_oid: "")
         request = Gitaly::UserRebaseToRefRequest.new(
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           repository: @gitaly_repo,
           source_sha: source_sha,
           target_ref: encode_binary(target_ref),
@@ -455,7 +447,7 @@ module Gitlab
       def user_squash(user, start_sha, end_sha, author, message, time = Time.now.utc)
         request = Gitaly::UserSquashRequest.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           start_sha: start_sha,
           end_sha: end_sha,
           author: Gitlab::Git::User.from_gitlab(author).to_gitaly,
@@ -497,7 +489,7 @@ module Gitlab
       def user_update_submodule(user:, submodule:, commit_sha:, branch:, message:)
         request = Gitaly::UserUpdateSubmoduleRequest.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           commit_sha: commit_sha,
           branch: encode_binary(branch),
           submodule: encode_binary(submodule),
@@ -519,34 +511,6 @@ module Gitlab
           raise Gitlab::Git::CommitError, response.commit_error
         else
           Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
-        end
-
-      rescue GRPC::BadStatus => e
-        detailed_error = GitalyClient.decode_detailed_error(e)
-
-        case detailed_error.try(:error)
-        when :custom_hook
-          raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
-        when :reference_update
-          # reference_update was previously part of commit_error so for now
-          # maintain the existing behaviour and raise a CommitError
-          reference = detailed_error.reference_update.reference_name
-          message = "Could not update #{reference}. Please refresh and try again."
-          raise Gitlab::Git::CommitError, message
-        when :path_error
-          # path_error was part of the inline commit_error.
-          # It is now split into two types of path_error. For now maintain the existing behaviour.
-          case detailed_error.path_error.error_type
-          when :ERROR_TYPE_INVALID_PATH
-            raise Gitlab::Git::CommitError, "Invalid submodule path"
-          when :ERROR_TYPE_PATH_EXISTS
-            raise Gitlab::Git::CommitError, "The submodule #{submodule} is already at #{commit_sha}"
-          else
-            raise e
-          end
-        else
-          raise e
         end
       end
 
@@ -622,7 +586,7 @@ module Gitlab
       def user_commit_patches(user, branch_name:, patches:, target_sha: nil)
         header = Gitaly::UserApplyPatchRequest::Header.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           target_branch: encode_binary(branch_name),
           timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
           expected_old_oid: target_sha
@@ -653,12 +617,6 @@ module Gitlab
 
       private
 
-      def gitaly_user(user)
-        Gitlab::Git::User
-          .from_gitlab(Gitlab::Auth::Identity.invert_composite_identity(user))
-          .to_gitaly
-      end
-
       # consume_final_message consumes the final message that contains the status from the response
       # stream and raises an exception if it wasn't the last one.
       def consume_final_message(response_enum)
@@ -675,7 +633,7 @@ module Gitlab
       )
         Gitaly::UserCommitFilesRequestHeader.new(
           repository: @gitaly_repo,
-          user: gitaly_user(user),
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           branch_name: encode_binary(branch_name),
           commit_message: encode_binary(commit_message),
           commit_author_name: encode_binary(author_name),

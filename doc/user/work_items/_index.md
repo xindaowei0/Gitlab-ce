@@ -60,10 +60,10 @@ This view helps you understand the full scope of work, and prioritize effectivel
 
 When you enable this feature, it:
 
-- Removes **Plan** > **Issues** and **Plan** > **Epics** from the left sidebar in groups and projects.
-- Adds **Plan** > **Work items** to the left sidebar.
+- Removes **Plan > Issues** and **Plan > Epics** from the left sidebar in groups and projects.
+- Adds **Plan > Work items** to the left sidebar.
 - Pins **Work items** on the left sidebar for projects and groups, if you had previously pinned
-  **Plan** > **Issues** or **Plan** > **Epics**.
+  **Plan > Issues** or **Plan > Epics**.
 
 Prerequisites:
 
@@ -73,7 +73,7 @@ Prerequisites:
 To view work items for a project or group:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Plan** > **Work items**.
+1. Select **Plan > Work items**.
 
 ### Filter work items
 
@@ -84,12 +84,6 @@ On the **Work items** page, you can use filters to narrow down the list:
 1. Press <kbd>Enter</kbd> or select the search icon {{< icon name="search" >}}.
 
 #### Available filters
-
-{{< history >}}
-
-- Filtering by description [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/536876) in GitLab 18.3.
-
-{{< /history >}}
 
 <!-- When the feature flag work_item_planning_view is removed, move more information from
 managing_issues.md#filter-the-list-of-issues here -->
@@ -102,26 +96,11 @@ These filters are available for work items:
   - Operators: `is`, `is not one of`, `is one of`
 - Confidential
   - Values: `Yes`, `No`
-- Contact
-  - Operators: `is`
-- Status
-  - Operators: `is`
-- Health status
-  - Operators: `is`, `is not`
-- Iteration
-  - Operators: `is`, `is not`
 - Label
   - Operators: `is`, `is not one of`, `is one of`
 - Milestone
   - Operators: `is`, `is not`
 - My reaction
-  - Operators: `is`, `is not`
-- Organisation
-  - Operators: `is`
-- Parent
-  - Operators: `is`, `is not`
-  - Values: Any `Issue`, `Epic`, `Objective`
-- Release
   - Operators: `is`, `is not`
 - Search within
   - Operators: `Titles`, `Descriptions`
@@ -129,19 +108,11 @@ These filters are available for work items:
   - Values: `Any`, `Open`, `Closed`
 - Type
   - Values: `Issue`, `Incident`, `Task`, `Epic`, `Objective`, `Key Result`, `Test case`
-- Weight
-  - Operators: `is`, `is not`
 
 To access filters you've used recently, on the left side of the filter bar, select the
 **Recent searches** ({{< icon name="history" >}}) dropdown list.
 
 ### Sort work items
-
-{{< history >}}
-
-- Sorting by status [introduced](https://gitlab.com/groups/gitlab-org/-/epics/18638) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_mvc2`. Enabled by default.
-
-{{< /history >}}
 
 <!-- When the feature flag work_item_planning_view is removed, move information from
 sorting_issue_lists.md to this page and redirect here -->
@@ -153,7 +124,6 @@ Sort the list of work items by the following:
 - Start date
 - Due date
 - Title
-- Status
 
 To change the sorting criteria:
 

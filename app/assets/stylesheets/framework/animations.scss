@@ -1,4 +1,3 @@
-@use "sass:list";
 // This file is based off animate.css 3.5.1, available here:
 // https://github.com/daneden/animate.css/blob/3.5.1/animate.css
 //
@@ -51,7 +50,7 @@
 @mixin transition($transitions...) {
   $unfolded-transitions: ();
   @each $transition in $transitions {
-    $unfolded-transitions: list.append($unfolded-transitions, unfold-transition($transition), comma);
+    $unfolded-transitions: append($unfolded-transitions, unfold-transition($transition), comma);
   }
 
   transition: $unfolded-transitions;
@@ -67,14 +66,14 @@
 
   // Grab transition properties if they exist
   $unfolded-transition: ();
-  @for $i from 1 through list.length($default-properties) {
+  @for $i from 1 through length($default-properties) {
     $p: null;
-    @if $i <= list.length($transition) {
-      $p: list.nth($transition, $i);
+    @if $i <= length($transition) {
+      $p: nth($transition, $i);
     } @else {
-      $p: list.nth($default-properties, $i);
+      $p: nth($default-properties, $i);
     }
-    $unfolded-transition: list.append($unfolded-transition, $p);
+    $unfolded-transition: append($unfolded-transition, $p);
   }
 
   @return $unfolded-transition;
@@ -191,9 +190,9 @@ $skeleton-line-widths: (
   200px,
 );
 
-@for $count from 1 through list.length($skeleton-line-widths) {
+@for $count from 1 through length($skeleton-line-widths) {
   .skeleton-line-#{$count} {
-    width: list.nth($skeleton-line-widths, $count);
+    width: nth($skeleton-line-widths, $count);
   }
 }
 
@@ -242,48 +241,3 @@ $skeleton-line-widths: (
   }
 }
 
-// Hotspot pulse animation
-.hotspot-pulse {
-  @apply gl-relative;
-  
-  // Static dot that appears after flex content
-  &::after {
-    content: '';
-    @apply gl-h-3 gl-w-3 gl-rounded-full;
-    background-color: var(--gl-status-info-icon-color);
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 2;
-  }
-  
-  // Pulsing ring positioned on top of the static dot
-  &::before {
-    @include gl-prefers-reduced-motion-animation;
-    content: '';
-    @apply gl-absolute gl-h-3 gl-w-3 gl-rounded-full gl-pointer-events-none;
-    
-    /* Position exactly where the ::after dot will be */
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    
-    background-color: rgb(from var(--gl-status-info-icon-color) r g b / 0.7);
-    z-index: 1;
-    animation: hotspot-pulse 2s infinite;
-    transform-origin: center;
-  }
-}
-
-@keyframes hotspot-pulse {
-  0% {
-    transform: translateY(-50%) scale(1);
-    opacity: 0.7;
-  }
-
-  100% {
-    transform: translateY(-50%) scale(2.5);
-    opacity: 0;
-  }
-}

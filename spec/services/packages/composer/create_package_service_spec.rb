@@ -19,7 +19,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
   describe '#execute' do
     let(:tag) { nil }
     let(:branch) { nil }
-    let(:created_package) { ::Packages::Composer::Sti::Package.last }
+    let(:created_package) { ::Packages::Composer::Package.last }
 
     subject { described_class.new(project, user, params).execute }
 
@@ -29,7 +29,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'creates the package' do
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+            .to change { ::Packages::Composer::Package.count }.by(1)
             .and change { Packages::Composer::Metadatum.count }.by(1)
 
           expect(created_package.name).to eq package_name
@@ -55,7 +55,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'creates the package' do
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+            .to change { ::Packages::Composer::Package.count }.by(1)
             .and change { Packages::Composer::Metadatum.count }.by(1)
 
           expect(created_package.name).to eq package_name
@@ -81,14 +81,14 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'does not create a new package' do
           expect { subject }
-            .to not_change { ::Packages::Composer::Sti::Package.count }
+            .to not_change { ::Packages::Composer::Package.count }
             .and not_change { Packages::Composer::Metadatum.count }
         end
       end
 
       context 'belonging to another project' do
-        let_it_be(:other_project) { create(:project) }
-        let_it_be_with_reload(:other_package) { create(:composer_package_sti, name: package_name, version: 'dev-master', project: other_project) }
+        let(:other_project) { create(:project) }
+        let!(:other_package) { create(:composer_package, name: package_name, version: 'dev-master', project: other_project) }
 
         it 'fails with an error' do
           expect { subject }
@@ -96,13 +96,11 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
         end
 
         context 'with pending_destruction package' do
-          before_all do
-            other_package.pending_destruction!
-          end
+          let!(:other_package) { create(:composer_package, :pending_destruction, name: package_name, version: 'dev-master', project: other_project) }
 
           it 'creates the package' do
             expect { subject }
-              .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+              .to change { ::Packages::Composer::Package.count }.by(1)
               .and change { Packages::Composer::Metadatum.count }.by(1)
           end
         end
@@ -114,7 +112,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'creates the package' do
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.count }.by(1)
+            .to change { ::Packages::Composer::Package.count }.by(1)
             .and change { Packages::Composer::Metadatum.count }.by(1)
         end
       end

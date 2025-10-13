@@ -5,7 +5,7 @@ class MigrateAiDuoChatEventsToAiUsageEvents < Gitlab::Database::Migration[2.3]
 
   milestone '18.3'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   BATCH_SIZE = 1000
   NEW_EVENT_TYPE = 6

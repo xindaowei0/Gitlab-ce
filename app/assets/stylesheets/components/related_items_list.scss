@@ -57,6 +57,7 @@ $item-remove-button-space: 42px;
 
   .item-title {
     flex-basis: 100%;
+    font-size: $gl-font-size-small;
 
     .sortable-link {
       color: $gray-900;
@@ -155,13 +156,13 @@ $item-remove-button-space: 42px;
   }
 }
 
-@include gl-container-width-down(sm, panel) {
+@include media-breakpoint-down(xs) {
   .btn-sm.dropdown-toggle-split {
     max-width: 40px;
   }
 }
 
-@include gl-container-width-up(sm, panel) {
+@include media-breakpoint-up(sm) {
   .sortable-link {
     max-width: 90%;
   }
@@ -169,7 +170,7 @@ $item-remove-button-space: 42px;
 }
 
 /* Small devices (landscape phones, 768px and up) */
-@include gl-container-width-up(md, panel) {
+@include media-breakpoint-up(md) {
   .related-items-tree .item-contents,
   .item-body .item-title {
     max-width: 100%;
@@ -191,14 +192,20 @@ $item-remove-button-space: 42px;
 }
 
 /* Medium devices (desktops, 992px and up) */
-@include gl-container-width-up(lg, panel) {
-  .item-body .item-meta .item-path-id {
-    font-size: inherit; // Base size given to `item-meta` is `$gl-font-size-small`
+@include media-breakpoint-up(lg) {
+  .item-body {
+    .item-title {
+      font-size: $gl-font-size;
+    }
+
+    .item-meta .item-path-id {
+      font-size: inherit; // Base size given to `item-meta` is `$gl-font-size-small`
+    }
   }
 }
 
 /* Large devices (large desktops, 1200px and up) */
-@include gl-container-width-up(xl, panel) {
+@include media-breakpoint-up(xl) {
   .item-body {
     .item-title {
       width: auto;
