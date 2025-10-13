@@ -1,12 +1,10 @@
-@use "sass:map";
-
 .timeline {
   margin: 0;
   padding: 0;
   list-style: none;
 
   &::before {
-    @include notes-media('sm') {
+    @include notes-media('max', map-get($grid-breakpoints, sm)) {
       background: none;
     }
   }
@@ -25,14 +23,6 @@
   &.text-file .diff-file {
     border-bottom: 0;
   }
-}
-
-.internal-note-bg {
-  background-color: var(--timeline-entry-internal-note-background-color) !important;
-}
-
-.note-footer:has(.internal-note) .reply-placeholder-input-field {
-  @apply gl-mt-4;
 }
 
 .timeline-entry {
@@ -84,7 +74,7 @@
     @apply gl-bg-strong;
   }
 
-  .timeline-entry:not(.timeline-entry .timeline-entry):last-child::before {
+  .timeline-entry:not(.draft-note):last-child::before {
     @apply gl-bg-default;
 
     .modal-body, .work-item-drawer & {

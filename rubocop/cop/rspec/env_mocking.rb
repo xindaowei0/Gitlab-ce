@@ -25,7 +25,6 @@ module RuboCop
 
         MESSAGE = "Don't mock the ENV, use `stub_env` instead."
 
-        # @!method env_mocking?(node)
         def_node_matcher :env_mocking?, <<~PATTERN
         (send
           (send nil? :allow
@@ -46,7 +45,7 @@ module RuboCop
         def on_send(node)
           env_mocking?(node) do |key, value|
             add_offense(node, message: MESSAGE) do |corrector|
-              corrector.replace(node, stub_env(key.source, value.source))
+              corrector.replace(node.loc.expression, stub_env(key.source, value.source))
             end
           end
         end

@@ -53,10 +53,9 @@ Group owners and administrators can control which cluster agents host workspaces
 For example, if the path to your workspace project is `top-level-group/subgroup-1/subgroup-2/workspace-project`, you can use any configured agent for either `top-level-group`, `subgroup-1` or `subgroup-2` group.
 
 ```mermaid
-%%{init: { "theme": "neutral", "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Agent authorization hierarchy for workspaces
-    accDescr: Workspace projects inherit access to agents from all parent groups in the hierarchy.
+%%{init: {'theme':'neutral'}}%%
+
+graph TD;
 
     classDef active fill:lightgreen, stroke:#green, color:green, stroke-width:1px;
 
@@ -87,7 +86,7 @@ Prerequisites:
 To allow a cluster agent for workspaces in a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. On the left sidebar, select **Settings** > **Workspaces**.
+1. On the left sidebar, select **Settings > Workspaces**.
 1. In the **Group agents** section, select the **All agents** tab.
 1. From the list of available agents, find the agent with status **Blocked**, and select **Allow**.
 1. On the confirmation dialog, select **Allow agent**.
@@ -104,7 +103,7 @@ Prerequisites:
 To remove an allowed cluster agent from a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. On the left sidebar, select **Settings** > **Workspaces**.
+1. On the left sidebar, select **Settings > Workspaces**.
 1. In the **Group agents** section, select the **Allowed agents** tab.
 1. From the list of allowed agents, find the agent you want to remove, and select **Block**.
 1. On the confirmation dialog, select **Block agent**.
@@ -135,7 +134,7 @@ Prerequisites:
 To allow a cluster agent for workspaces on the instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand **Available agents for workspaces**.
 1. From the list of agents with workspaces enabled, find the agent you want to allow, and select the
    availability toggle.
@@ -155,7 +154,7 @@ Prerequisites:
 To remove an allowed cluster agent from the instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand **Available agents for workspaces**.
 1. From the list of allowed agents, find the agent you want to remove, and clear the availability toggle.
 

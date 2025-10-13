@@ -25,7 +25,7 @@ you with a collection of metrics, ratings, and charts for the vulnerabilities de
 The data provided by the Security Dashboards can be used supply to insight on what decisions can be made to improve your security posture. For example, using the 365 day trend view, you can see on which days a significant number of vulnerabilities were introduced. Then you can examine the code changes performed on those particular days in order perform a root-cause analysis to create better policies for preventing the introduction of vulnerabilities in the future.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Security Dashboard - Advanced Security Testing](https://www.youtube.com/watch?v=Uo-pDns1OpQ).
+For an overview, see [Security Dashboard](https://www.youtube.com/watch?v=Uo-pDns1OpQ).
 
 ## Vulnerability metrics in the Value Streams Dashboard
 
@@ -66,7 +66,7 @@ with up to 365 days of historical data for a given project. The dashboard is a h
 To view a project's security dashboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security dashboard**.
+1. Select **Secure > Security dashboard**.
 1. Filter and search for what you need.
    - To filter the chart by severity, select the legend name.
    - To view a specific time frame, use the time range handles ({{< icon name="scroll-handle" >}}).
@@ -83,7 +83,7 @@ to use in documentation, presentations, and so on. To download the image of the 
 chart:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security dashboard**.
+1. Select **Secure > Security dashboard**.
 1. Select **Save chart as an image** ({{< icon name="download" >}}).
 
 You will then be prompted to download the image in SVG format.
@@ -138,7 +138,7 @@ To view the Security Center:
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **Your work**.
-1. Select **Security** > **Security dashboard**.
+1. Select **Security > Security dashboard**.
 
 The Security Center is blank by default. You must add a project which have been configured with at least one security scanner.
 
@@ -173,7 +173,6 @@ After you remove projects, the security dashboard and vulnerability report no lo
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196607) in GitLab 18.2. Enabled by default.
-- Feature flag `vulnerabilities_pdf_export` removed.
 
 {{< /history >}}
 

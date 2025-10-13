@@ -25,6 +25,9 @@ class Namespace < ApplicationRecord
   extend Gitlab::Utils::Override
 
   ignore_columns :description, :description_html, :cached_markdown_version, remove_with: '18.3', remove_after: '2025-07-17'
+  ignore_column :unlock_membership_to_ldap, remove_with: '18.1', remove_after: '2025-05-20'
+
+  ignore_column :emails_disabled, remove_with: '18.1', remove_after: '2025-05-20'
 
   columns_changing_default :organization_id
 
@@ -66,7 +69,7 @@ class Namespace < ApplicationRecord
   has_one :namespace_details, inverse_of: :namespace, class_name: 'Namespace::Detail', autosave: false
   has_one :namespace_statistics
   has_one :namespace_route, foreign_key: :namespace_id, autosave: false, inverse_of: :namespace, class_name: 'Route'
-  has_one :catalog_verified_namespace, class_name: 'Namespaces::VerifiedNamespace', inverse_of: :namespace
+  has_one :catalog_verified_namespace, class_name: 'Ci::Catalog::VerifiedNamespace', inverse_of: :namespace
 
   has_many :namespace_members, foreign_key: :member_namespace_id, inverse_of: :member_namespace, class_name: 'Member'
 
@@ -178,6 +181,7 @@ class Namespace < ApplicationRecord
     to: :namespace_details, allow_nil: true
 
   with_options to: :namespace_settings do
+    delegate :show_diff_preview_in_email, :show_diff_preview_in_email?, :show_diff_preview_in_email=
     delegate :runner_registration_enabled, :runner_registration_enabled?, :runner_registration_enabled=
     delegate :allow_runner_registration_token, :allow_runner_registration_token=
     delegate :math_rendering_limits_enabled?, :lock_math_rendering_limits_enabled?
@@ -189,10 +193,9 @@ class Namespace < ApplicationRecord
       :resource_access_token_notify_inherited_locked?,
       :resource_access_token_notify_inherited_locked_by_ancestor?,
       :resource_access_token_notify_inherited_locked_by_application_setting?
-    delegate :jwt_ci_cd_job_token_enabled?
+    delegate :jwt_ci_cd_job_token_enabled?, :job_token_policies_enabled?
 
     with_options allow_nil: true do
-      delegate :show_diff_preview_in_email, :show_diff_preview_in_email?, :show_diff_preview_in_email=
       delegate :prevent_sharing_groups_outside_hierarchy, :prevent_sharing_groups_outside_hierarchy=
       delegate :default_branch_protection_defaults
       delegate :archived, :archived=
@@ -235,7 +238,6 @@ class Namespace < ApplicationRecord
   scope :ordered_by_name, -> { order(:name) }
   scope :top_level, -> { by_parent(nil) }
   scope :with_project_statistics, -> { includes(projects: :statistics) }
-  scope :with_visibility_level_greater_than, ->(level) { where("visibility_level > ?", level) }
   scope :with_namespace_details, -> { preload(:namespace_details) }
 
   scope :archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
@@ -254,8 +256,8 @@ class Namespace < ApplicationRecord
       .where(project_statistics[:namespace_id].eq(arel_table[:id]))
       .lateral(subquery.name)
 
-    select(arel_table[Arel.star], subquery[Arel.star])
-      .joins(", #{statistics.to_sql}")
+    model.select(arel_table[Arel.star], subquery[Arel.star])
+         .from([arel.as(arel_table.name), statistics])
   end
 
   scope :with_jira_installation, ->(installation_id) do
@@ -369,6 +371,10 @@ class Namespace < ApplicationRecord
       Gitlab::Utils::Uniquify.new.string(path) { |s| limited_to.find_by_path_or_name(s) || ProjectSetting.unique_domain_exists?(s) }
     end
 
+    def clean_name(value)
+      value.scan(Gitlab::Regex.group_name_regex_chars).join(' ')
+    end
+
     def reference_prefix
       User.reference_prefix
     end
@@ -428,14 +434,9 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.archived?
   end
 
-  def archived_ancestor
-    ancestors(hierarchy_order: :asc, skope: Namespace).archived.first
-  end
-
   def self_or_ancestors_archived?
-    if association(:namespace_settings_with_ancestors_inherited_settings).loaded? &&
-        namespace_settings_with_ancestors_inherited_settings
-      return namespace_settings_with_ancestors_inherited_settings.archived
+    if association(:namespace_settings_with_ancestors_inherited_settings).loaded?
+      return !!namespace_settings_with_ancestors_inherited_settings&.archived
     end
 
     self_and_ancestors(skope: Namespace).archived.exists?
@@ -850,13 +851,6 @@ class Namespace < ApplicationRecord
 
   def namespace_details
     super.presence || build_namespace_details
-  end
-
-  def user_role(user)
-    return unless user && !user_namespace?
-
-    user_access = max_member_access_for_user(user)
-    Gitlab::Access.human_access(user_access)&.downcase
   end
 
   private

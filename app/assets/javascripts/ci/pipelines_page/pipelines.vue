@@ -45,7 +45,6 @@ export default {
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
   mixins: [PipelinesMixin, Tracking.mixin()],
-  inject: ['usesExternalConfig'],
   props: {
     store: {
       type: Object,
@@ -110,12 +109,7 @@ export default {
   computed: {
     /**
      * `hasGitlabCi` handles both internal and external CI.
-     */
-    hasLocalCiConfig() {
-      return this.hasGitlabCi && !this.usesExternalConfig;
-    },
-    /**
-     * The order on which the checks are made in this method is
+     * The order on which  the checks are made in this method is
      * important to guarantee we handle all the corner cases.
      */
     stateToRender() {
@@ -133,11 +127,7 @@ export default {
         return stateMap.tableList;
       }
 
-      if (this.scope !== 'all' && this.scope !== null) {
-        return stateMap.emptyTab;
-      }
-
-      if (this.hasLocalCiConfig) {
+      if ((this.scope !== 'all' && this.scope !== null) || this.hasGitlabCi) {
         return stateMap.emptyTab;
       }
 
@@ -233,7 +223,6 @@ export default {
 
       this.track('click_filter_tabs', { label: TRACKING_CATEGORIES.tabs, property: scope });
     },
-    // eslint-disable-next-line vue/no-unused-properties -- successCallback() is part of the component's public API.
     successCallback(resp) {
       // Because we are polling & the user is interacting verify if the response received
       // matches the last request made
@@ -372,9 +361,9 @@ export default {
       />
     </div>
 
-    <div v-if="shouldRenderTabs" class="gl-flex">
+    <div v-if="stateToRender !== $options.stateMap.emptyState" class="gl-flex">
       <div
-        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
+        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 sm:gl-flex-nowrap"
       >
         <pipelines-filtered-search
           class="gl-flex gl-max-w-full gl-flex-grow"
@@ -383,7 +372,7 @@ export default {
         />
         <gl-collapsible-listbox
           v-model="visibilityPipelineIdType"
-          class="gl-grow @sm/panel:gl-grow-0"
+          class="gl-grow sm:gl-grow-0"
           toggle-class="gl-grow"
           :toggle-text="selectedPipelineKeyOption.text"
           :items="$options.pipelineKeyOptions"
@@ -397,7 +386,7 @@ export default {
         v-if="stateToRender === $options.stateMap.loading"
         :label="s__('Pipelines|Loading Pipelines')"
         size="lg"
-        class="gl-mt-5"
+        class="prepend-top-20"
       />
 
       <no-ci-empty-state

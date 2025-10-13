@@ -7,7 +7,6 @@ module Enums
     }.with_indifferent_access.freeze
 
     PURL_TYPES = {
-      not_provided: 0,
       composer: 1, # refered to as `packagist` in gemnasium-db and semver_dialects
       conan: 2,
       gem: 3,
@@ -24,22 +23,8 @@ module Enums
       cargo: 14,
       swift: 15,
       conda: 16,
-      pub: 17,
-      unknown: 999
+      pub: 17
     }.with_indifferent_access.freeze
-
-    # INTERNAL_PURL_TYPES are purl types that are used by GitLab internally for
-    # features. These types are not officially recognized, or even proposed, nor
-    # should they. For example, 'unknown' is the PURL type used to describe components
-    # for which we have no knowledge, and `'not_provided' is used for components`
-    # for which did not provide a PURL type. Outside of GitLab these are not usable,
-    # and should not be surfaced to customers outside of very specific contexts.
-    # A concrete example is the dependency list where customers would like to see
-    # components that have no PURL type, or have a PURL type that's not handled.
-    # In other contexts like in the Package Metadata Database admin configuration
-    # page, these don't make sense, so it's best to exclude (customers can't sync data
-    # for 'unknown' or 'not_provided' packages).
-    INTERNAL_PURL_TYPES = %w[unknown not_provided].freeze
 
     UNKNOWN = :unknown
     IN_USE = :in_use
@@ -144,11 +129,9 @@ module Enums
     end
 
     def self.purl_types
-      # if PURL is empty or nil then mark it as not_provided,
-      # othewise mark it as unsupported
-      @_purl_types ||= PURL_TYPES.dup.tap do |h|
-        h.default_proc = proc { |_, key| key.to_s.blank? ? 0 : 999 }
-      end
+      # return 0 by default if the purl_type is not found, to prevent
+      # consumers from producing invalid SQL caused by null entries
+      @_purl_types ||= PURL_TYPES.dup.tap { |h| h.default = 0 }
     end
 
     def self.purl_types_numerical

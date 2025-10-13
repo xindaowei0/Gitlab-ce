@@ -1,9 +1,11 @@
 ---
 InternalAffairs/OnSendWithoutOnCSend:
+  Details: grace period
   Exclude:
     - 'rubocop/cop/active_model_errors_direct_manipulation.rb'
     - 'rubocop/cop/active_record_association_reload.rb'
     - 'rubocop/cop/api/class_level_allow_access_with_scope.rb'
+    - 'rubocop/cop/api/ensure_string_detail.rb'
     - 'rubocop/cop/api/grape_array_missing_coerce.rb'
     - 'rubocop/cop/avoid_becomes.rb'
     - 'rubocop/cop/avoid_route_redirect_leading_slash.rb'
@@ -67,6 +69,7 @@ InternalAffairs/OnSendWithoutOnCSend:
     - 'rubocop/cop/migration/async_post_migrate_only.rb'
     - 'rubocop/cop/migration/avoid_finalize_background_migration.rb'
     - 'rubocop/cop/migration/background_migration_record.rb'
+    - 'rubocop/cop/migration/background_migrations.rb'
     - 'rubocop/cop/migration/batch_migrations_post_only.rb'
     - 'rubocop/cop/migration/change_column_null_on_high_traffic_table.rb'
     - 'rubocop/cop/migration/create_table_with_foreign_keys.rb'
@@ -75,6 +78,7 @@ InternalAffairs/OnSendWithoutOnCSend:
     - 'rubocop/cop/migration/prevent_adding_columns.rb'
     - 'rubocop/cop/migration/remove_concurrent_index.rb'
     - 'rubocop/cop/migration/safer_boolean_column.rb'
+    - 'rubocop/cop/migration/schedule_async.rb'
     - 'rubocop/cop/migration/schema_addition_methods_no_post.rb'
     - 'rubocop/cop/migration/update_column_in_batches.rb'
     - 'rubocop/cop/migration/versioned_migration_class.rb'
@@ -110,6 +114,7 @@ InternalAffairs/OnSendWithoutOnCSend:
     - 'rubocop/cop/rspec/modify_sidekiq_middleware.rb'
     - 'rubocop/cop/rspec/web_mock_enable.rb'
     - 'rubocop/cop/safe_params.rb'
+    - 'rubocop/cop/scalability/bulk_perform_with_context.rb'
     - 'rubocop/cop/scalability/cron_worker_context.rb'
     - 'rubocop/cop/scalability/file_uploads.rb'
     - 'rubocop/cop/sidekiq_api_usage.rb'

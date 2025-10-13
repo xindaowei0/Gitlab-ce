@@ -101,8 +101,6 @@ def extract_standard_context(event)
 end
 
 def generate_snowplow_table
-  return event_tracking_disabled_table unless Gitlab::CurrentSettings.gitlab_product_usage_data_enabled?
-
   events = snowplow_data.select { |d| ARGV.include?(d["event"]["se_action"]) }
             .filter { |e| e['rawEvent']['parameters']['dtm'].to_i > @min_timestamp }
 
@@ -209,24 +207,6 @@ def render_screen(paused)
   puts "Press \"q\" to quit"
 end
 
-def event_tracking_disabled_table
-  Terminal::Table.new(
-    title: red('SNOWPLOW EVENTS (DISABLED)'),
-    rows: [[
-      <<~TEXT
-        Whoops! GitLab is not configured to send events! To resolve this issue, you can do one of:
-          1) Enable event tracking
-             - Nav to Admin area > Settings > Metrics and profiling > Event tracking
-             - Toggle "Enable event tracking" on
-             - Save changes
-
-          2) Set up Snowplow Micro in your GDK
-            https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/
-      TEXT
-    ]]
-  )
-end
-
 server = nil
 @min_timestamp = current_timestamp
 
@@ -250,7 +230,7 @@ rescue Errno::ECONNRESET, EOFError
           |    address: 'gdk.test:9090'  |    address: 'localhost:9090'  |
 
       2) Set up Snowplow Micro in your GDK
-         https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/
+         https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md
 
   TEXT
 

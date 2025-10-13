@@ -43,6 +43,11 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
     context 'when params are valid' do
       let_it_be(:labels) { create_pair(:label, project: project) }
 
+      before_all do
+        project.add_guest(user)
+        project.add_guest(assignee)
+      end
+
       let(:opts) do
         { title: 'Awesome issue',
           issue_type: :task,
@@ -52,11 +57,6 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
           milestone_id: milestone.id,
           milestone: milestone,
           due_date: Date.tomorrow }
-      end
-
-      before_all do
-        project.add_guest(user)
-        project.add_guest(assignee)
       end
 
       context 'when an unauthorized project_id is provided' do
@@ -218,13 +218,6 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
             expect(issue.labels).to be_empty
           end
         end
-      end
-
-      it_behaves_like 'syncs successfully to work_item_description' do
-        let(:opts) { { title: "Hello", description: "Hello World" } }
-        let(:issue) { result.payload[:issue] }
-
-        subject(:result) { service.execute }
       end
 
       context 'when skip_system_notes is true' do

@@ -114,7 +114,7 @@ Hard-coded HTML is valid, although it's discouraged for a few reasons:
 - Custom markup has potential to break future site-wide changes or design system updates.
 - Custom markup does not have test coverage to ensure consistency across the site.
 - Custom markup might not be responsive or accessible.
-- Custom markup might not adhere to [Pajamas](https://design.gitlab.com) guidelines.
+- Custom markup might not adhere to Pajamas guidelines.
 - HTML and CSS in Markdown do not render on `/help`.
 - Hand-coding HTML can be error-prone. It's possible to break the page layout or other components with malformed HTML.
 
@@ -123,10 +123,6 @@ HTML is permitted if:
 - No equivalent exists in Markdown.
 - The content is reviewed and approved by a technical writer.
 - The need for a custom element is urgent and cannot wait for implementation by Technical Writing engineers.
-
-Any links created with HTML `<a>` tags must use absolute URLs as their
-`href` attributes. Unlike regular links, do not use relative links to
-Markdown files, as Hugo can only process and replace Markdown-formatted links.
 
 If you have an idea or request for a new element that would be useful on the Docs site,
 submit a [feature request](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/issues/new?issuable_template=Default).
@@ -187,7 +183,6 @@ GitLab documentation uses the following shortcodes:
 - [Tabs](#tabs)
 - [Cards](#cards)
 - [Maintained versions](#maintained-versions)
-- [Collapsible panels](#collapsible-panels)
 
 ## Language
 
@@ -277,9 +272,6 @@ Use sentence case for topic titles. For example:
 
 When referring to specific user interface text, like a button label, page, tab,
 or menu item, use the same capitalization that's displayed in the user interface.
-
-The only exception is text that's all uppercase (for example, `RECENT FLOWS`).
-In this case, use sentence case.
 
 If you think the user interface text contains style mistakes,
 create an issue or an MR to propose a change to the user interface text.
@@ -600,7 +592,7 @@ This is a code block that uses Markdown to demonstrate **bold** and `backticks`.
 When you use code blocks:
 
 - Add a blank line above and below code blocks.
-- Use one of the [supported syntax names](https://gohugo.io/content-management/syntax-highlighting/#languages).
+- Use one of the [supported syntax names](https://github.com/alecthomas/chroma?tab=readme-ov-file#supported-languages).
   Use `plaintext` if no better option is available.
 - Use quadruple backticks (````` ```` `````) when the code block contains another (nested) code block
   which has triple backticks already. The example above uses quadruple backticks internally
@@ -613,14 +605,7 @@ To represent missing information in a code block, use a comment or an [ellipsis]
 
 ### Keyboard commands
 
-When writing about keystroke presses:
-
-- Use the HTML `<kbd>` tag.
-- Spell out the full name of the key, except for `Alt` ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml)).
-- Capitalize the first letter of the key if it's an action key, for example: `Shift`, `Command`, `Delete`.
-  Use lowercase if it's a letter, and use `↑`, `↓`, `←`, and `→` for arrows.
-
-For example:
+Use the HTML `<kbd>` tag when referring to keystroke presses. For example:
 
 ```plaintext
 To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
@@ -1336,10 +1321,6 @@ can't be conveyed in text.
 
 When you take screenshots:
 
-- Ensure the content in the screenshot adheres to the
-  [GitLab SAFE framework](https://handbook.gitlab.com/handbook/legal/safe-framework/). To check,
-  follow the
-  [SAFE flowchart](https://handbook.gitlab.com/handbook/legal/safe-framework/#safe-flowchart).
 - **Ensure it provides value.** Don't use `lorem ipsum` text.
   Try to replicate how the feature would be used in a real-world scenario, and
   [use realistic text](#fake-user-information).
@@ -1354,7 +1335,7 @@ When you take screenshots:
   review app in the merge request. Make sure the image isn't blurry or overwhelming.
 - **Be consistent.** Coordinate screenshots with the other screenshots already on
   a documentation page for a consistent reading experience. Ensure your navigation theme
-  is set to the default preference **Neutral** and the syntax highlighting theme is also set to the default preference **Light**.
+  is set to the default preference **Indigo** and the syntax highlighting theme is also set to the default preference **Light**.
 
 #### Add callouts
 
@@ -1365,7 +1346,7 @@ To emphasize an area in a screenshot, use an arrow.
 - Use the arrow style shown in the following image.
 - If you have multiple arrows, make them parallel when possible.
 
-![Red arrow callouts highlighting ci/cd component tabs for all users and your groups.](img/callouts_v18_3.png)
+![Red arrow callouts highlighting issue and merge request icons in the GitLab user interface.](img/callouts_v14_6.png)
 
 #### Image requirements
 
@@ -1908,16 +1889,37 @@ For more information, see [Promising features in future versions](#promising-fea
 
 ## Blockquotes
 
-Avoid using [blockquotes](../../../user/markdown.md#blockquotes) in the product documentation.
-They can make text difficult to scan. Instead of a blockquote, consider using:
+For highlighting a text inside a blockquote, use this format:
 
-- A [code block](#code-blocks).
-- An [alert box](#alert-boxes).
-- No special styling at all.
+```markdown
+> This is a blockquote.
+```
 
-The [GitLab Flavored Markdown (GLFM)](../../../user/markdown.md) page is a rare case that
-uses blockquotes to differentiate between plain text and rendered examples. However, in most cases,
-you should avoid them.
+It renders on the GitLab documentation site as:
+
+> This is a blockquote.
+
+If the text spans multiple lines, split them.
+
+For multiple paragraphs, use the symbol `>` before every line:
+
+```markdown
+> This is the first paragraph.
+>
+> This is the second paragraph.
+>
+> - This is a list item
+> - Second item in the list
+```
+
+It renders on the GitLab documentation site as:
+
+> This is the first paragraph.
+>
+> This is the second paragraph.
+>
+> - This is a list item
+> - Second item in the list
 
 ## Tabs
 
@@ -1980,24 +1982,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
 
-## Collapsible panels
-
-Collapsible panels are closed by default and require a title. In the rendered documentation,
-you must expand the panel to view the content inside it.
-
-```markdown
-{{</* collapsible title="Collapsible panel example" */>}}
-
-This content appears inside the collapsible panel.
-
-{{</* /collapsible */>}}
-```
-
-Only use collapsible panels on GitLab Duo pages in the [availability details](availability_details.md)
-section for information about supported LLMs, editors, and self-hosted model availability.
-
-Do not use collapsible panels for other content.
-
 ## Cards
 
 Use cards to create landing pages with links to sub-pages.
@@ -2010,17 +1994,6 @@ To create a set of cards, follow this example:
 - [The first page](first_page.md)
 - [Another page](another/page.md)
 - [One more page](one_more.md)
-
-{{</* /cards */>}}
-```
-
-Additionally, cards support external URLs with optional descriptions.
-Use the following syntax:
-
-```markdown
-{{</* cards */>}}
-
-- [External page title](https://example.com "Optional Description")
 
 {{</* /cards */>}}
 ```
@@ -2049,8 +2022,8 @@ documentation site (`https://docs.gitlab.com`). In all other cases and in
 ## Plagiarism
 
 Do not copy and paste content from other sources unless it is a limited
-quotation with the source cited. Typically, it is better to rephrase
-relevant information in your own words or link to the source.
+quotation with the source cited. Typically it is better to rephrase
+relevant information in your own words or link out to the other source.
 
 ## Promising features in future versions
 

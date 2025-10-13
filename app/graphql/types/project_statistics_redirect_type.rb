@@ -5,13 +5,8 @@ module Types
   class ProjectStatisticsRedirectType < BaseObject
     graphql_name 'ProjectStatisticsRedirect'
 
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
-
     field :repository, GraphQL::Types::String, null: false,
-      description: 'Redirection Route for repository.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'Redirection Route for repository.'
 
     field :wiki, GraphQL::Types::String, null: false,
       description: 'Redirection Route for wiki.'

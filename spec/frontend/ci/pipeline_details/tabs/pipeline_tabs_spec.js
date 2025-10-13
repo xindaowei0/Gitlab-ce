@@ -29,8 +29,6 @@ describe('The Pipeline Tabs', () => {
     totalJobCount: 10,
     testsCount: 123,
     manualVariablesCount: 0,
-    displayPipelineVariables: false,
-    canReadVariables: false,
   };
 
   const createComponent = (provide = {}, stubs = {}) => {
@@ -63,15 +61,9 @@ describe('The Pipeline Tabs', () => {
       expect(tabComponent().exists()).toBe(true);
     });
 
-    describe('Manual Pipeline Variables tab', () => {
-      it('does not render the tab when displayPipelineVariables is `false`', () => {
+    describe('Manual Variables tab', () => {
+      it('does not render the tab while feature flag is turned off', () => {
         createComponent();
-
-        expect(findManualVariablesTab().exists()).toBe(false);
-      });
-
-      it('does not render the tab when displayPipelineVariables is `true` despite permissions', () => {
-        createComponent({ canReadVariables: true });
 
         expect(findManualVariablesTab().exists()).toBe(false);
       });
@@ -82,16 +74,14 @@ describe('The Pipeline Tabs', () => {
         expect(findManualVariablesTab().exists()).toBe(false);
       });
 
-      it('renders manual variables tab when displayPipelineVariables is `true`', () => {
-        createComponent({ displayPipelineVariables: true, canReadVariables: true });
+      it('renders manual variables tab when feature flag is enabled', () => {
+        createComponent({
+          glFeatures: {
+            ciShowManualVariablesInPipeline: true,
+          },
+        });
 
         expect(findManualVariablesTab().exists()).toBe(true);
-      });
-
-      it('does not renders manual variables tab when unauthorized', () => {
-        createComponent({ displayPipelineVariables: true });
-
-        expect(findManualVariablesTab().exists()).toBe(false);
       });
     });
 
@@ -119,15 +109,16 @@ describe('The Pipeline Tabs', () => {
       expect(badgeComponent().text()).toBe(badgeText);
     });
 
-    describe('Manual pipeline variables tab badge', () => {
+    describe('Manual variables tab badge', () => {
       const findLocalStorageComponent = () => wrapper.findComponent(LocalStorageSync);
       const findManualVariableNewBadge = () => wrapper.findByTestId('manual-variables-new-badge');
 
       beforeEach(() => {
         createComponent(
           {
-            canReadVariables: true,
-            displayPipelineVariables: true,
+            glFeatures: {
+              ciShowManualVariablesInPipeline: true,
+            },
           },
           {
             LocalStorageSync,
@@ -135,13 +126,13 @@ describe('The Pipeline Tabs', () => {
         );
       });
 
-      it('renders manual pipeline variables tab counter badge', () => {
+      it('renders manual variables tab counter badge', () => {
         const badgeComponent = findManualVariablesBadge();
         expect(badgeComponent.exists()).toBe(true);
         expect(badgeComponent.text()).toBe('0');
       });
 
-      it('renders manual pipeline variables tab new badge', async () => {
+      it('renders manual variables tab new badge', async () => {
         const localStorageComponent = findLocalStorageComponent();
         const badgeComponent = findManualVariableNewBadge();
 
@@ -186,8 +177,9 @@ describe('The Pipeline Tabs', () => {
 
     it('tracks manual variables tab click', () => {
       createComponent({
-        displayPipelineVariables: true,
-        canReadVariables: true,
+        glFeatures: {
+          ciShowManualVariablesInPipeline: true,
+        },
       });
 
       findManualVariablesTab().vm.$emit('click');

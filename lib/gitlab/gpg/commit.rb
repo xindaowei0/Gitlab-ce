@@ -2,14 +2,10 @@
 
 module Gitlab
   module Gpg
-    class Commit < Gitlab::Repositories::BaseSignedCommit
+    class Commit < Gitlab::SignedCommit
       def update_signature!(cached_signature)
-        if using_signature_class?
-          update_signature_with_keychain!(cached_signature, gpg_signature.gpg_key)
-        else
-          using_keychain do |gpg_key|
-            update_signature_with_keychain!(cached_signature, gpg_key)
-          end
+        using_keychain do |gpg_key|
+          update_signature_with_keychain!(cached_signature, gpg_key)
         end
       end
 
@@ -19,10 +15,6 @@ module Gitlab
       end
 
       private
-
-      def project
-        @commit.project
-      end
 
       def signature_class
         CommitSignatures::GpgSignature
@@ -57,20 +49,11 @@ module Gitlab
       end
 
       def create_cached_signature!
-        if using_signature_class?
-          return unless gpg_signature.fingerprint
-
-          attributes = attributes(gpg_signature.gpg_key)
-          return CommitSignatures::GpgSignature.new(attributes) if Gitlab::Database.read_only?
+        using_keychain do |gpg_key|
+          attributes = attributes(gpg_key)
+          break CommitSignatures::GpgSignature.new(attributes) if Gitlab::Database.read_only?
 
           CommitSignatures::GpgSignature.safe_create!(attributes)
-        else
-          using_keychain do |gpg_key|
-            attributes = attributes(gpg_key)
-            break CommitSignatures::GpgSignature.new(attributes) if Gitlab::Database.read_only?
-
-            CommitSignatures::GpgSignature.safe_create!(attributes)
-          end
         end
       end
 
@@ -98,20 +81,13 @@ module Gitlab
 
         {
           commit_sha: @commit.sha,
-          project: project,
+          project: @commit.project,
           gpg_key: gpg_key,
+          gpg_key_primary_keyid: gpg_key&.keyid || verified_signature&.fingerprint,
           gpg_key_user_name: user_infos[:name],
-          gpg_key_user_email: user_infos[:email]
-        }.tap do |attrs|
-          attrs[:committer_email] = committer_email if check_for_mailmapped_commit_emails?
-          if using_signature_class?
-            attrs[:gpg_key_primary_keyid] = gpg_key&.keyid || gpg_signature.fingerprint
-            attrs[:verification_status] = gpg_signature.verification_status
-          else
-            attrs[:gpg_key_primary_keyid] = gpg_key&.keyid || verified_signature&.fingerprint
-            attrs[:verification_status] = verification_status
-          end
-        end
+          gpg_key_user_email: gpg_key_user_email(user_infos, verification_status),
+          verification_status: verification_status
+        }
       end
 
       def verification_status(gpg_key)
@@ -151,13 +127,11 @@ module Gitlab
         end
       end
 
-      def gpg_signature
-        ::Gitlab::Gpg::Signature.new(signature_text, signed_text, signer, @commit.committer_email)
-      end
-      strong_memoize_attr :gpg_signature
+      def gpg_key_user_email(user_infos, verification_status)
+        return user_infos[:email] unless Feature.enabled?(:check_for_mailmapped_commit_emails,
+          @commit.project) && verification_status == :verified_system
 
-      def using_signature_class?
-        Feature.enabled?(:gpg_commit_delegate_to_signature, project)
+        user_infos[:email] || author_email
       end
     end
   end

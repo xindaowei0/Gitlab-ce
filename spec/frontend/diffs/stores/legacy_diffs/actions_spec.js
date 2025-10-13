@@ -2469,36 +2469,6 @@ describe('legacyDiffs actions', () => {
       );
     });
 
-    it('does nothing for lines in removed files', () => {
-      return testAction(
-        store.fetchLinkedExpandedLine,
-        { fileHash: 'foo', oldLine: 10, newLine: 0 },
-        {
-          linkedFileHash: 'foo',
-          diffFiles: [
-            { file_hash: 'foo', highlighted_diff_lines: [{ old_line: 10, new_line: 10 }] },
-          ],
-        },
-        [],
-        [],
-      );
-    });
-
-    it('does nothing for lines in added files', () => {
-      return testAction(
-        store.fetchLinkedExpandedLine,
-        { fileHash: 'foo', oldLine: 0, newLine: 10 },
-        {
-          linkedFileHash: 'foo',
-          diffFiles: [
-            { file_hash: 'foo', highlighted_diff_lines: [{ old_line: 10, new_line: 10 }] },
-          ],
-        },
-        [],
-        [],
-      );
-    });
-
     it('propagates the error when fetching expanded line data', () => {
       const fakeError = new Error();
       store.loadMoreLines.mockRejectedValueOnce(fakeError);
@@ -2763,27 +2733,6 @@ describe('legacyDiffs actions', () => {
           },
         });
       });
-    });
-  });
-
-  describe('setCurrentFileHash', () => {
-    it('commits SET_CURRENT_DIFF_FILE if hash does not start with note_', () => {
-      return testAction(
-        store.setCurrentFileHash,
-        'filehash',
-        {},
-        [
-          {
-            type: store[types.SET_CURRENT_DIFF_FILE],
-            payload: 'filehash',
-          },
-        ],
-        [],
-      );
-    });
-
-    it('does not commit SET_CURRENT_DIFF_FILE if hash starts with note_', () => {
-      return testAction(store.setCurrentFileHash, 'note_filehash', {}, [], []);
     });
   });
 });

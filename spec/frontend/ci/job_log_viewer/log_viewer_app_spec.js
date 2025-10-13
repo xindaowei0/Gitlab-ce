@@ -73,11 +73,9 @@ describe('LogViewerApp', () => {
       attachTo: document.body,
     });
 
-    jest.spyOn(findLogViewerTopBar().element, 'offsetHeight', 'get').mockReturnValue(50);
-
     await waitForPromises();
 
-    expect(scrollToElement).toHaveBeenCalledWith(wrapper.find('#L1').element, { offset: -50 });
+    expect(scrollToElement).toHaveBeenCalledWith(wrapper.find('#L1').element);
   });
 
   it('shows alert when log cannot be fetched', async () => {

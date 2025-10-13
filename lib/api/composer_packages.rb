@@ -35,8 +35,7 @@ module API
     helpers do
       def packages
         strong_memoize(:packages) do
-          group = find_authorized_group!
-          packages = ::Packages::Composer::PackageFinder.new(current_user, group).execute
+          packages = ::Packages::Composer::PackagesFinder.new(current_user, find_authorized_group!).execute
 
           if params[:package_name].present?
             params[:package_name], params[:sha] = params[:package_name].split('$')
@@ -211,26 +210,19 @@ module API
           project = authorized_user_project(action: :read_package)
           authorize_job_token_policies!(project)
 
-          package = ::Packages::Composer::PackageFinder
-                      .new(current_user, project, { package_name: params[:package_name], target_sha: params[:sha] })
-                      .execute
-                      .first
+          package = ::Packages::Composer::Package
+            .for_projects(project)
+            .with_name(params[:package_name])
+            .with_composer_target(params[:sha])
+            .first
+          metadata = package&.composer_metadatum
 
-          not_found! unless package
-
-          if Feature.disabled?(:packages_composer_read_from_detached_table, Feature.current_request)
-            metadata = package.composer_metadatum
-
-            not_found! unless metadata
-          end
+          not_found! unless metadata
 
           track_package_event('pull_package', :composer, project: project, namespace: project.namespace)
+          package.touch_last_downloaded_at
 
-          # For now we keep writing to the existing packages_packages table.
-          # It contains the trigger to sync the data with packages_composer_packages table.
-          ::Packages::Composer::Sti::Package.touch_last_downloaded_at(package.id)
-
-          send_git_archive project.repository, ref: package.target_sha, format: 'zip', append_sha: true
+          send_git_archive project.repository, ref: metadata.target_sha, format: 'zip', append_sha: true
         end
       end
     end

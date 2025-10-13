@@ -1,5 +1,7 @@
 ---
-tool_version_manager:
+asdf:
+  opt_out: true
+mise:
   enabled: true
 hostname: gdk.test
 sshd:

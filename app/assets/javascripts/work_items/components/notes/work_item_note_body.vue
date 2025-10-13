@@ -1,7 +1,6 @@
 <script>
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { destroyImageLightbox } from '~/behaviors/markdown/render_image_lightbox';
 import { toggleCheckbox } from '~/behaviors/markdown/utils';
 
 const isCheckbox = (target) => target?.classList.contains('task-list-item-checkbox');
@@ -45,11 +44,6 @@ export default {
       },
     },
   },
-  beforeDestroy() {
-    if (this.$refs['gfm-content'] && gon.features.imageLightboxes) {
-      destroyImageLightbox(this.$refs['gfm-content']);
-    }
-  },
   methods: {
     renderGFM() {
       renderGFM(this.$refs['note-body']);
@@ -59,11 +53,9 @@ export default {
       if (!this.hasAdminNotePermission) {
         return;
       }
-      this.$el
-        .querySelectorAll('.task-list-item-checkbox:not([data-inapplicable])')
-        .forEach((checkbox) => {
-          checkbox.disabled = disabled; // eslint-disable-line no-param-reassign
-        });
+      this.$el.querySelectorAll('.task-list-item-checkbox').forEach((checkbox) => {
+        checkbox.disabled = disabled; // eslint-disable-line no-param-reassign
+      });
     },
     toggleCheckboxes(event) {
       if (!this.hasAdminNotePermission) {

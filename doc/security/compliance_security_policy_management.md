@@ -16,10 +16,16 @@ title: Instance-wide compliance and security policy management
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15864) in GitLab 18.2 [with a feature flag](../administration/feature_flags/_index.md) named `security_policies_csp`. Disabled by default.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/550318) on GitLab Self-Managed in GitLab 18.3.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/17392) in GitLab 18.5. Feature flag `security_policies_csp` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is subject to change and may not ready for production use.
+
+{{< /alert >}}
 
 To apply security policies across multiple groups and projects from a single and centralized location, instance administrators can designate a compliance and security policy (CSP) group. This allows the instance administrators to:
 
@@ -34,16 +40,16 @@ To apply security policies across multiple groups and projects from a single and
 - GitLab Self-Managed.
 - GitLab 18.2 or later.
 - You must be instance administrator.
-- You must have an existing top-level group to serve as the compliance and security policy group.
+- You must have an existing top-level group to serve as the CSP group.
 - To use the REST API (optional), you must have a token with administrator access.
 
 ## Set up instance-wide compliance and security policy management
 
-To set up instance-wide compliance and security policy management, you designate a compliance and security policy group and then create policies and compliance frameworks in the group.
+To set up instance-wide compliance and security policy management, you designate a CSP group and then create policies and compliance frameworks in the group.
 
-### Designate a compliance and security policy group
+### Designate a CSP group
 
-You can designate a compliance and security policy group using either the GitLab UI or the REST API.
+You can designate a CSP group using either the GitLab UI or the REST API.
 
 #### Using the GitLab UI
 
@@ -53,9 +59,9 @@ You can designate a compliance and security policy group using either the GitLab
 
 #### Using the REST API
 
-You can also designate a compliance and security policy group programmatically using the REST API. The API is useful for automation or when managing multiple instances.
+You can also designate a CSP group programmatically using the REST API. The API is useful for automation or when managing multiple instances.
 
-To set a compliance and security policy group:
+To set a CSP group:
 
 ```shell
 curl --request PUT \
@@ -65,7 +71,7 @@ curl --request PUT \
   --url "https://gitlab.example.com/api/v4/admin/security/policy_settings"
 ```
 
-To clear the compliance and security policy group:
+To clear the CSP group:
 
 ```shell
 curl --request PUT \
@@ -75,7 +81,7 @@ curl --request PUT \
   --url "https://gitlab.example.com/api/v4/admin/security/policy_settings"
 ```
 
-To get the current compliance and security policy settings:
+To get the current CSP settings:
 
 ```shell
 curl --request GET \
@@ -85,11 +91,11 @@ curl --request GET \
 
 For more information, see the [policy settings API documentation](../api/policy_settings.md).
 
-The selected group becomes your compliance and security policy group, serving as the central place to manage security policies and compliance frameworks across your instance.
+The selected group becomes your compliance and security policy (CSP) group, serving as the central place to manage security policies and compliance frameworks across your instance.
 
-### Security policy management in the compliance and security policy group
+### Security policy management in the CSP group
 
-See the [compliance and security policy group](../user/application_security/policies/enforcement/compliance_and_security_policy_groups.md) documentation for security policies.
+See the [centralized security policy management](../user/application_security/policies/centralized_security_policy_management.md) documentation.
 
 ## User workflows
 
@@ -97,8 +103,8 @@ See the [compliance and security policy group](../user/application_security/poli
 
 Instance administrators can:
 
-1. **Designate a compliance and security policy group** from your existing top-level groups
-1. **Create security policies** in the designated group
+1. **Designate a CSP group** from your existing top-level groups
+1. **Create CSP security policies** in the designated group
 1. **Configure policy scope** to determine where policies apply
 1. **View policy coverage** to understand which policies are active across groups and projects
 1. **Edit and manage** centralized policies as needed
@@ -113,7 +119,7 @@ Group administrators and owners can:
 
 {{< alert type="note" >}}
 
-The **Policies** page displays only the policies from the compliance and security policy group that are currently applied to your group.
+The **Policies** page displays only the policies from the CSP that are currently applied to your group.
 
 {{< /alert >}}
 
@@ -127,7 +133,7 @@ Project administrators and owners can:
 
 {{< alert type="note" >}}
 
-The **Policies** page displays only the policies from the compliance and security policy that are currently applied to your group.
+The **Policies** page displays only the policies from the CSP that are currently applied to your group.
 
 {{< /alert >}}
 
@@ -138,27 +144,34 @@ Developers can:
 - View all security policies that apply to your work in the **Secure** > **Policies**.
 - Understand security and compliance requirements with clear visibility into centrally-mandated policies.
 
+## Beta considerations
+
+- Performance testing: While using a CSP in not expected to impact performance, comprehensive performance testing is ongoing.
+- Mixed permission scenarios: Some edge cases with mixed permissions may require additional validation
+- User experience: Some UI elements may not be fully polished and could change in future releases
+- Compliance framework scoping: Scoping policies to compliance frameworks is not supported in the Beta release.
+
 ## Automate your migration from security policy projects
 
-If you already use a security policy project to enforce policies across multiple groups, you can designate one of the linked groups as your compliance and security policy group.
-However, you should unlink the security policy project from all of the groups that are not the compliance and security policy group. Otherwise, the same policies
-are enforced twice in those groups. Once from the linked security policy group and again from the compliance and security policy group.
+If you already use a security policy project to enforce policies across multiple groups, you can designate one of the linked groups as your CSP group.
+However, you should unlink the security policy project from all of the groups that are not the CSP group. Otherwise, the same policies
+are enforced twice in those groups. Once from the linked security policy group and again from the CSP group.
 
-To automate the process of migrating your groups to a compliance and security policy group, you can use the following `csp_designation.rb` script.
+To automate the process of migrating your groups to a CSP, you can use the following `csp_designation.rb` script.
 
-The script saves the IDs of all groups that are linked to the policy project for the compliance and security policy group in the specified backup file. If necessary, this allows you to restore the previous state, including the links to the security policy project.
+The script saves the IDs of all groups that are linked to the CSP policy project in the specified backup file. If necessary, this allows you to restore the previous state, including the links to the security policy project.
 
 Prerequisites:
 
-- You must have a security policy project linked to the group that you want to designate as your compliance and security policy group.
+- You must have a security policy project linked to the group that you want to designate as your CSP group.
 
 To use the script:
 
 1. Copy the entire `csp_designation.rb` script from the following section.
 1. In your terminal window, connect to your instance.
 1. Create a new file named `csp_designation.rb` and paste the script in the new file.
-1. Run the following command to assign a compliance and security policy group, changing:
-   - `<group_id>` to the GitLab ID of the group you want to set as your compliance and security policy group.
+1. Run the following command to assign a CSP group, changing:
+   - `<group_id>` to the GitLab ID of the group you want to set as your CSP group.
    - The first `/path/to/` instance to the full path of your desired directory for the backup file.
    - The second `/path/to/` instance to the full path of the directory where you saved the `csp_designation.rb` file.
 
@@ -252,7 +265,7 @@ CspDesignation.new(csp_group_id, backup_filename).public_send(action)
 
 ## Troubleshooting
 
-**Unable to designate compliance and security policy group**
+**Unable to designate CSP group**
 
 - Verify that you have instance administrator privileges.
 - Verify that the group is a top-level group (not a subgroup).

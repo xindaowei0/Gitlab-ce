@@ -1,7 +1,7 @@
 <script>
 import uniqueId from 'lodash/uniqueId';
 import { GlIcon, GlTooltip, GlDisclosureDropdown, GlResizeObserverDirective } from '@gitlab/ui';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import DisclosureHierarchyItem from './disclosure_hierarchy_item.vue';
 
 export default {
@@ -77,7 +77,7 @@ export default {
       return `${this.itemUuid}-item-${index}`;
     },
     handleResize() {
-      this.isMobile = ['sm', 'xs'].includes(PanelBreakpointInstance.getBreakpointSize());
+      this.isMobile = ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
     },
   },
 };
@@ -87,7 +87,6 @@ export default {
   <div
     v-gl-resize-observer="handleResize"
     class="disclosure-hierarchy gl-relative gl-z-2 gl-flex gl-min-w-0 gl-grow-2"
-    data-testid="ancestors-breadcrumb"
   >
     <ul class="gl-relative gl-m-0 gl-inline-flex gl-max-w-full gl-list-none gl-flex-row gl-p-0">
       <template v-if="withEllipsis || isMobile">

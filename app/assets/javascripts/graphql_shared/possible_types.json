@@ -5,13 +5,11 @@
   ],
   "AiCatalogItem": [
     "AiCatalogAgent",
-    "AiCatalogFlow",
-    "AiCatalogThirdPartyFlow"
+    "AiCatalogFlow"
   ],
   "AiCatalogItemVersion": [
     "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion",
-    "AiCatalogThirdPartyFlowVersion"
+    "AiCatalogFlowVersion"
   ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
@@ -230,11 +228,6 @@
     "Project",
     "ProjectMinimalAccess"
   ],
-  "RecentlyViewedItemUnion": [
-    "Epic",
-    "Issue",
-    "MergeRequest"
-  ],
   "Registrable": [
     "CiSecureFileRegistry",
     "ContainerRepositoryRegistry",
@@ -350,7 +343,6 @@
     "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
-    "WorkItemDateFieldValue",
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
     "WorkItemTextFieldValue"

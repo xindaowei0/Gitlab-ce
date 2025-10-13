@@ -157,7 +157,7 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
   end
 
   def archived?
-    project.self_or_ancestors_archived?
+    project.archived
   end
 
   def ide_edit_path

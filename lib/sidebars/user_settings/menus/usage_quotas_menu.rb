@@ -13,7 +13,7 @@ module Sidebars
 
         override :title
         def title
-          s_('UsageQuota|Usage quotas')
+          s_('UsageQuota|Usage Quotas')
         end
 
         override :sprite_icon

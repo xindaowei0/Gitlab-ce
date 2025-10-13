@@ -27,7 +27,13 @@ export default {
     };
   },
   computed: {
-    ...mapState(['query', 'projects', 'fetchingProjects', 'projectInitialJson']),
+    ...mapState([
+      'query',
+      'projects',
+      'fetchingProjects',
+      'projectInitialJson',
+      'useSidebarNavigation',
+    ]),
     ...mapGetters(['frequentProjects', 'currentScope']),
     selectedProject() {
       return isEmpty(this.projectInitialJson) ? ANY_OPTION : this.projectInitialJson;

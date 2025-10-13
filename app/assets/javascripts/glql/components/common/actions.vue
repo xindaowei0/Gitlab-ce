@@ -2,6 +2,7 @@
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { identity, uniqueId } from 'lodash';
 import { __ } from '~/locale';
+import { eventHubByKey } from '../../utils/event_hub_factory';
 
 export default {
   name: 'GlqlActions',
@@ -11,6 +12,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  inject: ['queryKey'],
   props: {
     modalTitle: {
       type: String,
@@ -25,8 +27,8 @@ export default {
   },
   data() {
     return {
+      eventHub: eventHubByKey(this.queryKey),
       toggleId: uniqueId('dropdown-toggle-btn-'),
-      isDropdownVisible: false,
     };
   },
   computed: {
@@ -34,24 +36,21 @@ export default {
       return [
         {
           text: __('View source'),
-          action: () => this.$emit('viewSource', { title: this.modalTitle }),
+          action: () => this.eventHub.$emit('viewSource', { title: this.modalTitle }),
         },
         {
           text: __('Copy source'),
-          action: () => this.$emit('copySource'),
+          action: () => this.eventHub.$emit('copySource'),
         },
         this.showCopyContents && {
           text: __('Copy contents'),
-          action: () => this.$emit('copyAsGFM'),
+          action: () => this.eventHub.$emit('copyAsGFM'),
         },
         {
           text: __('Reload'),
-          action: () => this.$emit('reload'),
+          action: () => this.eventHub.$emit('reload'),
         },
       ].filter(identity);
-    },
-    moreActionsTooltip() {
-      return !this.isDropdownVisible ? __('Embedded view options') : '';
     },
   },
 };
@@ -59,19 +58,18 @@ export default {
 <template>
   <div class="gl-inline-flex gl-self-start gl-align-middle">
     <gl-disclosure-dropdown
-      v-gl-tooltip.top.viewport="moreActionsTooltip"
+      v-gl-tooltip
       class="glql-actions"
+      :title="__('GLQL view options')"
       :items="items"
       :toggle-id="toggleId"
       :no-caret="true"
       size="small"
       category="tertiary"
       icon="ellipsis_v"
-      :toggle-text="__('Embedded view options')"
+      :toggle-text="__('GLQL view options')"
       text-sr-only
       placement="bottom-end"
-      @shown="isDropdownVisible = true"
-      @hidden="isDropdownVisible = false"
     />
   </div>
 </template>

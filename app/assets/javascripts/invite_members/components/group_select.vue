@@ -58,6 +58,9 @@ export default {
     toggleText() {
       return this.selectedGroup.name || this.$options.i18n.dropdownText;
     },
+    isFetchResultEmpty() {
+      return this.groups.length === 0;
+    },
     infiniteScroll() {
       return Boolean(this.pagination.nextPage);
     },
@@ -207,7 +210,6 @@ export default {
           :entity-id="item.value"
           :entity-name="item.name"
           :size="32"
-          :data-testid="`group-select-avatar-${item.value}`"
         />
       </template>
     </gl-collapsible-listbox>

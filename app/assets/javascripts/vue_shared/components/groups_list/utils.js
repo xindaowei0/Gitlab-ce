@@ -6,8 +6,6 @@ import {
   ACTION_DELETE_IMMEDIATELY,
   ACTION_LEAVE,
   ACTION_RESTORE,
-  ACTION_ARCHIVE,
-  ACTION_UNARCHIVE,
 } from '~/vue_shared/components/list_actions/constants';
 
 export const availableGraphQLGroupActions = ({
@@ -15,44 +13,32 @@ export const availableGraphQLGroupActions = ({
   markedForDeletion,
   isSelfDeletionInProgress,
   isSelfDeletionScheduled,
-  archived,
 }) => {
-  // No actions available when group deletion is in progress
-  if (isSelfDeletionInProgress) {
-    return [];
+  const baseActions = [];
+
+  if (userPermissions.viewEditPage) {
+    baseActions.push(ACTION_EDIT);
   }
 
-  // Rules
-  const canEdit = userPermissions.viewEditPage;
-  const canArchive = userPermissions.archiveGroup && !archived && gon.features?.archiveGroup;
-  const canUnarchive = userPermissions.archiveGroup && archived;
-  const canRestore = userPermissions.removeGroup && isSelfDeletionScheduled;
-  const { canLeave } = userPermissions;
-  // Groups that are not marked for deletion can be deleted (delayed)
-  const canDelete = userPermissions.removeGroup && !markedForDeletion;
-  // Groups with self deletion scheduled can be deleted immediately if the
-  // allow_immediate_namespaces_deletion application setting is enabled
-  const canDeleteImmediately =
-    userPermissions.removeGroup &&
-    isSelfDeletionScheduled &&
-    gon?.allow_immediate_namespaces_deletion;
+  if (userPermissions.removeGroup && isSelfDeletionScheduled && !isSelfDeletionInProgress) {
+    baseActions.push(ACTION_RESTORE);
+  }
 
-  // Actions mapped to rules
-  const actions = {
-    [ACTION_EDIT]: canEdit,
-    [ACTION_ARCHIVE]: canArchive,
-    [ACTION_UNARCHIVE]: canUnarchive,
-    [ACTION_RESTORE]: canRestore,
-    [ACTION_LEAVE]: canLeave,
-    [ACTION_DELETE]: canDelete,
-    [ACTION_DELETE_IMMEDIATELY]: canDeleteImmediately,
-  };
+  if (userPermissions.canLeave) {
+    baseActions.push(ACTION_LEAVE);
+  }
 
-  const availableActions = Object.entries(actions).flatMap(([action, isAvailable]) =>
-    isAvailable ? [action] : [],
-  );
+  if (userPermissions.removeGroup) {
+    // Groups that are not marked for deletion can be deleted (delayed)
+    if (!markedForDeletion) {
+      baseActions.push(ACTION_DELETE);
+      // Groups with self deletion scheduled can be deleted immediately
+    } else if (isSelfDeletionScheduled && !isSelfDeletionInProgress) {
+      baseActions.push(ACTION_DELETE_IMMEDIATELY);
+    }
+  }
 
-  return availableActions;
+  return baseActions;
 };
 
 export const renderDeleteSuccessToast = (item) => {
@@ -86,22 +72,6 @@ export const renderLeaveSuccessToast = (group) => {
 export const renderRestoreSuccessToast = (group) => {
   toast(
     sprintf(__("Group '%{group_name}' has been successfully restored."), {
-      group_name: group.fullName,
-    }),
-  );
-};
-
-export const renderArchiveSuccessToast = (group) => {
-  toast(
-    sprintf(__("Group '%{group_name}' has been successfully archived."), {
-      group_name: group.fullName,
-    }),
-  );
-};
-
-export const renderUnarchiveSuccessToast = (group) => {
-  toast(
-    sprintf(__("Group '%{group_name}' has been successfully unarchived."), {
       group_name: group.fullName,
     }),
   );
