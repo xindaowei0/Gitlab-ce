@@ -6,6 +6,14 @@ module Users
     APPROACHING_SEAT_COUNT_THRESHOLD = 'approaching_seat_count_threshold'
 
     def show_invite_banner?(group)
+      # Hide if instance-wise `disable_invite_members` is enabled.
+      # This option should never be true for entire Gitlab.com, so in practice this is only effective for SM.
+      return false if Gitlab::CurrentSettings.disable_invite_members
+
+      # For SaaS, hide if group-wise `disable_invite_members` is enabled
+      return false if Gitlab::Saas.feature_available?(:group_disable_invite_members) &&
+        group.disable_invite_members
+
       Ability.allowed?(current_user, :admin_group, group) &&
         !just_created? &&
         !user_dismissed_for_group(INVITE_MEMBERS_BANNER, group) &&

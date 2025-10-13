@@ -13,6 +13,41 @@ RSpec.describe Users::GroupCalloutsHelper do
   describe '.show_invite_banner?' do
     subject { helper.show_invite_banner?(group) }
 
+    context 'when instance-wide disable_invite_members is enabled' do
+      before do
+        stub_application_setting(disable_invite_members: true)
+        group.add_owner(user)
+      end
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'when group-wise disable_invite_members is enabled on SaaS' do
+      before do
+        allow(Gitlab::Saas).to receive(:feature_available?).with(:group_disable_invite_members).and_return(true)
+        group.disable_invite_members = true
+        group.add_owner(user)
+      end
+
+      it { is_expected.to eq(false) }
+
+      context 'when feature is not available' do
+        before do
+          allow(Gitlab::Saas).to receive(:feature_available?).with(:group_disable_invite_members).and_return(false)
+        end
+
+        it { is_expected.to eq(true) }
+      end
+
+      context 'when group does not have disable_invite_members enabled' do
+        before do
+          group.disable_invite_members = false
+        end
+
+        it { is_expected.to eq(true) }
+      end
+    end
+
     context 'when user has the admin ability for the group' do
       before do
         group.add_owner(user)
