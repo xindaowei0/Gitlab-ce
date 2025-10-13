@@ -102,7 +102,7 @@ module Integrations
     end
 
     def synchronize_service_state
-      self.active = prometheus_available? || manual_configuration?
+      self.active = manual_configuration?
 
       true
     end

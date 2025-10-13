@@ -795,6 +795,14 @@ class Repository
     end
   end
 
+  def git_content_hash_for_path(sha, path)
+    key = "git_content_hash_for_path:#{sha}:#{Digest::SHA1.hexdigest(path)}"
+
+    cache.fetch(key) do
+      blob_at(sha, path, limit: 0)&.id
+    end
+  end
+
   def next_branch(name, opts = {})
     branch_ids = self.branch_names.map do |n|
       next 1 if n == name
@@ -1004,8 +1012,6 @@ class Repository
     user, commit, branch_name, message,
     start_branch_name: nil, start_project: project, dry_run: false
   )
-    target_sha = find_branch(branch_name)&.dereferenced_target&.id if branch_name.present?
-
     with_cache_hooks do
       raw_repository.revert(
         user: user,
@@ -1014,8 +1020,7 @@ class Repository
         message: message,
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
-        dry_run: dry_run,
-        target_sha: target_sha
+        dry_run: dry_run
       )
     end
   end

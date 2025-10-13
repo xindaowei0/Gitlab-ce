@@ -258,6 +258,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     work_in_progress = {
       "web_hooks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524812",
       "snippet_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517825",
+      "bulk_import_failures" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517824",
       "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/560846",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
@@ -325,8 +326,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
       "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
       "notes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
-      "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215",
-      "note_diff_files" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550694"
+      "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215"
     }
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }

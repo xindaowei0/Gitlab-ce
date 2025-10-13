@@ -62,7 +62,7 @@ FactoryBot.define do
       create(:cluster_agent_token, agent: create(:cluster_agent, project: projects[1]))
 
       # Enabled clusters
-      gcp_cluster = create(:cluster_provider_gcp, :created).cluster
+      create(:cluster_provider_gcp, :created).cluster
       create(:cluster_provider_aws, :created)
       create(:cluster_platform_kubernetes)
       create(:cluster, :management_project, management_project: projects[0])
@@ -73,9 +73,6 @@ FactoryBot.define do
       create(:cluster, :disabled)
       create(:cluster, :group, :disabled)
       create(:cluster, :instance, :disabled)
-
-      # Cluster Integrations
-      create(:clusters_integrations_prometheus, cluster: gcp_cluster)
 
       create(:generic_package, project: projects[0], created_at: 3.days.ago)
       create(:generic_package, project: projects[0], created_at: 3.days.ago)
