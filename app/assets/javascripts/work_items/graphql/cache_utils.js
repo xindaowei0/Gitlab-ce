@@ -57,7 +57,7 @@ const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
  * @param currentNotes
  * @param newNote
  */
-export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = false } = {}) => {
+export const updateCacheAfterCreatingNote = (currentNotes, newNote) => {
   if (!newNote) {
     return currentNotes;
   }
@@ -76,12 +76,7 @@ export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = 
       return;
     }
 
-    if (prepend) {
-      notesWidget.discussions.nodes.unshift(newNote.discussion);
-    } else {
-      notesWidget.discussions.nodes.push(newNote.discussion);
-    }
-
+    notesWidget.discussions.nodes.push(newNote.discussion);
     updateNotesWidgetDataInDraftData(draftData, notesWidget);
   });
 };
@@ -418,8 +413,8 @@ export const getNewWorkItemSharedCache = ({
           weight: sharedCacheWidgets[WIDGET_TYPE_WEIGHT]
             ? sharedCacheWidgets[WIDGET_TYPE_WEIGHT]?.weight || null
             : null,
-          rolledUpWeight: null,
-          rolledUpCompletedWeight: null,
+          rolledUpWeight: 0,
+          rolledUpCompletedWeight: 0,
           widgetDefinition: {
             editable: weightWidgetData?.editable,
             rollUp: weightWidgetData?.rollUp,
@@ -547,9 +542,6 @@ export const getNewWorkItemSharedCache = ({
         widgets.push({
           type: 'TIME_TRACKING',
           timeEstimate: 0,
-          humanReadableAttributes: {
-            timeEstimate: '',
-          },
           timelogs: {
             nodes: [],
             __typename: 'WorkItemTimelogConnection',
@@ -741,7 +733,6 @@ export const setNewWorkItemCache = async ({
           duplicatedToWorkItemUrl: null,
           promotedToEpicUrl: null,
           showPlanUpgradePromotion: false,
-          userDiscussionsCount: 0,
           project: null,
           namespace: {
             id: newWorkItemPath,

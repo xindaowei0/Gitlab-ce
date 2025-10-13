@@ -22,13 +22,10 @@ swap:
   case sensitive: "case-sensitive"
   case insensitive: "case-insensitive"
   cherry pick: "cherry-pick"
-  cmd: Command
   code base: "codebase"
   config: "configuration"
   confirmation box: "confirmation dialog"
   confirmation dialog box: "confirmation dialog"
-  ctrl: Control
-  del: Delete
   deselect: "clear"
   deselected: "cleared"
   dialog box: "dialog"
@@ -72,11 +69,9 @@ swap:
   pop-up window: "dialog"
   pop-up: "dialog"
   popup: "dialog"
-  primary node: "primary site"
   re-index: "reindex"
   repo: "repository"
   root group: "top-level group"
-  secondary node: "secondary site"
   signed in user: "authenticated user"
   signed-in user: "authenticated user"
   since: "because' or 'after"

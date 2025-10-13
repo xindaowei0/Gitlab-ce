@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative 'deployable'
-require Rails.root.join('spec/support/helpers/ci/job_factory_helpers')
 
 FactoryBot.define do
   factory :ci_build, class: 'Ci::Build', parent: :ci_processable do
@@ -13,6 +12,20 @@ FactoryBot.define do
     scheduling_type { 'stage' }
     pending
 
+    options do
+      {
+        image: 'image:1.0',
+        services: ['postgres'],
+        script: ['ls -a']
+      }
+    end
+
+    yaml_variables do
+      [
+        { key: 'DB_NAME', value: 'postgres', public: true }
+      ]
+    end
+
     project { pipeline.project }
 
     ref { pipeline.ref }
@@ -21,38 +34,10 @@ FactoryBot.define do
 
     execution_config { nil }
 
-    transient do
-      options do
-        {
-          image: 'image:1.0',
-          services: ['postgres'],
-          script: ['ls -a']
-        }
-      end
-
-      yaml_variables do
-        [
-          { key: 'DB_NAME', value: 'postgres', public: true }
-        ]
-      end
-
-      id_tokens { nil }
-    end
-
     after(:build) do |build, evaluator|
       if evaluator.runner_manager
         build.runner = evaluator.runner_manager.runner
         create(:ci_runner_machine_build, build: build, runner_manager: evaluator.runner_manager)
-      end
-
-      if evaluator.id_tokens
-        # TODO: Remove this when FF `stop_writing_builds_metadata` is removed.
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/552065
-        if Feature.disabled?(:stop_writing_builds_metadata, build.project)
-          build.metadata.write_attribute(:id_tokens, evaluator.id_tokens)
-        end
-
-        Ci::JobFactoryHelpers.mutate_temp_job_definition(build, id_tokens: evaluator.id_tokens)
       end
     end
 
@@ -63,30 +48,6 @@ FactoryBot.define do
 
       after(:build) do |build, evaluator|
         build.ensure_token if evaluator.generate_token
-      end
-    end
-
-    trait :waiting_for_runner_ack do
-      pending
-
-      transient do
-        ack_runner_manager { nil }
-      end
-
-      after(:create) do |build, evaluator|
-        # Use provided runner_manager or create one
-        runner_manager =
-          evaluator.ack_runner_manager || begin
-            # Ensure build has a runner
-            runner = build.runner || create(:ci_runner, :with_runner_manager)
-            build.update!(runner: runner) unless build.runner
-
-            # Create a runner_manager for the runner, if needed
-            runner.runner_managers.first || create(:ci_runner_machine, runner: runner)
-          end
-
-        # Set waiting for runner ack
-        build.set_waiting_for_runner_ack(runner_manager.id)
       end
     end
 
@@ -415,14 +376,6 @@ FactoryBot.define do
       end
     end
 
-    trait :artifacts_with_maintainer_access do
-      after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :archive, :maintainer, job: build, expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :metadata, :maintainer, job: build, expire_at: build.artifacts_expire_at)
-        build.reload
-      end
-    end
-
     trait :no_access_artifacts do
       after(:create) do |build, evaluator|
         create(:ci_job_artifact, :archive, :none, job: build, expire_at: build.artifacts_expire_at)
@@ -583,6 +536,7 @@ FactoryBot.define do
     trait :release_options do
       options do
         {
+          only: 'tags',
           script: ['make changelog | tee release_changelog.txt'],
           release: {
             name: 'Release $CI_COMMIT_SHA',
@@ -649,14 +603,6 @@ FactoryBot.define do
       end
     end
 
-    trait :sbom_dependency_scanning do
-      options do
-        {
-          artifacts: { reports: { cyclonedx: 'gl-sbom-report.cdx.json' } }
-        }
-      end
-    end
-
     trait :container_scanning do
       options do
         {
@@ -714,14 +660,6 @@ FactoryBot.define do
       options do
         {
           artifacts: { access: 'developer' }
-        }
-      end
-    end
-
-    trait :with_maintainer_access_artifacts do
-      options do
-        {
-          artifacts: { access: 'maintainer' }
         }
       end
     end
@@ -799,16 +737,6 @@ FactoryBot.define do
     trait :with_runner_session do
       after(:build) do |build|
         build.build_runner_session(url: 'https://gitlab.example.com')
-      end
-    end
-
-    trait :slsa_artifacts do
-      after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :mocked_checksum, :slsa_archive, :public, job: build,
-          expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :mocked_checksum, :slsa_metadata, :public, job: build,
-          expire_at: build.artifacts_expire_at)
-        build.reload
       end
     end
   end

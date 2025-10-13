@@ -8,7 +8,6 @@ import LogLine from './line.vue';
 import LogLineHeader from './line_header.vue';
 
 export default {
-  name: 'JobLog',
   components: {
     LogLineHeader,
     LogLine,
@@ -41,9 +40,7 @@ export default {
             await this.$nextTick();
 
             const el = document.getElementById(lineNumber);
-            const topBarHeight = document.querySelector('.js-job-log-top-bar')?.offsetHeight || 0;
-            scrollToElement(el, { offset: topBarHeight * -1 });
-
+            scrollToElement(el);
             this.unwatchJobLog();
           }
         },
@@ -54,7 +51,7 @@ export default {
     this.setupFullScreenListeners();
   },
   methods: {
-    ...mapActions(['toggleCollapsibleLine', 'setupFullScreenListeners']),
+    ...mapActions(['toggleCollapsibleLine', 'scrollBottom', 'setupFullScreenListeners']),
     handleOnClickCollapsibleLine(section) {
       this.toggleCollapsibleLine(section);
       this.$emit('toggleCollapsibleLine');
@@ -104,7 +101,7 @@ export default {
       </template>
     </template>
 
-    <div v-if="!isJobLogComplete" class="loader-animation gl-pl-5 gl-pt-5">
+    <div v-if="!isJobLogComplete" class="js-log-animation loader-animation pt-3 pl-3">
       <div class="dot"></div>
       <div class="dot"></div>
       <div class="dot"></div>

@@ -19,8 +19,6 @@ import (
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/healthcheck"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/listener"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/queueing"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/secret"
@@ -70,16 +68,20 @@ func main() {
 
 type alreadyPrintedError struct{ error }
 
-// setupFlagSet initializes and configures the flag set for command line parsing
-func setupFlagSet(arg0 string, boot *bootConfig, cfg *config.Config) (fset *flag.FlagSet, configFile, authBackend, cableBackend *string) {
-	fset = flag.NewFlagSet(arg0, flag.ContinueOnError)
+// buildConfig may print messages to os.Stderr if err != nil. If err is
+// of type alreadyPrintedError it has already been printed.
+func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error) {
+	boot := &bootConfig{}
+	cfg := config.NewDefaultConfig()
+	cfg.Version = Version
+	fset := flag.NewFlagSet(arg0, flag.ContinueOnError)
 	fset.Usage = func() {
 		_, _ = fmt.Fprintf(fset.Output(), "Usage of %s:\n", arg0)
 		_, _ = fmt.Fprintf(fset.Output(), "\n  %s [OPTIONS]\n\nOptions:\n", arg0)
 		fset.PrintDefaults()
 	}
 
-	configFile = fset.String("config", "", "TOML file to load config from")
+	configFile := fset.String("config", "", "TOML file to load config from")
 
 	fset.StringVar(&boot.secretPath, "secretPath", "./.gitlab_workhorse_secret", "File with secret key to authenticate with authBackend")
 	fset.StringVar(&boot.listenAddr, "listenAddr", "localhost:8181", "Listen address for HTTP server")
@@ -94,11 +96,11 @@ func setupFlagSet(arg0 string, boot *bootConfig, cfg *config.Config) (fset *flag
 	fset.BoolVar(&boot.printVersion, "version", false, "Print version and exit")
 
 	// gitlab-rails backend
-	authBackend = fset.String("authBackend", upstream.DefaultBackend.String(), "Authentication/authorization backend")
+	authBackend := fset.String("authBackend", upstream.DefaultBackend.String(), "Authentication/authorization backend")
 	fset.StringVar(&cfg.Socket, "authSocket", "", "Optional: Unix domain socket to dial authBackend at")
 
 	// actioncable backend
-	cableBackend = fset.String("cableBackend", "", "ActionCable backend")
+	cableBackend := fset.String("cableBackend", "", "ActionCable backend")
 	fset.StringVar(&cfg.CableSocket, "cableSocket", "", "Optional: Unix domain socket to dial cableBackend at")
 
 	fset.StringVar(&cfg.DocumentRoot, "documentRoot", "public", "Path to static files content")
@@ -109,18 +111,6 @@ func setupFlagSet(arg0 string, boot *bootConfig, cfg *config.Config) (fset *flag
 	fset.DurationVar(&cfg.APIQueueTimeout, "apiQueueDuration", queueing.DefaultTimeout, "Maximum queueing duration of requests")
 	fset.DurationVar(&cfg.APICILongPollingDuration, "apiCiLongPollingDuration", 50, "Long polling duration for job requesting for runners")
 	fset.BoolVar(&cfg.PropagateCorrelationID, "propagateCorrelationID", false, "Reuse existing Correlation-ID from the incoming request header `X-Request-ID` if present")
-
-	return fset, configFile, authBackend, cableBackend
-}
-
-// buildConfig may print messages to os.Stderr if err != nil. If err is
-// of type alreadyPrintedError it has already been printed.
-func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error) {
-	boot := &bootConfig{}
-	cfg := config.NewDefaultConfig()
-	cfg.Version = Version
-
-	fset, configFile, authBackend, cableBackend := setupFlagSet(arg0, boot, cfg)
 
 	if err := fset.Parse(args); err != nil {
 		return nil, nil, alreadyPrintedError{err}
@@ -170,13 +160,7 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	cfg.TrustedCIDRsForXForwardedFor = cfgFromFile.TrustedCIDRsForXForwardedFor
 	cfg.TrustedCIDRsForPropagation = cfgFromFile.TrustedCIDRsForPropagation
 	cfg.Listeners = cfgFromFile.Listeners
-	cfg.HealthCheckListener = cfgFromFile.HealthCheckListener
-
-	// Apply default health check configuration if not provided
-	cfg.ApplyHealthCheckDefaults()
-
 	cfg.CircuitBreakerConfig = cfgFromFile.CircuitBreakerConfig
-	cfg.AdoptCfRayHeader = cfgFromFile.AdoptCfRayHeader
 
 	return boot, cfg, nil
 }
@@ -240,7 +224,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	monitoringOpts := []monitoring.Option{monitoring.WithBuildInformation(Version, BuildTime)}
 	if cfg.MetricsListener != nil {
-		l, err = listener.New("metrics", *cfg.MetricsListener)
+		l, err = newListener("metrics", *cfg.MetricsListener)
 		if err != nil {
 			return err
 		}
@@ -283,15 +267,6 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	gitaly.InitializeSidechannelRegistry(accessLogger)
 
-	// Initialize health check server
-	healthCheckServer, healthCancel, err := healthcheck.InitializeAndStart(cfg, accessLogger, finalErrors)
-	if err != nil {
-		return err
-	}
-	if healthCancel != nil {
-		defer healthCancel()
-	}
-
 	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn, rdb))
 
 	done := make(chan os.Signal, 1)
@@ -304,7 +279,7 @@ func run(boot bootConfig, cfg config.Config) error {
 	var listeners []net.Listener
 	oldUmask := syscall.Umask(boot.listenUmask)
 	for _, cfg := range append(cfg.Listeners, listenerFromBootConfig) {
-		l, err := listener.New("upstream", cfg)
+		l, err := newListener("upstream", cfg)
 		if err != nil {
 			return err
 		}
@@ -323,19 +298,6 @@ func run(boot bootConfig, cfg config.Config) error {
 		return err
 	case sig := <-done:
 		log.WithFields(log.Fields{"shutdown_timeout_s": cfg.ShutdownTimeout.Duration.Seconds(), "signal": sig.String()}).Infof("shutdown initiated")
-
-		// Initiate graceful shutdown for health check server
-		var gracefulShutdownDelay time.Duration
-		if healthCheckServer != nil {
-			healthCheckServer.InitiateShutdown()
-			gracefulShutdownDelay = healthCheckServer.GetGracefulShutdownDelay()
-		}
-
-		// Wait for the graceful shutdown delay to complete before shutting down the server
-		if gracefulShutdownDelay > 0 {
-			log.WithField("shutdown_delay_s", gracefulShutdownDelay.Seconds()).Info("Waiting for graceful shutdown delay")
-			time.Sleep(gracefulShutdownDelay)
-		}
 
 		ctx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout.Duration) // lint:allow context.Background
 		defer cancel()

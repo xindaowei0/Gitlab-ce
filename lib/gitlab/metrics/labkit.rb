@@ -6,8 +6,6 @@ module Gitlab
       extend ActiveSupport::Concern
 
       class_methods do
-        include Gitlab::Utils::StrongMemoize
-
         def client
           ::Labkit::Metrics::Client
         end
@@ -17,7 +15,7 @@ module Gitlab
         end
 
         def reset_registry!
-          clear_memoization(:prometheus_metrics_enabled?)
+          @prometheus_metrics_enabled = nil
           client.reset!
         end
 
@@ -46,14 +44,13 @@ module Gitlab
         end
 
         def error_detected!
-          clear_memoization(:prometheus_metrics_enabled?)
+          @prometheus_metrics_enabled = nil
           client.disable!
         end
 
         def prometheus_metrics_enabled?
-          client.enabled? && Gitlab::CurrentSettings.prometheus_metrics_enabled
+          prometheus_metrics_enabled_memoized
         end
-        strong_memoize_attr :prometheus_metrics_enabled?
 
         private
 
@@ -63,6 +60,11 @@ module Gitlab
           else
             null_metric
           end
+        end
+
+        def prometheus_metrics_enabled_memoized
+          @prometheus_metrics_enabled ||=
+            (client.enabled? && Gitlab::CurrentSettings.prometheus_metrics_enabled) || false
         end
       end
     end

@@ -51,8 +51,6 @@ module PageLayoutHelper
   end
 
   def favicon
-    return Gitlab::Favicon.web_ide_favicon if current_controller?(:ide)
-
     Gitlab::Favicon.main
   end
 
@@ -203,5 +201,3 @@ module PageLayoutHelper
     request.original_fullpath.sub(request.path, '')[0] == '/'
   end
 end
-
-PageLayoutHelper.prepend_mod

@@ -120,7 +120,8 @@
         = render 'delete'
 - else
   = render 'projects/settings/archive', project: @project
-  = render 'delete'
+  - if can?(current_user, :remove_project, @project)
+    = render 'delete'
 
 .save-project-loader.hide
   .center

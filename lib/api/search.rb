@@ -5,19 +5,6 @@ module API
     include PaginationParams
     include APIGuard
 
-    SCOPE_ENTITY = {
-      merge_requests: Entities::MergeRequestBasic,
-      issues: Entities::IssueBasic,
-      projects: Entities::BasicProjectDetails,
-      milestones: Entities::Milestone,
-      notes: Entities::Note,
-      commits: Entities::CommitDetail,
-      blobs: Entities::Blob,
-      wiki_blobs: Entities::Blob,
-      snippet_titles: Entities::Snippet,
-      users: Entities::UserBasic
-    }.freeze
-
     before do
       authenticate!
 
@@ -35,6 +22,19 @@ module API
     end
 
     helpers do
+      SCOPE_ENTITY = {
+        merge_requests: Entities::MergeRequestBasic,
+        issues: Entities::IssueBasic,
+        projects: Entities::BasicProjectDetails,
+        milestones: Entities::Milestone,
+        notes: Entities::Note,
+        commits: Entities::CommitDetail,
+        blobs: Entities::Blob,
+        wiki_blobs: Entities::Blob,
+        snippet_titles: Entities::Snippet,
+        users: Entities::UserBasic
+      }.freeze
+
       def scope_preload_method
         {
           merge_requests: :with_api_entity_associations,
@@ -52,13 +52,20 @@ module API
       end
 
       def search_params
-        keys = Helpers::SearchHelpers.search_param_keys
-        params_hash = keys.filter_map do |key|
-          [key, params[key]] if params.key?(key)
-        end.to_h
-        params_hash[:snippets] = snippets?
-        params_hash[:source] = 'api'
-        params_hash
+        {
+          scope: params[:scope],
+          search: params[:search],
+          state: params[:state],
+          confidential: params[:confidential],
+          snippets: snippets?,
+          num_context_lines: params[:num_context_lines],
+          search_type: params[:search_type],
+          page: params[:page],
+          per_page: params[:per_page],
+          order_by: params[:order_by],
+          sort: params[:sort],
+          source: 'api'
+        }
       end
 
       def search(additional_params = {})
@@ -121,7 +128,7 @@ module API
         scope_preload_method[params[:scope].to_sym]
       end
 
-      def verify_search_scope!(_ = {})
+      def verify_search_scope!(resource:)
         # no-op
       end
 
@@ -174,9 +181,8 @@ module API
         use :search_params_ee
         use :pagination
       end
-      route_setting :mcp, tool_name: :gitlab_search, params: Helpers::SearchHelpers.gitlab_search_mcp_params
       get do
-        verify_search_scope!
+        verify_search_scope!(resource: nil)
 
         set_headers('Content-Transfer-Encoding' => 'binary')
 
@@ -201,7 +207,8 @@ module API
         use :pagination
       end
       get ':id/(-/)search' do
-        verify_search_scope!(group_id: user_group.id)
+        verify_search_scope!(resource: user_group)
+
         set_headers
 
         present search(group_id: user_group.id), with: entity, current_user: current_user

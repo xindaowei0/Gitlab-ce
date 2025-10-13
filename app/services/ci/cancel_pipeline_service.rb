@@ -48,9 +48,7 @@ module Ci
       if @safe_cancellation
         # Only build and bridge (trigger) jobs can be interruptible.
         # We do not cancel GenericCommitStatuses because they can't have the `interruptible` attribute.
-        jobs = pipeline.processables.cancelable.with_interruptible_true
-
-        cancel_jobs(jobs)
+        cancel_jobs(pipeline.processables.cancelable.interruptible)
       else
         cancel_jobs(pipeline.cancelable_statuses)
       end
@@ -98,7 +96,7 @@ module Ci
       retry_lock(jobs, retries, name: 'ci_pipeline_cancel_running') do |jobs_to_cancel|
         jobs_to_cancel.find_in_batches do |batch|
           relation = CommitStatus.id_in(batch)
-          ::Ci::Preloaders::CommitStatusPreloader.new(relation).execute(build_preloads)
+          Preloaders::CommitStatusPreloader.new(relation).execute(build_preloads)
 
           relation.each { |job| cancel_job(job) }
         end
