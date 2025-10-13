@@ -482,30 +482,6 @@
       @apply gl-overflow-y-hidden gl-min-h-0 gl-pb-0 gl-border-l-0;
     }
 
-    // MR sidebar
-    .work-item-attributes-wrapper,
-    .issuable-sidebar.is-merge-request .issuable-context-form {
-      @include media-breakpoint-up(lg) {
-        top: calc(#{$mr-sticky-header-height} - 1px) !important;
-        @apply gl-pr-4 #{!important};
-      }
-    }
-
-
-    // Project sidebar
-    @include media-breakpoint-up(lg) {
-      .project-page-indicator:not(.hidden) + .project-page-layout .project-page-sidebar {
-        top: calc(#{$gl-spacing-scale-4}) !important;
-      }
-    }
-
-    // User profile sidebar
-    @include media-breakpoint-up(lg) {
-      .user-profile .profile-header {
-        top: -1px !important;
-      }
-    }
-
     // Sticky flash alert
     .flash-container:has(.gl-alert) {
       top: auto !important;
@@ -514,11 +490,6 @@
     // Fix drawer height
     .gl-drawer {
       height: calc(100% - #{$header-height});
-    }
-
-    // Compare revision: File tree sidebar alignment
-    .rd-app .rd-app-sidebar {
-      top: calc(1rem + -1px) !important;
     }
 
     // Commits diff file tree header
