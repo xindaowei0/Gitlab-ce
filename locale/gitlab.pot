@@ -29669,6 +29669,9 @@ msgstr ""
 msgid "Geo|Missing on Primary!"
 msgstr ""
 
+msgid "Geo|Model ID"
+msgstr ""
+
 msgid "Geo|Model record: %{modelRecordId}"
 msgstr ""
 
@@ -29855,6 +29858,9 @@ msgstr ""
 msgid "Geo|Review replication status, and resynchronize and reverify items with the primary site."
 msgstr ""
 
+msgid "Geo|Review stored data and data health within your instance."
+msgstr ""
+
 msgid "Geo|Scheduled %{name} for %{actionName}."
 msgstr ""
 
@@ -29991,6 +29997,9 @@ msgid "Geo|There was an error deleting the Geo Site"
 msgstr ""
 
 msgid "Geo|There was an error executing the %{actionName} mutation"
+msgstr ""
+
+msgid "Geo|There was an error fetching %{model}. Please refresh the page and try again."
 msgstr ""
 
 msgid "Geo|There was an error fetching the %{replicableType}. The GraphQL API call to the secondary may have failed."
@@ -72451,9 +72460,6 @@ msgstr ""
 msgid "VirtualRegistry|Description (optional)"
 msgstr ""
 
-msgid "VirtualRegistry|Disabling removes access. Existing registries are preserved and available again when re-enabled."
-msgstr ""
-
 msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
@@ -72461,9 +72467,6 @@ msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Edit upstream %{name}"
-msgstr ""
-
-msgid "VirtualRegistry|Enable Virtual Registry"
 msgstr ""
 
 msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
@@ -72512,9 +72515,6 @@ msgid "VirtualRegistry|Get started with virtual registries"
 msgstr ""
 
 msgid "VirtualRegistry|Link existing upstream"
-msgstr ""
-
-msgid "VirtualRegistry|Manage packages across multiple sources and streamline development workflows using virtual registries."
 msgstr ""
 
 msgid "VirtualRegistry|Manage packages across multiple sources and streamline development workflows. %{learn_more_link}"
@@ -72678,13 +72678,7 @@ msgstr ""
 msgid "VirtualRegistry|View registries"
 msgstr ""
 
-msgid "VirtualRegistry|Virtual Registry"
-msgstr ""
-
 msgid "VirtualRegistry|Virtual registry"
-msgstr ""
-
-msgid "VirtualRegistry|When you enable this feature, you accept the %{linkStart}GitLab Testing Agreement.%{linkEnd}"
 msgstr ""
 
 msgid "VirtualRegistry|You are about to delete this upstream used by %{count} registry:"
