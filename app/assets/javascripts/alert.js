@@ -193,7 +193,7 @@ export const createAlert = ({
             secondaryButtonText: secondaryButton?.text,
           },
           attrs: {
-            'data-testid': `alert-${variant}`,
+            'data-testid': `testing-alert-test-${variant}`,
           },
           on,
         },
