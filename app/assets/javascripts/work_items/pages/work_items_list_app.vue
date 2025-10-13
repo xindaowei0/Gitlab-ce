@@ -40,7 +40,6 @@ import {
   WORKSPACE_PROJECT,
 } from '~/issues/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
-import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
 import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
@@ -62,7 +61,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { __, s__, n__ } from '~/locale';
+import { __, s__ } from '~/locale';
 import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
@@ -180,7 +179,6 @@ export default {
       import('~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue'),
     WorkItemDrawer,
     WorkItemHealthStatus,
-    EmptyStateWithAnyIssues,
     EmptyStateWithoutAnyIssues,
     CreateWorkItemModal,
     LocalBoard,
@@ -240,7 +238,6 @@ export default {
     'canEdit',
     'isIssueRepositioningDisabled',
     'hasProjects',
-    'newIssuePath',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -891,20 +888,6 @@ export default {
     showGroupNewWorkItem() {
       return this.isGroupIssuesList && this.hasProjects;
     },
-    workItemTotalStateCount() {
-      const stateToken = this.filterTokens?.find((token) => token.type === TOKEN_TYPE_STATE);
-      const stateValue = stateToken?.value?.data;
-
-      let count = this.workItemStateCounts?.all || 0;
-
-      if (stateValue === STATUS_OPEN) {
-        count = this.workItemStateCounts?.opened || 0;
-      } else if (stateValue === STATUS_CLOSED) {
-        count = this.workItemStateCounts?.closed || 0;
-      }
-
-      return n__('WorkItem|%d item', 'WorkItem|%d items', count);
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -1232,6 +1215,7 @@ export default {
       return this.filterTokens.some((filterToken) => filterToken.type === TOKEN_TYPE_STATE);
     },
     handleWorkItemCreated() {
+      this.isInitialLoadComplete = false;
       this.refetchItems({ refetchCounts: true });
     },
     fetchReleases(search) {
@@ -1446,7 +1430,7 @@ export default {
               :full-path="rootPageFullPath"
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
-              @workItemCreated="handleWorkItemCreated"
+              @workItemCreated="refetchItems"
             />
             <new-resource-dropdown
               v-if="showGroupNewWorkItem"
@@ -1483,14 +1467,14 @@ export default {
                 {{ __('Bulk edit') }}
               </gl-button>
               <create-work-item-modal
-                v-if="showProjectNewWorkItem"
+                v-if="showNewWorkItem && !isGroupIssuesList"
                 :allowed-work-item-types="allowedWorkItemTypes"
                 :always-show-work-item-type-select="!isEpicsList"
                 :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
                 :full-path="rootPageFullPath"
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
-                @workItemCreated="handleWorkItemCreated"
+                @workItemCreated="refetchItems"
               />
               <new-resource-dropdown
                 v-if="isGroupIssuesList"
@@ -1507,13 +1491,6 @@ export default {
               />
             </div>
           </work-item-list-heading>
-        </template>
-
-        <template v-if="isPlanningViewsEnabled && workItems.length" #before-list-items>
-          <!-- state-count -->
-          <div class="gl-border-b gl-py-3">
-            {{ workItemTotalStateCount }}
-          </div>
         </template>
 
         <template #timeframe="{ issuable = {} }">
@@ -1534,33 +1511,7 @@ export default {
         </template>
 
         <template #empty-state>
-          <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab">
-            <empty-state-with-any-issues
-              :has-search="hasSearch"
-              :is-open-tab="isOpenTab"
-              :is-epic="isEpicsList"
-            >
-              <template #new-issue-button>
-                <create-work-item-modal
-                  v-if="showProjectNewWorkItem"
-                  :allowed-work-item-types="allowedWorkItemTypes"
-                  :always-show-work-item-type-select="!isEpicsList"
-                  :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                  :full-path="rootPageFullPath"
-                  :is-group="isGroup"
-                  :preselected-work-item-type="preselectedWorkItemType"
-                  @workItemCreated="handleWorkItemCreated"
-                />
-                <new-resource-dropdown
-                  v-if="showGroupNewWorkItem"
-                  :query="$options.searchProjectsQuery"
-                  :query-variables="newIssueDropdownQueryVariables"
-                  :extract-projects="extractProjects"
-                  :group-id="groupId"
-                />
-              </template>
-            </empty-state-with-any-issues>
-          </slot>
+          <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
         </template>
 
         <template #list-body>
