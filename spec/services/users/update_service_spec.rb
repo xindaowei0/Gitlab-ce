@@ -26,6 +26,15 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
       expect(result[:message]).to eq('Email is invalid')
     end
 
+    it 'returns an error result when password is too short' do
+      result = {}
+      expect do
+        result = update_user(user, { password: 'short' })
+      end.not_to change { user.reload.password }
+      expect(result[:status]).to eq(:error)
+      expect(result[:message]).to eq('Password must be at least 8 characters in length')
+    end
+
     it 'includes namespace error messages' do
       create(:group, path: 'taken')
       result = {}

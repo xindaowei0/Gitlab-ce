@@ -47476,6 +47476,9 @@ msgstr ""
 msgid "Password is required."
 msgstr ""
 
+msgid "Password must be at least %{min_length} characters in length"
+msgstr ""
+
 msgid "Password of the Jenkins server."
 msgstr ""
 

@@ -23,6 +23,11 @@ module Users
     def execute(validate: true, check_password: false, &block)
       return organization_users_error if organization_users_error
 
+      # On Ubuntu 22.04 FIPS systems, trying to hash a password less
+      # than 8 characters results in an OpenSSL invalid key length
+      # error. Perform this check before the attributes are assigned.
+      return password_invalid_error if password_invalid?
+
       yield(@user) if block
 
       user_exists = @user.persisted?
@@ -64,6 +69,22 @@ module Users
     def error_message(content)
       @user.errors.add(:base, content)
       error(content)
+    end
+
+    def password_invalid?
+      return false unless params[:password].present?
+
+      params[:password].length < minimum_password_length
+    end
+
+    def password_invalid_error
+      message = format(_('Password must be at least %{min_length} characters in length'),
+        min_length: minimum_password_length)
+      error_message(message)
+    end
+
+    def minimum_password_length
+      @minimum_password_length ||= User.password_length.min
     end
 
     def organization_ids_invalid_error
