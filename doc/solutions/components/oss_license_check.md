@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Guide to setting up OSS license compliance in GitLab, including dependency scanning, approval policies, and keeping license lists up to date.
 title: OSS License Check
 ---
 
@@ -56,7 +55,7 @@ If you don't have a security policy project yet, you'll need to create one and t
 #### Setting up Dependency Scanning from scratch
 
 1. First, identify which group you want to apply this policy to. This will be the highest group level where the policy can be applied (you can include or exclude projects within this group).
-1. Navigate to that group's **Secure** > **Policies** page.
+1. Navigate to that group's **Secure > Policies** page.
 1. Click on **New policy**.
 1. Select **Scan execution policy**.
 1. Enter a name for your policy (for example, "Dependency Scanning Policy").
@@ -70,7 +69,7 @@ If you don't have a security policy project yet, you'll need to create one and t
 
 After setting up dependency scanning, follow these steps to set up the license compliance policy:
 
-1. Navigate back to the same group's **Secure** > **Policies** page.
+1. Navigate back to the same group's **Secure > Policies** page.
 1. Click on **New policy**.
 1. Select **Merge request approval policy**.
 1. Enter a name for your policy (for example, "OSS Compliance Policy").
@@ -381,7 +380,7 @@ data = fetch_license_data()
 if data:
     # Look through each rating section
     target_tiers = ['Gold', 'Silver', 'Bronze']
-
+    
     for rating in data['ratings']:
         if rating['name'] in target_tiers:
             # Print each license name in this tier
@@ -402,7 +401,7 @@ This ensures your policy always reflects the most current Blue Oak Council licen
 
 ### Policy not applying
 
-Ensure the security policy project you modified is correctly linked to your group. See [Link to a security policy project](../../user/application_security/policies/enforcement/security_policy_projects.md#link-to-a-security-policy-project) for more.
+Ensure the security policy project you modified is correctly linked to your group. See [Link to a security policy project](../../user/application_security/policies/security_policy_projects.md#link-to-a-security-policy-project) for more.
 
 ### Dependency scan not running
 

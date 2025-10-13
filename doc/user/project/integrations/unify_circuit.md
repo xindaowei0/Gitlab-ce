@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Unify Circuit
-description: "Configure GitLab to send event notifications to Unify Circuit conversations."
 ---
 
 {{< details >}}
@@ -23,7 +22,7 @@ copy its URL.
 In GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Unify Circuit**.
 1. Turn on the **Active** toggle.
 1. Select the checkboxes corresponding to the GitLab events you want to receive in Unify Circuit.

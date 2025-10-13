@@ -82,7 +82,7 @@ To verify the edition, sign in to GitLab and select
 at the top of the page.
 
 If you are running GitLab Community Edition (CE), you can upgrade your installation to GitLab
-EE. For more information, see [upgrading between editions](../update/upgrade.md#upgrading-between-editions).
+EE. For more details, see [Upgrading between editions](../update/_index.md#upgrading-between-editions).
 
 If you have questions or need assistance,
 [contact GitLab Support](https://about.gitlab.com/support/#contact-support).
@@ -109,7 +109,7 @@ To find more details about the error, you can use your browser's developer tools
 
 To resolve the issue:
 
-- If the GraphQL response includes `only get, head, options, and trace methods are allowed in silent mode`, disable [silent mode](silent_mode/_index.md#turn-off-silent-mode) for your instance.
+- If the GraphQL response includes `only get, head, options, and trace methods are allowed in silent mode`, disable [silent mode](silent_mode/_index.md#disable-silent-mode) for your instance.
 
 If you are unable to determine the issue, contact [GitLab Support](https://about.gitlab.com/support/portal/) and provide the GraphQL response in your description of the issue.
 

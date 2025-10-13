@@ -31,18 +31,11 @@ module Types
       argument :my_reaction_emoji, GraphQL::Types::String,
         required: false,
         description: 'Filter by reaction emoji not applied by the current user.'
-      argument :parent_ids, [::Types::GlobalIDType[::WorkItem]],
-        description: "Filter work items by global IDs who don't belong to parent items " \
-          "(maximum is #{::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT} IDs).",
-        required: false,
-        validates: { length: { maximum: ::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT } },
-        experiment: { milestone: '18.3' },
-        prepare: ->(global_ids, _ctx) { GitlabSchema.parse_gids(global_ids, expected_type: ::WorkItem).map(&:model_id) }
       argument :release_tag, [GraphQL::Types::String],
         required: false,
         validates: { length: { maximum: ::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT } },
         description: "Release tag not associated with the work items's milestone " \
-          "(maximum is #{::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT} tags). Ignored when parent is a group ."
+          "(maximum is #{::WorkItems::SharedFilterArguments::MAX_FIELD_LIMIT} tags). Ignored when parent is a group."
       argument :types, [::Types::IssueTypeEnum], as: :issue_types,
         description: 'Filter out work items by the given types.',
         required: false

@@ -300,8 +300,7 @@ describe('Design reply form component', () => {
       const clearAutosaveSpy = jest.fn();
       markdownEditorEventHub.$on(CLEAR_AUTOSAVE_ENTRY_EVENT, clearAutosaveSpy);
       createComponent();
-      wrapper.destroy();
-      await waitForPromises();
+      await wrapper.destroy();
       expect(clearAutosaveSpy).toHaveBeenCalled();
     });
   });

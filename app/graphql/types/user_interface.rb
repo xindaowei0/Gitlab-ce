@@ -114,8 +114,7 @@ module Types
     field :namespace,
       type: Types::NamespaceType,
       null: true,
-      description: 'Personal namespace of the user.',
-      resolver_method: :resolve_user_namespace
+      description: 'Personal namespace of the user.'
 
     field :todos,
       Types::TodoType.connection_type,
@@ -140,10 +139,6 @@ module Types
       Types::UserCalloutType.connection_type,
       null: true,
       description: 'User callouts that belong to the user.'
-    field :group_callouts,
-      Types::Users::GroupCalloutType.connection_type,
-      null: true,
-      description: 'User callouts that belong to the user per group.'
     field :timelogs,
       Types::TimelogType.connection_type,
       null: true,
@@ -270,12 +265,6 @@ module Types
 
     def redacted_name
       object.redacted_name(context[:current_user])
-    end
-
-    def resolve_user_namespace
-      return object.namespace if object.namespace&.organization_id == context[:current_organization].id
-
-      nil
     end
   end
 end

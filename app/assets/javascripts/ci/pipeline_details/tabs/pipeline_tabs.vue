@@ -4,6 +4,7 @@ import { TRACKING_CATEGORIES } from '~/ci/constants';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { isNumeric } from '~/lib/utils/number_utils';
+import featureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import {
   failedJobsTabName,
@@ -36,15 +37,13 @@ export default {
     GlTabs,
     LocalStorageSync,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), featureFlagMixin()],
   inject: [
     'defaultTabValue',
     'failedJobsCount',
     'totalJobCount',
     'testsCount',
     'manualVariablesCount',
-    'displayPipelineVariables',
-    'canReadVariables',
   ],
   data() {
     return {
@@ -58,9 +57,7 @@ export default {
     },
     manualVariablesEnabled() {
       return (
-        isNumeric(this.manualVariablesCount) &&
-        this.displayPipelineVariables &&
-        this.canReadVariables
+        this.glFeatures.ciShowManualVariablesInPipeline && isNumeric(this.manualVariablesCount)
       );
     },
   },

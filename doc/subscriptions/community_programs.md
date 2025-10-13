@@ -2,7 +2,7 @@
 stage: none
 group: unassigned
 info: For help with this Community Programs page, see https://handbook.gitlab.com/handbook/marketing/developer-relations/community-programs/
-description: Use GitLab for Education, Open Source, and Startups.
+description: Education, Open Source, Startups.
 title: Community programs
 ---
 

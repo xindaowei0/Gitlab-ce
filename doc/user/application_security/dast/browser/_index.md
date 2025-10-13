@@ -36,7 +36,7 @@ Dynamic Application Security Testing (DAST) examines applications for vulnerabil
 deployed environments.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Dynamic Application Security Testing (DAST) - Advanced Security Testing](https://www.youtube.com/watch?v=nbeDUoLZJTo).
+For an overview, see [Dynamic Application Security Testing (DAST)](https://www.youtube.com/watch?v=nbeDUoLZJTo).
 
 {{< alert type="warning" >}}
 
@@ -89,7 +89,7 @@ To enable DAST in a project:
 You can review vulnerabilities in a pipeline:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. On the left sidebar, select **Build** > **Pipelines**.
+1. On the left sidebar, select **Build > Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
 1. Select a vulnerability to view its details, including:
@@ -107,7 +107,7 @@ You can also download the security scan results:
 
 - In the pipeline's **Security** tab, select **Download results**.
 
-For more details, see [Pipeline security report](../../detect/security_scanning_results.md).
+For more details, see [Pipeline security report](../../vulnerability_report/pipeline.md).
 
 {{< alert type="note" >}}
 

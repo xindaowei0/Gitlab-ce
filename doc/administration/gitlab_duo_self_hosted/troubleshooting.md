@@ -47,7 +47,7 @@ For more information on troubleshooting GitLab Duo, see:
 We provide two debugging scripts to help administrators verify their self-hosted model configuration.
 
 1. Debug the GitLab to AI gateway connection. From your GitLab instance, run the
-   [Rake task](../../administration/raketasks/_index.md):
+   [Rake task](../../raketasks/_index.md):
 
    ```shell
    gitlab-rake "gitlab:duo:verify_self_hosted_setup[<username>]"
@@ -118,7 +118,7 @@ raise an issue on the issue tracker.
 
 ## GitLab Duo health check is not working
 
-When you [run a health check for GitLab Duo](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI gateway`.
+When you [run a health check for GitLab Duo](../../user/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI gateway`.
 
 To resolve, first check if GitLab Duo features are functioning correctly. For example, send a message to Duo Chat.
 
@@ -135,7 +135,7 @@ model_endpoint = "<your_model_endpoint>"
 model_api_key = "<your_model_api_key>"
 body = {:prompt_components=>[{:type=>"prompt", :metadata=>{:source=>"GitLab EE", :version=>"17.3.0"}, :payload=>{:content=>[{:role=>:user, :content=>"Hello"}], :provider=>:litellm, :model=>model_name, :model_endpoint=>model_endpoint, :model_api_key=>model_api_key}}]}
 ai_gateway_url = Ai::Setting.instance.ai_gateway_url # Verify that the AI gateway URL is set in the database
-client = Gitlab::Llm::AiGateway::Client.new(User.find_by_id(1), unit_primitive_name: :self_hosted_models)
+client = Gitlab::Llm::AiGateway::Client.new(User.find_by_id(1), service_name: :self_hosted_models)
 client.complete(url: "#{ai_gateway_url}/v1/chat/agent", body: body)
 ```
 
@@ -192,18 +192,6 @@ Ai::Setting.instance.ai_gateway_url == "<your-ai-gateway-instance-url>"
 ```
 
 If the AI gateway is not set up, [configure your GitLab instance to access the AI gateway](configure_duo_features.md#configure-your-gitlab-instance-to-access-the-ai-gateway).
-
-## Validate the GitLab Duo Agent Platform service URL
-
-To check that the URL for the Agent Platform service is correct, run the following on the GitLab Rails console:
-
-```ruby
-Ai::Setting.instance.duo_agent_platform_service_url == "<your-duo-agent-platform-instance-url>"
-```
-
-The URL for the Agent Platform service is a TCP URL and cannot have the prefixes `http://` or `https://`.
-
-If the URL for the Agent Platform has not been set up, you must [configure your GitLab instance to access the URL](configure_duo_features.md#configure-access-to-the-gitlab-duo-agent-platform).
 
 ## Check if GitLab can make an HTTP request to the AI gateway
 
@@ -410,21 +398,6 @@ To resolve the SSL certificate error:
   - `SSL_CERT_FILE=/path/to/ca-bundle.pem`
   - `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
 
-## Error: Invocation of model ID meta isn't supported
-
-In the AIGW logs, the following error displays when the format of the model identifier is incorrect:
-
-```plaintext
-Invocation of model ID meta.llama3-3-70b-instruct-v1:0 with on-demand throughput isn\u2019t supported. Retry your request with the ID or ARN of an inference profile that contains this model
-```
-
-Ensure your `model identifier` has the format `bedrock/<region>.<model-id>`, where:
-
-- `<region>` is your AWS region (such as `us`)
-- `<model-id>` is the full model identifier.
-
-For example: `bedrock/us.meta.llama3-3-70b-instruct-v1:0`. Update your model configuration to use the correct format.
-
 ## Troubleshooting common Duo Chat errors
 
 ### Error A1000
@@ -527,7 +500,7 @@ If a feature is not working or a feature button (for example, **`/troubleshoot`*
 
    Then restart GitLab and check if the feature becomes accessible.
 
-   **Important**: After troubleshooting, restart GitLab **without** this flag set.
+   > **Important**: After troubleshooting, restart GitLab **without** this flag set.
 
    {{< alert type="warning" >}}
 

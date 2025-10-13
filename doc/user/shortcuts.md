@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab keyboard shortcuts
 description: Global shortcuts, navigation, and quick access.
@@ -33,7 +33,6 @@ These shortcuts are available in most areas of GitLab:
 | Keyboard shortcut                  | Description |
 |------------------------------------|-------------|
 | <kbd>?</kbd>                       | Show or hide the shortcut reference sheet. |
-| <kbd>Shift</kbd> + <kbd>h</kbd>    | Go to the homepage. |
 | <kbd>Shift</kbd> + <kbd>p</kbd>    | Go to your **Projects** page. |
 | <kbd>Shift</kbd> + <kbd>g</kbd>    | Go to your **Groups** page. |
 | <kbd>Shift</kbd> + <kbd>a</kbd>    | Go to your **Activity** page. |
@@ -42,14 +41,13 @@ These shortcuts are available in most areas of GitLab:
 | <kbd>s</kbd> / <kbd>/</kbd>        | Put cursor in the search bar. |
 | <kbd>f</kbd>                       | Focus filter bar |
 | <kbd>Shift</kbd> + <kbd>i</kbd>    | Go to your **Issues** page. |
-| <kbd>Shift</kbd> + <kbd>m</kbd>    | Go to your **Merge requests** page. |
+| <kbd>Shift</kbd> + <kbd>m</kbd>    | Go to your [**Merge requests**](project/merge_requests/_index.md) page. |
 | <kbd>Shift</kbd> + <kbd>r</kbd>    | Go to your **Review requests** page. |
 | <kbd>Shift</kbd> + <kbd>t</kbd>    | Go to your **To-Do List** page. |
 | <kbd>p</kbd>, then <kbd>b</kbd>     | Show or hide the Performance Bar. |
 | <kbd>Escape</kbd>                  | Hide tooltips or popovers. |
 | <kbd>g</kbd>, then <kbd>x</kbd>     | Toggle between [GitLab](https://gitlab.com/) and [GitLab Next](https://next.gitlab.com/) (GitLab SaaS only). |
 | <kbd>.</kbd>                       | Open the [Web IDE](project/web_ide/_index.md). |
-| <kbd>d</kbd>                       | Open GitLab Duo Chat |
 
 Additionally, the following shortcuts are available when editing text in text
 fields (for example, comments, replies, issue descriptions, and merge request
@@ -63,8 +61,8 @@ descriptions):
 | <kbd>Command</kbd> + <kbd>i</kbd>                    | <kbd>Control</kbd> + <kbd>i</kbd>                    | Italicize the selected text (surround it with `_`). |
 | <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>x</kbd> | <kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>x</kbd> | Strike through the selected text (surround it with `~~`). |
 | <kbd>Command</kbd> + <kbd>k</kbd>                    | <kbd>Control</kbd> + <kbd>k</kbd>                    | Add a link (surround the selected text with `[]()`). |
-| <kbd>Command</kbd> + <kbd>[</kbd>                    | <kbd>Control</kbd> + <kbd>[</kbd>                    | Outdent text. |
-| <kbd>Command</kbd> + <kbd>]</kbd>                    | <kbd>Control</kbd> + <kbd>]</kbd>                    | Indent text. |
+| <kbd>Command</kbd> + <kbd>[</kbd>                    | <kbd>Control</kbd> + <kbd>[</kbd>                    | Outdent text. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/351924) in GitLab 15.3. |
+| <kbd>Command</kbd> + <kbd>]</kbd>                    | <kbd>Control</kbd> + <kbd>]</kbd>                    | Indent text. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/351924) in GitLab 15.3. |
 | <kbd>Command</kbd> + <kbd>Enter</kbd>                | <kbd>Control</kbd> + <kbd>Enter</kbd>                | Submit or save changes |
 
 The shortcuts for editing in text fields are always enabled, even if other
@@ -78,24 +76,24 @@ relatively quickly to work, and they take you to another page in the project.
 | Keyboard shortcut           | Description |
 |-----------------------------|-------------|
 | <kbd>g</kbd> + <kbd>o</kbd> | Go to the **Project overview** page. |
-| <kbd>g</kbd> + <kbd>v</kbd> | Go to the project **Activity** page (**Manage** > **Activity**). |
-| <kbd>g</kbd> + <kbd>r</kbd> | Go to the project **Releases** page (**Deploy** > **Releases**). |
-| <kbd>g</kbd> + <kbd>f</kbd> | Go to the [project files](#project-files) (**Code** > **Repository**). |
-| <kbd>t</kbd>                | Open the project file search dialog. (**Code** > **Repository**, select **Find Files**). |
-| <kbd>g</kbd> + <kbd>c</kbd> | Go to the project **Commits** page (**Code** > **Commits**). |
-| <kbd>g</kbd> + <kbd>n</kbd> | Go to the [**Repository graph**](#repository-graph) page (**Code** > **Repository graph**). |
-| <kbd>g</kbd> + <kbd>d</kbd> | Go to the charts in the **Repository analytics** page (**Analyze** > **Repository analytics**). |
-| <kbd>g</kbd> + <kbd>i</kbd> | Go to the project **Issues** page (**Plan** > **Issues**). |
-| <kbd>i</kbd>                | Go to the **New Issue** page (**Plan** > **Issues**, select **New issue** ). |
-| <kbd>g</kbd> + <kbd>b</kbd> | Go to the project **Issue boards** page (**Plan** > **Issue boards**). |
-| <kbd>g</kbd> + <kbd>m</kbd> | Go to the project **Merge requests** page (**Code** > **Merge requests**). |
-| <kbd>g</kbd> + <kbd>p</kbd> | Go to the CI/CD **Pipelines** page (**Build** > **Pipelines**). |
-| <kbd>g</kbd> + <kbd>j</kbd> | Go to the CI/CD **Jobs** page (**Build** > **Jobs**). |
-| <kbd>g</kbd> + <kbd>e</kbd> | Go to the project **Environments** page (**Operate** > **Environments**). |
-| <kbd>g</kbd> + <kbd>k</kbd> | Go to the project **Kubernetes clusters** integration page (**Operate** > **Kubernetes clusters**). You must have at least [`maintainer` permissions](permissions.md) to access this page. |
-| <kbd>g</kbd> + <kbd>s</kbd> | Go to the project **Snippets** page (**Code** > **Snippets**). |
-| <kbd>g</kbd> + <kbd>w</kbd> | Go to the project wiki (**Plan** > **Wiki**), if enabled. |
-| <kbd>.</kbd>                | Open the Web IDE. |
+| <kbd>g</kbd> + <kbd>v</kbd> | Go to the project **Activity** page (**Manage > Activity**). |
+| <kbd>g</kbd> + <kbd>r</kbd> | Go to the project **Releases** page (**Deploy > Releases**). |
+| <kbd>g</kbd> + <kbd>f</kbd> | Go to the [project files](#project-files) (**Code > Repository**). |
+| <kbd>t</kbd>                | Open the project file search dialog. (**Code > Repository**, select **Find Files**). |
+| <kbd>g</kbd> + <kbd>c</kbd> | Go to the project **Commits** page (**Code > Commits**). |
+| <kbd>g</kbd> + <kbd>n</kbd> | Go to the [**Repository graph**](#repository-graph) page (**Code > Repository graph**). |
+| <kbd>g</kbd> + <kbd>d</kbd> | Go to the charts in the **Repository analytics** page (**Analyze > Repository analytics**). |
+| <kbd>g</kbd> + <kbd>i</kbd> | Go to the project **Issues** page (**Plan > Issues**). |
+| <kbd>i</kbd>                | Go to the **New Issue** page (**Plan > Issues**, select **New issue** ). |
+| <kbd>g</kbd> + <kbd>b</kbd> | Go to the project **Issue boards** page (**Plan > Issue boards**). |
+| <kbd>g</kbd> + <kbd>m</kbd> | Go to the project [**Merge requests**](project/merge_requests/_index.md) page (**Code > Merge requests**). |
+| <kbd>g</kbd> + <kbd>p</kbd> | Go to the CI/CD **Pipelines** page (**Build > Pipelines**). |
+| <kbd>g</kbd> + <kbd>j</kbd> | Go to the CI/CD **Jobs** page (**Build > Jobs**). |
+| <kbd>g</kbd> + <kbd>e</kbd> | Go to the project **Environments** page (**Operate > Environments**). |
+| <kbd>g</kbd> + <kbd>k</kbd> | Go to the project **Kubernetes clusters** integration page (**Operate > Kubernetes clusters**). You must have at least [`maintainer` permissions](permissions.md) to access this page. |
+| <kbd>g</kbd> + <kbd>s</kbd> | Go to the project **Snippets** page (**Code > Snippets**). |
+| <kbd>g</kbd> + <kbd>w</kbd> | Go to the [project wiki](project/wiki/_index.md) (**Plan > Wiki**), if enabled. |
+| <kbd>.</kbd>                | Open the [Web IDE](project/web_ide/_index.md). |
 
 ### Issues
 
@@ -128,32 +126,30 @@ These shortcuts are available when viewing [merge requests](project/merge_reques
 | <kbd>c</kbd> + <kbd>r</kbd>       |                                   | Copy merge request reference. |
 | <kbd>r</kbd>                      |                                   | Start writing a comment. Pre-selected text is quoted in the comment. |
 | <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd> | <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd> | Publish your comment immediately. |
-| <kbd>Command</kbd> + <kbd>Enter</kbd> | <kbd>Control</kbd> + <kbd>Enter</kbd> | Add your comment in a pending state, as part of a review. |
+| <kbd>Command</kbd> + <kbd>Enter</kbd> | <kbd>Control</kbd> + <kbd>Enter</kbd> | Add your comment in a pending state, as part of a [review](project/merge_requests/reviews/_index.md#start-a-review). |
 | <kbd>c</kbd>                      |                                   | Move to next commit. |
 | <kbd>x</kbd>                      |                                   | Move to previous commit. |
-| <kbd>Shift</kbd> + <kbd>f</kbd>   |                                   | Toggle file browser. |
+| <kbd>f</kbd>                      |                                   | Toggle file browser. |
 | <kbd>v</kbd>                      |                                   | Mark file as viewed or unviewed. |
-| <kbd>;</kbd>                      |                                   | Expand all files. |
-| <kbd>Shift</kbd> + <kbd>;</kbd>   |                                   | Collapse all files. |
 
 ### Project files
 
 These shortcuts are available when browsing the files in a project (go to
-**Code** > **Repository**):
+**Code > Repository**):
 
 | Keyboard shortcut | Description |
 |-------------------|-------------|
-| <kbd>↑</kbd>      | Move selection up (only while searching for files, **Code** > **Repository**, then select **Find File**). |
-| <kbd>↓</kbd>      | Move selection down (only while searching for files, **Code** > **Repository**, then select **Find File**). |
-| <kbd>Enter</kbd>  | Open selection (only while searching for files, **Code** > **Repository**, then select **Find File**). |
-| <kbd>Escape</kbd> | Go back to the **Find File** screen (only while searching for files, **Code** > **Repository**, then select **Find File**). |
+| <kbd>↑</kbd>      | Move selection up (only while searching for files, **Code > Repository**, then select **Find File**). |
+| <kbd>↓</kbd>      | Move selection down (only while searching for files, **Code > Repository**, then select **Find File**). |
+| <kbd>Enter</kbd>  | Open selection (only while searching for files, **Code > Repository**, then select **Find File**). |
+| <kbd>Escape</kbd> | Go back to the **Find File** screen (only while searching for files, **Code > Repository**, then select **Find File**). |
 | <kbd>y</kbd>      | Go to file permalink (only while viewing a file). |
-| <kbd>.</kbd>      | Open the Web IDE. |
+| <kbd>.</kbd>      | Open the [Web IDE](project/web_ide/_index.md). |
 
 ### Repository graph
 
 These shortcuts are available when viewing the project [repository graph](project/repository/_index.md#repository-history-graph)
-page (go to **Code** > **Repository graph**):
+page (go to **Code > Repository graph**):
 
 | Keyboard shortcut                                                  | Description |
 |--------------------------------------------------------------------|-------------|

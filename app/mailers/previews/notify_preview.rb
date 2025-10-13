@@ -253,22 +253,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.pipeline_fixed_email(pipeline, pipeline.user.try(:email))
   end
 
-  def pipeline_variables_migration_complete_email
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 5, skipped_count: 3 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_all_updated
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 10, skipped_count: 0 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_single_project
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 1, skipped_count: 0 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_single_skipped
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 2, skipped_count: 1 }).message
-  end
-
   def pipeline_schedule_owner_unavailable
     Notify.pipeline_schedule_owner_unavailable_email(pipeline_schedule, user)
   end
@@ -289,24 +273,8 @@ class NotifyPreview < ActionMailer::Preview
     Notify.two_factor_otp_attempt_failed_email(user, '127.0.0.1').message
   end
 
-  def enabled_two_factor_otp_email
-    Notify.enabled_two_factor_otp_email(user).message
-  end
-
-  def enabled_two_factor_webauthn_email
-    Notify.enabled_two_factor_webauthn_email(user, 'Macbook Touch ID').message
-  end
-
   def disabled_two_factor_email
     Notify.disabled_two_factor_email(user).message
-  end
-
-  def disabled_two_factor_otp_email
-    Notify.disabled_two_factor_otp_email(user).message
-  end
-
-  def disabled_two_factor_webauthn_email
-    Notify.disabled_two_factor_webauthn_email(user, 'Macbook Touch ID').message
   end
 
   def new_email_address_added_email

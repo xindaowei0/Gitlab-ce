@@ -92,6 +92,14 @@ RSpec.describe 'Git LFS API and storage', feature_category: :source_code_managem
                 it_behaves_like 'LFS http 404 response'
               end
             end
+
+            context 'when validate_lfs_object_access FF is disabled' do
+              before do
+                stub_feature_flags(validate_lfs_object_access: false)
+              end
+
+              it_behaves_like 'LFS http 200 blob response'
+            end
           end
         end
       end
@@ -1035,23 +1043,11 @@ RSpec.describe 'Git LFS API and storage', feature_category: :source_code_managem
 
               context 'tries to push to own project' do
                 before do
-                  project.ci_push_repository_for_job_token_allowed = push_repository_for_job_token_allowed
-                  project.save!
                   project.add_developer(user)
                   put_authorize
                 end
 
-                context 'when project is not allowed to push' do
-                  let(:push_repository_for_job_token_allowed) { false }
-
-                  it_behaves_like 'LFS http 403 response'
-                end
-
-                context 'when project is allowed to push' do
-                  let(:push_repository_for_job_token_allowed) { true }
-
-                  it_behaves_like 'LFS http 200 workhorse response'
-                end
+                it_behaves_like 'LFS http 403 response'
               end
 
               context 'tries to push to other project' do

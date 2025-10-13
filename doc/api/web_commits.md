@@ -7,7 +7,7 @@ title: Web Commits API
 
 {{< details >}}
 
-- Tier: Free, Premium, Ultimate
+- Tier: Free
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
@@ -28,18 +28,17 @@ Get the GitLab public key for signing web commits.
 GET /web_commits/public_key
 ```
 
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following
-response attributes:
+If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
+response attribute:
 
-| Attribute    | Type   | Description                                |
-|--------------|--------|--------------------------------------------|
-| `public_key` | string | GitLab public key for signing web commits. |
+| Attribute    | Type   | Description                                 |
+|--------------|--------|---------------------------------------------|
+| `public_key` | string | GitLab public key for signing web commits.  |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/web_commits/public_key"
+curl --url "https://gitlab.example.com/api/v4/web_commits/public_key"
 ```
 
 Example response:
@@ -47,7 +46,7 @@ Example response:
 ```json
 [
   {
-    "public_key": "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt4596k6YjzGGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCddNaP0L+hM7zhFNzjFvpaMgJw0="
+    public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt4596k6YjzGGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCddNaP0L+hM7zhFNzjFvpaMgJw0=\""
   }
 ]
 ```

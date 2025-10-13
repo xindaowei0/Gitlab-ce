@@ -80,7 +80,7 @@ module IssuesHelper
 
   def show_new_issue_link?(project)
     return false unless project
-    return false if project.self_or_ancestors_archived?
+    return false if project.archived?
 
     # We want to show the link to users that are not signed in, that way they
     # get directed to the sign-in/sign-up flow and afterwards to the new issue page.
@@ -225,7 +225,8 @@ module IssuesHelper
       is_public_visibility_restricted:
         Gitlab::CurrentSettings.restricted_visibility_levels&.include?(Gitlab::VisibilityLevel::PUBLIC).to_s,
       is_signed_in: current_user.present?.to_s,
-      rss_path: url_for(safe_params.merge(rss_url_options))
+      rss_path: url_for(safe_params.merge(rss_url_options)),
+      is_status_feature_enabled_on_instance: Feature.enabled?(:work_item_status_feature_flag, :instance).to_s
     }
   end
 

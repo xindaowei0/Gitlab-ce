@@ -27,21 +27,10 @@ export const FLYOUT_PADDING = 12;
 export default {
   name: 'FlyoutMenu',
   components: { NavItem },
-  inject: ['isIconOnly'],
-  provide: {
-    // NavItems inside a FlyOutMenu are not affected by iconOnly state.
-    // They should always display their title and controls (pins, pills etc)
-    isIconOnly: false,
-  },
   props: {
     targetId: {
       type: String,
       required: true,
-    },
-    title: {
-      type: String,
-      required: false,
-      default: null,
     },
     items: {
       type: Array,
@@ -162,34 +151,25 @@ export default {
   <div
     :id="`${targetId}-flyout`"
     :style="flyoutStyle"
-    class="nav-flyout-menu gl-fixed gl-z-9999 -gl-mx-1"
+    class="gl-fixed gl-z-9999 -gl-mx-1 gl-max-h-full gl-overflow-y-auto"
     @mouseover="$emit('mouseover')"
     @mouseleave="$emit('mouseleave')"
   >
-    <div
-      class="gl-rounded-lg gl-border-1 gl-border-solid gl-border-default gl-bg-subtle gl-p-2 gl-pb-1 gl-shadow-md dark:gl-bg-strong"
+    <ul
+      class="gl-min-w-20 gl-max-w-34 gl-list-none gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-bg-overlap gl-p-2 gl-pb-1 gl-shadow-md"
+      @mouseenter="showSVG = false"
     >
-      <header v-if="isIconOnly && title" class="gl-px-5 gl-py-2 gl-text-sm gl-font-bold">
-        {{ title }}
-      </header>
-      <hr v-if="isIconOnly && title" class="-gl-mx-2 gl-my-2" />
-      <ul
-        class="gl-m-0 gl-max-h-[70vh] gl-min-w-20 gl-max-w-34 gl-list-none gl-overflow-y-auto gl-p-0"
-        @mouseenter="showSVG = false"
-      >
-        <nav-item
-          v-for="item of items"
-          :key="item.id"
-          :item="item"
-          :is-flyout="true"
-          :async-count="asyncCount"
-          @pin-add="(itemId, itemTitle) => $emit('pin-add', itemId, itemTitle)"
-          @pin-remove="(itemId, itemTitle) => $emit('pin-remove', itemId, itemTitle)"
-          @nav-link-click="$emit('nav-link-click')"
-        />
-      </ul>
-    </div>
-
+      <nav-item
+        v-for="item of items"
+        :key="item.id"
+        :item="item"
+        :is-flyout="true"
+        :async-count="asyncCount"
+        @pin-add="(itemId, itemTitle) => $emit('pin-add', itemId, itemTitle)"
+        @pin-remove="(itemId, itemTitle) => $emit('pin-remove', itemId, itemTitle)"
+        @nav-link-click="$emit('nav-link-click')"
+      />
+    </ul>
     <svg
       v-if="targetRect && showSVG"
       :width="flyoutX"

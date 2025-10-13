@@ -116,7 +116,7 @@ To create and verify your security scanners and merge request approval policies 
 1. Create the project.
 1. Configure security scanners using the `.gitlab-ci.yml` configuration, a scan execution policy, or a pipeline execution policy.
 1. Wait for the initial pipeline to complete on the default branch. Resolve any issues and rerun the pipeline to ensure it completes successfully before you continue.
-1. Create merge requests using feature branches with the same security scanners configured. Again, ensure that the security scanners complete successfully.
+1. Create merge requests using feature branches with the same security scanners configured. Again, ensure that the security scanners complete sucessfully.
 1. Apply your merge request approval policies.
 
 ## Merge request with multiple pipelines
@@ -217,7 +217,7 @@ the following sections and tables provide an alternative.
 | `actions`           | `array` of actions | false    |                 | List of actions that the policy enforces.                |
 | `approval_settings` | `object`           | false    |                 | Project settings that the policy overrides.              |
 | `fallback_behavior` | `object`           | false    |                 | Settings that affect invalid or unenforceable rules.     |
-| `policy_scope`      | `object` of [`policy_scope`](_index.md#configure-the-policy-scope) | false |  | Defines the scope of the policy based on the projects, groups, or compliance framework labels you specify. |
+| `policy_scope`      | `object` of [`policy_scope`](_index.md#scope) | false |  | Defines the scope of the policy based on the projects, groups, or compliance framework labels you specify. |
 | `policy_tuning`     | `object`           | false    |                 | (Experimental) Settings that affect policy comparison logic.     |
 | `bypass_settings`   | `object`           | false    |                 | Settings that affect when certain branches, tokens, or accounts can bypass a policy .     |
 
@@ -239,7 +239,7 @@ This rule enforces the defined actions based on security scan findings.
 | `type`                     | `string`            | true                                       | `scan_finding`                                                                                                     | The rule's type. |
 | `branches`                 | `array` of `string` | true if `branch_type` field does not exist | `[]` or the branch's name                                                                                          | Applicable only to protected target branches. An empty array, `[]`, applies the rule to all protected target branches. Cannot be used with the `branch_type` field. |
 | `branch_type`              | `string`            | true if `branches` field does not exist    | `default` or `protected`                                                                                           | The types of protected branches the given policy applies to. Cannot be used with the `branches` field. Default branches must also be `protected`. |
-| `branch_exceptions`        | `array` of `string` | false                                      | Names of branches                                                                                                  | Target branches to exclude from this rule. |
+| `branch_exceptions`        | `array` of `string` | false                                      | Names of branches                                                                                                  | Branches to exclude from this rule. |
 | `scanners`                 | `array` of `string` | true                                       | `[]` or `sast`, `secret_detection`, `dependency_scanning`, `container_scanning`, `dast`, `coverage_fuzzing`, `api_fuzzing` | The security scanners for this rule to consider. `sast` includes results from both SAST and SAST IaC scanners. An empty array, `[]`, applies the rule to all security scanners.|
 | `vulnerabilities_allowed`  | `integer`           | true                                       | Greater than or equal to zero                                                                                      | Number of vulnerabilities allowed before this rule is considered. |
 | `severity_levels`          | `array` of `string` | true                                       | `info`, `unknown`, `low`, `medium`, `high`, `critical`                                                             | The severity levels for this rule to consider. |
@@ -265,7 +265,7 @@ This rule enforces the defined actions based on license findings.
 | `type`         | `string` | true                                          | `license_finding`            | The rule's type.                                                                                                                                                                                                    |
 | `branches`     | `array` of `string` | true if `branch_type` field does not exist    | `[]` or the branch's name    | Applicable only to protected target branches. An empty array, `[]`, applies the rule to all protected target branches. Cannot be used with the `branch_type` field.                                                 |
 | `branch_type`  | `string` | true if `branches` field does not exist       | `default` or `protected`     | The types of protected branches the given policy applies to. Cannot be used with the `branches` field. Default branches must also be `protected`.                                                                   |
-| `branch_exceptions` | `array` of `string` | false                                         | Names of branches            | Target branches to exclude from this rule.                                                                                                                                                                                 |
+| `branch_exceptions` | `array` of `string` | false                                         | Names of branches            | Branches to exclude from this rule.                                                                                                                                                                                 |
 | `match_on_inclusion_license` | `boolean` | true if `licenses` field does not exists      | `true`, `false`              | Whether the rule matches inclusion or exclusion of licenses listed in `license_types`.                                                                                                                              |
 | `license_types` | `array` of `string` | true if `licenses` field does not exists      | license types                | [SPDX license names](https://spdx.org/licenses) to match on, for example `Affero General Public License v1.0` or `MIT License`.                                                                                     |
 | `license_states` | `array` of `string` | true                                          | `newly_detected`, `detected` | Whether to match newly detected and/or previously detected licenses. The `newly_detected` state triggers approval when either a new package is introduced or when a new license for an existing package is detected. |
@@ -307,7 +307,7 @@ This rule enforces the defined actions for any merge request based on the commit
 | `type`              | `string`            | true                                       | `any_merge_request`       | The rule's type. |
 | `branches`          | `array` of `string` | true if `branch_type` field does not exist | `[]` or the branch's name | Applicable only to protected target branches. An empty array, `[]`, applies the rule to all protected target branches. Cannot be used with the `branch_type` field. |
 | `branch_type`       | `string`            | true if `branches` field does not exist    | `default` or `protected`  | The types of protected branches the given policy applies to. Cannot be used with the `branches` field. Default branches must also be `protected`. |
-| `branch_exceptions` | `array` of `string` | false                                      | Names of branches         | Target branches to exclude from this rule. |
+| `branch_exceptions` | `array` of `string` | false                                      | Names of branches         | Branches to exclude from this rule. |
 | `commits`           | `string`            | true                                       | `any`, `unsigned`         | Whether the rule matches for any commits, or only if unsigned commits are detected in the merge request. |
 
 ## `require_approval` action type
@@ -330,74 +330,11 @@ If you specify multiple approvers in the same `require_approval` block, any of t
 |-------|------|----------|-----------------|-------------|
 | `type` | `string` | true | `require_approval` | The action's type. |
 | `approvals_required` | `integer` | true | Greater than or equal to zero | The number of MR approvals required. |
-| `user_approvers` | `array` of `string` | Conditional | Username of one of more users | The users to consider as approvers. Users must have access to the project to be eligible to approve. |
-| `user_approvers_ids` | `array` of `integer` | Conditional <sup>1</sup> | ID of one of more users | The IDs of users to consider as approvers. Users must have access to the project to be eligible to approve. |
-| `group_approvers` | `array` of `string` | Conditional <sup>1</sup> | Path of one of more groups | The groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
-| `group_approvers_ids` | `array` of `integer` | Conditional <sup>1</sup> | ID of one of more groups | The IDs of groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
-| `role_approvers` | `array` of `string` | Conditional <sup>1</sup> | One or more [roles](../../permissions.md#roles) (for example: `owner`, `maintainer`). You can also specify custom roles (or custom role identifiers in YAML mode) as `role_approvers` if the custom roles have the permission to approve merge requests. The custom roles can be selected along with user and group approvers. | The roles that are eligible to approve. |
-
-**Footnotes:**
-
-1. You must specify at least one approver using the approver fields (`user_approvers`, `user_approvers_ids`, `group_approvers`, `group_approvers_ids`, or `role_approvers`).
-
-### Valid configuration examples
-
-**Valid `user_approvers`:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 2
-    user_approvers:
-      - alice
-      - bob
-```
-
-**Valid `group_approvers`:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 1
-    group_approvers:
-      - security-team
-```
-
-**Valid `role_approvers`:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 1
-    role_approvers:
-      - maintainer
-```
-
-**Valid with multiple approver types:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 2
-    user_approvers:
-      - alice
-    group_approvers:
-      - security-team
-    role_approvers:
-      - maintainer
-```
-
-### Invalid configuration example
-
-**Invalid because no approvers specified:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 2
-    # ERROR: At least one approver field must be specified
-    # This configuration will fail validation
-```
+| `user_approvers` | `array` of `string` | false | Username of one of more users | The users to consider as approvers. Users must have access to the project to be eligible to approve. |
+| `user_approvers_ids` | `array` of `integer` | false | ID of one of more users | The IDs of users to consider as approvers. Users must have access to the project to be eligible to approve. |
+| `group_approvers` | `array` of `string` | false | Path of one of more groups | The groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
+| `group_approvers_ids` | `array` of `integer` | false | ID of one of more groups | The IDs of groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
+| `role_approvers` | `array` of `string` | false | One or more [roles](../../permissions.md#roles) (for example: `owner`, `maintainer`). You can also specify custom roles (or custom role identifiers in YAML mode) as `role_approvers` if the custom roles have the permission to approve merge requests. The custom roles can be selected along with user and group approvers. | The roles that are eligible to approve. |
 
 ## `send_bot_message` action type
 
@@ -423,9 +360,9 @@ the bot message is sent as long as at least one of those policies has the `send_
 
 ### Example bot messages
 
-![Example bot message showing vulnerabilities detected by security scans.](img/scan_result_policy_example_bot_message_vulnerabilities_v17_0.png)
+![scan_results_example_bot_message_v17_0](img/scan_result_policy_example_bot_message_vulnerabilities_v17_0.png)
 
-![Example bot message showing missing or incomplete scan artifacts required for policy evaluation.](img/scan_result_policy_example_bot_message_artifacts_v17_0.png)
+![scan_results_example_bot_message_v17_0](img/scan_result_policy_example_bot_message_artifacts_v17_0.png)
 
 ## Warn mode
 
@@ -493,8 +430,6 @@ On GitLab Self-Managed, by default the `fallback_behavior` field is available. T
 
 ## `policy_tuning`
 
-### `unblock_rules_using_execution_policies`
-
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/498624) support for use in pipeline execution policies in GitLab 17.10 [with a flag](../../../administration/feature_flags/_index.md) named `unblock_rules_using_pipeline_execution_policies`. Enabled by default.
@@ -502,18 +437,22 @@ On GitLab Self-Managed, by default the `fallback_behavior` field is available. T
 
 {{< /history >}}
 
+{{< alert type="flag" >}}
+
+The availability of support for pipeline execution policies is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
 | Field  | Type     | Required | Possible values    | Description                                                                                                          |
 |--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
 | `unblock_rules_using_execution_policies` | `boolean` | false    | `true`, `false` | When enabled, approval rules do not block merge requests when a scan is required by a scan execution policy or a pipeline execution policy but a required scan artifact is missing from the target branch. This option only works when the project or group has an existing scan execution policy or pipeline execution policy with matching scanners. |
 
-You can only exclude [license finding rules](#license_finding-rule-type) if they target newly detected states only (`license_states` is set to `newly_detected`).
+### Examples
 
-#### Examples
-
-##### Example of `policy_tuning` with a scan execution policy
+#### Example of `policy_tuning` with a scan execution policy
 
 You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](enforcement/security_policy_projects.md):
+[security policy project](security_policy_projects.md):
 
 ```yaml
 scan_execution_policy:
@@ -556,7 +495,7 @@ approval_policy:
     unblock_rules_using_execution_policies: true
 ```
 
-##### Example of `policy_tuning` with a pipeline execution policy
+#### Example of `policy_tuning` with a pipeline execution policy
 
 {{< alert type="warning" >}}
 
@@ -567,7 +506,7 @@ For more information, see [Recreate pipeline execution policies created before G
 {{< /alert >}}
 
 You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](enforcement/security_policy_projects.md):
+[security policy project](security_policy_projects.md):
 
 ```yaml
 ---
@@ -590,7 +529,7 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
 ```
 
-###### Recreate pipeline execution policies created before GitLab 17.10
+##### Recreate pipeline execution policies created before GitLab 17.10
 
 Pipeline execution policies created before GitLab 17.10 do not contain the data required
 to use the `policy_tuning` feature. To use this feature with older pipeline execution policies,
@@ -602,41 +541,22 @@ For a video walkthrough, see [Security policies: Recreate a pipeline execution p
 
 To recreate a pipeline execution policy:
 
-<!-- markdownlint-disable MD044 -->
-
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Policies**.
+1. Select **Secure > Policies**.
 1. Select the pipeline execution policy you want to recreate.
 1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
 1. Next to the policies table, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and select **Delete**.
 1. Merge the generated merge request.
-1. Go back to **Secure** > **Policies** and select **New policy**.
+1. Go back to **Secure > Policies** and select **New policy**.
 1. In the **Pipeline execution policy** section, select **Select policy**.
-1. In the **.yaml mode**, paste the contents of the old policy.
+1. In the **.YAML mode**, paste the contents of the old policy.
 1. Select **Update via merge request** and merge the generated merge request.
-
-<!-- markdownlint-enable MD044 -->
-
-### `security_report_time_window`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525509) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `approval_policy_time_window`.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/543027) in GitLab 18.5. Feature flag `approval_policy_time_window` removed.
-
-{{< /history >}}
-
-In busy projects, the most recent pipeline may not have completed security scans available right away, which blocks security report comparisons. Use the `security_report_time_window` setting to security reports from recently completed pipelines instead. The security reports cannot be older than the time window, specified in minutes prior to the creation of the target branch pipeline. This setting does not apply if the selected pipeline already has completed security reports.
-
-| Field  | Type     | Required | Possible values    | Description                                                                                                          |
-|--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
-| `security_report_time_window` | `integer` | false    | 1 to 10080 (7 days) | Specifies the time window in minutes for choosing the target pipeline for the security report comparison. |
 
 ## Policy scope schema
 
 To customize policy enforcement, you can define a policy's scope to either include or exclude
 specified projects, groups, or compliance framework labels. For more details, see
-[Scope](_index.md#configure-the-policy-scope).
+[Scope](_index.md#scope).
 
 ## `bypass_settings`
 
@@ -647,17 +567,12 @@ The `bypass_settings` field allows you to specify exceptions to the policy for c
 | `branches`        | array   | false    | List of source and target branches (by name or pattern) that bypass the policy. |
 | `access_tokens`   | array   | false    | List of access token IDs that bypass the policy.                                |
 | `service_accounts`| array   | false    | List of service account IDs that bypass the policy.                             |
-| `users`           | array   | false    | List of user IDs that can bypass the policy.                                        |
-| `groups`          | array   | false    | List of group IDs that can bypass the policy.                                       |
-| `roles`           | array   | false    | List of default roles that can bypass the policy.                                   |
-| `custom_roles`    | array   | false    | List of custom role IDs that can bypass the policy.                                 |
 
 ### Source branch exceptions
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18113) in GitLab 18.2 [with a flag](../../../administration/feature_flags/_index.md) named `approval_policy_branch_exceptions`. Enabled by default
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/543778) in GitLab 18.3. Feature flag `approval_policy_branch_exceptions` removed.
 
 {{< /history >}}
 
@@ -672,8 +587,7 @@ With branch-based exceptions, you can configure merge request approval policies 
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18112) in GitLab 18.2 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_tokens_accounts`. Enabled by default
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/551129) in GitLab 18.3. Feature flag `security_policies_bypass_options_tokens_accounts` removed.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18112) in GitLab 18.2 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_tokens_accounts`. Disabled by default
 
 {{< /history >}}
 
@@ -682,27 +596,6 @@ With access token and service account exceptions, you can designate specific ser
 | Field | Type    | Required | Description                                    |
 |-------|---------|----------|------------------------------------------------|
 | `id`  | integer | true     | The ID of the access token or service account. |
-
-### Allowing users to bypass security policies
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18114) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_group_roles`.
-
-{{< /history >}}
-
-You can prepare for urgent situations by designating specific users, groups, roles, or custom roles that can bypass merge request approval policies. This capability provides flexibility for emergency responses, while providing comprehensive audit trails and maintaining governance controls. To allow a user, group, role, or custom role the ability to bypass security policies, you grant them an exception.
-
-Users who have these exceptions can bypass at two levels:
-
-- Merge request approval requirements: The user can bypass an approval requirement by providing a reason from the merge request UI.
-- Branch protections: The user can push directly to a branch with push protection from merge request approval policy by providing a reason in the [`security_policy.bypass_reason` Git push options](../../../topics/git/commit.md#push-options-for-security-policy)
-
-{{< alert type="note" >}}
-
-The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [approval_settings](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
-
-{{< /alert >}}
 
 #### Example YAML
 
@@ -714,24 +607,12 @@ bypass_settings:
   service_accounts:
     - id: 789
     - id: 1011
-  users:
-    - id: 123
-    - id: 456
-  groups:
-    - id: 789
-    - id: 1011
-  roles:
-    - maintainer
-    - developer
-  custom_roles:
-    - id: 789
-    - id: 1011
 ```
 
 ## Example `policy.yml` in a security policy project
 
 You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](enforcement/security_policy_projects.md):
+[security policy project](security_policy_projects.md):
 
 ```yaml
 ---
@@ -894,20 +775,6 @@ The **Resolve with Merge Request** button only appears when one of the following
 By using the **False Positive** attribute, similarly, you can ignore findings detected by a policy by setting `false_positive` to `false` (or set attribute to **Is not** and **False Positive** in the policy editor).
 
 The **False Positive** attribute only applies to findings detected by our Vulnerability Extraction Tool for SAST results.
-
-### Policy evaluation and vulnerability state changes
-
-When a user changes the status of a vulnerability (for example, dismisses the vulnerability
-in the vulnerability details page), GitLab does not automatically reevaluate merge request
-approval policies due to performance reasons. To retrieve updated data from vulnerability
-reports, update your merge request or rerun the related pipelines.
-
-This behavior ensures optimal system performance and maintains security policy
-enforcement. The policy evaluation occurs during the next pipeline run or when the
-merge request is updated, but not immediately when the vulnerability state changes.
-
-To reflect vulnerability state changes in the policies immediately
-manually run the pipeline or push a new commit to the merge request.
 
 ## Troubleshooting
 

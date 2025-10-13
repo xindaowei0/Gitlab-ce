@@ -112,7 +112,12 @@ export default {
           />
         </template>
 
-        <blob-body v-if="hasCode(file)" :file="file" :position="position(index)" />
+        <blob-body
+          v-if="hasCode(file)"
+          :file="file"
+          :position="position(index)"
+          :system-color-scheme="systemColorScheme"
+        />
 
         <template v-if="hasMore(file)" #footer>
           <blob-footer :file="file" :position="position(index)" />

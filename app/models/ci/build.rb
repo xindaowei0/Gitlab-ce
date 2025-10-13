@@ -13,7 +13,6 @@ module Ci
     include Ci::TrackEnvironmentUsage
     include EachBatch
     include Ci::Taggable
-    include ChronicDurationAttribute
 
     extend ::Gitlab::Utils::Override
 
@@ -85,15 +84,7 @@ module Ci
       inverse_of: :job
     # rubocop:enable Cop/ActiveRecordDependent
 
-    has_many :inputs,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::JobInput',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :job
-
     has_many :job_variables, class_name: 'Ci::JobVariable', foreign_key: :job_id, inverse_of: :job
-
     has_many :job_annotations,
       ->(build) { in_partition(build) },
       class_name: 'Ci::JobAnnotation',
@@ -139,7 +130,6 @@ module Ci
 
     accepts_nested_attributes_for :runner_session, update_only: true
     accepts_nested_attributes_for :job_variables
-    accepts_nested_attributes_for :inputs
 
     delegate :url, to: :runner_session, prefix: true, allow_nil: true
     delegate :terminal_specification, to: :runner_session, allow_nil: true
@@ -150,24 +140,12 @@ module Ci
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
+    delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
     serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
 
-    chronic_duration_attr_reader :timeout_human_readable, :timeout
-
-    enum :timeout_source, {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
-    }
-
     delegate :name, to: :project, prefix: true
-
-    delegate :set_waiting_for_runner_ack,
-      :heartbeat_runner_ack_wait, :cancel_wait_for_runner_ack, :runner_manager_id_waiting_for_ack,
-      to: :runner_ack_queue
 
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
@@ -186,10 +164,15 @@ module Ci
     scope :eager_load_for_api, -> do
       preload(
         :job_artifacts_archive, :ci_stage, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
-        :job_definition,
         pipeline: :project,
         user: [:user_preference, :user_detail, :followees, :followers]
       )
+    end
+
+    # TODO: Remove this scope when FF `ci_stop_using_has_exposed_artifacts_metadata_col` is removed
+    scope :with_exposed_artifacts, -> do
+      joins(:metadata).merge(Ci::BuildMetadata.with_exposed_artifacts)
+        .includes(:metadata, :job_artifacts_metadata)
     end
 
     scope :with_artifacts_not_expired, -> { with_downloadable_artifacts.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.current) }
@@ -208,16 +191,6 @@ module Ci
     end
 
     scope :with_secure_reports_from_config_options, ->(job_types) do
-      where_exists(
-        Ci::JobDefinitionInstance
-          .joins(:job_definition)
-          .scoped_job
-          .where("config -> 'options' -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
-      )
-    end
-
-    # TODO: remove this scope with `ci_builds_metadata`
-    scope :with_secure_reports_from_metadata_config_options, ->(job_types) do
       joins(:metadata).where("#{Ci::BuildMetadata.quoted_table_name}.config_options -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
     end
 
@@ -261,6 +234,7 @@ module Ci
 
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
+    after_commit :trigger_job_status_change_subscription, if: :saved_change_to_status?
 
     class << self
       # This is needed for url_for to work,
@@ -279,8 +253,7 @@ module Ci
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type
-          timeout timeout_source debug_trace_enabled
-          ci_stage partition_id id_tokens interruptible execution_config_id inputs_attributes].freeze
+          ci_stage partition_id id_tokens interruptible execution_config_id].freeze
       end
 
       def supported_keyset_orderings
@@ -335,10 +308,6 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
-        build.update_timeout_state
-      end
-
       after_transition created: :scheduled do |build|
         build.run_after_commit do
           Ci::BuildScheduleWorker.perform_at(build.scheduled_at, build.id)
@@ -378,6 +347,10 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
+        build.ensure_metadata.update_timeout_state
+      end
+
+      after_transition pending: :running do |build|
         build.run_after_commit do
           build.ensure_persistent_ref
 
@@ -416,13 +389,6 @@ module Ci
           end
         end
       end
-
-      after_transition any => any do |build|
-        build.run_after_commit do
-          trigger_job_status_change_subscription
-          trigger_job_processed_subscriptions
-        end
-      end
     end
 
     def self.build_matchers(project)
@@ -449,40 +415,8 @@ module Ci
       ::Ci::BuildTag
     end
 
-    def self.keep_artifacts!
-      update_all(artifacts_expire_at: nil)
-      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
-    end
-
-    # TODO: remove this method with `ci_builds_metadata`
-    def self.has_any_job_definition?
-      left_joins(:job_definition_instance).limit(1).pick(:job_id).present?
-    end
-
-    def needs_maintainer_role_for_artifact_access?
-      return false if job_artifacts_archive.nil?
-
-      job_artifacts_archive.maintainer_access?
-    end
-
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def ci_job_processed_rate_limited?
-      Gitlab::ApplicationRateLimiter.throttled?(
-        :ci_job_processed_subscription,
-        scope: project
-      )
-    end
-
-    def trigger_job_processed_subscriptions
-      return unless Feature.enabled?(:ci_job_created_subscription, project)
-
-      return if ci_job_processed_rate_limited?
-
-      GraphqlTriggers.ci_job_processed(self)
-      GraphqlTriggers.ci_job_processed_with_artifacts(self)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -512,6 +446,12 @@ module Ci
 
     def auto_retry_allowed?
       auto_retry.allowed?
+    end
+
+    def exit_code=(value)
+      return unless value
+
+      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
     end
 
     def auto_retry_expected?
@@ -649,7 +589,6 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless persisted? && persisted_environment.present?
 
-        variables.append(key: 'CI_ENVIRONMENT_ID', value: persisted_environment.id.to_s)
         variables.append(key: 'CI_ENVIRONMENT_SLUG', value: environment_slug)
 
         # Here we're passing unexpanded environment_url for runner to expand,
@@ -807,6 +746,14 @@ module Ci
       Ci::BuildTraceMetadata.find_or_upsert_for!(id, partition_id, project_id)
     end
 
+    def artifacts_expose_as
+      options.dig(:artifacts, :expose_as)
+    end
+
+    def artifacts_paths
+      options.dig(:artifacts, :paths)
+    end
+
     def needs_touch?
       Time.current - updated_at > 15.minutes.to_i
     end
@@ -862,17 +809,17 @@ module Ci
 
     def artifact_access_setting_in_config
       artifacts_public = options.dig(:artifacts, :public)
-      artifacts_access = options.dig(:artifacts, :access)&.to_s
+      artifacts_access = options.dig(:artifacts, :access)
 
-      if artifacts_public.present? && artifacts_access.present?
+      if !artifacts_public.nil? && !artifacts_access.nil?
         raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive'
       end
 
-      return :public     if artifacts_public == true || artifacts_access == 'all'
-      return :private    if artifacts_public == false || artifacts_access == 'developer'
-      return :maintainer if artifacts_access == 'maintainer'
-      return :none       if artifacts_access == 'none'
+      return :public if artifacts_public == true || artifacts_access == 'all'
+      return :private if artifacts_public == false || artifacts_access == 'developer'
+      return :none if artifacts_access == 'none'
 
+      # default behaviour
       :public
     end
 
@@ -915,6 +862,11 @@ module Ci
 
     def has_expiring_archive_artifacts?
       has_expiring_artifacts? && job_artifacts_archive.present?
+    end
+
+    def self.keep_artifacts!
+      update_all(artifacts_expire_at: nil)
+      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
     end
 
     def keep_artifacts!
@@ -985,7 +937,7 @@ module Ci
     end
 
     def invalid_dependencies
-      dependencies.invalid
+      dependencies.invalid_local
     end
 
     def valid_dependency?
@@ -1010,7 +962,7 @@ module Ci
     end
 
     def publishes_artifacts_reports?
-      reports_definitions&.any?
+      options&.dig(:artifacts, :reports)&.any?
     end
 
     def supports_artifacts_exclude?
@@ -1190,14 +1142,6 @@ module Ci
       end
     end
 
-    def inputs_attributes
-      strong_memoize(:inputs_attributes) do
-        inputs.map do |input|
-          input.attributes.except('id', 'job_id', 'created_at', 'updated_at')
-        end
-      end
-    end
-
     def allowed_to_fail_with_code?(exit_code)
       options
         .dig(:allow_failure_criteria, :exit_codes)
@@ -1213,6 +1157,17 @@ module Ci
           yield report_artifact.file_type, blob, report_artifact
         end
       end
+    end
+
+    def clone(current_user:, new_job_variables_attributes: [])
+      new_build = super
+
+      if action? && new_job_variables_attributes.any?
+        new_build.job_variables = []
+        new_build.job_variables_attributes = new_job_variables_attributes
+      end
+
+      new_build
     end
 
     def job_artifact_types
@@ -1245,13 +1200,6 @@ module Ci
       super
     end
 
-    #
-    # Support for two-phase runner job acceptance acknowledgement
-    #
-    def waiting_for_runner_ack?
-      pending? && runner_id.present? && runner_manager_id_waiting_for_ack.present?
-    end
-
     protected
 
     def run_status_commit_hooks!
@@ -1261,11 +1209,6 @@ module Ci
     end
 
     private
-
-    def reports_definitions
-      options.dig(:artifacts, :reports)
-    end
-    strong_memoize_attr :reports_definitions
 
     def use_jwt_for_ci_cd_job_token?
       namespace&.root_ancestor&.namespace_settings&.jwt_ci_cd_job_token_enabled?
@@ -1397,7 +1340,9 @@ module Ci
         'create_ci_build',
         project: project,
         user: user,
-        property: name
+        additional_properties: {
+          property: name
+        }
       )
     end
 
@@ -1407,10 +1352,6 @@ module Ci
 
     def prefix_and_partition_for_token
       TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
-    end
-
-    def runner_ack_queue
-      @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
     end
   end
 end

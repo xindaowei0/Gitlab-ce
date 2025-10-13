@@ -209,7 +209,7 @@ export const wrappedPipelineReturn = {
                             __typename: 'CiBuildNeedConnection',
                             nodes: [],
                           },
-                          previousStageJobs: {
+                          previousStageJobsOrNeeds: {
                             __typename: 'CiJobConnection',
                             nodes: [],
                           },

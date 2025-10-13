@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  module DuoWorkflowService
-    VERSION = "0.5"
+    module DuoWorkflowService
+      VERSION = "0.2"
+    end
   end
-end

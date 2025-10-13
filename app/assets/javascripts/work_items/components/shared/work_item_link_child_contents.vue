@@ -4,6 +4,8 @@ import {
   GlLink,
   GlIcon,
   GlButton,
+  GlAvatar,
+  GlAvatarLink,
   GlAvatarsInline,
   GlTooltip,
   GlTooltipDirective,
@@ -11,7 +13,6 @@ import {
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import UserLinkWithTooltip from '~/vue_shared/components/user_link_with_tooltip.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
@@ -37,13 +38,14 @@ export default {
     created: __('Created'),
     closed: __('Closed'),
     remove: s__('WorkItem|Remove'),
-    assignee: s__('WorkItem|Assignee'),
   },
   components: {
     GlLabel,
     GlLink,
     GlIcon,
     GlButton,
+    GlAvatar,
+    GlAvatarLink,
     GlAvatarsInline,
     GlTooltip,
     RichTimestampTooltip,
@@ -51,7 +53,6 @@ export default {
     WorkItemTypeIcon,
     WorkItemStateBadge,
     WorkItemRelationshipIcons,
-    UserLinkWithTooltip,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -62,6 +63,7 @@ export default {
       from: INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
       default: false,
     },
+    isGroup: {},
   },
   props: {
     childItem: {
@@ -71,11 +73,6 @@ export default {
     canUpdate: {
       type: Boolean,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     workItemFullPath: {
       type: String,
@@ -155,7 +152,9 @@ export default {
       return findStatusWidget(this.childItem)?.status?.name;
     },
     showState() {
-      return !this.workItemStatus || !this.isChildItemOpen;
+      return this.glFeatures.workItemStatusFeatureFlag
+        ? !this.workItemStatus || !this.isChildItemOpen
+        : true;
     },
     displayReference() {
       return getDisplayReference(this.workItemFullPath, this.childItem.reference);
@@ -241,8 +240,8 @@ export default {
         'issue-clickable': contextualViewEnabled,
       }"
     >
-      <div class="gl-mb-2 gl-min-w-0 gl-justify-between gl-gap-3 @sm/panel:gl-flex">
-        <div class="item-title gl-mb-2 gl-min-w-0 @sm/panel:gl-mb-0">
+      <div class="gl-mb-2 gl-min-w-0 gl-justify-between gl-gap-3 sm:gl-flex">
+        <div class="item-title gl-mb-2 gl-min-w-0 sm:gl-mb-0">
           <span v-if="childItem.confidential">
             <gl-icon
               v-gl-tooltip.top
@@ -265,7 +264,7 @@ export default {
           </gl-link>
         </div>
         <div
-          class="gl-flex gl-shrink-0 gl-flex-row-reverse gl-items-center gl-justify-end gl-gap-3 @sm/panel:gl-flex-row"
+          class="gl-flex gl-shrink-0 gl-flex-row-reverse gl-items-center gl-justify-end gl-gap-3 sm:gl-flex-row"
         >
           <gl-avatars-inline
             v-if="assignees.length"
@@ -277,7 +276,9 @@ export default {
             :badge-sr-only-text="assigneesCollapsedTooltip"
           >
             <template #avatar="{ avatar }">
-              <user-link-with-tooltip :label="$options.i18n.assignee" :avatar="avatar" />
+              <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
+                <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" @click.stop />
+              </gl-avatar-link>
             </template>
           </gl-avatars-inline>
           <work-item-relationship-icons
@@ -311,7 +312,7 @@ export default {
         :metadata-widgets="metadataWidgets"
         :show-weight="showWeight"
         :work-item-type="childItemType"
-        class="@xl/panel:!gl-ml-0"
+        class="ml-xl-0"
       />
       <div v-if="displayLabels" class="gl-flex gl-flex-wrap">
         <gl-label

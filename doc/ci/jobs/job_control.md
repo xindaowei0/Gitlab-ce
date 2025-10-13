@@ -15,7 +15,7 @@ title: Control how jobs run
 Before a new pipeline starts, GitLab checks the pipeline configuration to determine
 which jobs can run in that pipeline. You can configure jobs to run depending on
 conditions like the value of variables or the pipeline type with [`rules`](job_rules.md).
-When using job rules, learn how to [avoid duplicate pipelines](job_rules.md#avoid-duplicate-pipelines). To control pipeline creation, use [`workflow:rules`](../yaml/workflow.md).
+When using job rules, learn how to [avoid duplicate pipelines](job_rules.md#avoid-duplicate-pipelines). To control pipeline creation, use [workflow:rules](../yaml/workflow.md).
 
 ## Create a job that must be run manually
 
@@ -66,60 +66,29 @@ To run a manual job, you must have permission to merge to the assigned branch:
 
 ### Specify variables when running manual jobs
 
-When running manual jobs you can supply additional job specific CI/CD variables.
-Specify variables here when you want to alter the execution of a job that uses
+When running manual jobs you can supply additional job specific variables.
+
+You can do this from the job page of the manual job you want to run with
+additional variables. To access this page, select the **name** of the manual job in
+the pipeline view, not **Run** ({{< icon name="play" >}}).
+
+Define CI/CD variables here when you want to alter the execution of a job that uses
 [CI/CD variables](../variables/_index.md).
-
-To run a manual job and specify additional variables:
-
-- Select the **name** of the manual job in the pipeline view, not **Run** ({{< icon name="play" >}}).
-- In the form, add variable key and value pairs.
-- Select **Run job**.
-
-{{< alert type="warning" >}}
-
-Any project member with permissions to run a manual job can retry the job and view the variables
-that were provided when the job was initially run. This includes:
-
-- In public projects: Users with the Developer role or higher.
-- In private or internal projects: Users with the Guest role or higher.
-
-Consider this visibility when entering sensitive information as manual job variables.
-
-{{< /alert >}}
 
 If you add a variable that is already defined in the CI/CD settings or `.gitlab-ci.yml` file,
 the [variable is overridden](../variables/_index.md#use-pipeline-variables) with the new value.
 Any variables overridden by using this process are [expanded](../variables/_index.md#prevent-cicd-variable-expansion)
 and not [masked](../variables/_index.md#mask-a-cicd-variable).
 
-#### Retry a manual job with updated variables
+![The run manual job page with fields for specifying CI/CD variables.](img/manual_job_variables_v13_10.png)
 
-{{< history >}}
+### Add a confirmation dialog for manual jobs
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96199) in GitLab 15.7.
+Use [`manual_confirmation`](../yaml/_index.md#manual_confirmation) with `when: manual` to add a confirmation dialog for manual jobs.
+The confirmation dialog helps to prevent accidental deployments or deletions,
+especially for sensitive jobs like those that deploy to production.
 
-{{< /history >}}
-
-When you retry a manual job that was previously run with manually-specified variables,
-you can update the variables or use the same variables.
-
-To retry a manual job with previously-specified variables:
-
-- With the same variables:
-  - From the job details page, select **Retry** ({{< icon name="retry" >}}).
-- With updated variables:
-  - From the job details page, select **Update CI/CD variables** ({{< icon name="pencil-square" >}}).
-  - The variables that were specified in the previous run are prefilled in the form.
-    You can add, modify, or delete CI/CD variables from this form.
-  - Select **Run job again**.
-
-### Require confirmation for manual jobs
-
-Use [`manual_confirmation`](../yaml/_index.md#manual_confirmation) with `when: manual` to require confirmation for manual jobs.
-This helps prevent accidental deployments or deletions for sensitive jobs like those that deploy to production.
-
-When you trigger the job, you must confirm the action before it runs.
+Users are prompted to confirm the action before the manual job runs, which provides an additional layer of safety and control.
 
 ### Protect manual jobs
 
@@ -242,7 +211,7 @@ Test Boosters reports usage statistics to the author.
 
 ### Run a one-dimensional matrix of parallel jobs
 
-To run a job multiple times in parallel in a single pipeline, but with different values for each instance of the job,
+To run a job multiple times in parallel in a single pipeline, but with different variable values for each instance of the job,
 use the [`parallel:matrix`](../yaml/_index.md#parallelmatrix) keyword:
 
 ```yaml
@@ -256,20 +225,10 @@ deploystacks:
   environment: production/$PROVIDER
 ```
 
-In this example, 4 `deploystacks` jobs are created, and `PROVIDER` becomes a CI/CD variable
-with a different value in each:
-
-- `deploystacks: [aws]`
-- `deploystacks: [ovh]`
-- `deploystacks: [gcp]`
-- `deploystacks: [vultr]`
-
 ### Run a matrix of parallel trigger jobs
 
 You can run a [trigger](../yaml/_index.md#trigger) job multiple times in parallel in a single pipeline,
-but with different variables available for each instance of the job.
-
-For example:
+but with different variable values for each instance of the job.
 
 ```yaml
 deploystacks:
@@ -300,7 +259,7 @@ deploystacks: [vultr, data]
 
 ### Select different runner tags for each parallel matrix job
 
-You can use values defined in `parallel: matrix` with the [`tags`](../yaml/_index.md#tags)
+You can use variables defined in `parallel: matrix` with the [`tags`](../yaml/_index.md#tags)
 keyword for dynamic runner selection:
 
 ```yaml
@@ -352,7 +311,7 @@ deploy:
 
 Quotes around the `dependencies` entry are required.
 
-### Specify a parallelized job using needs with multiple parallelized jobs
+## Specify a parallelized job using needs with multiple parallelized jobs
 
 {{< history >}}
 
@@ -360,11 +319,7 @@ Quotes around the `dependencies` entry are required.
 
 {{< /history >}}
 
-You can use [`needs:parallel:matrix`](../yaml/_index.md#needsparallelmatrix) to create
-dependencies between multiple parallelized jobs. You can use two techniques for configuration:
-
-- Automatically with [`matrix.` expressions](../yaml/matrix_expressions.md).
-- Manually, as demonstrated below.
+You can use variables defined in [`needs:parallel:matrix`](../yaml/_index.md#needsparallelmatrix) with multiple parallelized jobs.
 
 For example:
 
@@ -437,7 +392,7 @@ The jobs have three paths of execution:
   `mac:build: [vultr, data]` jobs finish, without waiting for `linux:build` to finish.
 - The `production` job runs as soon as all previous jobs finish.
 
-#### Specify needs between parallelized jobs
+## Specify needs between parallelized jobs
 
 You can further define the order of each parallel matrix job using [`needs:parallel:matrix`](../yaml/_index.md#needsparallelmatrix).
 
@@ -466,7 +421,7 @@ deploy_job:
 'deploy_job: [3, D]':
   stage: deploy
   script: echo something
-  needs:
+  needs: 
   - 'build_job: [1, A]'
 ```
 
@@ -484,7 +439,7 @@ for `VERSION` and `MODE`.
   - `deploy_job: [4, C]`
   - `deploy_job: [4, D]`
 
-The `deploy_job: [3, D]` job runs as soon as `build_job: [1, A]` job finishes,
+The `deploy_job: [3, D]` job runs as soon as `build_job: [1, A]` job finishes, 
 without waiting for the other `build_job` jobs to finish.
 
 ## Troubleshooting

@@ -5,17 +5,17 @@ require_relative '../../../../rubocop/cop/rspec/modify_sidekiq_middleware'
 
 RSpec.describe RuboCop::Cop::RSpec::ModifySidekiqMiddleware do
   it 'registers an offense and corrects', :aggregate_failures do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       Sidekiq::Testing.server_middleware do |chain|
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Don't modify global sidekiq middleware, [...]
         chain.add(MyCustomMiddleware)
       end
-    RUBY
+    CODE
 
-    expect_correction(<<~RUBY)
+    expect_correction(<<~CODE)
       with_sidekiq_server_middleware do |chain|
         chain.add(MyCustomMiddleware)
       end
-    RUBY
+    CODE
   end
 end

@@ -3,7 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Sidebars::Projects::Menus::SettingsMenu, feature_category: :navigation do
-  let(:project) { build_stubbed(:project) }
+  let(:project_namespace) { build_stubbed(:project_namespace) }
+  let(:project) { build_stubbed(:project, project_namespace: project_namespace) }
 
   let(:user) { project.first_owner }
   let(:context) { Sidebars::Projects::Context.new(current_user: user, container: project) }
@@ -160,7 +161,7 @@ RSpec.describe Sidebars::Projects::Menus::SettingsMenu, feature_category: :navig
       end
     end
 
-    describe 'Usage quotas' do
+    describe 'Usage Quotas' do
       let(:item_id) { :usage_quotas }
 
       it { is_expected.not_to be_nil }

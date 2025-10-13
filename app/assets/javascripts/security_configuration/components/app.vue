@@ -9,14 +9,12 @@ import PageHeading from '~/vue_shared/components/page_heading.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SERVICE_PING_SECURITY_CONFIGURATION_THREAT_MANAGEMENT_VISIT } from '~/tracking/constants';
 import { REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY } from '~/vue_shared/security_reports/constants';
-import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import {
   AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY,
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
   i18n,
   SECRET_PUSH_PROTECTION,
   SECRET_DETECTION,
-  LICENSE_INFORMATION_SOURCE,
 } from '../constants';
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
@@ -28,9 +26,9 @@ import TrainingProviderList from './training_provider_list.vue';
 export default {
   i18n,
   components: {
-    ProjectSecurityAttributesList: () =>
+    ApplySecurityLabels: () =>
       import(
-        'ee_component/security_configuration/security_attributes/components/project_attributes_list.vue'
+        'ee_component/security_configuration/security_labels/components/apply_security_labels.vue'
       ),
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
@@ -44,7 +42,6 @@ export default {
     GlTabs,
     LocalStorageSync,
     SectionLayout,
-    BetaBadge,
     UpgradeBanner: () =>
       import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
@@ -56,10 +53,6 @@ export default {
     PageHeading,
     VulnerabilityArchives: () =>
       import('ee_component/security_configuration/components/vulnerability_archives.vue'),
-    LicenseInformationSourceFeatureCard: () =>
-      import(
-        'ee_component/security_configuration/components/license_information_source_feature_card.vue'
-      ),
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
@@ -124,9 +117,9 @@ export default {
     shouldShowVulnerabilityArchives() {
       return this.glFeatures?.vulnerabilityArchival;
     },
-    shouldShowSecurityAttributes() {
+    shouldShowSecurityLabels() {
       return (
-        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
+        window.gon?.licensed_features?.securityLabels && this.glFeatures?.securityContextLabels
       );
     },
   },
@@ -140,9 +133,6 @@ export default {
       }
       if (feature.type === SECRET_DETECTION) {
         return 'pipeline-secret-detection-feature-card';
-      }
-      if (feature.type === LICENSE_INFORMATION_SOURCE) {
-        return 'license-information-source-feature-card';
       }
 
       return 'feature-card';
@@ -279,11 +269,12 @@ export default {
         </section-layout>
         <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
       </gl-tab>
-      <gl-tab v-if="shouldShowSecurityAttributes" query-param-value="security-attributes">
-        <template #title>
-          {{ s__('SecurityAttributes|Security attributes') }} <beta-badge class="gl-ml-2" />
-        </template>
-        <project-security-attributes-list />
+      <gl-tab
+        v-if="shouldShowSecurityLabels"
+        :title="s__('SecurityLabels|Security labels')"
+        query-param-value="security-labels"
+      >
+        <apply-security-labels />
       </gl-tab>
     </gl-tabs>
   </article>

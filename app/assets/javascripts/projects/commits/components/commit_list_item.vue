@@ -1,37 +1,33 @@
 <script>
-import { GlLink, GlCard, GlTooltipDirective, GlTruncate } from '@gitlab/ui';
+import { GlLink, GlBadge, GlCard } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
+import SignatureBadge from '~/commit/components/signature_badge.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { sanitize } from '~/lib/dompurify';
+import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import UserAvatarImage from '~/vue_shared/components/user_avatar/user_avatar_image.vue';
 import defaultAvatarUrl from 'images/no_avatar.png';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import ExpandCollapseButton from '~/vue_shared/components/expand_collapse_button/expand_collapse_button.vue';
 import CommitListItemActionButtons from './commit_list_item_action_buttons.vue';
 import CommitListItemDescription from './commit_list_item_description.vue';
-import CommitListItemOverflowMenu from './commit_list_item_overflow_menu.vue';
-import CommitListItemBadges from './commit_list_item_badges.vue';
 
 export default {
   name: 'CommitItem',
   components: {
-    ExpandCollapseButton,
     TimeagoTooltip,
     UserAvatarImage,
     UserAvatarLink,
     GlLink,
+    CiIcon,
+    SignatureBadge,
+    GlBadge,
     GlCard,
-    GlTruncate,
     ActionButtons: CommitListItemActionButtons,
     Description: CommitListItemDescription,
-    OverflowMenu: CommitListItemOverflowMenu,
-    Badges: CommitListItemBadges,
   },
   directives: {
     SafeHtml,
-    GlTooltip: GlTooltipDirective,
   },
   props: {
     commit: {
@@ -54,10 +50,6 @@ export default {
     anchorId() {
       return `commit-list-item-${this.commit.id}`;
     },
-    sanitizedTitle() {
-      if (!this.commit.titleHtml) return '';
-      return sanitize(this.commit.titleHtml, this.$options.safeHtmlConfig);
-    },
   },
   destroyed() {
     this.isCollapsed = true;
@@ -75,96 +67,87 @@ export default {
 </script>
 
 <template>
-  <li class="commit-list-item @md/panel:gl-ml-7">
+  <li class="gl-mb-3 gl-ml-7">
     <gl-card
+      :id="anchorId"
       :body-class="isCollapsed ? 'gl-hidden' : ''"
-      :header-class="isCollapsed ? 'gl-border-b-0 gl-rounded-lg' : ' gl-rounded-t-lg'"
-      class="commit-card"
+      :header-class="isCollapsed ? 'gl-border-b-0' : ''"
+      class="gl-overflow-hidden gl-rounded-lg"
     >
       <template #header>
-        <div class="gl-flex gl-w-full @md/panel:gl-items-center">
+        <div class="gl-flex gl-w-full gl-items-center">
           <user-avatar-link
             v-if="commit.author"
             :link-href="commit.author.webPath"
             :img-src="commit.author.avatarUrl"
             :img-alt="avatarLinkAltText"
             :img-size="32"
-            class="gl-my-2 gl-mr-5 gl-hidden @md/panel:gl-block"
+            class="gl-my-2 gl-mr-5"
           />
           <user-avatar-image
             v-else
-            class="gl-my-2 gl-mr-5 gl-hidden @md/panel:gl-block"
+            class="gl-my-2 gl-mr-5"
             :img-src="commit.authorGravatar || $options.defaultAvatarUrl"
             :size="32"
           />
-          <div class="gl-inline-block gl-w-full gl-min-w-0 gl-items-center @md/panel:gl-flex">
-            <h3 class="gl-m-0 gl-min-w-0 gl-grow gl-text-base">
-              <gl-link
-                :href="commit.webPath"
-                class="gl-whitespace-normal !gl-break-all gl-font-bold gl-text-default hover:gl-text-default @md/panel:gl-line-clamp-1"
-                data-testid="commit-title-link"
-                :class="{ 'gl-italic': !commit.message }"
+          <div class="gl-min-w-0 gl-grow">
+            <gl-link
+              v-safe-html:[$options.safeHtmlConfig]="commit.titleHtml"
+              :href="commit.webPath"
+              :class="{ 'gl-italic': !commit.message }"
+              class="gl-line-clamp-1 gl-whitespace-normal !gl-break-all gl-text-lg gl-font-bold gl-text-default hover:gl-text-default"
+              data-testid="commit-title-link"
+            />
+            <div class="gl-basis-full gl-truncate gl-text-subtle">
+              <div
+                v-if="commit.author"
+                :data-user-id="userId"
+                :data-username="commit.author.username"
+                data-testid="commit-user-popover"
+                class="js-user-popover gl-inline-block"
               >
-                <gl-truncate :text="sanitizedTitle" with-tooltip>
-                  <span v-safe-html="sanitizedTitle"></span>
-                </gl-truncate>
-              </gl-link>
-              <div class="gl-text-wrap gl-text-sm gl-font-normal !gl-text-subtle">
-                <span
-                  v-if="commit.author"
-                  :data-user-id="userId"
-                  :data-username="commit.author.username"
-                  data-testid="commit-user-popover"
-                  class="js-user-popover"
+                <gl-link
+                  :href="commit.author.webPath"
+                  class="js-user-link gl-text-default"
+                  data-testid="commit-author-link"
                 >
-                  <gl-link
-                    :href="commit.author.webPath"
-                    class="js-user-link gl-text-default"
-                    data-testid="commit-author-link"
-                  >
-                    {{ commit.author.name }}</gl-link
-                  >
-                </span>
-                <span v-else>
-                  {{ commit.authorName }}
-                </span>
-                {{ __('authored') }}
-                <timeago-tooltip :time="commit.authoredDate" tooltip-placement="bottom" />
+                  {{ commit.author.name }}</gl-link
+                >
               </div>
-            </h3>
-            <div class="gl-flex gl-items-center gl-gap-4">
-              <badges :commit="commit" />
-              <action-buttons
-                :is-collapsed="isCollapsed"
-                :commit="commit"
-                :anchor-id="anchorId"
-                @click="onClick"
-              />
+              <template v-else>
+                {{ commit.authorName }}
+              </template>
+              {{ __('authored') }}
+              <timeago-tooltip :time="commit.authoredDate" tooltip-placement="bottom" />
             </div>
           </div>
-          <overflow-menu
-            :commit="commit"
-            class="gl-mr-3 gl-block @md/panel:gl-hidden"
-            data-testid="overflow-menu"
-          />
-          <div
-            class="gl-border-l gl-block gl-h-7 gl-border-l-section @md/panel:gl-hidden"
-            data-testid="narrow-screen-expand-collapse-button-container"
-          >
-            <expand-collapse-button
+          <div class="gl-flex gl-items-center gl-gap-4">
+            <div class="gl-flex gl-items-center gl-gap-3">
+              <gl-badge v-if="commit.tag" icon="tag" variant="muted" class="gl-h-6">{{
+                commit.tag.name
+              }}</gl-badge>
+              <signature-badge
+                v-if="commit.signature"
+                :signature="commit.signature"
+                class="!gl-ml-0 gl-h-6"
+              />
+              <div v-if="commit.pipelines.edges.length" class="gl-flex gl-items-center">
+                <ci-icon :status="commit.pipelines.edges[0].node.detailedStatus" />
+              </div>
+            </div>
+            <action-buttons
               :is-collapsed="isCollapsed"
+              :commit="commit"
               :anchor-id="anchorId"
-              :accessible-label="commit.titleHtml"
-              size="medium"
               @click="onClick"
             />
           </div>
         </div>
       </template>
-
       <template v-if="!isCollapsed" #default>
-        <description :id="anchorId" :commit="commit" class="gl-display gl-block" />
+        <description :commit="commit" class="gl-display gl-block" />
       </template>
     </gl-card>
   </li>
 </template>
+!

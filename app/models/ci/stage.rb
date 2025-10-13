@@ -65,7 +65,6 @@ module Ci
     scope :in_pipelines, ->(pipelines) { where(pipeline: pipelines) }
     scope :by_name, ->(names) { where(name: names) }
     scope :by_position, ->(positions) { where(position: positions) }
-    scope :preload_pipeline, -> { preload(:pipeline) }
 
     with_options unless: :importing? do
       validates :project, presence: true
@@ -198,10 +197,7 @@ module Ci
 
     # We only check jobs that are played by `Ci::PlayManualStageService`.
     def confirm_manual_job?
-      manual_jobs = processables.manual
-      return false unless manual_jobs.exists?
-
-      manual_jobs.includes(:pipeline, :metadata, [deployment: [environment: :project]]).any? do |job|
+      processables.manual.any? do |job|
         job.playable? && job.manual_confirmation_message
       end
     end
@@ -222,14 +218,11 @@ module Ci
     private
 
     def preload_metadata(statuses)
-      relations = [:metadata, :job_definition, :error_job_messages, :pipeline,
-        { downstream_pipeline: [:user, { project: [:route, { namespace: :route }] }] }]
+      relations = [:metadata, :pipeline, { downstream_pipeline: [:user, { project: [:route, { namespace: :route }] }] }]
 
-      ::Ci::Preloaders::CommitStatusPreloader.new(statuses).execute(relations)
+      Preloaders::CommitStatusPreloader.new(statuses).execute(relations)
 
       statuses
     end
   end
 end
-
-Ci::Stage.prepend_mod

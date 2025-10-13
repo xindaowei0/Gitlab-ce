@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Tenant Scale', feature_category: :organization do
-    describe 'Invite group', quarantine: {
+  RSpec.describe 'Tenant Scale' do
+    describe 'Invite group', product_group: :organizations, quarantine: {
       type: :bug,
       issue: "https://gitlab.com/gitlab-org/gitlab/-/issues/436950",
       only: { pipeline: %i[canary production] }
@@ -18,7 +18,6 @@ module QA
 
           Flow::Login.sign_in(as: user)
 
-          Page::Main::Menu.perform(&:go_to_projects)
           Page::Dashboard::Projects.perform do |projects|
             projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Developer')

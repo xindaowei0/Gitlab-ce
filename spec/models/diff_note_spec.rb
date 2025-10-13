@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe DiffNote, feature_category: :code_review_workflow do
+RSpec.describe DiffNote do
   include RepoHelpers
 
   let_it_be(:merge_request) { create(:merge_request) }
@@ -189,6 +189,8 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
         )
       end
 
+      subject { build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request) }
+
       let(:diff_file_from_repository) do
         position.diff_file(project.repository)
       end
@@ -207,8 +209,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
       let(:diff_line) { diff_file.diff_lines.first }
 
       let(:line_code) { '2f6fcd96b88b36ce98c38da085c795a27d92a3dd_15_14' }
-
-      subject { build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request) }
 
       before do
         allow(subject.position).to receive(:line_code).and_return('2f6fcd96b88b36ce98c38da085c795a27d92a3dd_15_14')
@@ -238,22 +238,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
               it 'creates a diff note file' do
                 subject.save!
                 expect(subject.note_diff_file).to be_present
-              end
-
-              context 'with sharding key' do
-                it 'syncs project_id sharding key for `note_diff_file`' do
-                  subject.save!
-                  subject.update_column(:namespace_id, nil)
-
-                  expect(subject.note_diff_file.reload.namespace_id).to eq(project.project_namespace_id)
-                end
-
-                it 'syncs namespace_id sharding key for `note_diff_file`' do
-                  subject.save!
-                  subject.update_column(:project_id, nil)
-
-                  expect(subject.note_diff_file.reload.namespace_id).to eq(subject.namespace_id)
-                end
               end
             end
 
@@ -290,7 +274,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
               it 'creates a diff note file' do
                 subject.save!
                 expect(subject.reload.note_diff_file).to be_present
-                expect(subject.note_diff_file.namespace_id).to eq(subject.project.project_namespace_id)
               end
             end
           end
@@ -328,7 +311,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
 
       it 'creates a diff note file' do
         expect(diff_note.reload.note_diff_file).to be_present
-        expect(diff_note.note_diff_file.namespace_id).to eq(project.project_namespace_id)
       end
 
       it 'does not create diff note file if it is a reply' do

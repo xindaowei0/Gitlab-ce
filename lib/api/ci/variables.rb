@@ -8,7 +8,7 @@ module API
       before { authenticate! }
       before { authorize! :admin_cicd_variables, user_project }
 
-      feature_category :pipeline_composition
+      feature_category :ci_variables
 
       helpers ::API::Helpers::VariablesHelpers
 
@@ -26,9 +26,6 @@ module API
         end
         get ':id/variables', urgency: :low do
           variables = user_project.variables
-
-          audit_all_variables_access(user_project)
-
           present paginate(variables), with: Entities::Ci::Variable
         end
 
@@ -46,8 +43,6 @@ module API
         get ':id/variables/:key', urgency: :low do
           variable = find_variable(user_project, params)
           not_found!('Variable') unless variable
-
-          audit_single_variable_access(variable, user_project)
 
           present variable, with: Entities::Ci::Variable
         end

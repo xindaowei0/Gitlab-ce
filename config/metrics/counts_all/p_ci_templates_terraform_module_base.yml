@@ -11,15 +11,13 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110493
 time_frame:
 - 28d
 - 7d
-data_source: internal_events
+data_source: redis_hll
 data_category: optional
+instrumentation_class: RedisHLLMetric
 tiers:
 - free
 - premium
 - ultimate
-events:
-  - name: ci_template_included
-    unique: project.id
-    filter:
-      label: terraform_module_base
-      property: 'false'
+options:
+  events:
+  - p_ci_templates_terraform_module_base

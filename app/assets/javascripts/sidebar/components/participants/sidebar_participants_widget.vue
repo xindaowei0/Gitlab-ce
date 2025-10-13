@@ -26,7 +26,7 @@ export default {
   },
   data() {
     return {
-      participants: {},
+      participants: [],
     };
   },
   apollo: {
@@ -41,8 +41,7 @@ export default {
         };
       },
       update(data) {
-        const issuableData = data.workspace?.issuable;
-        return issuableData?.participants || {};
+        return data.workspace?.issuable?.participants.nodes || [];
       },
       skip() {
         return !this.iid;
@@ -59,12 +58,6 @@ export default {
     isLoading() {
       return this.$apollo.queries.participants.loading;
     },
-    participantNodes() {
-      return this.participants.nodes || [];
-    },
-    participantCount() {
-      return this.participants.count || 0;
-    },
   },
 };
 </script>
@@ -72,9 +65,8 @@ export default {
 <template>
   <sidebar-participants
     :loading="isLoading"
-    :participants="participantNodes"
+    :participants="participants"
     :number-of-less-participants="8"
-    :participant-count="participantCount"
     :lazy="false"
     class="block participants"
     @toggleSidebar="$emit('toggleSidebar')"

@@ -26,7 +26,7 @@ Takes [pagination parameters](rest/_index.md#offset-based-pagination) `page` and
 {{< history >}}
 
 - Keyset pagination [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5.
-- `saml_provider_id` attribute removed in GitLab 18.2.
+- `saml_provider_id` attribute [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/424505) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -39,7 +39,6 @@ Supported attributes:
 | Attribute              | Type     | Required | Description |
 |:-----------------------|:---------|:---------|:------------|
 | `username`             | string   | no       | Get a single user with a specific username. |
-| `public_email`         | string   | no       | Get a single user with a specific public email. |
 | `search`               | string   | no       | Search for users by name, username, or public email. |
 | `active`               | boolean  | no       | Filters only active users. Default is `false`. |
 | `external`             | boolean  | no       | Filters only external users. Default is `false`. |
@@ -166,7 +165,6 @@ GET /users?without_project_bots=true
 - The `scim_identities` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/324247) in GitLab 16.1.
 - The `auditors` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418023) in GitLab 16.2.
 - The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
-- The `email_reset_offered_at` field in the response was [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197491) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -237,7 +235,8 @@ Example response:
     "current_sign_in_ip": "196.165.1.102",
     "last_sign_in_ip": "172.127.2.22",
     "namespace_id": 1,
-    "created_by": null
+    "created_by": null,
+    "email_reset_offered_at": null
   },
   {
     "id": 2,
@@ -275,7 +274,8 @@ Example response:
     "current_sign_in_ip": "10.165.1.102",
     "last_sign_in_ip": "172.127.2.22",
     "namespace_id": 2,
-    "created_by": null
+    "created_by": null,
+    "email_reset_offered_at": null
   }
 ]
 ```
@@ -434,7 +434,6 @@ Example response:
 
 - The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
 - The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
-- The `email_reset_offered_at` field in the response was [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197491) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -504,7 +503,8 @@ Example response:
   "trial": true,
   "sign_in_count": 1337,
   "namespace_id": 1,
-  "created_by": null
+  "created_by": null,
+  "email_reset_offered_at": null
 }
 ```
 
@@ -635,7 +635,6 @@ Example response:
   "external": false,
   "private_profile": false,
   "commit_email": "admin@example.com",
-  "preferred_language": "en",
 }
 ```
 
@@ -654,7 +653,6 @@ Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also se
 
 - The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
 - The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
-- The `email_reset_offered_at` field in the response was [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197491) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -714,6 +712,7 @@ Supported attributes:
   "last_sign_in_ip": "172.127.2.22",
   "namespace_id": 1,
   "created_by": null,
+  "email_reset_offered_at": null,
   "note": null
 }
 ```
@@ -1406,7 +1405,7 @@ Supported attributes:
 | `paused`           | boolean      | no       | Specifies if the runner should ignore new jobs. |
 | `locked`           | boolean      | no       | Specifies if the runner should be locked for the current project. |
 | `run_untagged`     | boolean      | no       | Specifies if the runner should handle untagged jobs. |
-| `tag_list`         | string | no       | A comma-separated list of runner tags. |
+| `tag_list`         | string array | no       | A list of runner tags. |
 | `access_level`     | string       | no       | The access level of the runner; `not_protected` or `ref_protected`. |
 | `maximum_timeout`  | integer      | no       | Maximum timeout that limits the amount of time (in seconds) that runners can run jobs. |
 | `maintenance_note` | string       | no       | Free-form maintenance notes for the runner (1024 characters). |

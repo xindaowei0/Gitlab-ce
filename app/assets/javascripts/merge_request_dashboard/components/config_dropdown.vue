@@ -11,7 +11,6 @@ import { InternalEvents } from '~/tracking';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import setIsShowingLabelsMutation from '~/graphql_shared/client/set_is_showing_labels.mutation.graphql';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
@@ -40,12 +39,11 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin(), glFeatureFlagsMixin()],
+  mixins: [InternalEvents.mixin()],
   data() {
     return {
       isShowingLabels: null,
       savingPreferences: false,
-      savingDraftsToggle: false,
       preferences: {},
     };
   },
@@ -96,34 +94,6 @@ export default {
         },
       });
     },
-    async toggleShowDrafts(mergeRequestDashboardShowDrafts) {
-      this.savingDraftsToggle = true;
-
-      try {
-        await this.$apollo.mutate({
-          mutation: updatePreferencesMutation,
-          variables: {
-            mergeRequestDashboardShowDrafts,
-          },
-        });
-
-        window.location.reload();
-      } catch (error) {
-        this.savingDraftsToggle = false;
-
-        createAlert({
-          message: __('There was an error updating your show drafts preference.'),
-          error,
-          captureError: true,
-          primaryButton: {
-            text: __('Try again'),
-            clickHandler: () => {
-              this.toggleShowDrafts(mergeRequestDashboardShowDrafts);
-            },
-          },
-        });
-      }
-    },
     async updateListType(mergeRequestDashboardListType) {
       this.savingPreferences = true;
 
@@ -157,12 +127,6 @@ export default {
       }
     },
   },
-  i18n: {
-    displayPreferencesPopoverContent: __(
-      `Group your merge requests by %{boldStart}workflow%{boldEnd} or your %{boldStart}role%{boldEnd}, and manage label visibility.`,
-    ),
-    showDraftsPopoverContent: __(`Show or hide draft merge requests in your merge requests list.`),
-  },
 };
 </script>
 
@@ -191,18 +155,8 @@ export default {
       </template>
       <template #footer>
         <div
-          class="gl-flex gl-flex-col gl-gap-4 gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
+          class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
         >
-          <gl-toggle
-            v-if="glFeatures.mrDashboardDraftsToggle"
-            :label="__('Show your drafts')"
-            label-position="left"
-            :value="preferences.showDrafts"
-            class="gl-justify-between"
-            data-testid="show-drafts-toggle"
-            :is-loading="savingDraftsToggle"
-            @change="toggleShowDrafts"
-          />
           <local-storage-sync
             :value="isShowingLabels"
             storage-key="gl-show-merge-request-labels"
@@ -212,8 +166,6 @@ export default {
             :label="__('Show labels')"
             label-position="left"
             :value="isShowingLabels"
-            class="gl-justify-between"
-            data-testid="show-labels-toggle"
             @change="toggleShowLabels"
           />
         </div>
@@ -221,40 +173,28 @@ export default {
     </gl-collapsible-listbox>
     <user-callout-dismisser feature-name="merge_request_dashboard_display_preferences_popover">
       <template #default="{ shouldShowCallout, dismiss }">
-        <user-callout-dismisser feature-name="merge_request_dashboard_show_drafts">
-          <template
-            #default="{ shouldShowCallout: shouldShowDraftCallout, dismiss: dismissDraftCallout }"
+        <gl-popover
+          v-if="shouldShowCallout"
+          triggers="manual"
+          target="display-prefences-dropdown"
+          show
+          placement="bottomleft"
+          :title="__('Change display preferences')"
+          show-close-button
+          @hidden="dismiss"
+        >
+          <gl-sprintf
+            :message="
+              __(
+                `Group your merge requests by %{boldStart}workflow%{boldEnd} or your %{boldStart}role%{boldEnd}, and manage label visibility.`,
+              )
+            "
           >
-            <gl-popover
-              v-if="
-                shouldShowCallout || (glFeatures.mrDashboardDraftsToggle && shouldShowDraftCallout)
-              "
-              triggers="manual"
-              target="display-prefences-dropdown"
-              show
-              placement="bottomleft"
-              :title="
-                shouldShowCallout
-                  ? __('Change display preferences')
-                  : __('Toggle drafts visibility')
-              "
-              show-close-button
-              @hidden="() => (shouldShowCallout ? dismiss() : dismissDraftCallout())"
-            >
-              <gl-sprintf
-                :message="
-                  shouldShowCallout
-                    ? $options.i18n.displayPreferencesPopoverContent
-                    : $options.i18n.showDraftsPopoverContent
-                "
-              >
-                <template #bold="{ content }">
-                  <strong>{{ content }}</strong>
-                </template>
-              </gl-sprintf>
-            </gl-popover>
-          </template>
-        </user-callout-dismisser>
+            <template #bold="{ content }">
+              <strong>{{ content }}</strong>
+            </template>
+          </gl-sprintf>
+        </gl-popover>
       </template>
     </user-callout-dismisser>
   </div>

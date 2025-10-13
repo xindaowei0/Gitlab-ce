@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Tenant Scale', feature_category: :organization do
-    describe 'Project owner permissions', :smoke, :requires_admin do
+  RSpec.describe 'Tenant Scale' do
+    describe 'Project owner permissions', :smoke, :requires_admin, product_group: :organizations do
       let!(:owner) { Runtime::User::Store.test_user }
       let!(:owner_api_client) { owner.api_client }
       let!(:maintainer) { create(:user) }
@@ -18,7 +18,6 @@ module QA
         end
 
         it "has owner role and permissions", testcase: testcase do
-          Page::Main::Menu.perform(&:go_to_projects)
           Page::Dashboard::Projects.perform do |projects|
             projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Owner')
@@ -50,7 +49,6 @@ module QA
         end
 
         it "has maintainer role without owner permissions", testcase: testcase do
-          Page::Main::Menu.perform(&:go_to_projects)
           Page::Dashboard::Projects.perform do |projects|
             projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Maintainer')

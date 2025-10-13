@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Analytics', feature_category: :service_ping do
+  RSpec.describe 'Analytics' do
     describe 'Performance bar display', :requires_admin, :skip_live_env do
       context 'when logged in as an admin user' do
         # performance metrics: pg, gitaly, redis, rugged (feature flagged), total (not always provided)
@@ -31,7 +31,7 @@ module QA
           quarantine: {
             issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/547796',
             type: :investigating,
-            only: { job: /cng-instance|cng-relative-url/ }
+            only: { job: "cng-instance" }
           }
         ) do
           # Issue pages always make AJAX requests
