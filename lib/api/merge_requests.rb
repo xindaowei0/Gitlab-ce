@@ -203,7 +203,7 @@ module API
         authenticate! unless params[:scope] == 'all'
         validate_search_rate_limit! if declared_params[:search].present?
         merge_requests = find_merge_requests
-
+        sleep 2
         present merge_requests, serializer_options_for(merge_requests)
       end
     end
