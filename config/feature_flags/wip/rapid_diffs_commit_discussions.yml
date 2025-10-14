@@ -1,0 +1,9 @@
+---
+name: rapid_diffs_commit_discussions
+feature_issue_url: https://gitlab.com/groups/gitlab-org/-/epics/17804
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207656
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/476245
+milestone: '18.5'
+group: group::source code
+type: wip
+default_enabled: false

@@ -34,7 +34,7 @@ module API
         using: Entities::Suggestion
 
       expose :confidential?, as: :confidential
-      expose :confidential?, as: :internal
+      expose :internal
       expose :imported?, as: :imported
       expose :imported_from, documentation: { type: 'string', example: 'github' }
 
