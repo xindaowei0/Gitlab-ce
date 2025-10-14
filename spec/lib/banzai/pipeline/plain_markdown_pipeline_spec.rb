@@ -235,7 +235,8 @@ RSpec.describe Banzai::Pipeline::PlainMarkdownPipeline, feature_category: :markd
       end
 
       def error_message(filename, reason)
-        %(Error including '<a href="#{filename}">#{filename}</a>' : #{reason})
+        filename_with_escaped_spans = filename.gsub(%r{[^a-zA-Z0-9:/]}) { |c| "<span data-escaped-char>#{c}</span>" }
+        %(Error including '<a href="#{filename}">#{filename_with_escaped_spans}</a>': #{reason})
       end
     end
   end
