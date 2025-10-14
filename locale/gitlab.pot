@@ -2880,9 +2880,6 @@ msgstr ""
 msgid "AICatalog|Visibility"
 msgstr ""
 
-msgid "AICatalog|Visibility level is required."
-msgstr ""
-
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr ""
 
@@ -58237,37 +58234,94 @@ msgstr ""
 msgid "Secrets manager"
 msgstr ""
 
-msgid "Secrets|Add a description for the secret"
+msgid "SecretsManager|Add a description for the secret"
 msgstr ""
 
-msgid "Secrets|Add a new secret to the group by following the instructions in the form below."
+msgid "SecretsManager|Add a new secret to the group by following the instructions in the form below."
 msgstr ""
 
-msgid "Secrets|Add a new secret to the project by following the instructions in the form below."
+msgid "SecretsManager|Add a new secret to the project by following the instructions in the form below."
 msgstr ""
 
-msgid "Secrets|Add secret"
+msgid "SecretsManager|Add secret"
+msgstr ""
+
+msgid "SecretsManager|An error occurred while fetching secrets. Please make sure you have the proper permissions, or try again."
+msgstr ""
+
+msgid "SecretsManager|An error occurred while fetching the secrets manager status. Please try again."
+msgstr ""
+
+msgid "SecretsManager|Are you sure you want to delete secret %{secretName}? This action cannot be undone, and the secret cannot be recovered."
+msgstr ""
+
+msgid "SecretsManager|Are you sure you want to update secret %{secretName}? Saving these changes can cause disruptions, such as loss of access to connected services or failed deployments."
+msgstr ""
+
+msgid "SecretsManager|Delete secret"
+msgstr ""
+
+msgid "SecretsManager|Edit %{name}"
+msgstr ""
+
+msgid "SecretsManager|Enter a new value to update secret"
+msgstr ""
+
+msgid "SecretsManager|Enter a value for the secret"
+msgstr ""
+
+msgid "SecretsManager|Failed to load secret. Please try again later."
+msgstr ""
+
+msgid "SecretsManager|Maximum 200 characters."
+msgstr ""
+
+msgid "SecretsManager|New secret"
+msgstr ""
+
+msgid "SecretsManager|Please wait while we provision the secrets manager for you. Refresh at will."
+msgstr ""
+
+msgid "SecretsManager|Provisioning in progress"
+msgstr ""
+
+msgid "SecretsManager|Secret %{secretName} has been deleted."
+msgstr ""
+
+msgid "SecretsManager|Secret %{secretName} was successfully updated."
+msgstr ""
+
+msgid "SecretsManager|Secrets"
+msgstr ""
+
+msgid "SecretsManager|Secrets can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, secrets must be explicitly requested by a job."
+msgstr ""
+
+msgid "SecretsManager|Secure your sensitive information"
+msgstr ""
+
+msgid "SecretsManager|Stored secrets"
+msgstr ""
+
+msgid "SecretsManager|The name should be unique within this project."
+msgstr ""
+
+msgid "SecretsManager|This field is required and must be 200 characters or less."
+msgstr ""
+
+msgid "SecretsManager|To confirm, enter %{secretName}:"
+msgstr ""
+
+msgid "SecretsManager|Use the secrets manager to store your sensitive credentials, and then safely use them in your processes."
 msgstr ""
 
 msgid "Secrets|An error occurred while enabling the Secrets Manager."
 msgstr ""
 
-msgid "Secrets|An error occurred while fetching secrets. Please make sure you have the proper permissions, or try again."
-msgstr ""
-
 msgid "Secrets|An error occurred while fetching the Secret manager status."
 msgstr ""
 
-msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
-msgstr ""
-
-msgid "Secrets|Are you sure you want to delete secret %{secretName}? This action cannot be undone, and the secret cannot be recovered."
-msgstr ""
-
 msgid "Secrets|Are you sure you want to remove permissions for %{principalName}?"
-msgstr ""
-
-msgid "Secrets|Are you sure you want to update secret %{secretName}? Saving these changes can cause disruptions, such as loss of access to connected services or failed deployments."
 msgstr ""
 
 msgid "Secrets|Can add new secrets"
@@ -58285,28 +58339,7 @@ msgstr ""
 msgid "Secrets|Can update details of existing secrets."
 msgstr ""
 
-msgid "Secrets|Created"
-msgstr ""
-
-msgid "Secrets|Delete Secret"
-msgstr ""
-
-msgid "Secrets|Delete secret"
-msgstr ""
-
-msgid "Secrets|Edit %{name}"
-msgstr ""
-
 msgid "Secrets|Enable the Secrets Manager to securely store and manage sensitive information for this project."
-msgstr ""
-
-msgid "Secrets|Enter a new value to update secret"
-msgstr ""
-
-msgid "Secrets|Enter a value for the secret"
-msgstr ""
-
-msgid "Secrets|Expires"
 msgstr ""
 
 msgid "Secrets|Failed to create Secrets manager permission. Please try again."
@@ -58318,43 +58351,13 @@ msgstr ""
 msgid "Secrets|Failed to fetch secrets manager permissions. Please try again later."
 msgstr ""
 
-msgid "Secrets|Failed to load secret. Please try again later."
-msgstr ""
-
-msgid "Secrets|Last used"
-msgstr ""
-
-msgid "Secrets|Maximum 200 characters."
-msgstr ""
-
-msgid "Secrets|Name"
-msgstr ""
-
-msgid "Secrets|New secret"
-msgstr ""
-
 msgid "Secrets|Permissions for secrets manager removed."
-msgstr ""
-
-msgid "Secrets|Please wait while we provision the Secrets Manager for you. Refresh at will."
-msgstr ""
-
-msgid "Secrets|Provisioning in progress"
 msgstr ""
 
 msgid "Secrets|Remove secrets manager permission?"
 msgstr ""
 
-msgid "Secrets|Secret %{secretName} has been deleted."
-msgstr ""
-
-msgid "Secrets|Secret %{secretName} was successfully updated."
-msgstr ""
-
 msgid "Secrets|Secret Manager permissions were successfully updated."
-msgstr ""
-
-msgid "Secrets|Secrets"
 msgstr ""
 
 msgid "Secrets|Secrets Manager"
@@ -58363,31 +58366,10 @@ msgstr ""
 msgid "Secrets|Secrets Manager has been provisioned for this project."
 msgstr ""
 
-msgid "Secrets|Secrets can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, secrets must be explicitly requested by a job."
-msgstr ""
-
 msgid "Secrets|Secrets manager user permissions"
 msgstr ""
 
-msgid "Secrets|Secure your sensitive information"
-msgstr ""
-
 msgid "Secrets|Select the access scopes to grant to this user for the Secret Manager and related API endpoints."
-msgstr ""
-
-msgid "Secrets|Stored secrets"
-msgstr ""
-
-msgid "Secrets|The name should be unique within this project."
-msgstr ""
-
-msgid "Secrets|This field is required and must be 200 characters or less."
-msgstr ""
-
-msgid "Secrets|To confirm, enter %{secretName}:"
-msgstr ""
-
-msgid "Secrets|Use the Secrets Manager to store your sensitive credentials, and then safely use them in your processes."
 msgstr ""
 
 msgid "Secure Code Warrior"
