@@ -18,6 +18,10 @@ module RapidDiffs
       diff_file_project_commit_path(resource.project, resource.id)
     end
 
+    def discussions_endpoint
+      nil
+    end
+
     override(:reload_stream_url)
     def reload_stream_url(offset: nil, diff_view: nil)
       diffs_stream_project_commit_path(
