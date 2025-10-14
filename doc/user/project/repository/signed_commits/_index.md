@@ -46,9 +46,9 @@ To review commits for a merge request, or for an entire project, and verify they
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. To review commits:
-   - For a project, select **Code** > **Commits**.
+   - For a project, select **Code > Commits**.
    - For a merge request:
-     1. Select **Code** > **Merge requests**, then select your merge request.
+     1. Select **Code > Merge requests**, then select your merge request.
      1. Select **Commits**.
 1. Identify the commit you want to review. Depending on the verification status of the signature,
    signed commits display either a **Verified** or **Unverified** badge.
@@ -64,7 +64,7 @@ To review commits for a merge request, or for an entire project, and verify they
 
    ![Unverified signature details for a commit.](img/project_signed_commit_unverified_signature_v17_4.png)
 
-You can also [use the Commits API](../../../../api/commits.md#get-commit-signature)
+You can also [use the Commits API](../../../../api/commits.md#get-signature-of-a-commit)
 to check a commit's signature.
 
 ### Verify web UI commits

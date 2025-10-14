@@ -33,12 +33,12 @@ module API
             include ::Gitlab::Utils::StrongMemoize
 
             params :module_name do
-              requires :module_name, type: String, desc: 'Name of the module', regexp: API::NO_SLASH_URL_PART_REGEX
-              requires :module_system, type: String, desc: 'System of the module', regexp: API::NO_SLASH_URL_PART_REGEX
+              requires :module_name, type: String, desc: '', regexp: API::NO_SLASH_URL_PART_REGEX
+              requires :module_system, type: String, regexp: API::NO_SLASH_URL_PART_REGEX
             end
 
             params :module_version do
-              requires :module_version, type: String, desc: 'Version of the module', regexp: SEMVER_REGEX
+              requires :module_version, type: String, desc: 'Module version', regexp: SEMVER_REGEX
             end
 
             def module_namespace
@@ -50,10 +50,11 @@ module API
               {
                 package_type: :terraform_module,
                 package_name: "#{params[:module_name]}/#{params[:module_system]}",
-                package_version: params[:module_version],
-                exact_name: true,
-                within_public_package_registry: true
-              }.compact
+                exact_name: true
+              }.tap do |finder_params|
+                finder_params[:package_version] = params[:module_version] if params.has_key?(:module_version)
+                finder_params[:within_public_package_registry] = true
+              end
             end
 
             def packages
@@ -74,11 +75,6 @@ module API
               package.installable_package_files.first
             end
             strong_memoize_attr :package_file
-
-            def latest_package
-              packages.unscope_order.order_metadatum_semver_desc.first
-            end
-            strong_memoize_attr :latest_package
           end
 
           params do
@@ -121,7 +117,7 @@ module API
               tags %w[terraform_registry]
             end
             get 'download' do
-              latest_version = latest_package&.version
+              latest_version = packages.order_version.last&.version
 
               if latest_version.nil?
                 render_api_error!({ error: "No version found for #{params[:module_name]} module" }, :not_found)
@@ -150,6 +146,8 @@ module API
               tags %w[terraform_registry]
             end
             get do
+              latest_package = packages.order_version.last
+
               if latest_package&.version.nil?
                 render_api_error!({ error: "No version found for #{params[:module_name]} module" }, :not_found)
               end

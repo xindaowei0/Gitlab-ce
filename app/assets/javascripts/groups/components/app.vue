@@ -3,10 +3,9 @@ import { GlLoadingIcon, GlModal } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import { mergeUrlParams, getParameterByName } from '~/lib/utils/url_utility';
-import { scrollTo } from '~/lib/utils/common_utils';
 import { __, s__, sprintf } from '~/locale';
 
-import { COMMON_STR, ACTIVE_TAB_INACTIVE } from '../constants';
+import { COMMON_STR } from '../constants';
 import eventHub from '../event_hub';
 import GroupsComponent from './groups.vue';
 
@@ -107,7 +106,7 @@ export default {
         })
         .catch(() => {
           this.isLoading = false;
-          scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
 
           createAlert({ message: COMMON_STR.FAILURE });
         });
@@ -150,7 +149,7 @@ export default {
         updatePagination: true,
       }).then((res) => {
         this.isLoading = false;
-        scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         const currentPath = mergeUrlParams({ page }, window.location.href);
         window.history.replaceState(
@@ -195,7 +194,7 @@ export default {
       this.service
         .leaveGroup(this.targetGroup.leavePath)
         .then((res) => {
-          scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           this.store.removeGroup(this.targetGroup, this.targetParentGroup);
           this.$toast.show(res.data.notice);
         })
@@ -214,9 +213,11 @@ export default {
     updateGroups(groups, fromSearch) {
       this.fromSearch = fromSearch;
 
-      const isOpenOverride = this.action === ACTIVE_TAB_INACTIVE ? false : undefined;
-
-      this.store.setGroups(groups, isOpenOverride);
+      if (fromSearch) {
+        this.store.setSearchedGroups(groups);
+      } else {
+        this.store.setGroups(groups);
+      }
     },
   },
 };

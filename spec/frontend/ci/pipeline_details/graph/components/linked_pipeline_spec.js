@@ -150,7 +150,7 @@ describe('Linked pipeline', () => {
         expect(findPipelineLink().attributes('href')).toBe(downstreamProps.pipeline.path);
       });
 
-      it('applies the !gl-flex-row css class to the card', () => {
+      it('applies the flex-row css class to the card', () => {
         expect(findLinkedPipeline().classes()).toContain('gl-flex-row');
         expect(findLinkedPipeline().classes()).not.toContain('gl-flex-row-reverse');
       });
@@ -382,20 +382,17 @@ describe('Linked pipeline', () => {
 
   describe('expand button', () => {
     it.each`
-      pipelineType       | chevronPosition       | buttonBorderClasses                                    | expanded
-      ${downstreamProps} | ${'chevron-lg-right'} | ${['!gl-rounded-r-lg']}                                | ${false}
-      ${downstreamProps} | ${'chevron-lg-left'}  | ${['!gl-rounded-tr-lg', '@sm/panel:!gl-rounded-r-lg']} | ${true}
-      ${upstreamProps}   | ${'chevron-lg-left'}  | ${['!gl-rounded-l-lg']}                                | ${false}
-      ${upstreamProps}   | ${'chevron-lg-right'} | ${['!gl-rounded-tl-lg', '@sm/panel:!gl-rounded-l-lg']} | ${true}
+      pipelineType       | chevronPosition       | buttonBorderClasses | expanded
+      ${downstreamProps} | ${'chevron-lg-right'} | ${'!gl-border-l-0'} | ${false}
+      ${downstreamProps} | ${'chevron-lg-left'}  | ${'!gl-border-l-0'} | ${true}
+      ${upstreamProps}   | ${'chevron-lg-left'}  | ${'!gl-border-r-0'} | ${false}
+      ${upstreamProps}   | ${'chevron-lg-right'} | ${'!gl-border-r-0'} | ${true}
     `(
       '$pipelineType.columnTitle pipeline button icon should be $chevronPosition with $buttonBorderClasses if expanded state is $expanded',
       ({ pipelineType, chevronPosition, buttonBorderClasses, expanded }) => {
         createComponent({ propsData: { ...pipelineType, expanded } });
         expect(findExpandButton().props('icon')).toBe(chevronPosition);
-
-        expect(findExpandButton().classes()).toContain('!gl-rounded-none');
-        expect(findExpandButton().classes()).toContain('!gl-border-0');
-        expect(findExpandButton().classes()).toEqual(expect.arrayContaining(buttonBorderClasses));
+        expect(findExpandButton().classes()).toContain(buttonBorderClasses);
       },
     );
 

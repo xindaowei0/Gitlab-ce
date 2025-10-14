@@ -41,7 +41,7 @@ export default {
       :render-info="true"
       inner-css-classes="frame deleted"
       :encode-path="encodePath"
-      class="wrap !gl-w-1/2"
+      class="wrap w-50"
     />
     <image-viewer
       :path="newPath"
@@ -49,7 +49,7 @@ export default {
       :render-info="true"
       :inner-css-classes="['frame', 'added']"
       :encode-path="encodePath"
-      class="wrap !gl-w-1/2"
+      class="wrap w-50"
     >
       <template #image-overlay="{ renderedWidth, renderedHeight }">
         <slot

@@ -220,7 +220,6 @@ RSpec.configure do |config|
   config.include ClickHouseHelpers, :click_house
   config.include WorkItems::DataSync::AssociationsHelpers
   config.include StateMachinesRspec::Matchers
-  config.include Ci::JobHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
@@ -229,7 +228,6 @@ RSpec.configure do |config|
 
   include StubCurrentOrganization
   include StubFeatureFlags
-  include StubProjectStudio
   include StubSnowplow
   include StubMember
   include VersionCheckHelpers
@@ -329,6 +327,9 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # Experimental merge request dashboard
+      stub_feature_flags(merge_request_dashboard: false)
+
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
 
@@ -354,40 +355,14 @@ RSpec.configure do |config|
       # New personal homepage is still a WIP and not functional.
       stub_feature_flags(personal_homepage: false)
 
+      # New global topbar is still a WIP and not functional.
+      stub_feature_flags(global_topbar: false)
+
       # New paneled view is still a WIP and not functional.
       stub_feature_flags(paneled_view: false)
 
       # Handle dynamic partitions creation
       stub_feature_flags(disallow_database_ddl_feature_flags: false)
-
-      # Opting out of Organizations is the exception.
-      stub_feature_flags(opt_out_organizations: false)
-
-      # The `use_user_group_member_roles` feature flag controls whether member role preloaders
-      # fetch data from the `user_group_member_roles` table instead of using the
-      # existing query to fetch a user's custom permissions in groups/projects.
-      #
-      # When enabled:
-      #   - Preloaders::UserMemberRolesIn*Preloader modules use the `user_group_member_roles` table
-      #   - This table is populated by Authz::UserGroupMemberRoles::UpdateFor*GroupService when
-      #     users are assigned member roles
-      #
-      # When disabled:
-      #   - The preloaders fall back to their original query implementation
-      #
-      # For testing consistency, we default to the original query implementation in specs
-      # until the new implementation is fully validated and the feature flag is removed.
-      stub_feature_flags(use_user_group_member_roles: false)
-
-      # Enabled only when debugging
-      stub_feature_flags(track_struct_event_logger: false)
-
-      # FF is temporary until we add a proper UI setting to enable/disable pipeline running for composite identities.
-      stub_feature_flags(forbid_composite_identities_to_run_pipelines: false)
-
-      # Using the new indexes causes many specs to fail on the group issues list when joining on project in the finder
-      # Default to false, since switching the finders over is still a WIP
-      stub_feature_flags(use_namespace_id_for_issue_and_work_item_finders: false)
     else
       unstub_all_feature_flags
     end
@@ -599,19 +574,6 @@ RSpec.configure do |config|
     # Set default editor preference for new users in tests to not set (value derived from local storage)
     allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
   end
-
-  # Labkit::CoveredExperience hooks
-  config.around do |example|
-    Labkit::CoveredExperience.configure do |config|
-      # Ignore logs by default in tests
-      config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
-    end
-
-    example.run
-
-    Labkit::CoveredExperience::Current.reset
-    Labkit::CoveredExperience.reset_configuration
-  end
 end
 
 # Disabled because it's causing N+1 queries.
@@ -680,12 +642,12 @@ module UsersInternalAllowExclusiveLease
     end
   end
 
-  # TODO: Until https://gitlab.com/groups/gitlab-org/-/epics/18745 is resolved we're creating internal users in the
+  # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
   # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
   # constraint violations when creating internal users. We're not seeding organizations before all specs for
   # performance.
   def create_unique_internal(scope, username, email_pattern, &creation_block)
-    FactoryBot.create(:common_organization)
+    Organizations::Organization.first || FactoryBot.create(:organization)
 
     super
   end

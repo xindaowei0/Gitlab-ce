@@ -122,15 +122,6 @@ module Types
       description: 'Web URL of the project.',
       scopes: [:api, :read_api, :ai_workflows]
 
-    field :web_path,
-      GraphQL::Types::String,
-      null: false,
-      description: 'Web path of the project.'
-
-    field :edit_path, GraphQL::Types::String,
-      null: false,
-      description: 'Path for editing project.'
-
     field :forks_count, GraphQL::Types::Int,
       null: false,
       calls_gitaly: true, # 4 times
@@ -444,11 +435,6 @@ module Types
         description: 'ID of the job.'
     end
 
-    field :job_analytics,
-      resolver: Resolvers::Ci::JobAnalyticsResolver,
-      description: 'CI/CD job analytics for the project. Returns an error if ClickHouse is not configured.',
-      experiment: { milestone: '18.5' }
-
     field :pipelines,
       null: true,
       calls_gitaly: true,
@@ -505,10 +491,7 @@ module Types
     field :grafana_integration, Types::GrafanaIntegrationType,
       null: true,
       description: 'Grafana integration details for the project.',
-      deprecated: {
-        reason: 'Feature was removed in 16.0. Always returns null',
-        milestone: '18.3'
-      }
+      resolver: Resolvers::Projects::GrafanaIntegrationResolver
 
     field :snippets, Types::SnippetType.connection_type,
       null: true,
@@ -1103,18 +1086,6 @@ module Types
 
     def permanent_deletion_date
       permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
-    end
-
-    def web_path
-      ::Gitlab::Routing.url_helpers.project_path(project)
-    end
-
-    def edit_path
-      ::Gitlab::Routing.url_helpers.edit_project_path(project)
-    end
-
-    def grafana_integration
-      nil
     end
 
     private

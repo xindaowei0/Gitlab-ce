@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Roles and permissions
-description: Understand the permissions and capabilities available to each user role in GitLab.
 ---
 
 {{< details >}}
@@ -99,7 +98,6 @@ Group permissions for [CI/CD](../ci/_index.md) features including runners, varia
 
 | Action                                | Guest | Planner | Reporter | Developer | Maintainer | Owner |
 | ------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: |
-| View instance runner                  |   ✓   |    ✓    |     ✓    |    ✓      |     ✓      |   ✓   |
 | View group runners                    |       |         |          |           |     ✓      |   ✓   |
 | Manage group-level Kubernetes cluster |       |         |          |           |     ✓      |   ✓   |
 | Manage group runners                  |       |         |          |           |            |   ✓   |
@@ -121,7 +119,7 @@ Group permissions for [compliance](compliance/_index.md) features including comp
 
 **Footnotes**
 
-1. Users can view events based on their individual actions only. For more details, see the [prerequisites](compliance/audit_events.md#prerequisites).
+1. Users can view only events based on their individual actions. For more details, see the [prerequisites](compliance/audit_events.md#prerequisites).
 
 ### GitLab Duo group permissions
 
@@ -129,7 +127,7 @@ Group permissions for [GitLab Duo](gitlab_duo/_index.md):
 
 | Action                                                                                                     | Non-member | Guest | Planner | Reporter | Developer | Maintainer | Owner |
 | ---------------------------------------------------------------------------------------------------------- | :--------: | :---: | :-----: | :------: | :-------: | :--------: | :---: |
-| Use GitLab Duo features <sup>1</sup>                                                                       |            |       |     ✓   |    ✓     |     ✓     |     ✓      |   ✓   |
+| Use GitLab Duo features <sup>1</sup>                                                                       |            |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 | Configure [GitLab Duo feature availability](gitlab_duo/turn_on_off.md#for-a-group-or-subgroup)             |            |       |         |          |           |     ✓      |   ✓   |
 | Configure [GitLab Duo Self Hosted](../administration/gitlab_duo_self_hosted/configure_duo_features.md)     |            |       |         |          |           |            |   ✓   |
 | Enable [beta and experimental features](gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features)  |            |       |         |          |           |            |   ✓   |
@@ -158,7 +156,6 @@ Group permissions for [group features](group/_index.md):
 | View [Billing](../subscriptions/manage_subscription.md#view-subscription) <sup>4</sup>      |       |         |          |           |            |   ✓   |
 | View group [Usage quotas](storage_usage_quotas.md) page <sup>4</sup>                        |       |         |          |           |            |   ✓   |
 | [Migrate group](group/import/_index.md)                                                     |       |         |          |           |            |   ✓   |
-| Archive group                                                                                |       |         |          |           |            |   ✓   |
 | Delete group                                                                                |       |         |          |           |            |   ✓   |
 | Manage [subscriptions, storage, and compute minutes](../subscriptions/gitlab_com/_index.md) |       |         |          |           |            |   ✓   |
 | Manage [group access tokens](group/settings/group_access_tokens.md)                         |       |         |          |           |            |   ✓   |
@@ -171,7 +168,7 @@ Group permissions for [group features](group/_index.md):
 
 **Footnotes**
 
-1. Developers and Maintainers can view events based on their individual actions only. For more
+1. Developers and Maintainers can only view events based on their individual actions. For more
    information, see the [prerequisites](compliance/audit_events.md#prerequisites).
 1. Developers, Maintainers and Owners: Only if the project creation role is set
    [for the instance](../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects)
@@ -219,15 +216,13 @@ Group permissions for [wikis](project/wiki/group.md):
 
 ### Packages and registries group permissions
 
-Group permissions for the [package and container registry](packages/_index.md):
+Group permissions for [container registry](packages/_index.md):
 
 | Action                                          | Guest | Planner | Reporter | Developer | Maintainer | Owner |
 | ----------------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: |
 | Pull container registry images <sup>1</sup>     |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | Pull container images with the dependency proxy |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | Delete container registry images                |       |         |          |     ✓     |     ✓      |   ✓   |
-| Configure a virtual registry                    |       |         |          |           |     ✓      |   ✓   |
-| Pull an artifact from a virtual registry        |   ✓   |         |    ✓     |     ✓     |     ✓      |   ✓   |
 
 **Footnotes**
 
@@ -292,11 +287,6 @@ Personal [namespace](namespace/_index.md) owners:
 - Are displayed as having the Maintainer role on projects in the namespace, but have the same permissions as a user with the Owner role.
 - For new projects in the namespace, are displayed as having the Owner role.
 
-When you configure [protected branch settings](project/repository/branches/protection_rules.md),
-selecting a role grants access to users with that role and all higher roles. For example, if you select
-**Maintainers** in the protected branch settings, users with both the Maintainer and Owner roles
-can perform the action.
-
 For more information about how to manage project members, see
 [members of a project](project/members/_index.md).
 
@@ -315,8 +305,7 @@ Project permissions for [analytics](analytics/_index.md) features including valu
 | View [DORA metrics](analytics/ci_cd_analytics.md)                                          |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 | View [merge request analytics](analytics/merge_request_analytics.md)                       |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 | View [repository analytics](analytics/repository_analytics.md)                             |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
-| View [Value Streams Dashboard](analytics/value_streams_dashboard.md)                       |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
-| View [GitLab Duo and SDLC trends](analytics/duo_and_sdlc_trends.md)                        |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
+| View [Value Streams Dashboard & AI impact analytics](analytics/value_streams_dashboard.md) |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 
 ### Application security
 
@@ -339,7 +328,7 @@ Project permissions for [application security](application_security/secure_your_
 | Change vulnerability status <sup>1</sup>                                                                                            |       |         |          |           |     ✓      |   ✓   |
 | Create [security policy project](application_security/policies/_index.md)                                                           |       |         |          |           |            |   ✓   |
 | Assign [security policy project](application_security/policies/_index.md)                                                           |       |         |          |           |            |   ✓   |
-| Manage [security configurations](application_security/detect/security_configuration.md)                                             |       |         |          |           |     ✓      |   ✓   |
+| Manage [security configurations](application_security/detect/security_configuration.md)                                             |       |         |          |           |            |   ✓   |
 
 **Footnotes**
 
@@ -358,7 +347,6 @@ Project Owners can perform any listed action, and can delete pipelines:
 
 | Action                                                                                                      | Non-member | Guest | Planner | Reporter | Developer | Maintainer |
 | ----------------------------------------------------------------------------------------------------------- | :--------: | :---: | :-----: | :------: | :-------: | :--------: |
-| View instance runner                                                                                        |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |
 | View existing artifacts <sup>1</sup>                                                                        |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |
 | View list of jobs <sup>2</sup>                                                                              |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |
 | View artifacts <sup>3</sup>                                                                                 |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |
@@ -384,9 +372,6 @@ Project Owners can perform any listed action, and can delete pipelines:
 | Read [Terraform](infrastructure/_index.md) state                                                            |            |       |         |          |     ✓     |     ✓      |
 | Run [interactive web terminals](../ci/interactive_web_terminal/_index.md)                                   |            |       |         |          |     ✓     |     ✓      |
 | Use pipeline editor                                                                                         |            |       |         |          |     ✓     |     ✓      |
-| View project runners <sup>9</sup>                                                                           |            |       |         |          |           |     ✓      |
-| Manage project runners <sup>9</sup>                                                                         |            |       |         |          |           |     ✓      |
-| Delete project runners <sup>10</sup>                                                                        |            |       |         |          |           |     ✓      |
 | Manage [agents for Kubernetes](clusters/agent/_index.md)                                                    |            |       |         |          |           |     ✓      |
 | Manage CI/CD settings                                                                                       |            |       |         |          |           |     ✓      |
 | Manage job triggers                                                                                         |            |       |         |          |           |     ✓      |
@@ -394,15 +379,9 @@ Project Owners can perform any listed action, and can delete pipelines:
 | Manage project protected environments                                                                       |            |       |         |          |           |     ✓      |
 | Manage project [Secure Files](../api/secure_files.md)                                                       |            |       |         |          |           |     ✓      |
 | Manage [Terraform](infrastructure/_index.md) state                                                          |            |       |         |          |           |     ✓      |
-| Add project runners to project <sup>11</sup>                                                                |            |       |         |          |           |     ✓      |
+| Add project runners to project                                                                              |            |       |         |          |           |     ✓      |
 | Clear runner caches manually                                                                                |            |       |         |          |           |     ✓      |
 | Enable instance runners in project                                                                          |            |       |         |          |           |     ✓      |
-| Create pipeline schedules <sup>12</sup>                                                                     |            |       |         |          |     ✓     |     ✓      |
-| Edit own pipeline schedules <sup>12</sup>                                                                   |            |       |         |          |     ✓     |     ✓      |
-| Delete own pipeline schedules                                                                               |            |       |         |          |     ✓     |     ✓      |
-| Run pipeline schedules manually <sup>13</sup>                                                               |            |       |         |          |     ✓     |     ✓      |
-| Take ownership of pipeline schedules                                                                        |            |       |         |          |           |     ✓      |
-| Delete others' pipeline schedules                                                                           |            |       |         |          |           |     ✓      |
 
 **Footnotes**
 
@@ -410,27 +389,19 @@ Project Owners can perform any listed action, and can delete pipelines:
 <!-- markdownlint-disable MD029 -->
 
 1. Non-members and guests: Only if the project is public.
-2. Non-members: Only if the project is public and **Project-based pipeline visibility** is enabled.
-   <br>Guests: Only if **Project-based pipeline visibility** is enabled.
-3. Non-members: Only if the project is public, **Project-based pipeline visibility** is enabled,
+2. Non-members: Only if the project is public and **Project-based pipeline visibility** is enabled in **Project Settings > CI/CD**.
+   <br>Guests: Only if **Project-based pipeline visibility** is enabled in **Project Settings > CI/CD**.
+3. Non-members: Only if the project is public, **Project-based pipeline visibility** is enabled in **Project Settings > CI/CD**,
    and [`artifacts:public: false`](../ci/yaml/_index.md#artifactspublic) is not set on the job.
-   <br>Guests: Only if **Project-based pipeline visibility** is enabled and
+   <br>Guests: Only if **Project-based pipeline visibility** is enabled in **Project Settings > CI/CD** and
    `artifacts:public: false` is not set on the job.<br>Reporters: Only if `artifacts:public: false`
    is not set on the job.
-4. Guests: Only if **Project-based pipeline visibility** is enabled.
+4. Guests: Only if **Project-based pipeline visibility** is enabled in **Project Settings > CI/CD**.
 5. Reporters: Only if the user is [part of a group with access to the protected environment](../ci/environments/protected_environments.md#deployment-only-access-to-protected-environments).
-   <br>Developers and maintainers: Only if the user is [allowed to deploy to the protected environment](../ci/environments/protected_environments.md#protecting-environments).
+   <br>Developers and maintainers: Only if the user is [allowed to deploy to the protected branch](../ci/environments/protected_environments.md#protecting-environments).
 6. Developers and maintainers: Only if the user is [allowed to merge or push to the protected branch](../ci/pipelines/_index.md#pipeline-security-on-protected-branches).
 7. Developers: Only if the job was triggered by the user and runs for a non-protected branch.
 8. Cancellation permissions can be [restricted in the pipeline settings](../ci/pipelines/settings.md#restrict-roles-that-can-cancel-pipelines-or-jobs).
-9. Maintainers: Must have the Maintainer role for a project associated with the runner.
-10. Maintainers: Must have the Maintainer role for [the owner project](../ci/runners/runners_scope.md#project-runner-ownership) (first project associated with runner).
-11. Maintainers: Must have the Maintainer role for the project being added and for a project already associated with the runner.
-12. Developers: Only for branches where the user has merge permissions.
-    For protected branches, must have merge permissions for the target branch.
-    For protected tags, the user must be allowed to create protected tags.
-    These permission requirements apply when creating or editing schedules, and are checked dynamically as branch protection rules may change over time.
-13. When running manually, the pipeline executes with the triggering user's permissions instead of the schedule owner's permissions.
 
 <!-- markdownlint-enable MD029 -->
 
@@ -635,7 +606,7 @@ Project permissions for [container registry](packages/_index.md):
 
 **Footnotes**:
 
-1. Viewing the container registry and pulling images is controlled by [container registry visibility permissions](packages/container_registry/_index.md#container-registry-visibility-permissions). The Guest role does not have viewing or pulling permissions in private projects.
+1. Viewing the container registry and pulling images is controlled by [container registry visibility permissions](packages/container_registry/_index.md#container-registry-visibility-permissions).
 
 Project permissions for [package registry](packages/_index.md):
 
@@ -802,12 +773,11 @@ Project permissions for [merge requests](project/merge_requests/_index.md):
 | ----------------------------------------------------------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: |
 | [View](project/merge_requests/_index.md#view-merge-requests) a merge request <sup>1</sup> |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | [Search](search/_index.md) merge requests and comments <sup>1</sup>                       |   ✓   |         |    ✓     |     ✓     |     ✓      |   ✓   |
-| [Approve](project/merge_requests/approvals/_index.md) merge requests <sup>2</sup>         |       |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | Add internal note                                                                         |       |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | Comment and add suggestions                                                               |       |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | Create [snippets](snippets.md)                                                            |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
-| Create [merge request](project/merge_requests/creating_merge_requests.md) <sup>3</sup>    |       |         |          |     ✓     |     ✓      |   ✓   |
-| Update merge request details <sup>4</sup>                                                 |       |         |          |     ✓     |     ✓      |   ✓   |
+| Create [merge request](project/merge_requests/creating_merge_requests.md) <sup>2</sup>    |       |         |          |     ✓     |     ✓      |   ✓   |
+| Update merge request details <sup>3</sup>                                                 |       |         |          |     ✓     |     ✓      |   ✓   |
 | Manage [merge request settings](project/merge_requests/approvals/settings.md)             |       |         |          |           |     ✓      |   ✓   |
 | Manage [merge request approval rules](project/merge_requests/approvals/rules.md)          |       |         |          |           |     ✓      |   ✓   |
 | Delete merge request                                                                      |       |         |          |           |            |   ✓   |
@@ -819,15 +789,12 @@ Project permissions for [merge requests](project/merge_requests/_index.md):
    must be given explicit access (at least the **Reporter** role) even if the project is internal. Users
    with the Guest role on GitLab.com are only able to perform this action on public projects because
    internal visibility is not available.
-1. Approval from Planner and Reporter roles is available only if
-   [enabled for the project](project/merge_requests/approvals/rules.md#enable-approval-permissions-for-additional-users).
 1. In projects that accept contributions from external members, users can create, edit, and close their
    own merge requests. For **private** projects, this excludes the Guest role as those users
    [cannot clone private projects](public_access.md#private-projects-and-groups). For **internal**
    projects, includes users with read-only access to the project, as
    [they can clone internal projects](public_access.md#internal-projects-and-groups).
-1. In projects that accept contributions from external members, users can create, edit, and close their
-   own merge requests. They cannot edit some fields, like assignees, reviewers, labels, and milestones.
+1. For information on eligible approvers for merge requests, see [eligible approvers](project/merge_requests/approvals/rules.md#eligible-approvers).
 
 ### User management
 
@@ -883,7 +850,7 @@ to control access to groups and projects in the group hierarchy. You can set the
 Minimal Access for members automatically added to the top-level group through SSO.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **SAML SSO**.
+1. Select **Settings > SAML SSO**.
 1. From the **Default membership role** dropdown list, select **Minimal Access**.
 1. Select **Save changes**.
 
@@ -898,7 +865,6 @@ To work around the issue, give these users the Guest role or higher to any proje
 
 ## Related topics
 
-- [Protect your repository](project/repository/protect.md)
 - [Custom roles](custom_roles/_index.md)
 - [Members](project/members/_index.md)
 - Customize permissions on [protected branches](project/repository/branches/protected.md)

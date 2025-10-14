@@ -36,13 +36,9 @@ export default {
     },
   },
   methods: {
-    scrollToAlert() {
-      this.$nextTick(() => {
-        this.$refs.alertRef?.$el?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
-      });
+    async scrollToAlert() {
+      await this.$nextTick();
+      this.$refs.alertRef?.$el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
   },
 };

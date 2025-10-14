@@ -12,7 +12,7 @@ export default {
     GlDisclosureDropdownItem,
   },
   directives: {
-    GlModal: GlModalDirective,
+    'gl-modal': GlModalDirective,
   },
   inject: ['wikiUrl', 'pageHeading', 'csrfToken', 'pagePersisted'],
   props: {

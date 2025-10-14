@@ -1,8 +1,7 @@
 <script l>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import ExpandCollapseButton from '~/vue_shared/components/expand_collapse_button/expand_collapse_button.vue';
-import { __, sprintf } from '~/locale';
+import ExpandCollapseButton from '~/projects/commits/components/expand_collapse_button.vue';
 
 export default {
   name: 'CommitListItemActionButtons',
@@ -29,20 +28,15 @@ export default {
       default: '',
     },
   },
-  computed: {
-    copyCommitShaTitle() {
-      return sprintf(__('Copy commit SHA %{sha}'), { sha: this.commit.sha });
-    },
-  },
 };
 </script>
 
 <template>
-  <div class="gl-hidden gl-items-center @md/panel:gl-flex">
+  <div class="gl-hidden gl-items-center sm:gl-flex">
     <span class="gl-mr-2 gl-font-monospace">{{ commit.shortId }}</span>
     <clipboard-button
       :text="commit.sha"
-      :title="copyCommitShaTitle"
+      :title="__('Copy commit SHA')"
       category="tertiary"
       size="small"
     />
@@ -59,7 +53,6 @@ export default {
       <expand-collapse-button
         :is-collapsed="isCollapsed"
         :anchor-id="anchorId"
-        :accessible-label="commit.titleHtml"
         @click="$emit('click')"
       />
     </div>

@@ -608,35 +608,6 @@ RSpec.describe AuthHelper, feature_category: :system_access do
     end
   end
 
-  describe '#delete_passkey_data' do
-    let(:path) { 'test/path' }
-
-    context 'when password is required' do
-      it 'returns data to delete a passkey' do
-        expect(helper.delete_passkey_data(true, path)).to match(a_hash_including({
-          button_text: s_('ProfilesAuthentication|Delete passkey'),
-          icon: 'remove',
-          message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey? ' \
-            'Enter your password to continue.'),
-          path: path,
-          password_required: 'true'
-        }))
-      end
-    end
-
-    context 'when password is not required' do
-      it 'returns data to delete a passkey' do
-        expect(helper.delete_passkey_data(false, path)).to match(a_hash_including({
-          button_text: s_('ProfilesAuthentication|Delete passkey'),
-          icon: 'remove',
-          message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey?'),
-          path: path,
-          password_required: 'false'
-        }))
-      end
-    end
-  end
-
   describe '#delete_webauthn_device_data' do
     let(:path) { 'test/path' }
 
@@ -670,11 +641,12 @@ RSpec.describe AuthHelper, feature_category: :system_access do
     context 'when password is required' do
       it 'returns data to disable two-factor authentication' do
         expect(helper.disable_two_factor_authentication_data(true)).to match(a_hash_including({
-          button_text: _('Disable 2FA'),
+          button_text: _('Disable two-factor authentication'),
           message: _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices? ' \
             'Enter your password to continue. This action cannot be undone.'),
           path: profile_two_factor_auth_path,
-          password_required: 'true'
+          password_required: 'true',
+          size: 'small'
         }))
       end
     end
@@ -682,7 +654,7 @@ RSpec.describe AuthHelper, feature_category: :system_access do
     context 'when password is not required' do
       it 'returns data to disable two-factor authentication' do
         expect(helper.disable_two_factor_authentication_data(false)).to match(a_hash_including({
-          button_text: _('Disable 2FA'),
+          button_text: _('Disable two-factor authentication'),
           message: _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices?'),
           path: profile_two_factor_auth_path,
           password_required: 'false'

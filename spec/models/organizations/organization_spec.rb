@@ -26,7 +26,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
     it { is_expected.to have_many :projects }
     it { is_expected.to have_many :snippets }
-    it { is_expected.to have_many :snippet_repositories }
     it { is_expected.to have_many :topics }
   end
 
@@ -127,55 +126,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
           expect(organization.valid?).to be(valid)
           expect(organization.errors.full_messages.to_sentence).to include(error_message) if error_message.present?
-        end
-      end
-    end
-
-    describe 'check_organization_reserved_name validation', :aggregate_failures do
-      context 'for an existing record' do
-        let(:existing_namespace) { instance_double(Namespace, full_path: 'o') }
-
-        before do
-          allow(Namespace).to receive(:find_by_full_path).with('o').and_return(existing_namespace)
-        end
-
-        it 'skips reserved name validation' do
-          expect(organization).not_to receive(:check_organization_reserved_name)
-          expect(organization).to be_valid
-        end
-      end
-
-      context 'when creating a new organization' do
-        let(:organization) { build(:organization, name: 'Test Org', path: 'test-org') }
-
-        it 'is valid' do
-          expect(organization).to be_valid
-        end
-
-        context 'when reserved path "o" exists as a namespace' do
-          let(:existing_namespace) { instance_double(Namespace, full_path: 'o') }
-
-          before do
-            allow(Namespace).to receive_message_chain(:filter_by_path, :top_level, :exists?).and_return(true)
-          end
-
-          it 'is invalid and adds error' do
-            expect(organization).not_to be_valid
-            expect(organization.errors[:base])
-              .to include(
-                _('Cannot create organization. The `o` namespace is a reserved path. ' \
-                  'Please rename the group or user before creating an organization.')
-              )
-          end
-
-          context 'when organization is the default organization' do
-            let(:organization) { build(:organization, :default, name: 'Default', path: 'default') }
-
-            it 'skips validation and is valid' do
-              expect(organization).to be_valid
-              expect(organization.errors[:base]).to be_empty
-            end
-          end
         end
       end
     end
@@ -365,10 +315,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     it { expect(organization.scoped_paths?).to eq(true) }
   end
 
-  describe '#root_path' do
-    it { expect(organization.root_path).to eq("/o/#{organization.path}") }
-  end
-
   describe '#full_path' do
     it { expect(organization.full_path).to eq("/o/#{organization.path}") }
   end
@@ -522,10 +468,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
     describe '#scoped_paths?' do
       it { expect(default_organization.scoped_paths?).to eq(false) }
-    end
-
-    describe '#root_path' do
-      it { expect(default_organization.root_path).to eq('/') }
     end
 
     describe '#full_path' do

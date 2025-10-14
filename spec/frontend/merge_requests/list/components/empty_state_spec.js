@@ -33,10 +33,10 @@ describe('Merge request list app empty state component', () => {
       createComponent({ hasMergeRequests: false });
 
       expect(findEmptyState().attributes('title')).toBe(
-        'Create a merge request to suggest changes to the repository.',
+        'Make a merge request to propose changes to this project.',
       );
       expect(findEmptyState().attributes('description')).toBe(
-        'Use merge requests to propose, collaborate, and review code changes with others.',
+        'Others can contribute by pushing commits to the same branch.',
       );
     });
   });

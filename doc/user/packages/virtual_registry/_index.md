@@ -3,13 +3,12 @@ stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Virtual registry
-description: Use the GitLab virtual registry to proxy, cache, and distribute packages from multiple upstream registries.
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 - Status: Beta
 
 {{< /details >}}
@@ -41,29 +40,14 @@ With this approach, you can configure your applications to use one virtual regis
 To configure the virtual registry:
 
 - You need a top-level group with at least the Maintainer role.
-- Make sure you enable the virtual registries setting. It's enabled by default, but [administrators can turn it off](#turn-off-the-virtual-registry).
 - Make sure you enable the dependency proxy setting. It's enabled by default, but [administrators can turn it off](../../../administration/packages/dependency_proxy.md).
 - You must configure authentication for your supported [package format](#supported-package-formats).
-
-## Turn off the virtual registry
-
-The virtual registry is turned on by default.
-
-Prerequisites:
-
-- To turn off the virtual registry, you must be an administrator.
-
-To turn off the virtual registry:
-
-1. On the left sidebar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Settings** > **Packages and registries**.
-1. Under **Virtual Registry**, turn off the **Enable Virtual Registry** toggle.
 
 ## Supported package formats
 
 - [Maven packages](maven/_index.md)
 
-## Virtual registry workflows
+## Virtual registry workflow
 
 When you create a virtual registry:
 
@@ -76,7 +60,7 @@ When a virtual registry receives a request for a package:
 - The registry walks through the ordered list of upstreams to find one that can fulfill the request.
 - If the requested file is found in an upstream, the virtual registry returns that file and caches it for future requests. [Caching](#caching-system) increases the availability of dependencies if you've pulled them at least once through the virtual registry.
 
-## Caching system
+### Caching system
 
 All upstream registries have a caching system that:
 
@@ -98,7 +82,7 @@ If the requested path has been cached in any of the available upstreams:
 
 The virtual registry returns a `404 Not Found` error if it cannot find an upstream to fulfill the request.
 
-### Cache validity period
+#### Cache validity period
 
 The cache validity period sets the amount of time, in hours,
 that a cache entry is considered valid to fulfill a request.
@@ -119,7 +103,7 @@ As long as the virtual registry has the response related to
 a request in the cache, that request is fulfilled,
 even when outside the validity period.
 
-#### Set the cache validity period
+##### Set the cache validity period
 
 The cache validity period is important in the overall performance of the virtual registry to fulfill requests. Contacting external registries is a costly operation. Smaller validity periods increase the amount of checks, and longer periods decrease them.
 

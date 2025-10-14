@@ -7,6 +7,7 @@ import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_
 import { RECENT_SEARCHES_STORAGE_KEY_GROUPS } from '~/filtered_search/recent_searches_storage_keys';
 import GroupsStore from '../store/groups_store';
 import GroupsService from '../service/groups_service';
+import InactiveProjectsService from '../service/inactive_projects_service';
 import SharedGroupsService from '../service/shared_groups_service';
 import {
   ACTIVE_TAB_SUBGROUPS_AND_PROJECTS,
@@ -24,7 +25,7 @@ import GroupsApp from './app.vue';
 import SubgroupsAndProjectsEmptyState from './empty_states/subgroups_and_projects_empty_state.vue';
 import SharedProjectsEmptyState from './empty_states/shared_projects_empty_state.vue';
 import SharedGroupsEmptyState from './empty_states/shared_groups_empty_state.vue';
-import InactiveSubgroupsAndProjectsEmptyState from './empty_states/inactive_subgroups_and_projects_empty_state.vue';
+import InactiveProjectsEmptyState from './empty_states/inactive_projects_empty_state.vue';
 
 export default {
   components: {
@@ -35,7 +36,7 @@ export default {
     GlSorting,
     SubgroupsAndProjectsEmptyState,
     SharedProjectsEmptyState,
-    InactiveSubgroupsAndProjectsEmptyState,
+    InactiveProjectsEmptyState,
     FilteredSearchAndSort,
   },
   inject: ['endpoints', 'initialSort', 'groupId'],
@@ -74,9 +75,9 @@ export default {
       {
         title: this.$options.i18n[ACTIVE_TAB_INACTIVE],
         key: ACTIVE_TAB_INACTIVE,
-        emptyStateComponent: markRaw(InactiveSubgroupsAndProjectsEmptyState),
+        emptyStateComponent: markRaw(InactiveProjectsEmptyState),
         lazy: this.$route.name !== ACTIVE_TAB_INACTIVE,
-        service: new GroupsService(this.endpoints[ACTIVE_TAB_INACTIVE], this.initialSort),
+        service: new InactiveProjectsService(this.groupId, this.initialSort),
         store: new GroupsStore(),
         sortingItems: OVERVIEW_TABS_ARCHIVED_PROJECTS_SORTING_ITEMS,
       },
