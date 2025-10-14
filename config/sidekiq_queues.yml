@@ -69,8 +69,6 @@
   - 1
 - - app_config_cascade_duo_features_enabled
   - 1
-- - app_config_cascade_duo_settings
-  - 1
 - - app_sec_container_scanning_scan_image
   - 1
 - - app_sec_dast_scanner_profiles_builds_consistency
@@ -461,8 +459,6 @@
   - 1
 - - geo
   - 1
-- - geo_bulk_primary_verification
-  - 1
 - - github_gists_importer
   - 1
 - - github_import_advance_stage
@@ -696,8 +692,6 @@
 - - ml_experiment_tracking_associate_ml_candidate_to_package
   - 1
 - - namespaces_cascade_duo_features_enabled
-  - 1
-- - namespaces_cascade_duo_settings
   - 1
 - - namespaces_cascade_web_based_commit_signing_enabled
   - 1
@@ -1124,8 +1118,6 @@
 - - users_experimental_communication_opt_in
   - 1
 - - users_track_namespace_visits
-  - 1
-- - virtual_registries_cleanup_execute_policy
   - 1
 - - vulnerabilities_archival_archive
   - 1
