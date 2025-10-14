@@ -133,7 +133,7 @@ export default {
     },
     gitPodAction() {
       return {
-        text: __('Ona'),
+        text: __('GitPod'),
         tracking: {
           action: 'click_consolidated_edit',
           label: 'gitpod',
