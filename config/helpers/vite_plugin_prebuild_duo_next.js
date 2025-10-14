@@ -5,7 +5,9 @@ import IS_EE from './is_ee_env';
 
 export const PrebuildDuoNext = (options = {}) => {
   const {
-    buildScript = 'scripts/build_frontend_islands',
+    appDir = 'ee/frontend_islands/apps/duo_next',
+    command = 'yarn',
+    args = ['build'],
     skipEnv = 'SKIP_PRE_LAUNCH', // set to "1" to bypass: SKIP_PRE_LAUNCH=1 vite dev
   } = options;
 
@@ -15,27 +17,30 @@ export const PrebuildDuoNext = (options = {}) => {
     name: 'prebuild-duo-next',
     apply: 'serve', // never runs in "vite build"
     enforce: 'pre',
+
     configureServer() {
       if (!IS_EE) return;
       if (ran) return;
       if (process.env[skipEnv]) return;
 
-      const scriptPath = path.resolve(process.cwd(), buildScript);
+      const cwd = path.resolve(process.cwd(), appDir);
+      const pkg = path.join(cwd, 'package.json');
 
-      if (!fs.existsSync(scriptPath)) {
-        throw new Error(`[prebuild-duo-next] Build script not found at ${scriptPath}`);
+      if (!fs.existsSync(pkg)) {
+        throw new Error(`[prebuild-duo-next] package.json not found at ${pkg}`);
       }
 
-      // Use bash explicitly to ensure cross-platform compatibility
-      // The script has #!/usr/bin/env bash shebang, so this is the intended interpreter
-      const res = spawnSync('bash', [scriptPath], {
-        cwd: process.cwd(),
+      const res = spawnSync(command, args, {
+        cwd,
         stdio: 'inherit',
+        shell: true,
         env: process.env,
       });
 
       if (res.status !== 0) {
-        throw new Error(`[prebuild-duo-next] "${buildScript}" failed (code ${res.status})`);
+        throw new Error(
+          `[prebuild-duo-next] "${command} ${args.join(' ')}" failed in ${cwd} (code ${res.status})`,
+        );
       }
 
       ran = true;

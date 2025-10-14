@@ -9240,9 +9240,6 @@ msgstr[1] ""
 msgid "Artifacts|This artifact will be permanently deleted. Any reports generated from this artifact will be empty."
 msgstr ""
 
-msgid "Artifacts|Total artifacts count"
-msgstr ""
-
 msgid "Artifacts|Total artifacts size"
 msgstr ""
 
@@ -12373,9 +12370,6 @@ msgid "CI/CD configuration"
 msgstr ""
 
 msgid "CI/CD configuration file"
-msgstr ""
-
-msgid "CI/CD is disabled for this project"
 msgstr ""
 
 msgid "CI/CD job token"
@@ -58207,22 +58201,10 @@ msgstr ""
 msgid "SecretRotation|Rotation reminder: This secret needs to be updated soon."
 msgstr ""
 
-msgid "SecretRotation|Secret overdue for rotation"
-msgstr ""
-
 msgid "SecretRotation|Secret rotation reminder"
 msgstr ""
 
 msgid "SecretRotation|Some secrets require your attention"
-msgstr ""
-
-msgid "SecretRotation|This field must be a number greater than or equal to 7."
-msgstr ""
-
-msgid "SecretRotation|This secret has not been rotated after the configured rotation reminder interval."
-msgstr ""
-
-msgid "SecretRotation|Update this secret by %{date} to maintain security."
 msgstr ""
 
 msgid "SecretRotation|You can %{secret_link_start}update the secret%{secret_link_end} in your project settings."
