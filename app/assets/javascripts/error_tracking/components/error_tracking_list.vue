@@ -24,7 +24,6 @@ import AccessorUtils from '~/lib/utils/accessor';
 import { __ } from '~/locale';
 import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
 import { joinPaths } from '~/lib/utils/url_utility';
-import { scrollTo } from '~/lib/utils/common_utils';
 import {
   trackErrorListViewsOptions,
   trackErrorStatusUpdateOptions,
@@ -231,7 +230,7 @@ export default {
       this.fetchPaginatedResults(this.pagination.previous.cursor);
     },
     goToPage(page) {
-      scrollTo({ top: 0, left: 0 }, this.$el);
+      window.scrollTo(0, 0);
       return page === this.$options.PREV_PAGE ? this.goToPrevPage() : this.goToNextPage();
     },
     isCurrentSortField(field) {
