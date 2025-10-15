@@ -97,6 +97,11 @@ test-coverage: test
 	[ -f cover.out ] && go tool cover -html cover.out -o coverage.html
 	[ -f cover.out ] && go tool cover -func cover.out
 
+.PHONY: generate-scip-testdata
+generate-scip-testdata:
+	$(call message,$@)
+	./internal/scip_transformer/parser/generate_testdata.sh
+
 .PHONY:	clean
 clean: clean-workhorse clean-build
 	$(call message,$@)

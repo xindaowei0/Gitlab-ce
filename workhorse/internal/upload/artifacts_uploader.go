@@ -19,7 +19,8 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper/command"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/lsif_transformer/parser"
+	lsif_parser "gitlab.com/gitlab-org/gitlab/workhorse/internal/lsif_transformer/parser"
+	scip_parser "gitlab.com/gitlab-org/gitlab/workhorse/internal/scip_transformer/parser"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/upload/destination"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/zipartifacts"
 )
@@ -176,8 +177,19 @@ func (a *artifactsUploadProcessor) Name() string { return "artifacts" }
 
 func (a *artifactsUploadProcessor) TransformContents(ctx context.Context, filename string, r io.Reader) (io.ReadCloser, error) {
 	if a.processLSIF {
-		return parser.NewParser(ctx, r)
+		// Detect SCIP vs LSIF by checking filename within the zip
+		// SCIP typically uses "index.scip", LSIF uses "dump.lsif" or similar
+		if isScipArtifact(filename) {
+			return scip_parser.NewParser(ctx, r)
+		}
+		return lsif_parser.NewParser(ctx, r)
 	}
 
 	return a.SavedFileTracker.TransformContents(ctx, filename, r)
+}
+
+// isScipArtifact checks if the artifact is a SCIP index based on filename
+func isScipArtifact(filename string) bool {
+	// SCIP files typically have .scip extension
+	return strings.HasSuffix(strings.ToLower(filename), ".scip")
 }

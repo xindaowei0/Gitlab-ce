@@ -6,6 +6,7 @@ module Ci
       include Gitlab::Utils::UsageData
 
       LSIF_ARTIFACT_TYPE = 'lsif'
+      SCIP_ARTIFACT_TYPE = 'scip'
 
       OBJECT_STORAGE_ERRORS = [
         Errno::EIO,
@@ -30,7 +31,7 @@ module Ci
           final_store_path_config: { root_hash: project.id }
         )
 
-        if lsif?(artifact_type)
+        if lsif?(artifact_type) || scip?(artifact_type)
           headers[:ProcessLsif] = true
           track_usage_event('i_source_code_code_intelligence', project.id)
         end
@@ -74,6 +75,12 @@ module Ci
 
       def lsif?(type)
         type == LSIF_ARTIFACT_TYPE
+      end
+
+      def scip?(type)
+        return false unless type == SCIP_ARTIFACT_TYPE
+
+        Feature.enabled?(:scip_code_intelligence, project)
       end
 
       def max_size(type)
