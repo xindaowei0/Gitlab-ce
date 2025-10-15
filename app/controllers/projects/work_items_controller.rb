@@ -42,7 +42,7 @@ class Projects::WorkItemsController < Projects::ApplicationController
   end
 
   def index
-    not_found unless ::Feature.enabled?(:work_item_planning_view, project&.group, type: :wip)
+    not_found unless project&.work_items_consolidated_list_enabled?
   end
 
   def show

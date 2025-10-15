@@ -31,7 +31,7 @@ module Groups
     urgency :low, [:rss, :calendar]
 
     def index
-      not_found unless ::Feature.enabled?(:work_item_planning_view, group)
+      not_found unless group&.work_items_consolidated_list_enabled?
     end
 
     def show

@@ -485,7 +485,7 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def redirect_index_to_work_items
-    return unless index_html_request? && ::Feature.enabled?(:work_item_planning_view, project.group)
+    return unless index_html_request? && project&.work_items_consolidated_list_enabled?
 
     params = request.query_parameters.except("type").merge('type[]' => 'issue')
     redirect_to project_work_items_path(project, params: params)

@@ -3513,6 +3513,11 @@ class Project < ApplicationRecord
     group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
   end
 
+  def work_items_consolidated_list_enabled?
+    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
+    group&.work_items_consolidated_list_enabled? || Feature.enabled?(:work_item_planning_view, type: :beta)
+  end
+
   def enqueue_record_project_target_platforms
     return unless Gitlab.com?
 
