@@ -129,12 +129,6 @@ const alias = {
     'app/assets/javascripts/lib/utils/icons_path.js',
   ),
 
-  // override loader path for illustrations.svg so we do not duplicate this asset
-  '@gitlab/svgs/dist/illustrations.svg': path.join(
-    ROOT_PATH,
-    'app/assets/javascripts/lib/utils/illustrations_path.js',
-  ),
-
   // prevent loading of index.js to avoid duplicate instances of classes
   graphql: path.join(ROOT_PATH, 'node_modules/graphql/index.mjs'),
 
@@ -162,7 +156,6 @@ if (IS_EE) {
     ee_else_ce: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
     jh_else_ee: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
     any_else_ce: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
-    fe_islands: path.join(ROOT_PATH, 'ee/frontend_islands/apps'),
 
     // test-environment-only aliases duplicated from Jest config
     ee_else_ce_jest: path.join(ROOT_PATH, 'ee/spec/frontend'),
@@ -611,18 +604,17 @@ module.exports = {
     //
     // See https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20271.
     // This should not be needed with Webpack 5.
-    !DEV_SERVER_LIVERELOAD &&
-      new webpack.NamedChunksPlugin((chunk) => {
-        // Keep named chunks as-is (entries, magic comments)
-        if (chunk.name) return chunk.name;
+    new webpack.NamedChunksPlugin((chunk) => {
+      // Keep named chunks as-is (entries, magic comments)
+      if (chunk.name) return chunk.name;
 
-        // Get all module IDs in this chunk, sorted for stability
-        const ids = Array.from(chunk.modulesIterable, (m) => m.id).sort();
+      // Get all module IDs in this chunk, sorted for stability
+      const ids = Array.from(chunk.modulesIterable, (m) => m.id).sort();
 
-        const hash = crypto.createHash('sha256').update(ids.join('_')).digest('hex');
+      const hash = crypto.createHash('sha256').update(ids.join('_')).digest('hex');
 
-        return hash.slice(0, 8);
-      }),
+      return hash.slice(0, 8);
+    }),
     // manifest filename must match config.webpack.manifest_filename
     // webpack-rails only needs assetsByChunkName to function properly
     new StatsWriterPlugin({

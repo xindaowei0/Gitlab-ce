@@ -51,9 +51,7 @@ export default {
     },
     issueAsWorkItem() {
       return (
-        !this.isGroup &&
-        this.glFeatures.workItemViewForIssues &&
-        this.glFeatures.workItemsProjectIssuesList
+        !this.isGroup && this.glFeatures.workItemViewForIssues && this.glFeatures.workItemsAlpha
       );
     },
     crumbs() {

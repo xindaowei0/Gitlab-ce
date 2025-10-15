@@ -221,7 +221,7 @@ module QA
         end
 
         def click_diffs_tab
-          click_element('diffs-tab', skip_finished_loading_check: true)
+          click_element('diffs-tab')
         end
 
         def has_reports_tab?
@@ -318,7 +318,7 @@ module QA
 
         def merge!
           try_to_merge!
-          spinner_cleared?
+          finished_loading?
 
           raise "Merge did not appear to be successful" unless merged?
         end

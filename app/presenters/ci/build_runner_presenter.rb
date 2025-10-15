@@ -32,7 +32,11 @@ module Ci
     end
 
     def git_depth
-      (git_depth_value || project.ci_default_git_depth).to_i
+      if git_depth_variable
+        git_depth_variable[:value]
+      else
+        project.ci_default_git_depth
+      end.to_i
     end
 
     def repo_object_format
@@ -158,18 +162,10 @@ module Ci
       "+#{pipeline.persistent_ref.path}:#{pipeline.persistent_ref.path}"
     end
 
-    def git_depth_value
-      strong_memoize(:git_depth_value) do
-        variables&.to_hash&.dig("GIT_DEPTH")
+    def git_depth_variable
+      strong_memoize(:git_depth_variable) do
+        variables&.find { |variable| variable[:key] == 'GIT_DEPTH' }
       end
-    end
-
-    def instance_id
-      Gitlab::GlobalAnonymousId.instance_id
-    end
-
-    def instance_uuid
-      Gitlab::GlobalAnonymousId.instance_uuid
     end
   end
 end

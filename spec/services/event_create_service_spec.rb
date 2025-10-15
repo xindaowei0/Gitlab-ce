@@ -386,82 +386,39 @@ RSpec.describe EventCreateService, :clean_gitlab_redis_cache, :clean_gitlab_redi
       let(:label) { 'usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo' }
       let(:property) { 'project_action' }
     end
-
-    context 'when user is human' do
-      it 'tracks project_action_human_users event' do
-        tracking_params = { event_names: 'project_action_human_users', **dates }
-
-        expect { subject }
-          .to change { Gitlab::UsageDataCounters::HLLRedisCounter.unique_events(**tracking_params) }
-          .by(1)
-      end
-    end
-
-    context 'when user is a bot' do
-      let(:user) { create(:user, :project_bot) }
-
-      it 'does not track project_action_human_users event' do
-        tracking_params = { event_names: 'project_action_human_users', **dates }
-
-        expect { subject }
-          .not_to change { Gitlab::UsageDataCounters::HLLRedisCounter.unique_events(**tracking_params) }
-      end
-
-      it 'still tracks the regular project_action event' do
-        tracking_params = { event_names: 'project_action', **dates }
-
-        expect { subject }
-          .to change { Gitlab::UsageDataCounters::HLLRedisCounter.unique_events(**tracking_params) }
-          .by(1)
-      end
-    end
   end
 
   describe '#join_source' do
-    subject(:event) { service.join_source(source, user) }
+    let(:source) { project }
+
+    subject(:join_source) { service.join_source(source, user) }
 
     context 'when source is a group' do
       let_it_be(:source) { create(:group) }
 
-      it 'creates new event' do
-        expect(event).to be_nil
+      it { is_expected.to be_falsey }
+
+      specify do
+        expect { join_source }.not_to change { Event.count }
       end
     end
 
     context 'when source is a project' do
-      let_it_be(:source) { project }
+      it { is_expected.to be_truthy }
 
-      it 'creates new event', :aggregate_failures do
-        expect(event).to be_persisted
-        expect(event.target_type).to eq('Project')
+      specify do
+        expect { join_source }.to change { Event.count }.from(0).to(1)
       end
     end
   end
 
-  describe '#leave_project' do
-    subject(:event) { service.leave_project(project, user) }
-
-    it 'creates new event', :aggregate_failures do
-      expect(event).to be_persisted
-      expect(event.target_type).to eq('Project')
-    end
-  end
-
   describe '#expired_leave_project' do
-    subject(:event) { service.expired_leave_project(project, user) }
+    subject(:expired_leave_project) { service.expired_leave_project(project, user) }
 
-    it 'creates new event', :aggregate_failures do
-      expect(event).to be_persisted
-      expect(event.target_type).to eq('Project')
-    end
-  end
+    it { is_expected.to be_truthy }
 
-  describe '#create_project' do
-    subject(:event) { service.create_project(project, user) }
-
-    it 'creates new event', :aggregate_failures do
-      expect(event).to be_persisted
-      expect(event.target_type).to eq('Project')
+    specify do
+      expect { expired_leave_project }.to change { Event.count }.from(0).to(1)
     end
   end
 

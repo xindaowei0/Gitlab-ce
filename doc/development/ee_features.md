@@ -79,7 +79,7 @@ a YAML definition in `ee/config/saas_features`.
 Only SaaS features that have a YAML definition file can be used when running the development or testing environments.
 
 ```shell
-❯ bin/saas-feature.rb my_saas_feature
+❯ bin/saas-feature my_saas_feature
 You picked the group 'group::acquisition'
 
 >> URL of the MR introducing the SaaS feature (enter to skip and let Danger provide a suggestion directly in the MR):
@@ -185,20 +185,20 @@ version of the product:
    ```
 
    There are many ways to pass an environment variable to your local GitLab instance.
-   For example, you can [create an entry in the `gdk.yml` file](https://gitlab-org.gitlab.io/gitlab-development-kit/configuration/#setting-environment-variables).
+   For example, you can create an `env.runit` file in the root of your GDK with the above snippet.
 
 1. Enable **Allow use of licensed EE features** to make licensed EE features available to projects
    only if the project namespace's plan includes the feature.
 
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. On the left sidebar, select **Settings** > **General**.
+   1. On the left sidebar, select **Settings > General**.
    1. Expand **Account and limit**.
    1. Select the **Allow use of licensed EE features** checkbox.
    1. Select **Save changes**.
 
 1. Ensure the group you want to test the EE feature for is actually using an EE plan:
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. On the left sidebar, select **Overview** > **Groups**.
+   1. On the left sidebar, select **Overview > Groups**.
    1. Identify the group you want to modify, and select **Edit**.
    1. Scroll to **Permissions and group features**. For **Plan**, select `Ultimate`.
    1. Select **Save changes**.
@@ -289,21 +289,20 @@ to something that evaluates as `true`. The same works for running tests
 
 To simulate a CE instance without deleting the license in a GDK:
 
-1. Add the following entry in `gdk.yml`:
+1. Create an `env.runit` file in the root of your GDK with the line:
 
-   ```yaml
-   env:
-     FOSS_ONLY: "1"
+   ```shell
+   export FOSS_ONLY=1
    ```
 
 1. Then restart the GDK:
 
    ```shell
-   gdk restart
+   gdk restart rails && gdk restart webpack
    ```
 
-If you want to revert back to an EE
-installation, remove the environment variable from `gdk.yml` and repeat step 2.
+Remove the line in `env.runit` if you want to revert back to an EE
+installation, and repeat step 2.
 
 #### Run feature specs as CE
 
@@ -835,7 +834,7 @@ module EE
           deleted_rows = prune_orphaned_rows(table_name)
           table_name   = next_table(table_name) if deleted_rows.zero?
 
-          ::Database::BatchedBackgroundMigrationWorker.perform_in(RESCHEDULE_DELAY, self.class.name.demodulize, table_name) if table_name
+          ::BackgroundMigrationWorker.perform_in(RESCHEDULE_DELAY, self.class.name.demodulize, table_name) if table_name
         end
       end
     end

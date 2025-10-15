@@ -17,8 +17,6 @@ import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
   NAME_TO_TEXT_LOWERCASE_MAP,
   NAME_TO_TEXT_MAP,
-  WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_COLLAPSED,
-  WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_EXPANDED,
 } from '../../constants';
 import {
   findHierarchyWidget,
@@ -26,7 +24,6 @@ import {
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
   getItems,
-  trackCrudCollapse,
 } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
@@ -390,13 +387,6 @@ export default {
         }
       }
     },
-    handleCrudCollapsed(collapsed) {
-      trackCrudCollapse(
-        collapsed
-          ? WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_COLLAPSED
-          : WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_EXPANDED,
-      );
-    },
   },
   i18n: {
     noChildItemsOpen: s__('WorkItem|No child items are currently open.'),
@@ -414,18 +404,16 @@ export default {
     is-collapsible
     persist-collapsed-state
     data-testid="work-item-tree"
-    @click-collapsed="handleCrudCollapsed(true)"
-    @click-expanded="handleCrudCollapsed(false)"
   >
     <template #count>
       <work-item-rolled-up-count
         v-if="!isLoadingChildren"
-        class="gl-ml-2 @sm/panel:gl-ml-0"
+        class="gl-ml-2 sm:gl-ml-0"
         :rolled-up-counts-by-type="rolledUpCountsByType"
       />
       <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-hidden @sm/panel:gl-flex"
+        class="gl-hidden sm:gl-flex"
         :work-item-iid="workItemIid"
         :work-item-type="workItemType"
         :full-path="fullPath"
@@ -435,7 +423,7 @@ export default {
     <template #description>
       <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-mt-2 @sm/panel:gl-hidden"
+        class="gl-mt-2 sm:gl-hidden"
         :work-item-iid="workItemIid"
         :work-item-type="workItemType"
         :full-path="fullPath"
@@ -497,7 +485,6 @@ export default {
           :parent="workItem"
           :can-update="canUpdateChildren"
           :full-path="fullPath"
-          :is-group="isGroup"
           :work-item-id="workItemId"
           :work-item-type="workItemType"
           :show-labels="showLabels"

@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def import_url
-        project.unsafe_import_url.sub(/\.git\z/, ".wiki.git")
+        project.import_url.sub(/\.git\z/, ".wiki.git")
       end
     end
   end

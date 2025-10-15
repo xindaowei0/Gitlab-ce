@@ -52,7 +52,7 @@ To enable the export of
 
 {{< alert type="warning" >}}
 
-In GitLab 16.1 and earlier, you should not use direct transfer with [scheduled scan execution policies](../../user/application_security/policies/scan_execution_policies.md). If using direct transfer, first upgrade to GitLab 16.2 and ensure security policy bots are enabled in the projects you are enforcing.
+In GitLab 16.1 and earlier, you should **not** use direct transfer with [scheduled scan execution policies](../../user/application_security/policies/scan_execution_policies.md). If using direct transfer, first upgrade to GitLab 16.2 and ensure security policy bots are enabled in the projects you are enforcing.
 
 {{< /alert >}}
 
@@ -128,7 +128,7 @@ For more information, see the history.
 
 Prerequisites:
 
-- Ensure [user impersonation is not disabled](../../api/rest/authentication.md#disable-impersonation) on the GitLab instance.
+- [User impersonation](../admin_area.md#user-impersonation) must be enabled on the GitLab instance.
 
 To skip confirmation when administrators reassign placeholder users:
 

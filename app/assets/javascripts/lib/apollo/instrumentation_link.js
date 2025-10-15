@@ -12,7 +12,7 @@ export const FEATURE_CATEGORY_HEADER = 'x-gitlab-feature-category';
 export const getInstrumentationLink = memoize(() => {
   return new ApolloLink((operation, forward) => {
     operation.setContext((currentContext) => {
-      const featureCategory = currentContext.featureCategory || gon.feature_category;
+      const { feature_category: featureCategory } = gon;
 
       if (!featureCategory) return currentContext;
 

@@ -16,7 +16,7 @@ exports[`Alert integration settings form default state should match the default 
       <gl-form-checkbox-stub
         checked="true"
         data-testid="create-incident-checkbox"
-        value="true"
+        id="reference-0"
       >
         <span>
           Create an incident. Incidents are created for each alert triggered.
@@ -24,7 +24,7 @@ exports[`Alert integration settings form default state should match the default 
       </gl-form-checkbox-stub>
     </gl-form-group-stub>
     <gl-form-group-stub
-      class="gl-col-8 gl-col-md-9 gl-px-6"
+      class="col-8 col-md-9 gl-px-6"
       label-for="alert-integration-settings-issue-template"
       label-size="sm"
       labeldescription=""
@@ -32,7 +32,7 @@ exports[`Alert integration settings form default state should match the default 
     >
       <label
         class="gl-inline-flex"
-        for="reference-0"
+        for="reference-1"
       >
         Incident template (optional).
         <gl-link-stub
@@ -52,7 +52,7 @@ exports[`Alert integration settings form default state should match the default 
         data-testid="incident-templates-dropdown"
         headertext=""
         icon=""
-        id="reference-0"
+        id="reference-1"
         items="[object Object]"
         noresultstext="No results found"
         placement="bottom-start"
@@ -74,7 +74,7 @@ exports[`Alert integration settings form default state should match the default 
     >
       <gl-form-checkbox-stub
         data-testid="enable-email-notification-checkbox"
-        value="true"
+        id="reference-2"
       >
         <span>
           Send a single email notification to Owners and Maintainers for new alerts.
@@ -88,7 +88,7 @@ exports[`Alert integration settings form default state should match the default 
     >
       <gl-form-checkbox-stub
         checked="true"
-        value="true"
+        id="reference-3"
       >
         <span>
           Automatically close associated incident when a recovery alert notification resolves an alert

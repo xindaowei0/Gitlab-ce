@@ -11,16 +11,6 @@ module Types
       super + [:ai_workflows]
     end
 
-    field :admin_groups,
-      null: true,
-      experiment: { milestone: '18.4' },
-      resolver: Resolvers::Namespaces::AdminGroupsResolver,
-      description: "Find groups visible to the current admin."
-    field :admin_projects, Types::Projects::ProjectInterface.connection_type,
-      null: true,
-      experiment: { milestone: '18.4' },
-      resolver: Resolvers::ProjectsResolver,
-      description: "Find projects visible to the current admin."
     field :board_list, ::Types::BoardListType,
       null: true,
       resolver: Resolvers::BoardListResolver
@@ -82,7 +72,7 @@ module Types
       description: "A user's frecently visited projects"
     field :gitpod_enabled, GraphQL::Types::Boolean,
       null: true,
-      description: "Whether Ona is enabled in application settings."
+      description: "Whether Gitpod is enabled in application settings."
     field :group, Types::GroupType,
       null: true,
       resolver: Resolvers::GroupResolver,

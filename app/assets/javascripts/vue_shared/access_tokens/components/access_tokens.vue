@@ -2,7 +2,6 @@
 import { GlButton, GlFilteredSearch, GlPagination, GlSorting } from '@gitlab/ui';
 import { mapActions, mapState } from 'pinia';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
-import { scrollTo } from '~/lib/utils/common_utils';
 import { FILTER_OPTIONS, SORT_OPTIONS } from '~/access_tokens/constants';
 import { initializeValuesFromQuery } from '~/access_tokens/utils';
 
@@ -108,7 +107,7 @@ export default {
       this.setPage(page);
       this.$router.push({ query: this.urlParams });
       await this.fetchTokens();
-      scrollTo({ top: 0 }, this.$el);
+      window.scrollTo({ top: 0 });
     },
     async handlePopState() {
       const { filters, page, sorting } = initializeValuesFromQuery();
@@ -116,7 +115,7 @@ export default {
       this.setPage(page);
       this.setSorting(sorting);
       await this.fetchTokens();
-      scrollTo({ top: 0 }, this.$el);
+      window.scrollTo({ top: 0 });
     },
     handleSortChange(value) {
       this.setSorting({ value, isAsc: this.sorting.isAsc });
@@ -159,7 +158,7 @@ export default {
       :scopes="tokenScopes"
     />
     <access-token-statistics />
-    <div class="gl-my-5 gl-flex gl-flex-col gl-gap-3 @md/panel:gl-flex-row">
+    <div class="gl-my-5 gl-flex gl-flex-col gl-gap-3 md:gl-flex-row">
       <gl-filtered-search
         class="gl-min-w-0 gl-grow"
         :value="filters"

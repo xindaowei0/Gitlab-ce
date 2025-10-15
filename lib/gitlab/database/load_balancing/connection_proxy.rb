@@ -39,13 +39,13 @@ module Gitlab
           @load_balancer = load_balancer
         end
 
-        def select_all(arel, ...)
+        def select_all(arel, name = nil, binds = [], preparable: nil, async: false)
           if arel.respond_to?(:locked) && arel.locked
             # SELECT ... FOR UPDATE queries should be sent to the primary.
             current_session.write!
-            write_using_load_balancer(:select_all, arel, ...)
+            write_using_load_balancer(:select_all, arel, name, binds)
           else
-            read_using_load_balancer(:select_all, arel, ...)
+            read_using_load_balancer(:select_all, arel, name, binds)
           end
         end
 

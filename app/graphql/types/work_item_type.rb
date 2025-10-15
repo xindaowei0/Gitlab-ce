@@ -106,7 +106,7 @@ module Types
 
     field :archived, GraphQL::Types::Boolean, null: false,
       scopes: [:api, :read_api, :ai_workflows],
-      description: 'Whether the work item belongs to an archived project or group.',
+      description: 'Whether the work item belongs to an archived project. Always false for group level work items.',
       experiment: { milestone: '16.5' }
 
     field :comment_templates_paths, [Types::WorkItems::CommentTemplatePathType], null: false,
@@ -122,9 +122,6 @@ module Types
     field :hidden, GraphQL::Types::Boolean, null: true,
       method: :hidden?,
       description: 'Indicates the work item is hidden because the author has been banned.'
-
-    field :web_path, GraphQL::Types::String, null: true,
-      description: 'Web path of the object.'
 
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true
@@ -145,7 +142,9 @@ module Types
     end
 
     def archived
-      object.resource_parent.self_or_ancestors_archived?
+      return false if object.project.blank?
+
+      object.project.archived?
     end
 
     def show_plan_upgrade_promotion

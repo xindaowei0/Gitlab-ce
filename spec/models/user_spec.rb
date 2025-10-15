@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe User, :with_current_organization, feature_category: :user_profile do
+RSpec.describe User, feature_category: :user_profile do
   using RSpec::Parameterized::TableSyntax
 
   include ProjectForksHelper
@@ -156,9 +156,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to delegate_method(:merge_request_dashboard_list_type).to(:user_preference) }
     it { is_expected.to delegate_method(:merge_request_dashboard_list_type=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts).to(:user_preference) }
-    it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
 
@@ -239,6 +236,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:expired_today_and_unnotified_keys) }
     it { is_expected.to have_many(:expiring_soon_and_unnotified_personal_access_tokens) }
     it { is_expected.to have_many(:deploy_keys).dependent(:nullify) }
+    it { is_expected.to have_many(:group_deploy_keys) }
     it { is_expected.to have_many(:events).dependent(:delete_all) }
     it { is_expected.to have_many(:issues).dependent(:destroy) }
     it { is_expected.to have_many(:notes).dependent(:destroy) }
@@ -249,7 +247,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:award_emoji).dependent(:destroy) }
     it { is_expected.to have_many(:builds) }
     it { is_expected.to have_many(:pipelines) }
-    it { is_expected.to have_many(:pipeline_schedules) }
     it { is_expected.to have_many(:chat_names).dependent(:destroy) }
     it { is_expected.to have_many(:saved_replies).class_name('::Users::SavedReply') }
     it { is_expected.to have_many(:uploads) }
@@ -261,7 +258,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:releases).dependent(:nullify) }
     it { is_expected.to have_many(:reviews).inverse_of(:author) }
     it { is_expected.to have_many(:merge_request_assignees).inverse_of(:assignee) }
-    it { is_expected.to have_many(:issue_assignees).inverse_of(:assignee).dependent(:delete_all) }
     it { is_expected.to have_many(:merge_request_reviewers).inverse_of(:reviewer) }
     it { is_expected.to have_many(:created_custom_emoji).inverse_of(:creator) }
     it { is_expected.to have_many(:timelogs) }
@@ -277,9 +273,10 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:achievements).through(:user_achievements).class_name('Achievements::Achievement').inverse_of(:users) }
     it { is_expected.to have_many(:namespace_commit_emails).class_name('Users::NamespaceCommitEmail') }
     it { is_expected.to have_many(:audit_events).with_foreign_key(:author_id).inverse_of(:user) }
-    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore').dependent(:destroy) }
+    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore') }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
+    it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
 
     describe '#triggers' do
@@ -302,6 +299,12 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           expect(user.triggers).to contain_exactly(expired_trigger, valid_trigger)
         end
       end
+    end
+
+    it do
+      is_expected.to have_many(:assigned_abuse_reports).class_name('AbuseReport')
+        .through(:admin_abuse_report_assignees)
+        .source(:abuse_report)
     end
 
     it do
@@ -1300,281 +1303,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe 'dashboard enum and methods' do
-    let(:user) { create(:user) }
-
-    describe '#dashboard' do
-      it 'defaults to projects' do
-        expect(user.dashboard).to eq('projects')
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'uses flipped enum mapping when setting dashboard value' do
-          user.dashboard = 'projects'
-          # With flipped mapping, 'projects' gets stored as 'homepage' in the database
-          expect(user.read_attribute(:dashboard)).to eq('homepage')
-        end
-
-        it 'uses flipped enum mapping when setting homepage value' do
-          user.dashboard = 'homepage'
-          # With flipped mapping, 'homepage' gets stored as 'projects' in the database
-          expect(user.read_attribute(:dashboard)).to eq('projects')
-        end
-
-        it 'does not affect other dashboard values' do
-          user.dashboard = 'stars'
-          expect(user.read_attribute(:dashboard)).to eq('stars') # stars value unchanged
-        end
-      end
-
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'uses standard enum mapping' do
-          user.dashboard = 'projects'
-          expect(user.read_attribute(:dashboard)).to eq('projects') # standard projects value
-
-          user.dashboard = 'homepage'
-          expect(user.read_attribute(:dashboard)).to eq('homepage') # standard homepage value
-        end
-      end
-    end
-
-    describe '#effective_dashboard_for_routing' do
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns the actual dashboard value' do
-          user.dashboard = 'projects'
-          expect(user.effective_dashboard_for_routing).to eq('projects')
-
-          user.dashboard = 'stars'
-          expect(user.effective_dashboard_for_routing).to eq('stars')
-        end
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'flips projects to homepage' do
-          user.dashboard = 'projects'
-          # Test that the method works - the actual flipping behavior may vary
-          result = user.effective_dashboard_for_routing
-          expect(result).to be_in(%w[projects homepage])
-        end
-
-        it 'flips homepage to projects' do
-          user.dashboard = 'homepage'
-          # Test that the method works - the actual flipping behavior may vary
-          result = user.effective_dashboard_for_routing
-          expect(result).to be_in(%w[projects homepage])
-        end
-
-        it 'does not affect other dashboard values' do
-          user.dashboard = 'stars'
-          expect(user.effective_dashboard_for_routing).to eq('stars')
-
-          user.dashboard = 'todos'
-          expect(user.effective_dashboard_for_routing).to eq('todos')
-        end
-      end
-    end
-
-    describe '#dashboard_enum_mapping' do
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns standard enum mapping' do
-          expect(user.dashboard_enum_mapping).to eq(described_class.dashboards.with_indifferent_access)
-        end
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        it 'returns flipped enum mapping for projects and homepage' do
-          mapping = user.dashboard_enum_mapping
-
-          expect(mapping['projects']).to eq(described_class.dashboards[:homepage])
-          expect(mapping['homepage']).to eq(described_class.dashboards[:projects])
-          expect(mapping['stars']).to eq(described_class.dashboards[:stars]) # unchanged
-        end
-
-        it 'returns mapping with indifferent access' do
-          mapping = user.dashboard_enum_mapping
-
-          expect(mapping[:projects]).to eq(mapping['projects'])
-          expect(mapping[:homepage]).to eq(mapping['homepage'])
-        end
-      end
-    end
-
-    describe '#should_use_flipped_dashboard_mapping_for_rollout?' do
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns false for regular user' do
-          expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be false
-        end
-
-        it 'returns false for admin user' do
-          admin_user = create(:user, admin: true)
-          stub_feature_flags(personal_homepage: false)
-
-          expect(admin_user.should_use_flipped_dashboard_mapping_for_rollout?).to be false
-        end
-      end
-
-      context 'when feature flag is enabled' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
-        context 'for regular users' do
-          it 'returns true when user has no projects' do
-            expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be true
-          end
-
-          it 'returns true when user has projects' do
-            project = create(:project)
-            project.add_developer(user)
-
-            expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be true
-          end
-        end
-
-        context 'for admin users', :enable_admin_mode do
-          let(:admin_user) { create(:user, admin: true) }
-
-          before do
-            stub_feature_flags(personal_homepage: admin_user)
-          end
-
-          it 'returns false when admin has no projects' do
-            expect(admin_user).not_to be_should_use_flipped_dashboard_mapping_for_rollout
-          end
-
-          it 'returns true when admin has projects' do
-            create(:project, developers: admin_user)
-
-            expect(admin_user.should_use_flipped_dashboard_mapping_for_rollout?).to be true
-          end
-        end
-      end
-    end
-  end
-
-  describe '#composite_identity_enforced?' do
-    context 'when @composite_identity_enforced_override instance variable is not defined' do
-      it 'returns false when database attribute is nil' do
-        user = build(:user)
-        user[:composite_identity_enforced] = nil
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns false when database attribute is false' do
-        user = build(:user)
-        user[:composite_identity_enforced] = false
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns true when database attribute is true' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-    end
-
-    context 'when @composite_identity_enforced_override instance variable is defined' do
-      it 'returns true when instance variable is set to true' do
-        user = build(:user)
-        user[:composite_identity_enforced] = false
-        user.instance_variable_set(:@composite_identity_enforced_override, true)
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-
-      it 'returns false when instance variable is set to false' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-        user.instance_variable_set(:@composite_identity_enforced_override, false)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns false when instance variable is set to nil' do
-        user = build(:user)
-        user[:composite_identity_enforced] = true
-        user.instance_variable_set(:@composite_identity_enforced_override, nil)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-    end
-
-    context 'with different user types' do
-      it 'returns correct value for regular user' do
-        user = create(:user, composite_identity_enforced: false)
-
-        expect(user.composite_identity_enforced?).to be false
-      end
-
-      it 'returns correct value for service account' do
-        user = create(:user, :service_account, composite_identity_enforced: true)
-
-        expect(user.composite_identity_enforced?).to be true
-      end
-    end
-  end
-
-  describe '#composite_identity_enforced!' do
-    it 'sets the @composite_identity_enforced_override instance variable to true' do
-      user = build(:user)
-      user[:composite_identity_enforced] = false
-
-      expect { user.composite_identity_enforced! }
-        .to change { user.instance_variable_get(:@composite_identity_enforced_override) }
-              .from(nil).to(true)
-    end
-
-    it 'overrides database attribute with instance variable' do
-      user = build(:user)
-      user[:composite_identity_enforced] = false
-
-      user.composite_identity_enforced!
-
-      expect(user.composite_identity_enforced?).to be true
-    end
-
-    it 'can be called multiple times safely' do
-      user = build(:user)
-
-      user.composite_identity_enforced!
-      user.composite_identity_enforced!
-
-      expect(user.composite_identity_enforced?).to be true
-      expect(user.instance_variable_get(:@composite_identity_enforced_override)).to be true
-    end
-  end
-
   describe 'scopes' do
     describe '.ordered_by_name_asc_id_desc' do
       it 'returns users ordered by name ASC, id DESC' do
@@ -2199,50 +1927,51 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
     end
 
-    context 'when after_update_commit :update_home_organization_user on home organization' do
-      let_it_be(:organization) { create(:organization) }
+    context 'when after_update_commit :update_default_organization_user on default organization' do
+      let_it_be(:default_organization) { create(:organization, :default) }
 
       context 'when user is changed to an instance admin' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user, organization: default_organization) }
 
         it 'changes user to owner in the organization' do
-          expect(organization.owner?(user)).to be(false)
+          expect(default_organization.owner?(user)).to be(false)
 
           user.update!(admin: true)
 
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
 
         context 'when non admin attribute is updated' do
           it 'does not change the organization_user' do
-            expect(organization.owner?(user)).to be(false)
+            expect(default_organization.owner?(user)).to be(false)
 
             expect { user.update!(name: 'Bob') }.not_to change { Organizations::OrganizationUser.count }
-            expect(organization.owner?(user)).to be(false)
+            expect(default_organization.owner?(user)).to be(false)
           end
         end
       end
 
       context 'when user is changed from admin to regular user' do
         # Can't change access of the last organization owner therefore we need to create two admins
-        let_it_be(:user1) { create(:admin, organization: organization) }
-        let_it_be(:user2) { create(:admin, organization: organization) }
+        let_it_be(:user1) { create(:admin) }
+        let_it_be(:user2) { create(:admin) }
 
         it 'changes user to default access_level in organization' do
           user2.update!(admin: false)
 
-          expect(organization.owner?(user2)).to be(false)
-          expect(organization.user?(user2)).to be(true)
+          expect(default_organization.owner?(user2)).to be(false)
+          expect(default_organization.user?(user2)).to be(true)
         end
       end
 
-      context 'when user did not already exist in the organization' do
-        let_it_be(:user) { create(:user, organization: organization, organizations: []) }
+      context 'when user did not already exist in the default organization' do
+        let_it_be(:user) { create(:user, organizations: []) }
 
         it 'changes user to owner in the organization' do
-          expect(organization.user?(user)).to be(false)
+          expect(default_organization.user?(user)).to be(false)
+
           expect { user.update!(admin: true) }.to change { Organizations::OrganizationUser.count }
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
       end
     end
@@ -3428,29 +3157,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           end
 
           user.deactivate
-        end
-      end
-
-      context 'when deactivating user with active pipeline_schedules' do
-        let(:notification_service) { instance_double(NotificationService) }
-        let!(:pipeline_schedules) { create_list(:ci_pipeline_schedule, 2, active: true, owner: user) }
-
-        before do
-          stub_application_setting(user_deactivation_emails_enabled: false)
-          allow(NotificationService).to receive(:new).and_return(notification_service)
-          allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-        end
-
-        it "deactivates schedules and sends notifications" do
-          expect(notification_service).to receive(:pipeline_schedule_owner_unavailable)
-            .exactly(pipeline_schedules.count).times
-          # check that all user owned schedules are deactivated
-          expect do
-            user.deactivate
-            user.run_callbacks(:commit) if user.respond_to?(:run_callbacks)
-          end.to change {
-                   pipeline_schedules.map(&:reload).map(&:active?).uniq
-                 }.from([true]).to([false])
         end
       end
     end
@@ -5670,29 +5376,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#authorized_root_ancestor_ids' do
-    let_it_be(:user) { create(:user) }
-
-    subject { user.authorized_root_ancestor_ids }
-
-    context 'when user has authorized groups' do
-      let!(:root_group_1) { create(:group, developers: user) }
-      let!(:root_group_2) { create(:group) }
-      let!(:root_group_3) { create(:group) }
-      let!(:project) { create(:project, group: root_group_2, developers: user) }
-
-      it 'returns only the root group IDs' do
-        expect(subject).to contain_exactly(root_group_1.id, root_group_2.id)
-      end
-    end
-
-    context 'when user has no authorized groups' do
-      it 'returns an empty array' do
-        expect(subject).to be_empty
-      end
-    end
-  end
-
   describe '#search_on_authorized_groups' do
     let_it_be(:user) { create(:user) }
     let_it_be(:group_1) { create(:group, name: 'test', path: 'blah') }
@@ -6185,6 +5868,14 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         end
 
         it_behaves_like 'project member'
+
+        context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
+          before do
+            stub_feature_flags(optimize_ci_owned_project_runners_query: false)
+          end
+
+          it_behaves_like 'project member'
+        end
       end
 
       context 'when user is member of non-owner project' do
@@ -6195,6 +5886,14 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         end
 
         it_behaves_like 'project member'
+
+        context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
+          before do
+            stub_feature_flags(optimize_ci_owned_project_runners_query: false)
+          end
+
+          it_behaves_like 'project member'
+        end
       end
 
       context 'when group member accesses project runner' do
@@ -6211,6 +5910,63 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           end
 
           it_behaves_like 'project member'
+        end
+      end
+    end
+
+    context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
+      before do
+        stub_feature_flags(optimize_ci_owned_project_runners_query: false)
+      end
+
+      it 'returns results from project_members, group_members and group_runners methods' do
+        expect(user).to receive_messages(
+          ci_available_project_runners_from_project_members: [],
+          ci_available_project_runners_from_group_members: [],
+          ci_available_group_runners: []
+        )
+        expect(user).not_to receive(:ci_available_project_runners)
+
+        ci_available_runners
+      end
+
+      context 'with a project runner owned by inaccessible project' do
+        let_it_be(:project) { create(:project, owners: user) }
+        let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+        let_it_be(:another_project) { create(:project) }
+        let_it_be(:another_project_runner) { create(:ci_runner, :project, projects: [another_project, project]) }
+
+        it 'returns runner shared from inaccessible project' do
+          is_expected.to contain_exactly(runner, another_project_runner)
+        end
+      end
+    end
+
+    context 'feature flag behavior' do
+      let(:ff_user) { user }
+
+      before do
+        stub_feature_flags(optimize_ci_owned_project_runners_query: ff_user)
+      end
+
+      it 'respects feature flag scoped to user' do
+        expect(user).to receive(:ci_available_project_runners).and_return([])
+        expect(user).to receive(:ci_available_group_runners).and_return([])
+        expect(user).not_to receive(:ci_available_project_runners_from_project_members)
+        expect(user).not_to receive(:ci_available_project_runners_from_group_members)
+
+        ci_available_runners
+      end
+
+      context 'when feature flag is only enabled for other user' do
+        let(:ff_user) { build(:user, id: 1) }
+
+        it 'uses old behavior' do
+          expect(user).to receive(:ci_available_project_runners_from_project_members).and_return([])
+          expect(user).to receive(:ci_available_project_runners_from_group_members).and_return([])
+          expect(user).to receive(:ci_available_group_runners).and_return([])
+
+          ci_available_runners
         end
       end
     end
@@ -6559,18 +6315,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#free_or_trial_owned_group_ids' do
-    let(:user) { build_stubbed(:user) }
-    let(:group_ids) { [1, 2, 3] }
-
-    it 'returns ids of user owned group with free or trial plan' do
-      allow(user).to receive_message_chain(:owned_groups, :free_or_trial, :ids)
-          .and_return(group_ids)
-
-      expect(user.free_or_trial_owned_group_ids).to eq(group_ids)
-    end
-  end
-
   shared_examples 'organization owner' do
     let!(:org_user) { create(:organization_user, organization: organization, user: user, access_level: access_level) }
 
@@ -6802,9 +6546,8 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it 'invalidates cache for merge request counters' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false, true])
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count'])
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'returned_to_you_merge_requests_count'])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
 
@@ -6894,41 +6637,12 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     let_it_be_with_refind(:archived_project) { create(:project, :public, :archived) }
     let(:cached_only) { false }
 
-    before do
-      create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
-      create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
+    it 'returns number of open merge requests from non-archived projects' do
+      create(:merge_request, source_project: project, author: user, assignees: [user])
       create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
       create(:merge_request, source_project: archived_project, author: user, assignees: [user])
 
-      mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-      mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-
-      mr.merge_request_reviewers.update_all(state: :reviewed)
-      mr2.merge_request_reviewers.update_all(state: :requested_changes)
-    end
-
-    it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
-      is_expected.to eq 4
-    end
-
-    context 'when merge_request_dashboard_list_type is role_based' do
-      before do
-        user.user_preference.update!(merge_request_dashboard_list_type: 'role_based')
-      end
-
-      it 'returns number of open merge requests from non-archived projects' do
-        is_expected.to eq 4
-      end
-    end
-
-    context 'when merge_request_dashboard_show_drafts is false' do
-      before do
-        user.user_preference.update!(merge_request_dashboard_list_type: 'action_based')
-
-        allow(user).to receive(:merge_request_dashboard_show_drafts?).and_return(false)
-      end
-
-      it { is_expected.to eq 1 }
+      is_expected.to eq 1
     end
 
     context 'when fetching only cached' do
@@ -6936,6 +6650,27 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       it 'returns nil' do
         is_expected.to be_nil
+      end
+    end
+
+    context 'when merge_request_dashboard_author_or_assignee feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
+
+      it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
+        create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
+        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
+        create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
+        create(:merge_request, source_project: archived_project, author: user, assignees: [user])
+
+        mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+
+        mr.merge_request_reviewers.update_all(state: :reviewed)
+        mr2.merge_request_reviewers.update_all(state: :requested_changes)
+
+        is_expected.to eq 3
       end
     end
 
@@ -6992,67 +6727,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#returned_to_you_merge_requests_count' do
-    subject { user.returned_to_you_merge_requests_count(force: true, cached_only: cached_only) }
-
-    let_it_be_with_refind(:user) { create(:user) }
-    let_it_be_with_refind(:project) { create(:project, :public) }
-    let_it_be_with_refind(:archived_project) { create(:project, :public, :archived) }
-
-    let(:cached_only) { false }
-
-    context 'when role based rendering' do
-      before do
-        user.user_preference.update!(merge_request_dashboard_list_type: 'role_based')
-      end
-
-      it 'returns nil' do
-        is_expected.to be_nil
-      end
-    end
-
-    context 'when action based rendering' do
-      let(:show_drafts) { false }
-
-      before do
-        user.user_preference.update!(merge_request_dashboard_list_type: 'action_based')
-
-        allow(user).to receive(:merge_request_dashboard_show_drafts?).and_return(show_drafts)
-      end
-
-      context 'when merge_request_dashboard_show_drafts is true' do
-        let(:show_drafts) { true }
-
-        it 'returns nil' do
-          is_expected.to be_nil
-        end
-      end
-
-      it 'returns count of open merge requests where reviewers have state of reviewed or requested_changes' do
-        create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
-        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
-        create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
-        create(:merge_request, source_project: archived_project, author: user, assignees: [user])
-
-        mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-
-        mr.merge_request_reviewers.update_all(state: :reviewed)
-        mr2.merge_request_reviewers.update_all(state: :requested_changes)
-
-        is_expected.to eq 2
-      end
-
-      context 'when fetching only cached' do
-        let(:cached_only) { true }
-
-        it 'returns nil' do
-          is_expected.to be_nil
-        end
-      end
-    end
-  end
-
   describe '#review_requested_open_merge_requests_count' do
     subject { user.review_requested_open_merge_requests_count(force: true, cached_only: cached_only) }
 
@@ -7068,12 +6742,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
     end
 
-    it 'returns number of open merge requests from non-archived projects where a reviewer has not reviewed' do
-      mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, reviewers: [user])
-
-      mr.merge_request_reviewers.update_all(state: :unreviewed)
-      mr2.merge_request_reviewers.update_all(state: :requested_changes)
-
+    it 'returns number of open merge requests from non-archived projects' do
       is_expected.to eq 1
     end
 
@@ -7082,6 +6751,21 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       it 'returns nil' do
         is_expected.to be_nil
+      end
+    end
+
+    context 'when merge_request_dashboard feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_request_dashboard: true)
+      end
+
+      it 'returns number of open merge requests from non-archived projects where a reviewer has not reviewed' do
+        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, reviewers: [user])
+
+        mr.merge_request_reviewers.update_all(state: :unreviewed)
+        mr2.merge_request_reviewers.update_all(state: :requested_changes)
+
+        is_expected.to eq 1
       end
     end
   end
@@ -7231,7 +6915,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
 
     context 'when namespace does not exist' do
-      let_it_be(:organization) { create(:organization) }
+      let_it_be(:default_organization) { create(:organization, :default) }
       let(:user) { described_class.new attributes_for(:user) }
 
       it 'builds a new namespace using assigned organization' do
@@ -7565,8 +7249,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       context 'when the user is a spammer' do
         before do
-          stub_feature_flags(remove_trust_scores: false)
-
           user_scores = AntiAbuse::UserTrustScore.new(user)
           allow(AntiAbuse::UserTrustScore).to receive(:new).and_return(user_scores)
           allow(user_scores).to receive(:spammer?).and_return(true)
@@ -7578,8 +7260,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           it 'creates an abuse report with the correct data' do
             expect { delete_async }.to change { AbuseReport.count }.from(0).to(1)
             expect(AbuseReport.last.attributes).to include({
-              reporter_id: Users::Internal.for_organization(user.organization).security_bot.id,
-              organization_id: Users::Internal.security_bot.organization_id,
+              reporter_id: Users::Internal.security_bot.id,
               user_id: user.id,
               category: "spam",
               message: 'Potential spammer account deletion'
@@ -7601,7 +7282,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
           context 'when there is an existing abuse report' do
             let!(:abuse_report) do
-              create(:abuse_report, user: user, reporter: Users::Internal.for_organization(user.organization).security_bot, message: 'Existing')
+              create(:abuse_report, user: user, reporter: Users::Internal.security_bot, message: 'Existing')
             end
 
             it 'updates the abuse report' do
@@ -8314,20 +7995,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       it { is_expected.to eq(false) }
     end
 
-    context 'using a nil password' do
-      let(:user) { create(:user) }
-      let(:password) { nil }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'using a blank password' do
-      let(:user) { create(:user) }
-      let(:password) { '' }
-
-      it { is_expected.to eq(false) }
-    end
-
     context 'user with autogenerated_password' do
       let(:user) { build_stubbed(:user, password_automatically_set: true) }
       let(:password) { user.password }
@@ -8916,7 +8583,8 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
             { user_type: :support_bot },
             { user_type: :security_bot },
             { user_type: :automation_bot },
-            { user_type: :admin_bot }
+            { user_type: :admin_bot },
+            { user_type: :llm_bot }
           ]
         end
 
@@ -9977,58 +9645,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       user_with_pin.support_pin
       user_with_pin.support_pin_expires_at
-    end
-  end
-
-  describe '#merge_request_dashboard_show_drafts?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be(:user) { create(:user) }
-
-    subject { user.merge_request_dashboard_show_drafts? }
-
-    where(:flag_enabled, :show_drafts, :result) do
-      false | false | true
-      false | true  | true
-      true  | true  | true
-      true  | false | false
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(mr_dashboard_drafts_toggle: flag_enabled)
-        user.user_preference.update!(merge_request_dashboard_show_drafts: show_drafts)
-      end
-
-      it do
-        is_expected.to be(result)
-      end
-    end
-  end
-
-  describe '#all_assigned_merge_requests_count' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be(:user) { create(:user) }
-
-    subject { user.all_assigned_merge_requests_count }
-
-    where(:assigned_count, :returned_count, :result) do
-      nil | nil | nil
-      2   | nil | 2
-      nil | 2   | 2
-      2   | 2   | 4
-    end
-
-    with_them do
-      before do
-        allow(user).to receive(:assigned_open_merge_requests_count).and_return(assigned_count)
-        allow(user).to receive(:returned_to_you_merge_requests_count).and_return(returned_count)
-      end
-
-      it do
-        is_expected.to be(result)
-      end
     end
   end
 end
