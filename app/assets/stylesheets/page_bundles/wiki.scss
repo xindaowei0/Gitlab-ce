@@ -2,7 +2,7 @@
 @import 'components/content_editor';
 
 .wiki-page-header {
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     &.has-sidebar-toggle {
       padding-right: 0;
     }
@@ -29,8 +29,7 @@
   li > .wiki-list {
     &:hover,
     &.active {
-      @apply gl-bg-neutral-50;
-      @apply dark:gl-bg-neutral-900;
+      @apply gl-bg-neutral-50 dark:gl-bg-neutral-900;
     }
 
     &:hover {
@@ -75,9 +74,7 @@
     }
 
     h4, h5, h6 {
-      @apply gl-text-base;
-      @apply gl-mt-0;
-      @apply gl-mb-2;
+      @apply gl-text-base gl-mt-0 gl-mb-2;
     }
 
     h5 {
@@ -89,16 +86,14 @@
     }
 
     ul, ol {
-      @apply gl-p-0;
-      @apply gl-mb-5;
+      @apply gl-p-0 gl-mb-5;
 
       ul, ol {
         @apply gl-mb-0;
       }
 
       li {
-        @apply gl-ml-6;
-        @apply gl-leading-20;
+        @apply gl-ml-6 gl-leading-20;
       }
     }
   }
@@ -192,14 +187,14 @@ ul.wiki-pages-list.content-list {
 }
 
 .page-with-panels .paneled-view .wiki-overview {
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     $overview-gap-width: 2rem;
     display: grid;
     grid-template-columns: 1fr auto;
     column-gap: $overview-gap-width;
 
     .right-sidebar {
-      height: calc(100vh - #{$header-height} - #{$top-bar-height} - 0.5rem);
+      height: calc(100vh - #{$header-height} - #{$top-bar-height} - 0.5rem - 1px);
     }
   }
 }
@@ -210,7 +205,7 @@ ul.wiki-pages-list.content-list {
     max-width: 100%;
   }
 
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     padding-right: 0 !important;
   }
 }

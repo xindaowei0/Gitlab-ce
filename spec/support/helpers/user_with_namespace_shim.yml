@@ -6,7 +6,7 @@
 - ee/spec/controllers/groups/sso_controller_spec.rb
 - ee/spec/controllers/profiles/billings_controller_spec.rb
 - ee/spec/controllers/projects/iterations_controller_spec.rb
-- ee/spec/controllers/ee/projects_controller_spec.rb
+- ee/spec/controllers/projects_controller_spec.rb
 - ee/spec/controllers/users_controller_spec.rb
 - ee/spec/features/account_recovery_regular_check_spec.rb
 - ee/spec/features/admin/admin_audit_logs_spec.rb
@@ -27,7 +27,7 @@
 - ee/spec/features/groups/member_roles_spec.rb
 - ee/spec/features/groups/members/list_members_spec.rb
 - ee/spec/features/groups/usage_quotas/code_suggestions_usage_tab_spec.rb
-- ee/spec/features/groups/wiki_spec.rb
+- ee/spec/features/groups/wikis_spec.rb
 - ee/spec/features/incidents/incident_details_spec.rb
 - ee/spec/features/issues/epic_in_issue_sidebar_spec.rb
 - ee/spec/features/issues/issue_sidebar_spec.rb
@@ -125,6 +125,7 @@
 - ee/spec/helpers/projects/security/discover_helper_spec.rb
 - ee/spec/helpers/subscriptions_helper_spec.rb
 - ee/spec/lib/ee/api/entities/user_with_admin_spec.rb
+- ee/spec/lib/ee/gitlab/background_migration/migrate_approver_to_approval_rules_spec.rb
 - ee/spec/lib/ee/gitlab/ci/pipeline/chain/validate/external_spec.rb
 - ee/spec/lib/ee/gitlab/import_export/project/tree_restorer_spec.rb
 - ee/spec/lib/ee/gitlab/issuable_metadata_spec.rb
@@ -137,7 +138,6 @@
 - ee/spec/lib/gitlab/llm/chain/tools/embeddings_completion_spec.rb
 - ee/spec/lib/gitlab/search/zoekt/client_spec.rb
 - ee/spec/lib/gitlab/subscription_portal/clients/graphql_spec.rb
-- ee/spec/lib/security/security_orchestration_policies/policy_scope_checker_spec.rb
 - ee/spec/lib/sidebars/groups/menus/analytics_menu_spec.rb
 - ee/spec/migrations/20220831132802_delete_approval_rules_for_vulnerability_spec.rb
 - ee/spec/migrations/20220907122648_populate_security_orchestration_policy_configuration_id_spec.rb
@@ -552,7 +552,7 @@
 - spec/features/projects/user_sees_user_popover_spec.rb
 - spec/features/projects/user_uses_shortcuts_spec.rb
 - spec/features/projects/wiki/user_views_wiki_empty_spec.rb
-- spec/features/projects/wiki_spec.rb
+- spec/features/projects/wikis_spec.rb
 - spec/features/projects_spec.rb
 - spec/features/reportable_note/merge_request_spec.rb
 - spec/features/search/user_searches_for_code_spec.rb

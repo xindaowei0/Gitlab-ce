@@ -15,9 +15,9 @@ to AI that you think could benefit from being in this list, add it!
 
 A variation on Fine Tuning. Instead of opening the model and adjusting the layer weights, new trained layers are added onto the model or hosted in an upstream standalone model. Also known as Adapter-based Models. By selectively fine-tuning these specific modules rather than the entire model, Adapters facilitate the customisation of pre-trained models for distinct tasks, requiring only a minimal increase in parameters. This method enables precise, task-specific adjustments of the model without altering its foundational structure.
 
-### AI Catalog
+### AI catalog
 
-The [Workflow Catalog Group](https://handbook.gitlab.com/handbook/engineering/ai/workflow-catalog/) is focused on developing AI Catalog, a catalog of agents, tools, and flows that can be created, curated, and shared across organizations, groups, and projects.
+The [Workflow Catalog Group](https://handbook.gitlab.com/handbook/engineering/ai/workflow-catalog/) is focused on developing Workflow Catalog, a catalog of Agents, tools, and flows that can be created, curated, and shared across organizations, groups, and projects.
 
 ### AI gateway
 
@@ -206,12 +206,6 @@ A **discrete, deterministic capability** an agent (or flow step) invokes to perf
 *Examples:* read GitLab issues, clone a repository, commit & push changes, call a REST API.
 Tools expose data or side-effects; they themselves perform **no reasoning**.
 
-### Third-party flow
-
-A flow defined as YAML that executes arbitrary steps in a container, similar to how our CI/CD works.
-Can be triggered by various actions like `@` mentioning users or assigning reviewers.
-Typically used to communicate with third-party AI tools or agents such as Claude Code.
-
 ## Flow types
 
 ### Current implementation
@@ -269,7 +263,7 @@ context-aware code suggestions and generation.
 
 A [Ruby gem](https://gitlab.com/gitlab-org/gitlab/-/tree/master/gems/gitlab-active-context) that provides a unified interface for Retrieval Augmented Generation (RAG) across multiple vector databases within GitLab. The system abstracts away the differences between Elasticsearch, OpenSearch, and PostgreSQL with pgvector, enabling AI features to work regardless of the underlying storage solution.
 
-Key components include collections that define data schemas and reference classes that handle serialization, migrations for schema management, and preprocessors for embedding generation. The layer supports automatic model migration between different LLMs without downtime, asynchronous processing through Redis-backed queues, and permission-aware search with automatic redaction.
+Key components include collections that define data schemas and reference classes that handle serialization, migrations for schema management, and preprocessors for chunking and embedding generation. The layer supports automatic model migration between different LLMs without downtime, asynchronous processing through Redis-backed queues, and permission-aware search with automatic redaction.
 
 This [architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_context_abstraction_layer/) prevents vendor lock-in and enables GitLab customers without Elasticsearch to access RAG-powered features through pgvector.
 
