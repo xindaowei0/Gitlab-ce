@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe User, :with_current_organization, feature_category: :user_profile do
+RSpec.describe User, feature_category: :user_profile do
   using RSpec::Parameterized::TableSyntax
 
   include ProjectForksHelper
@@ -244,8 +244,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:notes).dependent(:destroy) }
     it { is_expected.to have_many(:merge_requests).dependent(:destroy) }
     it { is_expected.to have_many(:identities).dependent(:destroy) }
-    it { is_expected.to have_many(:passkeys) }
-    it { is_expected.to have_many(:second_factor_webauthn_registrations) }
     it { is_expected.to have_many(:spam_logs).dependent(:destroy) }
     it { is_expected.to have_many(:todos) }
     it { is_expected.to have_many(:award_emoji).dependent(:destroy) }

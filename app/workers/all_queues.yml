@@ -306,16 +306,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:authn_data_retention_authentication_event_archive
-  :worker_name: Authn::DataRetention::AuthenticationEventArchiveWorker
-  :feature_category: :system_access
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:authn_data_retention_oauth_access_grant_archive
   :worker_name: Authn::DataRetention::OauthAccessGrantArchiveWorker
   :feature_category: :system_access
@@ -3238,6 +3228,16 @@
   :queue_namespace:
 - :name: bitbucket_server_import_import_pull_request_note
   :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker
+  :feature_category: :importers
+  :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
+- :name: bitbucket_server_import_import_pull_request_notes
+  :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker
   :feature_category: :importers
   :has_external_dependencies: true
   :urgency: :low

@@ -12,8 +12,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       gpg_keys
       emails
       expiring_soon_and_unnotified_personal_access_tokens
-      second_factor_webauthn_registrations
-      passkeys
+      webauthn_registrations
       saved_replies
       user_synced_attributes_metadata
       aws_role
