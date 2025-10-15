@@ -1,6 +1,9 @@
 import { chunk, memoize, uniq } from 'lodash';
 import { getCookie, removeCookie } from '~/lib/utils/common_utils';
 import { initEmojiMap, getEmojiCategoryMap, getAllEmoji, getEmojisForCategory } from '~/emoji';
+import createDefaultClient from '~/lib/graphql';
+import getFrequentlyUsedEmojisQuery from '../graphql/frequently_used_emojis.graphql';
+import updateFrequentlyUsedEmojisMutation from '../graphql/update_frequently_used_emojis.graphql';
 import {
   EMOJIS_PER_ROW,
   EMOJI_ROW_HEIGHT,
@@ -12,6 +15,8 @@ import {
 export const generateCategoryHeight = (emojisLength) =>
   emojisLength * EMOJI_ROW_HEIGHT + CATEGORY_ROW_HEIGHT;
 
+const apolloClient = createDefaultClient();
+
 /**
  * Helper function to transition legacy cookie-based emoji storage to localStorage.
  * Sets localStorage to the value of the cookie and removes the cookie.
@@ -22,17 +27,50 @@ const swapCookieToLocalStorage = () => {
   removeCookie(FREQUENTLY_USED_EMOJIS_STORAGE_KEY);
 };
 
-export const getFrequentlyUsedEmojis = async () => {
-  let savedEmojis = localStorage.getItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY);
+const getLocalStorageEmojis = () => {
+  let savedEmojis = localStorage.getItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY) || '';
 
   if (!savedEmojis) {
     const savedEmojisfromCookie = getCookie(FREQUENTLY_USED_EMOJIS_STORAGE_KEY);
-
-    if (!savedEmojisfromCookie) {
-      return null;
+    if (savedEmojisfromCookie) {
+      savedEmojis = savedEmojisfromCookie;
+      swapCookieToLocalStorage();
     }
-    savedEmojis = savedEmojisfromCookie;
-    swapCookieToLocalStorage();
+  }
+
+  return savedEmojis;
+};
+
+export const getFrequentlyUsedEmojis = async () => {
+  const { data } = await apolloClient
+    .query({
+      query: getFrequentlyUsedEmojisQuery,
+      fetchPolicy: 'cache-first',
+    })
+    .catch(() => ({ data: null }));
+
+  let savedEmojis = '';
+
+  if (data?.currentUser?.userPreferences?.frequentlyUsedEmojis) {
+    savedEmojis = data.currentUser.userPreferences.frequentlyUsedEmojis;
+  } else {
+    savedEmojis = getLocalStorageEmojis();
+
+    if (savedEmojis) {
+      apolloClient
+        .mutate({
+          mutation: updateFrequentlyUsedEmojisMutation,
+          variables: { frequentlyUsedEmojis: savedEmojis },
+        })
+        .then(() => {
+          localStorage.removeItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY);
+        })
+        .catch(() => {});
+    }
+  }
+
+  if (!savedEmojis) {
+    return null;
   }
 
   const customEmoji = await getEmojisForCategory('custom');
@@ -53,26 +91,44 @@ export const getFrequentlyUsedEmojis = async () => {
 };
 
 export const addToFrequentlyUsed = (emoji) => {
-  const frequentlyUsedEmojis = uniq(
-    (
-      localStorage.getItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY) ||
-      getCookie(FREQUENTLY_USED_EMOJIS_STORAGE_KEY) ||
-      ''
-    )
-      .split(',')
-      .filter((e) => e)
-      .concat(emoji),
-  );
+  let emojiString = emoji;
+  const localStorageEmojis = getLocalStorageEmojis();
 
-  localStorage.setItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY, frequentlyUsedEmojis.join(','));
+  if (localStorageEmojis) {
+    const localEmojiList = localStorageEmojis.split(',').filter((e) => e);
+    const updatedList = uniq([emoji, ...localEmojiList]);
+    emojiString = updatedList.join(',');
+  }
+
+  apolloClient
+    .mutate({
+      mutation: updateFrequentlyUsedEmojisMutation,
+      variables: { frequentlyUsedEmojis: emojiString },
+      refetchQueries: [
+        {
+          query: getFrequentlyUsedEmojisQuery,
+        },
+      ],
+      awaitRefetchQueries: true,
+    })
+    .then(() => {
+      localStorage.removeItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY);
+      removeCookie(FREQUENTLY_USED_EMOJIS_STORAGE_KEY);
+    })
+    .catch(() => {
+      localStorage.setItem(FREQUENTLY_USED_EMOJIS_STORAGE_KEY, emojiString);
+    });
 };
 
 export const hasFrequentlyUsedEmojis = async () => (await getFrequentlyUsedEmojis()) !== null;
 
-export const getEmojiCategories = memoize(async () => {
+const staticCategoriesCache = memoize(async () => {
   await initEmojiMap();
+  return getEmojiCategoryMap();
+});
 
-  const categories = await getEmojiCategoryMap();
+export const getEmojiCategories = async () => {
+  const categories = await staticCategoriesCache();
   const frequentlyUsedEmojis = await getFrequentlyUsedEmojis();
   let top = frequentlyUsedEmojis
     ? frequentlyUsedEmojis.frequently_used.top + frequentlyUsedEmojis.frequently_used.height
@@ -93,4 +149,4 @@ export const getEmojiCategories = memoize(async () => {
         return newAcc;
       }, frequentlyUsedEmojis || {}),
   );
-});
+};

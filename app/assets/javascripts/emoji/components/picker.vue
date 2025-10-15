@@ -68,6 +68,7 @@ export default {
       isFocused: false,
       currentCategory: 0,
       searchValue: '',
+      emojiListKey: Date.now(),
     };
   },
   computed: {
@@ -75,7 +76,7 @@ export default {
       return this.newCustomEmojiPath || this.customEmojiPath;
     },
     categoryNames() {
-      return CATEGORY_NAMES.filter((c) => {
+      return CATEGORY_NAMES.filter(async (c) => {
         if (c === FREQUENTLY_USED_KEY) return hasFrequentlyUsedEmojis();
         if (c === 'custom') return !state.loading && getEmojiCategoryMap().custom.length > 0;
         return true;
@@ -98,13 +99,10 @@ export default {
 
       this.$refs.virtualScoller.setScrollTop(top);
     },
-    selectEmoji({ category, emoji }) {
+    selectEmoji({ emoji }) {
       this.$emit('click', emoji);
       this.$refs.dropdown.close();
-
-      if (category !== 'custom') {
-        addToFrequentlyUsed(emoji);
-      }
+      addToFrequentlyUsed(emoji);
     },
     onSearchInput() {
       if (this.$refs.virtualScoller) {
@@ -119,6 +117,7 @@ export default {
     },
     onShow() {
       this.isVisible = true;
+      this.emojiListKey = Date.now();
       this.$emit('shown');
     },
     onHide() {
@@ -205,7 +204,7 @@ export default {
           @keydown.enter="scrollToCategory(category.name)"
         />
       </div>
-      <emoji-list v-if="isVisible" :search-value="searchValue">
+      <emoji-list v-if="isVisible" :key="emojiListKey" :search-value="searchValue">
         <template #default="{ filteredCategories }">
           <virtual-list
             ref="virtualScoller"

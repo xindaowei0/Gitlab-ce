@@ -1,0 +1,8 @@
+mutation UpdateFrequentlyUsedEmojis($frequentlyUsedEmojis: String!) {
+  userPreferencesUpdate(input: { frequentlyUsedEmojis: $frequentlyUsedEmojis }) {
+    userPreferences {
+      frequentlyUsedEmojis
+    }
+    errors
+  }
+}
