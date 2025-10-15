@@ -4,7 +4,7 @@ import { MountingPortal } from 'portal-vue';
 import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
+import { TYPE_ISSUE } from '~/issues/constants';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -75,9 +75,6 @@ export default {
   computed: {
     activeItemFullPath() {
       return makeDrawerItemFullPath(this.activeItem, this.fullPath, this.issuableType);
-    },
-    modalIsGroup() {
-      return this.issuableType.toLowerCase() === TYPE_EPIC;
     },
     headerReference() {
       const path = this.activeItemFullPath.substring(this.activeItemFullPath.lastIndexOf('/') + 1);
@@ -357,7 +354,6 @@ export default {
         :key="activeItem.iid"
         :work-item-iid="activeItem.iid"
         :work-item-full-path="activeItemFullPath"
-        :modal-is-group="modalIsGroup"
         :is-board="isBoard"
         is-drawer
         class="work-item-drawer !gl-pt-0 xl:!gl-px-6"
@@ -419,7 +415,6 @@ export default {
         :key="activeItem.iid"
         :work-item-iid="activeItem.iid"
         :work-item-full-path="activeItemFullPath"
-        :modal-is-group="modalIsGroup"
         :is-board="isBoard"
         is-drawer
         class="js-dynamic-panel-inner work-item-drawer-content !gl-pt-0 @xl/panel:!gl-px-6"

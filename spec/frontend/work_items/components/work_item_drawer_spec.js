@@ -285,18 +285,6 @@ describe('WorkItemDrawer', () => {
     });
   });
 
-  it('passes modalIsGroup as undefined if issuableType is issue', () => {
-    createComponent();
-
-    expect(findWorkItem().props('modalIsGroup')).toBe(false);
-  });
-
-  it('passes modalIsGroup as true if issuableType is epic', () => {
-    createComponent({ issuableType: TYPE_EPIC });
-
-    expect(findWorkItem().props('modalIsGroup')).toBe(true);
-  });
-
   describe('when redirecting to full screen view', () => {
     it('calls `visitUrl` when link is not a work item path', () => {
       createComponent();
