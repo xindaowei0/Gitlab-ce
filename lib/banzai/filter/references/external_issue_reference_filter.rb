@@ -60,12 +60,9 @@ module Banzai
             data  = data_attribute(project: project.id, external_issue: id)
             content = link_content || match
 
-            write_opening_tag("a", {
-              "href" => url,
-              "title" => issue_title,
-              "class" => klass,
-              **data
-            }) << content.to_s << "</a>"
+            %(<a href="#{url}" #{data}
+                 title="#{escape_once(issue_title)}"
+                 class="#{klass}">#{content}</a>)
           end
         end
 

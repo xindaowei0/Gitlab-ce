@@ -105,19 +105,17 @@ describe('SpaBreadcrumbs', () => {
       );
     });
 
-    it('uses route param id as breadcrumb text when meta useId is true', () => {
+    it('uses route param id as breadcrumb text when meta is missing', () => {
       createWrapper(
         {},
         {
           params: { id: '123' },
           matched: [
             {
+              name: 'project-detail',
               path: '/projects/:id',
               parent: true,
-              meta: {
-                useId: true,
-                defaultRoute: 'project-detail',
-              },
+              meta: { useId: true },
             },
           ],
         },
@@ -174,11 +172,7 @@ describe('SpaBreadcrumbs', () => {
             },
             {
               path: '/projects/:id',
-              parent: true,
-              meta: {
-                useId: true,
-                defaultRoute: 'project-detail',
-              },
+              meta: { useId: true },
             },
             {
               path: '/projects/:id/project-issues',
@@ -194,7 +188,7 @@ describe('SpaBreadcrumbs', () => {
         { text: 'Home', href: '/' },
         { text: 'Projects', href: '/projects' },
         { text: 'All Projects', to: { path: '/projects' } },
-        { text: '456', to: { name: 'project-detail' } },
+        { text: '456', to: { path: '/projects/:id' } },
         { text: 'Issues', to: { name: 'project-issues' } },
       ];
 

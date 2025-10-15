@@ -16,7 +16,6 @@ query getPipelines(
         iid
         detailedStatus {
           ...CiIcon
-          name
         }
         createdAt
         finishedAt
@@ -53,16 +52,11 @@ query getPipelines(
         stuck
         type
         path
-        retryable
-        cancelable
         stages {
           nodes {
             id
             name
-            detailedStatus {
-              ...CiIcon
-              tooltip
-            }
+            status
           }
         }
         mergeRequest {
@@ -72,13 +66,8 @@ query getPipelines(
           title
         }
         mergeRequestEventType
-        project {
-          id
-          fullPath
-        }
-        hasManualActions
-        hasScheduledActions
       }
+
       pageInfo {
         ...PageInfo
       }
