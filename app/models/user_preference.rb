@@ -2,9 +2,6 @@
 
 class UserPreference < ApplicationRecord
   include SafelyChangeColumnDefault
-  include IgnorableColumns
-
-  ignore_columns :home_organization_id, remove_with: '18.6', remove_after: '2025-10-18'
 
   # We could use enums, but Rails 4 doesn't support multiple
   # enum options with same name for multiple fields, also it creates
@@ -42,6 +39,7 @@ class UserPreference < ApplicationRecord
 
   validates :time_display_format, inclusion: { in: TIME_DISPLAY_FORMATS.values }, presence: true
   validates :extensions_marketplace_opt_in_url, length: { maximum: 512 }
+  validates :frequently_used_emojis, length: { maximum: 2000 }
 
   validates :work_items_display_settings, json_schema: { filename: 'user_preference_work_items_display_settings' }
 
@@ -55,6 +53,7 @@ class UserPreference < ApplicationRecord
   attribute :dpop_enabled, default: false
   attribute :project_studio_enabled, default: false
   attribute :text_editor_type, default: 2
+  attribute :frequently_used_emojis, default: ''
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
 

@@ -67,6 +67,12 @@ module Types
       experiment: { milestone: '18.4' },
       null: false
 
+    field :frequently_used_emojis,
+      GraphQL::Types::String,
+      null: false,
+      description: 'Comma-separated list of frequently used emoji names for the user.',
+      experiment: { milestone: '18.6' }
+
     def issues_sort
       user_preference.issues_sort&.to_sym
     end
@@ -86,6 +92,10 @@ module Types
         user: user,
         marketplace_home_url: ::WebIde::ExtensionMarketplace.marketplace_home_url(user: user)
       )
+    end
+
+    def frequently_used_emojis
+      user_preference.frequently_used_emojis.to_s
     end
   end
 end

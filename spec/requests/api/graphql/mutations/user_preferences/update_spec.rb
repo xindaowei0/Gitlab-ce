@@ -286,4 +286,64 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       end
     end
   end
+
+  describe 'frequently_used_emojis specific tests' do
+    context 'when user is authenticated' do
+      before do
+        current_user.create_user_preference!(frequently_used_emojis: existing_emojis)
+      end
+
+      context 'when adding new emojis' do
+        let(:existing_emojis) { 'smile' }
+        let(:input) do
+          {
+            'frequentlyUsedEmojis' => 'heart,smile'
+          }
+        end
+
+        it 'merges and reorders with newest first' do
+          post_graphql_mutation(mutation, current_user: current_user)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(graphql_errors).to be_nil
+
+          expect(current_user.user_preference.reload.frequently_used_emojis).to eq('heart,smile')
+        end
+      end
+
+      context 'when list exceeds maximum' do
+        let(:max_items) { ::Gitlab::UserPreferences::FrequentlyUsedEmojisMerger::MAX_ITEMS }
+        let(:existing_emojis) { (1..(max_items + 3)).map { |i| "e#{i}" }.join(',') }
+        let(:input) do
+          {
+            'frequentlyUsedEmojis' => 'new_emoji'
+          }
+        end
+
+        it 'caps the list length' do
+          post_graphql_mutation(mutation, current_user: current_user)
+
+          value = current_user.user_preference.reload.frequently_used_emojis
+          list = value.split(',')
+          expect(list.length).to eq(max_items)
+          expect(list.first).to eq('new_emoji')
+        end
+      end
+    end
+
+    context 'when no user' do
+      let(:input) do
+        {
+          'frequentlyUsedEmojis' => 'smile'
+        }
+      end
+
+      it 'returns an error' do
+        post_graphql_mutation(mutation)
+
+        expect(response).to have_gitlab_http_status(:success)
+        expect(graphql_errors).to be_present
+      end
+    end
+  end
 end

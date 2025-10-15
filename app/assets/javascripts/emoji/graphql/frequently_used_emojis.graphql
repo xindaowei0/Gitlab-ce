@@ -1,0 +1,8 @@
+query GetFrequentlyUsedEmojis {
+  currentUser {
+    id
+    userPreferences {
+      frequentlyUsedEmojis
+    }
+  }
+}
