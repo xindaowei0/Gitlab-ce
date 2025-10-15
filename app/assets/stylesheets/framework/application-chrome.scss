@@ -413,7 +413,7 @@
 
   // Fix design management fullscreen display in panels
   .panel-content:has(.design-detail) {
-    @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none gl-z-1 #{!important};
+    @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none gl-z-1 gl-h-screen #{!important};
   }
 
   // Vue portal height
@@ -849,7 +849,8 @@
       width: calc-size(auto, size);
       /* stylelint-disable-next-line property-no-unknown */
       interpolate-size: allow-keywords;
-      transition: width .25s $gl-easing-out-cubic !important;
+      transition: width .25s $gl-easing-out-cubic,
+                  transform .25s $gl-easing-out-cubic !important;
     }
   }
 }
