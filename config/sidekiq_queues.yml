@@ -461,8 +461,6 @@
   - 1
 - - geo
   - 1
-- - geo_bulk_primary_verification
-  - 1
 - - github_gists_importer
   - 1
 - - github_import_advance_stage
@@ -1030,6 +1028,10 @@
 - - security_scan_result_policies_add_approvers_to_rules
   - 1
 - - security_scan_result_policies_cleanup_merge_request_violations
+  - 1
+- - security_scan_result_policies_create_project_warn_mode_audit_events
+  - 1
+- - security_scan_result_policies_create_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_delete_scan_result_policy_reads
   - 1
