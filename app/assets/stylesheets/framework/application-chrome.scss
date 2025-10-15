@@ -850,6 +850,11 @@
       /* stylelint-disable-next-line property-no-unknown */
       interpolate-size: allow-keywords;
       transition: width .25s $gl-easing-out-cubic !important;
+
+      @media (max-width: $breakpoint-lg - 1) {
+        transition: width .25s $gl-easing-out-cubic,
+                    transform .25s $gl-easing-out-cubic !important;
+      }
     }
   }
 }
