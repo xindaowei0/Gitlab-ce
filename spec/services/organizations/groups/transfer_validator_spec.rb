@@ -3,10 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::Groups::TransferValidator, :aggregate_failures, feature_category: :organization do
-  let_it_be(:user) { create(:user) }
-  let_it_be(:admin_user) { create(:admin) }
   let_it_be(:old_organization) { create(:organization) }
   let_it_be_with_refind(:new_organization) { create(:organization) }
+  let_it_be(:user) { create(:user, organization: old_organization) }
+  let_it_be(:admin_user) { create(:admin) }
   let_it_be_with_refind(:group) { create(:group, organization: old_organization) }
   let_it_be(:parent_group) { create(:group, organization: old_organization) }
   let_it_be(:subgroup) { create(:group, parent: parent_group, organization: old_organization) }
@@ -29,6 +29,10 @@ RSpec.describe Organizations::Groups::TransferValidator, :aggregate_failures, fe
   context 'when user is admin with admin mode enabled', :enable_admin_mode do
     subject(:validator) do
       described_class.new(group: group, new_organization: new_organization, current_user: admin_user)
+    end
+
+    before_all do
+      group.add_owner(user)
     end
 
     it 'allows transfer' do

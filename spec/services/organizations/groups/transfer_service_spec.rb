@@ -243,8 +243,8 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
       let(:error) { "User transfer not allowed" }
 
       before do
-        allow_next_instance_of(Organizations::Users::TransferService) do |user_service|
-          allow(user_service).to receive_messages(can_transfer?: false, can_transfer_error: error)
+        allow_next_instance_of(Organizations::Groups::TransferValidator) do |validator|
+          allow(validator).to receive_messages(can_transfer_users?: false, cannot_transfer_users_error: error)
         end
       end
 
@@ -278,7 +278,9 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
       before do
         allow_next_instance_of(Organizations::Users::TransferService) do |user_service|
           allow(user_service).to receive(:can_transfer?).and_return(true)
-          allow(user_service).to receive(:execute).and_raise(ActiveRecord::RecordNotUnique, error_message)
+        end
+        allow_next_instance_of(described_class) do |group_service|
+          allow(group_service).to receive(:transfer_users).and_raise(ActiveRecord::RecordNotUnique, error_message)
         end
       end
 

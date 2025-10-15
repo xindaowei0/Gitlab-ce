@@ -167,24 +167,7 @@ RSpec.describe Organizations::Users::TransferService, :with_current_organization
       end
 
       describe 'transaction error handling' do
-        context 'when an outer transaction is already open and error occurs' do
-          before do
-            allow(User.connection).to receive(:transaction_open?).and_return(true)
-          end
-
-          it 're-raises errors' do
-            allow(service).to receive(:update_users).with(any_args)
-                                                    .and_raise(ActiveRecord::RecordNotUnique, 'Database error')
-
-            expect { service.execute }.to raise_error(StandardError, 'Database error')
-          end
-        end
-
         context 'when no outer transaction is open and an error occurs' do
-          before do
-            allow(User.connection).to receive(:transaction_open?).and_return(false)
-          end
-
           it 'rescues errors' do
             allow(service).to receive(:update_users).with(any_args)
                                                     .and_raise(ActiveRecord::RecordNotUnique, 'Database error')
@@ -217,7 +200,7 @@ RSpec.describe Organizations::Users::TransferService, :with_current_organization
         expected_message = s_("TransferOrganization|Cannot transfer users to a different organization " \
           "if all users do not belong to the same organization as the top-level group.")
         expect(result.message).to eq(expected_message)
-        expect(service.can_transfer_error).to eq(expected_message)
+        expect(service.cannot_transfer_users_error).to eq(expected_message)
       end
 
       it 'does not update organization_id for users' do
@@ -230,7 +213,7 @@ RSpec.describe Organizations::Users::TransferService, :with_current_organization
     end
   end
 
-  describe '#can_transfer?' do
+  describe '#can_transfer_users?' do
     context 'when all users belong to the same organization as the group' do
       let_it_be(:user1) { create(:user, organization: old_organization) }
       let_it_be(:user2) { create(:user, organization: old_organization) }
@@ -241,7 +224,7 @@ RSpec.describe Organizations::Users::TransferService, :with_current_organization
       end
 
       it 'returns true' do
-        expect(service.can_transfer?).to be true
+        expect(service.can_transfer_users?).to be true
       end
     end
 
@@ -255,7 +238,7 @@ RSpec.describe Organizations::Users::TransferService, :with_current_organization
       end
 
       it 'returns false' do
-        expect(service.can_transfer?).to be false
+        expect(service.can_transfer_users?).to be false
       end
     end
 
@@ -266,36 +249,16 @@ RSpec.describe Organizations::Users::TransferService, :with_current_organization
       end
 
       it 'returns false' do
-        expect(empty_service.can_transfer?).to be false
+        expect(empty_service.can_transfer_users?).to be false
       end
     end
   end
 
   describe '#error' do
-    context 'when transfer is possible' do
-      let_it_be(:user1) { create(:user, organization: old_organization) }
-
-      before_all do
-        group.add_maintainer(user1)
-      end
-
-      it 'returns nil' do
-        expect(service.can_transfer_error).to be_nil
-      end
-    end
-
-    context 'when transfer is not possible' do
-      let_it_be(:user1) { create(:user, organization: create(:organization)) }
-
-      before_all do
-        group.add_maintainer(user1)
-      end
-
-      it 'returns error message' do
-        expected_message = s_("TransferOrganization|Cannot transfer users to a different organization " \
-          "if all users do not belong to the same organization as the top-level group.")
-        expect(service.can_transfer_error).to eq(expected_message)
-      end
+    it 'returns error message' do
+      expected_message = s_("TransferOrganization|Cannot transfer users to a different organization " \
+        "if all users do not belong to the same organization as the top-level group.")
+      expect(service.cannot_transfer_users_error).to eq(expected_message)
     end
   end
 end
