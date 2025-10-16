@@ -1175,18 +1175,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         context 'when user is an admin' do
           it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
         end
-
-        context 'when the :allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-          end
-
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-          context 'when user is an admin' do
-            it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-          end
-        end
       end
 
       context 'with allow_immediate_namespaces_deletion enabled in database' do
@@ -1198,18 +1186,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
         context 'when user is an admin' do
           it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-        end
-
-        context 'when the :allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-          end
-
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-          context 'when user is an admin' do
-            it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-          end
         end
       end
     end

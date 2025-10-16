@@ -5733,14 +5733,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             end
 
             it_behaves_like 'deletes project immediately'
-
-            context 'when the allow_immediate_namespaces_deletion FF is disabled' do
-              before do
-                stub_feature_flags(allow_immediate_namespaces_deletion: false)
-              end
-
-              it_behaves_like 'deletes project immediately'
-            end
           end
 
           context 'with incorrect project full path' do

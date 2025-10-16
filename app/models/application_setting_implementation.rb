@@ -681,9 +681,6 @@ module ApplicationSettingImplementation
   end
 
   def allow_immediate_namespaces_deletion_for_user?(user)
-    # Keep the previous behavior when the feature flag is disabled
-    return true unless Feature.enabled?(:allow_immediate_namespaces_deletion, user)
-
     allow_immediate_namespaces_deletion? || user&.can_admin_all_resources?
   end
 

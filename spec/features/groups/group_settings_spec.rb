@@ -459,19 +459,6 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
           stub_application_setting(allow_immediate_namespaces_deletion: false)
         end
 
-        context 'when allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-            visit edit_group_path(group)
-          end
-
-          it 'allows immediate deletion', :sidekiq_inline do
-            expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
-
-            expect(page).to have_content "Group '#{group.name}' is being deleted"
-          end
-        end
-
         it 'allows immediate deletion for admins', :enable_admin_mode, :sidekiq_inline do
           sign_in(admin)
           visit edit_group_path(group)
