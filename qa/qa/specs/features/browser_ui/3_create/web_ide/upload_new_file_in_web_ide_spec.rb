@@ -11,6 +11,20 @@ module QA
         load_web_ide
       end
 
+      context 'when a file with the same name already exists' do
+        let(:file_name) { 'README.md' }
+
+        it 'throws an error', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/390005' do
+          Page::Project::WebIDE::VSCode.perform do |ide|
+            ide.upload_file(file_path)
+
+            expect(ide).to have_message(
+              "A file or folder with the name 'README.md' already exists in the destination folder"
+            )
+          end
+        end
+      end
+
       shared_examples 'upload a file' do
         it "verifies it successfully uploads and commits to a MR" do
           Page::Project::WebIDE::VSCode.perform do |ide|
@@ -32,9 +46,17 @@ module QA
       end
 
       context 'with a new file', quarantine: {
-        issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/1603',
-        type: :stale
+        only: { pipeline: %i[staging staging-canary] },
+        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/527274',
+        type: :flaky
       } do
+        context 'when the file is a text file',
+          testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/390006' do
+          let(:file_name) { 'text_file.txt' }
+
+          it_behaves_like 'upload a file'
+        end
+
         context 'when the file is an image',
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/390007' do
           let(:file_name) { 'dk.png' }

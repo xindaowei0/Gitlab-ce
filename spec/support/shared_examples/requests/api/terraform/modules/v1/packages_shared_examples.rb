@@ -65,7 +65,7 @@ RSpec.shared_examples 'redirects to version download' do |user_type, status, add
 
       expect(request.url).to include "#{package.name}/download"
       expect(response.headers).to include 'Location'
-      expect(response.headers['Location']).to include "#{package.name}/#{package.version}/download"
+      expect(response.headers['Location']).to include "#{package.name}/1.0.1/download"
     end
   end
 end
@@ -361,6 +361,7 @@ RSpec.shared_examples 'handling project level terraform module download requests
           property: 'i_package_terraform_module_user'
         }.tap do |context|
           context[:user] = user if token_type && token_type != :deploy_token
+          context[:user] = deploy_token if token_type == :deploy_token
         end
       end
 

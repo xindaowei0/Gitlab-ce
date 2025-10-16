@@ -1253,6 +1253,36 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
+  describe "#move_dir_files" do
+    it 'move directory files successfully' do
+      expect do
+        repository.move_dir_files(
+          user, 'files/new_js', 'files/js',
+          branch_name: 'master',
+          message: 'move directory images to new_images',
+          author_email: author_email,
+          author_name: author_name
+        )
+      end.to change { repository.count_commits(ref: 'master') }.by(1)
+      files = repository.ls_files('master')
+
+      expect(files).not_to include('files/js/application.js')
+      expect(files).to include('files/new_js/application.js')
+    end
+
+    it 'skips commit with same path' do
+      expect do
+        repository.move_dir_files(
+          user, 'files/js', 'files/js',
+          branch_name: 'master',
+          message: 'no commit',
+          author_email: author_email,
+          author_name: author_name
+        )
+      end.to change { repository.count_commits(ref: 'master') }.by(0)
+    end
+  end
+
   describe "#delete_file" do
     let(:project) { create(:project, :repository) }
 
@@ -1902,16 +1932,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         end
       end
     end
-
-    context 'when raise_on_invalid_ref is true' do
-      let(:branch_name) { 'master/123' }
-
-      subject { repository.add_branch(user, branch_name, target, raise_on_invalid_ref: true) }
-
-      it 'raises invalid ref exception' do
-        expect { subject }.to raise_error(Gitlab::Git::Repository::InvalidRef)
-      end
-    end
   end
 
   shared_examples 'asymmetric cached method' do |method|
@@ -2000,48 +2020,26 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   describe '#branch_exists?' do
-    let(:branch) { 'feature' }
+    let(:branch) { repository.root_ref }
 
     subject { repository.branch_exists?(branch) }
 
-    it 'batch loads requested refs' do
-      expect(repository).to receive(:list_refs).with(["refs/heads/#{branch}"]).and_call_original
+    it 'delegates to branch_names when the cache is empty' do
+      repository.expire_branches_cache
 
+      expect(repository).to receive(:branch_names).and_call_original
       is_expected.to eq(true)
     end
 
-    context 'when default branch is provided' do
-      let(:branch) { repository.root_ref }
+    it 'uses redis set caching when the cache is filled' do
+      repository.branch_names # ensure the branch name cache is filled
 
-      it 'does not make list_refs query and rely on root_ref cache' do
-        expect(repository).not_to receive(:list_refs).with(["refs/heads/#{branch}"])
+      expect(repository)
+        .to receive(:branch_names_include?)
+        .with(branch)
+        .and_call_original
 
-        is_expected.to eq(true)
-      end
-    end
-
-    context 'when "ref_existence_check_gitaly" is disabled' do
-      before do
-        stub_feature_flags(ref_existence_check_gitaly: false)
-      end
-
-      it 'delegates to branch_names when the cache is empty' do
-        repository.expire_branches_cache
-
-        expect(repository).to receive(:branch_names).and_call_original
-        is_expected.to eq(true)
-      end
-
-      it 'uses redis set caching when the cache is filled' do
-        repository.branch_names # ensure the branch name cache is filled
-
-        expect(repository)
-          .to receive(:branch_names_include?)
-                .with(branch)
-                .and_call_original
-
-        is_expected.to eq(true)
-      end
+      is_expected.to eq(true)
     end
   end
 
@@ -2050,34 +2048,22 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     subject { repository.tag_exists?(tag) }
 
-    it 'batch loads requested refs' do
-      expect(repository).to receive(:list_refs).with(["refs/tags/#{tag}"]).and_call_original
+    it 'delegates to tag_names when the cache is empty' do
+      repository.expire_tags_cache
 
+      expect(repository).to receive(:tag_names).and_call_original
       is_expected.to eq(true)
     end
 
-    context 'when "ref_existence_check_gitaly" is disabled' do
-      before do
-        stub_feature_flags(ref_existence_check_gitaly: false)
-      end
+    it 'uses redis set caching when the cache is filled' do
+      repository.tag_names # ensure the tag name cache is filled
 
-      it 'delegates to tag_names when the cache is empty' do
-        repository.expire_tags_cache
+      expect(repository)
+        .to receive(:tag_names_include?)
+        .with(tag)
+        .and_call_original
 
-        expect(repository).to receive(:tag_names).and_call_original
-        is_expected.to eq(true)
-      end
-
-      it 'uses redis set caching when the cache is filled' do
-        repository.tag_names # ensure the tag name cache is filled
-
-        expect(repository)
-          .to receive(:tag_names_include?)
-                .with(tag)
-                .and_call_original
-
-        is_expected.to eq(true)
-      end
+      is_expected.to eq(true)
     end
   end
 
@@ -2531,12 +2517,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       it 'reverts the changes' do
         expect(repository.revert(user, update_image_commit, 'master', message)).to be_truthy
       end
-
-      it 'sets target_sha to prevent race conditions' do
-        target_sha = repository.commit('master').id
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: target_sha))
-        repository.revert(user, update_image_commit, 'master', message)
-      end
     end
 
     context 'reverting a merge commit' do
@@ -2546,40 +2526,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
         repository.revert(user, merge_commit, 'master', message)
         expect(repository.blob_at_branch('master', 'files/ruby/feature.rb')).not_to be_present
-      end
-
-      it 'sets target_sha to prevent race conditions' do
-        merge_commit
-        target_sha = repository.commit('master').id
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: target_sha))
-        repository.revert(user, merge_commit, 'master', message)
-      end
-    end
-
-    context 'when branch_name is nil' do
-      it 'sets target_sha to nil' do
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: nil))
-        repository.revert(user, update_image_commit, nil, message)
-      end
-    end
-
-    context 'target_sha automatic detection' do
-      it 'automatically detects current branch SHA when branch_name is provided' do
-        branch = repository.find_branch('master')
-        expected_sha = branch.dereferenced_target.id
-
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: expected_sha))
-        repository.revert(user, update_image_commit, 'master', message)
-      end
-
-      it 'sets target_sha to nil when branch does not exist' do
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: nil))
-        repository.revert(user, update_image_commit, 'nonexistent-branch', message)
-      end
-
-      it 'sets target_sha to nil when branch_name is empty string' do
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: nil))
-        repository.revert(user, update_image_commit, '', message)
       end
     end
   end
@@ -4654,108 +4600,5 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
 
     it { is_expected.to be_nil }
-  end
-
-  describe '#granular_ref_name_update' do
-    let(:repository) { project.repository }
-    let(:redis_set_cache) { instance_double(Gitlab::RepositorySetCache) }
-
-    before do
-      allow(repository).to receive(:redis_set_cache).and_return(redis_set_cache)
-    end
-
-    context 'when ref is a branch' do
-      let(:branch_ref) { 'refs/heads/feature-branch' }
-
-      context 'when branch exists' do
-        before do
-          allow(repository).to receive(:ref_exists?).with(branch_ref).and_return(true)
-        end
-
-        it 'adds branch name to cache' do
-          expect(redis_set_cache).to receive(:granular_update).with('branch_names', 'feature-branch', :add)
-          expect(repository).to receive(:clear_memoization).with('branch_names')
-
-          repository.granular_ref_name_update(branch_ref)
-        end
-      end
-
-      context 'when branch does not exist' do
-        before do
-          allow(repository).to receive(:ref_exists?).with(branch_ref).and_return(false)
-        end
-
-        it 'removes branch name from cache' do
-          expect(redis_set_cache).to receive(:granular_update).with('branch_names', 'feature-branch', :remove)
-          expect(repository).to receive(:clear_memoization).with('branch_names')
-
-          repository.granular_ref_name_update(branch_ref)
-        end
-      end
-    end
-
-    context 'when ref is a tag' do
-      let(:tag_ref) { 'refs/tags/v1.0.0' }
-
-      context 'when tag exists' do
-        before do
-          allow(repository).to receive(:ref_exists?).with(tag_ref).and_return(true)
-        end
-
-        it 'adds tag name to cache' do
-          expect(redis_set_cache).to receive(:granular_update).with('tag_names', 'v1.0.0', :add)
-          expect(repository).to receive(:clear_memoization).with('tag_names')
-
-          repository.granular_ref_name_update(tag_ref)
-        end
-      end
-
-      context 'when tag does not exist' do
-        before do
-          allow(repository).to receive(:ref_exists?).with(tag_ref).and_return(false)
-        end
-
-        it 'removes tag name from cache' do
-          expect(redis_set_cache).to receive(:granular_update).with('tag_names', 'v1.0.0', :remove)
-          expect(repository).to receive(:clear_memoization).with('tag_names')
-
-          repository.granular_ref_name_update(tag_ref)
-        end
-      end
-    end
-
-    context 'when ref is neither branch nor tag' do
-      let(:other_ref) { 'refs/notes/commits' }
-
-      it 'does nothing' do
-        expect(redis_set_cache).not_to receive(:granular_update)
-        expect(repository).not_to receive(:clear_memoization)
-
-        repository.granular_ref_name_update(other_ref)
-      end
-    end
-
-    context 'with edge cases' do
-      it 'handles nil ref gracefully' do
-        expect(redis_set_cache).not_to receive(:granular_update)
-        expect(repository).not_to receive(:clear_memoization)
-
-        repository.granular_ref_name_update(nil)
-      end
-
-      it 'handles empty string ref gracefully' do
-        expect(redis_set_cache).not_to receive(:granular_update)
-        expect(repository).not_to receive(:clear_memoization)
-
-        repository.granular_ref_name_update('')
-      end
-
-      it 'handles malformed ref gracefully' do
-        expect(redis_set_cache).not_to receive(:granular_update)
-        expect(repository).not_to receive(:clear_memoization)
-
-        repository.granular_ref_name_update('invalid-ref-format')
-      end
-    end
   end
 end

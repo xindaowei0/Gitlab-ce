@@ -74,7 +74,7 @@ export default {
       return this.isPageTemplate ? this.$options.i18n.editTemplate : this.$options.i18n.editPage;
     },
     editTooltip() {
-      return `${this.editTooltipText} <kbd class='flat gl-ml-2' aria-hidden=true>e</kbd>`;
+      return `${this.editTooltipText} <kbd class='flat ml-1' aria-hidden=true>e</kbd>`;
     },
     subscribeItem() {
       return {
@@ -168,22 +168,9 @@ export default {
 
 <template>
   <div
-    class="js-wiki-page-header wiki-page-header has-sidebar-toggle detail-page-header gl-flex gl-flex-wrap gl-border-b-0 !gl-pt-0"
+    class="wiki-page-header has-sidebar-toggle detail-page-header border-bottom-0 gl-flex gl-flex-wrap !gl-pt-0"
   >
-    <page-heading class="gl-w-full">
-      <template #heading>
-        <gl-button
-          v-gl-tooltip.html
-          data-testid="wiki-sidebar-toggle"
-          icon="list-bulleted"
-          category="tertiary"
-          class="wiki-sidebar-header-toggle js-sidebar-wiki-toggle-open gl-mr-2"
-          :aria-label="__('Toggle sidebar')"
-        />
-        <span>
-          {{ pageHeadingComputed }}
-        </span>
-      </template>
+    <page-heading :heading="pageHeadingComputed" class="gl-w-full">
       <template v-if="!isEditingPath" #actions>
         <gl-button
           v-if="showEditButton"
@@ -207,6 +194,11 @@ export default {
             :class="{ '!gl-text-status-info': wikiPage.subscribed }"
           />
         </gl-button>
+        <gl-button
+          v-gl-tooltip.html
+          icon="chevron-double-lg-left"
+          class="js-sidebar-wiki-toggle md:gl-hidden"
+        />
         <wiki-more-dropdown />
       </template>
       <template v-if="lastVersion" #description>

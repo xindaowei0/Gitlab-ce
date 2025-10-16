@@ -141,7 +141,7 @@ POST projects/:id/access_tokens
 | -------------- | ----------------- | -------- | ----------- |
 | `id`           | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
 | `name`         | string            | yes      | Name of the token. |
-| `description`  | string            | no       | Description of the project access token. Maximum: 255 characters. |
+| `description`  | string            | no       | Description of the project access token. |
 | `scopes`       | `Array[String]`   | yes      | List of [scopes](../user/project/settings/project_access_tokens.md#scopes-for-a-project-access-token) available to the token. |
 | `access_level` | integer           | no       | Role for the token. Possible values: `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), and `50` (Owner). Default value: `40`. |
 | `expires_at`   | date              | yes      | Expiration date of the token in ISO format (`YYYY-MM-DD`). If undefined, the date is set to the [maximum allowable lifetime limit](../user/profile/personal_access_tokens.md#access-token-expiration). |
@@ -189,8 +189,7 @@ token family are revoked. For more information, see [Automatic reuse detection](
 
 Prerequisites:
 
-- To rotate another project access token, you must have a personal access token with the [`api` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes).
-- To [self-rotate](#self-rotate) a project access token, the token must have the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes).
+- A personal access token with the [`api` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes) or a project access token with the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes). See [Self-rotate](#self-rotate).
 
 ```plaintext
 POST /projects/:id/access_tokens/:token_id/rotate

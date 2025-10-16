@@ -92,6 +92,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    active: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     codequalityData: {
       type: Object,
       required: false,
@@ -122,6 +127,7 @@ export default {
   },
   computed: {
     ...mapState(useLegacyDiffs, [
+      'currentDiffFileId',
       'conflictResolutionPath',
       'canMerge',
       'getDiffFileDiscussions',
@@ -129,7 +135,7 @@ export default {
       'linkedFile',
     ]),
     ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['getNoteableData', 'noteableType']),
+    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData', 'noteableType']),
     autosaveKey() {
       if (!this.isLoggedIn) return '';
 
@@ -453,7 +459,7 @@ export default {
     'gl-py-4',
     'gl-flex',
     'gl-flex-col',
-    '@sm/panel:gl-items-start',
+    'sm:gl-items-start',
     'gl-gap-3',
   ],
   CONFLICT_TEXT,
@@ -483,7 +489,7 @@ export default {
       variant="danger"
       :dismissible="false"
       data-testid="conflictsAlert"
-      class="gl-rounded-b-none gl-rounded-t-base"
+      class="gl-rounded-t-base"
     >
       {{ $options.CONFLICT_TEXT[file.conflict_type] }}
       <template v-if="!canMerge">

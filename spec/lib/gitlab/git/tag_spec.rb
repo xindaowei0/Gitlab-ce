@@ -17,7 +17,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
       it { expect(tag.has_signature?).to be_falsey }
       it { expect(tag.signature_type).to eq(:NONE) }
       it { expect(tag.signature).to be_nil }
-      it { expect(tag.lazy_cached_signature).to be_nil }
       it { expect(tag.user_name).to eq("Dmitriy Zaporozhets") }
       it { expect(tag.user_email).to eq("dmitriy.zaporozhets@gmail.com") }
       it { expect(tag.date).to eq(Time.at(1393491299).utc) }
@@ -33,7 +32,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
       it { expect(tag.has_signature?).to be_truthy }
       it { expect(tag.signature_type).to eq(:X509) }
       it { expect(tag.signature).not_to be_nil }
-      it { expect(tag.lazy_cached_signature).to be_nil }
       it { expect(tag.user_name).to eq("Roger Meier") }
       it { expect(tag.user_email).to eq("r.meier@siemens.com") }
       it { expect(tag.date).to eq(Time.at(1574261780).utc) }
@@ -63,7 +61,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
       it { expect(tag.signature_type).to eq(:PGP) }
       it { expect(tag.has_signature?).to be_truthy }
       it { expect(tag.signature).not_to be_nil }
-      it { expect(tag.lazy_cached_signature).to be_nil }
       it { expect(tag.user_name).to eq(gitaly_commit_author.name) }
       it { expect(tag.user_email).to eq(gitaly_commit_author.email) }
       it { expect(tag.date).to eq(Time.at(1574261780).utc) }
@@ -74,7 +71,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
         end
 
         it { expect(tag.signature).to be_nil }
-        it { expect(tag.lazy_cached_signature).to be_nil }
       end
     end
 
@@ -101,7 +97,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
       it { expect(tag.signature_type).to eq(:SSH) }
       it { expect(tag.has_signature?).to be_truthy }
       it { expect(tag.signature).not_to be_nil }
-      it { expect(tag.lazy_cached_signature).not_to be_nil }
       it { expect(tag.user_email).to eq('test@example.com') }
 
       context 'when render_ssh_signed_tags_verification_status is not enabled' do
@@ -110,7 +105,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
         end
 
         it { expect(tag.signature).to be_nil }
-        it { expect(tag.lazy_cached_signature).to be_nil }
       end
     end
 
@@ -152,26 +146,6 @@ RSpec.describe Gitlab::Git::Tag, feature_category: :source_code_management do
         expect(signature).to be_a_binary_string
         expect(signed_text).to eq(X509Helpers::User1.signed_tag_base_data)
         expect(signed_text).to be_a_binary_string
-      end
-
-      context 'when fetching tag signatures exceeds timeout' do
-        before do
-          allow(described_class).to receive(:batch_signature_extraction).and_raise(GRPC::DeadlineExceeded)
-        end
-
-        it 'returns empty signature and message as signed text' do
-          signature, signed_text = subject
-
-          expect(signature).to be_empty
-          expect(signed_text).to be_empty
-          expect(signed_text).to be_a_binary_string
-        end
-
-        it 'tracks the exception' do
-          expect(Gitlab::ErrorTracking).to receive(:log_exception).with(a_kind_of(GRPC::DeadlineExceeded))
-
-          subject
-        end
       end
     end
 

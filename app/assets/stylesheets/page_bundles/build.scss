@@ -41,13 +41,42 @@
       @include build-controllers(15px, center, false, 0, inline, 0);
     }
   }
+
+  .build-loader-animation {
+    @include build-loader-animation;
+    float: left;
+    padding-left: $gl-padding-8;
+  }
+}
+
+.build-header {
+  .page-content-header {
+    padding: 10px 0 9px;
+  }
+
+  .header-content {
+    a {
+      color: var(--gl-text-color-default);
+
+      &:hover {
+        color: var(--blue-600, $blue-600);
+        text-decoration: none;
+      }
+    }
+  }
+
+  .avatar {
+    float: none;
+    margin-right: 2px;
+    margin-left: 2px;
+  }
 }
 
 .right-sidebar.build-sidebar {
   padding: 0;
   top: $calc-application-header-height;
 
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     border-left-width: 0;
   }
 
@@ -71,12 +100,15 @@
     width: 289px;
   }
 
+  .block {
+    width: 262px;
+  }
+
   .builds-container {
     overflow: auto;
 
     .icon-arrow-right {
-      @apply gl-top-3;
-      @apply gl-left-3;
+      @apply gl-top-3 gl-left-3;
     }
 
     .build-job {
@@ -89,8 +121,7 @@
       }
 
       a:focus {
-        @apply gl-relative;
-        @apply gl-z-2;
+        @apply gl-relative gl-z-2;
       }
     }
   }
@@ -116,16 +147,6 @@
   }
 }
 
-.with-job-sidebar-expanded {
-  padding-right: 0;
-}
-
-@include gl-container-width-up(lg, panel) {
-  .with-job-sidebar-expanded {
-    padding-right: $right-sidebar-width;
-  }
-}
-
 .job-log {
   font-family: $monospace-font;
   padding: $gl-padding-8 $input-horizontal-padding;
@@ -134,18 +155,12 @@
   word-break: break-all;
   word-wrap: break-word;
   color: color-yiq($builds-log-bg);
-  @apply gl-min-h-8;
-  @apply gl-rounded-t-none;
-  @apply gl-rounded-b-lg;
-  @apply gl-border-l;
-  @apply gl-border-r;
-  @apply gl-border-section;
+  @apply gl-min-h-8 gl-rounded-t-none gl-rounded-b-lg gl-border-l gl-border-r gl-border-section;
   background-color: $builds-log-bg;
 
   // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
-    @apply gl-bg-subtle;
-    @apply gl-shadow-lg;
+    @apply gl-bg-subtle gl-shadow-lg;
   }
 }
 
@@ -165,9 +180,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400;
-  @apply dark:gl-text-neutral-300;
-  @apply gl-relative;
+  @apply gl-text-neutral-400 dark:gl-text-neutral-300 gl-relative;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -178,8 +191,7 @@
   &:active,
   &:visited {
     text-decoration: underline;
-    @apply gl-text-neutral-400;
-    @apply dark:gl-text-neutral-300;
+    @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   }
 
   &::before {
@@ -199,13 +211,12 @@
 .job-log-time {
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
-  @apply gl-text-neutral-400;
-  @apply dark:gl-text-neutral-300;
+  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   user-select: none;
   flex-shrink: 0;
 
   display: none;
-  @include gl-container-width-up(sm, panel){
+  @include media-breakpoint-up(sm) {
     display: block;
   }
 }
@@ -251,8 +262,7 @@
   margin-left: $highlight-x-margin;
   margin-right: $highlight-x-margin;
 
-  @apply gl-bg-alpha-light-8;
-  @apply dark:gl-bg-alpha-light-4;
+  @apply gl-bg-alpha-light-8 dark:gl-bg-alpha-light-4;
 
   .arrow {
     left: $highlight-extra-x-padding;
@@ -260,7 +270,21 @@
 }
 
 .rca-bar-component {
-  bottom: $calc-application-footer-height; // Note: this should be removed once paneled architecture is in GA
+  left: var(--application-bar-left);
+  bottom: $calc-application-footer-height;
+  width: calc(100% - var(--application-bar-left));
+  z-index: $zindex-dropdown-menu;
+  background: var(--gl-background-color-default);
+  border-top: 1px solid var(--gl-border-color-default);
+  @apply gl-transition-padding;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @apply gl-transition-[width,left,right];
+  }
+
+  @media (max-width: map-get($grid-breakpoints, lg)) {
+    padding-left: 1rem;
+  }
 }
 
 .rca-bar-component.rca-bar-component-fullscreen {

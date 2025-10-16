@@ -1,5 +1,5 @@
 - ci_cd_only = local_assigns.fetch(:ci_cd_only, false)
-- import_url = Gitlab::UrlSanitizer.new(f.object.unsafe_import_url)
+- import_url = Gitlab::UrlSanitizer.new(f.object.import_url)
 
 .import-url-data
   .info-well.gl-mt-5
@@ -29,13 +29,13 @@
         = s_('Import|There is not a valid Git repository at this URL. If your HTTP repository is not publicly accessible, verify your credentials.')
   = render_if_exists 'shared/ee/import_form', f: f, ci_cd_only: ci_cd_only
   .row
-    .form-group.gl-col-md-6
+    .form-group.col-md-6
       = f.label :import_url_user, class: 'label-bold' do
         %span
           = _('Username (optional)')
       = f.text_field :import_url_user, value: import_url.user, class: 'form-control gl-form-input', required: false, autocomplete: 'new-password'
 
-    .form-group.gl-col-md-6
+    .form-group.col-md-6
       = f.label :import_url_password, class: 'label-bold' do
         %span
           = _('Password (optional)')

@@ -20,7 +20,9 @@ export const Tracker = {
    * @returns {Boolean}
    */
   trackable() {
-    return !navigator.globalPrivacyControl;
+    return !['1', 'yes'].includes(
+      window.doNotTrack || navigator.doNotTrack || navigator.msDoNotTrack,
+    );
   },
 
   /**
