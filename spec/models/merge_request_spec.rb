@@ -7859,4 +7859,129 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
   end
+
+  describe 'merge_data dual-write functionality' do
+    let(:merge_request) { create(:merge_request, source_project: project, target_project: project, merge_status: "unchecked") }
+    let(:merge_data) { merge_request.merge_data }
+
+    context 'when feature flag is enabled' do
+      before do
+        stub_feature_flags(merge_requests_merge_data_dual_write: true)
+      end
+
+      context 'when merge_data does not exist' do
+        context 'when only the minimum data is available' do
+          let(:merge_request) do
+            create(:merge_request, source_project: project, target_project: project, merge_status: 'unchecked')
+          end
+
+          it 'creates a new merge_data record with available attributes from mege_requests' do
+            expect(merge_data).to be_persisted
+            expect(merge_data.project).to eq(merge_request.project)
+            expect(merge_data.merge_status_name).to eq(:unchecked)
+            expect(merge_data.merge_params).to eq({})
+            expect(merge_data.merge_error).to be_nil
+            expect(merge_data.merge_user_id).to be_nil
+            expect(merge_data.merge_jid).to be_nil
+            expect(merge_data.merge_commit_sha).to be_nil
+            expect(merge_data.merged_commit_sha).to be_nil
+            expect(merge_data.merge_ref_sha).to be_nil
+            expect(merge_data.squash_commit_sha).to be_nil
+            expect(merge_data.in_progress_merge_commit_sha).to be_nil
+            expect(merge_data.auto_merge_enabled).to be_falsy
+            expect(merge_data.squash).to be_falsy
+          end
+        end
+
+        context 'when all data is available' do
+          let(:user) { create(:user) }
+          let(:merge_request) do
+            create(:merge_request,
+              source_project: project,
+              target_project: project,
+              merge_status: 'can_be_merged',
+              merge_params: { 'commit_message' => 'Custom commit message' },
+              merge_error: 'Some error',
+              merge_user: user,
+              merge_jid: 'job123',
+              merge_commit_sha: 'abc111',
+              merged_commit_sha: 'abc112',
+              merge_ref_sha: 'abc113',
+              squash_commit_sha: 'abc114',
+              in_progress_merge_commit_sha: 'abc115',
+              merge_when_pipeline_succeeds: true,
+              squash: true
+            )
+          end
+
+          it 'creates a new merge_data record with all attributes from mege_requests' do
+            expect(merge_data).to be_persisted
+            expect(merge_data.project).to eq(merge_request.project)
+            expect(merge_data.merge_status_name).to eq(:can_be_merged)
+            expect(merge_data.merge_params).to eq({ 'commit_message' => 'Custom commit message' })
+            expect(merge_data.merge_error).to eq('Some error')
+            expect(merge_data.merge_user_id).to eq(user.id)
+            expect(merge_data.merge_jid).to eq('job123')
+            expect(merge_data.merge_commit_sha).to eq('abc111')
+            expect(merge_data.merged_commit_sha).to eq('abc112')
+            expect(merge_data.merge_ref_sha).to eq('abc113')
+            expect(merge_data.squash_commit_sha).to eq('abc114')
+            expect(merge_data.in_progress_merge_commit_sha).to eq('abc115')
+            expect(merge_data.auto_merge_enabled).to be_truthy
+            expect(merge_data.squash).to be_truthy
+          end
+        end
+      end
+    end
+
+    it 'syncs merge_status state machine transitions' do
+      # Test transition to preparing
+      merge_request.mark_as_preparing!
+      expect(merge_request.merge_status).to eq('preparing')
+      expect(merge_data.merge_status_name).to eq(:preparing)
+
+      # Test transition to unchecked
+      merge_request.mark_as_unchecked!
+      expect(merge_request.merge_status).to eq('unchecked')
+      expect(merge_data.merge_status_name).to eq(:unchecked)
+
+      # Test transition to checking
+      merge_request.mark_as_checking!
+      expect(merge_request.merge_status).to eq('checking')
+      expect(merge_data.merge_status_name).to eq(:checking)
+
+      # Test transition to cannot_be_merged
+      merge_request.mark_as_unmergeable!
+      expect(merge_request.merge_status).to eq('cannot_be_merged')
+      expect(merge_data.merge_status_name).to eq(:cannot_be_merged)
+
+      # Test transition to cannot_be_merged_recheck
+      merge_request.mark_as_unchecked!
+      expect(merge_request.merge_status).to eq('cannot_be_merged_recheck')
+      expect(merge_data.merge_status_name).to eq(:cannot_be_merged_recheck)
+
+      # Test transition to cannot_be_merged_rechecking
+      merge_request.mark_as_checking!
+      expect(merge_request.merge_status).to eq('cannot_be_merged_rechecking')
+      expect(merge_data.merge_status_name).to eq(:cannot_be_merged_rechecking)
+
+      # Test transition to can_be_merged
+      merge_request.mark_as_mergeable!
+      expect(merge_request.merge_status).to eq('can_be_merged')
+      expect(merge_data.merge_status_name).to eq(:can_be_merged)
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(merge_requests_merge_data_dual_write: false)
+      end
+
+      it 'only changes merge_status on merge_request and does not sync merge data' do
+        merge_request.mark_as_checking!
+
+        expect(merge_request.merge_status).to eq('checking')
+        expect(MergeRequests::MergeData.where(merge_request: merge_request)).to be_blank
+      end
+    end
+  end
 end
