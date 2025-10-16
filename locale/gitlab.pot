@@ -19955,6 +19955,9 @@ msgstr ""
 msgid "Create snippet"
 msgstr ""
 
+msgid "Create subgroup"
+msgstr ""
+
 msgid "Create testing scenarios by defining project conditions in your development platform."
 msgstr ""
 
@@ -32709,12 +32712,6 @@ msgstr ""
 msgid "GroupsEmptyState|A group is a collection of several projects"
 msgstr ""
 
-msgid "GroupsEmptyState|Create project"
-msgstr ""
-
-msgid "GroupsEmptyState|Create subgroup"
-msgstr ""
-
 msgid "GroupsEmptyState|If you organize your projects under a group, it works like a folder. You can manage your group member's permissions and access to each project in the group."
 msgstr ""
 
@@ -32722,6 +32719,9 @@ msgid "GroupsEmptyState|No groups found"
 msgstr ""
 
 msgid "GroupsEmptyState|No public or internal groups"
+msgstr ""
+
+msgid "GroupsEmptyState|Organize your work with projects and subgroups"
 msgstr ""
 
 msgid "GroupsEmptyState|Other groups this group has been %{linkStart}invited to%{linkEnd} will appear here."
@@ -32748,10 +32748,7 @@ msgstr ""
 msgid "GroupsEmptyState|This group has not been invited to any other projects."
 msgstr ""
 
-msgid "GroupsEmptyState|Use groups to manage multiple projects and members."
-msgstr ""
-
-msgid "GroupsEmptyState|Use projects to store and access issues, wiki pages, and other GitLab features."
+msgid "GroupsEmptyState|Use projects to store Git repositories and collaborate on issues. Use subgroups as folders to organize related projects and manage team access."
 msgstr ""
 
 msgid "GroupsEmptyState|You do not have necessary permissions to create a subgroup or project in this group. Please contact an owner of this group to create a new subgroup or project."
@@ -33667,10 +33664,10 @@ msgstr ""
 msgid "IMPORTANT: Use this setting only for VERY strict auditing purposes. When turned on, nobody will be able to remove the label from any merge requests after they are merged. In addition, nobody will be able to turn off this setting or delete this label."
 msgstr ""
 
-msgid "INFO: Your SSH key has expired. Please generate a new key."
+msgid "INFO: Your SSH key expires soon. Please generate a new key."
 msgstr ""
 
-msgid "INFO: Your SSH key is expiring soon. Please generate a new key."
+msgid "INFO: Your SSH key has expired. Please generate a new key."
 msgstr ""
 
 msgid "IP '%{value}' is not a valid CIDR: %{message}"
@@ -38518,6 +38515,9 @@ msgid "Learn more about Service Desk"
 msgstr ""
 
 msgid "Learn more about X.509 signed commits"
+msgstr ""
+
+msgid "Learn more about authentication requirements: "
 msgstr ""
 
 msgid "Learn more about custom project templates"
@@ -64346,6 +64346,15 @@ msgstr ""
 msgid "Step 4."
 msgstr ""
 
+msgid "Step-up authentication already completed"
+msgstr ""
+
+msgid "Step-up authentication required"
+msgstr ""
+
+msgid "Step-up authentication required."
+msgstr ""
+
 msgid "Still loading…"
 msgstr ""
 
@@ -67276,6 +67285,9 @@ msgid "This group is scheduled for deletion on %{date}. This action will permane
 msgstr ""
 
 msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
+msgstr ""
+
+msgid "This group requires additional authentication. Please sign in with your OAuth provider to continue."
 msgstr ""
 
 msgid "This group will be deleted on %{date} because its parent group is scheduled for deletion."
@@ -77223,10 +77235,10 @@ msgstr ""
 msgid "Your Projects' Activity"
 msgstr ""
 
-msgid "Your SSH key has expired"
+msgid "Your SSH key expires soon"
 msgstr ""
 
-msgid "Your SSH key is expiring soon."
+msgid "Your SSH key has expired"
 msgstr ""
 
 msgid "Your SSH key was deleted"
