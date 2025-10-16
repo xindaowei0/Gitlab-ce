@@ -55,12 +55,14 @@ export default {
   },
   data() {
     const maxDate = this.accessTokenMaxDate ? new Date(this.accessTokenMaxDate) : null;
+    maxDate?.setUTCHours(0, 0, 0, 0); // Mutation in-place; sets the UTC time to zero
     if (maxDate) {
       this.$options.fields.expiresAt.validators.push(
         formValidators.required(s__('AccessTokens|Expiration date is required.')),
       );
     }
     const minDate = new Date(this.accessTokenMinDate);
+    minDate.setUTCHours(0, 0, 0, 0); // Mutation in-place; sets the UTC time to zero
     const expiresAt = defaultDate(maxDate);
     return {
       showFormErrors: false,
