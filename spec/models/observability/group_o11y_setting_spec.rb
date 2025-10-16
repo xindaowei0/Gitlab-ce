@@ -154,6 +154,51 @@ RSpec.describe Observability::GroupO11ySetting, feature_category: :observability
     end
   end
 
+  describe '#within_provisioning_window?' do
+    let(:setting) { build(:observability_group_o11y_setting, group: group) }
+
+    context 'when record is not persisted' do
+      it 'returns false' do
+        expect(setting.within_provisioning_window?).to be false
+      end
+    end
+
+    context 'when record is persisted' do
+      before do
+        setting.save!
+      end
+
+      shared_examples 'returns true within window' do |time_offset|
+        it "returns true at #{time_offset}" do
+          travel_to(setting.created_at + time_offset) do
+            expect(setting.within_provisioning_window?).to be true
+          end
+        end
+      end
+
+      shared_examples 'returns false outside window' do |time_offset|
+        it "returns false at #{time_offset}" do
+          travel_to(setting.created_at + time_offset) do
+            expect(setting.within_provisioning_window?).to be false
+          end
+        end
+      end
+
+      include_examples 'returns true within window', 0.seconds
+      include_examples 'returns true within window', 2.minutes + 30.seconds
+      include_examples 'returns true within window', 5.minutes
+
+      include_examples 'returns false outside window', 5.minutes + 1.second
+      include_examples 'returns false outside window', 1.hour
+
+      it 'returns true when current time is before creation' do
+        travel_to(setting.created_at - 1.second) do
+          expect(setting.within_provisioning_window?).to be true
+        end
+      end
+    end
+  end
+
   describe 'factory' do
     it 'creates a valid record' do
       setting = build(:observability_group_o11y_setting)

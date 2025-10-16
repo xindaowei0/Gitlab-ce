@@ -11,6 +11,7 @@ module Sidebars
           add_item(error_tracking_menu_item)
           add_item(alert_management_menu_item)
           add_item(incidents_menu_item)
+          add_item(observability_menu_item)
 
           true
         end
@@ -46,6 +47,14 @@ module Sidebars
 
         def feature_enabled?
           context.project.feature_available?(:monitor, context.current_user)
+        end
+
+        def observability_access?
+          Ability.allowed?(context.current_user, :read_observability_portal, context.project.group)
+        end
+
+        def observability_feature_enabled?
+          ::Feature.enabled?(:observability_sass_features, context.project.group)
         end
 
         def error_tracking_menu_item
@@ -90,6 +99,26 @@ module Sidebars
             super_sidebar_parent: ::Sidebars::Projects::SuperSidebarMenus::MonitorMenu,
             active_routes: { controller: [:incidents, :incident_management] },
             item_id: :incidents
+          )
+        end
+
+        def observability_menu_item
+          unless observability_access? && observability_feature_enabled?
+            return ::Sidebars::NilMenuItem.new(item_id: :observability)
+          end
+
+          link = if context.project.group.observability_group_o11y_setting&.persisted?
+                   group_observability_path(context.project.group, 'services')
+                 else
+                   group_observability_setup_path(context.project.group)
+                 end
+
+          ::Sidebars::MenuItem.new(
+            title: _('Observability'),
+            link: link,
+            super_sidebar_parent: ::Sidebars::Projects::SuperSidebarMenus::MonitorMenu,
+            active_routes: { controller: :observability },
+            item_id: :observability
           )
         end
       end

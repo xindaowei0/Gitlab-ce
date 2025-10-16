@@ -25,7 +25,8 @@ module Sidebars
             :incidents,
             :on_call_schedules,
             :escalation_policies,
-            :service_desk
+            :service_desk,
+            :observability
           ].each { |id| add_item(::Sidebars::NilMenuItem.new(item_id: id)) }
         end
       end
