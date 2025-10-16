@@ -5,13 +5,11 @@
   ],
   "AiCatalogItem": [
     "AiCatalogAgent",
-    "AiCatalogFlow",
-    "AiCatalogThirdPartyFlow"
+    "AiCatalogFlow"
   ],
   "AiCatalogItemVersion": [
     "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion",
-    "AiCatalogThirdPartyFlowVersion"
+    "AiCatalogFlowVersion"
   ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
@@ -144,6 +142,7 @@
     "CiJob"
   ],
   "LabelInterface": [
+    "AbuseReportLabel",
     "Label"
   ],
   "MarkdownPaths": [

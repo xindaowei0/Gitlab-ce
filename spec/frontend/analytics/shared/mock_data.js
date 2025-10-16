@@ -81,7 +81,7 @@ const leadTime = {
       __typename: 'ValueStreamMetricLinkType',
     },
     {
-      label: 'Learn more',
+      label: 'Go to docs',
       name: 'Lead time',
       docsLink: true,
       url: '/help/user/analytics/index#definitions',
@@ -132,7 +132,7 @@ export const mockFlowMetricsResponseData = {
         __typename: 'ValueStreamMetricLinkType',
       },
       {
-        label: 'Learn more',
+        label: 'Go to docs',
         name: 'Issues Completed',
         docsLink: true,
         url: '/help/user/analytics/index#definitions',

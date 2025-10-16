@@ -6,7 +6,6 @@ import {
   convertObjectPropsToCamelCase,
   normalizeHeaders,
   parseIntPagination,
-  scrollTo,
 } from '~/lib/utils/common_utils';
 import { __, s__, sprintf } from '~/locale';
 import DomElementListener from '~/vue_shared/components/dom_element_listener.vue';
@@ -247,7 +246,7 @@ export default {
         this.currentPage = newPage;
         this.page = newPage;
       }
-      scrollTo({ top: 0 }, this.$refs.rootElement);
+      window.scrollTo({ top: 0 });
     },
   },
 };
@@ -255,7 +254,7 @@ export default {
 
 <template>
   <dom-element-listener :selector="$options.FORM_SELECTOR" @[$options.EVENT_SUCCESS]="onSuccess">
-    <div ref="root-element">
+    <div>
       <div>
         <gl-table
           data-testid="active-tokens"

@@ -1,11 +1,4 @@
-import {
-  GlAlert,
-  GlEmptyState,
-  GlKeysetPagination,
-  GlLink,
-  GlLoadingIcon,
-  GlTabs,
-} from '@gitlab/ui';
+import { GlAlert, GlEmptyState, GlLink, GlLoadingIcon, GlPagination, GlTabs } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { trimText } from 'helpers/text_helper';
@@ -83,12 +76,15 @@ describe('Pipeline schedules app', () => {
     return createMockApollo(requestHandlers);
   };
 
-  const createComponent = (requestHandlers) => {
+  const createComponent = (requestHandlers, realtimeEnabled = true) => {
     wrapper = mountExtended(PipelineSchedules, {
       provide: {
         projectPath: 'gitlab-org/gitlab',
         newSchedulePath: '/root/ci-project/-/pipeline_schedules/new',
         projectId: '23',
+        glFeatures: {
+          ciPipelineSchedulesStatusRealtime: realtimeEnabled,
+        },
       },
       mocks: {
         $toast,
@@ -112,10 +108,10 @@ describe('Pipeline schedules app', () => {
   const findInactiveTab = () => wrapper.findByTestId('pipeline-schedules-inactive-tab');
   const findSchedulesCharacteristics = () =>
     wrapper.findByTestId('pipeline-schedules-characteristics');
-  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
+  const findPagination = () => wrapper.findComponent(GlPagination);
   const findLocalStorageSync = () => wrapper.findComponent(LocalStorageSync);
-  const setPage = async (direction) => {
-    findPagination().vm.$emit(direction);
+  const setPage = async (page) => {
+    findPagination().vm.$emit('input', page);
     await waitForPromises();
   };
 
@@ -452,9 +448,11 @@ describe('Pipeline schedules app', () => {
 
     it('displays pagination', () => {
       expect(findPagination().exists()).toBe(true);
-      // Extract pageInfo without the __typename field
-      const { __typename, ...expectedPageInfo } = pageInfo;
-      expect(findPagination().props()).toMatchObject(expectedPageInfo);
+      expect(findPagination().props()).toMatchObject({
+        value: 1,
+        prevPage: Number(pageInfo.hasPreviousPage),
+        nextPage: Number(pageInfo.hasNextPage),
+      });
       expect(successHandlerWithPagination).toHaveBeenCalledWith({
         projectPath: 'gitlab-org/gitlab',
         ids: null,
@@ -467,7 +465,7 @@ describe('Pipeline schedules app', () => {
     });
 
     it('updates query variables when going to next page', async () => {
-      await setPage('next');
+      await setPage(2);
 
       expect(successHandlerWithPagination).toHaveBeenCalledWith({
         projectPath: 'gitlab-org/gitlab',
@@ -478,25 +476,19 @@ describe('Pipeline schedules app', () => {
         nextPageCursor: pageInfo.endCursor,
         sortValue: 'ID_DESC',
       });
+      expect(findPagination().props('value')).toEqual(2);
     });
 
     it('when switching tabs pagination should reset', async () => {
-      await setPage('next');
+      await setPage(2);
+
+      expect(findPagination().props('value')).toEqual(2);
 
       await findInactiveTab().trigger('click');
 
       await waitForPromises();
 
-      expect(successHandlerWithPagination).toHaveBeenCalledWith({
-        projectPath: 'gitlab-org/gitlab',
-        ids: null,
-        status: 'INACTIVE',
-        first: SCHEDULES_PER_PAGE,
-        last: null,
-        nextPageCursor: '',
-        prevPageCursor: '',
-        sortValue: 'ID_DESC',
-      });
+      expect(findPagination().props('value')).toEqual(1);
     });
   });
 
@@ -586,21 +578,17 @@ describe('Pipeline schedules app', () => {
       await waitForPromises();
     });
 
-    it('resets pagination when sorting changes', async () => {
-      await setPage('next');
+    it('resets the page count', async () => {
+      expect(findPagination().props('value')).toEqual(1);
+
+      await setPage(2);
+
+      expect(findPagination().props('value')).toEqual(2);
 
       await findTable().vm.$emit('update-sorting', 'DESCRIPTION_DESC', 'description', true);
       await waitForPromises();
 
-      expect(successHandlerWithPagination).toHaveBeenCalledWith({
-        projectPath: 'gitlab-org/gitlab',
-        ids: null,
-        first: SCHEDULES_PER_PAGE,
-        last: null,
-        nextPageCursor: '',
-        prevPageCursor: '',
-        sortValue: 'DESCRIPTION_DESC',
-      });
+      expect(findPagination().props('value')).toEqual(1);
     });
   });
 
@@ -650,6 +638,16 @@ describe('Pipeline schedules app', () => {
         await waitForPromises();
 
         expect(subscriptionHandler).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('with feature flag disabled', () => {
+      it('does not call subscription', async () => {
+        createComponent([[getPipelineSchedulesQuery, successHandler]], false);
+
+        await waitForPromises();
+
+        expect(subscriptionHandler).not.toHaveBeenCalled();
       });
     });
   });

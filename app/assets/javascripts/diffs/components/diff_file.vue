@@ -92,6 +92,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    active: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     codequalityData: {
       type: Object,
       required: false,
@@ -122,6 +127,7 @@ export default {
   },
   computed: {
     ...mapState(useLegacyDiffs, [
+      'currentDiffFileId',
       'conflictResolutionPath',
       'canMerge',
       'getDiffFileDiscussions',
@@ -129,7 +135,7 @@ export default {
       'linkedFile',
     ]),
     ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['getNoteableData', 'noteableType']),
+    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData', 'noteableType']),
     autosaveKey() {
       if (!this.isLoggedIn) return '';
 

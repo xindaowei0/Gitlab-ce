@@ -6,6 +6,7 @@ import { createTestingPinia } from '@pinia/testing';
 import DiffDiscussionReply from '~/diffs/components/diff_discussion_reply.vue';
 import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
 import DiscussionLockedWidget from '~/notes/components/discussion_locked_widget.vue';
+import { START_THREAD } from '~/diffs/i18n';
 import { useNotes } from '~/notes/store/legacy_notes';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
@@ -20,7 +21,6 @@ describe('DiffDiscussionReply', () => {
     wrapper = shallowMount(DiffDiscussionReply, {
       pinia,
       propsData: {
-        renderReplyPlaceholder: true,
         ...props,
       },
       slots: {
@@ -35,42 +35,7 @@ describe('DiffDiscussionReply', () => {
     useNotes();
   });
 
-  describe('when user is signed out', () => {
-    beforeEach(() => {
-      useNotes().noteableData.current_user = { can_create_note: false };
-      useNotes().userData = null;
-    });
-
-    it('shows signed out widget', () => {
-      createComponent({ renderReplyPlaceholder: false });
-
-      expect(wrapper.findComponent(NoteSignedOutWidget).exists()).toBe(true);
-      expect(wrapper.findComponent(DiscussionLockedWidget).exists()).toBe(false);
-      expect(wrapper.findComponent(GlButton).exists()).toBe(false);
-    });
-  });
-
-  describe('when user is signed in but cannot reply', () => {
-    beforeEach(() => {
-      useNotes().noteableData.current_user = { can_create_note: false };
-      useNotes().userData = {
-        path: 'test-path',
-        avatar_url: 'avatar_url',
-        name: 'John Doe',
-        id: 1,
-      };
-    });
-
-    it('shows locked discussion widget', () => {
-      createComponent({ renderReplyPlaceholder: false });
-
-      expect(wrapper.findComponent(DiscussionLockedWidget).exists()).toBe(true);
-      expect(wrapper.findComponent(NoteSignedOutWidget).exists()).toBe(false);
-      expect(wrapper.findComponent(GlButton).exists()).toBe(false);
-    });
-  });
-
-  describe('when user can reply', () => {
+  describe('if user is signed in', () => {
     beforeEach(() => {
       useNotes().noteableData.current_user = { can_create_note: true };
       useNotes().userData = {
@@ -81,30 +46,76 @@ describe('DiffDiscussionReply', () => {
       };
     });
 
-    describe.each`
-      renderReplyPlaceholder | slot                                      | placeholderVisible | formVisible
-      ${true}                | ${{ form: '<div id="test-form"></div>' }} | ${false}           | ${true}
-      ${true}                | ${{}}                                     | ${true}            | ${false}
-      ${false}               | ${{ form: '<div id="test-form"></div>' }} | ${false}           | ${true}
-      ${false}               | ${{}}                                     | ${false}           | ${false}
-    `(
-      'when renderReplyPlaceholder=$renderReplyPlaceholder and slot=$slot',
-      ({ renderReplyPlaceholder, slot, placeholderVisible, formVisible }) => {
-        it(`renders correctly`, () => {
-          createComponent({ renderReplyPlaceholder }, slot);
+    it('should render a form if component has form', () => {
+      createComponent(
+        {
+          renderReplyPlaceholder: false,
+          hasForm: true,
+        },
+        {
+          form: `<div id="test-form"></div>`,
+        },
+      );
 
-          expect(wrapper.findComponent(GlButton).exists()).toBe(placeholderVisible);
-          expect(wrapper.find('#test-form').exists()).toBe(formVisible);
+      expect(wrapper.find('#test-form').exists()).toBe(true);
+    });
+
+    it('should render a reply placeholder button if there is no form', () => {
+      createComponent({
+        renderReplyPlaceholder: true,
+        hasForm: false,
+      });
+
+      expect(wrapper.findComponent(GlButton).text()).toBe(START_THREAD);
+    });
+
+    it.each`
+      userCanReply | hasForm  | renderReplyPlaceholder | showButton
+      ${false}     | ${false} | ${false}               | ${false}
+      ${true}      | ${false} | ${false}               | ${false}
+      ${true}      | ${true}  | ${false}               | ${false}
+      ${true}      | ${true}  | ${true}                | ${false}
+      ${true}      | ${false} | ${true}                | ${true}
+      ${false}     | ${false} | ${true}                | ${false}
+    `(
+      'reply button existence is `$showButton` when userCanReply is `$userCanReply`, hasForm is `$hasForm` and renderReplyPlaceholder is `$renderReplyPlaceholder`',
+      ({ userCanReply, hasForm, renderReplyPlaceholder, showButton }) => {
+        useNotes().noteableData.current_user = { can_create_note: userCanReply };
+
+        createComponent({
+          renderReplyPlaceholder,
+          hasForm,
         });
+
+        expect(wrapper.findComponent(GlButton).exists()).toBe(showButton);
       },
     );
 
-    it('emits showNewDiscussionForm when button is clicked', () => {
-      createComponent({ renderReplyPlaceholder: true });
+    it('shows the locked discussion widget when the user is not allowed to create notes', () => {
+      useNotes().noteableData.current_user = { can_create_note: false };
 
-      wrapper.findComponent(GlButton).vm.$emit('click');
+      createComponent({
+        renderReplyPlaceholder: false,
+        hasForm: false,
+      });
 
-      expect(wrapper.emitted('showNewDiscussionForm')).toHaveLength(1);
+      expect(wrapper.findComponent(DiscussionLockedWidget).exists()).toBe(true);
+    });
+  });
+
+  describe('if user is signed out', () => {
+    beforeEach(() => {
+      useNotes().noteableData.current_user = { can_create_note: false };
+      useNotes().userData = null;
+    });
+
+    it('renders a signed out widget when user is not logged in', () => {
+      createComponent({
+        renderReplyPlaceholder: false,
+        hasForm: false,
+      });
+
+      expect(wrapper.findComponent(NoteSignedOutWidget).exists()).toBe(true);
     });
   });
 });

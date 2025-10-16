@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Purchase additional compute minutes for group and personal namespaces on GitLab.com, including monthly rollover and troubleshooting.
 title: Purchase additional compute minutes
 ---
 
@@ -47,7 +46,7 @@ To purchase compute minutes for a group:
 
 1. Sign in to GitLab.com.
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Usage quotas**.
+1. Select **Settings > Usage quotas**.
 1. Select **Pipelines**.
 1. Select **Buy additional compute minutes**. You are taken to the Customers Portal.
 1. In the **Subscription details** section, in the **Quantity** field, enter the desired quantity of compute minute packs.
