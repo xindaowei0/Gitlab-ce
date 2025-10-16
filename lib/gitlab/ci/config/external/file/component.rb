@@ -54,7 +54,7 @@ module Gitlab
               errors.push('Unable to use components outside of a project context')
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push(component_result.message) unless content.present?
             end
 
