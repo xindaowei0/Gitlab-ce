@@ -22,7 +22,9 @@ title: Agents
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/549914) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `global_ai_catalog`. Enabled on GitLab.com. This feature is an [experiment](../../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/549914) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `global_ai_catalog`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
+- Agent tools [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569043) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_agent_tools`. Disabled by default.
+- Feature flag `ai_catalog_agent_tools` removed in GitLab 18.5.
 
 {{< /history >}}
 
@@ -38,7 +40,7 @@ Create custom agents to accomplish specific tasks, like creating
 merge requests or reviewing code. Or, use the AI Catalog to discover
 agents created by GitLab.
 
-When you're ready to interact with an agent, you can enable it or execute a test run.
+When you're ready to interact with an agent, you can add it to a project or execute a test run.
 
 ## Prerequisites
 
@@ -77,17 +79,17 @@ To create an agent:
 
 The agent is added to the AI Catalog.
 
-## Enable an agent
+## Add an agent to a project
 
-Enable an agent in a project to use it with Chat.
+Add an agent to a project to use it with Chat.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
 1. On the left sidebar, select **Search or go to** > **Explore**.
-1. Select **AI Catalog** and find the agent you want to enable.
-1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Enable in project**.
+1. Select **AI Catalog** and find the agent you want to add.
+1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Add to project**.
 
 The agent appears on the project's **Agents** page.
 
@@ -102,9 +104,9 @@ Prerequisites:
 To run an agent:
 
 1. On the left sidebar, select **Search or go to** > **Explore**.
-1. Select **AI Catalog**.
-1. Select your agent, then select **Test**.
-1. On the dialog, enter your instructions, then select **Run**.
+1. Select **AI Catalog**, find and click on the agent you want to run.
+1. In the top right, click on `Test` button which opens a modal.
+1. Enter instructions, then select **Run**.
 
 The session starts on the associated project's **Agent sessions** page.
 

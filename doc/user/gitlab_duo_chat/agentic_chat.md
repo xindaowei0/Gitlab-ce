@@ -316,8 +316,8 @@ When you use Chat in a project in the GitLab UI, you can select a specific agent
 
 Prerequisites:
 
-- You must [enable an agent in your project](../duo_agent_platform/agents/_index.md#enable-an-agent)
-  from the AI Catalog.
+- You must [add an agent to your project](../duo_agent_platform/agents/_index.md#add-an-agent-to-a-project)
+  from the AI catalog.
 
 To select an agent:
 

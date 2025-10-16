@@ -113,8 +113,7 @@ module API
     def set_current_organization(user: current_user)
       ::Current.organization = Gitlab::Current::Organization.new(
         params: {},
-        user: user,
-        headers: request.headers
+        user: user
       ).organization
     end
 
