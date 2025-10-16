@@ -36,6 +36,11 @@ class User < ApplicationRecord
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
   include Users::DependentAssociations
+  include Cells::Claimable
+
+  # cells_claims_attribute :email # This clashes with emails.email
+  cells_claims_attribute :username, type: CLAIMS_BUCKET_TYPE::UNSPECIFIED # TODO: USERNAME?
+  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::USER
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -165,9 +170,9 @@ class User < ApplicationRecord
   has_many :expired_today_and_unnotified_keys, -> { expired_today_and_not_notified }, class_name: 'Key'
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
   has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
-  has_many :gpg_keys
+  has_many :gpg_keys, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- needed to unclaim
 
-  has_many :emails
+  has_many :emails, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- needed to unclaim
   has_many :personal_access_tokens, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :expiring_soon_and_unnotified_personal_access_tokens, -> { expiring_and_not_notified_without_impersonation }, class_name: 'PersonalAccessToken'
 

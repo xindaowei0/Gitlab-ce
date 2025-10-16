@@ -8,6 +8,12 @@ class Key < ApplicationRecord
   include FromUnion
   include Todoable
   include CreatedAtFilterable
+  include Cells::Claimable
+
+  cells_claims_attribute :key, type: CLAIMS_BUCKET_TYPE::UNSPECIFIED # TODO: KEY?
+  cells_claims_attribute :fingerprint_sha256, type: CLAIMS_BUCKET_TYPE::UNSPECIFIED # TODO: KEY_FINGERPRINT?
+
+  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::UNSPECIFIED, source_type: CLAIMS_SOURCE_TYPE::UNSPECIFIED
 
   sha256_attribute :fingerprint_sha256
 

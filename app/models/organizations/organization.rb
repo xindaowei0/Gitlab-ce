@@ -7,6 +7,11 @@ module Organizations
     include Gitlab::VisibilityLevel
     include Gitlab::Routing.url_helpers
     include FeatureGate
+    include Cells::Claimable
+
+    cells_claims_attribute :path, type: CLAIMS_BUCKET_TYPE::ORGANIZATION_PATH
+
+    cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::ORGANIZATION
 
     DEFAULT_ORGANIZATION_ID = 1
 
