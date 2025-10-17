@@ -27,7 +27,7 @@ class BackfillSecurityTrainingsTrainingProviderId < Gitlab::Database::Migration[
   private
 
   def mappings
-    @mappings ||= ::Security::TrainingProvider.all.map do |tp|
+    @mappings ||= ::Security::TrainingProvider.all.filter_map do |tp|
       static_provider = ::Security::StaticTrainingProvider.find_by(name: tp.name)
       # This can happen only if someone manually added a training provider to their table
       next unless static_provider
