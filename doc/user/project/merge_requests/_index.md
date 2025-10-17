@@ -70,7 +70,7 @@ You can view merge requests for your project, group, or yourself.
 
 {{< tab title="You're participating in" >}}
 
-To view all merge requests on the homepage, use the <kbd>Shift</kbd>+<kbd>m</kbd>
+To view all merge requests on the homepage, use the <kbd>Shift</kbd> + <kbd>m</kbd>
 keyboard shortcut, or:
 
 1. On the left sidebar, select the **Merge requests** icon.
@@ -89,7 +89,7 @@ To view all merge requests for a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests**.
 
-Or, to use a keyboard shortcut, press <kbd>g</kbd>+<kbd>m</kbd>.
+Or, to use a keyboard shortcut, press <kbd>g</kbd> + <kbd>m</kbd>.
 
 {{< /tab >}}
 
@@ -197,10 +197,10 @@ change, and whether you need access to a development environment:
   <kbd>.</kbd> keyboard shortcut. Use this
   browser-based method to edit multiple files, or if you are not comfortable with Git commands.
   You cannot run tests from the Web IDE.
-- [Edit changes in Ona](../../../integration/gitpod.md#launch-ona-in-gitlab), if you
-  need a fully-featured environment to both edit files, and run tests afterward. Ona
+- [Edit changes in Gitpod](../../../integration/gitpod.md#launch-gitpod-in-gitlab), if you
+  need a fully-featured environment to both edit files, and run tests afterward. Gitpod
   supports running the GitLab Development Kit (GDK).
-  To use Ona, you must enable Ona in your user account.
+  To use Gitpod, you must enable Gitpod in your user account.
 - [Push changes from the command line](../../../topics/git/commands.md), if you are
   familiar with Git and the command line.
 

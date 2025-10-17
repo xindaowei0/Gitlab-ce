@@ -40,14 +40,13 @@ export class ToolbarExtension {
 
   static setupVue(el) {
     client.cache.writeQuery({ query: getToolbarItemsQuery, data: { items: { nodes: [] } } });
+    const ToolbarComponent = Vue.extend(SourceEditorToolbar);
 
-    return new Vue({
+    const toolbar = new ToolbarComponent({
       el,
       apolloProvider,
-      render(createElement) {
-        return createElement(SourceEditorToolbar);
-      },
     });
+    toolbar.$mount();
   }
 
   /**

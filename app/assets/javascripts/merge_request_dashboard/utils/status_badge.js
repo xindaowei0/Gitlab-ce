@@ -41,11 +41,7 @@ export function assignedToYouBadge({ mergeRequest }) {
     return { icon: 'merge-request', text: __('Draft') };
   }
 
-  const reviewers = mergeRequest.reviewers?.nodes.filter(
-    (r) => r.username.toLowerCase() !== 'gitlabduo',
-  );
-
-  if (reviewers.length === 0) {
+  if (mergeRequest.reviewers?.nodes.length <= 1) {
     return { icon: 'user', text: __('Reviewers needed') };
   }
 

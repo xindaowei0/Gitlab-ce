@@ -82,7 +82,7 @@ module Types
       description: "A user's frecently visited projects"
     field :gitpod_enabled, GraphQL::Types::Boolean,
       null: true,
-      description: "Whether Ona is enabled in application settings."
+      description: "Whether Gitpod is enabled in application settings."
     field :group, Types::GroupType,
       null: true,
       resolver: Resolvers::GroupResolver,
@@ -242,6 +242,12 @@ module Types
       experiment: { milestone: '16.3' },
       description: 'Find an abuse report.',
       resolver: Resolvers::AbuseReportResolver
+
+    field :abuse_report_labels, ::Types::AntiAbuse::AbuseReportLabelType.connection_type,
+      null: true,
+      experiment: { milestone: '16.3' },
+      description: 'Abuse report labels.',
+      resolver: Resolvers::AbuseReportLabelsResolver
 
     field :ml_model, ::Types::Ml::ModelType,
       null: true,
