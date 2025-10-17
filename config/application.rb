@@ -84,6 +84,7 @@ module Gitlab
     require_dependency Rails.root.join('lib/gitlab/middleware/path_traversal_check')
     require_dependency Rails.root.join('lib/gitlab/middleware/rack_multipart_tempfile_factory')
     require_dependency Rails.root.join('lib/gitlab/middleware/secure_headers')
+    require_dependency Rails.root.join('lib/gitlab/middleware/web_ide_extension_host_domain')
     require_dependency Rails.root.join('lib/gitlab/runtime')
     require_dependency Rails.root.join('lib/gitlab/patch/database_config')
     require_dependency Rails.root.join('lib/gitlab/patch/redis_cache_store')
@@ -522,24 +523,6 @@ module Gitlab
             credentials: false,
             methods: %i[get head]
         end
-      end
-
-      # Allow assets to be loaded to web-ide
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/421177
-      allow do
-        origins 'https://*.web-ide.gitlab-static.net'
-        resource '/assets/webpack/*',
-          credentials: false,
-          methods: %i[get head]
-      end
-
-      # Allow assets to be loaded to web-ide
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/421177
-      allow do
-        origins 'https://*.web-ide.gitlab-static.net'
-        resource '/assets/vite/*',
-          credentials: false,
-          methods: %i[get head]
       end
     end
 

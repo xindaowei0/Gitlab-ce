@@ -13,11 +13,8 @@ export default class Wikis {
     this.sidebarExpanded = false;
 
     document
-      .querySelector('.js-sidebar-wiki-toggle-close')
-      ?.addEventListener('click', this.collapseSidebar.bind(this));
-    document
-      .querySelector('.js-sidebar-wiki-toggle-open')
-      ?.addEventListener('click', this.expandSidebar.bind(this));
+      .querySelector('.js-sidebar-wiki-toggle')
+      .addEventListener('click', this.handleToggleSidebar.bind(this));
 
     // Store pages visbility in localStorage
     const pagesToggle = document.querySelector('.js-wiki-expand-pages-list');
@@ -58,20 +55,31 @@ export default class Wikis {
     Wikis.initShortcuts();
   }
 
+  handleToggleSidebar(e) {
+    e.preventDefault();
+    const isSidebarExpanded = this.sidebarEl.classList.contains('right-sidebar-expanded');
+    this.sidebarExpanded = !isSidebarExpanded;
+
+    if (isSidebarExpanded) {
+      this.collapseSidebar();
+    } else {
+      this.expandSidebar();
+    }
+  }
+
   static sidebarCanCollapse() {
-    return ['xs', 'sm', 'md', 'lg'].includes(
-      GlBreakpointInstance.getBreakpointSize(this.sidebarEl),
-    );
+    const bootstrapBreakpoint = GlBreakpointInstance.getBreakpointSize();
+    return bootstrapBreakpoint === 'xs' || bootstrapBreakpoint === 'sm';
   }
 
   renderSidebar() {
     if (!this.sidebarEl) return;
     const { classList } = this.sidebarEl;
     if (this.sidebarExpanded || !Wikis.sidebarCanCollapse()) {
-      if (classList.contains('sidebar-collapsed')) {
+      if (!classList.contains('right-sidebar-expanded')) {
         this.expandSidebar();
       }
-    } else if (!classList.contains('sidebar-collapsed')) {
+    } else if (classList.contains('right-sidebar-expanded')) {
       this.collapseSidebar();
     }
   }
@@ -80,16 +88,16 @@ export default class Wikis {
     if (!this.sidebarEl) return;
 
     const { classList } = this.sidebarEl;
-    classList.add('sidebar-collapsed');
-    classList.remove('sidebar-expanded');
+    classList.add('right-sidebar-collapsed');
+    classList.remove('right-sidebar-expanded');
   }
 
   expandSidebar() {
     if (!this.sidebarEl) return;
 
     const { classList } = this.sidebarEl;
-    classList.remove('sidebar-collapsed');
-    classList.add('sidebar-expanded');
+    classList.remove('right-sidebar-collapsed');
+    classList.add('right-sidebar-expanded');
   }
 
   static trackPageView() {

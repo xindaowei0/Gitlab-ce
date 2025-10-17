@@ -37,6 +37,13 @@ func (s *Static) ServeExisting(prefix urlprefix.Prefix, cache CacheMode, notFoun
 			notFoundHandler = http.NotFoundHandler()
 		}
 
+		if !strings.Contains(r.URL.Path, "gitlab-mono") && len(r.Header.Get("Origin")) != 0 {
+			optionsRequest := &http.Request{ Method: "OPTIONS", URL: r.URL, Header: r.Header.Clone() }
+			optionsRequest.Host = r.Host
+			httpResponse, _, _ := s.Api.PreAuthorize(r.RequestURI, optionsRequest)
+			copyCorsHeaders(httpResponse, w)
+		}
+
 		// We intentionally use r.URL.Path instead of r.URL.EscaptedPath() below.
 		// This is to make it possible to serve static files with e.g. a space %20 in their name.
 		file, err := s.getFile(prefix, r.URL.Path)
@@ -83,6 +90,22 @@ func (s *Static) ServeExisting(prefix urlprefix.Prefix, cache CacheMode, notFoun
 }
 
 var errPathTraversal = errors.New("path traversal")
+
+func copyCorsHeaders(httpResponse *http.Response, w http.ResponseWriter) {
+	var allowedHeaders = map[string]bool{
+		"access-control-allow-origin":  true,
+		"access-control-allow-methods": true,
+		"access-control-allow-headers": true,
+		"access-control-allow-credentials": true,
+		"vary": true,
+
+	}
+	for k, v := range httpResponse.Header {
+		if allowedHeaders[strings.ToLower(k)] && w.Header().Get(k) == "" {
+			w.Header()[k] = v
+		}
+	}
+}
 
 func (s *Static) getFile(prefix urlprefix.Prefix, path string) (string, error) {
 	relativePath, err := s.validatePath(prefix.Strip(path))
