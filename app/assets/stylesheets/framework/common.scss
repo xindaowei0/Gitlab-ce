@@ -25,11 +25,12 @@
   --system-footer-height: #{$system-footer-height};
 }
 
-@include gl-container-width-up(sm, panel) {
+@include media-breakpoint-up(sm) {
   .right-sidebar-collapsed {
     --application-bar-right: #{$right-sidebar-collapsed-width};
 
-    &.is-merge-request {
+    &.is-merge-request,
+    &.build-sidebar {
       --application-bar-right: 0px;
     }
   }
@@ -37,9 +38,13 @@
   .right-sidebar-expanded {
     --application-bar-right: #{$right-sidebar-width};
   }
+
+  .build-sidebar {
+    --application-bar-right: 0px;
+  }
 }
 
-@include gl-media-breakpoint-up(xl) {
+@include media-breakpoint-up(xl) {
   .page-with-super-sidebar {
     --application-bar-left: #{$super-sidebar-width};
   }
@@ -78,6 +83,9 @@
 
 .tab-content {
   overflow: visible;
+  @include media-breakpoint-down(sm) {
+    isolation: isolate;
+  }
 }
 
 pre {
@@ -95,10 +103,7 @@ pre {
 }
 
 hr {
-  @apply gl-my-6;
-  @apply gl-mx-0;
-  @apply gl-border-t;
-  @apply gl-border-subtle;
+  @apply gl-my-6 gl-mx-0 gl-border-t gl-border-subtle;
 }
 
 .str-truncated {
@@ -336,7 +341,7 @@ li.note {
 
 // Make buttons/dropdowns full-width on mobile
 .full-width-mobile {
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     width: 100%;
 
     > .dropdown-menu,
@@ -383,8 +388,7 @@ li.note {
 }
 
 .commit-sha-container {
-  @apply gl-bg-strong #{!important};
-  @apply gl-text-subtle #{!important};
+  @apply gl-bg-strong gl-text-subtle #{!important};
 }
 
 [readonly] {

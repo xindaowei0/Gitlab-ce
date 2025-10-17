@@ -13,7 +13,6 @@ import {
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
   isItemDisplayable,
-  trackCrudCollapse,
 } from '../../utils';
 import {
   LINKED_CATEGORIES_MAP,
@@ -22,8 +21,6 @@ import {
   WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-  WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_COLLAPSED,
-  WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_EXPANDED,
 } from '../../constants';
 
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
@@ -326,13 +323,6 @@ export default {
     displayableLinks(items) {
       return items.filter((item) => isItemDisplayable(item.workItem, this.showClosed));
     },
-    handleCrudCollapsed(collapsed) {
-      trackCrudCollapse(
-        collapsed
-          ? WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_COLLAPSED
-          : WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_EXPANDED,
-      );
-    },
   },
   i18n: {
     title: s__('WorkItem|Linked items'),
@@ -359,8 +349,6 @@ export default {
     is-collapsible
     persist-collapsed-state
     data-testid="work-item-relationships"
-    @click-collapsed="handleCrudCollapsed(true)"
-    @click-expanded="handleCrudCollapsed(false)"
   >
     <template #count>
       <gl-badge
@@ -423,7 +411,6 @@ export default {
         :relationship-type="$options.linkedCategories.BLOCKS"
         :heading="$options.i18n.blockingTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
@@ -445,7 +432,6 @@ export default {
         :relationship-type="$options.linkedCategories.IS_BLOCKED_BY"
         :heading="$options.i18n.blockedByTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
@@ -467,7 +453,6 @@ export default {
         :relationship-type="$options.linkedCategories.RELATES_TO"
         :heading="$options.i18n.relatedToTitle"
         :can-update="canAdminWorkItemLink"
-        :is-group="isGroup"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"

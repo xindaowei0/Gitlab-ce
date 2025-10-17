@@ -7,7 +7,7 @@
 .gl-responsive-table-row-layout {
   width: 100%;
 
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     display: flex;
     align-items: center;
 
@@ -19,8 +19,7 @@
 
 .gl-responsive-table-row {
   margin-top: 10px;
-  @apply gl-border;
-  @apply gl-text-subtle;
+  @apply gl-border gl-text-subtle;
 
   &.gl-responsive-table-row-clickable {
     &:hover {
@@ -32,7 +31,7 @@
     }
   }
 
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     margin: 0;
     padding: $gl-padding 0;
     border: 0;
@@ -55,13 +54,13 @@
     &.section-#{$width} {
       flex: 0 0 #{$width + '%'};
 
-      @include gl-container-width-up(md, panel) {
+      @include media-breakpoint-up(md) {
         max-width: #{$width + '%'};
       }
     }
   }
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     display: flex;
     align-self: stretch;
     padding: 10px;
@@ -76,18 +75,18 @@
   &.section-wrap {
     white-space: normal;
 
-    @include gl-container-width-down(md, panel) {
+    @include media-breakpoint-down(sm) {
       flex-wrap: wrap;
     }
   }
 }
 
 .table-button-footer {
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     text-align: right;
   }
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     display: block;
     align-self: stretch;
     min-height: 0;
@@ -129,7 +128,7 @@
 .table-row-header {
   font-size: 13px;
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     display: none;
   }
 }
@@ -139,13 +138,13 @@
   @apply gl-text-strong;
   text-align: left;
 
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     display: none;
   }
 }
 
 .table-mobile-content {
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     @include flex-max-width(60);
     text-align: right;
   }
@@ -157,7 +156,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     flex: 0 0 85%;
   }
 
