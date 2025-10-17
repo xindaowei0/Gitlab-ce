@@ -39,13 +39,12 @@ A GitLab CI/CD pipeline configuration includes:
 
 - [Global keywords](#global-keywords) that configure pipeline behavior:
 
-  | Keyword                           | Description |
-  |-----------------------------------|:------------|
-  | [`default`](#default)             | Custom default values for job keywords. |
-  | [`include`](#include)             | Import configuration from other YAML files. |
-  | [`stages`](#stages)               | The names and order of the pipeline stages. |
-  | [`variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
-  | [`workflow`](#workflow)           | Control what types of pipeline run. |
+  | Keyword                 | Description |
+  |-------------------------|:------------|
+  | [`default`](#default)   | Custom default values for job keywords. |
+  | [`include`](#include)   | Import configuration from other YAML files. |
+  | [`stages`](#stages)     | The names and order of the pipeline stages. |
+  | [`workflow`](#workflow) | Control what types of pipeline run. |
 
 - [Header keywords](#header-keywords)
 
@@ -87,8 +86,14 @@ A GitLab CI/CD pipeline configuration includes:
   | [`tags`](#tags)                               | List of tags that are used to select a runner. |
   | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting. |
   | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger. |
-  | [`variables`](#job-variables)                 | Define CI/CD variables for individual jobs. |
   | [`when`](#when)                               | When to run job. |
+
+- [CI/CD variables](#variables)
+
+  | Keyword                                   | Description |
+  |:------------------------------------------|:------------|
+  | [Default `variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
+  | [Job `variables`](#job-variables)         | Define CI/CD variables for individual jobs. |
 
 - [Deprecated keywords](deprecated_keywords.md) that are no longer recommended for use.
 
@@ -1268,7 +1273,6 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
 - For jobs that time out:
   - `after_script` commands do not execute by default.
   - You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
-- Using `after_script` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 **Execution timing and file inclusion**:
 
@@ -1724,8 +1728,8 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
-- `developer`: Artifacts in the job are only available for download by users with at least the Developer role.
-- `maintainer`: Artifacts in the job are only available for download by users with at least the Maintainer role.
+- `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
+- `maintainer`: Artifacts in the job are only available for download by users with the Maintainer role or higher.
 - `none`: Artifacts in the job are not available for download by anyone.
 
 **Example of `artifacts:access`**:
@@ -1910,8 +1914,6 @@ for example to override:
 - The configuration for a job added with [`include`](#include).
 
 For more information about caches, see [Caching in GitLab CI/CD](../caching/_index.md).
-
-Using `cache` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 ---
 
@@ -3084,10 +3086,6 @@ In this example, the `ruby:3.0` image is the default for all jobs in the pipelin
 The `rspec 2.7` job does not use the default, because it overrides the default with
 a job-specific `image` section.
 
-**Additional details**:
-
-- Using `image` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
-
 **Related topics**:
 
 - [Run your CI/CD jobs in Docker containers](../docker/using_docker_images.md).
@@ -4104,7 +4102,7 @@ Leading and trailing hyphens or periods are not permitted.
 create-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}"
+    - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
   pages:  # specifies that this is a Pages job and publishes the default public directory
     path_prefix: "$CI_COMMIT_BRANCH"
 ```
@@ -5743,10 +5741,6 @@ In this example, GitLab launches two containers for the job:
 - A Ruby container that runs the `script` commands.
 - A PostgreSQL container. The `script` commands in the Ruby container can connect to
   the PostgreSQL database at the `db-postgres` hostname.
-
-**Additional details**:
-
-- Using `services` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 **Related topics**:
 

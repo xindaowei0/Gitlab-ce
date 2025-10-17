@@ -354,13 +354,13 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
     end
 
     it 'focuses confirmation field on remove group' do
-      click_button('Delete')
+      click_button('Delete group')
 
       expect(page).to have_selector '#confirm_name_input:focus'
     end
 
     it 'marks the group for deletion' do
-      expect { remove_with_confirm('Delete', group.path) }.to change {
+      expect { remove_with_confirm('Delete group', group.path) }.to change {
         group.reload.self_deletion_scheduled?
       }.from(false).to(true)
       expect(page).to have_content "pending deletion"
@@ -465,18 +465,18 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
     end
 
     context 'when user has subgroup creation permissions but not project creation permissions' do
-      it 'only displays "Create subgroup" button' do
+      it 'only displays "New subgroup" button' do
         visit group_path(group)
 
         within_testid 'group-buttons' do
-          expect(page).to have_link(_('Create subgroup'))
-          expect(page).not_to have_link(_('Create project'))
+          expect(page).to have_link('New subgroup')
+          expect(page).not_to have_link('New project')
         end
       end
     end
 
     context 'when user has project creation permissions but not subgroup creation permissions' do
-      it 'only displays "Create project" button' do
+      it 'only displays "New project" button' do
         group.update!(project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS)
         user = create(:user)
 
@@ -486,21 +486,21 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
         visit group_path(group)
         within_testid 'group-buttons' do
-          expect(page).to have_link(_('Create project'))
-          expect(page).not_to have_link(_('Create subgroup'))
+          expect(page).to have_link('New project')
+          expect(page).not_to have_link('New subgroup')
         end
       end
     end
 
     context 'when user has project and subgroup creation permissions' do
-      it 'displays "Create subgroup" and "Create project" buttons' do
+      it 'displays "New subgroup" and "New project" buttons' do
         group.update!(project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS)
 
         visit group_path(group)
 
         within_testid 'group-buttons' do
-          expect(page).to have_link(_('Create subgroup'))
-          expect(page).to have_link(_('Create project'))
+          expect(page).to have_link('New subgroup')
+          expect(page).to have_link('New project')
         end
       end
     end
@@ -522,19 +522,19 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
           )
         end
 
-        it 'does not display the "Create project" button' do
+        it 'does not display the "New project" button' do
           visit group_path(group)
 
           within_testid 'group-buttons' do
-            expect(page).not_to have_link(_('Create project'))
+            expect(page).not_to have_link('New project')
           end
         end
 
-        it 'does not display the "Create subgroup" button' do
+        it 'does not display the "New subgroup" button' do
           visit group_path(group)
 
           within_testid 'group-buttons' do
-            expect(page).not_to have_link(_('Create subgroup'))
+            expect(page).not_to have_link('New subgroup')
           end
         end
       end

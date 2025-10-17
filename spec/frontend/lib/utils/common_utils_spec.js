@@ -1,16 +1,5 @@
 import * as commonUtils from '~/lib/utils/common_utils';
 
-const makePanelHtmlStub = (
-  outerClass = 'js-static-panel',
-  innerClass = 'js-static-panel-inner',
-) => {
-  return `<div class="${outerClass}">
-    <div class="${innerClass}" id="scroller">
-      <div id="test" />
-    </div>
-  </div>`;
-};
-
 describe('common_utils', () => {
   describe('getPagePath', () => {
     const { getPagePath } = commonUtils;
@@ -281,7 +270,13 @@ describe('common_utils', () => {
         ${'static'}  | ${'js-static-panel'}  | ${'js-static-panel-inner'}
         ${'dynamic'} | ${'js-dynamic-panel'} | ${'js-dynamic-panel-inner'}
       `('returns $panelType panel inner element', ({ panelClass, innerClass }) => {
-        document.body.innerHTML = makePanelHtmlStub(panelClass, innerClass);
+        document.body.innerHTML = `
+        <div class="${panelClass}">
+          <div class="${innerClass}">
+            <div id="test" />
+          </div>
+        </div>
+      `;
 
         const element = document.getElementById('test');
         const inner = document.querySelector(`.${innerClass}`);
