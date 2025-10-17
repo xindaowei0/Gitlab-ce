@@ -518,6 +518,10 @@ class Project < ApplicationRecord
 
   has_one :ci_project_mirror, class_name: 'Ci::ProjectMirror'
   has_many :sync_events, class_name: 'Projects::SyncEvent'
+  has_many :sbom_occurrence_refs,
+    class_name: 'Sbom::OccurrenceRef',
+    foreign_key: :project_id,
+    inverse_of: :project
 
   has_one :build_artifacts_size_refresh, class_name: 'Projects::BuildArtifactsSizeRefresh'
 
