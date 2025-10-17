@@ -47618,7 +47618,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -47638,7 +47637,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -47818,7 +47816,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -47838,7 +47835,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -65641,7 +65637,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
       merge_access_level:
         type: integer
@@ -65651,7 +65646,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
       allow_force_push:
         type: boolean
@@ -65665,7 +65659,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
       allowed_to_push:
         type: array
         description: Array of users, groups, deploy keys, or access levels allowed
@@ -65680,7 +65673,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             deploy_key_id:
               type: integer
@@ -65719,7 +65711,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
@@ -65753,7 +65744,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
             user_id:
               type: integer
               format: int32
@@ -65792,7 +65782,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
       allowed_to_push:
         type: array
         description: Array of users, groups, deploy keys, or access levels allowed
@@ -65807,7 +65796,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             deploy_key_id:
               type: integer
@@ -65846,7 +65834,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
@@ -65880,7 +65867,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
             user_id:
               type: integer
               format: int32
@@ -65927,7 +65913,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
         example: 30
       allowed_to_create:
@@ -65944,7 +65929,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
