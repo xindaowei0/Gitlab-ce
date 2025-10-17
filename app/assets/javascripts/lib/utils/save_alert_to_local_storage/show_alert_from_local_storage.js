@@ -1,19 +1,21 @@
 import AccessorUtilities from '~/lib/utils/accessor';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { LOCAL_STORAGE_ALERT_KEY } from './constants';
 
-export const showAlertFromLocalStorage = async () => {
+export const showAlertFromLocalStorage = async (localStorageKey, { useSentry = true } = {}) => {
   if (AccessorUtilities.canUseLocalStorage()) {
-    const alertOptions = localStorage.getItem(LOCAL_STORAGE_ALERT_KEY);
+    const alertOptions = localStorage.getItem(localStorageKey);
 
     if (alertOptions) {
       try {
         const { createAlert } = await import('~/alert');
         createAlert(JSON.parse(alertOptions));
       } catch (error) {
-        Sentry.captureException(error);
+        if (useSentry) {
+          Sentry.captureException(error);
+        }
+        // ignore when the alert data cannot be parsed
       }
     }
-    localStorage.removeItem(LOCAL_STORAGE_ALERT_KEY);
+    localStorage.removeItem(localStorageKey);
   }
 };

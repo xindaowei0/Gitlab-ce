@@ -9,7 +9,8 @@ import { getParameterByName, visitUrl, joinPaths, mergeUrlParams } from '~/lib/u
 import { buildApiUrl } from '~/api/api_utils';
 import { VARIANT_INFO } from '~/alert';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
+import { saveAlertToLocalStorage } from '~/lib/utils/save_alert_to_local_storage';
+import { LOCAL_STORAGE_ALERT_KEY } from '../constants';
 import getRefMixin from '../mixins/get_ref';
 import { prepareEditFormData, prepareCreateFormData } from '../utils/edit_form_data_utils';
 
@@ -126,19 +127,12 @@ export default {
       }
     },
     async handleEditFormSubmit(formData) {
-      const originalFormData = this.glFeatures.blobEditRefactor
-        ? prepareEditFormData(formData, {
-            fileContent: this.fileContent,
-            filePath: this.filePath,
-            lastCommitSha: this.lastCommitSha,
-            fromMergeRequestIid: this.fromMergeRequestIid,
-          })
-        : prepareEditFormData(formData, {
-            fileContent: this.fileContent,
-            filePath: this.filePath,
-            lastCommitSha: this.lastCommitSha,
-            fromMergeRequestIid: this.fromMergeRequestIid,
-          });
+      const originalFormData = prepareEditFormData(formData, {
+        fileContent: this.fileContent,
+        filePath: this.filePath,
+        lastCommitSha: this.lastCommitSha,
+        fromMergeRequestIid: this.fromMergeRequestIid,
+      });
 
       try {
         const response = this.glFeatures.blobEditRefactor
@@ -238,11 +232,14 @@ export default {
 
         const message = this.successMessageForAlert(isNewBranch, createMergeRequestNotChosen);
 
-        saveAlertToLocalStorage({
-          message,
-          messageLinks: { changesLink: successPath },
-          variant: VARIANT_INFO,
-        });
+        saveAlertToLocalStorage(
+          {
+            message,
+            messageLinks: { changesLink: successPath },
+            variant: VARIANT_INFO,
+          },
+          LOCAL_STORAGE_ALERT_KEY,
+        );
 
         visitUrl(successPath);
       }

@@ -5,8 +5,9 @@ import { s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
+import { saveAlertToLocalStorage } from '~/lib/utils/save_alert_to_local_storage';
 import { PROJECT_TYPE } from '../constants';
-import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
+import { LOCAL_STORAGE_ALERT_KEY } from '../local_storage_alert/constants';
 
 export default {
   name: 'ProjectNewRunnerApp',
@@ -25,10 +26,13 @@ export default {
     onSaved(runner) {
       this.trackEvent('click_create_project_runner_button');
 
-      saveAlertToLocalStorage({
-        message: s__('Runners|Runner created.'),
-        variant: VARIANT_SUCCESS,
-      });
+      saveAlertToLocalStorage(
+        {
+          message: s__('Runners|Runner created.'),
+          variant: VARIANT_SUCCESS,
+        },
+        LOCAL_STORAGE_ALERT_KEY,
+      );
       visitUrl(runner.ephemeralRegisterUrl);
     },
     onError(error) {

@@ -8,16 +8,16 @@ import {
   HTTP_STATUS_UNPROCESSABLE_ENTITY,
   HTTP_STATUS_FORBIDDEN,
 } from '~/lib/utils/http_status';
+import { saveAlertToLocalStorage } from '~/lib/utils/save_alert_to_local_storage';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import BlobEditHeader from '~/repository/pages/blob_edit_header.vue';
-import { saveAlertToLocalStorage } from '~/repository/local_storage_alert/save_alert_to_local_storage';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { stubComponent } from 'helpers/stub_component';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 jest.mock('~/alert');
-jest.mock('~/repository/local_storage_alert/save_alert_to_local_storage');
+jest.mock('~/lib/utils/save_alert_to_local_storage');
 jest.mock('lodash/uniqueId', () => {
   return jest.fn((input) => `${input}1`);
 });
@@ -153,14 +153,17 @@ describe('BlobEditHeader', () => {
         });
         await submitForm();
 
-        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
-          message:
-            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original branch.',
-          messageLinks: {
-            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+        expect(saveAlertToLocalStorage).toHaveBeenCalledWith(
+          {
+            message:
+              'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original branch.',
+            messageLinks: {
+              changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+            },
+            variant: 'info',
           },
-          variant: 'info',
-        });
+          'repository_alert',
+        );
 
         expect(mock.history.put).toHaveLength(1);
         expect(mock.history.put[0].url).toBe('/api/v4/projects/123/repository/files/test.js');
@@ -185,14 +188,17 @@ describe('BlobEditHeader', () => {
         findCommitChangesModal().vm.$emit('submit-form', formData);
         await axios.waitForAll();
 
-        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
-          message:
-            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully.',
-          messageLinks: {
-            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
+        expect(saveAlertToLocalStorage).toHaveBeenCalledWith(
+          {
+            message:
+              'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully.',
+            messageLinks: {
+              changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
+            },
+            variant: 'info',
           },
-          variant: 'info',
-        });
+          'repository_alert',
+        );
 
         expect(visitUrlSpy).toHaveBeenCalledWith(
           'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
@@ -212,14 +218,17 @@ describe('BlobEditHeader', () => {
         });
         await submitForm();
 
-        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
-          message:
-            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original project.',
-          messageLinks: {
-            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+        expect(saveAlertToLocalStorage).toHaveBeenCalledWith(
+          {
+            message:
+              'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original project.',
+            messageLinks: {
+              changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
+            },
+            variant: 'info',
           },
-          variant: 'info',
-        });
+          'repository_alert',
+        );
 
         expect(visitUrlSpy).toHaveBeenCalledWith(
           'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',

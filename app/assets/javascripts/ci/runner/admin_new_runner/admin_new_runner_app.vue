@@ -2,13 +2,13 @@
 import { createAlert, VARIANT_SUCCESS } from '~/alert';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
-
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
 import RunnerCreateWizard from '~/ci/runner/components/runner_create_wizard.vue';
+import { saveAlertToLocalStorage } from '~/lib/utils/save_alert_to_local_storage';
 import { INSTANCE_TYPE } from '../constants';
-import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
+import { LOCAL_STORAGE_ALERT_KEY } from '../local_storage_alert/constants';
 
 export default {
   name: 'AdminNewRunnerApp',
@@ -26,10 +26,13 @@ export default {
   },
   methods: {
     onSaved(runner) {
-      saveAlertToLocalStorage({
-        message: s__('Runners|Runner created.'),
-        variant: VARIANT_SUCCESS,
-      });
+      saveAlertToLocalStorage(
+        {
+          message: s__('Runners|Runner created.'),
+          variant: VARIANT_SUCCESS,
+        },
+        LOCAL_STORAGE_ALERT_KEY,
+      );
       visitUrl(runner.ephemeralRegisterUrl);
     },
     onError(error) {

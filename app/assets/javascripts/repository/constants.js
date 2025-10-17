@@ -122,3 +122,5 @@ export const EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE =
   'expand_file_tree_browser_on_repository_page';
 export const EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE =
   'collapse_file_tree_browser_on_repository_page';
+
+export const LOCAL_STORAGE_ALERT_KEY = 'repository_alert';
