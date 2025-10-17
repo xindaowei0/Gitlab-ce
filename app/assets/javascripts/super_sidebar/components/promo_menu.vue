@@ -66,7 +66,7 @@ export default {
     </gl-button>
     <template v-else>
       <gl-disclosure-dropdown
-        icon="ellipsis_v"
+        icon="hamburger"
         category="tertiary"
         :toggle-text="__('Menu')"
         text-sr-only

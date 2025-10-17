@@ -7,6 +7,10 @@ module Gitlab
         class Pipeline
           include Gitlab::Utils::StrongMemoize
 
+          MAX_COMMIT_MESSAGE_SIZE_IN_BYTES = ENV.fetch('GITLAB_CI_MAX_COMMIT_MESSAGE_SIZE_IN_BYTES', 100_000)
+                                                .to_i
+                                                .clamp(0, 1_000_000)
+
           def initialize(pipeline)
             @pipeline = pipeline
           end
@@ -51,7 +55,35 @@ module Gitlab
             end
           end
 
-          def predefined_commit_variables
+          # @param message [String] The full commit message
+          # @return [String] The first line of the commit message, or an empty string if message is nil
+          def commit_full_title(message)
+            message.to_s.split(/[\r\n]/, 2).first || ''
+          end
+
+          # @param message [String] The full commit message
+          # @return [String] Full commit message if title is truncated (greater than 99 characters),
+          #   otherwise returns commit message without first line
+          def commit_description(message)
+            full_title = commit_full_title(message)
+            return message.to_s if full_title.length >= 100
+
+            message.split("\n", 2)[1].to_s.chomp
+          end
+
+          # Truncates a commit text if it exceeds the maximum length
+          #
+          # @param text [String] The commit text to potentially truncate
+          # @param max_size [Integer] Maximum allowed byte length
+          # @return [Array<String, Boolean>] An array containing the (possibly truncated) text and a boolean indicating
+          #                                  if truncation occurred
+          def truncate_long_commit_text(text, max_size: MAX_COMMIT_MESSAGE_SIZE_IN_BYTES)
+            return [text, false] if text.bytesize <= max_size
+
+            [text.byteslice(0, max_size), true]
+          end
+
+          def predefined_commit_variables # rubocop:disable Metrics/AbcSize -- this should be fixed once the feature flag is removed
             Gitlab::Ci::Variables::Collection.new.tap do |variables|
               next variables unless pipeline.sha.present?
 
@@ -61,14 +93,28 @@ module Gitlab
               variables.append(key: 'CI_COMMIT_REF_NAME', value: pipeline.source_ref)
               variables.append(key: 'CI_COMMIT_REF_SLUG', value: pipeline.source_ref_slug)
               variables.append(key: 'CI_COMMIT_BRANCH', value: pipeline.ref) if pipeline.branch?
-              variables.append(key: 'CI_COMMIT_MESSAGE', value: pipeline.git_commit_message.to_s)
-              variables.append(key: 'CI_COMMIT_TITLE', value: pipeline.git_commit_full_title.to_s)
-              variables.append(key: 'CI_COMMIT_DESCRIPTION', value: pipeline.git_commit_description.to_s)
+
+              if ::Feature.enabled?(:truncate_ci_commit_message, pipeline.project)
+                commit_message, is_msg_truncated = truncate_long_commit_text(pipeline.git_commit_message.to_s)
+                variables.append(key: 'CI_COMMIT_MESSAGE', value: commit_message)
+                variables.append(key: 'CI_COMMIT_MESSAGE_IS_TRUNCATED', value: is_msg_truncated.to_s)
+                variables.append(key: 'CI_COMMIT_TITLE', value: commit_full_title(commit_message.to_s))
+                variables.append(key: 'CI_COMMIT_DESCRIPTION', value: commit_description(commit_message.to_s))
+              else
+                variables.append(key: 'CI_COMMIT_MESSAGE', value: pipeline.git_commit_message.to_s)
+                variables.append(key: 'CI_COMMIT_TITLE', value: commit_full_title(pipeline.git_commit_message.to_s))
+                variables.append(
+                  key: 'CI_COMMIT_DESCRIPTION',
+                  value: commit_description(pipeline.git_commit_message.to_s)
+                )
+              end
+
               variables.append(key: 'CI_COMMIT_REF_PROTECTED', value: (!!pipeline.protected_ref?).to_s)
               variables.append(key: 'CI_COMMIT_TIMESTAMP', value: pipeline.git_commit_timestamp.to_s)
               variables.append(key: 'CI_COMMIT_AUTHOR', value: pipeline.git_author_full_text.to_s)
             end
           end
+
           strong_memoize_attr :predefined_commit_variables
 
           def predefined_commit_tag_variables
@@ -81,6 +127,7 @@ module Gitlab
               variables.append(key: 'CI_COMMIT_TAG_MESSAGE', value: git_tag.message)
             end
           end
+
           strong_memoize_attr :predefined_commit_tag_variables
 
           def predefined_merge_request_variables
@@ -99,11 +146,13 @@ module Gitlab
               variables.concat(pipeline.merge_request.predefined_variables)
             end
           end
+
           strong_memoize_attr :predefined_merge_request_variables
 
           def merge_request_diff
             pipeline.merge_request_diff
           end
+
           strong_memoize_attr :merge_request_diff
         end
       end

@@ -45,6 +45,8 @@ delete_compliance_requirements_controls:
   file: ee/app/models/compliance_management/compliance_framework/compliance_requirement.rb
 notification_sent!:
   file: ee/app/models/compliance_management/pipl_user.rb
+blocked_issuable_ids:
+  file: ee/app/models/concerns/ee/issuable_link.rb
 blocked_issuables_for_collection:
   file: ee/app/models/concerns/ee/issuable_link.rb
 vulnerability_flags_for:
@@ -105,6 +107,8 @@ count_within_namespaces:
   file: ee/app/models/ee/group.rb
 provisioned_by_this_group?:
   file: ee/app/models/ee/group_member.rb
+rebase_commit_is_different?:
+  file: ee/app/models/ee/merge_request.rb
 old_path_with_namespace_for:
   file: ee/app/models/ee/namespace.rb
 default_plan?:
@@ -469,12 +473,16 @@ mark_for_retry!:
   file: app/models/remote_mirror.rb
 mirror_url_changed?:
   file: app/models/remote_mirror.rb
+expire_avatar_cache:
+  file: app/models/repository.rb
 blobs_metadata:
   file: app/models/repository.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
 valid_secret_token?:
   file: app/models/snippet.rb
+belongs_to_touch_method:
+  file: app/models/timelog.rb
 unmergeable?:
   file: app/models/todo.rb
 merge_train_removed?:

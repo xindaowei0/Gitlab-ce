@@ -18,6 +18,7 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import toast from '~/vue_shared/plugins/global_toast';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
@@ -158,7 +159,6 @@ export default {
       from: 'duoRemoteFlowsAvailability',
       default: false,
     },
-    isGroup: {},
   },
   props: {
     isModal: {
@@ -180,6 +180,11 @@ export default {
       type: String,
       required: false,
       default: '',
+    },
+    modalIsGroup: {
+      type: Boolean,
+      required: false,
+      default: null,
     },
     isDrawer: {
       type: Boolean,
@@ -302,7 +307,7 @@ export default {
         };
       },
       skip() {
-        return this.isGroup || this.workItemLoading;
+        return this.isGroupWorkItem || this.workItemLoading;
       },
       update(data) {
         return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
@@ -497,6 +502,9 @@ export default {
     workItemPresent() {
       return !isEmpty(this.workItem);
     },
+    isGroupWorkItem() {
+      return Boolean(this.modalIsGroup ?? this.workItem.namespace?.id.includes(TYPENAME_GROUP));
+    },
     isSaving() {
       return this.filesToBeSaved.length > 0;
     },
@@ -565,7 +573,7 @@ export default {
         parentId: this.parentWorkItemId,
         workItemAuthorId: this.workItemAuthorId,
         canCreateRelatedItem: this.workItemLinkedItems !== undefined,
-        isGroup: this.isGroup,
+        isGroup: this.isGroupWorkItem,
         widgets: this.widgets,
         allowedChildTypes: this.allowedChildTypes,
         namespaceFullName: this.namespaceFullName,
@@ -1158,7 +1166,7 @@ export default {
                   v-if="hasDescriptionWidget"
                   :edit-mode="editMode"
                   :full-path="workItemFullPath"
-                  :is-group="isGroup"
+                  :is-group="isGroupWorkItem"
                   :work-item-id="workItem.id"
                   :work-item-iid="workItem.iid"
                   :update-in-progress="updateInProgress"
@@ -1174,7 +1182,6 @@ export default {
                   <work-item-award-emoji
                     v-if="workItemAwardEmoji"
                     :work-item-archived="workItem.archived"
-                    :work-item-discussion-locked="isDiscussionLocked"
                     :work-item-id="workItem.id"
                     :work-item-fullpath="workItemFullPath"
                     :award-emoji="workItemAwardEmoji.awardEmoji"
@@ -1234,7 +1241,7 @@ export default {
                   :full-path="workItemFullPath"
                   :work-item="workItem"
                   :group-path="groupPath"
-                  :is-group="isGroup"
+                  :is-group="isGroupWorkItem"
                   @error="updateError = $event"
                   @attributesUpdated="$emit('attributesUpdated', $event)"
                 />
@@ -1258,7 +1265,7 @@ export default {
                 :work-item-iid="iid"
                 :work-item-full-path="workItemFullPath"
                 :work-item-web-url="workItem.webUrl"
-                :is-group="isGroup"
+                :is-group="isGroupWorkItem"
                 :upload-error="designUploadError"
                 :upload-error-variant="designUploadErrorVariant"
                 :is-saving="isSaving"
@@ -1290,7 +1297,7 @@ export default {
               <work-item-tree
                 v-if="showWorkItemTree"
                 :full-path="workItemFullPath"
-                :is-group="isGroup"
+                :is-group="isGroupWorkItem"
                 :work-item-type="workItemType"
                 :parent-work-item-type="workItem.workItemType.name"
                 :work-item-id="workItem.id"
@@ -1309,7 +1316,7 @@ export default {
               />
               <work-item-relationships
                 v-if="workItemLinkedItems"
-                :is-group="isGroup"
+                :is-group="isGroupWorkItem"
                 :work-item-id="workItem.id"
                 :work-item-iid="iid"
                 :work-item-full-path="workItemFullPath"

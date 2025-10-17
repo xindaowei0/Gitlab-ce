@@ -146,7 +146,6 @@ When analyzing PHP code, GitLab Advanced SAST has the following limitations:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16790) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `vulnerability_partial_scans`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/552051) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -204,7 +203,8 @@ For example, consider a merge request that modifies file B:
 
 ##### False negatives and positives
 
-Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
+Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch."
++Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
 
 ##### Fixed vulnerabilities not reported
 
@@ -222,11 +222,10 @@ variables.
 
 GitLab Advanced SAST can be configured using the following CI/CD variables.
 
-| CI/CD variable                          | Default  | Description                                                                         |
-|-----------------------------------------|----------|-------------------------------------------------------------------------------------|
-| `GITLAB_ADVANCED_SAST_ENABLED`          | `false`  | Enables GitLab Advanced SAST scanning for all supported languages except C and C++. |
-| `GITLAB_ADVANCED_SAST_CPP_ENABLED`      | `false`  | Enables GitLab Advanced SAST scanning specifically for C and C++ projects.          |
-| `GITLAB_ADVANCED_SAST_RULE_TIMEOUT`     | `30`     | Timeout in seconds per rule per file. When exceeded, that analysis is skipped.      |
+| CI/CD variable                     | Default  | Description                                                                         |
+|------------------------------------|----------|-------------------------------------------------------------------------------------|
+| `GITLAB_ADVANCED_SAST_ENABLED`     | `false`  | Enables GitLab Advanced SAST scanning for all supported languages except C and C++. |
+| `GITLAB_ADVANCED_SAST_CPP_ENABLED` | `false`  | Enables GitLab Advanced SAST scanning specifically for C and C++ projects.          |
 
 ### Requirements
 

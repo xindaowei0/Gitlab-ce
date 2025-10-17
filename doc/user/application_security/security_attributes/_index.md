@@ -16,7 +16,7 @@ description: Security attributes allows security teams to apply custom metadata 
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18010) in GitLab 18.5 with flags named `security_context_labels` and `security_categories_and_attributes`. Disabled by default. This feature is in [beta](../../../policy/development_stages_support.md)
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18010) in GitLab 18.5 with flags named `security_context_labels` and `security_categories_and_attributes`. Enabled by default. This feature is in [beta](../../../policy/development_stages_support.md)
 
 {{< /history >}}
 
@@ -43,7 +43,7 @@ By applying these attributes across your projects, you can much more quickly ide
 - Review scan coverage for each application or business unit.
 - Locate projects that contribute to publicly accessible and exposed applications.
 
-This feature is in beta. Track the development of security attributes in [epic 18010](https://gitlab.com/groups/gitlab-org/-/epics/18010). Share [your feedback](https://gitlab.com/gitlab-org/gitlab/-/issues/553062) with us as we continue to develop this feature. The security attributes feature is disabled by default.
+This feature is in beta. Track the development of security attributes in [epic 18010](https://gitlab.com/groups/gitlab-org/-/epics/18010). Share [your feedback](https://gitlab.com/gitlab-org/gitlab/-/issues/553062) with us as we continue to develop this feature. The security attributes feature is enabled by default.
 
 ## Manage security attributes for groups
 
@@ -80,6 +80,6 @@ When working with the security attributes, you might encounter the following iss
 
 ### Security configuration menu item missing
 
-Some users do not have the required permissions to access the **Security configuration** menu item. The menu item only displays for groups when the authenticated user has at least the Maintainer role.
+Some users do not have the required permissions to access the **Security configuration** menu item. The menu item only displays for groups when the authenticated user has the Maintainer role or higher.
 
 To manage security attributes, ask a maintainer to complete the configuration changes or request the Maintainer role from your administrator, if necessary.

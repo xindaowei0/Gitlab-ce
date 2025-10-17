@@ -3,9 +3,15 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/diffs/components/diff_file.vue',
+    'app/assets/javascripts/diffs/components/diff_line_note_form.vue',
     'app/assets/javascripts/diffs/components/diff_row.vue',
     'app/assets/javascripts/ml/model_registry/components/model_detail.vue',
     'app/assets/javascripts/ml/model_registry/components/model_edit.vue',
+    'app/assets/javascripts/notes/components/note_header.vue',
+    'app/assets/javascripts/notes/components/noteable_discussion.vue',
+    'app/assets/javascripts/notes/components/noteable_note.vue',
+    'app/assets/javascripts/notes/components/notes_app.vue',
     'app/assets/javascripts/packages_and_registries/container_registry/explorer/components/delete_modal.vue',
     'app/assets/javascripts/packages_and_registries/container_registry/explorer/components/details_page/tags_list.vue',
     'app/assets/javascripts/packages_and_registries/container_registry/explorer/components/list_page/registry_header.vue',
@@ -29,6 +35,9 @@ export default {
     'app/assets/javascripts/sidebar/components/labels/labels_select_widget/labels_select_root.vue',
     'app/assets/javascripts/sidebar/components/lock/issuable_lock_form.vue',
     'app/assets/javascripts/sidebar/components/move/issuable_move_dropdown.vue',
+    'app/assets/javascripts/sidebar/components/sidebar_dropdown.vue',
+    'app/assets/javascripts/sidebar/components/status/status_dropdown.vue',
+    'app/assets/javascripts/sidebar/components/subscriptions/subscriptions.vue',
     'app/assets/javascripts/user_lists/components/user_lists.vue',
     'app/assets/javascripts/wikis/components/wiki_content.vue',
     'app/assets/javascripts/wikis/components/wiki_form.vue',

@@ -131,7 +131,7 @@ describe('Board card', () => {
     it('calls mockSetSelectedBoardItemsResolver', async () => {
       mountComponent({ provide: { glFeatures: { issuesListDrawer: true } } });
 
-      await findBoardCardButton().trigger('click');
+      await wrapper.findByTestId('board-card-title-link').trigger('click');
 
       await waitForPromises();
 
