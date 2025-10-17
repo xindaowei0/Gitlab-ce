@@ -37,18 +37,15 @@ RSpec.shared_examples 'User views a wiki page' do
         click_on('Create page')
       end
 
-      wait_for_requests
-    end
-
-    it 'gives feedback that the page was created' do
       expect(page).to have_content('Wiki page was successfully created.')
     end
 
     it 'shows the history of a page that has a path', :js do
       expect(page).to have_current_path(%r{one/two/three-test})
 
-      more_actions_dropdown.click
+      first(:link, text: 'three').click
 
+      more_actions_dropdown.click
       click_on('Page history')
 
       expect(page).to have_current_path(%r{one/two/three-test})

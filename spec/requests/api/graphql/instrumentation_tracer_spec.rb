@@ -8,13 +8,10 @@ RSpec.describe 'Gitlab::Graphql::Tracers::Instrumentation integration test', :ag
   let_it_be(:user) { create(:user, username: 'instrumentation-tester') }
 
   describe "logging" do
-    before do
-      stub_feature_flags(log_labkit_user_id: false)
-    end
-
     let_it_be(:common_log_info) do
       {
         "correlation_id" => be_a(String),
+        :trace_type => "execute_query",
         :query_fingerprint => be_a(String),
         :duration_s => be_a(Float),
         :operation_fingerprint => be_a(String),
@@ -218,17 +215,13 @@ RSpec.describe 'Gitlab::Graphql::Tracers::Instrumentation integration test', :ag
   end
 
   it "recognizes known queries from our frontend" do
-    allow(::Gitlab::Webpack::FileLoader).to receive(:load).with('graphql_known_operations.yml')
-      .and_return(['currentUser'].to_yaml)
-    ::Gitlab::Webpack::GraphqlKnownOperations.clear_memoization!
-
     query = <<~GQL
-      query currentUser { currentUser{ username} }
+      query abuseReportQuery { currentUser{ username} }
     GQL
 
     expect(Gitlab::Metrics::RailsSlis.graphql_query_apdex).to receive(:increment).with({
       labels: {
-        endpoint_id: "graphql:currentUser",
+        endpoint_id: "graphql:abuseReportQuery",
         feature_category: 'not_owned',
         query_urgency: :default
       },
@@ -236,7 +229,7 @@ RSpec.describe 'Gitlab::Graphql::Tracers::Instrumentation integration test', :ag
     })
 
     expect(Gitlab::GraphqlLogger).to receive(:info).with(a_hash_including({
-      "meta.caller_id" => "graphql:currentUser"
+      "meta.caller_id" => "graphql:abuseReportQuery"
     }))
 
     post_graphql(query, current_user: user)

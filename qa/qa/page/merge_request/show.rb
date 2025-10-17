@@ -318,7 +318,7 @@ module QA
 
         def merge!
           try_to_merge!
-          spinner_cleared?
+          finished_loading?
 
           raise "Merge did not appear to be successful" unless merged?
         end

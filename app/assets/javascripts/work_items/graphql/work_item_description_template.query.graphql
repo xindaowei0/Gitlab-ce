@@ -1,7 +1,5 @@
-query workItemDescriptionTemplate($name: String!, $projectId: Int!, $fromNamespace: String!) {
-  workItemDescriptionTemplateContent(
-    templateContentInput: { name: $name, projectId: $projectId, fromNamespace: $fromNamespace }
-  ) {
+query workItemDescriptionTemplate($name: String!, $projectId: Int!) {
+  workItemDescriptionTemplateContent(templateContentInput: { name: $name, projectId: $projectId }) {
     content
   }
 }

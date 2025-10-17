@@ -4,7 +4,6 @@ group: Seat Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
 title: LDAP synchronization
-description: Learn how to configure LDAP synchronization for users and groups, and adjust the sync schedule.
 ---
 
 {{< details >}}
@@ -339,7 +338,7 @@ To take advantage of group sync, group Owners or users with the [Maintainer role
 {{< alert type="note" >}}
 
 If you frequently experience connection issues between your LDAP server and GitLab instance, try reducing the frequency with which GitLab performs an LDAP group sync by
-setting the group sync worker interval to be greater than the 1 hour default.
+[setting the group sync worker interval](#adjust-ldap-group-sync-schedule) to be greater than the 1 hour default.
 
 {{< /alert >}}
 
@@ -493,7 +492,7 @@ To enable global group memberships lock:
 
 1. [Configure LDAP](_index.md#configure-ldap).
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Ensure the **Lock memberships to LDAP synchronization** checkbox is selected.
 
@@ -505,7 +504,7 @@ GitLab administrators can remove this permission from group Owners:
 
 1. [Configure LDAP](_index.md#configure-ldap).
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Ensure the **Allow group owners to manage LDAP-related settings** checkbox is not checked.
 
@@ -670,7 +669,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
        ldap:
          servers:
            main:
-             duo_add_on_groups: ['duo_group_1', 'duo_group_2']
+            duo_add_on_groups: ['duo_group_1', 'duo_group_2']
    ```
 
 1. Save the file and apply the new values:
@@ -737,15 +736,12 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
 This section outlines what LDAP queries are executed and what behavior you
 can expect from group sync.
 
-If a user's LDAP group membership changes, their group access level may be downgraded.
-For example, if a user has the Owner role in a group and the
+Group member access are downgraded from a higher level if their LDAP group
+membership changes. For example, if a user the Owner role in a group and the
 next group sync reveals they should only have the Developer role, their
 access is adjusted accordingly. The only exception is if the user is the
 last owner in a group. Groups need at least one owner to fulfill
-administrative duties. When seat control is set to restricted access and no
-subscription seats remain available, users are automatically assigned the Minimal
-Access role during group synchronization. This way, users can be synchronized
-without consuming a seat.
+administrative duties.
 
 #### Supported LDAP group types/attributes
 
@@ -784,7 +780,7 @@ is ignored.
   filter `(cn=<cn_from_group_link>)`.
 - If the LDAP group has the `memberuid` attribute, GitLab executes another
   LDAP query per member to obtain each user's full DN. These queries are
-  executed with base `base`, scope `baseObject`, and a filter depending on
+  executed with base `base`, scope 'base object', and a filter depending on
   whether `user_filter` is set. Filter may be `(uid=<uid_from_group>)` or a
   joining of `user_filter`.
 
@@ -805,11 +801,7 @@ any number of factors. This benchmark was extreme and most instances don't
 have near this many users or groups. Disk speed, database performance,
 network and LDAP server response time affects these metrics.
 
-## Adjust LDAP sync schedule
-
-You can change the time and interval when LDAP synchronizes users, groups, and Duo add-on seats.
-
-### For users
+### Adjust LDAP user sync schedule
 
 By default, GitLab runs a worker once per day at 01:30 AM server time to
 check and update GitLab users against LDAP.
@@ -916,7 +908,7 @@ sync to run once every 12 hours at the top of the hour.
 
 {{< /tabs >}}
 
-### For groups
+### Adjust LDAP group sync schedule
 
 By default, GitLab runs a group sync process every hour, on the hour.
 The values shown are in cron format. If needed, you can use a
@@ -1022,9 +1014,9 @@ sync to run once every two hours at the top of the hour.
 
 {{< /tabs >}}
 
-### For Duo add-on seats
+### Adjust LDAP Duo add-on seat sync schedule
 
-By default, GitLab runs a Duo add-on seat sync process once per day at 02:00 AM server time to
+By default, GitLab runs a Duo add-on seat sync process daily at 02:00 AM server time to
 check LDAP group membership and assign or remove Duo add-on seats accordingly.
 
 {{< alert type="warning" >}}
@@ -1124,3 +1116,7 @@ You can manually configure LDAP Duo add-on seat sync times by setting configurat
 {{< /tab >}}
 
 {{< /tabs >}}
+
+## Troubleshooting
+
+See our [administrator guide to troubleshooting LDAP](ldap-troubleshooting.md).

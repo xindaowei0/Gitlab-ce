@@ -32,6 +32,14 @@ RSpec.describe 'Navigation bar counter', :use_clean_rails_memory_store_caching, 
     visit merge_requests_path
 
     expect_merge_request_count(1)
+
+    merge_request.update!(assignees: [])
+
+    user.invalidate_cache_counts
+
+    visit merge_requests_path
+
+    expect_merge_request_count(0)
   end
 
   def issues_path
@@ -47,16 +55,16 @@ RSpec.describe 'Navigation bar counter', :use_clean_rails_memory_store_caching, 
     expect(dashboard_count).to have_content(count)
 
     within_testid('super-sidebar') do
-      expect(page).to have_link('Assigned issues')
+      expect(page).to have_link("#{count} assigned issue")
     end
   end
 
   def expect_merge_request_count(count)
-    dashboard_count = find('.top-area .gl-tabs-nav li a.active')
+    dashboard_count = find('.gl-tabs-nav li a.active')
     expect(dashboard_count).to have_content(count)
 
     within_testid('super-sidebar') do
-      expect(page).to have_link('Merge requests')
+      expect(page).to have_button("#{count} merge request")
     end
   end
 end
