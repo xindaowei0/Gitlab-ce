@@ -39,6 +39,11 @@
   // When using panels, remove top padding
   &.page-with-panels .layout-page {
     @apply gl-pt-0 #{!important};
+
+    // If AI panels are disabled.
+    &:has(.paneled-view.ai-panels:not(.ai-panel)) {
+      @apply gl-pb-3;
+    }
   }
 
   // Super topbar
@@ -413,7 +418,7 @@
 
   // Fix design management fullscreen display in panels
   .panel-content:has(.design-detail) {
-    @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none gl-z-1 #{!important};
+    @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none gl-z-1 gl-h-screen #{!important};
   }
 
   // Vue portal height
