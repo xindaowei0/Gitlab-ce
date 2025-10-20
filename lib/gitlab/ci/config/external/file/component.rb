@@ -54,7 +54,7 @@ module Gitlab
               errors.push('Unable to use components outside of a project context')
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push(component_result.message) unless content.present?
             end
 
@@ -83,14 +83,8 @@ module Gitlab
                 project: component_payload.fetch(:project),
                 sha: component_payload.fetch(:sha),
                 user: context.user,
-                variables: context.variables,
-                component_data: component_yaml_context
+                variables: context.variables
               }
-            end
-
-            override :yaml_context_attributes
-            def yaml_context_attributes
-              super.merge(component: component_yaml_context)
             end
 
             def masked_blob
@@ -120,13 +114,6 @@ module Gitlab
                 name: component_payload.fetch(:name)
               }
             end
-
-            def component_yaml_context
-              return {} unless ci_component_context_interpolation_enabled?
-
-              component_attrs.slice(*Config::Header::Component::ALLOWED_VALUES)
-            end
-            strong_memoize_attr :component_yaml_context
           end
         end
       end

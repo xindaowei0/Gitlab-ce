@@ -18,6 +18,7 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import toast from '~/vue_shared/plugins/global_toast';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
@@ -158,7 +159,6 @@ export default {
       from: 'duoRemoteFlowsAvailability',
       default: false,
     },
-    isGroup: {},
   },
   props: {
     isModal: {
@@ -180,6 +180,11 @@ export default {
       type: String,
       required: false,
       default: '',
+    },
+    modalIsGroup: {
+      type: Boolean,
+      required: false,
+      default: null,
     },
     isDrawer: {
       type: Boolean,
@@ -267,7 +272,6 @@ export default {
         this.$emit('work-item-updated', this.workItem);
         if (isEmpty(this.workItem)) {
           this.setEmptyState();
-          return;
         }
         if (!res.error) {
           this.error = null;
@@ -302,7 +306,7 @@ export default {
         };
       },
       skip() {
-        return this.isGroup || this.workItemLoading;
+        return this.isGroupWorkItem || this.workItemLoading;
       },
       update(data) {
         return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
@@ -497,6 +501,9 @@ export default {
     workItemPresent() {
       return !isEmpty(this.workItem);
     },
+    isGroupWorkItem() {
+      return Boolean(this.modalIsGroup ?? this.workItem.namespace?.id.includes(TYPENAME_GROUP));
+    },
     isSaving() {
       return this.filesToBeSaved.length > 0;
     },
@@ -565,7 +572,7 @@ export default {
         parentId: this.parentWorkItemId,
         workItemAuthorId: this.workItemAuthorId,
         canCreateRelatedItem: this.workItemLinkedItems !== undefined,
-        isGroup: this.isGroup,
+        isGroup: this.isGroupWorkItem,
         widgets: this.widgets,
         allowedChildTypes: this.allowedChildTypes,
         namespaceFullName: this.namespaceFullName,
@@ -866,15 +873,6 @@ export default {
         this.$options.VALID_DESIGN_FILE_MIMETYPE.mimetype.includes(item.type),
       );
     },
-    preventDefaultConditionally(event) {
-      const $refs = this.$refs.workItemNotes?.$el.$refs;
-      const topForm = $refs.addNoteTop;
-      const bottomForm = $refs.addNoteBottom;
-
-      if (!topForm?.contains(event.target) && !bottomForm?.contains(event.target)) {
-        event.preventDefault();
-      }
-    },
     onDragEnter(event) {
       this.dragCounter += 1;
       this.isValidDragDataType(event);
@@ -932,13 +930,53 @@ export default {
       ref="workItemDetail"
       class="work-item-detail"
       data-testid="work-item-detail"
-      @dragstart="preventDefaultConditionally"
-      @dragend="preventDefaultConditionally"
+      @dragstart.prevent.stop
+      @dragend.prevent.stop
       @dragenter.prevent.stop="onDragEnter"
       @dragover.prevent.stop="onDragOver"
       @dragleave.prevent.stop="onDragLeaveMain"
       @drop.prevent.stop="onDrop"
     >
+      <work-item-sticky-header
+        v-if="showIntersectionObserver"
+        :current-user-todos="currentUserTodos"
+        :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
+        :parent-work-item-confidentiality="parentWorkItemConfidentiality"
+        :full-path="workItemFullPath"
+        :is-modal="isModal"
+        :is-drawer="isDrawer"
+        :work-item="workItem"
+        :is-sticky-header-showing="isStickyHeaderShowing"
+        @hideStickyHeader="hideStickyHeader"
+        @showStickyHeader="showStickyHeader"
+        @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
+        @toggleWorkItemConfidentiality="toggleConfidentiality"
+        @error="updateError = $event"
+        @promotedToObjective="$emit('promotedToObjective', iid)"
+        @workItemTypeChanged="workItemTypeChanged"
+        @toggleEditMode="enableEditMode"
+        @workItemStateUpdated="$emit('workItemStateUpdated')"
+        @toggleReportAbuseModal="toggleReportAbuseModal"
+        @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
+      >
+        <template #actions>
+          <work-item-actions
+            v-if="workItemPresent"
+            v-bind="workItemActionProps"
+            :update-in-progress="updateInProgress"
+            @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
+            @toggleWorkItemConfidentiality="toggleConfidentiality"
+            @error="updateError = $event"
+            @promotedToObjective="$emit('promotedToObjective', iid)"
+            @workItemStateUpdated="$emit('workItemStateUpdated')"
+            @workItemTypeChanged="workItemTypeChanged"
+            @toggleReportAbuseModal="toggleReportAbuseModal"
+            @workItemCreated="handleWorkItemCreated"
+            @toggleSidebar="handleToggleSidebar"
+            @toggleTruncationEnabled="handleTruncationEnabled"
+          />
+        </template>
+      </work-item-sticky-header>
       <section class="work-item-view">
         <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
           s__('WorkItem|Edit work item')
@@ -1104,48 +1142,6 @@ export default {
                 </div>
               </div>
             </div>
-            <work-item-sticky-header
-              v-if="showIntersectionObserver"
-              :current-user-todos="currentUserTodos"
-              :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
-              :parent-work-item-confidentiality="parentWorkItemConfidentiality"
-              :full-path="workItemFullPath"
-              :is-modal="isModal"
-              :is-drawer="isDrawer"
-              :work-item="workItem"
-              :is-sticky-header-showing="isStickyHeaderShowing"
-              @hideStickyHeader="hideStickyHeader"
-              @showStickyHeader="showStickyHeader"
-              @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-              @toggleWorkItemConfidentiality="toggleConfidentiality"
-              @error="updateError = $event"
-              @promotedToObjective="$emit('promotedToObjective', iid)"
-              @workItemTypeChanged="workItemTypeChanged"
-              @toggleEditMode="enableEditMode"
-              @workItemStateUpdated="$emit('workItemStateUpdated')"
-              @toggleReportAbuseModal="toggleReportAbuseModal"
-              @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
-            >
-              <template #actions>
-                <work-item-actions
-                  v-if="workItemPresent"
-                  v-bind="workItemActionProps"
-                  :update-in-progress="updateInProgress"
-                  @deleteWorkItem="
-                    $emit('deleteWorkItem', { workItemType, workItemId: workItem.id })
-                  "
-                  @toggleWorkItemConfidentiality="toggleConfidentiality"
-                  @error="updateError = $event"
-                  @promotedToObjective="$emit('promotedToObjective', iid)"
-                  @workItemStateUpdated="$emit('workItemStateUpdated')"
-                  @workItemTypeChanged="workItemTypeChanged"
-                  @toggleReportAbuseModal="toggleReportAbuseModal"
-                  @workItemCreated="handleWorkItemCreated"
-                  @toggleSidebar="handleToggleSidebar"
-                  @toggleTruncationEnabled="handleTruncationEnabled"
-                />
-              </template>
-            </work-item-sticky-header>
             <div
               data-testid="work-item-overview"
               class="work-item-overview"
@@ -1160,7 +1156,6 @@ export default {
                   v-if="hasDescriptionWidget"
                   :edit-mode="editMode"
                   :full-path="workItemFullPath"
-                  :is-group="isGroup"
                   :work-item-id="workItem.id"
                   :work-item-iid="workItem.iid"
                   :update-in-progress="updateInProgress"
@@ -1176,7 +1171,6 @@ export default {
                   <work-item-award-emoji
                     v-if="workItemAwardEmoji"
                     :work-item-archived="workItem.archived"
-                    :work-item-discussion-locked="isDiscussionLocked"
                     :work-item-id="workItem.id"
                     :work-item-fullpath="workItemFullPath"
                     :award-emoji="workItemAwardEmoji.awardEmoji"
@@ -1210,13 +1204,13 @@ export default {
                       <duo-workflow-action
                         v-if="isDuoWorkflowEnabled"
                         :project-path="workItemFullPath"
+                        :title="__('Generate MR with Duo')"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"
                         workflow-definition="issue_to_merge_request"
                         :agent-privileges="agentPrivileges"
                         size="medium"
-                        >{{ __('Generate MR with Duo') }}</duo-workflow-action
-                      >
+                      />
                     </div>
                   </div>
                 </div>
@@ -1236,7 +1230,7 @@ export default {
                   :full-path="workItemFullPath"
                   :work-item="workItem"
                   :group-path="groupPath"
-                  :is-group="isGroup"
+                  :is-group="isGroupWorkItem"
                   @error="updateError = $event"
                   @attributesUpdated="$emit('attributesUpdated', $event)"
                 />
@@ -1260,7 +1254,7 @@ export default {
                 :work-item-iid="iid"
                 :work-item-full-path="workItemFullPath"
                 :work-item-web-url="workItem.webUrl"
-                :is-group="isGroup"
+                :is-group="isGroupWorkItem"
                 :upload-error="designUploadError"
                 :upload-error-variant="designUploadErrorVariant"
                 :is-saving="isSaving"
@@ -1292,7 +1286,7 @@ export default {
               <work-item-tree
                 v-if="showWorkItemTree"
                 :full-path="workItemFullPath"
-                :is-group="isGroup"
+                :is-group="isGroupWorkItem"
                 :work-item-type="workItemType"
                 :parent-work-item-type="workItem.workItemType.name"
                 :work-item-id="workItem.id"
@@ -1311,7 +1305,7 @@ export default {
               />
               <work-item-relationships
                 v-if="workItemLinkedItems"
-                :is-group="isGroup"
+                :is-group="isGroupWorkItem"
                 :work-item-id="workItem.id"
                 :work-item-iid="iid"
                 :work-item-full-path="workItemFullPath"
@@ -1339,7 +1333,6 @@ export default {
 
               <work-item-notes
                 v-if="workItemNotes"
-                ref="workItemNotes"
                 :full-path="workItemFullPath"
                 :work-item-id="workItem.id"
                 :work-item-iid="workItem.iid"

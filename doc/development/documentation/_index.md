@@ -27,10 +27,7 @@ To update the documentation:
 1. Find the documentation page you want to update. If you're not sure where the page is,
    look at the URL of the page on <https://docs.gitlab.com>.
    The path is listed there.
-
-   Alternatively, if you are already on the documentation page you would like to update, scroll to the bottom and on the footer, select **View page source**. This link takes you directly to the source file.
-
-1. In the upper right, select **Edit** > **Edit single file**.
+1. In the upper right, select **Edit > Edit single file**.
 1. Make your updates.
 1. When you're done, in the **Commit message** text box, enter a commit message.
    Use 3-5 words, start the first word with a capital letter, and do not end the phrase with a period.
@@ -45,13 +42,16 @@ After your merge request is created, look for a message from **GitLab Bot**. Thi
 ## What to work on
 
 You don't need an issue to update the documentation, but if you're looking for open issues to work on,
-[review the list of documentation issues curated specifically for new contributors](https://gitlab.com/gitlab-org/gitlab/-/issues/?sort=created_date&state=opened&label_name%5B%5D=documentation&label_name%5B%5D=docs-only&label_name%5B%5D=quick%20win&first_page_size=20).
+[review the list of documentation issues curated specifically for new contributors](https://gitlab.com/gitlab-org/gitlab/-/issues/?sort=created_date&state=opened&label_name%5B%5D=documentation&label_name%5B%5D=docs-only&label_name%5B%5D=Seeking%20community%20contributions&first_page_size=20).
 
 When you find an issue you'd like to work on:
 
 - If the issue is already assigned to someone, pick a different one.
-- If the issue is unassigned, review the issue description for instructions on how to contribute. Some issues can be worked on by multiple contributors, and you don't need to be assigned to the issue to work on it.
-  Otherwise, add a comment (mention the author) and ask to work on the issue.
+- If the issue is unassigned, add a comment and ask to work on the issue. For a Hackathon, use `@docs-hackathon`. Otherwise, use `@gl-docsteam`. For example:
+
+  ```plaintext
+  @docs-hackathon I would like to work on this issue
+  ```
 
 You can try installing and running the [Vale linting tool](testing/vale.md)
 and fixing the resulting issues.
@@ -95,7 +95,7 @@ rather than using the GitLab community fork.
 
 1. On <https://docs.gitlab.com>, scroll to the bottom of the page you want to edit.
 1. Select **View page source**.
-1. In the upper-right corner, select **Edit** > **Edit single file**.
+1. In the upper-right corner, select **Edit > Edit single file**.
 1. Make your updates.
 1. When you're done, in the **Commit message** text box, enter a commit message.
    Use 3-5 words, start the first word with a capital letter, and do not end the phrase with a period.
@@ -107,7 +107,7 @@ The changes were added to GitLab in your forked repository, in a branch with the
 Now, create a merge request. This merge request is how the changes from your branch
 are merged into the GitLab `master` branch.
 
-1. On the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Code > Merge requests**.
 1. Select **New merge request**.
 1. For the source branch, select your fork and branch.
 1. For the target branch, select the [GitLab repository](https://gitlab.com/gitlab-org/gitlab) `master` branch.

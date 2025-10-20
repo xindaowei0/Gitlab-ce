@@ -9,7 +9,6 @@ class MergeRequestDiff < ApplicationRecord
   include BulkInsertableAssociations
   include ShaAttribute
   include ObjectStorable
-  include FromUnion
 
   ignore_columns %i[
     id_convert_to_bigint
@@ -83,7 +82,7 @@ class MergeRequestDiff < ApplicationRecord
   scope :with_files, -> { without_states(:without_files, :empty) }
   scope :viewable, -> { without_state(:empty) }
   scope :by_head_commit_sha, ->(sha) { where(head_commit_sha: sha) }
-  scope :by_commit_sha, ->(project, sha) do
+  scope :by_commit_sha, ->(sha) do
     if Feature.enabled?(:commit_sha_scope_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor  -- TODO: No actor needed
       Gitlab::AppLogger.info(
         event: 'merge_request_diff_by_commit_sha_call',
@@ -91,32 +90,7 @@ class MergeRequestDiff < ApplicationRecord
       )
     end
 
-    if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-      # Need to serialize the SHAs when querying `merge_request_commits_metadata`
-      # table as `sha` column is binary and AR is not automatically serializing the SHA
-      # in this case.
-      #
-      # There are callers of this scope wherein `sha` is an array of `sha` so we need
-      # to handle that as well.
-      sha_array = Array.wrap(sha)
-      serialized_shas = sha_array.map { |s| Gitlab::Database::ShaAttribute.new.serialize(s) }
-
-      metadata_query =
-        MergeRequestDiff.joins(:merge_request_diff_commits)
-          .joins(
-            "INNER JOIN merge_request_commits_metadata ON merge_request_commits_metadata.id = merge_request_diff_commits.merge_request_commits_metadata_id AND merge_request_commits_metadata.project_id = #{project.id}"
-          )
-          .where(merge_request_commits_metadata: { sha: serialized_shas })
-
-      diff_commits_query =
-        MergeRequestDiff
-          .joins(:merge_request_diff_commits)
-          .where(merge_request_diff_commits: { sha: sha })
-
-      from_union(metadata_query, diff_commits_query).reorder(nil)
-    else
-      joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha }).reorder(nil)
-    end
+    joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha }).reorder(nil)
   end
 
   scope :by_project_id, ->(project_id) do
@@ -419,21 +393,11 @@ class MergeRequestDiff < ApplicationRecord
     project.commit_by(oid: head_commit_sha)
   end
 
-  def commit_shas(limit: nil, preload_metadata: false)
+  def commit_shas(limit: nil)
     if association(:merge_request_diff_commits).loaded?
       sorted_diff_commits = merge_request_diff_commits.sort_by { |diff_commit| [diff_commit.id, diff_commit.relative_order] }
       sorted_diff_commits = sorted_diff_commits.take(limit) if limit
-
-      if preload_metadata && Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        # ActiveRecord::Associations::Preloader works with both arrays and relations
-        preload_metadata_for_commits(sorted_diff_commits)
-      end
-
       sorted_diff_commits.map(&:sha)
-    elsif preload_metadata && Feature.enabled?(:merge_request_diff_commits_dedup, project)
-      commits = merge_request_diff_commits.limit(limit)
-      preload_metadata_for_commits(commits)
-      commits.pluck(:sha)
     else
       merge_request_diff_commits.limit(limit).pluck(:sha)
     end
@@ -486,6 +450,10 @@ class MergeRequestDiff < ApplicationRecord
       start_sha: safe_start_commit_sha,
       head_sha: head_commit_sha
     )
+  end
+
+  def diff_refs_by_sha?
+    base_commit_sha? && head_commit_sha? && start_commit_sha?
   end
 
   def diffs_for_streaming(diff_options = {})
@@ -728,16 +696,6 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   private
-
-  def preload_metadata_for_commits(commits)
-    # ActiveRecord::Associations::Preloader works with both arrays and relations
-    # The merge_request_commits_metadata association already has the project_id
-    # condition defined in the MergeRequestDiffCommit model
-    ActiveRecord::Associations::Preloader.new(
-      records: commits,
-      associations: [:merge_request_commits_metadata]
-    ).call
-  end
 
   def convert_external_diffs_to_database
     opening_external_diff do |external_file|

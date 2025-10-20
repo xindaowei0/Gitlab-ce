@@ -235,11 +235,6 @@ module Types
       null: true,
       description: 'Path to the project catalog resource.'
 
-    field :is_published, GraphQL::Types::Boolean,
-      experiment: { milestone: '18.6' },
-      null: true,
-      description: 'Indicates if a project\'s catalog resource is published.'
-
     field :public_jobs, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if there is public access to pipelines and job details of the project, ' \
@@ -449,11 +444,6 @@ module Types
         description: 'ID of the job.'
     end
 
-    field :job_analytics,
-      resolver: Resolvers::Ci::JobAnalyticsResolver,
-      description: 'CI/CD job analytics for the project. Returns an error if ClickHouse is not configured.',
-      experiment: { milestone: '18.5' }
-
     field :pipelines,
       null: true,
       calls_gitaly: true,
@@ -510,10 +500,7 @@ module Types
     field :grafana_integration, Types::GrafanaIntegrationType,
       null: true,
       description: 'Grafana integration details for the project.',
-      deprecated: {
-        reason: 'Feature was removed in 16.0. Always returns null',
-        milestone: '18.3'
-      }
+      resolver: Resolvers::Projects::GrafanaIntegrationResolver
 
     field :snippets, Types::SnippetType.connection_type,
       null: true,
@@ -998,10 +985,6 @@ module Types
       Gitlab::Routing.url_helpers.explore_catalog_path(project.catalog_resource)
     end
 
-    def is_published # rubocop:disable Naming/PredicateName -- disabled to match the field name.
-      project&.catalog_resource&.published?
-    end
-
     def statistics
       Gitlab::Graphql::Loaders::BatchProjectStatisticsLoader.new(object.id).find
     end
@@ -1120,10 +1103,6 @@ module Types
 
     def edit_path
       ::Gitlab::Routing.url_helpers.edit_project_path(project)
-    end
-
-    def grafana_integration
-      nil
     end
 
     private

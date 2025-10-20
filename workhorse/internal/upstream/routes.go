@@ -23,9 +23,7 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/dependencyproxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/git"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
 	gobpkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/gob"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/healthcheck"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/imageresizer"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/metrics"
@@ -90,6 +88,8 @@ var (
 	// from downloading it we configure static.ServeExisting to treat files
 	// under public/uploads/ as if they do not exist.
 	staticExclude = []string{"/uploads/"}
+	// XGitalyCorrelationID is the header name for Git operation correlation IDs
+	XGitalyCorrelationID = "X-Gitaly-Correlation-Id"
 )
 
 func newRoute(regexpStr, routeID string, backendID routeBackend) routeMetadata {
@@ -159,8 +159,8 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 				fields["body_limit"] = opts.bodyLimit
 			}
 
-			if correlationID := r.Header.Get(git.XGitalyCorrelationID); correlationID != "" {
-				fields[string(gitaly.GitalyCorrelationIDKey)] = correlationID
+			if correlationID := r.Header.Get(XGitalyCorrelationID); correlationID != "" {
+				fields["gitaly_correlation_id"] = correlationID
 			}
 
 			return fields
@@ -259,30 +259,11 @@ func (ro *routeEntry) isMatch(cleanedPath string, req *http.Request) bool {
 	return ok
 }
 
-// ProxyOption defines a function type for configuring proxy middleware
-type ProxyOption func(http.Handler) http.Handler
-
-// WithSuccessTracking adds success tracking middleware to the proxy
-func WithSuccessTracking(tracker *healthcheck.SuccessTracker) ProxyOption {
-	return func(handler http.Handler) http.Handler {
-		if tracker == nil {
-			return handler
-		}
-		return healthcheck.BackendSuccessTrackingMiddleware(tracker)(handler)
-	}
-}
-
-func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector, opts ...ProxyOption) http.Handler {
+func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector) http.Handler {
 	proxier := proxypkg.NewProxy(backend, version, rt)
 
-	// Apply optional middleware
-	var handler http.Handler = proxier
-	for _, opt := range opts {
-		handler = opt(handler)
-	}
-
 	return senddata.SendData(
-		sendfile.SendFile(apipkg.Block(handler)),
+		sendfile.SendFile(apipkg.Block(proxier)),
 		git.SendArchive,
 		git.SendBlob,
 		git.SendDiff,
@@ -303,14 +284,7 @@ func configureRoutes(u *upstream) {
 	api := u.APIClient
 	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude}
 	dependencyProxyInjector := dependencyproxy.NewInjector()
-
-	// Build proxy with optional success tracking
-	var proxyOpts []ProxyOption
-	if u.healthCheckServer != nil {
-		proxyOpts = append(proxyOpts, WithSuccessTracking(u.healthCheckServer.GetSuccessTracker()))
-	}
-
-	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector, proxyOpts...)
+	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector)
 	cableProxy := proxypkg.NewProxy(u.CableBackend, u.Version, u.CableRoundTripper)
 
 	assetsNotFoundHandler := NotFoundUnless(u.DevelopmentMode, proxy)
@@ -701,7 +675,7 @@ func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Han
 }
 
 func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.CircuitBreakerConfig.Enabled {
+	if u.Config.CircuitBreakerConfig.Enabled {
 		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
 
 		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)

@@ -2,7 +2,6 @@
 import { GlIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import { ICONS, PIPELINE_ID_KEY, PIPELINE_IID_KEY, TRACKING_CATEGORIES } from '~/ci/constants';
@@ -36,25 +35,25 @@ export default {
   },
   computed: {
     mergeRequestRef() {
-      return this.pipeline?.merge_request || this.pipeline?.mergeRequest;
+      return this.pipeline?.merge_request;
     },
     commitRef() {
       return this.pipeline?.ref;
     },
     commitTag() {
-      return this.commitRef?.tag || this.pipeline?.type === 'tag';
+      return this.commitRef?.tag;
     },
     commitUrl() {
-      return this.pipeline?.commit?.commit_path || this.pipeline?.commit?.webUrl;
+      return this.pipeline?.commit?.commit_path;
     },
     commitShortSha() {
-      return this.pipeline?.commit?.short_id || this.pipeline?.commit?.shortId;
+      return this.pipeline?.commit?.short_id;
     },
     refUrl() {
-      return this.commitRef?.ref_url || this.commitRef?.path || this.pipeline?.refPath;
+      return this.commitRef?.ref_url || this.commitRef?.path;
     },
     tooltipTitle() {
-      return this.mergeRequestRef?.title || this.commitRef?.name || this.pipeline?.refText;
+      return this.mergeRequestRef?.title || this.commitRef?.name;
     },
     commitAuthor() {
       let commitAuthorInformation;
@@ -69,23 +68,22 @@ export default {
       if (pipelineCommitAuthor) {
         // 2. if person who is an author of a commit is a GitLab user
         // they can have a GitLab avatar
-
-        if (pipelineCommitAuthor?.avatar_url || pipelineCommitAuthor?.avatarUrl) {
+        if (pipelineCommitAuthor?.avatar_url) {
           commitAuthorInformation = pipelineCommitAuthor;
 
           // 3. If GitLab user does not have avatar, they might have a Gravatar
-        } else if (pipelineCommit?.author_gravatar_url || pipelineCommitAuthor?.avatarUrl) {
+        } else if (pipelineCommit?.author_gravatar_url) {
           commitAuthorInformation = {
             ...pipelineCommitAuthor,
-            avatar_url: pipelineCommit?.author_gravatar_url || pipelineCommitAuthor?.avatarUrl,
+            avatar_url: pipelineCommit.author_gravatar_url,
           };
         }
         // 4. If committer is not a GitLab User, they can have a Gravatar
       } else {
         commitAuthorInformation = {
-          avatar_url: pipelineCommit?.author_gravatar_url || pipelineCommitAuthor?.avatarUrl,
-          path: `mailto:${pipelineCommit?.author_email || pipelineCommitAuthor?.publicEmail}`,
-          username: pipelineCommit?.author_name || pipelineCommitAuthor?.name,
+          avatar_url: pipelineCommit?.author_gravatar_url,
+          path: `mailto:${pipelineCommit?.author_email}`,
+          username: pipelineCommit.author_name,
         };
       }
 
@@ -138,9 +136,6 @@ export default {
 
       return false;
     },
-    pipelineId() {
-      return getIdFromGraphQLId(this.pipeline[this.pipelineIdType]);
-    },
   },
   methods: {
     trackClick(action) {
@@ -192,7 +187,7 @@ export default {
         class="gl-mr-1"
         data-testid="pipeline-url-link"
         @click="trackClick('click_pipeline_id')"
-        >#{{ pipelineId }}</gl-link
+        >#{{ pipeline[pipelineIdType] }}</gl-link
       >
       <!--Commit row-->
       <div class="gl-inline-flex gl-rounded-base gl-bg-strong gl-px-2">
@@ -207,8 +202,8 @@ export default {
           />
           <gl-link
             v-if="mergeRequestRef"
-            :href="mergeRequestRef.path || mergeRequestRef.webPath"
-            class="gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+            :href="mergeRequestRef.path"
+            class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
             data-testid="merge-request-ref"
             @click="trackClick('click_mr_ref')"
             >{{ mergeRequestRef.iid }}</gl-link
@@ -216,10 +211,10 @@ export default {
           <gl-link
             v-else
             :href="refUrl"
-            class="gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+            class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
             data-testid="commit-ref-name"
             @click="trackClick('click_commit_name')"
-            >{{ commitRef.name || pipeline.ref }}</gl-link
+            >{{ commitRef.name }}</gl-link
           >
         </tooltip-on-truncate>
       </div>
@@ -236,7 +231,7 @@ export default {
         />
         <gl-link
           :href="commitUrl"
-          class="gl-mr-0 gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+          class="gl-mr-0 gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
           data-testid="commit-short-sha"
           @click="trackClick('click_commit_sha')"
           >{{ commitShortSha }}</gl-link
@@ -245,8 +240,8 @@ export default {
 
       <user-avatar-link
         v-if="commitAuthor"
-        :link-href="commitAuthor.path || commitAuthor.webPath"
-        :img-src="commitAuthor.avatar_url || commitAuthor.avatarUrl"
+        :link-href="commitAuthor.path"
+        :img-src="commitAuthor.avatar_url"
         :img-size="16"
         :img-alt="commitAuthor.name"
         :tooltip-text="commitAuthor.name"
