@@ -11,16 +11,10 @@ title: Code Suggestions
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
-- LLM for code completion: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) For code generation: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- LLM for Amazon Q: Amazon Q Developer
+- LLMs: **Code completion**: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) | **Code generation**: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4) | **Amazon Q**: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -102,10 +96,10 @@ might be available. To view all available suggestions:
 1. Hover over the code completion suggestion.
 1. Scroll through the alternatives. Either:
    - Use keyboard shortcuts:
-     - On a Mac, press <kbd>Option</kbd>+<kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Option</kbd>+<kbd>]</kbd> to view the next suggestion.
-     - On Linux and Windows, press <kbd>Alt</kbd>+<kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Alt</kbd>+<kbd>]</kbd> to view the next suggestion.
+     - On a Mac, press <kbd>Option</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+       and press <kbd>Option</kbd> + <kbd>]</kbd> to view the next suggestion.
+     - On Linux and Windows, press <kbd>Alt</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+       and press <kbd>Alt</kbd> + <kbd>]</kbd> to view the next suggestion.
    - On the dialog that's displayed, select the right or left arrow to see next or previous options.
 1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.
 
@@ -237,10 +231,10 @@ On GitLab.com:
 
 On GitLab Self-Managed:
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Change Configuration**.
-1. Under **Prompt Cache**, clear the **Turn on prompt caching** checkbox.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings** > **General**.
+1. Expand **GitLab Duo features**.
+1. Disable the **Prompt caching** toggle.
 1. Select **Save changes**.
 
 ## Response time

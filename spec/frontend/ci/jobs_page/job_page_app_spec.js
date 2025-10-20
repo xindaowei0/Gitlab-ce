@@ -5,9 +5,9 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { TEST_HOST } from 'spec/test_constants';
+import { createAlert } from '~/alert';
 import getJobsQuery from '~/ci/jobs_page/graphql/queries/get_jobs.query.graphql';
 import getJobsCountQuery from '~/ci/jobs_page/graphql/queries/get_jobs_count.query.graphql';
-import jobProcessedSubscription from '~/ci/jobs_page/graphql/subscriptions/ci_job_processed.subscription.graphql';
 import JobsTable from '~/ci/jobs_page/components/jobs_table.vue';
 import JobsTableApp from '~/ci/jobs_page/jobs_page_app.vue';
 import JobsTableTabs from '~/ci/jobs_page/components/jobs_table_tabs.vue';
@@ -23,10 +23,13 @@ import {
   mockBridgeKindToken,
   mockBuildKindToken,
 } from 'jest/ci/jobs_mock_data';
-import { DEFAULT_PAGINATION, JOBS_PER_PAGE } from '~/ci/jobs_page/constants';
+import { RAW_TEXT_WARNING, DEFAULT_PAGINATION, JOBS_PER_PAGE } from '~/ci/jobs_page/constants';
 
 const projectPath = 'gitlab-org/gitlab';
 Vue.use(VueApollo);
+
+jest.mock('~/alert');
+jest.mock('~/graphql_shared/utils');
 
 const mockJobName = 'rspec-job';
 const mockJobSource = mockPushSourceToken.value.data;
@@ -37,9 +40,6 @@ describe('Job table app', () => {
   const successHandler = jest.fn().mockResolvedValue(mockJobsResponsePaginated);
   const failedHandler = jest.fn().mockRejectedValue(new Error('GraphQL error'));
   const emptyHandler = jest.fn().mockResolvedValue(mockJobsResponseEmpty);
-  const emptySubHandler = jest.fn().mockImplementation(() => {
-    return new Promise(() => {});
-  });
 
   const countSuccessHandler = jest.fn().mockResolvedValue(mockJobsCountResponse);
 
@@ -51,11 +51,10 @@ describe('Job table app', () => {
   const findFilteredSearch = () => wrapper.findComponent(JobsFilteredSearch);
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
 
-  const createMockApolloProvider = (handler, countHandler, subHandler) => {
+  const createMockApolloProvider = (handler, countHandler) => {
     const requestHandlers = [
       [getJobsQuery, handler],
       [getJobsCountQuery, countHandler],
-      [jobProcessedSubscription, subHandler],
     ];
 
     return createMockApollo(requestHandlers);
@@ -64,19 +63,17 @@ describe('Job table app', () => {
   const createComponent = ({
     handler = successHandler,
     countHandler = countSuccessHandler,
-    subHandler = emptySubHandler,
     mountFn = shallowMount,
-    realtimeEnabled = true,
+    feSearchBuildByName = false,
   } = {}) => {
     wrapper = mountFn(JobsTableApp, {
       provide: {
         fullPath: projectPath,
         glFeatures: {
-          ciJobCreatedSubscription: realtimeEnabled,
+          feSearchBuildByName,
         },
-        projectId: '100',
       },
-      apolloProvider: createMockApolloProvider(handler, countHandler, subHandler),
+      apolloProvider: createMockApolloProvider(handler, countHandler),
     });
   };
 
@@ -235,7 +232,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: 'FAILED',
         sources: null,
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -243,7 +239,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: 'FAILED',
         sources: null,
-        name: null,
         kind: 'BUILD',
       });
     });
@@ -268,19 +263,17 @@ describe('Job table app', () => {
       expect(countSuccessHandler).toHaveBeenCalledTimes(2);
     });
 
-    it('filters jobs by name when user inputs raw text', async () => {
+    it('shows raw text warning when user inputs raw text', async () => {
+      const expectedWarning = {
+        message: RAW_TEXT_WARNING,
+        variant: 'warning',
+      };
+
       createComponent();
 
-      await findFilteredSearch().vm.$emit('filterJobsBySearch', ['rspec-job']);
+      await findFilteredSearch().vm.$emit('filterJobsBySearch', ['raw text']);
 
-      expect(successHandler).toHaveBeenCalledWith({
-        fullPath: 'gitlab-org/gitlab',
-        name: 'rspec-job',
-        statuses: null,
-        sources: null,
-        kind: 'BUILD',
-        ...DEFAULT_PAGINATION,
-      });
+      expect(createAlert).toHaveBeenCalledWith(expectedWarning);
     });
 
     it('updates URL query string when filtering jobs by status', async () => {
@@ -309,7 +302,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: 'FAILED',
         sources: mockJobSource,
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -317,7 +309,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: 'FAILED',
         sources: mockJobSource,
-        name: null,
         kind: 'BUILD',
       });
       expect(urlUtils.updateHistory).toHaveBeenCalledWith({
@@ -334,7 +325,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: null,
         sources: null,
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -342,7 +332,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: null,
         sources: null,
-        name: null,
         kind: 'BUILD',
       });
     });
@@ -356,7 +345,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         sources: mockJobSource,
         statuses: null,
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -364,7 +352,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         sources: mockJobSource,
         statuses: null,
-        name: null,
         kind: 'BUILD',
       });
     });
@@ -381,7 +368,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         sources: mockJobSource,
         statuses: 'FAILED',
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -389,7 +375,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         sources: mockJobSource,
         statuses: 'FAILED',
-        name: null,
         kind: 'BUILD',
       });
 
@@ -399,7 +384,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         sources: mockJobSource,
         statuses: null,
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -407,7 +391,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         sources: mockJobSource,
         statuses: null,
-        name: null,
         kind: 'BUILD',
       });
     });
@@ -439,9 +422,9 @@ describe('Job table app', () => {
       });
     });
 
-    describe('job name filtering', () => {
+    describe('with feature flag feSearchBuildByName enabled', () => {
       beforeEach(() => {
-        createComponent();
+        createComponent({ feSearchBuildByName: true });
       });
 
       it('filters jobs by name', async () => {
@@ -595,7 +578,6 @@ describe('Job table app', () => {
           fullPath: 'gitlab-org/gitlab',
           statuses: null,
           sources: null,
-          name: null,
           kind: 'BRIDGE',
           ...DEFAULT_PAGINATION,
         });
@@ -603,7 +585,6 @@ describe('Job table app', () => {
           fullPath: 'gitlab-org/gitlab',
           statuses: null,
           sources: null,
-          name: null,
           kind: 'BRIDGE',
         });
         expect(urlUtils.updateHistory).toHaveBeenCalledWith({
@@ -620,7 +601,6 @@ describe('Job table app', () => {
           fullPath: 'gitlab-org/gitlab',
           statuses: null,
           sources: null,
-          name: null,
           kind: 'BUILD',
           ...DEFAULT_PAGINATION,
         });
@@ -628,7 +608,6 @@ describe('Job table app', () => {
           fullPath: 'gitlab-org/gitlab',
           statuses: null,
           sources: null,
-          name: null,
           kind: 'BUILD',
         });
         expect(urlUtils.updateHistory).toHaveBeenCalledWith({
@@ -737,7 +716,6 @@ describe('Job table app', () => {
         fullPath: 'gitlab-org/gitlab',
         statuses: 'FAILED',
         sources: null,
-        name: null,
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
       });
@@ -759,34 +737,6 @@ describe('Job table app', () => {
         statuses: ['FAILED', 'SUCCESS', 'CANCELED'],
         kind: 'BUILD',
         ...DEFAULT_PAGINATION,
-      });
-    });
-  });
-
-  describe('subscription', () => {
-    it('calls subscription with correct variables', async () => {
-      createComponent();
-
-      await waitForPromises();
-
-      expect(emptySubHandler).toHaveBeenCalledWith({ projectId: 'gid://gitlab/Project/100' });
-    });
-
-    it('does not make redundant subscription calls', async () => {
-      createComponent();
-
-      await waitForPromises();
-
-      expect(emptySubHandler).toHaveBeenCalledTimes(1);
-    });
-
-    describe('with the feature flag turned off', () => {
-      it('does not call the subscription', async () => {
-        createComponent({ realtimeEnabled: false });
-
-        await waitForPromises();
-
-        expect(emptySubHandler).not.toHaveBeenCalled();
       });
     });
   });

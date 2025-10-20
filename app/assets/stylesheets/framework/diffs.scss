@@ -1,3 +1,4 @@
+@use "sass:map";
 @import './page_bundles/notes/diff_comments';
 @import './page_bundles/notes/image_comments';
 
@@ -24,11 +25,7 @@ $diff-file-header: 41px;
         &::before,
         &::after {
           content: '';
-          @apply gl-absolute;
-          @apply gl-top-0;
-          @apply gl-w-4;
-          @apply gl-h-4;
-          @apply gl-bg-inherit;
+          @apply gl-absolute gl-top-0 gl-w-4 gl-h-4 gl-bg-inherit;
         }
 
         &::before {
@@ -49,7 +46,7 @@ $diff-file-header: 41px;
       z-index: $zindex-dropdown-menu;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @media (max-width: map.get($grid-breakpoints, sm)-1) {
       .file-header-content {
         width: 0;
         flex: 1;
@@ -60,7 +57,7 @@ $diff-file-header: 41px;
       }
     }
 
-    @include gl-container-width-up(md, panel) {
+    @media (min-width: map.get($grid-breakpoints, md)) {
       position: sticky;
       top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height} - #{$gl-border-size-1});
       z-index: 120;
@@ -87,23 +84,15 @@ $diff-file-header: 41px;
     }
   }
 
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: map.get($grid-breakpoints, md)) {
     &.conflict .file-title,
     &.conflict .file-title-flex-parent {
       top: $calc-application-header-height;
     }
   }
 
-  @include gl-container-width-up(md, panel, false) {
-    &.conflict .file-title,
-    &.conflict .file-title-flex-parent {
-      top: 0;
-    }
-  }
-
   .diff-content {
-    @apply gl-bg-default;
-    @apply gl-text-default;
+    @apply gl-bg-default gl-text-default;
 
     .unfold {
       cursor: pointer;
@@ -343,8 +332,7 @@ $diff-file-header: 41px;
     }
 
     li {
-      @apply gl-text-subtle;
-      @apply gl-border-l;
+      @apply gl-text-subtle gl-border-l;
       padding: 0 12px 0 16px;
       cursor: pointer;
 
@@ -427,18 +415,6 @@ $diff-file-header: 41px;
   .discussion-notes .discussion-notes {
     margin-left: 0;
     border-left: 0;
-  }
-}
-
-@include gl-container-width-up(md, panel, false) {
-  .panel-content {
-    .diff-file .file-title,
-    .diff-file .file-title-flex-parent {
-      &,
-      &.is-wiki {
-        top: calc(#{$mr-sticky-header-height} - 2px);
-      }
-    }
   }
 }
 
@@ -658,6 +634,40 @@ table.code {
   max-height: 50vh;
 }
 
+// Mobile
+@media (max-width: 480px) {
+  .diff-title {
+    margin: 0;
+
+    .file-mode {
+      display: none;
+    }
+  }
+
+  .diff-controls {
+    position: static;
+    text-align: center;
+  }
+}
+
+// Bigger screens
+@media (min-width: 481px) {
+  .diff-title {
+    margin-right: 200px;
+
+    .file-mode {
+      margin-left: 10px;
+    }
+  }
+
+  .diff-controls {
+    float: right;
+    position: absolute;
+    top: 5px;
+    right: 15px;
+  }
+}
+
 .diff-comments-more-count,
 .diff-notes-collapse,
 .inline-findings-collapse {
@@ -696,9 +706,7 @@ table.code {
 }
 
 .note-container {
-  @apply gl-bg-subtle;
-  @apply gl-border-t;
-  @apply gl-border-t-subtle;
+  @apply gl-bg-subtle gl-border-t gl-border-t-subtle;
 
   // double jagged line divider
   .discussion-notes + .discussion-notes::before,
@@ -812,8 +820,7 @@ table.code {
       margin-left: $note-spacing-left;
 
       &[aria-expanded="false"] {
-        @apply gl-border-b;
-        @apply gl-border-b-section;
+        @apply gl-border-b gl-border-b-section;
       }
     }
   }
@@ -843,7 +850,7 @@ table.code {
   }
 }
 
-@include gl-container-width-down(lg, panel) {
+@media (max-width: map.get($grid-breakpoints, lg)-1) {
   .diffs .files {
     flex-direction: column;
   }

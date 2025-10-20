@@ -83,7 +83,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resource :packages_and_registries, only: [:show]
     end
 
-    resource :usage_quotas, only: [] do
+    resource :usage_quotas do
       get '/', to: 'usage_quotas#root'
     end
 
@@ -196,8 +196,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resource :access_requests, only: [:new, :create]
     end
     resources :observability, only: [:show]
-
-    resources :step_up_auths, only: [:new]
 
     post :preview_markdown
 

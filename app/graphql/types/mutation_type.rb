@@ -228,7 +228,6 @@ module Types
     mount_mutation Mutations::Namespaces::RegenerateNewWorkItemEmailAddress, experiment: { milestone: '18.2' }
     mount_mutation Mutations::Groups::Update
     mount_mutation Mutations::UserCallouts::Create
-    mount_mutation Mutations::Users::GroupCallouts::Create
     mount_mutation Mutations::UserPreferences::Update
     mount_mutation Mutations::Packages::Destroy
     mount_mutation Mutations::Packages::BulkDestroy,
@@ -265,6 +264,7 @@ module Types
     mount_mutation Mutations::Uploads::Delete
     mount_mutation Mutations::Users::SetNamespaceCommitEmail
     mount_mutation Mutations::WorkItems::Subscribe, experiment: { milestone: '16.3' }
+    mount_mutation Mutations::Admin::AbuseReportLabels::Create, experiment: { milestone: '16.4' }
     mount_mutation Mutations::Ml::Models::Create, experiment: { milestone: '16.8' }
     mount_mutation Mutations::Ml::Models::Edit, experiment: { milestone: '17.3' }
     mount_mutation Mutations::Ml::Models::Destroy, experiment: { milestone: '16.10' }
