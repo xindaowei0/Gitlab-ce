@@ -40503,13 +40503,6 @@ paths:
         type: integer
         format: int32
         required: true
-      - in: query
-        name: include_projects
-        description: Include projects in the response. Set to false to improve performance
-          for runners with many projects.
-        type: boolean
-        default: true
-        required: false
       responses:
         '200':
           description: Get runner's details
@@ -61764,9 +61757,6 @@ definitions:
       sha:
         type: string
         description: When present, must have the HEAD SHA of the source branch
-      publish_review:
-        type: boolean
-        description: When `true` submits pending review comments
       approval_password:
         type: string
         description: Current user's password if project is set to require explicit

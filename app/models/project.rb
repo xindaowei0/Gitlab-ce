@@ -2567,6 +2567,8 @@ class Project < ApplicationRecord
     return true unless group || namespace
     return level <= group.visibility_level if group
 
+    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
+
     level <= namespace.visibility_level
   end
 
@@ -3489,10 +3491,6 @@ class Project < ApplicationRecord
 
   def work_items_beta_feature_flag_enabled?
     group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
-  end
-
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    group&.work_item_tasks_on_boards_feature_flag_enabled? || Feature.enabled?(:work_item_tasks_on_boards, type: :wip)
   end
 
   def work_items_alpha_feature_flag_enabled?
