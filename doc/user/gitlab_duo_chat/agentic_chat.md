@@ -316,13 +316,13 @@ When you use Chat in a project in the GitLab UI, you can select a specific agent
 
 Prerequisites:
 
-- You must [enable an agent in your project](../duo_agent_platform/agents/_index.md#enable-an-agent)
-  from the AI Catalog.
+- You must [add an agent to your project](../duo_agent_platform/agents/_index.md#add-an-agent-to-a-project)
+  from the AI catalog.
 
 To select an agent:
 
 1. In the GitLab UI, open GitLab Duo Chat.
-1. In the upper-right corner of the drawer, select **New chat** ({{< icon name="duo-chat-new" >}}).
+1. In the upper-right corner of the drawer, select **New chat**.
 1. In the dropdown list, select a custom agent. If you have not set up any custom
    agents, there is no dropdown list, and Chat uses the default GitLab Duo agent.
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.

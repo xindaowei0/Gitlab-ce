@@ -113,8 +113,7 @@ module API
     def set_current_organization(user: current_user)
       ::Current.organization = Gitlab::Current::Organization.new(
         params: {},
-        user: user,
-        headers: request.headers
+        user: user
       ).organization
     end
 
@@ -872,18 +871,16 @@ module API
       return unless token_info
       return unless TOKEN_SCOPES_TO_AUDIT.intersect?(Array.wrap(token_info[:token_scopes]))
 
-      request_author = Gitlab::Auth::Identity.invert_composite_identity(user)
       context = {
         name: 'api_request_access_with_scope',
-        author: request_author,
-        scope: request_author,
+        author: user,
+        scope: user,
         target: ::Gitlab::Audit::NullTarget.new,
         message: "API request with token scopes #{token_info[:token_scopes]} - #{request.request_method} #{request.path}",
         additional_details: {
           request: request.path,
           method: request.request_method,
-          token_scopes: token_info[:token_scopes],
-          scoped_user_id: user.id
+          token_scopes: token_info[:token_scopes]
         }
       }
 
