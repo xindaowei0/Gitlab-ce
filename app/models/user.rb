@@ -1829,6 +1829,10 @@ class User < ApplicationRecord
       .where_exists(counts)
   end
 
+  def has_multiple_organizations?
+    organizations.many?
+  end
+
   def can_leave_project?(project)
     project.namespace != namespace &&
       project.member(self)
