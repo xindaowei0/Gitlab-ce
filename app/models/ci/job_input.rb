@@ -3,6 +3,7 @@
 module Ci
   class JobInput < Ci::ApplicationRecord
     include Ci::Partitionable
+    include BulkInsertSafe
 
     MAX_VALUE_SIZE = ::Gitlab::Ci::Config::Interpolation::Access::MAX_ACCESS_BYTESIZE
 

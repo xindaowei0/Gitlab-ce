@@ -19,6 +19,7 @@ module Gitlab
             @job_variables = @seed_attributes.delete(:job_variables)
             @execution_config_attribute = @seed_attributes.delete(:execution_config)
             @root_variables_inheritance = @seed_attributes.delete(:root_variables_inheritance) { true }
+            @inputs = @seed_attributes.delete(:inputs)
 
             @using_rules  = attributes.key?(:rules)
             @using_only   = attributes.key?(:only)
@@ -71,6 +72,7 @@ module Gitlab
               .deep_merge(rules_attributes)
               .deep_merge(allow_failure_criteria_attributes)
               .deep_merge(@cache.cache_attributes)
+              .deep_merge(inputs_attributes)
               .deep_merge(runner_tags)
               .deep_merge(build_execution_config_attribute)
               .deep_merge(scoped_user_id_attribute)
@@ -236,6 +238,31 @@ module Gitlab
             return {} unless @seed_attributes.dig(:options, :allow_failure_criteria)
 
             { options: { allow_failure_criteria: nil } }
+          end
+
+          def inputs_attributes
+            return {} unless @inputs
+
+            # We store inputs in two places:
+            # 1. options[:inputs] - The input definitions (type, default, etc.) used for:
+            #    - Populating the UI form on the job retry page
+            #    - Validating input values when a job is retried
+            # 2. inputs_attributes - The actual input values (stored in ci_job_inputs) used for:
+            #    - Job execution (first run uses defaults, retries use user-submitted values)
+            {
+              inputs_attributes: build_inputs_attributes,
+              options: { inputs: @inputs }
+            }
+          end
+
+          def build_inputs_attributes
+            @inputs.map do |name, spec|
+              {
+                project: @pipeline.project,
+                name: name,
+                value: spec[:default]
+              }
+            end
           end
 
           def calculate_yaml_variables!
