@@ -31003,6 +31003,19 @@ Describes the usage of consumables under the subscription.
 | <a id="gitlabsubscriptionusagestartdate"></a>`startDate` | [`ISO8601Date`](#iso8601date) | Start date of the period covered by the usage data. |
 | <a id="gitlabsubscriptionusageusersusage"></a>`usersUsage` | [`GitlabSubscriptionUsageUsersUsage`](#gitlabsubscriptionusageusersusage) | Consumption usage for users under the subscription. |
 
+### `GitlabSubscriptionUsageUserEvents`
+
+Describes a billable event.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusereventscreditsused"></a>`creditsUsed` | [`Float`](#float) | GitLab Credits consumed on the date. |
+| <a id="gitlabsubscriptionusageusereventseventtype"></a>`eventType` | [`String`](#string) | Event type. |
+| <a id="gitlabsubscriptionusageusereventslocation"></a>`location` | [`GitlabSubscriptionUsageEventLocation`](#gitlabsubscriptionusageeventlocation) | Event location: project or namespace. |
+| <a id="gitlabsubscriptionusageusereventstimestamp"></a>`timestamp` | [`ISO8601DateTime`](#iso8601datetime) | Date and time of the event. |
+
 ### `GitlabSubscriptionUsageUserUsage`
 
 Describes the usage of consumables for a user under the subscription.
@@ -31025,6 +31038,7 @@ Describes the user with their usage data.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="gitlabsubscriptionusageusersavatarurl"></a>`avatarUrl` | [`String`](#string) | URL of the user's avatar. |
+| <a id="gitlabsubscriptionusageusersevents"></a>`events` | [`[GitlabSubscriptionUsageUserEvents!]`](#gitlabsubscriptionusageuserevents) | Billable events from the user. |
 | <a id="gitlabsubscriptionusageusersid"></a>`id` | [`UserID!`](#userid) | Global ID of the user. |
 | <a id="gitlabsubscriptionusageusersname"></a>`name` | [`String!`](#string) | Human-readable name of the user. |
 | <a id="gitlabsubscriptionusageusersusage"></a>`usage` | [`GitlabSubscriptionUsageUserUsage`](#gitlabsubscriptionusageuserusage) | Usage of consumables for a user under the subscription. |
@@ -31042,7 +31056,24 @@ Describes the usage of consumables by users under the subscription.
 | <a id="gitlabsubscriptionusageusersusagetotalusersusingcredits"></a>`totalUsersUsingCredits` | [`Int`](#int) | Total number of users consuming GitLab Credits. |
 | <a id="gitlabsubscriptionusageusersusagetotalusersusingoverage"></a>`totalUsersUsingOverage` | [`Int`](#int) | Total number of users consuming overage. |
 | <a id="gitlabsubscriptionusageusersusagetotalusersusingpool"></a>`totalUsersUsingPool` | [`Int`](#int) | Total number of users consuming pool GitLab Credits. |
-| <a id="gitlabsubscriptionusageusersusageusers"></a>`users` | [`GitlabSubscriptionUsageUsersConnection`](#gitlabsubscriptionusageusersconnection) | List of users with their usage data. (see [Connections](#connections)) |
+
+#### Fields with arguments
+
+##### `GitlabSubscriptionUsageUsersUsage.users`
+
+List of users with their usage data.
+
+Returns [`GitlabSubscriptionUsageUsersConnection`](#gitlabsubscriptionusageusersconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="gitlabsubscriptionusageusersusageusersusername"></a>`username` | [`String`](#string) | Username of the User. |
 
 ### `GoogleCloudArtifactRegistryDockerImage`
 
@@ -53510,6 +53541,15 @@ One of:
 - [`BooleanExpression`](#booleanexpression)
 - [`IntegerExpression`](#integerexpression)
 - [`StringExpression`](#stringexpression)
+
+#### `GitlabSubscriptionUsageEventLocation`
+
+Describes the location of a billable event.
+
+One of:
+
+- [`Group`](#group)
+- [`Project`](#project)
 
 #### `GoogleCloudArtifactRegistryArtifact`
 
