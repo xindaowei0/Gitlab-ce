@@ -10,7 +10,7 @@ title: Observability
 {{< details >}}
 
 - Tier: Free
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab Self-Managed
 - Status: Experimental
 
 {{< /details >}}
@@ -62,7 +62,7 @@ Join the conversation about interesting ways to use GitLab O11y in the GitLab O1
 
 ## Prerequisites
 
-- You must have at least the Developer role for the group
+- You must have Developer role or higher to the group
 - Your group must have GitLab Observability enabled
 
 ## Request access to GitLab Observability

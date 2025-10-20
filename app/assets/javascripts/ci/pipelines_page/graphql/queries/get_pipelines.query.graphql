@@ -5,18 +5,17 @@ query getPipelines(
   $fullPath: ID!
   $first: Int
   $last: Int
-  $after: String = ""
-  $before: String = ""
+  $prevPageCursor: String = ""
+  $nextPageCursor: String = ""
 ) {
   project(fullPath: $fullPath) {
     id
-    pipelines(first: $first, last: $last, after: $after, before: $before) {
+    pipelines(first: $first, last: $last, after: $nextPageCursor, before: $prevPageCursor) {
       nodes {
         id
         iid
         detailedStatus {
           ...CiIcon
-          name
         }
         createdAt
         finishedAt
@@ -53,16 +52,11 @@ query getPipelines(
         stuck
         type
         path
-        retryable
-        cancelable
         stages {
           nodes {
             id
             name
-            detailedStatus {
-              ...CiIcon
-              tooltip
-            }
+            status
           }
         }
         mergeRequest {
@@ -72,13 +66,8 @@ query getPipelines(
           title
         }
         mergeRequestEventType
-        project {
-          id
-          fullPath
-        }
-        hasManualActions
-        hasScheduledActions
       }
+
       pageInfo {
         ...PageInfo
       }

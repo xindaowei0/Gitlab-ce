@@ -176,7 +176,7 @@ export const isMetaEnterKeyPair = (e) => isMetaKey(e) && e.key === 'Enter';
 /**
  * Get the current computed outer height for given selector.
  */
-const getOuterHeight = (selector) => {
+export const getOuterHeight = (selector) => {
   const element = document.querySelector(selector);
 
   if (!element) {
@@ -229,10 +229,6 @@ export const contentTop = () => {
   }, 0);
 };
 
-/**
- * @param {Element} element The element to find the parent panel scrolling element for.
- * @returns {Element | null}
- */
 export const findParentPanelScrollingEl = (element) => {
   if (!element) return null;
   const staticPanel = element.closest('.js-static-panel');
@@ -291,6 +287,11 @@ export const scrollToElement = (element, options = {}) => {
       scrollingEl.scrollTo({ top: y, behavior });
     });
   }
+};
+
+export const scrollToElementWithContext = (element, options) => {
+  const offsetMultiplier = -0.1;
+  return scrollToElement(element, { ...options, offset: window.innerHeight * offsetMultiplier });
 };
 
 /**

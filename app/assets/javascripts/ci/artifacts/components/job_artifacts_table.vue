@@ -95,9 +95,6 @@ export default {
       update({ project: { jobs: { nodes = [], pageInfo = {} } = {} } }) {
         this.pageInfo = pageInfo;
 
-        const totalArtifactCount = nodes.reduce((acc, job) => acc + job.artifacts.nodes.length, 0);
-        this.$emit('artifact-count-update', totalArtifactCount);
-
         const jobNodes = nodes
           .map(mapArchivesToJobNodes)
           .map(mapBooleansToJobNodes)
@@ -556,7 +553,7 @@ export default {
           </gl-link>
           <span class="gl-inline-block gl-rounded-base gl-bg-strong gl-px-2">
             <gl-icon name="commit" :size="12" class="gl-mr-2" />
-            <gl-link :href="item.commitPath" class="gl-font-monospace gl-text-sm gl-text-default">
+            <gl-link :href="item.commitPath" class="gl-text-sm gl-text-default gl-font-monospace">
               {{ item.shortSha }}
             </gl-link>
           </span>
@@ -564,7 +561,7 @@ export default {
         <div>
           <span class="gl-inline-block gl-rounded-base gl-bg-strong gl-px-2">
             <gl-icon name="branch" :size="12" class="gl-mr-1" />
-            <gl-link :href="item.refPath" class="gl-font-monospace gl-text-sm gl-text-default">
+            <gl-link :href="item.refPath" class="gl-text-sm gl-text-default gl-font-monospace">
               {{ item.refName }}
             </gl-link>
           </span>

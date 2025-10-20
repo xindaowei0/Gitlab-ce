@@ -366,7 +366,7 @@ class MergeRequest < ApplicationRecord
   scope :including_target_project, -> do
     includes(:target_project)
   end
-  scope :by_commit_sha, ->(project, sha) do
+  scope :by_commit_sha, ->(sha) do
     if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_commit_sha_call',
@@ -374,7 +374,7 @@ class MergeRequest < ApplicationRecord
       )
     end
 
-    where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(project, sha)).reorder(nil)
+    where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(sha)).reorder(nil)
   end
   scope :by_merge_commit_sha, ->(sha) do
     where(merge_commit_sha: sha)
@@ -391,7 +391,7 @@ class MergeRequest < ApplicationRecord
   scope :by_generated_ref_commit_sha, ->(sha) do
     joins(:generated_ref_commits).where(p_generated_ref_commits: { commit_sha: sha })
   end
-  scope :by_related_commit_sha, ->(project, sha) do
+  scope :by_related_commit_sha, ->(sha) do
     if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_related_commit_sha_call',
@@ -401,7 +401,7 @@ class MergeRequest < ApplicationRecord
 
     from_union(
       [
-        by_commit_sha(project, sha),
+        by_commit_sha(sha),
         by_squash_commit_sha(sha),
         by_merge_commit_sha(sha),
         by_merged_commit_sha(sha),
@@ -476,8 +476,8 @@ class MergeRequest < ApplicationRecord
   scope :preload_metrics, ->(relation) { preload(metrics: relation) }
   scope :preload_project_and_latest_diff, -> { preload(:source_project, :latest_merge_request_diff) }
 
-  scope :preload_latest_diff_commit, ->(project) do
-    if Feature.enabled?(:merge_request_diff_commits_dedup, project)
+  scope :preload_latest_diff_commit, -> do
+    if Feature.enabled?(:merge_request_diff_commits_dedup)
       preload(latest_merge_request_diff: {
         merge_request_diff_commits: [{
           merge_request_commits_metadata: [:commit_author, :committer]
@@ -643,19 +643,6 @@ class MergeRequest < ApplicationRecord
   scope :by_blob_path, ->(path) do
     joins(latest_merge_request_diff: :merge_request_diff_files)
       .where(merge_request_diff_files: { old_path: path })
-  end
-
-  scope :with_closed_between, ->(closed_after = nil, closed_before = nil) do
-    return all unless closed_after || closed_before
-
-    metrics_scope = MergeRequest::Metrics
-      .where(MergeRequest::Metrics.arel_table[:merge_request_id].eq(arel_table[:id]))
-      .where(MergeRequest::Metrics.arel_table[:target_project_id].eq(arel_table[:target_project_id]))
-
-    metrics_scope = metrics_scope.closed_after(closed_after) if closed_after
-    metrics_scope = metrics_scope.closed_before(closed_before) if closed_before
-
-    where(metrics_scope.select(1).arel.exists)
   end
 
   def self.total_time_to_merge
@@ -2073,7 +2060,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    !!diff_head_pipeline&.has_test_reports?
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
+      !!diff_head_pipeline&.has_test_reports?
+    else
+      diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
+    end
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
@@ -2119,7 +2110,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_terraform_reports?
-    !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
+      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    else
+      diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    end
   end
 
   def compare_accessibility_reports
@@ -2159,7 +2154,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_codequality_reports?
-    !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
+      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    else
+      diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    end
   end
 
   def compare_codequality_reports
@@ -2269,11 +2268,7 @@ class MergeRequest < ApplicationRecord
   def all_commit_shas
     return commit_shas unless persisted?
 
-    if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-      all_commit_shas_from_metadata
-    else
-      all_commits.pluck(:sha).uniq
-    end
+    all_commits.pluck(:sha).uniq
   end
   strong_memoize_attr :all_commit_shas
 
@@ -2815,23 +2810,6 @@ class MergeRequest < ApplicationRecord
     !!diff_head_pipeline
       &.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))
       &.exists?
-  end
-
-  def all_commit_shas_from_metadata
-    commits_subquery = all_commits.select(:merge_request_commits_metadata_id)
-    migrated_shas = MergeRequest::CommitsMetadata
-                      .joins(
-                        "INNER JOIN (#{commits_subquery.to_sql}) AS diff_commits " \
-                          "ON diff_commits.merge_request_commits_metadata_id = merge_request_commits_metadata.id"
-                      )
-                      .where(project_id: project_id)
-                      .pluck(:sha)
-
-    # We need to query SHAs from `merge_request_diff_commits` table to account
-    # for records that don't have `merge_request_commits_metadata_id` populated yet
-    unmigrated_shas = all_commits.where(merge_request_commits_metadata_id: nil).pluck(:sha)
-
-    (migrated_shas + unmigrated_shas).uniq
   end
 end
 

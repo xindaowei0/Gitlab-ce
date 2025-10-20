@@ -1,16 +1,5 @@
 import * as commonUtils from '~/lib/utils/common_utils';
 
-const makePanelHtmlStub = (
-  outerClass = 'js-static-panel',
-  innerClass = 'js-static-panel-inner',
-) => {
-  return `<div class="${outerClass}">
-    <div class="${innerClass}" id="scroller">
-      <div id="test" />
-    </div>
-  </div>`;
-};
-
 describe('common_utils', () => {
   describe('getPagePath', () => {
     const { getPagePath } = commonUtils;
@@ -281,7 +270,13 @@ describe('common_utils', () => {
         ${'static'}  | ${'js-static-panel'}  | ${'js-static-panel-inner'}
         ${'dynamic'} | ${'js-dynamic-panel'} | ${'js-dynamic-panel-inner'}
       `('returns $panelType panel inner element', ({ panelClass, innerClass }) => {
-        document.body.innerHTML = makePanelHtmlStub(panelClass, innerClass);
+        document.body.innerHTML = `
+        <div class="${panelClass}">
+          <div class="${innerClass}">
+            <div id="test" />
+          </div>
+        </div>
+      `;
 
         const element = document.getElementById('test');
         const inner = document.querySelector(`.${innerClass}`);
@@ -386,6 +381,37 @@ describe('common_utils', () => {
         expect(parentElem.scrollTo).toHaveBeenCalledWith({
           behavior: 'smooth',
           top: elemTop,
+        });
+      });
+    });
+
+    describe('scrollToElementWithContext', () => {
+      // This is what the implementation of scrollToElementWithContext
+      // scrolls to, in case we change tha implementation
+      // it needs to be adjusted
+      const elementTopWithContext = elemTop - windowHeight * 0.1;
+
+      it('with HTMLElement scrolls with context', () => {
+        commonUtils.scrollToElementWithContext(elem);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+
+      it('with Selector scrolls with context', () => {
+        commonUtils.scrollToElementWithContext(`#${id}`);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+
+      it('passes through behaviour', () => {
+        commonUtils.scrollToElementWithContext(`#${id}`, { behavior: 'smooth' });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
         });
       });
     });

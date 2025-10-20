@@ -86,17 +86,10 @@ issues:
 - dates_source
 - current_status
 - work_item_description
-- work_item_transition
 work_item_description:
 - namespace
 - work_item
 - last_editing_user
-work_item_transition:
-- namespace
-- work_item
-- promoted_to_epic
-- duplicated_to
-- moved_to
 work_item_type:
 - issues
 - namespace
@@ -1303,7 +1296,6 @@ vulnerability_finding:
   - finding_risk_score
   - cve_identifiers
   - cve_enrichments
-  - triggered_workflows
 scanner:
   - findings
   - security_findings

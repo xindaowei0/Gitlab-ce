@@ -234,8 +234,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
     color: var(--gl-action-neutral-foreground-color-hover);
 
     &::after {
-      @apply gl-border-l-0;
-      @apply gl-border-r-0;
+      @apply gl-border-l-0 gl-border-r-0;
     }
   }
 
@@ -325,8 +324,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   container-name: work-item-design-widget;
 
   .work-item-design-grid {
-    @apply gl-grid;
-    @apply gl-grid-cols-2;
+    @apply gl-grid gl-grid-cols-2;
   }
 
   .design-list-item {
@@ -370,24 +368,19 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
 
   @container work-item-sidebar (max-width: #{calc($work-item-overview-right-sidebar-width - 3rem)}) {
     .time-tracking-body {
-      @apply gl-flex-col;
-      @apply gl-items-start;
+      @apply gl-flex-col gl-items-start;
 
       .time-tracking-spent-and-progress {
-        @apply gl-flex-col-reverse;
-        @apply gl-w-full;
-        @apply gl-items-stretch;
+        @apply gl-flex-col-reverse gl-w-full gl-items-stretch;
 
         .time-tracking-progress {
-          @apply gl-mx-0;
-          @apply gl-my-2;
+          @apply gl-mx-0 gl-my-2;
         }
       }
     }
 
     .work-item-date-input {
-      @apply gl-flex-col;
-      @apply gl-items-stretch;
+      @apply gl-flex-col gl-items-stretch;
 
       .work-item-datepicker {
         @apply gl-max-w-full;
@@ -396,8 +389,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
 
     // stylelint-disable-next-line gitlab/no-gl-class
     .work-item-sidebar-dropdown .gl-new-dropdown-panel {
-      @apply gl-min-w-0 #{!important};
-      @apply gl-max-w-[calc(100%-1rem)] #{!important};
+      @apply gl-min-w-0 gl-max-w-[calc(100%-1rem)] #{!important};
     }
   }
 }
@@ -470,8 +462,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
 ul.content-list {
   .issue-clickable {
     a, span {
-      @apply gl-relative;
-      @apply gl-z-2;
+      @apply gl-relative gl-z-2;
     }
   }
 }
