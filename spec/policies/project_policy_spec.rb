@@ -2553,7 +2553,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:developer_permissions) do
       guest_permissions + [
-        :read_feature_flag, :create_feature_flag, :update_feature_flag, :destroy_feature_flag, :admin_feature_flag,
+        :read_feature_flag, :create_feature_flag, :update_feature_flag, :delete_feature_flag, :admin_feature_flag,
         :admin_feature_flags_user_lists
       ]
     end

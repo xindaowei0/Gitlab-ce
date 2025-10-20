@@ -208,7 +208,7 @@ module API
       end
 
       def authorize_destroy_feature_flag!
-        authorize! :destroy_feature_flag, feature_flag
+        authorize! :delete_feature_flag, feature_flag
       end
 
       def present_entity(result)

@@ -529,7 +529,7 @@ class ProjectPolicy < BasePolicy
     prevent :create_feature_flag
     prevent :update_feature_flag
     prevent :admin_feature_flag
-    prevent :destroy_feature_flag
+    prevent :delete_feature_flag
 
     prevent(:admin_feature_flags_user_lists)
     prevent(:admin_feature_flags_client)
@@ -636,7 +636,7 @@ class ProjectPolicy < BasePolicy
     enable :read_feature_flag
     enable :create_feature_flag
     enable :update_feature_flag
-    enable :destroy_feature_flag
+    enable :delete_feature_flag
     enable :admin_feature_flag
     enable :admin_feature_flags_user_lists
     enable :update_escalation_status
@@ -910,7 +910,7 @@ class ProjectPolicy < BasePolicy
     prevent :create_feature_flag
     prevent :update_feature_flag
     prevent :admin_feature_flag
-    prevent :destroy_feature_flag
+    prevent :delete_feature_flag
     prevent :admin_feature_flags_user_lists
 
     prevent :read_cluster

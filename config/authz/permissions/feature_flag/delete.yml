@@ -1,0 +1,4 @@
+---
+name: delete_feature_flag
+description: Allows a user to delete a feature flag
+feature_category: system_access
