@@ -718,6 +718,7 @@ namespace :gitlab do
             file = dictionary_file_path(source_name, views, database)
             key_name = "#{data_source_type(source_name, views)}_name"
 
+            # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- link directly to docs.gitlab.com, always
             table_metadata = {
               key_name => source_name,
               'classes' => classes[source_name]&.sort&.uniq,
@@ -725,8 +726,10 @@ namespace :gitlab do
               'description' => nil,
               'introduced_by_url' => nil,
               'milestone' => milestone,
+              'gitlab_schema' => 'fake_schema # https://docs.gitlab.com/ee/development/database/database_dictionary.html',
               'table_size' => 'small'
             }
+            # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
 
             if File.exist?(file)
               outdated = false
