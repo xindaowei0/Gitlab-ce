@@ -174,6 +174,14 @@ module MergeRequestsHelper
     false
   end
 
+  # rubocop:disable Gitlab/NoCodeCoverageComment -- Fully tested in EE version
+  # :nocov:
+  def summarize_new_merge_request_disabled_reason(_merge_request)
+    nil
+  end
+  # :nocov:
+  # rubocop:enable Gitlab/NoCodeCoverageComment
+
   def diffs_tab_pane_data(project, merge_request, params)
     {
       "is-locked": merge_request.discussion_locked?,
