@@ -23734,6 +23734,9 @@ msgstr ""
 msgid "DesignManagement|There was an error moving your designs. Please upload your designs below."
 msgstr ""
 
+msgid "DesignManagement|To upload designs, you'll need to enable LFS and have an admin enable hashed storage. %{linkStart}More information%{linkEnd}"
+msgstr ""
+
 msgid "DesignManagement|To upload designs, you'll need to enable LFS and have an admin enable hashed storage. %{requirements_link_start}More information%{requirements_link_end}"
 msgstr ""
 
@@ -24770,9 +24773,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Agent session"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Agent sessions"
-msgstr ""
-
 msgid "DuoAgentsPlatform|An error occurred while fetching flows configured for this project."
 msgstr ""
 
@@ -24981,6 +24981,9 @@ msgid "DuoAgentsPlatform|Select user"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Service account user"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Sessions"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Software Development"
