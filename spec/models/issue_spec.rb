@@ -1862,6 +1862,20 @@ RSpec.describe Issue, feature_category: :team_planning do
         expect(issue.gfm_reference).to eq("#{expected_name} #{issue.to_reference}")
       end
     end
+
+    context 'when referencing a group level issue' do
+      let_it_be(:group) { create(:group) }
+      let_it_be(:group_issue) { create(:issue, :group_level, namespace: group) }
+      let_it_be(:issue) { create(:issue) }
+
+      it 'uses uses an absolute path when reference comes from a project' do
+        expect(group_issue.gfm_reference(issue.project)).to eq("issue /#{group.full_path}##{group_issue.iid}")
+      end
+
+      it 'uses uses an absolute path when reference comes from a project namespace' do
+        expect(group_issue.gfm_reference(issue.namespace)).to eq("issue /#{group.full_path}##{group_issue.iid}")
+      end
+    end
   end
 
   describe '#has_widget?' do

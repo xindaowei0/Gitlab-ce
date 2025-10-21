@@ -575,10 +575,10 @@ class Issue < ApplicationRecord
   end
 
   # `from` argument can be a Namespace or Project.
-  def to_reference(from = nil, full: false)
+  def to_reference(from = nil, full: false, absolute_path: false)
     reference = "#{self.class.reference_prefix}#{iid}"
 
-    "#{namespace.to_reference_base(from, full: full)}#{reference}"
+    "#{namespace.to_reference_base(from, full: full, absolute_path: absolute_path)}#{reference}"
   end
 
   def suggested_branch_name
@@ -817,7 +817,33 @@ class Issue < ApplicationRecord
 
   override :gfm_reference
   def gfm_reference(from = nil)
-    "#{work_item_type_with_default.name.underscore} #{to_reference(from)}"
+    # A reference can be ambigious when two namespaces have the same path names. This is why we need to use absolute
+    # path when cross referencing between projects and groups.
+    # Example setup
+    #  - `gitlab` group
+    #  - `gitlab` project within the `gitlab` group
+    #  - In a project issue, we reference the epic with `epic gitlab#123` for a system note
+    # When resolving this system note, we would look for a namespace within the `gitlab` project's parent.
+    # This would be not correct, as it would resolve to an ISSUE on the `gitlab` PROJECT, not the `gitlab` GROUP.
+    #
+    # This is only true when there is a project with the same name, otherwise our reference code tries to resolve it
+    # on the group.
+    # Since the reference parser has no information where each reference came from, we need to fix this in the reference
+    # itself, and provide an absolute path.
+    #
+    # In the example above, the `from` argument is the Issue on the Project, and `self` is the item on the Group.
+    # Every time we reference from a project to a group, we need to use an absolute path.
+    # So we need to reference it as `epic /gitlab#123`.
+    #
+    # We could always use absolute paths remove the ambiguity, but this would lead to longer references everywhere
+    # that are harder to read.
+    params = absolute_reference?(from) ? { full: true, absolute_path: true } : {}
+
+    "#{work_item_type_with_default.name.underscore} #{to_reference(from, **params)}"
+  end
+
+  def absolute_reference?(from)
+    (from.is_a?(Project) || from.is_a?(Namespaces::ProjectNamespace)) && self.group_level?
   end
 
   def skip_metrics?
