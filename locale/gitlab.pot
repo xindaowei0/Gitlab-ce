@@ -2401,6 +2401,9 @@ msgstr ""
 msgid "AI Gateway URL:"
 msgstr ""
 
+msgid "AI across the software development lifecycle. To keep this Premium feature, upgrade before your trial ends."
+msgstr ""
+
 msgid "AI gateway URL"
 msgstr ""
 
@@ -3464,6 +3467,9 @@ msgid "AbuseReport|View screenshot"
 msgstr ""
 
 msgid "Abusive or offensive"
+msgstr ""
+
+msgid "Accelerate your workflow with GitLab Duo Core"
 msgstr ""
 
 msgid "Accept invitation"
@@ -9902,6 +9908,9 @@ msgid "Automatic event tracking provides a traceable history for audits."
 msgstr ""
 
 msgid "Automatically close associated incident when a recovery alert notification resolves an alert"
+msgstr ""
+
+msgid "Automatically pull from upstream repositories. To keep this Premium feature, upgrade before your trial ends."
 msgstr ""
 
 msgid "Automatically resolved"
@@ -19377,6 +19386,9 @@ msgid "Control whether to display customer experience improvement content and th
 msgstr ""
 
 msgid "Control which groups and projects can use CI/CD job tokens to authenticate with this project. Learn more about %{link_start}job token security%{link_end}."
+msgstr ""
+
+msgid "Control your merge request review process with approval rules"
 msgstr ""
 
 msgid "Convert Jenkins to GitLab CI/CD using Duo"
@@ -37772,6 +37784,9 @@ msgstr ""
 msgid "Keep sidebar visible"
 msgstr ""
 
+msgid "Keep your repositories synchronized with pull mirroring"
+msgstr ""
+
 msgid "Kerberos"
 msgstr ""
 
@@ -40897,6 +40912,9 @@ msgstr ""
 msgid "Merge request fast-forward merges"
 msgstr ""
 
+msgid "Merge request homepage"
+msgstr ""
+
 msgid "Merge request must be open."
 msgstr ""
 
@@ -40910,6 +40928,9 @@ msgid "Merge request not merged"
 msgstr ""
 
 msgid "Merge request reports"
+msgstr ""
+
+msgid "Merge request reviews"
 msgstr ""
 
 msgid "Merge request status"
@@ -62246,6 +62267,9 @@ msgstr ""
 msgid "Set a password on your account to pull or push via %{protocol}."
 msgstr ""
 
+msgid "Set approval requirements and specific reviewers. To keep this Premium feature, upgrade before your trial ends."
+msgstr ""
+
 msgid "Set as default"
 msgstr ""
 
@@ -69300,6 +69324,9 @@ msgstr ""
 msgid "TrialWidget|Upgrade"
 msgstr ""
 
+msgid "TrialWidget|Upgrade to keep your Premium features"
+msgstr ""
+
 msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
 msgstr ""
 
@@ -70179,6 +70206,9 @@ msgid "Updating…"
 msgstr ""
 
 msgid "Upgrade"
+msgstr ""
+
+msgid "Upgrade to Premium"
 msgstr ""
 
 msgid "Upload"

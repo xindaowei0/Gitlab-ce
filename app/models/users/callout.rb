@@ -116,7 +116,10 @@ module Users
       personal_homepage_preferences_banner: 112,
       duo_agent_platform_requested: 113, # EE-only
       email_otp_enrollment_callout: 114,
-      merge_request_dashboard_show_drafts: 115
+      merge_request_dashboard_show_drafts: 115,
+      project_premium_message_callout: 116, # EE-only
+      repository_premium_message_callout: 117, # EE-only
+      mrs_premium_message_callout: 118 # EE-only
     }
 
     validates :feature_name,
