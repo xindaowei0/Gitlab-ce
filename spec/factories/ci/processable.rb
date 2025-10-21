@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require Rails.root.join('spec/support/helpers/ci/job_factory_helpers')
-
 FactoryBot.define do
   factory :ci_processable, class: 'Ci::Processable' do
     name { 'processable' }
@@ -13,18 +11,8 @@ FactoryBot.define do
     scheduling_type { 'stage' }
     partition_id { pipeline.partition_id }
 
-    # TODO: Remove metadata association when FF `stop_writing_builds_metadata` is removed.
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/552065
-    metadata do
-      if Feature.disabled?(:stop_writing_builds_metadata, project)
-        association(
-          :ci_build_metadata,
-          build: instance,
-          config_options: options,
-          config_variables: yaml_variables,
-          strategy: :build
-        )
-      end
+    options do
+      {}
     end
 
     # This factory was updated to help with the efforts of the removal of `ci_builds.stage`:
@@ -33,14 +21,7 @@ FactoryBot.define do
     # https://gitlab.com/gitlab-org/gitlab/-/issues/467212
 
     transient do
-      options { {} }
-      yaml_variables { [] }
       stage { 'test' }
-    end
-
-    after(:stub, :build) do |processable, evaluator|
-      Ci::JobFactoryHelpers.mutate_temp_job_definition(
-        processable, options: evaluator.options, yaml_variables: evaluator.yaml_variables)
     end
 
     after(:build) do |processable, evaluator|
@@ -75,10 +56,6 @@ FactoryBot.define do
     end
 
     before(:create) do |processable, evaluator|
-      if processable.temp_job_definition
-        Gitlab::Ci::Pipeline::Create::JobDefinitionBuilder.new(processable.pipeline, [processable]).run
-      end
-
       next if processable.ci_stage
 
       processable.ci_stage =
@@ -96,20 +73,6 @@ FactoryBot.define do
         end
     end
 
-    after(:create) do |processable, evaluator|
-      # job_definition_instance is assigned when we run JobDefinitionBuilder
-      next unless processable.job_definition_instance
-
-      processable.association(:job_definition).reload
-      processable.temp_job_definition = nil
-    end
-
-    trait :without_job_definition do
-      after(:build) do |processable, evaluator|
-        processable.temp_job_definition = nil
-      end
-    end
-
     trait :waiting_for_resource do
       status { 'waiting_for_resource' }
     end
@@ -124,11 +87,7 @@ FactoryBot.define do
 
     trait :interruptible do
       after(:build) do |processable|
-        if Feature.disabled?(:stop_writing_builds_metadata, processable.project)
-          processable.metadata.interruptible = true
-        end
-
-        Ci::JobFactoryHelpers.mutate_temp_job_definition(processable, interruptible: true)
+        processable.metadata.interruptible = true
       end
     end
   end

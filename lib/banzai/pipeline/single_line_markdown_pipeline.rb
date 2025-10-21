@@ -32,8 +32,7 @@ module Banzai
           Filter::References::CommitRangeReferenceFilter,
           Filter::References::CommitReferenceFilter,
           Filter::References::AlertReferenceFilter,
-          Filter::References::FeatureFlagReferenceFilter,
-          Filter::References::WikiPageReferenceFilter
+          Filter::References::FeatureFlagReferenceFilter
         ]
       end
 

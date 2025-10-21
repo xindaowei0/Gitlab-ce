@@ -10,7 +10,7 @@ module Authn
         prefixes = [
           ::Gitlab::DoorkeeperSecretStoring::Token::UniqueApplicationToken.prefix_for_oauth_application_secret,
           ::Gitlab::DoorkeeperSecretStoring::Token::UniqueApplicationToken::OAUTH_APPLICATION_SECRET_PREFIX_FORMAT
-        ].uniq.map { |prefix_format| prefix_format.delete_suffix('-%{token}') }
+        ].uniq.map { |prefix_format| prefix_format.split('-').first }
 
         plaintext.start_with?(*prefixes)
       end
@@ -18,7 +18,7 @@ module Authn
       attr_reader :revocable, :source
 
       def initialize(plaintext, source)
-        @revocable = ::Authn::OauthApplication.find_by_plaintext_token(:secret, plaintext)
+        @revocable = ::Doorkeeper::Application.find_by_plaintext_token(:secret, plaintext)
         @source = source
       end
 

@@ -173,7 +173,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
 
       drag_to(selector: '.manual-ordering', from_index: 0, to_index: 2)
 
-      expect(page).to have_text 'An error occurred while reordering work items.'
+      expect(page).to have_text 'An error occurred while reordering issues.'
     end
 
     def select_manual_sort

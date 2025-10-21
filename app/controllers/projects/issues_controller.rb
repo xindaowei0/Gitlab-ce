@@ -57,7 +57,12 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
+    push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
     push_frontend_feature_flag(:hide_incident_management_features, project)
+  end
+
+  before_action only: [:index, :show] do
+    push_force_frontend_feature_flag(:work_items, project&.work_items_feature_flag_enabled?)
   end
 
   before_action only: :show do
@@ -92,8 +97,6 @@ class Projects::IssuesController < Projects::ApplicationController
   attr_accessor :vulnerability_id
 
   def index
-    return if redirect_if_epic_params
-
     if index_html_request?
       set_sort_order
     else
@@ -244,8 +247,6 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def create_merge_request
-    Labkit::CoveredExperience.start(:create_merge_request)
-
     create_params = params.slice(:branch_name, :ref).merge(issue_iid: issue.iid)
     create_params[:target_project_id] = params[:target_project_id]
     result = ::MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user, mr_params: create_params).execute
@@ -406,7 +407,7 @@ class Projects::IssuesController < Projects::ApplicationController
   private
 
   def disable_show_query_limit!
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 130)
+    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 120)
   end
 
   def disable_create_query_limit!
@@ -495,9 +496,6 @@ class Projects::IssuesController < Projects::ApplicationController
     # issue type changes
     redirect_to project_issue_path(project, issue)
   end
-
-  # Overridden in EE
-  def redirect_if_epic_params; end
 end
 
 Projects::IssuesController.prepend_mod_with('Projects::IssuesController')

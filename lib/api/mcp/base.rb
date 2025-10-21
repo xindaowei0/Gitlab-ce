@@ -32,7 +32,9 @@ module API
       # See: https://modelcontextprotocol.io/specification/2025-06-18/schema#common-types
       JSONRPC_METHOD_HANDLERS = {
         'initialize' => Handlers::InitializeRequest,
-        'notifications/initialized' => Handlers::InitializedNotificationRequest
+        'notifications/initialized' => Handlers::InitializedNotificationRequest,
+        'tools/list' => Handlers::ListToolsRequest,
+        'tools/call' => Handlers::CallToolRequest
       }.freeze
 
       feature_category :mcp_server
@@ -42,15 +44,12 @@ module API
       before do
         authenticate!
         not_found! unless Feature.enabled?(:mcp_server, current_user)
-        forbidden! unless AccessTokenValidationService.new(access_token).include_any_scope?([Gitlab::Auth::MCP_SCOPE])
+        forbidden! unless access_token&.scopes == [Gitlab::Auth::MCP_SCOPE]
       end
 
       helpers do
-        def invoke_basic_handler
-          method_name = params[:method]
-          handler_class = JSONRPC_METHOD_HANDLERS[method_name] || method_not_found!(method_name)
-          handler = handler_class.new(params[:params] || {}, oauth_access_token, current_user)
-          handler.invoke
+        def find_handler_class(method_name)
+          JSONRPC_METHOD_HANDLERS[method_name] || method_not_found!(method_name)
         end
 
         def method_not_found!(method_name)
@@ -71,6 +70,14 @@ module API
           token
         end
 
+        def create_handler(handler_class, handler_params)
+          if handler_class == Handlers::CallToolRequest
+            handler_class.new(handler_params, oauth_access_token)
+          else
+            handler_class.new(handler_params)
+          end
+        end
+
         def format_jsonrpc_response(result)
           if params[:id].nil? || result.nil?
             # JSON-RPC server must not send JSON-RPC response for notifications
@@ -89,18 +96,13 @@ module API
       # Model Context Protocol (MCP) specification
       # See: https://modelcontextprotocol.io/specification/2025-06-18
       namespace :mcp do
-        namespace_setting :mcp_manager, ::Mcp::Tools::Manager.new
         params do
           # JSON-RPC Request Object
           # See: https://www.jsonrpc.org/specification#request_object
-          requires :jsonrpc, type: String, desc: 'JSON-RPC protocol version identifier. Must be `2.0`.',
-            allow_blank: false, values: [JSONRPC_VERSION]
-          requires :method, type: String, desc: 'Name of the JSON-RPC method invoked on the MCP server.',
-            allow_blank: false
-          optional :id, desc: 'ID of the JSON-RPC request returned in the response.',
-            allow_blank: false # NOTE: JSON-RPC server must reply with same value and type for "id" member
-          optional :params, desc: 'Object or array that contains parameters passed to the specified JSON-RPC method',
-            types: [Hash, Array]
+          requires :jsonrpc, type: String, allow_blank: false, values: [JSONRPC_VERSION]
+          requires :method, type: String, allow_blank: false
+          optional :id, allow_blank: false # NOTE: JSON-RPC server must reply with same value and type for "id" member
+          optional :params, types: [Hash, Array]
         end
 
         rescue_from Grape::Exceptions::ValidationErrors do |e|
@@ -123,22 +125,16 @@ module API
         post do
           status :ok
 
-          result =
-            case params[:method]
-            when 'tools/call'
-              Handlers::CallTool.new(namespace_setting(:mcp_manager)).invoke(request, params[:params], current_user)
-            when 'tools/list'
-              Handlers::ListTools.new(namespace_setting(:mcp_manager)).invoke(current_user)
-            else
-              invoke_basic_handler
-            end
+          handler_class = find_handler_class(params[:method])
+          handler = create_handler(handler_class, params[:params] || {})
+          result = handler.invoke
 
           format_jsonrpc_response(result)
         end
 
         # See: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#listening-for-messages-from-the-server
         get do
-          status :method_not_allowed
+          status :not_implemented
         end
       end
     end

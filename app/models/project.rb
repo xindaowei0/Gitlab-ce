@@ -60,7 +60,6 @@ class Project < ApplicationRecord
 
   BoardLimitExceeded = Class.new(StandardError)
   ExportLimitExceeded = Class.new(StandardError)
-  ExportAlreadyInProgress = Class.new(StandardError)
 
   EPOCH_CACHE_EXPIRATION = 30.days
   STATISTICS_ATTRIBUTE = 'repositories_count'
@@ -314,7 +313,9 @@ class Project < ApplicationRecord
   has_one :project_repository, inverse_of: :project
   has_one :incident_management_setting, inverse_of: :project, class_name: 'IncidentManagement::ProjectIncidentManagementSetting'
   has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
+  has_one :grafana_integration, inverse_of: :project
   has_one :project_setting, inverse_of: :project, autosave: true
+  has_one :alerting_setting, inverse_of: :project, class_name: 'Alerting::ProjectAlertingSetting'
   has_one :service_desk_setting, class_name: 'ServiceDeskSetting'
   has_one :service_desk_custom_email_verification, class_name: 'ServiceDesk::CustomEmailVerification'
   has_one :service_desk_custom_email_credential, class_name: 'ServiceDesk::CustomEmailCredential'
@@ -347,7 +348,6 @@ class Project < ApplicationRecord
   has_many :tag_push_hooks_integrations, -> { tag_push_hooks }, class_name: 'Integration'
   has_many :wiki_page_hooks_integrations, -> { wiki_page_hooks }, class_name: 'Integration'
   has_many :snippets, class_name: 'ProjectSnippet'
-  has_many :snippet_repositories, inverse_of: :project
   has_many :hooks, class_name: 'ProjectHook'
   has_many :protected_branches
   has_many :exported_protected_branches
@@ -464,7 +464,7 @@ class Project < ApplicationRecord
   has_many :runner_projects, class_name: 'Ci::RunnerProject', inverse_of: :project
   has_many :runners, through: :runner_projects, source: :runner, class_name: 'Ci::Runner'
   has_many :variables, class_name: 'Ci::Variable'
-  has_many :triggers, -> { not_expired }, class_name: 'Ci::Trigger'
+  has_many :triggers, ->(project) { Feature.enabled?(:trigger_token_expiration, project) ? not_expired : self }, class_name: 'Ci::Trigger'
   has_many :secure_files, class_name: 'Ci::SecureFile', dependent: :restrict_with_error
   has_many :environments
   has_many :environments_for_dashboard, -> { from(with_rank.unfoldered.available, :environments).where('rank <= 3') }, class_name: 'Environment'
@@ -535,6 +535,7 @@ class Project < ApplicationRecord
 
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
+  accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
 
   with_options to: :project_namespace, allow_nil: true do
     delegate :deletion_schedule
@@ -565,7 +566,6 @@ class Project < ApplicationRecord
     delegate :restrict_user_defined_variables, :restrict_user_defined_variables=
     delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
-    delegate :resource_group_default_process_mode, :resource_group_default_process_mode=
 
     with_options prefix: :ci do
       delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
@@ -642,9 +642,9 @@ class Project < ApplicationRecord
   validates :project_namespace, presence: true, on: :create, if: -> { self.namespace }
   validates :project_namespace, presence: true, on: :update, if: -> { self.project_namespace_id_changed?(to: nil) }
   validates :name, uniqueness: { scope: :namespace_id }
-  validates :unsafe_import_url, public_url: { schemes: ->(project) { project.persisted? ? VALID_MIRROR_PROTOCOLS : VALID_IMPORT_PROTOCOLS },
-                                              ports: ->(project) { project.persisted? ? VALID_MIRROR_PORTS : VALID_IMPORT_PORTS },
-                                              enforce_user: true }, if: :validate_unsafe_import_url?
+  validates :import_url, public_url: { schemes: ->(project) { project.persisted? ? VALID_MIRROR_PROTOCOLS : VALID_IMPORT_PROTOCOLS },
+                                       ports: ->(project) { project.persisted? ? VALID_MIRROR_PORTS : VALID_IMPORT_PORTS },
+                                       enforce_user: true }, if: [:external_import?, :import_url_changed?]
   validates :star_count, numericality: { greater_than_or_equal_to: 0 }
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
@@ -667,7 +667,6 @@ class Project < ApplicationRecord
   scope :not_hidden, -> { where(hidden: false) }
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
-  scope :with_visibility_level_greater_than, ->(level) { where("visibility_level > ?", level) }
 
   scope :aimed_for_deletion, -> { where.not(marked_for_deletion_at: nil).without_deleted }
   scope :self_or_ancestors_aimed_for_deletion, -> do
@@ -991,9 +990,6 @@ class Project < ApplicationRecord
   scope :not_a_fork, -> {
     left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
   }
-
-  scope :last_repository_check_failed, -> { where(last_repository_check_failed: true) }
-  scope :last_repository_check_not_failed, -> { where(last_repository_check_failed: [false, nil]) }
 
   enum :auto_cancel_pending_pipelines, { disabled: 0, enabled: 1 }
 
@@ -1331,10 +1327,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def resource_parent
-    self
-  end
-
   def parent_loaded?
     association(:namespace).loaded?
   end
@@ -1599,18 +1591,6 @@ class Project < ApplicationRecord
     ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit, source: source)
   end
 
-  def latest_unscheduled_pipelines(ref: default_branch, sha: nil)
-    ref = ref.presence || default_branch
-    sha ||= commit(ref)&.sha
-    return ci_pipelines.none unless sha
-
-    ci_pipelines.newest_without_schedules(ref: ref, sha: sha)
-  end
-
-  def latest_unscheduled_pipeline(ref = default_branch, sha = nil)
-    latest_unscheduled_pipelines(ref: ref, sha: sha).take
-  end
-
   def latest_pipeline(ref = default_branch, sha = nil, source = nil)
     latest_pipelines(ref: ref, sha: sha, source: source).take
   end
@@ -1713,7 +1693,7 @@ class Project < ApplicationRecord
   #
   # @return [String] Sanitized import URL.
   def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(unsafe_import_url)
+    url = Gitlab::UrlSanitizer.new(import_url)
     masked ? url.masked_url : url.sanitized_url
   end
 
@@ -1739,17 +1719,18 @@ class Project < ApplicationRecord
   #
   # @see #safe_import_url
   #
-  # @example project.unsafe_import_url #=> "https://user:secretpassword@example.com"
+  # @example project.import_url #=> "https://user:secretpassword@example.com"
   #
   # @return [String] Unsanitized import URL.
-  def unsafe_import_url
-    if import_data && import_url.present?
-      Gitlab::UrlSanitizer.new(import_url, credentials: import_data.credentials).full_url
+  def import_url
+    if import_data && super.present?
+      import_url = Gitlab::UrlSanitizer.new(super, credentials: import_data.credentials)
+      import_url.full_url
     else
-      import_url
+      super
     end
   rescue StandardError
-    import_url
+    super
   end
 
   def build_or_assign_import_data(data: nil, credentials: nil)
@@ -1766,7 +1747,7 @@ class Project < ApplicationRecord
   end
 
   def external_import?
-    safe_import_url.present?
+    import_url.present?
   end
 
   def notify_project_import_complete?
@@ -2074,12 +2055,7 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    label_scope = Label.templates
-    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
-      label_scope = label_scope.for_organization(organization)
-    end
-
-    label_scope.each do |label|
+    Label.templates.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -2567,6 +2543,8 @@ class Project < ApplicationRecord
     return true unless group || namespace
     return level <= group.visibility_level if group
 
+    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
+
     level <= namespace.visibility_level
   end
 
@@ -2663,7 +2641,6 @@ class Project < ApplicationRecord
 
   def add_export_job(current_user:, after_export_strategy: nil, params: {})
     check_project_export_limit!
-    check_duplicate_export!(current_user)
 
     params[:exported_by_admin] = current_user.can_admin_all_resources?
 
@@ -3334,6 +3311,12 @@ class Project < ApplicationRecord
     repository.blob_data_at(sha, ci_config_path_or_default)
   end
 
+  def enabled_group_deploy_keys
+    return GroupDeployKey.none unless group
+
+    GroupDeployKey.for_groups(group.self_and_ancestors_ids)
+  end
+
   def feature_flags_client_token
     instance = operations_feature_flags_client || create_operations_feature_flags_client!
     instance.token
@@ -3487,16 +3470,25 @@ class Project < ApplicationRecord
     self_deletion_in_progress? || hidden?
   end
 
+  def work_items_feature_flag_enabled?
+    group&.work_items_feature_flag_enabled? || Feature.enabled?(:work_items, self)
+  end
+
   def work_items_beta_feature_flag_enabled?
     group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    group&.work_item_tasks_on_boards_feature_flag_enabled? || Feature.enabled?(:work_item_tasks_on_boards, type: :wip)
-  end
-
   def work_items_alpha_feature_flag_enabled?
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
+  end
+
+  def work_items_project_issues_list_feature_flag_enabled?
+    group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
+  end
+
+  def work_item_status_feature_available?
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+      licensed_feature_available?(:work_item_status)
   end
 
   def glql_load_on_click_feature_flag_enabled?
@@ -3505,10 +3497,6 @@ class Project < ApplicationRecord
 
   def markdown_placeholders_feature_flag_enabled?
     group&.markdown_placeholders_feature_flag_enabled? || Feature.enabled?(:markdown_placeholders, self, type: :gitlab_com_derisk)
-  end
-
-  def allow_iframes_in_markdown_feature_flag_enabled?
-    group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
   end
 
   def enqueue_record_project_target_platforms
@@ -3685,12 +3673,6 @@ class Project < ApplicationRecord
 
   private
 
-  def check_duplicate_export!(current_user)
-    return unless export_jobs.by_user_id(current_user.id).queued_or_started.exists?
-
-    raise ExportAlreadyInProgress, _('An export is already running or queued for this project. Please try again once it\'s done.')
-  end
-
   def with_redis(&block)
     Gitlab::Redis::Cache.with(&block)
   end
@@ -3777,12 +3759,7 @@ class Project < ApplicationRecord
   end
 
   def create_new_pool_repository
-    pool = PoolRepository.safe_find_or_create_by!(
-      shard: Shard.by_name(repository_storage),
-      source_project: self,
-      organization: organization
-    )
-
+    pool = PoolRepository.safe_find_or_create_by!(shard: Shard.by_name(repository_storage), source_project: self)
     update!(pool_repository: pool)
 
     pool.schedule unless pool.scheduled?
@@ -4009,13 +3986,9 @@ class Project < ApplicationRecord
   end
 
   # Overriding of Namespaces::AdjournedDeletable method
-  override :ancestors_scheduled_for_deletion
-  def ancestors_scheduled_for_deletion
+  override :all_scheduled_for_deletion_in_hierarchy_chain
+  def all_scheduled_for_deletion_in_hierarchy_chain
     ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
-  end
-
-  def validate_unsafe_import_url?
-    import_url.present? && import_url_changed?
   end
 end
 

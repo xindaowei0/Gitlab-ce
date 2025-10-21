@@ -204,7 +204,7 @@ module API
         not_found! unless latest_release
 
         # Build the full API URL with the tag of the latest release
-        redirect_url = api_v4_projects_releases_path(id: user_project.id, tag_name: ERB::Util.url_encode(latest_release.tag))
+        redirect_url = api_v4_projects_releases_path(id: user_project.id, tag_name: latest_release.tag)
 
         # Include the additional suffix_path if present
         redirect_url += "/#{declared_params[:suffix_path]}" if declared_params[:suffix_path].present?
@@ -245,8 +245,8 @@ module API
           desc: "If a tag specified in `tag_name` doesn't exist, the release is created from `ref` and tagged " \
                 "with `tag_name`. It can be a commit SHA, another tag name, or a branch name."
 
-        optional :assets, type: Hash, desc: 'Object that contains assets for the release' do
-          optional :links, type: Array, desc: 'Link information about the release' do
+        optional :assets, type: Hash do
+          optional :links, type: Array do
             requires :name, type: String, desc: 'The name of the link. Link names must be unique within the release'
             requires :url, type: String, desc: 'The URL of the link. Link URLs must be unique within the release'
             optional :direct_asset_path, type: String, desc: 'Optional path for a direct asset link'

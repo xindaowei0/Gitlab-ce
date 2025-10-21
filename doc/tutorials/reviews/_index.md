@@ -40,9 +40,8 @@ To review a merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Either:
-   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Review requests** page.
-   - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) > **Review requests**.
-<!-- When the feature flag paneled_view is removed, refer only to the button icon -->
+   - Press <kbd>Shift</kbd> + <kbd>r</kbd> to go to your **Review requests** page.
+   - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) **> Review requests**.
 
 ## Understand the structure of merge requests
 
@@ -164,7 +163,7 @@ how to get the most out of this page, see
 
 When you first open the **Changes** page, focus on the broader details first:
 
-- **What files have changed**? Expand the file browser ({{< icon name="file-tree" >}}) to see
+- **What files have changed?** Expand the file browser ({{< icon name="file-tree" >}}) to see
   the list of changed files. Are you familiar with these files? What part of the
   codebase are these files in?
 

@@ -20,23 +20,31 @@ module Gitlab
           new(...).perform
         end
 
-        def fetch_attachments(text, web_endpoint)
+        def fetch_attachments(text)
           attachments = []
           return attachments if text.nil?
 
           doc = CommonMarker.render_doc(text)
 
           doc.walk do |node|
-            attachment = extract_attachment(node, web_endpoint)
+            attachment = extract_attachment(node)
             attachments << attachment if attachment
           end
           attachments
         end
 
+        # Returns github domain without slash in the end
+        def github_url
+          oauth_config = Gitlab::Auth::OAuth::Provider.config_for('github') || {}
+          url = oauth_config['url'].presence || 'https://github.com'
+          url = url.chop if url.end_with?('/')
+          url
+        end
+
         private
 
-        def extract_attachment(node, web_endpoint)
-          ::Gitlab::GithubImport::Markdown::Attachment.from_markdown(node, web_endpoint)
+        def extract_attachment(node)
+          ::Gitlab::GithubImport::Markdown::Attachment.from_markdown(node)
         end
       end
 
@@ -44,12 +52,11 @@ module Gitlab
       # author - An instance of `Gitlab::GithubImport::Representation::User`
       # exists - Boolean that indicates the user exists in the GitLab database.
       # project - An instance of `Project`.
-      def initialize(text, author = nil, exists = false, project: nil, client: nil)
+      def initialize(text, author = nil, exists = false, project: nil)
         @text = text
         @author = author
         @exists = exists
         @project = project
-        @web_endpoint = client&.web_endpoint || ::Octokit::Default.web_endpoint
       end
 
       def perform
@@ -57,13 +64,13 @@ module Gitlab
 
         # Gitlab::EncodingHelper#clean remove `null` chars from the string
         text = clean(formatted_text)
-        text = convert_ref_links(text, project, web_endpoint) if project.present?
+        text = convert_ref_links(text, project) if project.present?
         wrap_mentions_in_backticks(text)
       end
 
       private
 
-      attr_reader :text, :author, :exists, :project, :web_endpoint
+      attr_reader :text, :author, :exists, :project
 
       def formatted_text
         login = author.respond_to?(:fetch) ? author.fetch(:login, nil) : author.try(:login)
@@ -73,9 +80,8 @@ module Gitlab
       end
 
       # Links like `https://domain.github.com/<namespace>/<project>/pull/<iid>` needs to be converted
-      def convert_ref_links(text, project, web_endpoint)
-        web_endpoint = web_endpoint.chop if web_endpoint.end_with?('/')
-        matcher_options = { github_url: web_endpoint, import_source: project.import_source }
+      def convert_ref_links(text, project)
+        matcher_options = { github_url: self.class.github_url, import_source: project.import_source }
         issue_ref_matcher = ISSUE_REF_MATCHER % matcher_options
         pull_ref_matcher = PULL_REF_MATCHER % matcher_options
 

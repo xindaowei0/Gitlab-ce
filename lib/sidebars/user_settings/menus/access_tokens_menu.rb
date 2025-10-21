@@ -11,7 +11,7 @@ module Sidebars
 
         override :title
         def title
-          s_('AccessTokens|Personal access tokens')
+          _('Access tokens')
         end
 
         override :sprite_icon

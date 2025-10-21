@@ -90,7 +90,7 @@ send the payload body:
     --data '{"name":"<example-name>", "description":"<example-description>"}' "https://gitlab.example.com/api/v4/projects"
   ```
 
-URL-encoded query strings have a length limitation. Requests that are too large
+URL encoded query strings have a length limitation. Requests that are too large
 result in a `414 Request-URI Too Large` error message. This can be resolved by
 using a payload body instead.
 
@@ -125,7 +125,7 @@ the URL-encoded path parameters.
 ### `id` vs `iid`
 
 Some API resources have two similarly-named fields. For example, [issues](../issues.md),
-[merge requests](../merge_requests.md), and [project milestones](../milestones.md).
+[merge requests](../merge_requests.md), and [project milestones](../merge_requests.md).
 The fields are:
 
 - `id`: ID that is unique across all projects.
@@ -162,7 +162,7 @@ GET /api/v4/projects/diaspora%2Fdiaspora
 
 A project's path isn't necessarily the same as its name. A project's path is
 found in the project's URL or in the project's settings, under
-**General** > **Advanced** > **Change path**.
+**General > Advanced > Change path**.
 
 #### File path, branches, and tags name
 
@@ -507,4 +507,4 @@ notice:
   [experimental or beta](../../policy/development_stages_support.md).
 - Fields behind a feature flag and disabled by default.
 
-For GitLab Self-Managed, [reverting](../../update/convert_to_ee/revert.md) from an EE instance to CE causes breaking changes.
+For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/_index.md) from an EE instance to CE causes breaking changes.

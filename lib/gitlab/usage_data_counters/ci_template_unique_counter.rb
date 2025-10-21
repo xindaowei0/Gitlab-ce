@@ -3,11 +3,51 @@
 module Gitlab::UsageDataCounters
   class CiTemplateUniqueCounter
     PREFIX = 'ci_templates'
+    MIGRATED_REDIS_HLL_EVENTS = %w[
+      p_ci_templates_5_minute_production_app
+      p_ci_templates_android
+      p_ci_templates_android_fastlane
+      p_ci_templates_android_latest
+      p_ci_templates_aws_cf_provision_and_deploy_ec2
+      p_ci_templates_bash
+      p_ci_templates_c
+      p_ci_templates_chef
+      p_ci_templates_clojure
+      p_ci_templates_code_quality
+      p_ci_templates_composer
+      p_ci_templates_implicit_auto_devops
+      p_ci_templates_implicit_jobs_dast_default_branch_deploy
+      p_ci_templates_maven
+      p_ci_templates_nodejs
+      p_ci_templates_crystal
+      p_ci_templates_go
+      p_ci_templates_cosign
+      p_ci_templates_dart
+      p_ci_templates_deploy_ecs
+      p_ci_templates_diffblue_cover
+      p_ci_templates_django
+      p_ci_templates_docker
+      p_ci_templates_dotnet
+      p_ci_templates_dotnet_core
+      p_ci_templates_elixir
+      p_ci_templates_flutter
+      p_ci_templates_getting_started
+      p_ci_templates_gradle
+      p_ci_templates_grails
+      p_ci_templates_indeni_cloudrail
+      p_ci_templates_ios_fastlane
+      p_ci_templates_julia
+    ].freeze
 
     class << self
       def track_unique_project_event(project:, template:, config_source:, user:)
         expanded_template_name = expand_template_name(template)
         return unless expanded_template_name
+
+        event_name = ci_template_event_name(expanded_template_name, config_source)
+        unless MIGRATED_REDIS_HLL_EVENTS.include?(event_name)
+          Gitlab::UsageDataCounters::HLLRedisCounter.track_event(event_name, values: project.id)
+        end
 
         namespace = project.namespace
         implicit = config_source.to_s == 'auto_devops_source'

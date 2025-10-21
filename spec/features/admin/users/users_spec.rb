@@ -544,14 +544,14 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     end
 
     it 'lists groups' do
-      within('#groups') do
-        expect(page).to have_content 'Groups 1'
+      within(:css, '.gl-mb-3 + .gl-card') do
+        expect(page).to have_content 'Groups'
         expect(page).to have_link group.name, href: admin_group_path(group)
       end
     end
 
     it 'allows navigation to the group details' do
-      within('#groups') do
+      within(:css, '.gl-mb-3 + .gl-card') do
         click_link group.name
       end
       expect(page).to have_content group.name
@@ -559,7 +559,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     end
 
     it 'shows the group access level' do
-      within('#groups') do
+      within(:css, '.gl-mb-3 + .gl-card') do
         expect(page).to have_content 'Developer'
       end
     end
@@ -642,20 +642,12 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       it 'shows page with new data' do
         click_button 'Save changes'
 
-        # Wait for UI element and wait for requests otherwise test will proceed immediately to assertion
-        expect(page).to have_content 'successfully updated'
-        wait_for_requests
-
         expect(page).to have_content('bigbang@mail.com')
         expect(page).to have_content('Big Bang')
       end
 
       it 'changes user entry' do
         click_button 'Save changes'
-
-        # Wait for UI element and wait for requests otherwise test will proceed immediately to assertion
-        expect(page).to have_content 'successfully updated'
-        wait_for_requests
 
         user.reload
         expect(user.name).to eq('Big Bang')
@@ -675,10 +667,6 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
             end
 
             click_button 'Save changes'
-
-            # Wait for UI element and wait for requests otherwise test will proceed immediately to assertion
-            expect(page).to have_content 'successfully updated'
-            wait_for_requests
           end.to change { organization_user.reload.access_level }.from('default').to('owner')
         end
       end

@@ -121,9 +121,7 @@ module Ci
 
       def conservative_cancelable_pipeline_pks
         cancelable_status_pipeline_pks.each_slice(PK_BATCH_SIZE).with_object([]) do |pks_batch, conservative_pks|
-          pipelines = ::Ci::Pipeline.primary_key_in(pks_batch).conservative_interruptible
-
-          conservative_pks.concat(pipelines.pluck_primary_key)
+          conservative_pks.concat(::Ci::Pipeline.primary_key_in(pks_batch).conservative_interruptible.pluck_primary_key)
         end
       end
       strong_memoize_attr :conservative_cancelable_pipeline_pks

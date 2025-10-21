@@ -137,7 +137,7 @@ export default {
     cssClasses: {
       type: String,
       required: false,
-      default: '@sm/panel:gl-ml-3',
+      default: 'sm:gl-ml-3',
     },
     disabled: {
       type: Boolean,
@@ -257,9 +257,9 @@ export default {
     },
     gitpodActionText() {
       if (this.isBlob) {
-        return __('Open in Ona');
+        return __('Open in Gitpod');
       }
-      return this.gitpodText || __('Ona');
+      return this.gitpodText || __('Gitpod');
     },
     computedShowGitpodButton() {
       return this.isGitpodEnabledForInstance && this.isGitpodEnabledForUser && this.gitpodUrl;

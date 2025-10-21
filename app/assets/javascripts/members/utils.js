@@ -29,7 +29,7 @@ export const generateBadges = ({ member, isCurrentUser, canManageMembers }) => [
   {
     show: member.user?.isBot,
     text: I18N_USER_BOT,
-    variant: 'neutral',
+    variant: 'muted',
   },
   {
     show: member.user?.twoFactorEnabled && (canManageMembers || isCurrentUser),

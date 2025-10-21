@@ -19,13 +19,14 @@ describe('access tokens', () => {
   let wrapper;
 
   afterEach(() => {
+    wrapper?.destroy();
     resetHTMLFixture();
   });
 
   describe('initAccessTokenTableApp', () => {
     const accessTokenType = 'personal access token';
     const accessTokenTypePlural = 'personal access tokens';
-    const initialActiveAccessTokens = [{ createdAt: '2023-09-08', revoked_path: '1' }];
+    const initialActiveAccessTokens = [{ revoked_path: '1' }];
 
     it('mounts the component and provides required values', () => {
       setHTMLFixture(
@@ -74,7 +75,7 @@ describe('access tokens', () => {
       const component = wrapper.findComponent({ name: 'AccessTokenTableRoot' });
 
       expect(component.exists()).toBe(true);
-      expect(wrapper.findComponent(AccessTokenTableApp).vm).toMatchObject({
+      expect(component.findComponent(AccessTokenTableApp).vm).toMatchObject({
         accessTokenType,
         accessTokenTypePlural,
         initialActiveAccessTokens,
@@ -141,7 +142,7 @@ describe('access tokens', () => {
       const component = wrapper.findComponent({ name: 'NewAccessTokenRoot' });
 
       expect(component.exists()).toBe(true);
-      expect(wrapper.findComponent(NewAccessTokenApp).vm).toMatchObject({ accessTokenType });
+      expect(component.findComponent(NewAccessTokenApp).vm).toMatchObject({ accessTokenType });
     });
 
     it('returns `null`', () => {
