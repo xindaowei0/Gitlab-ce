@@ -161,6 +161,8 @@ from_dependency_scanning?:
   file: ee/app/models/package_metadata/advisory.rb
 set_validity_checks!:
   file: ee/app/models/project_security_setting.rb
+requirement_issue_sync_error!:
+  file: ee/app/models/requirements_management/requirement.rb
 last_linked_owner?:
   file: ee/app/models/saml_provider.rb
 index_in:
@@ -390,6 +392,8 @@ diff_start_commit:
 reopenable?:
   file: app/models/merge_request.rb
 can_be_closed?:
+  file: app/models/merge_request.rb
+can_be_merged_via_command_line_by?:
   file: app/models/merge_request.rb
 short_merge_commit_sha:
   file: app/models/merge_request.rb
