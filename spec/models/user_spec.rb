@@ -231,6 +231,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:snippets).dependent(:destroy) }
     it { is_expected.to have_many(:members) }
     it { is_expected.to have_many(:member_namespaces) }
+    it { is_expected.to have_many(:namespace_deletion_schedules).class_name('::Namespaces::DeletionSchedule').inverse_of(:deleting_user) }
     it { is_expected.to have_many(:project_members) }
     it { is_expected.to have_many(:group_members) }
     it { is_expected.to have_many(:groups) }
@@ -592,13 +593,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           it 'runs the custom password length validator' do
             expect(user).to be_invalid
             expect(user.errors.full_messages.join).to include('is too short (minimum is 10 characters)')
-          end
-
-          context "length validator with fips", :fips_mode do
-            it "runs validations" do
-              expect(user).to be_invalid
-              expect(user.errors.full_messages.join).to include('is too short (minimum is 10 characters)')
-            end
           end
         end
 

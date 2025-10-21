@@ -1306,14 +1306,6 @@ class Project < ApplicationRecord
     def project_namespace_for(id:)
       find_by(id: id)&.project_namespace
     end
-
-    def group_by_namespace_traversal_ids(project_batch)
-      by_ids(project_batch)
-        .with_namespace
-        .pluck(:id, 'namespaces.traversal_ids')
-        .group_by(&:last)
-        .transform_values { |projects| projects.map(&:first) }
-    end
   end
 
   def initialize(attributes = nil)
@@ -3499,10 +3491,6 @@ class Project < ApplicationRecord
     group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    group&.work_item_tasks_on_boards_feature_flag_enabled? || Feature.enabled?(:work_item_tasks_on_boards, type: :wip)
-  end
-
   def work_items_alpha_feature_flag_enabled?
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
   end
@@ -3785,12 +3773,7 @@ class Project < ApplicationRecord
   end
 
   def create_new_pool_repository
-    pool = PoolRepository.safe_find_or_create_by!(
-      shard: Shard.by_name(repository_storage),
-      source_project: self,
-      organization: organization
-    )
-
+    pool = PoolRepository.safe_find_or_create_by!(shard: Shard.by_name(repository_storage), source_project: self)
     update!(pool_repository: pool)
 
     pool.schedule unless pool.scheduled?

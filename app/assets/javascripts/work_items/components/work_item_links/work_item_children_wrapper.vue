@@ -4,8 +4,7 @@ import { cloneDeep } from 'lodash';
 import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
-import { isLoggedIn } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { isLoggedIn, scrollToElement } from '~/lib/utils/common_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { ESC_KEY } from '~/lib/utils/keys';
 import { s__ } from '~/locale';
@@ -168,7 +167,7 @@ export default {
   watch: {
     activeChildItemId(newVal) {
       if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
+        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
         this.lastActiveElement = null;
       }
     },
@@ -547,7 +546,7 @@ export default {
       }
       this.$nextTick(() => {
         this.lastActiveElement = event.target;
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
+        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
       });
     },
     openChild(id) {
