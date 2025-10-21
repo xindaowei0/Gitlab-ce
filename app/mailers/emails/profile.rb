@@ -241,17 +241,15 @@ module Emails
       )
     end
 
-    def enabled_two_factor_webauthn_email(user, device_name, type = :webauthn)
+    def enabled_two_factor_webauthn_email(user, device_name)
       return unless user
 
       @user = user
       @device_name = device_name
-      @type = type
 
       email_with_layout(
         to: @user.notification_email_or_default,
-        subject: subject(
-          type == :webauthn ? _("WebAuthn device registered") : _("Passkey registered"))
+        subject: subject(_("WebAuthn device registered"))
       )
     end
 
@@ -277,16 +275,15 @@ module Emails
       )
     end
 
-    def disabled_two_factor_webauthn_email(user, device_name, type = :webauthn)
+    def disabled_two_factor_webauthn_email(user, device_name)
       return unless user
 
       @user = user
       @device_name = device_name
-      @type = type
 
       email_with_layout(
         to: @user.notification_email_or_default,
-        subject: subject(type == :webauthn ? _("WebAuthn device deleted") : _("Passkey deleted"))
+        subject: subject(_("WebAuthn device deleted"))
       )
     end
 

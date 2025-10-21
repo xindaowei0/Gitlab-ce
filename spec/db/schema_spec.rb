@@ -198,7 +198,7 @@ RSpec.describe 'Database schema',
       snippets: %w[author_id],
       spam_logs: %w[user_id target_id],
       status_check_responses: %w[external_approval_rule_id],
-      subscriptions: %w[subscribable_id],
+      subscriptions: %w[user_id subscribable_id],
       suggestions: %w[commit_id],
       timelogs: %w[user_id],
       todos: %w[target_id commit_id organization_id], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204559
@@ -295,7 +295,6 @@ RSpec.describe 'Database schema',
       security_finding_token_statuses: %w[security_finding_id project_id],
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
-      system_note_metadata: %w[organization_id], # column will be dropped in 18.8
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code
@@ -324,7 +323,7 @@ RSpec.describe 'Database schema',
       members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
       merge_requests: 29,
       namespaces: 26,
-      notes: 16,
+      notes: 17,
       p_ci_builds: 26,
       p_ci_pipelines: 24,
       packages_package_files: 16,

@@ -5786,8 +5786,7 @@ export const workItemsWithSubChildQueryResponse = {
             state: 'OPEN',
             title: 'a group level work item 103',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5833,8 +5832,7 @@ export const workItemsWithSubChildQueryResponse = {
             state: 'OPEN',
             title: 'a group level work item 102',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/34',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/34',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5901,8 +5899,7 @@ export const workItemsQueryResponseNoLabels = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/32',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/32',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5942,8 +5939,7 @@ export const workItemsQueryResponseNoLabels = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6004,8 +6000,7 @@ export const workItemsQueryResponseNoAssignees = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/2',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/2',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6055,8 +6050,7 @@ export const workItemsQueryResponseNoAssignees = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/3',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/3',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6113,8 +6107,7 @@ export const combinedQueryResultExample = [
     state: 'OPEN',
     title: 'a group level work item',
     updatedAt: '',
-    webPath: '/toolbox/gitlab-smoke-tests/-/issues/32',
-    webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/32',
+    webUrl: 'web/url',
     userDiscussionsCount: 0,
     widgets: [
       {
@@ -6171,8 +6164,7 @@ export const combinedQueryResultExample = [
     state: 'OPEN',
     title: 'a group level work item',
     updatedAt: '',
-    webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-    webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+    webUrl: 'web/url',
     userDiscussionsCount: 0,
     widgets: [
       {
@@ -9403,11 +9395,7 @@ export const workItemMetadataProviderResponse = {
         newWorkItemEmailAddress: null,
         __typename: 'ProjectNamespaceLinks',
       },
-      userPermissions: {
-        createWorkItem: true,
-        adminLabel: true,
-        __typename: 'NamespacePermissions',
-      },
+      userPermissions: { createWorkItem: true, __typename: 'NamespacePermissions' },
       __typename: 'Namespace',
     },
   },
