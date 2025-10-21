@@ -205,7 +205,7 @@ module BulkInsertSafe
 
         attributes = {}
         column_names.each do |name|
-          attributes[name] = item.read_attribute(name)
+          attributes[name] = item.public_send(name) # rubocop:disable GitlabSecurity/PublicSend -- read_attribute doesn't work when reading id and primary key is different. See https://github.com/rails/rails/pull/49019
         end
 
         _bulk_insert_reject_primary_key!(attributes, item.class)
