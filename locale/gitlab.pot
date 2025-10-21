@@ -4119,6 +4119,9 @@ msgstr ""
 msgid "Add a homepage to your wiki that contains information about your project and GitLab will display it here instead of this message."
 msgstr ""
 
+msgid "Add a new issue"
+msgstr ""
+
 msgid "Add a numbered list"
 msgstr ""
 
@@ -4156,6 +4159,9 @@ msgid "Add an SSH key for secure access to GitLab. %{help_link_start}Learn more%
 msgstr ""
 
 msgid "Add an SSH key to your GitLab account"
+msgstr ""
+
+msgid "Add an existing issue"
 msgstr ""
 
 msgid "Add an impersonation token"
@@ -4225,6 +4231,9 @@ msgid "Add exception(s)"
 msgstr ""
 
 msgid "Add exclusions"
+msgstr ""
+
+msgid "Add existing confidential %{issuableType}"
 msgstr ""
 
 msgid "Add existing issue"
@@ -5116,9 +5125,6 @@ msgstr ""
 msgid "AdminSettings|Allow users to make their profiles private"
 msgstr ""
 
-msgid "AdminSettings|Are you sure you want to revert to the default extension host domain?"
-msgstr ""
-
 msgid "AdminSettings|Auto DevOps domain"
 msgstr ""
 
@@ -5143,13 +5149,7 @@ msgstr ""
 msgid "AdminSettings|Configure product analytics to track events within your project applications."
 msgstr ""
 
-msgid "AdminSettings|Configure the Web IDE extension host domain."
-msgstr ""
-
 msgid "AdminSettings|Configure when dormant projects should be automatically deleted. %{linkStart}What are dormant projects?%{linkEnd}"
-msgstr ""
-
-msgid "AdminSettings|Could not update extension host domain"
 msgstr ""
 
 msgid "AdminSettings|Cube API URL"
@@ -5246,9 +5246,6 @@ msgid "AdminSettings|Enforce PIPL compliance for all users"
 msgstr ""
 
 msgid "AdminSettings|Enforce invitation flow for groups and projects"
-msgstr ""
-
-msgid "AdminSettings|Extension host domain"
 msgstr ""
 
 msgid "AdminSettings|Feed token"
@@ -5422,9 +5419,6 @@ msgstr ""
 msgid "AdminSettings|Requires %{linkStart}email notifications%{linkEnd}"
 msgstr ""
 
-msgid "AdminSettings|Restore default domain"
-msgstr ""
-
 msgid "AdminSettings|Restricted visibility levels"
 msgstr ""
 
@@ -5527,9 +5521,6 @@ msgstr ""
 msgid "AdminSettings|The default domain to use for Auto Review Apps and Auto Deploy stages in all projects."
 msgstr ""
 
-msgid "AdminSettings|The extension host domain provided is not a valid domain name."
-msgstr ""
-
 msgid "AdminSettings|The host of your data collector instance."
 msgstr ""
 
@@ -5597,9 +5588,6 @@ msgid "AdminSettings|When disabled, runner registration tokens are disabled from
 msgstr ""
 
 msgid "AdminSettings|When to delete dormant projects"
-msgstr ""
-
-msgid "AdminSettings|Wildcard domain used to isolate the execution of 3rd-party code in the Web IDE. Restarting the GitLab instance is required after changing this field is updated."
 msgstr ""
 
 msgid "AdminSettings|You can enable Registration Features because Service Ping is enabled."
@@ -6601,7 +6589,7 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Agent Platform has successfully been turned off."
 msgstr ""
 
-msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
+msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent in the Visual Studio Code (VS Code) IDE."
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Agent Platform is now on for the instance and the service account (%{accountId}) was created. To use Agent Platform in your groups, you must turn on AI features for specific groups."
@@ -13422,6 +13410,9 @@ msgstr ""
 msgid "Cherry-pick this merge request"
 msgstr ""
 
+msgid "Child issues and epics"
+msgstr ""
+
 msgid "Child item removed successfully."
 msgstr ""
 
@@ -13515,16 +13506,7 @@ msgstr ""
 msgid "CiCatalog|Back to the CI/CD Catalog"
 msgstr ""
 
-msgid "CiCatalog|CI/CD Catalog"
-msgstr ""
-
-msgid "CiCatalog|CI/CD Catalog (unpublished)"
-msgstr ""
-
 msgid "CiCatalog|CI/CD Catalog project"
-msgstr ""
-
-msgid "CiCatalog|Catalog project (unpublished)"
 msgstr ""
 
 msgid "CiCatalog|Component ID not found, or you do not have permission to access component."
@@ -13642,9 +13624,6 @@ msgid "CiCatalog|This project is no longer a CI/CD Catalog project."
 msgstr ""
 
 msgid "CiCatalog|This project is now a CI/CD Catalog project."
-msgstr ""
-
-msgid "CiCatalog|This project is set as a Catalog project, but has not yet been published. Publish this project to the Catalog to make it available. %{linkStart}Learn how to publish a new release%{linkEnd}"
 msgstr ""
 
 msgid "CiCatalog|To publish CI/CD components to the Catalog, you must use the %{linkStart}release%{linkEnd} keyword in a CI/CD job."
@@ -15779,6 +15758,18 @@ msgid "ColorPicker|Enter any hex color or choose one of the suggested colors bel
 msgstr ""
 
 msgid "ColorPicker|Enter any hex color."
+msgstr ""
+
+msgid "ColorWidget|An error occurred while updating color."
+msgstr ""
+
+msgid "ColorWidget|Assign epic color"
+msgstr ""
+
+msgid "ColorWidget|Color"
+msgstr ""
+
+msgid "ColorWidget|Error fetching epic color."
 msgstr ""
 
 msgid "Colorize messages"
@@ -19934,6 +19925,9 @@ msgstr ""
 msgid "Create new %{name} by email"
 msgstr ""
 
+msgid "Create new confidential %{issuableType}"
+msgstr ""
+
 msgid "Create new domain"
 msgstr ""
 
@@ -19977,9 +19971,6 @@ msgid "Create service account"
 msgstr ""
 
 msgid "Create snippet"
-msgstr ""
-
-msgid "Create subgroup"
 msgstr ""
 
 msgid "Create testing scenarios by defining project conditions in your development platform."
@@ -20283,6 +20274,9 @@ msgid "Creates branch '%{branch_name}' and a merge request to resolve this issue
 msgstr ""
 
 msgid "Creating"
+msgstr ""
+
+msgid "Creating epic"
 msgstr ""
 
 msgid "Creator"
@@ -26806,6 +26800,48 @@ msgstr ""
 msgid "Epics, issues, and merge requests"
 msgstr ""
 
+msgid "Epics|Add a new epic"
+msgstr ""
+
+msgid "Epics|Add an existing epic"
+msgstr ""
+
+msgid "Epics|Are you sure you want to remove %{bStart}%{targetEpicTitle}%{bEnd} from %{bStart}%{parentEpicTitle}%{bEnd}?"
+msgstr ""
+
+msgid "Epics|Are you sure you want to remove %{bStart}%{targetIssueTitle}%{bEnd} from %{bStart}%{parentEpicTitle}%{bEnd}?"
+msgstr ""
+
+msgid "Epics|Learn more about linking child issues and epics"
+msgstr ""
+
+msgid "Epics|Link child issues and epics together to show that they're related, or that one blocks another."
+msgstr ""
+
+msgid "Epics|Remove epic"
+msgstr ""
+
+msgid "Epics|Remove issue"
+msgstr ""
+
+msgid "Epics|Something went wrong while creating child epics."
+msgstr ""
+
+msgid "Epics|Something went wrong while creating issue."
+msgstr ""
+
+msgid "Epics|Something went wrong while fetching child epics."
+msgstr ""
+
+msgid "Epics|Something went wrong while moving item."
+msgstr ""
+
+msgid "Epics|Something went wrong while ordering item."
+msgstr ""
+
+msgid "Epics|This will also remove any descendents of %{bStart}%{targetEpicTitle}%{bEnd} from %{bStart}%{parentEpicTitle}%{bEnd}. Are you sure?"
+msgstr ""
+
 msgid "Erased"
 msgstr ""
 
@@ -27989,6 +28025,9 @@ msgid "Failed to get ref."
 msgstr ""
 
 msgid "Failed to load"
+msgstr ""
+
+msgid "Failed to load Roadmap"
 msgstr ""
 
 msgid "Failed to load additional diffs information. Try reloading the page."
@@ -29641,12 +29680,6 @@ msgid "Geo|Nothing to synchronize"
 msgstr ""
 
 msgid "Geo|Nothing to verify"
-msgstr ""
-
-msgid "Geo|NuGet Symbol"
-msgstr ""
-
-msgid "Geo|NuGet Symbols"
 msgstr ""
 
 msgid "Geo|Object Storage replication"
@@ -32442,9 +32475,6 @@ msgstr ""
 msgid "GroupSettings|Delete immediately"
 msgstr ""
 
-msgid "GroupSettings|Disable SSH Keys"
-msgstr ""
-
 msgid "GroupSettings|Disable personal access tokens"
 msgstr ""
 
@@ -32515,9 +32545,6 @@ msgid "GroupSettings|Hide email address from public profile"
 msgstr ""
 
 msgid "GroupSettings|How do I manage group SSH certificates?"
-msgstr ""
-
-msgid "GroupSettings|If enabled, enterprise users cannot use SSH Keys. %{learn_more_link}."
 msgstr ""
 
 msgid "GroupSettings|If enabled, enterprise users cannot use personal access tokens. %{learn_more_link}."
@@ -32592,9 +32619,6 @@ msgstr ""
 msgid "GroupSettings|Select the project containing your custom Insights file."
 msgstr ""
 
-msgid "GroupSettings|Selected step-up authentication provider for this namespace"
-msgstr ""
-
 msgid "GroupSettings|Service access tokens expiration enforced setting was not saved"
 msgstr ""
 
@@ -32608,9 +32632,6 @@ msgid "GroupSettings|Settings that apply only to enterprise users associated wit
 msgstr ""
 
 msgid "GroupSettings|Step-up authentication"
-msgstr ""
-
-msgid "GroupSettings|Step-up authentication is inherited from parent group \"%{parent_group_name}\" and cannot be changed at this level."
 msgstr ""
 
 msgid "GroupSettings|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
@@ -32673,9 +32694,6 @@ msgstr ""
 msgid "GroupSettings|You will need to update your local repositories to point to the new location."
 msgstr ""
 
-msgid "GroupSettings|cannot be changed because it is inherited from parent group \"%{parent_name}\""
-msgstr ""
-
 msgid "GroupSettings|cannot be changed by you"
 msgstr ""
 
@@ -32706,6 +32724,12 @@ msgstr ""
 msgid "GroupsEmptyState|A group is a collection of several projects"
 msgstr ""
 
+msgid "GroupsEmptyState|Create project"
+msgstr ""
+
+msgid "GroupsEmptyState|Create subgroup"
+msgstr ""
+
 msgid "GroupsEmptyState|If you organize your projects under a group, it works like a folder. You can manage your group member's permissions and access to each project in the group."
 msgstr ""
 
@@ -32713,9 +32737,6 @@ msgid "GroupsEmptyState|No groups found"
 msgstr ""
 
 msgid "GroupsEmptyState|No public or internal groups"
-msgstr ""
-
-msgid "GroupsEmptyState|Organize your work with projects and subgroups"
 msgstr ""
 
 msgid "GroupsEmptyState|Other groups this group has been %{linkStart}invited to%{linkEnd} will appear here."
@@ -32742,7 +32763,10 @@ msgstr ""
 msgid "GroupsEmptyState|This group has not been invited to any other projects."
 msgstr ""
 
-msgid "GroupsEmptyState|Use projects to store Git repositories and collaborate on issues. Use subgroups as folders to organize related projects and manage team access."
+msgid "GroupsEmptyState|Use groups to manage multiple projects and members."
+msgstr ""
+
+msgid "GroupsEmptyState|Use projects to store and access issues, wiki pages, and other GitLab features."
 msgstr ""
 
 msgid "GroupsEmptyState|You do not have necessary permissions to create a subgroup or project in this group. Please contact an owner of this group to create a new subgroup or project."
@@ -36335,6 +36359,9 @@ msgid "Issues|Track bugs, plan features, and organize your work with issues"
 msgstr ""
 
 msgid "Issues|Use issues (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project."
+msgstr ""
+
+msgid "Issue|Title"
 msgstr ""
 
 msgid "It looks like you are visiting GitLab from Mainland China, Macau, or Hong Kong.We advise you to %{jihu_url} before continuing."
@@ -43106,6 +43133,12 @@ msgstr ""
 msgid "New code quality findings"
 msgstr ""
 
+msgid "New confidential epic title "
+msgstr ""
+
+msgid "New confidential issue title"
+msgstr ""
+
 msgid "New custom emoji"
 msgstr ""
 
@@ -43122,6 +43155,9 @@ msgid "New environment"
 msgstr ""
 
 msgid "New epic"
+msgstr ""
+
+msgid "New epic title"
 msgstr ""
 
 msgid "New error tracking access token has been generated!"
@@ -43155,6 +43191,9 @@ msgid "New issue"
 msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "New issue title"
+msgstr ""
 
 msgid "New iteration created"
 msgstr ""
@@ -55388,6 +55427,9 @@ msgstr ""
 msgid "Roadmap settings"
 msgstr ""
 
+msgid "Roadmap view"
+msgstr ""
+
 msgid "Role"
 msgstr ""
 
@@ -57788,6 +57830,9 @@ msgstr ""
 msgid "Search (3 character minimum)"
 msgstr ""
 
+msgid "Search a group"
+msgstr ""
+
 msgid "Search an environment spec"
 msgstr ""
 
@@ -58463,16 +58508,10 @@ msgstr ""
 msgid "SecurityAttributes|All changes saved"
 msgstr ""
 
-msgid "SecurityAttributes|An error has occurred while applying security attributes."
-msgstr ""
-
 msgid "SecurityAttributes|An error has occurred while deleting the security attribute."
 msgstr ""
 
 msgid "SecurityAttributes|An error has occurred while deleting the security category."
-msgstr ""
-
-msgid "SecurityAttributes|An error has occurred while removing the security attribute."
 msgstr ""
 
 msgid "SecurityAttributes|An error has occurred while saving the security attribute."
@@ -59201,7 +59240,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select approvers. The approvers are required unless developers dismiss the warn mode policy. After dismissal, approvers become optional."
+msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select users as security consultants that developers may contact for support in addressing violations."
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
@@ -59243,6 +59282,9 @@ msgid "SecurityOrchestration|.yaml preview"
 msgstr ""
 
 msgid "SecurityOrchestration|A compliance framework is a label to identify that your project has certain compliance requirements. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr ""
 
 msgid "SecurityOrchestration|A formal exception record will be created and linked to this merge requests"
@@ -60511,6 +60553,9 @@ msgid "SecurityOrchestration|When license scanner finds any license except %{lic
 msgstr ""
 
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
+msgstr ""
+
+msgid "SecurityOrchestration|Who is a consultant?"
 msgstr ""
 
 msgid "SecurityOrchestration|With the %{template} security job template"
@@ -62850,9 +62895,6 @@ msgstr ""
 msgid "Sign-up restrictions"
 msgstr ""
 
-msgid "Sign-ups are currently disabled. Please contact a GitLab administrator if you need an account."
-msgstr ""
-
 msgid "SignUp|By clicking %{button_text} or registering through a third party you accept the %{link_start}Terms of Use and acknowledge the Privacy Statement and Cookie Policy%{link_end}."
 msgstr ""
 
@@ -63418,6 +63460,9 @@ msgid "Something went wrong while fetching comments. Please try again."
 msgstr ""
 
 msgid "Something went wrong while fetching description changes. Please try again."
+msgstr ""
+
+msgid "Something went wrong while fetching details"
 msgstr ""
 
 msgid "Something went wrong while fetching projects"
@@ -64331,9 +64376,6 @@ msgstr ""
 msgid "Step-up authentication required."
 msgstr ""
 
-msgid "Step-up authentication session has expired. Please authenticate again."
-msgstr ""
-
 msgid "Still loading…"
 msgstr ""
 
@@ -64793,6 +64835,9 @@ msgstr ""
 msgid "SuggestedColors|Gray"
 msgstr ""
 
+msgid "SuggestedColors|Green"
+msgstr ""
+
 msgid "SuggestedColors|Green-cyan"
 msgstr ""
 
@@ -64803,6 +64848,12 @@ msgid "SuggestedColors|Magenta-pink"
 msgstr ""
 
 msgid "SuggestedColors|Orange"
+msgstr ""
+
+msgid "SuggestedColors|Purple"
+msgstr ""
+
+msgid "SuggestedColors|Red"
 msgstr ""
 
 msgid "SuggestedColors|Rose red"
@@ -65955,9 +66006,6 @@ msgstr ""
 msgid "The Unify Circuit webhook (for example, `https://circuit.com/rest/v2/webhooks/incoming/...`)."
 msgstr ""
 
-msgid "The Web IDE extension host domain was restored to its default value."
-msgstr ""
-
 msgid "The XML file must be less than %{max_size} MB."
 msgstr ""
 
@@ -66364,6 +66412,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "The page could not be displayed because it timed out."
+msgstr ""
+
+msgid "The parent epic is confidential and can only contain confidential epics and issues"
 msgstr ""
 
 msgid "The parent group is archived. This group and its data are %{strong_open}read-only%{strong_close}."
@@ -73613,9 +73664,6 @@ msgstr ""
 msgid "WebIDE|Quickly and easily edit multiple files in your project. Press . to open"
 msgstr ""
 
-msgid "WebIDE|The Web IDE does not have a valid extension host domain and it could not be initialized."
-msgstr ""
-
 msgid "WebIdeOAuthCallback|Close tab"
 msgstr ""
 
@@ -78838,6 +78886,15 @@ msgid "issue"
 msgid_plural "issues"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "issues at risk"
+msgstr ""
+
+msgid "issues need attention"
+msgstr ""
+
+msgid "issues on track"
+msgstr ""
 
 msgid "it is larger than %{limit}"
 msgstr ""
