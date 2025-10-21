@@ -19,7 +19,7 @@ export default (containerId = 'js-jobs-table') => {
     return false;
   }
 
-  const { fullPath, jobStatuses, pipelineEditorPath, emptyStateSvgPath, admin, projectId } =
+  const { fullPath, jobStatuses, pipelineEditorPath, emptyStateSvgPath, admin } =
     containerEl.dataset;
 
   return new Vue({
@@ -31,7 +31,6 @@ export default (containerId = 'js-jobs-table') => {
       pipelineEditorPath,
       jobStatuses: JSON.parse(jobStatuses),
       admin: parseBoolean(admin),
-      projectId,
     },
     render(createElement) {
       return createElement(JobsTableApp);

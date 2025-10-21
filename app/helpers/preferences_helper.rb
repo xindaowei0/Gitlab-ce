@@ -221,7 +221,7 @@ module PreferencesHelper
   end
 
   def gitpod_url_placeholder
-    Gitlab::CurrentSettings.gitpod_url.presence || 'https://app.ona.com/'
+    Gitlab::CurrentSettings.gitpod_url.presence || 'https://gitpod.io/'
   end
 
   # Ensure that anyone adding new options updates `localized_dashboard_choices` too

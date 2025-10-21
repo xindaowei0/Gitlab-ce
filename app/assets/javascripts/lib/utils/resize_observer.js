@@ -1,5 +1,4 @@
-import { contentTop } from './common_utils';
-import { findParentPanelScrollingEl } from './scroll_utils';
+import { contentTop, findParentPanelScrollingEl } from './common_utils';
 
 /**
  * Watches for change in size of a container element (e.g. for lazy-loaded images)
