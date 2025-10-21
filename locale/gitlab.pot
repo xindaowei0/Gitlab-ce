@@ -10954,6 +10954,9 @@ msgstr ""
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
+msgid "BlobViewer|Open in a new window"
+msgstr ""
+
 msgid "BlobViewer|Open raw"
 msgstr ""
 
@@ -13284,6 +13287,9 @@ msgstr ""
 msgid "Characters over limit"
 msgstr ""
 
+msgid "Chat is not available."
+msgstr ""
+
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr ""
 
@@ -14049,9 +14055,6 @@ msgid "CiVariable|Variable %{key} has been successfully added."
 msgstr ""
 
 msgid "CiVariable|Variable %{key} has been updated."
-msgstr ""
-
-msgid "Classic Chat Placeholder"
 msgstr ""
 
 msgid "Classification Label (optional)"
