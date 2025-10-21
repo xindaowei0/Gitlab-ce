@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Silent Mode
@@ -47,19 +47,19 @@ Silent Mode is not designed for:
 
 - Production environments: Silent Mode intentionally [breaks many GitLab features](#behavior-of-gitlab-features-in-silent-mode). Silent Mode can cause unexpected errors, particularly in new features. Silent Mode must err on the side of caution by blocking new communications by default.
 
-## Turn on Silent Mode
+## Enable Silent Mode
 
 Prerequisites:
 
 - You must have administrator access.
 
-There are multiple ways to turn on Silent Mode:
+There are multiple ways to enable Silent Mode:
 
 - **Web UI**
 
   1. On the left sidebar, at the bottom, select **Admin**..
-  1. On the left sidebar, select **Settings** > **General**.
-  1. Expand **Silent Mode**, and turn on the **Enable Silent Mode** toggle.
+  1. On the left sidebar, select **Settings > General**.
+  1. Expand **Silent Mode**, and toggle **Enable Silent Mode**.
   1. Changes are saved immediately.
 
 - [**API**](../../api/settings.md):
@@ -76,7 +76,7 @@ There are multiple ways to turn on Silent Mode:
 
 It may take up to a minute to take effect. [Issue 405433](https://gitlab.com/gitlab-org/gitlab/-/issues/405433) proposes removing this delay.
 
-## Turn off Silent Mode
+## Disable Silent Mode
 
 Prerequisites:
 
@@ -87,8 +87,8 @@ There are multiple ways to disable Silent Mode:
 - **Web UI**
 
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. On the left sidebar, select **Settings** > **General**.
-  1. Expand **Silent Mode**, and turn off the **Enable Silent Mode** toggle.
+  1. On the left sidebar, select **Settings > General**.
+  1. Expand **Silent Mode**, and toggle **Enable Silent Mode**.
   1. Changes are saved immediately.
 
 - [**API**](../../api/settings.md):

@@ -47,11 +47,10 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
-      protectable_branches available_deploy_keys explore_catalog_path is_published
+      protectable_branches available_deploy_keys explore_catalog_path
       container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
       ci_pipeline_creation_inputs marked_for_deletion_on permanent_deletion_date
       merge_request_title_regex merge_request_title_regex_description
-      webhook
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -187,6 +186,14 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     let_it_be(:project) { create(:project) }
     let_it_be(:user) { create(:user) }
 
+    before do
+      stub_licensed_features(security_dashboard: true)
+      project.add_developer(user)
+      allow(project.repository).to receive(:blob_data_at).and_return(gitlab_ci_yml_content)
+    end
+
+    include_context 'read ci configuration for sast enabled project'
+
     let(:query) do
       %(
         query {
@@ -237,15 +244,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       )
     end
 
-    before do
-      stub_licensed_features(security_dashboard: true)
-      project.add_developer(user)
-      allow(project.repository).to receive(:blob_data_at).and_return(gitlab_ci_yml_content)
-    end
-
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    include_context 'read ci configuration for sast enabled project'
 
     it "returns the project's sast configuration for global variables" do
       secure_analyzers = subject.dig('data', 'project', 'sastCiConfiguration', 'global', 'nodes').first
@@ -444,14 +443,8 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
   describe 'grafana_integration field' do
     subject { described_class.fields['grafanaIntegration'] }
 
-    let_it_be(:project) { create(:project) }
-
     it { is_expected.to have_graphql_type(Types::GrafanaIntegrationType) }
-    it { is_expected.to have_graphql_resolver(nil) }
-
-    it 'returns nil for grafana_integration' do
-      expect(resolve_field(:grafana_integration, project, current_user: project.owner)).to be_nil
-    end
+    it { is_expected.to have_graphql_resolver(Resolvers::Projects::GrafanaIntegrationResolver) }
   end
 
   describe 'environments field' do
@@ -1051,7 +1044,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
 
     let(:mock_languages) { [] }
-    let(:languages) { subject.dig('data', 'project', 'languages') }
 
     before do
       allow_next_instance_of(::Projects::RepositoryLanguagesService) do |service|
@@ -1060,6 +1052,8 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
 
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
+
+    let(:languages) { subject.dig('data', 'project', 'languages') }
 
     context "when the languages haven't been detected yet" do
       it 'returns an empty array' do
@@ -1159,11 +1153,11 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       )
     end
 
+    subject { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
+
     let(:detailed_import_status) do
       subject.dig('data', 'project', 'detailedImportStatus')
     end
-
-    subject { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
 
     context 'when project is not imported' do
       let(:current_user) { create(:user) }
@@ -1344,12 +1338,12 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       )
     end
 
+    subject { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
+
     let_it_be(:project) { create :project }
     let_it_be(:deploy_key) { create(:deploy_keys_project, :write_access, project: project).deploy_key }
     let_it_be(:maintainer) { create(:user) }
     let(:available_deploy_keys) { subject.dig('data', 'project', 'availableDeployKeys', 'nodes') }
-
-    subject { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
 
     context 'when there are deploy keys' do
       before_all do
@@ -1491,44 +1485,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       it 'returns correct path for explore_catalog_path' do
         expect(explore_catalog_path).to eq("/explore/catalog/#{project.path_with_namespace}")
       end
-    end
-  end
-
-  describe 'is_published' do
-    let_it_be(:user) { create(:user) }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            isPublished
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    subject(:is_published) { response.dig('data', 'project', 'isPublished') }
-
-    context 'when project is not a catalog resource' do
-      let_it_be(:project) { create(:project, :public) }
-
-      it { is_expected.to be_nil }
-    end
-
-    context 'when project is a catalog resource and is not published' do
-      let_it_be(:project) { create(:project, :public) }
-      let_it_be(:catalog_resource) { create(:ci_catalog_resource, project: project) }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when project is a catalog resource and is published' do
-      let_it_be(:project) { create(:project, :public, :catalog_resource_with_components, create_tag: '1.0.0') }
-      let_it_be(:catalog_resource) { create(:ci_catalog_resource, project: project, state: :published) }
-
-      it { is_expected.to eq(true) }
     end
   end
 

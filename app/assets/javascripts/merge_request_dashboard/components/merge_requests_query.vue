@@ -1,13 +1,10 @@
 <script>
 import { clamp } from 'lodash';
 import { fetchPolicies } from '~/lib/graphql';
-import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
-const RETRY_COUNT = 3;
 
 export default {
   apollo: {
@@ -24,29 +21,10 @@ export default {
           ...this.mergeRequestQueryVariables,
         };
       },
-      error(error) {
-        if (
-          error.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE &&
-          this.retryCount <= RETRY_COUNT
-        ) {
-          this.retryCount += 1;
-
-          this.$apollo.queries.mergeRequests.refetch();
-        } else {
-          this.error = true;
-          this.loading = false;
-        }
+      error() {
+        this.error = true;
       },
-      result({ data, error }) {
-        if (
-          (this.retryCount === RETRY_COUNT &&
-            error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
-          !error
-        ) {
-          this.loadedCount += 1;
-          this.loading = false;
-        }
-
+      result({ data }) {
         if (this.fromSubscription) {
           this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
             (acc, mergeRequest) => {
@@ -61,39 +39,9 @@ export default {
           this.fromSubscription = false;
         } else {
           this.updateCurrentMergeRequestIds();
-
-          if (!data?.currentUser?.mergeRequests?.pageInfo?.hasNextPage && this.loadedCount === 1) {
-            const countWatcher = this.$watch(
-              'count',
-              () => {
-                if (this.count !== null) {
-                  if (this.count > this.mergeRequests?.nodes?.length && this.loadedCount === 1) {
-                    // eslint-disable-next-line @gitlab/require-i18n-strings
-                    Sentry.captureException(new Error('Count mismatch - possible SAML issue'), {
-                      level: 'debug',
-                      tags: {
-                        samlBannerVisible: Boolean(
-                          document.querySelector('.js-saml-reauth-notice'),
-                        ).toString(),
-                        gitlabTeamMember: [...document.querySelectorAll('.js-saml-reauth-notice a')]
-                          .some((el) => el.innerText === 'gitlab-com')
-                          .toString(),
-                      },
-                      extra: {
-                        error,
-                        count: this.count,
-                        mergeRequestsCount: this.mergeRequests?.nodes?.length,
-                      },
-                    });
-                  }
-
-                  this.$nextTick(() => countWatcher());
-                }
-              },
-              { immediate: true },
-            );
-          }
         }
+
+        this.loading = false;
       },
     },
     count: {
@@ -101,7 +49,7 @@ export default {
         return QUERIES[this.query].countQuery;
       },
       update(d) {
-        return d.currentUser?.mergeRequests?.count ?? null;
+        return d.currentUser?.mergeRequests?.count;
       },
       variables() {
         return this.mergeRequestQueryVariables;
@@ -159,8 +107,6 @@ export default {
       newMergeRequestIds: [],
       fromSubscription: false,
       draftsCount: null,
-      retryCount: 0,
-      loadedCount: 0,
     };
   },
   computed: {
@@ -217,7 +163,7 @@ export default {
 
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
-          ...this.mergeRequestQueryVariables,
+          ...this.variables,
           perPage: PER_PAGE,
           afterCursor: this.mergeRequests?.pageInfo?.endCursor,
         },
@@ -236,7 +182,7 @@ export default {
     return this.$scopedSlots.default({
       mergeRequests: this.mergeRequests?.nodes || [],
       newMergeRequestIds: this.newMergeRequestIds || [],
-      count: this.loadedCount ? this.count : null,
+      count: this.count,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
       loading: this.loading,

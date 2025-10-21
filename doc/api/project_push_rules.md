@@ -3,7 +3,6 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project push rules API
-description: Manage project push rules to enforce commit standards, validate messages, prevent secrets, and control repository operations.
 ---
 
 {{< details >}}
@@ -57,15 +56,13 @@ response attributes:
 | `reject_non_dco_commits`        | boolean | If `true`, rejects commits when not DCO certified. |
 | `reject_unsigned_commits`       | boolean | If `true`, rejects commits when not signed. |
 
-If push rules were never configured for the project, returns HTTP `200 OK` with the literal string
-`"null"` as the response body.
+If push rules were never configured for the project, this endpoint returns a response with value `null` instead of a `404` error.
 
-{{< alert type="note" >}}
+When disabled, some boolean attributes return `null` instead of `false`. For example:
 
-This differs from the [group push rules API](group_push_rules.md#get-the-push-rules-of-a-group),
-which returns `404 Not Found` error.
-
-{{< /alert >}}
+- `commit_committer_check`
+- `reject_unsigned_commits`
+- `reject_non_dco_commits`
 
 Example request:
 
@@ -96,24 +93,6 @@ Example response when push rules are configured with all settings disabled:
   "reject_non_dco_commits": null
 }
 ```
-
-If the following attributes are disabled, they return `null` instead of `false`:
-
-- `commit_committer_check`
-- `reject_unsigned_commits`
-- `reject_non_dco_commits`
-
-Example response when push rules were never configured for the project:
-
-```plaintext
-HTTP/1.1 200 OK
-Content-Type: application/json
-Content-Length: 4
-
-null
-```
-
-This returns the literal string `"null"` (4 characters), not a JSON `null` value.
 
 ## Add a project push rule
 

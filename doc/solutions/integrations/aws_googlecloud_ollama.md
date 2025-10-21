@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Step-by-step guide for deploying GitLab Duo Self-Hosted with a self-hosted LLM on Ollama, covering AWS and Google Cloud setups, AI Gateway integration, and feature configuration.
 title: 'GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
 ---
 
@@ -146,7 +145,7 @@ In this analogy, the brain part for ChatGPT is the GPT-4 model, while in the Ant
 
 For further information about supported serving platforms and models, see [LLM Serving Platforms](../../administration/gitlab_duo_self_hosted/supported_llm_serving_platforms.md) and [Models](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md).
 
-**What is Ollama**?
+**What is Ollama?**
 
 Ollama is a streamlined, open-source framework for running Large Language Models (LLMs) in local environments. It simplifies the traditionally complex process of deploying AI models, making it accessible to both individuals and organizations looking for efficient, flexible, and scalable AI solutions.
 
