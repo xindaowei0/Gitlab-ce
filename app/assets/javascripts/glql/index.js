@@ -4,9 +4,12 @@ import Facade from './components/common/facade.vue';
 
 const renderGlqlNode = (el) => {
   const container = document.createElement('div');
-  const pre = el.querySelector('pre');
+  const pre = el.closest('pre');
 
-  el.parentNode.replaceChild(container, el);
+  // When wrapped in a js-markdown-code block we want to hide the copy-code button
+  const wrapper = pre.closest('.js-markdown-code') || pre;
+
+  wrapper.parentNode.replaceChild(container, wrapper);
 
   return new Vue({
     el: container,
