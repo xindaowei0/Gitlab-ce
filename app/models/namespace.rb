@@ -14,7 +14,6 @@ class Namespace < ApplicationRecord
   include Namespaces::Traversal::Cached
   include Namespaces::Traversal::Traversable
   include Namespaces::AdjournedDeletable
-  include Organizations::Isolatable
   include EachBatch
   include BlocksUnsafeSerialization
   include Ci::NamespaceSettings
@@ -122,6 +121,9 @@ class Namespace < ApplicationRecord
   has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
   has_many :bot_users, through: :bot_user_details, source: :user
   has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail'
+
+  has_one :deletion_schedule, class_name: 'Namespaces::DeletionSchedule'
+  delegate :deleting_user, :marked_for_deletion_at, to: :deletion_schedule, allow_nil: true
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true
@@ -857,7 +859,7 @@ class Namespace < ApplicationRecord
     return unless user && !user_namespace?
 
     user_access = max_member_access_for_user(user)
-    Gitlab::Access.human_access(user_access)
+    Gitlab::Access.human_access(user_access)&.downcase
   end
 
   private

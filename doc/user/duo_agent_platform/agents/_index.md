@@ -38,7 +38,7 @@ Create custom agents to accomplish specific tasks, like creating
 merge requests or reviewing code. Or, use the AI Catalog to discover
 agents created by GitLab.
 
-When you're ready to interact with an agent, you can enable it or execute a test run.
+When you're ready to interact with an agent, you can add it to a project or execute a test run.
 
 ## Prerequisites
 
@@ -65,32 +65,29 @@ To create an agent:
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog**.
 1. Select **New agent**.
-1. Under **Basic information**:
-   1. In **Display name**, enter a name for the agent.
-   1. In **Description**, enter a description for the agent.
-1. Under **Access rights**:
-   1. For **Visibility**, select **Private** or **Public**.
-   1. From the **Source project** dropdown list, select a project for the agent.
-1. Under **Prompts**, in **System prompt**, enter a prompt to define
-   the agent's personality, expertise, and behavior.
-1. Optional. Under **Available tools**, from the **Tools** dropdown list,
-   select which tools the agent can access.
-   For example, for the agent to create issues automatically, select **Create issue**.
+1. Complete the fields:
+   1. **Project**: From the dropdown list, select a project. This is the agent's associated project.
+   1. **Name**: Enter the name of your agent.
+   1. **Description**: Enter a description of the agent.
+   1. **Tools**: Optional. Select which built-in tools the agent can use.
+      For example, select **Create issue** if you want the agent to be able to create issues automatically.
+   1. **System prompt**: Enter guidelines to define the agent's personality or shape how it behaves.
+   1. **Visibility level**: Choose whether the agent is public or private.
 1. Select **Create agent**.
 
-The agent now appears in the AI Catalog.
+The agent is added to the AI Catalog.
 
-## Enable an agent
+## Add an agent to a project
 
-Enable an agent in a project to use it with Chat.
+Add an agent to a project to use it with Chat.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
 1. On the left sidebar, select **Search or go to** > **Explore**.
-1. Select **AI Catalog** and find the agent you want to enable.
-1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Enable in project**.
+1. Select **AI Catalog** and find the agent you want to add.
+1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Add to project**.
 
 The agent appears on the project's **Agents** page.
 

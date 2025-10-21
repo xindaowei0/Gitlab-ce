@@ -21,6 +21,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       followed_users
       following_users
       members
+      namespace_deletion_schedules
       group_members
       project_members
       created_namespace_details
@@ -110,6 +111,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       ai_vectorizable_file_uploads
       alert_management_alert_metric_image_uploads
       appearance_uploads
+      approval_policy_merge_request_bypass_events
       bulk_import_export_upload_uploads
       import_export_uploads
       issuable_metric_image_uploads

@@ -8,10 +8,14 @@ require_relative "gitlab/grape_openapi/schema_registry"
 # Converters
 require_relative "gitlab/grape_openapi/converters/entity_converter"
 require_relative "gitlab/grape_openapi/converters/type_resolver"
+require_relative "gitlab/grape_openapi/converters/operation_converter"
+require_relative "gitlab/grape_openapi/converters/path_converter"
 
 # Models
 require_relative "gitlab/grape_openapi/models/schema"
 require_relative "gitlab/grape_openapi/models/server"
+require_relative "gitlab/grape_openapi/models/operation"
+require_relative "gitlab/grape_openapi/models/path_item"
 require_relative "gitlab/grape_openapi/models/security_scheme"
 
 module Gitlab

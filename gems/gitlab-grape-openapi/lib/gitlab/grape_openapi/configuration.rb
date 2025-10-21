@@ -3,10 +3,11 @@
 module Gitlab
   module GrapeOpenapi
     class Configuration
-      attr_accessor :api_version, :servers, :security_schemes
+      attr_accessor :api_prefix, :api_version, :servers, :security_schemes
 
       def initialize
-        @api_version = "v4"
+        @api_prefix = "api"
+        @api_version = "v1"
         @servers = []
         @security_schemes = []
       end

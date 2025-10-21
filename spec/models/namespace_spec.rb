@@ -45,6 +45,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:value_streams) }
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
     it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
+    it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
 
     it do
       is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
@@ -856,6 +857,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:deleting_user).to(:deletion_schedule) }
+    it { is_expected.to delegate_method(:marked_for_deletion_at).to(:deletion_schedule) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -987,8 +990,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::RecursiveScopes) }
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
-
-  it_behaves_like 'an isolatable', :namespace
 
   describe 'archive and unarchive' do
     let_it_be(:namespace) { create(:group) }
@@ -3233,11 +3234,11 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     using RSpec::Parameterized::TableSyntax
 
     where(:role, :expected_name) do
-      :guest      | 'Guest'
-      :reporter   | 'Reporter'
-      :developer  | 'Developer'
-      :maintainer | 'Maintainer'
-      :owner      | 'Owner'
+      :guest      | 'guest'
+      :reporter   | 'reporter'
+      :developer  | 'developer'
+      :maintainer | 'maintainer'
+      :owner      | 'owner'
     end
 
     with_them do
@@ -3281,7 +3282,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       it 'returns the role from the project' do
-        expect(project_namespace.user_role(user)).to eq('Developer')
+        expect(project_namespace.user_role(user)).to eq('developer')
       end
     end
   end

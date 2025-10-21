@@ -13,6 +13,7 @@ module Gitlab
         # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/572530
         {
           servers: Gitlab::GrapeOpenapi.configuration.servers.map(&:to_h),
+          paths: paths,
           components: {
             securitySchemes: security_schemes
           },
@@ -24,6 +25,11 @@ module Gitlab
         Gitlab::GrapeOpenapi.configuration.security_schemes.to_h do |scheme|
           [scheme.type, scheme.to_h]
         end
+      end
+
+      def paths
+        all_routes = @api_classes.flat_map(&:routes)
+        Converters::PathConverter.convert(all_routes)
       end
     end
   end
