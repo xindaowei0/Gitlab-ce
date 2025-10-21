@@ -56,7 +56,7 @@ RSpec.describe Gitlab::ImportExport::RepoRestorer, :clean_gitlab_redis_shared_st
     subject { described_class.new(path_to_bundle: bundle_path, shared: shared, importable: project) }
 
     after do
-      project.repository.remove
+      project.remove_repository
     end
 
     it 'restores the repo successfully', :aggregate_failures do

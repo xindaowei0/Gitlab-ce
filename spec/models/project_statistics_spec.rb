@@ -218,7 +218,7 @@ RSpec.describe ProjectStatistics, feature_category: :source_code_management do
       let(:project) { create(:project, :repository, :wiki_repo) }
 
       before do
-        project.repository.remove
+        project.remove_repository
         project.wiki.repository.remove
       end
 

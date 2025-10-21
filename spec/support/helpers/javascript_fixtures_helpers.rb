@@ -39,7 +39,7 @@ module JavaScriptFixturesHelpers
   end
 
   def remove_repository(project)
-    project.repository.remove
+    project.remove_repository
   end
 
   # Public: Reads a GraphQL query from the filesystem as a string

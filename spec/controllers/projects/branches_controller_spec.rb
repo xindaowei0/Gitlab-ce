@@ -8,6 +8,10 @@ RSpec.describe Projects::BranchesController, feature_category: :source_code_mana
   let(:developer) { create(:user) }
 
   before do
+    # Stub calls to Project#repository_exists? to avoid extra calls to Gitlab::GitalyClient
+    # that affect caching tests
+    allow_any_instance_of(Project).to receive(:repository_exists?).and_return(true)
+
     project.add_developer(developer)
 
     allow(project).to receive(:branches).and_return(['master', 'foo/bar/baz'])

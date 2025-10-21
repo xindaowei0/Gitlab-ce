@@ -235,7 +235,7 @@ module Projects
     end
 
     def update_repository_configuration
-      project.track_project_repository
+      project.track_project_repository(in_transit: true)
     end
 
     def ensure_personal_project_owner_membership(project)

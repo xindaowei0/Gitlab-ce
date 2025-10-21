@@ -1960,6 +1960,12 @@ RSpec.describe Repository, feature_category: :source_code_management do
   describe '#exists?' do
     let(:project) { create(:project, :repository) }
 
+    before do
+      allow_next_instance_of(Project) do |p|
+        allow(p).to receive(:track_project_repository).and_return(true)
+      end
+    end
+
     it 'returns true when a repository exists' do
       expect(repository.exists?).to be(true)
     end

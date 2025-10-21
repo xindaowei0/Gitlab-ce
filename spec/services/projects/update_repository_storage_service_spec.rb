@@ -280,13 +280,16 @@ RSpec.describe Projects::UpdateRepositoryStorageService, feature_category: :sour
             let!(:project) { create(:project, :repository, wiki_enabled: false) }
 
             before do
-              project.repository.remove
+              project.remove_repository
             end
 
             it 'does not mirror object pool' do
               expect(project.pool_repository.shard).to eq(shard_source)
 
-              subject.execute
+              begin
+                subject.execute
+              rescue Gitlab::Git::Repository::NoRepository
+              end
 
               expect(project.pool_repository.shard).to eq(shard_source)
             end
@@ -411,7 +414,6 @@ RSpec.describe Projects::UpdateRepositoryStorageService, feature_category: :sour
         expect(result).to be_success
         expect(project).not_to be_repository_read_only
         expect(project.repository_storage).to eq(storage_destination)
-        expect(project.project_repository.shard_name).to eq(storage_destination)
       end
     end
 

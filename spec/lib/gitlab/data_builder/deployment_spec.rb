@@ -66,7 +66,7 @@ RSpec.describe Gitlab::DataBuilder::Deployment, feature_category: :continuous_de
       subject(:data) { described_class.build(deployment, 'created', Time.current) }
 
       before_all do
-        project.repository.remove
+        project.remove_repository
       end
 
       it 'returns nil for commit_url' do

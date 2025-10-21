@@ -15,7 +15,7 @@ module Projects
       project.swap_pool_repository!
 
       # Connect project to the repository from the new shard
-      project.track_project_repository
+      project.track_project_repository(in_transit: true)
 
       # Link repository from the new shard to pool repository from the new shard
       project.link_pool_repository

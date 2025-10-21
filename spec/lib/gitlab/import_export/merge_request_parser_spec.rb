@@ -25,7 +25,7 @@ RSpec.describe Gitlab::ImportExport::MergeRequestParser, feature_category: :impo
   end
 
   after do
-    project.repository.remove
+    project.remove_repository
   end
 
   it 'has a source branch' do

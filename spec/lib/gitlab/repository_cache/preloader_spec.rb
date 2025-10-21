@@ -40,6 +40,14 @@ RSpec.describe Gitlab::RepositoryCache::Preloader, :use_clean_rails_repository_c
     end
 
     context 'when values are not cached' do
+      before do
+        # Avoid an extra call to repository.exists?
+        # during project creation
+        allow_next_instance_of(Project) do |p|
+          allow(p).to receive(:track_project_repository).and_return(true)
+        end
+      end
+
       it 'reads and writes from cache individually' do
         described_class.new(repositories).preload(
           %i[exists? has_visible_content?]

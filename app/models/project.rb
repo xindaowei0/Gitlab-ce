@@ -1538,6 +1538,12 @@ class Project < ApplicationRecord
     @repository ||= Gitlab::GlRepository::PROJECT.repository_for(self)
   end
 
+  def remove_repository
+    repository.remove
+    project_repository&.destroy
+    cleanup
+  end
+
   def find_or_create_design_management_repository
     design_management_repository || create_design_management_repository
   end
@@ -2294,7 +2300,14 @@ class Project < ApplicationRecord
     false
   end
 
-  def track_project_repository
+  # The parameter 'in_transit' is used when we want to update project_repository
+  # but the Git repository has been moved.
+  # This occurs during project transfer to another namespace, in Projects::TransferService
+  # or when repository storage is being updated in Projects::UpdateRepositoryStorageService
+
+  def track_project_repository(in_transit: false)
+    return unless in_transit || repository_exists?
+
     (project_repository || build_project_repository).tap do |proj_repo|
       attributes = { shard_name: repository_storage, disk_path: disk_path }
 
