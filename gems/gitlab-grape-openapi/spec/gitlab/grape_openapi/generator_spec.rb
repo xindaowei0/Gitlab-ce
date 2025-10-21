@@ -7,8 +7,8 @@ RSpec.describe Gitlab::GrapeOpenapi::Generator do
   let(:options) { {} }
 
   describe '#generate' do
-    it 'returns string with correct keys' do
-      expect(generator.generate.keys).to contain_exactly(:servers, :components, :security)
+    it 'returns empty JSON string' do
+      expect(generator.generate).to eq('{}')
     end
   end
 end

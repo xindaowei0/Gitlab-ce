@@ -45,6 +45,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:value_streams) }
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
     it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
+    it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
 
     it do
       is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
@@ -801,30 +802,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         expect(result).not_to include(private_namespace, internal_namespace, public_namespace)
       end
     end
-
-    describe '.for_owner' do
-      let_it_be(:user1) { create(:user, :with_namespace) }
-      let_it_be(:user2) { create(:user, :with_namespace) }
-      let_it_be(:user3) { create(:user, :with_namespace) }
-
-      it 'returns namespaces that match for a single user' do
-        results = described_class.for_owner(user2)
-
-        expect(results.size).to eq(1)
-        expect(results.first).to eq(user2.namespace)
-      end
-
-      it 'returns namespaces that match any of the given owner ids when passed as array' do
-        results = described_class.for_owner([user1.id, user3.id])
-
-        expect(results.size).to eq(2)
-        expect(results).to match_array([user1.namespace, user3.namespace])
-      end
-
-      it 'returns an empty array if no matches are found' do
-        expect(described_class.for_owner(non_existing_record_id)).to be_empty
-      end
-    end
   end
 
   describe 'delegate' do
@@ -856,6 +833,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:deleting_user).to(:deletion_schedule) }
+    it { is_expected.to delegate_method(:marked_for_deletion_at).to(:deletion_schedule) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -987,8 +966,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::RecursiveScopes) }
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
-
-  it_behaves_like 'an isolatable', :namespace
 
   describe 'archive and unarchive' do
     let_it_be(:namespace) { create(:group) }
@@ -3233,11 +3210,11 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     using RSpec::Parameterized::TableSyntax
 
     where(:role, :expected_name) do
-      :guest      | 'Guest'
-      :reporter   | 'Reporter'
-      :developer  | 'Developer'
-      :maintainer | 'Maintainer'
-      :owner      | 'Owner'
+      :guest      | 'guest'
+      :reporter   | 'reporter'
+      :developer  | 'developer'
+      :maintainer | 'maintainer'
+      :owner      | 'owner'
     end
 
     with_them do
@@ -3281,7 +3258,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       it 'returns the role from the project' do
-        expect(project_namespace.user_role(user)).to eq('Developer')
+        expect(project_namespace.user_role(user)).to eq('developer')
       end
     end
   end

@@ -43,12 +43,7 @@ function build_frontend_islands() {
   cd "$fe_island_dir"
 
   section_start "frontend-islands-build" "Building frontend island"
-  # Use direct execution instead of retry to fail fast on build errors
-  if ! yarn build:prod; then
-    echoerr "Frontend island build failed. Failing fast to avoid blocking subsequent execution."
-    cd "$original_dir"
-    return 1
-  fi
+  retry yarn build:prod
   section_end "frontend-islands-build"
 
   # Verify the build output
