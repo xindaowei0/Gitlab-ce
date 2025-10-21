@@ -29,7 +29,7 @@ class Event < ApplicationRecord
 
   private_constant :ACTIONS
 
-  PROJECT_ACTIONS = [:created, :joined, :left, :expired].freeze
+  PROJECT_ACTIONS = [:created, :pushed, :joined, :left, :expired].freeze
   WIKI_ACTIONS = [:created, :updated, :destroyed].freeze
   DESIGN_ACTIONS = [:created, :updated, :destroyed].freeze
   TEAM_ACTIONS = [:joined, :left, :expired].freeze
@@ -249,21 +249,21 @@ class Event < ApplicationRecord
   end
 
   def target_id
-    return super if super.present?
+    return super if super.present? || validation_context
     return project_id if action && PROJECT_ACTIONS.include?(action.to_sym)
 
     nil
   end
 
   def target_type
-    return super if super.present?
+    return super if super.present? || validation_context
     return 'Project' if action && PROJECT_ACTIONS.include?(action.to_sym) && project_id
 
     nil
   end
 
   def target
-    return super if super.present?
+    return super if super.present? || validation_context
     return project if action && PROJECT_ACTIONS.include?(action.to_sym)
 
     nil
