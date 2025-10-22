@@ -2,9 +2,9 @@
  * @module common-utils
  */
 
+import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/src/utils';
 import $ from 'jquery';
-import { isFunction, escape, partial, toLower } from 'lodash';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { isFunction, defer, escape, partial, toLower } from 'lodash';
 import Cookies from '~/lib/utils/cookies';
 import { SCOPED_LABEL_DELIMITER } from '~/sidebar/components/labels/labels_select_widget/constants';
 import { DEFAULT_CI_CONFIG_PATH, CI_CONFIG_PATH_EXTENSION } from '~/lib/utils/constants';
@@ -176,7 +176,7 @@ export const isMetaEnterKeyPair = (e) => isMetaKey(e) && e.key === 'Enter';
 /**
  * Get the current computed outer height for given selector.
  */
-const getOuterHeight = (selector) => {
+export const getOuterHeight = (selector) => {
   const element = document.querySelector(selector);
 
   if (!element) {
@@ -187,14 +187,13 @@ const getOuterHeight = (selector) => {
 };
 
 export const contentTop = () => {
-  const isDesktop = PanelBreakpointInstance.isDesktop();
-
+  const isDesktop = breakpointInstance.isDesktop();
   const heightCalculators = [
     () => getOuterHeight('#js-peek'),
     () => getOuterHeight('.header-logged-out'),
     () => getOuterHeight('.top-bar-fixed'),
     ({ desktop }) => {
-      const mrStickyHeader = document.querySelector('.js-merge-request-sticky-header-wrapper');
+      const mrStickyHeader = document.querySelector('.merge-request-sticky-header');
       if (mrStickyHeader) {
         return mrStickyHeader.offsetHeight;
       }
@@ -221,7 +220,6 @@ export const contentTop = () => {
         : 0;
     },
     ({ desktop }) => (desktop ? getOuterHeight('.mr-version-controls') : 0),
-    () => getOuterHeight('.super-topbar'),
   ];
 
   return heightCalculators.reduce((totalHeight, calculator) => {
@@ -230,11 +228,58 @@ export const contentTop = () => {
 };
 
 /**
+ * Scrolls to the top of a particular element.
+ *
+ * @param {jQuery | HTMLElement | String} element The target jQuery element, HTML element, or query selector to scroll to.
+ * @param {Object} [options={}] Object containing additional options.
+ * @param {Number} [options.duration=200] The scroll animation duration.
+ * @param {Number} [options.offset=0] The scroll offset.
+ * @param {String} [options.behavior=smooth|auto] The scroll animation behavior.
+ * @param {HTMLElement | String} [options.parent] The parent HTML element or query selector to scroll.
+ */
+export const scrollToElement = (element, options = {}) => {
+  let scrollingEl = window;
+  let el = element;
+  if (element instanceof $) {
+    // eslint-disable-next-line prefer-destructuring
+    el = element[0];
+  } else if (typeof el === 'string') {
+    el = document.querySelector(element);
+  }
+
+  if (el && el.getBoundingClientRect) {
+    // In the previous implementation, jQuery naturally deferred this scrolling.
+    // Unfortunately, we're quite coupled to this implementation detail now.
+    defer(() => {
+      const {
+        duration = 200,
+        offset = 0,
+        behavior = duration ? 'smooth' : 'auto',
+        parent,
+      } = options;
+      const y = el.getBoundingClientRect().top + window.pageYOffset + offset - contentTop();
+
+      if (parent && typeof parent === 'string') {
+        scrollingEl = document.querySelector(parent);
+      } else if (parent) {
+        scrollingEl = parent;
+      }
+
+      scrollingEl.scrollTo({ top: y, behavior });
+    });
+  }
+};
+
+export const scrollToElementWithContext = (element, options) => {
+  const offsetMultiplier = -0.1;
+  return scrollToElement(element, { ...options, offset: window.innerHeight * offsetMultiplier });
+};
+
+/**
  * Returns a function that can only be invoked once between
  * each browser screen repaint.
  * @param {Function} fn
  */
-
 export const debounceByAnimationFrame = (fn) => {
   let requestId;
 
@@ -515,9 +560,9 @@ export const spriteIcon = (icon, className = '', color = '') => {
  * @param {ConversionFunction} conversionFunction - Function to apply to each prop of the object.
  * @param {Object} obj - Object to be converted.
  * @param {Object} options - Object containing additional options.
- * @param {boolean} [options.deep] - Flag to allow deep object converting
- * @param {Array[]} [options.dropKeys] - List of properties to discard while building new object
- * @param {Array[]} [options.ignoreKeyNames] - List of properties to leave intact (as snake_case) while building new object
+ * @param {boolean} options.deep - FLag to allow deep object converting
+ * @param {Array[]} options.dropKeys - List of properties to discard while building new object
+ * @param {Array[]} options.ignoreKeyNames - List of properties to leave intact (as snake_case) while building new object
  */
 export const convertObjectProps = (conversionFunction, obj = {}, options = {}) => {
   if (!isFunction(conversionFunction) || obj === null) {
@@ -571,9 +616,9 @@ export const convertObjectProps = (conversionFunction, obj = {}, options = {}) =
  *
  * @param {Object} obj - Object to be converted.
  * @param {Object} options - Object containing additional options.
- * @param {boolean} [options.deep] - Flag to allow deep object converting
- * @param {Array[]} [options.dropKeys] - List of properties to discard while building new object
- * @param {Array[]} [options.ignoreKeyNames] - List of properties to leave intact (as snake_case) while building new object
+ * @param {boolean} options.deep - FLag to allow deep object converting
+ * @param {Array[]} options.dropKeys - List of properties to discard while building new object
+ * @param {Array[]} options.ignoreKeyNames - List of properties to leave intact (as snake_case) while building new object
  */
 export const convertObjectPropsToCamelCase = (obj = {}, options = {}) =>
   convertObjectProps(convertToCamelCase, obj, options);
@@ -588,9 +633,9 @@ export const convertObjectPropsToCamelCase = (obj = {}, options = {}) =>
  *
  * @param {Object} obj - Object to be converted.
  * @param {Object} options - Object containing additional options.
- * @param {boolean} [options.deep] - Flag to allow deep object converting
- * @param {Array[]} [options.dropKeys] - List of properties to discard while building new object
- * @param {Array[]} [options.ignoreKeyNames] - List of properties to leave intact while building new object
+ * @param {boolean} options.deep - FLag to allow deep object converting
+ * @param {Array[]} options.dropKeys - List of properties to discard while building new object
+ * @param {Array[]} options.ignoreKeyNames - List of properties to leave intact while building new object
  */
 export const convertObjectPropsToLowerCase = partial(convertObjectProps, toLower);
 
@@ -601,9 +646,9 @@ export const convertObjectPropsToLowerCase = partial(convertObjectProps, toLower
  *
  * @param {Object} obj - Object to be converted.
  * @param {Object} options - Object containing additional options.
- * @param {boolean} [options.deep] - Flag to allow deep object converting
- * @param {Array[]} [options.dropKeys] - List of properties to discard while building new object
- * @param {Array[]} [options.ignoreKeyNames] - List of properties to leave intact (as snake_case) while building new object
+ * @param {boolean} options.deep - FLag to allow deep object converting
+ * @param {Array[]} options.dropKeys - List of properties to discard while building new object
+ * @param {Array[]} options.ignoreKeyNames - List of properties to leave intact (as snake_case) while building new object
  */
 export const convertObjectPropsToSnakeCase = (obj = {}, options = {}) =>
   convertObjectProps(convertToSnakeCase, obj, options);

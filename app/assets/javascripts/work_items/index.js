@@ -26,6 +26,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
   addShortcutsExtension(ShortcutsNavigation);
 
   const {
+    canAdminLabel,
     canBulkUpdate,
     fullPath,
     groupPath,
@@ -50,6 +51,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     isSignedIn,
     hasEpicsFeature,
     showNewWorkItem,
+    canCreateEpic,
     autocompleteAwardEmojisPath,
     hasScopedLabelsFeature,
     hasQualityManagementFeature,
@@ -76,9 +78,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     isGroupIssuesList,
     canEdit,
     exportCsvPath,
-    isIssueRepositioningDisabled,
-    hasProjects,
-    newIssuePath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -113,6 +112,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     router,
     apolloProvider,
     provide: {
+      canAdminLabel: parseBoolean(canAdminLabel),
       canBulkUpdate: parseBoolean(canBulkUpdate),
       duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
       fullPath,
@@ -141,6 +141,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       workItemType,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       showNewWorkItem: parseBoolean(showNewWorkItem),
+      canCreateEpic: parseBoolean(canCreateEpic),
       autocompleteAwardEmojisPath,
       hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
       canBulkEditEpics: parseBoolean(canBulkEditEpics),
@@ -148,7 +149,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       labelsFetchPath,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
       canCreateProjects: parseBoolean(canCreateProjects),
-      newIssuePath,
+      newIssuePath: '',
       newProjectPath,
       projectNamespaceFullPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
@@ -166,9 +167,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       showImportButton: parseBoolean(canImportWorkItems),
       canEdit: parseBoolean(canEdit),
       exportCsvPath,
-      showNewIssueLink: parseBoolean(showNewWorkItem),
-      isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
-      hasProjects: parseBoolean(hasProjects),
     },
     mounted() {
       performanceMarkAndMeasure({

@@ -3,7 +3,6 @@ stage: Fulfillment
 group: Seat Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure SCIM for GitLab Self-Managed or GitLab Dedicated
-description: Manage the user lifecycle with automated account provisioning.
 ---
 
 {{< details >}}
@@ -38,7 +37,7 @@ Prerequisites:
 To configure GitLab SCIM:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **SCIM Token** section and select **Generate a SCIM token**.
 1. For configuration of your identity provider, save the:
    - Token from the **Your SCIM token** field.
@@ -178,7 +177,7 @@ Next, provision the users:
 1. Select the **Edit attribute list for customappsso** link.
 1. Ensure the `id` is the primary and required field, and `externalId` is also required.
 1. Select **Save**, which returns you to the Attribute Mapping configuration page.
-1. To close the **Attribute Mapping** configuration page, select `X` in the upper-right corner.
+1. Close the **Attribute Mapping** configuration page by clicking the `X` in the top right corner.
 
 ##### Configure attribute mappings
 

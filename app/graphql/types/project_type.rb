@@ -154,14 +154,8 @@ module Types
 
     field :archived, GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if the project or any ancestor is archived.',
+      description: 'Indicates the archived status of the project.',
       method: :self_or_ancestors_archived?
-
-    field :is_self_archived, GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if the project is archived.',
-      method: :self_archived?,
-      experiment: { milestone: '18.6' }
 
     field :is_self_deletion_in_progress, GraphQL::Types::Boolean,
       null: false,
@@ -240,11 +234,6 @@ module Types
       experiment: { milestone: '17.6' },
       null: true,
       description: 'Path to the project catalog resource.'
-
-    field :is_published, GraphQL::Types::Boolean,
-      experiment: { milestone: '18.6' },
-      null: true,
-      description: 'Indicates if a project\'s catalog resource is published.'
 
     field :public_jobs, GraphQL::Types::Boolean,
       null: true,
@@ -455,11 +444,6 @@ module Types
         description: 'ID of the job.'
     end
 
-    field :job_analytics,
-      resolver: Resolvers::Ci::JobAnalyticsResolver,
-      description: 'CI/CD job analytics for the project. Returns an error if ClickHouse is not configured.',
-      experiment: { milestone: '18.5' }
-
     field :pipelines,
       null: true,
       calls_gitaly: true,
@@ -516,10 +500,7 @@ module Types
     field :grafana_integration, Types::GrafanaIntegrationType,
       null: true,
       description: 'Grafana integration details for the project.',
-      deprecated: {
-        reason: 'Feature was removed in 16.0. Always returns null',
-        milestone: '18.3'
-      }
+      resolver: Resolvers::Projects::GrafanaIntegrationResolver
 
     field :snippets, Types::SnippetType.connection_type,
       null: true,
@@ -898,12 +879,6 @@ module Types
       null: false,
       description: "Project's Pages site uses a unique subdomain."
 
-    field :webhook, ::Types::WebHooks::ProjectHookType,
-      null: true,
-      resolver: Resolvers::WebHooks::ProjectHooksResolver.single,
-      experiment: { milestone: '18.5' },
-      description: 'A single project webhook.'
-
     def ci_pipeline_creation_request(request_id:)
       ::Ci::PipelineCreation::Requests.get_request(object, request_id)
     end
@@ -1008,10 +983,6 @@ module Types
       return unless project.catalog_resource
 
       Gitlab::Routing.url_helpers.explore_catalog_path(project.catalog_resource)
-    end
-
-    def is_published # rubocop:disable Naming/PredicateName -- disabled to match the field name.
-      project&.catalog_resource&.published?
     end
 
     def statistics
@@ -1132,10 +1103,6 @@ module Types
 
     def edit_path
       ::Gitlab::Routing.url_helpers.edit_project_path(project)
-    end
-
-    def grafana_integration
-      nil
     end
 
     private

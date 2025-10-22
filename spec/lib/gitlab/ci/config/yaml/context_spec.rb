@@ -22,20 +22,8 @@ RSpec.describe ::Gitlab::Ci::Config::Yaml::Context, feature_category: :pipeline_
     context 'without variables provided' do
       subject(:context) { described_class.new }
 
-      it 'defaults to empty array' do
+      it 'defaults to empty hash' do
         expect(context.variables).to eq([])
-      end
-    end
-
-    context 'with component data provided' do
-      let(:component_data) do
-        { name: 'my-component', sha: 'abc123', version: '1.0.0' }
-      end
-
-      subject(:context) { described_class.new(component: component_data) }
-
-      it 'stores the component data' do
-        expect(context.component).to eq(component_data)
       end
     end
   end
@@ -51,18 +39,6 @@ RSpec.describe ::Gitlab::Ci::Config::Yaml::Context, feature_category: :pipeline_
 
     it 'returns the variables' do
       expect(context.variables).to eq(variables)
-    end
-  end
-
-  describe '#component' do
-    let(:component_data) do
-      { name: 'test-component', sha: 'def456', version: '2.0.0' }
-    end
-
-    subject(:context) { described_class.new(component: component_data) }
-
-    it 'returns the component data' do
-      expect(context.component).to eq(component_data)
     end
   end
 end

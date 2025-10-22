@@ -4,8 +4,6 @@ class MergeRequest::CommitsMetadata < ApplicationRecord # rubocop:disable Style/
   include PartitionedTable
   include ShaAttribute
 
-  ignore_column :trailers, remove_with: '18.7', remove_after: '2025-11-20'
-
   # Need this to be set as calling `id` will return [id, project_id] since
   # this table is partitioned by `project_id`.
   self.primary_key = :id
@@ -35,12 +33,19 @@ class MergeRequest::CommitsMetadata < ApplicationRecord # rubocop:disable Style/
 
   sha_attribute :sha
 
+  attribute :trailers, ::Gitlab::Database::Type::IndifferentJsonb.new
+
+  # rubocop:disable Database/JsonbSizeLimit -- TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/554719
+  validates :trailers, json_schema: { filename: 'git_trailers' }
+  # rubocop:enable Database/JsonbSizeLimit
+
   # Creates a new row, or returns an existing one if a row already exists.
   def self.find_or_create(metadata = {})
     find_or_create_by!(project_id: metadata['project_id'], sha: metadata['sha']) do |record|
       record.committer = metadata['committer']
       record.commit_author = metadata['commit_author']
       record.message = metadata['message']
+      record.trailers = metadata['trailers'] || {}
       record.authored_date = metadata['authored_date']
       record.committed_date = metadata['committed_date']
     end
@@ -72,6 +77,7 @@ class MergeRequest::CommitsMetadata < ApplicationRecord # rubocop:disable Style/
   # - :authored_date
   # - :committed_date
   # - :message
+  # - :raw_trailers
   #
   # The return value is a hash that maps ID of each found or created commits metadata
   # row to a SHA.
@@ -104,7 +110,8 @@ class MergeRequest::CommitsMetadata < ApplicationRecord # rubocop:disable Style/
         sha: commit_row[:raw_sha],
         authored_date: commit_row[:authored_date],
         committed_date: commit_row[:committed_date],
-        message: commit_row[:message]
+        message: commit_row[:message],
+        trailers: commit_row[:raw_trailers]
       }
     end
 
@@ -134,40 +141,5 @@ class MergeRequest::CommitsMetadata < ApplicationRecord # rubocop:disable Style/
     end
 
     mapping
-  end
-
-  def self.oldest_merge_request_id_per_commit(project_id, shas)
-    # This method is defined here and not on MergeRequest, otherwise the SHA
-    # values used in the WHERE below won't be encoded correctly.
-    return [] if shas.empty?
-
-    metadata_results = oldest_merge_requests_commits_from_metadata(project_id, shas).to_a
-    found_shas = metadata_results.map(&:sha)
-    missing_shas = shas - found_shas
-
-    # We query the SHA from `merge_request_commits_metadata` table first and
-    # fallback to querying them from `merge_request_diff_commits` if there are no matches
-    # This is needed temporarily while `merge_request_commits_metadata_id` is not fully populated
-    if missing_shas.any?
-      diff_commits_results = MergeRequestDiffCommit.oldest_merge_request_id_per_commit(project_id, missing_shas)
-      metadata_results + diff_commits_results.to_a
-    else
-      metadata_results
-    end
-  end
-
-  def self.oldest_merge_requests_commits_from_metadata(project_id, shas)
-    select('sha', 'MIN(merge_requests.id) AS merge_request_id')
-      .where(project_id: project_id, sha: shas)
-      .joins(:merge_request_diff_commits)
-      .joins(
-        'INNER JOIN merge_request_diffs ON merge_request_diffs.id = merge_request_diff_commits.merge_request_diff_id'
-      )
-      .joins('INNER JOIN merge_requests ON merge_requests.latest_merge_request_diff_id = merge_request_diffs.id')
-      .where(merge_requests: {
-        target_project_id: project_id,
-        state_id: MergeRequest.available_states[:merged]
-      })
-      .group(:sha)
   end
 end

@@ -99,7 +99,7 @@ To execute a pipeline manually:
 1. Select **Build** > **Pipelines**.
 1. Select **New pipeline**.
 1. In the **Run for branch name or tag** field, select the branch or tag to run the pipeline for.
-1. Optional. Enter any:
+1. (Optional) Enter any:
    - [Inputs](../inputs/_index.md) required for the pipeline to run. Default values for inputs are prefilled,
      but can be modified. Input values must follow the expected type.
    - [CI/CD variables](../variables/_index.md). You can configure variables to have their
@@ -141,12 +141,12 @@ When you turn on this setting, users with the Developer role can view variable v
 To view manual pipeline variables:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Select **Display pipeline variables**.
-1. Go to **Build** > **Pipelines** and select a pipeline that was run manually.
+1. Go to **Build > Pipelines** and select a pipeline that was run manually.
 1. Select the **Manual Variables** tab.
 
-Variable values are masked by default. If you have at least the Developer role,
+Variable values are masked by default. If you have the Developer role or higher,
 you can select the eye icon to reveal values.
 
 #### Prefill variables in manual pipelines
@@ -294,7 +294,7 @@ Users with the Owner role for a project can delete a pipeline:
 1. Select **Build** > **Pipelines**.
 1. Select either the pipeline ID (for example `#123456789`) or the pipeline status icon
    (for example **Passed**) of the pipeline to delete.
-1. In the upper right of the pipeline details page, select **Delete**.
+1. In the top right of the pipeline details page, select **Delete**.
 
 Deleting a pipeline does not automatically delete its [child pipelines](downstream_pipelines.md#parent-child-pipelines).
 See [issue 39503](https://gitlab.com/gitlab-org/gitlab/-/issues/39503) for more details.
@@ -331,13 +331,13 @@ preserving deployment keys and other credentials from being unintentionally
 accessed. To ensure that jobs intended to be executed on protected
 runners do not use regular runners, they must be [tagged](../yaml/_index.md#tags) accordingly.
 
-Review how access to protected variables and runners work in the
-[context of Merge request pipelines](merge_request_pipelines.md#control-access-to-protected-variables-and-runners).
+Review the [documentation](merge_request_pipelines.md#control-access-to-protected-variables-and-runners) to understand how access to
+protected variables and runners work in the context of Merge request pipelines.
 
 Review the [deployment safety](../environments/deployment_safety.md)
 page for additional security recommendations for securing your pipelines.
 
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
 ## Trigger a pipeline when an upstream project is rebuilt (deprecated)
 
@@ -443,7 +443,7 @@ You can filter the **Pipelines** page by:
 - Tag
 - Source
 
-Select **Pipeline ID** in the dropdown list in the upper right to display the pipeline IDs
+Select **Pipeline ID** in the dropdown list in the top right to display the pipeline IDs
 (unique ID across the instance).
 Select **pipeline IID** to display the pipeline IIDs (internal ID, unique across the project only).
 
@@ -564,7 +564,7 @@ This table lists the refspecs injected for each pipeline type:
 |-------------------------------------------------------------------|----------|
 | pipeline for branches                                             | `+<sha>:refs/pipelines/<id>` and `+refs/heads/<name>:refs/remotes/origin/<name>` |
 | pipeline for tags                                                 | `+<sha>:refs/pipelines/<id>` and `+refs/tags/<name>:refs/tags/<name>` |
-| [merge request pipeline](merge_request_pipelines.md)              | `+refs/pipelines/<id>:refs/pipelines/<id>` |
+| [merge request pipeline](merge_request_pipelines.md) | `+refs/pipelines/<id>:refs/pipelines/<id>` |
 
 The refs `refs/heads/<name>` and `refs/tags/<name>` exist in your
 project repository. GitLab generates the special ref `refs/pipelines/<id>` during a
@@ -574,7 +574,7 @@ and [merge trains](merge_trains.md) that might run pipelines after branch deleti
 
 ## Troubleshooting
 
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
 ### Pipeline subscriptions continue after user deletion
 

@@ -11,10 +11,6 @@ module NavHelper
     header_links.include?(link)
   end
 
-  def extra_top_bar_classes
-    # overridden in ee
-  end
-
   def page_with_sidebar_class
     class_name = page_gutter_class
 
@@ -24,12 +20,6 @@ module NavHelper
     class_name -= ['right-sidebar-expanded'] if defined?(@right_sidebar) && !@right_sidebar
 
     class_name
-  end
-
-  def super_sidebar_loading_state_class
-    return '' unless project_studio_enabled?
-
-    cookies['super_sidebar_collapsed'] == 'true' ? 'super-sidebar-is-icon-only' : ''
   end
 
   def page_gutter_class
@@ -43,7 +33,7 @@ module NavHelper
       %w[page-gutter build-sidebar right-sidebar-expanded]
     elsif current_controller?('wikis') &&
         current_action?('show', 'create', 'edit', 'update', 'history', 'git_access', 'destroy', 'diff')
-      %w[page-gutter has-wiki-sidebar]
+      %w[page-gutter wiki-sidebar right-sidebar-expanded]
     else
       []
     end
