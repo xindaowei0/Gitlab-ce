@@ -758,7 +758,9 @@ module ProjectsHelper
   end
 
   def show_archived_badge?(project)
-    project.self_or_ancestors_archived?
+    return true if project.archived?
+
+    Feature.enabled?(:archive_group, project.root_ancestor) && project.ancestors_archived?
   end
 
   private

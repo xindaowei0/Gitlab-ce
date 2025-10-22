@@ -73,22 +73,7 @@ To configure the GitLab MCP server in Cursor:
    - Replace `<gitlab.example.com>` with:
      - On GitLab Self-Managed, your GitLab instance URL.
      - On GitLab.com, `GitLab.com`.
-
-   ```json
-   {
-     "mcpServers": {
-       "GitLab": {
-         "command": "npx",
-         "args": [
-           "mcp-remote",
-           "https://<gitlab.example.com>/api/v4/mcp"
-         ]
-       }
-     }
-   }
-   ```
-
-   - The `--static-oauth-client-metadata` parameter is optional for the `mcp-remote` module to explicitly set the OAuth scope to `mcp`. If omitted, GitLab defaults to the `mcp` scope for dynamic applications.
+   - The `--static-oauth-client-metadata` parameter is mandatory for the `mcp-remote` module to set the OAuth scope to `mcp` as expected by the GitLab server.
 
    ```json
    {
@@ -138,23 +123,7 @@ To configure the GitLab MCP server in Claude Desktop:
    - Replace `<gitlab.example.com>` with:
      - On GitLab Self-Managed, your GitLab instance URL.
      - On GitLab.com, `GitLab.com`.
-
-   ```json
-   {
-     "mcpServers": {
-       "GitLab": {
-         "command": "npx",
-         "args": [
-           "-y",
-           "mcp-remote",
-           "https://<gitlab.example.com>/api/v4/mcp"
-         ]
-       }
-     }
-   }
-   ```
-
-   - The `--static-oauth-client-metadata` parameter is optional for the `mcp-remote` module to explicitly set the OAuth scope to `mcp`. If omitted, GitLab defaults to the `mcp` scope for dynamic applications.
+   - The `--static-oauth-client-metadata` parameter is mandatory for the `mcp-remote` module to set the OAuth scope to `mcp` as expected by the GitLab server.
 
    ```json
    {
