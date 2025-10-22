@@ -46,7 +46,7 @@ export default {
     },
   },
   beforeDestroy() {
-    if (this.$refs['gfm-content']) {
+    if (this.$refs['gfm-content'] && gon.features.imageLightboxes) {
       destroyImageLightbox(this.$refs['gfm-content']);
     }
   },

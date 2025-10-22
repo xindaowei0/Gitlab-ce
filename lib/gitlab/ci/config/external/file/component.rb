@@ -117,8 +117,7 @@ module Gitlab
               {
                 project: component_payload.fetch(:project),
                 sha: component_payload.fetch(:sha),
-                name: component_payload.fetch(:name),
-                version: component_payload.fetch(:version)
+                name: component_payload.fetch(:name)
               }
             end
 
