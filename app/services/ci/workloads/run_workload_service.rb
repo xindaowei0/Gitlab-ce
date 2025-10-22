@@ -12,10 +12,11 @@ module Ci
     # become first class. For that reason we abstract users from the underlying `Ci::Pipeline` semantics.
     class RunWorkloadService
       def initialize(
-        project:, current_user:, source:, workload_definition:, create_branch: false, source_branch: nil,
+        project:, current_user:, human_user:, source:, workload_definition:, create_branch: false, source_branch: nil,
         ci_variables_included: [])
         @project = project
         @current_user = current_user
+        @human_user = human_user
         @source = source
         @workload_definition = workload_definition
         @create_branch = create_branch
@@ -26,7 +27,8 @@ module Ci
       def execute
         validate_source!
         @ref = @create_branch ? create_repository_branch(@source_branch) : default_branch
-
+        target_branch = @source_branch || default_branch
+        add_merge_request_context(@ref, target_branch)
         @workload_definition.add_variable(:CI_WORKLOAD_REF, @ref)
         service = ::Ci::CreatePipelineService.new(@project, @current_user, ref: @ref)
         response = service.execute(
@@ -88,6 +90,24 @@ module Ci
         return if ::Enums::Ci::Pipeline.workload_sources.include?(@source)
 
         raise ArgumentError, "unsupported source `#{@source}` for workloads"
+      end
+
+      def add_merge_request_context(source_branch, target_branch)
+        branch_context = {
+          "Category" => "merge_request",
+          "Content" => ::Gitlab::Json.dump({
+            "target_branch" => target_branch,
+            "source_branch" => source_branch,
+            "reviewer_id" => @human_user.id.to_s
+          })
+        }
+
+        existing_context = @workload_definition.variables[:DUO_WORKFLOW_ADDITIONAL_CONTEXT_CONTENT]
+        context_array = existing_context ? ::Gitlab::Json.parse(existing_context) : []
+        context_array << branch_context
+
+        additional_context = ::Gitlab::Json.dump(context_array)
+        @workload_definition.add_variable(:DUO_WORKFLOW_ADDITIONAL_CONTEXT_CONTENT, additional_context)
       end
     end
   end

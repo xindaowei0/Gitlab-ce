@@ -28,6 +28,7 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
         .new(
           project: project,
           current_user: user,
+          human_user: user,
           source: source,
           workload_definition: workload_definition,
           create_branch: create_branch,
