@@ -15,12 +15,16 @@ module Webauthn
         webauthn_credential = WebAuthn::Credential.from_create(Gitlab::Json.parse(@params[:device_response]))
         webauthn_credential.verify(@challenge)
 
+        @webauthn_credential = webauthn_credential
+
         registration.update(
-          credential_xid: Base64.strict_encode64(webauthn_credential.raw_id),
-          public_key: webauthn_credential.public_key,
-          counter: webauthn_credential.sign_count,
+          credential_xid: Base64.strict_encode64(@webauthn_credential.raw_id),
+          public_key: @webauthn_credential.public_key,
+          counter: @webauthn_credential.sign_count,
           name: @params[:name],
-          user: @user
+          user: @user,
+          passkey_eligible: passkey?,
+          last_used_at: Time.current
         )
       rescue JSON::ParserError
         registration.errors.add(:base, _('Your WebAuthn device did not send a valid JSON response.'))
@@ -29,6 +33,14 @@ module Webauthn
       end
 
       registration
+    end
+
+    private
+
+    # This service will prefer to create a passkey but remain as 2FA device.
+    # This is to determine & save the passkey eligibility of user 2FA authenticators for future upgrade flows
+    def passkey?
+      !!@webauthn_credential.client_extension_outputs.dig("credProps", "rk")
     end
   end
 end

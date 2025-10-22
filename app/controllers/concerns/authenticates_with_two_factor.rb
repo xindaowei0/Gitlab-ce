@@ -29,6 +29,13 @@ module AuthenticatesWithTwoFactor
     render 'devise/sessions/two_factor'
   end
 
+  def prompt_for_passwordless_authentication_via_passkey
+    add_gon_variables
+    setup_passkey_authentication
+
+    render 'devise/sessions/passkeys'
+  end
+
   def handle_locked_user(user)
     clear_two_factor_attempt!
 
@@ -37,6 +44,14 @@ module AuthenticatesWithTwoFactor
 
   def locked_user_redirect(user)
     redirect_to new_user_session_path, alert: locked_user_redirect_alert(user)
+  end
+
+  def handle_passwordless_flow
+    if passwordless_passkey_params[:device_response].present?
+      authenticate_with_passwordless_authentication_via_passkey
+    else
+      prompt_for_passwordless_authentication_via_passkey
+    end
   end
 
   def authenticate_with_two_factor
@@ -94,10 +109,22 @@ module AuthenticatesWithTwoFactor
   end
 
   def authenticate_with_two_factor_via_webauthn(user)
-    if Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
+    if Webauthn::AuthenticateService.new(user, user_params[:device_response],
+      session[:challenge]).execute
       handle_two_factor_success(user)
     else
       handle_two_factor_failure(user, 'WebAuthn', _('Authentication via WebAuthn device failed.'))
+    end
+  end
+
+  def authenticate_with_passwordless_authentication_via_passkey
+    existing_user_with_passkey = Authn::Passkey::AuthenticateService.new(passwordless_passkey_params[:device_response],
+      session[:challenge]).execute
+
+    if existing_user_with_passkey
+      handle_passwordless_auth_with_passkey_success(existing_user_with_passkey)
+    else
+      handle_passwordless_auth_with_passkey_failure('WebAuthn', _('Authentication via Passkey failed.'))
     end
   end
 
@@ -106,6 +133,8 @@ module AuthenticatesWithTwoFactor
     if user.second_factor_webauthn_registrations.present?
 
       webauthn_registration_ids = user.second_factor_webauthn_registrations.pluck(:credential_xid)
+
+      webauthn_registration_ids.concat(user.passkeys.pluck(:credential_xid)) if passkey_via_2fa_enabled?(user)
 
       get_options = WebAuthn::Credential.options_for_get(
         allow: webauthn_registration_ids,
@@ -117,6 +146,16 @@ module AuthenticatesWithTwoFactor
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  def setup_passkey_authentication
+    get_options = WebAuthn::Credential.options_for_get(
+      allow: [],
+      user_verification: 'required'
+    )
+
+    session[:challenge] = get_options.challenge
+    gon.push(webauthn: { options: Gitlab::Json.dump(get_options) })
+  end
 
   def handle_two_factor_success(user)
     # Remove any lingering user data from login
@@ -133,6 +172,20 @@ module AuthenticatesWithTwoFactor
     Gitlab::AppLogger.info("Failed Login: user=#{user.username} ip=#{request.remote_ip} method=#{method}")
     flash.now[:alert] = message
     prompt_for_two_factor(user)
+  end
+
+  def handle_passwordless_auth_with_passkey_success(user)
+    clear_two_factor_attempt!
+
+    remember_me(user) if passwordless_passkey_params[:remember_me] == '1'
+    sign_in(user)
+  end
+
+  def handle_passwordless_auth_with_passkey_failure(method, message)
+    Gitlab::AppLogger.info("Failed Login: ip=#{request.remote_ip} method=#{method}")
+
+    flash.now[:alert] = message
+    prompt_for_passwordless_authentication_via_passkey
   end
 
   def send_two_factor_otp_attempt_failed_email(user)
@@ -155,6 +208,10 @@ module AuthenticatesWithTwoFactor
     return false unless session[:user_password_hash]
 
     Digest::SHA256.hexdigest(user.encrypted_password) != session[:user_password_hash]
+  end
+
+  def passkey_via_2fa_enabled?(user)
+    user.two_factor_enabled? && user.passkeys_enabled?
   end
 end
 

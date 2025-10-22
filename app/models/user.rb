@@ -1189,6 +1189,10 @@ class User < ApplicationRecord
   # Instance methods
   #
 
+  def get_all_webauthn_credential_ids
+    second_factor_webauthn_registrations.pluck(:credential_xid) + passkeys.pluck(:credential_xid)
+  end
+
   def full_path
     username
   end
@@ -1320,7 +1324,7 @@ class User < ApplicationRecord
 
   def disable_two_factor!
     transaction do
-      self.disable_webauthn!
+      self.disable_second_factor_webauthn!
       self.disable_two_factor_otp!
       self.reset_backup_codes!
     end
@@ -1337,11 +1341,11 @@ class User < ApplicationRecord
     )
   end
 
-  def disable_webauthn!
+  def disable_second_factor_webauthn!
     self.second_factor_webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
   end
 
-  def destroy_webauthn_device(device_id)
+  def destroy_second_factor_webauthn_device(device_id)
     self.second_factor_webauthn_registrations.find(device_id).destroy
   end
 
@@ -1362,6 +1366,10 @@ class User < ApplicationRecord
 
   def two_factor_webauthn_enabled?
     second_factor_webauthn_registrations.any?
+  end
+
+  def passkeys_enabled?
+    passkeys.any?
   end
 
   def needs_new_otp_secret?

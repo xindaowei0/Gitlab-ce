@@ -2982,6 +2982,18 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
+  describe '#get_all_webauthn_credential_ids' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:second_factor_authenticator) { create(:webauthn_registration, user: user) }
+    let_it_be(:passkey) { create(:webauthn_registration, :passkey, user: user) }
+
+    it 'returns all webauthn credentials ids' do
+      expect(user.get_all_webauthn_credential_ids).to match_array(
+        [second_factor_authenticator.credential_xid, passkey.credential_xid]
+      )
+    end
+  end
+
   describe '#recently_sent_password_reset?' do
     it 'is false when reset_password_sent_at is nil' do
       user = build_stubbed(:user, reset_password_sent_at: nil)
