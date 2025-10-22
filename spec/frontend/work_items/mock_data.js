@@ -9369,8 +9369,7 @@ export const workItemMetadataProviderResponse = {
   data: {
     namespace: {
       id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-      availableFeatures: {
-        hasDesignManagementFeature: true,
+      licensedFeatures: {
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
         hasOkrsFeature: true,

@@ -151,6 +151,15 @@ Doorkeeper.configure do
   custom_access_token_attributes [:organization_id]
 
   enable_dynamic_scopes
+
+  # Following doorkeeper monkey patches are to claim required resources
+
+  Doorkeeper::Application.class_eval do
+    include Cells::Claimable
+
+    cells_claims_attribute :uid, type: Cells::Claimable::CLAIMS_BUCKET_TYPE::UNSPECIFIED
+  end
+
   # Following doorkeeper monkey patches are to identify the organization on best effort basis
 
   Doorkeeper::OAuth::PasswordAccessTokenRequest.class_eval do

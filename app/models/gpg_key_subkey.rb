@@ -2,6 +2,12 @@
 
 class GpgKeySubkey < ApplicationRecord
   include ShaAttribute
+  include Cells::Claimable
+
+  cells_claims_attribute :fingerprint, type: CLAIMS_BUCKET_TYPE::UNSPECIFIED
+
+  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::UNSPECIFIED, source_type: CLAIMS_SOURCE_TYPE::UNSPECIFIED,
+    subject_key: :gpg_key_id
 
   sha_attribute :keyid
   sha_attribute :fingerprint
