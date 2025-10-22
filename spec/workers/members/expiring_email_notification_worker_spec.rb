@@ -26,12 +26,14 @@ RSpec.describe Members::ExpiringEmailNotificationWorker, type: :worker, feature_
     create(:project_member, :guest, user: project_bot, expires_at: 7.days.from_now)
   end
 
+  before do
+    allow(Members::AboutToExpireMailer).to receive(:with).and_call_original
+  end
+
   describe '#perform' do
     context "with not notified member" do
       it "notify member" do
-        expect_next_instance_of(NotificationService) do |notification_service|
-          expect(notification_service).to receive(:member_about_to_expire).with(member)
-        end
+        expect(Members::AboutToExpireMailer).to receive(:with).with(member: member)
 
         worker.perform(member.id)
 
@@ -39,19 +41,19 @@ RSpec.describe Members::ExpiringEmailNotificationWorker, type: :worker, feature_
       end
 
       it 'does not notify blocked member' do
-        expect(NotificationService).not_to receive(:new)
+        expect(Members::AboutToExpireMailer).not_to receive(:with)
 
         worker.perform(blocked_member.id)
       end
 
       it 'does not notify invited member' do
-        expect(NotificationService).not_to receive(:new)
+        expect(Members::AboutToExpireMailer).not_to receive(:with)
 
         worker.perform(invited_member.id)
       end
 
       it 'does not notify non-human members' do
-        expect(NotificationService).not_to receive(:new)
+        expect(Members::AboutToExpireMailer).not_to receive(:with)
 
         worker.perform(bot_member.id)
       end
@@ -59,7 +61,7 @@ RSpec.describe Members::ExpiringEmailNotificationWorker, type: :worker, feature_
 
     context "with notified member" do
       it "not notify member" do
-        expect(NotificationService).not_to receive(:new)
+        expect(Members::AboutToExpireMailer).not_to receive(:with)
 
         worker.perform(notified_member.id)
       end
