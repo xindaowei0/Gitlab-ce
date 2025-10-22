@@ -3,6 +3,7 @@
 // the super_sidebar directory.
 
 import Vue from 'vue';
+import { CHAT_MODES } from 'ee/ai/tanuki_bot/constants';
 
 export const SIDEBAR_PORTAL_ID = 'sidebar-portal-mount';
 export const JS_TOGGLE_COLLAPSE_CLASS = 'js-super-sidebar-toggle-collapse';
@@ -27,6 +28,8 @@ export const duoChatGlobalState = Vue.observable({
   commands: [],
   isShown: false,
   isAgenticChatShown: false,
+  chatMode: CHAT_MODES.CLASSIC, // CHAT_MODES.CLASSIC or CHAT_MODES.AGENTIC - single source of truth for chat mode
+  activeTab: null, // For embedded mode: which tab is active in the AI panel ('chat', 'history', etc.)
 });
 
 export const SUPER_SIDEBAR_PEEK_OPEN_DELAY = 200;
