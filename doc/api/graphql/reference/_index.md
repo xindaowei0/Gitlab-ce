@@ -346,6 +346,7 @@ Returns [`ContextPreset`](#contextpreset).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="queryaichatcontextpresetsforagenticchat"></a>`forAgenticChat` | [`Boolean`](#boolean) | Set to true if information retrieved is for agentic chat. |
 | <a id="queryaichatcontextpresetsprojectid"></a>`projectId` | [`ProjectID`](#projectid) | Global ID of the project the user is acting on. |
 | <a id="queryaichatcontextpresetsquestioncount"></a>`questionCount` | [`Int`](#int) | Number of questions for the default screen. |
 | <a id="queryaichatcontextpresetsresourceid"></a>`resourceId` | [`AiModelID`](#aimodelid) | Global ID of the resource from the current page. |
