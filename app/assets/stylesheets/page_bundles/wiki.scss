@@ -85,7 +85,6 @@
     .sidebar-container {
       width: 0;
       overflow: hidden;
-      visibility: hidden;
     }
   }
 
@@ -180,10 +179,6 @@
       }
     }
   }
-}
-
-.wiki-page-details {
-  overflow-x: auto;
 }
 
 ul.wiki-pages-list.content-list {

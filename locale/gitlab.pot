@@ -2884,10 +2884,10 @@ msgstr ""
 msgid "AICatalog|Visibility & access"
 msgstr ""
 
-msgid "AICatalog|Visible to all users. Anyone can enable this agent in their projects."
+msgid "AICatalog|Visible to all users. Anyone can enable this agent on their projects and view its configuration."
 msgstr ""
 
-msgid "AICatalog|Visible to all users. Anyone can enable this flow in their projects."
+msgid "AICatalog|Visible to all users. Anyone can enable this flow on their projects and view its configuration."
 msgstr ""
 
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
@@ -2977,9 +2977,6 @@ msgstr ""
 msgid "AI|GitLab Duo"
 msgstr ""
 
-msgid "AI|GitLab Duo has generated a merge request with a suggested solution."
-msgstr ""
-
 msgid "AI|GitLab Duo is unable to suggest a fix for this type of vulnerability."
 msgstr ""
 
@@ -3053,9 +3050,6 @@ msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
 msgstr ""
 
 msgid "AI|Use GitLab Duo to provide insights about the vulnerability and suggested solutions."
-msgstr ""
-
-msgid "AI|View AI generated fix"
 msgstr ""
 
 msgid "AI|What does the selected code mean?"
@@ -7817,6 +7811,9 @@ msgstr ""
 msgid "An error occurred while fetching codequality mr diff reports."
 msgstr ""
 
+msgid "An error occurred while fetching comments, please try again."
+msgstr ""
+
 msgid "An error occurred while fetching commit data."
 msgstr ""
 
@@ -8525,7 +8522,7 @@ msgstr ""
 msgid "ApplicationSettings|Open access"
 msgstr ""
 
-msgid "ApplicationSettings|Prevent the billable user count from exceeding the number of seats in the license, for example, when non-billable users create their own groups and projects."
+msgid "ApplicationSettings|Prevent the billable user count from exceeding the number of seats in the license."
 msgstr ""
 
 msgid "ApplicationSettings|Proceed"
@@ -10960,9 +10957,6 @@ msgstr ""
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
-msgid "BlobViewer|Open in a new window"
-msgstr ""
-
 msgid "BlobViewer|Open raw"
 msgstr ""
 
@@ -12672,9 +12666,6 @@ msgstr ""
 msgid "CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "CICD|Status: %{status}"
-msgstr ""
-
 msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is removed. Use the %{boldStart}Authorized groups and projects%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
 msgstr ""
 
@@ -13294,9 +13285,6 @@ msgid "Characters left"
 msgstr ""
 
 msgid "Characters over limit"
-msgstr ""
-
-msgid "Chat is not available."
 msgstr ""
 
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
@@ -14064,6 +14052,9 @@ msgid "CiVariable|Variable %{key} has been successfully added."
 msgstr ""
 
 msgid "CiVariable|Variable %{key} has been updated."
+msgstr ""
+
+msgid "Classic Chat Placeholder"
 msgstr ""
 
 msgid "Classification Label (optional)"
@@ -15860,6 +15851,9 @@ msgid "Comment added to the timeline."
 msgstr ""
 
 msgid "Comment anyway"
+msgstr ""
+
+msgid "Comment could not be submitted. Please check your network connection and try again."
 msgstr ""
 
 msgid "Comment could not be submitted: %{reason}."
@@ -23743,9 +23737,6 @@ msgstr ""
 msgid "DesignManagement|There was an error moving your designs. Please upload your designs below."
 msgstr ""
 
-msgid "DesignManagement|To upload designs, you'll need to enable LFS and have an admin enable hashed storage. %{linkStart}More information%{linkEnd}"
-msgstr ""
-
 msgid "DesignManagement|To upload designs, you'll need to enable LFS and have an admin enable hashed storage. %{requirements_link_start}More information%{requirements_link_end}"
 msgstr ""
 
@@ -24782,6 +24773,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Agent session"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Agent sessions"
+msgstr ""
+
 msgid "DuoAgentsPlatform|An error occurred while fetching flows configured for this project."
 msgstr ""
 
@@ -24990,9 +24984,6 @@ msgid "DuoAgentsPlatform|Select user"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Service account user"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Sessions"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Software Development"
@@ -29950,9 +29941,6 @@ msgid "Geo|There was an error deleting the Geo Site"
 msgstr ""
 
 msgid "Geo|There was an error executing the %{actionName} mutation"
-msgstr ""
-
-msgid "Geo|There was an error fetching %{model}. Please refresh the page and try again."
 msgstr ""
 
 msgid "Geo|There was an error fetching the %{replicableType}. The GraphQL API call to the secondary may have failed."
@@ -37571,7 +37559,7 @@ msgstr ""
 msgid "Job|Force cancel"
 msgstr ""
 
-msgid "Job|Force cancel a job stuck in canceling state"
+msgid "Job|Force cancel a job stuck in `canceling` state"
 msgstr ""
 
 msgid "Job|Full log viewer"
@@ -40616,9 +40604,6 @@ msgstr[1] ""
 msgid "Membership"
 msgstr ""
 
-msgid "Membership is locked for this group"
-msgstr ""
-
 msgid "Members|%{time} by %{user}"
 msgstr ""
 
@@ -40912,9 +40897,6 @@ msgstr ""
 msgid "Merge request fast-forward merges"
 msgstr ""
 
-msgid "Merge request homepage"
-msgstr ""
-
 msgid "Merge request must be open."
 msgstr ""
 
@@ -40928,9 +40910,6 @@ msgid "Merge request not merged"
 msgstr ""
 
 msgid "Merge request reports"
-msgstr ""
-
-msgid "Merge request reviews"
 msgstr ""
 
 msgid "Merge request status"
@@ -43306,15 +43285,6 @@ msgstr ""
 msgid "NewFramework|Why scope policies?"
 msgstr ""
 
-msgid "NewMergeRequest|No changes between source and target branches"
-msgstr ""
-
-msgid "NewMergeRequest|Source branch not available"
-msgstr ""
-
-msgid "NewMergeRequest|Target branch not available"
-msgstr ""
-
 msgid "Newest first"
 msgstr ""
 
@@ -44871,19 +44841,34 @@ msgstr ""
 msgid "ObservabilityMetrics|is not like"
 msgstr ""
 
+msgid "Observability| and best practices."
+msgstr ""
+
 msgid "Observability|%{events} events"
 msgstr ""
 
 msgid "Observability|32+ character encryption key for secure communication."
 msgstr ""
 
-msgid "Observability|APM & performance"
+msgid "Observability|APM & Performance"
 msgstr ""
 
-msgid "Observability|Advanced analytics"
+msgid "Observability|APM Dashboards"
 msgstr ""
 
-msgid "Observability|Application performance monitoring with p99 latency tracking and real-time metrics visualization"
+msgid "Observability|Access Request Submitted"
+msgstr ""
+
+msgid "Observability|Advanced Analytics"
+msgstr ""
+
+msgid "Observability|Anomaly-based alerting and notifications"
+msgstr ""
+
+msgid "Observability|Application Performance Monitoring with p99 latency tracking and real-time metrics visualization"
+msgstr ""
+
+msgid "Observability|Application performance monitoring with real-time metrics"
 msgstr ""
 
 msgid "Observability|Are you sure you want to delete the observability service settings? This action cannot be undone."
@@ -44892,22 +44877,13 @@ msgstr ""
 msgid "Observability|Are you sure you want to delete this O11y service setting?"
 msgstr ""
 
-msgid "Observability|As this is an experimental feature, your insights are important to us. Please don't hesitate to reach out with:"
-msgstr ""
-
 msgid "Observability|Authentication failed"
 msgstr ""
 
 msgid "Observability|Authentication failed. Please refresh the page."
 msgstr ""
 
-msgid "Observability|Beta release"
-msgstr ""
-
-msgid "Observability|Both endpoints support the full range of OpenTelemetry signal types: traces, metrics, and logs"
-msgstr ""
-
-msgid "Observability|Bug reports"
+msgid "Observability|Beta Release"
 msgstr ""
 
 msgid "Observability|Built on ClickHouse for superior performance, GitLab Observability makes enterprise-grade observability accessible within GitLab."
@@ -44916,19 +44892,13 @@ msgstr ""
 msgid "Observability|Built on industry-standard OpenTelemetry for seamless integration"
 msgstr ""
 
+msgid "Observability|Centralized Logs"
+msgstr ""
+
 msgid "Observability|Centralized log management with powerful querying capabilities and advanced search"
 msgstr ""
 
-msgid "Observability|Centralized logs"
-msgstr ""
-
-msgid "Observability|ClickHouse performance"
-msgstr ""
-
-msgid "Observability|Configuration notes"
-msgstr ""
-
-msgid "Observability|Configure your OpenTelemetry SDK or collector with the appropriate endpoint based on your chosen transport protocol. For detailed integration instructions specific to your language or framework, please refer to the OpenTelemetry documentation for your SDK."
+msgid "Observability|ClickHouse Performance"
 msgstr ""
 
 msgid "Observability|Configure your o11y service connection settings."
@@ -44955,16 +44925,13 @@ msgstr ""
 msgid "Observability|Danger Zone"
 msgstr ""
 
-msgid "Observability|Dashboard templates and use cases"
-msgstr ""
-
 msgid "Observability|Delete"
 msgstr ""
 
 msgid "Observability|Delete settings"
 msgstr ""
 
-msgid "Observability|Distributed tracing"
+msgid "Observability|Distributed Tracing"
 msgstr ""
 
 msgid "Observability|Dive deep into your data with comprehensive analytics, custom visualizations, and intelligent insights for better decision-making."
@@ -44976,6 +44943,9 @@ msgstr ""
 msgid "Observability|Edit O11y service settings"
 msgstr ""
 
+msgid "Observability|Email Notification"
+msgstr ""
+
 msgid "Observability|Email address for authentication with the o11y service."
 msgstr ""
 
@@ -44985,25 +44955,22 @@ msgstr ""
 msgid "Observability|Enable Observability alerts"
 msgstr ""
 
+msgid "Observability|Enable observability features for this group"
+msgstr ""
+
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
 msgid "Observability|Encryption key"
 msgstr ""
 
-msgid "Observability|Endpoint details"
+msgid "Observability|Enterprise Ready"
 msgstr ""
 
-msgid "Observability|Ensure your application's network configuration allows outbound connections to these endpoints"
+msgid "Observability|Enterprise-Grade Observability for GitLab"
 msgstr ""
 
-msgid "Observability|Enterprise ready"
-msgstr ""
-
-msgid "Observability|Enterprise-grade observability for GitLab"
-msgstr ""
-
-msgid "Observability|Exception tracking"
+msgid "Observability|Exception Tracking"
 msgstr ""
 
 msgid "Observability|Exception tracking and error monitoring with detailed stack traces and context"
@@ -45033,31 +45000,16 @@ msgstr ""
 msgid "Observability|Failed to update O11y service settings"
 msgstr ""
 
-msgid "Observability|Feature overview and capabilities"
-msgstr ""
-
-msgid "Observability|Feature requests"
-msgstr ""
-
 msgid "Observability|Filter data by month:"
 msgstr ""
 
 msgid "Observability|Free during beta period"
 msgstr ""
 
-msgid "Observability|General"
+msgid "Observability|GitLab Observability Dashboard - Advanced Analytics"
 msgstr ""
 
-msgid "Observability|General Observability information"
-msgstr ""
-
-msgid "Observability|General feedback and suggestions"
-msgstr ""
-
-msgid "Observability|GitLab Observability dashboard - advanced analytics"
-msgstr ""
-
-msgid "Observability|GitLab Observability dashboard - performance metrics"
+msgid "Observability|GitLab Observability Dashboard - Performance Metrics"
 msgstr ""
 
 msgid "Observability|GitLab Observability is an open source, OpenTelemetry-native observability platform that unifies logs, metrics, and traces in a single application. Monitor application performance with APM dashboards, visualize distributed traces across microservices, manage centralized logs with powerful querying, and set up intelligent alerts."
@@ -45075,16 +45027,10 @@ msgstr ""
 msgid "Observability|Group not found"
 msgstr ""
 
-msgid "Observability|HTTP Endpoint"
-msgstr ""
-
-msgid "Observability|If you encounter any connectivity issues or require additional configuration assistance, please contact your system administrator with the endpoint details provided above."
-msgstr ""
-
 msgid "Observability|Iframe not ready for communication"
 msgstr ""
 
-msgid "Observability|Important information"
+msgid "Observability|Important Information"
 msgstr ""
 
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
@@ -45093,7 +45039,7 @@ msgstr ""
 msgid "Observability|Invalid iframe provided"
 msgstr ""
 
-msgid "Observability|Kubernetes monitoring"
+msgid "Observability|Kubernetes Monitoring"
 msgstr ""
 
 msgid "Observability|Last 1 hour"
@@ -45147,10 +45093,7 @@ msgstr ""
 msgid "Observability|New O11y service setting"
 msgstr ""
 
-msgid "Observability|Next steps"
-msgstr ""
-
-msgid "Observability|No cost"
+msgid "Observability|No Cost"
 msgstr ""
 
 msgid "Observability|O11y Service Settings"
@@ -45168,13 +45111,13 @@ msgstr ""
 msgid "Observability|O11y service settings already exist"
 msgstr ""
 
-msgid "Observability|Observability"
+msgid "Observability|Observability Access Requested"
 msgstr ""
 
 msgid "Observability|Observability Service Configuration"
 msgstr ""
 
-msgid "Observability|Observability is already enabled for this group"
+msgid "Observability|Observability documentation"
 msgstr ""
 
 msgid "Observability|Observability service settings deleted successfully."
@@ -45192,31 +45135,43 @@ msgstr ""
 msgid "Observability|Observability settings for group %{group_name} updated successfully."
 msgstr ""
 
-msgid "Observability|OpenTelemetry native"
+msgid "Observability|OpenTelemetry Native"
 msgstr ""
 
 msgid "Observability|Password for authentication with the o11y service."
 msgstr ""
 
-msgid "Observability|Performance overview"
+msgid "Observability|Performance Overview"
 msgstr ""
 
 msgid "Observability|Permanently delete the observability service configuration."
 msgstr ""
 
+msgid "Observability|Powerful log management and querying"
+msgstr ""
+
+msgid "Observability|Prepare for observability by reviewing our "
+msgstr ""
+
 msgid "Observability|Project not found"
 msgstr ""
 
-msgid "Observability|Provisioning time"
+msgid "Observability|Provisioning Time"
+msgstr ""
+
+msgid "Observability|Ready to Use"
 msgstr ""
 
 msgid "Observability|Related issues"
 msgstr ""
 
+msgid "Observability|Request Observability Access"
+msgstr ""
+
 msgid "Observability|Scalable architecture designed for enterprise workloads"
 msgstr ""
 
-msgid "Observability|See it in action"
+msgid "Observability|See It In Action"
 msgstr ""
 
 msgid "Observability|Service name"
@@ -45225,7 +45180,7 @@ msgstr ""
 msgid "Observability|Single pane of glass for logs, metrics, and traces within GitLab"
 msgstr ""
 
-msgid "Observability|Smart alerts"
+msgid "Observability|Smart Alerts"
 msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
@@ -45234,16 +45189,16 @@ msgstr ""
 msgid "Observability|Sorry, your filter produced no results"
 msgstr ""
 
+msgid "Observability|Start monitoring your applications"
+msgstr ""
+
 msgid "Observability|Superior query performance and data compression with ClickHouse backend"
 msgstr ""
 
-msgid "Observability|The HTTP endpoint (port 4318) accepts OTLP/HTTP protocol and is suitable for applications using HTTP-based transport"
+msgid "Observability|Thank You for Your Request!"
 msgstr ""
 
 msgid "Observability|The ID of the group for this o11y service configuration."
-msgstr ""
-
-msgid "Observability|The gRPC endpoint (port 4317) accepts OTLP/gRPC protocol and is recommended for applications requiring persistent connections or streaming capabilities"
 msgstr ""
 
 msgid "Observability|The name of the group for this o11y service configuration."
@@ -45258,19 +45213,16 @@ msgstr ""
 msgid "Observability|Tracing, Metrics & Logs"
 msgstr ""
 
-msgid "Observability|Troubleshooting tips"
-msgstr ""
-
 msgid "Observability|Try selecting a different period."
 msgstr ""
 
-msgid "Observability|Unified platform"
+msgid "Observability|Unified Platform"
 msgstr ""
 
 msgid "Observability|Unknown group"
 msgstr ""
 
-msgid "Observability|Up to 5 minutes"
+msgid "Observability|Up to one business day"
 msgstr ""
 
 msgid "Observability|Update your o11y service connection settings."
@@ -45288,34 +45240,40 @@ msgstr ""
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
 msgstr ""
 
-msgid "Observability|View the %{help_page_link_start}Observability documentation%{help_page_link_end} for:"
+msgid "Observability|View the"
 msgstr ""
 
 msgid "Observability|Visualize distributed traces with flamegraphs across microservices and understand request flows"
 msgstr ""
 
-msgid "Observability|We value your feedback"
+msgid "Observability|Visualize request flows across microservices"
 msgstr ""
 
-msgid "Observability|Welcome to GitLab Observability!"
+msgid "Observability|What Happens Next"
 msgstr ""
 
-msgid "Observability|What you get"
+msgid "Observability|What You Get"
 msgstr ""
 
-msgid "Observability|What's coming next"
+msgid "Observability|What You'll Get Access To"
+msgstr ""
+
+msgid "Observability|While You Wait"
 msgstr ""
 
 msgid "Observability|You are not authorized to request observability access"
 msgstr ""
 
-msgid "Observability|You can contact us through our %{issue_link_start}feedback issue in GitLab%{issue_link_end}. You can also join our %{discord_link_start}Discord channel%{discord_link_end} for community discussions and support."
+msgid "Observability|You will receive an email notification once your observability environment is ready."
 msgstr ""
 
-msgid "Observability|Your OpenTelemetry (OTel) telemetry data collection endpoints have been provisioned and are ready to receive data. Please configure your instrumentation with the following endpoints:"
+msgid "Observability|You'll receive confirmation when ready"
 msgstr ""
 
-msgid "Observability|Your OpenTelemetry endpoint configuration"
+msgid "Observability|Your observability access request has been submitted successfully"
+msgstr ""
+
+msgid "Observability|Your request to enable GitLab Observability for this group has been successfully submitted. Our team will review and provision your observability environment."
 msgstr ""
 
 msgid "Observability|allowedMessageType must be a non-empty string"
@@ -45327,7 +45285,13 @@ msgstr ""
 msgid "Observability|authTokens must be an object"
 msgstr ""
 
-msgid "Observability|gRPC Endpoint"
+msgid "Observability|documentation"
+msgstr ""
+
+msgid "Observability|for %{group_name}"
+msgstr ""
+
+msgid "Observability|for detailed setup instructions and best practices"
 msgstr ""
 
 msgid "Observability|targetPath must be a non-empty string"
@@ -47882,6 +47846,9 @@ msgstr ""
 msgid "Pipeline status emails"
 msgstr ""
 
+msgid "Pipeline status: %{status}"
+msgstr ""
+
 msgid "Pipeline subscriptions"
 msgstr ""
 
@@ -48613,9 +48580,6 @@ msgstr ""
 msgid "Pipelines|More Information"
 msgstr ""
 
-msgid "Pipelines|New pipeline"
-msgstr ""
-
 msgid "Pipelines|No merge trains"
 msgstr ""
 
@@ -49055,6 +49019,9 @@ msgid "Pipeline|Stages"
 msgstr ""
 
 msgid "Pipeline|Status"
+msgstr ""
+
+msgid "Pipeline|Status: %{status}"
 msgstr ""
 
 msgid "Pipeline|Stop pipeline"
@@ -57434,9 +57401,6 @@ msgstr ""
 msgid "ScanResultPolicy|Is not"
 msgstr ""
 
-msgid "ScanResultPolicy|KEV status"
-msgstr ""
-
 msgid "ScanResultPolicy|License is:"
 msgstr ""
 
@@ -57590,9 +57554,6 @@ msgstr ""
 msgid "ScanResultPolicy|Select service accounts"
 msgstr ""
 
-msgid "ScanResultPolicy|Select this option if you want the policy to block the merge request (or warn the user if the policy is in warn mode) only if it includes vulnerabilities that are actively exploited according to their KEV status. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "ScanResultPolicy|Select token exceptions"
 msgstr ""
 
@@ -57633,12 +57594,6 @@ msgid "ScanResultPolicy|Use time window for target pipeline comparison"
 msgstr ""
 
 msgid "ScanResultPolicy|Users"
-msgstr ""
-
-msgid "ScanResultPolicy|Vulnerabilities that %{boldStart}are not%{boldEnd} being exploited."
-msgstr ""
-
-msgid "ScanResultPolicy|Vulnerabilities that %{boldStart}are%{boldEnd} being exploited."
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
@@ -58524,9 +58479,6 @@ msgid "SecurityAttributes|An error has occurred while saving the security attrib
 msgstr ""
 
 msgid "SecurityAttributes|An error has occurred while saving the security category."
-msgstr ""
-
-msgid "SecurityAttributes|At least one attribute is required"
 msgstr ""
 
 msgid "SecurityAttributes|Attribute"
@@ -59937,9 +59889,6 @@ msgid_plural "SecurityOrchestration|On runners with the tags:"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityOrchestration|Only allowed in warn mode."
-msgstr ""
-
 msgid "SecurityOrchestration|Only custom roles with the permission to approve merge requests are shown"
 msgstr ""
 
@@ -60535,9 +60484,6 @@ msgid "SecurityOrchestration|Vulnerability management"
 msgstr ""
 
 msgid "SecurityOrchestration|Vulnerability management policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Warn in merge request"
 msgstr ""
 
 msgid "SecurityOrchestration|Warn mode"
@@ -62570,9 +62516,6 @@ msgstr ""
 msgid "Settings|What is experiment?"
 msgstr ""
 
-msgid "Setup"
-msgstr ""
-
 msgid "Severity"
 msgstr ""
 
@@ -64164,6 +64107,9 @@ msgid "Status not supported"
 msgstr ""
 
 msgid "Status page"
+msgstr ""
+
+msgid "Status was retried."
 msgstr ""
 
 msgid "Status:"
@@ -70380,10 +70326,16 @@ msgstr ""
 msgid "UsageBilling|Purchase monthly commitment"
 msgstr ""
 
+msgid "UsageBilling|Status"
+msgstr ""
+
 msgid "UsageBilling|Total credits used"
 msgstr ""
 
 msgid "UsageBilling|Total users (active users)"
+msgstr ""
+
+msgid "UsageBilling|Unknown"
 msgstr ""
 
 msgid "UsageBilling|Usage Billing"
@@ -72472,9 +72424,6 @@ msgstr ""
 msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
-msgid "VirtualRegistry|Edit registry %{name}"
-msgstr ""
-
 msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
@@ -72527,9 +72476,6 @@ msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
 msgstr ""
 
 msgid "VirtualRegistry|Get started with virtual registries"
-msgstr ""
-
-msgid "VirtualRegistry|Last updated"
 msgstr ""
 
 msgid "VirtualRegistry|Link existing upstream"
@@ -72618,9 +72564,6 @@ msgstr ""
 msgid "VirtualRegistry|Registries"
 msgstr ""
 
-msgid "VirtualRegistry|Registry"
-msgstr ""
-
 msgid "VirtualRegistry|Registry cache cleared successfully."
 msgstr ""
 
@@ -72667,6 +72610,9 @@ msgid "VirtualRegistry|To view summary, select an upstream."
 msgstr ""
 
 msgid "VirtualRegistry|URL"
+msgstr ""
+
+msgid "VirtualRegistry|Updated %{date}"
 msgstr ""
 
 msgid "VirtualRegistry|Upstream"
@@ -78054,9 +78000,6 @@ msgstr ""
 msgid "ciReport|%{scanner}: Loading resulted in an error"
 msgstr ""
 
-msgid "ciReport|A merge request with a suggested solution has been created."
-msgstr ""
-
 msgid "ciReport|API Fuzzing"
 msgstr ""
 
@@ -78334,9 +78277,6 @@ msgid "ciReport|View all pipeline findings"
 msgstr ""
 
 msgid "ciReport|View full report"
-msgstr ""
-
-msgid "ciReport|View merge request"
 msgstr ""
 
 msgid "ciReport|View vulnerabilities"

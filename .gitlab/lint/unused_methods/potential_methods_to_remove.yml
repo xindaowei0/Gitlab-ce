@@ -25,6 +25,8 @@ code_suggestions_self_hosted?:
   file: ee/app/models/ai/feature_setting.rb
 compatible_self_hosted_models:
   file: ee/app/models/ai/feature_setting.rb
+has_ability?:
+  file: ee/app/models/auth/member_role_ability_loader.rb
 gcp_secret_manager?:
   file: ee/app/models/ci/secrets/integration.rb
 azure_key_vault?:
@@ -355,6 +357,8 @@ note_target_id:
   file: app/models/event.rb
 recent_repository_update?:
   file: app/models/event.rb
+keyids:
+  file: app/models/gpg_key.rb
 get_ids_by_ids_or_paths:
   file: app/models/group.rb
 blocked_owners:
