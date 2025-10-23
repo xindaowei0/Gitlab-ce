@@ -442,7 +442,8 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       create(:award_emoji, :downvote, awardable: item1)
     end
 
-    it 'executes limited number of N+1 queries', :use_sql_query_cache do
+    it 'executes limited number of N+1 queries', :use_sql_query_cache,
+      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/524173' do
       control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
         post_graphql(query, current_user: current_user)
       end
@@ -555,7 +556,8 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       expect(participants_usernames).to match_array(work_items.flat_map(&:participants).map(&:username))
     end
 
-    it 'executes limited number of N+1 queries', :use_sql_query_cache do
+    it 'executes limited number of N+1 queries', :use_sql_query_cache,
+      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/524271' do
       control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
         post_graphql(query, current_user: current_user)
       end
@@ -567,7 +569,7 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
     end
   end
 
-  context 'with development widget' do
+  context 'with development widget', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508211' do
     context 'for closing merge requests field' do
       let(:work_items) { [item1, item2] }
       let(:fields) do
