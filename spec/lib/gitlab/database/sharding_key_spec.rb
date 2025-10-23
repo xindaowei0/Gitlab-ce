@@ -40,7 +40,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'project_type_ci_runners.organization_id', # NOT NULL constraint NOT VALID
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       *['labels.group_id', 'labels.project_id', 'labels.organization_id'], # NOT NULL constraint NOT VALID
-      'keys.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
+      'keys.organization_id'
     ]
   end
 
@@ -334,8 +334,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "keys" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553463",
       "suggestions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550696",
       "commit_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550692",
-      "note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550695",
-      "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680"
+      "note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550695"
     }
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }

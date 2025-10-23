@@ -2,10 +2,44 @@ import $ from 'jquery';
 import { defer } from 'lodash';
 import { contentTop } from './common_utils';
 
-const SCROLL_CONTAINER_SELECTOR = '.js-static-panel-inner';
+const DEFAULT_PANEL_SELECTOR = '.js-static-panel';
+const DEFAULT_PANEL_SCROLL_CONTAINER_SELECTOR = '.js-static-panel-inner';
 
-const getScrollContainer = () => {
-  return document.querySelector(SCROLL_CONTAINER_SELECTOR);
+const DYNAMIC_PANEL_SELECTOR = '.js-dynamic-panel';
+const DYNAMIC_PANEL_SCROLL_CONTAINER_SELECTOR = '.js-dynamic-panel-inner';
+
+const getPanelScrollingElement = (contextElement) => {
+  if (!contextElement) {
+    // Return the default panel
+    return document.querySelector(DEFAULT_PANEL_SCROLL_CONTAINER_SELECTOR);
+  }
+
+  const staticPanel = contextElement.closest(DEFAULT_PANEL_SELECTOR);
+  if (staticPanel) {
+    return staticPanel.querySelector(DEFAULT_PANEL_SCROLL_CONTAINER_SELECTOR);
+  }
+
+  const dynamicPanel = contextElement.closest(DYNAMIC_PANEL_SELECTOR);
+  if (dynamicPanel) {
+    return dynamicPanel.querySelector(DYNAMIC_PANEL_SCROLL_CONTAINER_SELECTOR);
+  }
+
+  return null;
+};
+
+/**
+ * Finds a known scrolling element (inside panels) according to the element provided.
+ * If the element is not provided, it defaults to the default panel.
+ * If no panel is found, it returns document.scrollingElement.
+ *
+ * If `projectStudioEnabled` is disabled, it returns the document.scrollingElement.
+ */
+export const getScrollingElement = (contextElement) => {
+  if (window.gon?.features?.projectStudioEnabled) {
+    // We still return `document.scrollingElement` for pages that don't have panels, like login or error pages
+    return getPanelScrollingElement(contextElement) || document.scrollingElement;
+  }
+  return document.scrollingElement;
 };
 
 const getScrollBehavior = (behavior = 'smooth') => {
@@ -23,9 +57,9 @@ const getScrollBehavior = (behavior = 'smooth') => {
  *
  * @returns {Boolean}
  */
-export const isScrolledToBottom = (scrollContainer = getScrollContainer()) => {
+export const isScrolledToBottom = (contextElement) => {
   // Use clientHeight to account for any horizontal scrollbar.
-  const { scrollHeight, scrollTop, clientHeight } = scrollContainer || document.documentElement;
+  const { scrollHeight, scrollTop, clientHeight } = getScrollingElement(contextElement);
 
   // scrollTop can be a float, so round up to next integer.
   return Math.ceil(scrollTop + clientHeight) >= scrollHeight;
@@ -36,54 +70,36 @@ export const isScrolledToBottom = (scrollContainer = getScrollContainer()) => {
  *
  * @returns {Boolean}
  */
-export const isScrolledToTop = (scrollContainer = getScrollContainer()) => {
-  const { scrollTop } = scrollContainer || document.documentElement;
+export const isScrolledToTop = (contextElement) => {
+  const { scrollTop } = getScrollingElement(contextElement);
 
   return scrollTop === 0;
 };
 
-export const scrollDown = (scrollContainer = getScrollContainer()) => {
-  if (scrollContainer) {
-    scrollContainer.scrollTo({ top: scrollContainer.scrollHeight });
-  } else {
-    // eslint-disable-next-line no-restricted-properties
-    window.scrollTo({ top: document.body.scrollHeight });
-  }
+export const scrollDown = (contextElement) => {
+  const scrollingElement = getScrollingElement(contextElement);
+  const { scrollHeight } = scrollingElement;
+
+  scrollingElement.scrollTo({ top: scrollHeight });
 };
 
-export const scrollUp = (scrollContainer = getScrollContainer()) => {
-  if (scrollContainer) {
-    scrollContainer.scrollTo({ top: 0 });
-  } else {
-    // eslint-disable-next-line no-restricted-properties
-    window.scrollTo({ top: 0 });
-  }
+export const scrollUp = (contextElement) => {
+  getScrollingElement(contextElement).scrollTo({ top: 0 });
 };
 
 /**
- * @param {Element} element The element to find the parent panel scrolling element for.
- * @returns {Element | null}
+ * Scrolls to the top of the page with smooth behavior, respecting user's motion preferences.
  */
-export const findParentPanelScrollingEl = (element) => {
-  if (!element) return null;
-  const staticPanel = element.closest('.js-static-panel');
-  if (staticPanel) {
-    return staticPanel.querySelector('.js-static-panel-inner');
-  }
-  const dynamicPanel = element.closest('.js-dynamic-panel');
-  if (dynamicPanel) {
-    return dynamicPanel.querySelector('.js-dynamic-panel-inner');
-  }
-  return null;
+export const smoothScrollTop = (contextElement) => {
+  getScrollingElement(contextElement).scrollTo({ top: 0, behavior: getScrollBehavior() });
 };
 
 /**
  * @param {ScrollToOptions} options The options to pass to Element.scrollTo
  * @param {Element} element The element to use when searching for the correct scrolling element
  */
-export const scrollTo = (options, element) => {
-  const scroller = findParentPanelScrollingEl(element) || window;
-  scroller.scrollTo(options);
+export const scrollTo = (options, contextElement) => {
+  getScrollingElement(contextElement).scrollTo(options);
 };
 
 /**
@@ -96,16 +112,12 @@ export const scrollTo = (options, element) => {
  * @param {HTMLElement | String} [options.parent] The parent HTML element or query selector to scroll.
  */
 export const scrollToElement = (element, options = {}) => {
-  let scrollingEl = window;
   let el = element;
   if (element instanceof $) {
     // eslint-disable-next-line prefer-destructuring
     el = element[0];
   } else if (typeof el === 'string') {
     el = document.querySelector(element);
-  }
-  if (window.gon?.features?.projectStudioEnabled) {
-    scrollingEl = findParentPanelScrollingEl(el) || window;
   }
 
   if (el && el.getBoundingClientRect) {
@@ -114,32 +126,16 @@ export const scrollToElement = (element, options = {}) => {
     defer(() => {
       const { offset = 0, parent } = options;
       const behavior = getScrollBehavior(options?.behavior);
-      const scrollTop = scrollingEl.scrollTop ?? scrollingEl.pageYOffset;
-      const y = el.getBoundingClientRect().top + scrollTop + offset - contentTop();
 
+      let scrollContainer = getScrollingElement(el);
       if (parent && typeof parent === 'string') {
-        scrollingEl = document.querySelector(parent);
+        scrollContainer = document.querySelector(parent);
       } else if (parent) {
-        scrollingEl = parent;
+        scrollContainer = parent;
       }
+      const y = el.getBoundingClientRect().top + scrollContainer.scrollTop + offset - contentTop();
 
-      scrollingEl.scrollTo({ top: y, behavior });
+      scrollContainer.scrollTo({ top: y, behavior });
     });
   }
 };
-
-/**
- * Scrolls with smooth behavior, respecting user's motion preferences.
- * @param {ScrollToOptions} [options] - Additional scroll options
- */
-export function smoothScrollTo(options) {
-  // eslint-disable-next-line no-restricted-properties -- we should remove this method and move to `scrollTo`.
-  window.scrollTo({ ...options, behavior: getScrollBehavior() });
-}
-
-/**
- * Scrolls to the top of the page with smooth behavior, respecting user's motion preferences.
- */
-export function smoothScrollTop() {
-  smoothScrollTo({ top: 0 });
-}

@@ -2509,7 +2509,7 @@ msgstr ""
 msgid "AICatalog|Agent not found."
 msgstr ""
 
-msgid "AICatalog|Agent removed from this project."
+msgid "AICatalog|Agent removed successfully from this project."
 msgstr ""
 
 msgid "AICatalog|Agent updated."
@@ -2519,12 +2519,6 @@ msgid "AICatalog|Agents"
 msgstr ""
 
 msgid "AICatalog|Always use latest version"
-msgstr ""
-
-msgid "AICatalog|Anyone can view and use the agent."
-msgstr ""
-
-msgid "AICatalog|Anyone can view and use the flow."
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to delete agent %{name}?"
@@ -2542,19 +2536,31 @@ msgstr ""
 msgid "AICatalog|Ask a question or describe something you want the agent to do."
 msgstr ""
 
+msgid "AICatalog|Automate tasks and processes using agents."
+msgstr ""
+
+msgid "AICatalog|Automate tasks and processes using flows."
+msgstr ""
+
 msgid "AICatalog|Available tools"
 msgstr ""
 
 msgid "AICatalog|Basic information"
 msgstr ""
 
-msgid "AICatalog|Build agents and flows to automate tasks and solve complex problems."
+msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Choose who can view and interact with this agent."
+msgid "AICatalog|Briefly describe what this flow is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Choose who can view and interact with this flow."
+msgid "AICatalog|Build AI agents and flows to automate repetitive tasks and processes."
+msgstr ""
+
+msgid "AICatalog|Choose a memorable name for your AI agent."
+msgstr ""
+
+msgid "AICatalog|Choose a memorable name for your AI flow."
 msgstr ""
 
 msgid "AICatalog|Configuration"
@@ -2563,7 +2569,13 @@ msgstr ""
 msgid "AICatalog|Configuration is required."
 msgstr ""
 
-msgid "AICatalog|Connect an agent to automate complex tasks"
+msgid "AICatalog|Connect AI agents to automate complicated tasks."
+msgstr ""
+
+msgid "AICatalog|Control who can discover and use this agent."
+msgstr ""
+
+msgid "AICatalog|Control who can discover and use this flow."
 msgstr ""
 
 msgid "AICatalog|Copy YAML configuration"
@@ -2575,19 +2587,19 @@ msgstr ""
 msgid "AICatalog|Copy of"
 msgstr ""
 
-msgid "AICatalog|Could not create agent in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgid "AICatalog|Could not create agent in the project. Check that the project meets the %{link_start}prerequisites%{link_end} and try again."
 msgstr ""
 
-msgid "AICatalog|Could not create flow in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgid "AICatalog|Could not create flow. Try again."
 msgstr ""
 
-msgid "AICatalog|Could not enable agent in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgid "AICatalog|Could not enable agent in the project. Check that the project meets the %{link_start}prerequisites%{link_end} and try again."
 msgstr ""
 
 msgid "AICatalog|Could not enable agent: %{agentName}"
 msgstr ""
 
-msgid "AICatalog|Could not enable flow in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgid "AICatalog|Could not enable flow in the project. Try again. %{error}"
 msgstr ""
 
 msgid "AICatalog|Could not enable flow: %{flowName}"
@@ -2713,9 +2725,6 @@ msgstr ""
 msgid "AICatalog|Flows"
 msgstr ""
 
-msgid "AICatalog|Flows use multiple agents to complete tasks automatically."
-msgstr ""
-
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
@@ -2732,12 +2741,6 @@ msgid "AICatalog|Modify the flow settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Name is required."
-msgstr ""
-
-msgid "AICatalog|Name your agent."
-msgstr ""
-
-msgid "AICatalog|Name your flow."
 msgstr ""
 
 msgid "AICatalog|New"
@@ -2774,9 +2777,6 @@ msgid "AICatalog|Project members will be able to run this %{itemType}."
 msgstr ""
 
 msgid "AICatalog|Prompts"
-msgstr ""
-
-msgid "AICatalog|Provide a brief description."
 msgstr ""
 
 msgid "AICatalog|Remove agent from this project"
@@ -2866,9 +2866,6 @@ msgstr ""
 msgid "AICatalog|Use agents in your project."
 msgstr ""
 
-msgid "AICatalog|Use agents to automate tasks and answer questions."
-msgstr ""
-
 msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer complex questions."
 msgstr ""
 
@@ -2885,6 +2882,12 @@ msgid "AICatalog|Visibility"
 msgstr ""
 
 msgid "AICatalog|Visibility & access"
+msgstr ""
+
+msgid "AICatalog|Visible to all users. Anyone can enable this agent in their projects."
+msgstr ""
+
+msgid "AICatalog|Visible to all users. Anyone can enable this flow in their projects."
 msgstr ""
 
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
@@ -3080,6 +3083,9 @@ msgid "API Fuzzing"
 msgstr ""
 
 msgid "API Help"
+msgstr ""
+
+msgid "API Monitoring"
 msgstr ""
 
 msgid "API authentication token from Campfire. To get the token, sign in to Campfire and select **My info**."
@@ -6571,6 +6577,9 @@ msgstr ""
 msgid "AiPowered|Explore GitLab Duo Core"
 msgstr ""
 
+msgid "AiPowered|Explore usage metrics and performance insights for GitLab Duo AI assistant features across your organization."
+msgstr ""
+
 msgid "AiPowered|Failed to disable GitLab Duo Agent Platform."
 msgstr ""
 
@@ -6590,9 +6599,6 @@ msgid "AiPowered|Features are not available. However, any group, subgroup, or pr
 msgstr ""
 
 msgid "AiPowered|Get started with GitLab Duo"
-msgstr ""
-
-msgid "AiPowered|GitLab Credit usage analytics"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Agent Platform"
@@ -6679,6 +6685,12 @@ msgstr ""
 msgid "AiPowered|Purchase Duo Pro seats"
 msgstr ""
 
+msgid "AiPowered|See GitLab usage analytics"
+msgstr ""
+
+msgid "AiPowered|See dashboard"
+msgstr ""
+
 msgid "AiPowered|Self-hosted beta models and features"
 msgstr ""
 
@@ -6701,9 +6713,6 @@ msgid "AiPowered|This setting applies to the whole top-level group. By turning t
 msgstr ""
 
 msgid "AiPowered|This setting requires GitLab Duo availability to be on or off by default."
-msgstr ""
-
-msgid "AiPowered|Track credit consumption across your users and monitor usage trends. View breakdowns by user to understand how your team utilizes GitLab Duo."
 msgstr ""
 
 msgid "AiPowered|Turn off GitLab Duo Agent Platform"
@@ -6734,9 +6743,6 @@ msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AiPowered|View configuration"
-msgstr ""
-
-msgid "AiPowered|View usage dashboard"
 msgstr ""
 
 msgid "AiPowered|What is the Duo Agent Platform service account?"
@@ -8519,7 +8525,7 @@ msgstr ""
 msgid "ApplicationSettings|Open access"
 msgstr ""
 
-msgid "ApplicationSettings|Prevent the billable user count from exceeding the number of seats in the license, for example, when non-billable users create their own groups and projects."
+msgid "ApplicationSettings|Prevent the billable user count from exceeding the number of seats in the license."
 msgstr ""
 
 msgid "ApplicationSettings|Proceed"
@@ -12664,9 +12670,6 @@ msgid "CICD|Run pipelines triggered by AI agents automatically"
 msgstr ""
 
 msgid "CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "CICD|Status: %{status}"
 msgstr ""
 
 msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is removed. Use the %{boldStart}Authorized groups and projects%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
@@ -35031,6 +35034,9 @@ msgstr ""
 msgid "Infrastructure"
 msgstr ""
 
+msgid "Infrastructure Monitoring"
+msgstr ""
+
 msgid "Infrastructure as Code (IaC) Scanning"
 msgstr ""
 
@@ -36132,6 +36138,9 @@ msgid "Issue was closed by %{name} with %{closed_via}"
 msgstr ""
 
 msgid "Issue was closed by %{name} with merge request %{link}"
+msgstr ""
+
+msgid "Issue weight"
 msgstr ""
 
 msgid "IssueAnalytics|Age"
@@ -39293,6 +39302,9 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
+msgid "Logs Explorer"
+msgstr ""
+
 msgid "LogsViewer|Enter full screen"
 msgstr ""
 
@@ -41305,6 +41317,9 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
+msgid "Messaging Queues"
+msgstr ""
+
 msgid "Method"
 msgstr ""
 
@@ -41345,6 +41360,9 @@ msgid "Metrics - Prometheus"
 msgstr ""
 
 msgid "Metrics Dashboard"
+msgstr ""
+
+msgid "Metrics Explorer"
 msgstr ""
 
 msgid "Metrics and profiling"
@@ -44856,16 +44874,10 @@ msgstr ""
 msgid "Observability|32+ character encryption key for secure communication."
 msgstr ""
 
-msgid "Observability|API monitoring"
-msgstr ""
-
 msgid "Observability|APM & performance"
 msgstr ""
 
 msgid "Observability|Advanced analytics"
-msgstr ""
-
-msgid "Observability|Alerts"
 msgstr ""
 
 msgid "Observability|Application performance monitoring with p99 latency tracking and real-time metrics visualization"
@@ -44940,9 +44952,6 @@ msgstr ""
 msgid "Observability|Danger Zone"
 msgstr ""
 
-msgid "Observability|Dashboard"
-msgstr ""
-
 msgid "Observability|Dashboard templates and use cases"
 msgstr ""
 
@@ -44995,9 +45004,6 @@ msgid "Observability|Exception tracking"
 msgstr ""
 
 msgid "Observability|Exception tracking and error monitoring with detailed stack traces and context"
-msgstr ""
-
-msgid "Observability|Exceptions"
 msgstr ""
 
 msgid "Observability|Experience the power of GitLab Observability with real-time dashboards and comprehensive monitoring capabilities."
@@ -45081,9 +45087,6 @@ msgstr ""
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
 msgstr ""
 
-msgid "Observability|Infrastructure monitoring"
-msgstr ""
-
 msgid "Observability|Invalid iframe provided"
 msgstr ""
 
@@ -45126,19 +45129,10 @@ msgstr ""
 msgid "Observability|Loading metrics..."
 msgstr ""
 
-msgid "Observability|Logs explorer"
-msgstr ""
-
 msgid "Observability|Manage your o11y service connection settings."
 msgstr ""
 
 msgid "Observability|Message validation failed"
-msgstr ""
-
-msgid "Observability|Messaging queues"
-msgstr ""
-
-msgid "Observability|Metrics explorer"
 msgstr ""
 
 msgid "Observability|Monitor application performance with detailed metrics, response times, and system health indicators in real-time dashboards."
@@ -45154,9 +45148,6 @@ msgid "Observability|Next steps"
 msgstr ""
 
 msgid "Observability|No cost"
-msgstr ""
-
-msgid "Observability|Notification channels"
 msgstr ""
 
 msgid "Observability|O11y Service Settings"
@@ -45225,16 +45216,7 @@ msgstr ""
 msgid "Observability|See it in action"
 msgstr ""
 
-msgid "Observability|Service map"
-msgstr ""
-
 msgid "Observability|Service name"
-msgstr ""
-
-msgid "Observability|Services"
-msgstr ""
-
-msgid "Observability|Setup"
 msgstr ""
 
 msgid "Observability|Single pane of glass for logs, metrics, and traces within GitLab"
@@ -45268,9 +45250,6 @@ msgid "Observability|The name of your o11y service instance."
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
-msgstr ""
-
-msgid "Observability|Traces explorer"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
@@ -47900,6 +47879,9 @@ msgstr ""
 msgid "Pipeline status emails"
 msgstr ""
 
+msgid "Pipeline status: %{status}"
+msgstr ""
+
 msgid "Pipeline subscriptions"
 msgstr ""
 
@@ -48631,9 +48613,6 @@ msgstr ""
 msgid "Pipelines|More Information"
 msgstr ""
 
-msgid "Pipelines|New pipeline"
-msgstr ""
-
 msgid "Pipelines|No merge trains"
 msgstr ""
 
@@ -49073,6 +49052,9 @@ msgid "Pipeline|Stages"
 msgstr ""
 
 msgid "Pipeline|Status"
+msgstr ""
+
+msgid "Pipeline|Status: %{status}"
 msgstr ""
 
 msgid "Pipeline|Stop pipeline"
@@ -58544,9 +58526,6 @@ msgstr ""
 msgid "SecurityAttributes|An error has occurred while saving the security category."
 msgstr ""
 
-msgid "SecurityAttributes|At least one attribute is required"
-msgstr ""
-
 msgid "SecurityAttributes|Attribute"
 msgstr ""
 
@@ -60564,7 +60543,7 @@ msgstr ""
 msgid "SecurityOrchestration|Warn mode (bypass eligible)"
 msgstr ""
 
-msgid "SecurityOrchestration|Warn users with a bot comment and require users to either dismiss the policy or obtain %{approvals} %{plural} from %{approvers}"
+msgid "SecurityOrchestration|Warn users with a bot comment and contact the following users as security consultants for support: %{approvers}"
 msgstr ""
 
 msgid "SecurityOrchestration|Web UI"
@@ -61886,6 +61865,9 @@ msgstr ""
 msgid "Service Desk allows people to create issues in your GitLab instance without their own user account. It provides a unique email address for end users to create issues in a project. Replies can be sent either through the GitLab interface or by email. End users only see threads through email."
 msgstr ""
 
+msgid "Service Map"
+msgstr ""
+
 msgid "Service account"
 msgstr ""
 
@@ -62270,6 +62252,9 @@ msgstr ""
 msgid "ServicePing|Turn on service ping to review instance-level analytics."
 msgstr ""
 
+msgid "Services"
+msgstr ""
+
 msgid "Session ID"
 msgstr ""
 
@@ -62580,6 +62565,9 @@ msgid "Settings|Unable to load the merge request options settings. Try reloading
 msgstr ""
 
 msgid "Settings|What is experiment?"
+msgstr ""
+
+msgid "Setup"
 msgstr ""
 
 msgid "Severity"
@@ -69033,6 +69021,9 @@ msgstr ""
 msgid "Trace Details"
 msgstr ""
 
+msgid "Traces Explorer"
+msgstr ""
+
 msgid "Tracing"
 msgstr ""
 
@@ -70310,8 +70301,8 @@ msgstr ""
 msgid "UsageBilling|%{percentage}%{percentSymbol} utilized"
 msgstr ""
 
-msgid "UsageBilling|%{poolCreditsRemaining} credit remaining"
-msgid_plural "UsageBilling|%{poolCreditsRemaining} credits remaining"
+msgid "UsageBilling|%{poolCreditsRemaining} pool credit remaining"
+msgid_plural "UsageBilling|%{poolCreditsRemaining} pool credits remaining"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -70341,40 +70332,37 @@ msgstr ""
 msgid "UsageBilling|Credits used this month"
 msgstr ""
 
+msgid "UsageBilling|Current month on demand usage"
+msgstr ""
+
+msgid "UsageBilling|Current month usage"
+msgstr ""
+
+msgid "UsageBilling|Current overage"
+msgstr ""
+
 msgid "UsageBilling|Daily average use"
 msgstr ""
 
 msgid "UsageBilling|Daily usage"
 msgstr ""
 
-msgid "UsageBilling|Date/Time"
+msgid "UsageBilling|Date and time"
 msgstr ""
 
-msgid "UsageBilling|GitLab Credits - Monthly committed pool"
+msgid "UsageBilling|Export usage data"
 msgstr ""
 
-msgid "UsageBilling|Increase monthly credit commitment"
-msgstr ""
-
-msgid "UsageBilling|Increase your commitment to unlock deeper discounts. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
+msgid "UsageBilling|Increase monthly commitment"
 msgstr ""
 
 msgid "UsageBilling|Last updated:"
 msgstr ""
 
-msgid "UsageBilling|Learn more about %{helpLinkStart}GitLab Credit pricing%{helpLinkEnd}."
-msgstr ""
-
 msgid "UsageBilling|Location"
 msgstr ""
 
-msgid "UsageBilling|Monthly commitments offer significant discounts off list price. Share GitLab Credits across your namespace for flexibility and predictable monthly costs. Learn more about %{linkStart}GitLab Credit pricing%{linkEnd}."
-msgstr ""
-
 msgid "UsageBilling|No user data available"
-msgstr ""
-
-msgid "UsageBilling|On-demand credits used this billable month"
 msgstr ""
 
 msgid "UsageBilling|Peak daily use"
@@ -70383,33 +70371,40 @@ msgstr ""
 msgid "UsageBilling|Pool used"
 msgstr ""
 
+msgid "UsageBilling|Purchase a monthly commitment"
+msgstr ""
+
 msgid "UsageBilling|Purchase monthly commitment"
-msgstr ""
-
-msgid "UsageBilling|Save on GitLab Credits with monthly commitment"
-msgstr ""
-
-msgid "UsageBilling|These are credits consumed beyond your users included credits, charged at standard on-demand rates."
 msgstr ""
 
 msgid "UsageBilling|Total credits used"
 msgstr ""
 
+msgid "UsageBilling|Total users (active users)"
+msgstr ""
+
 msgid "UsageBilling|Usage Billing"
+msgstr ""
+
+msgid "UsageBilling|Usage by user"
 msgstr ""
 
 msgid "UsageBilling|Usage trend"
 msgstr ""
 
-msgid "UsageBilling|total users (active users)"
+msgid "UsageBilling|Usage trends"
 msgstr ""
 
-msgid "UsageBilling|user is blocked"
-msgid_plural "UsageBilling|users are blocked"
-msgstr[0] ""
-msgstr[1] ""
+msgid "UsageBilling|Users blocked"
+msgstr ""
 
-msgid "UsageBilling|users using included GitLab Credits"
+msgid "UsageBilling|Users using allocation"
+msgstr ""
+
+msgid "UsageBilling|You can increase your commitment amount to extend your monthly allocation of credits."
+msgstr ""
+
+msgid "UsageBilling|You can purchase a monthly allocation of GitLab Credits to be shared across users."
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -72474,9 +72469,6 @@ msgstr ""
 msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
-msgid "VirtualRegistry|Edit registry %{name}"
-msgstr ""
-
 msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
@@ -72529,9 +72521,6 @@ msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
 msgstr ""
 
 msgid "VirtualRegistry|Get started with virtual registries"
-msgstr ""
-
-msgid "VirtualRegistry|Last updated"
 msgstr ""
 
 msgid "VirtualRegistry|Link existing upstream"
@@ -72620,9 +72609,6 @@ msgstr ""
 msgid "VirtualRegistry|Registries"
 msgstr ""
 
-msgid "VirtualRegistry|Registry"
-msgstr ""
-
 msgid "VirtualRegistry|Registry cache cleared successfully."
 msgstr ""
 
@@ -72669,6 +72655,9 @@ msgid "VirtualRegistry|To view summary, select an upstream."
 msgstr ""
 
 msgid "VirtualRegistry|URL"
+msgstr ""
+
+msgid "VirtualRegistry|Updated %{date}"
 msgstr ""
 
 msgid "VirtualRegistry|Upstream"
@@ -75902,6 +75891,9 @@ msgid "WorkItem|is blocked by"
 msgstr ""
 
 msgid "WorkItem|issue"
+msgstr ""
+
+msgid "WorkItem|issue weight completed"
 msgstr ""
 
 msgid "WorkItem|item"
