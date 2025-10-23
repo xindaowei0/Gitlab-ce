@@ -19,12 +19,9 @@ module WikiHelper
 
   def wiki_sidebar_toggle_button
     render Pajamas::ButtonComponent.new(
-      category: :tertiary,
-      icon: 'list-bulleted',
-      button_options: {
-        class: 'wiki-sidebar-header-toggle js-sidebar-wiki-toggle-open gl-mr-2',
-        "aria-label": _('Toggle sidebar')
-      })
+      icon: 'chevron-double-lg-left',
+      button_options: { class: 'sidebar-toggle js-sidebar-wiki-toggle' }
+    )
   end
 
   # Produces a pure text breadcrumb for a given page.

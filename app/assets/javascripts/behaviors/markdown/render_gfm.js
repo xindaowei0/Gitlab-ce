@@ -60,5 +60,8 @@ export function renderGFM(element) {
   initPopovers(popoverEls);
   addAriaLabels(taskListCheckboxEls);
   renderGlql(glqlEls.map((e) => e.parentNode));
-  renderImageLightbox(imageEls, element);
+
+  if (gon.features?.imageLightboxes) {
+    renderImageLightbox(imageEls, element);
+  }
 }

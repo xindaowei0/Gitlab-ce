@@ -245,16 +245,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project.lfs_objects.to_a).to eql([lfs_object])
     end
 
-    describe '#triggers' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:expired_trigger) { create(:ci_trigger, expires_at: 5.years.ago, project: project) }
-      let_it_be(:valid_trigger) { create(:ci_trigger, expires_at: 1.month.from_now, project: project) }
-
-      it 'returns non-expired triggers by default' do
-        expect(project.triggers).to contain_exactly(valid_trigger)
-      end
-    end
-
     describe 'maintainers association' do
       let_it_be(:project) { create(:project) }
       let_it_be(:maintainer1) { create(:user) }
@@ -1355,6 +1345,25 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         'project_org_1',
         'project_org_2'
       )
+    end
+
+    context 'when template_labels_scoped_by_org feature flag is disabled' do
+      before do
+        stub_feature_flags(template_labels_scoped_by_org: false)
+      end
+
+      it 'creates all label templates from all organizations' do
+        expect do
+          project.create_labels
+        end.to change { Label.count }.by(4)
+
+        expect(project.reload.labels.pluck(:title)).to contain_exactly(
+          'project_org_1',
+          'project_org_2',
+          'org1_1',
+          'org1_2'
+        )
+      end
     end
   end
 
@@ -3592,6 +3601,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(user_namespace_allowed_visibility: false)
+        end
+
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+      end
     end
   end
 
@@ -9635,6 +9658,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#work_items_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :work_items_feature_flag_enabled? }
+      let(:feature_flag) { :work_items }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#glql_load_on_click_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9926,12 +9959,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it { expect(project.archived).to be_falsey }
       it { expect(project.archived?).to be_falsey }
-    end
-  end
-
-  describe '#self_archived?' do
-    it 'is an alias of #archived' do
-      expect(subject.method(:self_archived?).original_name).to eq(:archived)
     end
   end
 
@@ -10426,11 +10453,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it 'creates new pool repository when none exists' do
       expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
       expect(project.ensure_pool_repository).to be_a(PoolRepository)
-    end
-
-    it 'sets the organization to its own organization' do
-      expect(project.ensure_pool_repository.organization)
-        .to eq(project.organization)
     end
   end
 

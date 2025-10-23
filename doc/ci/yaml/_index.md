@@ -39,13 +39,12 @@ A GitLab CI/CD pipeline configuration includes:
 
 - [Global keywords](#global-keywords) that configure pipeline behavior:
 
-  | Keyword                           | Description |
-  |-----------------------------------|:------------|
-  | [`default`](#default)             | Custom default values for job keywords. |
-  | [`include`](#include)             | Import configuration from other YAML files. |
-  | [`stages`](#stages)               | The names and order of the pipeline stages. |
-  | [`variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
-  | [`workflow`](#workflow)           | Control what types of pipeline run. |
+  | Keyword                 | Description |
+  |-------------------------|:------------|
+  | [`default`](#default)   | Custom default values for job keywords. |
+  | [`include`](#include)   | Import configuration from other YAML files. |
+  | [`stages`](#stages)     | The names and order of the pipeline stages. |
+  | [`workflow`](#workflow) | Control what types of pipeline run. |
 
 - [Header keywords](#header-keywords)
 
@@ -84,12 +83,17 @@ A GitLab CI/CD pipeline configuration includes:
   | [`secrets`](#secrets)                         | The CI/CD secrets the job needs. |
   | [`services`](#services)                       | Use Docker services images. |
   | [`stage`](#stage)                             | Defines a job stage. |
-  | [`start_in`](#start_in)                       | Delay job execution for a specified duration. Requires `when: delayed`. |
   | [`tags`](#tags)                               | List of tags that are used to select a runner. |
   | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting. |
   | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger. |
-  | [`variables`](#job-variables)                 | Define CI/CD variables for individual jobs. |
   | [`when`](#when)                               | When to run job. |
+
+- [CI/CD variables](#variables)
+
+  | Keyword                                   | Description |
+  |:------------------------------------------|:------------|
+  | [Default `variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
+  | [Job `variables`](#job-variables)         | Define CI/CD variables for individual jobs. |
 
 - [Deprecated keywords](deprecated_keywords.md) that are no longer recommended for use.
 
@@ -1269,7 +1273,6 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
 - For jobs that time out:
   - `after_script` commands do not execute by default.
   - You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
-- Using `after_script` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 **Execution timing and file inclusion**:
 
@@ -1725,8 +1728,8 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
-- `developer`: Artifacts in the job are only available for download by users with at least the Developer role.
-- `maintainer`: Artifacts in the job are only available for download by users with at least the Maintainer role.
+- `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
+- `maintainer`: Artifacts in the job are only available for download by users with the Maintainer role or higher.
 - `none`: Artifacts in the job are not available for download by anyone.
 
 **Example of `artifacts:access`**:
@@ -1911,8 +1914,6 @@ for example to override:
 - The configuration for a job added with [`include`](#include).
 
 For more information about caches, see [Caching in GitLab CI/CD](../caching/_index.md).
-
-Using `cache` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 ---
 
@@ -3085,10 +3086,6 @@ In this example, the `ruby:3.0` image is the default for all jobs in the pipelin
 The `rspec 2.7` job does not use the default, because it overrides the default with
 a job-specific `image` section.
 
-**Additional details**:
-
-- Using `image` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
-
 **Related topics**:
 
 - [Run your CI/CD jobs in Docker containers](../docker/using_docker_images.md).
@@ -4105,7 +4102,7 @@ Leading and trailing hyphens or periods are not permitted.
 create-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}"
+    - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
   pages:  # specifies that this is a Pages job and publishes the default public directory
     path_prefix: "$CI_COMMIT_BRANCH"
 ```
@@ -5745,10 +5742,6 @@ In this example, GitLab launches two containers for the job:
 - A PostgreSQL container. The `script` commands in the Ruby container can connect to
   the PostgreSQL database at the `db-postgres` hostname.
 
-**Additional details**:
-
-- Using `services` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
-
 **Related topics**:
 
 - [Available settings for `services`](../services/_index.md#available-settings-for-services).
@@ -6569,51 +6562,6 @@ stop_production:
   when: manual
   manual_confirmation: "Are you sure you want to stop the production environment?"
 ```
-
----
-
-### `start_in`
-
-Use `start_in` to delay the execution of a job for a specified duration after the job is created.
-You must configure `when: delayed` for the job.
-
-**Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**: A period of time in seconds, minutes, or hours. Must be less than or equal to one week.
-Examples of valid values:
-
-- `'5'` (5 seconds)
-- `'10 seconds'`
-- `'30 minutes'`
-- `'1 hour'`
-- `'1 day'`
-
-**Example of `start_in`**:
-
-```yaml
-deploy_production:
-  stage: deploy
-  script:
-    - echo "Deploying to production"
-  when: delayed
-  start_in: 30 minutes
-```
-
-In this example, the `deploy_production` job starts 30 minutes after the previous stage completes.
-
-**Additional details**:
-
-- The timer starts when the job's stage begins, not when the previous job finishes.
-- To manually start a delayed job immediately, select **Play** ({{< icon name="play" >}}) in the pipeline view.
-- The minimum delay period is one second and the maximum delay is one week.
-- `start_in` only works when [`when`](#when) is set to `delayed`. If you use any other value for `when`, the configuration is invalid.
-  If a job uses `rules`, `start_in` and `when` must be defined in the `rules`, not at the job level.
-  Otherwise, you receive a validation error: `config key may not be used with 'rules': start_in`.
-- `start_in` is not supported with `workflow:rules`, but does not cause any syntax violation.
-
-**Related topics**:
-
-- [Run a job after a delay](../jobs/job_control.md#run-a-job-after-a-delay)
 
 ---
 
