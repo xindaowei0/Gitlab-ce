@@ -462,8 +462,6 @@ class User < ApplicationRecord
 
   # Determines if this user should use flipped dashboard enum mapping
   def should_use_flipped_dashboard_mapping_for_rollout?
-    return false unless Feature.enabled?(:personal_homepage, self)
-
     # Don't flip for SM admins who have no authorized projects as they go through different onboarding flow.
     return false if self_managed_admin? && !authorized_projects.exists?
 
@@ -2242,8 +2240,6 @@ class User < ApplicationRecord
   end
 
   def merge_request_dashboard_show_drafts?
-    return true if Feature.disabled?(:mr_dashboard_drafts_toggle, self)
-
     merge_request_dashboard_show_drafts
   end
 

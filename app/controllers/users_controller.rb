@@ -88,8 +88,7 @@ class UsersController < ApplicationController
       format.json do
         load_events
 
-        @is_personal_homepage = params[:is_personal_homepage].present? && Feature.enabled?(:personal_homepage,
-          current_user)
+        @is_personal_homepage = params[:is_personal_homepage].present?
 
         if Feature.enabled?(:profile_tabs_vue, current_user) && !@is_personal_homepage
           @events = if user.include_private_contributions?

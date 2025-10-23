@@ -345,9 +345,6 @@ RSpec.configure do |config|
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
 
-      # New personal homepage is still a WIP and not functional.
-      stub_feature_flags(personal_homepage: false)
-
       # New paneled view is still a WIP and not functional.
       stub_feature_flags(paneled_view: false)
 

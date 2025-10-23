@@ -274,7 +274,6 @@ RSpec.describe UsersController, feature_category: :user_management do
 
       context 'when the request originates from the personal homepage' do
         before do
-          stub_feature_flags(personal_homepage: true)
           sign_in(user)
         end
 

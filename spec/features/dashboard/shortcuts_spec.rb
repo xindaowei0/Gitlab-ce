@@ -54,7 +54,8 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :navigation do
 
       find('body').send_keys([:shift, 'H'])
 
-      check_page_title('Projects') # This will need to change when we remove the `personal_homepage` feature flag
+      expect(page).to have_content("Today's highlights")
+      wait_for_requests
     end
   end
 

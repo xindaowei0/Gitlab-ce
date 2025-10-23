@@ -17,15 +17,11 @@ class RootController < Dashboard::ProjectsController
   before_action :redirect_unlogged_user, if: -> { current_user.nil? }
   before_action :redirect_logged_user, if: -> { current_user.present? }
 
-  before_action only: [:index] do
-    push_frontend_feature_flag(:personal_homepage, current_user)
-  end
-
   CACHE_CONTROL_HEADER = 'no-store'
 
   DASHBOARD_PATHS = {
     'projects' => ->(context) {
-      context.dashboard_projects_path if Feature.enabled?(:personal_homepage, context.current_user)
+      context.dashboard_projects_path
     },
     'stars' => ->(context) { context.starred_dashboard_projects_path },
     'member_projects' => ->(context) { context.member_dashboard_projects_path },
@@ -47,12 +43,8 @@ class RootController < Dashboard::ProjectsController
 
   def index
     @homepage_app_data = homepage_app_data(current_user)
-    if Feature.enabled?(:personal_homepage, current_user)
-      track_internal_event('user_views_homepage', user: current_user)
-      render('root/index') && return
-    end
-
-    super
+    track_internal_event('user_views_homepage', user: current_user)
+    render('root/index') && return
   end
 
   private

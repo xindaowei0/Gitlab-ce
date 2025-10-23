@@ -237,7 +237,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
             enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
 
-            expect(page).to have_content('Welcome to GitLab')
+            expect(page).to have_content("Today's highlights")
             wait_for_requests
             expect(page).to have_current_path root_path, ignore_query: true
           end
@@ -249,7 +249,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
             expect do
               enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
-              expect(page).to have_content('Welcome to GitLab')
+              expect(page).to have_content("Today's highlights")
               wait_for_requests
             end
               .to change { user.reload.otp_backup_codes.size }.by(-1)
@@ -264,7 +264,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
             random_code = codes.delete(codes.sample)
             expect do
               enter_code(random_code, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
-              expect(page).to have_content('Welcome to GitLab')
+              expect(page).to have_content("Today's highlights")
               wait_for_requests
             end
               .to change { user.reload.otp_backup_codes.size }.by(-1)
@@ -274,7 +274,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
             expect do
               enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
-              expect(page).to have_content('Welcome to GitLab')
+              expect(page).to have_content("Today's highlights")
               wait_for_requests
             end
               .to change { user.reload.otp_backup_codes.size }.by(-1)
@@ -325,7 +325,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           .and increment(:user_two_factor_authenticated_counter)
 
         enter_code(user.current_otp)
-        expect(page).to have_content('Welcome to GitLab')
+        expect(page).to have_content("Today's highlights")
         wait_for_requests
         expect(page).not_to have_content(I18n.t('devise.failure.already_authenticated'))
         expect_single_session_with_authenticated_ttl
@@ -348,7 +348,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
             .and increment(:user_two_factor_authenticated_counter)
 
           enter_code(user.current_otp)
-          expect(page).to have_content('Welcome to GitLab')
+          expect(page).to have_content("Today's highlights")
           wait_for_requests
           expect_single_session_with_authenticated_ttl
           expect(page).to have_current_path root_path, ignore_query: true
@@ -376,7 +376,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           expect(page).to have_content('Invalid two-factor code')
 
           enter_code(user.current_otp)
-          expect(page).to have_content('Welcome to GitLab')
+          expect(page).to have_content("Today's highlights")
           wait_for_requests
           expect_single_session_with_authenticated_ttl
           expect(page).to have_current_path root_path, ignore_query: true
@@ -456,7 +456,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           expect(ActiveSession).to receive(:cleanup).with(user).once.and_call_original
 
           sign_in_using_saml!
-          expect(page).to have_content('Welcome to GitLab')
+          expect(page).to have_content("Today's highlights")
           wait_for_requests
           expect_single_session_with_authenticated_ttl
           expect(page).not_to have_content(_('Enter verification code'))
@@ -479,7 +479,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           wait_for_requests
 
           enter_code(user.current_otp)
-          expect(page).to have_content('Welcome to GitLab')
+          expect(page).to have_content("Today's highlights")
           wait_for_requests
           expect_single_session_with_authenticated_ttl
           expect(page).to have_current_path root_path, ignore_query: true

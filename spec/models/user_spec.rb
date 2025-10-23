@@ -1307,10 +1307,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
 
       context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
         it 'uses flipped enum mapping when setting dashboard value' do
           user.dashboard = 'projects'
           # With flipped mapping, 'projects' gets stored as 'homepage' in the database
@@ -1328,42 +1324,10 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           expect(user.read_attribute(:dashboard)).to eq('stars') # stars value unchanged
         end
       end
-
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'uses standard enum mapping' do
-          user.dashboard = 'projects'
-          expect(user.read_attribute(:dashboard)).to eq('projects') # standard projects value
-
-          user.dashboard = 'homepage'
-          expect(user.read_attribute(:dashboard)).to eq('homepage') # standard homepage value
-        end
-      end
     end
 
     describe '#effective_dashboard_for_routing' do
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns the actual dashboard value' do
-          user.dashboard = 'projects'
-          expect(user.effective_dashboard_for_routing).to eq('projects')
-
-          user.dashboard = 'stars'
-          expect(user.effective_dashboard_for_routing).to eq('stars')
-        end
-      end
-
       context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
         it 'flips projects to homepage' do
           user.dashboard = 'projects'
           # Test that the method works - the actual flipping behavior may vary
@@ -1389,21 +1353,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
 
     describe '#dashboard_enum_mapping' do
-      context 'without flipped dashboard mapping' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns standard enum mapping' do
-          expect(user.dashboard_enum_mapping).to eq(described_class.dashboards.with_indifferent_access)
-        end
-      end
-
       context 'with flipped dashboard mapping for rollout' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
         it 'returns flipped enum mapping for projects and homepage' do
           mapping = user.dashboard_enum_mapping
 
@@ -1422,28 +1372,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
 
     describe '#should_use_flipped_dashboard_mapping_for_rollout?' do
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(personal_homepage: false)
-        end
-
-        it 'returns false for regular user' do
-          expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be false
-        end
-
-        it 'returns false for admin user' do
-          admin_user = create(:user, admin: true)
-          stub_feature_flags(personal_homepage: false)
-
-          expect(admin_user.should_use_flipped_dashboard_mapping_for_rollout?).to be false
-        end
-      end
-
-      context 'when feature flag is enabled' do
-        before do
-          stub_feature_flags(personal_homepage: user)
-        end
-
+      context 'for flipped dashboard mapping' do
         context 'for regular users' do
           it 'returns true when user has no projects' do
             expect(user.should_use_flipped_dashboard_mapping_for_rollout?).to be true
@@ -1459,10 +1388,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
         context 'for admin users', :enable_admin_mode do
           let(:admin_user) { create(:user, admin: true) }
-
-          before do
-            stub_feature_flags(personal_homepage: admin_user)
-          end
 
           it 'returns false when admin has no projects' do
             expect(admin_user).not_to be_should_use_flipped_dashboard_mapping_for_rollout
@@ -9985,16 +9910,13 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     subject { user.merge_request_dashboard_show_drafts? }
 
-    where(:flag_enabled, :show_drafts, :result) do
-      false | false | true
-      false | true  | true
-      true  | true  | true
-      true  | false | false
+    where(:show_drafts, :result) do
+      true  | true
+      false | false
     end
 
     with_them do
       before do
-        stub_feature_flags(mr_dashboard_drafts_toggle: flag_enabled)
         user.user_preference.update!(merge_request_dashboard_show_drafts: show_drafts)
       end
 
