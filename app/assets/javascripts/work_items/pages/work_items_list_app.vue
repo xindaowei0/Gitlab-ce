@@ -453,10 +453,10 @@ export default {
       }
 
       if (this.isEpicsList) {
-        return this.glFeatures?.epicsListDrawer && shouldOpenItemsInSidePanel;
+        return shouldOpenItemsInSidePanel;
       }
 
-      return this.glFeatures?.issuesListDrawer && shouldOpenItemsInSidePanel;
+      return shouldOpenItemsInSidePanel;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
