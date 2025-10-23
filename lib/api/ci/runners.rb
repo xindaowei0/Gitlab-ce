@@ -8,7 +8,7 @@ module API
 
       before { authenticate! }
 
-      feature_category :runner_core
+      feature_category :runner
       urgency :low
 
       helpers do
@@ -166,13 +166,12 @@ module API
         end
         params do
           requires :id, type: Integer, desc: 'The ID of a runner'
-          optional :include_projects, type: Boolean, desc: 'Include projects in the response. Set to false to improve performance for runners with many projects.', default: true
         end
         get ':id' do
           runner = get_runner(params[:id])
           authenticate_show_runner!(runner)
 
-          present runner, with: Entities::Ci::RunnerDetails, current_user: current_user, include_projects: params[:include_projects]
+          present runner, with: Entities::Ci::RunnerDetails, current_user: current_user
         end
 
         desc "Get a list of all runner's managers" do
@@ -187,31 +186,6 @@ module API
           authenticate_show_runner!(runner)
 
           present runner.runner_managers, with: Entities::Ci::RunnerManager
-        end
-
-        desc 'Get projects associated with a runner' do
-          summary "List runner's projects"
-          detail 'Get a paginated list of all projects associated with the specified runner. ' \
-                 'Access is restricted based on user permissions.'
-          success Entities::BasicProjectDetails
-          failure [[401, 'Unauthorized'], [403, 'No access granted'], [404, 'Runner not found']]
-          tags %w[runners projects]
-        end
-        params do
-          requires :id, type: Integer, desc: 'The ID of a runner'
-          use :pagination
-        end
-        get ':id/projects' do
-          runner = get_runner(params[:id])
-          authenticate_show_runner!(runner)
-
-          projects = ProjectsFinder.new(
-            current_user: current_user,
-            project_ids_relation: runner.projects.select(:id)
-          ).execute
-
-          projects = Entities::BasicProjectDetails.preload_relation(projects)
-          present paginate(projects), with: Entities::BasicProjectDetails
         end
 
         desc "Update runner's details" do

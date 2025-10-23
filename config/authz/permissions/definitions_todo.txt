@@ -309,6 +309,7 @@ destroy_issue_board_list
 destroy_issue_link
 destroy_iteration
 destroy_label
+destroy_licenses
 destroy_merge_request
 destroy_milestone
 destroy_note
@@ -602,6 +603,7 @@ read_milestone
 read_model_experiments
 read_model_registry
 read_namespace
+read_namespace_catalog
 read_namespace_cluster_agent_mapping
 read_namespace_via_membership
 read_nested_project_resources

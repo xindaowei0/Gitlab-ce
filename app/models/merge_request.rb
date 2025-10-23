@@ -260,7 +260,7 @@ class MergeRequest < ApplicationRecord
 
   state_machine :merge_status, initial: :unchecked do
     event :mark_as_preparing do
-      transition [:unchecked, :can_be_merged] => :preparing
+      transition unchecked: :preparing
     end
 
     event :mark_as_unchecked do
@@ -965,7 +965,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def commit_shas(limit: nil)
-    return merge_request_diff.commit_shas(limit: limit, preload_metadata: true) if merge_request_diff.persisted?
+    return merge_request_diff.commit_shas(limit: limit) if merge_request_diff.persisted?
 
     shas =
       if compare_commits
@@ -1908,6 +1908,11 @@ class MergeRequest < ApplicationRecord
     access.can_update_branch?(target_branch)
   end
 
+  def can_be_merged_via_command_line_by?(user)
+    access = ::Gitlab::UserAccess.new(user, container: project)
+    access.can_push_to_branch?(target_branch)
+  end
+
   def only_allow_merge_if_pipeline_succeeds?
     project.only_allow_merge_if_pipeline_succeeds?(inherit_group_setting: true)
   end
@@ -2068,7 +2073,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    !!diff_head_pipeline&.has_test_reports?
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
+      !!diff_head_pipeline&.has_test_reports?
+    else
+      diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
+    end
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
@@ -2114,7 +2123,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_terraform_reports?
-    !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
+      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    else
+      diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    end
   end
 
   def compare_accessibility_reports
@@ -2154,7 +2167,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_codequality_reports?
-    !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
+      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    else
+      diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    end
   end
 
   def compare_codequality_reports
@@ -2264,11 +2281,7 @@ class MergeRequest < ApplicationRecord
   def all_commit_shas
     return commit_shas unless persisted?
 
-    if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-      all_commit_shas_from_metadata
-    else
-      all_commits.pluck(:sha).uniq
-    end
+    all_commits.pluck(:sha).uniq
   end
   strong_memoize_attr :all_commit_shas
 
@@ -2722,74 +2735,7 @@ class MergeRequest < ApplicationRecord
     all_commits.exists?(sha: sha)
   end
 
-  # Override state machine methods to sync to merge_data
-  %w[preparing unchecked checking mergeable unmergeable].each do |state|
-    define_method(:"mark_as_#{state}") do
-      if should_sync_merge_data?
-        ensure_merge_data
-
-        result = super()
-
-        if result
-          begin
-            # rubocop:disable GitlabSecurity/PublicSend -- temporary manual delegation
-            merge_data_result = merge_data.send(:"mark_as_#{state}")
-            # rubocop:enable GitlabSecurity/PublicSend
-
-            unless merge_data_result
-              Gitlab::AppLogger.warn(
-                message: "Failed to set merge_status to #{state} on MergeData",
-                merge_request_id: id,
-                value_on_merge_request: merge_status,
-                value_on_merge_data: merge_data.merge_status_name.to_s
-              )
-            end
-          rescue StandardError => e
-            Gitlab::ErrorTracking.track_exception(e,
-              message: "Failed to set merge_status to #{state} on MergeData",
-              merge_request_id: id,
-              value_on_merge_request: merge_status,
-              value_on_merge_data: merge_data.merge_status_name.to_s
-            )
-          end
-        end
-
-        result
-      else
-        super()
-      end
-    end
-  end
-
-  def ensure_merge_data
-    # Eventually we probably need to set up a callback for this, but we need to
-    #   conditionally initialize this for now.
-    merge_data || build_merge_data(merge_data_attributes)
-  end
-
   private
-
-  def merge_data_attributes
-    {
-      project: project,
-      merge_status: MergeRequests::MergeData::MERGE_STATUSES[merge_status.to_sym],
-      merge_params: read_attribute(:merge_params),
-      merge_error: read_attribute(:merge_error),
-      merge_user_id: read_attribute(:merge_user_id),
-      merge_jid: read_attribute(:merge_jid),
-      merge_commit_sha: read_attribute(:merge_commit_sha),
-      merged_commit_sha: read_attribute(:merged_commit_sha),
-      merge_ref_sha: read_attribute(:merge_ref_sha),
-      squash_commit_sha: read_attribute(:squash_commit_sha),
-      in_progress_merge_commit_sha: read_attribute(:in_progress_merge_commit_sha),
-      auto_merge_enabled: read_attribute(:merge_when_pipeline_succeeds),
-      squash: read_attribute(:squash)
-    }
-  end
-
-  def should_sync_merge_data?
-    Feature.enabled?(:merge_requests_merge_data_dual_write, project)
-  end
 
   def viewable_diffs(order_by: :id_asc)
     strong_memoize_with(:viewable_diffs, order_by) do
@@ -2877,23 +2823,6 @@ class MergeRequest < ApplicationRecord
     !!diff_head_pipeline
       &.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))
       &.exists?
-  end
-
-  def all_commit_shas_from_metadata
-    commits_subquery = all_commits.select(:merge_request_commits_metadata_id)
-    migrated_shas = MergeRequest::CommitsMetadata
-                      .joins(
-                        "INNER JOIN (#{commits_subquery.to_sql}) AS diff_commits " \
-                          "ON diff_commits.merge_request_commits_metadata_id = merge_request_commits_metadata.id"
-                      )
-                      .where(project_id: project_id)
-                      .pluck(:sha)
-
-    # We need to query SHAs from `merge_request_diff_commits` table to account
-    # for records that don't have `merge_request_commits_metadata_id` populated yet
-    unmigrated_shas = all_commits.where(merge_request_commits_metadata_id: nil).pluck(:sha)
-
-    (migrated_shas + unmigrated_shas).uniq
   end
 end
 

@@ -66,14 +66,7 @@ export default {
     WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    hasSubepicsFeature: {
-      default: false,
-    },
-    newTrialPath: {
-      default: '',
-    },
-  },
+  inject: ['hasSubepicsFeature', 'newTrialPath'],
   props: {
     fullPath: {
       type: String,

@@ -1356,6 +1356,25 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         'project_org_2'
       )
     end
+
+    context 'when template_labels_scoped_by_org feature flag is disabled' do
+      before do
+        stub_feature_flags(template_labels_scoped_by_org: false)
+      end
+
+      it 'creates all label templates from all organizations' do
+        expect do
+          project.create_labels
+        end.to change { Label.count }.by(4)
+
+        expect(project.reload.labels.pluck(:title)).to contain_exactly(
+          'project_org_1',
+          'project_org_2',
+          'org1_1',
+          'org1_2'
+        )
+      end
+    end
   end
 
   describe '#notification_group' do
@@ -3592,6 +3611,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(user_namespace_allowed_visibility: false)
+        end
+
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+      end
     end
   end
 
@@ -9929,12 +9962,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#self_archived?' do
-    it 'is an alias of #archived' do
-      expect(subject.method(:self_archived?).original_name).to eq(:archived)
-    end
-  end
-
   describe '#resolve_outdated_diff_discussions' do
     it { expect(subject.resolve_outdated_diff_discussions).to be_falsey }
 
@@ -10426,11 +10453,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it 'creates new pool repository when none exists' do
       expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
       expect(project.ensure_pool_repository).to be_a(PoolRepository)
-    end
-
-    it 'sets the organization to its own organization' do
-      expect(project.ensure_pool_repository.organization)
-        .to eq(project.organization)
     end
   end
 

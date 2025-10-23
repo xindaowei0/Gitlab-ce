@@ -107,11 +107,7 @@ export default {
 
 <template>
   <section>
-    <dom-element-listener
-      selector="#js-open-mobile-filters"
-      :use-event-delegation="true"
-      @click="toggleFilters"
-    />
+    <dom-element-listener selector="#js-open-mobile-filters" @click="toggleFilters" />
     <div
       v-if="projectStudioEnabled"
       ref="mobileFilters"

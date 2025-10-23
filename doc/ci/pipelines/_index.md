@@ -146,7 +146,7 @@ To view manual pipeline variables:
 1. Go to **Build** > **Pipelines** and select a pipeline that was run manually.
 1. Select the **Manual Variables** tab.
 
-Variable values are masked by default. If you have at least the Developer role,
+Variable values are masked by default. If you have the Developer role or higher,
 you can select the eye icon to reveal values.
 
 #### Prefill variables in manual pipelines
@@ -294,7 +294,7 @@ Users with the Owner role for a project can delete a pipeline:
 1. Select **Build** > **Pipelines**.
 1. Select either the pipeline ID (for example `#123456789`) or the pipeline status icon
    (for example **Passed**) of the pipeline to delete.
-1. In the upper right of the pipeline details page, select **Delete**.
+1. In the top right of the pipeline details page, select **Delete**.
 
 Deleting a pipeline does not automatically delete its [child pipelines](downstream_pipelines.md#parent-child-pipelines).
 See [issue 39503](https://gitlab.com/gitlab-org/gitlab/-/issues/39503) for more details.
@@ -443,7 +443,7 @@ You can filter the **Pipelines** page by:
 - Tag
 - Source
 
-Select **Pipeline ID** in the dropdown list in the upper right to display the pipeline IDs
+Select **Pipeline ID** in the dropdown list in the top right to display the pipeline IDs
 (unique ID across the instance).
 Select **pipeline IID** to display the pipeline IIDs (internal ID, unique across the project only).
 
@@ -573,17 +573,6 @@ deleted. It's therefore useful in some features such as [automatically stopping 
 and [merge trains](merge_trains.md) that might run pipelines after branch deletion.
 
 ## Troubleshooting
-
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
-
-### Pipeline subscriptions continue after user deletion
-
-When a user [deletes their GitLab.com account](../../user/profile/account/delete_account.md#delete-your-own-account),
-the deletion does not occur for seven days. During this period, any [pipeline subscriptions created by that user](#trigger-a-pipeline-when-an-upstream-project-is-rebuilt-deprecated)
-continue to run with the user's original permissions. To prevent unauthorized pipeline executions,
-immediately update pipeline subscription settings for the deleted user.
-
-<!--- end_remove -->
 
 ### Pre-filled variables do not show up in **New Pipeline** page
 
