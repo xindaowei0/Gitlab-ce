@@ -324,6 +324,10 @@ To migrate artifacts back to local storage:
 1. [Selectively disable the artifacts' storage](../object_storage.md#disable-object-storage-for-specific-features) in `gitlab.rb`.
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
+Until GitLab 18.6, a migration from remote to local storage could result in artifacts being copied with incorrect filenames.
+If this has happened to you, please run `gitlab-rake gitlab:artifacts:fix_artifact_filepath`.
+This task will check for artifacts that are not downloadable and will rename them in your local storage to the appropriate, expected file name.
+
 ## Expiring artifacts
 
 If [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in) is used to set
