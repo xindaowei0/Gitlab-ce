@@ -16035,7 +16035,13 @@ msgstr ""
 msgid "Commit|There was an error fetching the commit references. Please try again later."
 msgstr ""
 
+msgid "Commit|branch"
+msgstr ""
+
 msgid "Commit|containing commit"
+msgstr ""
+
+msgid "Commit|tag"
 msgstr ""
 
 msgid "Company"
@@ -20496,6 +20502,9 @@ msgid "CurrentUser|Start an Ultimate trial"
 msgstr ""
 
 msgid "CurrentUser|Switch to GitLab Next"
+msgstr ""
+
+msgid "Currently tracked refs"
 msgstr ""
 
 msgid "Currently unable to fetch data for this pipeline."
@@ -38544,6 +38553,9 @@ msgstr ""
 msgid "Learn more about shards and replicas in the %{configuration_link_start}advanced search configuration%{configuration_link_end} documentation. Changes don't take place until you %{recreated_link_start}recreate%{recreated_link_end} the index."
 msgstr ""
 
+msgid "Learn more about vulnerability management on non-default branches and tags."
+msgstr ""
+
 msgid "Learn more."
 msgstr ""
 
@@ -53898,6 +53910,9 @@ msgstr[1] ""
 msgid "Refreshing…"
 msgstr ""
 
+msgid "Refs"
+msgstr ""
+
 msgid "Regenerate export"
 msgstr ""
 
@@ -54354,6 +54369,9 @@ msgid "Remove permission"
 msgstr ""
 
 msgid "Remove priority"
+msgstr ""
+
+msgid "Remove ref tracking"
 msgstr ""
 
 msgid "Remove reference"
@@ -69210,7 +69228,13 @@ msgstr ""
 msgid "Track important events in your project."
 msgstr ""
 
+msgid "Track new ref"
+msgstr ""
+
 msgid "Track time with quick actions"
+msgstr ""
+
+msgid "Track vulnerabilities in up to 16 refs (branches or tags). The default branch is tracked by default on the Security Dashboard and Vulnerability report and cannot be removed."
 msgstr ""
 
 msgid "Tracking"
@@ -74146,6 +74170,9 @@ msgid "When using the %{code_open}http://%{code_close} or %{code_open}https://%{
 msgstr ""
 
 msgid "When using the %{code_open}ssh://%{code_close} protocol, please use the following format: %{code_open}ssh://username@example.com/group/project.git%{code_close}."
+msgstr ""
+
+msgid "When you remove tracking of a ref, GitLab deletes any vulnerabilities associated with that ref. You have the option to archive them before their deletion."
 msgstr ""
 
 msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, compute minutes, and users, and start a trial or upgrade to a paid tier."
@@ -79671,6 +79698,11 @@ msgstr ""
 
 msgid "only supports valid HTTP(S) URLs"
 msgstr ""
+
+msgid "open vulnerability"
+msgid_plural "open vulnerabilities"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "opened"
 msgstr ""

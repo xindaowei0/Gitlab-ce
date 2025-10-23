@@ -11,6 +11,8 @@ module Projects
       def show
         render_403 unless can?(current_user, :read_security_configuration, project)
 
+        push_frontend_feature_flag(:vulnerabilities_across_contexts, project)
+
         @configuration ||= configuration_presenter
 
         respond_to do |format|
