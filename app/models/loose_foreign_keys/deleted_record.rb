@@ -4,6 +4,7 @@ class LooseForeignKeys::DeletedRecord < Gitlab::Database::SharedModel
   include FromUnion
 
   PARTITION_DURATION = 1.day
+  MAX_PARTITIONS_PER_BATCH = 3
 
   include PartitionedTable
 
@@ -41,7 +42,7 @@ class LooseForeignKeys::DeletedRecord < Gitlab::Database::SharedModel
   def self.load_batch_for_table(table, batch_size)
     partition_names = Gitlab::Database::PostgresPartitionedTable.each_partition(table_name).map(&:name)
 
-    unions = partition_names.map do |partition_name|
+    unions = partition_names.take(MAX_PARTITIONS_PER_BATCH).map do |partition_name|
       partition_number = partition_name[/\d+/].to_i
 
       select(arel_table[Arel.star], arel_table[:partition].as('partition_number'))

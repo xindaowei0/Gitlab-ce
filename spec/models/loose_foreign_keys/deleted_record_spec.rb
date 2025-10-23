@@ -31,6 +31,29 @@ RSpec.describe LooseForeignKeys::DeletedRecord, type: :model, feature_category: 
 
         expect(records).to all(have_attributes(partition: (a_value > 0)))
       end
+
+      context 'when having many partitions' do
+        before do
+          stub_const('LooseForeignKeys::DeletedRecord::MAX_PARTITIONS_PER_BATCH', 2)
+
+          allow(Gitlab::Database::PostgresPartitionedTable).to receive(:each_partition)
+            .with(described_class.table_name)
+            .and_return([
+              instance_double(Gitlab::Database::PostgresPartition, name: 'partition_1'),
+              instance_double(Gitlab::Database::PostgresPartition, name: 'partition_2'),
+              instance_double(Gitlab::Database::PostgresPartition, name: 'partition_3'),
+              instance_double(Gitlab::Database::PostgresPartition, name: 'partition_4')
+            ])
+
+          allow(described_class).to receive(:from_union).and_return(described_class.none)
+        end
+
+        it 'limits processing to MAX_PARTITIONS_PER_BATCH partitions' do
+          expect(described_class).to receive(:select).exactly(3).times.and_call_original
+
+          described_class.load_batch_for_table(table, 10)
+        end
+      end
     end
 
     describe '.mark_records_processed' do
