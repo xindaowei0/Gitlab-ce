@@ -31,18 +31,19 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
       tools = json_response['result']['tools']
       tool_names = tools.pluck('name')
 
-      expect(tool_names).to include(
-        'get_pipeline_jobs',
-        'gitlab_search',
-        'get_issue',
-        'create_issue',
-        'create_merge_request',
-        'get_merge_request',
-        'get_merge_request_commits',
-        'get_merge_request_diffs',
-        'get_merge_request_pipelines',
-        'get_mcp_server_version'
-      )
+      expect(tool_names).to match_array(%w[
+        get_pipeline_jobs
+        gitlab_search
+        get_issue
+        create_issue
+        create_merge_request
+        get_merge_request
+        get_merge_request_commits
+        get_merge_request_diffs
+        get_merge_request_pipelines
+        get_mcp_server_version
+        semantic_code_search
+      ])
     end
 
     context 'when running with EE features', if: Gitlab.ee? do
