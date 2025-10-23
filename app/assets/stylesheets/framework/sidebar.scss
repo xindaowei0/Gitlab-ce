@@ -117,8 +117,7 @@
 }
 
 @mixin maintain-sidebar-dimensions {
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: $right-sidebar-width;
 }
 
