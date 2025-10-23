@@ -7,21 +7,11 @@ module Users
     end
 
     def enabled?
-      return false if user.nil?
-
-      # Project Studio is only enabled for the user if it's available,
-      # regardless of their preference
-      available? && user.project_studio_enabled
+      true
     end
 
     def available?
-      return false if user.nil?
-
-      # Project Studio is available for the Early Access Program's members if the
-      # `project_studio_early_access` feature flag is enabled.
-      return true if has_early_access?
-
-      Feature.enabled?(:paneled_view, user)
+      true
     end
 
     private
