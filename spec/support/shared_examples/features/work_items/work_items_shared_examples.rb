@@ -52,7 +52,7 @@ RSpec.shared_examples 'work items comments' do |type|
   end
 
   context 'for work item note actions signed in user with developer role' do
-    let!(:owner) { create(:user) }
+    let_it_be(:owner) { create(:user) }
 
     before do
       project.add_owner(owner)
@@ -200,32 +200,6 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
     end
   end
 
-  it 'shows default state with no labels' do
-    within_testid 'work-item-labels' do
-      if page.has_no_css?('.gl-label')
-        expect(page).to have_content('None')
-      else
-        expect(page).not_to have_content('None')
-      end
-    end
-  end
-
-  it 'removes labels using x button' do
-    within_testid 'work-item-labels' do
-      if page.has_css?('.gl-label')
-        label_text = find('.gl-label:first-child').text
-
-        within('.gl-label:first-child') do
-          find('button.gl-label-close[aria-label="Remove label"]').click
-        end
-
-        expect(page).not_to have_css '.gl-label', text: label_text
-      end
-
-      expect(page).to have_content('None')
-    end
-  end
-
   it 'updates the assigned labels in real-time', :aggregate_failures do
     using_session :other_session do
       visit work_items_path
@@ -327,7 +301,7 @@ RSpec.shared_examples 'work items description' do
   end
 
   context 'on conflict' do
-    let!(:other_user) { create(:user) }
+    let_it_be(:other_user) { create(:user) }
     let(:expected_warning) { 'Someone edited the description at the same time you did.' }
 
     before do
@@ -650,8 +624,8 @@ end
 RSpec.shared_examples 'work items iteration' do
   include Features::IterationHelpers
   let(:work_item_iteration_selector) { '[data-testid="work-item-iteration"]' }
-  let!(:iteration_cadence) { create(:iterations_cadence, group: group, active: true) }
-  let!(:iteration) do
+  let_it_be(:iteration_cadence) { create(:iterations_cadence, group: group, active: true) }
+  let_it_be(:iteration) do
     create(
       :iteration,
       iterations_cadence: iteration_cadence,
@@ -661,7 +635,7 @@ RSpec.shared_examples 'work items iteration' do
     )
   end
 
-  let!(:iteration2) do
+  let_it_be(:iteration2) do
     create(
       :iteration,
       iterations_cadence: iteration_cadence,
@@ -738,8 +712,7 @@ RSpec.shared_examples 'work items time tracking' do
     expect(page).to have_button 'estimate'
   end
 
-  it 'adds and deletes time entries and view report',
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/570667' do
+  it 'adds and deletes time entries and view report', :aggregate_failures do
     add_time_entry('1d', 'First summary')
     add_time_entry('2d', 'Second summary')
     wait_for_all_requests
@@ -1095,7 +1068,7 @@ RSpec.shared_examples 'work items hierarchy' do |testid, type|
 end
 
 RSpec.shared_examples 'work items linked items' do |is_group = false|
-  before do
+  before_all do
     # Ensure support bot user is created so creation doesn't count towards query limit
     # and we don't try to obtain an exclusive lease within a transaction.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629

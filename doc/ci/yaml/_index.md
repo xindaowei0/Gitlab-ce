@@ -26,8 +26,6 @@ This file is where you define the CI/CD jobs that make up your pipeline.
 When you are editing your `.gitlab-ci.yml` file, you can validate it with the
 [CI Lint](lint.md) tool.
 
-Use [CI/CD expressions](expressions.md) for more dynamic pipeline configuration options.
-
 <!--
 If you are editing content on this page, follow the instructions for documenting keywords:
 https://docs.gitlab.com/development/cicd/cicd_reference_documentation_guide/
@@ -39,13 +37,12 @@ A GitLab CI/CD pipeline configuration includes:
 
 - [Global keywords](#global-keywords) that configure pipeline behavior:
 
-  | Keyword                           | Description |
-  |-----------------------------------|:------------|
-  | [`default`](#default)             | Custom default values for job keywords. |
-  | [`include`](#include)             | Import configuration from other YAML files. |
-  | [`stages`](#stages)               | The names and order of the pipeline stages. |
-  | [`variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
-  | [`workflow`](#workflow)           | Control what types of pipeline run. |
+  | Keyword                 | Description |
+  |-------------------------|:------------|
+  | [`default`](#default)   | Custom default values for job keywords. |
+  | [`include`](#include)   | Import configuration from other YAML files. |
+  | [`stages`](#stages)     | The names and order of the pipeline stages. |
+  | [`workflow`](#workflow) | Control what types of pipeline run. |
 
 - [Header keywords](#header-keywords)
 
@@ -84,12 +81,17 @@ A GitLab CI/CD pipeline configuration includes:
   | [`secrets`](#secrets)                         | The CI/CD secrets the job needs. |
   | [`services`](#services)                       | Use Docker services images. |
   | [`stage`](#stage)                             | Defines a job stage. |
-  | [`start_in`](#start_in)                       | Delay job execution for a specified duration. Requires `when: delayed`. |
   | [`tags`](#tags)                               | List of tags that are used to select a runner. |
   | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting. |
   | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger. |
-  | [`variables`](#job-variables)                 | Define CI/CD variables for individual jobs. |
   | [`when`](#when)                               | When to run job. |
+
+- [CI/CD variables](#variables)
+
+  | Keyword                                   | Description |
+  |:------------------------------------------|:------------|
+  | [Default `variables`](#default-variables) | Define default CI/CD variables for all jobs in the pipeline. |
+  | [Job `variables`](#job-variables)         | Define CI/CD variables for individual jobs. |
 
 - [Deprecated keywords](deprecated_keywords.md) that are no longer recommended for use.
 
@@ -1269,7 +1271,6 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
 - For jobs that time out:
   - `after_script` commands do not execute by default.
   - You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
-- Using `after_script` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 **Execution timing and file inclusion**:
 
@@ -1725,8 +1726,8 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
-- `developer`: Artifacts in the job are only available for download by users with at least the Developer role.
-- `maintainer`: Artifacts in the job are only available for download by users with at least the Maintainer role.
+- `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
+- `maintainer`: Artifacts in the job are only available for download by users with the Maintainer role or higher.
 - `none`: Artifacts in the job are not available for download by anyone.
 
 **Example of `artifacts:access`**:
@@ -1911,8 +1912,6 @@ for example to override:
 - The configuration for a job added with [`include`](#include).
 
 For more information about caches, see [Caching in GitLab CI/CD](../caching/_index.md).
-
-Using `cache` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
 
 ---
 
@@ -3085,10 +3084,6 @@ In this example, the `ruby:3.0` image is the default for all jobs in the pipelin
 The `rspec 2.7` job does not use the default, because it overrides the default with
 a job-specific `image` section.
 
-**Additional details**:
-
-- Using `image` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
-
 **Related topics**:
 
 - [Run your CI/CD jobs in Docker containers](../docker/using_docker_images.md).
@@ -3880,10 +3875,9 @@ Use `needs:parallel:matrix` to execute jobs out-of-order depending on paralleliz
 
 **Keyword type**: Job keyword. You can use it only as part of a job. Must be used with `needs:job`.
 
-**Supported values**: An array of hashes of matrix identifiers:
+**Supported values**: An array of hashes of variables:
 
-- The identifiers and values must be selected from the identifiers and values defined in the `parallel:matrix` job.
-- You can use [matrix expressions](matrix_expressions.md).
+- The variables and values must be selected from the variables and values defined in the `parallel:matrix` job.
 
 **Example of `needs:parallel:matrix`**:
 
@@ -3921,9 +3915,13 @@ linux:rspec
 
 The `linux:rspec` job runs as soon as the `linux:build: [aws, app1]` job finishes.
 
+**Related topics**:
+
+- [Specify a parallelized job using needs with multiple parallelized jobs](../jobs/job_control.md#specify-a-parallelized-job-using-needs-with-multiple-parallelized-jobs).
+
 **Additional details**:
 
-- The order of the matrix identifiers in `needs:parallel:matrix` must match the order
+- The order of the matrix variables in `needs:parallel:matrix` must match the order
   of the matrix variables in the needed job. For example, reversing the order of
   the variables in the `linux:rspec` job in the previous example would be invalid:
 
@@ -3939,10 +3937,7 @@ The `linux:rspec` job runs as soon as the `linux:build: [aws, app1]` job finishe
     script: echo "Running rspec on linux..."
   ```
 
-**Related topics**:
-
-- [Specify a parallelized job using needs with multiple parallelized jobs](../jobs/job_control.md#specify-a-parallelized-job-using-needs-with-multiple-parallelized-jobs).
-- [Matrix expressions in `needs:parallel:matrix`](matrix_expressions.md#matrix-expressions-in-needsparallelmatrix).
+---
 
 ### `pages`
 
@@ -4105,7 +4100,7 @@ Leading and trailing hyphens or periods are not permitted.
 create-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}"
+    - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
   pages:  # specifies that this is a Pages job and publishes the default public directory
     path_prefix: "$CI_COMMIT_BRANCH"
 ```
@@ -4230,7 +4225,7 @@ Multiple runners must exist, or a single runner must be configured to run multip
 
 **Supported values**: An array of hashes of variables:
 
-- The matrix identifiers, which become the variable names, can use only numbers, letters, and underscores (`_`).
+- The variable names can use only numbers, letters, and underscores (`_`).
 - The values must be either a string, or an array of strings.
 - The number of permutations cannot exceed 200.
 
@@ -4248,30 +4243,37 @@ deploystacks:
           - monitoring
           - app1
           - app2
+      - PROVIDER: ovh
+        STACK: [monitoring, backup, app]
       - PROVIDER: [gcp, vultr]
         STACK: [data, processing]
   environment: $PROVIDER/$STACK
 ```
 
-The example generates 7 parallel `deploystacks` jobs, each with different values
+The example generates 10 parallel `deploystacks` jobs, each with different values
 for `PROVIDER` and `STACK`:
 
-- `deploystacks: [aws, monitoring]`
-- `deploystacks: [aws, app1]`
-- `deploystacks: [aws, app2]`
-- `deploystacks: [gcp, data]`
-- `deploystacks: [gcp, processing]`
-- `deploystacks: [vultr, data]`
-- `deploystacks: [vultr, processing]`
+```plaintext
+deploystacks: [aws, monitoring]
+deploystacks: [aws, app1]
+deploystacks: [aws, app2]
+deploystacks: [ovh, monitoring]
+deploystacks: [ovh, backup]
+deploystacks: [ovh, app]
+deploystacks: [gcp, data]
+deploystacks: [gcp, processing]
+deploystacks: [vultr, data]
+deploystacks: [vultr, processing]
+```
 
 **Additional details**:
 
-- `parallel:matrix` jobs add the matrix values to the job names to differentiate
+- `parallel:matrix` jobs add the variable values to the job names to differentiate
   the jobs from each other, but [large values can cause names to exceed limits](https://gitlab.com/gitlab-org/gitlab/-/issues/362262):
   - [Job names](../jobs/_index.md#job-names) must be 255 characters or fewer.
   - When using [`needs`](#needs), job names must be 128 characters or fewer.
-- You cannot create multiple matrix configurations with the same values but different names.
-  Job names are generated from the matrix values, not the names, so matrix entries
+- You cannot create multiple matrix configurations with the same variable values but different variable names.
+  Job names are generated from the variable values, not the variable names, so matrix entries
   with identical values generate identical job names that overwrite each other.
 
   For example, this `test` configuration would try to create two series of identical jobs,
@@ -4294,7 +4296,6 @@ for `PROVIDER` and `STACK`:
 - [Run a one-dimensional matrix of parallel jobs](../jobs/job_control.md#run-a-one-dimensional-matrix-of-parallel-jobs).
 - [Run a matrix of triggered parallel jobs](../jobs/job_control.md#run-a-matrix-of-parallel-trigger-jobs).
 - [Select different runner tags for each parallel matrix job](../jobs/job_control.md#select-different-runner-tags-for-each-parallel-matrix-job).
-- [Matrix expressions in `needs:parallel:matrix`](matrix_expressions.md#matrix-expressions-in-needsparallelmatrix).
 
 ---
 
@@ -5745,10 +5746,6 @@ In this example, GitLab launches two containers for the job:
 - A PostgreSQL container. The `script` commands in the Ruby container can connect to
   the PostgreSQL database at the `db-postgres` hostname.
 
-**Additional details**:
-
-- Using `services` at the top level, but not in the `default` section, is [deprecated](deprecated_keywords.md#globally-defined-image-services-cache-before_script-after_script).
-
 **Related topics**:
 
 - [Available settings for `services`](../services/_index.md#available-settings-for-services).
@@ -6569,51 +6566,6 @@ stop_production:
   when: manual
   manual_confirmation: "Are you sure you want to stop the production environment?"
 ```
-
----
-
-### `start_in`
-
-Use `start_in` to delay the execution of a job for a specified duration after the job is created.
-You must configure `when: delayed` for the job.
-
-**Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**: A period of time in seconds, minutes, or hours. Must be less than or equal to one week.
-Examples of valid values:
-
-- `'5'` (5 seconds)
-- `'10 seconds'`
-- `'30 minutes'`
-- `'1 hour'`
-- `'1 day'`
-
-**Example of `start_in`**:
-
-```yaml
-deploy_production:
-  stage: deploy
-  script:
-    - echo "Deploying to production"
-  when: delayed
-  start_in: 30 minutes
-```
-
-In this example, the `deploy_production` job starts 30 minutes after the previous stage completes.
-
-**Additional details**:
-
-- The timer starts when the job's stage begins, not when the previous job finishes.
-- To manually start a delayed job immediately, select **Play** ({{< icon name="play" >}}) in the pipeline view.
-- The minimum delay period is one second and the maximum delay is one week.
-- `start_in` only works when [`when`](#when) is set to `delayed`. If you use any other value for `when`, the configuration is invalid.
-  If a job uses `rules`, `start_in` and `when` must be defined in the `rules`, not at the job level.
-  Otherwise, you receive a validation error: `config key may not be used with 'rules': start_in`.
-- `start_in` is not supported with `workflow:rules`, but does not cause any syntax violation.
-
-**Related topics**:
-
-- [Run a job after a delay](../jobs/job_control.md#run-a-job-after-a-delay)
 
 ---
 

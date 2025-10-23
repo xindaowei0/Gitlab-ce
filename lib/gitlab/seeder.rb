@@ -45,6 +45,29 @@ module Gitlab
       end
     end
 
+    def self.parallel_each(array)
+      raise 'Nested Gitlab::Seeder.parallel_each calls are not allowed.' if @parallel
+
+      @parallel = true
+
+      # Closing gRPC channels before forking prevents segfaults when Ruby
+      # finalizes inherited gRPC objects in the child process.
+      # See https://gitlab.com/gitlab-org/gitlab/-/issues/480716#note_2787476778
+      Gitlab::GitalyClient.clear_stubs!
+
+      # Notify gRPC library that fork is about to happen
+      GRPC.prefork
+
+      Parallel.each(array, in_processes: Parallel.processor_count) do |record|
+        # Reinitialize gRPC once per child
+        @grpc_postfork_child ||= GRPC.postfork_child || true
+        yield(record)
+      end
+    ensure
+      @parallel = false
+      GRPC.postfork_parent
+    end
+
     def self.log_message(message)
       puts "#{Time.current}: #{message}"
     end

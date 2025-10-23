@@ -23,7 +23,7 @@ description: Control who can push or delete container tags with role-based prote
 
 Control who can push and delete container tags in your project.
 
-By default, users with at least the Developer role can push and delete image tags in all project container repositories.
+By default, users with the Developer role or higher can push and delete image tags in all project container repositories.
 With tag protection rules, you can:
 
 - Restrict pushing and deleting tags to specific user roles.
@@ -66,12 +66,12 @@ The protection rule is created and matching tags are protected.
 
 Example patterns you can use to protect container tags:
 
-| Pattern           | Description |
-|-------------------|-------------|
-| `.*`              | Protects all tags |
-| `^v.*`            | Protects tags that start with "v" (like `v1.0.0`, `v2.1.0-rc1`) |
-| `\d+\.\d+\.\d+`   | Protects semantic version tags (like `1.0.0`, `2.1.0`) |
-| `^latest$`        | Protects the `latest` tag |
+| Pattern           | Description                                                              |
+| ----------------- | ------------------------------------------------------------------------ |
+| `.*`              | Protects all tags                                                        |
+| `^v.*`            | Protects tags that start with "v" (like `v1.0.0`, `v2.1.0-rc1`)          |
+| `\d+\.\d+\.\d+`   | Protects semantic version tags (like `1.0.0`, `2.1.0`)                   |
+| `^latest$`        | Protects the `latest` tag                                                |
 | `.*-stable$`      | Protects tags that end with "-stable" (like `1.0-stable`, `main-stable`) |
 | `stable\|release` | Protects tags that contain "stable" or "release" (like `1.0-stable`) |
 

@@ -36,6 +36,7 @@ class User < ApplicationRecord
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
   include Users::DependentAssociations
+  include Users::EmailOtpEnrollment
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -172,8 +173,7 @@ class User < ApplicationRecord
   has_many :expiring_soon_and_unnotified_personal_access_tokens, -> { expiring_and_not_notified_without_impersonation }, class_name: 'PersonalAccessToken'
 
   has_many :identities, dependent: :destroy, autosave: true # rubocop:disable Cop/ActiveRecordDependent
-  has_many :passkeys, -> { passkey }, class_name: 'WebauthnRegistration'
-  has_many :second_factor_webauthn_registrations, -> { second_factor_authenticator }, class_name: 'WebauthnRegistration'
+  has_many :webauthn_registrations
   has_many :chat_names, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :saved_replies, class_name: '::Users::SavedReply'
   has_one :user_synced_attributes_metadata, autosave: true
@@ -192,6 +192,7 @@ class User < ApplicationRecord
   # Namespaces
   has_many :members
   has_many :member_namespaces, through: :members
+  has_many :namespace_deletion_schedules, class_name: '::Namespaces::DeletionSchedule', inverse_of: :deleting_user
 
   # Groups
   has_many :group_members, -> { where(requested_at: nil).where("access_level >= ?", Gitlab::Access::GUEST) }, class_name: 'GroupMember'
@@ -259,7 +260,7 @@ class User < ApplicationRecord
   has_many :authored_todos, class_name: 'Todo', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :notification_settings
   has_many :award_emoji, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :triggers, -> { not_expired }, class_name: 'Ci::Trigger', foreign_key: :owner_id
+  has_many :triggers, -> { Feature.enabled?(:trigger_token_expiration) ? not_expired : self }, class_name: 'Ci::Trigger', foreign_key: :owner_id
   has_many :audit_events, foreign_key: :author_id, inverse_of: :user
   has_many :uploaded_uploads, class_name: 'Upload', foreign_key: :uploaded_by_user_id
 
@@ -318,7 +319,6 @@ class User < ApplicationRecord
   has_many :revoked_user_achievements, class_name: 'Achievements::UserAchievement', foreign_key: 'revoked_by_user_id', inverse_of: :revoked_by_user
   has_many :achievements, through: :user_achievements, class_name: 'Achievements::Achievement', inverse_of: :users
   has_many :vscode_settings, class_name: 'VsCode::Settings::VsCodeSetting', inverse_of: :user
-  has_many :designated_beneficiaries, class_name: 'Users::DesignatedBeneficiary', dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- fk cascade delete is also implemented
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
@@ -421,9 +421,7 @@ class User < ApplicationRecord
     merge_requests: 7,
     operations: 8,
     followed_user_activity: 9,
-    homepage: 12,
-    assigned_merge_requests: 13,
-    review_merge_requests: 14
+    homepage: 12
   }
 
   # Override enum setter for `dashboard` to support flipped mapping for rollout
@@ -530,7 +528,7 @@ class User < ApplicationRecord
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
   delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
   delegate :email_otp, :email_otp=, to: :user_detail, allow_nil: true
-  delegate :email_otp_required_after, :email_otp_required_after=, to: :user_detail, allow_nil: true
+  delegate :email_otp_required_after, :email_otp_required_after=, :email_otp_required_after_was, to: :user_detail, allow_nil: true
   delegate :email_otp_last_sent_at, :email_otp_last_sent_at=, to: :user_detail, allow_nil: true
   delegate :email_otp_last_sent_to, :email_otp_last_sent_to=, to: :user_detail, allow_nil: true
 
@@ -846,7 +844,7 @@ class User < ApplicationRecord
 
   def self.without_two_factor
     where
-      .missing(:second_factor_webauthn_registrations)
+      .missing(:webauthn_registrations)
       .where(otp_required_for_login: false)
   end
 
@@ -1323,6 +1321,7 @@ class User < ApplicationRecord
       self.disable_webauthn!
       self.disable_two_factor_otp!
       self.reset_backup_codes!
+      self.update_email_otp_required_after_based_on_restrictions
     end
   end
 
@@ -1338,11 +1337,11 @@ class User < ApplicationRecord
   end
 
   def disable_webauthn!
-    self.second_factor_webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
+    self.webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
   end
 
   def destroy_webauthn_device(device_id)
-    self.second_factor_webauthn_registrations.find(device_id).destroy
+    self.webauthn_registrations.find(device_id).destroy
   end
 
   def reset_backup_codes!
@@ -1361,7 +1360,7 @@ class User < ApplicationRecord
   end
 
   def two_factor_webauthn_enabled?
-    second_factor_webauthn_registrations.any?
+    (webauthn_registrations.loaded? && webauthn_registrations.any?) || (!webauthn_registrations.loaded? && webauthn_registrations.exists?)
   end
 
   def needs_new_otp_secret?

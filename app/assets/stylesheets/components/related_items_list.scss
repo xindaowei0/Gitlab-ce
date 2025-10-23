@@ -14,6 +14,24 @@ $item-remove-button-space: 42px;
   }
 }
 
+.related-items-tree {
+  .card-header {
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-label {
+      line-height: $gl-line-height;
+    }
+  }
+
+  .sortable-link {
+    white-space: normal;
+  }
+
+  .item-assignees .avatar {
+    height: $gl-padding;
+    width: $gl-padding;
+  }
+}
+
 .item-body {
   position: relative;
   line-height: $gl-line-height;
@@ -39,6 +57,7 @@ $item-remove-button-space: 42px;
 
   .item-title {
     flex-basis: 100%;
+    font-size: $gl-font-size-small;
 
     .sortable-link {
       color: $gray-900;
@@ -152,6 +171,7 @@ $item-remove-button-space: 42px;
 
 /* Small devices (landscape phones, 768px and up) */
 @include gl-container-width-up(md, panel) {
+  .related-items-tree .item-contents,
   .item-body .item-title {
     max-width: 100%;
   }
@@ -173,8 +193,14 @@ $item-remove-button-space: 42px;
 
 /* Medium devices (desktops, 992px and up) */
 @include gl-container-width-up(lg, panel) {
-  .item-body .item-meta .item-path-id {
-    font-size: inherit; // Base size given to `item-meta` is `$gl-font-size-small`
+  .item-body {
+    .item-title {
+      font-size: $gl-font-size;
+    }
+
+    .item-meta .item-path-id {
+      font-size: inherit; // Base size given to `item-meta` is `$gl-font-size-small`
+    }
   }
 }
 

@@ -7,9 +7,10 @@ title: Validity checks
 
 {{< details >}}
 
+Status: Beta
+
 - Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+- Offering: GitLab.com
 
 {{< /details >}}
 
@@ -17,7 +18,6 @@ title: Validity checks
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/520923) in GitLab 18.0 [with a flag](../../../api/feature_flags.md) named `validity_checks`. Disabled by default.
 - Additional access [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556765) in GitLab 18.2 with a flag named `validity_checks_security_finding_status`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/531222) in GitLab 18.5.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206929) from experiment to beta in GitLab 18.5.
 
 {{< /history >}}
@@ -26,6 +26,7 @@ title: Validity checks
 
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
@@ -39,7 +40,7 @@ Because active secrets can be used to impersonate a legitimate user, they pose a
 greater security risk than inactive secrets. If several secrets are leaked at once,
 knowing which secrets are active is an important part of triage and remediation.
 
-This feature is in [beta](../../../policy/development_stages_support.md).
+This feature is an [experiment](../../../policy/development_stages_support.md).
 
 ## Enable validity checks
 
@@ -110,6 +111,7 @@ flowchart TD
 
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
@@ -127,10 +129,10 @@ When working with validity checks, you might encounter the following issues.
 
 ### Unexpected token status
 
-A token has the possibly active status when GitLab can't verify its validity.
+A token has the possibly active status when GitLab cannot definitively verify its validity.
 This might be because:
 
-- The secret validation job hasn't run.
+- The secret validation hasn't been run.
 - The secret type is not supported by validity checks.
 - There was a problem connecting to the token provider.
 

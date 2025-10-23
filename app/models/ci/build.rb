@@ -172,8 +172,7 @@ module Ci
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
 
-    scope :with_no_runner_assigned, -> { where(runner_id: nil) }
-    scope :with_runner_assigned, -> { where.not(runner_id: nil) }
+    scope :unstarted, -> { where(runner_id: nil) }
     scope :with_any_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build) }
     scope :with_downloadable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.downloadable) }
     scope :with_erasable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.erasable) }
@@ -421,7 +420,7 @@ module Ci
       after_transition any => any do |build|
         build.run_after_commit do
           trigger_job_status_change_subscription
-          trigger_job_processed_subscriptions
+          trigger_job_processed_subscription
         end
       end
     end
@@ -470,20 +469,15 @@ module Ci
       GraphqlTriggers.ci_job_status_updated(self)
     end
 
-    def ci_job_processed_rate_limited?
-      Gitlab::ApplicationRateLimiter.throttled?(
+    def trigger_job_processed_subscription
+      return unless Feature.enabled?(:ci_job_created_subscription, project)
+
+      return if Gitlab::ApplicationRateLimiter.throttled?(
         :ci_job_processed_subscription,
         scope: project
       )
-    end
-
-    def trigger_job_processed_subscriptions
-      return unless Feature.enabled?(:ci_job_created_subscription, project)
-
-      return if ci_job_processed_rate_limited?
 
       GraphqlTriggers.ci_job_processed(self)
-      GraphqlTriggers.ci_job_processed_with_artifacts(self)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -1394,12 +1388,23 @@ module Ci
     end
 
     def track_ci_build_created_event
-      Gitlab::InternalEvents.track_event(
-        'create_ci_build',
-        project: project,
-        user: user,
-        property: name
-      )
+      if Feature.enabled?(:merge_additional_properties_for_snowplow, user)
+        Gitlab::InternalEvents.track_event(
+          'create_ci_build',
+          project: project,
+          user: user,
+          property: name
+        )
+      else
+        Gitlab::InternalEvents.track_event(
+          'create_ci_build',
+          project: project,
+          user: user,
+          additional_properties: {
+            property: name
+          }
+        )
+      end
     end
 
     def partition_id_prefix_in_16_bit_encode

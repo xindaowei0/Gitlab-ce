@@ -202,23 +202,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         it { expect(query).to contain_exactly(build) }
       end
     end
-
-    describe 'with_runner_assigned' do
-      let_it_be(:build_with_runner) { create(:ci_build, runner: create(:ci_runner)) }
-      let_it_be(:build_without_runner) { create(:ci_build) }
-
-      subject { described_class.with_runner_assigned }
-
-      it { is_expected.to contain_exactly(build_with_runner) }
-    end
-
-    describe 'with_no_runner_assigned' do
-      let(:builds_without_runner) { [build, old_build, new_build] }
-
-      subject { described_class.with_no_runner_assigned }
-
-      it { is_expected.to match_array(builds_without_runner) }
-    end
   end
 
   describe 'callbacks' do
@@ -235,15 +218,38 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       subject(:create_ci_build) { create(:ci_build, user: user, project: project, name: name) }
 
-      it 'tracks creation event with merged properties' do
-        expect { create_ci_build }
-          .to trigger_internal_events('create_ci_build')
-          .with(
-            category: 'InternalEventTracking',
-            user: user,
-            project: project,
-            property: name
-          )
+      context 'when merge_additional_properties_for_snowplow feature flag is enabled' do
+        before do
+          stub_feature_flags(merge_additional_properties_for_snowplow: true)
+        end
+
+        it 'tracks creation event with merged properties' do
+          expect { create_ci_build }
+            .to trigger_internal_events('create_ci_build')
+            .with(
+              category: 'InternalEventTracking',
+              user: user,
+              project: project,
+              property: name
+            )
+        end
+      end
+
+      context 'when merge_additional_properties_for_snowplow feature flag is disabled' do
+        before do
+          stub_feature_flags(merge_additional_properties_for_snowplow: false)
+        end
+
+        it 'tracks creation event with additional_properties structure' do
+          expect { create_ci_build }
+            .to trigger_internal_events('create_ci_build')
+            .with(
+              category: 'InternalEventTracking',
+              user: user,
+              project: project,
+              additional_properties: { property: name }
+            )
+        end
       end
     end
 

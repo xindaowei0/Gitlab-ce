@@ -70,16 +70,10 @@ If you have GitLab Self-Managed: Use GitLab 17.2 and later for the best user exp
 
 ## Use GitLab Duo Chat in the GitLab UI
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/562168) to be available on all pages in the GitLab UI for GitLab.com in GitLab 18.5.
-
-{{< /history >}}
-
 Prerequisites:
 
 - You must have access to GitLab Duo Chat and GitLab Duo must be turned on.
-- On GitLab Self-Managed, you must be where Chat is available. It is not available on:
+- You must be where Chat is available. It is not available on:
   - The **Your work** pages, like the To-Do List.
   - Your **User settings** page.
   - The **Help** menu.
@@ -246,7 +240,7 @@ To use GitLab Duo Chat in the GitLab extension for Visual Studio:
 
 1. In Visual Studio, open a file. The file does not need to be a file in a Git repository.
 1. Open Chat by using one of the following methods:
-   - In the top menu bar, select **Extensions**, and then select **Open Duo Chat**.
+   - In the top menu bar, click on **Extensions** and then select **Open Duo Chat**.
    - In the file that you have open in the editor, select some code.
      1. Right-click and select **GitLab Duo Chat**.
      1. Select **Explain selected code** or **Generate Tests**.

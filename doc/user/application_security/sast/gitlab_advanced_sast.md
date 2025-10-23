@@ -130,11 +130,11 @@ GitLab Advanced SAST supports the following languages with cross-function and cr
 
 **Footnotes**:
 
-1. GitLab Advanced SAST CPP is currently in Beta and requires additional configuration (such as a compilation database) to be used with GitLab Advanced SAST.
-For details, see [C/C++ configuration](cpp_advanced_sast.md).
-GitLab Advanced SAST CPP does not exclude Semgrep for C/C++ projects; both analyzers run in parallel with different rule sets.
+1. C/C++ support is based on the [clang static analyzer](https://clang-analyzer.llvm.org/) and
+   requires additional configuration (such as a compilation database) to be used with GitLab
+   Advanced SAST. For details, see [C/C++ configuration](clangsa.md).
 
-### PHP known issues
+#### PHP known issues
 
 When analyzing PHP code, GitLab Advanced SAST has the following limitations:
 
@@ -146,7 +146,6 @@ When analyzing PHP code, GitLab Advanced SAST has the following limitations:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16790) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `vulnerability_partial_scans`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/552051) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -163,7 +162,7 @@ To ensure complete coverage, a full scan runs on the default branch after the me
 When diff-based scanning is enabled:
 
 - Only files that were modified or added in the merge request, along with their dependent files, are scanned in merge request pipelines.
-- If enabled, you’ll see the job log print: `Running differential scan`
+- If enabled, you’ll see the job log print: `Running differential scan`  
   If disabled, it prints: `Running full scan`
 - In the **merge request security widget**, a dedicated **Diff-based** tab shows relevant scan findings.
 - In the **Pipeline Security** tab, an alert labeled **Partial SAST report** indicates that only partial findings are included.
@@ -204,7 +203,8 @@ For example, consider a merge request that modifies file B:
 
 ##### False negatives and positives
 
-Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
+Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch."
++Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
 
 ##### Fixed vulnerabilities not reported
 
@@ -222,11 +222,9 @@ variables.
 
 GitLab Advanced SAST can be configured using the following CI/CD variables.
 
-| CI/CD variable                          | Default  | Description                                                                         |
-|-----------------------------------------|----------|-------------------------------------------------------------------------------------|
-| `GITLAB_ADVANCED_SAST_ENABLED`          | `false`  | Enables GitLab Advanced SAST scanning for all supported languages except C and C++. |
-| `GITLAB_ADVANCED_SAST_CPP_ENABLED`      | `false`  | Enables GitLab Advanced SAST scanning specifically for C and C++ projects.          |
-| `GITLAB_ADVANCED_SAST_RULE_TIMEOUT`     | `30`     | Timeout in seconds per rule per file. When exceeded, that analysis is skipped.      |
+| CI/CD variable                 | Default | Description                                                                   |
+|--------------------------------|---------|-------------------------------------------------------------------------------|
+| `GITLAB_ADVANCED_SAST_ENABLED` | `false` | Set to `true` to enable GitLab Advanced SAST scanning, or `false` to disable. |
 
 ### Requirements
 
@@ -243,7 +241,7 @@ On GitLab Self-Managed, you must also use a GitLab version that supports GitLab 
 ### Enable GitLab Advanced SAST scanning
 
 GitLab Advanced SAST is included in the standard GitLab SAST CI/CD template, but isn't yet enabled by default.
-To enable it, set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true` (set `GITLAB_ADVANCED_SAST_CPP_ENABLED` to `true` for C/C++ projects).
+To enable it, set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
 You can set this variable in different ways depending on how you manage your CI/CD configuration.
 
 #### Edit the CI/CD pipeline definition manually
@@ -251,7 +249,7 @@ You can set this variable in different ways depending on how you manage your CI/
 If you've already enabled GitLab SAST scanning in your project, add a CI/CD variable to enable
 GitLab Advanced SAST.
 
-This minimal YAML file includes the [stable SAST template](_index.md#stable-vs-latest-sast-templates) and enables GitLab Advanced SAST for non-C/C++ projects:
+This minimal YAML file includes the [stable SAST template](_index.md#stable-vs-latest-sast-templates) and enables GitLab Advanced SAST:
 
 ```yaml
 include:
@@ -261,11 +259,9 @@ variables:
   GITLAB_ADVANCED_SAST_ENABLED: 'true'
 ```
 
-For C/C++ projects, use `GITLAB_ADVANCED_SAST_CPP_ENABLED` instead.
-
 #### Enforce it in a Scan Execution Policy
 
-To enable GitLab Advanced SAST in a [Scan Execution Policy](../policies/scan_execution_policies.md), update your policy's scan action to set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` (or `GITLAB_ADVANCED_SAST_CPP_ENABLED` for C/C++ projects) to `true`.
+To enable GitLab Advanced SAST in a [Scan Execution Policy](../policies/scan_execution_policies.md), update your policy's scan action to set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
 You can set this variable by:
 
 - Selecting it from the menu in the [policy editor](../policies/scan_execution_policies.md#scan-execution-policy-editor).
@@ -283,7 +279,7 @@ To enable GitLab Advanced SAST by using the pipeline editor:
        - In GitLab 17.3 or later, you should use the stable template, `Jobs/SAST.gitlab-ci.yml`.
        - In GitLab 17.2, GitLab Advanced SAST is only available in the latest template, `Jobs/SAST.latest.gitlab-ci.yml`. Don't mix [latest and stable templates](../detect/security_configuration.md#template-editions) in a single project.
        - In GitLab 17.1, you must manually copy the contents of the GitLab Advanced SAST job into your CI/CD pipeline definition.
-   - Set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` (or `GITLAB_ADVANCED_SAST_CPP_ENABLED` for C/C++ projects) to `true`.
+   - Set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
 
    See the [minimal YAML example](#edit-the-cicd-pipeline-definition-manually).
 1. Select the **Validate** tab, then select **Validate pipeline**.
@@ -303,7 +299,7 @@ Pipelines now include a GitLab Advanced SAST job.
 
 Advanced SAST scanning is not enabled by default, but it may be enabled at the group level or in another way that affects multiple projects.
 
-To explicitly disable Advanced SAST scanning in a project, set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` (or `GITLAB_ADVANCED_SAST_CPP_ENABLED` for C/C++ projects) to `false`.
+To explicitly disable Advanced SAST scanning in a project, set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `false`.
 You can set this variable anywhere you can configure CI/CD variables, including the same ways you can [enable Advanced SAST scanning](#enable-gitlab-advanced-sast-scanning).
 
 ## Vulnerability code flow
@@ -413,7 +409,7 @@ In this example, the version is `1.1.1`.
 
 ##### Generate a performance debugging artifact
 
-To generate the `trace.ctf` artifact (in non-C/C++ projects), add the following to your `.gitlab-ci.yml`.
+To generate the `trace.ctf` artifact, add the following to your `.gitlab-ci.yml`.
 
 Set `RUNNER_SCRIPT_TIMEOUT` to at least 10 minutes shorter than `timeout` to ensure the artifact has
 time to upload.

@@ -23,7 +23,6 @@ module Ci
       :interruptible
     ].freeze
     CONFIG_ATTRIBUTES = (CONFIG_ATTRIBUTES_FROM_METADATA + [:tag_list, :run_steps]).freeze
-    NORMALIZED_DATA_COLUMNS = %i[interruptible].freeze
 
     query_constraints :id, :partition_id
     partitionable scope: ->(_) { Ci::Pipeline.current_partition_value }, partitioned: true
@@ -42,24 +41,20 @@ module Ci
     scope :for_checksum, ->(checksum) { where(checksum: checksum) }
     scope :with_interruptible_true, -> { where(interruptible: true) }
 
-    ignore_column :updated_at, remove_after: '2025-12-22', remove_with: '18.8'
-
     def self.fabricate(config:, project_id:, partition_id:)
       sanitized_config, checksum = sanitize_and_checksum(config)
 
-      attrs = {
+      current_time = Time.current
+
+      new(
         project_id: project_id,
         partition_id: partition_id,
         config: sanitized_config,
         checksum: checksum,
-        created_at: Time.current
-      }
-
-      NORMALIZED_DATA_COLUMNS.each do |col|
-        attrs[col] = sanitized_config.fetch(col) { column_defaults[col.to_s] }
-      end
-
-      new(attrs)
+        interruptible: sanitized_config.fetch(:interruptible) { column_defaults['interruptible'] },
+        created_at: current_time,
+        updated_at: current_time
+      )
     end
 
     def self.sanitize_and_checksum(config)

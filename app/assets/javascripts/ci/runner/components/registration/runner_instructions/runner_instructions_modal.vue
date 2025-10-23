@@ -148,7 +148,11 @@ export default {
     },
     onPlatformsButtonResize() {
       // Note, this component is a modal, so it should not be migrated to PanelBreakpointInstance
-      this.platformsButtonGroupVertical = GlBreakpointInstance.getBreakpointSize() === 'xs';
+      if (GlBreakpointInstance.getBreakpointSize() === 'xs') {
+        this.platformsButtonGroupVertical = true;
+      } else {
+        this.platformsButtonGroupVertical = false;
+      }
     },
   },
   i18n: {

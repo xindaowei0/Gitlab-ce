@@ -14,8 +14,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'notes_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191155
-      'label_links_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206448
-      'authentication_event_archived_records' # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202447
+      'label_links_archived' # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206448
     ]
   end
 
@@ -23,8 +22,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_not_null) do
     [
+      *['badges.project_id', 'badges.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/562439
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
-      'abuse_trust_scores.user_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/553436
       *['todos.project_id', 'todos.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/562437
       *[
         'bulk_import_trackers.organization_id',
@@ -39,8 +38,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'project_type_ci_runner_machines.organization_id', # NOT NULL constraint NOT VALID
       'project_type_ci_runners.organization_id', # NOT NULL constraint NOT VALID
       'security_scans.project_id', # NOT NULL constraint NOT VALID
-      *['labels.group_id', 'labels.project_id', 'labels.organization_id'], # NOT NULL constraint NOT VALID
-      'keys.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
+      *['labels.group_id', 'labels.project_id', 'labels.organization_id'] # NOT NULL constraint NOT VALID
     ]
   end
 
@@ -153,9 +151,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       sharding_key.each do |column_name, referenced_table_name|
         expect(column_exists?(table_name, column_name)).to eq(true),
           "Could not find sharding key column #{table_name}.#{column_name}"
-        expect(referenced_table_name).to be_in(allowed_sharding_key_referenced_tables),
-          "#{table_name} uses an incorrect sharding_key (#{referenced_table_name}). " \
-            "Allowed values: #{allowed_sharding_key_referenced_tables.to_sentence}"
+        expect(referenced_table_name).to be_in(allowed_sharding_key_referenced_tables)
 
         if allowed_to_be_missing_foreign_key.include?("#{table_name}.#{column_name}")
           expect(has_foreign_key?(table_name, column_name)).to eq(false),
@@ -329,13 +325,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
       "notes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
       "notes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
-      "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215",
-      "note_diff_files" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550694",
-      "keys" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553463",
-      "suggestions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550696",
-      "commit_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550692",
-      "note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550695",
-      "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680"
+      "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215"
     }
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }

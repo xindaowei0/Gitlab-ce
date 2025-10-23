@@ -427,6 +427,10 @@ class Repository
     expire_method_caches(CACHED_METHODS)
   end
 
+  def expire_avatar_cache
+    expire_method_caches(%i[avatar])
+  end
+
   # Refreshes the method caches of this repository.
   #
   # types - An Array of file types (e.g. `:readme`) used to refresh extra
@@ -788,6 +792,14 @@ class Repository
 
     cache.fetch(key) do
       last_commit_for_path(sha, path, literal_pathspec: literal_pathspec)&.id
+    end
+  end
+
+  def git_content_hash_for_path(sha, path)
+    key = "git_content_hash_for_path:#{sha}:#{Digest::SHA1.hexdigest(path)}"
+
+    cache.fetch(key) do
+      blob_at(sha, path, limit: 0)&.id
     end
   end
 

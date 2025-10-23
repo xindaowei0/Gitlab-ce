@@ -5,24 +5,15 @@ require 'rubocop-rspec'
 module RuboCop
   module Cop
     module RSpec
-      # Checks for invalid credentials passed to HTTParty
-      #
-      # HTTParty expects `username` instead of `user` in the basic_auth hash.
-      # Using `user` will silently fail authentication.
+      # This cop checks for invalid credentials passed to HTTParty
       #
       # @example
       #
       #   # bad
-      #   HTTParty.get(url, basic_auth: { user: 'admin' })
-      #   HTTParty.post(url, basic_auth: { user: username })
-      #   HTTParty.delete(endpoint, basic_auth: { user: ENV['API_USER'] })
-      #   HTTParty.post(url, body: data.to_json, basic_auth: { user: username, password: password })
+      #   HTTParty.get(url, basic_auth: { user: 'foo' })
       #
       #   # good
-      #   HTTParty.get(url, basic_auth: { username: 'admin' })
-      #   HTTParty.post(url, basic_auth: { username: username })
-      #   HTTParty.delete(endpoint, basic_auth: { username: ENV['API_USER'] })
-      #   HTTParty.post(url, body: data.to_json, basic_auth: { username: username, password: password })
+      #   HTTParty.get(url, basic_auth: { username: 'foo' })
       class HTTPartyBasicAuth < RuboCop::Cop::Base
         extend RuboCop::Cop::AutoCorrector
 

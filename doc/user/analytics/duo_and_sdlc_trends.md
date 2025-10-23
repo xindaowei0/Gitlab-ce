@@ -70,10 +70,9 @@ The **Metric trends** table displays metrics for the last six months, with month
 
 {{< history >}}
 
-- Duo RCA usage [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513252) in GitLab 18.1 [with a flag](../../administration/feature_flags/_index.md) named `duo_rca_usage_rate`. Disabled by default.
+- Duo RCA usage [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513252) in GitLab 18.1 [with a flag](../../administration/feature_flags/_index.md) named `duo_rca_usage_rate`. Disabled by default.
 - Duo RCA usage [enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/543987) in GitLab 18.3.
 - Duo RCA usage [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/556726) in GitLab 18.4. Feature flag `duo_rca_usage_rate` removed.
-- Duo features usage [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207562) in GitLab 18.6.
 
 {{< /history >}}
 
@@ -103,8 +102,6 @@ The **Metric trends** table displays metrics for the last six months, with month
 
   {{< /alert >}}
 
-- **Duo features usage**: Number of contributors who used any GitLab Duo feature.
-
 ### Development metrics
 
 - [**Lead time**](../group/value_stream_analytics/_index.md#lifecycle-metrics)
@@ -122,31 +119,6 @@ The Pipeline metrics table displays metrics for the pipelines run in the selecte
 - **Median duration**: Median duration (in minutes) of a pipeline run.
 - **Success rate**: Percentage of pipeline runs that completed successfully.
 - **Failure rate**: Percentage of pipeline runs that completed with failures.
-
-## Code Suggestions acceptance rate by language
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454809) in GitLab 18.5.
-
-{{< /history >}}
-
-The **Code Suggestions acceptance rate by language** chart displays the acceptance rate of Code Suggestions broken down by programming language for the last 30 days.
-
-The acceptance rate for each language is calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
-
-## Code generation volume trends
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573972) in GitLab 18.5.
-
-{{< /history >}}
-
-The **Code generation volume trends** chart displays the volume of code generated through Code Suggestions over the last 180 days, aggregated by month. The chart shows:
-
-- **Lines of code accepted**: Lines of code from Code Suggestions that were accepted.
-- **Lines of code shown**: Lines of code displayed in Code Suggestions.
 
 ## View GitLab Duo and SDLC trends
 

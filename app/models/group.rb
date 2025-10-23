@@ -186,7 +186,6 @@ class Group < Namespace
     :setup_for_company,
     :step_up_auth_required_oauth_provider,
     :step_up_auth_required_oauth_provider=,
-    :step_up_auth_required_oauth_provider_from_self_or_inherited,
     to: :namespace_settings
   )
 
@@ -1146,20 +1145,24 @@ class Group < Namespace
     ].compact.min
   end
 
-  def work_items_beta_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_beta, type: :beta)
+  def work_items_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items)
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_tasks_on_boards, type: :wip)
+  def work_items_beta_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_beta, type: :beta)
   end
 
   def work_items_alpha_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
+  def work_items_group_issues_list_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_group_issues_list, type: :beta)
+  end
+
   def work_item_status_mvc2_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_mvc2, type: :beta)
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_mvc2, type: :wip)
   end
 
   def markdown_placeholders_feature_flag_enabled?
@@ -1172,11 +1175,6 @@ class Group < Namespace
 
   def allow_iframes_in_markdown_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:allow_iframes_in_markdown, type: :wip)
-  end
-
-  def work_items_consolidated_list_enabled?
-    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_planning_view, type: :wip)
   end
 
   # overriden in EE

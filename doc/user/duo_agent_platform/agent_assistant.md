@@ -114,7 +114,7 @@ The following environment variables are automatically injected when `injectGatew
 - `AI_FLOW_AI_GATEWAY_TOKEN`: the authentication token for AI Gateway
 - `AI_FLOW_AI_GATEWAY_HEADERS`: formatted headers for API requests
 
-GitLab-managed credentials are available only for Anthropic Claude and Codex.
+GitLab-managed credentials are available only for Anthropic Claude.
 
 ## Create a service account
 
@@ -269,12 +269,10 @@ variables:
 
 ```yaml
 image: node:22-slim
-injectGatewayToken: true
 commands:
   - echo "Installing codex"
   - npm install --global @openai/codex
   - echo "Installing glab"
-  - export OPENAI_API_KEY=$AI_FLOW_AI_GATEWAY_TOKEN
   - export GITLAB_TOKEN=$GITLAB_TOKEN_CODEX
   - apt-get update --quiet && apt-get install --yes curl wget gpg git && rm --recursive --force /var/lib/apt/lists/*
   - curl --silent --show-error --location "https://raw.githubusercontent.com/upciti/wakemeops/main/assets/install_repository" | bash
@@ -284,31 +282,7 @@ commands:
   - git config --global user.name "OpenAI Codex"
   - echo "Running Codex"
   - |
-    # Parse AI_FLOW_AI_GATEWAY_HEADERS (newline-separated "Key: Value" pairs)
-    header_str="{"
-    first=true
-    while IFS= read -r line; do
-      # skip empty lines
-      [ -z "$line" ] && continue
-      key="${line%%:*}"
-      value="${line#*: }"
-      if [ "$first" = true ]; then
-        first=false
-      else
-        header_str+=", "
-      fi
-      header_str+="\"$key\" = \"$value\""
-    done <<< "$AI_FLOW_AI_GATEWAY_HEADERS"
-    header_str+="}"
-
-    codex exec \
-      --config 'model_provider="gitlab"' \
-      --config 'model_providers.gitlab.name="GitLab Managed Codex"' \
-      --config 'model_providers.gitlab.base_url="https://cloud.gitlab.com/ai/v1/proxy/openai/v1"' \
-      --config 'model_providers.gitlab.env_key="OPENAI_API_KEY"' \
-      --config 'model_providers.gitlab.wire_api="responses"' \
-      --config "model_providers.gitlab.http_headers=${header_str}" \
-      --dangerously-bypass-approvals-and-sandbox "
+    codex exec --dangerously-bypass-approvals-and-sandbox "
     You are an AI assistant helping with GitLab operations.
 
     Context: $AI_FLOW_CONTEXT
@@ -323,15 +297,16 @@ commands:
 
     When you complete your work create a new Git branch, if you aren't already working on a feature branch, with the format of 'feature/<short description of feature>' and check in/push code.
 
-    When you check in and push code, you will need to use the access token stored in GITLAB_TOKEN and the user Codex.
+    When you check in and push code, you will need to use the access token stored in GITLAB_TOKEN and the user ClaudeCode.
     Lastly, after pushing the code, if a merge request doesn't already exist, create a new merge request for the branch and link it to the issue using:
-    glab mr create --title \"<title>\" --description \"<desc>\" --source-branch \"<branch>\" --target-branch \"<branch>\"
+    `glab mr create --title "<title>" --description "<desc>" --source-branch <branch> --target-branch <branch>`
 
     If you are asked to summarize a merge request or issue, or asked to provide more information then please post back a note to the merge request / issue so that the user can see it.
 
     </important>
     "
 variables:
+  - OPENAI_API_KEY
   - GITLAB_TOKEN_CODEX
   - GITLAB_HOST
 ```
@@ -580,7 +555,7 @@ variables:
 
 {{< history >}}
 
-- **Assign** and **Assign reviewer** event types [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/567787) in GitLab 18.5.
+- **Assign** event type [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/567787) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -596,24 +571,18 @@ To create a flow trigger:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Flow triggers**.
 1. Select **New flow trigger**.
-1. In **Description**, enter a description for the flow trigger.
-1. From the **Event types** dropdown list, select one or more event types:
-   - **Mention**: When the service account user is mentioned
-     in a comment on an issue or merge request.
-   - **Assign**: When the service account user is assigned
-     to an issue or merge request.
-   - **Assign reviewer**: When the service account user is assigned
-     as a reviewer to a merge request.
-1. From the **Service account user** dropdown list,
-   select the service account user.
-1. For **Configuration source**, select one of the following:
-   - **AI Catalog**: From the flows configured for this project,
-     select a flow for the trigger to execute.
-   - **Configuration path**: Enter the path to the flow configuration file
-     (for example, `.gitlab/duo/flows/claude.yaml`).
+1. Complete the fields:
+   - In **Description**, enter a description for the flow trigger.
+   - From the **Event types** dropdown list, select one or more event types:
+     - **Mention**: when the service account user is mentioned in a comment on an issue or merge request.
+     - **Assign**: when the service account user is assigned to an issue or merge request.
+   - From the **Service account user** dropdown list,
+     select the service account user.
+   - In **Config path**, enter the location of the flow configuration file
+     (for example `.gitlab/duo/flows/claude.yaml`).
 1. Select **Create flow trigger**.
 
-The flow trigger now appears in **Automate** > **Flow triggers**.
+You have created the flow trigger. Check that it appears in **Automate** > **Flow triggers**.
 
 You can now mention the CLI agent by its service account username in a comment to accomplish
 a task. The CLI agent then tries to accomplish that task, using the flow trigger defined by the user.

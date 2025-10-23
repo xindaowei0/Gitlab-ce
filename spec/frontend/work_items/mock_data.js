@@ -5786,8 +5786,7 @@ export const workItemsWithSubChildQueryResponse = {
             state: 'OPEN',
             title: 'a group level work item 103',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5833,8 +5832,7 @@ export const workItemsWithSubChildQueryResponse = {
             state: 'OPEN',
             title: 'a group level work item 102',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/34',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/34',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5901,8 +5899,7 @@ export const workItemsQueryResponseNoLabels = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/32',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/32',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5942,8 +5939,7 @@ export const workItemsQueryResponseNoLabels = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6004,8 +6000,7 @@ export const workItemsQueryResponseNoAssignees = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/2',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/2',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6055,8 +6050,7 @@ export const workItemsQueryResponseNoAssignees = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/3',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/3',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6113,8 +6107,7 @@ export const combinedQueryResultExample = [
     state: 'OPEN',
     title: 'a group level work item',
     updatedAt: '',
-    webPath: '/toolbox/gitlab-smoke-tests/-/issues/32',
-    webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/32',
+    webUrl: 'web/url',
     userDiscussionsCount: 0,
     widgets: [
       {
@@ -6171,8 +6164,7 @@ export const combinedQueryResultExample = [
     state: 'OPEN',
     title: 'a group level work item',
     updatedAt: '',
-    webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-    webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+    webUrl: 'web/url',
     userDiscussionsCount: 0,
     widgets: [
       {
@@ -6417,78 +6409,6 @@ export const namespaceProjectsList = {
         __typename: 'ProjectConnection',
       },
       __typename: 'Group',
-    },
-  },
-};
-
-export const searchUserProjectsResponse = {
-  data: {
-    projects: {
-      nodes: [
-        {
-          id: 'gid://gitlab/Project/1',
-          name: 'Example project A',
-          nameWithNamespace: 'Group A / Example project A',
-          webUrl: 'https://gitlab.com/group-a/example-project-a',
-          fullPath: 'group-a/example-project-a',
-          __typename: 'Project',
-        },
-        {
-          id: 'gid://gitlab/Project/2',
-          name: 'Example project B',
-          nameWithNamespace: 'Group A / Example project B',
-          webUrl: 'https://gitlab.com/group-a/example-project-b',
-          fullPath: 'group-a/example-project-b',
-          __typename: 'Project',
-        },
-        {
-          id: 'gid://gitlab/Project/3',
-          name: 'Example project C',
-          nameWithNamespace: 'Group A / Example project C',
-          webUrl: 'https://gitlab.com/group-a/example-project-c',
-          fullPath: 'group-a/example-project-c',
-          __typename: 'Project',
-        },
-      ],
-      __typename: 'ProjectConnection',
-    },
-  },
-};
-
-export const searchOrganizationProjectsResponse = {
-  data: {
-    organization: {
-      id: 'gid://gitlab/Organizations::Organization/1',
-      projects: {
-        nodes: [
-          {
-            id: 'gid://gitlab/Project/1',
-            name: 'Example project A',
-            nameWithNamespace: 'Group A / Example project A',
-            webUrl: 'https://gitlab.com/group-a/example-project-a',
-            fullPath: 'group-a/example-project-a',
-            __typename: 'Project',
-          },
-          {
-            id: 'gid://gitlab/Project/2',
-            name: 'Example project B',
-            nameWithNamespace: 'Group A / Example project B',
-            webUrl: 'https://gitlab.com/group-a/example-project-b',
-            fullPath: 'group-a/example-project-b',
-            __typename: 'Project',
-          },
-          {
-            id: 'gid://gitlab/Project/3',
-            name: 'Example project C',
-            nameWithNamespace: 'Group A / Example project C',
-            webUrl: 'https://gitlab.com/group-a/example-project-c',
-            fullPath: 'group-a/example-project-c',
-            __typename: 'Project',
-          },
-        ],
-        __typename: 'ProjectConnection',
-      },
-      __typename: 'Organization',
     },
   },
 };
@@ -9363,53 +9283,4 @@ export const workItemsCsvExportFailureResponse = {
       path: ['workItemsCsvExport'],
     },
   ],
-};
-
-export const workItemMetadataProviderResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-      availableFeatures: {
-        hasDesignManagementFeature: true,
-        hasIssueWeightsFeature: true,
-        hasIterationsFeature: true,
-        hasOkrsFeature: true,
-        hasSubepicsFeature: true,
-        hasIssuableHealthStatusFeature: true,
-        hasEpicsFeature: true,
-        hasScopedLabelsFeature: true,
-        hasQualityManagementFeature: true,
-        hasLinkedItemsEpicsFeature: true,
-        hasIssueDateFilterFeature: false,
-        hasWorkItemStatusFeature: true,
-        __typename: 'NamespaceAvailableFeatures',
-      },
-      linkPaths: {
-        issuesList: '/flightjs/Flight/-/issues',
-        contributionGuidePath: '/flightjs/Flight/-/blob/master/CONTRIBUTING.md',
-        epicsList: '/groups/flightjs/-/epics',
-        groupIssues: '/groups/flightjs/-/issues',
-        labelsFetch:
-          '/flightjs/Flight/-/labels.json?include_ancestor_groups=true\u0026only_group_labels=true',
-        labelsManage: '/flightjs/Flight/-/labels',
-        newProject: '/projects/new?namespace_id=33',
-        register: '/users/sign_up?redirect_to_referer=yes',
-        reportAbuse: '/-/abuse_reports/add_category',
-        signIn: '/users/sign_in?redirect_to_referer=yes',
-        issuesSettings: '/groups/flightjs/-/settings/issues',
-        userExportEmail: 'admin@example.com',
-        emailsHelpPagePath: '/help/development/emails.md#email-namespace',
-        markdownHelpPath: '/help/user/markdown.md',
-        quickActionsHelpPath: '/help/user/project/quick_actions.md',
-        newWorkItemEmailAddress: null,
-        __typename: 'ProjectNamespaceLinks',
-      },
-      userPermissions: {
-        createWorkItem: true,
-        adminLabel: true,
-        __typename: 'NamespacePermissions',
-      },
-      __typename: 'Namespace',
-    },
-  },
 };

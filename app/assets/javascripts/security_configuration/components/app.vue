@@ -9,7 +9,6 @@ import PageHeading from '~/vue_shared/components/page_heading.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SERVICE_PING_SECURITY_CONFIGURATION_THREAT_MANAGEMENT_VISIT } from '~/tracking/constants';
 import { REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY } from '~/vue_shared/security_reports/constants';
-import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import {
   AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY,
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
@@ -44,7 +43,6 @@ export default {
     GlTabs,
     LocalStorageSync,
     SectionLayout,
-    BetaBadge,
     UpgradeBanner: () =>
       import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
@@ -63,7 +61,7 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canManageAttributes'],
+  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath'],
   props: {
     augmentedSecurityFeatures: {
       type: Array,
@@ -126,9 +124,7 @@ export default {
     },
     shouldShowSecurityAttributes() {
       return (
-        window.gon?.licensed_features?.securityAttributes &&
-        this.glFeatures?.securityContextLabels &&
-        this.canManageAttributes
+        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
       );
     },
   },
@@ -281,10 +277,11 @@ export default {
         </section-layout>
         <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
       </gl-tab>
-      <gl-tab v-if="shouldShowSecurityAttributes" query-param-value="security-attributes">
-        <template #title>
-          {{ s__('SecurityAttributes|Security attributes') }} <beta-badge class="gl-ml-2" />
-        </template>
+      <gl-tab
+        v-if="shouldShowSecurityAttributes"
+        :title="s__('SecurityAttributes|Security attributes')"
+        query-param-value="security-attributes"
+      >
         <project-security-attributes-list />
       </gl-tab>
     </gl-tabs>

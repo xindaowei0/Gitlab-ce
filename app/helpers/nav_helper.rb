@@ -11,10 +11,6 @@ module NavHelper
     header_links.include?(link)
   end
 
-  def extra_top_bar_classes
-    # overridden in ee
-  end
-
   def page_with_sidebar_class
     class_name = page_gutter_class
 
@@ -43,7 +39,7 @@ module NavHelper
       %w[page-gutter build-sidebar right-sidebar-expanded]
     elsif current_controller?('wikis') &&
         current_action?('show', 'create', 'edit', 'update', 'history', 'git_access', 'destroy', 'diff')
-      %w[page-gutter has-wiki-sidebar]
+      %w[page-gutter wiki-sidebar right-sidebar-expanded]
     else
       []
     end

@@ -1,4 +1,8 @@
 ---
+abuse_report_assignees:
+  - table: users
+    column: user_id
+    on_delete: async_delete
 ai_conversation_messages:
   - table: ai_conversation_threads
     column: thread_id
@@ -1037,13 +1041,6 @@ vulnerability_statistics:
   - table: p_ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_triggered_workflows:
-  - table: duo_workflows_workflows
-    column: workflow_id
-    on_delete: async_delete
   - table: projects
     column: project_id
     on_delete: async_delete

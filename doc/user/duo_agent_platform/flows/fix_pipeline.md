@@ -10,14 +10,13 @@ title: Fix CI/CD Pipeline Flow
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 
 {{< history >}}
 
 - Introduced as [an experiment](../../../policy/development_stages_support.md) in GitLab 18.4 [with flags](../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci` and `ai_duo_agent_fix_pipeline_button`. `duo_workflow_in_ci` is enabled by default. `ai_duo_agent_fix_pipeline_button` is disabled by default. These flags can be enabled or disabled for the instance or project.
-- Enabled on GitLab.com and GitLab Self-Managed in 18.5.
 
 {{< /history >}}
 
@@ -59,7 +58,7 @@ To fix your CI/CD pipeline:
 1. Select **Code** > **Merge requests** and open your merge request.
 1. Select the **Pipelines** tab.
 1. In the rightmost column, for the failed pipeline you want to fix, select **Fix pipeline with Duo**.
-1. To monitor progress, select **Automate** > **Sessions**.
+1. To monitor progress, select **Automate** > **Agent sessions**.
 
    After the session is complete, go back to your merge request.
 1. Review the merge request and make changes as needed before merging.

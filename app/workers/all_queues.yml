@@ -306,16 +306,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:authn_data_retention_authentication_event_archive
-  :worker_name: Authn::DataRetention::AuthenticationEventArchiveWorker
-  :feature_category: :system_access
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:authn_data_retention_oauth_access_grant_archive
   :worker_name: Authn::DataRetention::OauthAccessGrantArchiveWorker
   :feature_category: :system_access
@@ -414,8 +404,7 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags:
-  - :clickhouse
+  :tags: []
   :queue_namespace: :cronjob
 - :name: cronjob:ci_delete_expired_trigger_token
   :worker_name: Ci::DeleteExpiredTriggerTokenWorker
@@ -580,16 +569,6 @@
 - :name: cronjob:counters_flush_stale_counter_increments_cron
   :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsCronWorker
   :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_cron_enqueue
-  :worker_name: Database::BackgroundOperation::CronEnqueueWorker
-  :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3247,6 +3226,16 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
+- :name: bitbucket_server_import_import_pull_request_notes
+  :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker
+  :feature_category: :importers
+  :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
 - :name: bitbucket_server_import_stage_finish_import
   :worker_name: Gitlab::BitbucketServerImport::Stage::FinishImportWorker
   :feature_category: :importers
@@ -3465,8 +3454,7 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags:
-  - :clickhouse
+  :tags: []
   :queue_namespace:
 - :name: ci_delete_objects
   :worker_name: Ci::DeleteObjectsWorker

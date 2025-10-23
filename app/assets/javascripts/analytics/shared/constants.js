@@ -198,7 +198,6 @@ export const AI_METRICS = {
   DUO_CHAT_USAGE_RATE: 'duo_chat_usage_rate',
   DUO_USAGE_RATE: 'duo_usage_rate',
   DUO_RCA_USAGE_RATE: 'duo_rca_usage_rate',
-  DUO_USED_COUNT: 'duo_used_count',
 };
 
 export const VALUE_STREAM_METRIC_DISPLAY_UNITS = {
@@ -395,7 +394,9 @@ export const VALUE_STREAM_METRIC_METADATA = {
     }),
   },
   [AI_METRICS.DUO_CHAT_USAGE_RATE]: {
-    description: s__('AiImpactAnalytics|Users with assigned Duo seats who used Duo Chat.'),
+    description: s__(
+      'AiImpactAnalytics|Monthly user engagement with Duo Chat. Percentage ratio of monthly unique Duo Chat users / total Duo seats assigned.',
+    ),
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo_chat/_index'),
@@ -409,12 +410,6 @@ export const VALUE_STREAM_METRIC_METADATA = {
     docsLink: helpPagePath('user/gitlab_duo/use_cases', {
       anchor: 'root-cause-analysis-use-cases',
     }),
-  },
-  [AI_METRICS.DUO_USED_COUNT]: {
-    description: s__('AiImpactAnalytics|Number of contributors who used any GitLab Duo feature.'),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
   },
   ...PIPELINE_ANALYTICS_METRIC_METADATA,
 };
