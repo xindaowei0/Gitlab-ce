@@ -6,6 +6,9 @@ import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { REPORTED_CONTENT_I18N } from '../constants';
 
+/**
+ * A JSDoc.
+ */
 export default {
   name: 'ReportedContent',
   components: {
