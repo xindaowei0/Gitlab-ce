@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe User, :with_current_organization, feature_category: :user_profile do
+RSpec.describe User, feature_category: :user_profile do
   using RSpec::Parameterized::TableSyntax
 
   include ProjectForksHelper
@@ -231,6 +231,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:snippets).dependent(:destroy) }
     it { is_expected.to have_many(:members) }
     it { is_expected.to have_many(:member_namespaces) }
+    it { is_expected.to have_many(:namespace_deletion_schedules).class_name('::Namespaces::DeletionSchedule').inverse_of(:deleting_user) }
     it { is_expected.to have_many(:project_members) }
     it { is_expected.to have_many(:group_members) }
     it { is_expected.to have_many(:groups) }
@@ -243,8 +244,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:notes).dependent(:destroy) }
     it { is_expected.to have_many(:merge_requests).dependent(:destroy) }
     it { is_expected.to have_many(:identities).dependent(:destroy) }
-    it { is_expected.to have_many(:passkeys) }
-    it { is_expected.to have_many(:second_factor_webauthn_registrations) }
     it { is_expected.to have_many(:spam_logs).dependent(:destroy) }
     it { is_expected.to have_many(:todos) }
     it { is_expected.to have_many(:award_emoji).dependent(:destroy) }
@@ -292,6 +291,16 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       it 'returns non-expired triggers by default' do
         expect(user.triggers).to contain_exactly(valid_trigger)
+      end
+
+      context 'with FF trigger_token_expiration disabled' do
+        before do
+          stub_feature_flags(trigger_token_expiration: false)
+        end
+
+        it 'returns all triggers by default' do
+          expect(user.triggers).to contain_exactly(expired_trigger, valid_trigger)
+        end
       end
     end
 
@@ -592,13 +601,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
           it 'runs the custom password length validator' do
             expect(user).to be_invalid
             expect(user.errors.full_messages.join).to include('is too short (minimum is 10 characters)')
-          end
-
-          context "length validator with fips", :fips_mode do
-            it "runs validations" do
-              expect(user).to be_invalid
-              expect(user.errors.full_messages.join).to include('is too short (minimum is 10 characters)')
-            end
           end
         end
 
@@ -5979,7 +5981,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#ci_available_runners', feature_category: :runner_core do
+  describe '#ci_available_runners', feature_category: :runner do
     let_it_be_with_refind(:user) { create(:user) }
 
     subject(:ci_available_runners) { user.ci_available_runners }
@@ -6214,7 +6216,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#ci_available_project_runners', feature_category: :runner_core do
+  describe '#ci_available_project_runners', feature_category: :runner do
     let_it_be_with_refind(:user) { create(:user) }
 
     let_it_be(:project1) { create(:project) }
@@ -10027,46 +10029,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       it do
         is_expected.to be(result)
       end
-    end
-  end
-
-  describe '#allow_user_to_create_group_and_project?', :sidekiq_inline do
-    subject(:user) { create(:user) }
-
-    let(:group) { create(:group) }
-
-    before do
-      group.add_guest(user)
-      stub_application_setting(allow_project_creation_for_guest_and_below: false)
-    end
-
-    it { is_expected.not_to be_allow_user_to_create_group_and_project }
-
-    context 'with admin', :enable_admin_mode do
-      subject(:user) { create(:admin) }
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-
-    context 'with enabled configuration' do
-      before do
-        stub_application_setting(allow_project_creation_for_guest_and_below: true)
-      end
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-
-    context 'with role higher than guest' do
-      subject(:user) { create(:user) }
-
-      before do
-        # Allow update of highest role immediately
-        allow_any_instance_of(Gitlab::ExclusiveLease).to receive(:try_obtain).and_return('random-lease-key')
-
-        create(:group_member, user: user, access_level: Gitlab::Access::DEVELOPER)
-      end
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
     end
   end
 end

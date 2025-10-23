@@ -119,10 +119,6 @@
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
   ],
-  "GitlabSubscriptionUsageEventLocation": [
-    "Group",
-    "Project"
-  ],
   "GoogleCloudArtifactRegistryArtifact": [
     "GoogleCloudArtifactRegistryDockerImage"
   ],
@@ -148,6 +144,7 @@
     "CiJob"
   ],
   "LabelInterface": [
+    "AbuseReportLabel",
     "Label"
   ],
   "MarkdownPaths": [

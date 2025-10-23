@@ -172,52 +172,15 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
   end
 
   describe '.by_commit_sha' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
-    let_it_be(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
+    subject(:by_commit_sha) { described_class.by_commit_sha(sha) }
 
-    let_it_be(:commits_metadata) do
-      create(
-        :merge_request_commits_metadata,
-        project: project,
-        sha: 'abc123'
-      )
-    end
+    let!(:merge_request) { create(:merge_request) }
 
-    let_it_be(:diff_commit_with_metadata) do
-      create(
-        :merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        merge_request_commits_metadata_id: commits_metadata.id,
-        relative_order: 0,
-        sha: nil
-      )
-    end
-
-    let_it_be(:diff_commit_without_metadata) do
-      create(
-        :merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        relative_order: 1,
-        sha: 'def456'
-      )
-    end
-
-    subject(:by_commit_sha) { described_class.by_commit_sha(project, sha) }
-
-    context 'with sha contained in commits metadata' do
-      let(:sha) { 'abc123' }
+    context 'with sha contained in' do
+      let(:sha) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
 
       it 'returns merge request diffs' do
-        expect(by_commit_sha).to eq([merge_request_diff])
-      end
-    end
-
-    context 'with sha contained in diff commits' do
-      let(:sha) { 'def456' }
-
-      it 'returns merge request diffs' do
-        expect(by_commit_sha).to eq([merge_request_diff])
+        expect(by_commit_sha).to eq([merge_request.merge_request_diff])
       end
     end
 
@@ -226,17 +189,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
       it 'returns empty result' do
         expect(by_commit_sha).to be_empty
-      end
-    end
-
-    context 'when merge_request_diff_commits_dedup is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it 'returns merge request diffs matching SHA in diff commits' do
-        expect(described_class.by_commit_sha(project, 'abc123')).to be_empty
-        expect(described_class.by_commit_sha(project, 'def456')).to eq([merge_request_diff])
       end
     end
 
@@ -1403,19 +1355,10 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
       it_behaves_like 'limited number of shas'
 
-      it 'triggers extra queries for fetching metadata' do
-        count = ActiveRecord::QueryRecorder.new { diff_with_commits.commit_shas(limit: 10) }.count
-        expect(count).to eq(10)
-      end
+      it 'does not trigger any query' do
+        count = ActiveRecord::QueryRecorder.new { diff_with_commits.commit_shas(limit: 2) }.count
 
-      context 'when `preload_metadata` is true' do
-        it 'triggers a single query to preload metadata' do
-          count = ActiveRecord::QueryRecorder.new do
-            diff_with_commits.commit_shas(limit: 10, preload_metadata: true)
-          end.count
-
-          expect(count).to eq(1)
-        end
+        expect(count).to eq(0)
       end
     end
 
@@ -1441,23 +1384,12 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
           expect(mr_diff.commit_shas(limit: 3).size).to eq(3)
         end
 
-        context 'with preloaded `merge_request_diff_commits` association' do
-          before do
-            # preload association
-            mr_diff.merge_request_diff_commits.to_a
-          end
+        it 'works with preloaded associations' do
+          # preload association
+          mr_diff.merge_request_diff_commits.to_a
 
-          it 'triggers a single query to preload commits metadata when `preload_metadata` is true' do
-            count = ActiveRecord::QueryRecorder.new { mr_diff.commit_shas(limit: 5, preload_metadata: true) }.count
-
-            expect(count).to eq(1)
-          end
-
-          it 'triggers a query per commit when `preload_metadata` is false' do
-            count = ActiveRecord::QueryRecorder.new { mr_diff.commit_shas(limit: 5, preload_metadata: false) }.count
-
-            expect(count).to eq(5)
-          end
+          count = ActiveRecord::QueryRecorder.new { mr_diff.commit_shas(limit: 5) }.count
+          expect(count).to eq(0)
         end
       end
 

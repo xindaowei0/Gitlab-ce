@@ -39,7 +39,7 @@ module QA
 
             fill_element('personal-access-token-field', personal_access_token)
             click_element('authenticate-button')
-            spinner_cleared?
+            finished_loading?
           end
 
           # Import project
