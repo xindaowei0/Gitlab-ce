@@ -266,6 +266,11 @@ mapping:
       - 'spec/lib/gitlab/ci/templates/templates_spec.rb'
       - 'ee/spec/lib/ee/gitlab/ci/templates/templates_spec.rb'
 
+  - source: 'lib/gitlab/ci/templates/Jobs/SAST\..*gitlab-ci\.yml'
+    test:
+      - 'ee/spec/lib/gitlab/ci/templates/sast_gitlab_ci_yaml_spec.rb'
+      - 'ee/spec/lib/gitlab/ci/templates/sast_latest_gitlab_ci_yaml_spec.rb'
+
   # See https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/8021
   - source: 'public/robots\.txt'
     test:
