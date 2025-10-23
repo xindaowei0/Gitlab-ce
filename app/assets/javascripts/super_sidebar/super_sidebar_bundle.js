@@ -29,6 +29,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       purchaseNowUrl,
       featureId,
       dismissEndpoint,
+      title,
     } = convertObjectPropsToCamelCase(sidebarData.trial_widget_data_attrs);
 
     return {
@@ -41,6 +42,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       purchaseNowUrl,
       featureId,
       dismissEndpoint,
+      title,
     };
   }
 
