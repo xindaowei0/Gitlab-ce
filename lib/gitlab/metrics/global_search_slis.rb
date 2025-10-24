@@ -64,7 +64,7 @@ module Gitlab
         end
 
         def search_scopes
-          Gitlab::Search::AbuseDetection::ALLOWED_SCOPES
+          ::Search::Scopes.all_scope_names
         end
 
         def endpoint_ids

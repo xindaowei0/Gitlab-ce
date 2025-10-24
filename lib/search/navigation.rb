@@ -19,61 +19,23 @@ module Search
     end
 
     def tabs
-      nav = {
-        projects: {
-          sort: 1,
-          label: _("Projects"),
-          data: { testid: 'projects-tab' },
-          condition: project.nil?
-        },
-        blobs: {
-          sort: 2,
-          label: _("Code"),
-          data: { testid: 'code-tab' },
-          condition: show_code_search_tab?
-        },
-        #  sort: 3 is reserved for EE items
-        issues: {
-          sort: 4,
-          label: _("Issues"),
-          condition: show_issues_search_tab?
-        },
-        merge_requests: {
-          sort: 5,
-          label: _("Merge requests"),
-          condition: show_merge_requests_search_tab?
-        },
-        wiki_blobs: {
-          sort: 6,
-          label: _("Wiki"),
-          condition: show_wiki_search_tab?
-        },
-        commits: {
-          sort: 7,
-          label: _("Commits"),
-          condition: show_commits_search_tab?
-        },
-        notes: {
-          sort: 8,
-          label: _("Comments"),
-          condition: show_comments_search_tab?
-        },
-        milestones: {
-          sort: 9, label: _("Milestones"),
-          condition: show_milestones_search_tab?
-        },
-        users: {
-          sort: 10,
-          label: _("Users"),
-          condition: show_user_search_tab?
-        },
-        snippet_titles: {
-          sort: 11,
-          label: _("Snippets"),
-          search: { snippets: true, group_id: nil, project_id: nil },
-          condition: show_snippets_search_tab?
+      # Build tabs from Search::Scopes registry
+      # This automatically includes EE scopes when running in EE
+      nav = {}
+      Search::Scopes.scope_definitions.each do |scope_key, definition|
+        label = definition[:label]
+        label = label.call if label.respond_to?(:call)
+
+        nav[scope_key] = {
+          sort: definition[:sort],
+          label: label,
+          data: { testid: scope_key == :blobs ? 'code-tab' : "#{scope_key.to_s.tr('_', '-')}-tab" },
+          condition: scope_visibility_condition(scope_key)
         }
-      }
+
+        # Add special search params for snippet_titles
+        nav[scope_key][:search] = { snippets: true, group_id: nil, project_id: nil } if scope_key == :snippet_titles
+      end
 
       return nav unless ::Feature.enabled?(:work_item_scope_frontend, user)
 
@@ -88,6 +50,38 @@ module Search
     end
 
     private
+
+    # Map scope key to its visibility condition method
+    # This method is called for each scope defined in Search::Scopes::SCOPE_DEFINITIONS
+    def scope_visibility_condition(scope_key)
+      case scope_key
+      when :projects
+        project.nil?
+      when :blobs
+        show_code_search_tab?
+      when :issues
+        show_issues_search_tab?
+      when :merge_requests
+        show_merge_requests_search_tab?
+      when :wiki_blobs
+        show_wiki_search_tab?
+      when :commits
+        show_commits_search_tab?
+      when :notes
+        show_comments_search_tab?
+      when :milestones
+        show_milestones_search_tab?
+      when :users
+        show_user_search_tab?
+      when :snippet_titles
+        show_snippets_search_tab?
+      when :epics
+        # EE scope - will be false in CE, overridden in EE
+        respond_to?(:show_epics_search_tab?, true) ? show_epics_search_tab? : false
+      else
+        false
+      end
+    end
 
     def get_sub_items
       ::WorkItems::Type::TYPE_NAMES.each_with_object({}) do |(key, value, index), hash|

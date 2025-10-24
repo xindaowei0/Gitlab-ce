@@ -9,7 +9,7 @@ RSpec.describe Gitlab::Search::AbuseDetection, feature_category: :global_search 
 
   describe 'abusive scopes validation' do
     it 'allows only approved scopes' do
-      described_class::ALLOWED_SCOPES.each do |scope|
+      Search::Scopes.all_scope_names.each do |scope|
         expect(described_class.new({ scope: scope })).to be_valid
       end
     end

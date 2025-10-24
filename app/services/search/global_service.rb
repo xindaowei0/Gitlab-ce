@@ -6,7 +6,6 @@ module Search
     include Gitlab::Utils::StrongMemoize
 
     DEFAULT_SCOPE = 'projects'
-    ALLOWED_SCOPES = %w[projects issues merge_requests milestones users].freeze
 
     attr_accessor :current_user, :params
 
@@ -31,13 +30,28 @@ module Search
     end
 
     def allowed_scopes
-      ALLOWED_SCOPES
+      strong_memoize(:allowed_scopes) do
+        Search::Scopes.available_for_context(
+          context: :global,
+          search_type: allowed_scopes_search_type
+        )
+      end
+    end
+
+    def search_type
+      'basic'
     end
 
     def scope
       strong_memoize(:scope) do
         allowed_scopes.include?(params[:scope]) ? params[:scope] : DEFAULT_SCOPE
       end
+    end
+
+    private
+
+    def allowed_scopes_search_type
+      :basic
     end
   end
 end

@@ -34,6 +34,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         allow_project_creation_for_guest_and_below: true,
         allow_runner_registration_token: true,
         anonymous_searches_allowed: true,
+        default_search_scope: '',
         asset_proxy_enabled: false,
         asciidoc_max_includes: 32,
         authorized_keys_enabled: true,
@@ -242,7 +243,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         security_approval_policies_limit: 5,
         session_expire_delay: Settings.gitlab['session_expire_delay'],
         session_expire_from_init: false,
-        require_minimum_email_based_otp_for_users_with_passwords: false,
         shared_runners_enabled: Settings.gitlab_ci['shared_runners_enabled'],
         shared_runners_text: nil,
         show_migrate_from_jenkins_banner: true,
@@ -253,8 +253,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         sign_in_restrictions: {
           'disable_password_authentication_for_users_with_sso_identities' => false,
           'root_moved_permanently_redirection' => false,
-          'session_expire_from_init' => false,
-          'require_minimum_email_based_otp_for_users_with_passwords' => false
+          'session_expire_from_init' => false
         },
         signup_enabled: Settings.gitlab['signup_enabled'],
         silent_admin_exports_enabled: false,
@@ -776,6 +775,99 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
                 'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
             ])
         end
+      end
+    end
+
+    describe 'default_search_scope validations' do
+      it 'allows empty string' do
+        setting.default_search_scope = ''
+
+        expect(setting).to be_valid
+      end
+
+      context 'with CE scopes' do
+        it 'allows valid CE scopes' do
+          %w[projects issues merge_requests blobs users milestones].each do |scope|
+            setting.default_search_scope = scope
+
+            expect(setting).to be_valid, "expected #{scope} to be valid"
+          end
+        end
+
+        it 'allows snippet_titles scope' do
+          setting.default_search_scope = 'snippet_titles'
+
+          expect(setting).to be_valid
+        end
+
+        it 'allows wiki_blobs, commits, and notes scopes' do
+          %w[wiki_blobs commits notes].each do |scope|
+            setting.default_search_scope = scope
+
+            expect(setting).to be_valid, "expected #{scope} to be valid"
+          end
+        end
+      end
+
+      context 'with EE scopes', if: Gitlab.ee? do
+        it 'allows epics scope on EE' do
+          setting.default_search_scope = 'epics'
+
+          expect(setting).to be_valid
+        end
+
+        it 'rejects epics when disabled by license or settings' do
+          allow(setting).to receive(:global_search_epics_enabled?).and_return(false)
+          setting.default_search_scope = 'epics'
+
+          expect(setting).not_to be_valid
+          expect(setting.errors[:default_search_scope]).to be_present
+          expect(setting.errors[:default_search_scope].first).to include('currently disabled')
+        end
+      end
+
+      it 'rejects invalid scopes' do
+        setting.default_search_scope = 'invalid_scope'
+
+        expect(setting).not_to be_valid
+        expect(setting.errors[:default_search_scope]).to be_present
+        expect(setting.errors[:default_search_scope].first).to include('is not a valid search scope')
+      end
+
+      it 'rejects CE scopes that are disabled by global search settings' do
+        setting.global_search_issues_enabled = false
+        setting.default_search_scope = 'issues'
+
+        expect(setting).not_to be_valid
+        expect(setting.errors[:default_search_scope]).to be_present
+        expect(setting.errors[:default_search_scope].first).to include('currently disabled')
+      end
+
+      it 'rejects merge_requests when disabled' do
+        setting.global_search_merge_requests_enabled = false
+        setting.default_search_scope = 'merge_requests'
+
+        expect(setting).not_to be_valid
+        expect(setting.errors[:default_search_scope]).to be_present
+        expect(setting.errors[:default_search_scope].first).to include('currently disabled')
+      end
+
+      it 'rejects users when disabled' do
+        setting.global_search_users_enabled = false
+        setting.default_search_scope = 'users'
+
+        expect(setting).not_to be_valid
+        expect(setting.errors[:default_search_scope]).to be_present
+        expect(setting.errors[:default_search_scope].first).to include('currently disabled')
+      end
+
+      it 'rejects snippet_titles when disabled' do
+        setting.global_search_snippet_titles_enabled = false
+        setting.default_search_scope = 'snippet_titles'
+
+        expect(setting).not_to be_valid
+        expect(setting.errors[:default_search_scope]).to be_present
+        expect(setting.errors[:default_search_scope].first).to include('currently disabled')
       end
     end
 

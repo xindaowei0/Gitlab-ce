@@ -5,8 +5,6 @@ module Search
     include Search::Filter
     include Gitlab::Utils::StrongMemoize
 
-    ALLOWED_SCOPES = %w[blobs issues merge_requests wiki_blobs commits notes milestones users].freeze
-
     attr_accessor :project, :current_user, :params
 
     def initialize(user, project, params)
@@ -27,7 +25,16 @@ module Search
     end
 
     def allowed_scopes
-      ALLOWED_SCOPES
+      strong_memoize(:allowed_scopes) do
+        Search::Scopes.available_for_context(
+          context: :project,
+          search_type: allowed_scopes_search_type
+        )
+      end
+    end
+
+    def search_type
+      'basic'
     end
 
     def scope
@@ -40,6 +47,12 @@ module Search
           search_navigation.tab_enabled_for_project?(s.to_sym)
         end
       end
+    end
+
+    private
+
+    def allowed_scopes_search_type
+      :basic
     end
   end
 end

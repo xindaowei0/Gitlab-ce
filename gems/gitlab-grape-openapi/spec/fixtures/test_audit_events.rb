@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable API/DescriptionSuccessResponse -- Needed to test edge cases
-
 require 'grape'
 
 module API
@@ -21,14 +19,13 @@ module API
       get do
       end
 
-      # rubocop:disable API/DescriptionTags -- Needed to test this edge case
+      # rubocop:disable API/DescriptionTags,API/DescriptionDetail -- Needed to test this edge case
       desc 'Define endpoint with no tags' do
         detail 'This is an endpoint with no tags!'
       end
       get do
       end
-      # rubocop:enable API/DescriptionTags
+      # rubocop:enable API/DescriptionTags,API/DescriptionDetail
     end
   end
 end
-# rubocop:enable API/DescriptionSuccessResponse

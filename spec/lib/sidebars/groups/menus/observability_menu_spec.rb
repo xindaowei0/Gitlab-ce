@@ -38,7 +38,7 @@ RSpec.describe Sidebars::Groups::Menus::ObservabilityMenu, feature_category: :ob
             :alerts,
             :exceptions,
             :service_map,
-            :notification_channels,
+            :settings,
             :setup
           ]
 
@@ -94,7 +94,7 @@ RSpec.describe Sidebars::Groups::Menus::ObservabilityMenu, feature_category: :ob
           :alerts,
           :exceptions,
           :service_map,
-          :notification_channels,
+          :settings,
           :o11y_settings,
           :setup
         ]
@@ -232,9 +232,7 @@ RSpec.describe Sidebars::Groups::Menus::ObservabilityMenu, feature_category: :ob
       expect(menu_items.find { |i| i.item_id == :alerts }.link).to include('alerts')
       expect(menu_items.find { |i| i.item_id == :exceptions }.link).to include('exceptions')
       expect(menu_items.find { |i| i.item_id == :service_map }.link).to include('service-map')
-      expect(menu_items.find do |i|
-        i.item_id == :notification_channels
-      end.link).to include(ERB::Util.url_encode('settings/channels'))
+      expect(menu_items.find { |i| i.item_id == :settings }.link).to include('settings')
     end
   end
 
