@@ -3519,7 +3519,7 @@ class Project < ApplicationRecord
   def work_items_consolidated_list_enabled?
     # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
     # The global check is required for projects which do not have an associated group (i.e. from a user namespace)
-    group&.work_items_consolidated_list_enabled? || Feature.enabled?(:work_item_planning_view, type: :wip)
+    true
   end
 
   def enqueue_record_project_target_platforms

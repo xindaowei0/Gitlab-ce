@@ -1176,7 +1176,7 @@ class Group < Namespace
 
   def work_items_consolidated_list_enabled?
     # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_planning_view, type: :wip)
+    true
   end
 
   # overriden in EE
