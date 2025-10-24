@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^12.4.3":
-  version "12.4.3"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-12.4.3.tgz#e44c0a4893736b049aafbe72c9356ae543280262"
-  integrity sha512-AVsgY7Zz0jncKtZtkVxVcflhnfPTF4T3TH2/TFO6/UGLlkfBxVpx/EwDiYVbe9n8kvQsam25j0El3PZ5wwQBWg==
+"@gitlab/duo-ui@^13.0.0":
+  version "13.0.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.0.0.tgz#4cff334e4f99ce41c24581d95700ec21d7845247"
+  integrity sha512-UQlXKYCmqOB2NZ3T5X0H8fJ2OolxHBD5BNfm4dyJGpUSOyMXBvKks5nQUxllmjPuvbJKAkunnWxpC/2D+IFc7Q==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
@@ -1434,6 +1434,7 @@
   integrity sha512-/7Q5Sy9Q3pmutV/1EgURm3iDZtV0HcE4nTwFpHLCrGDdxQ3pNv6SdujzeJExnfiI5Y+1FGfOvKwOlmiVuyDtzA==
 
 "@gitlab/noop@^1.0.1", jackspeak@^3.1.2, "jackspeak@npm:@gitlab/noop@1.0.1":
+  name jackspeak
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
