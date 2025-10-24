@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::DeployKeys, :aggregate_failures, feature_category: :continuous_delivery do
+RSpec.describe API::DeployKeys, :with_current_organization, :aggregate_failures, feature_category: :continuous_delivery do
   let_it_be(:user)        { create(:user) }
   let_it_be(:maintainer)  { create(:user) }
   let_it_be(:admin)       { create(:admin) }
@@ -135,6 +135,9 @@ RSpec.describe API::DeployKeys, :aggregate_failures, feature_category: :continuo
         end.to change { DeployKey.count }.by(1)
 
         expect(response).to have_gitlab_http_status(:created)
+
+        key = DeployKey.last
+        expect(key.organization).to eq(current_organization)
       end
 
       it 'does not create an invalid ssh key' do
@@ -272,6 +275,7 @@ RSpec.describe API::DeployKeys, :aggregate_failures, feature_category: :continuo
       new_key = project.deploy_keys.last
       expect(new_key.key).to eq(key_attrs[:key])
       expect(new_key.user).to eq(admin)
+      expect(new_key.organization).to eq(current_organization)
     end
 
     it 'returns an existing ssh key when attempting to add a duplicate' do
