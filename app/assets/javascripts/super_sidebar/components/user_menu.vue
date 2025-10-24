@@ -371,7 +371,7 @@ export default {
         >
           <gl-emoji
             :data-name="data.status.emoji"
-            class="super-topbar-status-emoji gl-pointer-events-none gl-text-[9px]"
+            class="super-sidebar-status-emoji gl-pointer-events-none !gl-text-[1em]"
           />
         </div>
       </template>

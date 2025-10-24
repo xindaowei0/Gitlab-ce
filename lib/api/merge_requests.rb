@@ -355,21 +355,14 @@ module API
 
         authorize! :create_merge_request_from, user_project
 
-        Labkit::CoveredExperience.start(:create_merge_request)
+        Gitlab::CoveredExperience.start_covered_experience_create_merge_request(user_project)
 
         mr_params = declared_params(include_missing: false)
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch)
         mr_params = convert_parameters_from_legacy_format(mr_params)
-        validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
-        mr_params[:scope_validator] ||= validator
 
-        begin
-          merge_request = ::MergeRequests::CreateService
-                            .new(project: user_project, current_user: current_user, params: mr_params)
-                            .execute
-        rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
-          forbidden!(error.message)
-        end
+        merge_request = ::MergeRequests::CreateService.new(project: user_project, current_user: current_user, params: mr_params).execute
+
         handle_merge_request_errors!(merge_request)
 
         present merge_request, with: Entities::MergeRequest, current_user: current_user, project: user_project
@@ -677,18 +670,19 @@ module API
 
         if params[:async]
           service.execute_async(merge_request)
-
-          status :accepted
         else
           pipeline = service.execute(merge_request).payload
-          if pipeline.nil?
-            not_allowed!
-          elsif pipeline.persisted?
-            status :ok
-            present pipeline, with: ::API::Entities::Ci::Pipeline
-          else
-            render_validation_error!(pipeline)
-          end
+        end
+
+        if params[:async]
+          status :accepted
+        elsif pipeline.nil?
+          not_allowed!
+        elsif pipeline.persisted?
+          status :ok
+          present pipeline, with: ::API::Entities::Ci::Pipeline
+        else
+          render_validation_error!(pipeline)
         end
       end
 
@@ -724,16 +718,10 @@ module API
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch) if mr_params.has_key?(:remove_source_branch)
         mr_params = convert_parameters_from_legacy_format(mr_params)
         mr_params[:use_specialized_service] = true
-        validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
-        mr_params[:scope_validator] ||= validator
 
-        begin
-          merge_request = ::MergeRequests::UpdateService
-            .new(project: user_project, current_user: current_user, params: mr_params)
-            .execute(merge_request)
-        rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
-          forbidden!(error.message)
-        end
+        merge_request = ::MergeRequests::UpdateService
+          .new(project: user_project, current_user: current_user, params: mr_params)
+          .execute(merge_request)
 
         handle_merge_request_errors!(merge_request)
 

@@ -1,15 +1,12 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlButton, GlSprintf } from '@gitlab/ui';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
 import { createMockSubscription as createMockApolloSubscription } from 'mock-apollo-client';
 import approvedByCurrentUser from 'test_fixtures/graphql/merge_requests/approvals/approvals.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
-import { globalAccessorPlugin } from '~/pinia/plugins';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { createAlert } from '~/alert';
 import Approvals from '~/vue_merge_request_widget/components/approvals/approvals.vue';
@@ -21,13 +18,9 @@ import {
 import eventHub from '~/vue_merge_request_widget/event_hub';
 import approvedByQuery from 'ee_else_ce/vue_merge_request_widget/components/approvals/queries/approvals.query.graphql';
 import approvedBySubscription from 'ee_else_ce/vue_merge_request_widget/components/approvals/queries/approvals.subscription.graphql';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { useBatchComments } from '~/batch_comments/store';
 import { createCanApproveResponse } from 'jest/approvals/mock_data';
 
 Vue.use(VueApollo);
-Vue.use(PiniaVuePlugin);
 
 const mockAlertDismiss = jest.fn();
 jest.mock('~/alert', () => ({
@@ -54,7 +47,6 @@ describe('MRWidget approvals', () => {
   let wrapper;
   let service;
   let mr;
-  let pinia;
   const submitSpy = jest.fn().mockImplementation((e) => {
     e.preventDefault();
   });
@@ -81,7 +73,6 @@ describe('MRWidget approvals', () => {
         ...options.props,
       },
       provide,
-      pinia,
       stubs: {
         GlSprintf,
         GlForm: {
@@ -136,16 +127,6 @@ describe('MRWidget approvals', () => {
       iid: '1',
       requireSamlAuthToApprove: false,
     };
-    pinia = createTestingPinia({
-      plugins: [globalAccessorPlugin],
-    });
-    useLegacyDiffs().projectPath = 'gitlab-org/gitlab';
-    useNotes().noteableData.id = 1;
-    useNotes().noteableData.preview_note_path = '/preview';
-    useNotes().noteableData.noteableType = 'merge_request';
-    useNotes().notesData.markdownDocsPath = '/markdown/docs';
-    useNotes().notesData.quickActionsDocsPath = '/quickactions/docs';
-    useBatchComments();
 
     jest.spyOn(eventHub, '$emit').mockImplementation(() => {});
 

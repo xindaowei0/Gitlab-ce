@@ -25,7 +25,7 @@ and planning workflows in GitLab. It helps you organize, prioritize, and track w
 because it combines:
 
 - Product management expertise.
-- Awareness of GitLab planning objects, like issues and epics.
+- Awareness of GitLab planning objects, like issues, epics, milestones, boards, and roadmaps.
 
 Use GitLab Duo Planner when you need help with:
 
@@ -36,6 +36,10 @@ Use GitLab Duo Planner when you need help with:
 - Status reporting: Generating summaries of progress, risks, and blockers.
 - Backlog management: Identifying stale issues, duplicates, or items needing refinement.
 - Estimation: Suggesting relative sizing or effort estimates for work items.
+
+Duo Planner understands the GitLab implementation of planning features.
+For example, it knows the GitLab RICE scoring scales and can identify when
+work items are nearly complete based on acceptance criteria progress.
 
 ## Access GitLab Duo Planner
 
@@ -48,7 +52,7 @@ Prerequisites:
 1. Open an issue, epic, or merge request in your project.
 1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
    A drawer opens on the right side of your screen.
-1. From the **New chat** ({{< icon name="duo-chat-new" >}}) dropdown list, select **Duo Planner**.
+1. From the agent dropdown list, select **Duo Planner**.
 1. Enter your planning-related question or request. To get the best results from your request:
 
    - Provide context about your request, like URLs, filter criteria, or scope.
