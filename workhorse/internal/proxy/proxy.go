@@ -117,17 +117,16 @@ func newBufferPool() *bufferPool {
 	return &bufferPool{
 		pool: sync.Pool{
 			New: func() any {
-				buf := make([]byte, bufferPoolSize)
-				return &buf
+				return make([]byte, bufferPoolSize)
 			},
 		},
 	}
 }
 
 func (bp *bufferPool) Get() []byte {
-	return *bp.pool.Get().(*[]byte)
+	return bp.pool.Get().([]byte)
 }
 
 func (bp *bufferPool) Put(v []byte) {
-	bp.pool.Put(&v)
+	bp.pool.Put(v) //lint:ignore SA6002 we either allocate manually to satisfy the linter or let the compiler allocate for us and silence the linter
 }

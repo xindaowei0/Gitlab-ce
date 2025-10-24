@@ -1,4 +1,4 @@
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
 import Tracking from '~/tracking';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsWiki from '~/behaviors/shortcuts/shortcuts_wiki';
@@ -59,7 +59,9 @@ export default class Wikis {
   }
 
   static sidebarCanCollapse() {
-    return ['xs', 'sm', 'md', 'lg'].includes(PanelBreakpointInstance.getBreakpointSize());
+    return ['xs', 'sm', 'md', 'lg'].includes(
+      GlBreakpointInstance.getBreakpointSize(this.sidebarEl),
+    );
   }
 
   renderSidebar() {

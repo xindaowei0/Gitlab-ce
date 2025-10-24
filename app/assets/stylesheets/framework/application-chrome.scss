@@ -46,11 +46,6 @@
     }
   }
 
-  // Free trial button
-  .topbar-signup-button {
-    @apply gl-bg-neutral-800 gl-border-neutral-800 dark:gl-bg-neutral-100 dark:gl-border-neutral-100 #{!important};
-  }
-
   // Super topbar
   .super-topbar {
     @apply gl-pl-4 gl-pr-5 sm:gl-pr-3;
@@ -170,21 +165,9 @@
     }
   }
 
-  // Super sidebar item
+  // Super sidebar active item
   .super-sidebar-nav-item {
     @apply gl-rounded-lg #{!important};
-  }
-
-  // Application background item hover/focus states
-  .super-sidebar .super-sidebar-nav-item,
-  .dashboard-shortcuts-button,
-  .ai-nav-icon,
-  #create-menu-toggle {
-    &:hover,
-    &:focus,
-    &.with-mouse-over-flyout {
-      @apply gl-bg-alpha-dark-6 dark:gl-bg-alpha-light-8 #{!important};
-    }
   }
 
   // Position for search overlay when Performance bar is visible
@@ -363,7 +346,8 @@
     }
 
     .ai-nav-icon-active,
-    .ai-nav-icon-active:hover {
+    .ai-nav-icon-active:hover,
+    .ai-nav-icon:hover {
       background-color: var(--super-sidebar-nav-item-current-bg);
       color: var(--super-sidebar-accent-color-fg);
     }
@@ -487,10 +471,9 @@
     }
 
     // Issue boards height
-    .boards-app,
-    .issue-boards-content,
-    .issue-boards-content > .content {
-      @apply gl-h-full;
+    .boards-app {
+      height: var(--panel-content-inner-height);
+      @apply gl-overflow-y-hidden;
     }
 
     .boards-list {
@@ -505,6 +488,7 @@
         @apply gl-pr-4 #{!important};
       }
     }
+
 
     // Project sidebar
     @include media-breakpoint-up(lg) {
@@ -537,6 +521,7 @@
 
     // Commits diff file tree header
     .diff-file .file-title-flex-parent {
+
       @include media-breakpoint-up(md) {
         &.is-commit,
         &.is-compare,
@@ -569,6 +554,19 @@
       &.is-merge-request {
         max-width: $fixed-layout-width - ($gl-padding-12 * 2) !important;
       }
+    }
+  }
+
+  // Position fixed sidebar fix
+  .right-sidebar:not(.right-sidebar-merge-requests):not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) {
+    @apply gl-hidden #{!important};
+
+    &.right-sidebar-expanded {
+      @apply gl-block #{!important};
+    }
+
+    @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
+      @apply gl-block #{!important};
     }
   }
 
@@ -617,36 +615,6 @@
 
   .paneled-view:has(.fullscreen) {
     @apply gl-grow;
-  }
-
-}
-
-/*
- * Duo chat
- */
-
- :where(.application-chrome) {
-
-  // Your messages
-  .duo-chat-message-container:has(.duo-chat-message .gl-avatar) {
-    @apply gl-justify-end;
-
-    .duo-chat-message {
-      background-color: rgb(from var(--theme-accent-color) r g b / 15%);
-      @apply gl-rounded-bl-[1rem] gl-rounded-br-none;
-    }
-  }
-
-  &.gl-dark .duo-chat-message-container:has(.duo-chat-message.gl-text-feedback-info) {
-    .duo-chat-message:not(:has(.error-icon)) {
-      background-color: rgb(from var(--theme-accent-color) r g b / 30%);
-    }
-  }
-
-  .duo-chat-message-container {
-    .duo-chat-message:has(.error-icon) {
-      @apply gl-bg-subtle;
-    }
   }
 
 }
@@ -717,7 +685,8 @@
     }
 
     .ai-panel .ai-nav-icon-active,
-    .ai-panel .ai-nav-icon-active:hover {
+    .ai-panel .ai-nav-icon-active:hover,
+    .ai-panel .ai-nav-icon:hover {
       background-color: var(--super-sidebar-nav-item-current-bg);
     }
 
@@ -786,14 +755,17 @@
     }
 
     .ai-panel .ai-nav-icon-active,
-    .ai-panel .ai-nav-icon-active:hover {
+    .ai-panel .ai-nav-icon-active:hover,
+    .ai-panel .ai-nav-icon:hover {
       color: var(--super-sidebar-accent-color-fg);
       background-color: var(--super-sidebar-nav-item-current-bg);
     }
 
   }
 
-  .super-sidebar:not(.super-sidebar-is-mobile) {
+  .super-sidebar:not(.super-sidebar-is-mobile),
+  .super-sidebar .bottom-scrim,
+  .super-sidebar .top-scrim {
     background: transparent !important;
   }
 

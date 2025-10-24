@@ -739,8 +739,7 @@ class ApplicationSetting < ApplicationRecord
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
     root_moved_permanently_redirection: [:boolean, { default: false }],
-    session_expire_from_init: [:boolean, { default: false }],
-    require_minimum_email_based_otp_for_users_with_passwords: [:boolean, { default: false }]
+    session_expire_from_init: [:boolean, { default: false }]
 
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
 
@@ -1026,11 +1025,7 @@ class ApplicationSetting < ApplicationRecord
     json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
   jsonb_accessor :vscode_extension_marketplace,
-    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }],
-    vscode_extension_marketplace_extension_host_domain: [
-      :string,
-      { default: ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN, store_key: :extension_host_domain }
-    ]
+    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }]
 
   jsonb_accessor :editor_extensions,
     enable_language_server_restrictions: [:boolean, { default: false }],

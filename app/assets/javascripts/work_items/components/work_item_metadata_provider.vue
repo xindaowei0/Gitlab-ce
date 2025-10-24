@@ -8,7 +8,6 @@ export default {
     // We provide the metadata values as computed properties
     // so that they can be reactive and update when the Apollo query updates.
     return {
-      hasDesignManagementFeature: computed(() => this.metadata.hasDesignManagementFeature),
       hasIssueWeightsFeature: computed(() => this.metadata.hasIssueWeightsFeature),
       hasIterationsFeature: computed(() => this.metadata.hasIterationsFeature),
       hasOkrsFeature: computed(() => this.metadata.hasOkrsFeature),
@@ -38,7 +37,6 @@ export default {
       emailsHelpPagePath: computed(() => this.metadata.emailsHelpPagePath),
       markdownHelpPath: computed(() => this.metadata.markdownHelpPath),
       quickActionsHelpPath: computed(() => this.metadata.quickActionsHelpPath),
-      canAdminLabel: computed(() => Boolean(this.metadata?.adminLabel)),
       // newCommentTemplatePaths not included as it is already available on the `WorkItem` type.
       isGroup: computed(() => this.metadata.id?.includes(TYPENAME_GROUP) || false),
     };
@@ -65,7 +63,7 @@ export default {
       update(data) {
         const namespace = data?.namespace || {};
         return {
-          ...(namespace.availableFeatures || {}),
+          ...(namespace.licensedFeatures || {}),
           ...(namespace.linkPaths || {}),
           ...(namespace.userPermissions || {}),
           id: namespace.id,

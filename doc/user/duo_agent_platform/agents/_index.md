@@ -48,12 +48,11 @@ There are additional requirements depending on the agent's visibility.
 
 ### Agent visibility
 
-When you create an agent, you associate it with a source project and choose whether it is public or private.
+When you create an agent, you associate it with a project and choose whether it is public or private.
 
-- A public agent can be viewed by anyone and can be enabled in any project that meets the prerequisites.
-- A private agent can be viewed only by members of the source project who have at least the Developer role.
-  Private agents cannot be enabled in projects other than the source project.
-  You cannot make a private agent public if the agent is currently enabled.
+- A public agent can be viewed by anyone and can be added to any project that meets the prerequisites.
+- A private agent can be viewed only by members of the associated project who have at least the Developer role.
+  Private agents cannot be added to projects other than the associated project.
 
 ## Create an agent
 
@@ -66,20 +65,17 @@ To create an agent:
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog**.
 1. Select **New agent**.
-1. Under **Basic information**:
-   1. In **Display name**, enter a name for the agent.
-   1. In **Description**, enter a description for the agent.
-1. Under **Visibility & access**:
-   1. For **Visibility**, select **Private** or **Public**.
-   1. From the **Source project** dropdown list, select a project for the agent.
-1. Under **Prompts**, in **System prompt**, enter a prompt to define
-   the agent's personality, expertise, and behavior.
-1. Optional. Under **Available tools**, from the **Tools** dropdown list,
-   select which tools the agent can access.
-   For example, for the agent to create issues automatically, select **Create issue**.
+1. Complete the fields:
+   1. **Project**: From the dropdown list, select a project. This is the agent's associated project.
+   1. **Name**: Enter the name of your agent.
+   1. **Description**: Enter a description of the agent.
+   1. **Tools**: Optional. Select which built-in tools the agent can use.
+      For example, select **Create issue** if you want the agent to be able to create issues automatically.
+   1. **System prompt**: Enter guidelines to define the agent's personality or shape how it behaves.
+   1. **Visibility level**: Choose whether the agent is public or private.
 1. Select **Create agent**.
 
-The agent appears in the AI Catalog.
+The agent is added to the AI Catalog.
 
 ## Enable an agent
 
@@ -101,7 +97,7 @@ Execute a test run to start a session with the agent.
 
 Prerequisites:
 
-- You must be a member of the source project and have at least the Maintainer role.
+- You must be a member of the associated project and have at least the Maintainer role.
 
 To run an agent:
 
@@ -110,11 +106,11 @@ To run an agent:
 1. Select your agent, then select **Test**.
 1. On the dialog, enter your instructions, then select **Run**.
 
-To monitor progress, select **Automate** > **Sessions**.
+The session starts on the associated project's **Agent sessions** page.
 
 ## Duplicate an agent
 
-Create a copy of an existing agent in a different source project.
+Create a copy of an existing agent and associate it with a different project.
 Do this if you want to use an agent someone else created, or make changes to an agent without overwriting the original.
 
 Prerequisites:
@@ -135,7 +131,7 @@ Edit an agent to change its configuration, or delete it to remove it from the AI
 
 Prerequisites:
 
-- You must be a member of the source project and have at least the Maintainer role.
+- You must be a member of the associated project and have at least the Maintainer role.
 
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog** and find the agent you want to manage.
