@@ -70407,6 +70407,12 @@ msgstr ""
 msgid "UsageBilling|GitLab Credits - Monthly committed pool"
 msgstr ""
 
+msgid "UsageBilling|GitLab Credits - On Demand"
+msgstr ""
+
+msgid "UsageBilling|Increase monthly commitment"
+msgstr ""
+
 msgid "UsageBilling|Increase monthly credit commitment"
 msgstr ""
 
@@ -70426,9 +70432,6 @@ msgid "UsageBilling|Monthly commitments offer significant discounts off list pri
 msgstr ""
 
 msgid "UsageBilling|No user data available"
-msgstr ""
-
-msgid "UsageBilling|On-demand credits used this billable month"
 msgstr ""
 
 msgid "UsageBilling|Peak daily use"
