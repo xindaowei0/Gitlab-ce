@@ -58,9 +58,7 @@ type runner struct {
 }
 
 func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.DuoWorkflow) (*runner, error) {
-	userAgent := r.Header.Get("User-Agent")
-
-	client, err := NewClient(cfg.ServiceURI, cfg.Headers, cfg.Secure, userAgent)
+	client, err := NewClient(cfg.ServiceURI, cfg.Headers, cfg.Secure)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize client: %v", err)
 	}

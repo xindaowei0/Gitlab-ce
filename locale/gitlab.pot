@@ -1115,6 +1115,9 @@ msgstr ""
 msgid "%{labelStart}Severity:%{labelEnd} %{severity}"
 msgstr ""
 
+msgid "%{labelStart}Tool:%{labelEnd} %{reportType}"
+msgstr ""
+
 msgid "%{labelStart}URL:%{labelEnd} %{url}"
 msgstr ""
 
@@ -3221,9 +3224,6 @@ msgid "About auto deploy"
 msgstr ""
 
 msgid "About this feature"
-msgstr ""
-
-msgid "AboutToExpireEmail|Your membership will expire in %{days_to_expire} days"
 msgstr ""
 
 msgid "Abuse reports"
@@ -13290,6 +13290,9 @@ msgstr ""
 msgid "Characters over limit"
 msgstr ""
 
+msgid "Chat is not available."
+msgstr ""
+
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr ""
 
@@ -20445,9 +20448,6 @@ msgid "Current"
 msgstr ""
 
 msgid "Current Chat"
-msgstr ""
-
-msgid "Current GitLab Duo Chat"
 msgstr ""
 
 msgid "Current Project"
@@ -32223,6 +32223,9 @@ msgstr ""
 msgid "GroupSAML|Generate a SCIM token to set up your System for Cross-Domain Identity Management."
 msgstr ""
 
+msgid "GroupSAML|Identifier"
+msgstr ""
+
 msgid "GroupSAML|Identity Provider"
 msgstr ""
 
@@ -32266,9 +32269,6 @@ msgid "GroupSAML|SAML Group Name"
 msgstr ""
 
 msgid "GroupSAML|SAML Group Name: %{saml_group_name}"
-msgstr ""
-
-msgid "GroupSAML|SAML Identifier"
 msgstr ""
 
 msgid "GroupSAML|SAML Name ID and email address do not match your user account. Contact an administrator."
@@ -36132,6 +36132,9 @@ msgid "Issue was closed by %{name} with %{closed_via}"
 msgstr ""
 
 msgid "Issue was closed by %{name} with merge request %{link}"
+msgstr ""
+
+msgid "Issue weight"
 msgstr ""
 
 msgid "IssueAnalytics|Age"
@@ -57044,6 +57047,9 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{rules} actions for %{scopes} %{branches} %{agents} %{branchExceptions} %{namespaces} %{period}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{branchExceptions} %{agents} %{namespaces}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs that %{scopes} %{branches} using %{sources} %{branchExceptions} %{agents} %{namespaces}"
 msgstr ""
 
@@ -75901,6 +75907,9 @@ msgstr ""
 msgid "WorkItem|issue"
 msgstr ""
 
+msgid "WorkItem|issue weight completed"
+msgstr ""
+
 msgid "WorkItem|item"
 msgstr ""
 
@@ -77420,6 +77429,9 @@ msgid "Your membership in %{link_to} %{project_or_group_name} will expire in %{d
 msgstr ""
 
 msgid "Your membership in %{project_or_group} %{project_or_group_name} will expire in %{days_formatted}."
+msgstr ""
+
+msgid "Your membership will expire in %{days_to_expire} days"
 msgstr ""
 
 msgid "Your merge requests"
