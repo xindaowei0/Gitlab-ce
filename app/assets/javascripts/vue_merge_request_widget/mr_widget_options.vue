@@ -135,6 +135,7 @@ export default {
         ) {
           if (mergeRequestMergeStatusUpdated) {
             this.mr.setGraphqlSubscriptionData(mergeRequestMergeStatusUpdated);
+            this.checkStatus();
           }
         },
       },
