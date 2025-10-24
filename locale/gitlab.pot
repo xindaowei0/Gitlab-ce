@@ -2722,6 +2722,9 @@ msgstr ""
 msgid "AICatalog|Instructions"
 msgstr ""
 
+msgid "AICatalog|Instructions required."
+msgstr ""
+
 msgid "AICatalog|Modify the agent settings and configuration."
 msgstr ""
 
@@ -2870,9 +2873,6 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your project."
-msgstr ""
-
-msgid "AICatalog|User prompt is required."
 msgstr ""
 
 msgid "AICatalog|Version"
