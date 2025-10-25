@@ -119,10 +119,6 @@
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
   ],
-  "GitlabSubscriptionUsageEventLocation": [
-    "Group",
-    "Project"
-  ],
   "GoogleCloudArtifactRegistryArtifact": [
     "GoogleCloudArtifactRegistryDockerImage"
   ],
@@ -251,7 +247,6 @@
     "PackageFileRegistry",
     "PagesDeploymentRegistry",
     "PipelineArtifactRegistry",
-    "ProjectRepositoryRegistry",
     "ProjectWikiRepositoryRegistry",
     "SnippetRepositoryRegistry",
     "TerraformStateVersionRegistry",

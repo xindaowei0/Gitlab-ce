@@ -164,21 +164,19 @@ RSpec.describe 'Merge request > User posts diff notes', :js, feature_category: :
     end
   end
 
-  context 'when cancelling the comment addition',
-    quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6734' do
+  context 'when cancelling the comment addition' do
     before do
       visit diffs_project_merge_request_path(project, merge_request, view: 'inline')
     end
 
     context 'with a new line' do
-      it 'allows dismissing a comment', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6734' do
+      it 'allows dismissing a comment' do
         should_allow_dismissing_a_comment(find_by_scrolling('[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]'))
       end
     end
   end
 
-  describe 'with multiple note forms',
-    quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/2195' do
+  describe 'with multiple note forms' do
     before do
       visit diffs_project_merge_request_path(project, merge_request, view: 'inline')
       click_diff_line(find_by_scrolling('[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]'))
@@ -200,20 +198,18 @@ RSpec.describe 'Merge request > User posts diff notes', :js, feature_category: :
     end
 
     context 'with a new line' do
-      it 'allows commenting', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/4320' do
+      it 'allows commenting' do
         should_allow_commenting(find_by_scrolling('[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]'))
       end
     end
 
-    context 'with an old line',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6048' do
+    context 'with an old line' do
       it 'allows commenting' do
         should_allow_commenting(find_by_scrolling('[id="6eb14e00385d2fb284765eb1cd8d420d33d63fc9_22_22"]'))
       end
     end
 
-    context 'with an unchanged line',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/4317' do
+    context 'with an unchanged line' do
       it 'allows commenting' do
         should_allow_commenting(find_by_scrolling('[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_7_7"]'))
       end

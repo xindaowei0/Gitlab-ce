@@ -64,11 +64,9 @@ module PreferencesHelper
       groups: _("Your Groups"),
       todos: _("Your To-Do List"),
       issues: _("Assigned issues"),
-      merge_requests: _("Merge request homepage"),
+      merge_requests: _("Assigned merge requests"),
       operations: _("Operations Dashboard"),
-      homepage: _("Personal homepage"),
-      assigned_merge_requests: _("Assigned merge requests"),
-      review_merge_requests: _("Merge request reviews")
+      homepage: _("Personal homepage")
     }.compact.with_indifferent_access.freeze
   end
 

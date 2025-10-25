@@ -92,15 +92,6 @@ RSpec.configure do |config|
         ENV["RSPEC_RETRY_PROCESS"] == "true" || example.metadata[:retry_attempts].to_i > 0
       }
 
-      config.custom_metrics_proc = ->(_example) {
-        default_branch = ENV["CI_COMMIT_REF_NAME"] == ENV["CI_DEFAULT_BRANCH"]
-        {
-          default_branch_pipeline: default_branch,
-          default_branch_scheduled_pipeline: default_branch && ENV["SCHEDULE_TYPE"].present?,
-          merge_request_pipeline: ENV["CI_MERGE_REQUEST_IID"].present?
-        }
-      }
-
       config.clickhouse_config = GitlabQuality::TestTooling::TestMetricsExporter::Config::ClickHouse.new(
         database: ENV["GLCI_CLICKHOUSE_METRICS_DB"],
         table_name: ENV["GLCI_CLICKHOUSE_METRICS_TABLE"],
