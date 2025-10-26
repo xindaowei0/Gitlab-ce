@@ -2828,7 +2828,6 @@ Input type: `AiCatalogThirdPartyFlowCreateInput`
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="mutationaicatalogthirdpartyflowcreateaddtoprojectwhencreated"></a>`addToProjectWhenCreated` | [`Boolean`](#boolean) | Whether to add to the project upon creation. |
 | <a id="mutationaicatalogthirdpartyflowcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaicatalogthirdpartyflowcreatedefinition"></a>`definition` | [`String!`](#string) | YAML definition for the Flow. |
 | <a id="mutationaicatalogthirdpartyflowcreatedescription"></a>`description` | [`String!`](#string) | Description for the Flow. |
@@ -26901,7 +26900,6 @@ Represents a summary of the compared codequality report.
 | <a id="commitid"></a>`id` | [`ID!`](#id) | ID (global ID) of the commit. |
 | <a id="commitmessage"></a>`message` | [`String`](#string) | Raw commit message. |
 | <a id="commitname"></a>`name` | [`String`](#string) | Name or title of the object. |
-| <a id="commitparentsha"></a>`parentSha` | [`String`](#string) | SHA ID of the first parent. |
 | <a id="commitsha"></a>`sha` | [`String!`](#string) | SHA1 ID of the commit. |
 | <a id="commitshortid"></a>`shortId` | [`String!`](#string) | Short SHA1 ID of the commit. |
 | <a id="commitsignature"></a>`signature` | [`CommitSignature`](#commitsignature) | Signature of the commit. |
@@ -33743,7 +33741,6 @@ Represents the Geo sync and verification state of a group wiki repository.
 | <a id="groupscommitdata"></a>`commitData` | [`CommitData`](#commitdata) | HTML data derived from commit needed to present blame. |
 | <a id="groupslineno"></a>`lineno` | [`Int!`](#int) | Starting line number for the commit group. |
 | <a id="groupslines"></a>`lines` | [`[String!]!`](#string) | Array of lines added for the commit group. |
-| <a id="groupspreviouspath"></a>`previousPath` | [`String`](#string) | Path to the file in the commit's first parent. |
 | <a id="groupsspan"></a>`span` | [`Int!`](#int) | Number of contiguous lines which the blame spans for the commit group. |
 
 ### `HelmFileMetadata`
@@ -39868,7 +39865,6 @@ Returns [`[CiConfigVariable!]`](#ciconfigvariable).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="projectciconfigvariablesfailoncachemiss"></a>`failOnCacheMiss` | [`Boolean`](#boolean) | Whether to throw an error if cache is not ready. |
 | <a id="projectciconfigvariablesref"></a>`ref` | [`String!`](#string) | Ref. |
 
 ##### `Project.ciPipelineCreationInputs`
@@ -51164,6 +51160,7 @@ State of a Sentry error.
 | <a id="servicetypephorge_service"></a>`PHORGE_SERVICE` | Phorge integration. |
 | <a id="servicetypepipelines_email_service"></a>`PIPELINES_EMAIL_SERVICE` | Pipeline status emails integration. |
 | <a id="servicetypepivotaltracker_service"></a>`PIVOTALTRACKER_SERVICE` | Pivotal Tracker integration. |
+| <a id="servicetypeprometheus_service"></a>`PROMETHEUS_SERVICE` | Prometheus integration. |
 | <a id="servicetypepumble_service"></a>`PUMBLE_SERVICE` | Pumble integration. |
 | <a id="servicetypepushover_service"></a>`PUSHOVER_SERVICE` | Pushover integration. |
 | <a id="servicetyperedmine_service"></a>`REDMINE_SERVICE` | Redmine integration. |

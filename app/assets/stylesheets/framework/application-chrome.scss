@@ -262,16 +262,14 @@
     @apply gl-top-0;
   }
 
-  @include media-breakpoint-down(lg) {
-    .page-with-super-sidebar:not(.super-sidebar-has-css-transitions-blocked) #super-sidebar {
-      @apply gl-fixed #{!important};
-      @apply gl-rounded-r-[1rem];
-    }
-  }
-
   // Super sidebar height
   #super-sidebar {
     @apply gl-h-full lg:-gl-mr-3;
+
+    @include media-breakpoint-down(lg) {
+      @apply gl-fixed #{!important};
+      @apply gl-rounded-r-[1rem];
+    }
 
     .contextual-nav {
       @apply gl-pt-2;
@@ -414,6 +412,11 @@
     @apply gl-bg-default gl-shadow-none gl-relative gl-px-3 lg:gl-px-5 #{!important};
     z-index: 99;
     border-bottom: 1px solid var(--super-sidebar-bg);
+  }
+
+  .super-sidebar-status-emoji {
+    line-height: 1cap;
+    margin-top: 0.1cap;
   }
 
   // Scrollbar offset
@@ -874,7 +877,7 @@
   }
 
   @supports (width: calc-size(auto, size)) {
-    .super-sidebar.super-sidebar-toggled-manually,
+    .super-sidebar,
     .panels-container {
       width: calc-size(auto, size);
       /* stylelint-disable-next-line property-no-unknown */
