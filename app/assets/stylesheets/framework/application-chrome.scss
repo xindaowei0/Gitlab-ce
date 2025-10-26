@@ -262,16 +262,14 @@
     @apply gl-top-0;
   }
 
-  @include media-breakpoint-down(lg) {
-    .page-with-super-sidebar:not(.super-sidebar-has-css-transitions-blocked) #super-sidebar {
-      @apply gl-fixed #{!important};
-      @apply gl-rounded-r-[1rem];
-    }
-  }
-
   // Super sidebar height
   #super-sidebar {
     @apply gl-h-full lg:-gl-mr-3;
+
+    @include media-breakpoint-down(lg) {
+      @apply gl-fixed #{!important};
+      @apply gl-rounded-r-[1rem];
+    }
 
     .contextual-nav {
       @apply gl-pt-2;
@@ -416,6 +414,11 @@
     border-bottom: 1px solid var(--super-sidebar-bg);
   }
 
+  .super-sidebar-status-emoji {
+    line-height: 1cap;
+    margin-top: 0.1cap;
+  }
+
   // Scrollbar offset
   .panel-content-inner,
   .vue-portal-target .work-item-drawer {
@@ -484,10 +487,9 @@
     }
 
     // Issue boards height
-    .boards-app,
-    .issue-boards-content,
-    .issue-boards-content > .content {
-      @apply gl-h-full;
+    .boards-app {
+      height: var(--panel-content-inner-height);
+      @apply gl-overflow-y-hidden;
     }
 
     .boards-list {
@@ -566,6 +568,19 @@
       &.is-merge-request {
         max-width: $fixed-layout-width - ($gl-padding-12 * 2) !important;
       }
+    }
+  }
+
+  // Position fixed sidebar fix
+  .right-sidebar:not(.right-sidebar-merge-requests):not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) {
+    @apply gl-hidden #{!important};
+
+    &.right-sidebar-expanded {
+      @apply gl-block #{!important};
+    }
+
+    @container content-panels (width >= #{map.get($breakpoints, 'sm')}) {
+      @apply gl-block #{!important};
     }
   }
 
@@ -874,7 +889,7 @@
   }
 
   @supports (width: calc-size(auto, size)) {
-    .super-sidebar.super-sidebar-toggled-manually,
+    .super-sidebar,
     .panels-container {
       width: calc-size(auto, size);
       /* stylelint-disable-next-line property-no-unknown */

@@ -85,13 +85,10 @@
     .sidebar-container {
       width: 0;
       overflow: hidden;
-      visibility: hidden;
     }
   }
 
   .sidebar-container {
-    @apply gl-px-3;
-    @apply gl-my-5;
     @apply gl-transition-all;
     @apply motion-reduce:gl-transition-none;
     top: $calc-application-header-height;
@@ -182,10 +179,6 @@
       }
     }
   }
-}
-
-.wiki-page-details {
-  overflow-x: auto;
 }
 
 ul.wiki-pages-list.content-list {

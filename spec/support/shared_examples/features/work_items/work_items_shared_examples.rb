@@ -52,7 +52,7 @@ RSpec.shared_examples 'work items comments' do |type|
   end
 
   context 'for work item note actions signed in user with developer role' do
-    let!(:owner) { create(:user) }
+    let_it_be_with_refind(:owner) { create(:user) }
 
     before do
       project.add_owner(owner)
@@ -327,7 +327,7 @@ RSpec.shared_examples 'work items description' do
   end
 
   context 'on conflict' do
-    let!(:other_user) { create(:user) }
+    let_it_be_with_refind(:other_user) { create(:user) }
     let(:expected_warning) { 'Someone edited the description at the same time you did.' }
 
     before do
@@ -650,8 +650,8 @@ end
 RSpec.shared_examples 'work items iteration' do
   include Features::IterationHelpers
   let(:work_item_iteration_selector) { '[data-testid="work-item-iteration"]' }
-  let!(:iteration_cadence) { create(:iterations_cadence, group: group, active: true) }
-  let!(:iteration) do
+  let_it_be_with_refind(:iteration_cadence) { create(:iterations_cadence, group: group, active: true) }
+  let_it_be_with_refind(:iteration) do
     create(
       :iteration,
       iterations_cadence: iteration_cadence,
@@ -661,7 +661,7 @@ RSpec.shared_examples 'work items iteration' do
     )
   end
 
-  let!(:iteration2) do
+  let_it_be_with_refind(:iteration2) do
     create(
       :iteration,
       iterations_cadence: iteration_cadence,
@@ -701,80 +701,6 @@ RSpec.shared_examples 'work items iteration' do
       expect(page).to have_content('None')
       expect(page).not_to have_text(iteration_cadence.title)
       expect(page).not_to have_text(iteration_period(iteration, use_thin_space: false))
-    end
-  end
-end
-
-RSpec.shared_examples 'work items due dates' do
-  let(:due_dates_selector) { '[data-testid="work-item-due-dates"]' }
-  let(:start_date_picker) { '[data-testid="start-date-picker"]' }
-  let(:due_date_picker) { '[data-testid="due-date-picker"]' }
-
-  it 'displays the default state with no dates' do
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: None')
-      expect(page).to have_text('Due: None')
-    end
-  end
-
-  it 'reveals both date pickers when editing dates' do
-    find_and_click_edit due_dates_selector
-
-    expect(page).to have_selector(start_date_picker)
-    expect(page).to have_selector(due_date_picker)
-  end
-
-  it 'displays selected dates in the user’s preferred format' do
-    find_and_click_edit due_dates_selector
-
-    fill_in 'Start', with: '2020-12-01'
-    fill_in 'Due', with: '2020-12-02'
-
-    within(due_dates_selector) do
-      click_button 'Apply'
-    end
-
-    wait_for_all_requests
-
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: Dec 1, 2020')
-      expect(page).to have_text('Due: Dec 2, 2020')
-    end
-  end
-
-  it 'fallbacks to start date when due date < start date' do
-    find_and_click_edit due_dates_selector
-
-    fill_in 'Start', with: '2020-12-03'
-    fill_in 'Due', with: '2020-12-01'
-
-    within(due_dates_selector) do
-      click_button 'Apply'
-    end
-
-    wait_for_all_requests
-
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: Dec 3, 2020')
-      expect(page).to have_text('Due: Dec 3, 2020')
-    end
-  end
-
-  it 'fallbacks to due date when start date > due date' do
-    find_and_click_edit due_dates_selector
-
-    fill_in 'Due', with: '2020-11-01'
-    fill_in 'Start', with: '2020-11-03'
-
-    within(due_dates_selector) do
-      click_button 'Apply'
-    end
-
-    wait_for_all_requests
-
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: None')
-      expect(page).to have_text('Due: None')
     end
   end
 end
@@ -1169,7 +1095,7 @@ RSpec.shared_examples 'work items hierarchy' do |testid, type|
 end
 
 RSpec.shared_examples 'work items linked items' do |is_group = false|
-  before do
+  before_all do
     # Ensure support bot user is created so creation doesn't count towards query limit
     # and we don't try to obtain an exclusive lease within a transaction.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629

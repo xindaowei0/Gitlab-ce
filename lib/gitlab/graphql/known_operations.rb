@@ -21,6 +21,7 @@ module Gitlab
       end
 
       def initialize(operation_names)
+        operation_names = Array(operation_names) # Ensure operation_names is an array
         @operation_hash = operation_names
           .map { |name| Operation.new(name).freeze }
           .concat([UNKNOWN])

@@ -63,7 +63,7 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canManageAttributes'],
+  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath'],
   props: {
     augmentedSecurityFeatures: {
       type: Array,
@@ -126,9 +126,7 @@ export default {
     },
     shouldShowSecurityAttributes() {
       return (
-        window.gon?.licensed_features?.securityAttributes &&
-        this.glFeatures?.securityContextLabels &&
-        this.canManageAttributes
+        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
       );
     },
   },

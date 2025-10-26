@@ -82,6 +82,11 @@ export default {
       type: Object,
       required: true,
     },
+    showTaskWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     hasIndirectChildren: {
       type: Boolean,
       required: false,
@@ -163,7 +168,7 @@ export default {
   watch: {
     activeChildItemId(newVal) {
       if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
+        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
         this.lastActiveElement = null;
       }
     },
@@ -542,7 +547,7 @@ export default {
       }
       this.$nextTick(() => {
         this.lastActiveElement = event.target;
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
+        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
       });
     },
     openChild(id) {
@@ -595,6 +600,7 @@ export default {
       :show-labels="showLabels"
       :show-closed="showClosed"
       :work-item-full-path="fullPath"
+      :show-task-weight="showTaskWeight"
       :dragged-item-type="draggedItemType"
       :allowed-children-by-type="allowedChildrenByType"
       :is-top-level="isTopLevel"

@@ -36,7 +36,6 @@ class User < ApplicationRecord
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
   include Users::DependentAssociations
-  include Users::EmailOtpEnrollment
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -422,9 +421,7 @@ class User < ApplicationRecord
     merge_requests: 7,
     operations: 8,
     followed_user_activity: 9,
-    homepage: 12,
-    assigned_merge_requests: 13,
-    review_merge_requests: 14
+    homepage: 12
   }
 
   # Override enum setter for `dashboard` to support flipped mapping for rollout
@@ -2243,6 +2240,8 @@ class User < ApplicationRecord
   end
 
   def merge_request_dashboard_show_drafts?
+    return true if Feature.disabled?(:mr_dashboard_drafts_toggle, self)
+
     merge_request_dashboard_show_drafts
   end
 

@@ -5979,7 +5979,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#ci_available_runners', feature_category: :runner_core do
+  describe '#ci_available_runners', feature_category: :runner do
     let_it_be_with_refind(:user) { create(:user) }
 
     subject(:ci_available_runners) { user.ci_available_runners }
@@ -6214,7 +6214,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#ci_available_project_runners', feature_category: :runner_core do
+  describe '#ci_available_project_runners', feature_category: :runner do
     let_it_be_with_refind(:user) { create(:user) }
 
     let_it_be(:project1) { create(:project) }
@@ -9985,13 +9985,16 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     subject { user.merge_request_dashboard_show_drafts? }
 
-    where(:show_drafts, :result) do
-      true  | true
-      false | false
+    where(:flag_enabled, :show_drafts, :result) do
+      false | false | true
+      false | true  | true
+      true  | true  | true
+      true  | false | false
     end
 
     with_them do
       before do
+        stub_feature_flags(mr_dashboard_drafts_toggle: flag_enabled)
         user.user_preference.update!(merge_request_dashboard_show_drafts: show_drafts)
       end
 
@@ -10024,46 +10027,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       it do
         is_expected.to be(result)
       end
-    end
-  end
-
-  describe '#allow_user_to_create_group_and_project?', :sidekiq_inline do
-    subject(:user) { create(:user) }
-
-    let(:group) { create(:group) }
-
-    before do
-      group.add_guest(user)
-      stub_application_setting(allow_project_creation_for_guest_and_below: false)
-    end
-
-    it { is_expected.not_to be_allow_user_to_create_group_and_project }
-
-    context 'with admin', :enable_admin_mode do
-      subject(:user) { create(:admin) }
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-
-    context 'with enabled configuration' do
-      before do
-        stub_application_setting(allow_project_creation_for_guest_and_below: true)
-      end
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-
-    context 'with role higher than guest' do
-      subject(:user) { create(:user) }
-
-      before do
-        # Allow update of highest role immediately
-        allow_any_instance_of(Gitlab::ExclusiveLease).to receive(:try_obtain).and_return('random-lease-key')
-
-        create(:group_member, user: user, access_level: Gitlab::Access::DEVELOPER)
-      end
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
     end
   end
 end

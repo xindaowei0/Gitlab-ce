@@ -355,6 +355,8 @@ note_target_id:
   file: app/models/event.rb
 recent_repository_update?:
   file: app/models/event.rb
+keyids:
+  file: app/models/gpg_key.rb
 get_ids_by_ids_or_paths:
   file: app/models/group.rb
 blocked_owners:
@@ -461,6 +463,8 @@ mark_for_retry!:
   file: app/models/remote_mirror.rb
 mirror_url_changed?:
   file: app/models/remote_mirror.rb
+blobs_metadata:
+  file: app/models/repository.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
 valid_secret_token?:

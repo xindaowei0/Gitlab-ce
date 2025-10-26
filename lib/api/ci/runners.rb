@@ -8,7 +8,7 @@ module API
 
       before { authenticate! }
 
-      feature_category :runner_core
+      feature_category :runner
       urgency :low
 
       helpers do

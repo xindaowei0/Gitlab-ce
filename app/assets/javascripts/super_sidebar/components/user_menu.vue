@@ -11,7 +11,6 @@ import {
 } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import DapWelcomeModal from '~/dap_welcome_modal/dap_welcome_modal.vue';
 import { s__, __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
 import { SET_STATUS_MODAL_ID } from '~/set_status_modal/constants';
@@ -54,7 +53,6 @@ export default {
     UserCounts,
     UserMenuProfileItem,
     UserMenuProjectStudioSection,
-    DapWelcomeModal,
     SetStatusModal: () =>
       import(
         /* webpackChunkName: 'statusModalBundle' */ '~/set_status_modal/set_status_modal_wrapper.vue'
@@ -76,7 +74,6 @@ export default {
   data() {
     return {
       setStatusModalReady: false,
-      showDapWelcomeModal: false,
       updatedAvatarUrl: null,
     };
   },
@@ -253,7 +250,6 @@ export default {
   },
   mounted() {
     document.addEventListener('userAvatar:update', this.updateAvatar);
-    this.showDapWelcomeModal = localStorage.getItem('showDapWelcomeModal') === 'true';
   },
   unmounted() {
     document.removeEventListener('userAvatar:update', this.updateAvatar);
@@ -268,9 +264,6 @@ export default {
     openStatusModal() {
       this.setStatusModalReady = true;
       this.$refs.userDropdown.close();
-    },
-    closeDapWelcomeModal() {
-      localStorage.removeItem('showDapWelcomeModal');
     },
     initBuyCIMinsCallout() {
       const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
@@ -378,7 +371,7 @@ export default {
         >
           <gl-emoji
             :data-name="data.status.emoji"
-            class="super-topbar-status-emoji gl-pointer-events-none gl-text-[9px]"
+            class="super-sidebar-status-emoji gl-pointer-events-none !gl-text-[1em]"
           />
         </div>
       </template>
@@ -523,6 +516,5 @@ export default {
       default-emoji="speech_balloon"
       v-bind="statusModalData"
     />
-    <dap-welcome-modal v-if="showDapWelcomeModal" @close="closeDapWelcomeModal" />
   </div>
 </template>
