@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class NoteDiffFile < ApplicationRecord
+  include Importable
   include DiffFile
   include Gitlab::EncodingHelper
 
@@ -13,6 +14,8 @@ class NoteDiffFile < ApplicationRecord
   belongs_to :diff_note, inverse_of: :note_diff_file
 
   validates :diff_note, presence: true
+  # validates :namespace_id, presence: true, on: :create, unless: :importing?
+  validates :namespace_id, presence: true, unless: :importing?
 
   def raw_diff_file
     raw_diff = Gitlab::Git::Diff.new(to_hash)

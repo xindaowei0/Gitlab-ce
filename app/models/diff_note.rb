@@ -79,7 +79,7 @@ class DiffNote < Note
 
     creation_params = diff_file.diff.to_hash
       .except(:too_large, :generated, :encoded_file_path, :binary)
-      .merge(diff: diff_file.diff_hunk(diff_line))
+      .merge(diff: diff_file.diff_hunk(diff_line), namespace_id: namespace.id)
 
     create_note_diff_file(creation_params)
     clear_memoization(:diff_file)
