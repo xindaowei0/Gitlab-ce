@@ -258,7 +258,7 @@ export default {
 
 <template>
   <dom-element-listener :selector="$options.FORM_SELECTOR" @[$options.EVENT_SUCCESS]="onSuccess">
-    <div ref="rootElement">
+    <div ref="root-element">
       <div>
         <gl-table
           data-testid="active-tokens"

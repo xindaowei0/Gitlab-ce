@@ -36,7 +36,6 @@ class User < ApplicationRecord
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
   include Users::DependentAssociations
-  include Users::EmailOtpEnrollment
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -2855,7 +2854,14 @@ class User < ApplicationRecord
   end
 
   def block_or_ban
-    block
+    return block if Feature.enabled?(:remove_trust_scores, self)
+
+    user_scores = AntiAbuse::UserTrustScore.new(self)
+    if user_scores.spammer? && account_age_in_days < 7
+      ban_and_report
+    else
+      block
+    end
   end
 
   def ban_and_report

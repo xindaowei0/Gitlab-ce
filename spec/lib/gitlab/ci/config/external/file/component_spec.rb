@@ -36,8 +36,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
       project: project,
       sha: 'my_component_sha',
       name: 'my_component',
-      version: nil,
-      reference: nil
+      version: nil
     })
   end
 
@@ -173,8 +172,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
           project: project,
           sha: 'my_component_sha',
           name: 'my_component',
-          version: nil,
-          reference: nil
+          version: nil
         }
       )
     end
@@ -192,8 +190,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
         component_data: {
           name: 'my_component',
           sha: 'my_component_sha',
-          version: nil,
-          reference: nil
+          version: nil
         }
       )
     end
