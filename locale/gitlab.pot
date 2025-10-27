@@ -2764,6 +2764,9 @@ msgstr ""
 msgid "AICatalog|Instructions"
 msgstr ""
 
+msgid "AICatalog|Instructions required."
+msgstr ""
+
 msgid "AICatalog|Is visible only to users with at least the Developer role in this project."
 msgstr ""
 
@@ -2933,9 +2936,6 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your project."
-msgstr ""
-
-msgid "AICatalog|User prompt is required."
 msgstr ""
 
 msgid "AICatalog|Version"
@@ -4078,9 +4078,6 @@ msgid "Actions for"
 msgstr ""
 
 msgid "Activate Service Desk"
-msgstr ""
-
-msgid "Activate large-scale search optimizations after this many projects (experimental)"
 msgstr ""
 
 msgid "Activated"
@@ -48887,6 +48884,12 @@ msgid "Pipelines|The GitLab CI configuration could not be updated."
 msgstr ""
 
 msgid "Pipelines|The branch or tag does not exist"
+msgstr ""
+
+msgid "Pipelines|The pipeline could not be canceled."
+msgstr ""
+
+msgid "Pipelines|The pipeline could not be retried."
 msgstr ""
 
 msgid "Pipelines|The pipeline will run with these inputs:"
