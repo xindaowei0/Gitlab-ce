@@ -21,8 +21,6 @@ module MergeRequests
     end
 
     def after_create(issuable)
-      invalidate_all_users_cache_count(issuable)
-
       current_user_id = current_user.id
 
       issuable.run_after_commit do

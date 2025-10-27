@@ -10,7 +10,6 @@ import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
-import { InternalEvents } from '~/tracking';
 
 export default {
   components: {
@@ -22,11 +21,7 @@ export default {
   i18n: {
     REMOVE_FILE_TEXT: __('Remove file'),
     ERROR_MESSAGE: __('Error uploading file. Please try again.'),
-    DIRECTORY_FILE_ERROR: __(
-      'Directories cannot be uploaded. Please upload a single file instead.',
-    ),
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     modalId: {
       type: String,
@@ -66,18 +61,12 @@ export default {
       required: false,
       default: false,
     },
-    uploadPath: {
-      type: String,
-      default: null,
-      required: false,
-    },
   },
   data() {
     return {
       file: null,
       filePreviewURL: null,
       loading: false,
-      hasDirectoryUploadError: false,
     };
   },
   computed: {
@@ -101,23 +90,6 @@ export default {
 
       fileUurlReader.onload = (e) => {
         this.filePreviewURL = e.target?.result;
-        this.hasDirectoryUploadError = false;
-        this.trackEvent('file_upload_placement_successful_in_upload_blob_modal');
-      };
-
-      fileUurlReader.onerror = (e) => {
-        const error = e.target?.error;
-
-        // eslint-disable-next-line no-extra-boolean-cast
-        if (!Boolean(this.file?.type)) {
-          this.file = null;
-          this.hasDirectoryUploadError = true;
-        }
-
-        logError(
-          `Failed to ${this.replacePath ? 'replace' : 'upload'} file. See exception details for more information.`,
-          error,
-        );
       };
     },
     removeFile() {
@@ -141,7 +113,6 @@ export default {
         },
       })
         .then((response) => {
-          this.trackEvent('file_upload_successful_in_upload_blob_modal');
           visitUrl(response.data.filePath);
         })
         .catch((e) => {
@@ -161,12 +132,14 @@ export default {
       return this.submitRequest('put', this.replacePath, formData);
     },
     uploadFile(formData) {
-      const calculatedPath = this.uploadPath || joinPaths(this.path, this.$route.params.path);
+      const {
+        $route: {
+          params: { path },
+        },
+      } = this;
+      const uploadPath = joinPaths(this.path, path);
 
-      return this.submitRequest('post', calculatedPath, formData);
-    },
-    handleModalClose() {
-      this.hasDirectoryUploadError = false;
+      return this.submitRequest('post', uploadPath, formData);
     },
   },
   validFileMimetypes: [],
@@ -185,16 +158,14 @@ export default {
     :loading="loading"
     :empty-repo="emptyRepo"
     data-testid="upload-blob-modal"
-    @close-commit-changes-modal="handleModalClose"
     @submit-form="submitForm"
   >
     <template #body>
       <upload-dropzone
-        :class="['gl-h-26', hasDirectoryUploadError ? 'gl-mb-3' : 'gl-mb-6']"
+        class="gl-mb-6 gl-h-26"
         single-file-selection
         :valid-file-mimetypes="$options.validFileMimetypes"
         :is-file-valid="() => true"
-        :has-upload-error="hasDirectoryUploadError"
         @change="setFile"
       >
         <div
@@ -216,9 +187,6 @@ export default {
           >
         </div>
       </upload-dropzone>
-      <div v-if="hasDirectoryUploadError" class="gl-mb-6 gl-text-left gl-text-danger">
-        {{ $options.i18n.DIRECTORY_FILE_ERROR }}
-      </div>
     </template>
   </commit-changes-modal>
 </template>

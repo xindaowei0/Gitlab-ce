@@ -3,15 +3,7 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Connecting a Kubernetes cluster with GitLab
-description: Kubernetes integration, GitOps, CI/CD, agent deployment, and cluster management.
 ---
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
 
 {{< history >}}
 
@@ -41,6 +33,30 @@ After an agent is registered and installed, the agent connection to the cluster 
 This approach means you can manage and configure your agent instances from GitLab itself,
 and you can scale a single installation to multiple tenants.
 
+## Receptive agents
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
+
+{{< /history >}}
+
+Receptive agents allow GitLab to integrate with Kubernetes clusters that cannot establish a network connection
+to the GitLab instance, but can be connected to by GitLab. For example, this can occur when:
+
+1. GitLab runs in a private network or behind a firewall, and is only accessible only through VPN.
+1. The Kubernetes cluster is hosted by a cloud provider, but is exposed to the internet or is reachable from the private network.
+
+When this feature is enabled, GitLab connects to the agent with the provided URL.
+You can use agents and receptive agents simultaneously.
+
 ## Supported Kubernetes versions for GitLab features
 
 GitLab supports the following Kubernetes versions. If you want to run
@@ -52,9 +68,9 @@ GitLab in a Kubernetes cluster, you might need a different version of Kubernetes
 You can upgrade your
 Kubernetes version to a supported version at any time:
 
-- 1.33 (support ends when GitLab version 19.2 is released or when 1.36 becomes supported)
-- 1.32 (support ends when GitLab version 18.10 is released or when 1.35 becomes supported)
 - 1.31 (support ends when GitLab version 18.7 is released or when 1.34 becomes supported)
+- 1.30 (support ends when GitLab version 18.2 is released or when 1.33 becomes supported)
+- 1.29 (support ends when GitLab version 17.10 is released or when 1.32 becomes supported)
 
 GitLab aims to support a new minor Kubernetes version three months after its initial release. GitLab supports at least three production-ready Kubernetes minor
 versions at any given time.
@@ -78,7 +94,7 @@ You can choose from two primary workflows. The GitOps workflow is recommended.
 
 ### GitOps workflow
 
-GitLab recommends using [Flux for GitOps](gitops.md). To get started, see [Tutorial: Set up Flux for GitOps](getting_started.md).
+GitLab recommends using [Flux for GitOps](gitops.md). To get started, see [Tutorial: Set up Flux for GitOps](gitops/flux_tutorial.md).
 
 ### GitLab CI/CD workflow
 
@@ -105,30 +121,6 @@ This channel is used for all communication between the agent and KAS:
   - A proxy in front of KAS might influence the maximum lifetime of connections. On GitLab.com, this is [two hours](https://gitlab.com/gitlab-cookbooks/gitlab-haproxy/-/blob/68df3484087f0af368d074215e17056d8ab69f1c/attributes/default.rb#L217). The grace period is 50% of the maximum lifetime.
 
 For detailed information about channel routing, see [Routing KAS requests in the agent](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/kas_request_routing.md).
-
-## Receptive agents
-
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
-
-{{< /history >}}
-
-Receptive agents allow GitLab to integrate with Kubernetes clusters that cannot establish a network connection
-to the GitLab instance, but can be connected to by GitLab. For example, this can occur when:
-
-1. GitLab runs in a private network or behind a firewall, and is only accessible through VPN.
-1. The Kubernetes cluster is hosted by a cloud provider, but is exposed to the internet or is reachable from the private network.
-
-When this feature is enabled, GitLab connects to the agent with the provided URL.
-You can use agents and receptive agents simultaneously.
 
 ## Kubernetes integration glossary
 

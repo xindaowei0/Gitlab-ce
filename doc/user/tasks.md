@@ -2,21 +2,19 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Tasks
-description: Task labels, confidential tasks, linked items, and task weights.
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 14.5 [with a flag](../administration/feature_flags/_index.md) named `work_items`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 14.5 [with a flag](../administration/feature_flags.md) named `work_items`. Disabled by default.
 - Creating, editing, and deleting tasks [introduced](https://gitlab.com/groups/gitlab-org/-/epics/7169) in GitLab 15.0.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 15.3.
 
@@ -62,17 +60,18 @@ the task opens in a full-page view.
 {{< history >}}
 
 - Option to select the project where tasks are created [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/436255) in GitLab 17.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
 
 Prerequisites:
 
-- You must have at least the Guest role for the project, or the project must be public.
+- You must have at least the Planner role for the project, or the project must be public.
 
 To create a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select **Add**.
 1. Select **New task**.
 1. Enter the task title.
@@ -84,15 +83,16 @@ To create a task:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377307) in GitLab 15.9.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
 
 Prerequisites:
 
-- You must have at least the Guest role for the project.
+- You must have at least the Planner role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, hover over a task list item and select the options menu ({{< icon name="ellipsis_v" >}}).
 1. Select **Convert to task**.
 
@@ -114,7 +114,7 @@ Prerequisites:
 To add a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select **Add**.
 1. Select **Existing task**.
 1. Search tasks by title.
@@ -136,7 +136,7 @@ Prerequisites:
 To edit a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Optional. To edit the title, select it and make your changes.
@@ -148,7 +148,7 @@ To edit a task:
 
 {{< history >}}
 
-- Rich text editing in the dialog view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363007) in GitLab 15.6 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc`. Disabled by default.
+- Rich text editing in the dialog view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363007) in GitLab 15.6 [with a flag](../administration/feature_flags.md) named `work_items_mvc`. Disabled by default.
 - Rich text editing in the full page view [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104533) in GitLab 15.7.
 - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/10378) in GitLab 16.2. Feature flag `work_items_mvc` removed.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
@@ -164,7 +164,7 @@ Prerequisites:
 To edit the description of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Description**, select the edit icon ({{< icon name="pencil" >}}). The description text box appears.
@@ -187,7 +187,7 @@ Prerequisites:
 To promote a task to an issue:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Unlink the parent issue and promote the task: In the task window, use these two
@@ -208,8 +208,8 @@ The previous URL with `/work_items/` still works.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags/_index.md) named `work_items_beta`. Disabled by default.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags/_index.md) named `okrs_mvc`. For current flag state, see the top of this page.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
 
 {{< /history >}}
 
@@ -232,7 +232,7 @@ Prerequisites:
 To convert a task into another item type:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. In the issue list, find your task.
 1. Optional. If the task has a parent issue assigned, remove it.
    Add a comment to the task with the `/remove_parent` quick action.
@@ -261,7 +261,7 @@ It's not possible to connect them again.
 To remove a task from an issue:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the options menu ({{< icon name="ellipsis_v" >}})
    next to the task you want to remove.
 1. Select **Remove task**.
@@ -283,7 +283,7 @@ Prerequisites:
 To delete a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the task you want to edit.
 1. In the task window, in the options menu ({{< icon name="ellipsis_v" >}}), select **Delete task**.
 1. Select **OK**.
@@ -304,49 +304,11 @@ Prerequisites:
 By default, tasks are ordered by creation date.
 To reorder them, drag them around.
 
-## Change status
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/521286) in GitLab 18.4. Feature flag `work_item_status_feature_flag` removed.
-
-{{< /history >}}
-
-<!-- Turn off the future tense test because of "won't do". -->
-<!-- vale gitlab_base.FutureTense = NO -->
-
-You can assign a status to tasks to track their progress through your workflow. Status provides more granular tracking than the basic open/closed states, allowing you to use specific stages like **In progress**, **Done**, or **Won't do**.
-<!-- vale gitlab_base.FutureTense = YES -->
-
-For more information about status, including how to configure custom statuses, see [Status](work_items/status.md).
-
-Prerequisites:
-
-- You must have at least the Planner role for the project, be the author of the task, or be assigned to the task.
-
-To change the status of a task:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your task to view it.
-1. On the right sidebar, in the **Status** section, select **Edit**.
-1. From the dropdown list, select the status.
-
-The task's status updates immediately.
-
-You can also set the status by using the `/status` [quick action](project/quick_actions.md#issues-merge-requests-and-epics).
-
 ## Assign users to a task
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/334810) in GitLab 15.4.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
@@ -364,7 +326,7 @@ Prerequisites:
 To change the assignee on a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Assignees**, select **Add assignees**.
@@ -387,7 +349,7 @@ Prerequisites:
 To add [labels](project/labels.md) to a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit. The task window opens.
 1. Next to **Labels**, select **Add labels**.
 1. From the dropdown list, select the labels to add.
@@ -397,7 +359,7 @@ To add [labels](project/labels.md) to a task:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365399) in GitLab 15.4 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365399) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/365399) in GitLab 15.5. Feature flag `work_items_mvc_2` removed.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
@@ -414,7 +376,7 @@ You can set start and due dates on a task to show when work should begin and end
 To set a due date:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. If the task already has a due date next to **Due date**, select it. Otherwise, select **Add due date**.
@@ -434,7 +396,7 @@ To set a start date:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) in GitLab 15.5 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) in GitLab 15.5 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) to feature flag named `work_items_mvc` in GitLab 15.7. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) in GitLab 15.7. Feature flag `work_items_mvc` removed.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
@@ -453,7 +415,7 @@ Prerequisites:
 To add a task to a milestone:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Milestone**, select **Add to milestone**.
@@ -486,51 +448,12 @@ This value is visible only when you view a task.
 To set issue weight of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Weight**, select **Edit**.
 1. Enter a whole, positive number.
 1. Select **Apply** or press <kbd>Enter</kbd>.
-
-### View count and weight of tasks in the parent issue
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.3 [with a flag](../administration/feature_flags/_index.md) named `use_cached_rolled_up_weights`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.4.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.6. Feature flag `use_cached_rolled_up_weights` removed.
-
-{{< /history >}}
-
-The number of descendant tasks and their total weight is displayed in the issue
-description, in the **Child items** section header.
-
-To see the number of open and closed tasks:
-
-- In the section header, hover over the total counts.
-
-The numbers reflect all child tasks associated with the issue, including those you might
-not have permission to view.
-
-### View progress of the parent issue
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.3 [with a flag](../administration/feature_flags/_index.md) named `use_cached_rolled_up_weights`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.4.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.6. Feature flag `use_cached_rolled_up_weights` removed.
-
-{{< /history >}}
-
-The issue progress percentage is displayed in the issue description, in the **Child items** section header.
-
-To see the completed and total weight of child tasks:
-
-- In the section header, hover over the percentage.
-
-The weights and progress reflect all tasks associated with the issue, including those you might
-not have permission to view.
 
 ## Add a task to an iteration
 
@@ -542,7 +465,7 @@ not have permission to view.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) in GitLab 15.5 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) in GitLab 15.5 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) to feature flag named `work_items_mvc` in GitLab 15.7. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) in GitLab 15.7. Feature flag `work_items_mvc` removed.
 
@@ -558,7 +481,7 @@ Prerequisites:
 To add a task to an iteration:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Iteration**, select **Add to iteration**.
@@ -576,7 +499,7 @@ You can estimate and track the time you spend on a task.
 
 For more information, see [Time tracking](project/time_tracking.md).
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
@@ -619,7 +542,7 @@ To show the sidebar again:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) in GitLab 15.7 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) in GitLab 15.7 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) to feature flag named `work_items_mvc` in GitLab 15.8. Disabled by default.
 - Changing activity sort order [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) in GitLab 15.8.
 - Filtering activity [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/389971) in GitLab 15.10.
@@ -649,7 +572,7 @@ To refer to a task elsewhere in GitLab, you can use its full URL or a short refe
 To copy the task reference to your clipboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select your task.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy Reference**.
 
@@ -674,7 +597,7 @@ For more information about creating comments by sending an email and the necessa
 To copy the task's email address:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy task email address**.
 
 ## Set an issue as a parent
@@ -693,7 +616,7 @@ Prerequisites:
 To set an issue as a parent of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Parent**, from the dropdown list, select the parent to add.
@@ -772,8 +695,8 @@ the breadcrumbs.
 Every change from regular to confidential and vice versa, is indicated by a
 system note in the task's comments, for example:
 
-- {{< icon name="eye-slash" >}} Jo Garcia made the issue confidential 5 minutes ago
-- {{< icon name="eye" >}} Jo Garcia made the issue visible to everyone just now
+> - {{< icon name="eye-slash" >}} Jo Garcia made the issue confidential 5 minutes ago
+> - {{< icon name="eye" >}} Jo Garcia made the issue visible to everyone just now
 
 ## Lock discussion
 
@@ -785,7 +708,7 @@ system note in the task's comments, for example:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398649) in GitLab 16.9 [with a flag](../administration/feature_flags/_index.md) named `work_items_beta`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398649) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
 
 {{< /history >}}
 
@@ -823,7 +746,7 @@ If a task is closed with a locked discussion, then you cannot reopen it until th
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md).
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/446064) to feature flag named `work_items_beta` in GitLab 16.10. Disabled by default.
 
 {{< /history >}}
@@ -849,7 +772,7 @@ If you find a bug, [comment on the feedback issue](https://gitlab.com/gitlab-org
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416558) in GitLab 16.5 [with a flag](../administration/feature_flags/_index.md) named `linked_work_items`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416558) in GitLab 16.5 [with a flag](../administration/feature_flags.md) named `linked_work_items`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139394) in GitLab 16.7.
 - Adding related items by entering their URLs and IDs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427594) in GitLab 16.8.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150148) in GitLab 17.0. Feature flag `linked_work_items` removed.
@@ -871,7 +794,7 @@ Prerequisites:
 To link an item to a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select your task.
 1. In the **Linked items** section of a task,
    select **Add**.
@@ -894,7 +817,7 @@ Prerequisites:
 - You must have at least the Guest role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select your task.
 1. In the **Linked items** section of a task, next to each item, select the vertical
    ellipsis ({{< icon name="ellipsis_v" >}}) and then select **Remove**.

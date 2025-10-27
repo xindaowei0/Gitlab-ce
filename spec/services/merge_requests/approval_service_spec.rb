@@ -13,6 +13,7 @@ RSpec.describe MergeRequests::ApprovalService, feature_category: :code_review_wo
 
     before do
       project.add_developer(user)
+      stub_feature_flags ff_require_saml_auth_to_approve: false
     end
 
     shared_examples 'no-op call' do
@@ -132,7 +133,6 @@ RSpec.describe MergeRequests::ApprovalService, feature_category: :code_review_wo
 
       it 'triggers GraphQL subscription userMergeRequestUpdated' do
         expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(user, merge_request)
-        expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(merge_request.author, merge_request)
 
         service.execute(merge_request)
       end

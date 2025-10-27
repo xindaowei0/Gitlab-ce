@@ -18,7 +18,7 @@ title: SAST analyzers
 
 {{< /history >}}
 
-Static application security testing (SAST) uses analyzers
+Static Application Security Testing (SAST) uses analyzers
 to detect vulnerabilities in source code. Each analyzer is a wrapper around a [scanner](../terminology/_index.md#scanner), a third-party code analysis tool.
 
 The analyzers are published as Docker images that SAST uses to launch dedicated containers for each
@@ -118,7 +118,7 @@ These rules replace language-specific analyzers that were used in previous relea
 
 ### Vulnerability translation
 
-The Vulnerability Management system automatically moves vulnerabilities from the old analyzer to a new Semgrep-based finding when possible. For translation to the GitLab Advanced SAST analyzer, refer to the [GitLab Advanced SAST documentation](gitlab_advanced_sast.md).
+The Vulnerability Management system automatically moves vulnerabilities from the old analyzer to a new Semgrep-based finding when possible. For translation to the GitLab Advanced SAST analyzer, please refer to the [GitLab Advanced SAST documentation](gitlab_advanced_sast.md).
 
 When this happens, the system combines the vulnerabilities from each analyzer into a single record.
 
@@ -207,6 +207,8 @@ variables:
 You can provide your own analyzers by defining jobs in your CI/CD configuration. For
 consistency with the default analyzers, you should add the suffix `-sast` to your custom
 SAST jobs.
+
+For more details on integrating a custom security scanner into GitLab, see [Security Scanner Integration](../../../development/integrations/secure.md).
 
 #### Example custom analyzer
 

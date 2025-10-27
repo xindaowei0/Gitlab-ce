@@ -9,19 +9,19 @@ RSpec.describe RuboCop::Cop::AvoidRouteRedirectLeadingSlash do
   end
 
   it 'registers an offense when redirect has a leading slash and corrects', :aggregate_failures do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~PATTERN)
       root to: redirect("/-/route")
                ^^^^^^^^^^^^^^^^^^^^ Do not use a leading "/" in route redirects
-    RUBY
+    PATTERN
 
-    expect_correction(<<~RUBY)
+    expect_correction(<<~PATTERN)
       root to: redirect("-/route")
-    RUBY
+    PATTERN
   end
 
   it 'does not register an offense when redirect does not have a leading slash' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~PATTERN)
       root to: redirect("-/route")
-    RUBY
+    PATTERN
   end
 end

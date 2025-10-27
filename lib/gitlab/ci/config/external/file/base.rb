@@ -85,7 +85,7 @@ module Gitlab
               raise NotImplementedError, 'subclass must implement `validate_context!`'
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push("Included file `#{masked_location}` is empty or does not exist!") if content.blank?
             end
 
@@ -111,28 +111,19 @@ module Gitlab
             protected
 
             def content_inputs
-              params.to_h.slice(:inputs).each_value.first
+              # TODO: remove support for `with` syntax in 16.1, see https://gitlab.com/gitlab-org/gitlab/-/issues/408369
+              # In the interim prefer `inputs` over `with` while allow either syntax.
+              params.to_h.slice(:inputs, :with).each_value.first
             end
 
             def content_result
               context.logger.instrument(:config_file_fetch_content_hash) do
                 ::Gitlab::Ci::Config::Yaml::Loader.new(
-                  content, inputs: content_inputs, context: yaml_context
+                  content, inputs: content_inputs, variables: context.variables
                 ).load
               end
             end
             strong_memoize_attr :content_result
-
-            def yaml_context
-              ::Gitlab::Ci::Config::Yaml::Context.new(**yaml_context_attributes)
-            end
-
-            def yaml_context_attributes
-              {
-                variables: context.variables,
-                component: (ci_component_context_interpolation_enabled? ? context.component_data : {})
-              }
-            end
 
             def expanded_content_hash
               return if content_result.content.blank?
@@ -161,11 +152,6 @@ module Gitlab
                 context.mask_variables_from(location)
               end
             end
-
-            def ci_component_context_interpolation_enabled?
-              ::Feature.enabled?(:ci_component_context_interpolation, context.project)
-            end
-            strong_memoize_attr :ci_component_context_interpolation_enabled?
           end
         end
       end

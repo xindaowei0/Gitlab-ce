@@ -9,14 +9,9 @@ module Banzai
   module Filter
     module MarkdownEngines
       class GlfmMarkdown < Base
-        # Table of characters that need this special handling. It consists of
-        # the GitLab special reference characters.
-        REFERENCE_CHARS = %w[$ % # & @ ! ~ ^ :].freeze
-
         OPTIONS = {
           alerts: true,
           autolink: true,
-          cjk_friendly_emphasis: true,
           description_lists: true,
           escaped_char_spans: true,
           footnotes: true,
@@ -27,8 +22,6 @@ module Banzai
           math_code: true,
           math_dollars: true,
           multiline_block_quotes: true,
-          only_escape_chars: REFERENCE_CHARS,
-          placeholder_detection: true,
           relaxed_autolinks: true,
           sourcepos: true,
           smart: false,
@@ -40,15 +33,6 @@ module Banzai
           unsafe: true
         }.freeze
 
-        # Supports the bare minimum markdown. Usually used for single line
-        # titles.
-        MINIMUM_MARKDOWN = {
-          autolink: true,
-          hardbreaks: false,
-          strikethrough: true,
-          unsafe: false
-        }.freeze
-
         def render(text)
           ::GLFMMarkdown.to_html(text, options: render_options)
         end
@@ -56,19 +40,13 @@ module Banzai
         private
 
         def render_options
-          return MINIMUM_MARKDOWN if minimum_markdown_enabled?
-
-          unless sourcepos_disabled? || headers_disabled? || autolink_disabled? || raw_html_disabled? ||
-              placeholders_disabled?
-            return OPTIONS
-          end
+          return OPTIONS unless sourcepos_disabled? || headers_disabled? || autolink_disabled? || raw_html_disabled?
 
           OPTIONS.merge(
             sourcepos: !sourcepos_disabled?,
             header_ids: headers_disabled? ? nil : OPTIONS[:header_ids],
             autolink: !autolink_disabled?,
             relaxed_autolinks: !autolink_disabled?,
-            placeholder_detection: !placeholders_disabled?,
             unsafe: !raw_html_disabled?
           )
         end
@@ -83,21 +61,6 @@ module Banzai
 
         def raw_html_disabled?
           context[:disable_raw_html]
-        end
-
-        def minimum_markdown_enabled?
-          context[:minimum_markdown]
-        end
-
-        def placeholders_disabled?
-          return true unless resolve_project&.markdown_placeholders_feature_flag_enabled? ||
-            context[:group]&.markdown_placeholders_feature_flag_enabled?
-
-          context[:disable_placeholders] || context[:broadcast_message_placeholders]
-        end
-
-        def resolve_project
-          context[:project].respond_to?(:project) ? context[:project].project : context[:project]
         end
       end
     end

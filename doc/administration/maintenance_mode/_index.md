@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Maintenance Mode
@@ -26,7 +26,7 @@ Enable Maintenance Mode as an administrator in one of these ways:
 
 - **Web UI**:
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. On the left sidebar, select **Settings** > **General**.
+  1. On the left sidebar, select **Settings > General**.
   1. Expand **Maintenance Mode**, and toggle **Enable Maintenance Mode**.
      You can optionally add a message for the banner as well.
   1. Select **Save changes**.
@@ -43,7 +43,7 @@ Disable Maintenance Mode in one of three ways:
 
 - **Web UI**:
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. On the left sidebar, select **Settings** > **General**.
+  1. On the left sidebar, select **Settings > General**.
   1. Expand **Maintenance Mode**, and toggle **Enable Maintenance Mode**.
      You can optionally add a message for the banner as well.
   1. Select **Save changes**.
@@ -89,7 +89,7 @@ If Geo is enabled, Git pushes to both primary and secondaries fail.
 
 ### Merge requests, issues, epics
 
-All write actions except those mentioned previously fail. For example, a user cannot update merge requests or issues.
+All write actions except those mentioned above fail. For example, a user cannot update merge requests or issues.
 
 ### Incoming email
 
@@ -101,7 +101,7 @@ Notification emails continue to arrive, but emails that require database writes,
 
 ### REST API
 
-For most JSON requests, `POST`, `PUT`, `PATCH`, and `DELETE` are blocked, and the API returns a `503` response with the error message: `GitLab Maintenance: system is in maintenance mode`. Only the following requests are allowed:
+For most JSON requests, `POST`, `PUT`, `PATCH`, and `DELETE` are blocked, and the API returns a 403 response with the error message: `You cannot perform write operations on a read-only instance`. Only the following requests are allowed:
 
 |HTTP request | Allowed routes |  Notes |
 |:----:|:--------------------------------------:|:----:|
@@ -113,7 +113,7 @@ For most JSON requests, `POST`, `PUT`, `PATCH`, and `DELETE` are blocked, and th
 | `POST` | `/admin/session`, `/admin/session/destroy` | To allow [Admin Mode for GitLab administrators](https://gitlab.com/groups/gitlab-org/-/epics/2158) |
 | `POST` | Paths ending with `/compare`| Git revision routes. |
 | `POST` | `.git/git-upload-pack` | To allow Git pull/clone. |
-| `POST` | `/api/v4/internal` | internal API routes |
+| `POST` | `/api/v4/internal` | [internal API routes](../../development/internal_api/_index.md) |
 | `POST` | `/admin/sidekiq` | To allow management of background jobs in the **Admin** area |
 | `POST` | `/admin/geo` | To allow updating Geo Nodes in the administrator UI |
 | `POST` | `/api/v4/geo_replication`| To allow certain Geo-specific administrator UI actions on secondary sites |
@@ -181,7 +181,7 @@ you should disable all cron jobs except for those related to Geo.
 To monitor queues and disable jobs:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Background jobs**.
+1. Select **Monitoring > Background jobs**.
 1. In the Sidekiq dashboard, select **Cron** and disable jobs individually or all at once by selecting **Disable All**.
 
 ### Incident management
@@ -190,7 +190,7 @@ To monitor queues and disable jobs:
 
 ### Feature flags
 
-- Development feature flags cannot be turned on or off through the API, but can be toggled through the Rails console.
+- [Development feature flags](../../development/feature_flags/_index.md) cannot be turned on or off through the API, but can be toggled through the Rails console.
 - [The feature flag service](../../operations/feature_flags.md) responds to feature flag checks but feature flags cannot be toggled
 
 ### Geo secondaries

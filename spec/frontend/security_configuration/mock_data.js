@@ -162,44 +162,10 @@ export const secretPushProtectionMock = {
   available: true,
 };
 
-export const pipelineSecretDetectionMock = {
-  type: 'secret_detection',
-  name: 'Pipeline Secret Detection',
-  description: 'Analyze your source code and Git history for secrets by using CI/CD pipelines.',
-  available: true,
-  configured: false,
-  configurationHelpPath:
-    '/help/user/application_security/secret_detection/pipeline/_index.md#configuration',
-  helpPath: '/help/user/application_security/secret_detection/pipeline/_index.md',
-  canEnableByMergeRequest: false,
-  metaInfoPath: null,
-};
-
 export const provideMock = {
   upgradePath: '/upgrade',
   autoDevopsHelpPagePath: '/autoDevopsHelpPagePath',
   autoDevopsPath: '/autoDevopsPath',
   projectFullPath: 'namespace/project',
-  groupFullPath: 'namespace',
   vulnerabilityTrainingDocsPath: 'user/application_security/vulnerabilities/_index',
-  licenseConfigurationSource: 'SBOM',
-  canManageAttributes: false,
 };
-
-export const createTrackedRef = (overrides = {}) => ({
-  id: 'gid://gitlab/TrackedRef/1',
-  name: 'main',
-  refType: 'HEAD',
-  isDefault: false,
-  isProtected: false,
-  vulnerabilitiesCount: 0,
-  commit: {
-    sha: 'df210850abc123',
-    shortId: 'df21085',
-    title: 'Commit message',
-    authoredDate: '2024-10-17T09:59:00Z',
-    webPath: '/project/-/commit/df21085',
-    ...overrides.commit,
-  },
-  ...overrides,
-});

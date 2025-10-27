@@ -19,9 +19,8 @@ ClickHouse::Client.configure do |config|
 
   config.logger = ::ClickHouse::Logger.build
   config.log_proc = ->(query) do
-    redacted_sql = query.to_redacted_sql # call it to capture issues with redacted sql in non-production environments
     query_output =
-      Rails.env.production? ? redacted_sql : query.to_sql
+      Rails.env.production? ? query.to_redacted_sql : query.to_sql
     structured_log(query_output)
   end
 
@@ -30,8 +29,7 @@ ClickHouse::Client.configure do |config|
     options = {
       multipart: true,
       headers: headers,
-      allow_local_requests: true,
-      silent_mode_enabled: false # override default value to be always false to allow clickhouse requests in silent mode
+      allow_local_requests: true
     }
 
     body_key = body.is_a?(IO) ? :body_stream : :body

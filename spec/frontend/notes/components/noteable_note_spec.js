@@ -1,15 +1,19 @@
 import Vue, { nextTick } from 'vue';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import { GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import { clone } from 'lodash';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { getDiffFileMock } from 'jest/diffs/mock_data/diff_file';
+import DiffsModule from '~/diffs/store/modules';
 import NoteActions from '~/notes/components/note_actions.vue';
 import NoteBody from '~/notes/components/note_body.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
 import issueNote from '~/notes/components/noteable_note.vue';
+import NotesModule from '~/notes/stores/modules';
+import { NOTEABLE_TYPE_MAPPING } from '~/notes/constants';
 import { createAlert } from '~/alert';
 import { UPDATE_COMMENT_FORM } from '~/notes/i18n';
 import { sprintf } from '~/locale';
@@ -19,9 +23,9 @@ import { HTTP_STATUS_UNPROCESSABLE_ENTITY } from '~/lib/utils/http_status';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { noteableDataMock, notesDataMock, discussionMock, note } from '../mock_data';
+import { noteableDataMock, notesDataMock, note } from '../mock_data';
 
+Vue.use(Vuex);
 Vue.use(PiniaVuePlugin);
 
 jest.mock('~/alert');
@@ -47,8 +51,8 @@ const singleLineNotePosition = {
 };
 
 describe('issue_note', () => {
+  let store;
   let pinia;
-  let diffsStore;
   let wrapper;
 
   const REPORT_ABUSE_PATH = '/abuse_reports/add_category';
@@ -57,11 +61,24 @@ describe('issue_note', () => {
 
   const findMultilineComment = () => wrapper.findByTestId('multiline-comment');
 
-  const createWrapper = (props = {}) => {
+  const createWrapper = (props = {}, storeUpdater = (s) => s) => {
+    store = new Vuex.Store(
+      storeUpdater({
+        modules: {
+          notes: NotesModule(),
+          diffs: DiffsModule(),
+        },
+      }),
+    );
+
+    store.dispatch('setNoteableData', noteableDataMock);
+    store.dispatch('setNotesData', notesDataMock);
+
     // the component overwrites the `note` prop with every action, hence create a copy
     const noteCopy = clone(props.note || note);
 
     wrapper = mountExtended(issueNote, {
+      store,
       pinia,
       propsData: {
         note: noteCopy,
@@ -80,16 +97,9 @@ describe('issue_note', () => {
     });
   };
 
-  const createPinia = ({ stubActions = true } = {}) => {
-    pinia = createTestingPinia({ stubActions, plugins: [globalAccessorPlugin] });
-    diffsStore = useLegacyDiffs();
-    useNotes().noteableData = noteableDataMock;
-    useNotes().notesData = notesDataMock;
-    useNotes().updateNote.mockResolvedValue();
-  };
-
   beforeEach(() => {
-    createPinia();
+    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
+    useLegacyDiffs();
   });
 
   describe('mutiline comments', () => {
@@ -199,48 +209,6 @@ describe('issue_note', () => {
     it('should not render if `line_range` is unavailable', () => {
       expect(findMultilineComment().exists()).toBe(false);
     });
-
-    describe('multi-line line range', () => {
-      let discussion;
-      let startCode;
-      let endCode;
-
-      beforeEach(() => {
-        createPinia({ stubActions: false });
-
-        const file = getDiffFileMock();
-        diffsStore.diffFiles = [file];
-
-        startCode = file.highlighted_diff_lines[6].line_code;
-        endCode = file.highlighted_diff_lines[7].line_code;
-
-        discussion = {
-          ...discussionMock,
-          diff_file: file,
-          position: {
-            line_range: {
-              start: {
-                line_code: startCode,
-              },
-              end: {
-                line_code: endCode,
-              },
-            },
-          },
-        };
-
-        createWrapper({ discussion });
-      });
-
-      it('passes the correct lines to the note body', () => {
-        const body = findNoteBody();
-
-        expect(body.props('lines')).toEqual([
-          expect.objectContaining({ line_code: startCode }),
-          expect.objectContaining({ line_code: endCode }),
-        ]);
-      });
-    });
   });
 
   describe('rendering', () => {
@@ -301,6 +269,7 @@ describe('issue_note', () => {
       expect(noteHeaderProps.author).toBe(note.author);
       expect(noteHeaderProps.createdAt).toBe(note.created_at);
       expect(noteHeaderProps.noteId).toBe(note.id);
+      expect(noteHeaderProps.noteableType).toBe(NOTEABLE_TYPE_MAPPING[note.noteable_type]);
       expect(noteHeaderProps.isImported).toBe(note.imported);
     });
 
@@ -337,6 +306,17 @@ describe('issue_note', () => {
         '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onload="alert(1)" />';
       const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
 
+      store.hotUpdate({
+        modules: {
+          notes: {
+            actions: {
+              updateNote() {},
+              setSelectedCommentPositionHover() {},
+            },
+          },
+        },
+      });
+
       findNoteBody().vm.$emit('handleFormUpdate', {
         noteText: noteBody,
         parentElement: null,
@@ -366,6 +346,7 @@ describe('issue_note', () => {
   });
 
   describe('formUpdateHandler', () => {
+    const updateNote = jest.fn();
     const params = {
       noteText: 'updated note text',
       parentElement: null,
@@ -373,9 +354,25 @@ describe('issue_note', () => {
       resolveDiscussion: false,
     };
 
+    const updateActions = () => {
+      store.hotUpdate({
+        modules: {
+          notes: {
+            actions: {
+              updateNote,
+              setSelectedCommentPositionHover() {},
+            },
+          },
+        },
+      });
+    };
+
     beforeEach(() => {
       createWrapper();
+      updateActions();
     });
+
+    afterEach(() => updateNote.mockReset());
 
     it('emits handleUpdateNote', async () => {
       const updatedNote = { ...note, note_html: `<p dir="auto">${params.noteText}</p>\n` };
@@ -438,7 +435,7 @@ describe('issue_note', () => {
 
     describe('when updateNote returns errors', () => {
       beforeEach(() => {
-        useNotes().updateNote.mockRejectedValue({
+        updateNote.mockRejectedValue({
           response: {
             status: HTTP_STATUS_UNPROCESSABLE_ENTITY,
             data: { errors: 'error 1 and error 2' },
@@ -465,14 +462,27 @@ describe('issue_note', () => {
 
   describe('diffFile', () => {
     it.each`
-      scenario                         | noteDef
-      ${'the note has no position'}    | ${note}
-      ${'the Diffs store has no data'} | ${{ ...note, position: singleLineNotePosition }}
-    `('returns `null` when $scenario and no diff file is provided as a prop', ({ noteDef }) => {
-      useLegacyDiffs().diffFiles = [];
-      createWrapper({ note: noteDef, discussionFile: null });
-      expect(findNoteBody().props().file).toBe(null);
-    });
+      scenario                         | files        | noteDef
+      ${'the note has no position'}    | ${undefined} | ${note}
+      ${'the Diffs store has no data'} | ${[]}        | ${{ ...note, position: singleLineNotePosition }}
+    `(
+      'returns `null` when $scenario and no diff file is provided as a prop',
+      ({ noteDef, diffs }) => {
+        const storeUpdater = (rawStore) => {
+          const updatedStore = { ...rawStore };
+
+          if (diffs) {
+            updatedStore.modules.diffs.state.diffFiles = diffs;
+          }
+
+          return updatedStore;
+        };
+
+        createWrapper({ note: noteDef, discussionFile: null }, storeUpdater);
+
+        expect(findNoteBody().props().file).toBe(null);
+      },
+    );
 
     it("returns the correct diff file from the Diffs store if it's available", () => {
       useLegacyDiffs().diffFiles = [{ file_hash: 'abc', testId: 'diffFileTest' }];
@@ -484,10 +494,17 @@ describe('issue_note', () => {
     });
 
     it('returns the provided diff file if the more robust getters fail', () => {
-      createWrapper({
-        note: { ...note, position: singleLineNotePosition },
-        discussionFile: { testId: 'diffFileTest' },
-      });
+      createWrapper(
+        {
+          note: { ...note, position: singleLineNotePosition },
+          discussionFile: { testId: 'diffFileTest' },
+        },
+        (rawStore) => {
+          const updatedStore = { ...rawStore };
+          updatedStore.modules.diffs.state.diffFiles = [];
+          return updatedStore;
+        },
+      );
 
       expect(findNoteBody().props().file.testId).toBe('diffFileTest');
     });

@@ -112,10 +112,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.access_token_about_to_expire_email(user, ['%w', '%w']).message
   end
 
-  def deploy_token_about_to_expire_email
-    Notify.deploy_token_about_to_expire_email(user, 'token_name', project).message
-  end
-
   def ssh_key_expired_email
     fingerprints = []
     Notify.ssh_key_expired_email(user, fingerprints).message
@@ -172,10 +168,6 @@ class NotifyPreview < ActionMailer::Preview
     end
   end
 
-  def new_gpg_key_email
-    Notify.new_gpg_key_email(gpg_key.id).message
-  end
-
   def closed_merge_request_email
     Notify.closed_merge_request_email(user.id, merge_request.id, user.id).message
   end
@@ -202,6 +194,13 @@ class NotifyPreview < ActionMailer::Preview
 
   def member_access_granted_email
     Notify.member_access_granted_email(member.source_type, member.id).message
+  end
+
+  def member_about_to_expire_email
+    cleanup do
+      member = project.add_member(user, Gitlab::Access::GUEST, expires_at: 7.days.from_now.to_date)
+      Notify.member_about_to_expire_email('project', member.id).message
+    end
   end
 
   def pages_domain_enabled_email
@@ -246,26 +245,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.pipeline_fixed_email(pipeline, pipeline.user.try(:email))
   end
 
-  def pipeline_variables_migration_complete_email
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 5, skipped_count: 3 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_all_updated
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 10, skipped_count: 0 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_single_project
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 1, skipped_count: 0 }).message
-  end
-
-  def pipeline_variables_migration_complete_email_single_skipped
-    Notify.pipeline_variables_migration_complete_email(user, group, { updated_count: 2, skipped_count: 1 }).message
-  end
-
-  def pipeline_schedule_owner_unavailable
-    Notify.pipeline_schedule_owner_unavailable_email(pipeline_schedule, user)
-  end
-
   def autodevops_disabled_email
     Notify.autodevops_disabled_email(pipeline, user.email).message
   end
@@ -282,32 +261,8 @@ class NotifyPreview < ActionMailer::Preview
     Notify.two_factor_otp_attempt_failed_email(user, '127.0.0.1').message
   end
 
-  def enabled_two_factor_passkey_email
-    Notify.enabled_two_factor_webauthn_email(user, 'MacBook Touch ID', :passkey).message
-  end
-
-  def enabled_two_factor_otp_email
-    Notify.enabled_two_factor_otp_email(user).message
-  end
-
-  def enabled_two_factor_webauthn_email
-    Notify.enabled_two_factor_webauthn_email(user, 'MacBook Touch ID').message
-  end
-
   def disabled_two_factor_email
     Notify.disabled_two_factor_email(user).message
-  end
-
-  def disabled_two_factor_passkey_email
-    Notify.disabled_two_factor_webauthn_email(user, 'MacBook Touch ID', :passkey).message
-  end
-
-  def disabled_two_factor_otp_email
-    Notify.disabled_two_factor_otp_email(user).message
-  end
-
-  def disabled_two_factor_webauthn_email
-    Notify.disabled_two_factor_webauthn_email(user, 'MacBook Touch ID').message
   end
 
   def new_email_address_added_email
@@ -493,12 +448,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.import_source_user_rejected(source_user.id)
   end
 
-  def import_source_user_complete
-    source_user = Import::SourceUser.last
-
-    Notify.import_source_user_complete(source_user.id)
-  end
-
   def repository_rewrite_history_success_email
     Notify.repository_rewrite_history_success_email(project, user)
   end
@@ -601,10 +550,6 @@ class NotifyPreview < ActionMailer::Preview
     @pipeline = Ci::Pipeline.last
   end
 
-  def pipeline_schedule
-    @pipeline_schedule ||= Ci::PipelineSchedule.last
-  end
-
   def remote_mirror
     @remote_mirror ||= RemoteMirror.last
   end
@@ -627,14 +572,6 @@ class NotifyPreview < ActionMailer::Preview
 
   def find_or_create_key
     Key.last || Keys::CreateService.new(user).execute
-  end
-
-  def gpg_key
-    @gpg_key ||= find_or_create_gpg_key
-  end
-
-  def find_or_create_gpg_key
-    GpgKey.last || GpgKeys::CreateService.new(user, key: GpgHelpers::User1.public_key).execute
   end
 
   def create_note(params)

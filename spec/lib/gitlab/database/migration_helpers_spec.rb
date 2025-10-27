@@ -2310,10 +2310,6 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
           presence: false
 
         before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
-
-        def self.name
-          'Issue'
-        end
       end
     end
 
@@ -2540,10 +2536,10 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
       ActiveRecord::QueryRecorder.new { statement }
     end
 
-    let(:statement) { model.lock_tables(:p_ci_builds, :p_ci_pipelines) }
+    let(:statement) { model.lock_tables(:ci_builds, :ci_pipelines) }
 
     it 'locks the tables' do
-      expect(recorder.log).to include(/LOCK TABLE "p_ci_builds", "p_ci_pipelines" IN ACCESS EXCLUSIVE MODE/)
+      expect(recorder.log).to include(/LOCK TABLE "ci_builds", "ci_pipelines" IN ACCESS EXCLUSIVE MODE/)
     end
 
     context 'when only is provided' do

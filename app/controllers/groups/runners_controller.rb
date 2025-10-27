@@ -2,23 +2,23 @@
 
 class Groups::RunnersController < Groups::ApplicationController
   # overrriden in EE
-  def self.needs_authorize_read_runners
+  def self.needs_authorize_read_group_runners
     [:index, :show]
   end
 
-  before_action :authorize_read_runners!, only: needs_authorize_read_runners
-  before_action :authorize_create_runners!, only: [:new, :register]
+  before_action :authorize_read_group_runners!, only: needs_authorize_read_group_runners
+  before_action :authorize_create_group_runners!, only: [:new, :register]
   before_action :authorize_update_runner!, only: [:edit, :update]
   before_action :runner, only: [:edit, :update, :show, :register]
 
-  feature_category :runner_core
+  feature_category :runner
   urgency :low
 
   def index
     @allow_registration_token = @group.allow_runner_registration_token?
     @group_runner_registration_token = @group.runners_token if can?(current_user, :register_group_runners, group)
 
-    @group_new_runner_path = new_group_runner_path(@group) if can?(current_user, :create_runners, group)
+    @group_new_runner_path = new_group_runner_path(@group) if can?(current_user, :create_runner, group)
 
     Gitlab::Tracking.event(self.class.name, 'index', user: current_user, namespace: @group)
   end
@@ -63,8 +63,8 @@ class Groups::RunnersController < Groups::ApplicationController
     render_404
   end
 
-  def authorize_create_runners!
-    return if can?(current_user, :create_runners, group)
+  def authorize_create_group_runners!
+    return if can?(current_user, :create_runner, group)
 
     render_404
   end

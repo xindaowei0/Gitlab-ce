@@ -84,7 +84,7 @@ user = User.find_by_username('<username>')
 ps = Ci::CreatePipelineService.new(schedule.project, user, ref: schedule.ref).execute!(:schedule, ignore_skip_ci: true, save_on_errors: false, schedule: schedule)
 ```
 
-<!--- start_remove The following content will be removed on remove_date: '2027-08-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
 ## Obtain runners registration token (deprecated)
 
@@ -102,7 +102,7 @@ For more information, see
 
 Prerequisites:
 
-- Runner registration tokens must be [enabled](../settings/continuous_integration.md#control-runner-registration) in the **Admin** area.
+- Runner registration tokens must be [enabled](../settings/continuous_integration.md#allow-runner-registration-tokens) in the **Admin** area.
 
 ```ruby
 Gitlab::CurrentSettings.current_application_settings.runners_registration_token

@@ -1,9 +1,8 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Reply by email
-description: Configure comments on issues and merge requests with replies by email.
 ---
 
 {{< details >}}
@@ -20,7 +19,7 @@ replying to notification emails.
 
 Make sure [incoming email](incoming_email.md) is set up.
 
-## How replying by email works
+## How it works
 
 Replying by email happens in three steps:
 

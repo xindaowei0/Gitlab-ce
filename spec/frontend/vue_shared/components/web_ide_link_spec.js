@@ -16,7 +16,7 @@ import {
   extendedWrapper,
 } from 'helpers/vue_test_utils_helper';
 
-import { visitUrl, appendLineRangeHashToUrl } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import getWritableForksQuery from '~/vue_shared/components/web_ide/get_writable_forks.query.graphql';
 
 jest.mock('~/lib/utils/url_utility');
@@ -67,7 +67,7 @@ const ACTION_GITPOD = {
   href: undefined,
   handle: expect.any(Function),
   secondaryText: 'Launch a ready-to-code development environment for your project.',
-  text: 'Ona',
+  text: 'Gitpod',
   attrs: {
     'data-testid': 'gitpod-menu-item',
   },
@@ -205,9 +205,9 @@ describe('vue_shared/components/web_ide_link', () => {
         showEditButton: false,
         isGitpodEnabledForInstance: true,
         isGitpodEnabledForUser: true,
-        gitpodText: 'Test Ona',
+        gitpodText: 'Test Gitpod',
       },
-      expectedActions: [ACTION_WEB_IDE, { ...ACTION_GITPOD, text: 'Test Ona' }],
+      expectedActions: [ACTION_WEB_IDE, { ...ACTION_GITPOD, text: 'Test Gitpod' }],
     },
     {
       props: { showEditButton: false },
@@ -223,7 +223,7 @@ describe('vue_shared/components/web_ide_link', () => {
       expectedActions: [
         { ...ACTION_WEB_IDE, text: 'Open in Web IDE' },
         ACTION_EDIT,
-        { ...ACTION_GITPOD, text: 'Open in Ona' },
+        { ...ACTION_GITPOD, text: 'Open in Gitpod' },
       ],
       featureFlagValue: true,
     },
@@ -299,16 +299,13 @@ describe('vue_shared/components/web_ide_link', () => {
     });
 
     it('when web ide button is clicked it opens in a new tab', async () => {
-      const transformation = 'foo';
-      appendLineRangeHashToUrl.mockReturnValueOnce(transformation);
       findDisclosureDropdownItems().at(1).props().item.handle();
       await nextTick();
-      expect(appendLineRangeHashToUrl).toHaveBeenCalledWith(TEST_WEB_IDE_URL);
-      expect(visitUrl).toHaveBeenCalledWith(transformation, true);
+      expect(visitUrl).toHaveBeenCalledWith(TEST_WEB_IDE_URL, true);
     });
   });
 
-  describe('when ona editor action is available', () => {
+  describe('when gitpod editor action is available', () => {
     const GITPOD_URL = '/gitpod';
 
     beforeEach(() => {
@@ -322,7 +319,7 @@ describe('vue_shared/components/web_ide_link', () => {
       });
     });
 
-    it('visits Ona URL when ona option is clicked', async () => {
+    it('visits GitPod URL when gitpod option is clicked', async () => {
       expect(visitUrl).not.toHaveBeenCalled();
       await wrapper.findByTestId('gitpod-menu-item').find('button').trigger('click');
       expect(visitUrl).toHaveBeenCalledWith(GITPOD_URL, true);
@@ -396,27 +393,6 @@ describe('vue_shared/components/web_ide_link', () => {
         forkPath,
         modalId: props.forkModalId,
       });
-    });
-  });
-
-  describe('disabled state', () => {
-    it('renders default tooltip', () => {
-      createComponent({ disabled: true });
-
-      expect(findDisclosureDropdown().props('disabled')).toBe(true);
-      expect(findDisclosureDropdown().attributes('aria-label')).toBe('You cannot edit this file');
-    });
-
-    it('renders custom tooltip', () => {
-      createComponent({
-        disabled: true,
-        customTooltipText: 'You cannot edit files in read-only repositories',
-      });
-
-      expect(findDisclosureDropdown().props('disabled')).toBe(true);
-      expect(findDisclosureDropdown().attributes('aria-label')).toBe(
-        'You cannot edit files in read-only repositories',
-      );
     });
   });
 });

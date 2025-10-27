@@ -12,8 +12,7 @@ module SessionHelpers
 
     store = ActiveSupport::Cache::RedisCacheStore.new(
       namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
-      redis: Gitlab::Redis::Sessions,
-      coder: Gitlab::Sessions::CacheStoreCoder
+      redis: Gitlab::Redis::Sessions
     )
     store.write(session_id.private_id, session_data)
 

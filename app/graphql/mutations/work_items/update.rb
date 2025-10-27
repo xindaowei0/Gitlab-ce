@@ -12,10 +12,6 @@ module Mutations
 
       authorize :read_work_item
 
-      def self.authorization_scopes
-        super + [:ai_workflows]
-      end
-
       argument :award_emoji_widget,
         ::Types::WorkItems::Widgets::AwardEmojiUpdateInputType,
         required: false,
@@ -66,13 +62,8 @@ module Mutations
         description: copy_field_description(Types::WorkItemType, :title)
 
       field :work_item, ::Types::WorkItemType,
-        null: true, scopes: [:api, :ai_workflows],
+        null: true,
         description: 'Updated work item.'
-
-      field :errors, [GraphQL::Types::String],
-        null: false,
-        scopes: [:api, :ai_workflows],
-        description: 'Errors encountered during the mutation.'
 
       def resolve(id:, **attributes)
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/408575')
@@ -87,7 +78,7 @@ module Mutations
         update_result = ::WorkItems::UpdateService.new(
           container: work_item.resource_parent,
           current_user: current_user,
-          params: attributes.merge(scope_validator: context[:scope_validator]),
+          params: attributes,
           widget_params: widget_params,
           perform_spam_check: true
         ).execute(work_item)

@@ -1,6 +1,6 @@
 ---
-stage: Production Engineering
-group: Runners Platform
+stage: Verify
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Hosted runners on macOS
 ---
@@ -19,8 +19,6 @@ Our [Mobile DevOps section](../../mobile_devops/mobile_devops_tutorial_ios.md#se
 
 Hosted runners on macOS are in [beta](../../../policy/development_stages_support.md#beta) and available for open source programs and customers in Premium and Ultimate plans.
 [General availability](../../../policy/development_stages_support.md#generally-available) of Hosted runners on macOS is proposed in [epic 8267](https://gitlab.com/groups/gitlab-org/-/epics/8267).
-
-Review the list of [known issues and usage constraints](#known-issues-and-usage-constraints) that affect hosted runners on macOS before you use them.
 
 ## Machine types available for macOS
 
@@ -167,8 +165,3 @@ but it does increase the overall size of your project's repository.
   Any workloads that require UI interactions such as `testmanagerd` are not supported.
 - Job performance might vary between job executions as Apple silicon chips have efficiency and
   performance cores. You can't control core allocation or scheduling, which might lead to inconsistencies.
-- The availability of AWS bare metal macOS machines used for hosted runners on macOS is limited. Jobs might experience extended queuing times when no machines are available.
-- Hosted runner instances on macOS sometimes do not respond to requests, which results in jobs hanging until the maximum job duration is reached.
-- macOS uses a case-insensitive file system by default.
-  This behavior can result in unexpected errors if you have duplicate file paths that are equal except case.
-  These duplicate paths could be in the Git working tree or Git refs where branches and tags are stored.

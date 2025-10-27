@@ -317,11 +317,6 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
       end
     end
 
-    it_behaves_like 'restricted visibility level for API', 'snippet' do
-      let(:endpoint) { '/snippets' }
-      let(:params_with_public_visibility) { params }
-    end
-
     context 'with files parameter' do
       it_behaves_like 'snippet creation with files parameter'
 
@@ -553,13 +548,7 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
 
     context "when destruction fails" do
       let(:error_message) { "some service error message" }
-
-      let(:error_response) do
-        ServiceResponse.error(
-          message: error_message,
-          reason: ::Snippets::DestroyService::FAILED_TO_DELETE_ERROR
-        )
-      end
+      let(:error_response) { ServiceResponse.error(message: error_message, reason: :bad_request) }
 
       before do
         allow_next_instance_of(::Snippets::DestroyService) do |service|

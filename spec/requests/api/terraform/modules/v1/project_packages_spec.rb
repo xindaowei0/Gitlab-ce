@@ -80,10 +80,6 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
       end
     end
 
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { workhorse_headers.merge('PRIVATE-TOKEN' => personal_access_token.token) }
-    end
-
     context 'for use_final_store_path' do
       let(:headers) { workhorse_headers.merge('PRIVATE-TOKEN' => personal_access_token.token) }
 
@@ -126,7 +122,7 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
     shared_examples 'creating a package' do
       it 'creates a package' do
         expect { api_request }
-          .to change { ::Packages::TerraformModule::Package.for_projects(project).count }.by(1)
+          .to change { project.packages.count }.by(1)
           .and change { Packages::PackageFile.count }.by(1)
         expect(response).to have_gitlab_http_status(:created)
       end
@@ -135,8 +131,8 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
     shared_examples 'not creating a package' do |expected_status|
       it 'does not create a package' do
         expect { api_request }
-          .to not_change { ::Packages::TerraformModule::Package.for_projects(project).count }
-          .and not_change { Packages::PackageFile.count }
+          .to change { project.packages.count }.by(0)
+          .and change { Packages::PackageFile.count }.by(0)
         expect(response).to have_gitlab_http_status(expected_status)
       end
     end
@@ -189,18 +185,19 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
       with_them do
         let(:user_headers) { user_role == :anonymous ? {} : { token_header => token } }
         let(:snowplow_gitlab_standard_context) do
-          context = { project: project, namespace: project.namespace, property: 'i_package_terraform_module_user' }
+          { project: project, namespace: project.namespace, user: snowplow_user,
+            property: 'i_package_terraform_module_user' }
+        end
 
+        let(:snowplow_user) do
           case token_type
           when :deploy_token
-            # Deploy tokens should not be tracked as users
+            deploy_token
           when :job_token
-            context[:user] = job.user
+            job.user
           else
-            context[:user] = user
+            user
           end
-
-          context
         end
 
         before do
@@ -281,10 +278,6 @@ RSpec.describe API::Terraform::Modules::V1::ProjectPackages, feature_category: :
           end
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { workhorse_headers.merge('PRIVATE-TOKEN' => personal_access_token.token) }
     end
   end
 end

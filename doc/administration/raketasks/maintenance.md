@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Maintenance Rake tasks
 ---
@@ -154,18 +154,6 @@ To run `gitlab:check`, run:
   ```shell
   bundle exec rake gitlab:check RAILS_ENV=production
   ```
-
-- Kubernetes installations:
-
-  ```shell
-  kubectl exec -it <toolbox-pod-name> -- sudo gitlab-rake gitlab:check
-  ```
-
-  {{< alert type="note" >}}
-  Due to the specific architecture of Helm-based GitLab installations, the output may contain
-  false negatives for connectivity verification to `gitlab-shell`, Sidekiq, and `systemd`-related files.
-  These reported failures are expected and do not indicate actual issues, disregard them when reviewing diagnostic results.
-  {{< /alert >}}
 
 Use `SANITIZE=true` for `gitlab:check` if you want to omit project names from the output.
 
@@ -372,7 +360,7 @@ database: gitlabhq_production
 ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Run incomplete database migrations
 
@@ -395,21 +383,20 @@ status in the output of the `sudo gitlab-rake db:migrate:status` command.
    ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Rebuild database indexes
 
-{{< history >}}
+{{< details >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/42705) in GitLab 13.5 [with a flag](../../administration/feature_flags/_index.md) named `database_reindexing`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/3989) in GitLab 13.9.
-- [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188548) in GitLab 18.0.
+- Status: Experiment
 
-{{< /history >}}
+{{< /details >}}
 
 {{< alert type="warning" >}}
 
-Use with caution when running in a production environment, and run during off-peak times.
+This feature is experimental, and isn't enabled by default. Use caution when
+running in a production environment, and run during off-peak times.
 
 {{< /alert >}}
 
@@ -422,90 +409,37 @@ should be below 30%.
 Prerequisites:
 
 - This feature requires PostgreSQL 12 or later.
-- These index types are **not supported**: expression indexes and indexes used for constraint exclusion.
+- These index types are not supported: expression indexes, partitioned indexes,
+  and indexes used for constraint exclusion.
 
-### Run reindexing
+To manually rebuild a database index:
 
-The following task rebuilds only the two indexes in each database with the highest bloat. To rebuild more than two indexes, run the task again until all desired indexes have been rebuilt.
+1. Optional. To send annotations to a Grafana (4.6 or later) endpoint, enable annotations
+   with these custom environment variables (see [setting custom environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html)):
 
-1. Run the reindexing task:
+   1. `GRAFANA_API_URL`: The base URL for Grafana, such as `http://some-host:3000`.
+   1. `GRAFANA_API_KEY`: A Grafana API key with at least `Editor role`.
+
+1. Run the Rake task to rebuild the two indexes with the highest estimated bloat:
 
    ```shell
    sudo gitlab-rake gitlab:db:reindex
    ```
 
-1. Check [application_json.log](../../administration/logs/_index.md#application_jsonlog) to verify execution or to troubleshoot.
-
-### Customize reindexing settings
-
-For smaller instances or to adjust reindexing behavior, you can modify these settings using the Rails console:
-
-```shell
-sudo gitlab-rails console
-```
-
-Then customize the configuration:
-
-```ruby
-# Lower minimum index size to 100 MB (default is 1 GB)
-Gitlab::Database::Reindexing.minimum_index_size!(100.megabytes)
-
-# Change minimum bloat threshold to 30% (default is 20%, there is no benefit from setting it lower)
-Gitlab::Database::Reindexing.minimum_relative_bloat_size!(0.3)
-```
-
-### Automated reindexing
-
-For larger instances with significant database size, automate database reindexing by scheduling it to run during periods of low activity.
-
-#### Schedule with crontab
-
-For packaged GitLab installations, use crontab:
-
-1. Edit the crontab:
-
-   ```shell
-   sudo crontab -e
-   ```
-
-1. Add an entry based on your preferred schedule:
-
-   1. Option 1: Run daily during quiet periods
-
-   ```shell
-   # Run database reindexing every day at 21:12
-   # The log will be rotated by the packaged logrotate daemon
-   12 21 * * * /opt/gitlab/bin/gitlab-rake gitlab:db:reindex >> /var/log/gitlab/gitlab-rails/cron_reindex.log 2>&1
-   ```
-
-   1. Option 2: Run on weekends only
-
-   ```shell
-   # Run database reindexing at 01:00 AM on weekends
-   0 1 * * 0,6 /opt/gitlab/bin/gitlab-rake gitlab:db:reindex >> /var/log/gitlab/gitlab-rails/cron_reindex.log 2>&1
-   ```
-
-   1. Option 3: Run frequently during low-traffic hours
-
-   ```shell
-   # Run database reindexing every 3 hours during night hours (22:00-07:00)
-   0 22,1,4,7 * * * /opt/gitlab/bin/gitlab-rake gitlab:db:reindex >> /var/log/gitlab/gitlab-rails/cron_reindex.log 2>&1
-   ```
-
-For Kubernetes deployments, you can create a similar schedule using the CronJob resource to run the reindexing task.
+1. The reindexing task (`gitlab:db:reindex`) rebuilds only the two indexes in each database
+   with the highest bloat. To rebuild more than two indexes, run the task again
+   until all desired indexes have been rebuilt.
 
 ### Notes
 
 - Rebuilding database indexes is a disk-intensive task, so you should perform the
   task during off-peak hours. Running the task during peak hours can lead to
-  increased bloat, and can also cause certain queries to perform slowly.
+  _increased_ bloat, and can also cause certain queries to perform slowly.
 - The task requires free disk space for the index being restored. The created
   indexes are appended with `_ccnew`. If the reindexing task fails, re-running the
   task cleans up the temporary indexes.
 - The time it takes for database index rebuilding to complete depends on the size
   of the target database. It can take between several hours and several days.
-- The task uses Redis locks, it's safe to schedule it to run frequently.
-  It's a no-op if another reindexing task is already running.
 
 ## Dump the database schema
 
@@ -552,8 +486,7 @@ gitlab-rake gitlab:db:schema_checker:run
 {{< /history >}}
 
 The `gitlab:db:sos` command gathers configuration, performance, and diagnostic data about your GitLab
-database to help you troubleshoot issues. Where you run this command depends on your configuration. Make sure
-to run this command relative to where GitLab is installed `(/gitlab)`.
+database to help you troubleshoot issues. Where you run this command depends on your configuration:
 
 - **Scaled GitLab**: on your Puma or Sidekiq server.
 - **Cloud native install**: on the toolbox pod.
@@ -561,10 +494,10 @@ to run this command relative to where GitLab is installed `(/gitlab)`.
 
 Modify the command as needed:
 
-- **Default path** - To run the command with the default file path (`/var/opt/gitlab/gitlab-rails/tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
-- **Custom path** - To change the file path, run `gitlab-rake gitlab:db:sos["/absolute/custom/path/to/file.zip"]`.
+- **Default path** - To run the command with the default folder path (`tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
+- **Custom path** - To change the folder path, run `gitlab-rake gitlab:db:sos["custom/path/to/folder"]`.
 - **Zsh users** - If you have not modified your Zsh configuration, you must add quotation marks
-  around the entire command, like this: `gitlab-rake "gitlab:db:sos[/absolute/custom/path/to/file.zip]"`
+  around the entire command, like this: `gitlab-rake "gitlab:db:sos[custom/path/to/folder]"`
 
 The Rake task runs for five minutes. It creates a compressed folder in the path you specify.
 The compressed folder contains a large number of files.
@@ -572,9 +505,9 @@ The compressed folder contains a large number of files.
 ### Enable optional query statistics data
 
 The `gitlab:db:sos` Rake task can also gather data for troubleshooting slow queries using the
-[`pg_stat_statements` extension](https://www.postgresql.org/docs/16/pgstatstatements.html).
+[`pg_stat_statements` extension](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
-Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is
+Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is 
 likely required for troubleshooting GitLab performance issues caused by slow database queries.
 
 Prerequisites:
@@ -661,7 +594,7 @@ Prerequisites:
    SELECT * FROM pg_stat_statements LIMIT 10;
    ```
 
-## Check the database for duplicate CI/CD tags
+## Check the database for deduplicate CI/CD tags
 
 {{< history >}}
 
@@ -679,187 +612,6 @@ sudo gitlab-rake gitlab:db:deduplicate_tags
 ```
 
 To run this command in dry-run mode, set the environment variable `DRY_RUN=true`.
-
-## Detect PostgreSQL collation version mismatches
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/195450) in GitLab 18.2.
-- Spot check of predefined set of indexes for corruption [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198071) in GitLab 18.3.
-- Option to customize `MAX_TABLE_SIZE` and bypass PgBouncer [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202736) in GitLab 18.4.
-
-{{< /history >}}
-
-The PostgreSQL collation checker:
-
-- Detects collation version mismatches between the database and operating system that can cause index corruption. PostgreSQL uses the operating system's `glibc` library for
-  string collation (sorting and comparison rules).
-- Performs corruption spot checks (duplicate detection) on a predefined set of indexes. These indexes are known to be prone to corruption issues because of collation mismatch.
-
-Run this task after operating system upgrades that change the underlying `glibc` library.
-
-Prerequisites:
-
-- PostgreSQL 13 or later.
-
-To check for PostgreSQL collation mismatches and related index corruption in all databases:
-
-```shell
-sudo gitlab-rake gitlab:db:collation_checker
-```
-
-To check a specific database:
-
-```shell
-# Check main database
-sudo gitlab-rake gitlab:db:collation_checker:main
-
-# Check CI database
-sudo gitlab-rake gitlab:db:collation_checker:ci
-```
-
-### Adjust table size limits
-
-By default, tables larger than 1 GB are skipped to avoid long-running queries that could impact database performance.
-You can adjust the table size threshold by setting the `MAX_TABLE_SIZE` environment variable.
-
-{{< alert type="warning" >}}
-
-Increasing the table size limit might result in long-running queries that could impact database performance.
-
-{{< /alert >}}
-
-```shell
-# Set custom table size limit (in bytes)
-# to increase the max table size threshold to 10 GB
-MAX_TABLE_SIZE=10737418240 sudo gitlab-rake gitlab:db:collation_checker:main
-```
-
-### Bypass PgBouncer for long-running queries
-
-See [resolve statement timeout errors](#resolve-statement-timeout-errors) in the troubleshooting section.
-
-### Example output
-
-When no issues are found:
-
-```plaintext
-Checking for PostgreSQL collation mismatches on main database...
-No collation mismatches detected on main.
-Found 8 indexes to corruption spot check.
-No corrupted indexes detected.
-```
-
-If mismatches are detected, the task provides remediation steps to fix the affected indexes.
-
-Example output with mismatches:
-
-```plaintext
-Checking for PostgreSQL collation mismatches on main database...
-⚠️ COLLATION MISMATCHES DETECTED on main database!
-2 collation(s) have version mismatches:
-  - en_US.utf8: stored=428.1, actual=513.1
-  - es_ES.utf8: stored=428.1, actual=513.1
-
-Found 8 indexes to corruption spot check.
-Affected indexes that need to be rebuilt:
-  - index_projects_on_name (btree) on table projects
-    • Issues detected: duplicates
-    • Affected columns: name
-    • Type: UNIQUE
-    • Needs deduplication: Yes
-
-REMEDIATION STEPS:
-1. Put GitLab into maintenance mode
-2. Run the following SQL commands:
-
-# Step 1: Check for duplicate entries in unique indexes
-SELECT name, COUNT(*), ARRAY_AGG(id) FROM projects GROUP BY name HAVING COUNT(*) > 1 LIMIT 1;
-
-# If duplicates exist, you may need to use gitlab:db:deduplicate_tags or similar tasks
-# to fix duplicate entries before rebuilding unique indexes.
-
-# Step 2: Rebuild affected indexes
-# Option A: Rebuild individual indexes with minimal downtime:
-REINDEX INDEX CONCURRENTLY index_projects_on_name;
-
-# Option B: Alternatively, rebuild all indexes at once (requires downtime):
-REINDEX DATABASE main;
-
-# Step 3: Refresh collation versions
-ALTER DATABASE main REFRESH COLLATION VERSION;
-
-3. Take GitLab out of maintenance mode
-```
-
-For more information about PostgreSQL collation issues and how they affect database indexes, see the [PostgreSQL upgrading OS documentation](../postgresql/upgrading_os.md).
-
-## Repair corrupted database indexes
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196677) in GitLab 18.2.
-- Option to bypass PgBouncer [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203843) in GitLab 18.4.
-
-{{< /history >}}
-
-The index repair tool fixes corrupted or missing database indexes that can cause data integrity issues.
-The tool addresses specific problematic indexes that are affected by
-collation mismatches or other corruption issues. The tool:
-
-- Deduplicates data when unique indexes are corrupted.
-- Updates references to maintain data integrity.
-- Rebuilds or creates indexes with correct configuration.
-
-Before repairing indexes, run the tool in dry-run mode to analyze potential changes:
-
-```shell
-sudo DRY_RUN=true gitlab-rake gitlab:db:repair_index
-```
-
-The following example output shows the changes:
-
-```shell
-INFO -- : DRY RUN: Analysis only, no changes will be made.
-INFO -- : Running Index repair on database main...
-INFO -- : Processing index 'index_merge_request_diff_commit_users_on_name_and_email'...
-INFO -- : Index is unique. Checking for duplicate data...
-INFO -- : No duplicates found in 'merge_request_diff_commit_users' for columns: name,email.
-INFO -- : Index exists. Reindexing...
-INFO -- : Index reindexed successfully.
-```
-
-To repair all known problematic indexes in all databases:
-
-```shell
-sudo gitlab-rake gitlab:db:repair_index
-```
-
-The command processes each database and repairs the indexes. For example:
-
-```shell
-INFO -- : Running Index repair on database main...
-INFO -- : Processing index 'index_merge_request_diff_commit_users_on_name_and_email'...
-INFO -- : Index is unique. Checking for duplicate data...
-INFO -- : No duplicates found in 'merge_request_diff_commit_users' for columns: name,email.
-INFO -- : Index does not exist. Creating new index...
-INFO -- : Index created successfully.
-INFO -- : Index repair completed for database main.
-```
-
-To repair indexes in a specific database:
-
-```shell
-# Repair indexes in main database
-sudo gitlab-rake gitlab:db:repair_index:main
-
-# Repair indexes in CI database
-sudo gitlab-rake gitlab:db:repair_index:ci
-```
-
-### Bypass PgBouncer for long-running queries
-
-See [resolve statement timeout errors](#resolve-statement-timeout-errors) in the troubleshooting section.
 
 ## Troubleshooting
 
@@ -885,24 +637,3 @@ connections on Unix domain socket "/var/opt/gitlab/postgresql/.s.PGSQL.5432"?
 ```
 
 This is because, in a multi-node environment, the `gitlab:env:info` Rake task should only be executed on the nodes running **GitLab Rails**.
-
-### Resolve statement timeout errors
-
-If your GitLab instance uses PgBouncer and you encounter statement timeouts during database maintenance tasks (like collation checker or index repair), bypass PgBouncer by using direct PostgreSQL connections.
-
-```shell
-# Example with direct connection
-GITLAB_BACKUP_PGUSER=postgres GITLAB_BACKUP_PGHOST=localhost sudo gitlab-rake gitlab:db:collation_checker
-
-GITLAB_BACKUP_PGUSER=postgres GITLAB_BACKUP_PGHOST=localhost sudo gitlab-rake gitlab:db:repair_index
-```
-
-Supported environment variables:
-
-- `GITLAB_BACKUP_PGHOST`
-- `GITLAB_BACKUP_PGUSER`
-- `GITLAB_BACKUP_PGPORT`
-- `GITLAB_BACKUP_PGPASSWORD`
-
-For more information on bypassing PgBouncer and a full list of supported environment variables, see the
-[procedure for bypassing PgBouncer](../postgresql/pgbouncer.md#procedure-for-bypassing-pgbouncer).

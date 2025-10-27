@@ -16,7 +16,7 @@ title: Project-level Kubernetes clusters (certificate-based) (deprecated)
 
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8)
 in GitLab 14.5. To connect clusters to GitLab, use the
-[GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+[GitLab agent](../../clusters/agent/_index.md).
 
 {{< /alert >}}
 
@@ -31,4 +31,4 @@ to a single project.
 To view project-level Kubernetes clusters:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.

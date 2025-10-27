@@ -17,14 +17,15 @@ module WikiHelper
     add_to_breadcrumbs(_('Wiki'), wiki_path(page.wiki))
   end
 
+  def link_to_wiki_page(page, **options)
+    link_to page.human_title, wiki_page_path(page.wiki, page), **options
+  end
+
   def wiki_sidebar_toggle_button
     render Pajamas::ButtonComponent.new(
-      category: :tertiary,
-      icon: 'list-bulleted',
-      button_options: {
-        class: 'wiki-sidebar-header-toggle js-sidebar-wiki-toggle-open gl-mr-2',
-        "aria-label": _('Toggle sidebar')
-      })
+      icon: 'chevron-double-lg-left',
+      button_options: { class: 'sidebar-toggle js-sidebar-wiki-toggle' }
+    )
   end
 
   # Produces a pure text breadcrumb for a given page.
@@ -75,17 +76,6 @@ module WikiHelper
       icon: "sort-#{icon_class}",
       button_options: { class: link_class, title: title }
     )
-  end
-
-  def wiki_404_messages
-    title = s_("Wiki404|This page doesn't exist")
-    writable_body = s_("Wiki404|Would you like to create it?")
-    readonly_body = s_('Wiki404|Use the sidebar to find a different page.')
-
-    {
-      writable: { title: title, body: writable_body },
-      readonly: { title: title, body: readonly_body }
-    }
   end
 
   def wiki_empty_state_messages(wiki)

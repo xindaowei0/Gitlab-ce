@@ -3,18 +3,17 @@ stage: Fulfillment
 group: Subscription Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Seat usage, compute minutes, storage limits, renewal info.
-gitlab_dedicated: yes
 title: Troubleshooting GitLab subscription
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
-When you purchase or use subscriptions for GitLab, you might encounter the following issues.
+When you purchase or use subscriptions for GitLab.com or GitLab Self-Managed, you might encounter the following issues.
 
 ## Credit card declined
 
@@ -54,8 +53,8 @@ To resolve this issue, try the following:
 - For cards issued in India: Process your transaction through an authorized local reseller.
   Reach out to one of the following GitLab partners in India:
 
-  - [Datamato Technologies Private Limited](https://about.gitlab.com/partners/channel-partners/#/1345598)
-  - [FineShift Software Private Limited](https://about.gitlab.com/partners/channel-partners/#/1737250)
+  - [Datamato Technologies Private Limited](https://partners.gitlab.com/english/directory/partner/1345598/datamato-technologies-private-limited)
+  - [FineShift Software Private Limited](https://partners.gitlab.com/English/directory/partner/1737250/fineshift-software-private-limited)
 
 - For cards issued outside of the United States: Ensure your card is enabled for international use, and verify if there are country-specific restrictions.
 - Contact your financial institution: Ask for the reason why your transaction was declined, and request that your card is enabled for this type of transaction.
@@ -75,7 +74,7 @@ you might get the error `Subscription not allowed to add...`.
 
 This issue occurs when you have an active subscription that:
 
-- Was [purchased through a reseller](../billing_account.md#subscription-purchased-through-a-reseller).
+- Was [purchased through a reseller](../customers_portal.md#customers-that-purchased-through-a-reseller).
 - Is a multi-year subscription.
 
 To resolve this issue, contact your [GitLab sales representative](https://customers.gitlab.com/contact_us) to assist you with the purchase.
@@ -90,11 +89,11 @@ To be added as a contact, [create a ticket with the GitLab Support team](https:/
 ## Unable to link subscription to namespace
 
 On GitLab.com, if you cannot link a subscription to your namespace, you might have insufficient permissions.
-Ensure that you have the Owner role for that namespace, and review the [transfer restrictions](../manage_subscription.md#transfer-restrictions).
+Ensure that you have the Owner role for that namespace, and review the [transfer restrictions](_index.md#transfer-restrictions).
 
 ## Subscription data fails to synchronize
 
-On GitLab Self-Managed or GitLab Dedicated, your subscription data might fail to synchronize.
+On GitLab Self-Managed, your subscription data might fail to synchronize.
 This issue can occur when network traffic between your GitLab instance and certain
 IP addresses is not allowed.
 

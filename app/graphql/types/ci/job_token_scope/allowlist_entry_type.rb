@@ -23,9 +23,7 @@ module Types
         field :direction,
           GraphQL::Types::String,
           null: true,
-          description: 'Direction of access. Defaults to INBOUND.',
-          deprecated: { reason: 'Outbound job token scope is being removed. This field can only be INBOUND',
-                        milestone: '18.0' }
+          description: 'Direction of access. Defaults to INBOUND.'
 
         field :default_permissions,
           GraphQL::Types::Boolean,
@@ -75,7 +73,13 @@ module Types
           end
         end
 
+        def default_permissions
+          object.source_project.job_token_policies_enabled? ? object.default_permissions : true
+        end
+
         def job_token_policies
+          return unless object.source_project.job_token_policies_enabled?
+
           object.job_token_policies - ::Ci::JobToken::Policies::DEPRECATED_POLICIES.map(&:to_s)
         end
       end

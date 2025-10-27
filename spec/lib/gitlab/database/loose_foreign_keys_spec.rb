@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::LooseForeignKeys, feature_category: :database do
+RSpec.describe Gitlab::Database::LooseForeignKeys, feature_category: :cell do
   describe 'verify all definitions' do
     subject(:definitions) { described_class.definitions }
 
@@ -15,7 +15,6 @@ RSpec.describe Gitlab::Database::LooseForeignKeys, feature_category: :database d
             on_delete: be_in([:async_delete, :async_nullify, :update_column_to]),
             target_column: be_a(String).or(be_a(NilClass)),
             target_value: be_a(String).or(be_a(Integer)).or(be_a(NilClass)),
-            delete_limit: be_a(Integer).or(be_a(NilClass)),
             conditions: be_nil.or(
               be_an(Array).and(
                 all(
@@ -38,8 +37,7 @@ RSpec.describe Gitlab::Database::LooseForeignKeys, feature_category: :database d
         parsed = YAML.parse_file(described_class.loose_foreign_keys_yaml_path)
         mapping = parsed.children.first
         table_names = mapping.children.select(&:scalar?).map(&:value)
-        expect(table_names).to eq(table_names.sort),
-          "expected sorted table names in the YAML file #{described_class.loose_foreign_keys_yaml_path}"
+        expect(table_names).to eq(table_names.sort), "expected sorted table names in the YAML file"
       end
     end
 
@@ -165,42 +163,6 @@ RSpec.describe Gitlab::Database::LooseForeignKeys, feature_category: :database d
           end
         end
       end
-
-      it 'ensures that async_nullify does not conflict with not-null constraints' do
-        definitions
-          .filter { |definition| definition.on_delete == :async_nullify }
-          .each do |definition|
-            base_models_for(definition.from_table).each do |model|
-              nullable =
-                model.connection
-                  .select_value(<<~SQL, 'NULLABLE', [definition.from_table, definition.column])
-                    SELECT
-                      CASE
-                        WHEN a.attnotnull THEN false -- column is not-null
-                        WHEN c.contype = 'c' AND pg_get_constraintdef(c.oid) LIKE '%IS NOT NULL%' THEN false -- not-null constraint check
-                        WHEN c.contype = 'p' THEN false -- part of primary key constraint
-                        ELSE true
-                      END AS nullable
-                    FROM pg_attribute a
-                    LEFT JOIN pg_constraint c ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
-                    JOIN pg_class t ON a.attrelid = t.oid
-                    JOIN pg_namespace s ON t.relnamespace = s.oid
-                    WHERE
-                      s.nspname = current_schema()
-                      AND t.relname = $1
-                      AND a.attname = $2
-                      AND a.attnum > 0 -- non-system column
-                      AND NOT a.attisdropped -- non-dropped column
-                    LIMIT 1;
-                  SQL
-
-              expect(nullable).to be_truthy, <<~ERROR
-                Column `#{definition.from_table}.#{definition.column}` is not-nullable,
-                and this conflicts with `on_delete: async_nullify`.
-              ERROR
-            end
-          end
-      end
     end
   end
 
@@ -268,36 +230,6 @@ RSpec.describe Gitlab::Database::LooseForeignKeys, feature_category: :database d
 
       it 'raises Gitlab::Database::GitlabSchema::UnknownSchemaError error' do
         expect { subject }.to raise_error(Gitlab::Database::GitlabSchema::UnknownSchemaError)
-      end
-    end
-
-    context 'when worker_class is not in allowed list' do
-      let(:loose_foreign_keys_yaml) do
-        {
-          'projects' => [
-            {
-              'table' => 'namespaces',
-              'column' => 'namespace_id',
-              'on_delete' => 'async_delete',
-              'worker_class' => 'UnknownWorker'
-            }
-          ]
-        }
-      end
-
-      subject { described_class.definitions }
-
-      before do
-        described_class.instance_variable_set(:@definitions, nil)
-        described_class.instance_variable_set(:@loose_foreign_keys_yaml, loose_foreign_keys_yaml)
-      end
-
-      after do
-        described_class.instance_variable_set(:@loose_foreign_keys_yaml, nil)
-      end
-
-      it 'raises ArgumentError with descriptive message' do
-        expect { subject }.to raise_error(ArgumentError, "Worker class 'UnknownWorker' is not in the allowed list")
       end
     end
   end

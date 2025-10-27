@@ -142,28 +142,18 @@ type RemoteObject struct {
 	ObjectStorage *ObjectStorageParams
 }
 
-// DuoWorkflow holds configuration for the Duo Workflow service.
-type DuoWorkflow struct {
-	Headers    map[string]string
-	ServiceURI string
-	Secure     bool
-}
-
 // Response represents a structure containing various GitLab-related environment variables.
 type Response struct {
 	// GL_ID is an environment variable used by gitlab-shell hooks during 'git
 	// push' and 'git pull'
-	GL_ID string // nolint:revive // used as env variable
+	GL_ID string // nolint:stylecheck,revive // used as env variable
 
 	// GL_USERNAME holds gitlab username of the user who is taking the action causing hooks to be invoked
-	GL_USERNAME string // nolint:revive // used as env variable
+	GL_USERNAME string // nolint:stylecheck,revive // used as env variable
 
 	// GL_REPOSITORY is an environment variable used by gitlab-shell hooks during
 	// 'git push' and 'git pull'
-	GL_REPOSITORY string // nolint:revive // used as env variable
-
-	// Id of the pipeline build
-	GLBuildID string
+	GL_REPOSITORY string // nolint:stylecheck,revive // used as env variable
 
 	// Id of the requested project
 	ProjectID int
@@ -208,8 +198,6 @@ type Response struct {
 	NeedAudit bool `json:"NeedAudit"`
 	// Gob contains settings for the GitLab Observability Backend (GOB).
 	Gob GOBSettings `json:"gob"`
-
-	DuoWorkflow *DuoWorkflow
 }
 
 // GitalyServer represents configuration parameters for a Gitaly server,
@@ -320,7 +308,6 @@ type GitAuditEventRequest struct {
 	Repo          string                                  `json:"gl_repository"`
 	Username      string                                  `json:"username"`
 	PackfileStats *gitalypb.PackfileNegotiationStatistics `json:"packfile_stats,omitempty"`
-	Changes       string                                  `json:"changes"`
 }
 
 // SendGitAuditEvent sends a Git audit event using the API client.
@@ -418,11 +405,6 @@ func (api *API) PreAuthorizeFixedPath(r *http.Request, method string, path strin
 	}
 
 	return apiResponse, nil
-}
-
-// PreAuthorizer provides methods for pre-authorizing multipart requests.
-type PreAuthorizer interface {
-	PreAuthorizeHandler(next HandleFunc, suffix string) http.Handler
 }
 
 // PreAuthorizeHandler creates an HTTP handler that pre-authorizes requests.

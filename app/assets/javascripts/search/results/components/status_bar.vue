@@ -1,5 +1,5 @@
 <script>
-import { GlSprintf, GlLink, GlButton } from '@gitlab/ui';
+import { GlSprintf, GlLink } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState } from 'vuex';
 import { n__ } from '~/locale';
@@ -12,7 +12,6 @@ export default {
   components: {
     GlSprintf,
     GlLink,
-    GlButton,
     RefSelector,
   },
   props: {
@@ -44,31 +43,24 @@ export default {
     getBaseURL() {
       return getBaseURL();
     },
-    filesCountSummary() {
-      return n__(
-        'GlobalSearch|Showing file %{filesFrom} from %{filesTo}',
-        'GlobalSearch|Showing %{filesFrom}–%{filesTo} out of %{filesTotal} files',
-        this.allFilesResults,
-      );
-    },
     resultsSimple() {
       return n__(
-        'GlobalSearch|Showing 1 code result for %{term}.',
-        'GlobalSearch|Showing %{resultsTotal} code results for %{term}.',
+        'GlobalSearch|Showing 1 code result for %{term}',
+        'GlobalSearch|Showing %{resultsTotal} code results for %{term}',
         this?.resultsTotal ?? 0,
       );
     },
     statusGroup() {
       return n__(
-        'GlobalSearch|Showing 1 code result for %{term} in group %{groupNameLink}.',
-        'GlobalSearch|Showing %{resultsTotal} code results for %{term} in group %{groupNameLink}.',
+        'GlobalSearch|Showing 1 code result for %{term} in group %{groupNameLink}',
+        'GlobalSearch|Showing %{resultsTotal} code results for %{term} in group %{groupNameLink}',
         this?.resultsTotal ?? 0,
       );
     },
     statusProject() {
       return n__(
-        'GlobalSearch|Showing 1 code result for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}.',
-        'GlobalSearch|Showing %{resultsTotal} code results for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}.',
+        'GlobalSearch|Showing 1 code result for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}',
+        'GlobalSearch|Showing %{resultsTotal} code results for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}',
         this?.resultsTotal ?? 0,
       );
     },
@@ -82,59 +74,43 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-wrap gl-items-center gl-justify-between">
-    <div
-      class="search-results-status gl-my-4"
-      role="status"
-      :aria-label="s__(`GlobalSearch|Search results summary`)"
-    >
-      <gl-sprintf v-if="!query.project_id && !query.group_id" :message="resultsSimple">
-        <template #resultsTotal>{{ resultsTotal }}</template>
-        <template #term
-          ><code>{{ query.search }}</code></template
-        >
-      </gl-sprintf>
+  <div class="search-results-status gl-my-4">
+    <gl-sprintf v-if="!query.project_id && !query.group_id" :message="resultsSimple">
+      <template #resultsTotal>{{ resultsTotal }}</template>
+      <template #term
+        ><code>{{ query.search }}</code></template
+      >
+    </gl-sprintf>
 
-      <gl-sprintf v-if="!query.project_id && query.group_id" :message="statusGroup">
-        <template #resultsTotal>{{ resultsTotal }}</template>
-        <template #term
-          ><code>{{ query.search }}</code></template
-        ><template #groupNameLink
-          ><gl-link :href="`${getBaseURL}/${groupInitialJson.full_path}`">{{
-            groupInitialJson.full_name
-          }}</gl-link></template
-        >
-      </gl-sprintf>
+    <gl-sprintf v-if="!query.project_id && query.group_id" :message="statusGroup">
+      <template #resultsTotal>{{ resultsTotal }}</template>
+      <template #term
+        ><code>{{ query.search }}</code></template
+      ><template #groupNameLink
+        ><gl-link :href="`${getBaseURL}/${groupInitialJson.full_path}`">{{
+          groupInitialJson.full_name
+        }}</gl-link></template
+      >
+    </gl-sprintf>
 
-      <gl-sprintf v-if="query.project_id" :message="statusProject">
-        <template #resultsTotal>{{ resultsTotal }}</template>
-        <template #term
-          ><code>{{ query.search }}</code></template
-        >
-        <template #branchDropdown>
-          <ref-selector
-            :project-id="String(projectInitialJson.id)"
-            :value="repositoryRef"
-            class="gl-inline-block"
-            @input="handleInput"
-          />
-        </template>
-        <template #ProjectWithGroupPathLink
-          ><gl-link :href="`${getBaseURL}/${projectInitialJson.full_path}`">{{
-            projectInitialJson.name_with_namespace
-          }}</gl-link></template
-        >
-      </gl-sprintf>
-    </div>
-    <div class="gl-my-4" role="status" :aria-label="s__('GlobalSearch|Files count summary')">
-      <gl-sprintf :message="filesCountSummary">
-        <template #filesFrom>{{ showingFilesFrom }}</template>
-        <template #filesTo>{{ showingFilesTo }}</template>
-        <template #filesTotal>{{ allFilesResults }}</template>
-      </gl-sprintf>
-      <gl-button id="js-open-mobile-filters" icon="filter" class="@md/panel:gl-hidden">{{
-        s__('GlobalSearch|Filters')
-      }}</gl-button>
-    </div>
+    <gl-sprintf v-if="query.project_id" :message="statusProject">
+      <template #resultsTotal>{{ resultsTotal }}</template>
+      <template #term
+        ><code>{{ query.search }}</code></template
+      >
+      <template #branchDropdown>
+        <ref-selector
+          :project-id="String(projectInitialJson.id)"
+          :value="repositoryRef"
+          class="gl-inline-block"
+          @input="handleInput"
+        />
+      </template>
+      <template #ProjectWithGroupPathLink
+        ><gl-link :href="`${getBaseURL}/${projectInitialJson.full_path}`">{{
+          projectInitialJson.name_with_namespace
+        }}</gl-link></template
+      >
+    </gl-sprintf>
   </div>
 </template>

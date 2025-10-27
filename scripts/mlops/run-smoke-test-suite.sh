@@ -58,9 +58,6 @@ function run_rspec {
 function run_jest {
   trap onexit_err ERR
 
-  printf "\n\n${BBlue}Running 'yarn check --integrity' and 'yarn install' if needed${Color_Off}\n\n"
-  yarn check --integrity || yarn install
-
   printf "\n\n${BBlue}Running MLOps frontend Jest specs${Color_Off}\n\n"
   git ls-files -- '**/ml/**/*_spec.js'  | xargs yarn jest
 }
@@ -73,15 +70,8 @@ function print_success_message {
 function main {
   trap onexit_err ERR
 
-  # Ensure we were not invoked via a non-bash shell which overrode the /bin/bash shebang
-  [ -n "${BASH_VERSION:-}" ] || { printf "\n❌❌❌ ${BRed}Please run with bash${Color_Off} ❌❌❌\n" >&2; exit 1; }
-
   # cd to gitlab root directory
   cd "$(dirname "${BASH_SOURCE[0]}")"/../..
-
-  # ensure mise is activated for gitlab directory (if we were invoked from a different directory)
-  command -v mise >/dev/null 2>&1 || { printf "\n❌❌❌ ${BRed}mise is required, please install it${Color_Off} ❌❌❌\n" >&2; exit 1; }
-  eval "$(mise activate bash)"
 
   print_start_message
 
@@ -94,7 +84,7 @@ function main {
 
   # Convenience ENV vars to run focused sections, copy and paste as a prefix to script command, and remove the one(s) you want to run focused
   # SKIP_RUBOCOP=1 SKIP_RSPEC=1 SKIP_JEST=1
-
+ 
   print_success_message
 }
 

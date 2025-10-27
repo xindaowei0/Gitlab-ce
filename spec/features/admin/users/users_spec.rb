@@ -175,30 +175,6 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       end
     end
 
-    describe 'Humans filter' do
-      it 'filters by human users' do
-        bot_user = create(:user, user_type: :alert_bot)
-        normal_user = create(:user)
-
-        visit admin_users_path(filter: 'without_bots')
-
-        expect(has_user?(text: bot_user.email)).to be(false)
-        expect(has_user?(text: normal_user.email)).to be(true)
-      end
-    end
-
-    describe 'Bots filter' do
-      it 'filters by bot users' do
-        bot_user = create(:user, user_type: :alert_bot)
-        normal_user = create(:user)
-
-        visit admin_users_path(filter: 'bots')
-
-        expect(has_user?(text: bot_user.email)).to be(true)
-        expect(has_user?(text: normal_user.email)).to be(false)
-      end
-    end
-
     context 'when blocking/unblocking a user' do
       it 'shows confirmation and allows blocking and unblocking', :js do
         expect(has_user?(text: user.email)).to be(true)
@@ -281,7 +257,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       let_it_be(:locked_user) { create(:user, locked_at: DateTime.parse('2020-02-25 10:30:00 -0700')) }
 
       it "displays `Locked` badge next to user" do
-        expect(page).to have_content("#{locked_user.name} #{locked_user.email} Locked")
+        expect(page).to have_content("#{locked_user.name} Locked")
       end
 
       it 'allows a user to be unlocked from the `User administration dropdown', :js do
@@ -436,7 +412,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       let_it_be(:user_username) { 'Bing bang' }
 
       it "doesn't create the user and shows an error message" do
-        expect { click_button 'Create user' }.not_to change { User.count }
+        expect { click_button 'Create user' }.to change { User.count }.by(0)
 
         expect(page).to have_content('The form contains the following error')
         expect(page).to have_content('Username can contain only letters, digits')
@@ -544,14 +520,14 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     end
 
     it 'lists groups' do
-      within('#groups') do
-        expect(page).to have_content 'Groups 1'
+      within(:css, '.gl-mb-3 + .gl-card') do
+        expect(page).to have_content 'Groups'
         expect(page).to have_link group.name, href: admin_group_path(group)
       end
     end
 
     it 'allows navigation to the group details' do
-      within('#groups') do
+      within(:css, '.gl-mb-3 + .gl-card') do
         click_link group.name
       end
       expect(page).to have_content group.name
@@ -559,7 +535,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     end
 
     it 'shows the group access level' do
-      within('#groups') do
+      within(:css, '.gl-mb-3 + .gl-card') do
         expect(page).to have_content 'Developer'
       end
     end
@@ -642,20 +618,12 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       it 'shows page with new data' do
         click_button 'Save changes'
 
-        # Wait for UI element and wait for requests otherwise test will proceed immediately to assertion
-        expect(page).to have_content 'successfully updated'
-        wait_for_requests
-
         expect(page).to have_content('bigbang@mail.com')
         expect(page).to have_content('Big Bang')
       end
 
       it 'changes user entry' do
         click_button 'Save changes'
-
-        # Wait for UI element and wait for requests otherwise test will proceed immediately to assertion
-        expect(page).to have_content 'successfully updated'
-        wait_for_requests
 
         user.reload
         expect(user.name).to eq('Big Bang')
@@ -675,10 +643,6 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
             end
 
             click_button 'Save changes'
-
-            # Wait for UI element and wait for requests otherwise test will proceed immediately to assertion
-            expect(page).to have_content 'successfully updated'
-            wait_for_requests
           end.to change { organization_user.reload.access_level }.from('default').to('owner')
         end
       end

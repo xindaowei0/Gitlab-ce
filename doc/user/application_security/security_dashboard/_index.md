@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Security Dashboards and Security Center
-description: Security dashboards, vulnerability trends, project ratings, and metrics.
 ---
 
 {{< details >}}
@@ -25,7 +24,7 @@ you with a collection of metrics, ratings, and charts for the vulnerabilities de
 The data provided by the Security Dashboards can be used supply to insight on what decisions can be made to improve your security posture. For example, using the 365 day trend view, you can see on which days a significant number of vulnerabilities were introduced. Then you can examine the code changes performed on those particular days in order perform a root-cause analysis to create better policies for preventing the introduction of vulnerabilities in the future.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Security Dashboard - Advanced Security Testing](https://www.youtube.com/watch?v=Uo-pDns1OpQ).
+For an overview, see [Security Dashboard](https://www.youtube.com/watch?v=Uo-pDns1OpQ).
 
 ## Vulnerability metrics in the Value Streams Dashboard
 
@@ -66,7 +65,7 @@ with up to 365 days of historical data for a given project. The dashboard is a h
 To view a project's security dashboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security dashboard**.
+1. Select **Secure > Security dashboard**.
 1. Filter and search for what you need.
    - To filter the chart by severity, select the legend name.
    - To view a specific time frame, use the time range handles ({{< icon name="scroll-handle" >}}).
@@ -83,7 +82,7 @@ to use in documentation, presentations, and so on. To download the image of the 
 chart:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security dashboard**.
+1. Select **Secure > Security dashboard**.
 1. Select **Save chart as an image** ({{< icon name="download" >}}).
 
 You will then be prompted to download the image in SVG format.
@@ -138,7 +137,7 @@ To view the Security Center:
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **Your work**.
-1. Select **Security** > **Security dashboard**.
+1. Select **Security > Security dashboard**.
 
 The Security Center is blank by default. You must add a project which have been configured with at least one security scanner.
 
@@ -167,29 +166,6 @@ The Security Center displays a maximum of 100 projects, so you may need to use t
 1. Select **Remove project from dashboard** ({{< icon name="remove" >}}).
 
 After you remove projects, the security dashboard and vulnerability report no longer show the vulnerabilities found in those projects' default branches.
-
-## Exporting
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196607) in GitLab 18.2. Enabled by default.
-- Feature flag `vulnerabilities_pdf_export` removed.
-
-{{< /history >}}
-
-You can export a PDF file that includes details of the vulnerabilities listed in the security dashboard.
-
-Charts in the export include:
-
-- Vulnerabilities over time
-- Project security status
-- Project's security dashboard
-
-### Export details
-
-To export the details of all vulnerabilities listed in the security dashboard, select **Export**.
-
-When the exported details are available, GitLab sends you an email. To download the exported details, select the link in the email.
 
 ## Related topics
 

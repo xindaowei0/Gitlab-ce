@@ -1,5 +1,5 @@
 <script>
-import { GlLoadingIcon, GlIntersectionObserver, GlIcon } from '@gitlab/ui';
+import { GlLoadingIcon, GlIntersectionObserver } from '@gitlab/ui';
 import Draggable from 'vuedraggable';
 import { STATUS_CLOSED } from '~/issues/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -9,19 +9,16 @@ import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 import Tracking from '~/tracking';
 import { getParameterByName } from '~/lib/utils/url_utility';
-import { getWorkItemTypeAllowedStatusMap } from '~/work_items/utils';
 import listQuery from 'ee_else_ce/boards/graphql/board_lists_deferred.query.graphql';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import BoardNewIssue from 'ee_else_ce/boards/components/board_new_issue.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import {
   DEFAULT_BOARD_LIST_ITEMS_SIZE,
   DraggableItemTypes,
   listIssuablesQueries,
   ListType,
   WIP_WEIGHT,
-  INCIDENT,
 } from 'ee_else_ce/boards/constants';
 import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import {
@@ -52,7 +49,6 @@ export default {
     GlLoadingIcon,
     GlIntersectionObserver,
     BoardCardMoveToPosition,
-    GlIcon,
   },
   mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
   inject: [
@@ -86,11 +82,6 @@ export default {
       type: Number,
       required: true,
     },
-    draggedType: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -103,7 +94,6 @@ export default {
       updateIssueOrderInProgress: false,
       dragCancelled: false,
       hasMadeDrawerAttempt: false,
-      workItemTypeAllowedStatusMap: {},
     };
   },
   apollo: {
@@ -118,26 +108,6 @@ export default {
       },
       skip() {
         return this.isEpicBoard;
-      },
-    },
-    workItemTypeAllowedStatusMap: {
-      query: namespaceWorkItemTypesQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-        };
-      },
-      update(data) {
-        return getWorkItemTypeAllowedStatusMap(data.workspace?.workItemTypes?.nodes);
-      },
-      skip() {
-        return this.isEpicBoard;
-      },
-      error(error) {
-        setError({
-          error,
-          message: s__('Boards|An error occurred while fetching the statuses. Please try again.'),
-        });
       },
     },
     currentList: {
@@ -318,7 +288,6 @@ export default {
         value: this.boardListItems,
         delay: DRAG_DELAY,
         delayOnTouchOnly: true,
-        disabled: this.isInapplicable,
       };
 
       return this.canMoveIssue ? options : {};
@@ -333,33 +302,10 @@ export default {
       return shouldCloneCard(this.list.listType, this.toList.listType);
     },
     issuesDrawerEnabled() {
-      if (this.glFeatures.workItemViewForIssues) return true;
+      if (gon.current_user_use_work_items_view) return true;
       return Boolean(
         this.isIssueBoard ? this.glFeatures.issuesListDrawer : this.glFeatures.epicsListDrawer,
       );
-    },
-    isInapplicable() {
-      if (!this.draggedType || !this.list?.status?.id) {
-        return false;
-      }
-
-      // Only check applicability for status lists
-      if (this.list.listType !== ListType.status) {
-        return false;
-      }
-
-      const listStatusId = this.list.status.id;
-
-      // Incidents are always inapplicable for status lists
-      if (this.draggedType === INCIDENT) {
-        return true;
-      }
-
-      // Check if the dragged work item type supports the current list status
-      const allowedStatuses = this.workItemTypeAllowedStatusMap[this.draggedType] || [];
-      const hasMatchingStatus = allowedStatuses.some((status) => status.id === listStatusId);
-
-      return !hasMatchingStatus;
     },
   },
   watch: {
@@ -405,14 +351,12 @@ export default {
     },
     handleDragOnStart({
       item: {
-        dataset: { draggableItemType, itemId },
+        dataset: { draggableItemType },
       },
     }) {
       if (draggableItemType !== DraggableItemTypes.card) {
         return;
       }
-      const draggedItem = this.boardListItems.find((item) => item.id === itemId);
-      this.$emit('dragStart', { itemType: draggedItem?.type || null });
 
       // Reset dragCancelled flag
       this.dragCancelled = false;
@@ -434,7 +378,6 @@ export default {
       if (draggableItemType !== DraggableItemTypes.card) {
         return;
       }
-      this.$emit('dragStop');
 
       // Detach listener as soon as drag ends.
       document.removeEventListener('keyup', this.handleKeyUp.bind(this));
@@ -725,10 +668,7 @@ export default {
         });
       } finally {
         this.addItemToListInProgress = false;
-        // Only open the drawer if issue creation was successful (default iid of '-1' indicates failure)
-        if (issuable && issuable?.iid !== '-1') {
-          this.setActiveWorkItem(issuable);
-        }
+        this.setActiveWorkItem(issuable);
       }
     },
     setActiveWorkItem(boardItem) {
@@ -773,21 +713,8 @@ export default {
   <div
     v-show="!list.collapsed"
     class="board-list-component gl-relative gl-flex gl-h-full gl-min-h-0 gl-flex-col"
-    :class="{ 'board-column-not-applicable': isInapplicable }"
     data-testid="board-list-cards-area"
   >
-    <div
-      v-if="isInapplicable"
-      class="board-column-not-applicable-content gl-flex gl-items-center gl-text-center"
-    >
-      <div class="gl-w-full">
-        <strong
-          ><gl-icon name="cancel" class="gl-mr-2" />{{ __('Not available for this item') }}</strong
-        >
-        <div>{{ __('This status cannot be applied to the selected item.') }}</div>
-      </div>
-    </div>
-
     <div
       v-if="loading"
       class="gl-mt-4 gl-text-center"
@@ -884,20 +811,22 @@ export default {
           @appear="onReachingListBottom"
         />
       </board-card>
-      <!-- for supporting previous structure with intersection observer -->
-      <li
-        v-if="showCount"
-        class="board-list-count gl-py-4 gl-text-center gl-text-subtle"
-        data-issue-id="-1"
-      >
-        <gl-loading-icon
-          v-if="isLoadingMore"
-          size="sm"
-          :label="$options.i18n.loadingMoreBoardItems"
-        />
-        <span v-if="showingAllItems">{{ showingAllItemsText }}</span>
-        <span v-else>{{ paginatedIssueText }}</span>
-      </li>
+      <div>
+        <!-- for supporting previous structure with intersection observer -->
+        <li
+          v-if="showCount"
+          class="board-list-count gl-py-4 gl-text-center gl-text-subtle"
+          data-issue-id="-1"
+        >
+          <gl-loading-icon
+            v-if="isLoadingMore"
+            size="sm"
+            :label="$options.i18n.loadingMoreBoardItems"
+          />
+          <span v-if="showingAllItems">{{ showingAllItemsText }}</span>
+          <span v-else>{{ paginatedIssueText }}</span>
+        </li>
+      </div>
     </component>
   </div>
 </template>

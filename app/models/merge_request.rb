@@ -73,21 +73,6 @@ class MergeRequest < ApplicationRecord
   has_many :merge_request_context_commits, inverse_of: :merge_request
   has_many :merge_request_context_commit_diff_files, through: :merge_request_context_commits, source: :diff_files
 
-  if Gitlab.next_rails?
-    has_many :generated_ref_commits,
-      primary_key: [:iid, :target_project_id],
-      class_name: 'MergeRequests::GeneratedRefCommit',
-      foreign_key: [:merge_request_iid, :project_id],
-      inverse_of: :merge_request
-  else
-    has_many :generated_ref_commits,
-      primary_key: [:iid, :target_project_id],
-      class_name: 'MergeRequests::GeneratedRefCommit',
-      foreign_key: :merge_request_iid,
-      inverse_of: :merge_request,
-      query_constraints: [:merge_request_iid, :project_id]
-  end
-
   has_one :merge_request_diff,
     -> { regular.order('merge_request_diffs.id DESC') }, inverse_of: :merge_request
   has_one :merge_head_diff,
@@ -98,7 +83,6 @@ class MergeRequest < ApplicationRecord
 
   has_one :merge_schedule, class_name: 'MergeRequests::MergeSchedule', inverse_of: :merge_request
   has_one :metrics, inverse_of: :merge_request, autosave: true
-  has_one :merge_data, class_name: 'MergeRequests::MergeData', inverse_of: :merge_request, foreign_key: :merge_request_id
 
   belongs_to :latest_merge_request_diff, class_name: 'MergeRequestDiff'
   manual_inverse_association :latest_merge_request_diff, :merge_request
@@ -171,7 +155,7 @@ class MergeRequest < ApplicationRecord
     :sha,
     :skip_ci
   ].freeze
-  serialize :merge_params, type: Hash # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :merge_params, Hash # rubocop:disable Cop/ActiveRecordSerialize
 
   before_validation :set_draft_status
 
@@ -181,8 +165,6 @@ class MergeRequest < ApplicationRecord
   after_save :keep_around_commit, unless: :importing?
   after_commit :ensure_metrics!, on: [:create, :update], unless: :importing?
   after_commit :expire_etag_cache, unless: :importing?
-
-  after_find :preload_branches
 
   # When this attribute is true some MR validation is ignored
   # It allows us to close or modify broken merge requests
@@ -260,7 +242,7 @@ class MergeRequest < ApplicationRecord
 
   state_machine :merge_status, initial: :unchecked do
     event :mark_as_preparing do
-      transition [:unchecked, :can_be_merged] => :preparing
+      transition unchecked: :preparing
     end
 
     event :mark_as_unchecked do
@@ -347,7 +329,6 @@ class MergeRequest < ApplicationRecord
   scope :by_source_or_target_branch, ->(branch_name) do
     where("source_branch = :branch OR target_branch = :branch", branch: branch_name)
   end
-
   scope :by_milestone, ->(milestone) { where(milestone_id: milestone) }
   scope :of_projects, ->(ids) { where(target_project_id: ids) }
   scope :from_project, ->(project) { where(source_project_id: project) }
@@ -366,7 +347,7 @@ class MergeRequest < ApplicationRecord
   scope :including_target_project, -> do
     includes(:target_project)
   end
-  scope :by_commit_sha, ->(project, sha) do
+  scope :by_commit_sha, ->(sha) do
     if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_commit_sha_call',
@@ -374,7 +355,7 @@ class MergeRequest < ApplicationRecord
       )
     end
 
-    where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(project, sha)).reorder(nil)
+    where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(sha)).reorder(nil)
   end
   scope :by_merge_commit_sha, ->(sha) do
     where(merge_commit_sha: sha)
@@ -388,10 +369,7 @@ class MergeRequest < ApplicationRecord
   scope :by_merged_or_merge_or_squash_commit_sha, ->(sha) do
     from_union([by_squash_commit_sha(sha), by_merge_commit_sha(sha), by_merged_commit_sha(sha)])
   end
-  scope :by_generated_ref_commit_sha, ->(sha) do
-    joins(:generated_ref_commits).where(p_generated_ref_commits: { commit_sha: sha })
-  end
-  scope :by_related_commit_sha, ->(project, sha) do
+  scope :by_related_commit_sha, ->(sha) do
     if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_related_commit_sha_call',
@@ -401,11 +379,10 @@ class MergeRequest < ApplicationRecord
 
     from_union(
       [
-        by_commit_sha(project, sha),
+        by_commit_sha(sha),
         by_squash_commit_sha(sha),
         by_merge_commit_sha(sha),
-        by_merged_commit_sha(sha),
-        by_generated_ref_commit_sha(sha)
+        by_merged_commit_sha(sha)
       ]
     )
   end
@@ -437,13 +414,14 @@ class MergeRequest < ApplicationRecord
     preload_routables.preload(
       :assignees, :author, :unresolved_notes, :labels, :milestone,
       :timelogs, :latest_merge_request_diff, :reviewers,
-      :merge_schedule, :merge_user,
-      target_project: [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
+      :merge_schedule,
+      target_project: [:project_feature, :project_setting],
       metrics: [:latest_closed_by, :merged_by]
     )
   }
 
   scope :with_csv_entity_associations, -> { preload(:assignees, :approved_by_users, :author, :milestone, metrics: [:merged_by]) }
+  scope :recently_unprepared, -> { where(prepared_at: nil).where(created_at: 2.hours.ago..).order(:created_at, :id) } # id is the tie-breaker
 
   scope :by_target_branch_wildcard, ->(wildcard_branch_name) do
     where("target_branch LIKE ?", ApplicationRecord.sanitize_sql_like(wildcard_branch_name).tr('*', '%'))
@@ -475,21 +453,7 @@ class MergeRequest < ApplicationRecord
   scope :preload_approved_by_users, -> { preload(:approved_by_users) }
   scope :preload_metrics, ->(relation) { preload(metrics: relation) }
   scope :preload_project_and_latest_diff, -> { preload(:source_project, :latest_merge_request_diff) }
-
-  scope :preload_latest_diff_commit, ->(project) do
-    if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-      preload(latest_merge_request_diff: {
-        merge_request_diff_commits: [{
-          merge_request_commits_metadata: [:commit_author, :committer]
-        }]
-      })
-    else
-      preload(latest_merge_request_diff: {
-        merge_request_diff_commits: [:commit_author, :committer]
-      })
-    end
-  end
-
+  scope :preload_latest_diff_commit, -> { preload(latest_merge_request_diff: { merge_request_diff_commits: [:commit_author, :committer] }) }
   scope :preload_milestoneish_associations, -> { preload_routables.preload(:assignees, :labels) }
 
   scope :with_web_entity_associations, -> do
@@ -514,18 +478,6 @@ class MergeRequest < ApplicationRecord
     where(reviewers_subquery.exists.not)
   end
 
-  scope :with_review_states_or_no_reviewer, ->(states) do
-    where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
-        .exists
-    ).or(
-      where(
-        reviewers_subquery.exists.not
-      )
-    )
-  end
-
   scope :no_review_requested_or_only_user, ->(user) do
     reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
 
@@ -535,28 +487,6 @@ class MergeRequest < ApplicationRecord
         .where(reviewers[:user_id].not_eq(user.id))
         .arel
         .exists
-    )
-  end
-
-  scope :with_valid_or_no_reviewers, ->(states, user) do
-    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
-
-    valid_states_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .where(reviewers[:state].in(states))
-      .exists
-
-    no_reviewers_expr = reviewers_subquery.exists.not
-
-    only_user_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .exists
-      .not
-
-    where(
-      valid_states_expr
-        .or(no_reviewers_expr)
-        .or(only_user_expr.and(valid_states_expr.not))
     )
   end
 
@@ -576,13 +506,12 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :review_states, ->(states, ignored_reviewer = nil) do
-    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
-
-    scope = reviewers_subquery.where(reviewers[:state].in(states))
-    scope = scope.where(reviewers[:user_id].not_eq(ignored_reviewer.id)) if ignored_reviewer
-
-    where(scope.exists)
+  scope :review_states, ->(states) do
+    where(
+      reviewers_subquery
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
+        .exists
+    )
   end
 
   scope :not_only_reviewer, ->(user) do
@@ -598,15 +527,16 @@ class MergeRequest < ApplicationRecord
     review_requested.where.not(subquery.exists)
   end
 
-  scope :no_review_states, ->(states, ignored_reviewer = nil) do
-    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
-
-    scope = reviewers_subquery
-    scope = scope.where(reviewers[:user_id].not_eq(ignored_reviewer.id)) if ignored_reviewer
-
-    forbidden = scope.clone.where(reviewers[:state].in(states))
-
-    where(scope.exists).where(forbidden.exists.not)
+  scope :no_review_states, ->(states) do
+    where(
+      reviewers_subquery.exists
+    )
+    .where(
+      reviewers_subquery
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
+        .exists
+        .not
+    )
   end
 
   scope :assignee_or_reviewer, ->(user, assigned_review_states, reviewer_state) do
@@ -630,9 +560,11 @@ class MergeRequest < ApplicationRecord
   end
 
   scope :without_hidden, -> {
-    # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-    # loading of all banned user IDs for certain queries
-    where_not_exists(Users::BannedUser.where('banned_users.user_id = (merge_requests.author_id + 0)'))
+    if Feature.enabled?(:hide_merge_requests_from_banned_users)
+      where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
+    else
+      all
+    end
   }
 
   scope :merged_without_state_event_source, -> {
@@ -643,19 +575,6 @@ class MergeRequest < ApplicationRecord
   scope :by_blob_path, ->(path) do
     joins(latest_merge_request_diff: :merge_request_diff_files)
       .where(merge_request_diff_files: { old_path: path })
-  end
-
-  scope :with_closed_between, ->(closed_after = nil, closed_before = nil) do
-    return all unless closed_after || closed_before
-
-    metrics_scope = MergeRequest::Metrics
-      .where(MergeRequest::Metrics.arel_table[:merge_request_id].eq(arel_table[:id]))
-      .where(MergeRequest::Metrics.arel_table[:target_project_id].eq(arel_table[:target_project_id]))
-
-    metrics_scope = metrics_scope.closed_after(closed_after) if closed_after
-    metrics_scope = metrics_scope.closed_before(closed_before) if closed_before
-
-    where(metrics_scope.select(1).arel.exists)
   end
 
   def self.total_time_to_merge
@@ -669,8 +588,7 @@ class MergeRequest < ApplicationRecord
       .pick(MergeRequest::Metrics.time_to_merge_expression)
   end
 
-  alias_method :project, :target_project
-  alias_method :project=, :target_project=
+  alias_attribute :project, :target_project
   alias_attribute :project_id, :target_project_id
 
   # Currently, `merge_when_pipeline_succeeds` column is used as a flag
@@ -777,12 +695,16 @@ class MergeRequest < ApplicationRecord
 
   def merge_pipeline
     if sha = merged_commit_sha
-      target_project.latest_unscheduled_pipeline(target_branch, sha)
+      target_project.latest_pipeline(target_branch, sha)
     end
   end
 
   def head_pipeline_active?
     !!head_pipeline&.active?
+  end
+
+  def diff_head_pipeline_active?
+    !!diff_head_pipeline&.active?
   end
 
   def diff_head_pipeline_success?
@@ -878,31 +800,8 @@ class MergeRequest < ApplicationRecord
     Feature.enabled?(:unstick_locked_merge_requests_redis)
   end
 
-  def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil, preload_metadata: false)
-    if preload_metadata && Feature.enabled?(:merge_request_diff_commits_dedup, project) && !load_from_gitaly
-      preload_commits_metadata
-    end
-
-    commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
-  end
-
-  def preload_commits_metadata
-    return unless merge_request_diff.persisted?
-
-    ActiveRecord::Associations::Preloader.new(
-      records: merge_request_diff.merge_request_diff_commits,
-      associations: {
-        merge_request_commits_metadata: [:commit_author, :committer]
-      }
-    ).call
-  end
-
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
     strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
-      if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        preload_commits_metadata
-      end
-
       commits.committers(
         with_merge_commits: with_merge_commits,
         lazy: lazy,
@@ -954,6 +853,10 @@ class MergeRequest < ApplicationRecord
     CommitCollection.new(source_project, commits_arr, source_branch)
   end
 
+  def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil)
+    commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
+  end
+
   def commits_count
     if merge_request_diff.persisted?
       merge_request_diff.commits_count
@@ -965,7 +868,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def commit_shas(limit: nil)
-    return merge_request_diff.commit_shas(limit: limit, preload_metadata: true) if merge_request_diff.persisted?
+    return merge_request_diff.commit_shas(limit: limit) if merge_request_diff.persisted?
 
     shas =
       if compare_commits
@@ -1047,11 +950,11 @@ class MergeRequest < ApplicationRecord
     if block_given?
       source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, &)
     else
-      diff.diffs_for_streaming(diff_options)
+      diff.diffs(diff_options)
     end
   end
 
-  def latest_diffs(diff_options = {})
+  def latest_diffs
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
     diff.diffs(diff_options)
@@ -1069,7 +972,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def non_latest_diffs
-    merge_request_diffs.id_not_in(merge_request_diff.id)
+    merge_request_diffs.where.not(id: merge_request_diff.id)
   end
 
   def note_positions_for_paths(paths, user = nil)
@@ -1363,24 +1266,21 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.persisted? || create_merge_request_diff
   end
 
-  def create_merge_request_diff(preload_gitaly: false)
+  def create_merge_request_diff
     fetch_ref!
 
     # n+1: https://gitlab.com/gitlab-org/gitlab/-/issues/19377
     Gitlab::GitalyClient.allow_n_plus_1_calls do
-      if preload_gitaly
-        new_diff = merge_request_diffs.build
-        new_diff.preload_gitaly_data
-        new_diff.save!
-      else
-        merge_request_diffs.create!
-      end
-
+      merge_request_diffs.create!
       reload_merge_request_diff
     end
   end
 
-  def merge_request_diff_for(diff_refs_or_sha, order_by: :id_asc)
+  def viewable_diffs
+    @viewable_diffs ||= merge_request_diffs.viewable.to_a
+  end
+
+  def merge_request_diff_for(diff_refs_or_sha)
     matcher =
       if diff_refs_or_sha.is_a?(Gitlab::Diff::DiffRefs)
         {
@@ -1392,7 +1292,7 @@ class MergeRequest < ApplicationRecord
         { 'head_commit_sha' => diff_refs_or_sha }
       end
 
-    viewable_diffs(order_by: order_by).find do |diff|
+    viewable_diffs.find do |diff|
       diff.attributes.slice(*matcher.keys) == matcher
     end
   end
@@ -1417,7 +1317,6 @@ class MergeRequest < ApplicationRecord
 
     clear_memoization(:source_branch_head)
     clear_memoization(:target_branch_head)
-    clear_memoization(:diff_stats)
   end
 
   def reload_diff_if_branch_changed
@@ -1484,7 +1383,7 @@ class MergeRequest < ApplicationRecord
     merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS || options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS
 
     {
-      skip_ci_check: merge_when_checks_pass_strat,
+      skip_ci_check: options.fetch(:auto_merge_requested, false),
       skip_approved_check: merge_when_checks_pass_strat,
       skip_draft_check: merge_when_checks_pass_strat,
       skip_blocked_check: merge_when_checks_pass_strat,
@@ -1495,8 +1394,7 @@ class MergeRequest < ApplicationRecord
       skip_jira_check: merge_when_checks_pass_strat,
       skip_locked_lfs_files_check: merge_when_checks_pass_strat,
       skip_security_policy_check: merge_when_checks_pass_strat,
-      skip_merge_time_check: merge_when_checks_pass_strat,
-      skip_merge_request_title_check: merge_when_checks_pass_strat
+      skip_merge_time_check: merge_when_checks_pass_strat
     }
   end
 
@@ -1528,7 +1426,6 @@ class MergeRequest < ApplicationRecord
       ::MergeRequests::Mergeability::CheckDraftStatusService,
       ::MergeRequests::Mergeability::CheckCommitsStatusService,
       ::MergeRequests::Mergeability::CheckDiscussionsStatusService,
-      ::MergeRequests::Mergeability::CheckMergeRequestTitleRegexService,
       ::MergeRequests::Mergeability::CheckCiStatusService,
       ::MergeRequests::Mergeability::CheckLfsFileLocksService
     ]
@@ -1666,10 +1563,6 @@ class MergeRequest < ApplicationRecord
       .for_commit_id(commit_ids)
   end
 
-  def duo_code_review_progress_note
-    # Overridden in EE
-  end
-
   def mergeable_discussions_state?
     return true unless only_allow_merge_if_all_discussions_are_resolved?
 
@@ -1728,7 +1621,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def visible_closing_issues_for(current_user = self.author)
-    strong_memoize_with(:visible_closing_issues_for, current_user&.id) do
+    strong_memoize(:visible_closing_issues_for) do
       visible_issues = if self.target_project.has_external_issue_tracker?
                          closes_issues(current_user)
                        else
@@ -1741,7 +1634,7 @@ class MergeRequest < ApplicationRecord
         records: visible_issues.select { |issue| issue.is_a?(Issue) },
         associations: :project
       ).call
-      # Exclude issues that have been cached but their project setting has been disabled, or they belong to a group
+      # Exclude isues that have been cached but their project setting has been disabled, or they belong to a group
       visible_issues.select do |issue|
         !issue.is_a?(Issue) || issue.autoclose_by_merged_closing_merge_request?
       end
@@ -1752,7 +1645,7 @@ class MergeRequest < ApplicationRecord
   def closes_issues(current_user = self.author)
     if target_branch == project.default_branch
       messages = [title, description]
-      messages.concat(commits(load_from_gitaly: true).map(&:safe_message)) if merge_request_diff.persisted?
+      messages.concat(commits(load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, target_project)).map(&:safe_message)) if merge_request_diff.persisted?
 
       Gitlab::ClosingIssueExtractor.new(project, current_user)
         .closed_by_message(messages.join("\n"))
@@ -1774,7 +1667,7 @@ class MergeRequest < ApplicationRecord
     visible_notes = user.can?(:read_internal_note, project) ? notes : notes.not_internal
 
     messages = [title, description, *visible_notes.pluck(:note)]
-    messages += commits(load_from_gitaly: true).map(&:safe_message) if merge_request_diff.persisted?
+    messages += commits(load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, target_project)).map(&:safe_message) if merge_request_diff.persisted?
 
     ext = Gitlab::ReferenceExtractor.new(project, user)
     ext.analyze(messages.join("\n"))
@@ -1812,17 +1705,6 @@ class MergeRequest < ApplicationRecord
     else
       "(removed)"
     end
-  end
-
-  def preload_branches
-    # There are cases when MergeRequest object is only partially loaded
-    # Skip preloading if required fields are missing
-    return unless has_attribute?(:source_project_id) && has_attribute?(:target_project_id)
-
-    Gitlab::Git::RefPreloader.collect_ref(source_project_id, Gitlab::Git::BRANCH_REF_PREFIX + self.source_branch)
-    Gitlab::Git::RefPreloader.collect_ref(target_project_id, Gitlab::Git::BRANCH_REF_PREFIX + self.target_branch)
-
-    nil
   end
 
   def source_branch_exists?
@@ -1870,15 +1752,7 @@ class MergeRequest < ApplicationRecord
   # Returns the oldest multi-line commit
   def first_multiline_commit
     strong_memoize(:first_multiline_commit) do
-      recent_commits(load_from_gitaly: true).without_merge_commits.reverse_each.find(&:description?)
-    end
-  end
-
-  # Returns the description (without the first line/title) of the first multiline commit
-  def first_multiline_commit_description
-    strong_memoize(:first_multiline_commit_description) do
-      commit = first_multiline_commit
-      commit&.description
+      recent_commits(load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, target_project)).without_merge_commits.reverse_each.find(&:description?)
     end
   end
 
@@ -1906,6 +1780,11 @@ class MergeRequest < ApplicationRecord
   def can_be_merged_by?(user, skip_collaboration_check: false)
     access = ::Gitlab::UserAccess.new(user, container: project, skip_collaboration_check: skip_collaboration_check)
     access.can_update_branch?(target_branch)
+  end
+
+  def can_be_merged_via_command_line_by?(user)
+    access = ::Gitlab::UserAccess.new(user, container: project)
+    access.can_push_to_branch?(target_branch)
   end
 
   def only_allow_merge_if_pipeline_succeeds?
@@ -1958,10 +1837,6 @@ class MergeRequest < ApplicationRecord
     "refs/#{Repository::REF_MERGE_REQUEST}/#{iid}/train"
   end
 
-  def rebase_on_merge_path
-    "refs/#{Repository::REF_MERGE_REQUEST}/#{iid}/rebase_on_merge"
-  end
-
   def schedule_cleanup_refs(only: :all)
     if Feature.enabled?(:merge_request_delete_gitaly_refs_in_batches, target_project)
       async_cleanup_refs(only: only)
@@ -1977,7 +1852,6 @@ class MergeRequest < ApplicationRecord
     target_refs << ref_path       if %i[all head].include?(only)
     target_refs << merge_ref_path if %i[all merge].include?(only)
     target_refs << train_ref_path if %i[all train].include?(only)
-    target_refs << rebase_on_merge_path if %i[all rebase_on_merge_path].include?(only)
     target_refs
   end
 
@@ -2068,7 +1942,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    !!diff_head_pipeline&.has_test_reports?
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:test))
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
@@ -2114,7 +1988,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_terraform_reports?
-    !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+    diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
   end
 
   def compare_accessibility_reports
@@ -2154,7 +2028,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_codequality_reports?
-    !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
   end
 
   def compare_codequality_reports
@@ -2204,33 +2078,23 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_sast_reports?
-    if Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
-      !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:sast)
-    else
-      !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
-    end
+    !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
   end
 
   def has_secret_detection_reports?
-    if Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
-      !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:secret_detection)
-    else
-      !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:secret_detection))
-    end
+    !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:secret_detection))
   end
 
   def compare_sast_reports(current_user)
     return missing_report_error("SAST") unless has_sast_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'sast')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'sast')
   end
 
   def compare_secret_detection_reports(current_user)
     return missing_report_error("secret detection") unless has_secret_detection_reports?
 
-    compare_reports(::Vulnerabilities::CompareSecurityReportsService, current_user, 'secret_detection')
+    compare_reports(::Ci::CompareSecurityReportsService, current_user, 'secret_detection')
   end
 
   def calculate_reactive_cache(identifier, current_user_id = nil, report_type = nil, *args)
@@ -2262,15 +2126,12 @@ class MergeRequest < ApplicationRecord
   # Note that this could also return SHA from now dangling commits
   #
   def all_commit_shas
-    return commit_shas unless persisted?
+    @all_commit_shas ||= begin
+      return commit_shas unless persisted?
 
-    if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-      all_commit_shas_from_metadata
-    else
       all_commits.pluck(:sha).uniq
     end
   end
-  strong_memoize_attr :all_commit_shas
 
   def merge_commit
     @merge_commit ||= project.commit(merge_commit_sha) if merge_commit_sha
@@ -2412,41 +2273,30 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def comparison_base_pipeline(service_class)
-    target_shas = [
-      diff_head_pipeline&.target_sha,
-      diff_base_sha,
-      diff_start_sha
-    ]
+  # Overridden in EE
+  def use_merge_base_pipeline_for_comparison?(_)
+    false
+  end
 
-    target_shas
-      .compact
-      .lazy
-      .filter_map { |sha| target_branch_pipelines_for(sha: sha).last }
-      .first
+  def comparison_base_pipeline(service_class)
+    (use_merge_base_pipeline_for_comparison?(service_class) && merge_base_pipeline) || base_pipeline
+  end
+
+  def base_pipeline
+    @base_pipeline ||= base_pipelines.last
   end
 
   def merge_base_pipeline
-    target_sha = diff_head_pipeline&.target_sha
-
-    return unless target_sha
-
-    target_branch_pipelines_for(sha: target_sha).last
+    @merge_base_pipeline ||= merge_base_pipelines.last
   end
-  strong_memoize_attr :merge_base_pipeline
-
-  def base_pipeline
-    target_branch_pipelines_for(sha: diff_base_sha).last
-  end
-  strong_memoize_attr :base_pipeline
 
   def discussions_rendered_on_frontend?
     true
   end
 
   # rubocop: disable CodeReuse/ServiceClass
-  def invalidate_project_counter_caches
-    Projects::OpenMergeRequestsCountService.new(target_project).delete_cache
+  def update_project_counter_caches
+    Projects::OpenMergeRequestsCountService.new(target_project).refresh_cache
   end
   # rubocop: enable CodeReuse/ServiceClass
 
@@ -2582,7 +2432,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def hidden?
-    author&.banned?
+    Feature.enabled?(:hide_merge_requests_from_banned_users) && author&.banned?
   end
 
   def diffs_batch_cache_with_max_age?
@@ -2665,9 +2515,10 @@ class MergeRequest < ApplicationRecord
     Gitlab::MergeRequests::LockedSet.remove(self.id)
   end
 
-  def first_diffs_slice(limit, diff_options = {})
+  def first_diffs_slice(limit)
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-    diff.paginated_diffs(1, limit, diff_options).diff_files(sorted: true)
+
+    diff.paginated_diffs(1, limit).diff_files
   end
 
   def squash_option
@@ -2693,108 +2544,16 @@ class MergeRequest < ApplicationRecord
     total_commits_count >= DIFF_COMMITS_LIMIT
   end
 
-  def diffs_batch_cache_key
-    return unless diffs_batch_cache_with_max_age?
-    return latest_merge_request_diff&.patch_id_sha if cannot_be_merged?
-
-    merge_head_diff&.patch_id_sha
-  end
-
-  def commit_exists?(sha)
-    return all_commits.exists?(sha: sha) if Feature.disabled?(:merge_request_diff_commits_dedup, project)
-
-    # We query the SHA from `merge_request_commits_metadata` table first and
-    # fallback to querying them from `merge_request_diff_commits` if doesn't match
-    # anything. That is to check if commit exists but the records are old and there
-    # are no `merge_request_commits_metadata_id` set for them since they're not
-    # backfilled yet.
-    return true if MergeRequest::CommitsMetadata
-      .where(project: project, sha: sha)
-      .where_exists(
-        MergeRequestDiffCommit
-          .where('merge_request_diff_commits.merge_request_commits_metadata_id = merge_request_commits_metadata.id')
-          .where_exists(
-            merge_request_diffs.where('merge_request_diffs.id = merge_request_diff_commits.merge_request_diff_id')
-          )
-      )
-      .exists?
-
-    all_commits.exists?(sha: sha)
-  end
-
-  # Override state machine methods to sync to merge_data
-  %w[preparing unchecked checking mergeable unmergeable].each do |state|
-    define_method(:"mark_as_#{state}") do
-      if should_sync_merge_data?
-        ensure_merge_data
-
-        result = super()
-
-        if result
-          begin
-            # rubocop:disable GitlabSecurity/PublicSend -- temporary manual delegation
-            merge_data_result = merge_data.send(:"mark_as_#{state}")
-            # rubocop:enable GitlabSecurity/PublicSend
-
-            unless merge_data_result
-              Gitlab::AppLogger.warn(
-                message: "Failed to set merge_status to #{state} on MergeData",
-                merge_request_id: id,
-                value_on_merge_request: merge_status,
-                value_on_merge_data: merge_data.merge_status_name.to_s
-              )
-            end
-          rescue StandardError => e
-            Gitlab::ErrorTracking.track_exception(e,
-              message: "Failed to set merge_status to #{state} on MergeData",
-              merge_request_id: id,
-              value_on_merge_request: merge_status,
-              value_on_merge_data: merge_data.merge_status_name.to_s
-            )
-          end
-        end
-
-        result
-      else
-        super()
-      end
-    end
-  end
-
-  def ensure_merge_data
-    # Eventually we probably need to set up a callback for this, but we need to
-    #   conditionally initialize this for now.
-    merge_data || build_merge_data(merge_data_attributes)
-  end
-
   private
 
-  def merge_data_attributes
-    {
-      project: project,
-      merge_status: MergeRequests::MergeData::MERGE_STATUSES[merge_status.to_sym],
-      merge_params: read_attribute(:merge_params),
-      merge_error: read_attribute(:merge_error),
-      merge_user_id: read_attribute(:merge_user_id),
-      merge_jid: read_attribute(:merge_jid),
-      merge_commit_sha: read_attribute(:merge_commit_sha),
-      merged_commit_sha: read_attribute(:merged_commit_sha),
-      merge_ref_sha: read_attribute(:merge_ref_sha),
-      squash_commit_sha: read_attribute(:squash_commit_sha),
-      in_progress_merge_commit_sha: read_attribute(:in_progress_merge_commit_sha),
-      auto_merge_enabled: read_attribute(:merge_when_pipeline_succeeds),
-      squash: read_attribute(:squash)
-    }
+  def merge_base_pipelines
+    return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha
+
+    target_branch_pipelines_for(sha: diff_head_pipeline.target_sha)
   end
 
-  def should_sync_merge_data?
-    Feature.enabled?(:merge_requests_merge_data_dual_write, project)
-  end
-
-  def viewable_diffs(order_by: :id_asc)
-    strong_memoize_with(:viewable_diffs, order_by) do
-      merge_request_diffs.viewable.order_by(order_by).to_a
-    end
+  def base_pipelines
+    target_branch_pipelines_for(sha: diff_base_sha)
   end
 
   def target_branch_pipelines_for(sha:)
@@ -2854,12 +2613,8 @@ class MergeRequest < ApplicationRecord
   end
 
   def report_type_enabled?(report_type)
-    supported_report_types_for_child_pipelines = [:sast, :secret_detection, :container_scanning]
-
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
-    elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
-      pipeline_has_report_in_self_or_descendants?(report_type)
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)
     end
@@ -2871,29 +2626,6 @@ class MergeRequest < ApplicationRecord
     else
       [description, 'false']
     end
-  end
-
-  def pipeline_has_report_in_self_or_descendants?(report_type)
-    !!diff_head_pipeline
-      &.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))
-      &.exists?
-  end
-
-  def all_commit_shas_from_metadata
-    commits_subquery = all_commits.select(:merge_request_commits_metadata_id)
-    migrated_shas = MergeRequest::CommitsMetadata
-                      .joins(
-                        "INNER JOIN (#{commits_subquery.to_sql}) AS diff_commits " \
-                          "ON diff_commits.merge_request_commits_metadata_id = merge_request_commits_metadata.id"
-                      )
-                      .where(project_id: project_id)
-                      .pluck(:sha)
-
-    # We need to query SHAs from `merge_request_diff_commits` table to account
-    # for records that don't have `merge_request_commits_metadata_id` populated yet
-    unmigrated_shas = all_commits.where(merge_request_commits_metadata_id: nil).pluck(:sha)
-
-    (migrated_shas + unmigrated_shas).uniq
   end
 end
 

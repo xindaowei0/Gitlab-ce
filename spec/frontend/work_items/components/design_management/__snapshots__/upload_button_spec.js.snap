@@ -2,16 +2,14 @@
 
 exports[`Design management upload button component renders upload design button 1`] = `
 <div
-  class="@sm/panel:gl-ml-auto"
+  class="sm:gl-ml-auto"
 >
   <gl-button-stub
     buttontextclasses=""
     category="primary"
     icon="media"
     size="medium"
-    tag="button"
     title="Adding a design with the same filename replaces the file in a new version."
-    type="button"
     variant="default"
   >
     Add design

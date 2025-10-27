@@ -42,7 +42,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
         expect(result).to be_success
 
         spec_inputs = result.payload.fetch(:inputs)
-        expect(spec_inputs).to be_a(::Ci::Inputs::Builder)
+        expect(spec_inputs).to be_a(::Ci::PipelineCreation::Inputs::SpecInputs)
         expect(spec_inputs.errors).to be_empty
         expect(spec_inputs.all_inputs).to be_empty
       end
@@ -55,12 +55,12 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
         expect(result).to be_success
 
         spec_inputs = result.payload.fetch(:inputs)
-        expect(spec_inputs).to be_a(::Ci::Inputs::Builder)
+        expect(spec_inputs).to be_a(::Ci::PipelineCreation::Inputs::SpecInputs)
         expect(spec_inputs.errors).to be_empty
 
         input = spec_inputs.all_inputs.first
         expect(input.name).to eq(:foo)
-        expect(input).to be_a(::Ci::Inputs::StringInput)
+        expect(input).to be_a(::Ci::PipelineCreation::Inputs::StringInput)
         expect(input.default).to eq('bar')
       end
     end
@@ -74,7 +74,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
         result = service.execute
 
         expect(result).to be_error
-        expect(result.message).to eq(s_('Pipelines|Insufficient permissions to read inputs'))
+        expect(result.message).to eq('insufficient permissions to read inputs')
       end
     end
 
@@ -90,7 +90,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
           result = service.execute
 
           expect(result).to be_error
-          expect(result.message).to eq(s_('Pipelines|The branch or tag does not exist'))
+          expect(result.message).to eq('ref can only be an existing branch or tag')
         end
       end
 
@@ -101,7 +101,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
           result = service.execute
 
           expect(result).to be_error
-          expect(result.message).to eq(s_('Pipelines|The branch or tag does not exist'))
+          expect(result.message).to eq('ref can only be an existing branch or tag')
         end
       end
 
@@ -143,7 +143,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
             result = service.execute
 
             expect(result).to be_error
-            expect(result.message).to eq(s_('Pipelines|Invalid YAML syntax'))
+            expect(result.message).to eq('invalid YAML config')
           end
         end
       end
@@ -191,7 +191,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
           result = service.execute
 
           expect(result).to be_error
-          expect(result.message).to eq(s_('Pipelines|Inputs not supported for this CI config source'))
+          expect(result.message).to eq('inputs not supported for this CI config source')
         end
       end
     end

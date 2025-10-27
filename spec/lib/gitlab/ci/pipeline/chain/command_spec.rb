@@ -18,7 +18,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
   describe '#dry_run?' do
     subject { command.dry_run? }
 
-    let(:command) { described_class.new(dry_run: dry_run, origin_ref: project.default_branch_or_main) }
+    let(:command) { described_class.new(dry_run: dry_run) }
     let(:dry_run) { false }
 
     it { is_expected.to eq(false) }
@@ -50,9 +50,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
 
     subject { command.readonly? }
 
-    let(:command) do
-      described_class.new(dry_run: dry_run, linting: linting, origin_ref: project.default_branch_or_main)
-    end
+    let(:command) { described_class.new(dry_run: dry_run, linting: linting) }
 
     where(:dry_run, :linting, :result) do
       false | false | false
@@ -128,7 +126,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
       subject { command.merge_request_ref_exists? }
 
       let!(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
-      let(:origin_ref) { merge_request.source_branch }
 
       context 'for existing merge request ref' do
         let(:origin_ref) { merge_request.ref_path }
@@ -137,13 +134,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
       end
 
       context 'for branch ref' do
+        let(:origin_ref) { merge_request.source_branch }
+
         it { is_expected.to eq(false) }
-      end
-
-      it 'does not memoize the result' do
-        expect(command).to receive(:check_merge_request_ref).twice
-
-        2.times { command.merge_request_ref_exists? }
       end
     end
 

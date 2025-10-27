@@ -13,9 +13,7 @@
     = render 'peek/bar'
     = header_message
 
-    - if project_studio_enabled?
-      %header.super-topbar.js-super-topbar
-    - elsif !current_user
+    - if !current_user
       = render partial: "layouts/header/super_sidebar_logged_out"
     = render 'layouts/page', sidebar: sidebar, nav: nav
     = footer_message

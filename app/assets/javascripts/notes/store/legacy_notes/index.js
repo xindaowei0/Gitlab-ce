@@ -1,10 +1,15 @@
 import { defineStore } from 'pinia';
 import { ASC, MR_FILTER_OPTIONS } from '~/notes/constants';
+import mrNotes from '~/mr_notes/stores';
 import * as actions from './actions';
 import mutations from './mutations';
 import * as getters from './getters';
 
 export const useNotes = defineStore('legacyNotes', {
+  syncWith: {
+    store: mrNotes,
+    name: 'notes',
+  },
   state() {
     return {
       discussions: [],
@@ -41,7 +46,6 @@ export const useNotes = defineStore('legacyNotes', {
       userData: {},
       noteableData: {
         discussion_locked: false,
-        archived: false,
         confidential: false, // TODO: Move data like this to Issue Store, should not be apart of notes.
         current_user: {},
         preview_note_path: 'path/to/preview',

@@ -14,16 +14,13 @@ title: Rich text editor
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371931) for editing issue descriptions in GitLab 15.5 [with a flag](../administration/feature_flags/_index.md) named `content_editor_on_issues`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371931) for editing issue descriptions in GitLab 15.5 [with a flag](../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382636) for [discussions](discussions/_index.md), and creating and editing issues and merge requests in GitLab 15.11 with the same flag.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407507) for epics in GitLab 16.1 with the same flag.
 - Feature flag `content_editor_on_issues` enabled by default in GitLab 16.2.
 - Feature flag `content_editor_on_issues` removed in GitLab 16.5.
-- Rich text editor [set to default editor for new users](https://gitlab.com/gitlab-org/gitlab/-/issues/536611) in 18.2.
 
 {{< /history >}}
-
-The Rich text editor is the default text editor for new users in GitLab.
 
 Rich text editor is available in:
 
@@ -59,7 +56,7 @@ If you want to enter Markdown source in the text box, return to using the plain 
 To switch to the plain text editor: In a text box, in the lower-left corner, select
 **Switch to plain text editing**.
 
-![A text editor in rich text editing mode with the "Switch to plain text editing" text box in the lower-left](img/rich_text_editor_01_v16_2.png)
+![Rich text editor in GitLab](img/rich_text_editor_01_v16_2.png)
 
 ## Compatibility with GitLab Flavored Markdown
 
@@ -81,7 +78,7 @@ Supported input rules:
 | `~~strike~~`                                              | Strikethrough        |
 | `[link](https://example.com)`                             | Hyperlink            |
 | `code`                                                    | Inline code          |
-| ` ```rb ` + <kbd>Enter</kbd> <br> ` ```js ` + <kbd>Enter</kbd> | Code block      |
+| <code>&#96;&#96;&#96;rb</code> + <kbd>Enter</kbd> <br> <code>&#96;&#96;&#96;js</code> + <kbd>Enter</kbd> | Code block           |
 | `* List item`, or<br> `- List item`, or<br> `+ List item` | Unordered list       |
 | `1. List item`                                            | Numbered list        |
 | `<details>`                                               | Collapsible section  |
@@ -115,9 +112,9 @@ Select multiple cells and merge or split them.
 To merge selected cells into one:
 
 1. Select multiple cells - select one and drag your cursor.
-1. In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}} > **Merge N cells**.
+1. In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}} **> Merge N cells**.
 
-To split merged cells: In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}} > **Split cell**.
+To split merged cells: In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}} **> Split cell**.
 
 ## Insert diagrams
 
@@ -129,7 +126,7 @@ To insert a diagram:
 1. On the top bar of a text box, select {{< icon name="plus" >}} **More options** and then **Mermaid diagram** or **PlantUML diagram**.
 1. Enter the code for your diagram. The diagram preview appears in the text box.
 
-![A mermaid diagram preview in rich text editor with LR syntax creating a left to right flowchart](img/rich_text_editor_04_v16_2.png)
+![Mermaid diagrams in rich text editor](img/rich_text_editor_04_v16_2.png)
 
 ## Related topics
 

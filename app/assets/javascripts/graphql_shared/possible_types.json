@@ -3,16 +3,6 @@
     "ContainerProtectionAccessLevel",
     "ContainerProtectionTagRule"
   ],
-  "AiCatalogItem": [
-    "AiCatalogAgent",
-    "AiCatalogFlow",
-    "AiCatalogThirdPartyFlow"
-  ],
-  "AiCatalogItemVersion": [
-    "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion",
-    "AiCatalogThirdPartyFlowVersion"
-  ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
     "AlertManagementPrometheusIntegration"
@@ -36,10 +26,6 @@
   "BaseNoteInterface": [
     "AbuseReportNote",
     "Note"
-  ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
   ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
@@ -69,14 +55,6 @@
     "Issue",
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
-  ],
-  "CustomRoleInterface": [
-    "AdminMemberRole",
-    "MemberRole"
-  ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
   ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
@@ -119,10 +97,6 @@
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
   ],
-  "GitlabSubscriptionUsageEventLocation": [
-    "Group",
-    "Project"
-  ],
   "GoogleCloudArtifactRegistryArtifact": [
     "GoogleCloudArtifactRegistryDockerImage"
   ],
@@ -148,12 +122,8 @@
     "CiJob"
   ],
   "LabelInterface": [
+    "AbuseReportLabel",
     "Label"
-  ],
-  "MarkdownPaths": [
-    "GroupNamespaceMarkdownPaths",
-    "ProjectNamespaceMarkdownPaths",
-    "UserNamespaceMarkdownPaths"
   ],
   "MemberInterface": [
     "GroupMember",
@@ -161,29 +131,14 @@
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "MemberRoleInterface": [
-    "MemberRole",
-    "StandardRole"
-  ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
-  ],
-  "NamespacesLinkPaths": [
-    "GroupNamespaceLinks",
-    "ProjectNamespaceLinks",
-    "UserNamespaceLinks"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
-    "CountableVulnerability",
     "Design",
     "Epic",
     "EpicIssue",
     "Issue",
     "MergeRequest",
-    "ProjectComplianceViolation",
     "Snippet",
     "Vulnerability",
     "WikiPage"
@@ -196,10 +151,8 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
-    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -222,21 +175,9 @@
     "Pipeline",
     "PipelineMinimalAccess"
   ],
-  "PolicyAttributesUnion": [
-    "ApprovalPolicyAttributesType",
-    "PipelineExecutionPolicyAttributesType",
-    "PipelineExecutionScheduledPolicyAttributesType",
-    "ScanExecutionPolicyAttributesType",
-    "VulnerabilityManagementPolicyAttributesType"
-  ],
   "ProjectInterface": [
     "Project",
     "ProjectMinimalAccess"
-  ],
-  "RecentlyViewedItemUnion": [
-    "Epic",
-    "Issue",
-    "MergeRequest"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -251,7 +192,6 @@
     "PackageFileRegistry",
     "PagesDeploymentRegistry",
     "PipelineArtifactRegistry",
-    "ProjectRepositoryRegistry",
     "ProjectWikiRepositoryRegistry",
     "SnippetRepositoryRegistry",
     "TerraformStateVersionRegistry",
@@ -291,7 +231,6 @@
     "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CountableVulnerability",
     "CurrentUser",
     "Design",
     "Epic",
@@ -306,7 +245,6 @@
     "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "ProjectComplianceViolation",
     "UserCore",
     "Vulnerability",
     "WikiPage",
@@ -349,12 +287,7 @@
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
   ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
-  ],
   "WorkItemCustomFieldValue": [
-    "WorkItemDateFieldValue",
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
     "WorkItemTextFieldValue"

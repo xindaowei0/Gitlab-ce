@@ -31,6 +31,7 @@ Issue:
 - last_edited_by_id
 - discussion_locked
 - health_status
+- external_key
 - issue_type
 - email_message_id
 - imported
@@ -259,12 +260,6 @@ MergeRequest::DiffCommitUser:
 - id
 - name
 - email
-MergeRequest::CommitsMetadata:
-- sha
-- message
-- trailers
-- authored_date
-- committed_date
 MergeRequestDiffFile:
 - merge_request_diff_id
 - relative_order
@@ -391,6 +386,7 @@ Ci::Build:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -442,6 +438,7 @@ Ci::Bridge:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -493,6 +490,7 @@ GenericCommitStatus:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -624,7 +622,6 @@ ProjectHook:
 - confidential_note_events
 - repository_update_events
 - releases_events
-- milestone_events
 - emoji_events
 - resource_access_token_events
 ProtectedBranch:
@@ -698,8 +695,6 @@ Project:
 - merge_commit_template
 - squash_commit_template
 - issue_branch_template
-- merge_request_title_regex
-- merge_request_title_regex_description
 Author:
 - name
 ProjectFeature:
@@ -937,7 +932,6 @@ DesignManagement::Version:
 - created_at
 - sha
 - author_id
-- namespace_id
 ZoomMeeting:
 - id
 - project_id
@@ -991,6 +985,7 @@ Epic:
   - start_date_sourcing_epic_id
   - due_date_sourcing_epic_id
   - health_status
+  - external_key
   - confidential
   - color
   - total_opened_issue_weight
@@ -1088,10 +1083,6 @@ ApprovalProjectRulesProtectedBranch:
   - branch_name
 WorkItems::Type:
   - base_type
-WorkItems::Description:
-  - description
-  - last_edited_at
-  - last_edited_by_id
 TimeTracking::TimelogCategories:
   - id
   - name
@@ -1117,6 +1108,7 @@ Vulnerabilities::Finding:
   - severity
   - report_type
   - project_id
+  - project_fingerprint
   - location_fingerprint
   - name
   - metadata_version

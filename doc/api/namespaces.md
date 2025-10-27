@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Namespaces API
@@ -11,12 +11,6 @@ title: Namespaces API
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
-
-{{< history >}}
-
-- Visibility of billing-related fields changed in GitLab 18.3 [with a flag](../administration/feature_flags/_index.md) named `restrict_namespace_api_billing_fields`. Disabled by default.
-
-{{< /history >}}
 
 Use this API to interact with namespaces, a special resource category used to organize users and groups. For more information, see [namespaces](../user/namespace/_index.md).
 
@@ -37,12 +31,11 @@ administrator, this endpoint returns all namespaces in the instance.
 GET /namespaces
 ```
 
-| Attribute          | Type    | Required | Description                                                                             |
-|--------------------|---------|----------|-----------------------------------------------------------------------------------------|
-| `search`           | string  | no       | Returns only namespaces that contain the specified value in their name or path.         |
-| `owned_only`       | boolean | no       | If `true`, only returns namespaces by the current user.                                 |
-| `top_level_only`   | boolean | no       | In GitLab 16.8 and later, if `true`, only returns top-level namespaces.                 |
-| `full_path_search` | boolean | no       | If `true`, the `search` parameter is matched against the full path of the namespaces. |
+| Attribute        | Type    | Required | Description |
+| ---------------- | ------- | -------- | ----------- |
+| `search`         | string  | no       | Returns only namespaces that contain the specified value in their name or path. |
+| `owned_only`     | boolean | no       | If `true`, only returns namespaces by the current user. |
+| `top_level_only` | boolean | no       | In GitLab 16.8 and later, if `true`, only returns top-level namespaces. |
 
 Example request:
 
@@ -139,7 +132,7 @@ GET /namespaces/:id
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the namespace. |
+| `id`      | integer/string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the namespace. |
 
 Example request:
 

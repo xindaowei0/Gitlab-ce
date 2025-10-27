@@ -3,7 +3,6 @@ stage: none
 group: Tutorials
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: 'Tutorial: Set up your organization'
-description: Setup, configuration, onboarding, and organization structure.
 ---
 
 {{< details >}}
@@ -69,7 +68,7 @@ software development organization.
 1. Do not invite any GitLab members or other users to join the group yet.
 1. Select **Create group**.
 
-In GitLab, a namespace provides a place to organize your related projects.
+> In GitLab, a namespace provides a place to organize your related projects.
 
 You have created the parent group for your organization. Next you will create subgroups.
 
@@ -86,8 +85,7 @@ working areas:
 
 You will now create subgroups to reflect this organization structure.
 
-Subgroups and projects must have visibility settings that are at least as restrictive as the visibility setting of their parent group.
-For example, you cannot have a private parent group and a public subgroup.
+> Subgroups and projects must have visibility settings that are at least as restrictive as the visibility setting of their parent group. For example, you cannot have a private parent group and a public subgroup.
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **View all my groups**.
@@ -117,7 +115,7 @@ You will now manually create the users for your organization. These are test
 users. To create the first test user, Alex Smith:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Users**.
+1. Select **Overview > Users**.
 1. Select **New user**.
 1. Complete the required fields:
    - **Name**: `Alex Smith`
@@ -159,7 +157,7 @@ You can give users access to all projects in a group by adding them to that grou
 First, you will add all the users to the parent group, Development.
 
 1. On the left sidebar, select **Search or go to** and find the **Development** group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select **Invite members**.
 1. Complete the fields for the product manager, Alex Smith.
    - Give Alex the **Owner** role. The role applies to all subgroups projects
@@ -186,10 +184,9 @@ First, you will add all the users to the parent group, Development.
 On the **Group Members** page of the Development group and all subgroups, check
 the membership of these groups.
 
-- The **Source** is the origin of the user's membership of this group. The added members are direct members because
-  you added them directly to the group.
-- The **Max role** is the added members' highest level of access they are allowed to have in this group.
-  You can use the dropdown list in this column to change the added members' roles in this group.
+> The **Source** is the origin of the user's membership of this group. The added members are direct members because you added them directly to the group.
+>
+> The **Max role** is the added members' highest level of access they are allowed to have in this group. You can use the dropdown list in this column to change the added members' roles in this group.
 
 All the users you have added as parent group members are also members of all the
 subgroups with the same role.
@@ -201,7 +198,7 @@ and which members have inherited membership of that subgroup from the parent gro
 
 1. On the left sidebar, select **Search or go to** and find the **Development** group.
 1. Select the **User Experience** subgroup.
-1. On the left sidebar, select **Subgroup information** > **Members**.
+1. On the left sidebar, select **Subgroup information > Members**.
 1. On the **Members** page, select the **Filter members** field.
 1. Select **Membership**, then select **Inherited**, and press <kbd>Return</kbd>.
 
@@ -220,7 +217,7 @@ them from the parent group.
 Go back to the parent group and remove everyone except Alex Smith:
 
 1. On the left sidebar, select **Search or go to** and find the parent group.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. On the member row you want to remove, select the vertical ellipsis ({{< icon name="ellipsis_v" >}})
    and then select **Remove member**.
 1. In the **Remove member** confirmation box, select the
@@ -240,7 +237,7 @@ You will now add users directly to the different subgroups.
 
 1. On the left sidebar, select **Search or go to** and find the **Development** group.
 1. Select the **Product Management** subgroup.
-1. On the left sidebar, select **Subgroup information** > **Members**.
+1. On the left sidebar, select **Subgroup information > Members**.
 
 Excluding you, Alex is the only member of this subgroup and is a direct member,
 which is correct. However, you believe they should have the Maintainer role
@@ -265,12 +262,7 @@ Review the invite errors and try again:
 - Alex Smith: Access level should be greater than or equal to Owner inherited membership from group Development
 ```
 
-{{< alert type="note" >}}
-
-You cannot give Alex a subgroup role with an access level less than their role for the subgroup's parent group,
-as they have an inherited membership from the parent group.
-
-{{< /alert >}}
+> You cannot give Alex a subgroup role with an access level less than their role for the subgroup's parent group, as they have an inherited membership from the parent group.
 
 You decide to keep Alex as an Owner in this subgroup as it is appropriate given
 their role for the organization. Select **Cancel** to cancel this invite.
@@ -284,7 +276,7 @@ You are now going to invite some users to the Engineering subgroup.
 
 1. On the left sidebar, select **Search or go to** and find the **Development** group.
 1. Select the **Engineering** subgroup.
-1. On the left sidebar, select **Subgroup information** > **Members**. The only
+1. On the left sidebar, select **Subgroup information > Members**. The only
    members are you and Alex, both with the Owner role. These are inherited roles.
 1. Select **Invite members**.
 1. Complete the fields for the following members:
@@ -329,7 +321,7 @@ rather than to the User Experience subgroup.
 
 1. On the left sidebar, select **Search or go to** and find the **Development** group.
 1. Select the **User Experience** subgroup, and then the **UX Design** subgroup.
-1. On the left sidebar, select **Subgroup information** > **Members**. You and Alex
+1. On the left sidebar, select **Subgroup information > Members**. You and Alex
    Smith are currently the only members. These are inherited roles.
 1. Select **Invite members**.
 1. Complete the fields and select **Invite** for the following members:
@@ -354,7 +346,7 @@ You can add Grayson to the **User Experience** subgroup as a specific role, whil
 keeping their role for the **Technical Writing** subgroup the same.
 
 1. Go to the **User Experience** subgroup.
-1. On the left sidebar, select **Subgroup information** > **Members**. You and Alex
+1. On the left sidebar, select **Subgroup information > Members**. You and Alex
    Smith are currently the only members. These are inherited roles.
 1. Select **Invite members**.
 1. Invite Grayson Garcia as a Developer, a role with a lower level of permissions
@@ -366,12 +358,7 @@ in the User Experience subgroup.
 However, due to inherited permissions, adding Grayson Garcia to the User Experience
 subgroup also adds them to the UX Design nested subgroup as a Developer.
 
-{{< alert type="note" >}}
-
-Be mindful of inherited permissions for groups and subgroups. Add users to a minimum number of groups and subgroups
-to minimize the chance of inadvertently adding a user to a group they do not need to be a member of.
-
-{{< /alert >}}
+> Be mindful of inherited permissions for groups and subgroups. Add users to a minimum number of groups and subgroups to minimize the chance of inadvertently adding a user to a group they do not need to be a member of.
 
 1. Go to the User Experience subgroup members page.
 1. Add Frankie Ali and Hunter Silva as **Reporters**. Give Hunter the same expiration date.
@@ -405,12 +392,11 @@ add different users to that project.
      checkbox.
    - To analyze the source code in the project for known security vulnerabilities,
      select the **Enable Static Application Security Testing (SAST)** checkbox.
-   - To analyze the source code for secrets and credentials to prevent unauthorized access select the **Enable Secret Detection** checkbox.
 1. Select **Create project**.
 
 You have now created a project in the parent group.
 
-In this project, go to **Manage** > **Members**.
+In this project, go to **Manage > Members**.
 
 The existing members of the parent group (you and Alex) are already members of
 this project because when your project belongs to a group, project members inherit
@@ -422,7 +408,7 @@ directly to the project.
 ## Add users to the project and parent group
 
 1. On the left sidebar, select **Search or go to** and find the **Release 2.0** project.
-1. On the left sidebar, select **Manage** > **Members**.
+1. On the left sidebar, select **Manage > Members**.
 1. Select **Invite members**. Invite the following users:
 
    | User           | Role       | Access expiration date |

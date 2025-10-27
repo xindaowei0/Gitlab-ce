@@ -30,9 +30,9 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
 
       let(:result) do
         %i[before_script script after_script hooks stage cache
-          image services only except rules needs variables artifacts
-          coverage retry interruptible timeout release tags
-          inherit parallel]
+           image services only except rules needs variables artifacts
+           coverage retry interruptible timeout release tags
+           inherit parallel]
       end
 
       it { is_expected.to include(*result) }
@@ -244,27 +244,12 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
         end
       end
 
-      context 'when mutually exclusive keys are used with run' do
-        using RSpec::Parameterized::TableSyntax
+      context 'when script and run are used together' do
+        let(:config) { { script: 'rspec', run: [{ name: 'step1', step: 'some reference' }] } }
 
-        where(:conflicting_key, :error_message) do
-          :script        | 'job config these keys cannot be used together: script, run'
-          :before_script | 'job config these keys cannot be used together: before_script, run'
-          :after_script  | 'job config these keys cannot be used together: after_script, run'
-        end
-
-        with_them do
-          let(:config) do
-            {
-              conflicting_key => 'rspec',
-              run: [{ name: 'step1', step: 'some reference' }]
-            }
-          end
-
-          it 'returns error about mutually exclusive keys' do
-            expect(entry).not_to be_valid
-            expect(entry.errors).to include error_message
-          end
+        it 'returns error about using script and run' do
+          expect(entry).not_to be_valid
+          expect(entry.errors).to include 'job config these keys cannot be used together: script, run'
         end
       end
 

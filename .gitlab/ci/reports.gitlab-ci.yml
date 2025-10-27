@@ -1,11 +1,7 @@
 include:
   - template: Jobs/SAST.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
-  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
-    inputs:
-      stage: "lint"
-      enable_static_reachability: true
-      excluded_paths: "qa/qa/ee/fixtures/secure_premade_reports, spec, ee/spec, tmp, storybook"
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
 
 .sast-analyzer:
   # We need to re-`extends` from `sast` as the `extends` here overrides the one from the template.
@@ -40,18 +36,32 @@ semgrep-sast:
 secret_detection:
   rules: !reference [".reports:rules:secret_detection", rules]
 
-dependency-scanning:
+.ds-analyzer:
+  # We need to re-`extends` from `dependency_scanning` as the `extends` here overrides the one from the template.
   extends:
     - .default-retry
-  artifacts:
-    expire_in: 1 week
+    - dependency_scanning
+  stage: lint
   needs: []
-  rules:
-    # Use !reference to prevent rule merging issues with template's dependency-scanning job
-    - !reference [.reports:rules:dependency_scanning, rules]
-  before_script:
+  variables:
+    DS_EXCLUDED_PATHS: "qa/qa/ee/fixtures/secure_premade_reports, spec, ee/spec, tmp, storybook"  # GitLab-specific
+    DS_EXCLUDED_ANALYZERS: "gemnasium-maven"
+  artifacts:
+    paths:
+      - gl-dependency-scanning-report.json  # GitLab-specific
+    access: 'developer'
+    expire_in: 1 week  # GitLab-specific
+  after_script:
     # Remove sboms in test fixtures so that they are not ingested and scanned.
     - find spec ee/spec qa -path '**/fixtures/**/gl-sbom*.cdx.json' -delete
+
+gemnasium-dependency_scanning:
+  variables:
+    DS_REMEDIATE: "false"
+  rules: !reference [".reports:rules:gemnasium-dependency_scanning", rules]
+
+gemnasium-python-dependency_scanning:
+  rules: !reference [".reports:rules:gemnasium-python-dependency_scanning", rules]
 
 # Analyze dependencies for malicious behavior
 # See https://gitlab.com/gitlab-com/gl-security/security-research/package-hunter
@@ -98,6 +108,26 @@ package_hunter-bundler:
     - .reports:rules:package_hunter-bundler
   variables:
     PACKAGE_MANAGER: bundler
+
+xray_scan:
+  extends:
+    - .default-retry
+    - .reports:rules:x-ray
+  stage: lint
+  needs: []
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/code-creation/repository-x-ray:rc
+  variables:
+    OUTPUT_DIR: reports
+  allow_failure: true
+  script:
+    - x-ray-scan -p "$CI_PROJECT_DIR" -o "$OUTPUT_DIR"
+  artifacts:
+    # this line uses xray_scan job output as source for GitLab Rails code gen feature
+    reports:
+      repository_xray: "$OUTPUT_DIR/*/*.json"
+    # this line saves xray_scan job output in raw form for inspection for testing purposes
+    paths:
+      - "$OUTPUT_DIR/*/*.json"
 
 pajamas_adoption:
   extends:

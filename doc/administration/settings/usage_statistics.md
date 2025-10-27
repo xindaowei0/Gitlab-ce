@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Usage statistics
@@ -16,11 +16,12 @@ GitLab Inc. periodically collects information about your instance in order
 to perform various actions.
 
 For free GitLab Self-Managed instances, all usage statistics are [opt-out](#enable-or-disable-service-ping).
+For information about other tiers, see [Customer Product Usage Information](https://handbook.gitlab.com/handbook/legal/privacy/customer-product-usage-information/#service-ping-formerly-known-as-usage-ping).
 
 ## Service Ping
 
 Service Ping is a process that collects and sends a weekly payload to GitLab Inc.
-When Service Ping is enabled, GitLab gathers data from other instances and enables certain [instance-level analytics features](../../user/analytics/_index.md)
+For more information, see the [Service Ping guide](../../development/internal_analytics/service_ping/_index.md). When Service Ping is enabled, GitLab gathers data from other instances and enables certain [instance-level analytics features](../../user/analytics/_index.md)
 that are dependent on Service Ping.
 
 ### Why enable Service Ping?
@@ -32,32 +33,18 @@ value and helps our team understand the reasons why people use GitLab, and with 
 There are several other benefits to enabling Service Ping:
 
 - Analyze the users' activities over time of your GitLab installation.
-- A [DevOps Score](../analytics/devops_adoption.md) to give you an overview of your entire instance's adoption of concurrent DevOps from planning to monitoring.
-- More proactive support through Customer Success Managers (CSMs) who can use the collected data.
+- A [DevOps Score](../analytics/dev_ops_reports.md) to give you an overview of your entire instance's adoption of concurrent DevOps from planning to monitoring.
+- More proactive support (assuming that our [Customer Success Managers (CSMs)](https://handbook.gitlab.com/job-families/sales/customer-success-management/) and support organization used the data to deliver more value).
 - Insight and advice into how to get the most value out of your investment in GitLab.
 - Reports that show how you compare against other similar organizations (anonymized), with specific advice and recommendations on how to improve your DevOps processes.
 - Participation in our [Registration Features Program](#registration-features-program) to receive free paid features.
-
-### Service Ping settings
-
-GitLab provides three settings related to Service Ping:
-
-- **Enable Service Ping**: Controls whether Service Ping data is sent to GitLab.
-- **Enable Service Ping Generation**: Controls whether Service Ping data is generated on your instance.
-- **Include optional data in Service Ping**: Controls whether optional metrics are included in Service Ping data.
-
-These three settings interact in the following ways:
-
-- When **Service Ping** is enabled, **Service Ping Generation** is automatically enabled and cannot be disabled.
-- When **Service Ping** is disabled, you can independently control **Service Ping Generation**.
-- **Include optional data in Service Ping** is available only when either **Service Ping** or **Service Ping Generation** is enabled.
 
 ## Registration Features Program
 
 In GitLab versions 14.1 and later, GitLab Free customers with a GitLab Self-Managed instance running
 GitLab Enterprise Edition can receive paid features by [enabling registration features](#enable-registration-features) and sending us
 activity data through Service Ping. Features introduced here do not remove the feature from its paid
-tier. Instances on a paid tier are subject to the [Product Usage Data policy](https://handbook.gitlab.com/handbook/legal/privacy/customer-product-usage-information/) managed by [Cloud Licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).
+tier. Instances on a paid tier are subject to our [Product Usage Data policy](https://handbook.gitlab.com/handbook/legal/privacy/customer-product-usage-information/) managed by [Cloud Licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).
 
 ### Available features
 
@@ -97,7 +84,7 @@ In the following table, you can see:
 
 1. Sign in as a user with administrator access.
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
+1. Select **Settings > Metrics and profiling**.
 1. Expand the **Usage statistics** section.
 1. If not enabled, select the **Enable Service Ping** checkbox.
 1. Select the **Enable Registration Features** checkbox.
@@ -119,7 +106,7 @@ for all authenticated users, and on the **Admin** area pages. The statuses are:
 ### Enable or disable version check
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
+1. Select **Settings > Metrics and profiling**.
 1. Expand **Usage statistics**.
 1. Select or clear the **Enable version check** checkbox.
 1. Select **Save changes**.
@@ -130,15 +117,11 @@ The following example shows a basic request/response flow between your
 instance and the GitLab Version Application:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Version check process
-    accDescr: The GitLab instance queries the version application for updates and receives a status response as an image file.
-
     participant GitLab instance
-    participant Version application
-    GitLab instance->>Version application: Is there a version update?
-    Version application->>GitLab instance: Response (PNG/SVG)
+    participant Version Application
+    GitLab instance->>Version Application: Is there a version update?
+    Version Application->>GitLab instance: Response (PNG/SVG)
 ```
 
 ## Configure your network
@@ -154,6 +137,7 @@ If your GitLab instance is behind a proxy, set the appropriate
 {{< alert type="note" >}}
 
 Whether you can disable Service Ping completely depends on the instance's tier and the specific license.
+For more information, see [Customer Product Usage Information](https://handbook.gitlab.com/handbook/legal/privacy/customer-product-usage-information/#service-ping-formerly-known-as-usage-ping).
 Service Ping settings only control whether the data is being shared with GitLab, or limited to only internal use by the instance.
 Even if you disable Service Ping, the `gitlab_service_ping_worker` background job still periodically generates a Service Ping payload for your instance.
 The payload is available in the [Metrics and profiling](#manually-upload-service-ping-payload) admin section.
@@ -165,7 +149,7 @@ The payload is available in the [Metrics and profiling](#manually-upload-service
 To enable or disable Service Ping:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
+1. Select **Settings > Metrics and profiling**.
 1. Expand **Usage statistics**.
 1. Select or clear the **Enable Service Ping** checkbox.
 1. Select **Save changes**.
@@ -215,86 +199,18 @@ the **Admin** area.
 
 {{< /tabs >}}
 
-## Enable or disable Service Ping Generation
-
-Service Ping Generation controls whether Service Ping data is automatically generated on your instance. When enabled, GitLab periodically generates Service Ping payloads containing usage statistics. This setting works independently of whether the data is shared with GitLab.
-
-### Through the UI
-
-To enable or disable Service Ping Generation:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
-1. Expand **Usage statistics**.
-1. Select or clear the **Enable Service Ping Generation** checkbox.
-   - If **Enable Service Ping** is selected, this setting is automatically enabled and disabled from interaction.
-   - If **Enable Service Ping** is cleared, you can control this setting independently.
-1. Select **Save changes**.
-
-### Through the configuration file
-
-To control Service Ping Generation through configuration:
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-1. Edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['usage_ping_enabled'] = false
-   gitlab_rails['usage_ping_generation_enabled'] = false
-   ```
-
-1. Reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     # ...
-     gitlab:
-       # ...
-       usage_ping_enabled: false
-       usage_ping_generation_enabled: false
-   ```
-
-1. Restart GitLab:
-
-   ```shell
-   sudo service gitlab restart
-   ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ## Enable or disable optional data in Service Ping
 
 GitLab differentiates between operational and optional collected data.
-
-{{< alert type="note" >}}
-
-The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
-
-{{< /alert >}}
+For more information, see [Customer product usage information](https://handbook.gitlab.com/handbook/legal/privacy/customer-product-usage-information/#service-ping-formerly-known-as-usage-ping).
 
 ### Through the UI
 
 To enable or disable optional data in Service Ping:
 
 1. In the left sidebar, at the bottom, select **Admin**.
-1. Go to **Settings** > **Metrics and Profiling**.
+1. Go to **Settings > Metrics and Profiling**.
 1. Expand the **Usage Statistics** section.
-1. Ensure that the checkbox for either **Enable Service Ping** or **Enable Service Ping Generation** is selected.
 1. To enable optional data, select the **Include optional data in Service Ping** checkbox. To disable it, clear the box.
 1. Select **Save Changes**.
 
@@ -343,6 +259,7 @@ To enable or disable optional data in Service Ping:
 ## Access the Service Ping payload
 
 You can access the exact JSON payload sent to GitLab Inc. in the **Admin** area or through the API.
+See an [example Service Ping payload](../../development/internal_analytics/service_ping/_index.md#example-service-ping-payload).
 
 ### In the UI
 
@@ -358,7 +275,7 @@ See [service ping API documentation](../../api/usage_data.md).
 ## Manually upload Service Ping payload
 
 You can upload the Service Ping payload to GitLab even if your instance doesn't have internet access,
-or if the Service Ping cron job is not enabled.
+or if the Service Ping [cron job](../../development/internal_analytics/service_ping/_index.md#how-service-ping-works) is not enabled.
 
 To upload the payload manually:
 
@@ -379,3 +296,15 @@ If there are problems with the manual upload:
 1. Open a confidential issue in the [security fork of version app project](https://gitlab.com/gitlab-org/security/version.gitlab.com).
 1. Attach the JSON payload if possible.
 1. Tag `@gitlab-org/analytics-section/analytics-instrumentation` who will triage the issue.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

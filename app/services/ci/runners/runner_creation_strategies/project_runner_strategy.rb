@@ -14,7 +14,7 @@ module Ci
         def normalize_params
           params.merge!({
             runner_type: 'project_type',
-            organization_id: scope&.organization_id,
+            sharding_key_id: scope&.id,
             projects: [scope]
           })
         end
@@ -24,7 +24,7 @@ module Ci
         end
 
         def authorized_user?
-          user.present? && user.can?(:create_runners, scope)
+          user.present? && user.can?(:create_runner, scope)
         end
 
         private

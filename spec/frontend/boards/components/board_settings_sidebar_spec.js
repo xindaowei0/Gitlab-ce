@@ -57,7 +57,6 @@ describe('BoardSettingsSidebar', () => {
           GlModal: createMockDirective('gl-modal'),
         },
         stubs: {
-          MountingPortal: stubComponent(MountingPortal, { name: 'MountingPortal' }),
           GlDrawer: stubComponent(GlDrawer, {
             template: '<div><slot name="header"></slot><slot></slot></div>',
           }),
@@ -82,8 +81,9 @@ describe('BoardSettingsSidebar', () => {
       createComponent();
     });
     it('renders a MountingPortal component', () => {
-      expect(wrapper.findComponent(MountingPortal).attributes()).toMatchObject({
-        'mount-to': '#js-right-sidebar-portal',
+      expect(wrapper.findComponent(MountingPortal).props()).toMatchObject({
+        mountTo: '#js-right-sidebar-portal',
+        append: true,
         name: 'board-settings-sidebar',
       });
     });

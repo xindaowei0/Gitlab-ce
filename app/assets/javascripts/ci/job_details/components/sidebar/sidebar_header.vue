@@ -21,9 +21,9 @@ export default {
     retryJobLabel: s__('Job|Retry'),
     runAgainJobButtonLabel: s__('Job|Run again'),
     forceCancelJobButtonLabel: s__('Job|Force cancel'),
-    forceCancelJobButtonTooltip: s__('Job|Force cancel a job stuck in canceling state'),
+    forceCancelJobButtonTooltip: s__('Job|Force cancel a job stuck in `canceling` state'),
     forceCancelJobConfirmText: s__(
-      'Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running.',
+      'Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the runner is unresponsive.',
     ),
   },
   forwardDeploymentFailureModalId,
@@ -108,7 +108,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mr-2 gl-py-5 @lg/panel:gl-mb-4 @lg/panel:gl-mr-4 @lg/panel:gl-py-6">
+  <div class="gl-mr-2 gl-py-5 lg:gl-mb-4 lg:gl-mr-4 lg:gl-py-6">
     <div class="gl-flex gl-justify-end gl-gap-3">
       <div class="gl-flex gl-gap-3">
         <template v-if="jobHasPath">
@@ -175,7 +175,7 @@ export default {
             v-if="restJob.force_cancel_path"
             v-gl-tooltip.bottom
             :title="$options.i18n.forceCancelJobButtonTooltip"
-            :aria-label="$options.i18n.forceCancelJobButtonLabel"
+            :aria-label="$options.i18n.forceCancelJobButtonTooltip"
             :href="restJob.force_cancel_path"
             :data-confirm="$options.i18n.forceCancelJobConfirmText"
             data-confirm-btn-variant="danger"
@@ -191,7 +191,7 @@ export default {
       <gl-button
         :aria-label="$options.i18n.toggleSidebar"
         category="secondary"
-        class="@lg/panel:gl-hidden"
+        class="lg:gl-hidden"
         icon="chevron-double-lg-right"
         @click="toggleSidebar"
       />

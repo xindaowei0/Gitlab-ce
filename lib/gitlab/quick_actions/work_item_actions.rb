@@ -36,7 +36,7 @@ module Gitlab
           format(_("Set %{parent_ref} as this item's parent item."), parent_ref: parent_param)
         end
         types WorkItem, Issue
-        params 'Parent item\'s URL or reference ID'
+        params 'Parent item\'s #IID, reference, or URL'
         condition do
           quick_action_target.supports_parent? && can_admin_set_relation?
         end
@@ -70,7 +70,7 @@ module Gitlab
           format(_("Add %{child_ref} as a child item."), child_ref: child_param)
         end
         types WorkItem
-        params 'Child items\' URL or reference ID'
+        params 'Child items\' #IIDs, references, or URLs'
         condition { supports_children? && can_admin_link? }
         command :add_child do |child_param|
           @updates[:add_child] = extract_work_items(child_param)
@@ -82,7 +82,7 @@ module Gitlab
           format(_("Remove %{child_ref} as a child item."), child_ref: child_param)
         end
         types WorkItem
-        params 'Child item\'s URL or reference ID'
+        params 'Child item\'s #IID, reference, or URL'
         condition { has_children? && can_admin_link? }
         command :remove_child do |child_param|
           @updates[:remove_child] = extract_work_items(child_param).first
@@ -149,15 +149,14 @@ module Gitlab
         { issue: ['Incident'], task: ['Issue'] }.with_indifferent_access
       end
 
-      def error_msg(reason, action: 'convert', error_message: nil)
+      def error_msg(reason, action: 'convert')
         message = {
           not_found: 'Provided type is not supported',
           forbidden: 'You have insufficient permissions',
           same_type: 'Types are the same'
         }.freeze
 
-        format(_("Failed to %{action} this work item: %{reason}."),
-          { action: action, reason: error_message || message[reason] })
+        format(_("Failed to %{action} this work item: %{reason}."), { action: action, reason: message[reason] })
       end
 
       def success_msg
@@ -176,9 +175,7 @@ module Gitlab
       end
 
       def supports_children?
-        ::WorkItems::SystemDefined::HierarchyRestriction
-          .with_parent_type_id(quick_action_target.work_item_type_id)
-          .present?
+        ::WorkItems::HierarchyRestriction.find_by_parent_type_id(quick_action_target.work_item_type_id).present?
       end
 
       def has_children?
@@ -204,7 +201,7 @@ module Gitlab
       # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
       # overridden in EE
-      def handle_set_epic(_); end
+      def handle_set_epic(parent_param); end
 
       # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
       # Gitlab::QuickActions::Dsl implementation
@@ -243,14 +240,11 @@ module Gitlab
             parent_reference: parent.to_reference)
         end
 
-        # If the parent is confidential, but the child is not, or won't be
-        # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
-        # Gitlab::QuickActions::Dsl implementation
-        if parent.confidential? && !child.confidential? && !@updates[:confidential]
+        # If the parent is confidential, but the child is not
+        if parent.confidential? && !child.confidential?
           return _("Cannot assign a confidential parent item to a non-confidential child item. Make the child item " \
             "confidential and try again.")
         end
-        # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
         # Check hierarchy restriction
         return unless child_work_item && !hierarchy_relationship_allowed?(parent, child_work_item)
@@ -267,10 +261,10 @@ module Gitlab
       end
 
       def hierarchy_relationship_allowed?(parent, child_work_item)
-        ::WorkItems::SystemDefined::HierarchyRestriction.hierarchy_relationship_allowed?(
-          parent_type_id: parent.work_item_type_id,
-          child_type_id: child_work_item.work_item_type_id
-        )
+        ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
+          parent.work_item_type_id,
+          child_work_item.work_item_type_id
+        ).present?
       end
     end
   end

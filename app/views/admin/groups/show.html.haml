@@ -3,16 +3,15 @@
 - breadcrumb_title @group.name
 - page_title @group.name, _("Groups")
 - current_user_is_group_owner = @group && @group.has_owner?(current_user)
-- list_item_classes = '!gl-grid @md/panel:gl-grid-cols-3 gl-gap-x-3'
+- list_item_classes = '!gl-grid md:gl-grid-cols-3 gl-gap-x-3'
 
 = render ::Layouts::PageHeadingComponent.new(@group.full_name) do |c|
   - c.with_actions do
-    - if current_user.can_admin_all_resources?
-      = render Pajamas::ButtonComponent.new(href: admin_group_edit_path(@group),
-        button_options: { data: { testid: 'edit-group-link' }}) do
-        = _('Edit')
+    = render Pajamas::ButtonComponent.new(href: admin_group_edit_path(@group),
+      button_options: { data: { testid: 'edit-group-link' }}) do
+      = _('Edit')
 
-.gl-grid.gl-gap-5{ class: "@md/panel:gl-grid-cols-2" }
+.gl-grid.md:gl-grid-cols-2.gl-gap-5
   .gl-flex.gl-flex-col.gl-gap-5
     = render ::Layouts::CrudComponent.new(_('Group information')) do |c|
       - c.with_body do
@@ -45,7 +44,7 @@
               %strong= @group.id
           = render_if_exists 'admin/namespace_plan_info', namespace: @group
           %li{ class: list_item_classes }
-            = render 'shared/storage_counter_statistics', storage_size: @group.storage_size, storage_details: @group
+            = render 'shared/storage_counter_statistics', storage_size: @group.storage_size, storage_details: @group, namespace: @group
           %li{ class: list_item_classes }
             %span.gl-text-subtle= _('Group Git LFS status:')
             .gl-col-span-2
@@ -101,7 +100,8 @@
       - c.with_description do
         - direct_members_link = link_to('', help_page_path('user/project/members/_index.md', anchor: 'membership-types'))
         - direct_members_message = s_('The number of direct members in the current group. Members in subgroups are not included. %{link_start}What is a direct member%{link_end}?')
-        = safe_format(direct_members_message, tag_pair(direct_members_link, :link_start, :link_end))
+        - if @group.root?
+          = safe_format(direct_members_message, tag_pair(direct_members_link, :link_start, :link_end))
       - c.with_actions do
         = render 'shared/members/manage_access_button', path: group_group_members_path(@group)
       - c.with_body do

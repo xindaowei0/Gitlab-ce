@@ -5,7 +5,6 @@
 module API
   class RubygemPackages < ::API::Base
     include ::API::Helpers::Authentication
-
     helpers ::API::Helpers::PackagesHelpers
 
     feature_category :package_registry
@@ -145,7 +144,7 @@ module API
             ApplicationRecord.transaction do
               package = ::Packages::CreateTemporaryPackageService.new(
                 project, current_user, declared_params.merge(build: current_authenticated_job)
-              ).execute(::Packages::Rubygems::Package, name: ::Packages::Rubygems::TEMPORARY_PACKAGE_NAME)
+              ).execute(:rubygems, name: ::Packages::Rubygems::TEMPORARY_PACKAGE_NAME)
 
               file_params = {
                 file: params[:file],

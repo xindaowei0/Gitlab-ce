@@ -5,7 +5,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Custom queries in the VS Code extension
 ---
 
-The GitLab Workflow extension adds a [sidebar](_index.md#view-issues-and-merge-requests)
+The **GitLab Workflow** extension adds a [sidebar](_index.md#view-issues-and-merge-requests)
 to VS Code. This sidebar displays default search queries for each of your projects:
 
 - Issues assigned to me
@@ -32,7 +32,7 @@ To see search results from your project:
 1. Below the query title, select the search result you want to see.
 1. If your search result is a merge request, select what you want to view in VS Code:
    - **Overview**: the description, status, and any comments on this merge request.
-   - The filenames of all files changed in this merge request. Select a file to view a diff
+   - The **filenames** of all files changed in this merge request. Select a file to view a diff
      of its changes.
 1. If your search result is an issue, select it to view its description, history, and comments in VS Code.
 
@@ -44,8 +44,8 @@ under **Issues and Merge requests**.
 
 To override the extension's default queries and replace them with your own:
 
-1. In VS Code, on the top bar, go to **Code** > **Preferences** > **Settings**.
-1. In the upper-right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
+1. In VS Code, on the top bar, go to **Code > Preferences > Settings**.
+1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
 1. In the file, define `gitlab.customQueries`, like in this example. Each query should be an entry
    in the `gitlab.customQueries` JSON array:
 

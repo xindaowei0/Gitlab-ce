@@ -11,7 +11,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "\n" # Select: Create Metric --- define a new metric
     - "\e[A" # Arrow up to: Total count of events
@@ -42,7 +41,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "1\n" # Select [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -67,7 +65,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - "\e[A \n" # Skip product category
     - "1\n" # Select [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -88,7 +85,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "2\n" # Select [premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -105,10 +101,9 @@
     - "\n" # Select: [namespace, project, user]
     - "\n" # Select (add props): None! Continue to next step!
     - "\n" # Skip MR URL
-    - "\n" # Select core_platform:manage:import
+    - "\n" # Select core_platform:manage:import_and_integrate
     - " \n" # Select product category
     - "\n" # Select [free, premium, ultimate]
-    - "\n" # Yes - this event is related to AI/Duo features
     - "\n" # Create file
     - "\n" # Select: Create Metric --- define a new metric
     - "\n" # Select: Weekly/Monthly count of unique users
@@ -146,7 +141,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "2\n" # Select [premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -167,7 +161,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "3\n" # Select: View Usage
     - "Exit" # Filters to this item
@@ -190,7 +183,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "n\n" # Create file
     - "\n" # Select: Save event & create Metric --- define a new metric
     - "\e[A" # Arrow up to: Total count of events
@@ -217,10 +209,9 @@
     - "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143433\n" # Submit MR URL
     - "instrumentation" # Filters to the analytics instrumentation group
     - "\n" # Accept analytics:monitor:analytics_instrumentation
-    - "service_ " # Select product category: service_ping
-    - "d \n" # Select additional product category: service_desk
+    - "se " # Select product category: service_ping
+    - "tt \n" # Select additional product category: settings
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -248,7 +239,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -267,10 +257,9 @@
     - "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143433\n" # Submit MR URL
     - "instrumentation" # Filters to the analytics instrumentation group
     - "\n" # Accept analytics:monitor:analytics_instrumentation
-    - "service_ " # Select product category: service_ping
-    - "d \n" # Select additional product category: service_desk
+    - "se " # Select product category: service_ping
+    - "tt \n" # Select additional product category: settings
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "1\n" # Create another event
     - "Internal Event CLI is opened\n" # Submit description
@@ -282,7 +271,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select default product category: service_ping
     - "2\n" # Select [premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:
@@ -314,7 +302,6 @@
     - "\n" # Accept analytics:monitor:analytics_instrumentation
     - " \n" # Select product category
     - "1\n" # Select: [free, premium, ultimate]
-    - "2\n" # No - this event is not related to AI/Duo features
     - "y\n" # Create file
     - "4\n" # Exit
   outputs:

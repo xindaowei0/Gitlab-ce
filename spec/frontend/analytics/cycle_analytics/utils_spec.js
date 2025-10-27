@@ -25,7 +25,7 @@ describe('Value stream analytics utils', () => {
     describe('transforms the data as expected', () => {
       it('returns an array of stages', () => {
         expect(Array.isArray(response)).toBe(true);
-        expect(response).toHaveLength(stages.length);
+        expect(response.length).toBe(stages.length);
       });
 
       it('selects the correct stage', () => {
@@ -136,6 +136,10 @@ describe('Value stream analytics utils', () => {
       it('returns null when there is no stage', () => {
         expect(res.selectedStage).toBeNull();
       });
+
+      it('returns false for missing features', () => {
+        expect(res.features.cycleAnalyticsForGroups).toBe(false);
+      });
     });
 
     describe('with a stage set', () => {
@@ -148,6 +152,21 @@ describe('Value stream analytics utils', () => {
 
         expect(stage.id).toBe('fakeStage');
         expect(stage.title).toBe('fakeStage');
+      });
+    });
+
+    describe('with features set', () => {
+      const fakeFeatures = { cycleAnalyticsForGroups: true };
+
+      beforeEach(() => {
+        window.gon = { licensed_features: fakeFeatures };
+      });
+
+      it('sets the feature flags', () => {
+        res = buildCycleAnalyticsInitialData({
+          ...rawData,
+        });
+        expect(res.features).toMatchObject(fakeFeatures);
       });
     });
   });

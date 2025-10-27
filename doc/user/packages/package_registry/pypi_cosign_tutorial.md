@@ -17,10 +17,10 @@ By the end, you'll learn how to:
 
 Package signing provides several crucial security benefits:
 
-- Authenticity: Users can verify that packages come from trusted sources.
-- Data integrity: If a package is tampered with during distribution, it will be detected.
-- Non-repudiation: The origin of a package can be cryptographically proven.
-- Supply chain security: Package signing protects against supply chain attacks and compromised repositories.
+- **Authenticity**: Users can verify that packages come from trusted sources.
+- **Data integrity**: If a package is tampered with during distribution, it will be detected.
+- **Non-repudiation**: The origin of a package can be cryptographically proven.
+- **Supply chain security**: Package signing protects against supply chain attacks and compromised repositories.
 
 ## Before you begin
 
@@ -466,10 +466,10 @@ As an end user, you can verify package signatures with the following steps:
 
    # Download signatures from GitLab's generic package registry
    # Replace these values with your project's details:
-   # GITLAB_URL: Your GitLab instance URL (for example, https://gitlab.com)
+   # GITLAB_URL: Your GitLab instance URL (e.g., https://gitlab.com)
    # PROJECT_ID: Your project's ID number
    # PACKAGE_NAME: Your package name
-   # VERSION: Package version (for example, 1.0.0)
+   # VERSION: Package version (e.g., 1.0.0)
    # FILENAME: The exact filename of your downloaded package
 
    curl --output "${FILENAME}.sig" \

@@ -50,21 +50,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         end
       end
 
-      it 'change deletion settings', :js do
-        within_testid('admin-visibility-access-settings') do
-          fill_in 'Retention period', with: 30
-          uncheck 'Allow immediate deletion'
-          click_button 'Save changes'
-        end
-
-        expect(page).to have_content 'Application settings saved successfully'
-
-        within_testid('admin-visibility-access-settings') do
-          expect(find_field('Retention period').value).to eq('30')
-          expect(find_field('Allow immediate deletion')).not_to be_checked
-        end
-      end
-
       it 'modify import sources' do
         expect(current_settings.import_sources).to be_empty
 
@@ -160,7 +145,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         user_internal_regex = find('#application_setting_user_default_internal_regex', visible: :all)
 
         expect(user_internal_regex).to be_readonly
-        expect(user_internal_regex['placeholder']).to eq 'Regex pattern. To use, select external by default setting'
+        expect(user_internal_regex['placeholder']).to eq 'To define internal users, first enable new users set to external'
 
         check 'application_setting_user_default_external'
 
@@ -304,19 +289,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         expect(page).to have_current_path(general_admin_application_settings_path, ignore_query: true)
       end
 
-      context 'for project and group access tokens settings' do
-        it 'changes inactive_resource_access_tokens_delete_after_days' do
-          expect(current_settings.inactive_resource_access_tokens_delete_after_days).to eq 30
-
-          within_testid('account-and-limit-settings-content') do
-            fill_in 'Inactive project and group access token retention period', with: '42'
-            click_button 'Save changes'
-          end
-
-          expect(current_settings.inactive_resource_access_tokens_delete_after_days).to eq 42
-        end
-      end
-
       it 'modify oauth providers' do
         expect(current_settings.disabled_oauth_sign_in_sources).to be_empty
 
@@ -370,16 +342,16 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         expect(current_settings.terminal_max_session_time).to eq(15)
       end
 
-      context 'Configure Ona' do
-        it 'changes ona settings' do
+      context 'Configure Gitpod' do
+        it 'changes gitpod settings' do
           page.within('#js-gitpod-settings') do
-            check 'Enable Ona integration'
-            fill_in 'Ona URL', with: 'https://ona.test/'
+            check 'Enable Gitpod integration'
+            fill_in 'Gitpod URL', with: 'https://gitpod.test/'
             click_button 'Save changes'
           end
 
           expect(page).to have_content 'Application settings saved successfully'
-          expect(current_settings.gitpod_url).to eq('https://ona.test/')
+          expect(current_settings.gitpod_url).to eq('https://gitpod.test/')
           expect(current_settings.gitpod_enabled).to be(true)
         end
       end
@@ -473,31 +445,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
               expect(page).to have_field('application_setting_use_clickhouse_for_analytics', disabled: true)
             end
           end
-        end
-      end
-
-      context 'Web IDE Settings' do
-        it 'changes and restores web ide extension host domain setting' do
-          default_host_domain = ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN
-
-          page.within('#js-web-ide-settings') do
-            expect(page).to have_field('Extension host domain', with: default_host_domain)
-
-            fill_in 'Extension host domain', with: 'example.com'
-            click_button 'Save changes'
-          end
-
-          expect(page).to have_content 'Application settings saved successfully'
-          expect(current_settings.vscode_extension_marketplace_extension_host_domain)
-            .to eq('example.com')
-
-          page.within('#js-web-ide-settings') do
-            click_link 'Restore default domain'
-          end
-
-          expect(page).to have_content 'The Web IDE extension host domain was restored to its default value.'
-          expect(current_settings.vscode_extension_marketplace_extension_host_domain)
-            .to eq(default_host_domain)
         end
       end
     end
@@ -614,12 +561,10 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         end
       end
 
-      context 'Runners' do
-        before do
-          visit ci_cd_admin_application_settings_path
-        end
-
+      context 'Runner Registration' do
         it 'allows admins to control who has access to register runners' do
+          visit ci_cd_admin_application_settings_path
+
           expect(current_settings.valid_runner_registrars).to eq(ApplicationSetting::VALID_RUNNER_REGISTRAR_TYPES)
 
           within_testid('runner-settings') do
@@ -631,50 +576,20 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
           expect(current_settings.valid_runner_registrars).to eq([])
           expect(page).to have_content 'Application settings saved successfully'
         end
-
-        it 'changes `/jobs/request` rate limits settings' do
-          within_testid('runner-settings') do
-            fill_in 'Maximum requests per minute to the POST /jobs/request endpoint', with: 0
-            click_button 'Save changes'
-          end
-
-          expect(page).to have_content 'Application settings saved successfully'
-          expect(current_settings.runner_jobs_request_api_limit).to eq(0)
-        end
-
-        it 'changes `PATCH /jobs/:id/trace` rate limits settings' do
-          within_testid('runner-settings') do
-            fill_in 'Maximum requests per minute to the PATCH /jobs/:id/trace endpoint', with: 0
-            click_button 'Save changes'
-          end
-
-          expect(page).to have_content 'Application settings saved successfully'
-          expect(current_settings.runner_jobs_patch_trace_api_limit).to eq(0)
-        end
-
-        it 'changes Runner Jobs rate limits settings' do
-          within_testid('runner-settings') do
-            fill_in 'Maximum requests per minute to other Runner Jobs API endpoints', with: 0
-            click_button 'Save changes'
-          end
-
-          expect(page).to have_content 'Application settings saved successfully'
-          expect(current_settings.runner_jobs_endpoints_api_limit).to eq(0)
-        end
       end
 
       context 'Job token permissions' do
-        it 'allows admin to toggle allowlist enforcement' do
+        it 'allows admin to set allowlist enforcement' do
           visit ci_cd_admin_application_settings_path
 
-          expect(current_settings.enforce_ci_inbound_job_token_scope_enabled).to eq(true)
+          expect(current_settings.enforce_ci_inbound_job_token_scope_enabled).to eq(false)
 
           within_testid('job-token-permissions-settings') do
             find('input[type="checkbox"]').click
             click_button 'Save changes'
           end
 
-          expect(current_settings.enforce_ci_inbound_job_token_scope_enabled).to eq(false)
+          expect(current_settings.enforce_ci_inbound_job_token_scope_enabled).to eq(true)
           expect(page).to have_content 'Application settings saved successfully'
         end
       end
@@ -947,45 +862,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         )
       end
 
-      it 'changes authenticated Git HTTP rate limits settings' do
-        visit network_admin_application_settings_path
-
-        # Default settings
-        expect(current_settings.throttle_authenticated_git_http_enabled)
-          .to eq(false)
-        expect(current_settings.throttle_authenticated_git_http_requests_per_period)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD)
-        expect(current_settings.throttle_authenticated_git_http_period_in_seconds)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT)
-
-        within_testid('git-http-limits-settings') do
-          check 'Enable authenticated Git HTTP request rate limit'
-
-          fill_in(
-            'Maximum authenticated Git HTTP requests per period per user',
-            with: ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT + 1
-          )
-
-          fill_in(
-            'Authenticated Git HTTP rate limit period in seconds',
-            with: ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD + 2
-          )
-
-          click_button 'Save changes'
-        end
-
-        expect(page).to have_content 'Application settings saved successfully'
-
-        expect(current_settings.throttle_authenticated_git_http_enabled)
-          .to eq(true)
-
-        expect(current_settings.throttle_authenticated_git_http_requests_per_period)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD + 1)
-
-        expect(current_settings.throttle_authenticated_git_http_period_in_seconds)
-          .to eq(ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT + 2)
-      end
-
       it 'changes Issues rate limits settings' do
         visit network_admin_application_settings_path
 
@@ -1197,16 +1073,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
           end
 
           let(:application_setting_key) { :group_invited_groups_api_limit }
-
-          it_behaves_like 'API rate limit setting'
-        end
-
-        context 'for POST /groups/:id/archive API requests' do
-          let(:rate_limit_field) do
-            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'POST /groups/:id/archive and POST /groups/:id/unarchive', timeframe: 'minute')
-          end
-
-          let(:application_setting_key) { :group_archive_unarchive_api_limit }
 
           it_behaves_like 'API rate limit setting'
         end
@@ -1439,7 +1305,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
     context 'Nav bar', :js do
       it 'shows default help links in nav' do
-        default_support_url = Gitlab::Routing.url_helpers.promo_url(path: '/get-help/')
+        default_support_url = "https://#{ApplicationHelper.promo_host}/get-help/"
 
         visit root_dashboard_path
 

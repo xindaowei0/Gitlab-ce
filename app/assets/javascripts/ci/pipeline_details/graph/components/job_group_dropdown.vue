@@ -4,8 +4,9 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlTooltipDirective,
+  GlResizeObserverDirective,
 } from '@gitlab/ui';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import JobDropdownItem from '~/ci/common/private/job_dropdown_item.vue';
 import { FAILED_STATUS } from '~/ci/constants';
 import { JOB_DROPDOWN } from '../constants';
@@ -27,6 +28,7 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
+    GlResizeObserver: GlResizeObserverDirective,
   },
   props: {
     group: {
@@ -70,7 +72,7 @@ export default {
       // We change the placement of the dropdown based on the breakpoint.
       // This is not an ideal solution, but rather a temporary solution
       // until we find a better solution in
-      // https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2400
+      // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2615
       return this.isMobile ? 'bottom-start' : 'right-start';
     },
     isFailed() {
@@ -86,15 +88,9 @@ export default {
       return this.failedJobs.length > 0;
     },
   },
-  mounted() {
-    PanelBreakpointInstance.addResizeListener(this.onResize);
-  },
-  beforeDestroy() {
-    PanelBreakpointInstance.removeResizeListener(this.onResize);
-  },
   methods: {
-    onResize() {
-      this.isMobile = PanelBreakpointInstance.getBreakpointSize() === 'xs';
+    handleResize() {
+      this.isMobile = GlBreakpointInstance.getBreakpointSize() === 'xs';
     },
     showDropdown() {
       this.showTooltip = true;
@@ -108,6 +104,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     :id="computedJobId"
+    v-gl-resize-observer="handleResize"
     v-gl-tooltip.viewport.left="{ customClass: 'ci-job-component-tooltip' }"
     :title="dropdownTooltip"
     block
@@ -121,16 +118,16 @@ export default {
       <button
         type="button"
         :class="[cssClassJobName, { 'ci-job-item-failed': isFailed }]"
-        class="gl-bg-transparent"
+        class="gl-w-full gl-bg-transparent gl-pr-4"
       >
-        <div class="gl-flex gl-items-center gl-justify-between">
+        <div class="gl-flex gl-items-stretch gl-justify-between">
           <job-item
             :type="$options.jobItemTypes.jobDropdown"
             :job="group"
             :stage-name="stageName"
             hide-tooltip
           />
-          <gl-badge variant="neutral">
+          <gl-badge variant="muted" class="-gl-ml-5 -gl-mr-2 gl-self-center">
             {{ group.size }}
           </gl-badge>
         </div>

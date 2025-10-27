@@ -43,8 +43,6 @@ RSpec.shared_examples 'pipelines on packages list' do
 end
 
 RSpec.shared_examples 'package details link' do |property|
-  include Spec::Support::Helpers::ModalHelpers
-
   before do
     stub_application_setting(npm_package_requests_forwarding: false)
   end
@@ -58,7 +56,8 @@ RSpec.shared_examples 'package details link' do |property|
 
     expect(page).to have_css('.packages-app h1[data-testid="page-heading"]', text: package.name)
 
-    expect(page).to have_button('Install')
+    expect(page).to have_content('Installation')
+    expect(page).to have_content('Registry setup')
     expect(page).to have_content('Other versions 0')
   end
 
@@ -73,8 +72,13 @@ RSpec.shared_examples 'package details link' do |property|
     end
 
     it 'shows tab with count' do
-      expect(page).to have_content('Other versions')
-      expect(find_by_testid('other-versions-badge')).to have_content('2')
+      expect(page).to have_content('Other versions 2')
+    end
+
+    it 'visiting tab shows total on page' do
+      click_link 'Other versions'
+
+      expect(page).to have_content('2 versions')
     end
 
     it 'deleting version updates count' do
@@ -82,15 +86,12 @@ RSpec.shared_examples 'package details link' do |property|
 
       find('[data-testid="delete-dropdown"]', match: :first).click
       find('[data-testid="action-delete"]', match: :first).click
-      within_modal do
-        expect(page).to have_content('Delete package version')
-        click_button('Permanently delete')
-      end
+      click_button('Permanently delete')
 
       expect(page).to have_content 'Package deleted successfully'
 
       expect(page).to have_content('Other versions 1')
-      expect(find_by_testid('other-versions-badge')).to have_content('1')
+      expect(page).to have_content('1 version')
 
       expect(page).not_to have_content('1.0.0')
       expect(page).to have_content('1.1.0')

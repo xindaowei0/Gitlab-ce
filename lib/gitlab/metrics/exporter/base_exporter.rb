@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'webrick'
-require 'labkit/metrics/rack_exporter'
+require 'prometheus/client/rack/exporter'
 
 module Gitlab
   module Metrics
@@ -83,8 +83,7 @@ module Gitlab
             use Rack::Deflater
             use Gitlab::Metrics::Exporter::MetricsMiddleware, pid
             use Gitlab::Metrics::Exporter::GcRequestMiddleware if gc_requests
-            use ::Labkit::Metrics::RackExporter if ::Gitlab::Metrics.prometheus_metrics_enabled?
-
+            use ::Prometheus::Client::Rack::Exporter if ::Gitlab::Metrics.metrics_folder_present?
             run ->(env) { [404, {}, ['']] }
           end
         end

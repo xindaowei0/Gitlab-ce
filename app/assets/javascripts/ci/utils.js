@@ -1,7 +1,7 @@
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
-export const reportToSentry = (component, error) => {
-  Sentry.captureException(error, {
+export const reportToSentry = (component, failureType) => {
+  Sentry.captureException(failureType, {
     tags: {
       component,
     },

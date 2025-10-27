@@ -4,7 +4,6 @@ module Gitlab
   module Database
     MAIN_DATABASE_NAME = 'main'
     CI_DATABASE_NAME = 'ci'
-    SEC_DATABASE_NAME = 'sec'
     DEFAULT_POOL_HEADROOM = 10
 
     # This constant is used when renaming tables concurrently.
@@ -17,7 +16,7 @@ module Gitlab
 
     # Minimum PostgreSQL version requirement per documentation:
     # https://docs.gitlab.com/ee/install/requirements.html#postgresql-requirements
-    MINIMUM_POSTGRES_VERSION = 16
+    MINIMUM_POSTGRES_VERSION = 14
 
     # https://www.postgresql.org/docs/9.2/static/datatype-numeric.html
     MAX_INT_VALUE = 2147483647
@@ -179,12 +178,9 @@ module Gitlab
     end
 
     def self.database_mode
-      secondary_databases = Gitlab::Database.all_database_connections.select { |_, db| db.has_gitlab_shared? }.keys
-      secondary_databases -= [MAIN_DATABASE_NAME]
-
-      if secondary_databases.none? { |db| has_config?(db) }
+      if !has_config?(CI_DATABASE_NAME)
         MODE_SINGLE_DATABASE
-      elsif secondary_databases.any? { |db| has_database?(db) }
+      elsif has_database?(CI_DATABASE_NAME)
         MODE_MULTIPLE_DATABASES
       else
         MODE_SINGLE_DATABASE_CI_CONNECTION
@@ -225,24 +221,6 @@ module Gitlab
 
     def self.sanitize_timestamp(timestamp)
       MAX_TIMESTAMP_VALUE > timestamp ? timestamp : MAX_TIMESTAMP_VALUE.dup
-    end
-
-    # We use ApplicationRecord here but these quoting helpers can be used on any query fragment
-    # since all our databases use the same PostgreSQL adapter
-    def self.quote_table_name(table_name)
-      if ::Gitlab.next_rails?
-        ApplicationRecord.adapter_class.quote_table_name(table_name)
-      else
-        ApplicationRecord.connection.quote_table_name(table_name)
-      end
-    end
-
-    def self.quote_column_name(column_name)
-      if ::Gitlab.next_rails?
-        ApplicationRecord.adapter_class.quote_column_name(column_name)
-      else
-        ApplicationRecord.connection.quote_column_name(column_name)
-      end
     end
 
     def self.all_uncached(&block)
@@ -336,7 +314,7 @@ module Gitlab
     def self.empty_config?(db_config)
       return true unless db_config
 
-      db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
+      ::Gitlab.next_rails? && db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
     end
 
     # At the moment, the connection can only be retrieved by
@@ -412,7 +390,15 @@ module Gitlab
 
           ::Gitlab::Database::Metrics.subtransactions_increment(self.name) if transaction_type == :sub_transaction
 
-          super(**options, &block)
+          if ::Gitlab.next_rails?
+            super(**options, &block)
+          else
+            payload = { connection: connection, transaction_type: transaction_type }
+
+            ActiveSupport::Notifications.instrument('transaction.active_record', payload) do
+              super(**options, &block)
+            end
+          end
         end
 
         private

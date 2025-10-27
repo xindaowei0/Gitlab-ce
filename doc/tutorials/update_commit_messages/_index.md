@@ -15,7 +15,7 @@ title: 'Tutorial: Update Git commit messages'
 Occasionally, after you've made a few commits to your branch, you realize you need
 to update one or more commit messages. Perhaps you found a typo, or some automation warned you
 that your commit message didn't completely align with a project's
-[commit message guidelines](../../topics/git/commit.md#write-a-good-commit-message).
+[commit message guidelines](../../development/contributing/merge_request_workflow.md#commit-messages-guidelines).
 
 Updating the message can be tricky if you don't have much practice using Git
 from the command-line interface (CLI). But don't worry, even if you have only ever worked in
@@ -112,8 +112,8 @@ Now you are ready to update the commit messages:
    - If you already have a merge request open for your branch, you can check the
      **Commits** tab and use the total number of commits.
    - If you are working from a branch only:
-     1. Go to **Code** > **Commits**.
-     1. Select the dropdown list in the upper left and find your branch.
+     1. Go to **Code > Commits**.
+     1. Select the dropdown list in the top left and find your branch.
      1. Find the oldest commit you want to update, and count how far back that commit is.
         For example, if you want to update the second and fourth commit, the count would be 4.
 
@@ -151,7 +151,7 @@ Now you are ready to update the commit messages:
    the command from `pick` to `reword` for the commits you want to update.
    Type `i` to enter `INSERT` mode, and then start editing the text.
 
-   For example, to update the text of the second and fourth commits in the previous sample,
+   For example, to update the text of the second and fourth commits in the sample above,
    edit it to look like:
 
    ```shell
@@ -209,8 +209,8 @@ Now all that's left is to push these changes up to GitLab:
 
    - If you already have a merge request open for your branch, check the **Commits** tab.
    - If you are working from a branch only:
-     1. Go to **Code** > **Commits**.
-     1. Select the dropdown list in the upper left and find your branch.
+     1. Go to **Code > Commits**.
+     1. Select the dropdown list in the top left and find your branch.
      1. Verify that the relevant commits in the list are now updated.
 
 Congratulations, you have successfully updated your commit messages and pushed them to GitLab!

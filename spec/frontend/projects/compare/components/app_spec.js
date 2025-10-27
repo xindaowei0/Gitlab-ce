@@ -82,7 +82,7 @@ describe('CompareApp component', () => {
   it('render Source and Target BranchDropdown components', () => {
     const revisionCards = wrapper.findAllComponents(RevisionCard);
 
-    expect(revisionCards).toHaveLength(2);
+    expect(revisionCards.length).toBe(2);
     expect(revisionCards.at(0).props('revisionText')).toBe(I18N.source);
     expect(revisionCards.at(1).props('revisionText')).toBe(I18N.target);
   });
@@ -94,6 +94,11 @@ describe('CompareApp component', () => {
       expect(findCompareButton().exists()).toBe(true);
     });
 
+    it('submits form', () => {
+      findCompareButton().vm.$emit('click');
+      expect(wrapper.find('form').element.submit).toHaveBeenCalled();
+    });
+
     it('has compare text', () => {
       expect(findCompareButton().text()).toBe('Compare');
     });
@@ -103,11 +108,10 @@ describe('CompareApp component', () => {
     const project = {
       name: 'some-to-name',
       id: '1',
-      refs_url: '/',
     };
 
     findTargetRevisionCard().vm.$emit('selectProject', {
-      direction: 'from',
+      direction: 'to',
       project,
     });
 

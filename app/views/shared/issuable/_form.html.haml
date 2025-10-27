@@ -24,7 +24,7 @@
 
 = render 'shared/issuable/form/metadata', issuable: issuable, form: form, project: project, presenter: presenter
 
-= render 'shared/issuable/form/merge_params', issuable: issuable
+= render 'shared/issuable/form/merge_params', issuable: issuable, project: project
 
 = render 'shared/issuable/form/contribution', issuable: issuable, form: form
 
@@ -44,7 +44,7 @@
       = @discussion_to_resolve ? 'thread' : 'threads'
       at
       = link_to_discussions_to_resolve(@merge_request_to_resolve_discussions_of, @discussion_to_resolve)
-      will stay open. Ask someone with permission to resolve
+      will stay unresolved. Ask someone with permission to resolve
       = @discussion_to_resolve ? 'it.' : 'them.'
 
 = render_if_exists 'observability/observability_links', observability_values: @observability_values, issuable: issuable, project: project
@@ -57,8 +57,7 @@
       = safe_format(_('Please review the %{strong_start}%{contribution_guidelines_start}contribution guidelines%{contribution_guidelines_end}%{strong_end} for this project.'), tag_pair('<strong></strong>'.html_safe, :strong_start, :strong_end), tag_pair(contribution_guidelines, :contribution_guidelines_start, :contribution_guidelines_end))
 
   - if issuable.new_record?
-    - create_issuable_text = issuable.is_a?(MergeRequest) ? _('Create merge request') : _('Create issue')
-    = form.submit "#{create_issuable_text}", pajamas_button: true, class: 'gl-mr-2 js-issuable-submit-button js-reset-autosave', data: { testid: 'issuable-create-button', track_action: 'click_button', track_label: 'submit_mr', track_value: 0 }
+    = form.submit "#{_('Create')} #{issuable.class.model_name.human.downcase}", pajamas_button: true, class: 'gl-mr-2 js-issuable-submit-button js-reset-autosave', data: { testid: 'issuable-create-button', track_action: 'click_button', track_label: 'submit_mr', track_value: 0 }
   - else
     = form.submit _('Save changes'), pajamas_button: true, class: 'gl-mr-2 js-issuable-submit-button js-reset-autosave', data: { track_action: 'click_button', track_label: 'submit_mr', track_value: 0 }
 

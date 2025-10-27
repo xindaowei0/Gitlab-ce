@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Remediate
-description: Root cause determination and analysis.
 ---
 
 Remediation is the fourth phase of the vulnerability management lifecycle: detect, triage, analyze,
@@ -29,8 +28,8 @@ The scope of the remediation phase is all those vulnerabilities that have been t
 phase and confirmed as needing further action. To list these vulnerabilities, use the following
 filter criteria in the vulnerability report:
 
-- **Status**: Confirmed
-- **Activity**: Has issue
+- **Status:** Confirmed
+- **Activity:** Has issue
 
 ## Document the vulnerability
 
@@ -47,7 +46,7 @@ effective.
 
 For some vulnerabilities detected by SAST, GitLab can:
 
-- [Explain the vulnerability](../vulnerabilities/_index.md#vulnerability-explanation), using GitLab
+- [Explain the vulnerability](../vulnerabilities/_index.md#explaining-a-vulnerability), using GitLab
   Duo Chat.
 - [Resolve the vulnerability](../vulnerabilities/_index.md#vulnerability-resolution), using GitLab
   Duo Chat.

@@ -7,11 +7,7 @@ module Files
     def initialize(*args)
       super
 
-      if current_user.present?
-        git_user = Gitlab::Git::User.from_gitlab(
-          Gitlab::Auth::Identity.invert_composite_identity(current_user)
-        )
-      end
+      git_user = Gitlab::Git::User.from_gitlab(current_user) if current_user.present?
 
       @author_email = commit_email(git_user)
       @author_name = params[:author_name] || git_user&.name
@@ -45,12 +41,6 @@ module Files
     end
 
     private
-
-    def validate!
-      super
-
-      raise_error(_('You must provide a commit message')) if @commit_message.to_s.empty?
-    end
 
     def get_last_commit_for_path(ref:, path:)
       Gitlab::Git::Commit.last_for_path(@start_project.repository, ref, path, literal_pathspec: true)

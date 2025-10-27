@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Sidekiq development guidelines
 ---
 
@@ -173,13 +173,6 @@ class LimitedWorker
 end
 ```
 
-{{< alert type="warning" >}}
-
-Use only boolean feature flags (fully on/off) when rolling out the concurrency limit.
-Percentage-based rollouts with `Feature.current_request` can cause inconsistent behavior.
-
-{{< /alert >}}
-
 Alternatively, you can set a fixed limit directly:
 
 ```ruby
@@ -207,7 +200,19 @@ This approach also allows having separate limits for .com and GitLab Self-Manage
 
 ### How to pick the limit
 
-To determine an appropriate limit, you can use the `sidekiq: Worker Concurrency Detail` dashboard as a guide in [Grafana](https://dashboards.gitlab.net/goto/z244H0YNR?orgId=1).
+To determine an appropriate limit, you can use this PromQL query as a guide in [Mimir](https://dashboards.gitlab.net/explore):
+
+```promql
+(
+  sum by (worker) (rate(sidekiq_enqueued_jobs_total{environment="gprd", worker="ElasticCommitIndexerWorker"}[1m]))
+)
+*
+(
+  sum by (worker) (rate(sidekiq_jobs_completion_seconds_sum{environment="gprd", worker="ElasticCommitIndexerWorker"}[1m]))
+  /
+  sum by (worker) (rate(sidekiq_jobs_completion_count{environment="gprd", worker="ElasticCommitIndexerWorker"}[1m]))
+)
+```
 
 {{< alert type="note" >}}
 
@@ -219,12 +224,12 @@ The [concurrency limit may be momentarily exceeded](https://gitlab.com/gitlab-or
 
 Sidekiq workers are deferred by two ways,
 
-1. Manual: Feature flags can be used to explicitly defer a particular worker, more details can be found in [deferring Sidekiq jobs](../feature_flags/_index.md#deferring-sidekiq-jobs).
+1. Manual: Feature flags can be used to explicitly defer a particular worker, more details can be found [here](../feature_flags/_index.md#deferring-sidekiq-jobs).
 1. Automatic: Similar to the [throttling mechanism](../database/batched_background_migrations.md#throttling-batched-migrations) in batched migrations, database health indicators are used to defer a Sidekiq worker.
 
    To use the automatic deferring mechanism, worker has to opt-in by calling `defer_on_database_health_signal` with `gitlab_schema`, `delay_by` (time to delay) and tables (which is used by autovacuum db indicator) as it's parameters.
 
-   **Example**:
+   **Example:**
 
    ```ruby
     module Chaos

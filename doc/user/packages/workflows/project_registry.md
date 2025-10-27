@@ -12,22 +12,25 @@ title: Store all of your packages in one GitLab project
 
 {{< /details >}}
 
-Store packages from multiple sources in one project's package registry and configure your remote repositories to
-point to this project in GitLab.
+You can store all of your packages in one project's package registry. Rather than using
+a GitLab repository to store code, you can use the repository to store all your packages.
+Then you can configure your remote repositories to point to the project in GitLab.
 
-Use this approach when you want to:
+You might want to do this because:
 
-- Publish packages to GitLab in a different project than where your code is stored.
-- Group packages together in one project (for example, all npm packages, all packages for a specific
-  department, or all private packages in the same project).
-- Use one remote repository when installing packages for other projects.
-- Migrate packages from a third-party package registry to a single location in GitLab.
-- Have CI/CD pipelines build all packages to one project so you can manage packages in the same location.
+- You want to publish your packages in GitLab, but to a different project from where your code is stored.
+- You want to group packages together in one project. For example, you might want to put all npm packages,
+  or all packages for a specific department, or all private packages in the same project.
+- When you install packages for other projects, you want to use one remote.
+- You want to migrate your packages from a third-party package registry to a single place in GitLab and do not
+  want to worry about setting up separate projects for each package.
+- You want to have your CI/CD pipelines build all of your packages to one project, so the person responsible for
+  validating packages can manage them all in one place.
 
 ## Example walkthrough
 
-Use each package management system
-to publish different package types in the same place.
+No functionality is specific to this feature. Instead, we're taking advantage of the functionality
+of each package management system to publish different package types to the same place.
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   Watch a video of how to add Maven, npm, and Conan packages to [the same project](https://youtu.be/ui2nNBwN35c).
@@ -42,68 +45,54 @@ Let's take a look at how you might create one project to host all of your packag
 1. Create an access token for authentication. All package types in the package registry can be published by using:
 
    - A [personal access token](../../profile/personal_access_tokens.md).
-   - A [group access token](../../../user/group/settings/group_access_tokens.md) or [project access token](../../../user/project/settings/project_access_tokens.md).
    - A [CI/CD job token](../../../ci/jobs/ci_job_token.md) (`CI_JOB_TOKEN`) in a CI/CD job.
-     The project's [job token allowlist](../../../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) should list any projects publishing to this project's registry.
+     Any projects publishing packages to this project's registry should be listed
+     in this project's [job token allowlist](../../../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist).
 
    If the project is private, downloading packages requires authentication as well.
 
 1. Configure your local project and publish the package.
 
-You can upload all package types to the same project, or
-split up packages based on package type or visibility level.
+You can upload all types of packages to the same project, or
+split things up based on package type or package visibility level.
 
 ### npm
 
-For npm packages:
+If you're using npm, create an `.npmrc` file. Add the appropriate URL for publishing
+packages to your project. Finally, add a section to your `package.json` file.
 
-- Create an [`.npmrc` file](../npm_registry/_index.md#with-the-npmrc-file) to configure the registry URL.
-- Scope your packages with the `publishConfig` option in the `package.json` file of your project.
-- Publish packages with `npm publish`.
-
-For more information, see [npm packages in the package registry](../npm_registry/_index.md).
+Follow the instructions in the
+[GitLab package registry npm documentation](../npm_registry/_index.md#authenticate-to-the-package-registry). After
+you do this, you can publish your npm package to your project using `npm publish`, as described in the
+[publishing packages](../npm_registry/_index.md#publish-to-gitlab-package-registry) section.
 
 ### Maven
 
-For Maven packages:
+If you are using Maven, you update your `pom.xml` file with distribution sections. These updates include the
+appropriate URL for your project, as described in the [GitLab Maven Repository documentation](../maven_repository/_index.md#naming-convention).
+Then, you need to add a `settings.xml` file and [include your access token](../maven_repository/_index.md#authenticate-to-the-package-registry).
+Now you can [publish Maven packages](../maven_repository/_index.md#publish-a-package) to your project.
 
-1. Update your `pom.xml` file with `repository` and `distributionManagement` sections to configure the registry URL.
-1. Add a `settings.xml` file and include your access token.
-1. Publish packages with `mvn deploy`.
+### Conan
 
-For more information, see [Maven packages in the package registry](../maven_repository/_index.md).
-
-### Conan 1
-
-For Conan 1:
-
-- Add the GitLab package registry as a Conan registry remote.
-- [Create your Conan 1 package](build_packages.md#build-a-conan-1-package) using the plus-separated (`+`) project path as your Conan user. For example,
+For Conan, you need to add GitLab as a Conan registry remote. Follow the instructions in the
+[GitLab Conan Repository docs](../conan_repository/_index.md#add-the-package-registry-as-a-conan-remote).
+Then, create your package using the plus-separated (`+`) project path as your Conan user. For example,
 if your project is located at `https://gitlab.com/foo/bar/my-proj`,
-create your Conan package using `conan create . foo+bar+my-proj/channel`. `channel` is the package channel, such as `beta` or `stable`:
+[create your Conan package](../conan_repository/_index.md) using `conan create . foo+bar+my-proj/channel`.
+`channel` is your package channel (such as `stable` or `beta`).
 
-   ```shell
-   CONAN_LOGIN_USERNAME=<gitlab-username> CONAN_PASSWORD=<personal_access_token> conan upload MyPackage/1.0.0@foo+bar+my-proj/channel --all --remote=gitlab
-   ```
+After you create your package, you're ready to [publish your package](../conan_repository/_index.md#publish-a-conan-package),
+depending on your final package recipe. For example:
 
-- Publish your package with `conan upload` or your package recipe.
-
-For more information, see [Conan 1 packages in the package registry](../conan_1_repository/_index.md).
-
-### Conan 2
-
-For Conan 2:
-
-- Add the GitLab package registry as a Conan registry remote.
-- [Create your Conan 2 package](build_packages.md#conan-2).
-- Publish your package with `conan upload` or your package recipe.
-
-For more information, see [Conan 2 packages in the package registry](../conan_2_repository/_index.md).
+```shell
+CONAN_LOGIN_USERNAME=<gitlab-username> CONAN_PASSWORD=<personal_access_token> conan upload MyPackage/1.0.0@foo+bar+my-proj/channel --all --remote=gitlab
+```
 
 ### Composer
 
-You can't publish a Composer package outside of its project. Support for publishing Composer packages
-in other projects is proposed in [issue 250633](https://gitlab.com/gitlab-org/gitlab/-/issues/250633).
+You can't publish a Composer package outside of its project. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/250633)
+exists to implement functionality that allows you to publish such packages to other projects.
 
 ### All other package types
 

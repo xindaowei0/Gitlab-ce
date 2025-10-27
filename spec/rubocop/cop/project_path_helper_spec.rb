@@ -10,14 +10,14 @@ RSpec.describe RuboCop::Cop::ProjectPathHelper do
     let(:correct_source) { 'edit_project_issue_path(@issue.project, @issue)' }
 
     it 'registers an offense and corrects', :aggregate_failures do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~CODE)
         #{source}
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use short project path helpers without explicitly passing the namespace[...]
-      RUBY
+      CODE
 
-      expect_correction(<<~RUBY)
+      expect_correction(<<~CODE)
         #{correct_source}
-      RUBY
+      CODE
     end
   end
 

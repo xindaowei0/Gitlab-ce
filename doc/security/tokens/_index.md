@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab token overview
-description: Understand different authentication tokens and their security implications.
 ---
 
 {{< details >}}
@@ -23,10 +22,7 @@ To keep your tokens secure:
 - Treat tokens like passwords and keep them secure.
 - When creating a scoped token, use the most limited scope possible to reduce the impact of an accidentally leaked token.
   - If separate processes require different scopes (for example, `read` and `write`), consider using separate tokens, one for each scope. If one token leaks, it gives reduced access than a single token with a wide scope like full API access.
-- When creating a token:
-  - Choose a name that describes the token, e.g. `GITLAB_API_TOKEN-application1` or `GITLAB_READ_API_TOKEN-application2`. Avoid generic names like `GITLAB_API_TOKEN`, `API_TOKEN` or `default`.
-  - Consider setting a token that expires when your task is complete. For example, if you need to perform a one-time import, set the token to expire after a few hours.
-  - Add a description that provides further context including any relevant URLs.
+- When creating a token, consider setting a token that expires when your task is complete. For example, if you need to perform a one-time import, set the token to expire after a few hours.
 - If you set up a demo environment to showcase a project you have been working on, and you record a video or write a blog post describing that project, make sure you don't accidentally leak a secret.
   After the demo is finished, revoke all the secrets created during the demo.
 - Adding tokens to URLs can be a security risk. Instead, pass the token with a header like [`Private-Token`](../../api/rest/authentication.md#personalprojectgroup-access-tokens).
@@ -54,7 +50,7 @@ If access to other resources is required from a CI/CD job, use one of the follow
 
 Additional recommendations for [CI/CD variable security](../../ci/variables/_index.md#cicd-variable-security) include:
 
-- Use [secrets storage](../../ci/pipeline_security/_index.md#secrets-storage) for any credentials.
+- Use [secrets storage](../../ci/pipelines/pipeline_security.md#secrets-storage) for any credentials.
 - CI/CD variable containing sensitive information should be [protected](../../ci/variables/_index.md#protect-a-cicd-variable),
   [masked](../../ci/variables/_index.md#mask-a-cicd-variable), and [hidden](../../ci/variables/_index.md#hide-a-cicd-variable).
 
@@ -301,7 +297,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Under **Feed token**, select the **Disable feed token** checkbox, then select **Save changes**.
 
@@ -314,27 +310,6 @@ You use this token to [create a new issue by email](../../user/project/issues/cr
 You cannot use this token to access any other data. Anyone who has
 your token can create issues and merge requests as if they were
 you. If you think your token has leaked, reset the token immediately.
-
-### Workspace token
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194097) in GitLab 18.2.
-
-{{< /history >}}
-
-Each [workspace](../../user/workspace/_index.md) has an internal, automatically managed token that
-does not expire. It allows HTTP and SSH communication with a workspace. It exists whenever a workspace
-is requested to be in the **running** state, and is automatically injected and used by the workspace.
-
-Starting a stopped workspace creates a new workspace token.
-Restarting a running workspace deletes the existing token and creates a new token.
-
-You cannot directly view or manage this internal token. You cannot use this token to access any other data.
-
-To revoke a workspace token,
-[**stop** or **terminate** the workspace](../../user/workspace/_index.md#manage-workspaces-from-a-project).
-The token is deleted immediately.
 
 ## Available scopes
 
@@ -353,7 +328,7 @@ This table shows default scopes per token. For some tokens, you can limit scopes
 | Runner authentication token | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
 | Job token                   | {{< icon name="check-circle-dashed" >}} Limited<sup>4</sup> | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes |
 
-**Footnotes**:
+**Footnotes:**
 
 1. Limited to the one project.
 1. Limited to the one group.
@@ -365,8 +340,6 @@ This table shows default scopes per token. For some tokens, you can limit scopes
 ## Token prefixes
 
 The following table shows the prefixes for each type of token.
-With the exception of Personal Access tokens, these prefixes cannot be configured,
-as they are designed to be standard identifications.
 
 |            Token name             |      Prefix        |
 |-----------------------------------|--------------------|
@@ -382,7 +355,6 @@ as they are designed to be standard identifications.
 | Feed token                        | `glft-`            |
 | Incoming mail token               | `glimt-`           |
 | GitLab agent for Kubernetes token | `glagent-`         |
-| Workspace token                   | `glwt-` (Added in GitLab 18.2) |
 | GitLab session cookies            | `_gitlab_session=` |
 | SCIM Tokens                       | `glsoat-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435096) in GitLab 16.8 behind a feature flag named `prefix_scim_tokens`. Disabled by default.) <br > &bull; ([Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435423) in GitLab 16.9. Feature flag `prefix_scim_tokens` removed.) |
 | Feature Flags Client token        | `glffct-`          |

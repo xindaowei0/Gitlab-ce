@@ -8,7 +8,7 @@ MigrationRecord = Struct.new(:id, :finished_at, :updated_at, :gitlab_schema)
 RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :tooling do
   subject(:keep) { described_class.new }
 
-  describe '#initialize_change_details' do
+  describe '#initialize_change' do
     let(:migration) { { 'feature_category' => 'shared' } }
     let(:feature_category) { migration['feature_category'] }
     let(:migration_record) do
@@ -20,12 +20,7 @@ RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :too
     let(:groups_helper) { instance_double(::Keeps::Helpers::Groups) }
     let(:identifiers) { [described_class.new.class.name.demodulize, job_name] }
 
-    subject(:change) do
-      change = ::Gitlab::Housekeeper::Change.new
-      change.identifiers = identifiers
-      keep.send(:initialize_change_details, change, migration, migration_record, job_name, last_migration_file)
-      change
-    end
+    subject(:change) { keep.initialize_change(migration, migration_record, job_name, last_migration_file) }
 
     before do
       allow(groups_helper).to receive(:labels_for_feature_category)
@@ -33,7 +28,7 @@ RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :too
         .and_return([])
 
       allow(groups_helper).to receive(:pick_reviewer_for_feature_category)
-        .with(feature_category, identifiers, fallback_feature_category: 'database')
+        .with(feature_category, identifiers)
         .and_return("random-engineer")
 
       allow(keep).to receive(:groups_helper).and_return(groups_helper)
@@ -41,7 +36,7 @@ RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :too
 
     it 'returns a Gitlab::Housekeeper::Change', :aggregate_failures do
       expect(change).to be_a(::Gitlab::Housekeeper::Change)
-      expect(change.title).to eq("Finalize BBM #{job_name}")
+      expect(change.title).to eq("Finalize migration #{job_name}")
       expect(change.identifiers).to eq(identifiers)
       expect(change.labels).to eq(['maintenance::removal'])
       expect(change.reviewers).to eq(['random-engineer'])
@@ -111,14 +106,6 @@ RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :too
 
     context 'when schema is gitlab_main_cell' do
       let(:gitlab_schema) { 'gitlab_main_cell' }
-
-      it 'returns the database name' do
-        expect(database_name).to eq('main')
-      end
-    end
-
-    context 'when schema is gitlab_main_org' do
-      let(:gitlab_schema) { 'gitlab_main_org' }
 
       it 'returns the database name' do
         expect(database_name).to eq('main')

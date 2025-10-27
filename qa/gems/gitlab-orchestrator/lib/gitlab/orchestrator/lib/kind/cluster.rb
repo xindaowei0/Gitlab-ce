@@ -66,7 +66,6 @@ module Gitlab
 
         def create
           log("Creating cluster '#{name}'", :info, bright: true)
-          raise "'kind' executable not found in PATH, please install it first!" unless TTY::Which.exist?("kind")
           return log("cluster '#{name}' already exists, skipping!", :warn) if cluster_exists?
 
           create_cluster
@@ -166,11 +165,6 @@ module Gitlab
             kind: Cluster
             networking:
               apiServerAddress: "0.0.0.0"
-            # use google container registry as a mirror to avoid dockerhub rate limits
-            containerdConfigPatches:
-              - |-
-                [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
-                  endpoint = ["https://mirror.gcr.io"]
             nodes:
               - role: control-plane
                 kubeadmConfigPatches:

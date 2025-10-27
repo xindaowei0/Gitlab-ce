@@ -21,7 +21,6 @@ export default {
     GlButton,
     JobVariablesForm,
   },
-  inject: ['canSetPipelineVariables'],
   props: {
     isRetryable: {
       type: Boolean,
@@ -39,6 +38,11 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+    canViewPipelineVariables: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -132,7 +136,7 @@ export default {
 <template>
   <div>
     <job-variables-form
-      v-if="canSetPipelineVariables"
+      v-if="canViewPipelineVariables"
       :job-id="jobId"
       @update-variables="onVariablesUpdate"
     />

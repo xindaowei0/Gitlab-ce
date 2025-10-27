@@ -8,7 +8,7 @@ module API
 
       before { authenticate! }
 
-      feature_category :runner_core
+      feature_category :runner
       urgency :low
 
       helpers do
@@ -63,6 +63,8 @@ module API
         end
 
         def authenticate_show_runner!(runner)
+          return if runner.instance_type? || current_user.can_read_all_resources?
+
           forbidden!("No access granted") unless can?(current_user, :read_runner, runner)
         end
 
@@ -88,15 +90,6 @@ module API
           forbidden!("No access granted") unless can?(current_user, :assign_runner, runner)
         end
 
-        def authenticate_disable_runner!(runner_project)
-          not_found!('Runner') unless runner_project
-
-          return if current_user.can_admin_all_resources?
-
-          forbidden!("Runner is locked") if runner_project.runner.locked?
-          forbidden!("No access granted") unless can?(current_user, :unassign_runner, runner_project)
-        end
-
         def authenticate_list_runners_jobs!(runner)
           return if current_user.can_read_all_resources?
 
@@ -119,7 +112,7 @@ module API
 
       resource :runners do
         desc 'Get runners available for user' do
-          summary 'List available runners'
+          summary 'List owned runners'
           success Entities::Ci::Runner
           failure [[400, 'Scope contains invalid value'], [401, 'Unauthorized']]
           tags %w[runners]
@@ -129,17 +122,17 @@ module API
           use :filter_params
         end
         get do
-          runners = current_user.ci_available_runners.with_api_entity_associations
+          runners = current_user.ci_owned_runners
           runners = filter_runners(runners, params[:scope], allowed_scopes: ::Ci::Runner::AVAILABLE_STATUSES_INCL_DEPRECATED)
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
 
         desc 'Get all runners - shared and project' do
           summary 'List all runners'
           detail 'Get a list of all runners in the GitLab instance (shared and project). ' \
-                 'Access is restricted to users with either administrator access or auditor access.'
+                 'Access is restricted to users with administrator access.'
           success Entities::Ci::Runner
           failure [[400, 'Scope contains invalid value'], [401, 'Unauthorized']]
           tags %w[runners]
@@ -149,13 +142,13 @@ module API
           use :filter_params
         end
         get 'all' do
-          authenticated_with_can_read_all_resources!
+          authenticated_as_admin!
 
-          runners = ::Ci::Runner.all.with_api_entity_associations
+          runners = ::Ci::Runner.all
           runners = filter_runners(runners, params[:scope])
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
 
         desc "Get runner's details" do
@@ -166,13 +159,12 @@ module API
         end
         params do
           requires :id, type: Integer, desc: 'The ID of a runner'
-          optional :include_projects, type: Boolean, desc: 'Include projects in the response. Set to false to improve performance for runners with many projects.', default: true
         end
         get ':id' do
           runner = get_runner(params[:id])
           authenticate_show_runner!(runner)
 
-          present runner, with: Entities::Ci::RunnerDetails, current_user: current_user, include_projects: params[:include_projects]
+          present runner, with: Entities::Ci::RunnerDetails, current_user: current_user
         end
 
         desc "Get a list of all runner's managers" do
@@ -187,31 +179,6 @@ module API
           authenticate_show_runner!(runner)
 
           present runner.runner_managers, with: Entities::Ci::RunnerManager
-        end
-
-        desc 'Get projects associated with a runner' do
-          summary "List runner's projects"
-          detail 'Get a paginated list of all projects associated with the specified runner. ' \
-                 'Access is restricted based on user permissions.'
-          success Entities::BasicProjectDetails
-          failure [[401, 'Unauthorized'], [403, 'No access granted'], [404, 'Runner not found']]
-          tags %w[runners projects]
-        end
-        params do
-          requires :id, type: Integer, desc: 'The ID of a runner'
-          use :pagination
-        end
-        get ':id/projects' do
-          runner = get_runner(params[:id])
-          authenticate_show_runner!(runner)
-
-          projects = ProjectsFinder.new(
-            current_user: current_user,
-            project_ids_relation: runner.projects.select(:id)
-          ).execute
-
-          projects = Entities::BasicProjectDetails.preload_relation(projects)
-          present paginate(projects), with: Entities::BasicProjectDetails
         end
 
         desc "Update runner's details" do
@@ -254,8 +221,8 @@ module API
           summary 'Delete a runner'
           success Entities::Ci::Runner
           failure [[401, 'Unauthorized'], [403, 'No access granted'],
-            [403, 'Runner associated with more than one project'], [404, 'Runner not found'],
-            [412, 'Precondition Failed']]
+                   [403, 'Runner associated with more than one project'], [404, 'Runner not found'],
+                   [412, 'Precondition Failed']]
           tags %w[runners]
         end
         params do
@@ -327,7 +294,7 @@ module API
           desc: 'The ID or URL-encoded path of the project owned by the authenticated user'
       end
       resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-        before { authorize! :read_runners, user_project }
+        before { authorize! :read_project_runners, user_project }
 
         desc 'Get runners available for project' do
           summary "List project's runners"
@@ -341,38 +308,36 @@ module API
           use :deprecated_filter_params
           use :filter_params
         end
-        route_setting :authorization, permissions: :read_runner, boundary_type: :project
         get ':id/runners' do
-          runners = ::Ci::Runner.owned_or_instance_wide(user_project.id).with_api_entity_associations
+          runners = ::Ci::Runner.owned_or_instance_wide(user_project.id)
           # scope is deprecated (for project runners), however api documentation still supports it.
           # Not including them in `apply_filter` method as it's not supported for group runners
           runners = filter_runners(runners, params[:scope])
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
 
         desc 'Assign a runner to project' do
           detail "Assign an available project runner to the project."
           success Entities::Ci::Runner
           failure [[400, 'Bad Request'],
-            [403, 'No access granted'], [403, 'Runner is a group runner'], [403, 'Runner is locked'],
-            [404, 'Runner not found']]
+                   [403, 'No access granted'], [403, 'Runner is a group runner'], [403, 'Runner is locked'],
+                   [404, 'Runner not found']]
           tags %w[runners projects]
         end
         params do
           requires :runner_id, type: Integer, desc: 'The ID of a runner'
         end
-        route_setting :authorization, permissions: :create_runner, boundary_type: :project
         post ':id/runners' do
-          authorize! :create_runners, user_project # Ensure the user is allowed to create a runner on the target project
+          authorize! :create_runner, user_project # Ensure the user is allowed to create a runner on the target project
 
           runner = get_runner(params[:runner_id])
           authenticate_enable_runner!(runner)
 
           result = ::Ci::Runners::AssignRunnerService.new(runner, user_project, current_user).execute
           if result.success?
-            present runner, with: Entities::Ci::Runner, current_user: current_user
+            present runner, with: Entities::Ci::Runner
           else
             render_api_error_with_reason!(:bad_request, result.message, result.reason)
           end
@@ -384,17 +349,18 @@ module API
                  "If so, an error is returned. Use the call to delete a runner instead."
           success Entities::Ci::Runner
           failure [[400, 'Bad Request'],
-            [403, 'You cannot unassign a runner from the owner project. Delete the runner instead'],
-            [404, 'Runner not found'], [412, 'Precondition Failed']]
+                   [403, 'You cannot unassign a runner from the owner project. Delete the runner instead'],
+                   [404, 'Runner not found'], [412, 'Precondition Failed']]
           tags %w[runners projects]
         end
         params do
           requires :runner_id, type: Integer, desc: 'The ID of a runner'
         end
-        route_setting :authorization, permissions: :delete_runner, boundary_type: :project
         delete ':id/runners/:runner_id' do
+          authorize! :admin_project_runners, user_project
+
           runner_project = user_project.runner_projects.find_by_runner_id(params[:runner_id])
-          authenticate_disable_runner!(runner_project)
+          not_found!('Runner') unless runner_project
 
           destroy_conditionally!(runner_project) do
             response = ::Ci::Runners::UnassignRunnerService.new(runner_project, current_user).execute
@@ -407,7 +373,7 @@ module API
         requires :id, type: String, desc: 'The ID of a group'
       end
       resource :groups, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-        before { authorize! :read_runners, user_group }
+        before { authorize! :read_group_runners, user_group }
 
         desc 'Get runners available for group' do
           summary "List group's runners"
@@ -420,12 +386,11 @@ module API
         params do
           use :filter_params
         end
-        route_setting :authorization, permissions: :read_runner, boundary_type: :group
         get ':id/runners' do
-          runners = ::Ci::Runner.group_or_instance_wide(user_group).with_api_entity_associations
+          runners = ::Ci::Runner.group_or_instance_wide(user_group)
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
       end
 
@@ -458,7 +423,6 @@ module API
           failure [[401, 'Unauthorized'], [403, 'Forbidden'], [404, 'Project Not Found']]
           tags %w[runners projects]
         end
-        route_setting :authorization, permissions: :reset_runner_registration_token, boundary_type: :project
         post ':id/runners/reset_registration_token' do
           project = find_project! user_project.id
           authorize! :update_runners_registration_token, project
@@ -480,7 +444,6 @@ module API
           failure [[401, 'Unauthorized'], [403, 'Forbidden'], [404, 'Group Not Found']]
           tags %w[runners groups]
         end
-        route_setting :authorization, permissions: :reset_runner_registration_token, boundary_type: :group
         post ':id/runners/reset_registration_token' do
           group = find_group! user_group.id
           authorize! :update_runners_registration_token, group

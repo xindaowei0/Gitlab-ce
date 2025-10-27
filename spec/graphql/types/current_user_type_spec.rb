@@ -9,14 +9,6 @@ RSpec.describe GitlabSchema.types['CurrentUser'], feature_category: :user_profil
     expect(described_class).to require_graphql_authorizations(:read_user)
   end
 
-  it 'contains attributes related to a user' do
-    expected_fields = %w[
-      id runners
-    ]
-
-    expect(described_class).to include_graphql_fields(*expected_fields)
-  end
-
   describe 'work_items field' do
     subject { described_class.fields['workItems'] }
 
@@ -35,7 +27,6 @@ RSpec.describe GitlabSchema.types['CurrentUser'], feature_category: :user_profil
         dueBefore
         first
         iids
-        ids
         in
         labelName
         last
@@ -50,15 +41,7 @@ RSpec.describe GitlabSchema.types['CurrentUser'], feature_category: :user_profil
         subscribed
         types
         updatedAfter
-        updatedBefore
-        parentIds
-        parentWildcardId
-        hierarchyFilters
-        includeDescendantWorkItems
-        crmContactId
-        crmOrganizationId
-        releaseTagWildcardId
-        releaseTag]
+        updatedBefore]
 
       is_expected.to have_graphql_arguments(expected_fields)
       is_expected.to have_graphql_type(Types::WorkItemType.connection_type)

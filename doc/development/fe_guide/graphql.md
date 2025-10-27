@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: GraphQL
 ---
 
@@ -85,7 +85,7 @@ where needed.
 To check all existing queries and mutations, on the right side of GraphiQL, select **Documentation explorer**.
 To check the execution of the queries and mutations you've written, in the upper-left corner, select **Execute query**.
 
-![GraphiQL interface showing an entry in the Documentation Explorer](img/graphiql_explorer_v12_4.png)
+![GraphiQL interface](img/graphiql_explorer_v12_4.png)
 
 ## Apollo Client
 
@@ -248,7 +248,7 @@ Splitting queries in Apollo is often done to optimize data fetching by breaking 
 
 ### Why split queries in GraphQL
 
-1. **Increased query complexity** We have [limits](../../api/graphql/_index.md#limits) for GraphQL queries which should be adhered to.
+1. **Increased query complexity** We have [limits](../../api/graphql#limits) for GraphQL queries which should be adhered to.
 1. **Performance** Smaller, targeted queries often result in faster response times from the server, which directly benefits the frontend by getting data to the client sooner.
 1. **Better Component Decoupling and Maintainability** Each component can handle its own data needs, making it easier to reuse components across your app without requiring access to a large, shared query.
 
@@ -755,7 +755,7 @@ Here:
 
 When we fetch data with a connection type, we can pass cursor as `after` or `before`
 parameter, indicating a starting or ending point of our pagination. They should be
-followed with `first` or `last` parameter to indicate _how many_ items
+followed with `first` or `last` parameter respectively to indicate _how many_ items
 we want to fetch after or before a given endpoint.
 
 For example, here we're fetching 10 designs after a cursor (let us call this `projectQuery`):
@@ -1601,7 +1601,7 @@ it('testing failure', () => {
   createComponent();
   await waitForPromises();
 
-  // code below now will be executed
+  // code below now will be executred
 })
 ```
 

@@ -1,14 +1,14 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Sentry monitoring in the frontend development of GitLab
 ---
 
 The GitLab Frontend team uses Sentry as an observability tool to monitor how the UI performs for
 users on `gitlab.com`.
 
-GitLab.com is configured to report to our Sentry instance at **Admin** > **Metrics and profiling** > **Sentry**.
+GitLab.com is configured to report to our Sentry instance at **Admin > Metrics and profiling > Sentry**.
 
 We monitor two kinds of data: **Errors** and **Performance**.
 
@@ -50,7 +50,7 @@ try {
 }
 ```
 
-**When should you report an error**? We want to avoid reporting errors that we either don't care
+**When should you report an error?** We want to avoid reporting errors that we either don't care
 about, or have no control over. For example, we shouldn't report validation errors when a user fills
 out a form incorrectly. However, if that form submission fails because or a server error,
 this is an error we want Sentry to know about.
@@ -93,8 +93,8 @@ work area.
 
 We mark errors with two additional custom `tags` to help identify their source:
 
-- `feature_category`: The feature area of the page. (For example, `code_review_workflow` or `continuous_integration`.) **Source**: `gon.feature_category`
-- `page`: Identifier of method called in the controller to render the page. (For example, `projects:merge_requests:index` or `projects:pipelines:index`.) **Source**: [`body_data_page`](https://gitlab.com/gitlab-org/gitlab/blob/b2ea95b8b1f15228a2fd5fa3fbd316857d5676b8/app/helpers/application_helper.rb#L144).
+- `feature_category`: The feature area of the page. (For example, `code_review_workflow` or `continuous_integration`.) **Source:** `gon.feature_category`
+- `page`: Identifier of method called in the controller to render the page. (For example, `projects:merge_requests:index` or `projects:pipelines:index`.) **Source:** [`body_data_page`](https://gitlab.com/gitlab-org/gitlab/blob/b2ea95b8b1f15228a2fd5fa3fbd316857d5676b8/app/helpers/application_helper.rb#L144).
 
 Frontend engineering team members can filter errors relevant to their group and/or page.
 

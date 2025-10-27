@@ -2,7 +2,7 @@
 
 module Projects
   class CompareDiffsStreamController < Projects::CompareController
-    include RapidDiffs::StreamingResource
+    include StreamDiffs
 
     private
 

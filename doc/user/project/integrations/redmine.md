@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Redmine
 ---
@@ -18,12 +18,11 @@ Prerequisites:
   GitLab issues, see [Change project visibility](../../public_access.md#change-project-visibility), and also
   [Configure project features and permissions](../settings/_index.md#configure-project-features-and-permissions).
 
-You can use [Redmine](https://www.redmine.org/) as an
-[external issue tracker](../../../integration/external-issue-tracker.md).
+You can use [Redmine](https://www.redmine.org/) as an external issue tracker.
 To enable the Redmine integration in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Redmine**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Fill in the required fields:
@@ -34,7 +33,7 @@ To enable the Redmine integration in a project:
    - **New issue URL**: The URL to use to create a new issue in the Redmine project linked to
      this GitLab project.
      <!-- The line below was originally added in January 2018: https://gitlab.com/gitlab-org/gitlab/-/commit/778b231f3a5dd42ebe195d4719a26bf675093350 -->
-     **This URL is not used and removal is planned in a future release**.
+     **This URL is not used and removal is planned in a future release.**
      For more information, see [issue 327503](https://gitlab.com/gitlab-org/gitlab/-/issues/327503).
 
 1. Optional. Select **Test settings**.

@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Python style guide
 ---
 
@@ -102,7 +102,7 @@ def test_get_product_price(argument1, argument2, expected_result):
 def test_my_function(argument1, argument2, argument3, expected_response):
    ...
 
-# Good: NamedTuples improve readability for larger test scenarios.
+# Good: NamedTuples improve readibility for larger test scenarios.
 
 from typing import NamedTuple
 
@@ -161,4 +161,4 @@ Consider running the following tools in your CI pipeline as well as locally:
 
 - **Dependency scanning**: Checks for vulnerabilities in dependencies
 - **Secret detection**: Ensures no secrets are committed to the repository
-- **SAST (semgrep)**: Static application security testing
+- **SAST (semgrep)**: Static Application Security Testing

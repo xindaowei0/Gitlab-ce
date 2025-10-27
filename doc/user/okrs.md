@@ -4,7 +4,6 @@ group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how to create, edit, and maintain objectives and key results (OKRs).
 title: Objectives and key results (OKR)
-description: Goal setting, performance tracking, child objectives, and health status.
 ---
 
 {{< details >}}
@@ -16,7 +15,7 @@ description: Goal setting, performance tracking, child objectives, and health st
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103355) in GitLab 15.6 [with a flag](../administration/feature_flags/_index.md) named `okrs_mvc`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103355) in GitLab 15.6 [with a flag](../administration/feature_flags.md) named `okrs_mvc`. Disabled by default.
 
 {{< /history >}}
 
@@ -69,7 +68,7 @@ To learn how to create better OKRs and how we use them at GitLab, see the
 To create an objective:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. In the upper-right corner, next to **New issue**, select the down arrow {{< icon name="chevron-lg-down" >}} and then select **New objective**.
 1. Select **New objective** again.
 1. Enter the objective title.
@@ -82,7 +81,7 @@ To create a key result, [add it as a child](#add-a-child-key-result) to an exist
 To view an objective:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = objective`.
 1. Select the title of an objective from the list.
@@ -92,7 +91,7 @@ To view an objective:
 To view a key result:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = key_result`.
 1. Select the title of a key result from the list.
@@ -120,7 +119,7 @@ To edit an OKR:
 1. Optional. To edit the description, select the edit icon ({{< icon name="pencil" >}}), make your changes, and
    select **Save**.
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
@@ -165,7 +164,7 @@ To show the sidebar again:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) in GitLab 15.7 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) in GitLab 15.7 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) to feature flag named `work_items_mvc` in GitLab 15.8. Disabled by default.
 - Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144141) from `work_items_mvc` to `work_items_beta` in GitLab 16.10.
 - Changing activity sort order [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378949) in GitLab 15.8.
@@ -276,7 +275,7 @@ Prerequisites:
 To set progress of an objective or key result:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = objective` or `Type = key result` and select your item.
 1. Next to **Progress**, select the text box.
@@ -331,8 +330,8 @@ Alternatively, use the `/promote_to objective` [quick action](project/quick_acti
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags/_index.md) named `work_items_beta`. Disabled by default.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags/_index.md) named `okrs_mvc`. For current flag state, see the top of this page.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
 
 {{< /history >}}
 
@@ -357,7 +356,7 @@ Prerequisites:
 To convert an OKR into another item type:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue list, find your objective or key result and select it.
 1. In the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}), then select **Change type**.
 1. Select the desired item type.
@@ -380,7 +379,7 @@ To refer to an objective or key result elsewhere in GitLab, you can use its full
 To copy the objective or key result reference to your clipboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your objective or key result to view it.
+1. Select **Plan > Issues**, then select your objective or key result to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy Reference**.
 
 You can now paste the reference into another description or comment.
@@ -404,7 +403,7 @@ For more information about creating comments by sending an email and the necessa
 To copy the objective's or key result's email address:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy objective email address** or **Copy key result email address**.
 
 ## Close an OKR
@@ -520,7 +519,7 @@ To reorder them, drag them around.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422761) in GitLab 16.4 [with a flag](../administration/feature_flags/_index.md) named `okr_checkin_reminders`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422761) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `okr_checkin_reminders`. Disabled by default.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
@@ -679,14 +678,14 @@ the breadcrumbs.
 Every change from regular to confidential and vice versa, is indicated by a
 system note in the OKR's comments, for example:
 
-- {{< icon name="eye-slash" >}} Jo Garcia made the issue confidential 5 minutes ago
-- {{< icon name="eye" >}} Jo Garcia made the issue visible to everyone just now
+> - {{< icon name="eye-slash" >}} Jo Garcia made the issue confidential 5 minutes ago
+> - {{< icon name="eye" >}} Jo Garcia made the issue visible to everyone just now
 
 ## Lock discussion
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398649) in GitLab 16.9 [with a flag](../administration/feature_flags/_index.md) named `work_items_beta`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398649) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
@@ -725,14 +724,14 @@ If an OKR is closed with a locked discussion, then you cannot reopen it until th
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags/_index.md) named `work_items_mvc_2`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md).
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/446064) to feature flag named `work_items_beta` in GitLab 16.10. Disabled by default.
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available per group, an administrator can [enable the feature flag](../administration/feature_flags/_index.md) named `work_items_beta`.
+On GitLab Self-Managed, by default this feature is not available. To make it available per group, an administrator can [enable the feature flag](../administration/feature_flags.md) named `work_items_beta`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
@@ -751,7 +750,7 @@ If you find a bug, [comment on the feedback issue](https://gitlab.com/gitlab-org
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416558) in GitLab 16.5 [with a flag](../administration/feature_flags/_index.md) named `linked_work_items`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416558) in GitLab 16.5 [with a flag](../administration/feature_flags.md) named `linked_work_items`. Enabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139394) in GitLab 16.7.
 - Adding related items by entering their URLs and IDs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427594) in GitLab 16.8.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150148) in GitLab 17.0. Feature flag `linked_work_items` removed.
@@ -784,7 +783,7 @@ To link an item to an objective or key result:
 When you have finished adding all linked items, you can see
 them categorized so their relationships can be better understood visually.
 
-![Linked work items categorized as blocking, blocked by, or related to, with status indicators to visualize progress, and dependencies.](img/linked_items_list_v16_5.png)
+![Linked items block](img/linked_items_list_v16_5.png)
 
 ### Remove a linked item
 

@@ -10,23 +10,11 @@ RSpec.describe ServiceDesk, feature_category: :service_desk do
   end
 
   describe 'enabled?' do
-    let_it_be(:parameter) { create(:project) }
+    let_it_be(:project) { create(:project) }
 
-    subject { described_class.enabled?(parameter) }
+    subject { described_class.enabled?(project) }
 
     it { is_expected.to be_truthy }
-
-    context 'when parameter is group' do
-      let(:parameter) { create(:group) }
-
-      it { is_expected.to be_falsy }
-    end
-
-    context 'when parameter is namespace' do
-      let(:parameter) { create(:namespace) }
-
-      it { is_expected.to be_falsy }
-    end
 
     context 'when service desk is not supported' do
       before do
@@ -38,7 +26,7 @@ RSpec.describe ServiceDesk, feature_category: :service_desk do
 
     context 'when service desk is disabled for project' do
       before do
-        parameter.update!(service_desk_enabled: false)
+        project.update!(service_desk_enabled: false)
       end
 
       it { is_expected.to be_falsy }

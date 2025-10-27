@@ -115,25 +115,9 @@ class CreateIssues < ClickHouse::Migration
 end
 ```
 
-## Post deployment migrations
-
-To generate a ClickHouse database post deployment migration execute:
-
-``` shell
-bundle exec rails generate gitlab:click_house:post_deployment_migration MIGRATION_CLASS_NAME
-```
-
-These migrations will run by default together with regular migrations, but they can be skipped,
-for example, before deploying to production using `SKIP_POST_DEPLOYMENT_MIGRATIONS` environment variable, for example:
-
-``` shell
-export SKIP_POST_DEPLOYMENT_MIGRATIONS=true
-bundle exec rake gitlab:clickhouse:migrate
-```
-
 ## Writing database queries
 
-For the ClickHouse database we don't use ORM (Object Relational Mapping). The main reason is that the GitLab application has many customizations for the `ActiveRecord` PostgreSQL adapter and the application generally assumes that all databases are using `PostgreSQL`. Since ClickHouse-related features are still in a very early stage of development, we decided to implement a simple HTTP client to avoid hard to discover bugs and long debugging time when dealing with multiple `ActiveRecord` adapters.
+For the ClickHouse database we don't use ORM (Object Relational Mapping). The main reason is that the GitLab application has many customizations for the `ActiveRecord` PostgresSQL adapter and the application generally assumes that all databases are using `PostgreSQL`. Since ClickHouse-related features are still in a very early stage of development, we decided to implement a simple HTTP client to avoid hard to discover bugs and long debugging time when dealing with multiple `ActiveRecord` adapters.
 
 Additionally, ClickHouse might not be used the same way as other adapters for `ActiveRecord`. The access patterns differ from traditional transactional databases, in that ClickHouse:
 
@@ -199,10 +183,10 @@ In case there are placeholders with the same name but different values the query
 
 ### Writing query conditions
 
-When working with complex forms where multiple filter conditions are present, building queries by concatenating query fragments as string can get out of hands very quickly. For queries with several conditions you may use the `ClickHouse::Client::QueryBuilder` class. The class uses the `Arel` gem to generate queries and provides a similar query interface like `ActiveRecord`.
+When working with complex forms where multiple filter conditions are present, building queries by concatenating query fragments as string can get out of hands very quickly. For queries with several conditions you may use the `ClickHouse::QueryBuilder` class. The class uses the `Arel` gem to generate queries and provides a similar query interface like `ActiveRecord`.
 
 ```ruby
-builder = ClickHouse::Client::QueryBuilder.new('events')
+builder = ClickHouse::QueryBuilder.new('events')
 
 query = builder
   .where(builder.table[:created_at].lteq(Date.today))
@@ -267,7 +251,7 @@ Usage:
 
 ```ruby
 connection = ClickHouse::Connection.new(:main)
-builder = ClickHouse::Client::QueryBuilder.new('events')
+builder = ClickHouse::QueryBuilder.new('events')
 
 iterator = ClickHouse::Iterator.new(query_builder: builder, connection: connection)
 iterator.each_batch(column: :id, of: 100_000) do |scope|
@@ -279,7 +263,7 @@ In case you want to iterate over specific rows, you could add filters to the que
 
 ```ruby
 connection = ClickHouse::Connection.new(:main)
-builder = ClickHouse::Client::QueryBuilder.new('events')
+builder = ClickHouse::QueryBuilder.new('events')
 
 # filtering by target type and stringified traversal ids/path
 builder = builder.where(target_type: 'Issue')
@@ -336,185 +320,6 @@ module ClickHouse
 end
 ```
 
-### ClickHouse worker tagging
-
-All ClickHouse-related Sidekiq workers are tagged with the `clickhouse` tag to enable customers to move these workers to a separate Sidekiq shard for better resource isolation and performance optimization.
-
-The `tags` metadata field should be added to all workers that interact with ClickHouse:
-
-```ruby
-# events_sync_worker.rb
-# frozen_string_literal: true
-
-module ClickHouse
-  class EventsSyncWorker
-    include ApplicationWorker
-    include ClickHouseWorker
-
-    idempotent!
-    queue_namespace :cronjob
-    data_consistency :delayed
-    feature_category :value_stream_management
-    tags :clickhouse
-
-    def perform
-      # Worker implementation
-    end
-  end
-end
-```
-
-This tagging allows customers to:
-
-- Route ClickHouse workers to dedicated Sidekiq processes or servers
-- Apply different resource limits and scaling policies to ClickHouse workloads
-- Monitor and troubleshoot ClickHouse-related background jobs separately
-- Implement custom retry policies or error handling for ClickHouse operations
-
-For more information about Sidekiq worker tagging and routing, see the [Sidekiq documentation](../../sidekiq/_index.md).
-
-## GraphQL usage
-
-Use GraphQL to paginate ClickHouse queries with the same external interface as
-`ActiveRecord` queries (keyset pagination).
-
-The pagination interface includes:
-
-- `PageInfo` for pagination-specific data (`endCursor` and `startCursor`).
-- `after`, `before`, `first`, `last` arguments for loading next or previous pages.
-
-To use GraphQL pagination with ClickHouse, ensure your queries meet these
-requirements:
-
-- `ORDER BY` columns must be `NOT NULL`.
-- `ORDER BY` direction must be the same for all columns.
-- `ORDER BY` column values must identify exactly one row (requirement for
-  keyset pagination).
-
-### Resolver implementation example
-
-The GraphQL resolver must return a `ClickHouse::Client::QueryBuilder` object:
-
-```ruby
-def resolve
-  ClickHouse::Client::QueryBuilder
-    .new('events')
-    .order(:created_at, :asc)
-    .order(:id, :asc)
-end
-```
-
-The pagination library handles cursor encoding and decoding. The returned data
-matches the format you get from a direct ClickHouse query: an array of hashes.
-To format the data for GraphQL responses, implement formatting logic in your
-GraphQL types.
-
-### Resolver implementation with a deduplicating query
-
-When you query a `ReplacingMergeTree` engine with `version` and `deleted` columns,
-you must deduplicate rows by the primary keys. Use a nested `SELECT` with
-`GROUP BY` and [`argMax`](https://clickhouse.com/docs/sql-reference/aggregate-functions/reference/argmax)
-for deduplication logic.
-
-The following example lists issues filtered by `gitlab-org` group from the
-`hierarchy_work_items` materialized view table:
-
-```ruby
-def resolve
-  builder = ClickHouse::Client::QueryBuilder.new('hierarchy_work_items')
-
-  columns = %i[id title traversal_path work_item_type_id created_at]
-  deleted_column = :deleted
-  version_column = :version
-  group_by_columns = %i[traversal_path work_item_type_id id]
-
-  # Use argMax to determine the latest column value based on the version column.
-  inner_projections = columns.map do |column|
-    if group_by_columns.include?(column)
-      builder.table[column]
-    else
-      Arel::Nodes::NamedFunction.new('argMax', [
-        builder.table[column],
-        builder.table[version_column]
-      ]).as(column.to_s)
-    end
-  end
-
-  # Add the deleted column to filter deleted rows later.
-  inner_projections << Arel::Nodes::NamedFunction.new('argMax', [
-    builder.table[deleted_column],
-    builder.table[version_column]
-  ]).as(deleted_column.to_s)
-
-  # Select all issues within the gitlab-org group (9970).
-  inner_query = builder
-    .select(*inner_projections)
-    .where(Arel::Nodes::NamedFunction.new('startsWith', [builder.table[:traversal_path], Arel.sql("'1/9970/'")]))
-    .where(work_item_type_id: 1)
-    .group(*group_by_columns)
-
-  builder
-    .select(*columns)
-    .from(inner_query, 'hierarchy_work_items')
-    .where(deleted: false)
-    .order(:created_at, :desc)
-    .order(:id, :desc)
-end
-```
-
-This code generates the following SQL query:
-
-```sql
-SELECT
-    `hierarchy_work_items`.`id`,
-    `hierarchy_work_items`.`title`,
-    `hierarchy_work_items`.`traversal_path`,
-    `hierarchy_work_items`.`work_item_type_id`,
-    `hierarchy_work_items`.`created_at`
-FROM
-    (
-        SELECT
-            `hierarchy_work_items`.`id`,
-            argMax(
-                `hierarchy_work_items`.`title`,
-                `hierarchy_work_items`.`version`
-            ) AS title,
-            `hierarchy_work_items`.`traversal_path`,
-            `hierarchy_work_items`.`work_item_type_id`,
-            argMax(
-                `hierarchy_work_items`.`created_at`,
-                `hierarchy_work_items`.`version`
-            ) AS created_at,
-            argMax(
-                `hierarchy_work_items`.`deleted`,
-                `hierarchy_work_items`.`version`
-            ) AS deleted
-        FROM
-            `hierarchy_work_items`
-        WHERE
-            startsWith(
-                `hierarchy_work_items`.`traversal_path`,
-                '1/9970/'
-            )
-            AND `hierarchy_work_items`.`work_item_type_id` = 1
-        GROUP BY
-            traversal_path,
-            work_item_type_id,
-            id
-    ) hierarchy_work_items
-WHERE
-    `hierarchy_work_items`.`deleted` = 'false'
-ORDER BY
-    `hierarchy_work_items`.`created_at` DESC,
-    `hierarchy_work_items`.`id` DESC
-LIMIT
-    21
-```
-
-## Best practices
-
-When building features that require data from ClickHouse, you should first replicate raw data from PostgreSQL tables (such as events or issues) using [Sidekiq workers](#implementing-sidekiq-workers) or another strategy. Then, build separate aggregations on top of that data. By avoiding direct aggregation from PostgreSQL, you can improve maintainability and enable data reprocessing.
-
 ## Testing
 
 ClickHouse is enabled on CI/CD but to avoid significantly affecting the pipeline runtime we've decided to run the ClickHouse server for test cases tagged with `:click_house` only.
@@ -563,63 +368,6 @@ end
 
 Additionally, to view the executed ClickHouse queries in web interactions, on the performance bar, next to the `ch` label select the count.
 
-## Handling Siphon Errors in Tests
+### Getting help
 
-GitLab uses a tool called [Siphon](https://gitlab.com/gitlab-org/analytics-section/siphon) to constantly synchronise data from specified tables in PostgreSQL to ClickHouse.
-This process requires that for each specified table, the ClickHouse schema must contain a copy of the PostgreSQL schema.
-
-During GitLab development, if you add a new column to PostgreSQL without adding a matching column in ClickHouse it will fail with an error:
-
-```plaintext
-This table is synchronised to ClickHouse and you've added a new column!
-```
-
-To resolve this, you should add a migration to add the column to ClickHouse too.
-
-### Example
-
-1. Add a new column `new_int` of type `int4`  to a table that is being synchronised to ClickHouse, such as `milestones`.
-1. Note that CI will fail with the error:
-
-   ```plaintext
-   This table is synchronised to ClickHouse and you've added a new column!
-   ```
-
-1. Generate a new ClickHouse migration to add the new column, note that the ClickHouse table is prefixed with `siphon_`:
-
-   ```plaintext
-   bundle exec rails generate gitlab:click_house:migration add_new_int_to_siphon_milestones
-   ```
-
-1. In the generated file, define up/down methods to add/remove the new column. ClickHouse data types map approximately to PostgreSQL.
-   Check `Gitlab::ClickHouse::SiphonGenerator::PG_TYPE_MAP` for the appropriate mapping for the new column. Using the wrong type will trigger a different error.
-   Additionally, consider making use of [`LowCardinaility`](https://clickhouse.com/docs/sql-reference/data-types/lowcardinality) where appropriate and use [`Nullable`](https://clickhouse.com/docs/sql-reference/data-types/nullable) sparingly opting for default values instead where possible.
-
-   ```ruby
-    class AddNewIntToSiphonMilestones < ClickHouse::Migration
-      def up
-        execute <<~SQL
-          ALTER TABLE siphon_milestones ADD COLUMN new_int Int64 DEFAULT 42;
-        SQL
-      end
-
-      def down
-        execute <<~SQL
-          ALTER TABLE siphon_milestones DROP COLUMN new_int;
-        SQL
-      end
-    end
-   ```
-
-If you need further assistance, reach out to `#f_siphon` internally.
-
-## Troubleshooting
-
-If you experience `MEMORY_LIMIT_EXCEEDED` errors when executing queries, increase the `clickhouse.max_memory_usage` and `clickhouse.max_server_memory_usage` settings
-in your `gdk.yml` file.
-
-Consult the `gdk.example.yml` file for the default settings. You must reconfigure GDK for changes to take effect.
-
-## Getting help
-
-For additional information or specific questions, reach out to the ClickHouse Datastore working group in the `#f_clickhouse` Slack channel, or mention `@gitlab-org/maintainers/clickhouse` in a comment on GitLab.com.
+For additional information or specific questions, please reach out to the ClickHouse Datastore working group in the `#f_clickhouse` Slack channel, or mention `@gitlab-org/maintainers/clickhouse` in a comment on GitLab.com.

@@ -1,17 +1,20 @@
-import { WORKSPACE_GROUP } from '~/issues/constants';
+import { mountIssuesListApp } from '~/issues/list';
+import { ISSUE_WIT_FEEDBACK_BADGE } from '~/work_items/constants';
 
-const isWorkItemsEnabled = Boolean(
-  document.querySelector('#js-work-items')?.dataset?.isGroupIssuesList,
-);
+mountIssuesListApp();
 
-async function initializeApp() {
-  if (isWorkItemsEnabled) {
-    const { initWorkItemsRoot } = await import('~/work_items');
-    initWorkItemsRoot({ workspaceType: WORKSPACE_GROUP });
-  } else {
-    const { mountIssuesListApp } = await import('~/issues/list');
-    await mountIssuesListApp();
-  }
+let feedback = {};
+
+if (gon.features.workItemViewForIssues) {
+  feedback = {
+    ...ISSUE_WIT_FEEDBACK_BADGE,
+  };
 }
 
-initializeApp();
+if (gon.features.workItemsViewPreference || gon.features.workItemViewForIssues) {
+  import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
+    .then(({ initWorkItemsFeedback }) => {
+      initWorkItemsFeedback(feedback);
+    })
+    .catch({});
+}

@@ -21,39 +21,39 @@ For more information, see [Recording Changes to the Repository](https://git-scm.
 When you use the command line, use [`git commit`](../../../topics/git/commands.md#git-commit).
 You can add multiple commits before pushing your changes.
 
-- Commit message:
+- **Commit message:**
 
   A commit message identifies what is changed and why. Use descriptive messages to clarify the changes.
   In GitLab, you can add keywords to the commit message to perform one of the following actions:
 
-  - Trigger a GitLab CI/CD pipeline:
+  - **Trigger a GitLab CI/CD pipeline:**
 
     If the project is configured with [GitLab CI/CD](../../../ci/_index.md),
     you trigger a pipeline per push, not per commit.
 
-  - Skip pipelines:
+  - **Skip pipelines:**
 
     Add the [`ci skip`](../../../ci/pipelines/_index.md#skip-a-pipeline) keyword to
     your commit message to make GitLab CI/CD skip the pipeline.
 
-  - Cross-link issues and merge requests:
+  - **Cross-link issues and merge requests:**
 
     Use [cross-linking](../issues/crosslinking_issues.md#from-commit-messages)
     to keep track of related parts of your workflow.
     If you mention an issue or a merge request in a commit message, they are displayed
     on their respective thread.
 
-- Cherry-pick a commit:
+- **Cherry-pick a commit:**
 
   In GitLab, you can [cherry-pick a commit](cherry_pick_changes.md#cherry-pick-a-single-commit)
   from the UI.
 
-- Revert a commit:
+- **Revert a commit:**
 
   [Revert a commit](revert_changes.md#revert-a-commit)
   from the UI to a selected branch.
 
-- Sign a commit:
+- **Sign a commit:**
 
   Add extra security by [signing your commits](../repository/signed_commits/_index.md).
 
@@ -73,7 +73,7 @@ From this tab, you can review commit messages and copy a commit's SHA when you n
 To see the commits included in a merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests**, then select your merge request.
+1. Select **Code > Merge requests**, then select your merge request.
 1. To show a list of the commits in the merge request, newest first, select **Commits** .
    To read more about the commit, select **Toggle commit description** ({{< icon name="ellipsis_h" >}})
    on any commit.
@@ -100,7 +100,7 @@ if another merge request:
 To add previously merged commits to a merge request for more context:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests**, then select your merge request.
+1. Select **Code > Merge requests**, then select your merge request.
 1. Select **Commits**.
 1. Scroll to the end of the list of commits, and select **Add previously merged commits**.
 1. Select the commits that you want to add.
@@ -121,7 +121,7 @@ force push.
 To add discussion to a specific commit:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Commits**.
+1. Select **Code > Commits**.
 1. Below the commits, in the **Comment** field, enter a comment.
 1. Save your comment as either a standalone comment, or a thread:
    - To add a comment, select **Comment**.
@@ -132,7 +132,7 @@ To add discussion to a specific commit:
 To view the changes between previously merged commits:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests**, then select your merge request.
+1. Select **Code > Merge requests**, then select your merge request.
 1. Select **Changes**.
 1. By **Compare** ({{< icon name="file-tree" >}}), select the commits to compare:
 

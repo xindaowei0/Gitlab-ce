@@ -24,11 +24,10 @@ Before you can install the agent in your cluster, you need:
   - [Digital Ocean](https://docs.digitalocean.com/products/kubernetes/getting-started/quickstart/)
   - [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine/docs/deploy-app-cluster)
   - You should use [Infrastructure as Code techniques](../../../infrastructure/iac/_index.md) for managing infrastructure resources at scale.
-- Access to an agent server:
-  - On GitLab.com, the agent server is available at `wss://kas.gitlab.com`.
-  - On GitLab Self-Managed, a GitLab administrator must set up the [agent server](../../../../administration/clusters/kas.md).
-    Then it is available by default at `wss://gitlab.example.com/-/kubernetes-agent/`.
-  - On GitLab Dedicated, the agent server is available at `wss://kas.<instance-domain>`, for example `wss://kas.example.gitlab-dedicated.com`. If you use a [custom hostname](../../../../administration/dedicated/configure_instance/network_security.md#bring-your-own-domain-byod) for your GitLab Dedicated instance, you can also choose a custom hostname for the KAS service.
+- On GitLab Self-Managed, a GitLab administrator must set up the
+  [agent server](../../../../administration/clusters/kas.md).
+  Then it is available by default at `wss://gitlab.example.com/-/kubernetes-agent/`.
+  On GitLab.com, the agent server is available at `wss://kas.gitlab.com`.
 
 ## Bootstrap the agent with Flux support (recommended)
 
@@ -46,18 +45,12 @@ Prerequisites:
     with the `--path` option, you must pass the same value to the `--manifest-path` option of the
     `glab cluster agent bootstrap` command.
 
-To install the agent, either:
+To install the agent:
 
-- Run `glab cluster agent bootstrap` within the directory of your Git repository of your target project:
-
-  ```shell
-  glab cluster agent bootstrap <agent-name> --manifest-path <same_path_used_in_flux_bootstrap>
-  ```
-
-- Run `glab -R path-with-namespace cluster agent bootstrap` if you must run the command outside of the Git repo of your target project:
+- Run `glab cluster agent bootstrap`:
 
   ```shell
-  glab -R <full/path/to/project> cluster agent bootstrap <agent-name> --manifest-path <same_path_used_in_flux_bootstrap>
+  glab cluster agent bootstrap <agent-name> --manifest-path <same as --path used in flux bootstrap>
   ```
 
 By default, the command:
@@ -121,7 +114,7 @@ You must register an agent before you can install the agent in your cluster. To 
 1. On the left sidebar, select **Search or go to** and find your project.
    If you have an [agent configuration file](#create-an-agent-configuration-file),
    it must be in this project. Your cluster manifest files should also be in this project.
-1. Select **Operate** > **Kubernetes clusters**.
+1. Select **Operate > Kubernetes clusters**.
 1. Select **Connect a cluster (agent)**.
 1. In the **Name of new agent** field, enter a unique name for your agent.
    - If an [agent configuration file](#create-an-agent-configuration-file) with this name already exists, it is used.
@@ -194,7 +187,15 @@ It might take up to 10 minutes for GitLab to start trying to establish a connect
 
 ### Install the agent in the cluster
 
-To connect your cluster to GitLab, [install the registered agent with Helm](#install-the-agent-with-helm).
+GitLab recommends using Helm to install the agent.
+
+To connect your cluster to GitLab, install the registered agent
+in your cluster. You can either:
+
+- [Install the agent with Helm](#install-the-agent-with-helm).
+- Or, follow the [advanced installation method](#advanced-installation-method).
+
+If you do not know which one to choose, we recommend starting with Helm.
 
 To install a receptive agent, follow the steps in [GitLab connects to agent (receptive agent)](#option-2-gitlab-connects-to-agent-receptive-agent).
 
@@ -291,6 +292,10 @@ and the domain DNS can't be resolved.
 
 {{< /alert >}}
 
+#### Advanced installation method
+
+GitLab also provides a [KPT package for the agent](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/tree/master/build/deployment/gitlab-agent). This method provides greater flexibility, but is only recommended for advanced users.
+
 ## Install multiple agents in your cluster
 
 {{< alert type="note" >}}
@@ -336,7 +341,7 @@ The following example projects can help you get started with the agent.
 
 GitLab warns you on the agent's list page to update the agent version installed on your cluster.
 
-For the best experience, the version of the agent installed in your cluster should match the GitLab major and minor version. The previous and next minor versions are also supported. For example, if your GitLab version is v14.9.4 (major version 14, minor version 9), then versions v14.9.0 and v14.9.1 of the agent are ideal, but any v14.8.x or v14.10.x version of the agent is also supported. See [the release page](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/releases) of the GitLab agent for Kubernetes.
+For the best experience, the version of the agent installed in your cluster should match the GitLab major and minor version. The previous and next minor versions are also supported. For example, if your GitLab version is v14.9.4 (major version 14, minor version 9), then versions v14.9.0 and v14.9.1 of the agent are ideal, but any v14.8.x or v14.10.x version of the agent is also supported. See [the release page](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/releases) of the GitLab agent.
 
 ### Update the agent version
 

@@ -10,12 +10,13 @@ import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.grap
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import WorkItemLinkChild from '~/work_items/components/work_item_links/work_item_link_child.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
-import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
+import WorkItemLinkChildContents from '~/work_items/components/shared/work_item_link_child_contents.vue';
 import {
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   WORK_ITEM_TYPE_NAME_TASK,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+  WORK_ITEM_TYPE_NAME_EPIC,
 } from '~/work_items/constants';
 
 import {
@@ -62,6 +63,7 @@ describe('WorkItemLinkChild', () => {
     workItemType = WORK_ITEM_TYPE_NAME_OBJECTIVE,
     workItemTreeQueryHandler = getWorkItemTreeQueryHandler,
     isExpanded = false,
+    showTaskWeight = false,
     showClosed = true,
     props = {},
   } = {}) => {
@@ -84,11 +86,11 @@ describe('WorkItemLinkChild', () => {
       apolloProvider: mockApollo,
       propsData: {
         canUpdate,
-        isGroup: false,
         issuableGid,
         childItem,
         workItemType,
         workItemFullPath,
+        showTaskWeight,
         showClosed,
         ...props,
       },
@@ -204,7 +206,7 @@ describe('WorkItemLinkChild', () => {
 
       findTreeChildren().vm.$emit('click', 'event');
 
-      expect(wrapper.emitted('toggleDrawer')).toEqual([['event']]);
+      expect(wrapper.emitted('click')).toEqual([['event']]);
     });
 
     it('emits event on removing child item', () => {
@@ -222,12 +224,31 @@ describe('WorkItemLinkChild', () => {
         expect(findWorkItemLinkChildContents().props()).toEqual({
           childItem: workItemObjectiveWithChild,
           canUpdate: true,
-          isGroup: false,
           showLabels: true,
           workItemFullPath,
-          contextualViewEnabled: false,
+          showWeight: true,
         });
       });
+
+      it.each`
+        workItemType                     | childItem                     | showTaskWeight | showWeight
+        ${WORK_ITEM_TYPE_NAME_TASK}      | ${workItemTask}               | ${false}       | ${false}
+        ${WORK_ITEM_TYPE_NAME_TASK}      | ${workItemTask}               | ${true}        | ${true}
+        ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${workItemObjectiveWithChild} | ${false}       | ${true}
+        ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${workItemObjectiveWithChild} | ${true}        | ${true}
+        ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${workItemObjectiveWithChild} | ${false}       | ${true}
+        ${WORK_ITEM_TYPE_NAME_EPIC}      | ${workItemEpic}               | ${true}        | ${true}
+      `(
+        'passes `showWeight` as $showWeight when the type is $workItemType and `showTaskWeight` is $showWeight',
+        ({ childItem, showWeight }) => {
+          createComponent({
+            childItem,
+            showTaskWeight: showWeight,
+          });
+
+          expect(findWorkItemLinkChildContents().props('showWeight')).toEqual(showWeight);
+        },
+      );
     });
 
     it('filters closed children', async () => {
@@ -311,7 +332,7 @@ describe('WorkItemLinkChild', () => {
       expect(wrapper.emitted('drag')).toEqual([['Task']]);
 
       findTreeChildren().vm.$emit('drop');
-      expect(wrapper.emitted('drop')).toHaveLength(1);
+      expect(wrapper.emitted('drop').length).toBe(1);
     });
 
     it.each`

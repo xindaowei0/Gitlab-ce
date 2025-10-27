@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', :smoke, feature_category: :team_planning do
+  RSpec.describe 'Plan', :smoke, product_group: :project_management do
     describe 'filter issue comments activities' do
       before do
         Flow::Login.sign_in
@@ -11,11 +11,7 @@ module QA
 
       it(
         'filters comments and activities in an issue', :aggregate_failures,
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347948',
-        quarantine: {
-          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/534698',
-          type: :flaky
-        }
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347948'
       ) do
         work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
         page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show

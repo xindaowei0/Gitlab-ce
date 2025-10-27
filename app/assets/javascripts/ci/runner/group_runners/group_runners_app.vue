@@ -24,6 +24,7 @@ import RunnerPagination from '../components/runner_pagination.vue';
 import RunnerTypeTabs from '../components/runner_type_tabs.vue';
 import RunnerActionsCell from '../components/cells/runner_actions_cell.vue';
 import RunnerMembershipToggle from '../components/runner_membership_toggle.vue';
+import RunnerJobStatusBadge from '../components/runner_job_status_badge.vue';
 
 import { pausedTokenConfig } from '../components/search_tokens/paused_token_config';
 import { statusTokenConfig } from '../components/search_tokens/status_token_config';
@@ -34,6 +35,7 @@ import {
   PROJECT_TYPE,
   I18N_FETCH_ERROR,
   FILTER_CSS_CLASSES,
+  JOBS_ROUTE_PATH,
 } from '../constants';
 import { captureException } from '../sentry_utils';
 
@@ -53,6 +55,7 @@ export default {
     RunnerPagination,
     RunnerTypeTabs,
     RunnerActionsCell,
+    RunnerJobStatusBadge,
     RunnerDashboardLink: () =>
       import('ee_component/ci/runner/components/runner_dashboard_link.vue'),
   },
@@ -90,10 +93,7 @@ export default {
   apollo: {
     runners: {
       query: groupRunnersQuery,
-      // Runners can be updated by users directly in this list.
-      // A "cache and network" policy prevents outdated filtered
-      // results.
-      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
+      fetchPolicy: fetchPolicies.NETWORK_ONLY,
       variables() {
         return this.variables;
       },
@@ -180,6 +180,12 @@ export default {
     editUrl(runner) {
       return this.runners.urlsById[runner.id]?.edit;
     },
+    jobsUrl(runner) {
+      const url = new URL(this.webUrl(runner));
+      url.hash = `#${JOBS_ROUTE_PATH}`;
+
+      return url.href;
+    },
     refetchCounts() {
       this.$apollo.getClient().refetchQueries({ include: [groupRunnersCountQuery] });
     },
@@ -217,7 +223,7 @@ export default {
           variant="confirm"
           data-testid="new-group-runner-button"
         >
-          {{ s__('Runners|Create group runner') }}
+          {{ s__('Runners|New group runner') }}
         </gl-button>
         <registration-dropdown
           :allow-registration-token="allowRegistrationToken"
@@ -234,20 +240,14 @@ export default {
       :runner-types="$options.TABS_RUNNER_TYPES"
     />
 
-    <div
-      class="gl-flex gl-flex-col gl-gap-3 @md/panel:gl-flex-row"
-      :class="$options.FILTER_CSS_CLASSES"
-    >
+    <div class="gl-flex gl-flex-col gl-gap-3 md:gl-flex-row" :class="$options.FILTER_CSS_CLASSES">
       <runner-filtered-search-bar
         v-model="search"
         :tokens="searchTokens"
         :namespace="filteredSearchNamespace"
         class="gl-flex-grow gl-self-stretch"
       />
-      <runner-membership-toggle
-        v-model="search.membership"
-        class="gl-self-end @md/panel:gl-self-center"
-      />
+      <runner-membership-toggle v-model="search.membership" class="gl-self-end md:gl-self-center" />
     </div>
 
     <runner-stats :scope="$options.GROUP_TYPE" :variables="countVariables" />
@@ -264,8 +264,13 @@ export default {
         :checkable="true"
         :loading="runnersLoading"
         @deleted="onDeleted"
-        @toggledPaused="onToggledPaused"
       >
+        <template #runner-job-status-badge="{ runner }">
+          <runner-job-status-badge
+            :href="jobsUrl(runner)"
+            :job-status="runner.jobExecutionStatus"
+          />
+        </template>
         <template #runner-name="{ runner }">
           <gl-link :href="webUrl(runner)">
             <runner-name :runner="runner" />

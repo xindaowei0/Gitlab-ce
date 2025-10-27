@@ -2,31 +2,25 @@
 
 require 'rubocop-rspec'
 
-module RuboCop
+module Rubocop
   module Cop
     module RSpec
-      # Forbids `before(:all)` in **regular** RSpec example groups and
-      # autocorrects it to `before_all`, the TestProf helper that wraps the group
-      # in a single DB transaction.  See:
-      # https://docs.gitlab.com/ee/development/testing_guide/best_practices.html#common-test-setup
-      #
-      # **Exception: migration specs**
-      # Specs living under `spec/migrations/` (or tagged `:migration`)
-      # cannot run inside a transaction, so TestProf helpers are disabled.
-      # In those files you should keep using plain `before(:all)` (or `before`)
-      # as documented here:
-      # https://docs.gitlab.com/ee/development/testing_guide/best_practices.html#testprof-in-migration-specs
+      # This cop checks for `before(:all) in RSpec tests`
       #
       # @example
       #
-      #   # bad
-      #   before(:all) { project.add_tag(user, 'v1.2.3', 'main') }
+      #  bad
       #
-      #   # good
-      #   before_all   { project.add_tag(user, 'v1.2.3', 'main') }
+      #  before(:all) do
+      #    project.repository.add_tag(user, 'v1.2.3', 'master')
+      #  end
       #
-      #   # good (migration spec)
-      #   before(:all) { add_column(:foo, :bar, :string) }
+      #  good
+      #
+      #  before_all do
+      #    project.repository.add_tag(user, 'v1.2.3', 'master')
+      #  end
+      #
       class BeforeAll < RuboCop::Cop::Base
         extend RuboCop::Cop::AutoCorrector
 
@@ -34,7 +28,6 @@ module RuboCop
 
         RESTRICT_ON_SEND = %i[before].freeze
 
-        # @!method before_all_block?(node)
         def_node_matcher :before_all_block?, <<~PATTERN
           (send nil? :before (sym :all) ...)
         PATTERN
@@ -44,7 +37,7 @@ module RuboCop
 
           add_offense(node) do |corrector|
             replacement = 'before_all'
-            corrector.replace(node, replacement)
+            corrector.replace(node.source_range, replacement)
           end
         end
       end

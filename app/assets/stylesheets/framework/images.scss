@@ -5,7 +5,7 @@
 }
 
 .appearance-light-logo-preview {
-  @apply gl-bg-subtle;
+  background-color: $gray-10;
   max-width: 72px;
   padding: 10px;
   margin-bottom: 10px;
@@ -34,10 +34,6 @@
 
 svg {
   fill: currentColor;
-}
-
-svg:is([id*="-sm"], [id*="-md"], [id*="-lg"]) {
-  fill: none;
 }
 
 .square,
@@ -70,8 +66,4 @@ svg {
       filter: invert(1) brightness(2);
     }
   }
-}
-
-body.image-lightbox-open {
-  overflow: hidden;
 }

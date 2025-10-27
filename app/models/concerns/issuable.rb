@@ -45,7 +45,7 @@ module Issuable
   }.with_indifferent_access.freeze
 
   included do
-    cache_markdown_field :title, pipeline: :single_line_markdown
+    cache_markdown_field :title, pipeline: :single_line
     cache_markdown_field :description, issuable_reference_expansion_enabled: true
 
     redact_field :description
@@ -153,11 +153,11 @@ module Issuable
       includes(*associations)
     end
 
-    attr_mentionable :title, pipeline: :single_line_markdown
+    attr_mentionable :title, pipeline: :single_line
     attr_mentionable :description
 
     participant :author
-    participant :notes_for_participants
+    participant :notes_with_associations
     participant :assignees
 
     strip_attributes! :title
@@ -646,10 +646,6 @@ module Issuable
 
   def assignee_username_list
     assignees.map(&:username).to_sentence
-  end
-
-  def notes_for_participants
-    notes_with_associations.limit(Noteable::MAX_NOTES_LIMIT * 2)
   end
 
   def notes_with_associations

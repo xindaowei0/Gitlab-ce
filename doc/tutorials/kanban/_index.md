@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Use GitLab to facilitate Kanban'
-description: Work in progress, flow, and distribution.
 ---
 
 <!-- vale gitlab_base.FutureTense = NO -->
@@ -45,7 +44,7 @@ In both scenarios, the process for creating labels is the same. [Create](../../u
 After you've created your labels, the next step is to create a Kanban board:
 
 1. On the left sidebar, select **Search or go to** and find your group or project.
-1. Select **Plan** > **Issue Boards**.
+1. Select **Plan > Issue Boards**.
 1. In the upper-left corner of the issue board, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's name and then select **Create board**.
@@ -58,8 +57,8 @@ Congrats, you now have a Kanban board. You can now create new issues in each lis
 Optionally, you can enable [work in progress (WIP) limits](../../user/project/issue_board.md#work-in-progress-limits) for each label list on your board.
 To do so:
 
-1. Select the **Edit list settings** gear icon in the upper right of a label list.
-1. Select **Work in progress limit** > **Edit**.
+1. Select the **Edit list settings** gear icon in the top right of a label list.
+1. Select **Work in progress limit > Edit**.
 1. Enter the maximum number of issues allowed in the corresponding list, the press the **Enter** key.
 
 Your list background will now automatically turn red when the limit is reached.
@@ -76,8 +75,8 @@ Next, we'll create a custom VSA report that matches your Kanban workflow.
 To visualize flow:
 
 1. On the left sidebar, select **Search or go to** and find your group or project.
-1. In the side navigation, select **Analyze** > **Value stream analytics**.
-1. Select the **Value stream** drop down in the upper left of the page, then select **New Value Stream**.
+1. In the side navigation, select **Analyze > Value stream analytics**.
+1. Select the **Value stream** drop down in the top-left of the page, then select **New Value Stream**.
 1. Enter the desired name for the VSA report, then select the **Create from a template** option.
 1. Enter **To do** for the stage name.
 1. For the start event, select **Issue label added**, then select the **status::to do** label.

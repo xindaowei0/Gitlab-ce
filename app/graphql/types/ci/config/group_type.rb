@@ -2,19 +2,18 @@
 
 module Types
   module Ci
+    # rubocop: disable Graphql/AuthorizeTypes
     module Config
-      # rubocop:disable Graphql/AuthorizeTypes -- Authorization handled in the CiLint mutation
       class GroupType < BaseObject
-        graphql_name 'CiConfigGroupV2'
+        graphql_name 'CiConfigGroup'
 
-        field :jobs, [Types::Ci::Config::JobType], null: true,
+        field :jobs, Types::Ci::Config::JobType.connection_type, null: true,
           description: 'Jobs in group.'
         field :name, GraphQL::Types::String, null: true,
           description: 'Name of the job group.'
         field :size, GraphQL::Types::Int, null: true,
           description: 'Size of the job group.'
       end
-      # rubocop:enable Graphql/AuthorizeTypes
     end
   end
 end

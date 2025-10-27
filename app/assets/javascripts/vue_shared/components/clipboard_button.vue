@@ -86,11 +86,6 @@ export default {
       required: false,
       default: 'default',
     },
-    icon: {
-      type: String,
-      required: false,
-      default: 'copy-to-clipboard',
-    },
   },
   data() {
     return {
@@ -147,7 +142,7 @@ export default {
     data-clipboard-handle-tooltip="false"
     :category="category"
     :size="size"
-    :icon="icon"
+    icon="copy-to-clipboard"
     :variant="variant"
     :aria-label="sanitizedLocalTitle"
     aria-live="polite"

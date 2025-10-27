@@ -8,21 +8,18 @@ module Gitlab
       include ::BulkImports::FileDownloads::Validations
 
       DownloadError = Class.new(StandardError)
+      UnsupportedAttachmentError = Class.new(StandardError)
 
       FILENAME_SIZE_LIMIT = 255 # chars before the extension
       DEFAULT_FILE_SIZE_LIMIT = Gitlab::CurrentSettings.max_attachment_size.megabytes
       TMP_DIR = File.join(Dir.tmpdir, 'github_attachments').freeze
-      SUPPORTED_VIDEO_MEDIA_TYPES = %w[mov mp4 webm].freeze
 
-      attr_reader :file_url, :filename, :file_size_limit, :options, :web_endpoint
+      attr_reader :file_url, :filename, :file_size_limit, :options
 
-      def initialize(
-        file_url, options: {}, file_size_limit: DEFAULT_FILE_SIZE_LIMIT,
-        web_endpoint: ::Octokit::Default.web_endpoint)
+      def initialize(file_url, options: {}, file_size_limit: DEFAULT_FILE_SIZE_LIMIT)
         @file_url = file_url
         @options = options
         @file_size_limit = file_size_limit
-        @web_endpoint = web_endpoint
 
         filename = URI(file_url).path.split('/').last
         @filename = ensure_filename_size(filename)
@@ -32,18 +29,6 @@ module Gitlab
         validate_filepath
 
         download_url = get_assets_download_redirection_url
-
-        # skip download for GHE server urls that redirect to a login url
-        return file_url if download_url.include?("login?return_to=")
-
-        parsed_file_name = File.basename(URI.parse(download_url).path)
-
-        # if the file has a video filetype extension, we update both the @filename and @filepath with the filetype ext.
-        if parsed_file_name.end_with?(*SUPPORTED_VIDEO_MEDIA_TYPES.map { |ext| ".#{ext}" })
-          @filename = ensure_filename_size(parsed_file_name)
-          add_extension_to_file_path(filename)
-        end
-
         file = download_from(download_url)
 
         validate_symlink
@@ -70,15 +55,19 @@ module Gitlab
         options[:follow_redirects] = false
         response = ::Import::Clients::HTTP.get(file_url, options)
 
-        if response.redirection?
-          response.headers[:location]
-        else
-          file_url
-        end
+        download_url = if response.redirection?
+                         response.headers[:location]
+                       else
+                         file_url
+                       end
+
+        file_type_valid?(URI.parse(download_url).path)
+
+        download_url
       end
 
       def github_assets_url_regex
-        %r{#{Regexp.escape(web_endpoint)}/.*/(assets|files)/}
+        %r{#{Regexp.escape(::Gitlab::GithubImport::MarkdownText.github_url)}/.*/assets/}
       end
 
       def download_from(url)
@@ -107,8 +96,10 @@ module Gitlab
         end
       end
 
-      def add_extension_to_file_path(filename)
-        @filepath = "#{filepath}#{File.extname(filename)}"
+      def file_type_valid?(file_url)
+        return if Gitlab::GithubImport::Markdown::Attachment::MEDIA_TYPES.any? { |type| file_url.ends_with?(type) }
+
+        raise UnsupportedAttachmentError
       end
     end
   end

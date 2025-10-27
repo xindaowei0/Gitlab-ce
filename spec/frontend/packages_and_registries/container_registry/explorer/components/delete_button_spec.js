@@ -63,9 +63,9 @@ describe('delete_button', () => {
         'aria-label': 'Foo title',
         icon: 'remove',
         title: 'Foo title',
-        variant: 'default',
+        variant: 'danger',
         disabled: 'true',
-        category: 'tertiary',
+        category: 'secondary',
       });
     });
 

@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import IssuesDashboardApp from 'ee_else_ce/issues/dashboard/components/issues_dashboard_app.vue';
+import IssuesDashboardApp from '~/issues/dashboard/components/issues_dashboard_app.vue';
 import { gqlClient } from '~/issues/list/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 
@@ -23,13 +23,11 @@ export async function mountIssuesDashboardApp() {
     emptyStateWithoutFilterSvgPath,
     hasBlockedIssuesFeature,
     hasIssuableHealthStatusFeature,
-    hasIterationsFeature,
     hasIssueDateFilterFeature,
     hasIssueWeightsFeature,
     hasOkrsFeature,
     hasQualityManagementFeature,
     hasScopedLabelsFeature,
-    hasStatusFeature,
     initialSort,
     isPublicVisibilityRestricted,
     isSignedIn,
@@ -52,13 +50,11 @@ export async function mountIssuesDashboardApp() {
       emptyStateWithoutFilterSvgPath,
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
       hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
-      hasStatusFeature: parseBoolean(hasStatusFeature),
       initialSort,
       isPublicVisibilityRestricted: parseBoolean(isPublicVisibilityRestricted),
       isSignedIn: parseBoolean(isSignedIn),

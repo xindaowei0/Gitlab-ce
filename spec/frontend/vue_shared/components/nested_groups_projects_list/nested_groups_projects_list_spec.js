@@ -24,14 +24,9 @@ describe('NestedGroupsProjectsList', () => {
     });
   };
 
-  const findNestedGroupsProjectsListItem = () =>
-    wrapper.findComponent(NestedGroupsProjectsListItem);
-
-  beforeEach(() => {
-    createComponent();
-  });
-
   it('renders list with `NestedGroupsProjectsListItem` component', () => {
+    createComponent();
+
     const listItemWrappers = wrapper.findAllComponents(NestedGroupsProjectsListItem).wrappers;
     const expectedProps = listItemWrappers.map((listItemWrapper) => listItemWrapper.props());
 
@@ -39,26 +34,17 @@ describe('NestedGroupsProjectsList', () => {
       defaultPropsData.items.map((item) => ({
         item,
         timestampType: defaultPropsData.timestampType,
-        includeMicrodata: false,
-        expandedOverride: false,
       })),
     );
   });
 
-  describe.each`
-    event                 | payload
-    ${'load-children'}    | ${1}
-    ${'refetch'}          | ${undefined}
-    ${'hover-visibility'} | ${'private'}
-    ${'hover-stat'}       | ${'projects-count'}
-    ${'click-avatar'}     | ${undefined}
-  `('when NestedGroupsProjectsListItem emits $event event', ({ event, payload }) => {
-    beforeEach(() => {
-      findNestedGroupsProjectsListItem().vm.$emit(event, payload);
-    });
+  describe('when `NestedGroupsProjectsListItem emits load-children event', () => {
+    it('emits load-children event', () => {
+      createComponent();
 
-    it(`emits ${event} event`, () => {
-      expect(wrapper.emitted(event)).toEqual([[payload]]);
+      wrapper.findComponent(NestedGroupsProjectsListItem).vm.$emit('load-children', 1);
+
+      expect(wrapper.emitted('load-children')).toEqual([[1]]);
     });
   });
 });

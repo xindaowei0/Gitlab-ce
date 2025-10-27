@@ -56,6 +56,9 @@ class Issue < ApplicationRecord
   # This default came from the enum `issue_type` column. Defined as default in the DB
   DEFAULT_ISSUE_TYPE = :issue
 
+  # prevent caching this column by rails, as we want to easily remove it after the backfilling
+  ignore_column :tmp_epic_id, remove_with: '16.11', remove_after: '2024-03-31'
+
   # Interim columns to convert integer IDs to bigint
   ignore_column :author_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :closed_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
@@ -67,8 +70,7 @@ class Issue < ApplicationRecord
   ignore_column :project_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :promoted_to_epic_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :updated_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-
-  ignore_column :external_key, remove_with: '18.5', remove_after: '2025-09-18'
+  ignore_column :correct_work_item_type_id, remove_with: '18.0', remove_after: '2025-04-17'
 
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
@@ -124,19 +126,11 @@ class Issue < ApplicationRecord
     inverse_of: :work_item,
     autosave: true
 
-  has_one :work_item_description,
-    class_name: 'WorkItems::Description',
-    inverse_of: :work_item,
-    autosave: true
-
-  has_one :work_item_transition, class_name: 'WorkItems::Transition', inverse_of: :work_item
-
-  alias_method :escalation_status, :incident_management_issuable_escalation_status
+  alias_attribute :escalation_status, :incident_management_issuable_escalation_status
 
   accepts_nested_attributes_for :issuable_severity, update_only: true
   accepts_nested_attributes_for :sentry_issue
   accepts_nested_attributes_for :incident_management_issuable_escalation_status, update_only: true
-  accepts_nested_attributes_for :work_item_description
 
   validates :project, presence: true, if: -> { !namespace || namespace.is_a?(Namespaces::ProjectNamespace) }
   validates :namespace, presence: true
@@ -158,14 +152,7 @@ class Issue < ApplicationRecord
   scope :in_projects, ->(project_ids) { where(project_id: project_ids) }
   scope :not_in_projects, ->(project_ids) { where.not(project_id: project_ids) }
 
-  scope :join_project_through_namespace, -> do
-    joins("JOIN projects ON projects.project_namespace_id = issues.namespace_id")
-  end
-
-  scope :non_archived, ->(use_existing_join: false) do
-    relation = use_existing_join ? self : left_joins(:project)
-    relation.where(project_id: nil).or(relation.where(projects: { archived: false }))
-  end
+  scope :non_archived, -> { left_joins(:project).where(project_id: nil).or(where(projects: { archived: false })) }
 
   scope :with_due_date, -> { where.not(due_date: nil) }
   scope :without_due_date, -> { where(due_date: nil) }
@@ -176,13 +163,8 @@ class Issue < ApplicationRecord
 
   scope :not_authored_by, ->(user) { where.not(author_id: user) }
 
-  # N.B. The start_date and due_date columns are preserved on the issues table to enable performant sorting by these
-  # dates, since we would otherwise need to perform a join for the sort. These are synced via the DB trigger
-  # sync_issues_dates_with_work_item_dates_sources() from the work_item_dates_sources table
   scope :order_due_date_asc, -> { reorder(arel_table[:due_date].asc.nulls_last) }
   scope :order_due_date_desc, -> { reorder(arel_table[:due_date].desc.nulls_last) }
-  scope :order_start_date_asc, -> { reorder(arel_table[:start_date].asc.nulls_last) }
-  scope :order_start_date_desc, -> { reorder(arel_table[:start_date].desc.nulls_last) }
   scope :order_closest_future_date, -> { reorder(Arel.sql("CASE WHEN issues.due_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, ABS(CURRENT_DATE - issues.due_date) ASC")) }
   scope :order_created_at_desc, -> { reorder(created_at: :desc) }
   scope :order_severity_asc, -> do
@@ -207,6 +189,8 @@ class Issue < ApplicationRecord
   scope :order_escalation_status_desc, -> { includes(:incident_management_issuable_escalation_status).order(IncidentManagement::IssuableEscalationStatus.arel_table[:status].desc.nulls_last).references(:incident_management_issuable_escalation_status) }
   scope :order_closed_at_asc, -> { reorder(arel_table[:closed_at].asc.nulls_last) }
   scope :order_closed_at_desc, -> { reorder(arel_table[:closed_at].desc.nulls_last) }
+  scope :order_start_date_asc, -> { left_joins(:dates_source).order(WorkItems::DatesSource.arel_table[:start_date].asc.nulls_last) }
+  scope :order_start_date_desc, -> { left_joins(:dates_source).order(WorkItems::DatesSource.arel_table[:start_date].desc.nulls_last) }
 
   scope :preload_associated_models, -> { preload(:assignees, :labels, project: :namespace) }
   scope :with_web_entity_associations, -> do
@@ -216,8 +200,6 @@ class Issue < ApplicationRecord
   scope :preload_awardable, -> { preload(:award_emoji) }
   scope :preload_namespace, -> { preload(:namespace) }
   scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
-  scope :preload_namespace_routables, -> { preload(namespace: [:route, { parent: :route }]) }
-  scope :preload_for_rss, -> { preload(:author, :assignees, :labels, :milestone, :work_item_type, :project, { project: :namespace }) }
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
@@ -248,9 +230,7 @@ class Issue < ApplicationRecord
   scope :confidential_only, -> { where(confidential: true) }
 
   scope :without_hidden, -> {
-    # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-    # loading of all banned user IDs for certain queries
-    where_not_exists(Users::BannedUser.where('banned_users.user_id = (issues.author_id + 0)'))
+    where('NOT EXISTS (?)', Users::BannedUser.select(1).where('issues.author_id = banned_users.user_id'))
   }
 
   scope :counts_by_state, -> { reorder(nil).group(:state_id).count }
@@ -295,8 +275,7 @@ class Issue < ApplicationRecord
     joins(:work_item_type)
   }
 
-  before_validation :ensure_namespace_id, :ensure_work_item_type, :ensure_namespace_traversal_ids
-  before_validation :ensure_work_item_description, if: :importing?
+  before_validation :ensure_namespace_id, :ensure_work_item_type
 
   after_save :ensure_metrics!, unless: :skip_metrics?
   after_commit :expire_etag_cache, unless: :importing?
@@ -346,13 +325,6 @@ class Issue < ApplicationRecord
       where('issues.namespace_id IN (SELECT id FROM namespace_ids)').with(cte.to_arel)
     end
 
-    def with_accessible_sub_namespace_ids_cte(namespace_ids)
-      # Using materialized: true to ensure the CTE is computed once and reused, which significantly improves performance
-      # for complex queries. See: https://gitlab.com/gitlab-org/gitlab/-/issues/548094
-      accessible_sub_namespace_ids = Gitlab::SQL::CTE.new(:accessible_sub_namespace_ids, namespace_ids, materialized: true)
-      with(accessible_sub_namespace_ids.to_arel)
-    end
-
     override :order_upvotes_desc
     def order_upvotes_desc
       reorder(upvotes_count: :desc)
@@ -380,6 +352,12 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
+  end
+
+  def work_item_type_id=(input_work_item_type_id)
+    work_item_type = WorkItems::Type.find_by_id_with_fallback(input_work_item_type_id)
+
+    super(work_item_type&.id)
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)
@@ -424,40 +402,20 @@ class Issue < ApplicationRecord
   # Alternative prefix for situations where the standard prefix would be
   # interpreted as a comment, most notably to begin commit messages with
   # (e.g. "GL-123: My commit")
-  def self.alternative_reference_prefix_without_postfix
+  def self.alternative_reference_prefix
     'GL-'
   end
 
-  def self.alternative_reference_prefix_with_postfix
-    '[issue:'
-  end
-
-  def self.reference_postfix
-    ']'
-  end
-
-  # Pattern used to extract issue references from text
+  # Pattern used to extract `#123` issue references from text
+  #
   # This pattern supports cross-project references.
   def self.reference_pattern
-    prefix_with_postfix = alternative_reference_prefix_with_postfix
-    if prefix_with_postfix.empty?
-      @reference_pattern ||= %r{
+    @reference_pattern ||= %r{
       (?:
         (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-        #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+        #{Regexp.escape(alternative_reference_prefix)}
       )#{Gitlab::Regex.issue}
     }x
-    else
-      %r{
-    ((?:
-      (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-      #{alternative_reference_prefix_without_postfix}
-    )#{Gitlab::Regex.issue}) |
-    ((?:
-      #{Regexp.escape(prefix_with_postfix)}(#{Project.reference_pattern}/)?
-    )#{Gitlab::Regex.issue(reference_postfix)})
-  }x
-    end
   end
 
   def self.link_reference_pattern
@@ -491,8 +449,6 @@ class Issue < ApplicationRecord
     when 'closest_future_date', 'closest_future_date_asc' then order_closest_future_date
     when 'due_date', 'due_date_asc'                       then order_due_date_asc.with_order_id_desc
     when 'due_date_desc'                                  then order_due_date_desc.with_order_id_desc
-    when 'start_date', 'start_date_asc'                   then order_start_date_asc.with_order_id_desc
-    when 'start_date_desc'                                then order_start_date_desc.with_order_id_desc
     when 'relative_position', 'relative_position_asc'     then order_by_relative_position
     when 'severity_asc'                                   then order_severity_asc
     when 'severity_desc'                                  then order_severity_desc
@@ -500,6 +456,8 @@ class Issue < ApplicationRecord
     when 'escalation_status_desc'                         then order_escalation_status_desc
     when 'closed_at', 'closed_at_asc'                     then order_closed_at_asc
     when 'closed_at_desc'                                 then order_closed_at_desc
+    when 'start_date', 'start_date_asc'                   then order_start_date_asc
+    when 'start_date_desc'                                then order_start_date_desc
     else
       super
     end
@@ -551,17 +509,6 @@ class Issue < ApplicationRecord
     branch_name
   end
 
-  def self.supported_keyset_orderings
-    {
-      id: [:asc, :desc],
-      title: [:asc, :desc],
-      created_at: [:asc, :desc],
-      updated_at: [:asc, :desc],
-      due_date: [:asc, :desc],
-      relative_position: [:asc, :desc]
-    }
-  end
-
   # Temporary disable moving null elements because of performance problems
   # For more information check https://gitlab.com/gitlab-com/gl-infra/production/-/issues/4321
   def check_repositioning_allowed!
@@ -575,10 +522,10 @@ class Issue < ApplicationRecord
   end
 
   # `from` argument can be a Namespace or Project.
-  def to_reference(from = nil, full: false, absolute_path: false)
+  def to_reference(from = nil, full: false)
     reference = "#{self.class.reference_prefix}#{iid}"
 
-    "#{namespace.to_reference_base(from, full: full, absolute_path: absolute_path)}#{reference}"
+    "#{namespace.to_reference_base(from, full: full)}#{reference}"
   end
 
   def suggested_branch_name
@@ -696,10 +643,12 @@ class Issue < ApplicationRecord
   end
 
   # rubocop: disable CodeReuse/ServiceClass
-  def invalidate_project_counter_caches
+  def update_project_counter_caches
+    # TODO: Fix counter cache for issues in group
+    # TODO: see https://gitlab.com/gitlab-org/gitlab/-/work_items/393125
     return unless project
 
-    Projects::OpenIssuesCountService.new(project).delete_cache
+    Projects::OpenIssuesCountService.new(project).refresh_cache
   end
   # rubocop: enable CodeReuse/ServiceClass
 
@@ -817,36 +766,7 @@ class Issue < ApplicationRecord
 
   override :gfm_reference
   def gfm_reference(from = nil)
-    # References can be ambiguous when two namespaces have the same path names. This is why we need to use absolute
-    # paths when cross-referencing between projects and groups.
-    #
-    # Example setup:
-    #  - `gitlab` group
-    #  - `gitlab` project within the `gitlab` group
-    #  - In a project issue, we reference an epic with `epic gitlab#123` for a system note
-    #
-    # When resolving this system note, we would look for a namespace within the `gitlab` project's parent.
-    # This would be incorrect, as it would resolve to an ISSUE on the `gitlab` PROJECT, not the `gitlab` GROUP.
-    #
-    # This problem only occurs when there is a project with the same name as the group. Otherwise, our reference
-    # code attempts to resolve it on the group.
-    #
-    # Since the reference parser has no information about where each reference originated, we need to fix this in
-    # the reference itself by providing an absolute path.
-    #
-    # In the example above, the `from` argument is the Issue on the Project, and `self` is the item on the Group.
-    # Every time we reference from a project to a group, we need to use an absolute path.
-    # So we need to reference it as `epic /gitlab#123`.
-    #
-    # We could always use absolute paths to remove the ambiguity, but this would lead to longer references everywhere
-    # that are harder to read.
-    params = {}
-
-    params[:full] = true if (from.is_a?(Project) || from.is_a?(Namespaces::ProjectNamespace)) && group_level?
-    # When we reference a root group, we also need to use an absolute path because it could be that a namespace
-    params[:absolute_path] = true unless namespace.has_parent?
-
-    "#{work_item_type_with_default.name.underscore} #{to_reference(from, **params)}"
+    "#{work_item_type_with_default.name.underscore} #{to_reference(from)}"
   end
 
   def skip_metrics?
@@ -875,19 +795,6 @@ class Issue < ApplicationRecord
 
   def group_epic_work_item?
     epic_work_item? && group_level?
-  end
-
-  def ensure_work_item_description
-    return if work_item_description.present?
-
-    build_work_item_description(
-      description: description,
-      description_html: description_html,
-      last_edited_at: last_edited_at,
-      last_edited_by_id: last_edited_by_id,
-      lock_version: lock_version,
-      cached_markdown_version: cached_markdown_version
-    )
   end
 
   private
@@ -953,10 +860,6 @@ class Issue < ApplicationRecord
     return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
-  end
-
-  def ensure_namespace_traversal_ids
-    self.namespace_traversal_ids = self.namespace&.traversal_ids
   end
 
   def allowed_work_item_type_change

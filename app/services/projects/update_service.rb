@@ -34,12 +34,13 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
-      update_project!
-      after_update
+      if project.update(params.except(*non_assignable_project_params))
+        after_update
 
-      success
-    rescue ActiveRecord::ActiveRecordError
-      update_failed!
+        success
+      else
+        update_failed!
+      end
     rescue ApiError => e
       error(e.message, status: :api_error)
     rescue ValidationError, Gitlab::Pages::UniqueDomainGenerationFailure => e
@@ -53,10 +54,6 @@ module Projects
     end
 
     private
-
-    def update_project!
-      project.update!(params.except(*non_assignable_project_params))
-    end
 
     def ensure_ci_cd_settings
       # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
@@ -88,6 +85,13 @@ module Projects
           params[:ci_pipeline_variables_minimum_override_role] == 'owner' &&
           !can?(current_user, :owner_access, project)
         raise_api_error(s_("UpdateProject|Changing the ci_pipeline_variables_minimum_override_role to the owner role is not allowed"))
+      end
+
+      # If this is disabled via API we want to ensure we convert to the backwards compatible minimum
+      # override role 'developer'. We want to keep this attribute always "true" until removal.
+      if params[:restrict_user_defined_variables] == false
+        params[:restrict_user_defined_variables] = true
+        params[:ci_pipeline_variables_minimum_override_role] = 'developer'
       end
 
       return if can?(current_user, :change_restrict_user_defined_variables, project)
@@ -123,12 +127,11 @@ module Projects
       return unless renaming_project_with_container_registry_tags?
 
       unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
-        raise ValidationError, s_('UpdateProject|Cannot rename or delete project because it contains container registry tags. Delete all container registry tags first. https://docs.gitlab.com/user/packages/container_registry/#move-or-rename-container-registry-repositories')
+        raise ValidationError, s_('UpdateProject|Cannot rename project because it contains container registry tags!')
       end
 
       dry_run = ContainerRegistry::GitlabApiClient.rename_base_repository_path(
-        project.full_path, name: params[:path], project: project, dry_run: true
-      )
+        project.full_path, name: params[:path], dry_run: true)
 
       return if dry_run == :accepted
 
@@ -245,7 +248,7 @@ module Projects
       new_restrict_user_defined_variables = params[:restrict_user_defined_variables]
       return false if new_restrict_user_defined_variables.nil?
 
-      project.restrict_user_defined_variables? != new_restrict_user_defined_variables
+      project.restrict_user_defined_variables != new_restrict_user_defined_variables
     end
 
     def changing_pipeline_variables_minimum_override_role?
@@ -321,8 +324,36 @@ module Projects
     end
 
     def publish_events
+      publish_project_archived_event
+      publish_project_attributed_changed_event
       publish_project_features_changed_event
-      publish_project_visibility_changed_event
+    end
+
+    def publish_project_archived_event
+      return unless project.archived_previously_changed?
+
+      event = Projects::ProjectArchivedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id
+      })
+
+      Gitlab::EventStore.publish(event)
+    end
+
+    def publish_project_attributed_changed_event
+      changes = @project.previous_changes
+
+      return if changes.blank?
+
+      event = Projects::ProjectAttributesChangedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id,
+        attributes: changes.keys
+      })
+
+      Gitlab::EventStore.publish(event)
     end
 
     def publish_project_features_changed_event
@@ -335,19 +366,6 @@ module Projects
         namespace_id: @project.namespace_id,
         root_namespace_id: @project.root_namespace.id,
         features: changes.keys
-      })
-
-      Gitlab::EventStore.publish(event)
-    end
-
-    def publish_project_visibility_changed_event
-      return unless @project.visibility_level_previously_changed?
-
-      event = Projects::ProjectVisibilityChangedEvent.new(data: {
-        project_id: @project.id,
-        namespace_id: @project.namespace_id,
-        root_namespace_id: @project.root_namespace.id,
-        visibility_level: @project.visibility_level
       })
 
       Gitlab::EventStore.publish(event)

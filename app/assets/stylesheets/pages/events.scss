@@ -55,14 +55,9 @@
     }
   }
 
-  .event-title {
-    @apply gl-wrap-anywhere;
-
-    .event-title-block::first-letter {
-      text-transform: capitalize;
-    }
+  .event-title .event-title-block::first-letter {
+    text-transform: capitalize;
   }
-
 
   .event-body {
     margin-top: $gl-padding-4;
@@ -82,8 +77,7 @@
       pre {
         border: 0;
         border-radius: 0;
-        @apply gl-text-subtle;
-        @apply gl-bg-subtle;
+        @apply gl-text-subtle gl-bg-subtle;
         overflow: hidden;
       }
 
@@ -132,7 +126,7 @@
   }
 
   .event-item-timestamp {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       float: right;
     }
   }

@@ -4,7 +4,6 @@ group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use code intelligence to find all uses of an object in your project.
 title: Code intelligence
-description: Type signatures, symbol documentation, and go-to definition.
 ---
 
 {{< details >}}
@@ -56,7 +55,6 @@ To see how your language is best supported, review the
 {{< history >}}
 
 - Python support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/301111) in GitLab 17.9.
-- .Net/C# support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/372243) in GitLab 18.0.
 
 {{< /history >}}
 
@@ -67,7 +65,6 @@ in your `.gitlab-ci.yml` file. The component supports these languages:
 - TypeScript or JavaScript.
 - Java 8, 11, 17, and 21.
 - Python
-- .Net/C#
 
 To contribute more languages to the component, open a merge request in the
 [Code intelligence component project](https://gitlab.com/components/code-intelligence).
@@ -76,10 +73,9 @@ To contribute more languages to the component, open a merge request in the
    the LSIF artifact for `golang`:
 
    ```yaml
-   include:
-     - component: ${CI_SERVER_FQDN}/components/code-intelligence/golang-code-intel@v0.0.3
-       inputs:
-         golang_version: ${GO_VERSION}
+   - component: ${CI_SERVER_FQDN}/components/code-intelligence/golang-code-intel@v0.0.3
+    inputs:
+      golang_version: ${GO_VERSION}
    ```
 
 1. For configuration instructions for the [code intelligence component](https://gitlab.com/components/code-intelligence),
@@ -165,7 +161,7 @@ can change this value.
 After the job succeeds, browse your repository to see code intelligence information:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.
@@ -180,7 +176,7 @@ After the job succeeds, browse your repository to see code intelligence informat
 Use code intelligence to see all uses of an object:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Repository**.
+1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.

@@ -27,7 +27,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
   end
 
   describe '.long_timeout' do
-    context 'default case', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/467676' do
+    context 'default case' do
       it { expect(subject.long_timeout).to eq(6.hours) }
     end
 
@@ -495,7 +495,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
           end
 
           expect(metadata['username']).to eql(user.username)
-          expect(metadata[Labkit::Fields::GL_USER_ID]).to eql(user.id.to_s)
+          expect(metadata['user_id']).to eql(user.id.to_s)
         end
       end
 
@@ -504,7 +504,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
           metadata = described_class.request_kwargs('default', timeout: 1)[:metadata]
 
           expect(metadata).not_to have_key('username')
-          expect(metadata).not_to have_key(Labkit::Fields::GL_USER_ID)
+          expect(metadata).not_to have_key('user_id')
         end
       end
 
@@ -644,7 +644,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
         expect(kword_args[:metadata][:deadline_type]).to be_nil
       end
 
-      it 'includes only the deadline specified by the timeout when there was no deadline', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/524657' do
+      it 'includes only the deadline specified by the timeout when there was no deadline' do
         allow(Gitlab::RequestContext.instance).to receive(:request_deadline).and_return(nil)
         kword_args = described_class.request_kwargs('default', timeout: 6.hours.to_i)
 

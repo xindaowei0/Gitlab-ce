@@ -16,7 +16,8 @@ import { fetchPolicies } from '~/lib/graphql';
 import Tracking from '~/tracking';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
 import PersistedSearch from '~/packages_and_registries/shared/components/persisted_search.vue';
-import MetadataDatabaseBanner from '~/packages_and_registries/shared/components/container_registry_metadata_database_banner.vue';
+import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
+import DockerHubRateLimitsAlert from '~/vue_shared/components/docker_hub_rate_limits_alert.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   getPageParams,
@@ -64,13 +65,14 @@ export default {
         /* webpackChunkName: 'container_registry_components' */ '~/packages_and_registries/shared/components/cli_commands.vue'
       ),
     DeleteModal,
+    DockerHubRateLimitsAlert,
     GlSprintf,
     GlLink,
     GlAlert,
     GlSkeletonLoader,
     RegistryHeader,
     DeleteImage,
-    MetadataDatabaseBanner,
+    MetadataDatabaseAlert,
     PersistedPagination,
     PersistedSearch,
   },
@@ -141,8 +143,6 @@ export default {
       containerRepositoriesCount: 0,
       itemToDelete: {},
       deleteAlertType: null,
-      deleteAlertMessage: null,
-      deleteImageErrorMessages: [],
       sorting: null,
       name: null,
       mutationLoading: false,
@@ -199,6 +199,11 @@ export default {
     showConnectionError() {
       return this.config.connectionError || this.config.invalidPathError;
     },
+    deleteImageAlertMessage() {
+      return this.deleteAlertType === 'success'
+        ? DELETE_IMAGE_SUCCESS_MESSAGE
+        : DELETE_IMAGE_ERROR_MESSAGE;
+    },
   },
   methods: {
     deleteImage(item) {
@@ -207,8 +212,7 @@ export default {
       this.$refs.deleteModal.show();
     },
     dismissDeleteAlert() {
-      this.setDeleteAlert(null, null);
-
+      this.deleteAlertType = null;
       this.itemToDelete = {};
     },
     fetchNextPage() {
@@ -237,27 +241,6 @@ export default {
         }, 200);
       }
     },
-    setDeleteAlert(alertType, alertMessage) {
-      this.deleteAlertType = alertType;
-      this.deleteAlertMessage = alertMessage;
-    },
-    setDeleteErrorMessages(deleteErrorMessages = []) {
-      this.deleteImageErrorMessages = deleteErrorMessages ?? [];
-    },
-    handleDeleteImageSuccess() {
-      this.setDeleteAlert('success', DELETE_IMAGE_SUCCESS_MESSAGE);
-    },
-    handleDeleteImageError(errors = []) {
-      this.setDeleteAlert('danger', DELETE_IMAGE_ERROR_MESSAGE);
-      const errorMessages =
-        (errors || [])
-          .map((error) => {
-            return error?.message || String(error);
-          })
-          .filter(Boolean) || [];
-
-      this.setDeleteErrorMessages(errorMessages);
-    },
   },
   containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/_index'),
   dockerConnectionErrorHelpUrl: helpPagePath(
@@ -271,7 +254,9 @@ export default {
 
 <template>
   <div>
-    <metadata-database-banner v-if="!config.isMetadataDatabaseEnabled" />
+    <docker-hub-rate-limits-alert class="gl-my-5" />
+
+    <metadata-database-alert v-if="!config.isMetadataDatabaseEnabled" />
     <gl-alert
       v-if="showDeleteAlert"
       :variant="deleteAlertType"
@@ -279,19 +264,11 @@ export default {
       dismissible
       @dismiss="dismissDeleteAlert"
     >
-      <gl-sprintf :message="deleteAlertMessage">
+      <gl-sprintf :message="deleteImageAlertMessage">
         <template #title>
           {{ itemToDelete.path }}
         </template>
       </gl-sprintf>
-
-      <div v-if="deleteImageErrorMessages.length">
-        <ul class="gl-mb-0">
-          <li v-for="(deleteImageErrorMessage, index) in deleteImageErrorMessages" :key="index">
-            {{ deleteImageErrorMessage }}
-          </li>
-        </ul>
-      </div>
     </gl-alert>
 
     <gl-empty-state
@@ -324,20 +301,18 @@ export default {
         :show-cleanup-policy-link="config.showCleanupPolicyLink"
       >
         <template #commands>
-          <gl-button
-            v-if="config.showContainerRegistrySettings"
-            v-gl-tooltip="$options.i18n.SETTINGS_TEXT"
-            icon="settings"
-            class="!gl-w-auto"
-            :href="config.settingsPath"
-            :aria-label="$options.i18n.SETTINGS_TEXT"
-          />
           <cli-commands
             v-if="showCommands"
             :docker-build-command="dockerBuildCommand"
             :docker-push-command="dockerPushCommand"
             :docker-login-command="dockerLoginCommand"
-            class="!gl-w-auto"
+          />
+          <gl-button
+            v-if="config.showContainerRegistrySettings"
+            v-gl-tooltip="$options.i18n.SETTINGS_TEXT"
+            icon="settings"
+            :href="config.settingsPath"
+            :aria-label="$options.i18n.SETTINGS_TEXT"
           />
         </template>
       </registry-header>
@@ -401,8 +376,8 @@ export default {
       <delete-image
         :id="itemToDelete.id"
         @start="startDelete"
-        @error="handleDeleteImageError"
-        @success="handleDeleteImageSuccess"
+        @error="deleteAlertType = 'danger'"
+        @success="deleteAlertType = 'success'"
         @end="mutationLoading = false"
       >
         <template #default="{ doDelete }">

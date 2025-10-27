@@ -1,4 +1,4 @@
-import { GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
+import { GlDisclosureDropdown } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
@@ -28,56 +28,57 @@ describe('ListActions', () => {
   };
 
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const getDropdownItems = () =>
-    findDropdown()
-      .findAllComponents(GlDisclosureDropdownItem)
-      .wrappers.map((dropdownItem) => dropdownItem.props('item'));
+  const getDropdownItemsProp = () => findDropdown().props('items');
 
   it('allows extending of base actions', () => {
     createComponent();
 
-    expect(getDropdownItems()).toEqual([
+    expect(getDropdownItemsProp()).toEqual([
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
       },
       {
         text: 'Delete',
         variant: 'danger',
         action: expect.any(Function),
+        order: 3,
       },
     ]);
   });
 
   it('allows adding custom actions', () => {
-    const ACTION_CUSTOM = 'custom';
+    const ACTION_LEAVE = 'leave';
 
     createComponent({
       propsData: {
         actions: {
           ...defaultPropsData.actions,
-          [ACTION_CUSTOM]: {
-            text: 'Custom',
+          [ACTION_LEAVE]: {
+            text: 'Leave project',
             action: () => {},
           },
         },
-        availableActions: [ACTION_EDIT, ACTION_CUSTOM, ACTION_DELETE],
+        availableActions: [ACTION_EDIT, ACTION_LEAVE, ACTION_DELETE],
       },
     });
 
-    expect(getDropdownItems()).toEqual([
+    expect(getDropdownItemsProp()).toEqual([
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
       },
       {
-        text: 'Custom',
+        text: 'Leave project',
         action: expect.any(Function),
       },
       {
         text: 'Delete',
         variant: 'danger',
         action: expect.any(Function),
+        order: 3,
       },
     ]);
   });
@@ -89,10 +90,33 @@ describe('ListActions', () => {
       },
     });
 
-    expect(getDropdownItems()).toEqual([
+    expect(getDropdownItemsProp()).toEqual([
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
+      },
+    ]);
+  });
+
+  it('displays actions in the order set in `availableActions` prop', () => {
+    createComponent({
+      propsData: {
+        availableActions: [ACTION_DELETE, ACTION_EDIT],
+      },
+    });
+
+    expect(getDropdownItemsProp()).toEqual([
+      {
+        text: 'Delete',
+        variant: 'danger',
+        action: expect.any(Function),
+        order: 3,
+      },
+      {
+        text: 'Edit',
+        href: '/-/edit',
+        order: 1,
       },
     ]);
   });

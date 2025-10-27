@@ -21,7 +21,7 @@ to apply those rules as a merge request moves toward completion.
 
 Use any combination of these settings to configure approval limits for merge requests:
 
-- [**Prevent approval by merge request creator**](#prevent-approval-by-merge-request-creator):
+- [**Prevent approval by author**](#prevent-approval-by-author):
   Prevents the author of a merge request from approving it.
 - [**Prevent approvals by users who add commits**](#prevent-approvals-by-users-who-add-commits):
   Prevents users who add commits to a merge request from also approving it.
@@ -43,7 +43,7 @@ Use any combination of these settings to configure approval limits for merge req
 To view or edit merge request approval settings for a single project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. Expand **Approvals**.
 
 ### Cascade settings from the instance or top-level group
@@ -59,17 +59,17 @@ at the broadest possible level. Rules created:
 If a group or project inherits settings, you can't change them in the inheriting group or project.
 You must change the settings where they originated: the top-level group or instance.
 
-## Prevent approval by merge request creator
+## Prevent approval by author
 
-By default, the creator of a merge request (author) cannot approve it. To change this setting:
+By default, the author of a merge request cannot approve it. To change this setting:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
-   clear the **Prevent approval by merge request creator (author)** checkbox.
+   clear the **Prevent approval by author** checkbox.
 1. Select **Save changes**.
 
-Merge request creators can edit the approval rule in an individual merge request and override
+Authors can edit the approval rule in an individual merge request and override
 this setting, unless you configure one of these options:
 
 - [Prevent overrides of default approvals](#prevent-editing-approval-rules-in-merge-requests) for your project.
@@ -87,12 +87,12 @@ this setting, unless you configure one of these options:
 
 {{< /history >}}
 
-By default, users who commit to a merge request (the committers) can still approve it. To prevent
-committers in your project (or your instance) from approving merge requests that are partially
+By default, users who commit to a merge request can still approve it. You can prevent committers
+in your project or on your instance from approving merge requests that are partially
 their own:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Prevent approvals by users who add commits**.
    If this checkbox is cleared, an administrator has disabled it
@@ -105,17 +105,6 @@ if the merge request affects files they own.
 
 For more information, see the [official Git documentation](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History).
 
-{{< alert type="warning" >}}
-
-If a merge request is rebased by someone other than the user who originally committed the changes,
-the commit history is rewritten with a new committer. This might enable users who
-previously committed changes in a merge request to now approve changes in it, as they are
-no longer a committer.
-
-See also [approving after rebase](../../../../topics/git/git_rebase.md#approving-after-rebase)
-
-{{< /alert >}}
-
 ## Prevent editing approval rules in merge requests
 
 By default, users can override the approval rules you [create for a project](rules.md)
@@ -123,7 +112,7 @@ on a per-merge-request basis. If you don't want users to change approval rules
 on merge requests, you can disable this setting:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Prevent editing approval rules in merge requests**.
 1. Select **Save changes**.
@@ -134,7 +123,7 @@ When you change this field, it can affect all open merge requests depending on t
 
 - If users could edit approval rules previously, and you disable this behavior,
   GitLab updates all open merge requests to enforce the approval rules.
-- If users could not edit approval rules previously, and you enable approval rule
+- If users could **not** edit approval rules previously, and you enable approval rule
   editing, open merge requests remain unchanged. This preserves any changes already
   made to approval rules in those merge requests.
 
@@ -142,17 +131,16 @@ When you change this field, it can affect all open merge requests depending on t
 
 {{< history >}}
 
-- Requiring re-authentication by using SAML authentication for GitLab.com groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/5981) in GitLab 16.6 [with a flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. Disabled by default.
-- Requiring re-authentication by using SAML authentication for GitLab Self-Managed instances [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/431415) in GitLab 16.7 [with a flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. Disabled by default.
+- Requiring re-authentication by using SAML authentication for GitLab.com groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/5981) in GitLab 16.6 [with a flag](../../../../administration/feature_flags.md) named `ff_require_saml_auth_to_approve`. Disabled by default.
+- Requiring re-authentication by using SAML authentication for GitLab Self-Managed instances [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/431415) in GitLab 16.7 [with a flag](../../../../administration/feature_flags.md) named `ff_require_saml_auth_to_approve`. Disabled by default.
 - [Enabled `ff_require_saml_auth_to_approve` by default](https://gitlab.com/gitlab-org/gitlab/-/issues/431714) in GitLab 16.8 for GitLab.com and GitLab Self-Managed instances.
-- Feature flag removed in GitLab 18.3
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
 On GitLab Self-Managed, by default requiring re-authentication by using SAML authentication is available. To hide the feature, an administrator can
-[disable the feature flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. On GitLab.com and GitLab Dedicated, this feature is available.
+[disable the feature flag](../../../../administration/feature_flags.md) named `ff_require_saml_auth_to_approve`. On GitLab.com and GitLab Dedicated, this feature is available.
 
 {{< /alert >}}
 
@@ -172,7 +160,7 @@ Prerequisites:
      [SAML SSO for GitLab.com groups documentation](../../../group/saml_sso/_index.md).
    - SAML authentication for GitLab Self-Managed instances, see
      [SAML SSO for GitLab Self-Managed](../../../../integration/saml.md).
-1. On the left sidebar, select **Settings** > **Merge requests**.
+1. On the left sidebar, select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Require user re-authentication (password or SAML) to approve**.
 1. Select **Save changes**.
@@ -187,7 +175,14 @@ Prerequisites:
 {{< /details >}}
 
 By default, an approval on a merge request is removed when you add more changes
-after the approval.
+after the approval. In GitLab Premium and Ultimate tiers, to keep existing approvals
+after more changes are added to the merge request:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Merge requests**.
+1. In the **Merge request approvals** section, scroll to **Approval settings** and
+   clear the **Remove all approvals** checkbox.
+1. Select **Save changes**.
 
 GitLab uses [`git patch-id`](https://git-scm.com/docs/git-patch-id) to identify diffs
 in merge requests. This value is a reasonably stable and unique identifier, and it enables
@@ -196,20 +191,13 @@ to a merge request, the `patch-id` is evaluated against the previous `patch-id` 
 if the approvals should be reset. This enables GitLab to make better reset decisions when
 you perform commands like `git rebase` or `git merge <target>` on a feature branch.
 
-To keep existing approvals after more changes are added to a merge request:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
-1. In the **Merge request approvals** section, scroll to **Approval settings** and
-   clear the **Remove all approvals** checkbox.
-1. Select **Save changes**.
-
-If you automate the creation and approval of merge requests, build in logic to ensure commits are
-processed fully before approving the merge request. This prevents an unintentional approval reset.
-See [Approvals for automated merge requests](../../../../api/merge_request_approvals.md#approvals-for-automated-merge-requests)
-for more details.
-
 ## Remove approvals by Code Owners if their files changed
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90578) in GitLab 15.3.
+
+{{< /history >}}
 
 To remove approvals only from Code Owners whose files change in a new commit:
 
@@ -220,7 +208,7 @@ Prerequisites:
 To do this:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Merge requests**.
+1. Select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Remove approvals by Code Owners if their files changed**.
 1. Select **Save changes**.

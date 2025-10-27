@@ -1,13 +1,15 @@
+import { GlEmptyState } from '@gitlab/ui';
+
 import { mountExtended } from 'jest/__helpers__/vue_test_utils_helper';
 import SubgroupsAndProjectsEmptyState from '~/groups/components/empty_states/subgroups_and_projects_empty_state.vue';
-import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
-import { SEARCH_MINIMUM_LENGTH } from '~/groups/constants';
 
 let wrapper;
 
 const defaultProvide = {
   newProjectPath: '/projects/new?namespace_id=231',
   newSubgroupPath: '/groups/new?parent_id=231',
+  emptyProjectsIllustration: '/assets/illustrations/empty-state/empty-projects-md.svg',
+  emptySubgroupIllustration: '/assets/illustrations/empty-state/empty-projects-md.svg',
   canCreateSubgroups: true,
   canCreateProjects: true,
 };
@@ -21,56 +23,33 @@ const createComponent = ({ provide = {} } = {}) => {
   });
 };
 
-const findNewSubgroupButton = () => wrapper.findByTestId('create-subgroup');
-const findNewProjectButton = () => wrapper.findByTestId('create-project');
-const findEmptyState = () => wrapper.findComponent(ResourceListsEmptyState);
+const findNewSubgroupCard = () => wrapper.findByTestId('create-subgroup');
+const findNewProjectCard = () => wrapper.findByTestId('create-project');
 
 describe('SubgroupsAndProjectsEmptyState', () => {
   describe('when user has permission to create a subgroup', () => {
-    it('renders `Create subgroup` button', () => {
+    it('renders `Create subgroup` card', () => {
       createComponent();
 
-      expect(findNewSubgroupButton().text()).toBe('Create subgroup');
-      expect(findNewSubgroupButton().props()).toMatchObject({
+      expect(findNewSubgroupCard().props()).toMatchObject({
+        title: 'Create subgroup',
+        description: 'Use groups to manage multiple projects and members.',
+        icon: 'subgroup',
         href: defaultProvide.newSubgroupPath,
-        variant: 'default',
-        category: 'secondary',
-      });
-    });
-  });
-
-  describe('when user has permission to create a subgroup but no permission to create a project', () => {
-    it('renders `Create subgroup` button', () => {
-      createComponent({ provide: { canCreateProjects: false } });
-
-      expect(findNewSubgroupButton().props()).toMatchObject({
-        variant: 'confirm',
-        category: 'primary',
       });
     });
   });
 
   describe('when user has permission to create a project', () => {
-    it('renders `Create new project` button', () => {
+    it('renders `Create new project` link', () => {
       createComponent();
 
-      expect(findNewProjectButton().text()).toBe('Create project');
-      expect(findNewProjectButton().props()).toMatchObject({
-        href: defaultProvide.newProjectPath,
-        variant: 'confirm',
-        category: 'primary',
-      });
-    });
-  });
-
-  describe('when user has permissions', () => {
-    it('renders correct title and description', () => {
-      createComponent();
-
-      expect(findEmptyState().props()).toMatchObject({
-        title: 'Organize your work with projects and subgroups',
+      expect(findNewProjectCard().props()).toMatchObject({
+        title: 'Create project',
         description:
-          'Use projects to store Git repositories and collaborate on issues. Use subgroups as folders to organize related projects and manage team access.',
+          'Use projects to store and access issues, wiki pages, and other GitLab features.',
+        icon: 'project',
+        href: defaultProvide.newProjectPath,
       });
     });
   });
@@ -79,12 +58,11 @@ describe('SubgroupsAndProjectsEmptyState', () => {
     it('renders empty state', () => {
       createComponent({ provide: { canCreateSubgroups: false, canCreateProjects: false } });
 
-      expect(findEmptyState().props()).toMatchObject({
+      expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
         title: 'There are no subgroups or projects in this group',
         description:
           'You do not have necessary permissions to create a subgroup or project in this group. Please contact an owner of this group to create a new subgroup or project.',
-        search: '',
-        searchMinimumLength: SEARCH_MINIMUM_LENGTH,
+        svgPath: defaultProvide.emptySubgroupIllustration,
       });
 
       expect(wrapper.findByTestId('empty-subgroup-and-projects-actions').exists()).toBe(false);

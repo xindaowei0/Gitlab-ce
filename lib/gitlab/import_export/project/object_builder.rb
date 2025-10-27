@@ -13,8 +13,6 @@ module Gitlab
       #
       # It also adds some logic around Group Labels/Milestones for edge cases.
       class ObjectBuilder < Base::ObjectBuilder
-        include Gitlab::Utils::StrongMemoize
-
         def initialize(klass, attributes)
           super
 
@@ -25,7 +23,6 @@ module Gitlab
         def find
           return if group_relation_without_group?
           return find_diff_commit_user if diff_commit_user?
-          return find_merge_request_commits_metadata if commits_metadata?
           return find_diff_commit if diff_commit?
           return find_work_item_type if work_item_type?
           return find_pipeline if pipeline?
@@ -87,22 +84,6 @@ module Gitlab
           find_or_create_diff_commit_user(@attributes['name'], @attributes['email'])
         end
 
-        def find_merge_request_commits_metadata
-          return unless diff_commits_dedup_enabled?
-
-          metadata = {
-            'project_id' => project.id,
-            'commit_author' => @attributes['commit_author'],
-            'committer' => @attributes['committer'],
-            'sha' => @attributes['sha'],
-            'message' => @attributes['message'],
-            'authored_date' => @attributes['authored_date'],
-            'committed_date' => @attributes['committed_date']
-          }
-
-          find_or_create_merge_request_commits_metadata(metadata)
-        end
-
         def find_diff_commit
           row = @attributes.dup
 
@@ -120,49 +101,18 @@ module Gitlab
           author = row.delete('commit_author')
           committer = row.delete('committer')
 
-          # We temporarily add 'project' to the attributes for DiffCommitUser processing,
-          # but MergeRequestDiffCommit doesn't have a project association yet, so we remove it
-          row.delete('project')
-
-          # We set project_id if the `merge_request_diff_commits_partition` feature flag
-          # is enabled. This will be used to partition the new `merge_request_diff_commits`
-          # table.
-          row['project_id'] = project.id if diff_commits_partition_enabled?
-
           row['commit_author'] = author ||
             find_or_create_diff_commit_user(aname, amail)
 
           row['committer'] = committer ||
             find_or_create_diff_commit_user(cname, cmail)
 
-          merge_request_commits_metadata = row.delete('merge_request_commits_metadata')
-
-          if diff_commits_dedup_enabled?
-            commit_metadata_attrs = row.slice('authored_date', 'committed_date', 'sha', 'message')
-            commit_metadata_attrs['project_id'] = project.id
-            commit_metadata_attrs['commit_author'] = row['commit_author']
-            commit_metadata_attrs['committer'] = row['committer']
-
-            row['merge_request_commits_metadata'] = merge_request_commits_metadata ||
-              find_or_create_merge_request_commits_metadata(commit_metadata_attrs)
-          end
-
           MergeRequestDiffCommit.new(row)
         end
 
         def find_or_create_diff_commit_user(name, email)
           find_with_cache([MergeRequest::DiffCommitUser, name, email]) do
-            MergeRequest::DiffCommitUser.find_or_create(
-              name,
-              email,
-              project.organization_id
-            )
-          end
-        end
-
-        def find_or_create_merge_request_commits_metadata(metadata = {})
-          find_with_cache([MergeRequest::CommitsMetadata, metadata['project_id'], metadata['sha']]) do
-            MergeRequest::CommitsMetadata.find_or_create(metadata)
+            MergeRequest::DiffCommitUser.find_or_create(name, email)
           end
         end
 
@@ -188,10 +138,6 @@ module Gitlab
 
         def diff_commit_user?
           klass == MergeRequest::DiffCommitUser
-        end
-
-        def commits_metadata?
-          klass == MergeRequest::CommitsMetadata
         end
 
         def diff_commit?
@@ -248,16 +194,6 @@ module Gitlab
           # Only the 'iid' and `project` attributes should be present
           ::Ci::Pipeline.find_by(iid: attributes['iid'], project_id: project.id)
         end
-
-        def diff_commits_dedup_enabled?
-          Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        end
-        strong_memoize_attr :diff_commits_dedup_enabled?
-
-        def diff_commits_partition_enabled?
-          Feature.enabled?(:merge_request_diff_commits_partition, project)
-        end
-        strong_memoize_attr :diff_commits_partition_enabled?
       end
     end
   end

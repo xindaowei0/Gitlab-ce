@@ -10,7 +10,7 @@ class ProjectGroupLink < ApplicationRecord
 
   validates :project_id, presence: true
   validates :group, presence: true
-  validates :project_id, uniqueness: { scope: [:group_id], message: N_("already shared with this group") }
+  validates :group_id, uniqueness: { scope: [:project_id], message: N_("already shared with this group") }
   validates :group_access, inclusion: { in: Gitlab::Access.all_values }, presence: true
   validate :different_group
 

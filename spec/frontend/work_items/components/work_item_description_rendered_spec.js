@@ -6,11 +6,6 @@ import { handleLocationHash } from '~/lib/utils/common_utils';
 import eventHub from '~/issues/show/event_hub';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemDescriptionRendered from '~/work_items/components/work_item_description_rendered.vue';
-import {
-  CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TASK,
-} from '~/work_items/constants';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { descriptionHtmlWithCheckboxes, descriptionTextWithCheckboxes } from '../mock_data';
 
@@ -41,7 +36,6 @@ describe('WorkItemDescriptionRendered', () => {
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDescriptionRendered, {
       propsData: {
-        fullPath: 'full/path',
         workItemId: 'gid://gitlab/WorkItem/818',
         workItemDescription,
         canEdit,
@@ -49,6 +43,9 @@ describe('WorkItemDescriptionRendered', () => {
         workItemType,
         withoutHeadingAnchors,
         enableTruncation,
+      },
+      provide: {
+        fullPath: 'full/path',
       },
       stubs: {
         CreateWorkItemModal,
@@ -86,11 +83,7 @@ describe('WorkItemDescriptionRendered', () => {
 
       await findReadMore().vm.$emit('click');
 
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'expand_description_on_workitem',
-        { label: 'ISSUE' },
-        undefined,
-      );
+      expect(trackEventSpy).toHaveBeenCalledWith('expand_description_on_workitem', {}, undefined);
     });
   });
 
@@ -114,7 +107,12 @@ describe('WorkItemDescriptionRendered', () => {
   describe('with anchor to description item', () => {
     const anchorHash = '#description-anchor';
 
-    const setupComponent = async () => {
+    afterAll(() => {
+      window.location.hash = '';
+    });
+
+    it('scrolls matching link into view', async () => {
+      window.location.hash = anchorHash;
       createComponent({
         workItemDescription: {
           description: 'This is a long description',
@@ -129,46 +127,17 @@ describe('WorkItemDescriptionRendered', () => {
       jest.spyOn(wrapper.vm, 'truncateLongDescription');
 
       await nextTick();
-    };
 
-    afterAll(() => {
-      window.location.hash = '';
-    });
-
-    it('scrolls matching link into view when opened with hash present', async () => {
-      window.location.hash = anchorHash;
-      await setupComponent();
-
-      // Check if page loaded with hash present scrolls hash into view.
-      // In order to scroll, description must not have been truncated.
       expect(handleLocationHash).toHaveBeenCalled();
       expect(wrapper.vm.truncateLongDescription).not.toHaveBeenCalled();
-    });
-
-    it('expands description and then scrolls to matching link into view on user navigation', async () => {
-      window.location.hash = '';
-      await setupComponent();
-
-      // Check if page loaded with no hash present shows truncated description.
-      expect(handleLocationHash).not.toHaveBeenCalled();
-
-      // Simulate user clicking on an anchor hash within the description.
-      window.location.hash = anchorHash;
-      window.dispatchEvent(new Event('hashchange'));
-
-      await nextTick();
-
-      // Check if description is expanded and hash is scrolled into view.
-      expect(handleLocationHash).toHaveBeenCalled();
-      expect(findReadMore().exists()).toBe(false);
     });
   });
 
   describe('`disableHeadingAnchors` prop', () => {
     const baseAnchorHtml =
-      '<a href="#this-is-an-anchor" aria-hidden="true" class="anchor" id="user-content-this-is-an-anchor"></a>';
+      '<a id="user-content-this-is-an-anchor" class="anchor" aria-hidden="true" href="#this-is-an-anchor"></a>';
     const uninteractiveAnchorHtml =
-      '<a href="#this-is-an-anchor" aria-hidden="true" class="anchor after:!gl-hidden" id="user-content-this-is-an-anchor"></a>';
+      '<a id="user-content-this-is-an-anchor" class="anchor after:!gl-hidden" aria-hidden="true" href="#this-is-an-anchor"></a>';
     const baseHtml =
       '<h1 data-sourcepos="1:1-1:19" dir="auto">&#x000A;<a href="#this-is-an-anchor" aria-hidden="true" class="anchor" id="user-content-this-is-an-anchor"></a>This is an anchor</h1>';
     it('renders anchor links as normal when prop is `false`', () => {
@@ -212,8 +181,6 @@ describe('WorkItemDescriptionRendered', () => {
 </ul>`,
         },
       });
-
-      jest.spyOn(wrapper.vm, 'createTaskListItemActions').mockReturnValue({});
     });
 
     it('checks unchecked checkbox', async () => {
@@ -276,14 +243,12 @@ describe('WorkItemDescriptionRendered', () => {
           allowedWorkItemTypes: [],
           alwaysShowWorkItemTypeSelect: false,
           asDropdownItem: false,
-          creationContext: CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
           description: `lly really long title
 
 
 and more text
 
 and even more`,
-          fullPath: 'full/path',
           hideButton: true,
           isGroup: false,
           namespaceFullName: '',
@@ -293,7 +258,7 @@ and even more`,
           title:
             'item 2 with a really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really rea',
           visible: true,
-          preselectedWorkItemType: WORK_ITEM_TYPE_NAME_TASK,
+          preselectedWorkItemType: 'TASK',
         });
 
         findCreateWorkItemModal().vm.$emit('workItemCreated');
@@ -331,7 +296,7 @@ and even more`,
             showProjectSelector: true,
             title: 'item 1',
             visible: true,
-            preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+            preselectedWorkItemType: 'ISSUE',
           });
         });
       });
@@ -357,7 +322,7 @@ and even more`,
             showProjectSelector: false,
             title: 'item 1',
             visible: true,
-            preselectedWorkItemType: WORK_ITEM_TYPE_NAME_TASK,
+            preselectedWorkItemType: 'TASK',
           });
         });
       });

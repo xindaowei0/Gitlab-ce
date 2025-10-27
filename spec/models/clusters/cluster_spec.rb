@@ -22,13 +22,14 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
   it { is_expected.to have_one(:provider_gcp) }
   it { is_expected.to have_one(:provider_aws) }
   it { is_expected.to have_one(:platform_kubernetes) }
+  it { is_expected.to have_one(:integration_prometheus) }
   it { is_expected.to have_one(:agent_migration).class_name('Clusters::AgentMigration').inverse_of(:cluster) }
   it { is_expected.to have_many(:kubernetes_namespaces) }
   it { is_expected.to have_one(:cluster_project) }
   it { is_expected.to have_many(:deployment_clusters) }
   it { is_expected.to have_many(:environments).through(:deployments) }
 
-  it { is_expected.to validate_length_of(:environment_scope).is_at_most(described_class::MAX_ENVIRONMENT_SCOPE_LENGTH) }
+  it { is_expected.to validate_length_of(:environment_scope).is_at_most(255) }
 
   it { is_expected.to delegate_method(:status).to(:provider) }
   it { is_expected.to delegate_method(:status_reason).to(:provider) }
@@ -158,6 +159,24 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     context 'cluster does not have a management project' do
       let!(:cluster) { create(:cluster) }
+
+      it { is_expected.not_to include(cluster) }
+    end
+  end
+
+  describe '.with_integration_prometheus' do
+    subject { described_class.with_integration_prometheus }
+
+    let!(:cluster) { create(:cluster) }
+
+    context 'cluster has prometheus application' do
+      let!(:application) { create(:clusters_integrations_prometheus, cluster: cluster) }
+
+      it { is_expected.to include(cluster) }
+    end
+
+    context 'cluster does not have prometheus application' do
+      let(:cluster) { create(:cluster) }
 
       it { is_expected.not_to include(cluster) }
     end
@@ -779,7 +798,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     let(:environment_name) { 'the-environment-name' }
     let(:environment) { create(:environment, name: environment_name, project: cluster.project) }
-    let(:build) { create(:ci_build, environment: environment, project: cluster.project, options: build_options) }
+    let(:build) { create(:ci_build, environment: environment, project: cluster.project) }
     let(:cluster) { create(:cluster, :project, managed: managed_cluster) }
     let(:managed_cluster) { true }
     let(:default_namespace) { Gitlab::Kubernetes::DefaultNamespace.new(cluster, project: cluster.project).from_environment_slug(environment.slug) }
@@ -797,7 +816,9 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'when cluster is managed' do
-      let(:build_options) { { environment: { kubernetes: { namespace: 'ci yaml namespace' } } } }
+      before do
+        build.options = { environment: { kubernetes: { namespace: 'ci yaml namespace' } } }
+      end
 
       it 'returns the cached namespace if present, ignoring CI config' do
         cached_namespace = create(:cluster_kubernetes_namespace, cluster: cluster, environment: environment, namespace: 'the name', service_account_token: 'some token')
@@ -811,23 +832,20 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     context 'when cluster is not managed' do
       let(:managed_cluster) { false }
-      let(:build_options) { { environment: { kubernetes: { namespace: 'ci yaml namespace' } } } }
 
       it 'returns the cached namespace if present, regardless of CI config' do
         cached_namespace = create(:cluster_kubernetes_namespace, cluster: cluster, environment: environment, namespace: 'the name', service_account_token: 'some token')
+        build.options = { environment: { kubernetes: { namespace: 'ci yaml namespace' } } }
         expect(subject).to eq cached_namespace.namespace
       end
 
       it 'returns the CI YAML namespace when configured' do
+        build.options = { environment: { kubernetes: { namespace: 'ci yaml namespace' } } }
         expect(subject).to eq 'ci yaml namespace'
       end
 
-      context 'when no namespace is configured' do
-        let(:build_options) { {} }
-
-        it 'returns the default namespace' do
-          expect(subject).to eq default_namespace
-        end
+      it 'returns the default namespace when no namespace is configured' do
+        expect(subject).to eq default_namespace
       end
     end
   end
@@ -1188,6 +1206,42 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
           subject
         end
+      end
+    end
+  end
+
+  describe '#integration_prometheus_available?' do
+    let_it_be_with_reload(:cluster) { create(:cluster, :project) }
+
+    subject { cluster.integration_prometheus_available? }
+
+    it { is_expected.to be_falsey }
+
+    context 'when integration is enabled' do
+      let!(:integration) { create(:clusters_integrations_prometheus, cluster: cluster) }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context 'when integration is disabled' do
+      let!(:integration) { create(:clusters_integrations_prometheus, enabled: false, cluster: cluster) }
+
+      it { is_expected.to be_falsey }
+    end
+  end
+
+  describe '#prometheus_adapter' do
+    let_it_be_with_reload(:cluster) { create(:cluster, :project) }
+
+    it 'returns nothing' do
+      expect(cluster.prometheus_adapter).to be_nil
+    end
+
+    context 'has integration_prometheus' do
+      let_it_be(:integration) { create(:clusters_integrations_prometheus, cluster: cluster) }
+
+      it 'returns the integration' do
+        expect(cluster.prometheus_adapter).to eq(integration)
       end
     end
   end

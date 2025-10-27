@@ -1,7 +1,7 @@
 ---
 stage: Software Supply Chain Security
 group: Authorization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Custom role development guidelines
 ---
 
@@ -197,7 +197,7 @@ before in a separate merge request, before completing the below.
 
 ### Step 3: Create a feature flag (optional)
 
-- If the ability is to be implemented in multiple MRs a `wip` [feature flag](../feature_flags/_index.md) should be used. The feature flag name should be in the format `custom_ability_<name>`. For example, if the new ability name is `read_code`, the feature flag will be `custom_ability_read_code`. The feature flag uses an `instance` actor on the backend check and when disabled, the custom ability will be treated as any other unknown ability. Once development is complete, the feature flag should be enabled globally and cleaned up. Due to the potential for inconsistent behavior with user access the feature flag should not be toggled on and off. If testing is needed, it should be completed in the staging environment before enabling in production.
+- If you would like to toggle the custom ability using a [feature flag](../feature_flags/_index.md), create a feature flag with name `custom_ability_<name>`. Such as, for ability `read_code`, the feature flag will be `custom_ability_read_code`. When this feature flag is disabled, the custom ability will be hidden when creating a new custom role, or when fetching custom abilities for a user.
 
 ### Step 4: Update policies
 
@@ -217,7 +217,7 @@ rule { custom_role_enables_read_dependency }.enable(:read_dependency)
 
 - Not all abilities need to be enabled on both levels, for instance `admin_terraform_state` allows users to manage a project's terraform state. It only needs to be enabled on the project level and not the group level, and thus only needs to be configured in `ee/app/policies/ee/project_policy.rb`.
 
-### Step 5: Verify role access
+### Step 5: Verify
 
 - Ensure SaaS mode is enabled with `GITLAB_SIMULATE_SAAS=1`.
 - Go to any Group that you are an owner of, then go to `Settings -> Roles and permissions`.
@@ -225,19 +225,7 @@ rule { custom_role_enables_read_dependency }.enable(:read_dependency)
 - Go to the Group's `Manage -> Members` page and assign a member to this newly created custom role.
 - Next, sign in as that member and ensure that you are able to access the page that the custom ability is intended for.
 
-### Step 6: Assess impact to advanced search
-
-Custom roles may impact [advanced search functionality](../../user/search/advanced_search.md#available-scopes) if the ability impacts data that is indexed by Advanced search.
-
-- Enable [Advanced search and index the instance](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/elasticsearch/#enable-elasticsearch-in-the-gdk)
-- Sign in as a member with the custom role assigned to any Group
-- Perform a global search by navigating to `Search or go to...`. Type in a search term and select to search in `all GitLab`.
-- Verify that the user can search for data impacted by the custom role
-- Perform a group search by navigating to the group page then `Search or go to...`. Type in a search term and select search in group.
-- Verify that the user can search for data impacted by the custom role
-- Update [search authorization](../advanced_search.md#updating-authorization) if needed
-
-### Step 7: Add specs
+### Step 6: Add specs
 
 - Add the ability as a trait in the `MemberRoles` factory, `ee/spec/factories/member_roles.rb`.
 - Add tests to `ee/spec/requests/custom_roles/<ABILITY_NAME>/request_spec.rb` to ensure that once the user has been assigned the custom ability, they can successfully access the controllers, REST API endpoints and GraphQL API endpoints.
@@ -303,9 +291,7 @@ Custom roles may impact [advanced search functionality](../../user/search/advanc
   end
 ```
 
-- Add [advanced search permissions tests](../advanced_search.md#permissions-tests) for impacted scopes if needed
-
-### Step 8: Update documentation
+### Step 6: Update documentation
 
 Follow the [Contribute to the GitLab documentation](../documentation/_index.md) page to make the following changes to the documentation:
 

@@ -2,7 +2,6 @@
 package upload
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -24,7 +23,7 @@ type BodyUploadHandler interface {
 // RequestBody is a request middleware. It will store the request body to
 // a location by determined an api.Response value. It then forwards the
 // request to gitlab-rails without the original request body.
-func RequestBody(rails api.PreAuthorizer, h http.Handler, p Preparer) BodyUploadHandler {
+func RequestBody(rails PreAuthorizer, h http.Handler, p Preparer) BodyUploadHandler {
 	preAuthorizeHandler := rails.PreAuthorizeHandler(func(w http.ResponseWriter, r *http.Request, a *api.Response) {
 		processRequestBody(h, p, w, r, a)
 	}, "/authorize")
@@ -54,17 +53,7 @@ func processRequestBody(h http.Handler, p Preparer, w http.ResponseWriter, r *ht
 
 	fh, err := destination.Upload(r.Context(), r.Body, r.ContentLength, "upload", opts)
 	if err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, destination.ErrEntityTooLarge) {
-			status = http.StatusRequestEntityTooLarge
-		}
-		wrappedErr := fmt.Errorf("RequestBody: upload failed: %w", err)
-		// For entity too large errors, include the detailed error message in the response body
-		if status == http.StatusRequestEntityTooLarge {
-			fail.Request(w, r, wrappedErr, fail.WithStatus(status), fail.WithBody(wrappedErr.Error()))
-		} else {
-			fail.Request(w, r, wrappedErr, fail.WithStatus(status))
-		}
+		fail.Request(w, r, fmt.Errorf("RequestBody: upload failed: %v", err))
 		return
 	}
 

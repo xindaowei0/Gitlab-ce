@@ -1,7 +1,7 @@
 <script>
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions } from 'vuex';
 import { v4 as uuidv4 } from 'uuid';
-import DuoCodeReviewSystemNote from 'ee_component/vue_shared/components/notes/duo_code_review_system_note.vue';
 import { InternalEvents } from '~/tracking';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_NOTE } from '~/graphql_shared/constants';
@@ -19,7 +19,6 @@ import SystemNote from '~/vue_shared/components/notes/system_note.vue';
 import { Mousetrap } from '~/lib/mousetrap';
 import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybindings';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
-import { useNotes } from '~/notes/store/legacy_notes';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import noteQuery from '../graphql/note.query.graphql';
@@ -48,7 +47,6 @@ export default {
     DraftNote,
     TimelineEntryItem,
     AiSummary: () => import('ee_component/notes/components/ai_summary.vue'),
-    DuoCodeReviewSystemNote,
   },
   mixins: [InternalEvents.mixin()],
   provide() {
@@ -87,8 +85,10 @@ export default {
   },
   data() {
     return {
+      currentFilter: null,
       renderSkeleton: !this.shouldShow,
       aiLoading: null,
+      isInitialEventTriggered: false,
       previewNote: null,
     };
   },
@@ -127,7 +127,7 @@ export default {
             current_user: {
               can_award_emoji: note.userPermissions.awardEmoji,
               can_edit: note.userPermissions.adminNote,
-              can_resolve_discussions: data.note.discussion.userPermissions.resolveNote,
+              can_resolve_discussions: note.userPermissions.resolveNote,
             },
             last_edited_by: {
               ...note.last_edited_by,
@@ -143,28 +143,24 @@ export default {
     },
   },
   computed: {
-    ...mapState(useNotes, [
+    ...mapGetters([
       'isNotesFetched',
+      'discussions',
       'convertedDisscussionIds',
+      'getNotesDataByProp',
       'isLoading',
       'isFetching',
       'commentsDisabled',
+      'getNoteableData',
       'userCanReply',
       'sortDirection',
       'timelineEnabled',
       'targetNoteHash',
     ]),
-    ...mapState(useNotes, { discussions: 'filteredDiscussions' }),
     sortDirDesc() {
       return this.sortDirection === constants.DESC;
     },
     noteableType() {
-      if (this.noteableData.type?.toUpperCase() === constants.INCIDENT_NOTEABLE_TYPE) {
-        return (
-          this.noteableData.type.charAt(0).toUpperCase() +
-          this.noteableData.type.slice(1).toLowerCase()
-        );
-      }
       return this.noteableData.noteableType;
     },
     previewNoteId() {
@@ -235,7 +231,10 @@ export default {
   mounted() {
     const { parentElement } = this.$el;
     if (parentElement && parentElement.classList.contains('js-vue-notes-event')) {
-      parentElement.addEventListener('toggleAward', this.handleAward);
+      parentElement.addEventListener('toggleAward', (event) => {
+        const { awardName, noteId } = event.detail;
+        this.toggleAward({ awardName, noteId });
+      });
     }
 
     eventHub.$on('noteFormAddToReview', this.handleReviewTracking);
@@ -261,25 +260,19 @@ export default {
     eventHub.$off('noteFormStartReview', this.handleReviewTracking);
     eventHub.$off('noteFormAddToReview', this.handleReviewTracking);
     Mousetrap.unbind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
-    const { parentElement } = this.$el;
-    if (parentElement && parentElement.classList.contains('js-vue-notes-event')) {
-      parentElement.removeEventListener('toggleAward', this.handleAward);
-    }
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'toggleAward',
+      'setLastFetchedAt',
       'setTargetNoteHash',
+      'toggleDiscussion',
       'expandDiscussion',
       'startTaskList',
       'convertToDiscussion',
       'setConfidentiality',
       'fetchNotes',
     ]),
-    handleAward(event) {
-      const { awardName, noteId } = event.detail;
-      this.toggleAward({ awardName, noteId });
-    },
     getDiscussionInSelection() {
       const selection = window.getSelection();
       if (selection.rangeCount <= 0) return null;
@@ -338,10 +331,10 @@ export default {
 
       return noteId;
     },
-    async startReplying(discussionId) {
-      this.convertToDiscussion(discussionId);
-      await this.$nextTick();
-      eventHub.$emit('startReplying', discussionId);
+    startReplying(discussionId) {
+      return this.convertToDiscussion(discussionId)
+        .then(this.$nextTick)
+        .then(() => eventHub.$emit('startReplying', discussionId));
     },
     setAiLoading(loading) {
       this.aiLoading = loading;
@@ -359,9 +352,6 @@ export default {
     hasDraft(discussion) {
       const autoSaveKey = getAutoSaveKeyFromDiscussion(discussion);
       return Boolean(getDraft(autoSaveKey));
-    },
-    isDuoCodeReviewBotAuthor(discussion) {
-      return discussion.notes[0].author?.user_type === 'duo_code_review_bot';
     },
   },
   systemNote: constants.SYSTEM_NOTE,
@@ -408,14 +398,11 @@ export default {
               <placeholder-note v-else :key="discussion.id" :note="discussion.notes[0]" />
             </template>
             <template v-else-if="discussionIsIndividualNoteAndNotConverted(discussion)">
-              <template v-if="discussion.notes[0].system">
-                <duo-code-review-system-note
-                  v-if="isDuoCodeReviewBotAuthor(discussion)"
-                  :key="discussion.id"
-                  :note="discussion.notes[0]"
-                />
-                <system-note v-else :key="discussion.id" :note="discussion.notes[0]" />
-              </template>
+              <system-note
+                v-if="discussion.notes[0].system"
+                :key="discussion.id"
+                :note="discussion.notes[0]"
+              />
               <noteable-note
                 v-else
                 :key="discussion.id"

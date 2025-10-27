@@ -1,11 +1,5 @@
 <script>
-import {
-  GlCollapsibleListbox,
-  GlToggle,
-  GlPopover,
-  GlSprintf,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlCollapsibleListbox, GlToggle } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { InternalEvents } from '~/tracking';
 import { createAlert } from '~/alert';
@@ -13,7 +7,6 @@ import { __ } from '~/locale';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import setIsShowingLabelsMutation from '~/graphql_shared/client/set_is_showing_labels.mutation.graphql';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 import currentUserPreferencesQuery from '../queries/current_user_preferences.query.graphql';
 import updatePreferencesMutation from '../queries/update_preferences.mutation.graphql';
 
@@ -26,30 +19,29 @@ export default {
     preferences: {
       query: currentUserPreferencesQuery,
       update: (data) => data.currentUser.userPreferences,
+      skip() {
+        return !this.listTypeToggleEnabled;
+      },
     },
   },
   components: {
     GlCollapsibleListbox,
     GlToggle,
-    GlPopover,
-    GlSprintf,
     LocalStorageSync,
-    UserCalloutDismisser,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [InternalEvents.mixin()],
+  inject: { listTypeToggleEnabled: { default: false } },
   data() {
     return {
       isShowingLabels: null,
       savingPreferences: false,
-      savingDraftsToggle: false,
       preferences: {},
     };
   },
   computed: {
     listTypeItems() {
+      if (!this.listTypeToggleEnabled) return [];
+
       return [
         {
           text: __('Group by'),
@@ -61,7 +53,7 @@ export default {
             },
             {
               text: __('Role'),
-              subText: __('My reviews and merge requests'),
+              subText: __('My reviews and assigned'),
               value: 'role_based',
             },
           ],
@@ -95,34 +87,6 @@ export default {
         },
       });
     },
-    async toggleShowDrafts(mergeRequestDashboardShowDrafts) {
-      this.savingDraftsToggle = true;
-
-      try {
-        await this.$apollo.mutate({
-          mutation: updatePreferencesMutation,
-          variables: {
-            mergeRequestDashboardShowDrafts,
-          },
-        });
-
-        window.location.reload();
-      } catch (error) {
-        this.savingDraftsToggle = false;
-
-        createAlert({
-          message: __('There was an error updating your show drafts preference.'),
-          error,
-          captureError: true,
-          primaryButton: {
-            text: __('Try again'),
-            clickHandler: () => {
-              this.toggleShowDrafts(mergeRequestDashboardShowDrafts);
-            },
-          },
-        });
-      }
-    },
     async updateListType(mergeRequestDashboardListType) {
       this.savingPreferences = true;
 
@@ -138,7 +102,7 @@ export default {
           },
         });
 
-        window.location.reload();
+        window.navigation.reload();
       } catch (error) {
         this.savingPreferences = false;
 
@@ -156,102 +120,54 @@ export default {
       }
     },
   },
-  i18n: {
-    displayPreferencesPopoverContent: __(
-      `Group your merge requests by %{boldStart}workflow%{boldEnd} or your %{boldStart}role%{boldEnd}, and manage label visibility.`,
-    ),
-    showDraftsPopoverContent: __(`Show or hide draft merge requests in your merge requests list.`),
-  },
 };
 </script>
 
 <template>
-  <div>
-    <gl-collapsible-listbox
-      id="display-prefences-dropdown"
-      v-gl-tooltip
-      :selected="preferences.listType"
-      :items="listTypeItems"
-      icon="preferences"
-      :title="__('Change display preferences')"
-      no-caret
-      text-sr-only
-      :header-text="__('Change display preferences')"
-      :toggle-text="__('Change display preferences')"
-      placement="bottom-end"
-      :loading="savingPreferences"
-      :toggle-class="{ '!gl-px-3': savingPreferences }"
-      @select="updateListType"
-      @shown="dropdownShown"
-    >
-      <template #list-item="{ item }">
-        <div class="gl-font-bold">{{ item.text }}</div>
-        <div class="gl-text-gray-600">{{ item.subText }}</div>
-      </template>
-      <template #footer>
-        <div
-          class="gl-flex gl-flex-col gl-gap-4 gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
-        >
-          <gl-toggle
-            :label="__('Show your drafts')"
-            label-position="left"
-            :value="preferences.showDrafts"
-            class="gl-justify-between"
-            data-testid="show-drafts-toggle"
-            :is-loading="savingDraftsToggle"
-            @change="toggleShowDrafts"
-          />
-          <local-storage-sync
-            :value="isShowingLabels"
-            storage-key="gl-show-merge-request-labels"
-            @input="setShowLabels"
-          />
-          <gl-toggle
-            :label="__('Show labels')"
-            label-position="left"
-            :value="isShowingLabels"
-            class="gl-justify-between"
-            data-testid="show-labels-toggle"
-            @change="toggleShowLabels"
-          />
-        </div>
-      </template>
-    </gl-collapsible-listbox>
-    <user-callout-dismisser feature-name="merge_request_dashboard_display_preferences_popover">
-      <template #default="{ shouldShowCallout, dismiss }">
-        <user-callout-dismisser feature-name="merge_request_dashboard_show_drafts">
-          <template
-            #default="{ shouldShowCallout: shouldShowDraftCallout, dismiss: dismissDraftCallout }"
-          >
-            <gl-popover
-              v-if="shouldShowCallout || shouldShowDraftCallout"
-              triggers="manual"
-              target="display-prefences-dropdown"
-              show
-              placement="bottomleft"
-              :title="
-                shouldShowCallout
-                  ? __('Change display preferences')
-                  : __('Toggle drafts visibility')
-              "
-              show-close-button
-              @hidden="() => (shouldShowCallout ? dismiss() : dismissDraftCallout())"
-            >
-              <gl-sprintf
-                :message="
-                  shouldShowCallout
-                    ? $options.i18n.displayPreferencesPopoverContent
-                    : $options.i18n.showDraftsPopoverContent
-                "
-              >
-                <template #bold="{ content }">
-                  <strong>{{ content }}</strong>
-                </template>
-              </gl-sprintf>
-            </gl-popover>
-          </template>
-        </user-callout-dismisser>
-      </template>
-    </user-callout-dismisser>
-  </div>
+  <gl-collapsible-listbox
+    :selected="preferences.listType"
+    :items="listTypeItems"
+    icon="preferences"
+    no-caret
+    text-sr-only
+    :header-text="listTypeToggleEnabled ? __('Display preferences') : null"
+    :toggle-text="__('Display preferences')"
+    placement="bottom-end"
+    :loading="savingPreferences"
+    :toggle-class="{ '!gl-px-3': savingPreferences }"
+    @select="updateListType"
+    @shown="dropdownShown"
+  >
+    <template #list-item="{ item }">
+      <div class="gl-font-bold">{{ item.text }}</div>
+      <div class="gl-text-gray-600">{{ item.subText }}</div>
+    </template>
+    <template #footer>
+      <div
+        class="gl-flex gl-flex-col gl-px-4 gl-py-3"
+        :class="{
+          'gl-border-t-1 gl-border-t-dropdown-divider gl-border-t-solid': listTypeToggleEnabled,
+          'toggle-labels-footer': !listTypeToggleEnabled,
+        }"
+      >
+        <local-storage-sync
+          :value="isShowingLabels"
+          storage-key="gl-show-merge-request-labels"
+          @input="setShowLabels"
+        />
+        <gl-toggle
+          :label="__('Show labels')"
+          label-position="left"
+          :value="isShowingLabels"
+          @change="toggleShowLabels"
+        />
+      </div>
+    </template>
+  </gl-collapsible-listbox>
 </template>
+
+<style>
+div:has(+ .toggle-labels-footer) {
+  display: none;
+}
+</style>

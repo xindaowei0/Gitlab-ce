@@ -8,8 +8,6 @@ import {
   TOKEN_TITLE_JOBS_RUNNER_TYPE,
   TOKEN_TITLE_JOBS_SOURCE,
   TOKEN_TYPE_JOBS_SOURCE,
-  TOKEN_TYPE_JOB_KIND,
-  TOKEN_TITLE_JOB_KIND,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import JobsFilteredSearch from '~/ci/common/private/jobs_filtered_search/app.vue';
 import { mockFailedSearchToken } from 'jest/ci/jobs_mock_data';
@@ -26,7 +24,6 @@ describe('Jobs filtered search', () => {
   const findStatusToken = () => getSearchToken('status');
   const findRunnerTypeToken = () => getSearchToken('jobs-runner-type');
   const findJobSourceToken = () => getSearchToken('jobs-source');
-  const findJobKindToken = () => getSearchToken('kind');
 
   const createComponent = (props, provideOptions = {}) => {
     wrapper = shallowMount(JobsFilteredSearch, {
@@ -36,6 +33,8 @@ describe('Jobs filtered search', () => {
       provide: {
         glFeatures: {
           adminJobsFilterRunnerType: true,
+          feSearchBuildByName: true,
+          populateAndUseBuildSourceTable: true,
         },
         ...provideOptions,
       },
@@ -83,24 +82,6 @@ describe('Jobs filtered search', () => {
       unique: true,
       operators: OPERATORS_IS,
     });
-  });
-
-  it('displays job kind token', () => {
-    createComponent();
-
-    expect(findJobKindToken()).toMatchObject({
-      type: TOKEN_TYPE_JOB_KIND,
-      icon: 'kind',
-      title: TOKEN_TITLE_JOB_KIND,
-      unique: true,
-      operators: OPERATORS_IS,
-    });
-  });
-
-  it('does not display job kind token for admin instance', () => {
-    createComponent({ admin: true });
-
-    expect(findJobKindToken()).toBeUndefined();
   });
 
   it('displays token for runner type', () => {
@@ -156,6 +137,32 @@ describe('Jobs filtered search', () => {
     });
   });
 
+  describe('when feature flag `populateAndUseBuildSourceTable` is disabled', () => {
+    const provideOptions = { glFeatures: { populateAndUseBuildSourceTable: false } };
+
+    it('does not display token for job source', () => {
+      createComponent(null, provideOptions);
+
+      expect(findJobSourceToken()).toBeUndefined();
+    });
+
+    describe('with query string passed', () => {
+      it('filtered search returns only data shape for search token `status` and not for search token `job source`', () => {
+        const tokenStatusesValue = 'SUCCESS';
+        const tokenJobSourceValue = 'PUSH';
+
+        createComponent(
+          { queryString: { statuses: tokenStatusesValue, sources: tokenJobSourceValue } },
+          provideOptions,
+        );
+
+        expect(findFilteredSearch().props('value')).toEqual([
+          { type: TOKEN_TYPE_STATUS, value: { data: tokenStatusesValue, operator: '=' } },
+        ]);
+      });
+    });
+  });
+
   describe('when feature flag `adminJobsFilterRunnerType` is disabled', () => {
     const provideOptions = { glFeatures: { adminJobsFilterRunnerType: false } };
 
@@ -179,6 +186,39 @@ describe('Jobs filtered search', () => {
           { type: TOKEN_TYPE_STATUS, value: { data: tokenStatusesValue, operator: '=' } },
         ]);
       });
+    });
+  });
+
+  describe('when feature flag `feSearchBuildByName` is disabled', () => {
+    const provideOptions = { glFeatures: { feSearchBuildByName: false } };
+
+    describe('with query string passed', () => {
+      it('filtered search returns only data shape for search token `status`', () => {
+        const tokenStatusesValue = 'SUCCESS';
+        const tokenRunnerTypesValue = 'INSTANCE_VALUE';
+
+        createComponent(
+          {
+            queryString: {
+              statuses: tokenStatusesValue,
+              runnerTypes: tokenRunnerTypesValue,
+              name: 'rspec',
+            },
+          },
+          provideOptions,
+        );
+
+        expect(findFilteredSearch().props('value')).toEqual([
+          { type: TOKEN_TYPE_STATUS, value: { data: tokenStatusesValue, operator: '=' } },
+        ]);
+      });
+    });
+
+    it('displays legacy filtered search attributes', () => {
+      createComponent({}, provideOptions);
+
+      expect(findFilteredSearch().props('placeholder')).toBe('Filter jobs');
+      expect(findFilteredSearch().props('termsAsTokens')).toBe(false);
     });
   });
 });

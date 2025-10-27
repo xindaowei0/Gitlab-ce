@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Google Artifact Management
-description: Connect a Google Artifact Registry to your GitLab project to view, push, and pull Docker and OCI images.
 ---
 
 {{< details >}}
@@ -15,7 +14,7 @@ description: Connect a Google Artifact Registry to your GitLab project to view, 
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141127) in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141127) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../../policy/development_stages_support.md).
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
 
 {{< /history >}}
@@ -39,7 +38,7 @@ Prerequisites:
 To connect a Google Artifact Registry repository to a GitLab project:
 
 1. In GitLab, on the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Google Artifact Management**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Complete the fields:
@@ -60,7 +59,7 @@ Prerequisites:
 To view the list of images in the connected Artifact Registry repository in the GitLab UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Google Artifact Registry**.
+1. Select **Deploy > Google Artifact Registry**.
 1. To view the image details, select an image.
 1. To view the image in the Google Cloud console, select **Open in Google Cloud**. You must have the [required permissions](https://cloud.google.com/artifact-registry/docs/repositories/list-repos#required_roles) to view that Artifact Registry repository.
 
@@ -71,11 +70,11 @@ To view the list of images in the connected Artifact Registry repository in the 
 After the Artifact Registry integration is activated, the following predefined environment variables are available in CI/CD.
 You can use these environment variables to interact with the Artifact Registry, like pulling or pushing an image to the connected repository.
 
-| Variable                                       | GitLab | Runner | Description |
-|------------------------------------------------|--------|--------|-------------|
-| `GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID`          | 16.10  | 16.10  | The Google Cloud project ID where the Artifact Registry repository is located. |
-| `GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME`     | 16.10  | 16.10  | The name of the connected Artifact Registry repository. |
-| `GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION` | 16.10  | 16.10  | The Google Cloud location of the connected Artifact Registry repository. |
+| Variable | GitLab | Runner | Description |
+|-|-|-|-|
+| `GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID` | 16.10 | 16.10 | The Google Cloud project ID where the Artifact Registry repository is located. |
+| `GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME` | 16.10  | 16.10 | The name of the connected Artifact Registry repository. |
+| `GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION` | 16.10  | 16.10 | The Google Cloud location of the connected Artifact Registry repository. |
 
 ### Authenticate with the Google Artifact Registry
 
@@ -148,7 +147,7 @@ The following example shows how to set up authentication for Docker with the [st
 
 ```yaml
 pull-image:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   identity: google_cloud
   services:
     - docker:24.0.5-dind

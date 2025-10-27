@@ -12,17 +12,15 @@ module Gitlab
 
           ALLOWED_WHEN = %w[on_success on_failure always manual delayed].freeze
           ALLOWED_KEYS = %i[tags script image services start_in artifacts
-            cache dependencies before_script after_script hooks
-            coverage retry parallel timeout
-            release id_tokens publish pages manual_confirmation run].freeze
+                            cache dependencies before_script after_script hooks
+                            coverage retry parallel timeout
+                            release id_tokens publish pages manual_confirmation run].freeze
 
           PUBLIC_DIR = 'public'
 
           validations do
             validates :config, allowed_keys: Gitlab::Ci::Config::Entry::Job.allowed_keys + PROCESSABLE_ALLOWED_KEYS
             validates :config, mutually_exclusive_keys: %i[script run]
-            validates :config, mutually_exclusive_keys: %i[before_script run]
-            validates :config, mutually_exclusive_keys: %i[after_script run]
             validates :script, presence: true, if: -> { config.is_a?(Hash) && !config.key?(:run) }
 
             with_options allow_nil: true do

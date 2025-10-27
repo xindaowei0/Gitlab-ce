@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Projects API
@@ -254,8 +254,7 @@ Example response:
     "events": "http://example.com/api/v4/projects/1/events",
     "members": "http://example.com/api/v4/projects/1/members",
     "cluster_agents": "http://example.com/api/v4/projects/1/cluster_agents"
-  },
-  "spp_repository_pipeline_access": false // Only visible if the security_orchestration_policies feature is available
+  }
 }
 ```
 
@@ -357,20 +356,11 @@ List projects.
 {{< history >}}
 
 - The `_links.cluster_agents` attribute in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347047) in GitLab 15.0.
-- `web_based_commit_signing_enabled` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194650) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `use_web_based_commit_signing_enabled`. Disabled by default.
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
-
-The availability of the  `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
 Get a list of all visible projects across GitLab for the authenticated user.
-When accessed without authentication, only public projects with simple fields
+When accessed without authentication, only public projects with _simple_ fields
 are returned.
 
 ```plaintext
@@ -412,7 +402,6 @@ Supported attributes:
 | `with_merge_requests_enabled` | boolean  | No       | Limit by enabled merge requests feature. |
 | `with_programming_language`   | string   | No       | Limit by projects which use the given programming language. |
 | `marked_for_deletion_on`      | date     | No       | Filter by date when project was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463939) in GitLab 17.1. Premium and Ultimate only. |
-| `active`                      | boolean  | No       | Limit by projects that are not archived and not marked for deletion. |
 
 This endpoint supports [keyset pagination](rest/_index.md#keyset-based-pagination) for selected `order_by` options.
 
@@ -421,7 +410,7 @@ When `simple=true` or the user is unauthenticated this returns something like:
 Example request:
 
 ```shell
-curl --request GET "https://gitlab.example.com/api/v4/projects?simple=true"
+curl --request GET "https://gitlab.example.com/api/v4/projects"
 ```
 
 Example response:
@@ -451,7 +440,6 @@ Example response:
     "avatar_url": "https://gitlab.example.com/uploads/project/avatar/4/uploads/avatar.png",
     "star_count": 0,
     "last_activity_at": "2013-09-30T13:46:02Z",
-    "visibility": "public",
     "namespace": {
       "id": 2,
       "name": "Diaspora",
@@ -520,8 +508,7 @@ When the user is authenticated and `simple` is not set, this endpoint returns so
       "members": "https://gitlab.example.com/api/v4/projects/4/members",
       "cluster_agents": "https://gitlab.example.com/api/v4/projects/4/cluster_agents"
     },
-    "packages_enabled": true, // deprecated, use package_registry_access_level instead
-    "package_registry_access_level": "enabled",
+    "packages_enabled": true,
     "empty_repo": false,
     "archived": false,
     "visibility": "public",
@@ -913,8 +900,7 @@ Example response:
     "only_mirror_protected_branches": false,
     "mirror_overwrites_diverged_branches": false,
     "external_authorization_classification_label": null,
-    "packages_enabled": true, // deprecated, use package_registry_access_level instead
-    "package_registry_access_level": "enabled",
+    "packages_enabled": true,
     "service_desk_enabled": false,
     "service_desk_address": null,
     "autoclose_referenced_issues": true,
@@ -954,7 +940,7 @@ Example response:
 
 ### List projects a user has contributed to
 
-Returns a list of visible projects a given user has contributed to within the past year. For more information about what counts as a contribution, [view projects you have contributed to](../user/project/working_with_projects.md#view-projects-you-work-with).
+Returns a list of visible projects a given user has contributed to within the past year. For more information about what counts as a contribution, see [view projects you have contributed to](../user/project/working_with_projects.md#view-projects-you-have-contributed-to).
 
 ```plaintext
 GET /users/:user_id/contributed_projects
@@ -972,8 +958,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/5/contributed_projects"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/5/contributed_projects"
 ```
 
 Example response:
@@ -1168,8 +1153,7 @@ Example response:
     "only_mirror_protected_branches": false,
     "mirror_overwrites_diverged_branches": false,
     "external_authorization_classification_label": null,
-    "packages_enabled": true, // deprecated, use package_registry_access_level instead
-    "package_registry_access_level": "enabled",
+    "packages_enabled": true,
     "service_desk_enabled": false,
     "service_desk_address": null,
     "autoclose_referenced_issues": true,
@@ -1226,8 +1210,7 @@ Example attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects?search=test"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects?search=test"
 ```
 
 ## List attributes
@@ -1371,7 +1354,7 @@ Supported attributes:
 
 | Attribute                | Type             | Required | Description |
 |:-------------------------|:-----------------|:---------|:------------|
-| `id`                     | integer or string   | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group |
+| `id`                     | integer/string   | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) |
 | `search`                 | string           | no       | Return the list of authorized groups matching the search criteria |
 | `min_access_level`       | integer          | no       | Limit to groups where current user has at least the specified [role (`access_level`)](members.md#roles) |
 | `relation`               | array of strings | no       | Filter the groups by relation (direct or inherited) |
@@ -1409,8 +1392,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/languages"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/languages"
 ```
 
 Example response:
@@ -1434,8 +1416,6 @@ Manage a project, including creation, deletion, and archival.
 
 - `operations_access_level` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/385798) in GitLab 16.0.
 - `model_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/412734) in GitLab 16.7.
-- `packages_enabled` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 17.10.
-- `package_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -1490,8 +1470,7 @@ Supported general project attributes:
 | `only_allow_merge_if_all_discussions_are_resolved` | boolean | No                             | Set whether merge requests can only be merged when all the discussions are resolved. |
 | `only_allow_merge_if_all_status_checks_passed`     | boolean | No                             | Indicates that merges of merge requests should be blocked unless all status checks have passed. Defaults to false. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369859) in GitLab 15.5 with feature flag `only_allow_merge_if_all_status_checks_passed` disabled by default. Ultimate only. |
 | `only_allow_merge_if_pipeline_succeeds`            | boolean | No                             | Set whether merge requests can only be merged with successful pipelines. This setting is named [**Pipelines must succeed**](../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge) in the project settings. |
-| `packages_enabled`                                 | boolean | No                             | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 17.10. Enable or disable packages repository feature. Use `package_registry_access_level` instead. |
-| `package_registry_access_level`                    | string  | No                             | Enable or disable packages repository feature. |
+| `packages_enabled`                                 | boolean | No                             | Enable or disable packages repository feature. |
 | `printing_merge_request_link_enabled`              | boolean | No                             | Show link to create/view merge request when pushing from the command line. |
 | `public_builds`                                    | boolean | No                             | _(Deprecated)_ If `true`, jobs can be viewed by non-project members. Use `public_jobs` instead. |
 | `public_jobs`                                      | boolean | No                             | If `true`, jobs can be viewed by non-project members. |
@@ -1559,8 +1538,6 @@ curl --request POST --header "PRIVATE-TOKEN: <your-token>" \
 
 - `operations_access_level` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/385798) in GitLab 16.0.
 - `model_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/412734) in GitLab 16.7.
-- `packages_enabled` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 17.10.
-- `package_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -1618,8 +1595,7 @@ Supported general project attributes:
 | `only_allow_merge_if_all_discussions_are_resolved` | boolean | No       | Set whether merge requests can only be merged when all the discussions are resolved. |
 | `only_allow_merge_if_all_status_checks_passed`     | boolean | No       | Indicates that merges of merge requests should be blocked unless all status checks have passed. Defaults to false. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369859) in GitLab 15.5 with feature flag `only_allow_merge_if_all_status_checks_passed` disabled by default. Ultimate only. |
 | `only_allow_merge_if_pipeline_succeeds`            | boolean | No       | Set whether merge requests can only be merged with successful jobs. |
-| `packages_enabled`                                 | boolean | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 17.10. Enable or disable packages repository feature. Use `package_registry_access_level` instead. |
-| `package_registry_access_level`                    | string  | No       | Enable or disable packages repository feature. |
+| `packages_enabled`                                 | boolean | No       | Enable or disable packages repository feature. |
 | `path`                                             | string  | No       | Custom repository name for new project. By default generated based on name. |
 | `printing_merge_request_link_enabled`              | boolean | No       | Show link to create/view merge request when pushing from the command line. |
 | `public_builds`                                    | boolean | No       | _(Deprecated)_ If `true`, jobs can be viewed by non-project members. Use `public_jobs` instead. |
@@ -1679,8 +1655,6 @@ settings with access control options can be one of:
 
 - `operations_access_level` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/385798) in GitLab 16.0.
 - `model_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/412734) in GitLab 16.7.
-- `packages_enabled` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 17.10.
-- `package_registry_access_level` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -1706,7 +1680,6 @@ Supported general project attributes:
 | `auto_cancel_pending_pipelines`                    | string            | No       | Auto-cancel pending pipelines. This action toggles between an enabled state and a disabled state; it is not a boolean. |
 | `auto_devops_deploy_strategy`                      | string            | No       | Auto Deploy strategy (`continuous`, `manual`, or `timed_incremental`). |
 | `auto_devops_enabled`                              | boolean           | No       | Enable Auto DevOps for this project. |
-| `auto_duo_code_review_enabled`                     | boolean           | No       | Enable automatic reviews by GitLab Duo on merge requests. See [Duo in merge requests](../user/project/merge_requests/duo_in_merge_requests.md#have-gitlab-duo-review-your-code). Ultimate only. |
 | `autoclose_referenced_issues`                      | boolean           | No       | Set whether auto-closing referenced issues on default branch. |
 | `avatar`                                           | mixed             | No       | Image file for avatar of the project. |
 | `build_git_strategy`                               | string            | No       | The Git strategy. Defaults to `fetch`. |
@@ -1726,7 +1699,6 @@ Supported general project attributes:
 | `container_registry_enabled`                       | boolean           | No       | _(Deprecated)_ Enable container registry for this project. Use `container_registry_access_level` instead. |
 | `default_branch`                                   | string            | No       | The [default branch](../user/project/repository/branches/default.md) name. |
 | `description`                                      | string            | No       | Short project description. |
-| `duo_remote_flows_enabled`                         | boolean           | No       | Determine whether or not [flows](../user/duo_agent_platform/flows/_index.md) can run in your project. |
 | `emails_disabled`                                  | boolean           | No       | _(Deprecated)_ Disable email notifications. Use `emails_enabled` instead |
 | `emails_enabled`                                   | boolean           | No       | Enable email notifications. |
 | `enforce_auth_checks_on_uploads`                   | boolean           | No       | Enforce [auth checks](../security/user_file_uploads.md#enable-authorization-checks-for-all-media-files) on uploads. |
@@ -1743,6 +1715,7 @@ Supported general project attributes:
 | `merge_method`                                     | string            | No       | Set the project's [merge method](../user/project/merge_requests/methods/_index.md). Can be `merge` (merge commit), `rebase_merge` (merge commit with semi-linear history), or `ff` (fast-forward merge). |
 | `merge_pipelines_enabled`                          | boolean           | No       | Enable or disable merged results pipelines. |
 | `merge_requests_enabled`                           | boolean           | No       | _(Deprecated)_ Enable merge requests for this project. Use `merge_requests_access_level` instead. |
+| `merge_requests_template`                          | string            | No       | Default description for merge requests. Description is parsed with GitLab Flavored Markdown. See [Templates for issues and merge requests](#templates-for-issues-and-merge-requests). Premium and Ultimate only. |
 | `merge_trains_enabled`                             | boolean           | No       | Enable or disable merge trains. |
 | `merge_trains_skip_train_allowed`                  | boolean           | No       | Allows merge train merge requests to be merged without waiting for pipelines to finish. |
 | `mirror_overwrites_diverged_branches`              | boolean           | No       | Pull mirror overwrites diverged branches. Premium and Ultimate only. |
@@ -1754,8 +1727,7 @@ Supported general project attributes:
 | `only_allow_merge_if_all_discussions_are_resolved` | boolean           | No       | Set whether merge requests can only be merged when all the discussions are resolved. |
 | `only_allow_merge_if_pipeline_succeeds`            | boolean           | No       | Set whether merge requests can only be merged with successful jobs. |
 | `only_mirror_protected_branches`                   | boolean           | No       | Only mirror protected branches. Premium and Ultimate only. |
-| `packages_enabled`                                 | boolean           | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/454759) in GitLab 17.10. Enable or disable packages repository feature. Use `package_registry_access_level` instead. |
-| `package_registry_access_level`                    | string  | No                 | Enable or disable packages repository feature. |
+| `packages_enabled`                                 | boolean           | No       | Enable or disable packages repository feature. |
 | `path`                                             | string            | No       | Custom repository name for the project. By default generated based on name. |
 | `prevent_merge_without_jira_issue`                 | boolean           | No       | Set whether merge requests require an associated issue from Jira. Ultimate only. |
 | `printing_merge_request_link_enabled`              | boolean           | No       | Show link to create/view merge request when pushing from the command line. |
@@ -1771,7 +1743,6 @@ Supported general project attributes:
 | `show_default_award_emojis`                        | boolean           | No       | Show default emoji reactions. |
 | `snippets_enabled`                                 | boolean           | No       | _(Deprecated)_ Enable snippets for this project. Use `snippets_access_level` instead. |
 | `issue_branch_template`                            | string            | No       | Template used to suggest names for [branches created from issues](../user/project/merge_requests/creating_merge_requests.md#from-an-issue). _([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21243) in GitLab 15.6.)_ |
-| `spp_repository_pipeline_access`                   | boolean           | No       | Allow users and tokens read-only access to fetch security policy configurations from this project. Required for enforcing security policies in projects that use this project as their security policy source. Ultimate only. |
 | `squash_commit_template`                           | string            | No       | [Template](../user/project/merge_requests/commit_templates.md) used to create squash commit message in merge requests. |
 | `squash_option`                                    | string            | No       | One of `never`, `always`, `default_on`, or `default_off`. |
 | `suggestion_commit_message`                        | string            | No       | The commit message used to apply merge request suggestions. |
@@ -1780,7 +1751,6 @@ Supported general project attributes:
 | `visibility`                                       | string            | No       | See [project visibility level](#project-visibility-level). |
 | `warn_about_potentially_unwanted_characters`       | boolean           | No       | Enable warnings about usage of potentially unwanted characters in this project. |
 | `wiki_enabled`                                     | boolean           | No       | _(Deprecated)_ Enable wiki for this project. Use `wiki_access_level` instead. |
-| `web_based_commit_signing_enabled`                 | boolean           | No       | Enables web-based commit signing for commits created from the GitLab UI. Available only on GitLab SaaS. |
 
 For example, to toggle the setting for [instance runners on a GitLab.com project](../ci/runners/_index.md):
 
@@ -1845,9 +1815,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/import_project_members/32"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/import_project_members/32"
 ```
 
 Returns:
@@ -1906,9 +1874,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/archive"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/archive"
 ```
 
 Example response:
@@ -2053,9 +2019,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/unarchive"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/unarchive"
 ```
 
 Example response:
@@ -2179,34 +2143,25 @@ Example response:
 
 ### Delete a project
 
-{{< history >}}
+Delete a project. This endpoint:
 
-- Immediately deleting projects was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11.
-- [Marking project for deletion was moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- Since GitLab 18.5, `permanently_remove` is [not permitted](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205572)
-  when the immediate deletion
-  [instance setting](../administration/settings/visibility_and_access_controls.md#immediate-deletion)
-  is disabled (behind [a feature flag](../administration/feature_flags/_index.md) named `allow_immediate_namespaces_deletion`).
-  The setting is enabled by default on self-managed, but disabled on GitLab.com and Dedicated.
-
-{{< /history >}}
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the project.
-
-Marks a project for deletion. Projects are deleted at the end of the retention period:
-
-- On GitLab.com, projects are retained for 30 days.
-- On GitLab Self-Managed, the retention period is controlled by the
-  [instance settings](../administration/settings/visibility_and_access_controls.md#deletion-protection).
-
-This endpoint can also immediately delete a project that was previously marked for deletion.
+- Deletes a project including all associated resources, including issues and merge requests.
+- On [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers,
+  [delayed project deletion](../user/project/working_with_projects.md#delayed-project-deletion)
+  is applied if enabled.
+- From [GitLab 15.11](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) on
+  [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, deletes a project immediately if:
+  - The project is already marked for deletion.
+  - The `permanently_remove` and `full_path` parameters are passed.
+- From [GitLab 16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/220382) on
+  [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, delayed project deletion is enabled by default.
+  The deletion happens after the number of days specified in the
+  [default deletion delay](../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
 {{< alert type="warning" >}}
 
-On GitLab.com, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
-If you really need to delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+The option to delete projects immediately from deletion protection settings in the **Admin** area was
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.9 and removed in GitLab 16.0.
 
 {{< /alert >}}
 
@@ -2219,10 +2174,17 @@ Supported attributes:
 | Attribute            | Type              | Required | Description |
 |:---------------------|:------------------|:---------|:------------|
 | `id`                 | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `full_path`          | string            | no       | Full path of project to use with `permanently_remove`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11 for Premium and Ultimate only and moved to GitLab Free in 18.0. To find the project path, use `path_with_namespace` from [get single project](projects.md#get-a-single-project). |
-| `permanently_remove` | boolean/string    | no       | Immediately deletes a project if it is marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11 for Premium and Ultimate only and moved to GitLab Free in 18.0. Disabled on GitLab.com and Dedicated. |
+| `full_path`          | string            | no       | Full path of project to use with `permanently_remove`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. To find the project path, use `path_with_namespace` from [get single project](projects.md#get-a-single-project). Premium and Ultimate only. |
+| `permanently_remove` | boolean/string    | no       | Immediately deletes a project if it is marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. Premium and Ultimate only. |
 
 ### Restore a project marked for deletion
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 Restore a project that is marked for deletion.
 
@@ -2241,7 +2203,7 @@ Supported attributes:
 Transfer a project to a new namespace.
 
 For information on prerequisites for transferring a project, see
-[Transfer a project to another namespace](../user/project/working_with_projects.md#transfer-a-project).
+[Transfer a project to another namespace](../user/project/settings/migrate_projects.md#transfer-a-project-to-another-namespace).
 
 ```plaintext
 PUT /projects/:id/transfer
@@ -2257,9 +2219,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/transfer?namespace=14"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/transfer?namespace=14"
 ```
 
 Example response:
@@ -2306,8 +2266,7 @@ Example response:
     "events": "https://gitlab.example.com/api/v4/projects/7/events",
     "members": "https://gitlab.example.com/api/v4/projects/7/members"
   },
-  "packages_enabled": true, // deprecated, use package_registry_access_level instead
-  "package_registry_access_level": "enabled",
+  "packages_enabled": true,
   "empty_repo": false,
   "archived": false,
   "visibility": "private",
@@ -2402,7 +2361,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --url "https://gitlab.example.com/api/v4/projects/1/transfer_locations"
+curl --request GET "https://gitlab.example.com/api/v4/projects/1/transfer_locations"
 ```
 
 Example response:
@@ -2451,10 +2410,8 @@ preceded by `@`. For example:
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5" \
-  --form "avatar=@dk.png"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "avatar=@dk.png" "https://gitlab.example.com/api/v4/projects/5"
 ```
 
 Example response:
@@ -2488,8 +2445,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/4/avatar"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/4/avatar"
 ```
 
 ### Remove a project avatar
@@ -2548,9 +2504,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/share/17"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/share/17"
 ```
 
 ## Start the housekeeping task for a project
@@ -2653,7 +2607,8 @@ Supported attributes:
 
 ## Get the path to repository storage
 
-Get the path to repository storage for the specified project. If you're using Gitaly Cluster (Praefect), see [Praefect-generated replica paths](../administration/gitaly/praefect/_index.md#praefect-generated-replica-paths) instead.
+Get the path to repository storage for specified project if Gitaly Cluster is not being used. If Gitaly Cluster is being used, see
+[Praefect-generated replica paths](../administration/gitaly/_index.md#praefect-generated-replica-paths).
 
 Available for administrators only.
 
@@ -2689,14 +2644,13 @@ Supported attributes:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160960) in GitLab 17.3.
-- [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186602) from `setPreReceiveSecretDetection` in GitLab 17.11.
 
 {{< /history >}}
 
 If you have at least the Developer role, the following requests could also return the `secret_push_protection_enabled` value.
-Some of these requests have stricter requirements about roles. Refer to the endpoints previously mentioned for clarification.
+Note that some of these requests have stricter requirements about roles. Refer to the endpoints above for clarification.
 Use this information to determine whether secret push protection is enabled for a project.
-To modify the `secret_push_protection_enabled` value, use the [Project Security Settings API](project_security_settings.md).
+To modify the `secret_push_protection_enabled` value, please use the [Project Security Settings API](project_security_settings.md).
 
 - `GET /projects`
 - `GET /projects/:id`
@@ -2719,20 +2673,3 @@ Example response:
   ...
 }
 ```
-
-## Troubleshooting
-
-### Unexpected `restrict_user_defined_variables` value in response
-
-If you set conflicting values for `restrict_user_defined_variables` and `ci_pipeline_variables_minimum_override_role`,
-the response values might differ from what you expect because the `pipeline_variables_minimum_override_role`
-setting has higher priority.
-
-For example, if you:
-
-- Set `restrict_user_defined_variables` to `true` and `ci_pipeline_variables_minimum_override_role` to `developer`,
-  the response returns `restrict_user_defined_variables: false`. Setting `ci_pipeline_variables_minimum_override_role`
-  to `developer` takes precedence and variables are not restricted.
-- Set `restrict_user_defined_variables` to `false` and `ci_pipeline_variables_minimum_override_role` to `maintainer`,
-  The response returns `restrict_user_defined_variables: true` because setting `ci_pipeline_variables_minimum_override_role`
-  to `maintainer` takes precedence and variables are restricted.

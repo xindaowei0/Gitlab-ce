@@ -34,7 +34,6 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
   describe 'gRPC calls' do
     let(:token) { instance_double(JSONWebToken::HMACToken, encoded: 'test-token') }
     let(:kas_url) { 'grpc://example.kas.internal' }
-    let(:feature_flags) { { 'kas-feature-a' => 'true', 'kas-feature-b': 'false' } }
 
     before do
       allow(Gitlab::Kas).to receive(:enabled?).and_return(true)
@@ -46,8 +45,6 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
 
       allow(token).to receive(:issuer=).with(Settings.gitlab.host)
       allow(token).to receive(:audience=).with(described_class::JWT_AUDIENCE)
-
-      allow(::Feature::Kas).to receive(:server_feature_flags_for_grpc_request).and_return(feature_flags)
     end
 
     describe '#get_server_info' do
@@ -67,33 +64,33 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           .and_return(request)
 
         expect(stub).to receive(:get_server_info)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
       it { is_expected.to eq(server_info) }
     end
 
-    describe '#get_connected_agentks_by_agent_ids' do
+    describe '#get_connected_agents_by_agent_ids' do
       let(:stub) { instance_double(Gitlab::Agent::AgentTracker::Rpc::AgentTracker::Stub) }
-      let(:request) { instance_double(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsRequest) }
-      let(:response) { double(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsResponse, agents: connected_agents) }
+      let(:request) { instance_double(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsRequest) }
+      let(:response) { double(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsResponse, agents: connected_agents) }
 
       let(:connected_agents) { [double] }
 
-      subject { client.get_connected_agentks_by_agent_ids(agent_ids: [agent.id]) }
+      subject { client.get_connected_agents_by_agent_ids(agent_ids: [agent.id]) }
 
       before do
         expect(Gitlab::Agent::AgentTracker::Rpc::AgentTracker::Stub).to receive(:new)
           .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
           .and_return(stub)
 
-        expect(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsRequest).to receive(:new)
+        expect(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsRequest).to receive(:new)
           .with(agent_ids: [agent.id])
           .and_return(request)
 
-        expect(stub).to receive(:get_connected_agentks_by_agent_i_ds)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+        expect(stub).to receive(:get_connected_agents_by_agent_i_ds)
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
@@ -132,7 +129,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           .and_return(request)
 
         expect(stub).to receive(:list_agent_config_files)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
@@ -194,7 +191,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
             .and_return(request)
 
           expect(stub).to receive(:cloud_event)
-            .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+            .with(request, metadata: { 'authorization' => 'bearer test-token' })
             .and_return(response)
         end
 
@@ -229,7 +226,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           .and_return(request)
 
         expect(stub).to receive(:git_push_event)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
@@ -281,7 +278,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           .and_return(request)
 
         expect(stub).to receive(:get_environment_template)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
@@ -305,7 +302,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           .and_return(request)
 
         expect(stub).to receive(:get_default_environment_template)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
@@ -313,7 +310,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
     end
 
     describe '#render_environment_template' do
-      let_it_be(:deployment_project) { create(:project, path: "abc_ABC") }
+      let_it_be(:deployment_project) { create(:project) }
       let_it_be(:environment) { create(:environment, project: deployment_project, cluster_agent: agent) }
       let_it_be(:user) { create(:user) }
       let_it_be(:build) { create(:ci_build, project: deployment_project, user: user) }
@@ -339,12 +336,11 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
               agent: Gitlab::Agent::ManagedResources::Agent.new(
                 id: agent.id,
                 name: agent.name,
-                url: Gitlab::Routing.url_helpers.project_cluster_agent_url(project, agent.name)),
-              legacy_namespace: "abc-abc-#{deployment_project.id}-#{environment.slug}"))
+                url: Gitlab::Routing.url_helpers.project_cluster_agent_url(project, agent.name))))
           .and_return(request)
 
         expect(stub).to receive(:render_environment_template)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 
@@ -352,7 +348,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
     end
 
     describe '#ensure_environment' do
-      let_it_be(:deployment_project) { create(:project, path: "abc_ABC") }
+      let_it_be(:deployment_project) { create(:project) }
       let_it_be(:environment) { create(:environment, project: deployment_project, cluster_agent: agent) }
       let_it_be(:user) { create(:user) }
       let_it_be(:build) { create(:ci_build, project: deployment_project, user: user) }
@@ -378,42 +374,11 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
               agent: Gitlab::Agent::ManagedResources::Agent.new(
                 id: agent.id,
                 name: agent.name,
-                url: Gitlab::Routing.url_helpers.project_cluster_agent_url(project, agent.name)),
-              legacy_namespace: "abc-abc-#{deployment_project.id}-#{environment.slug}"))
+                url: Gitlab::Routing.url_helpers.project_cluster_agent_url(project, agent.name))))
           .and_return(request)
 
         expect(stub).to receive(:ensure_environment)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
-          .and_return(response)
-      end
-
-      it { expect(subject).to eq(response) }
-    end
-
-    describe '#delete_environment' do
-      let_it_be(:managed_resource) { create(:managed_resource) }
-
-      let(:stub) { instance_double(Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub) }
-      let(:request) { instance_double(Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest) }
-      let(:response) { double(Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentResponse) }
-
-      subject { client.delete_environment(managed_resource: managed_resource) }
-
-      before do
-        expect(Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub).to receive(:new)
-          .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
-          .and_return(stub)
-
-        expect(Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest).to receive(:new)
-          .with(
-            agent_id: managed_resource.cluster_agent_id,
-            project_id: managed_resource.project_id,
-            environment_slug: managed_resource.environment.slug,
-            objects: managed_resource.tracked_objects
-          ).and_return(request)
-
-        expect(stub).to receive(:delete_environment)
-          .with(request, metadata: { 'authorization' => 'bearer test-token', **feature_flags })
+          .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end
 

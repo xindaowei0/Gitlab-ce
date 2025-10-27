@@ -9,7 +9,7 @@ RSpec.shared_examples 'PyPI package creation' do |user_type, status, add_member 
           .and change { Packages::Pypi::Metadatum.count }.by(1)
       expect(response).to have_gitlab_http_status(status)
 
-      package = ::Packages::Pypi::Package.for_projects(project).last
+      package = project.reload.packages.pypi.last
 
       expect(package.name).to eq params[:name]
       expect(package.version).to eq params[:version]
@@ -37,9 +37,9 @@ RSpec.shared_examples 'PyPI package creation' do |user_type, status, add_member 
         create(:package_file, :pypi, package: existing_package, file_name: params[:content].original_filename)
 
         expect { subject }
-          .to not_change { Packages::Pypi::Package.for_projects(project).count }
-          .and not_change { Packages::PackageFile.count }
-          .and not_change { Packages::Pypi::Metadatum.count }
+            .to change { Packages::Pypi::Package.for_projects(project).count }.by(0)
+            .and change { Packages::PackageFile.count }.by(0)
+            .and change { Packages::Pypi::Metadatum.count }.by(0)
 
         expect(response).to have_gitlab_http_status(:bad_request)
       end
@@ -146,7 +146,7 @@ RSpec.shared_examples 'PyPI package download' do |user_type, status, add_member 
     it 'returns the package listing' do
       subject
 
-      expect(response.headers['X-Sendfile']).to eq(package.package_files.first.file.path)
+      expect(response.body).to eq(File.open(package.package_files.first.file.path, "rb").read)
     end
 
     it_behaves_like 'returning response status', status

@@ -5,9 +5,7 @@ query requestingReviewAuthorOrAssigneeCount(
   $reviewerWildcardId: ReviewerWildcardId
   $mergedAfter: Time
   $or: UnionedMergeRequestFilterInput
-  $draft: Boolean
   $not: MergeRequestsResolverNegatedParams
-  $ignoredReviewerUsername: String
 ) {
   currentUser {
     id
@@ -18,10 +16,8 @@ query requestingReviewAuthorOrAssigneeCount(
       reviewStates: $reviewStates
       reviewerWildcardId: $reviewerWildcardId
       mergedAfter: $mergedAfter
-      draft: $draft
       or: $or
       not: $not
-      ignoredReviewerUsername: $ignoredReviewerUsername
     ) {
       count
     }

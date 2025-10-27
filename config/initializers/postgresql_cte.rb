@@ -65,17 +65,13 @@ module ActiveRecord
     end
 
     def with_values_=(values)
-      if @loaded
-        raise Gitlab.next_rails? ? UnmodifiableRelation : ImmutableRelation
-      end
+      raise ImmutableRelation if @loaded
 
       @values[:with_values] = values
     end
 
     def recursive_value=(value)
-      if @loaded
-        raise Gitlab.next_rails? ? UnmodifiableRelation : ImmutableRelation
-      end
+      raise ImmutableRelation if @loaded
 
       @values[:recursive] = value
     end
@@ -103,7 +99,7 @@ module ActiveRecord
       end
     end
 
-    def build_arel(*)
+    def build_arel(aliases = nil)
       arel = super
 
       build_with(arel) if @values[:with_values]
@@ -114,6 +110,8 @@ module ActiveRecord
     def build_with(arel)
       with_statements = with_values_.flat_map do |with_value|
         case with_value
+        when String
+          with_value
         when Hash
           with_value.map do |name, expression|
             case expression
@@ -124,17 +122,19 @@ module ActiveRecord
             end
             Arel::Nodes::As.new Arel::Nodes::SqlLiteral.new("\"#{name}\""), select
           end
-        when String, Arel::Nodes::As, Gitlab::Database::AsWithMaterialized
+        when Arel::Nodes::As
+          with_value
+        when Gitlab::Database::AsWithMaterialized
           with_value
         end
       end
 
-      return if with_statements.empty?
-
-      if recursive_value
-        arel.with :recursive, with_statements
-      else
-        arel.with with_statements
+      unless with_statements.empty?
+        if recursive_value
+          arel.with :recursive, with_statements
+        else
+          arel.with with_statements
+        end
       end
     end
   end

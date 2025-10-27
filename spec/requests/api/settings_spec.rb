@@ -38,7 +38,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['default_project_visibility']).to be_a String
       expect(json_response['default_snippet_visibility']).to be_a String
       expect(json_response['default_group_visibility']).to be_a String
-      expect(json_response['deletion_adjourned_period']).to be_a(Integer)
       expect(json_response['rsa_key_restriction']).to eq(0)
       expect(json_response['dsa_key_restriction']).to eq(0)
       expect(json_response['ecdsa_key_restriction']).to eq(0)
@@ -71,7 +70,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['max_terraform_state_size_bytes']).to eq(0)
       expect(json_response['pipeline_limit_per_project_user_sha']).to eq(0)
       expect(json_response['delete_inactive_projects']).to be(false)
-      expect(json_response['inactive_resource_access_tokens_delete_after_days']).to eq(30)
       expect(json_response['inactive_projects_delete_after_months']).to eq(2)
       expect(json_response['inactive_projects_min_size_mb']).to eq(0)
       expect(json_response['inactive_projects_send_warning_email_after_months']).to eq(1)
@@ -81,7 +79,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['jira_connect_proxy_url']).to eq(nil)
       expect(json_response['user_defaults_to_private_profile']).to eq(false)
       expect(json_response['default_syntax_highlighting_theme']).to eq(1)
-      expect(json_response['default_dark_syntax_highlighting_theme']).to eq(2)
       expect(json_response['projects_api_rate_limit_unauthenticated']).to eq(400)
       expect(json_response['silent_mode_enabled']).to be(false)
       expect(json_response['slack_app_enabled']).to be(false)
@@ -104,7 +101,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to eq(100)
       expect(json_response['require_personal_access_token_expiry']).to eq(true)
       expect(json_response['organization_cluster_agent_authorization_enabled']).to eq(false)
-      expect(json_response['terraform_state_encryption_enabled']).to eq(true)
     end
   end
 
@@ -199,7 +195,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             organization_cluster_agent_authorization_enabled: true,
             disabled_oauth_sign_in_sources: 'unknown',
             import_sources: 'github,bitbucket',
-            inactive_resource_access_tokens_delete_after_days: 42,
             wiki_page_max_content_bytes: 12345,
             wiki_asciidoc_allow_uri_includes: true,
             personal_access_token_prefix: "GL-",
@@ -221,7 +216,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             allow_runner_registration_token: true,
             user_defaults_to_private_profile: true,
             default_syntax_highlighting_theme: 2,
-            default_dark_syntax_highlighting_theme: 3,
             projects_api_rate_limit_unauthenticated: 100,
             silent_mode_enabled: true,
             valid_runner_registrars: ['group'],
@@ -238,8 +232,7 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             vscode_extension_marketplace: {
               enabled: false,
               preset: 'open_vsx'
-            },
-            terraform_state_encryption_enabled: false
+            }
           }
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -297,7 +290,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['organization_cluster_agent_authorization_enabled']).to eq(true)
         expect(json_response['disabled_oauth_sign_in_sources']).to eq([])
         expect(json_response['import_sources']).to match_array(%w[github bitbucket])
-        expect(json_response['inactive_resource_access_tokens_delete_after_days']).to eq(42)
         expect(json_response['wiki_page_max_content_bytes']).to eq(12345)
         expect(json_response['wiki_asciidoc_allow_uri_includes']).to be(true)
         expect(json_response['personal_access_token_prefix']).to eq("GL-")
@@ -317,7 +309,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['allow_runner_registration_token']).to be(true)
         expect(json_response['user_defaults_to_private_profile']).to be(true)
         expect(json_response['default_syntax_highlighting_theme']).to eq(2)
-        expect(json_response['default_dark_syntax_highlighting_theme']).to eq(3)
         expect(json_response['projects_api_rate_limit_unauthenticated']).to be(100)
         expect(json_response['silent_mode_enabled']).to be(true)
         expect(json_response['valid_runner_registrars']).to eq(['group'])
@@ -334,7 +325,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to be(2)
         expect(json_response['require_personal_access_token_expiry']).to be(false)
         expect(json_response['vscode_extension_marketplace']).to eq({ "enabled" => false, "preset" => 'open_vsx' })
-        expect(json_response['terraform_state_encryption_enabled']).to eq(false)
       end
     end
 
@@ -1244,8 +1234,7 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['vscode_extension_marketplace_enabled']).to eq(true)
-        expect(json_response['vscode_extension_marketplace'])
-          .to eq({ "enabled" => true, "extension_host_domain" => "cdn.web-ide.gitlab-static.net" })
+        expect(json_response['vscode_extension_marketplace']).to eq({ "enabled" => true })
       end
     end
   end

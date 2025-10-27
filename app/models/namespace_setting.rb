@@ -5,77 +5,34 @@ class NamespaceSetting < ApplicationRecord
   include Sanitizable
   include ChronicDurationAttribute
   include EachBatch
-  include SafelyChangeColumnDefault
-  include NullifyIfBlank
-
-  columns_changing_default :require_dpop_for_manage_api_endpoints
 
   ignore_column :token_expiry_notify_inherited, remove_with: '17.9', remove_after: '2025-01-11'
-  ignore_column :enable_auto_assign_gitlab_duo_pro_seats, remove_with: '18.5', remove_after: '2025-09-12'
-  enum :pipeline_variables_default_role, ProjectCiCdSetting::PIPELINE_VARIABLES_OVERRIDE_ROLES, prefix: true
+  enum pipeline_variables_default_role: ProjectCiCdSetting::PIPELINE_VARIABLES_OVERRIDE_ROLES, _prefix: true
 
   ignore_column :third_party_ai_features_enabled, remove_with: '16.11', remove_after: '2024-04-18'
   ignore_column :code_suggestions, remove_with: '17.8', remove_after: '2024-05-16'
-  ignore_column :job_token_policies_enabled, remove_with: '18.5', remove_after: '2025-09-13'
 
-  cascading_attr :math_rendering_limits_enabled, :resource_access_token_notify_inherited, :web_based_commit_signing_enabled
+  cascading_attr :math_rendering_limits_enabled, :resource_access_token_notify_inherited
 
   scope :for_namespaces, ->(namespaces) { where(namespace: namespaces) }
 
-  scope :with_ancestors_inherited_settings, -> {
-    # Get all columns except 'archived' since we're overriding it
-    other_columns = column_names.reject { |col| col == 'archived' }.map { |col| "#{table_name}.#{col}" }.join(', ')
-
-    select(<<-SQL)
-    #{other_columns},
-    CASE WHEN EXISTS (
-      SELECT 1 FROM #{table_name} ns2
-      JOIN namespaces n ON n.id = ns2.namespace_id
-      WHERE ns2.archived = true
-      AND n.id = ANY(
-        SELECT unnest(namespaces.traversal_ids)
-        FROM namespaces
-        WHERE namespaces.id = #{table_name}.namespace_id
-      )
-    ) THEN true
-    ELSE #{table_name}.archived
-    END AS archived
-    SQL
-      .joins(:namespace)
-  }
-
   belongs_to :namespace, inverse_of: :namespace_settings
 
-  enum :jobs_to_be_done, { basics: 0, move_repository: 1, code_storage: 2, exploring: 3, ci: 4, other: 5 }, suffix: true
-  enum :enabled_git_access_protocol, { all: 0, ssh: 1, http: 2 }, suffix: true
-  enum :seat_control, { off: 0, user_cap: 1, block_overages: 2 }, prefix: true
+  enum jobs_to_be_done: { basics: 0, move_repository: 1, code_storage: 2, exploring: 3, ci: 4, other: 5 }, _suffix: true
+  enum enabled_git_access_protocol: { all: 0, ssh: 1, http: 2 }, _suffix: true
+  enum seat_control: { off: 0, user_cap: 1, block_overages: 2 }, _prefix: true
 
   attribute :default_branch_protection_defaults, default: -> { {} }
 
   validates :enabled_git_access_protocol, inclusion: { in: enabled_git_access_protocols.keys }
   validates :default_branch_protection_defaults, json_schema: { filename: 'default_branch_protection_defaults' }
   validates :default_branch_protection_defaults, bytesize: { maximum: -> { DEFAULT_BRANCH_PROTECTIONS_DEFAULT_MAX_SIZE } }
-  validate :validate_enterprise_bypass_expires_at, if: ->(record) {
-    record.allow_enterprise_bypass_placeholder_confirmation? && (record.new_record? || record.will_save_change_to_enterprise_bypass_expires_at?)
-  }
-  validates :step_up_auth_required_oauth_provider, presence: true, allow_nil: true
-  validates :step_up_auth_required_oauth_provider, inclusion: { in: ->(_) {
-    Gitlab::Auth::Oidc::StepUpAuthentication
-      .enabled_providers(scope: Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_NAMESPACE)
-      .map(&:to_s)
-  } }, allow_nil: true
-  validates :duo_agent_platform_request_count, numericality: { greater_than_or_equal_to: 0 }
-
-  validate :validate_step_up_auth_inheritance, if: :will_save_change_to_step_up_auth_required_oauth_provider?
 
   sanitizes! :default_branch_name
-  nullify_if_blank :default_branch_name
-
-  nullify_if_blank :step_up_auth_required_oauth_provider
 
   before_validation :set_pipeline_variables_default_role, on: :create
 
-  after_update :invalidate_namespace_descendants_cache, if: -> { saved_change_to_archived? }
+  before_validation :normalize_default_branch_name
 
   chronic_duration_attr :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval
   chronic_duration_attr :subgroup_runner_token_expiration_interval_human_readable, :subgroup_runner_token_expiration_interval
@@ -98,7 +55,7 @@ class NamespaceSetting < ApplicationRecord
     math_rendering_limits_enabled
     lock_math_rendering_limits_enabled
     jwt_ci_cd_job_token_enabled
-    allow_personal_snippets
+    job_token_policies_enabled
   ].freeze
 
   # matches the size set in the database constraint
@@ -112,14 +69,6 @@ class NamespaceSetting < ApplicationRecord
 
   def self.allowed_namespace_settings_params
     NAMESPACE_SETTINGS_PARAMS
-  end
-
-  def self.enterprise_bypass_min_date
-    Date.current.tomorrow.beginning_of_day
-  end
-
-  def self.enterprise_bypass_max_date
-    Date.current.advance(years: 1, days: -1).end_of_day
   end
 
   def prevent_sharing_groups_outside_hierarchy
@@ -174,69 +123,16 @@ class NamespaceSetting < ApplicationRecord
     super
   end
 
-  def enterprise_placeholder_bypass_enabled?
-    allow_enterprise_bypass_placeholder_confirmation? && enterprise_bypass_expires_at.present? && enterprise_bypass_expires_at.future?
-  end
-
-  # Returns the namespace_setting that provides the inherited step-up auth provider (excluding self)
-  # This is the base method that all other inheritance methods build upon
-  def step_up_auth_required_oauth_provider_inherited_namespace_setting
-    # Use traversal_ids for efficient ancestor lookup
-    # traversal_ids is an array like [root_id, parent_id, ..., current_id]
-    # We need to exclude self (current_id is the last element)
-    ancestor_ids = namespace.traversal_ids[0..-2] # All except the last element (self)
-
-    return if ancestor_ids.empty?
-
-    # Single optimized query using traversal_ids
-    # Order by position in traversal_ids array (root first, so most distant ancestor has precedence)
-    @step_up_auth_inherited_setting ||= self.class
-      .joins(:namespace)
-      .where(namespace_id: ancestor_ids)
-      .where.not(step_up_auth_required_oauth_provider: nil)
-      .order(Arel.sql("array_position(ARRAY[#{ancestor_ids.join(',')}]::bigint[], namespace_settings.namespace_id)"))
-      .includes(:namespace)
-      .first
-  end
-
-  # Returns the active/effective step-up auth provider, considering inheritance from parent groups
-  def step_up_auth_required_oauth_provider_from_self_or_inherited
-    step_up_auth_required_oauth_provider_inherited_namespace_setting&.step_up_auth_required_oauth_provider || step_up_auth_required_oauth_provider
-  end
-
   private
 
-  def validate_enterprise_bypass_expires_at
-    if enterprise_bypass_expires_at.blank?
-      errors.add(:enterprise_bypass_expires_at, s_('BulkImports|You must enter a date when user confirmation is bypassed.'))
-      return
-    end
-
-    min_date = self.class.enterprise_bypass_min_date
-    max_date = self.class.enterprise_bypass_max_date
-
-    if enterprise_bypass_expires_at < min_date
-      errors.add(:enterprise_bypass_expires_at, s_('BulkImports|The date must be in the future.'))
-    elsif enterprise_bypass_expires_at > max_date
-      errors.add(:enterprise_bypass_expires_at, s_('BulkImports|The date must not be more than one year in the future.'))
-    end
-  end
-
-  def validate_step_up_auth_inheritance
-    # Use the base method to check inheritance and get parent info in one call
-    inherited_namespace_setting = step_up_auth_required_oauth_provider_inherited_namespace_setting
-    return unless inherited_namespace_setting
-
-    errors.add(:step_up_auth_required_oauth_provider,
-      format(
-        s_('GroupSettings|cannot be changed because it is inherited from parent group "%{parent_name}"'),
-        parent_name: inherited_namespace_setting.namespace.name
-      )
-    )
-  end
-
   def set_pipeline_variables_default_role
-    return if Gitlab::CurrentSettings.pipeline_variables_default_allowed
+    # After FF  `change_namespace_default_role_for_pipeline_variables` rollout - we have to remove both FF and pipeline_variables_default_role = NO_ONE_ALLOWED_ROLE
+    # As any self-managed and Dedicated instance should opt-in by changing their namespace settings explicitly.
+    # NO_ONE_ALLOWED will be set as the default value for namespace_settings through a database migration.
+
+    # WARNING: Removing this FF could cause breaking changes for self-hosted and dedicated instances.
+
+    return if Feature.disabled?(:change_namespace_default_role_for_pipeline_variables, namespace)
 
     self.pipeline_variables_default_role = ProjectCiCdSetting::NO_ONE_ALLOWED_ROLE
   end
@@ -249,14 +145,12 @@ class NamespaceSetting < ApplicationRecord
     !self.class.where(namespace_id: namespace.self_and_ancestors, show_diff_preview_in_email: false).exists?
   end
 
-  def subgroup?
-    !!namespace&.subgroup?
+  def normalize_default_branch_name
+    self.default_branch_name = default_branch_name.presence
   end
 
-  def invalidate_namespace_descendants_cache
-    return if namespace.is_a?(Namespaces::UserNamespace)
-
-    Namespaces::Descendants.expire_recursive_for(namespace)
+  def subgroup?
+    !!namespace&.subgroup?
   end
 end
 

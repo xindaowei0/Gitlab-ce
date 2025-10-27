@@ -7,9 +7,9 @@ module Gitlab
 
       def initialize(options = {})
         if options[:uri] && options[:token]
-          @api = Interface.new(options)
+          @api = ::Fogbugz::Interface.new(options)
         elsif options[:uri] && options[:email] && options[:password]
-          @api = Interface.new(options)
+          @api = ::Fogbugz::Interface.new(options)
           @api.authenticate
           @api
         end

@@ -51,7 +51,6 @@ module MergeRequests
       :draft_title,
       :description,
       :first_multiline_commit,
-      :first_multiline_commit_description,
       :errors,
       to: :merge_request
 
@@ -198,27 +197,7 @@ module MergeRequests
     end
 
     def source_branch_exists?
-      source_branch.blank? || source_project.branch_exists?(source_branch) || ref_exists_in_gitaly?
-    end
-
-    def ref_exists_in_gitaly?
-      # The following check acts as a fallback if there is a mismatch between
-      # the cache and repository state. If the branch ref does not exist in the cache
-      # then we validate the repository state with Gitaly to avoid an inconsistent response.
-      exists = source_project.ref_exists?("refs/heads/#{source_branch}")
-
-      return false unless exists
-
-      # Only log when we find a ref that exists in Gitaly but was not found elsewhere
-      Gitlab::AppJsonLogger.info(
-        class: self.class.to_s,
-        method: __method__,
-        project_id: project.id,
-        source_branch: source_branch,
-        **Gitlab::ApplicationContext.current
-      )
-
-      true
+      source_branch.blank? || source_project.branch_exists?(source_branch)
     end
 
     def target_branch_exists?
@@ -249,7 +228,7 @@ module MergeRequests
       replace_variables_in_description
       assign_title_and_description_from_commits
       merge_request.title ||= title_from_issue if target_project.issues_enabled? || target_project.external_issue_tracker
-      merge_request.title ||= branch_name_to_title(source_branch)
+      merge_request.title ||= source_branch.titleize.humanize
       set_draft_title_if_needed
 
       append_closes_description
@@ -308,18 +287,6 @@ module MergeRequests
 
       title_parts << "\"#{branch_title}\"" if branch_title.present?
       title_parts.join(' ')
-    end
-
-    def branch_name_to_title(branch_name)
-      # Replicate Rails titleize.humanize behavior without using ActiveSupport::Inflector
-      # to avoid acronym-based word splitting (like EE)
-      # Note: Rails preserves slashes, only converts underscores and hyphens to spaces
-      # Rails also preserves the number of spaces (doesn't squeeze multiple spaces)
-
-      branch_name
-        .tr('_-', ' ')                    # Convert underscores and hyphens to spaces
-        .lstrip                           # Remove leading spaces only (like Rails lstrip)
-        .humanize                         # Convert to humanized format (capitalize first letter, lowercase others)
     end
 
     def assign_description_from_repository_template

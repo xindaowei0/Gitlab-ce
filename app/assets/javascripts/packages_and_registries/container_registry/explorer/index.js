@@ -44,7 +44,15 @@ export default () => {
     ...config
   } = el.dataset;
 
-  const router = createRouter(endpoint);
+  // This is a mini state to help the breadcrumb have the correct name in the details page
+  const breadCrumbState = Vue.observable({
+    name: '',
+    updateName(value) {
+      this.name = value;
+    },
+  });
+
+  const router = createRouter(endpoint, breadCrumbState);
 
   const attachMainComponent = () =>
     new Vue({
@@ -56,6 +64,7 @@ export default () => {
       },
       provide() {
         return {
+          breadCrumbState,
           config: {
             ...config,
             expirationPolicy: expirationPolicy ? JSON.parse(expirationPolicy) : undefined,

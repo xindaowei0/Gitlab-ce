@@ -12,11 +12,15 @@ title: Jobs API
 
 {{< /details >}}
 
-Use this API to interact with [CI/CD jobs](../ci/jobs/_index.md).
-
 ## List project jobs
 
-Get a list of jobs in a project.
+{{< history >}}
+
+- Support for keyset pagination [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362172) in GitLab 15.9.
+
+{{< /history >}}
+
+Get a list of jobs in a project. Jobs are sorted in descending order of their IDs.
 
 By default, this request returns 20 results at a time because the API results [are paginated](rest/_index.md#pagination)
 
@@ -31,12 +35,10 @@ pagination is strongly recommended when requesting consecutive pages of results.
 GET /projects/:id/jobs
 ```
 
-| Attribute  | Type                           | Required | Description |
-| ---------- | ------------------------------ | -------- | ----------- |
-| `id`       | integer or string                 | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the project. |
-| `scope`    | string, or array of strings | No       | Scope of jobs to show. Either one of or an array of [job status values](#job-status-values). All jobs are returned if `scope` is not provided. |
-| `order_by` | string                         | No       | Return jobs ordered by `id`. |
-| `sort`     | string                         | No       | Return jobs sorted in `asc` or `desc` order. Default is `desc`. |
+| Attribute | Type                           | Required | Description |
+|-----------|--------------------------------|----------|-------------|
+| `id`      | integer/string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `scope`   | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of the following: `created`, `pending`, `running`, `failed`, `success`, `canceled`, `skipped`, `waiting_for_resource`, or `manual`. All jobs are returned if `scope` is not provided. |
 
 ```shell
 curl --globoff \
@@ -135,6 +137,7 @@ Example of response:
       "bio": null,
       "location": null,
       "public_email": "",
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",
@@ -197,6 +200,7 @@ Example of response:
       "bio": null,
       "location": null,
       "public_email": "",
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",
@@ -205,23 +209,6 @@ Example of response:
   }
 ]
 ```
-
-### Job status values
-
-The `status` field in job responses and the `scope` parameter for filtering jobs use the following values:
-
-- `canceled`: Job was manually canceled or automatically aborted.
-- `canceling`: Job is being canceled but `after_script` is running.
-- `created`: Job has been created but not yet processed.
-- `failed`: Job execution failed.
-- `manual`: Job requires manual action to start.
-- `pending`: Job is in the queue waiting for a runner.
-- `preparing`: Runner is preparing the execution environment.
-- `running`: Job is executing on a runner.
-- `scheduled`: Job has been scheduled but execution hasn't started.
-- `skipped`: Job was skipped due to conditions or dependencies.
-- `success`: Job completed successfully.
-- `waiting_for_resource`: Job is waiting for resources to become available.
 
 ## List pipeline jobs
 
@@ -240,11 +227,11 @@ GET /projects/:id/pipelines/:pipeline_id/jobs
 ```
 
 | Attribute         | Type                           | Required | Description |
-| ----------------- | ------------------------------ | -------- | ----------- |
-| `id`              | integer or string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `pipeline_id`     | integer                        | Yes      | ID of a pipeline. Can also be obtained in CI jobs using the [predefined CI variable](../ci/variables/predefined_variables.md) `CI_PIPELINE_ID`. |
+|-------------------|--------------------------------|----------|-------------|
+| `id`              | integer/string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `pipeline_id`     | integer                        | Yes      | ID of a pipeline. Can also be obtained in CI jobs via the [predefined CI variable](../ci/variables/predefined_variables.md) `CI_PIPELINE_ID`. |
 | `include_retried` | boolean                        | No       | Include retried jobs in the response. Defaults to `false`. |
-| `scope`           | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of [job status values](#job-status-values). All jobs are returned if `scope` is not provided. |
+| `scope`           | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of the following: `created`, `pending`, `running`, `failed`, `success`, `canceled`, `skipped`, `waiting_for_resource`, or `manual`. All jobs are returned if `scope` is not provided. |
 
 ```shell
 curl --globoff \
@@ -333,6 +320,7 @@ Example of response:
       "bio": null,
       "location": null,
       "public_email": "",
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",
@@ -404,6 +392,7 @@ Example of response:
       "bio": null,
       "location": null,
       "public_email": "",
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",
@@ -422,10 +411,10 @@ GET /projects/:id/pipelines/:pipeline_id/bridges
 ```
 
 | Attribute     | Type                           | Required | Description |
-| ------------- | ------------------------------ | -------- | ----------- |
-| `id`          | integer or string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+|---------------|--------------------------------|----------|-------------|
+| `id`          | integer/string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `pipeline_id` | integer                        | Yes      | ID of a pipeline. |
-| `scope`       | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of [job status values](#job-status-values). All jobs are returned if `scope` is not provided. |
+| `scope`       | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of the following: `created`, `pending`, `running`, `failed`, `success`, `canceled`, `skipped`, `waiting_for_resource`, or `manual`. All jobs are returned if `scope` is not provided. |
 
 ```shell
 curl --globoff \
@@ -488,6 +477,7 @@ Example of response:
       "bio": null,
       "location": null,
       "public_email": "",
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",
@@ -585,6 +575,7 @@ Example of response:
     "bio": null,
     "location": null,
     "public_email": "",
+    "skype": "",
     "linkedin": "",
     "twitter": "",
     "website_url": "",
@@ -593,7 +584,7 @@ Example of response:
 }
 ```
 
-## Get GitLab agent for Kubernetes by `CI_JOB_TOKEN`
+## Get GitLab agent by `CI_JOB_TOKEN`
 
 Retrieve the job that generated the `CI_JOB_TOKEN`, along with a list of allowed
 [agents](../user/clusters/agent/_index.md).
@@ -678,7 +669,7 @@ GET /projects/:id/jobs/:job_id
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 ```shell
@@ -744,6 +735,7 @@ Example of response:
     "bio": null,
     "location": null,
     "public_email": "",
+    "skype": "",
     "linkedin": "",
     "twitter": "",
     "website_url": "",
@@ -762,7 +754,7 @@ GET /projects/:id/jobs/:job_id/trace
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 ```shell
@@ -788,7 +780,7 @@ POST /projects/:id/jobs/:job_id/cancel
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
 | `force`   | boolean        | No       | [Forces cancellation](../ci/jobs/_index.md#force-cancel-a-job) of a job in `canceling` state when set to `true`. |
 
@@ -848,7 +840,7 @@ POST /projects/:id/jobs/:job_id/retry
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 ```shell
@@ -915,7 +907,7 @@ Parameters
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 Example of request
@@ -984,7 +976,7 @@ POST /projects/:id/jobs/:job_id/play
 
 | Attribute                  | Type            | Required | Description |
 |----------------------------|-----------------|----------|-------------|
-| `id`                       | integer or string  | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`                       | integer/string  | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`                   | integer         | Yes      | ID of a job. |
 | `job_variables_attributes` | array of hashes | No       | An array containing the custom variables available to the job. |
 

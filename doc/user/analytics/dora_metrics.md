@@ -2,7 +2,6 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Gain insights into DevOps performance and identify opportunities for workflow improvements.
 title: DevOps Research and Assessment (DORA) metrics
 ---
 
@@ -51,6 +50,22 @@ Deployment frequency is the frequency of successful deployments to production ov
 Software leaders can use the deployment frequency metric to understand how often the team successfully deploys software to production, and how quickly the teams can respond to customers' requests or new market opportunities.
 High deployment frequency means you can get feedback sooner and iterate faster to deliver improvements and features.
 
+### Deployment frequency forecasting
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Experiment
+
+{{< /details >}}
+
+Deployment frequency forecasting (formerly named Value stream forecasting) uses a statistical forecasting model to predict productivity metrics and identify anomalies across the software development lifecycle.
+This information can help you improve planning and decision-making for your product and teams.
+
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+Watch an overview of [Value stream forecasting](https://www.youtube.com/watch?v=6u8_8QQ5pEQ&list=PLFGfElNsQthYDx0A_FaNNfUm9NHsK6zED).
+
 ### How deployment frequency is calculated
 
 In GitLab, deployment frequency is measured by the average number of deployments per day to a given environment, based on the deployment's end time (its `finished_at` property).
@@ -58,7 +73,7 @@ GitLab calculates the deployment frequency from the number of finished deploymen
 
 The calculation takes into account the production `environment tier` or the environments named `production/prod`. The environment must be part of the production deployment tier for its deployment information to appear on the graphs.
 
-You can configure DORA metrics for different environments by specifying `other` under the `environment_tiers` parameter in the [`.gitlab/insights.yml` file](../project/insights/_index.md#configuration).
+You can configure DORA metrics for different environments by specifying `other` under the `environment_tiers` parameter in the [`.gitlab/insights.yml` file](../project/insights/_index.md#insights-configuration-file).
 
 {{< alert type="note" >}}
 
@@ -91,19 +106,6 @@ GitLab calculates lead time for changes based on the number of seconds to succes
 
 By default, lead time for changes supports measuring only one branch operation with multiple deployment jobs (for example, from development to staging to production on the default branch). When a merge request gets merged on staging, and then on production, GitLab interprets them as two deployed merge requests, not one.
 
-#### Deployments finishing before merge
-
-In rare cases, a deployment may finish before its associated merge request is merged.
-
-This scenario can happen when:
-
-- Deployment processes are triggered independently of the merge workflow.
-- Manual deployment interventions occur before code review completion.
-
-In this situation, GitLab uses the formula: `GREATEST(0, deployment_finished_at - merge_request_merged_at)`.
-The `GREATEST` function ensures that lead time values are never negative, by returning `0` instead of a negative value.
-This function prevents database constraint violations while maintaining data integrity.
-
 ### How to improve lead time for changes
 
 The first step is to benchmark the CI/CD pipelines' efficiency between groups and projects. Next, you should consider:
@@ -114,12 +116,6 @@ The first step is to benchmark the CI/CD pipelines' efficiency between groups an
 - Improving the performance of your pipelines.
 
 ## Time to restore service
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356959) in GitLab 15.1.
-
-{{< /history >}}
 
 Time to restore service is the amount of time it takes an organization to recover from a failure in production.
 
@@ -182,7 +178,7 @@ The first step is to benchmark the quality and stability, between groups and pro
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96561) in GitLab 15.4 [with a flag](../../administration/feature_flags/_index.md) named `dora_configuration`. Disabled by default. This feature is an [experiment](../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96561) in GitLab 15.4 [with a flag](../../administration/feature_flags.md) named `dora_configuration`. Disabled by default. This feature is an [experiment](../../policy/development_stages_support.md).
 
 {{< /history >}}
 
@@ -251,7 +247,7 @@ to automatically create a GitLab incident for each PagerDuty incident.
 This configuration requires you to make changes in both PagerDuty and GitLab.
 
 For other incident management tools, you can set up the
-[HTTP integration](../../operations/incident_management/integrations.md#alerting-endpoints),
+[HTTP integration](../../operations/incident_management/integrations.md#http-endpoints),
 and use it to automatically:
 
 1. [Create an incident when an alert is triggered](../../operations/incident_management/manage_incidents.md#automatically-when-an-alert-is-triggered).

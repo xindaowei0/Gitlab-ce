@@ -149,7 +149,6 @@ class ApplicationSettingsAnalysis
       gitpod_enabled
       globally_allowed_ips
       gravatar_enabled
-      group_settings
       health_check_access_token
       help_page_documentation_base_url
       help_page_support_url
@@ -181,7 +180,6 @@ class ApplicationSettingsAnalysis
       mirror_capacity_threshold
       mirror_max_capacity
       mirror_max_delay
-      namespace_deletion_settings
       namespace_storage_forks_cost_factor
       notes_create_limit
       notes_create_limit_allowlist
@@ -211,7 +209,6 @@ class ApplicationSettingsAnalysis
       repository_storages_weighted
       require_admin_approval_after_user_signup
       require_admin_two_factor_authentication
-      response_limits
       restricted_visibility_levels
       runners_registration_token_encrypted
       search
@@ -369,8 +366,6 @@ class ApplicationSettingsAnalysis
     ^(
       encrypted_\w+_iv # ignore encryption-related extra columns
       |
-      tmp_\w+ # ignore migrate_to_encrypts-related columns
-      |
       \w+_html # ignore Markdown-caching extra columns
     )$
   }x
@@ -379,7 +374,7 @@ class ApplicationSettingsAnalysis
   DOC_API_SETTINGS_FILE_PATH = File.expand_path('../../doc/api/settings.md', __dir__)
   DOC_API_SETTINGS_TABLE_REGEX = Regexp.new(
     "## Available settings(?:.*?)(?:--\|\n)+?(?<rows>.+)" \
-      "### Dormant project settings", Regexp::MULTILINE
+      "### Inactive project settings", Regexp::MULTILINE
   )
 
   DOC_PAGE_HEADERS = [

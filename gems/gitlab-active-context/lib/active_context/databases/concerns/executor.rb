@@ -10,7 +10,7 @@ module ActiveContext
           @adapter = adapter
         end
 
-        def create_collection(name, number_of_partitions:, options: {}, &block)
+        def create_collection(name, number_of_partitions:, &block)
           builder = ActiveContext::Databases::CollectionBuilder.new
           yield(builder) if block
 
@@ -18,21 +18,17 @@ module ActiveContext
           do_create_collection(
             name: full_name,
             number_of_partitions: number_of_partitions,
-            fields: builder.fields,
-            options: options
+            fields: builder.fields
           )
 
-          create_collection_record(full_name, number_of_partitions, options)
+          create_collection_record(full_name, number_of_partitions)
         end
 
         private
 
-        def create_collection_record(name, number_of_partitions, options)
+        def create_collection_record(name, number_of_partitions)
           collection = adapter.connection.collections.find_or_initialize_by(name: name)
-          collection.update(
-            number_of_partitions: number_of_partitions,
-            include_ref_fields: options.fetch(:include_ref_fields, true)
-          )
+          collection.update(number_of_partitions: number_of_partitions)
           collection.save!
         end
 

@@ -15,7 +15,7 @@ we want them to find topics nearby that are related to the content they're readi
 At the highest level, our global nav is **workflow-based**. Navigation needs to help users build a mental model of how to use GitLab.
 The levels under each of the higher workflow-based topics are the names of features. For example:
 
-**Use GitLab** (_workflow_) > **Build your application** (_workflow_) > **Get started** (_feature_) > **CI/CD** (_feature_) > **Pipelines** (_feature_)
+**Use GitLab** (_workflow_) **> Build your application** (_workflow_) **> Get started** (_feature_)**> CI/CD** (_feature_) **> Pipelines** (_feature_)
 
 While some older sections of the nav are alphabetical, the nav should primarily be workflow-based.
 
@@ -67,13 +67,7 @@ Documentation pages can be said to belong in the following groups:
 With these groups in mind, the following are general rules for where new items should be added.
 
 - User documentation belongs in **Use GitLab**.
-- Administration documentation belongs under **Administer**. This documentation often includes sections that mention:
-
-  - Changing the `gitlab.rb` or `gitlab.yml` files.
-  - Accessing the rails console or running Rake tasks.
-  - Doing things in the **Admin** area.
-  - Tasks that can only be done by an instance administrator.
-
+- Administration documentation belongs under **Administer**.
 - Other documentation belongs at the top-level, but care must be taken to not create an enormously
   long top-level navigation, which defeats the purpose of it.
 
@@ -105,19 +99,11 @@ do not actively work to add them:
 - Pages in the `/development` directory.
 - Pages authored by the support team, which are under the `doc/administration/troubleshooting` directory.
 
-Sometimes a feature page must be excluded from the global navigation. For example,
-pages for deprecated features might not be in the global nav, depending on how long ago the feature was deprecated.
-To make it clear these pages are excluded from the global navigation on purpose,
-add the following code to the page's front matter:
-
-```yaml
-ignore_in_report: true
-```
+Sometimes pages for deprecated features are not in the global nav, depending on how long ago the feature was deprecated.
 
 All other pages should be in the global nav.
 
 The technical writing team runs a report to determine which pages are not in the nav.
-This report skips pages with `ignore_in_report: true` in the front matter.
 The team reviews this list each month.
 
 ### Use GitLab section

@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo synchronization and verification errors
@@ -28,7 +28,10 @@ secondary Geo site, you can:
 
 ### Resync and reverify individual components
 
-On the secondary site, visit **Admin** > **Geo** > **Replication** to force a resync or reverify of individual items.
+[You can force a resync and reverify individual items](https://gitlab.com/gitlab-org/gitlab/-/issues/364727)
+for all component types managed by the
+[self-service framework](../../../../development/geo/framework.md) using the UI. On the secondary
+site, visit **Admin > Geo > Replication**.
 
 However, if this doesn't work, you can perform the same action using the Rails console. The
 following sections describe how to use internal application commands in the
@@ -73,7 +76,7 @@ replicator = model_record.replicator
 
 ##### Given a registry record's ID
 
-- Replace `432` with the actual ID. A Registry record may or may not have the same ID
+- Replace `432` with the actual ID. Note that a Registry record may or may not have the same ID
   value as the Model record that it tracks.
 - Replace `Geo::PackageFileRegistry` with any of the [Geo Registry classes](#geo-registry-classes).
 
@@ -186,7 +189,7 @@ replicator.registry
 A Geo data type is a specific class of data that is required by one or more GitLab features to store
 relevant data and is replicated by Geo to secondary sites.
 
-- **Blob types**:
+- **Blob types:**
   - `Ci::JobArtifact`
   - `Ci::PipelineArtifact`
   - `Ci::SecureFile`
@@ -198,13 +201,13 @@ relevant data and is replicated by Geo to secondary sites.
   - `Upload`
   - `DependencyProxy::Manifest`
   - `DependencyProxy::Blob`
-- **Git Repository types**:
+- **Git Repository types:**
   - `DesignManagement::Repository`
   - `ProjectRepository`
   - `ProjectWikiRepository`
   - `SnippetRepository`
   - `GroupWikiRepository`
-- **Other types**:
+- **Other types:**
   - `ContainerRepository`
 
 The main kinds of classes are Registry, Model, and Replicator. If you have an instance of one of
@@ -219,7 +222,7 @@ the Geo tracking database. Each record tracks a single replicable in the main
 GitLab database, such as an LFS file, or a project Git repository. The Rails
 models that correspond to Geo registry tables that can be queried are:
 
-- **Blob types**:
+- **Blob types:**
   - `Geo::CiSecureFileRegistry`
   - `Geo::DependencyProxyBlobRegistry`
   - `Geo::DependencyProxyManifestRegistry`
@@ -233,13 +236,13 @@ models that correspond to Geo registry tables that can be queried are:
   - `Geo::SnippetRepositoryRegistry`
   - `Geo::TerraformStateVersionRegistry`
   - `Geo::UploadRegistry`
-- **Git Repository types**:
+- **Git Repository types:**
   - `Geo::DesignManagementRepositoryRegistry`
   - `Geo::ProjectRepositoryRegistry`
   - `Geo::ProjectWikiRepositoryRegistry`
   - `Geo::SnippetRepositoryRegistry`
   - `Geo::GroupWikiRepositoryRegistry`
-- **Other types**:
+- **Other types:**
   - `Geo::ContainerRepositoryRegistry`
 
 ### Resync and reverify multiple components
@@ -266,7 +269,7 @@ replication or verification.
 You can schedule a full resync of all resources of one component from the UI:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 1. Under **Replication details**, select the desired component.
 1. Select **Resync all**.
 
@@ -312,7 +315,7 @@ end; nil
 
 If the **primary** site's checksums are in question, then you need to make the **primary** site recalculate checksums. A "full re-verification" is then achieved, because after each checksum is recalculated on a **primary** site, events are generated which propagate to all **secondary** sites, causing them to recalculate their checksums and compare values. Any mismatch marks the registry as `sync failed`, which causes sync retries to be scheduled.
 
-The UI does not provide a button to do a full re-verification. You can simulate this by setting your **primary** site's `Re-verification interval` to 1 (day) in **Admin** > **Geo** > **Nodes** > **Edit**. The **primary** site will then recalculate the checksum of any resource that has been checksummed more than 1 day ago.
+The UI does not provide a button to do a "full re-verification". You can simulate this by setting your **primary** site's `Re-verification interval` to 1 (day) in **Admin > Geo > Nodes > Edit**. The **primary** site will then recalculate the checksum of any resource that has been checksummed more than 1 day ago.
 
 Optionally, you can do this manually:
 
@@ -352,163 +355,11 @@ If you believe the **primary** site checksums are correct, you can schedule a re
 component on one **secondary** site from the UI:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 1. Under **Replication details**, select the desired component.
 1. Select **Reverify all**.
 
 ## Errors
-
-### Message: `The file is missing on the Geo primary site`
-
-The sync failure `The file is missing on the Geo primary site` is common when
-setting up a secondary Geo site for the first time, which is caused by data
-inconsistencies on the primary site.
-
-Data inconsistencies and missing files can occur due to system or human errors
-when operating GitLab. For example, an instance administrator manually deletes
-several artifacts on the local file system. Such changes are not properly
-propagated to the database and result in inconsistencies. These inconsistencies
-remain and can cause frictions. Geo secondaries might continue to try
-replicating those files as they are still referenced in the database but no
-longer exist.
-
-{{< alert type="note" >}}
-
-In case of a recent migration from local to object storage, see the dedicated
-[object storage troubleshooting section](../../../object_storage.md#inconsistencies-after-migrating-to-object-storage).
-
-{{< /alert >}}
-
-#### Identify inconsistencies
-
-When missing files or inconsistencies are present, you can encounter entries in `geo.log` such as the following. Take note of the field `"primary_missing_file" : true`:
-
-```json
-{
-   "bytes_downloaded" : 0,
-   "class" : "Geo::BlobDownloadService",
-   "correlation_id" : "01JT69C1ECRBEMZHA60E5SAX8E",
-   "download_success" : false,
-   "download_time_s" : 0.196,
-   "gitlab_host" : "gitlab.example.com",
-   "mark_as_synced" : false,
-   "message" : "Blob download",
-   "model_record_id" : 55,
-   "primary_missing_file" : true,
-   "reason" : "Not Found",
-   "replicable_name" : "upload",
-   "severity" : "WARN",
-   "status_code" : 404,
-   "time" : "2025-05-01T16:02:44.836Z",
-   "url" : "http://gitlab.example.com/api/v4/geo/retrieve/upload/55"
-}
-```
-
-The same errors are also reflected in the UI under **Admin** > **Geo** > **Sites** when reviewing the synchronization status of specific replicables. In this scenario, a specific upload is missing:
-
-![The Geo Uploads replicable dashboard displaying all failed errors.](img/geo_uploads_file_missing_v17_11.png)
-
-![The Geo Uploads replicable dashboard displaying missing file error.](img/geo_uploads_file_missing_details_v17_11.png)
-
-#### Clean up inconsistencies
-
-{{< alert type="warning" >}}
-
-Ensure you have a recent and working backup at hand before issuing any deletion commands.
-
-{{< /alert >}}
-
-To remove those errors, first identify which particular resources are affected. Then, run the appropriate `destroy` commands to ensure the deletion is propagated across all Geo sites and their databases. Based on the previous scenario, an **upload** is causing those errors which is used as an example below.
-
-1. Map the identified inconsistencies to their respective [Geo Model class](#geo-data-type-model-classes) name. The class name is needed in the following steps. In this scenario, for uploads it corresponds to `Upload`.
-1. Start a [Rails console](../../../operations/rails_console.md#starting-a-rails-console-session) on the **Geo primary site**.
-1. Query all resources where verification failed due to missing files based on the *Geo Model class* of the previous step. Adjust or remove the `limit(20)` to display more results. Observe how the listed resources should match the failed ones shown in the UI:
-
-   ```ruby
-   Upload.verification_failed.where("verification_failure like '%File is not checksummable%'").limit(20)
-
-   => #<Upload:0x00007b362bb6c4e8
-    id: 55,
-    size: 13346,
-    path: "503d99159e2aa8a3ac23602058cfdf58/openbao.png",
-    checksum: "db29d233de49b25d2085dcd8610bac787070e721baa8dcedba528a292b6e816b",
-    model_id: 1,
-    model_type: "Project",
-    uploader: "FileUploader",
-    created_at: Thu, 01 May 2025 15:54:10.549178000 UTC +00:00,
-    store: 1,
-    mount_point: nil,
-    secret: "[FILTERED]",
-    version: 2,
-    uploaded_by_user_id: 1,
-    organization_id: nil,
-    namespace_id: nil,
-    project_id: 1,
-    verification_checksum: nil>
-   ```
-
-1. Optionally, use the `id` of the affected resources to determine if they are still needed:
-
-   ```ruby
-   Upload.find(55)
-
-   => #<Upload:0x00007b362bb6c4e8
-    id: 55,
-    size: 13346,
-    path: "503d99159e2aa8a3ac23602058cfdf58/openbao.png",
-    checksum: "db29d233de49b25d2085dcd8610bac787070e721baa8dcedba528a292b6e816b",
-    model_id: 1,
-    model_type: "Project",
-    uploader: "FileUploader",
-    created_at: Thu, 01 May 2025 15:54:10.549178000 UTC +00:00,
-    store: 1,
-    mount_point: nil,
-    secret: "[FILTERED]",
-    version: 2,
-    uploaded_by_user_id: 1,
-    organization_id: nil,
-    namespace_id: nil,
-    project_id: 1,
-    verification_checksum: nil>
-   ```
-
-   - If you determine that the affected resources need to be recovered, then you can explore the following options (non-exhaustive) to recover them:
-     - Check if the secondary site has the object and manually copy them to the primary.
-     - Look through old backups and manually copy the object back into the primary site.
-     - Spot check some to try to determine that it's probably fine to destroy the records, for example, if they are all very old artifacts, then maybe they are not critical data.
-
-1. Use the `id` of the identified resources to properly delete them individually or in bulk by using `destroy`. Ensure to use the appropriate *Geo Model class* name.
-   - Delete individual resources:
-
-     ```ruby
-     Upload.find(55).destroy
-     ```
-
-   - Delete all affected resources:
-
-     ```ruby
-     def destroy_uploads_not_checksummable
-       uploads = Upload.verification_failed.where("verification_failure like '%File is not checksummable%'");1
-       puts "Found #{uploads.count} resources that failed verification with 'File is not checksummable'."
-       puts "Enter 'y' to continue: "
-       prompt = STDIN.gets.chomp
-       if prompt != 'y'
-         puts "Exiting without action..."
-         return
-       end
-
-       puts "Destroying all..."
-       uploads.destroy_all
-     end
-
-     destroy_uploads_not_checksummable
-     ```
-
-Repeat the steps for all affected resources and Geo data types.
-
-### Message: `"Error during verification","error":"File is not checksummable"`
-
-The error `"Error during verification","error":"File is not checksummable"` is caused by inconsistencies on the primary site. Follow the instructions provided in [The file is missing on the Geo primary site](#message-the-file-is-missing-on-the-geo-primary-site).
 
 ### Failed verification of Uploads on the primary Geo site
 
@@ -555,7 +406,7 @@ def delete_orphaned_uploads(dry_run: true)
 end
 ```
 
-The previous script defines a method named `delete_orphaned_uploads` which you can call like this to do a dry run:
+The above script defines a method named `delete_orphaned_uploads` which you can call like this to do a dry run:
 
 ```ruby
 delete_orphaned_uploads(dry_run: true)
@@ -567,11 +418,58 @@ And to actually delete the orphaned upload rows:
 delete_orphaned_uploads(dry_run: false)
 ```
 
+### Message: `"Error during verification","error":"File is not checksummable"`
+
+If you encounter these errors in your primary site `geo.log`, they're also reflected in the UI under **Admin > Geo > Sites**. To remove those errors, you can identify the particular blob that generates the message so that you can inspect it.
+
+1. In a Puma or Sidekiq node in the primary site, [open a Rails console](../../../operations/rails_console.md#starting-a-rails-console-session).
+1. Run the following snippet to find the affected artifacts containing the `File is not checksummable` message:
+
+{{< alert type="note" >}}
+
+The example provided below uses `JobArtifact` blob type; however, the same solution applies to any blob type that Geo uses.
+
+{{< /alert >}}
+
+```ruby
+
+artifacts = Ci::JobArtifact.verification_failed.where("verification_failure like '%File is not checksummable%'");1
+puts "Found #{artifacts.count} artifacts that failed verification with 'File is not checksummable'. The first one:"
+pp artifacts.first
+```
+
+If you determine that the affected files need to be recovered then you can explore these options (non-exhaustive) to recover the missing files:
+
+- Check if the secondary site has the object and manually copy them to the primary.
+- Look through old backups and manually copy the object back into the primary site.
+- Spot check some to try to determine that it's probably fine to destroy the records, for example, if they are all very old artifacts, then maybe they are not critical data.
+
+Often, these kinds of errors happen when a file is checksummed by Geo, and then goes missing from the primary site. After you identify the affected files, you should check the projects that the files belong to from the UI to decide if it's acceptable to delete the file reference. If so, you can destroy the references with the following irreversible snippet:
+
+```ruby
+def destroy_artifacts_not_checksummable
+  artifacts = Ci::JobArtifact.verification_failed.where("verification_failure like '%File is not checksummable%'");1
+  puts "Found #{artifacts.count} artifacts that failed verification with 'File is not checksummable'."
+  puts "Enter 'y' to continue: "
+  prompt = STDIN.gets.chomp
+  if prompt != 'y'
+    puts "Exiting without action..."
+    return
+  end
+
+  puts "Destroying all..."
+  artifacts.destroy_all
+end
+
+destroy_artifacts_not_checksummable
+```
+
 ### Error: `Error syncing repository: 13:fatal: could not read Username`
 
 The `last_sync_failure` error
 `Error syncing repository: 13:fatal: could not read Username for 'https://gitlab.example.com': terminal prompts disabled`
 indicates that JWT authentication is failing during a Geo clone or fetch request.
+See [Geo (development) > Authentication](../../../../development/geo.md#authentication) for more context.
 
 First, check that system clocks are synced. Run the [Health check Rake task](common.md#health-check-rake-task), or
 manually check that `date`, on all Sidekiq nodes on the secondary site and all Puma nodes on the primary site, are the
@@ -610,7 +508,7 @@ To validate if you are experiencing this issue:
    ```
 
 1. If `last_sync_failure` no longer includes the error `fatal: could not read Username`, then you are
-   affected by this issue. The state should now be `2`, which means that it's synced. If so, then you should upgrade to
+   affected by this issue. The state should now be `2`, meaning "synced". If so, then you should upgrade to
    a GitLab version with the fix. You may also wish to upvote or comment on
    [issue 466681](https://gitlab.com/gitlab-org/gitlab/-/issues/466681) which would have reduced the severity of this
    issue.
@@ -632,82 +530,6 @@ To workaround the issue, you must hot-patch all Sidekiq nodes in the secondary s
    ```
 
 1. Unless you upgrade to a version containing the fix, you would have to repeat this workaround after every GitLab upgrade.
-
-### Error: `Error syncing repository: 13:creating repository: cloning repository: exit status 128`
-
-You might see this error for projects that do not sync successfully.
-
-Exit code 128 during repository creation means Git encountered a fatal error while cloning. This could be due to repository corruption, network issues, authentication problems, resource limits or because the project does not have an associated Git repository. More details about the specific cause for such failures can be found in the Gitaly logs.
-
-When unsure where to start, run an integrity check on the source repository on the Primary site by [executing the `git fsck` command manually on the command line](../../../../administration/repository_checks.md#run-a-check-using-the-command-line).
-
-### Error: `gitmodulesUrl: disallowed submodule url`
-
-Some project repositories consistently fail to sync with the error
-`Error syncing repository: 13:creating repository: cloning repository: exit status 128`. However,
-for some repositories, the specific error message in the Gitaly logs is different: `gitmodulesUrl: disallowed submodule url`.
-This failure happens when repositories contain invalid submodule URLs in their `.gitmodules` files.
-
-The problem is in the repository's commit history. Submodule URLs in `.gitmodules` files contain
-invalid formats, using `:` instead of `/` in the path:
-
-- Invalid: `https://example.gitlab.com:group/project.git`
-- Valid: `https://example.gitlab.com/group/project.git`
-
-This issue is known in GitLab 17.0 and later, and is a result of more strict repository consistency
-checks. This new behavior results from a change in Git itself, where this check was added. It is not
-specific to GitLab Geo or Gitaly. For more information, see
-[issue 468560](https://gitlab.com/gitlab-org/gitlab/-/issues/468560).
-
-#### Workaround
-
-{{< alert type="note" >}}
-
-If the problematic repositories are part of a fork network, this blob removal method might not work as blobs
-contained in object pools cannot be removed this way.
-
-{{< /alert >}}
-
-You should remove the problematic blobs from the repository:
-
-1. Back up the projects before proceeding, using
-   the [project export option](../../../../user/project/settings/import_export.md).
-
-1. Identify the problematic blob IDs using one of these methods:
-
-   - Use `git fsck`: Clone the repository, then run `git fsck` to confirm the issue:
-
-     ```shell
-     git clone https://example.gitlab.com/group/project.git
-     cd project
-     git fsck
-     ```
-
-     The output shows the problematic blob:
-
-     ```plaintext
-     Checking object directories: 100% (256/256), done.
-     error in blob <SHA>: gitmodulesUrl: disallowed submodule url: https://example.gitlab.com:group/project.git
-     Checking objects: 100% (12/12), done.
-     ```
-
-   - Check the Gitaly logs. Look for error messages containing `gitmodulesUrl`
-     to find the specific blob SHA.
-
-1. Remove the offending blobs using the process documented in the
-   [repository size management guide](../../../../user/project/repository/repository_size.md#remove-blobs).
-
-1. After removing the blobs, check the `.gitmodules` files in your current branch for
-   invalid URLs. Edit the files to change URLs from
-   `https://example.gitlab.com:group/project.git` (with a colon) to `https://example.gitlab.com/group/project.git`
-   (with a slash) and commit the changes.
-
-{{< alert type="warning" >}}
-
-After the fix, all developers working on the affected projects must remove their current local copies
-and clone fresh repositories. Otherwise, they might reintroduce the offending blobs when pushing changes.
-
-{{< /alert >}}
 
 ### Error: `fetch remote: signal: terminated: context deadline exceeded` at exactly 3 hours
 
@@ -735,7 +557,7 @@ Failed to open TCP connection to localhost:5000 (Connection refused - connect(2)
 ```
 
 It happens if the container registry is not enabled on the secondary site. To fix it, check that the container registry
-is [enabled on the secondary site](../../../packages/container_registry.md#enable-the-container-registry). If the [Let's Encrypt integration is disabled](https://docs.gitlab.com/omnibus/settings/ssl/#configure-https-manually), container registry is disabled as well, and you must [configure it manually](../../../packages/container_registry.md#configure-container-registry-under-its-own-domain).
+is [enabled on the secondary site](../../../packages/container_registry.md#enable-the-container-registry). Note that if [Let’s Encrypt integration is disabled](https://docs.gitlab.com/omnibus/settings/ssl/#configure-https-manually), container registry is disabled as well, and you must [configure it manually](../../../packages/container_registry.md#configure-container-registry-under-its-own-domain).
 
 ### Message: `Synchronization failed - Error syncing repository`
 
@@ -806,8 +628,6 @@ gitaly['configuration'] = {
   },
 }
 ```
-
-A comprehensive list of `fsck` errors can be found in the [Git documentation](https://git-scm.com/docs/git-fsck#_fsck_messages).
 
 GitLab 16.1 and later [include an enhancement](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/5879) that might resolve some of these issues.
 
@@ -901,7 +721,7 @@ by network hiccups, an alternative method such as `rsync` can be used to circumv
 create the initial copy of any repository that fails to be replicated by Geo.
 
 We recommend transferring each failing repository individually and checking for consistency
-after each transfer. Follow the [`rsync` to another server instructions](../../../operations/moving_repositories.md#use-rsync-to-another-server)
+after each transfer. Follow the [single target `rsync` instructions](../../../operations/moving_repositories.md#single-rsync-to-another-server)
 to transfer each affected repository from the primary to the secondary site.
 
 ## Find repository check failures in a Geo secondary site
@@ -946,102 +766,6 @@ Geo::ProjectRegistry.where(last_repository_check_failed: true).count
 Geo::ProjectRegistry.where(last_repository_check_failed: true)
 ```
 
-## Hard delete a repository from Gitaly Cluster and resync
-
-{{< alert type="warning" >}}
-
-This procedure is risky, and heavy-handed. Use it as a last resort only when other
-troubleshooting methods have failed. This procedure causes temporary data loss until the
-repository is resynced.
-
-{{< /alert >}}
-
-This procedure deletes the repository from the secondary site's Gitaly cluster, and re-syncs it.
-You should consider using it only if you understand the risks, and if these conditions are all true:
-
-- `git clone` is working for a repository on the primary site.
-- `p.replicator.sync_repository` (where `p` is a project model instance) logs a Gitaly error on a secondary site.
-- Standard troubleshooting has not resolved the issue.
-
-Prerequisites:
-
-- Ensure you have administrative access to both the secondary site's Rails console and Praefect nodes.
-- Verify that the repository is accessible and working correctly on the primary site.
-- Have a backup plan in case you must reverse this procedure.
-
-To do this:
-
-1. Sign in to the Rails console in the secondary site.
-1. Instantiate a project model, and save it to a variable `p`, using one of these options:
-
-   - If you know the affected project ID (for example, `60087`):
-
-     ```ruby
-     p = Project.find(60087)
-     ```
-
-   - If you know the affected project path in GitLab (for example, `my-group/my-project`):
-
-     ```ruby
-     p = Project.find_by_full_path('my-group/my-project')
-     ```
-
-1. Output the project Git repository's virtual storage, and note it for later:
-
-   ```ruby
-   p.repository.storage
-   ```
-
-   Example output:
-
-   ```ruby
-   irb(main):002:0> p.repository.storage
-   => "default"
-   ```
-
-1. Output the project Git repository's relative path, and note it for later:
-
-   ```ruby
-   p.repository.disk_path + '.git'
-   ```
-
-   Example output:
-
-   ```ruby
-   irb(main):003:0> p.repository.disk_path + '.git'
-   => "@hashed/66/b2/66b2fc8562b3432399acc2d0108fcd2782b32bd31d59226c7a03a20b32c76ee8.git"
-   ```
-
-1. SSH into a Praefect node in the secondary site.
-1. Follow the procedure to
-   [Manually remove repositories from Gitaly Cluster](../../../gitaly/praefect/recovery.md#manually-remove-repositories),
-   using the virtual storage and relative path you noted in the previous steps.
-
-   The Git repository on the secondary site is now deleted.
-
-1. In the Rails console, before you resync, set a correlation ID. This ID helps you search all logs
-   related to the commands you run in this session:
-
-   ```ruby
-   Gitlab::ApplicationContext.push({})
-   ```
-
-   Example output:
-
-   ```ruby
-   [2] pry(main)> Gitlab::ApplicationContext.push({})
-   => #<Labkit::Context:0x0000000122aa4060 @data={"correlation_id"=>"53da64ae800bd4794a2b61ab1c80b028"}>
-   ```
-
-1. Sync the project Git repository:
-
-   ```ruby
-   p.replicator.sync_repository
-   ```
-
-The Git repository should now be resynced from the primary site to the secondary site. Monitor the sync
-process through the Geo admin interface, or by checking the repository's sync status in the Rails console.
-
 ## Resetting Geo **secondary** site replication
 
 If you get a **secondary** site in a broken state and want to reset the replication state,
@@ -1070,7 +794,7 @@ to start again from scratch, there are a few steps that can help you:
    gitlab-ctl tail sidekiq
    ```
 
-1. Clear Gitaly and Gitaly Cluster (Praefect) data.
+1. Clear Gitaly/Gitaly Cluster data.
 
    {{< tabs >}}
 
@@ -1083,7 +807,7 @@ to start again from scratch, there are a few steps that can help you:
 
    {{< /tab >}}
 
-   {{< tab title="Gitaly Cluster (Praefect)" >}}
+   {{< tab title="Gitaly Cluster" >}}
 
    1. Optional. Disable the Praefect internal load balancer.
    1. Stop Praefect on each Praefect server:

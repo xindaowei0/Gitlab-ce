@@ -1,6 +1,7 @@
 <script>
-import { GlButton, GlButtonGroup, GlTooltipDirective, GlHoverLoadDirective } from '@gitlab/ui';
+import { GlButton, GlButtonGroup, GlTooltipDirective } from '@gitlab/ui';
 import { InternalEvents } from '~/tracking';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   RICH_BLOB_VIEWER,
   RICH_BLOB_VIEWER_TITLE,
@@ -19,13 +20,17 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
-    GlHoverLoad: GlHoverLoadDirective,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [InternalEvents.mixin(), glFeatureFlagMixin()],
   props: {
     value: {
       type: String,
       default: SIMPLE_BLOB_VIEWER,
+      required: false,
+    },
+    docIcon: {
+      type: String,
+      default: 'document',
       required: false,
     },
     showViewerToggles: {
@@ -53,7 +58,6 @@ export default {
   methods: {
     switchToViewer(viewer) {
       if (viewer === BLAME_VIEWER) {
-        this.$emit('blame-loading-started');
         this.$emit('blame');
         this.trackEvent('open_blame_viewer_on_blob_page');
       }
@@ -82,12 +86,13 @@ export default {
       :title="$options.SIMPLE_BLOB_VIEWER_TITLE"
       :selected="isSimpleViewer"
       data-testid="simple-blob-viewer-button"
+      :icon="glFeatures.blobOverflowMenu ? '' : 'code'"
       category="primary"
       variant="default"
       class="js-blob-viewer-switch-btn"
       data-viewer="simple"
       @click="switchToViewer($options.SIMPLE_BLOB_VIEWER)"
-      >{{ $options.SIMPLE_BLOB_VIEWER_LABEL }}</gl-button
+      >{{ glFeatures.blobOverflowMenu ? $options.SIMPLE_BLOB_VIEWER_LABEL : '' }}</gl-button
     >
     <gl-button
       v-if="showViewerToggles"
@@ -95,25 +100,23 @@ export default {
       :aria-label="$options.RICH_BLOB_VIEWER_TITLE"
       :title="$options.RICH_BLOB_VIEWER_TITLE"
       :selected="isRichViewer"
-      icon=""
+      :icon="glFeatures.blobOverflowMenu ? '' : docIcon"
       data-testid="rich-blob-viewer-button"
       category="primary"
       variant="default"
       class="js-blob-viewer-switch-btn"
       data-viewer="rich"
       @click="switchToViewer($options.RICH_BLOB_VIEWER)"
-      >{{ $options.RICH_BLOB_VIEWER_LABEL }}</gl-button
+      >{{ glFeatures.blobOverflowMenu ? $options.RICH_BLOB_VIEWER_LABEL : '' }}</gl-button
     >
     <gl-button
       v-if="showBlameToggle"
       v-gl-tooltip.hover
-      v-gl-hover-load="() => $emit('preload-blame')"
-      data-testid="blame-button"
       :title="$options.BLAME_TITLE"
       :selected="isBlameViewer"
       category="primary"
       variant="default"
-      @focus="$emit('preload-blame')"
+      data-test-id="blame-toggle"
       @click="switchToViewer($options.BLAME_VIEWER)"
       >{{ __('Blame') }}</gl-button
     >

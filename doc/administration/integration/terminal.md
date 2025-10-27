@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Web terminals (deprecated)
-description: Information about Web terminals.
 ---
 
 {{< details >}}
@@ -27,7 +26,7 @@ This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/e
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md) named `certificate_based_clusters`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md) named `certificate_based_clusters`.
 
 {{< /alert >}}
 
@@ -47,7 +46,7 @@ Only users with at least the [Maintainer role](../../user/permissions.md) for th
 
 {{< /alert >}}
 
-## How web terminals work
+## How it works
 
 A detailed overview of the architecture of web terminals and how they work
 can be found in [this document](https://gitlab.com/gitlab-org/gitlab-workhorse/blob/master/doc/channel.md).
@@ -114,7 +113,7 @@ If you self-compiled your installation, you may need to make some changes to you
 for more details.
 
 To disable web terminal support in GitLab, stop passing
-the `Connection` and `Upgrade` hop-by-hop headers in the first HTTP reverse
+the `Connection` and `Upgrade` hop-by-hop headers in the *first* HTTP reverse
 proxy in the chain. For most users, this is the NGINX server bundled with
 Linux package installations. In this case, you need to:
 
@@ -123,7 +122,7 @@ Linux package installations. In this case, you need to:
   `Connection` and `Upgrade` lines.
 
 For your own load balancer, just reverse the configuration changes recommended
-by the previously listed guides.
+by the above guides.
 
 When these headers are not passed through, Workhorse returns a
 `400 Bad Request` response to users attempting to use a web terminal. In turn,
@@ -135,5 +134,5 @@ By default, terminal sessions do not expire. To limit the terminal session
 lifetime in your GitLab instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Web terminal**.
+1. Select **Settings > Web terminal**.
 1. Set a `max session time`.

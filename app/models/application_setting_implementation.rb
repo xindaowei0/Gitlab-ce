@@ -31,7 +31,6 @@ module ApplicationSettingImplementation
   ].freeze
 
   DEFAULT_MINIMUM_PASSWORD_LENGTH = 8
-  DEFAULT_NUMBER_OF_DAYS_BEFORE_REMOVAL = 30
 
   class_methods do
     def defaults # rubocop:disable Metrics/AbcSize
@@ -40,7 +39,6 @@ module ApplicationSettingImplementation
         after_sign_up_text: nil,
         akismet_enabled: false,
         akismet_api_key: nil,
-        allow_immediate_namespaces_deletion: true,
         allow_local_requests_from_system_hooks: true,
         allow_local_requests_from_web_hooks_and_services: false,
         allow_possible_spam: false,
@@ -50,8 +48,6 @@ module ApplicationSettingImplementation
         autocomplete_users_unauthenticated_limit: 100,
         ci_job_live_trace_enabled: false,
         ci_max_total_yaml_size_bytes: 314572800, # max_yaml_size_bytes * ci_max_includes = 2.megabyte * 150
-        ci_partitions_size_limit: 100.gigabytes,
-        ci_delete_pipelines_in_seconds_limit_human_readable: '1 year',
         commit_email_hostname: default_commit_email_hostname,
         container_expiration_policies_enable_historic_entries: false,
         container_registry_features: [],
@@ -72,8 +68,6 @@ module ApplicationSettingImplementation
         default_projects_limit: Settings.gitlab['default_projects_limit'],
         default_snippet_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_syntax_highlighting_theme: 1,
-        default_dark_syntax_highlighting_theme: 2,
-        deletion_adjourned_period: DEFAULT_NUMBER_OF_DAYS_BEFORE_REMOVAL,
         deny_all_requests_except_allowed: false,
         diff_max_patch_bytes: Gitlab::Git::Diff::DEFAULT_MAX_PATCH_BYTES,
         diff_max_files: Commit::DEFAULT_MAX_DIFF_FILES_SETTING,
@@ -92,7 +86,6 @@ module ApplicationSettingImplementation
         ed25519_key_restriction: default_min_key_size(:ed25519),
         ed25519_sk_key_restriction: default_min_key_size(:ed25519_sk),
         require_admin_two_factor_authentication: false,
-        require_email_verification_on_account_locked: false,
         eks_access_key_id: nil,
         eks_account_id: nil,
         eks_integration_enabled: false,
@@ -111,7 +104,7 @@ module ApplicationSettingImplementation
         gitaly_timeout_fast: 10,
         gitaly_timeout_medium: 30,
         gitpod_enabled: false,
-        gitpod_url: 'https://app.ona.com/',
+        gitpod_url: 'https://gitpod.io/',
         gravatar_enabled: Settings.gravatar['enabled'],
         group_download_export_limit: 1,
         group_export_limit: 6,
@@ -125,7 +118,6 @@ module ApplicationSettingImplementation
         housekeeping_gc_period: 200,
         housekeeping_incremental_repack_period: 10,
         import_sources: Settings.gitlab['import_sources'],
-        inactive_resource_access_tokens_delete_after_days: 30,
         include_optional_metrics_in_service_ping: Settings.gitlab['usage_ping_enabled'],
         instance_level_ai_beta_features_enabled: false,
         invisible_captcha_enabled: false,
@@ -165,7 +157,7 @@ module ApplicationSettingImplementation
         password_authentication_enabled_for_web: Settings.gitlab['signin_enabled'],
         performance_bar_allowed_group_id: nil,
         personal_access_token_prefix: 'glpat-',
-        instance_token_prefix: '',
+        instance_token_prefix: 'gl',
         plantuml_enabled: false,
         plantuml_url: nil,
         diagramsnet_enabled: true,
@@ -183,7 +175,6 @@ module ApplicationSettingImplementation
         raw_blob_request_limit: 300,
         recaptcha_enabled: false,
         receptive_cluster_agents_enabled: false,
-        relation_export_batch_size: 50,
         repository_checks_enabled: true,
         repository_storages_weighted: { 'default' => 100 },
         require_admin_approval_after_user_signup: true,
@@ -215,15 +206,9 @@ module ApplicationSettingImplementation
         spam_check_api_key: nil,
         suggest_pipeline_enabled: true,
         terminal_max_session_time: 0,
-        terraform_state_encryption_enabled: true,
         throttle_authenticated_api_enabled: false,
         throttle_authenticated_api_period_in_seconds: 3600,
         throttle_authenticated_api_requests_per_period: 7200,
-        throttle_authenticated_git_http_enabled: false,
-        throttle_authenticated_git_http_requests_per_period:
-          ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT,
-        throttle_authenticated_git_http_period_in_seconds:
-          ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD,
         throttle_authenticated_git_lfs_enabled: false,
         throttle_authenticated_git_lfs_period_in_seconds: 60,
         throttle_authenticated_git_lfs_requests_per_period: 1000,
@@ -266,14 +251,13 @@ module ApplicationSettingImplementation
         unique_ips_limit_per_user: 10,
         unique_ips_limit_time_window: 3600,
         usage_ping_enabled: Settings.gitlab['usage_ping_enabled'],
-        usage_ping_generation_enabled: true,
         usage_ping_features_enabled: false,
         usage_stats_set_by_user_id: nil,
         user_default_external: false,
         user_default_internal_regex: nil,
         user_show_add_ssh_key_message: true,
         valid_runner_registrars: VALID_RUNNER_REGISTRAR_TYPES,
-        wiki_page_max_content_bytes: 5.megabytes,
+        wiki_page_max_content_bytes: 50.megabytes,
         wiki_asciidoc_allow_uri_includes: false,
         package_registry_cleanup_policies_worker_capacity: 2,
         container_registry_delete_tags_service_timeout: 250,
@@ -297,7 +281,6 @@ module ApplicationSettingImplementation
         bulk_import_max_download_file_size: 5120,
         silent_admin_exports_enabled: false,
         allow_contribution_mapping_to_admins: false,
-        allow_bypass_placeholder_confirmation: false,
         allow_runner_registration_token: true,
         user_defaults_to_private_profile: false,
         projects_api_rate_limit_unauthenticated: 400,
@@ -315,7 +298,6 @@ module ApplicationSettingImplementation
         asciidoc_max_includes: 32,
         use_clickhouse_for_analytics: false,
         group_api_limit: 400,
-        group_archive_unarchive_api_limit: 60,
         group_invited_groups_api_limit: 60,
         group_projects_api_limit: 600,
         group_shared_groups_api_limit: 60,
@@ -324,9 +306,6 @@ module ApplicationSettingImplementation
         project_api_limit: 400,
         project_invited_groups_api_limit: 60,
         projects_api_limit: 2000,
-        runner_jobs_request_api_limit: 2000,
-        runner_jobs_patch_trace_api_limit: 200,
-        runner_jobs_endpoints_api_limit: 200,
         user_contributed_projects_api_limit: 100,
         user_projects_api_limit: 300,
         user_starred_projects_api_limit: 100,
@@ -343,22 +322,14 @@ module ApplicationSettingImplementation
         code_suggestions_api_rate_limit: 60,
         require_personal_access_token_expiry: true,
         pages_extra_deployments_default_expiry_seconds: 86400,
-        pages_unique_domain_default_enabled: true,
-        scan_execution_policies_action_limit: 0,
+        scan_execution_policies_action_limit: 10,
         scan_execution_policies_schedule_limit: 0,
         seat_control: 0,
         show_migrate_from_jenkins_banner: true,
-        top_level_group_creation_enabled: true,
         ropc_without_client_credentials: true,
         vscode_extension_marketplace_enabled: false,
-        vscode_extension_marketplace_extension_host_domain: ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN,
         reindexing_minimum_index_size: 1.gigabyte,
-        reindexing_minimum_relative_bloat_size: 0.2,
-        git_push_pipeline_limit: 4,
-        disable_invite_members: false,
-        enforce_pipl_compliance: false,
-        model_prompt_cache_enabled: true,
-        lock_model_prompt_cache_enabled: false
+        reindexing_minimum_relative_bloat_size: 0.2
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end
@@ -610,12 +581,6 @@ module ApplicationSettingImplementation
 
   alias_method :usage_ping_enabled?, :usage_ping_enabled
 
-  def usage_ping_generation_enabled
-    Gitlab::Utils.to_boolean(usage_ping_enabled?) || Gitlab::Utils.to_boolean(super)
-  end
-
-  alias_method :usage_ping_generation_enabled?, :usage_ping_generation_enabled
-
   def allowed_key_types
     Gitlab::SSHPublicKey.supported_types.select do |type|
       key_restriction_for(type) != FORBIDDEN_KEY_VALUE
@@ -679,13 +644,6 @@ module ApplicationSettingImplementation
     end
 
     Hash[storages_map]
-  end
-
-  def allow_immediate_namespaces_deletion_for_user?(user)
-    # Keep the previous behavior when the feature flag is disabled
-    return true unless Feature.enabled?(:allow_immediate_namespaces_deletion, user)
-
-    allow_immediate_namespaces_deletion? || user&.can_admin_all_resources?
   end
 
   private

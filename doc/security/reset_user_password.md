@@ -17,20 +17,20 @@ You can reset user passwords by using the UI, a Rake task, a Rails console, or t
 
 ## Prerequisites
 
-- You must be an administrator for the instance.
-- The password must meet all [password requirements](../user/profile/user_passwords.md#password-requirements).
+- You must be an administrator of GitLab Self-Managed.
+- The new password must meet all [password requirements](../user/profile/user_passwords.md#password-requirements).
 
 ## Use the UI
 
 To reset a user password in the UI:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Users**.
+1. Select **Overview > Users**.
 1. Identify a user account to update, select **Edit**.
 1. In the **Password** section, enter and confirm a new password.
 1. Select **Save changes**.
 
-GitLab updates the user password.
+A confirmation is displayed.
 
 ## Use a Rake task
 
@@ -89,7 +89,7 @@ Prerequisites:
 
 - You must know the associated username, user ID, or email address.
 
-1. Start a [Rails console session](../administration/operations/rails_console.md#starting-a-rails-console-session).
+1. Open a [Rails console](../administration/operations/rails_console.md).
 1. Find the user:
 
    - By username:
@@ -184,4 +184,4 @@ requirements. Ensure the password you are attempting to set meets all
 
 ### Expired password
 
-If a user password has previously expired, you might need to update the password expiration date. For more information, see [Password expired error on Git fetch with SSH for LDAP user](../topics/git/troubleshooting_git.md#your-password-expired-error-on-git-fetch-with-ssh-for-ldap-user).
+If a user password has previously expired, you might need to update the password expiration date. For more information, see [Password expired error on Git fetch with SSH for LDAP user](../topics/git/troubleshooting_git.md#password-expired-error-on-git-fetch-with-ssh-for-ldap-user).

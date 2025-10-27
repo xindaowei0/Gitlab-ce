@@ -22,12 +22,8 @@ Prerequisites:
    the system certificate store, and changes all node `http` requests to trust the certificates:
 
    ```mermaid
-   %%{init: { "fontFamily": "GitLab Sans" }}%%
-   graph LR
-      accTitle: Self-signed certificate chain
-      accDescr: Shows a self-signed CA that signs the GitLab instance certificate.
-
-      A[Self-signed CA] -- signed --> B[Your GitLab instance certificate]
+   graph LR;
+   A[Self-signed CA] -- signed --> B[Your GitLab instance certificate]
    ```
 
    For more information, see [Self-signed certificate error when installing Python support in WSL](https://github.com/microsoft/vscode/issues/131836#issuecomment-909983815) in the Visual Studio Code issue tracker.
@@ -47,7 +43,7 @@ Make sure you can see your self-signed CA in your certificate store:
 
 1. Open the command prompt.
 1. Run `certmgr`.
-1. Make sure you see your certificate in **Trusted Root Certification Authorities** > **Certificates**.
+1. Make sure you see your certificate in **Trusted Root Certification Authorities > Certificates**.
 
 ### Linux
 
@@ -75,6 +71,6 @@ create a documentation issue with more information.
 
 Make sure you see the self-signed CA in your keychain:
 
-1. Go to **Finder** > **Applications** > **Utilities** > **Keychain Access**.
+1. Go to **Finder > Applications > Utilities > Keychain Access**.
 1. In the left-hand column, select **System**.
 1. Your self-signed CA certificate should be on the list.

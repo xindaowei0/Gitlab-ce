@@ -73,7 +73,6 @@ module Groups
       end
 
       transfer_labels
-      transfer_status_data(old_root_ancestor_id)
       remove_paid_features_for_projects(old_root_ancestor_id)
       post_update_hooks(@updated_project_ids, old_root_ancestor_id)
       propagate_integrations
@@ -89,9 +88,6 @@ module Groups
         end
       end
     end
-
-    # Overridden in EE
-    def transfer_status_data(old_root_ancestor_id); end
 
     # Overridden in EE
     def post_update_hooks(updated_project_ids, old_root_ancestor_id)
@@ -128,7 +124,7 @@ module Groups
       return false unless group.packages_feature_enabled?
 
       npm_packages = ::Packages::GroupPackagesFinder
-                       .new(current_user, group, preload_pipelines: false, package_type: :npm)
+                       .new(current_user, group, packages_class: ::Packages::Npm::Package, preload_pipelines: false)
                        .execute
 
       npm_packages = npm_packages.with_npm_scope(group.root_ancestor.path)
@@ -158,7 +154,7 @@ module Groups
     end
 
     def valid_policies?
-      return false unless can?(current_user, :change_group, @group)
+      return false unless can?(current_user, :admin_group, @group)
 
       if @new_parent_group
         can?(current_user, :create_subgroup, @new_parent_group)
@@ -201,7 +197,7 @@ module Groups
 
     # rubocop: disable CodeReuse/ActiveRecord
     def update_children_and_projects_visibility
-      descendants = @group.descendants.with_visibility_level_greater_than(@new_parent_group.visibility_level)
+      descendants = @group.descendants.where("visibility_level > ?", @new_parent_group.visibility_level)
 
       Group
         .where(id: descendants.select(:id))
@@ -209,7 +205,7 @@ module Groups
 
       projects_to_update = @group
         .all_projects
-        .with_visibility_level_greater_than(@new_parent_group.visibility_level)
+        .where("visibility_level > ?", @new_parent_group.visibility_level)
 
       # Used in post_update_hooks in EE. Must use pluck (and not select)
       # here as after we perform the update below we won't be able to find

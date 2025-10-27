@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Discord notifications
-description: "Configure the Discord notifications integration to receive notifications from GitLab in Discord channels."
+title: Discord Notifications
 ---
 
 {{< details >}}
@@ -45,7 +44,7 @@ Prerequisites:
 With the webhook URL created in the Discord channel, you can set up the Discord Notifications integration in GitLab.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Discord Notifications**.
 1. Ensure that the **Active** toggle is enabled.
 1. Paste the webhook URL that you [created earlier](#create-webhook) into the **Webhook** field.

@@ -1,5 +1,7 @@
 import MockAdapter from 'axios-mock-adapter';
 import Vue, { nextTick } from 'vue';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import { GlSprintf } from '@gitlab/ui';
 import { PiniaVuePlugin } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
@@ -22,9 +24,9 @@ import eventHub from '~/diffs/event_hub';
 import { diffViewerModes, diffViewerErrors } from '~/ide/constants';
 import axios from '~/lib/utils/axios_utils';
 import { clearDraft } from '~/lib/utils/autosave';
-import { isElementStuck } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
+import createNotesStore from '~/notes/stores/modules';
 import { SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED } from '~/diffs/i18n';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
 import notesEventHub from '~/notes/event_hub';
@@ -37,7 +39,6 @@ import diffFileMockDataUnreadable from '../mock_data/diff_file_unreadable';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
 jest.mock('~/lib/utils/common_utils');
-jest.mock('~/lib/utils/scroll_utils');
 jest.mock('~/lib/utils/autosave');
 jest.mock('~/alert');
 jest.mock('~/notes/mixins/diff_line_note_form', () => ({
@@ -46,6 +47,7 @@ jest.mock('~/notes/mixins/diff_line_note_form', () => ({
   },
 }));
 
+Vue.use(Vuex);
 Vue.use(PiniaVuePlugin);
 
 const findDiffHeader = (wrapper) => wrapper.findComponent(DiffFileHeaderComponent);
@@ -68,6 +70,7 @@ const triggerSaveDraftNote = (wrapper, note, parent, error) =>
 
 describe('DiffFile', () => {
   let wrapper;
+  let store;
   let pinia;
   let axiosMock;
 
@@ -125,8 +128,26 @@ describe('DiffFile', () => {
     useLegacyDiffs().diffFiles[index].renderIt = true;
   }
 
-  function createComponent({ first = false, last = false, options = {}, props = {} } = {}) {
+  function createComponent({
+    first = false,
+    last = false,
+    options = {},
+    props = {},
+    getters = {},
+  } = {}) {
+    const notes = createNotesStore();
+
+    notes.getters = {
+      ...notes.getters,
+      ...getters.notes,
+    };
+
+    store = new Vuex.Store({
+      ...notes,
+    });
+
     wrapper = shallowMountExtended(DiffFileComponent, {
+      store,
       pinia,
       propsData: {
         file: useLegacyDiffs().diffFiles[0],
@@ -303,7 +324,7 @@ describe('DiffFile', () => {
       expect(el.id).toEqual(file_hash);
       expect(el.classList.contains('diff-file')).toEqual(true);
 
-      expect(el.querySelectorAll('.diff-content.hidden')).toHaveLength(0);
+      expect(el.querySelectorAll('.diff-content.hidden').length).toEqual(0);
       expect(el.querySelector('.js-file-title')).toBeDefined();
       expect(wrapper.findComponent(DiffFileHeaderComponent).exists()).toBe(true);
       expect(el.querySelector('.js-syntax-highlight')).toBeDefined();
@@ -342,7 +363,7 @@ describe('DiffFile', () => {
         createComponent();
         makeFileAutomaticallyCollapsed();
 
-        expect(findDiffContentArea(wrapper).element.children).toHaveLength(1);
+        expect(findDiffContentArea(wrapper).element.children.length).toBe(1);
         expect(wrapper.classes('has-body')).toBe(true);
       });
 
@@ -350,7 +371,7 @@ describe('DiffFile', () => {
         createComponent();
         makeFileManuallyCollapsed();
 
-        expect(findDiffContentArea(wrapper).element.children).toHaveLength(1);
+        expect(findDiffContentArea(wrapper).element.children.length).toBe(1);
         expect(wrapper.classes('has-body')).toBe(true);
       });
     });
@@ -386,7 +407,7 @@ describe('DiffFile', () => {
         createComponent();
         await nextTick();
 
-        expect(findDiffContentArea(wrapper).element.children).toHaveLength(0);
+        expect(findDiffContentArea(wrapper).element.children.length).toBe(0);
       });
 
       it('should not have the class `has-body` to present the header differently', () => {
@@ -402,8 +423,6 @@ describe('DiffFile', () => {
 
       it('should show the collapsed file warning with expansion button', () => {
         createComponent();
-
-        expect(wrapper.findByTestId('diff-file-warning').exists()).toBe(true);
         expect(findDiffContentArea(wrapper).html()).toContain(
           'Files with large changes are collapsed by default.',
         );
@@ -413,12 +432,6 @@ describe('DiffFile', () => {
       it('should style the component so that it `.has-body` for layout purposes', () => {
         createComponent();
         expect(wrapper.classes('has-body')).toBe(true);
-      });
-
-      it('should hide the collapsed file warning when file has been reviewed', () => {
-        createComponent({ props: { reviewed: true } });
-
-        expect(wrapper.findByTestId('diff-file-warning').exists()).toBe(false);
       });
     });
 
@@ -462,6 +475,8 @@ describe('DiffFile', () => {
     describe('toggle', () => {
       it('should update store state', () => {
         createComponent();
+        jest.spyOn(wrapper.vm.$store, 'dispatch').mockImplementation(() => {});
+
         toggleFile(wrapper);
 
         expect(useLegacyDiffs().setFileCollapsedByUser).toHaveBeenCalledWith({
@@ -472,6 +487,7 @@ describe('DiffFile', () => {
 
       describe('scoll-to-top of file after collapse', () => {
         beforeEach(() => {
+          jest.spyOn(wrapper.vm.$store, 'dispatch').mockImplementation(() => {});
           isElementStuck.mockReturnValueOnce(true);
         });
 
@@ -716,11 +732,9 @@ describe('DiffFile', () => {
     );
 
     it.each`
-      discussions                                                                                                                                      | exists   | existsText
-      ${[]}                                                                                                                                            | ${false} | ${'does not'}
-      ${[{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }]}                                                                        | ${true}  | ${'does'}
-      ${[{ id: 1, position: { position_type: 'file' }, expandedOnDiff: false }]}                                                                       | ${false} | ${'does not'}
-      ${[{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }, { id: 1, position: { position_type: 'file' }, expandedOnDiff: false }]} | ${true}  | ${'does'}
+      discussions                                                               | exists   | existsText
+      ${[]}                                                                     | ${false} | ${'does not'}
+      ${[{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }]} | ${true}  | ${'does'}
     `('discussions $existsText exist for $discussions', ({ discussions, exists }) => {
       const file = {
         ...getReadableFile(),
@@ -733,13 +747,22 @@ describe('DiffFile', () => {
       expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(exists);
     });
 
+    it('hides discussions when expandedOnDiff is false', () => {
+      const file = {
+        ...getReadableFile(),
+        discussions: [{ id: 1, position: { position_type: 'file' }, expandedOnDiff: false }],
+      };
+
+      useLegacyDiffs().diffFiles = [file];
+      createComponent();
+
+      expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(false);
+    });
+
     it('shows diff file drafts', () => {
       const file = {
         ...getReadableFile(),
-        discussions: [
-          { id: 1, position: { position_type: 'file' }, expandedOnDiff: false },
-          { id: 1, position: { position_type: 'file' }, expandedOnDiff: true },
-        ],
+        discussions: [{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }],
       };
 
       authenticate();
@@ -768,7 +791,7 @@ describe('DiffFile', () => {
         ...getReadableFile(),
         discussions: [
           { id: 1, position: { position_type: 'file' }, expandedOnDiff: false },
-          { id: 2, position: { position_type: 'file' }, expandedOnDiff: true },
+          { id: 2, position: { position_type: 'file' }, expandedOnDiff: false },
         ],
       };
 
@@ -777,7 +800,7 @@ describe('DiffFile', () => {
 
       wrapper.findComponent(DiffFileDiscussionExpansion).vm.$emit('toggle');
 
-      expect(useLegacyDiffs().toggleFileDiscussion).toHaveBeenCalledTimes(1);
+      expect(useLegacyDiffs().toggleFileDiscussion).toHaveBeenCalledTimes(2);
     });
 
     describe('when note-form emits `handleFormUpdate`', () => {
@@ -806,7 +829,7 @@ describe('DiffFile', () => {
             noteableData: expect.any(Object),
             diffFile: file,
             positionType: FILE_DIFF_POSITION_TYPE,
-            noteableType: useNotes().noteableType,
+            noteableType: store.getters.noteableType,
           },
         });
       });

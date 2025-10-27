@@ -45,8 +45,7 @@ module Emails
 
       @current_user = @user = @key.user
       @target_url = user_url(@user)
-      email_with_layout(to: @user.notification_email_or_default,
-        subject: subject(_("SSH key was added to your account")))
+      email_with_layout(to: @user.notification_email_or_default, subject: subject("SSH key was added to your account"))
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -58,8 +57,7 @@ module Emails
 
       @current_user = @user = @gpg_key.user
       @target_url = user_url(@user)
-      email_with_layout(to: @user.notification_email_or_default,
-        subject: subject(_("GPG key was added to your account")))
+      mail_with_locale(to: @user.notification_email_or_default, subject: subject("GPG key was added to your account"))
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -149,39 +147,6 @@ module Emails
       )
     end
 
-    def access_token_rotated_email(user, token_name)
-      return unless user&.active?
-
-      @user = user
-      @token_name = token_name
-      @target_url = user_settings_personal_access_tokens_url
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("Your personal access token has been rotated"))
-      )
-    end
-
-    def deploy_token_about_to_expire_email(user, token_name, project, params = {})
-      params = params.with_indifferent_access
-
-      @user = user
-      @project = project
-      @target_url = project_settings_repository_url(project, anchor: "js-deploy-tokens")
-      @days_to_expire = params.fetch(:days_to_expire, DeployToken::DAYS_TO_EXPIRE)
-      @token_name = token_name
-      @user_role = project.team.owner?(user) ? _('an Owner') : _('a Maintainer')
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(
-          _("Your deploy token will expire in %{days_to_expire} days or less") % {
-            days_to_expire: @days_to_expire
-          }
-        )
-      )
-    end
-
     def ssh_key_expired_email(user, fingerprints)
       return unless user&.active?
 
@@ -199,7 +164,7 @@ module Emails
       @fingerprints = fingerprints
       @target_url = user_settings_ssh_keys_url
 
-      mail_with_locale(to: @user.notification_email_or_default, subject: subject(_("Your SSH key expires soon")))
+      mail_with_locale(to: @user.notification_email_or_default, subject: subject(_("Your SSH key is expiring soon.")))
     end
 
     def unknown_sign_in_email(user, ip, time, request_info = {})
@@ -230,31 +195,6 @@ module Emails
       )
     end
 
-    def enabled_two_factor_otp_email(user)
-      return unless user
-
-      @user = user
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("One-time password authenticator registered"))
-      )
-    end
-
-    def enabled_two_factor_webauthn_email(user, device_name, type = :webauthn)
-      return unless user
-
-      @user = user
-      @device_name = device_name
-      @type = type
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(
-          type == :webauthn ? _("WebAuthn device registered") : _("Passkey registered"))
-      )
-    end
-
     def disabled_two_factor_email(user)
       return unless user
 
@@ -263,30 +203,6 @@ module Emails
       email_with_layout(
         to: @user.notification_email_or_default,
         subject: subject(_("Two-factor authentication disabled"))
-      )
-    end
-
-    def disabled_two_factor_otp_email(user)
-      return unless user
-
-      @user = user
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("One-time password authenticator deleted"))
-      )
-    end
-
-    def disabled_two_factor_webauthn_email(user, device_name, type = :webauthn)
-      return unless user
-
-      @user = user
-      @device_name = device_name
-      @type = type
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(type == :webauthn ? _("WebAuthn device deleted") : _("Passkey deleted"))
       )
     end
 

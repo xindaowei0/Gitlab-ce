@@ -5,11 +5,6 @@ import {
   setCurrentHoverElement,
   addInteractionClass,
 } from '~/code_navigation/utils';
-import { sanitize } from '~/lib/dompurify';
-
-jest.mock('~/lib/dompurify', () => ({
-  sanitize: jest.fn((val) => val),
-}));
 
 afterEach(() => {
   if (cachedData.has('current')) {
@@ -93,14 +88,14 @@ describe('addInteractionClass', () => {
     it('does not wrap text nodes by default', () => {
       addInteractionClass(params);
       const spans = findAllSpans();
-      expect(spans).toHaveLength(0);
+      expect(spans.length).toBe(0);
     });
 
     it('wraps text nodes if wrapTextNodes is true', () => {
       addInteractionClass({ ...params, wrapTextNodes: true });
       const spans = findAllSpans();
 
-      expect(spans).toHaveLength(3);
+      expect(spans.length).toBe(3);
       expect(spans[0].textContent).toBe(' ');
       expect(spans[1].textContent).toBe('Text');
       expect(spans[2].textContent).toBe(' ');
@@ -127,12 +122,6 @@ describe('addInteractionClass', () => {
       );
       addInteractionClass({ ...params, wrapTextNodes: true });
       expect(findAllSpans()[1].classList.contains('test')).toBe(true);
-    });
-
-    it('calls sanitize when wrapping text nodes', () => {
-      addInteractionClass({ ...params, wrapTextNodes: true });
-
-      expect(sanitize).toHaveBeenCalled();
     });
   });
 });

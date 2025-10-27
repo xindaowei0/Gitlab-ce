@@ -1,5 +1,6 @@
 <script>
 import {
+  GlIcon,
   GlButton,
   GlCollapsibleListbox,
   GlFormGroup,
@@ -10,8 +11,10 @@ import {
   GlSprintf,
 } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { reportToSentry } from '~/ci/utils';
 import InputsAdoptionBanner from '~/ci/common/pipeline_inputs/inputs_adoption_banner.vue';
 import { fetchPolicies } from '~/lib/graphql';
@@ -34,6 +37,7 @@ export default {
   }),
   userCalloutsFeatureName: 'pipeline_new_inputs_adoption_banner',
   components: {
+    GlIcon,
     GlButton,
     GlCollapsibleListbox,
     GlFormGroup,
@@ -46,6 +50,7 @@ export default {
     Markdown,
     VariableValuesListbox,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
   props: {
     fileParams: {
@@ -115,6 +120,18 @@ export default {
     isLoading() {
       return this.isFetchingCiConfigVariables;
     },
+    isMobile() {
+      return ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
+    },
+    isPipelineInputsFeatureAvailable() {
+      return this.glFeatures.ciInputsForPipelines;
+    },
+    removeButtonCategory() {
+      return this.isMobile ? 'secondary' : 'tertiary';
+    },
+    removeButtonSize() {
+      return this.isMobile ? 'medium' : 'small';
+    },
     variables() {
       return this.form[this.refParam]?.variables ?? [];
     },
@@ -177,10 +194,7 @@ export default {
       }
     },
     createListItemsFromVariableOptions(key) {
-      const options = this.configVariablesWithDescription?.options?.[key] || [];
-      const uniqueOptions = [...new Set(options)];
-
-      return uniqueOptions.map((option) => ({
+      return (this.configVariablesWithDescription?.options?.[key] || []).map((option) => ({
         text: option,
         value: option,
       }));
@@ -282,7 +296,10 @@ export default {
     <h4>{{ s__('Pipeline|Variables') }}</h4>
     <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />
     <div v-else>
-      <inputs-adoption-banner :feature-name="$options.userCalloutsFeatureName" />
+      <inputs-adoption-banner
+        v-if="isPipelineInputsFeatureAvailable"
+        :feature-name="$options.userCalloutsFeatureName"
+      />
       <gl-form-group class="gl-mb-0">
         <div
           v-for="(variable, index) in variables"
@@ -290,7 +307,7 @@ export default {
           class="gl-mb-4"
           data-testid="ci-variable-row-container"
         >
-          <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 @md/panel:gl-flex-row">
+          <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row">
             <gl-collapsible-listbox
               :items="variableTypeListboxItems"
               :selected="variable.variableType"
@@ -325,31 +342,24 @@ export default {
               :no-resize="false"
               data-testid="pipeline-form-ci-variable-value-field"
             />
-
             <template v-if="variables.length > 1">
               <gl-button
                 v-if="canRemove(index)"
-                class="@md/panel:gl-hidden"
-                data-testid="remove-ci-variable-button"
-                size="medium"
-                category="secondary"
-                icon="remove"
+                class="gl-shrink-0"
+                data-testid="remove-ci-variable-row"
+                :size="removeButtonSize"
+                :category="removeButtonCategory"
+                :aria-label="s__('CiVariables|Remove variable')"
                 @click="removeVariable(index)"
               >
-                {{ s__('CiVariables|Remove variable') }}
+                <gl-icon class="!gl-mr-0" name="remove" />
+                <span class="md:gl-hidden">{{ s__('CiVariables|Remove variable') }}</span>
               </gl-button>
-
-              <!-- for the last row, the button is rendered disabled + invisible so it takes space in the row -->
               <gl-button
-                class="@max-md/panel:gl-hidden"
-                data-testid="remove-ci-variable-button-desktop"
-                size="medium"
-                category="tertiary"
+                v-else
+                class="gl-invisible gl-hidden gl-shrink-0 md:gl-block"
                 icon="remove"
                 :aria-label="s__('CiVariables|Remove variable')"
-                :disabled="!canRemove(index)"
-                :class="{ 'gl-invisible': !canRemove(index) }"
-                @click="removeVariable(index)"
               />
             </template>
           </div>
@@ -357,7 +367,6 @@ export default {
             v-if="descriptions[variable.key]"
             class="gl-text-subtle"
             :markdown="descriptions[variable.key]"
-            :with-images="true"
           />
         </div>
         <template #description>

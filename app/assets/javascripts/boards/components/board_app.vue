@@ -86,9 +86,10 @@ export default {
       update: (data) => data.boardsAppError,
     },
   },
+
   computed: {
     issuesDrawerEnabled() {
-      if (this.glFeatures.workItemViewForIssues) {
+      if (gon.current_user_use_work_items_view || this.glFeatures.workItemViewForIssues) {
         return true;
       }
       return Boolean(
@@ -127,9 +128,6 @@ export default {
     isShowingEpicSwimlanesLocalStorageKey() {
       return `board.${this.fullPath}.${this.boardId}.isShowingEpicSwimlanes`;
     },
-    isBoardWidthDynamic() {
-      return this.isAnySidebarOpen && this.issuesDrawerEnabled && this.isWorkItemDrawerOpened;
-    },
   },
   created() {
     this.initIsShowingEpicSwimlanes();
@@ -140,7 +138,7 @@ export default {
     },
     setActiveId(id) {
       this.activeListId = id;
-      if (!id && !this.isAnySidebarOpen) this.isWorkItemDrawerOpened = false;
+      if (!id) this.isWorkItemDrawerOpened = false;
     },
     switchBoard(id) {
       this.boardId = id;
@@ -203,9 +201,6 @@ export default {
     removeGroupByParam() {
       historyPushState(removeParams(['group_by']), window.location.href, true);
     },
-    handleWorkItemDrawerClose() {
-      if (!this.isAnySidebarOpen || !this.issuesDrawerEnabled) this.isWorkItemDrawerOpened = false;
-    },
   },
 };
 </script>
@@ -215,7 +210,6 @@ export default {
     class="boards-app gl-relative"
     :class="{ 'is-compact': isAnySidebarOpen && !issuesDrawerEnabled }"
   >
-    <router-view />
     <board-top-bar
       :board-id="boardId"
       :is-swimlanes-on="isSwimlanesOn"
@@ -227,10 +221,9 @@ export default {
       @updateBoard="refetchLists"
     />
     <board-content
-      class="board-content"
       :class="{
-        '@lg/panel:gl-w-[calc(100%-480px)] @xl/panel:gl-w-[calc(100%-768px)] min-[1440px]:gl-w-[calc(100%-912px)]':
-          isBoardWidthDynamic,
+        'lg:gl-w-[calc(100%-480px)] xl:gl-w-[calc(100%-768px)] min-[1440px]:gl-w-[calc(100%-912px)]':
+          isAnySidebarOpen && issuesDrawerEnabled && isWorkItemDrawerOpened,
       }"
       :board-id="boardId"
       :add-column-form-visible="addColumnFormVisible"
@@ -243,7 +236,7 @@ export default {
       @setActiveList="setActiveId"
       @setAddColumnFormVisibility="addColumnFormVisible = $event"
       @setFilters="setFilters"
-      @drawer-closed="handleWorkItemDrawerClose"
+      @drawer-closed="isWorkItemDrawerOpened = false"
       @drawer-opened="isWorkItemDrawerOpened = true"
     />
     <board-settings-sidebar

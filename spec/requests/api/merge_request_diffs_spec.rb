@@ -65,6 +65,22 @@ RSpec.describe API::MergeRequestDiffs, 'MergeRequestDiffs', feature_category: :s
       )
     end
 
+    context 'when commits_from_gitaly feature flag is disabled' do
+      before do
+        stub_feature_flags(commits_from_gitaly: false)
+      end
+
+      it 'returns commits without parent ids' do
+        get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/versions/#{merge_request_diff.id}", user)
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response.dig('commits', 0)).to include(
+          'author_name' => 'Job van der Voort',
+          'parent_ids' => []
+        )
+      end
+    end
+
     context 'when unidiff format is requested' do
       it 'returns a diff in Unified format' do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/versions/#{merge_request_diff.id}", user), params: { unidiff: true }
@@ -96,24 +112,10 @@ RSpec.describe API::MergeRequestDiffs, 'MergeRequestDiffs', feature_category: :s
     end
 
     context 'caching merge request diffs', :use_clean_rails_redis_caching do
-      let(:merge_request_raw_diff) { merge_request_diff.diffs.diffs.first }
-      let(:expected_diff) { merge_request_raw_diff.diff }
-      let(:expected_unidiff) { merge_request_raw_diff.unidiff }
-
-      it 'creates different cache keys for diff/unidiff modes' do
+      it 'is performed' do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/versions/#{merge_request_diff.id}", user)
 
-        expected_diff_key = [::API::Entities::MergeRequestDiffFull, merge_request_diff.cache_key, false].join(":")
-        expect(Rails.cache.fetch(expected_diff_key)).to be_present
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.dig('diffs', 0, 'diff')).to eq(expected_diff)
-
-        get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/versions/#{merge_request_diff.id}", user), params: { unidiff: true }
-
-        expected_unidiff_key = [::API::Entities::MergeRequestDiffFull, merge_request_diff.cache_key, true].join(":")
-        expect(Rails.cache.fetch(expected_unidiff_key)).to be_present
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.dig('diffs', 0, 'diff')).to eq(expected_unidiff)
+        expect(Rails.cache.fetch(merge_request_diff.cache_key)).to be_present
       end
     end
   end

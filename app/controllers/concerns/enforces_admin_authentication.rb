@@ -16,12 +16,19 @@ module EnforcesAdminAuthentication
       actions = Array(only)
 
       skip_before_action :authenticate_admin!, only: actions
-      prepend_before_action -> { authorize_ability!(ability) }, only: actions
+      before_action -> { authorize_ability!(ability) }, only: actions
     end
   end
 
   def authenticate_admin!
-    attempt_admin_mode unless current_user&.can_admin_all_resources?
+    return render_404 unless current_user.admin?
+    return unless Gitlab::CurrentSettings.admin_mode
+
+    unless current_user_mode.admin_mode?
+      current_user_mode.request_admin_mode!
+      store_location_for(:redirect, request.fullpath) if storable_location?
+      redirect_to(new_admin_session_path, notice: _('Re-authentication required'))
+    end
   end
 
   def storable_location?
@@ -31,18 +38,8 @@ module EnforcesAdminAuthentication
   private
 
   def authorize_ability!(ability)
-    attempt_admin_mode unless current_user&.can?(ability)
-  end
+    return authenticate_admin! if current_user.admin?
 
-  def attempt_admin_mode
-    return render_404 if in_admin_mode? || !current_user&.can_access_admin_area?
-
-    current_user_mode.request_admin_mode!
-    store_location_for(:redirect, request.fullpath) if storable_location?
-    redirect_to(new_admin_session_path, notice: _('Re-authentication required'))
-  end
-
-  def in_admin_mode?
-    Gitlab::CurrentSettings.admin_mode && current_user_mode.admin_mode?
+    render_404 unless current_user.can?(ability)
   end
 end

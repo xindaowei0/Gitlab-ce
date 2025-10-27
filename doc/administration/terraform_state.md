@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Terraform state administration
-description: Administer Terraform state storage.
 ---
 
 {{< details >}}
@@ -32,7 +31,7 @@ or because your instance doesn't use Terraform.
 
 When Terraform state administration is disabled:
 
-- On the left sidebar, you cannot select **Operate** > **Terraform states**.
+- On the left sidebar, you cannot select **Operate > Terraform states**.
 - Any CI/CD jobs that access the Terraform state fail with this error:
 
   ```shell
@@ -280,7 +279,7 @@ The following database table helps trace the S3 path back to specific projects:
 The state files are stored in a specific directory structure, where:
 
 - The first three segments of the path are derived from the SHA-2 hash value of the project ID.
-- Each state has a UUID stored on the `terraform_states` database table that forms part of the path.
+- Each state has a UUID stored on the `terraform_states` database table that forms part of the path.  
 
 For example, for a project where the:
 
@@ -304,7 +303,7 @@ terraform/                                                                 <- co
 
 The state files are encrypted using Lockbox and require the following information for decryption:
 
-- The `db_key_base` application secret
+- The `db_key_base` [application secret](../development/application_secrets.md#secret-entries)
 - The project ID
 
 The encryption key is derived from both the `db_key_base` and the project ID. If you can't access `db_key_base`, decryption is not possible.

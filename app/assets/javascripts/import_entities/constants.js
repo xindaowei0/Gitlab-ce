@@ -24,21 +24,21 @@ export const BITBUCKET_SERVER_PAGE_LENGTH = 25;
 const SCHEDULED_STATUS_ICON = {
   icon: 'status-scheduled',
   text: __('Pending'),
-  variant: 'neutral',
+  variant: 'muted',
 };
 
 export const STATUS_ICON_MAP = {
   [STATUSES.NONE]: {
     icon: 'status-waiting',
     text: __('Not started'),
-    variant: 'neutral',
+    variant: 'muted',
   },
   [STATUSES.SCHEDULING]: SCHEDULED_STATUS_ICON,
   [STATUSES.SCHEDULED]: SCHEDULED_STATUS_ICON,
   [STATUSES.CREATED]: SCHEDULED_STATUS_ICON,
   [STATUSES.STARTED]: {
     icon: 'status-running',
-    text: __('Importing…'),
+    text: __('Importing...'),
     variant: 'info',
   },
   [STATUSES.FAILED]: {

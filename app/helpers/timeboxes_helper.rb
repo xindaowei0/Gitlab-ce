@@ -255,11 +255,28 @@ module TimeboxesHelper
     group_milestone_path(milestone.group, milestone.iid, milestone: params)
   end
 
+  def group_or_project_milestone_path(milestone)
+    params =
+      if milestone.group_milestone?
+        { milestone: { title: milestone.title } }
+      else
+        { title: milestone.title }
+      end
+
+    milestone_path(milestone.milestone, params)
+  end
+
   def edit_milestone_path(milestone)
     if milestone.group_milestone?
       edit_group_milestone_path(milestone.group, milestone)
     elsif milestone.project_milestone?
       edit_project_milestone_path(milestone.project, milestone)
+    end
+  end
+
+  def can_admin_project_milestones?
+    strong_memoize(:can_admin_project_milestones) do
+      can?(current_user, :admin_milestone, @project)
     end
   end
 
@@ -278,8 +295,8 @@ module TimeboxesHelper
     limit = Milestone::DISPLAY_ISSUES_LIMIT
     link_options = { milestone_title: @milestone.title }
 
-    message = _('Showing %{limit} of %{total_count} items. ') % { limit: limit, total_count: total_count }
-    message += link_to(_('View all'), milestones_issues_path(link_options))
+    message = _('Showing %{limit} of %{total_count} issues. ') % { limit: limit, total_count: total_count }
+    message += link_to(_('View all issues'), milestones_issues_path(link_options))
 
     message.html_safe
   end

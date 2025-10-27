@@ -9,9 +9,7 @@ module Gitlab
       @repository_ref = repository_ref.presence
 
       # use the default filter for project searches since we are already limiting by a single project
-      super(
-        current_user, query, [project], order_by: order_by, sort: sort, filters: filters, default_project_filter: true
-      )
+      super(current_user, query, [project], order_by: order_by, sort: sort, filters: filters, default_project_filter: true)
     end
 
     def objects(scope, page: nil, per_page: DEFAULT_PER_PAGE, preload_method: nil)
@@ -27,7 +25,7 @@ module Gitlab
       when 'users'
         users.page(page).per(per_page)
       else
-        super
+        super(scope, page: page, per_page: per_page, without_count: true)
       end
     end
 
@@ -46,15 +44,25 @@ module Gitlab
       end
     end
 
+    # rubocop:disable CodeReuse/ActiveRecord
     def users
-      super.id_in(@project.team.members)
+      results = super
+
+      if @project.is_a?(Array)
+        team_members_for_projects = User.joins(:project_authorizations).where(project_authorizations: { project_id: @project })
+          .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422045')
+        results = results.where(id: team_members_for_projects)
+      else
+        results = results.where(id: @project.team.members)
+      end
+
+      results
     end
+    # rubocop:enable CodeReuse/ActiveRecord
 
     def limited_blobs_count
       @limited_blobs_count ||= blobs(limit: count_limit).count
     end
-
-    alias_method :blobs_count, :limited_blobs_count
 
     def limited_notes_count
       return @limited_notes_count if defined?(@limited_notes_count)
@@ -120,7 +128,7 @@ module Gitlab
                         if project.wiki.empty?
                           []
                         else
-                          WikiFileFinder.new(project, repository_wiki_ref).find(query, content_match_cutoff: limit)
+                          Gitlab::WikiFileFinder.new(project, repository_wiki_ref).find(query, content_match_cutoff: limit)
                         end
                       else
                         []
@@ -133,8 +141,7 @@ module Gitlab
 
     # rubocop: disable CodeReuse/ActiveRecord
     def notes_finder(type)
-      note_finder = NotesFinder.new(@current_user, search: query, target_type: type, project: project)
-      note_finder.execute.user.order(updated_at: :desc)
+      NotesFinder.new(@current_user, search: query, target_type: type, project: project).execute.user.order('updated_at DESC')
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -160,14 +167,16 @@ module Gitlab
       project.repository.commit(key) if Commit.valid_hash?(key)
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def project_ids_relation
-      Project.id_in(project).select(:id).without_order
+      Project.where(id: project).select(:id).reorder(nil)
     end
+    # rubocop: enabled CodeReuse/ActiveRecord
 
     def filter_milestones_by_project(milestones)
       return Milestone.none unless Ability.allowed?(@current_user, :read_milestone, @project)
 
-      milestones.of_projects(project.id)
+      milestones.where(project_id: project.id) # rubocop: disable CodeReuse/ActiveRecord
     end
 
     def repository_project_ref

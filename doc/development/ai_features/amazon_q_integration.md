@@ -1,27 +1,29 @@
 ---
 stage: AI-powered
 group: Custom Models
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Amazon Q integration for testing and evaluation
 ---
 
-This guide combines and builds on the following guides and sources. It describes Amazon Q set-up for testing and evaluation purposes:
-
-- [Set up GitLab Duo with Amazon Q](../../user/duo_amazon_q/setup.md)
-- [code-suggestions development guide](code_suggestions.md)
+> This guide combines and build on top of the following guides and sources. It describes Amazon Q setup for testing and evaluation purposes:
+>
+> - [Set up GitLab Duo with Amazon Q](../../user/duo_amazon_q/setup.md)
+> - [code-suggestions development guide](../code_suggestions/_index.md)
 
 This guide describes how to set up Amazon Q in a GitLab Linux package running in a VM, using the staging AI Gateway. The reason we need a GitLab Linux package instance instead of GDK is that the GitLab instance needs an HTTPS URL that can be accessed by Amazon Q.
 
 ## Install and configure a GitLab Linux package on a virtual machine
 
-1. Create a VM in AWS
+1. Create a VM in either GCP or AWS
 
-   1. Go to [cloud sandbox](https://gitlabsandbox.cloud/cloud), and login with OKTA
-   1. Click "Create Individual Account", and choose `aws-***` (not `aws-services-***` or `aws-dedicated-***`). This will create a AWS sandbox and display login credentials
-   1. Configure an EC2 machine
+   - Follow this [guide](../../install/google_cloud_platform/_index.md) on how to create a VM in GCP
+   - Create a VM in AWS
+      1. Go to [cloud sandbox](https://gitlabsandbox.cloud/cloud), and login with OKTA
+      1. Click "Create Individual Account", and choose `aws-***` (not `aws-services-***` or `aws-dedicated-***`). This will create a AWS sandbox and display login credentials
+      1. Configure an EC2 machine of similar spec as GCP VM
 
    A few things to note:
-   - Need to enable both HTTP and HTTPS traffic under firewall setting.
+   - Need to enable both http and https traffic under firewall setting.
    - Copy the external IP of the VM instance created.
 
 1. Install GitLab
@@ -41,7 +43,7 @@ This guide describes how to set up Amazon Q in a GitLab Linux package running in
       gitlab_rails['env'] = {
         "GITLAB_LICENSE_MODE" => "test",
         "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com",
-        "CLOUD_CONNECTOR_BASE_URL" => "https://cloud.staging.gitlab.com"
+        "AI_GATEWAY_URL" => "https://cloud.staging.gitlab.com/ai"
       }
       ```
 
@@ -66,4 +68,5 @@ This guide describes how to set up Amazon Q in a GitLab Linux package running in
 ## Add Amazon Q to GitLab
 
 1. Follow [Enter the ARN in GitLab and enable Amazon Q](../../user/duo_amazon_q/setup.md#enter-the-arn-in-gitlab-and-enable-amazon-q) exactly
+1. [Invite Amazon Q user to your project](../../user/duo_amazon_q/setup.md#add-the-amazon-q-user-to-your-project). For this step, we do not need to configure AI Gateway again, because we've already done it when configuring our GitLab instance.
 1. Now Q should be working. We can test it like [this](https://gitlab.com/gitlab-com/ops-sub-department/aws-gitlab-ai-integration/integration-motion-planning/-/wikis/integration-docs#testing-q)

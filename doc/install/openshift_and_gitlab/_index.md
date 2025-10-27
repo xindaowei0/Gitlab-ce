@@ -1,12 +1,11 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Run GitLab Self-Managed and GitLab Runner fleets on OpenShift and integrate with the GitLab agent for Kubernetes.
 title: OpenShift support
 ---
 
-OpenShift - GitLab compatibility can be addressed in three different aspects. This page helps navigate between these aspects and provides introductory information for getting started with OpenShift and GitLab.
+OpenShift - GitLab compatibility can be addressed in three different aspects. This page helps navigating between these aspects and provides introductory information for getting started with OpenShift and GitLab.
 
 ## What is OpenShift
 
@@ -24,8 +23,7 @@ The GitLab Operator does not include the GitLab Runner. To install and manage a 
 
 ### Deploy to and integrate with OpenShift from GitLab
 
-Deploying custom or COTS applications on top of OpenShift from GitLab is supported using the
-[GitLab agent for Kubernetes](../../user/clusters/agent/_index.md).
+Deploying custom or COTS applications on top of OpenShift from GitLab is supported using [the GitLab agent](../../user/clusters/agent/_index.md).
 
 ### Unsupported GitLab features
 
@@ -40,4 +38,7 @@ For Auto DevOps, the following features are not supported yet:
 - [License approval policies](../../user/compliance/license_approval_policies.md)
 - Auto Browser Performance Testing
 - Auto Build
-- [Operational Container Scanning](../../user/clusters/agent/vulnerabilities.md) (Note: [Container scanning](../../user/application_security/container_scanning/_index.md) in a pipeline is supported)
+- [Operational Container Scanning](../../user/clusters/agent/vulnerabilities.md) (Note: Pipeline [Container Scanning](../../user/application_security/container_scanning/_index.md) is supported)
+
+For Auto Build, there's a [possible workaround using `kaniko`](../../ci/docker/using_kaniko.md).
+You can check the progress of the implementation in this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/332560).

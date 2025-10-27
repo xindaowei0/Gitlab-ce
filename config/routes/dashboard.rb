@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 resource :dashboard, controller: 'dashboard', only: [] do
-  get :home
   get :issues, action: :issues_calendar, constraints: ->(req) { req.format == :ics }
   get :issues
   get :merge_requests
@@ -14,11 +13,7 @@ resource :dashboard, controller: 'dashboard', only: [] do
     resources :milestones, only: [:index]
     resources :labels, only: [:index]
 
-    resources :groups, only: [:index] do
-      collection do
-        get :member, :inactive, to: 'groups#index'
-      end
-    end
+    resources :groups, only: [:index]
     resources :snippets, only: [:index]
 
     resources :todos, only: [:index, :destroy]

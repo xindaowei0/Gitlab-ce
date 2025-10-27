@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category: :global_search do
   let_it_be(:user) { create(:user) }
-  let_it_be(:user2) { create(:user) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project, reload: true) { create(:project, :wiki_repo, :public, name: 'awesome project', group: group) }
   let_it_be(:repo_project) { create(:project, :public, :repository, group: group) }
@@ -224,8 +223,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
           it_behaves_like 'issues orderable by created_at'
 
-          include_examples 'an endpoint with mcp route setting', :gitlab_search
-
           describe 'pagination' do
             before do
               create(:issue, project: project, title: 'another issue')
@@ -400,31 +397,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         end
       end
 
-      context 'for mcp scope' do
-        let(:mcp_token) { create(:oauth_access_token, user: user, scopes: [:mcp]) }
-
-        context 'with GET requests' do
-          it 'allows access to issues scope' do
-            create(:issue, project: project, title: 'awesome issue')
-
-            get api(endpoint, oauth_access_token: mcp_token), params: { scope: 'issues', search: 'awesome' }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response).not_to be_empty
-          end
-        end
-
-        context 'without mcp scope' do
-          let(:limited_token) { create(:oauth_access_token, user: user, scopes: [:read_user]) }
-
-          it 'denies access' do
-            get api(endpoint, oauth_access_token: limited_token), params: { scope: 'issues', search: 'awesome' }
-
-            expect(response).to have_gitlab_http_status(:forbidden)
-          end
-        end
-      end
-
       context 'global search is disabled for the given scope' do
         it 'returns forbidden response' do
           allow_next_instance_of(SearchService) do |instance|
@@ -504,10 +476,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
       def request
         get api(endpoint, current_user), params: { scope: 'users', search: 'foo@bar.com' }
-      end
-
-      def request_with_second_scope
-        get api(endpoint, user2), params: { scope: 'users', search: 'foo@bar.com' }
       end
     end
 
@@ -698,10 +666,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         def request
           get api(endpoint, current_user), params: { scope: 'users', search: 'foo@bar.com' }
-        end
-
-        def request_with_second_scope
-          get api(endpoint, user2), params: { scope: 'users', search: 'foo@bar.com' }
         end
       end
 
@@ -1100,10 +1064,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         def request
           get api(endpoint, current_user), params: { scope: 'users', search: 'foo@bar.com' }
-        end
-
-        def request_with_second_scope
-          get api(endpoint, user2), params: { scope: 'users', search: 'foo@bar.com' }
         end
       end
 

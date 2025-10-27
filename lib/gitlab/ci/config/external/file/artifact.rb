@@ -54,7 +54,7 @@ module Gitlab
               end
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push("File `#{masked_location}` is empty!") unless content.present?
             end
 
@@ -76,8 +76,7 @@ module Gitlab
                 project: context.project,
                 sha: context.sha,
                 user: context.user,
-                parent_pipeline: context.parent_pipeline,
-                variables: context.variables
+                parent_pipeline: context.parent_pipeline
               }
             end
 

@@ -69,8 +69,8 @@ RSpec.shared_examples 'create deployment for job' do
 
     context 'when job has environment attribute' do
       let!(:job) do
-        create(factory_type, environment: 'production', project: project, user: user,
-          options: { environment: { name: 'production', **kubernetes_options } })
+        create(factory_type, environment: 'production', project: project,
+                          options: { environment: { name: 'production', **kubernetes_options } }) # rubocop:disable Layout/ArgumentAlignment
       end
 
       let!(:environment) { create(:environment, project: project, name: job.expanded_environment_name) }
@@ -85,32 +85,13 @@ RSpec.shared_examples 'create deployment for job' do
         expect(subject.deployment_cluster).to be_nil
       end
 
-      context 'when there is a job environment record' do
-        let!(:job_environment) do
-          create(:job_environment, project: project, environment: environment, job: job, pipeline: job.pipeline)
-        end
-
-        it 'associates the deployment with the job environment' do
-          subject
-
-          expect(job_environment.deployment_id).to eq(subject.id)
-        end
-      end
-
       context 'when environment has deployment platform' do
         let!(:cluster) { create(:cluster, :provided_by_gcp, projects: [project], managed: managed_cluster) }
         let(:managed_cluster) { true }
 
-        it 'creates a deployment_cluster' do
+        it 'sets the cluster and deployment_cluster' do
+          expect(subject.cluster).to eq(cluster) # until we stop double writing in 12.9: https://gitlab.com/gitlab-org/gitlab/issues/202628
           expect(subject.deployment_cluster.cluster).to eq(cluster)
-        end
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'create_deployment_to_cluster' }
-          let(:category) { described_class.name }
-          let(:additional_properties) do
-            { label: project.namespace.actual_plan_name, value: cluster.id, property: cluster.managed.to_s }
-          end
         end
 
         context 'when a custom namespace is given' do

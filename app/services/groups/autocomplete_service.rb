@@ -11,9 +11,17 @@ module Groups
       finder_params = { group_id: group.id, state: 'opened' }
       finder_params[:confidential] = true if confidential_only.present?
       finder_params[:issue_types] = issue_types if issue_types.present?
-      finder_params[:include_descendants] = true
 
-      relation = WorkItems::WorkItemsFinder.new(current_user, finder_params).execute
+      finder_class =
+        if group.namespace_work_items_enabled?
+          finder_params[:include_descendants] = true
+          WorkItems::WorkItemsFinder
+        else
+          finder_params[:include_subgroups] = true
+          IssuesFinder
+        end
+
+      relation = finder_class.new(current_user, finder_params).execute
 
       relation = relation.gfm_autocomplete_search(params[:search]).limit(SEARCH_LIMIT) if params[:search]
 
@@ -42,7 +50,7 @@ module Groups
     # rubocop: enable CodeReuse/ActiveRecord
 
     def labels_as_hash(target)
-      super(target, group_id: group.id, only_group_labels: true, include_ancestor_groups: true, archived: false)
+      super(target, group_id: group.id, only_group_labels: true, include_ancestor_groups: true)
     end
 
     def commands(noteable)

@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Using review apps in the development of GitLab
 ---
 
@@ -106,7 +106,7 @@ graph TD
   A["build-qa-image, compile-production-assets<br/>(canonical default refs only)"];
   B1[start-review-app-pipeline];
   B[review-build-cng];
-  C["review-deploy<br><br>Helm deploys the review app using the Cloud<br/>Native images built by the CNG-mirror pipeline.<br><br>Cloud Native images are deployed to the #96;review-apps#96;<br>Kubernetes (GKE) cluster, in the GCP #96;gitlab-review-apps#96; project."];
+  C["review-deploy<br><br>Helm deploys the review app using the Cloud<br/>Native images built by the CNG-mirror pipeline.<br><br>Cloud Native images are deployed to the `review-apps`<br>Kubernetes (GKE) cluster, in the GCP `gitlab-review-apps` project."];
   D[CNG-mirror];
 
   A --> B1
@@ -115,12 +115,12 @@ graph TD
   D -.->|depends on the multi-project pipeline| B
   B --> C
 
-subgraph "1#46; gitlab-org/gitlab parent pipeline"
+subgraph "1. gitlab-org/gitlab parent pipeline"
   A
   B1
   end
 
-subgraph "2#46; gitlab-org/gitlab child pipeline"
+subgraph "2. gitlab-org/gitlab child pipeline"
   B
   C
   end
@@ -167,7 +167,7 @@ subgraph "CNG-mirror pipeline"
    use your review app thanks to the direct link to it from the MR widget. To log
    into the review app, see "Sign in to my review app?" below.
 
-**Additional notes**:
+**Additional notes:**
 
 - If the `review-deploy` job keeps failing (and a manual retry didn't help),
   post a message in the `#g_qe_engineering_productivity` channel and/or create a `~"Engineering Productivity"` `~"dx::review apps"` `~"type::bug"`

@@ -12,8 +12,7 @@ title: GitLab CI/CD `workflow` keyword
 
 {{< /details >}}
 
-Use the [`workflow`](_index.md#workflow) keyword in your `.gitlab-ci.yml` file to control
-when pipelines are created.
+Use the [`workflow`](_index.md#workflow) keyword to control when pipelines are created.
 
 The `workflow` keyword is evaluated before jobs. For example, if a job is configured to run
 for tags, but the workflow prevents tag pipelines, the job never runs.
@@ -22,12 +21,12 @@ for tags, but the workflow prevents tag pipelines, the job never runs.
 
 Some example `if` clauses for `workflow: rules`:
 
-| Example rules                                        | Details |
-|------------------------------------------------------|---------|
-| `if: '$CI_PIPELINE_SOURCE == "merge_request_event"'` | Control when merge request pipelines run. |
+| Example rules                                        | Details                                                   |
+|------------------------------------------------------|-----------------------------------------------------------|
+| `if: '$CI_PIPELINE_SOURCE == "merge_request_event"'` | Control when merge request pipelines run.                 |
 | `if: '$CI_PIPELINE_SOURCE == "push"'`                | Control when both branch pipelines and tag pipelines run. |
-| `if: $CI_COMMIT_TAG`                                 | Control when tag pipelines run. |
-| `if: $CI_COMMIT_BRANCH`                              | Control when branch pipelines run. |
+| `if: $CI_COMMIT_TAG`                                 | Control when tag pipelines run.                           |
+| `if: $CI_COMMIT_BRANCH`                              | Control when branch pipelines run.                        |
 
 See the [common `if` clauses for `rules`](../jobs/job_rules.md#common-if-clauses-with-predefined-variables) for more examples.
 
@@ -159,6 +158,52 @@ build-job:
   script:
     - echo "Testing"
 ```
+
+<!--- start_remove The following content will be removed on remove_date: '2025-05-15' -->
+
+## `workflow:rules` templates (Deprecated)
+
+{{< alert type="warning" >}}
+
+The `workflow:rules` templates were [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/456394)
+in GitLab 17.0 and are planned for removal in 18.0. This change is a breaking change.
+To configure `workflow:rules` in your pipeline, add the keyword explicitly. See the examples above for options.
+
+{{< /alert >}}
+
+GitLab provides templates that set up `workflow: rules`
+for common scenarios. These templates help prevent duplicate pipelines.
+
+The [`Branch-Pipelines` template](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates/Workflows/Branch-Pipelines.gitlab-ci.yml)
+makes your pipelines run for branches and tags.
+
+Branch pipeline status is displayed in merge requests that use the branch
+as a source. However, this pipeline type does not support any features offered by
+[merge request pipelines](../pipelines/merge_request_pipelines.md), like
+[merged results pipelines](../pipelines/merged_results_pipelines.md)
+or [merge trains](../pipelines/merge_trains.md).
+This template intentionally avoids those features.
+
+To [include](_index.md#include) it:
+
+```yaml
+include:
+  - template: 'Workflows/Branch-Pipelines.gitlab-ci.yml'
+```
+
+The [`MergeRequest-Pipelines` template](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates/Workflows/MergeRequest-Pipelines.gitlab-ci.yml)
+makes your pipelines run for the default branch, tags, and
+all types of merge request pipelines. Use this template if you use any of the
+[merge request pipelines features](../pipelines/merge_request_pipelines.md).
+
+To [include](_index.md#include) it:
+
+```yaml
+include:
+  - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
+```
+
+<!--- end_remove -->
 
 ## Troubleshooting
 

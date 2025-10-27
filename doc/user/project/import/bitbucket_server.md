@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import your project from Bitbucket Server
-description: "Import projects from Bitbucket Server to GitLab."
 ---
 
 {{< details >}}
@@ -110,7 +109,7 @@ The following items are changed when they are imported:
 
 {{< history >}}
 
-- User mapping by email address or username [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/36885) in GitLab 13.4 [with a flag](../../../administration/feature_flags/_index.md) named `bitbucket_server_user_mapping_by_username`. Disabled by default.
+- User mapping by email address or username [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/36885) in GitLab 13.4 [with a flag](../../../administration/feature_flags.md) named `bitbucket_server_user_mapping_by_username`. Disabled by default.
 - Mapping user mentions to GitLab users [added](https://gitlab.com/gitlab-org/gitlab/-/issues/433008) in GitLab 16.8.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153041) to map users only by email address in GitLab 17.1.
 - [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [user contribution and membership mapping](_index.md#user-contribution-and-membership-mapping) in GitLab 17.8.
@@ -124,7 +123,7 @@ of mapping user contributions for GitLab.com and GitLab Self-Managed.
 ### Old method of user contribution mapping
 
 You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-To use this method, `bitbucket_server_user_mapping` must be disabled.
+To use this method, `importer_user_mapping` and `bitbucket_server_user_mapping` must be disabled.
 For imports to GitLab.com, you must
 use the [improved method](_index.md#user-contribution-and-membership-mapping) instead.
 
@@ -166,7 +165,7 @@ password or personal access token containing special characters. For more inform
 
 ### Import fails due to invalid/unresolved host address, or the import URL is blocked
 
-If a project import fails with an error message such as `Importing the project failed: Import URL is blocked`, even though the initial connection to the Bitbucket
+If a project import fails with an error message such as `Importing the project failed: Import url is blocked`, even though the initial connection to the Bitbucket
 server succeeded, the Bitbucket server or a reverse proxy might not be configured correctly.
 
 To troubleshoot this problem, use the [Projects API](../../../api/projects.md) to check for the newly-created project and locate the `import_url` value of the project.

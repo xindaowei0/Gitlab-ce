@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Notification emails
 ---
@@ -14,10 +14,9 @@ title: Notification emails
 
 {{< history >}}
 
-- Enhanced email styling [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/78604) in GitLab 14.9 [with a feature flag](../../administration/feature_flags/_index.md) named `enhanced_notify_css`. Disabled by default.
+- Enhanced email styling [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/78604) in GitLab 14.9 [with a feature flag](../../administration/feature_flags.md) named `enhanced_notify_css`. Disabled by default.
 - Enhanced email styling [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/355907) in GitLab 14.9.
 - Enhanced email styling [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/355907) in GitLab 15.0.
-- Enhanced email styling [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/355907) in GitLab 18.3. Feature flag `enhanced_notify_css` removed.
 - Product marketing emails [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/418137) in GitLab 16.6.
 
 {{< /history >}}
@@ -44,50 +43,30 @@ You might receive notifications for one of the following reasons:
 - You've configured notifications for the [project](#change-level-of-project-notifications) or [group](#group-notifications).
 - You're subscribed to group or project pipeline notifications through the pipeline emails [integration](../project/integrations/_index.md).
 
-GitLab does not send a notification when:
+> GitLab does not send a notification when:
+>
+> - The account is a project bot.
+> - The account is a service account with default email address.
+> - The account is blocked (banned) or deactivated.
+> - [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
+> - An administrator has blocked notifications.
 
-- The account is a project bot.
-- The account is a service account with default email address.
-- The account is blocked (banned) or deactivated.
-- [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
-- An administrator has blocked notifications.
+## Edit notification settings
 
-## Global notification settings
-
-Your global notification settings are the default settings, unless you specify
-different settings for a project or a group.
+Getting many notifications can be overwhelming. You can tune the notifications you receive.
 For example, you might want to be notified about all activity in a specific project.
 For other projects, you only want to be notified when you are mentioned by name.
 
 These notification settings apply only to you. They do not affect the notifications received by
 anyone else.
 
-### Edit notification settings
-
 To edit your notification settings:
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
-1. In **Global notification email**, enter the email address your notifications are sent to.
-   Defaults to your primary email address.
-1. For **Global notification level**, select the default [notification level](#notification-levels)
-   to apply to your notifications.
-1. Select the **Receive notifications about your own activity** checkbox to receive
-   notifications about your own activity. Not selected by default.
-
-### Notification levels
-
-For each project and group you can select one of the following levels:
-
-| Level       | Description |
-| ----------- | ----------- |
-| Global      | Your default global settings apply. |
-| Watch       | Receive notifications for [most activity](#events-not-included-in-the-watch-level). |
-| Participate | Receive notifications for threads you have participated in. |
-| On mention  | Receive notifications when you are [mentioned](../discussions/_index.md#mentions) in a comment. |
-| Disabled    | Receive no notifications. |
-| Custom      | Receive notifications for selected events and threads you have participated in. |
+1. Edit the desired global, group, or project notification settings.
+   Edited settings are automatically saved.
 
 ### Notification scope
 
@@ -96,38 +75,35 @@ project and group.
 
 Notification scope is applied from the broadest to most specific levels:
 
-- Your global, or _default_, notification level applies if you
+- Your **global**, or _default_, notification level applies if you
   have not selected a notification level for the project or group in which the activity occurred.
-- Your group setting overrides your default setting.
-- Your project setting overrides the group setting.
+- Your **group** setting overrides your default setting.
+- Your **project** setting overrides the group setting.
 
-When you set the notification level to **Global** for a project or subgroup, it does not directly inherit your global notification settings.
-Instead, it goes up the hierarchy and inherits the next non-global notification level that is configured, in the following order:
+### Notification levels
 
-1. The project setting.
-1. The parent group setting.
-1. The ancestor groups' settings (going up the hierarchy).
-1. The global notification setting as the final fallback setting.
+For each project and group you can select one of the following levels:
 
-For example, you set your default global notification setting to **Watch**, and your group and project notification levels as follows:
+| Level       | Description |
+| ----------- | ----------- |
+| Global      | Your global settings apply. |
+| Watch       | Receive notifications for [most activity](#events-not-included-in-the-watch-level). |
+| Participate | Receive notifications for threads you have participated in. |
+| On mention  | Receive notifications when you are [mentioned](../discussions/_index.md#mentions) in a comment. |
+| Disabled    | Receive no notifications. |
+| Custom      | Receive notifications for selected events and threads you have participated in. |
 
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans", 'theme':'neutral' }}%%
-flowchart TD
-  accTitle: Notification hierarchy
-  accDescr: Example of a group, subgroup, and project
+### Global notification settings
 
-    N[Default/global notification level set to Watch]
-    N --> A
-    A[Group A: Notification level set to Global]
-    A-. Inherits Watch level .-> N
-    A --> B[Subgroup B: Notification level set to Participate]
-    B --> C[Project C: Notification level set to Global]
-    C-. Inherits Participate level .-> B
-```
+Your **Global notification settings** are the default settings unless you select
+different values for a project or a group.
 
-Project C inherits the **Participate** notification level from subgroup B.
-It does not inherit the **Watch** notification level from your global notification settings.
+- **Notification email**: the email address your notifications are sent to.
+  Defaults to your primary email address.
+- **Global notification level**: the default [notification level](#notification-levels)
+  which applies to all your notifications.
+- **Receive notifications about your own activity**: select this checkbox to receive
+  notifications about your own activity. Not selected by default.
 
 ### Group notifications
 
@@ -204,8 +180,6 @@ Users are notified of the following events:
 | Personal access tokens have been created | User            | Security email, always sent.                                                                                                            |
 | Personal access tokens have expired      | User            | Security email, always sent.                                                                                                            |
 | Personal access token has been revoked   | User            | Security email, always sent.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98911) in GitLab 15.5.                 |
-| Project deploy tokens expiring soon      | Project owners and maintainers | Security email, always sent. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512197) in GitLab 18.3.           |
-| Personal access token has been rotated   | User            | Security email, always sent. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199360) in GitLab 18.3.                                                                                                           |
 | Group access tokens expiring soon        | Direct Group Owners | Security email, always sent.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367705) in GitLab 16.4.                 |
 | Project access tokens expiring soon      | Direct Project Owners and Maintainers | Security email, always sent.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367706) in GitLab 16.4.                 |
 | Project access level changed             | User            | Sent when user project access level is changed.                                                                                         |
@@ -217,18 +191,6 @@ Users are notified of the following events:
 | Project access expired                   | Project members | Sent when user's access to a project expires in seven days. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3._                                                                                                   |
 | Group scheduled for deletion             | Group Owners    | Sent when group is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_         |
 | Project scheduled for deletion           | Project Owners  | Sent when project is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_          |
-
-To disable `always sent` emails on GitLab Self-Managed and GitLab Dedicated, you must disable individual [background jobs](../../administration/maintenance_mode/_index.md#background-jobs), for example:
-
-- `personal_access_tokens_expiring_worker`
-- `personal_access_tokens_expired_notification_worker`
-- `ssh_keys_expiring_soon_notification_worker`
-- `ssh_keys_expired_notification_worker`
-- `send_recurring_notifications_worker`
-- `deploy_tokens_expiring_worker`
-- `members_expiring_worker`
-
-To disable background jobs, you must be an administrator.
 
 ## Notifications on issues, merge requests, and epics
 
@@ -257,7 +219,7 @@ all the options.
 
 #### Events not included in the Watch level
 
-If you set the notification level to **Watch**, you get notified about almost all events, with
+If you set the notification level to **Watch**, you get notified about _almost all_ events, with
 these exceptions:
 
 - Somebody pushes to a merge request.
@@ -283,7 +245,7 @@ select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then turn on or o
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132678) in GitLab 16.5 [with a flag](../../administration/feature_flags/_index.md) named `notifications_todos_buttons`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132678) in GitLab 16.5 [with a flag](../../administration/feature_flags.md) named `notifications_todos_buttons`. Disabled by default.
 
 {{< /history >}}
 
@@ -303,12 +265,6 @@ Turning this toggle off only unsubscribes you from updates related to this issue
 Learn how to [opt out of all emails from GitLab](#opt-out-of-all-gitlab-emails).
 
 ### Notification events on issues, merge requests, and epics
-
-{{< history >}}
-
-- Service account pipeline notifications [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178740) in GitLab 18.1.
-
-{{< /history >}}
 
 The following table presents the events that generate notifications for issues, merge requests, and
 epics:
@@ -344,13 +300,10 @@ epics:
 | Merge Request | Review requested | Participants, Watchers, Subscribers, Custom notification level with this event selected, and the old reviewer. |
 | Merge Request | Reopened | Subscribers and participants. |
 | Merge Request | Title or description changed | Any new mentions by username. |
-| Merge Request | Merge request you're [eligible to approve](../project/merge_requests/approvals/rules.md#eligible-approvers) is created | Custom notification level with this event selected. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12855) in GitLab 16.7. [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/465347) from "Added as approver" in GitLab 17.11. |
+| Merge Request | Added as approver | Custom notification level with this event selected. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12855) in GitLab 16.7. |
 | Pipeline | Failed | The author of the pipeline. |
 | Pipeline | Fixed | The author of the pipeline. Enabled by default. |
 | Pipeline | Successful | The author of the pipeline, with Custom notification level for successful pipelines. If the pipeline failed previously, a "Fixed pipeline" message is sent for the first successful pipeline after the failure, and then a "Successful pipeline" message for any further successful pipelines. |
-| Pipeline by service account | Failed | Custom notification level for failed pipelines triggered by service accounts. |
-| Pipeline by service account | Fixed | Custom notification level for fixed pipelines triggered by service accounts. |
-| Pipeline by service account | Successful | Custom notification level for successful pipelines triggered by service accounts. |
 
 By default, you don't receive notifications for issues, merge requests, or epics created by yourself.
 To always receive notifications on your own issues, merge requests, and so on, turn on
@@ -388,7 +341,7 @@ GitLab uses several methods to identify a known sign-in. All methods must fail f
 - Last sign-in IP: The current sign-in IP address is checked against the last sign-in
   IP address.
 - Current active sessions: If the user has an existing active session from the
-  same IP address. See [Active sessions](active_sessions.md).
+  same IP address. See [Active Sessions](active_sessions.md).
 - Cookie: After successful sign in, an encrypted cookie is stored in the browser.
   This cookie is set to expire 14 days after the last successful sign in.
 
@@ -437,10 +390,8 @@ If you no longer wish to receive any email notifications:
 1. If you belong to any groups or projects, set their notification setting to **Global** or
    **Disabled**.
 
-On GitLab Self-Managed and Dedicated instances, even after doing this, certain event notifications are still sent:
-
-- Your instance administrator [can still email you](../../administration/email_from_gitlab.md)
-- [Notification events](#notification-events) that are `always sent`
+On GitLab Self-Managed instances, even after doing this, your instance administrator
+[can still email you](../../administration/email_from_gitlab.md).
 
 ## Unsubscribe from notification emails
 
@@ -518,9 +469,7 @@ The value is one of the following, in order of priority:
 The reason for the notification is also included in the footer of the notification email.
 For example, an email with the reason `assigned` has this sentence in the footer:
 
-```plaintext
-You are receiving this email because you have been assigned an item on <configured GitLab hostname>.
-```
+> You are receiving this email because you have been assigned an item on \<configured GitLab hostname>.
 
 #### On-call alerts notifications
 

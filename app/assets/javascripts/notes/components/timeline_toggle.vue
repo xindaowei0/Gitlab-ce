@@ -1,9 +1,9 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters } from 'vuex';
 import { s__ } from '~/locale';
-import { useNotes } from '~/notes/store/legacy_notes';
-import Tracking from '~/tracking';
+import TrackEventDirective from '~/vue_shared/directives/track_event';
 import { COMMENTS_ONLY_FILTER_VALUE, DESC } from '../constants';
 import notesEventHub from '../event_hub';
 import { trackToggleTimelineView } from '../utils';
@@ -17,23 +17,19 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
+    TrackEvent: TrackEventDirective,
   },
   computed: {
-    ...mapState(useNotes, ['isTimelineEnabled', 'discussionSortOrder']),
+    ...mapGetters(['timelineEnabled', 'sortDirection']),
     tooltip() {
-      return this.isTimelineEnabled ? timelineEnabledTooltip : timelineDisabledTooltip;
-    },
-    trackingOptions() {
-      const { category, action, label, property, value } = trackToggleTimelineView(
-        this.isTimelineEnabled,
-      );
-      return [category, action, { label, property, value }];
+      return this.timelineEnabled ? timelineEnabledTooltip : timelineDisabledTooltip;
     },
   },
   methods: {
-    ...mapActions(useNotes, ['setTimelineView', 'setDiscussionSortDirection']),
+    ...mapActions(['setTimelineView', 'setDiscussionSortDirection']),
+    trackToggleTimelineView,
     setSort() {
-      if (this.isTimelineEnabled && this.discussionSortOrder !== DESC) {
+      if (this.timelineEnabled && this.sortDirection !== DESC) {
         this.setDiscussionSortDirection({ direction: DESC, persist: false });
       }
     },
@@ -42,10 +38,9 @@ export default {
     },
     toggleTimeline(event) {
       event.currentTarget.blur();
-      this.setTimelineView(!this.isTimelineEnabled);
+      this.setTimelineView(!this.timelineEnabled);
       this.setSort();
       this.setFilter();
-      Tracking.event(...this.trackingOptions);
     },
   },
 };
@@ -54,8 +49,9 @@ export default {
 <template>
   <gl-button
     v-gl-tooltip
+    v-track-event="trackToggleTimelineView(timelineEnabled)"
     icon="history"
-    :selected="isTimelineEnabled"
+    :selected="timelineEnabled"
     :title="tooltip"
     :aria-label="tooltip"
     data-testid="timeline-toggle-button"

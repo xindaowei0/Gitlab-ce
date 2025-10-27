@@ -6,7 +6,6 @@ import {
   GlPopover,
   GlModal,
   GlFormCheckbox,
-  GlAnimatedChevronRightDownIcon,
 } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -58,7 +57,6 @@ describe('JobArtifactsTable component', () => {
 
   const findCount = () => wrapper.findByTestId('job-artifacts-count');
   const findCountAt = (i) => wrapper.findAllByTestId('job-artifacts-count').at(i);
-  const findCountIcon = () => findCount().findComponent(GlAnimatedChevronRightDownIcon);
 
   const findDeleteModal = () => wrapper.findComponent(ArtifactDeleteModal);
   const findBulkDeleteModal = () => wrapper.findComponent(BulkDeleteModal);
@@ -270,25 +268,22 @@ describe('JobArtifactsTable component', () => {
     });
 
     it('shows the created time', () => {
-      expect(findCreated().text()).toBe('Jul 3, 2015');
+      expect(findCreated().text()).toBe('5 years ago');
     });
 
     describe('row expansion', () => {
       it('toggles the visibility of the row details', async () => {
-        expect(findDetailsRows()).toHaveLength(0);
-        expect(findCountIcon().props('isOn')).toBe(false);
+        expect(findDetailsRows().length).toBe(0);
 
         findCount().trigger('click');
         await nextTick();
 
-        expect(findDetailsRows()).toHaveLength(1);
-        expect(findCountIcon().props('isOn')).toBe(true);
+        expect(findDetailsRows().length).toBe(1);
 
         findCount().trigger('click');
         await nextTick();
 
-        expect(findDetailsRows()).toHaveLength(0);
-        expect(findCountIcon().props('isOn')).toBe(false);
+        expect(findDetailsRows().length).toBe(0);
       });
 
       it('expands and collapses jobs', async () => {
@@ -1041,16 +1036,6 @@ describe('JobArtifactsTable component', () => {
       it('displays security badge first in the list', () => {
         expect(findVisibleFileTypeBadge().text()).toBe('sast');
       });
-    });
-  });
-
-  describe('artifacts total files count', () => {
-    it('emits total artifact count and calculates fileTypeCounts correctly', async () => {
-      createComponent();
-
-      await waitForPromises();
-
-      expect(wrapper.emitted('artifact-count-update')).toEqual([[6]]);
     });
   });
 });

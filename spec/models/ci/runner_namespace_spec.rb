@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::RunnerNamespace, feature_category: :runner_core do
+RSpec.describe Ci::RunnerNamespace, feature_category: :runner do
   it_behaves_like 'includes Limitable concern' do
     let_it_be(:group) { create(:group, :nested) }
     let_it_be(:another_group) { create(:group) }
@@ -11,14 +11,10 @@ RSpec.describe Ci::RunnerNamespace, feature_category: :runner_core do
     subject { build(:ci_runner_namespace, namespace: group, runner: runner) }
   end
 
-  describe 'loose foreign keys' do
-    context 'with loose foreign key on namespaces.id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let!(:parent) { create(:group) }
-        let!(:runner) { create(:ci_runner, :group, groups: [parent]) }
-        let(:model) { runner.runner_namespaces.first }
-      end
-    end
+  it_behaves_like 'cleanup by a loose foreign key' do
+    let!(:parent) { create(:group) }
+    let!(:runner) { create(:ci_runner, :group, groups: [parent]) }
+    let(:model) { runner.runner_namespaces.first }
   end
 
   describe 'validations' do

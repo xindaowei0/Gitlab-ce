@@ -1,10 +1,10 @@
+import { nextTick } from 'vue';
 import { GlLink, GlForm } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import BubbleMenu from '~/content_editor/components/bubble_menus/bubble_menu.vue';
 import MediaBubbleMenu from '~/content_editor/components/bubble_menus/media_bubble_menu.vue';
 import { stubComponent } from 'helpers/stub_component';
 import eventHubFactory from '~/helpers/event_hub_factory';
-import waitForPromises from 'helpers/wait_for_promises';
 import Audio from '~/content_editor/extensions/audio';
 import DrawioDiagram from '~/content_editor/extensions/drawio_diagram';
 import Image from '~/content_editor/extensions/image';
@@ -69,7 +69,7 @@ describe.each`
         tiptapEditor,
         params: { transaction: createTransactionWithMeta() },
       });
-      await waitForPromises();
+      await nextTick();
     };
 
     const buildWrapperAndDisplayMenu = () => {
@@ -98,7 +98,7 @@ describe.each`
     it('renders bubble menu component', async () => {
       await buildWrapperAndDisplayMenu();
 
-      expect(findBubbleMenu().classes()).toEqual(['gl-rounded-lg', 'gl-bg-overlap', 'gl-shadow']);
+      expect(findBubbleMenu().classes()).toEqual(['gl-rounded-base', 'gl-bg-overlap', 'gl-shadow']);
     });
 
     it('shows a clickable link to the image', async () => {
@@ -184,11 +184,6 @@ describe.each`
       it(`shows a form to edit the ${mediaType} src/alt`, () => {
         expect(wrapper.findComponent(GlForm).exists()).toBe(true);
 
-        // Assert focus is managed correctly
-        expect(mediaSrcInput.props('autofocus')).toBe(true);
-        expect(mediaAltInput.props('autofocus')).toBe(false);
-
-        // Assert input values are correct
         expect(mediaSrcInput.element.value).toBe(filePath);
         expect(mediaAltInput.element.value).toBe('test-file');
       });

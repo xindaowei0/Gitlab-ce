@@ -41,7 +41,7 @@ module Gitlab
     config.active_support.executor_around_test_case = nil # New default is true
     config.active_support.isolation_level = nil # New default is thread
     config.active_support.key_generator_hash_digest_class = nil # New default is OpenSSL::Digest::SHA256
-    config.active_support.cache_format_version = 7.1
+    config.active_support.cache_format_version = nil
 
     # Rails 6.1
     config.action_dispatch.cookies_same_site_protection = nil # New default is :lax
@@ -80,16 +80,20 @@ module Gitlab
     require_dependency Rails.root.join('lib/gitlab/middleware/same_site_cookies')
     require_dependency Rails.root.join('lib/gitlab/middleware/handle_ip_spoof_attack_error')
     require_dependency Rails.root.join('lib/gitlab/middleware/handle_malformed_strings')
-    require_dependency Rails.root.join('lib/gitlab/middleware/json_validation')
     require_dependency Rails.root.join('lib/gitlab/middleware/path_traversal_check')
     require_dependency Rails.root.join('lib/gitlab/middleware/rack_multipart_tempfile_factory')
-    require_dependency Rails.root.join('lib/gitlab/middleware/rack_attack_headers')
     require_dependency Rails.root.join('lib/gitlab/middleware/secure_headers')
     require_dependency Rails.root.join('lib/gitlab/runtime')
     require_dependency Rails.root.join('lib/gitlab/patch/database_config')
     require_dependency Rails.root.join('lib/gitlab/patch/redis_cache_store')
-    require_dependency Rails.root.join('lib/gitlab/pdf')
+    require_dependency Rails.root.join('lib/gitlab/patch/old_redis_cache_store')
     require_dependency Rails.root.join('lib/gitlab/exceptions_app')
+
+    unless ::Gitlab.next_rails?
+      config.active_support.disable_to_s_conversion = false # New default is true
+      config.active_support.use_rfc4122_namespaced_uuids = true
+      ActiveSupport.to_time_preserves_timezone = false
+    end
 
     config.exceptions_app = Gitlab::ExceptionsApp.new(Gitlab.jh? ? Rails.root.join('jh/public') : Rails.public_path)
 
@@ -121,7 +125,12 @@ module Gitlab
 
     config.generators.templates.push("#{config.root}/generator_templates")
 
-    foss_eager_load_paths = config.all_eager_load_paths.dup.freeze
+    foss_eager_load_paths =
+      if Gitlab.next_rails?
+        config.all_eager_load_paths.dup.freeze
+      else
+        config.eager_load_paths.dup.freeze
+      end
 
     load_paths = ->(dir:) do
       ext_paths = foss_eager_load_paths.each_with_object([]) do |path, memo|
@@ -169,7 +178,6 @@ module Gitlab
     # config.i18n.load_path += Dir[Rails.root.join('my', 'locales', '*.{rb,yml}').to_s]
     # config.i18n.default_locale = :de
     config.i18n.enforce_available_locales = false
-    Gitlab.ee { config.i18n.load_path += Dir[config.root.join("ee/config/locales/*.yml").to_s] }
 
     # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
     # the I18n.default_locale when a translation can not be found).
@@ -217,8 +225,7 @@ module Gitlab
       /^note$/,
       /^text$/,
       /^title$/,
-      /^hook$/,
-      /^message$/
+      /^hook$/
     ]
     config.filter_parameters += %i[
       certificate
@@ -267,9 +274,6 @@ module Gitlab
     # Disable adding field_with_errors wrapper to form elements
     config.action_view.field_error_proc = proc { |html_tag, instance| html_tag }
 
-    # Enable Sendfile middleware to offload serving of files to Workhorse
-    config.action_dispatch.x_sendfile_header = 'X-Sendfile'
-
     # Support legacy unicode file named img emojis, `1F939.png`
     config.assets.paths << TanukiEmoji.images_path
     config.assets.paths << "#{config.root}/vendor/assets/fonts"
@@ -278,12 +282,12 @@ module Gitlab
     config.assets.precompile << "application_utilities_dark.css"
     config.assets.precompile << "application_dark.css"
     config.assets.precompile << "tailwind.css"
-    config.assets.precompile << "tailwind_cqs.css"
 
     config.assets.precompile << "print.css"
     config.assets.precompile << "mailers/highlighted_diff_email.css"
     config.assets.precompile << "mailers/mailer.css"
     config.assets.precompile << "mailers/mailer_client_specific.css"
+    config.assets.precompile << "mailers/notify.css"
     config.assets.precompile << "mailers/notify_enhanced.css"
     config.assets.precompile << "page_bundles/_mixins_and_variables_and_functions.css"
     config.assets.precompile << "page_bundles/admin/elasticsearch_form.css"
@@ -301,7 +305,6 @@ module Gitlab
     config.assets.precompile << "page_bundles/commit_description.css"
     config.assets.precompile << "page_bundles/commit_rapid_diffs.css"
     config.assets.precompile << "page_bundles/commits.css"
-    config.assets.precompile << "page_bundles/compare_rapid_diffs.css"
     config.assets.precompile << "page_bundles/cycle_analytics.css"
     config.assets.precompile << "page_bundles/dashboard.css"
     config.assets.precompile << "page_bundles/dashboard_projects.css"
@@ -309,6 +312,7 @@ module Gitlab
     config.assets.precompile << "page_bundles/dev_ops_reports.css"
     config.assets.precompile << "page_bundles/editor.css"
     config.assets.precompile << "page_bundles/environments.css"
+    config.assets.precompile << "page_bundles/epics.css"
     config.assets.precompile << "page_bundles/error_tracking_details.css"
     config.assets.precompile << "page_bundles/escalation_policies.css"
     config.assets.precompile << "page_bundles/graph_charts.css"
@@ -332,17 +336,14 @@ module Gitlab
     config.assets.precompile << "page_bundles/merge_request_analytics.css"
     config.assets.precompile << "page_bundles/merge_request_rapid_diffs.css"
     config.assets.precompile << "page_bundles/merge_requests.css"
-    config.assets.precompile << "page_bundles/merge_request_creation_rapid_diffs.css"
     config.assets.precompile << "page_bundles/milestone.css"
     config.assets.precompile << "page_bundles/ml_experiment_tracking.css"
     config.assets.precompile << "page_bundles/new_namespace.css"
     config.assets.precompile << "page_bundles/notes_shared.css"
-    config.assets.precompile << "page_bundles/observability.css"
     config.assets.precompile << "page_bundles/oncall_schedules.css"
     config.assets.precompile << "page_bundles/operations.css"
     config.assets.precompile << "page_bundles/organizations.css"
     config.assets.precompile << "page_bundles/paginated_table.css"
-    config.assets.precompile << "page_bundles/personal_homepage.css"
     config.assets.precompile << "page_bundles/pipeline.css"
     config.assets.precompile << "page_bundles/pipeline_editor.css"
     config.assets.precompile << "page_bundles/pipelines.css"
@@ -371,7 +372,6 @@ module Gitlab
     config.assets.precompile << "page_bundles/web_ide_loader.css"
     config.assets.precompile << "page_bundles/wiki.css"
     config.assets.precompile << "page_bundles/work_items.css"
-    config.assets.precompile << "page_bundles/work_item_settings.css"
     config.assets.precompile << "page_bundles/xterm.css"
     config.assets.precompile << "lazy_bundles/cropper.css"
     config.assets.precompile << "lazy_bundles/gridstack.css"
@@ -433,9 +433,6 @@ module Gitlab
 
     config.middleware.insert_after Warden::Manager, Rack::Attack
 
-    # Add rate limit headers to all responses from Rack::Attack
-    config.middleware.insert_after Rack::Attack, ::Gitlab::Middleware::RackAttackHeaders
-
     config.middleware.insert_before ActionDispatch::Cookies, ::Gitlab::Middleware::SameSiteCookies
 
     config.middleware.insert_before ActionDispatch::RemoteIp, ::Gitlab::Middleware::HandleIpSpoofAttackError
@@ -449,8 +446,6 @@ module Gitlab
     config.middleware.insert_before Rack::Runtime, ::Gitlab::Middleware::CompressedJson
 
     config.middleware.insert_after ActionDispatch::Cookies, ::Gitlab::Middleware::SecureHeaders
-
-    config.middleware.insert_after ActionDispatch::ShowExceptions, ::Gitlab::Middleware::JsonValidation
 
     # Allow access to GitLab API from other domains
     config.middleware.insert_before Warden::Manager, Rack::Cors do
@@ -507,7 +502,7 @@ module Gitlab
       allow do
         origins '*'
         resource '/oauth/token/info',
-          headers: %w[Authorization x-gitlab-language-server-version user-agent],
+          headers: %w[Authorization],
           credentials: false,
           methods: %i[get head options]
       end
@@ -539,19 +534,14 @@ module Gitlab
           credentials: false,
           methods: %i[get head]
       end
-
-      # Allow assets to be loaded to web-ide
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/421177
-      allow do
-        origins 'https://*.web-ide.gitlab-static.net'
-        resource '/assets/vite/*',
-          credentials: false,
-          methods: %i[get head]
-      end
     end
 
     # Use caching across all environments
-    ActiveSupport::Cache::RedisCacheStore.prepend(Gitlab::Patch::RedisCacheStore)
+    if ::Gitlab.next_rails?
+      ActiveSupport::Cache::RedisCacheStore.prepend(Gitlab::Patch::RedisCacheStore)
+    else
+      ActiveSupport::Cache::RedisCacheStore.prepend(Gitlab::Patch::OldRedisCacheStore)
+    end
 
     config.cache_store = :redis_cache_store, Gitlab::Redis::Cache.active_support_config
 

@@ -6,9 +6,7 @@ import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { s__, sprintf, n__ } from '~/locale';
 import { accessLevelsConfig } from '~/projects/settings/branch_rules/components/view/constants';
 import squashOptionQuery from '~/projects/settings/branch_rules/queries/squash_option.query.graphql';
-import GroupInheritancePopover from '~/projects/settings/branch_rules/components/view/group_inheritance_popover.vue';
 import { getAccessLevels } from '../../../utils';
-import GroupBadge from './group_badge.vue';
 
 export default {
   name: 'BranchRule',
@@ -29,8 +27,6 @@ export default {
     GlBadge,
     GlButton,
     ProtectedBadge,
-    GroupInheritancePopover,
-    GroupBadge,
   },
   mixins: [glFeatureFlagsMixin()],
   apollo: {
@@ -45,6 +41,9 @@ export default {
         const squashOptions = project?.branchRules?.nodes || [];
         return squashOptions.find((option) => option.name === this.name)?.squashOption;
       },
+      skip() {
+        return !this.glFeatures.branchRuleSquashSettings;
+      },
       error(error) {
         createAlert({ message: error });
       },
@@ -57,8 +56,6 @@ export default {
     showCodeOwners: { default: false },
     showStatusChecks: { default: false },
     showApprovers: { default: false },
-    canAdminGroupProtectedBranches: { default: false },
-    groupSettingsRepositoryPath: { default: '' },
   },
   props: {
     name: {
@@ -106,9 +103,6 @@ export default {
     },
     isProtected() {
       return Boolean(this.branchProtection);
-    },
-    isGroupLevel() {
-      return Boolean(this.branchProtection?.isGroupLevel);
     },
     hasApprovalDetails() {
       return this.approvalDetails.length;
@@ -176,7 +170,7 @@ export default {
       if (this.pushAccessLevels.total > 0) {
         approvalDetails.push(this.pushAccessLevelsText);
       }
-      if (this.squashOption) {
+      if (this.glFeatures.branchRuleSquashSettings && this.squashOption) {
         approvalDetails.push(this.squashSettingText);
       }
       return approvalDetails;
@@ -211,32 +205,28 @@ export default {
       data-testid="branch-content"
       :data-qa-branch-name="name"
     >
-      <div class="gl-flex gl-flex-wrap gl-gap-2 @sm/panel:gl-flex-nowrap">
-        <strong class="gl-w-full gl-font-monospace">{{ name }}</strong>
+      <div>
+        <strong class="gl-font-monospace">{{ name }}</strong>
 
-        <gl-badge v-if="isDefault" variant="info">{{ $options.i18n.defaultLabel }}</gl-badge>
+        <gl-badge v-if="isDefault" variant="info" class="gl-ml-2">{{
+          $options.i18n.defaultLabel
+        }}</gl-badge>
 
         <protected-badge v-if="isProtected" />
 
-        <group-badge v-if="isGroupLevel" />
+        <ul v-if="hasApprovalDetails" class="gl-mb-0 gl-mt-2 gl-pl-6 gl-text-subtle">
+          <li v-for="(detail, index) in approvalDetails" :key="index">{{ detail }}</li>
+        </ul>
       </div>
-
-      <div class="gl-flex gl-items-start gl-gap-2">
-        <group-inheritance-popover v-if="isGroupLevel" />
-        <gl-button
-          class="gl-self-start"
-          category="tertiary"
-          size="small"
-          data-testid="details-button"
-          :href="detailsPath"
-          :disabled="isGroupLevel"
-        >
-          {{ $options.i18n.detailsButtonLabel }}</gl-button
-        >
-      </div>
+      <gl-button
+        class="gl-self-start"
+        category="tertiary"
+        size="small"
+        data-testid="details-button"
+        :href="detailsPath"
+      >
+        {{ $options.i18n.detailsButtonLabel }}</gl-button
+      >
     </div>
-    <ul v-if="hasApprovalDetails" class="gl-mb-0 gl-mt-2 gl-pl-6 gl-text-subtle">
-      <li v-for="(detail, index) in approvalDetails" :key="index">{{ detail }}</li>
-    </ul>
   </li>
 </template>

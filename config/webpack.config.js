@@ -59,7 +59,7 @@ const SUPPORTED_BROWSERS_HASH = crypto
   .digest('hex');
 
 const VENDOR_DLL = process.env.WEBPACK_VENDOR_DLL && process.env.WEBPACK_VENDOR_DLL !== 'false';
-const CACHE_PATH = process.env.WEBPACK_CACHE_PATH || path.join(ROOT_PATH, 'tmp/cache/webpack');
+const CACHE_PATH = process.env.WEBPACK_CACHE_PATH || path.join(ROOT_PATH, 'tmp/cache');
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const IS_DEV_SERVER = process.env.WEBPACK_SERVE === 'true';
 
@@ -89,8 +89,6 @@ if (WEBPACK_REPORT) {
   NO_HASHED_CHUNKS = true;
 }
 
-console.debug(`BABEL_ENV inside Webpack is: ${process.env.BABEL_ENV}`);
-
 const devtool = IS_PRODUCTION ? 'source-map' : 'cheap-module-eval-source-map';
 
 const incrementalCompiler = createIncrementalWebpackCompiler(
@@ -119,20 +117,10 @@ const alias = {
   // the following resolves files which are different between CE/EE/JH
   any_else_ce: path.join(ROOT_PATH, 'app/assets/javascripts'),
 
-  // consume @gitlab-ui from source to allow us to compile in either Vue 2 or Vue 3
-  '@gitlab/ui/dist/charts$': '@gitlab/ui/src/charts',
-  '@gitlab/ui$': '@gitlab/ui/src',
-
   // override loader path for icons.svg so we do not duplicate this asset
   '@gitlab/svgs/dist/icons.svg': path.join(
     ROOT_PATH,
     'app/assets/javascripts/lib/utils/icons_path.js',
-  ),
-
-  // override loader path for illustrations.svg so we do not duplicate this asset
-  '@gitlab/svgs/dist/illustrations.svg': path.join(
-    ROOT_PATH,
-    'app/assets/javascripts/lib/utils/illustrations_path.js',
   ),
 
   // prevent loading of index.js to avoid duplicate instances of classes
@@ -162,7 +150,6 @@ if (IS_EE) {
     ee_else_ce: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
     jh_else_ee: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
     any_else_ce: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
-    fe_islands: path.join(ROOT_PATH, 'ee/frontend_islands/apps'),
 
     // test-environment-only aliases duplicated from Jest config
     ee_else_ce_jest: path.join(ROOT_PATH, 'ee/spec/frontend'),
@@ -210,9 +197,6 @@ const defaultJsOptions = {
     // Ensure that changing supported browsers will refresh the cache
     // in order to not pull in outdated files that import core-js
     SUPPORTED_BROWSERS_HASH,
-    // An EXPLICIT_VUE_VERSION changes how we alias certain packages
-    // use a different cache to prevent issues when switching between versions
-    EXPLICIT_VUE_VERSION,
   ].join('|'),
   cacheCompression: false,
 };
@@ -230,33 +214,33 @@ const vueLoaderOptions = {
   ].join('|'),
 };
 
-const shouldExcludeFromCompiling = (modulePath) => {
-  // file with .vue.js extension
-  if (/\.vue\.js$/.test(modulePath)) {
-    return false;
-  }
+let shouldExcludeFromCompliling = (modulePath) =>
+  /node_modules|vendor[\\/]assets/.test(modulePath) && !/\.vue\.js/.test(modulePath);
+// We explicitly set VUE_VERSION
+// Use @gitlab-ui from source to allow us to dig differences
+// between Vue.js 2 and Vue.js 3 while using built gitlab-ui by default
+if (EXPLICIT_VUE_VERSION) {
+  Object.assign(alias, {
+    '@gitlab/ui/src/tokens/build/js': path.join(
+      ROOT_PATH,
+      'node_modules/@gitlab/ui/src/tokens/build/js',
+    ),
+    '@gitlab/ui/dist': '@gitlab/ui/src',
+    '@gitlab/ui': '@gitlab/ui/src',
+  });
 
-  // graphql-ws
-  if (/graphql-ws/.test(modulePath)) {
-    return false;
-  }
+  const originalShouldExcludeFromCompliling = shouldExcludeFromCompliling;
 
-  // GitLab UI source files (in node_modules)
-  if (new RegExp(path.join(ROOT_PATH, 'node_modules/@gitlab/ui/src')).test(modulePath)) {
-    return false;
-  }
-
-  // Exclude other ./node_modules and ./vendor/assets modules
-  return (
-    new RegExp(path.join(ROOT_PATH, 'node_modules')).test(modulePath) ||
-    new RegExp(path.join(ROOT_PATH, 'vendor/assets')).test(modulePath)
-  );
-};
+  shouldExcludeFromCompliling = (modulePath) =>
+    originalShouldExcludeFromCompliling(modulePath) &&
+    !/node_modules[\\/]@gitlab[\\/]ui/.test(modulePath) &&
+    !/node_modules[\\/]bootstrap-vue[\\/]src[\\/]vue\.js/.test(modulePath);
+}
 
 if (USE_VUE3) {
   Object.assign(alias, {
     // ensure we always use the same type of module for Vue
-    vue$: '@vue/compat/dist/vue.runtime.esm-bundler.js',
+    vue: '@vue/compat/dist/vue.runtime.esm-bundler.js',
     vuex: path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vuex.js'),
     'vue-apollo': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue_apollo.js'),
     'vue-router': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue_router.js'),
@@ -294,7 +278,6 @@ module.exports = {
     return {
       default: defaultEntries,
       sentry: './sentry/index.js',
-      coverage_persistence: './entrypoints/coverage_persistence.js',
       performance_bar: './entrypoints/performance_bar.js',
       jira_connect_app: './jira_connect/subscriptions/index.js',
       sandboxed_mermaid: './lib/mermaid.js',
@@ -343,7 +326,11 @@ module.exports = {
               presets: [
                 ['@babel/preset-env', { targets: { esmodules: true }, modules: 'commonjs' }],
               ],
-              plugins: ['@babel/plugin-transform-classes'],
+              plugins: [
+                '@babel/plugin-transform-optional-chaining',
+                '@babel/plugin-transform-logical-assignment-operators',
+                '@babel/plugin-transform-classes',
+              ],
               ...defaultJsOptions,
             },
           },
@@ -415,20 +402,26 @@ module.exports = {
         test: /swagger-ui-dist\/.*\.js?$/,
         include: /node_modules/,
         loader: 'babel-loader',
-        options: defaultJsOptions,
+        options: {
+          plugins: ['@babel/plugin-transform-logical-assignment-operators'],
+          ...defaultJsOptions,
+        },
       },
       {
         test: /@swagger-api\/apidom-.*\.[mc]?js$/,
         include: /node_modules/,
         loader: 'babel-loader',
         options: {
-          plugins: ['@babel/plugin-transform-class-properties'],
+          plugins: [
+            '@babel/plugin-transform-class-properties',
+            '@babel/plugin-transform-logical-assignment-operators',
+          ],
           ...defaultJsOptions,
         },
       },
       {
         test: /\.(js|cjs)$/,
-        exclude: shouldExcludeFromCompiling,
+        exclude: shouldExcludeFromCompliling,
         use: [
           {
             loader: 'thread-loader',
@@ -546,7 +539,6 @@ module.exports = {
   optimization: {
     // Replace 'hashed' with 'deterministic' in webpack 5
     moduleIds: 'hashed',
-    chunkIds: 'named', // at least makes named chunks stable,
     runtimeChunk: 'single',
     splitChunks: {
       maxInitialRequests: 20,
@@ -599,30 +591,6 @@ module.exports = {
   },
 
   plugins: [
-    // A custom function is needed because chunkIds: "named" alone only
-    // affects chunks that already have names (entry points, chunks with
-    // magic comments such as:
-    //
-    // /* webpackChunkName: "my-chunk" */
-    //
-    // Anonymous chunks, such as dynamic imports without names, would
-    // still get incremental IDs and could cause different IDs to be
-    // assigned across different runs.
-    //
-    // See https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20271.
-    // This should not be needed with Webpack 5.
-    !DEV_SERVER_LIVERELOAD &&
-      new webpack.NamedChunksPlugin((chunk) => {
-        // Keep named chunks as-is (entries, magic comments)
-        if (chunk.name) return chunk.name;
-
-        // Get all module IDs in this chunk, sorted for stability
-        const ids = Array.from(chunk.modulesIterable, (m) => m.id).sort();
-
-        const hash = crypto.createHash('sha256').update(ids.join('_')).digest('hex');
-
-        return hash.slice(0, 8);
-      }),
     // manifest filename must match config.webpack.manifest_filename
     // webpack-rails only needs assetsByChunkName to function properly
     new StatsWriterPlugin({

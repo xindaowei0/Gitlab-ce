@@ -58,16 +58,19 @@ module Gitlab
             schema_validation_passed = schema_validator.valid?
 
             schema_validator.errors.each { |error| report.add_error('Schema', error) }
+            schema_validator.deprecation_warnings.each { |deprecation_warning| report.add_warning('Schema', deprecation_warning) }
             schema_validator.warnings.each { |warning| report.add_warning('Schema', warning) }
 
             schema_validation_passed
           end
 
           def schema_validator
-            @schema_validator ||= ::Gitlab::SecurityReportSchemas::Validator.new(
-              report_data,
+            @schema_validator ||= ::Gitlab::Ci::Parsers::Security::Validators::SchemaValidator.new(
               report.type,
-              report.version
+              report_data,
+              report.version,
+              project: @project,
+              scanner: top_level_scanner_data
             )
           end
 
@@ -165,12 +168,15 @@ module Gitlab
               end
             end
 
+            # vulnerability_signatures_dedup_by_type depends on vulnerability_finding_signatures_enabled
+            qualified_signature = @signatures_enabled && Feature.enabled?(:vulnerability_signatures_dedup_by_type, project)
+
             signature_algorithms.map do |algorithm, values|
               value = values.join('|')
               signature = ::Gitlab::Ci::Reports::Security::FindingSignature.new(
                 algorithm_type: algorithm,
                 signature_value: value,
-                qualified_signature: @signatures_enabled
+                qualified_signature: qualified_signature
               )
 
               signature if signature.valid?
@@ -180,7 +186,7 @@ module Gitlab
           def create_scan
             return unless scan_data.is_a?(Hash)
 
-            report.scan = ::Gitlab::Ci::Reports::Security::Scan.new(scan_data)
+            report.add_scan(::Gitlab::Ci::Reports::Security::Scan.new(scan_data))
           end
 
           def set_report_version
@@ -205,12 +211,13 @@ module Gitlab
           def create_scanner(scanner_data)
             return unless scanner_data.is_a?(Hash)
 
-            report.scanner = ::Gitlab::Ci::Reports::Security::Scanner.new(
-              external_id: scanner_data['id'],
-              name: scanner_data['name'],
-              vendor: scanner_data.dig('vendor', 'name'),
-              version: scanner_data['version'],
-              primary_identifiers: create_scan_primary_identifiers)
+            report.add_scanner(
+              ::Gitlab::Ci::Reports::Security::Scanner.new(
+                external_id: scanner_data['id'],
+                name: scanner_data['name'],
+                vendor: scanner_data.dig('vendor', 'name'),
+                version: scanner_data['version'],
+                primary_identifiers: create_scan_primary_identifiers))
           end
 
           # TODO: primary_identifiers should be initialized on the

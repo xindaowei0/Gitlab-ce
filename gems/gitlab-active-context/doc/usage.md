@@ -2,11 +2,30 @@
 
 ## Creating a migration
 
-Migrations are similar to database migrations: they create collections, update schemas, run backfills, etc.
+Migrations are similiar to database migrations: they create collections, update schemas, run backfills, etc.
 
-See [migrations](migrations.md) for more details.
+### Migration to create a collection
 
-A migration worker applies migrations for the active connection. See [Migrations](how_it_works.md#migrations).
+Create a file in `ActiveContext::Config.migrations_path`, e.g. `ee/db/active_context/migrate/20250311135734_create_merge_requests.rb`:
+
+```ruby
+# frozen_string_literal: true
+
+class CreateMergeRequests < ActiveContext::Migration[1.0]
+  milestone '17.9'
+
+  def migrate!
+    create_collection :merge_requests, number_of_partitions: 3 do |c|
+      c.bigint :issue_id, index: true
+      c.bigint :namespace_id, index: true
+      c.prefix :traversal_ids
+      c.vector :embeddings, dimensions: 768
+    end
+  end
+end
+```
+
+A migration worker will apply migrations for the active connection. See [Migrations](how_it_works.md#migrations).
 
 If you want to run the worker manually, execute:
 
@@ -18,41 +37,27 @@ Ai::ActiveContext::MigrationWorker.new.perform
 
 Queues keep track of items needing to be processed in bulk asynchronously. A queue definition has a unique key which registers queues based on the number of shards defined. Each shard creates a queue.
 
-To create a new queue:
+To create a new queue: add a file, extend `ActiveContext::Concerns::Queue` and define `number_of_shards`:
 
-1. Add a file, extend `ActiveContext::Concerns::Queue` and define `number_of_shards`. You can also override the `shard_limit` method.
+```ruby
+# frozen_string_literal: true
 
-    ```ruby
-    # frozen_string_literal: true
-
-    module Ai
-      module Context
-        module Queues
-          class MergeRequest
-            class << self
-              include ActiveContext::Concerns::Queue
-
-              def number_of_shards
-                2
-              end
-
-              def shard_limit
-                500
-              end
-            end
+module Ai
+  module Context
+    module Queues
+      class MergeRequest
+        class << self
+          def number_of_shards
+            2
           end
         end
+
+        include ActiveContext::Concerns::Queue
       end
     end
-    ```
-
-1. Make sure the queue is registered by adding it to the `queue_classes` configuration.
-
-    ```ruby
-    ActiveContext.configure do |config|
-      config.queue_classes = [::Ai::Context::Queues::MergeRequest]
-    end
-    ```
+  end
+end
+```
 
 To access the unique queues:
 
@@ -81,22 +86,19 @@ Instance methods required:
 
 - `init`: reads from `serialized_args`
 - `as_indexed_json` or `as_indexed_jsons`: a hash or array of hashes containing the data representation of the object
-- `operation`: determines the operation which can be one of `upsert`, `update` or `delete`. See [operation types](#operation-types) for more details.
+- `operation`: determines the operation which can be one of `upsert` or `delete`
 - `identifier`: unique identifier
 
 Optional methods:
-
 - `unique_identifiers`: array of identifiers to build a unique identifier for every document. For example, `[identifier, branch_name]`. Defaults to `[identifier]`
 
 ### Preprocessors
 
-Existing preprocessors are:
+Existing preprocessors are
 
 1. `Preload`: preloads from the database to prevent N+1 queries
-1. `ContentFetcher`: fetches content from existing documents in the vector store
+1. `Chunking`: splits content into chunks and assigns them to `ref.documents`
 1. `Embeddings`: generates embeddings for every document in bulk
-
-These preprocessors rely on the document with content already stored in the vector store. If you need ActiveContext to handle the initial storage of documents in the vector store, you'll need to add a new preprocessor for that.
 
 #### Preload
 
@@ -108,17 +110,22 @@ add_preprocessor :preload do |refs|
 end
 ```
 
-#### ContentFetcher
+#### Chunking
 
-Fetches content from existing documents in the vector store using a query.
+Requires passing `chunker` instance, `chunk_on` method to define the content to chunk on and the `field` to assign the content to.
 
 ```ruby
-add_preprocessor :get_content do |refs|
-  identifiers = refs.map(&:identifier)
-  query = ActiveContext::Query.filter(id: identifiers).limit(identifiers.count)
-
-  fetch_content(refs: refs, query: query, collection: Collections::Code)
+add_preprocessor :chunking do |refs|
+  chunker = Chunkers::BySize.new(chunk_size: 1000, overlap: 20)
+  chunk(refs: refs, chunker: chunker, chunk_on: :title_and_description, field: :content)
 end
+
+def title_and_description
+  "Title: #{database_record.title}\n\nDescription: #{database_record.description}"
+end
+```
+
+Chunkers use the `::ActiveContext::Concerns::Chunker` concern and should define a `chunks` method. The only existing chunker is `BySize`.
 
 #### Embeddings
 
@@ -128,7 +135,7 @@ When documents with a populated content field already exists:
 
 ```ruby
 add_preprocessor :embeddings do |refs|
-  apply_embeddings(refs: refs, content_field: :content)
+  apply_embeddings(refs: refs, target_field: :embedding, content_field: :content)
 end
 ```
 
@@ -136,33 +143,13 @@ When the ref doesn't have existing documents:
 
 ```ruby
 add_preprocessor :embeddings do |refs|
-  apply_embeddings(refs: refs, content_method: :title_and_description)
+  apply_embeddings(refs: refs, target_field: :embedding, content_field: :title_and_description)
 end
 
 def title_and_description
   "Title: #{database_record.title}\n\nDescription: #{database_record.description}"
 end
 ```
-
-See [how to set initial embedding model](how_to.md#set-embedding-model) and [how to migrate from one embedding model to another](how_to.md#migrate-from-one-embedding-model-to-another).
-
-### Operation types
-
-#### `upsert`
-
-Creates or updates documents, handling cases where a single reference has less documents than before by performing a delete cleanup operation.
-
-The document content can be full or partial JSON.
-
-#### `update`
-
-Updates documents that already exist.
-
-The document content can be full or partial JSON.
-
-#### `delete`
-
-Deletes all documents belonging to a reference.
 
 ### Examples
 
@@ -240,8 +227,9 @@ module Ai
   module Context
     module References
       class CodeEmbeddings < ::ActiveContext::Reference
-        add_preprocessor :embeddings do |refs|
-          apply_embeddings(refs: refs, content_method: :blob_content)
+        add_preprocessor :chunk_full_file_by_size do |refs|
+          chunker = Chunkers::BySize.new
+          chunk(refs: refs, chunker: chunker, chunk_on: :blob_content)
         end
 
         attr_accessor :project_id, :identifier, :repository, :blob
@@ -328,7 +316,7 @@ end
 
 Adding references to the queue can be done a few ways:
 
-The preferred method:
+The prefered method:
 
 ```ruby
 Ai::Context::Collections::MergeRequest.track!(MergeRequest.first)
@@ -446,7 +434,7 @@ results.to_a
 ```ruby
 target_embedding = ::ActiveContext::Embeddings.generate_embeddings("some text")
 
-query = ActiveContext::Query.filter(project_id: 1).knn(target: "embeddings", vector: target_embedding, k: 1)
+query = ActiveContext::Query.filter(project_id: 1).knn(target: "embeddings", vector: target_embedding, limit: 1)
 
 results = Ai::Context::Collections::MergeRequest.search(user: current_user, query: query)
 

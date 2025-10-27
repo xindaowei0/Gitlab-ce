@@ -1,6 +1,6 @@
 ---
 stage: Software Supply Chain Security
-group: Authorization
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Member roles API
 ---
@@ -14,22 +14,22 @@ title: Member roles API
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96996) in GitLab 15.4. [Deployed behind the `customizable_roles` flag](../administration/feature_flags/_index.md), disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96996) in GitLab 15.4. [Deployed behind the `customizable_roles` flag](../administration/feature_flags.md), disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110810) in GitLab 15.9.
 - [Read vulnerability added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114734) in GitLab 16.0.
 - [Admin vulnerability added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121534) in GitLab 16.1.
 - [Read dependency added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126247) in GitLab 16.3.
 - [Name and description fields added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126423) in GitLab 16.3.
-- [Admin merge request introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128302) in GitLab 16.4 [with a flag](../administration/feature_flags/_index.md) named `admin_merge_request`. Disabled by default.
+- [Admin merge request introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128302) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `admin_merge_request`. Disabled by default.
 - [Feature flag `admin_merge_request` removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132578) in GitLab 16.5.
-- [Admin group members introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131914) in GitLab 16.5 [with a flag](../administration/feature_flags/_index.md) named `admin_group_member`. Disabled by default. The feature flag has been removed in GitLab 16.6.
-- [Manage project access tokens introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132342) in GitLab 16.5 in [with a flag](../administration/feature_flags/_index.md) named `manage_project_access_tokens`. Disabled by default.
+- [Admin group members introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131914) in GitLab 16.5 [with a flag](../administration/feature_flags.md) named `admin_group_member`. Disabled by default. The feature flag has been removed in GitLab 16.6.
+- [Manage project access tokens introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132342) in GitLab 16.5 in [with a flag](../administration/feature_flags.md) named `manage_project_access_tokens`. Disabled by default.
 - [Archive project introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134998) in GitLab 16.7.
 - [Delete project introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139696) in GitLab 16.8.
 - [Manage group access tokens introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140115) in GitLab 16.8.
 - [Admin terraform state introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140759) in GitLab 16.8.
 - Allow to create and remove an instance-wide custom role on GitLab Self-Managed [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141562) in GitLab 16.9.
-- [Admin security testing introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176628) in GitLab 17.9 [with a flag](../administration/feature_flags/_index.md) named `custom_ability_admin_security_testing`. Disabled by default.
+- [Admin security testing introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176628) in GitLab 17.9 [with a flag](../administration/feature_flags.md) named `custom_ability_admin_security_testing`. Disabled by default.
 
 {{< /history >}}
 
@@ -59,9 +59,7 @@ GET /member_roles
 Example request:
 
 ```shell
-curl --request GET \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/member_roles"
+curl --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/member_roles"
 ```
 
 Example response:
@@ -139,11 +137,7 @@ For more information on available permissions, see [custom permissions](../user/
 Example request:
 
 ```shell
-curl --request POST \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --data '{"name" : "Custom guest (instance)", "base_access_level" : 10, "read_code" : true}' \
-  --url "https://gitlab.example.com/api/v4/member_roles"
+ curl --request POST --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" --data '{"name" : "Custom guest (instance)", "base_access_level" : 10, "read_code" : true}' "https://gitlab.example.com/api/v4/member_roles"
 ```
 
 Example response:
@@ -197,10 +191,7 @@ If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empt
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/member_roles/1"
+curl --request DELETE --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/member_roles/1"
 ```
 
 ## Manage group member roles
@@ -226,14 +217,12 @@ Supported attributes:
 
 | Attribute | Type | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group of the group |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the group |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/84/member_roles"
+curl --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/groups/84/member_roles"
 ```
 
 Example response:
@@ -315,7 +304,7 @@ Parameters:
 
 | Attribute | Type                | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer or string      | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group of the group. |
+| `id`      | integer/string      | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the group. |
 | `admin_cicd_variables` | boolean | no       | Permission to create, read, update, and delete CI/CD variables. |
 | `admin_compliance_framework` | boolean | no       | Permission to administer compliance frameworks. |
 | `admin_group_member` | boolean | no       | Permission to add, remove and assign members in a group. |
@@ -340,11 +329,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --request POST \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --data '{"name" : "Custom guest", "base_access_level" : 10, "read_code" : true}' \
-  --url "https://gitlab.example.com/api/v4/groups/84/member_roles"
+ curl --request POST --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" --data '{"name" : "Custom guest", "base_access_level" : 10, "read_code" : true}' "https://gitlab.example.com/api/v4/groups/84/member_roles"
 ```
 
 Example response:
@@ -382,7 +367,7 @@ Example response:
 In GitLab 16.3 and later, you can use the API to:
 
 - Add a name (required) and description (optional) when you
-  [create a new custom role](../user/custom_roles/_index.md#create-a-custom-member-role).
+  [create a new custom role](../user/custom_roles/_index.md#create-a-custom-role).
 - Update an existing custom role's name and description.
 
 ### Remove member role of a group
@@ -395,7 +380,7 @@ DELETE /groups/:id/member_roles/:member_role_id
 
 | Attribute | Type | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group of the group. |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the group. |
 | `member_role_id` | integer | yes   | The ID of the member role. |
 
 If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empty response.
@@ -403,8 +388,5 @@ If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empt
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/84/member_roles/1"
+curl --request DELETE --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/groups/84/member_roles/1"
 ```

@@ -1,9 +1,8 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project and group visibility
-description: Public, private, and internal.
 ---
 
 {{< details >}}
@@ -87,7 +86,7 @@ Prerequisites:
 - You must have the Owner role for a project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. From the **Project visibility** dropdown list, select an option.
    The visibility setting for a project must be at least as restrictive
@@ -103,7 +102,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. To enable or disable a feature, turn on or turn off the feature toggle.
 1. Select **Save changes**.
@@ -120,8 +119,8 @@ Prerequisites:
   to private if a project or subgroup in that group is public.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand **Naming, description, visibility**.
+1. Select **Settings > General**.
+1. Expand **Naming, visibility**.
 1. For **Visibility level**, select an option.
    The visibility setting for a project must be at least as restrictive
    as the visibility of its parent group.
@@ -140,3 +139,15 @@ Administrators can restrict which visibility levels users can choose when they c
 This setting can help prevent users from publicly exposing their repositories by accident.
 
 For more information, see [Restrict visibility levels](../administration/settings/visibility_and_access_controls.md#restrict-visibility-levels).
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

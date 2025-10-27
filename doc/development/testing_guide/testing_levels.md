@@ -1,17 +1,13 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Testing levels
 ---
 
 ![Testing priority triangle](img/testing_triangle_v15_7.png)
 
 _This diagram demonstrates the relative priority of each test type we use. `e2e` stands for end-to-end._
-
-To achieve test coverage with stability and speed, we use the testing pyramid to guide test distribution.
-
-Most of our tests should be at the unit level, with fewer tests as we move up each layer. End-to-end tests at the top are the most expensive to run and maintain. Because of this, they should make up the smallest portion of our total tests.
 
 As of 2025-02-03, we have the following estimated distribution of tests per level:
 
@@ -111,7 +107,7 @@ graph RL
 - **Vuex mutations**:
   For complex Vuex mutations, you should separate the tests from other parts of the Vuex store to simplify problem-solving.
 
-#### When not to use unit tests
+#### When *not* to use unit tests
 
 - **Non-exported functions or classes**:
   Anything not exported from a module can be considered private or an implementation detail, and doesn't need to be tested.
@@ -134,7 +130,7 @@ graph RL
 - **Asynchronous background operations**:
   Background operations cannot be stopped or waited on, so they continue running in the following tests and cause side effects.
 
-#### What not to mock in unit tests
+#### What *not* to mock in unit tests
 
 - **Non-exported functions or classes**:
   Everything that is not exported can be considered private to the module, and is implicitly tested through the exported classes and functions.
@@ -188,7 +184,7 @@ graph RL
 
 - **Vue components**
 
-#### When not to use component tests
+#### When *not* to use component tests
 
 - **Vue applications**:
   Vue applications may contain many components.
@@ -206,7 +202,7 @@ graph RL
   Every component is tested individually, so child components are mocked.
   See also [`shallowMount()`](https://v1.test-utils.vuejs.org/api/#shallowmount)
 
-#### What not to mock in component tests
+#### What *not* to mock in component tests
 
 - **Methods or computed properties of the component under test**:
   By mocking part of the component under test, the mocks are tested and not the real component.
@@ -294,7 +290,7 @@ graph RL
   Background operations that affect the page must be tested on this level.
   All other background operations cannot be stopped or waited on, so they continue running in the following tests and cause side effects.
 
-#### What not to mock in integration tests
+#### What *not* to mock in integration tests
 
 - **DOM**:
   Testing on the real DOM ensures your components work in the intended environment.
@@ -326,8 +322,8 @@ Formal definitions:
 - <https://en.wikipedia.org/wiki/System_testing>
 - <https://en.wikipedia.org/wiki/White-box_testing>
 
-These kind of tests ensure the GitLab Rails application (for example,
-`gitlab-foss`/`gitlab`) works as expected from a browser point of view.
+These kind of tests ensure the GitLab *Rails* application (for example,
+`gitlab-foss`/`gitlab`) works as expected from a *browser* point of view.
 
 Note that:
 
@@ -338,7 +334,7 @@ Note that:
 These tests should only be used when:
 
 - the functionality/component being tested is small
-- the internal state of the objects/database needs to be tested
+- the internal state of the objects/database *needs* to be tested
 - it cannot be tested at a lower level
 
 For instance, to test the breadcrumbs on a given page, writing a system test
@@ -463,7 +459,7 @@ Formal definitions:
 - <https://en.wikipedia.org/wiki/Black-box_testing>
 
 GitLab consists of [multiple pieces](../architecture.md#components) such as [GitLab Shell](https://gitlab.com/gitlab-org/gitlab-shell), [GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab-workhorse),
-[Gitaly](https://gitlab.com/gitlab-org/gitaly), [GitLab Pages](https://gitlab.com/gitlab-org/gitlab-pages), [GitLab Runner](https://gitlab.com/gitlab-org/gitlab-runner), and GitLab Rails. All these pieces
+[Gitaly](https://gitlab.com/gitlab-org/gitaly), [GitLab Pages](https://gitlab.com/gitlab-org/gitlab-pages), [GitLab Runner](https://gitlab.com/gitlab-org/gitlab-runner), and GitLab Rails. All theses pieces
 are configured and packaged by [Omnibus GitLab](https://gitlab.com/gitlab-org/omnibus-gitlab).
 
 The QA framework and instance-level scenarios are [part of GitLab Rails](https://gitlab.com/gitlab-org/gitlab-foss/tree/master/qa) so that

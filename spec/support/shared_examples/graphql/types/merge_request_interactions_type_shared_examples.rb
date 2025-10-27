@@ -33,12 +33,10 @@ RSpec.shared_examples "a user type with merge request interaction type" do
       organizations
       groupMemberships
       groupCount
-      projectCount
       projectMemberships
       starredProjects
       contributedProjects
       callouts
-      groupCallouts
       merge_request_interaction
       namespace
       timelogs
@@ -53,7 +51,6 @@ RSpec.shared_examples "a user type with merge request interaction type" do
       linkedin
       twitter
       discord
-      github
       organization
       jobTitle
       createdAt

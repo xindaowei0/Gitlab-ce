@@ -128,7 +128,7 @@ rewrite the URL.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/936) in GitLab 16.8 [with a flag](../../../administration/feature_flags/_index.md) named `FF_ENABLE_DOMAIN_REDIRECT`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/936) in GitLab 16.8 [with a flag](../../../administration/feature_flags.md) named `FF_ENABLE_DOMAIN_REDIRECT`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/merge_requests/3395) in GitLab 16.9.
 - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1087) in GitLab 16.10.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1097) in GitLab 17.4. Feature flag `FF_ENABLE_DOMAIN_REDIRECT` removed.
@@ -201,6 +201,13 @@ client-side routes. For these applications, rewrite all requests
 to the root `index.html` so the routing logic can be handled
 by the JavaScript application.
 
+Prerequisites:
+
+- If you use [GitLab Pages integration with Let's Encrypt](custom_domains_ssl_tls_certification/lets_encrypt_integration.md),
+  you must enable it before you add this rule. Otherwise, the redirection breaks the Let's Encrypt
+  integration. For more details, see
+  [GitLab Pages issue 649](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/649).
+
 To rewrite requests to `index.html`:
 
 1. Add this `_redirects` rule:
@@ -272,7 +279,7 @@ rule 11: valid
 Most supported `_redirects` rules behave the same in both GitLab and Netlify.
 However, there are some minor differences:
 
-- **All rule URLs must begin with a slash**:
+- **All rule URLs must begin with a slash:**
 
   Netlify does not require URLs to begin with a forward slash:
 
@@ -289,7 +296,7 @@ However, there are some minor differences:
   /old/path /new/path 200
   ```
 
-- **All placeholder values are populated**:
+- **All placeholder values are populated:**
 
   Netlify only populates placeholder values that appear in the `to` path:
 

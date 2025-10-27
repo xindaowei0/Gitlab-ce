@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
   let!(:user)         { create(:user) }
-  let!(:group)        { create(:group_with_deletion_schedule, deleted_at: Time.current) }
+  let!(:group)        { create(:group) }
   let!(:nested_group) { create(:group, parent: group) }
   let!(:project)      { create(:project, :repository, :legacy_storage, namespace: group) }
   let!(:notification_setting) { create(:notification_setting, source: group) }
@@ -78,16 +78,10 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
       it 'publishes a GroupDeletedEvent' do
         expect { destroy_group(group, user, async) }
           .to publish_event(Groups::GroupDeletedEvent)
-            .with(
-              group_id: group.id,
-              root_namespace_id: group.root_ancestor.id
-            )
-          .and publish_event(Groups::GroupDeletedEvent)
-            .with(
-              group_id: nested_group.id,
-              root_namespace_id: nested_group.root_ancestor.id,
-              parent_namespace_id: group.id
-            )
+          .with(
+            group_id: group.id,
+            root_namespace_id: group.root_ancestor.id
+          )
       end
     end
   end
@@ -108,7 +102,6 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
       before do
         # Don't run Sidekiq to verify that group and projects are not actually destroyed
         Sidekiq::Testing.fake! { destroy_group(group, user, true) }
-        Sidekiq::Testing.fake! { destroy_group(nested_group, user, true) }
       end
 
       it 'verifies original paths and projects still exist' do
@@ -152,7 +145,7 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
       end
 
       expect { destroy_group(group, user, false) }
-        .to raise_error(described_class::DestroyError, "Project #{project.id} can't be deleted")
+        .to raise_error(Groups::DestroyService::DestroyError, "Project #{project.id} can't be deleted")
     end
   end
 
@@ -163,7 +156,7 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
 
     it 'returns a more descriptive error message' do
       expect { destroy_group(group, user, false) }
-      .to raise_error(described_class::DestroyError, "You can't delete this group because you're blocked.")
+      .to raise_error(Groups::DestroyService::DestroyError, "You can't delete this group because you're blocked.")
     end
   end
 

@@ -44,11 +44,11 @@ module Ci
     private
 
     def builds_relation(pipeline)
-      pipeline.retryable_builds.preload_needs.preload_job_definition_instances
+      pipeline.retryable_builds.preload_needs
     end
 
     def can_be_retried?(job)
-      can?(current_user, :retry_job, job) && job.retryable?
+      can?(current_user, :update_build, job) && job.retryable?
     end
 
     def start_pipeline(pipeline)

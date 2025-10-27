@@ -9,7 +9,7 @@ module Gitlab
           @job = job
 
           worker_class = worker.is_a?(Class) ? worker : worker.class
-          @worker_name = worker_class.name
+          @worker_class = worker_class.name
         end
 
         # This will continue the middleware chain if the job should be scheduled
@@ -37,16 +37,14 @@ module Gitlab
           yield
         ensure
           track_execution_end
-          cleanup_stale_trackers
         end
 
         private
 
-        attr_reader :job, :worker, :worker_name
+        attr_reader :job, :worker, :worker_class
 
         def should_defer_schedule?
           return false if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
-          return false if disabled_for_worker?
           return false if job['at'] # scheduled jobs can be later assessed on enqueue
           return false if resumed?
           return false if worker_limit == 0
@@ -56,15 +54,11 @@ module Gitlab
 
         def should_defer_perform?
           return false if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
-          return false if disabled_for_worker?
+
           return false if resumed?
           return true if has_jobs_in_queue?
 
-          if Feature.enabled?(:concurrency_limit_current_limit_from_redis, Feature.current_request)
-            concurrency_service.over_the_limit?(worker_name)
-          else
-            ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.over_the_limit?(worker: worker)
-          end
+          ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.over_the_limit?(worker: worker)
         end
 
         def concurrency_service
@@ -73,20 +67,16 @@ module Gitlab
 
         def track_execution_start
           return if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
+          return unless worker_limit > 0
 
-          concurrency_service.track_execution_start(worker_name)
+          concurrency_service.track_execution_start(worker_class)
         end
 
         def track_execution_end
           return if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
+          return unless worker_limit > 0
 
-          concurrency_service.track_execution_end(worker_name)
-        end
-
-        def cleanup_stale_trackers
-          return if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
-
-          concurrency_service.cleanup_stale_trackers(worker_name)
+          concurrency_service.track_execution_end(worker_class)
         end
 
         def worker_limit
@@ -98,7 +88,7 @@ module Gitlab
         end
 
         def has_jobs_in_queue?
-          concurrency_service.has_jobs_in_queue?(worker_name)
+          concurrency_service.has_jobs_in_queue?(worker_class)
         end
 
         def defer_job!
@@ -112,15 +102,6 @@ module Gitlab
 
         def current_context
           ::Gitlab::ApplicationContext.current
-        end
-
-        def disabled_for_worker?
-          Feature.enabled?(
-            :"disable_sidekiq_concurrency_limit_middleware_#{worker_name}", # rubocop:disable Gitlab/FeatureFlagKeyDynamic -- need to check against worker name dynamically
-            Feature.current_request,
-            type: :worker,
-            default_enabled_if_undefined: false
-          )
         end
       end
     end

@@ -12,20 +12,6 @@ module Ci
 
     Result = Struct.new(:build, :build_json, :build_presented, :valid?)
 
-    class ResultFactory
-      def self.success(build, build_json, build_presented)
-        Result.new(build: build, build_json: build_json, build_presented: build_presented, valid?: true)
-      end
-
-      def self.conflict(valid:)
-        Result.new(build: nil, build_json: nil, build_presented: nil, valid?: valid)
-      end
-
-      def self.invalid
-        conflict(valid: false)
-      end
-    end
-
     ##
     # The queue depth limit number has been determined by observing 95
     # percentile of effective queue depth on gitlab.com. This is only likely to
@@ -56,7 +42,7 @@ module Ci
       if !replica_caught_up && !result.build
         metrics.increment_queue_operation(:queue_replication_lag)
 
-        ResultFactory.invalid
+        ::Ci::RegisterJobService::Result.new(nil, nil, nil, false)
       else
         result
       end
@@ -79,7 +65,7 @@ module Ci
       valid = true
       depth = 0
 
-      each_build(params) do |build, queue_size|
+      each_build(params) do |build|
         depth += 1
         @metrics.increment_queue_operation(:queue_iteration)
 
@@ -107,12 +93,13 @@ module Ci
         end
 
         result = @logger.instrument(:process_build) do
-          process_build(build, params, queue_size: queue_size, queue_depth: depth)
+          process_build(build, params)
         end
         next unless result
 
         if result.valid?
-          track_success(result, depth)
+          @metrics.register_success(result.build_presented)
+          @metrics.observe_queue_depth(:found, depth)
 
           return result # rubocop:disable Cop/AvoidReturnFromBlocks
         else
@@ -122,23 +109,44 @@ module Ci
         end
       end
 
-      track_conflict(depth, valid)
+      @metrics.increment_queue_operation(:queue_conflict) unless valid
+      @metrics.observe_queue_depth(:conflict, depth) unless valid
+      @metrics.observe_queue_depth(:not_found, depth) if valid
+      @metrics.register_failure
 
-      ResultFactory.conflict(valid: valid)
+      Result.new(nil, nil, nil, valid)
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
     def each_build(params, &blk)
-      queue = Ci::Queue::BuildQueueService.new(runner)
-      builds = queue.build_candidates
+      queue = ::Ci::Queue::BuildQueueService.new(runner)
+
+      builds = if runner.instance_type?
+                 queue.builds_for_shared_runner
+               elsif runner.group_type?
+                 queue.builds_for_group_runner
+               else
+                 queue.builds_for_project_runner
+               end
+
+      if runner.ref_protected?
+        builds = queue.builds_for_protected_runner(builds)
+      end
+
+      # pick builds that does not have other tags than runner's one
+      builds = queue.builds_matching_tag_ids(builds, runner.tags.ids)
+
+      # pick builds that have at least one tag
+      unless runner.run_untagged?
+        builds = queue.builds_with_any_tags(builds)
+      end
 
       build_and_partition_ids = retrieve_queue(-> { queue.execute(builds) })
-      queue_size = build_and_partition_ids.size
 
-      @metrics.observe_queue_size(-> { queue_size }, @runner.runner_type)
+      @metrics.observe_queue_size(-> { build_and_partition_ids.size }, @runner.runner_type)
 
       build_and_partition_ids.each do |build_id, partition_id|
-        yield Ci::Build.find_by!(partition_id: partition_id, id: build_id), queue_size
+        yield Ci::Build.find_by!(partition_id: partition_id, id: build_id)
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -157,7 +165,7 @@ module Ci
       end
     end
 
-    def process_build(build, params, queue_size:, queue_depth:)
+    def process_build(build, params)
       return remove_from_queue!(build) unless build.pending?
 
       if runner_matched?(build)
@@ -175,7 +183,7 @@ module Ci
       # In case when 2 runners try to assign the same build, second runner will be declined
       # with StateMachines::InvalidTransition or StaleObjectError when doing run! or save method.
       if assign_runner_with_instrumentation!(build, params)
-        present_build_with_instrumentation!(build, queue_size: queue_size, queue_depth: queue_depth)
+        present_build_with_instrumentation!(build)
       end
     rescue ActiveRecord::StaleObjectError
       # We are looping to find another build that is not conflicting
@@ -189,11 +197,11 @@ module Ci
       # to make sure that this is properly handled by runner.
       @metrics.increment_queue_operation(:build_conflict_lock)
 
-      ResultFactory.invalid
+      Result.new(nil, nil, nil, false)
     rescue StateMachines::InvalidTransition
       @metrics.increment_queue_operation(:build_conflict_transition)
 
-      ResultFactory.invalid
+      Result.new(nil, nil, nil, false)
     rescue StandardError => ex
       @metrics.increment_queue_operation(:build_conflict_exception)
 
@@ -218,7 +226,7 @@ module Ci
       # `ci_pending_builds` table, we need to respond with 409 to retry
       # this operation.
       #
-      ResultFactory.invalid if ::Ci::UpdateBuildQueueService.new.remove!(build)
+      Result.new(nil, nil, nil, false) if ::Ci::UpdateBuildQueueService.new.remove!(build)
     end
 
     def runner_matched?(build)
@@ -227,18 +235,19 @@ module Ci
       end
     end
 
-    def present_build_with_instrumentation!(build, queue_size:, queue_depth:)
+    def present_build_with_instrumentation!(build)
       @logger.instrument(:process_build_present_build) do
-        present_build!(build, queue_size: queue_size, queue_depth: queue_depth)
+        present_build!(build)
       end
     end
 
     # Force variables evaluation to occur now
-    def present_build!(build, queue_size:, queue_depth:)
+    def present_build!(build)
       # We need to use the presenter here because Gitaly calls in the presenter
       # may fail, and we need to ensure the response has been generated.
-      presented_build = ::Ci::BuildRunnerPresenter.new(build) # rubocop:disable CodeReuse/Presenter -- old code
-      presented_build.set_queue_metrics(size: queue_size, depth: queue_depth)
+      presented_build = @logger.instrument(:present_build_presenter) do
+        ::Ci::BuildRunnerPresenter.new(build) # rubocop:disable CodeReuse/Presenter -- old code
+      end
 
       @logger.instrument(:present_build_logs) do
         log_artifacts_context(build)
@@ -248,8 +257,7 @@ module Ci
       build_json = @logger.instrument(:present_build_response_json) do
         Gitlab::Json.dump(::API::Entities::Ci::JobRequest::Response.new(presented_build))
       end
-
-      ResultFactory.success(build, build_json, presented_build)
+      Result.new(build, build_json, presented_build, true)
     end
 
     def log_build_dependencies_size(presented_build)
@@ -287,9 +295,11 @@ module Ci
       else
         @metrics.increment_queue_operation(:runner_pre_assign_checks_success)
 
-        return assign_job_to_waiting_state(build, runner_manager) if runner_supports_job_acknowledgment?(build, params)
+        @logger.instrument(:assign_runner_run) do
+          build.run!
+        end
 
-        assign_job_to_running_state(build, runner_manager)
+        build.runner_manager = runner_manager if runner_manager
       end
 
       !failure_reason
@@ -317,40 +327,14 @@ module Ci
       track_exception_for_build(ex, build)
     end
 
-    def track_success(result, depth)
-      @metrics.register_success(result.build_presented)
-      @metrics.observe_queue_depth(:found, depth)
-    rescue StandardError => ex
-      # We should know about any errors during tracking but we don't want them to prevent
-      # reporting a result to the runner
-      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-        ex, **build_tracking_data(result.build)
-      )
-    end
-
-    def track_conflict(depth, valid)
-      @metrics.increment_queue_operation(:queue_conflict) unless valid
-      @metrics.observe_queue_depth(:conflict, depth) unless valid
-      @metrics.observe_queue_depth(:not_found, depth) if valid
-      @metrics.register_failure
-    rescue StandardError => ex
-      # We should know about any errors during tracking but we don't want them to prevent
-      # reporting a result to the runner
-      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(ex)
-    end
-
     def track_exception_for_build(ex, build)
-      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(ex, **build_tracking_data(build))
-    end
-
-    def build_tracking_data(build)
-      {
+      Gitlab::ErrorTracking.track_exception(ex,
         build_id: build.id,
         build_name: build.name,
         build_stage: build.stage_name,
         pipeline_id: build.pipeline_id,
         project_id: build.project_id
-      }
+      )
     end
 
     def pre_assign_runner_checks
@@ -362,59 +346,6 @@ module Ci
         builds_disabled: ->(build, _) { !build.project.builds_enabled? },
         user_blocked: ->(build, _) { build.user&.blocked? }
       }
-    end
-
-    def runner_supports_job_acknowledgment?(build, params)
-      return if Feature.disabled?(:allow_runner_job_acknowledgement, build.project.root_namespace)
-
-      !!params.dig(:info, :features, :two_phase_job_commit)
-    end
-
-    def assign_job_to_waiting_state(build, runner_manager)
-      # The runner supports two-phase commit. Let's remove the build from the `ci_pending_builds` table so that it
-      # won't be assigned to other runners, while we wait for the runner to accept or decline the job.
-      # In the meantime, the build/runner manager association will live in Redis.
-      success = false
-      @logger.instrument(:assign_runner_waiting) do
-        # Add pending job to Redis
-        build.set_waiting_for_runner_ack(runner_manager.id)
-
-        # Save job and remove pending job from db queue
-        Ci::Build.transaction do
-          build.save!
-
-          Ci::UpdateBuildQueueService.new.remove!(build)
-        end
-
-        Ci::RetryStuckWaitingJobWorker.perform_in(
-          Gitlab::Ci::Build::RunnerAckQueue::RUNNER_ACK_QUEUE_EXPIRY_TIME, build.id
-        )
-
-        success = true
-      rescue ActiveRecord::ActiveRecordError
-        # If we didn't manage to remove pending job, let's roll back the Redis change
-        build.cancel_wait_for_runner_ack
-      rescue Redis::BaseError
-        break
-      end
-
-      @metrics.increment_queue_operation(:runner_assigned_waiting) if success
-
-      success
-    end
-
-    def assign_job_to_running_state(build, runner_manager)
-      # The runner does not support two-phase commit. Let's move the job to `running` state immediately.
-      @logger.instrument(:assign_runner_run) do
-        build.run!
-      end
-
-      # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
-      # conditions when one runner manager is assigned the job, and others are competing for the same job,
-      # which would cause duplicate key constraint failures.
-      # By only assigning the runner manager once the job starts running, we avoid the problem.
-      build.runner_manager = runner_manager if runner_manager
-      @metrics.increment_queue_operation(:runner_assigned_run)
     end
   end
 end

@@ -11,7 +11,6 @@ import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_help
 import { stubComponent } from 'helpers/stub_component';
 import {
   delayedJob,
-  bridgeJob,
   mockJob,
   mockJobWithoutDetails,
   mockJobWithUnauthorizedAction,
@@ -83,13 +82,7 @@ describe('pipeline graph job item', () => {
         true,
       );
 
-      expect(wrapper.text()).toContain(mockJob.name);
-    });
-
-    it('should use deployment details path as the details path for manual bridge jobs', () => {
-      createWrapper({ props: { job: bridgeJob } });
-
-      expect(findJobItemContent().attributes('href')).toBe(bridgeJob.status.deploymentDetailsPath);
+      expect(wrapper.text()).toBe(mockJob.name);
     });
   });
 
@@ -111,7 +104,7 @@ describe('pipeline graph job item', () => {
       );
 
       expect(findJobItemContent().element.tagName).toBe('DIV');
-      expect(wrapper.text()).toContain(mockJobWithoutDetails.name);
+      expect(wrapper.text()).toBe(mockJobWithoutDetails.name);
     });
 
     it('should apply hover class and provided class name', () => {
@@ -134,7 +127,7 @@ describe('pipeline graph job item', () => {
         true,
       );
 
-      expect(wrapper.text()).toContain(mockJob.name);
+      expect(wrapper.text()).toBe(mockJob.name);
     });
   });
 
@@ -268,7 +261,7 @@ describe('pipeline graph job item', () => {
 
       it('shows a badge on the job item', () => {
         expect(findBadge().exists()).toBe(true);
-        expect(findBadge().text()).toBe('trigger job');
+        expect(findBadge().text()).toBe('Trigger job');
       });
 
       it('applies a rounded corner style instead of the usual pill shape', () => {

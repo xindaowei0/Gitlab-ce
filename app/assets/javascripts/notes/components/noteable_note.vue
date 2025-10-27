@@ -1,10 +1,13 @@
 <script>
 import { GlSprintf, GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import { escape } from 'lodash';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters, mapActions as mapVuexActions } from 'vuex';
+import { mapState } from 'pinia';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
+import { INLINE_DIFF_LINES_KEY } from '~/diffs/constants';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_GONE } from '~/lib/utils/http_status';
 import { ignoreWhilePending } from '~/lib/utils/ignore_while_pending';
@@ -14,12 +17,16 @@ import { __, s__, sprintf } from '~/locale';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
 import { renderMarkdown, updateNoteErrorMessage } from '../utils';
-import { getStartLineNumber, getEndLineNumber, getLineClasses } from './multiline_comment_utils';
+import {
+  getStartLineNumber,
+  getEndLineNumber,
+  getLineClasses,
+  commentLineOptions,
+} from './multiline_comment_utils';
 import NoteActions from './note_actions.vue';
 import NoteBody from './note_body.vue';
 import NoteHeader from './note_header.vue';
@@ -74,12 +81,16 @@ export default {
       required: false,
       default: false,
     },
+    diffLines: {
+      type: Array,
+      required: false,
+      default: null,
+    },
     discussionRoot: {
       type: Boolean,
       required: false,
       default: false,
     },
-    // eslint-disable-next-line vue/no-unused-properties -- discussionResolvePath used by the `Resolvable` mixin
     discussionResolvePath: {
       type: String,
       required: false,
@@ -105,11 +116,6 @@ export default {
       required: false,
       default: false,
     },
-    anchorPrefix: {
-      type: String,
-      required: false,
-      default: 'note',
-    },
   },
   data() {
     return {
@@ -118,13 +124,12 @@ export default {
       isRequesting: false,
       isResolving: false,
       commentLineStart: {},
-      // eslint-disable-next-line vue/no-unused-properties -- `resolveAsThread` is used by the `resolvable` mixin
       resolveAsThread: true,
     };
   },
   computed: {
     ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
-    ...mapState(useNotes, ['targetNoteHash', 'getNoteableData', 'getUserData']),
+    ...mapVuexGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
     isEditing: {
       get() {
         return this.note.isEditing ?? this.isEditingLocal;
@@ -167,7 +172,7 @@ export default {
       return Boolean(this.reportAbusePath) && this.authorId !== this.getUserData.id;
     },
     noteAnchorId() {
-      return `${this.anchorPrefix}_${this.note.id}`;
+      return `note_${this.note.id}`;
     },
     isTarget() {
       return this.targetNoteHash === this.noteAnchorId;
@@ -177,9 +182,6 @@ export default {
         return this.discussion.id;
       }
       return '';
-    },
-    commentLines() {
-      return this.getLinesForDiscussion({ discussion: this.discussion });
     },
     actionText() {
       if (!this.commit) {
@@ -224,6 +226,10 @@ export default {
 
       return this.line && this.startLineNumber !== this.endLineNumber;
     },
+    commentLineOptions() {
+      const lines = this.diffFile[INLINE_DIFF_LINES_KEY].length;
+      return commentLineOptions(lines, this.commentLineStart, this.line.line_code);
+    },
     diffFile() {
       let fileResolvedFromAvailableSource;
 
@@ -241,9 +247,6 @@ export default {
     isMRDiffView() {
       const isFileComment = this.note.position?.position_type === 'file';
       return !this.isOverviewTab && (this.line || isFileComment);
-    },
-    isAmazonQCodeReview() {
-      return this.author.username === 'amazon-q';
     },
   },
   created() {
@@ -268,16 +271,14 @@ export default {
   },
 
   methods: {
-    ...mapActions(useNotes, [
+    ...mapVuexActions([
       'deleteNote',
       'removeNote',
       'updateNote',
-      // eslint-disable-next-line vue/no-unused-properties -- toggleResolveNote() used by the `Resolvable` mixin
       'toggleResolveNote',
       'updateAssignees',
       'setSelectedCommentPositionHover',
     ]),
-    ...mapActions(useLegacyDiffs, ['getLinesForDiscussion']),
     editHandler() {
       this.isEditing = true;
       this.setSelectedCommentPositionHover();
@@ -488,6 +489,7 @@ export default {
           :note-id="note.id"
           :is-internal-note="note.internal"
           :is-imported="note.imported"
+          :noteable-type="noteableType"
           :email-participant="note.external_author"
         >
           <template #note-header-info>
@@ -515,7 +517,6 @@ export default {
           :is-resolved="note.resolved || note.resolve_discussion"
           :is-resolving="isResolving"
           :resolved-by="note.resolved_by"
-          :is-amazon-q-code-review="isAmazonQCodeReview"
           :is-draft="note.isDraft"
           :resolve-discussion="note.isDraft && note.resolve_discussion"
           :discussion-id="discussionId"
@@ -535,7 +536,6 @@ export default {
             :note="note"
             :can-edit="canEdit"
             :line="line"
-            :lines="commentLines"
             :file="diffFile"
             :is-editing="isEditing"
             :autosave-key="autosaveKey"

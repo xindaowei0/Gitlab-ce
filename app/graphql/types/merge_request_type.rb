@@ -12,10 +12,6 @@ module Types
 
     authorize :read_merge_request
 
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
-
     expose_permissions Types::PermissionTypes::MergeRequest
 
     present_using MergeRequestPresenter
@@ -37,8 +33,7 @@ module Types
     field :draft, GraphQL::Types::Boolean, method: :draft?, null: false,
       description: 'Indicates if the merge request is a draft.'
     field :id, GraphQL::Types::ID, null: false,
-      description: 'ID of the merge request.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'ID of the merge request.'
     field :iid, GraphQL::Types::String, null: false,
       description: 'Internal ID of the merge request.'
     field :merge_when_pipeline_succeeds, GraphQL::Types::Boolean, null: true,
@@ -70,8 +65,7 @@ module Types
     field :target_project_id, GraphQL::Types::Int, null: false,
       description: 'ID of the merge request target project.'
     field :title, GraphQL::Types::String, null: false,
-      description: 'Title of the merge request.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'Title of the merge request.'
     field :updated_at, Types::TimeType, null: false,
       description: 'Timestamp of when the merge request was last updated.'
 
@@ -171,9 +165,6 @@ module Types
 
     field :head_pipeline, Types::Ci::PipelineType, null: true, method: :diff_head_pipeline,
       description: 'Pipeline running on the branch HEAD of the merge request.'
-    field :pipeline_creation_requests, [Types::Ci::PipelineCreation::RequestType],
-      null: false,
-      description: 'Pipeline creation requests for the merge request.'
     field :pipelines,
       null: true,
       description: 'Pipelines for the merge request. Note: for performance reasons, ' \
@@ -271,7 +262,7 @@ module Types
     field :squash, GraphQL::Types::Boolean, null: false,
       description: <<~HEREDOC.squish
                    Indicates if the merge request is set to be squashed when merged.
-                   [Project settings](https://docs.gitlab.com/user/project/merge_requests/squash_and_merge/#configure-squash-options-for-a-project)
+                   [Project settings](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html#configure-squash-options-for-a-project)
                    may override this value. Use `squash_on_merge` instead to take project squash options into account.
       HEREDOC
     field :squash_on_merge, GraphQL::Types::Boolean, null: false, method: :squash_on_merge?,
@@ -357,18 +348,18 @@ module Types
 
     def commits
       object.commits(
-        load_from_gitaly: true
+        load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, object.target_project)
       ).commits
     end
 
     def commits_without_merge_commits
       object.commits(
-        load_from_gitaly: true
+        load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, object.target_project)
       ).without_merge_commits
     end
 
     def security_auto_fix
-      object.author == ::Users::Internal.for_organization(object.project.organization).security_bot
+      object.author == ::Users::Internal.security_bot
     end
 
     def merge_user
@@ -385,7 +376,7 @@ module Types
 
     # This is temporary to fix a bug where `committers` is already loaded and memoized
     # and calling it again with a certain GraphQL query can cause the Rails to to throw
-    # a ActiveRecord::UnmodifiableRelation error
+    # a ActiveRecord::ImmutableRelation error
     def committers
       object.commits.committers
     end
@@ -415,10 +406,6 @@ module Types
           loader.call(id, counts[id]&.count || 0)
         end
       end
-    end
-
-    def pipeline_creation_requests
-      ::Ci::PipelineCreation::Requests.for_merge_request(object)
     end
   end
 end

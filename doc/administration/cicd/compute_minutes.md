@@ -29,7 +29,7 @@ On GitLab Self-Managed:
 - Compute quotas are disabled by default.
 - Administrators can [assign more compute minutes](#set-the-compute-quota-for-a-group)
   if a namespace uses all its monthly quota.
-- The [cost factor](../../ci/pipelines/compute_minutes.md#compute-usage-calculation) is `1` for all projects.
+- The [cost factor](../../ci/pipelines/compute_minutes.md#cost-factor) is `1` for all projects.
 
 On GitLab.com:
 
@@ -53,7 +53,7 @@ Prerequisites:
 To change the default quota that applies to all namespaces:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. In the **Compute quota** box, enter a limit.
 1. Select **Save changes**.
@@ -72,7 +72,7 @@ Prerequisites:
 To set a compute quota for a group or namespace:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Groups**.
+1. Select **Overview > Groups**.
 1. For the group you want to update, select **Edit**.
 1. In the **Compute quota** box, enter the maximum number of compute minutes.
 1. Select **Save changes**.

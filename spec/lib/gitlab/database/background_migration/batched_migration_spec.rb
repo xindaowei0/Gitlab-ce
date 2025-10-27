@@ -25,7 +25,6 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
     subject { build(:batched_background_migration) }
 
     it { is_expected.to validate_uniqueness_of(:job_arguments).scoped_to(:job_class_name, :table_name, :column_name) }
-    it { is_expected.to validate_numericality_of(:pause_ms).is_greater_than_or_equal_to(described_class::MINIMUM_PAUSE_MS) }
 
     context 'when there are failed jobs' do
       let(:batched_migration) { create(:batched_background_migration, :active, total_tuple_count: 100) }
@@ -674,17 +673,17 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
     let_it_be(:migration) { create(:batched_background_migration, interval: 120.seconds) }
     let_it_be(:end_time) { Time.zone.now }
 
+    around do |example|
+      freeze_time do
+        example.run
+      end
+    end
+
     let_it_be(:common_attrs) do
       {
         batched_migration: migration,
         finished_at: end_time
       }
-    end
-
-    around do |example|
-      freeze_time do
-        example.run
-      end
     end
 
     context 'when there are not enough jobs' do
@@ -700,13 +699,14 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
     context 'when there are enough jobs' do
       let_it_be(:number_of_jobs) { 10 }
       let_it_be(:jobs) { create_list(:batched_background_migration_job, number_of_jobs, **common_attrs.merge(batched_migration: migration)) }
-      let!(:jobs) { create_list(:batched_background_migration_job, number_of_jobs, :succeeded, **common_attrs.merge(batched_migration: migration)) }
 
       subject { migration.smoothed_time_efficiency(number_of_jobs: number_of_jobs) }
 
+      let!(:jobs) { create_list(:batched_background_migration_job, number_of_jobs, :succeeded, **common_attrs.merge(batched_migration: migration)) }
+
       before do
         expect(migration).to receive_message_chain(:batched_jobs, :successful_in_execution_order, :reverse_order, :limit, :with_preloads)
-          .and_return(jobs)
+                               .and_return(jobs)
       end
 
       def mock_efficiencies(*effs)
@@ -762,37 +762,16 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
   end
 
   describe '#optimize!' do
-    subject(:optimize) { batched_migration.optimize! }
+    subject { batched_migration.optimize! }
 
-    let(:batch_size) { 10_000 }
-    let(:batched_migration) { create(:batched_background_migration, batch_size: batch_size) }
+    let(:batched_migration) { create(:batched_background_migration) }
+    let(:optimizer) { instance_double('Gitlab::Database::BackgroundMigration::BatchOptimizer') }
 
-    it 'does not update batch_size when efficiency is nil' do
-      expect { optimize }.not_to change { batched_migration.reload.batch_size }
-    end
+    it 'calls the BatchOptimizer' do
+      expect(Gitlab::Database::BackgroundMigration::BatchOptimizer).to receive(:new).with(batched_migration).and_return(optimizer)
+      expect(optimizer).to receive(:optimize!)
 
-    context 'when efficiency is low' do
-      before do
-        allow(batched_migration).to receive(:smoothed_time_efficiency).and_return(0.7)
-      end
-
-      it 'updates batch_size' do
-        # With efficiency 0.7: multiplier = 0.95/0.7 = 1.357, capped at 1.2
-        # New size = 10,000 * 1.2 = 12,000
-        expect { optimize }.to change { batched_migration.reload.batch_size }.from(batch_size).to(12_000)
-      end
-    end
-
-    context 'when efficiency is high' do
-      before do
-        allow(batched_migration).to receive(:smoothed_time_efficiency).and_return(1.5)
-      end
-
-      it 'updates batch_size' do
-        # With efficiency 1.5: multiplier = 0.95/1.5 = 0.633
-        # New size = 10,000 * 0.633 = 6,333
-        expect { optimize }.to change { batched_migration.reload.batch_size }.from(batch_size).to(6_333)
-      end
+      subject
     end
   end
 
@@ -901,15 +880,6 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
     end
   end
 
-  describe '.for_job_class' do
-    let(:other_migration) { create(:batched_background_migration) }
-    let(:my_migration) { create(:batched_background_migration, job_class_name: "MyJob") }
-
-    it 'returns migrations matching the job class name' do
-      expect(described_class.for_job_class("MyJob")).to eq([my_migration])
-    end
-  end
-
   describe '.for_configuration' do
     let!(:attributes) do
       {
@@ -954,7 +924,7 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
 
     context 'when include_compatible: true' do
       it 'finds the migration with compatible gitlab_schema matching the given configuration parameters' do
-        actual = described_class.for_configuration(:gitlab_main_org, 'MyJobClass', :projects, :id, [[:id], [:id_convert_to_bigint]], include_compatible: true)
+        actual = described_class.for_configuration(:gitlab_main_cell, 'MyJobClass', :projects, :id, [[:id], [:id_convert_to_bigint]], include_compatible: true)
 
         expect(actual).to contain_exactly(migration)
       end
@@ -999,7 +969,7 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
         )
 
         expect(
-          described_class.find_for_configuration(:gitlab_main_org, 'MyJobClass', :projects, :id, [[:id], [:id_convert_to_bigint]], include_compatible: true)
+          described_class.find_for_configuration(:gitlab_main_cell, 'MyJobClass', :projects, :id, [[:id], [:id_convert_to_bigint]], include_compatible: true)
         ).to eq(migration)
       end
     end

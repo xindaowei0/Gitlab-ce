@@ -29,7 +29,6 @@ class Event < ApplicationRecord
 
   private_constant :ACTIONS
 
-  PROJECT_ACTIONS = [:created, :joined, :left, :expired].freeze
   WIKI_ACTIONS = [:created, :updated, :destroyed].freeze
   DESIGN_ACTIONS = [:created, :updated, :destroyed].freeze
   TEAM_ACTIONS = [:joined, :left, :expired].freeze
@@ -54,7 +53,7 @@ class Event < ApplicationRecord
 
   sha_attribute :fingerprint
 
-  enum :action, ACTIONS, suffix: true
+  enum action: ACTIONS, _suffix: true
 
   delegate :name, :email, :public_email, :username, to: :author, prefix: true, allow_nil: true
   delegate :title, to: :issue, prefix: true, allow_nil: true
@@ -82,7 +81,7 @@ class Event < ApplicationRecord
 
   # Callbacks
   before_save :ensure_sharding_key
-  after_create :update_project, unless: :imported?
+  after_create :update_project
 
   # Scopes
   scope :recent, -> { reorder(id: :desc) }
@@ -90,19 +89,6 @@ class Event < ApplicationRecord
   scope :for_design, -> { where(target_type: 'DesignManagement::Design') }
   scope :for_issue, -> { where(target_type: ISSUE_TYPES) }
   scope :for_merge_request, -> { where(target_type: 'MergeRequest') }
-  scope :for_project, -> do
-    table = arel_table
-
-    legacy_condition = table.grouping(
-      table[:target_type].eq(nil)
-        .and(table[:action].in(PROJECT_ACTIONS))
-        .and(table[:project_id].not_eq(nil))
-    )
-
-    project_condition = table[:target_type].eq('Project')
-
-    where(legacy_condition.or(project_condition))
-  end
   scope :for_fingerprint, ->(fingerprint) do
     fingerprint.present? ? where(fingerprint: fingerprint) : none
   end
@@ -201,7 +187,7 @@ class Event < ApplicationRecord
   end
 
   def created_project_action?
-    project? && created_action?
+    created_action? && !target && target_type.nil?
   end
 
   def created_wiki_page?
@@ -242,31 +228,6 @@ class Event < ApplicationRecord
 
   def work_item?
     target_type == 'WorkItem'
-  end
-
-  def project?
-    target_type == 'Project'
-  end
-
-  def target_id
-    return super if super.present?
-    return project_id if action && PROJECT_ACTIONS.include?(action.to_sym)
-
-    nil
-  end
-
-  def target_type
-    return super if super.present?
-    return 'Project' if action && PROJECT_ACTIONS.include?(action.to_sym) && project_id
-
-    nil
-  end
-
-  def target
-    return super if super.present?
-    return project if action && PROJECT_ACTIONS.include?(action.to_sym)
-
-    nil
   end
 
   def milestone
@@ -388,8 +349,6 @@ class Event < ApplicationRecord
     # Commit#to_reference returns the full SHA, but we want the short one here
     if commit_note?
       note_target.short_id
-    elsif wiki_page_note?
-      note_target.reference_link_text
     else
       note_target.to_reference
     end
@@ -431,7 +390,7 @@ class Event < ApplicationRecord
       .where('last_activity_at <= ?', RESET_PROJECT_ACTIVITY_INTERVAL.ago)
       .touch_all(:last_activity_at, time: created_at)
 
-    Gitlab::DormantProjectsDeletionWarningTracker.new(project_id).reset
+    Gitlab::InactiveProjectsDeletionWarningTracker.new(project_id).reset
   end
 
   def authored_by?(user)
@@ -478,7 +437,7 @@ class Event < ApplicationRecord
   private
 
   def permission_object
-    if self[:target_id].present?
+    if target_id.present?
       target
     else
       project

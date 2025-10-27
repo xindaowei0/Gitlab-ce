@@ -2,7 +2,6 @@
 import { GlFormGroup, GlLink, GlFormInputGroup } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
   components: {
@@ -14,8 +13,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  helpPath: helpPagePath('topics/git/project.md'),
-  inject: ['pushToCreateProjectCommand'],
+  inject: ['projectHelpPath', 'pushToCreateProjectCommand'],
 };
 </script>
 
@@ -32,7 +30,7 @@ export default {
       data-testid="new-project-with-command"
     >
       <template #label-description>
-        <gl-link :href="$options.helpPath" target="_blank">
+        <gl-link :href="`${projectHelpPath}#create-a-new-project-with-git-push`" target="_blank">
           {{ s__('ProjectNew|What does this command do?') }}
         </gl-link>
       </template>

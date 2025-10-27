@@ -58,7 +58,7 @@ RSpec.describe ApplicationController, feature_category: :shared do
 
   describe '#set_current_organization' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:current_organization) { user.organization }
+    let_it_be(:current_organization) { create(:organization, users: [user]) }
 
     before do
       sign_in user
@@ -69,29 +69,17 @@ RSpec.describe ApplicationController, feature_category: :shared do
     end
 
     it 'sets current organization' do
-      get :index, format: :html
+      get :index, format: :json
 
       expect(Current.organization).to eq(current_organization)
-    end
-
-    context 'when X-GitLab-Organization-ID header is provided' do
-      let_it_be(:header_organization) { create(:organization) }
-
-      it 'sets the organization from header' do
-        request.headers['X-GitLab-Organization-ID'] = header_organization.id.to_s
-
-        get :index, format: :html
-
-        expect(Current.organization).to eq(header_organization)
-      end
     end
 
     context 'when multiple calls in one example are done' do
       it 'does not update the organization' do
         expect(Current).to receive(:organization=).once.and_call_original
 
-        get :index, format: :html
-        get :index, format: :html
+        get :index, format: :json
+        get :index, format: :json
       end
     end
   end
@@ -294,54 +282,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
         expect(controller).to receive(:redirect_to)
 
         subject
-      end
-    end
-
-    describe '#sessionless_sign_in' do
-      let(:controller) { described_class.new }
-
-      before do
-        allow(controller).to receive(:request_authenticator).and_return(double(can_sign_in_bot?: false))
-      end
-
-      context 'with composite identity user', :request_store do
-        let(:service_account) { create(:user, :service_account, composite_identity_enforced: true) }
-        let(:scoped_user) { create(:user) }
-
-        before do
-          ::Gitlab::Auth::Identity.new(service_account).link!(scoped_user)
-          scoped_user.composite_identity_enforced!
-        end
-
-        it 'signs in the scoped user without callbacks' do
-          expect(controller).to receive(:sign_in).with(
-            scoped_user,
-            hash_including(store: false, message: :sessionless_sign_in)
-          )
-
-          controller.send(:sessionless_sign_in, scoped_user)
-        end
-
-        it 'sets sessionless_sign_in flag' do
-          allow(controller).to receive(:sign_in)
-
-          controller.send(:sessionless_sign_in, scoped_user)
-
-          expect(controller.instance_variable_get(:@sessionless_sign_in)).to be true
-        end
-      end
-
-      context 'with regular user who can log in' do
-        let(:regular_user) { create(:user) }
-
-        it 'signs in with callbacks enabled' do
-          expect(controller).to receive(:sign_in).with(
-            regular_user,
-            hash_including(store: false, message: :sessionless_sign_in)
-          )
-
-          controller.send(:sessionless_sign_in, regular_user)
-        end
       end
     end
 
@@ -932,23 +872,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
     end
   end
 
-  describe 'rescue_from Gitlab::Auth::TooManyIps' do
-    controller(described_class) do
-      skip_before_action :authenticate_user!
-
-      def index
-        raise Gitlab::Auth::TooManyIps.new(1, '1.2.3.4', 10)
-      end
-    end
-
-    it 'returns a 403' do
-      get :index
-
-      expect(response).to have_gitlab_http_status(:forbidden)
-      expect(response.headers['Retry-After']).to eq(Gitlab::Auth::UniqueIpsLimiter.config.unique_ips_limit_time_window.to_s)
-    end
-  end
-
   describe '#set_current_context' do
     controller(described_class) do
       feature_category :team_planning
@@ -1250,20 +1173,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
 
         expect(response).to redirect_to(user_settings_profile_path)
       end
-    end
-  end
-
-  describe '#set_current_ip_address' do
-    controller(described_class) do
-      def index; end
-    end
-
-    it 'tracks current client IP address' do
-      ip = '192.168.1.2'
-      expect(::Gitlab::IpAddressState).to receive(:with).with(ip).once.and_call_original
-
-      controller.request.env['REMOTE_ADDR'] = ip
-      get :index
     end
   end
 end

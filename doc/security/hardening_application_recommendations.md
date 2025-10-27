@@ -57,7 +57,7 @@ the documentation on [deploy keys](../user/project/deploy_keys/_index.md) and
 ## General
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 
 Hardening adjustments can be made in 4 sections.
 
@@ -175,7 +175,7 @@ For more detailed information, see
 ## Integrations
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 
 In general, as long as administrators control and monitor usage, integrations
 are fine in a hardened environment. Be cautious about integrations that allow
@@ -186,7 +186,7 @@ process or authenticated user.
 ## Metrics and profiling
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
+1. Select **Settings > Metrics and profiling**.
 
 The main focus for hardening is **Usage statistics**:
 
@@ -196,12 +196,14 @@ The main focus for hardening is **Usage statistics**:
 
 - If your environment is isolated or one where your organizational requirements
   restrict data gathering and statistics reporting to a software vendor, you may have
-  to turn off the **Enable service ping** feature.
+  to disable the **Enable service ping** feature. For more information on what data is collected to
+  help you make an informed decision, see
+  [service ping](../development/internal_analytics/service_ping/_index.md).
 
 ## Network
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Network**.
+1. Select **Settings > Network**.
 
 For any setting that enables rate limiting, make sure it is selected. Default values
 should be fine. Additionally there are numerous settings that enable access, and all
@@ -218,3 +220,15 @@ accesses. Here are a few notables to keep in mind:
 
 - Under **Notes rate limit** and **Users API rate limit** you can exclude specific users
   from those limits if needed.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

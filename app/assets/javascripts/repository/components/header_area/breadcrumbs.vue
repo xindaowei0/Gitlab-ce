@@ -174,18 +174,31 @@ export default {
               this.isBlobPath && isLastPath
                 ? `/-/blob/${joinPaths(this.escapedRef, path)}`
                 : `/-/tree/${joinPaths(this.escapedRef, path)}`;
+
             return acc.concat({
               name,
               path,
-              to: buildURLwithRefType({ path: to, refType: this.refType }),
+              to: !this.isBlobView
+                ? buildURLwithRefType({ path: to, refType: this.refType })
+                : null,
+              url: buildURLwithRefType({
+                path: joinPaths(this.projectPath, to),
+                refType: this.refType,
+              }),
             });
           },
           [
             {
               name: this.projectShortPath,
               path: '/',
-              to: buildURLwithRefType({
-                path: joinPaths('/-/tree', this.escapedRef),
+              to: !this.isBlobView
+                ? buildURLwithRefType({
+                    path: joinPaths('/-/tree', this.escapedRef),
+                    refType: this.refType,
+                  })
+                : null,
+              url: buildURLwithRefType({
+                path: joinPaths(this.projectPath, '/-/tree', this.escapedRef),
                 refType: this.refType,
               }),
             },
@@ -355,7 +368,7 @@ export default {
       :path="newDirectoryPath"
     />
   </nav>
-  <div v-else class="repo-breadcrumb gl-flex gl-w-full gl-justify-between @sm/panel:gl-w-auto">
+  <div v-else class="repo-breadcrumb gl-flex gl-w-full gl-justify-between sm:gl-w-auto">
     <gl-breadcrumb
       :items="crumbs"
       :data-current-path="currentDirectoryPath"

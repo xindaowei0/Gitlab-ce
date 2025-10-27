@@ -5,8 +5,6 @@ require 'spec_helper'
 RSpec.describe 'Project', feature_category: :source_code_management do
   include ProjectForksHelper
   include MobileHelpers
-  include ListboxHelpers
-  include Namespaces::DeletableHelper
 
   describe 'template' do
     let(:user) { create(:user) }
@@ -28,10 +26,6 @@ RSpec.describe 'Project', feature_category: :source_code_management do
         click_link 'Create from template'
         find(".project-template #{sub_template_tab}").click if sub_template_tab
         find("label[for=#{template.name}]").click
-
-        click_on 'Pick a group or namespace'
-        select_listbox_item user.username
-
         fill_in("project_name", with: template.name)
 
         page.within '#content-body' do
@@ -63,10 +57,6 @@ RSpec.describe 'Project', feature_category: :source_code_management do
         focused_template = page.find(':focus').ancestor(template_option_selector)
         focused_template_name = focused_template.find(template_name_selector).text
         focused_template.find(choose_template_selector).send_keys :enter
-
-        click_on 'Pick a group or namespace'
-        select_listbox_item user.username
-
         fill_in "project_name", with: project_name
 
         expect(selected_template).to have_text(focused_template_name)
@@ -281,35 +271,38 @@ RSpec.describe 'Project', feature_category: :source_code_management do
     end
   end
 
-  describe 'project deletion', :with_current_organization, :js, :freeze_time do
-    let_it_be(:user) { create(:user, organization: current_organization) }
-    let_it_be(:admin) { create(:user, :admin, organization: current_organization) }
+  describe 'removal', :js do
+    let_it_be(:user) { create(:user) }
     let_it_be(:group) { create(:group, :public, owners: user) }
-    let_it_be_with_reload(:project_to_delete) { create(:project, group: group) }
+    let_it_be_with_reload(:project) { create(:project, group: group) }
 
     before do
       stub_application_setting(deletion_adjourned_period: 7)
     end
 
-    def remove_with_confirm(button_text, confirm_with)
-      click_button button_text
-      fill_in 'confirm_name_input', with: confirm_with
-      click_button 'Yes, delete project'
-      wait_for_requests
-    end
+    context 'when the downtier_delayed_deletion feature flag is enabled' do
+      let(:project_to_delete) { project }
 
-    context 'when project is not marked for deletion' do
       before do
         sign_in user
-        visit edit_project_path(project_to_delete)
+        visit edit_project_path(project)
       end
 
-      it 'deletes project delayed and is restorable' do
-        expect(page).to have_content("This action will place this project, including all its resources, in a pending deletion state for 7 days, and delete it permanently on #{permanent_deletion_date_formatted}.")
+      it 'deletes project delayed and is restorable', :freeze_time do
+        deletion_adjourned_period = ::Gitlab::CurrentSettings.deletion_adjourned_period
+        deletion_date = (Time.now.utc + deletion_adjourned_period.days).strftime('%F')
 
-        remove_with_confirm("Delete", project_to_delete.path_with_namespace)
+        expect(page).to have_content("This action will place this project, including all its resources, in a pending deletion state for #{deletion_adjourned_period} days, and delete it permanently on #{deletion_date}.")
 
-        expect(page).to have_content("This project is pending deletion, and will be deleted on #{permanent_deletion_date_formatted}. Repository and other project resources are read-only.")
+        click_button "Delete project"
+
+        expect(page).to have_content("This project can be restored until #{deletion_date}.")
+
+        fill_in 'confirm_name_input', with: project_to_delete.path_with_namespace
+        click_button 'Yes, delete project'
+        wait_for_requests
+
+        expect(page).to have_content("This project is pending deletion, and will be deleted on #{deletion_date}. Repository and other project resources are read-only.")
 
         visit inactive_dashboard_projects_path
 
@@ -317,57 +310,25 @@ RSpec.describe 'Project', feature_category: :source_code_management do
       end
     end
 
-    context 'when project is marked for deletion' do
-      let_it_be_with_reload(:project_aimed_for_deletion) { create(:project, :aimed_for_deletion, group: group) }
-
-      context 'when "Allow immediate deletion" setting is enabled' do
-        before do
-          sign_in user
-          visit edit_project_path(project_aimed_for_deletion)
-        end
-
-        it 'allows immediate deletion', :sidekiq_inline do
-          remove_with_confirm('Delete immediately', project_aimed_for_deletion.path_with_namespace)
-
-          expect(page).to have_content "Project '#{project_aimed_for_deletion.full_name}' is being deleted"
-        end
+    context 'when the downtier_delayed_deletion feature flag is disabled' do
+      before do
+        stub_feature_flags(downtier_delayed_deletion: false)
+        sign_in(user)
+        visit edit_project_path(project)
       end
 
-      context 'when "Allow immediate deletion" setting is disabled' do
-        before do
-          stub_application_setting(allow_immediate_namespaces_deletion: false)
-        end
+      it 'focuses on the confirmation field' do
+        click_button 'Delete project'
 
-        context 'when allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-            sign_in user
-            visit edit_project_path(project_aimed_for_deletion)
-          end
+        expect(page).to have_selector '#confirm_name_input:focus'
+      end
 
-          it 'allows immediate deletion', :sidekiq_inline do
-            remove_with_confirm('Delete immediately', project_aimed_for_deletion.path_with_namespace)
-
-            expect(page).to have_content "Project '#{project_aimed_for_deletion.full_name}' is being deleted"
-          end
-        end
-
-        it 'allows immediate deletion for admins', :enable_admin_mode, :sidekiq_inline do
-          sign_in admin
-          visit edit_project_path(project_aimed_for_deletion)
-
-          remove_with_confirm('Delete immediately', project_aimed_for_deletion.path_with_namespace)
-
-          expect(page).to have_content "Project '#{project_aimed_for_deletion.full_name}' is being deleted"
-        end
-
-        it 'does not allow immediate deletion' do
-          sign_in user
-          visit edit_project_path(project_aimed_for_deletion)
-
-          expect(page).not_to have_button('Delete immediately')
-          expect(page).to have_content("This project is pending deletion, and will be deleted on #{permanent_deletion_date_formatted(project_aimed_for_deletion)}. Repository and other project resources are read-only.")
-        end
+      it 'deletes a project', :sidekiq_inline do
+        expect { remove_with_confirm('Delete project', project.path_with_namespace, 'Yes, delete project') }.to change { Project.count }.by(-1)
+        expect(page).to have_content "Project '#{project.full_name}' is being deleted."
+        expect(Project.all.count).to be_zero
+        expect(project.issues).to be_empty
+        expect(project.merge_requests).to be_empty
       end
     end
   end
@@ -410,7 +371,7 @@ RSpec.describe 'Project', feature_category: :source_code_management do
         wait_for_requests
 
         expect(page).not_to have_selector '.js-loading-signature-badge'
-        expect(page).to have_selector '.gl-badge.badge-neutral'
+        expect(page).to have_selector '.gl-badge.badge-muted'
       end
     end
 
@@ -438,7 +399,7 @@ RSpec.describe 'Project', feature_category: :source_code_management do
           wait_for_requests
 
           expect(page).not_to have_selector '.gl-badge.js-loading-signature-badge'
-          expect(page).to have_selector '.gl-badge.badge-neutral'
+          expect(page).to have_selector '.gl-badge.badge-muted'
         end
       end
     end

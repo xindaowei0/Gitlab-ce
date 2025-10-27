@@ -169,7 +169,6 @@ tests = [
     explanation: 'FOSS factories map to FOSS/EE model specs plural',
     changed_file: 'spec/factories/users.rb',
     expected: %w[
-      spec/factories_specs/users_spec.rb
       spec/models/user_spec.rb
       ee/spec/models/ee/user_spec.rb
     ]
@@ -185,8 +184,6 @@ tests = [
     explanation: 'EE factories for extensions map to FOSS/EE model specs',
     changed_file: 'ee/spec/factories/users.rb',
     expected: %w[
-      spec/factories_specs/users_spec.rb
-      ee/spec/factories_specs/users_spec.rb
       spec/models/user_spec.rb
       ee/spec/models/ee/user_spec.rb
     ]
@@ -221,6 +218,12 @@ tests = [
       spec/models/every_model_spec.rb
       spec/lib/gitlab/import_export/model_configuration_spec.rb
     ]
+  },
+
+  {
+    explanation: 'Spec for FOSS sidekiq worker',
+    changed_file: 'app/workers/background_migration/single_database_worker.rb',
+    expected: ['spec/workers/every_sidekiq_worker_spec.rb']
   },
 
   {
@@ -403,6 +406,11 @@ tests = [
     ]
   },
   {
+    explanation: 'Map FOSS GraphQL resolvers to request specs',
+    changed_file: 'app/graphql/resolvers/abuse_report_labels_resolver.rb',
+    expected: ['spec/requests/api/graphql/abuse_report_labels_spec.rb']
+  },
+  {
     explanation: 'Map FOSS GraphQL resolvers to request query specs',
     changed_file: 'app/graphql/resolvers/achievements/user_achievements_resolver.rb',
     expected: ['spec/requests/api/graphql/achievements/user_achievements_query_spec.rb']
@@ -411,6 +419,11 @@ tests = [
     explanation: 'Map EE GraphQL resolvers to request specs',
     changed_file: 'ee/app/graphql/resolvers/geo/registries_resolver.rb',
     expected: ['ee/spec/requests/api/graphql/geo/registries_spec.rb']
+  },
+  {
+    explanation: 'Map FOSS GraphQL mutations to request specs',
+    changed_file: 'app/graphql/mutations/admin/abuse_report_labels/create.rb',
+    expected: ['spec/requests/api/graphql/mutations/admin/abuse_report_labels/create_spec.rb']
   },
   {
     explanation: 'Map EE GraphQL mutations to request specs',
@@ -510,7 +523,7 @@ tests = [
     changed_file: 'ee/app/graphql/resolvers/remote_development/organization/cluster_agents_resolver.rb',
     # rubocop:disable Layout/LineLength -- fix CI failures - not sure why other lines in this file don't get errors
     expected: %w[
-      ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_all_filter_arg_spec.rb
+      ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_available_filter_arg_spec.rb
       ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_directly_mapped_filter_arg_spec.rb
       ee/spec/requests/api/graphql/remote_development/organization/workspaces_cluster_agents/with_unmapped_filter_arg_spec.rb
     ]
@@ -710,7 +723,8 @@ tests = [
     changed_file: 'ee/app/controllers/gitlab_subscriptions/trials/duo_pro_controller.rb',
     expected: %w[
       ee/spec/features/gitlab_subscriptions/trials/duo_pro/access_denied_spec.rb
-      ee/spec/features/gitlab_subscriptions/trials/duo_pro/*_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_pro/creation_with_multiple_existing_namespace_flow_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_pro/creation_with_one_existing_namespace_flow_spec.rb
       ee/spec/requests/gitlab_subscriptions/trials/duo_pro_controller_spec.rb
     ]
   },
@@ -719,7 +733,9 @@ tests = [
     explanation: 'Spec for in-app duo enterprise trials',
     changed_file: 'ee/app/controllers/gitlab_subscriptions/trials/duo_enterprise_controller.rb',
     expected: %w[
-      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/*_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/access_denied_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/creation_with_multiple_existing_namespace_flow_spec.rb
+      ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/creation_with_one_existing_namespace_flow_spec.rb
       ee/spec/requests/gitlab_subscriptions/trials/duo_enterprise_controller_spec.rb
     ]
   },
@@ -733,41 +749,73 @@ tests = [
     ]
   },
 
-  {
-    explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1988359861',
-    changed_file: 'lib/sidebars/projects/menus/issues_menu.rb',
-    expected: %w[
-      spec/features/**/{navbar,sidebar}_spec.rb
-      spec/lib/sidebars/projects/menus/issues_menu_spec.rb
-    ]
-  },
+  # Why is it commented out?
+  #
+  # We cannot uncomment this, as this "spec" would fail as soon as we add/remove a file in
+  # the "spec/features" folder hierarchy that would contain the word navbar/sidebar.
+  #
+  # {
+  #   explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1988359861',
+  #   changed_file: 'lib/sidebars/projects/menus/issues_menu.rb',
+  #   expected: %w[
+  #     spec/features/boards/sidebar_spec.rb
+  #     spec/features/dashboard/navbar_spec.rb
+  #     spec/features/explore/navbar_spec.rb
+  #     spec/features/groups/navbar_spec.rb
+  #     spec/features/projects/navbar_spec.rb
+  #     spec/lib/sidebars/projects/menus/issues_menu_spec.rb
+  #   ]
+  # },
 
-  {
-    explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1988359861',
-    changed_file: 'ee/lib/sidebars/groups/menus/epics_menu.rb',
-    expected: %w[
-      ee/spec/features/**/{navbar,sidebar}_spec.rb
-      ee/spec/lib/sidebars/groups/menus/epics_menu_spec.rb
-    ]
-  },
+  # Why is it commented out?
+  #
+  # We cannot uncomment this, as this "spec" would fail as soon as we add/remove a file in
+  # the "spec/features" folder hierarchy that would contain the word navbar/sidebar.
+  #
+  # {
+  #   explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1988359861',
+  #   changed_file: 'ee/lib/sidebars/groups/menus/epics_menu.rb',
+  #   expected: %w[
+  #     ee/spec/features/boards/sidebar_spec.rb
+  #     ee/spec/features/dashboard/navbar_spec.rb
+  #     ee/spec/features/groups/navbar_spec.rb
+  #     ee/spec/features/merge_request/sidebar_spec.rb
+  #     ee/spec/features/projects/navbar_spec.rb
+  #     ee/spec/lib/sidebars/groups/menus/epics_menu_spec.rb
+  #   ]
+  # },
 
-  {
-    explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1939569462',
-    changed_file: 'lib/api/hooks/events.rb',
-    expected: %w[
-      spec/requests/api/**/*hook*_spec.rb
-      ee/spec/requests/api/**/*hook*_spec.rb
-    ]
-  },
+  # Why is it commented out?
+  #
+  # We cannot uncomment this, as this "spec" would fail as soon as we add/remove a file in
+  # the "spec/features" folder hierarchy that would contain the word navbar/sidebar.
+  #
+  # {
+  #   explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1939569462',
+  #   changed_file: 'lib/api/hooks/events.rb',
+  #   expected: %w[
+  #     ee/spec/requests/api/group_hooks_spec.rb
+  #     ee/spec/requests/api/project_hooks_spec.rb
+  #     spec/requests/api/project_hooks_spec.rb
+  #     spec/requests/api/system_hooks_spec.rb
+  #   ]
+  # }
 
-  {
-    explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1939569462',
-    changed_file: 'ee/lib/api/group_hooks.rb',
-    expected: %w[
-      spec/requests/api/**/*hook*_spec.rb
-      ee/spec/requests/api/**/*hook*_spec.rb
-    ]
-  },
+  # Why is it commented out?
+  #
+  # We cannot uncomment this, as this "spec" would fail as soon as we add/remove a file in
+  # the "spec/features" folder hierarchy that would contain the word navbar/sidebar.
+  #
+  # {
+  #   explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466068#note_1939569462',
+  #   changed_file: 'ee/lib/api/group_hooks.rb',
+  #   expected: %w[
+  #     ee/spec/requests/api/group_hooks_spec.rb
+  #     ee/spec/requests/api/project_hooks_spec.rb
+  #     spec/requests/api/project_hooks_spec.rb
+  #     spec/requests/api/system_hooks_spec.rb
+  #   ]
+  # },
 
   {
     explanation: 'Run database dictionary related specs on db/docs changes.',
@@ -790,16 +838,6 @@ tests = [
     explanation: 'Verify application settings based on related API doc changes',
     changed_file: 'doc/api/settings.md',
     expected: ['spec/scripts/cells/application_settings_analysis_spec.rb']
-  },
-  {
-    explanation: 'Map any yaml file changes in devfile folder',
-    changed_file: '.devfile/search.yaml',
-    expected: ['spec/dot_gitlab_ci/rules_spec.rb']
-  },
-  {
-    explanation: 'Map any yaml file changes in project root',
-    changed_file: '.devfile.yaml',
-    expected: ['spec/dot_gitlab_ci/rules_spec.rb']
   }
 ]
 
@@ -808,7 +846,7 @@ class MappingTest
     @explanation = explanation
     @changed_file = changed_file
     @strategy = strategy
-    @expected_set = Set.new(Dir[*expected])
+    @expected_set = Set.new(expected)
     @actual_set = Set.new(actual)
   end
 

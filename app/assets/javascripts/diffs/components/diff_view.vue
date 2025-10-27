@@ -1,14 +1,16 @@
 <script>
+// eslint-disable-next-line no-restricted-imports
+import { mapState as mapVuexState, mapActions as mapVuexActions } from 'vuex';
 import { mapState, mapActions } from 'pinia';
 import { throttle } from 'lodash';
 import { IdState } from 'vendor/vue-virtual-scroller';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import draftCommentsMixin from '~/diffs/mixins/draft_comments';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getCommentedLines } from '~/notes/components/multiline_comment_utils';
 import { hide } from '~/tooltips';
 import { countLinesInBetween } from '~/diffs/utils/diff_file';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import { pickDirection } from '../utils/diff_line';
 import DiffCommentCell from './diff_comment_cell.vue';
 import DiffExpansionCell from './diff_expansion_cell.vue';
@@ -22,7 +24,11 @@ export default {
     DiffCommentCell,
     DraftNote,
   },
-  mixins: [draftCommentsMixin, IdState({ idProp: (vm) => vm.diffFile.file_hash })],
+  mixins: [
+    draftCommentsMixin,
+    IdState({ idProp: (vm) => vm.diffFile.file_hash }),
+    glFeatureFlagsMixin(),
+  ],
   props: {
     diffFile: {
       type: Object,
@@ -72,11 +78,10 @@ export default {
       'coverageLoaded',
       'selectedCommentPosition',
     ]),
-    ...mapState(useNotes, [
-      'selectedCommentPosition',
-      'selectedCommentPositionHover',
-      'userCanReply',
-    ]),
+    ...mapVuexState({
+      selectedCommentPosition: ({ notes }) => notes.selectedCommentPosition,
+      selectedCommentPositionHover: ({ notes }) => notes.selectedCommentPositionHover,
+    }),
     diffLinesLength() {
       return this.diffLines.length;
     },
@@ -97,12 +102,18 @@ export default {
     this.onDragOverThrottled = throttle((line) => this.onDragOver(line), 100, { leading: true });
   },
   methods: {
-    ...mapActions(useNotes, ['setSelectedCommentPosition']),
+    ...mapVuexActions(['setSelectedCommentPosition']),
     ...mapActions(useLegacyDiffs, [
       'showCommentForm',
       'setHighlightedRow',
       'toggleLineDiscussions',
     ]),
+    showCommentLeft(line) {
+      return line.left && !line.right;
+    },
+    showCommentRight(line) {
+      return line.right && !line.left;
+    },
     onStartDragging({ event = {}, line }) {
       if (event.target?.parentNode) {
         hide(event.target.parentNode);
@@ -173,24 +184,31 @@ export default {
     getCountBetweenIndex(index) {
       return countLinesInBetween(this.diffLines, index);
     },
+    getCodeQualityLine(line) {
+      return (
+        (line.left ?? line.right)?.codequality?.[0]?.line ||
+        (line.left ?? line.right)?.sast?.[0]?.line
+      );
+    },
     lineDrafts(line, side) {
       return (line[side]?.lineDrafts || []).filter((entry) => entry.isDraft);
     },
     lineHasDrafts(line, side) {
       return this.lineDrafts(line, side).length > 0;
     },
-    isFullWidthGridComment(line) {
-      return line.left?.type === null && line.right?.type === null;
-    },
   },
+  userColorScheme: window.gon.user_color_scheme,
 };
 </script>
 
 <template>
   <div
-    :class="[{ 'inline-diff-view': inline, 'with-inline-findings': hasInlineFindingsChanges }]"
+    :class="[
+      $options.userColorScheme,
+      { 'inline-diff-view': inline, 'with-inline-findings': hasInlineFindingsChanges },
+    ]"
     :data-commit-id="commitId"
-    class="diff-grid diff-table code code-syntax-highlight-theme diff-wrap-lines js-syntax-highlight text-file"
+    class="diff-grid diff-table code diff-wrap-lines js-syntax-highlight text-file"
     @mousedown="handleParallelLineMouseDown"
   >
     <template v-for="(line, index) in diffLines">
@@ -238,7 +256,6 @@ export default {
         :index="index"
         :file-line-coverage="fileLineCoverage"
         :coverage-loaded="coverageLoaded"
-        :user-can-reply="userCanReply"
         @showCommentForm="(code) => singleLineComment(code, line)"
         @setHighlightedRow="setHighlightedRow"
         @toggleLineDiscussions="
@@ -252,12 +269,8 @@ export default {
       <div
         v-if="line.renderCommentRow"
         :key="`dcr-${line.lineCode}`"
-        data-testid="notes-holder"
-        :class="[
-          line.commentRowClasses,
-          isFullWidthGridComment(line) ? 'diff-grid-comments-full-width' : '',
-        ]"
-        class="diff-tr notes_holder diff-grid-comments"
+        :class="line.commentRowClasses"
+        class="diff-grid-comments diff-tr notes_holder"
       >
         <div
           v-if="line.left || !inline"

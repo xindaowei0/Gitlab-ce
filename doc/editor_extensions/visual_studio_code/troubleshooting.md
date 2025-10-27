@@ -11,7 +11,6 @@ If you encounter any issues with the GitLab Workflow extension for VS Code, or h
    for known issues and solutions.
 1. Report bugs or request features in the
    [`gitlab-vscode-extension` issue tracker](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues).
-   Provide the [required information for Support](#required-information-for-support).
 
 For troubleshooting VS Code for GitLab Duo Code Suggestions,
 see [Troubleshooting Code Suggestions for VS Code](../../user/project/repository/code_suggestions/troubleshooting.md#vs-code-troubleshooting).
@@ -20,8 +19,8 @@ see [Troubleshooting Code Suggestions for VS Code](../../user/project/repository
 
 Both the VS Code Extension and the GitLab Language Server provide logs that can help you troubleshoot. To enable debug logging:
 
-1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. In the upper-right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
+1. In VS Code, on the top bar, go to **Code > Settings > Settings**.
+1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
 1. Add this line, or edit it if it already exists:
 
    ```json
@@ -35,7 +34,7 @@ Both the VS Code Extension and the GitLab Language Server provide logs that can 
 To view debug logs from either the VS Code Extension or the GitLab Language Server:
 
 1. Use the command `GitLab: Show Extension Logs` to view the output panel.
-1. In the upper-right corner of the output panel, select either **GitLab Workflow** or
+1. In the upper right corner of the output panel, select either **GitLab Workflow** or
    **GitLab Language Server** from the dropdown list.
 
 ## Error: `407 Access Denied` failure with a proxy
@@ -67,18 +66,6 @@ Prerequisites:
 | `gitlab.certKey`| null    | Unsupported. See [epic 6244](https://gitlab.com/groups/gitlab-org/-/epics/6244). If GitLab Self-Managed requires a custom certificate or key pair, set this option to point to your certificate key file. See `gitlab.cert`. |
 | `gitlab.ignoreCertificateErrors` | false   | Unsupported. See [epic 6244](https://gitlab.com/groups/gitlab-org/-/epics/6244). If you use GitLab Self-Managed with no SSL certificate, or have certificate issues that prevent you from using the extension, set this option to `true` to ignore certificate errors. |
 
-## Expired SSL certificate
-
-In some cases, certificates can be falsely classified as expired. This can result in the
-error `API request failed - Error: certificate has expired`. If you encounter this issue, you can disable
-VS Code support for system certificates.
-
-To disable system certificates:
-
-1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. Under the **User** settings tab, select **Application** > **Proxy**.
-1. Disable the settings for **Proxy Strict SSL** and **System Certificates**.
-
 ## HTTPS project cloning works but SSH cloning fails
 
 This problem happens in VS Code when your SSH URL host or path is different from your HTTPS path. The GitLab Workflow extension uses:
@@ -105,35 +92,9 @@ For more information about simplifying this process, see
 [issue 577](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/577)
 in the `gitlab-vscode-extension` project.
 
-## Known issue: GitLab Duo Chat fails to initialize in remote environments
-
-When using GitLab Duo Chat in remote development environments (such as browser-based VS Code or remote
-SSH connections), you might encounter initialization failures like:
-
-- Blank or non-loading Chat panel.
-- Errors in logs: `The webview didn't initialize in 10000ms`.
-- Extension attempting to connect to inaccessible local URLs.
-
-To resolve these issues:
-
-1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. In the upper-right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
-   - Alternatively, press <kbd>F1</kbd>, enter **Preferences: Open Settings (JSON)**, and select it.
-1. Add or modify this setting:
-
-   ```json
-   "gitlab.featureFlags.languageServerWebviews": false
-   ```
-
-1. Save your changes and reload VS Code.
-
-For updates on a permanent solution, see
-[issue #1944](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1944) and
-[Issue #1943](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1943)
-
 ## Error: `can't access the OS Keychain`
 
-Error messages like these can occur on both macOS and Ubuntu:
+Error messages like these can occur on both MacOS and Ubuntu:
 
 ```plaintext
 GitLab Workflow can't access the OS Keychain.
@@ -150,9 +111,9 @@ For more information about these errors, see:
 - [Extension issue 580](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/580)
 - [Upstream `microsoft/vscode` issue 147515](https://github.com/microsoft/vscode/issues/147515)
 
-### macOS workaround
+### MacOS workaround
 
-A workaround exists for macOS:
+A workaround exists for MacOS:
 
 1. On your machine, open **Keychain Access** and search for `vscodegitlab.gitlab-workflow`.
 1. Delete `vscodegitlab.gitlab-workflow` from your keychain.
@@ -206,33 +167,3 @@ hosted on `https`.
 
 To resolve this, manually enter an `http` URL for your instance when you run the
 `GitLab: Authenticate` command.
-
-## Required information for support
-
-Before contacting Support, make sure the latest GitLab Workflow extension is installed. All releases
-are available on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
-under the **Version History** tab.
-
-Gather this information from affected users, and provide it in your bug report:
-
-1. The error message shown to the user.
-1. Workflow and Language Server logs:
-   1. [Enable debug logs](#enable-debug-logs).
-   1. [Retrieve log files](#view-log-files) for the extension, and the Language Server.
-1. Diagnostics output.
-   1. Open the Command Palette with <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> or
-      <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
-   1. Run the command `GitLab: Diagnostics`, and note the extension version.
-1. System details:
-   - In VS Code, go to **Code** > **About Visual Studio Code** and find **OS**.
-   - Machine specifications (CPU, RAM): Provide these from your machine. They are not accessible in the IDE.
-1. Describe the scope of impact. How many users are affected?
-1. Describe how to reproduce the error. Include a screen recording, if possible.
-1. Describe how other GitLab Duo features are affected:
-   - Is GitLab Quick Chat functional?
-   - Is Code Suggestions working?
-   - Does Web IDE Duo Chat return responses?
-1. Perform extension isolation testing as described in the
-   [GitLab Workflow Extension Isolation Guide](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/814#step-2-extension-isolation-testing).
-   Try disabling (or uninstalling) all other extensions to determine if another extension is causing
-   the issue. This helps determine if the problem is with our extension, or from an external source.

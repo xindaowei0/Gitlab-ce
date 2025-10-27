@@ -54,6 +54,6 @@ module Measurable
   end
 
   def service_class
-    ::Gitlab::Utils.param_key(self.class)
+    self.class.name.underscore.tr('/', '_')
   end
 end

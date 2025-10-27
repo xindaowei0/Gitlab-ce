@@ -65,7 +65,6 @@ export const noteableDataMock = {
   web_url: '/gitlab-org/gitlab-foss/issues/26',
   noteableType: 'Issue',
   blocked_by_issues: [],
-  archived: false,
 };
 
 export const lastFetchedAt = '1501862675';
@@ -179,7 +178,7 @@ export const note = {
   path: '/gitlab-org/gitlab-foss/notes/546',
 };
 
-export const createDiscussionMock = () => ({
+export const discussionMock = {
   id: '9e3bd2f71a01de45fd166e6719eb380ad9f270b1',
   reply_id: '9e3bd2f71a01de45fd166e6719eb380ad9f270b1',
   expanded: true,
@@ -324,9 +323,7 @@ export const createDiscussionMock = () => ({
   resolvable: true,
   active: true,
   confidential: false,
-});
-
-export const discussionMock = createDiscussionMock();
+};
 
 export const loggedOutnoteableData = {
   id: '98',
@@ -1324,9 +1321,6 @@ export const singleNoteResponseFactory = ({ urlHash, authorId = 1 } = {}) => {
         id: `gid://gitlab/Note/${id}`,
         discussion: {
           id: 'gid://gitlab/Discussion/1',
-          userPermissions: {
-            resolveNote: true,
-          },
           notes: {
             nodes: [
               {
@@ -1364,6 +1358,9 @@ export const singleNoteResponseFactory = ({ urlHash, authorId = 1 } = {}) => {
                 userPermissions: {
                   awardEmoji: true,
                   adminNote: true,
+                  readNote: true,
+                  createNote: true,
+                  resolveNote: true,
                 },
               },
             ],

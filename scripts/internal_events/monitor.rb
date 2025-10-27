@@ -26,7 +26,7 @@ unless defined?(Rails)
 
       Ensure GDK is running, then run:
 
-      bin/rails runner scripts/internal_events/monitor.rb #{ARGV.any? ? ARGV.join(' ') : '<events or key_path>'}
+      bin/rails runner scripts/internal_events/monitor.rb #{ARGV.any? ? ARGV.join(' ') : '<events-to-monitor>'}
 
   TEXT
 
@@ -36,15 +36,11 @@ end
 unless ARGV.any?
   puts <<~TEXT
 
-    Error! The Internal Events Tracking Monitor requires events or key path to be specified.
+    Error! The Internal Events Tracking Monitor requires events to be specified.
 
       For example, to monitor events g_edit_by_web_ide and g_edit_by_sfe, run:
 
       bin/rails runner scripts/internal_events/monitor.rb g_edit_by_web_ide g_edit_by_sfe
-
-      to monitor metrics where the key_path starts with counts.count_total_invocations_of_internal_events, run:
-
-      bin/rails runner scripts/internal_events/monitor.rb counts.count_total_invocations_of_internal_events
 
   TEXT
 
@@ -62,7 +58,7 @@ Gitlab::Usage::TimeFrame.prepend(ServicePingHelpers::CurrentTimeFrame)
 def metric_definitions_from_args
   args = ARGV
   Gitlab::Usage::MetricDefinition.all.select do |metric|
-    metric.available? && args.any? { |arg| metric.events.key?(arg) || metric.key_path.start_with?(arg) }
+    metric.available? && args.any? { |arg| metric.events.key?(arg) }
   end
 end
 
@@ -101,8 +97,6 @@ def extract_standard_context(event)
 end
 
 def generate_snowplow_table
-  return event_tracking_disabled_table unless Gitlab::CurrentSettings.gitlab_product_usage_data_enabled?
-
   events = snowplow_data.select { |d| ARGV.include?(d["event"]["se_action"]) }
             .filter { |e| e['rawEvent']['parameters']['dtm'].to_i > @min_timestamp }
 
@@ -197,7 +191,7 @@ def render_screen(paused)
   print TTY::Cursor.move_to(0, 0)
 
   puts "Updated at #{Time.current} #{'[PAUSED]' if paused}"
-  puts "Monitored events or key path prefix: #{ARGV.join(', ')}"
+  puts "Monitored events: #{ARGV.join(', ')}"
   puts
 
   puts metrics_table
@@ -209,24 +203,6 @@ def render_screen(paused)
   puts "Press \"q\" to quit"
 end
 
-def event_tracking_disabled_table
-  Terminal::Table.new(
-    title: red('SNOWPLOW EVENTS (DISABLED)'),
-    rows: [[
-      <<~TEXT
-        Whoops! GitLab is not configured to send events! To resolve this issue, you can do one of:
-          1) Enable event tracking
-             - Nav to Admin area > Settings > Metrics and profiling > Event tracking
-             - Toggle "Enable event tracking" on
-             - Save changes
-
-          2) Set up Snowplow Micro in your GDK
-            https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/
-      TEXT
-    ]]
-  )
-end
-
 server = nil
 @min_timestamp = current_timestamp
 
@@ -235,26 +211,6 @@ begin
 rescue Errno::ECONNREFUSED
   # Start the mock server if Snowplow Micro is not running
   server = Thread.start { Server.new.start }
-  retry
-rescue Errno::ECONNRESET, EOFError
-  puts <<~TEXT
-
-    Error: No events server available!
-
-    This is often caused by mismatched hostnames. To resolve this issue, you can do one of:
-
-      1) When GDK has a hostname alias, update `config/gitlab.yml` to
-         use localhost for the snowplow_micro settings. For example:
-          |                             -->                              |
-          |  snowplow_micro:             |  snowplow_micro:              |
-          |    address: 'gdk.test:9090'  |    address: 'localhost:9090'  |
-
-      2) Set up Snowplow Micro in your GDK
-         https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/
-
-  TEXT
-
-  exit 1
 end
 
 reader = TTY::Reader.new
@@ -278,8 +234,8 @@ begin
 
     sleep 1
   end
+rescue Interrupt
+  server&.exit
 rescue Errno::ECONNREFUSED
   # Ignore this error, caused by the server being killed before the loop due to working on a child thread
-ensure
-  server&.exit
 end

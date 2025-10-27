@@ -7,7 +7,7 @@ class Admin::LabelsController < Admin::ApplicationController
   urgency :low
 
   def index
-    @labels = Label.for_organization(Current.organization).templates.page(pagination_params[:page])
+    @labels = Label.templates.page(pagination_params[:page])
   end
 
   def show; end
@@ -19,7 +19,7 @@ class Admin::LabelsController < Admin::ApplicationController
   def edit; end
 
   def create
-    @label = Labels::CreateService.new(label_params).execute(template: true, organization_id: Current.organization.id)
+    @label = Labels::CreateService.new(label_params).execute(template: true)
 
     if @label.persisted?
       redirect_to admin_labels_url, notice: _("Label was created")
@@ -59,7 +59,7 @@ class Admin::LabelsController < Admin::ApplicationController
   private
 
   def set_label
-    @label = Label.for_organization(Current.organization).templates.find(params.permit(:id)[:id])
+    @label = Label.find(params.permit(:id)[:id])
   end
 
   def label_params

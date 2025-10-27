@@ -4,17 +4,12 @@ module QA
   module Page
     module Runners
       class RunnerManagersDetail < Page::Base
-        view "app/assets/javascripts/ci/runner/components/runner_managers.vue" do
-          element "runner-managers"
-        end
-
-        view "app/assets/javascripts/vue_shared/components/crud_component.vue" do
-          element "crud-collapse-toggle"
+        view "app/assets/javascripts/ci/runner/components/runner_managers_detail.vue" do
+          element "runner-button"
         end
 
         def expand_runners
-          toggle_button = find_element("crud-collapse-toggle")
-          toggle_button.click if toggle_button['aria-expanded'] == 'false'
+          find_element("runner-button").click
         end
 
         def has_online_runner?

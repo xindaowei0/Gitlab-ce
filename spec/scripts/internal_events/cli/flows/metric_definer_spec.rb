@@ -65,7 +65,7 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
       TEXT
 
       with_cli_thread do
-        expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+        expect { plain_last_lines(9) }.to eventually_equal_cli_text(expected_output)
       end
     end
 
@@ -93,7 +93,7 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
       TEXT
 
       with_cli_thread do
-        expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+        expect { plain_last_lines(5) }.to eventually_equal_cli_text(expected_output)
       end
     end
   end
@@ -138,11 +138,11 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
       ‣ Monthly/Weekly count of unique users who triggered internal_events_cli_used
         Monthly/Weekly count of unique projects where internal_events_cli_used occurred
         Monthly/Weekly count of unique namespaces where internal_events_cli_used occurred
-        Total/Monthly/Weekly count of internal_events_cli_used occurrences
+        Monthly/Weekly/Total count of internal_events_cli_used occurrences
       TEXT
 
       with_cli_thread do
-        expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+        expect { plain_last_lines(4) }.to eventually_equal_cli_text(expected_output)
       end
     end
 
@@ -161,12 +161,12 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
         ‣ Monthly count of unique users who triggered internal_events_cli_used
           Monthly/Weekly count of unique projects where internal_events_cli_used occurred
           Monthly/Weekly count of unique namespaces where internal_events_cli_used occurred
-          Total/Monthly/Weekly count of internal_events_cli_used occurrences
+          Monthly/Weekly/Total count of internal_events_cli_used occurrences
         ✘ Weekly count of unique users who triggered internal_events_cli_used (already defined)
         TEXT
 
         with_cli_thread do
-          expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+          expect { plain_last_lines(5) }.to eventually_equal_cli_text(expected_output)
         end
       end
     end
@@ -186,11 +186,11 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
         ‣ Monthly/Weekly count of unique users who triggered internal_events_cli_used
           Monthly/Weekly count of unique projects where internal_events_cli_used occurred
           Monthly/Weekly count of unique namespaces where internal_events_cli_used occurred
-        ✘ Total/Monthly/Weekly count of internal_events_cli_used occurrences (already defined)
+        ✘ Monthly/Weekly/Total count of internal_events_cli_used occurrences (already defined)
         TEXT
 
         with_cli_thread do
-          expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+          expect { plain_last_lines(4) }.to eventually_equal_cli_text(expected_output)
         end
       end
     end
@@ -240,12 +240,12 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
       expected_output = <<~TEXT.chomp
       ‣ Monthly/Weekly count of unique users who triggered any of 2 events
         Monthly/Weekly count of unique namespaces where any of 2 events occurred
-        Total/Monthly/Weekly count of any of 2 events occurrences
+        Monthly/Weekly/Total count of any of 2 events occurrences
       ✘ Monthly/Weekly count of unique projects where any of 2 events occurred (already defined)
       TEXT
 
       with_cli_thread do
-        expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+        expect { plain_last_lines(4) }.to eventually_equal_cli_text(expected_output)
       end
     end
   end
@@ -264,14 +264,14 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
       ])
 
       expected_output = <<~TEXT.chomp
-      ‣ Total/Monthly/Weekly count of internal_events_cli_opened occurrences
+      ‣ Monthly/Weekly/Total count of internal_events_cli_opened occurrences
       ✘ Monthly/Weekly count of unique users who triggered internal_events_cli_opened (user unavailable)
       ✘ Monthly/Weekly count of unique projects where internal_events_cli_opened occurred (project unavailable)
       ✘ Monthly/Weekly count of unique namespaces where internal_events_cli_opened occurred (namespace unavailable)
       TEXT
 
       with_cli_thread do
-        expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+        expect { plain_last_lines(4) }.to eventually_equal_cli_text(expected_output)
       end
     end
   end
@@ -334,20 +334,18 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
         Monthly/Weekly count of unique users who triggered internal_events_cli_used where label/property/value is...
         Monthly/Weekly count of unique projects where internal_events_cli_used occurred where label/property/value is...
         Monthly/Weekly count of unique namespaces where internal_events_cli_used occurred where label/property/value is...
-        Total/Monthly/Weekly count of internal_events_cli_used occurrences
-        Total/Monthly/Weekly count of internal_events_cli_used occurrences where label/property/value is...
+        Monthly/Weekly/Total count of internal_events_cli_used occurrences
+        Monthly/Weekly/Total count of internal_events_cli_used occurrences where label/property/value is...
         Monthly/Weekly count of unique values for 'label' from internal_events_cli_used occurrences
         Monthly/Weekly count of unique values for 'property' from internal_events_cli_used occurrences
         Monthly/Weekly count of unique values for 'value' from internal_events_cli_used occurrences
         Monthly/Weekly count of unique values for 'label' from internal_events_cli_used occurrences where property/value is...
         Monthly/Weekly count of unique values for 'property' from internal_events_cli_used occurrences where label/value is...
         Monthly/Weekly count of unique values for 'value' from internal_events_cli_used occurrences where label/property is...
-        Total/Monthly/Weekly sum of all values for 'value' from internal_events_cli_used occurrences
-        Total/Monthly/Weekly sum of all values for 'value' from internal_events_cli_used occurrences where label/property is...
       TEXT
 
       with_cli_thread do
-        expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+        expect { plain_last_lines(14) }.to eventually_equal_cli_text(expected_output)
       end
     end
 
@@ -378,19 +376,17 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
           Monthly/Weekly count of unique users who triggered any of 2 events where label/value/property is...
           Monthly/Weekly count of unique projects where any of 2 events occurred where label/value/property is...
           Monthly/Weekly count of unique namespaces where any of 2 events occurred where label/value/property is...
-          Total/Monthly/Weekly count of any of 2 events occurrences
-          Total/Monthly/Weekly count of any of 2 events occurrences where label/value/property is...
+          Monthly/Weekly/Total count of any of 2 events occurrences
+          Monthly/Weekly/Total count of any of 2 events occurrences where label/value/property is...
           Monthly/Weekly count of unique values for 'label' from any of 2 events occurrences
           Monthly/Weekly count of unique values for 'value' from any of 2 events occurrences
           Monthly/Weekly count of unique values for 'label' from any of 2 events occurrences where value/property is...
           Monthly/Weekly count of unique values for 'value' from any of 2 events occurrences where label/property is...
-          Total/Monthly/Weekly sum of all values for 'value' from any of 2 events occurrences
-          Total/Monthly/Weekly sum of all values for 'value' from any of 2 events occurrences where label/property is...
         ✘ Monthly/Weekly count of unique values for 'property' from any of 2 events occurrences (property unavailable)
         TEXT
 
         with_cli_thread do
-          expect { plain_last_lines(expected_output.lines.count) }.to eventually_equal_cli_text(expected_output)
+          expect { plain_last_lines(13) }.to eventually_equal_cli_text(expected_output)
         end
       end
 
@@ -402,7 +398,7 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
           " ", # Select: config/events/internal_events_cli_used.yml
           "\e[B ", # Arrow down & Select: config/events/internal_events_cli_opened.yml
           "\n", # Submit Multi-select
-          "\e[A\e[A\e[A\n", # Arrow up to: Monthly/Weekly unique 'value' from any of 2 events where label/property is...
+          "\e[A\n", # Arrow up & select Monthly/Weekly unique 'value' from any of 2 events where label/property is...
           "a label value\n", # Enter a value for 'label' for internal_events_cli_opened
           "\n", # Accept the same 'label' value for internal_events_cli_used
           "a property value\n", # Enter a value for 'property' for internal_events_cli_used
@@ -481,35 +477,6 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
     end
 
     context "when creating a multiple metrics" do
-      it 'displays the metric paths based on the time frames' do
-        queue_cli_inputs([
-          "2\n", # Enum-select: New Metric   -- calculate how often one or more existing events occur over time
-          "2\n", # Enum-select: Multiple events -- count occurrences of several separate events or interactions
-          'internal_events_cli', # Filters to the relevant events
-          ' ', # Multi-select: internal_events_cli_closed
-          "\e[B", # Arrow down to: internal_events_cli_used
-          ' ', # Multi-select: internal_events_cli_used
-          "\n", # Submit selections
-          "\n", # Select: Monthly/Weekly/Total count
-          "where a definition file was created with the CLI\n", # Input description
-          "1\n", # Select: Copy & continue
-          "\e[B \n" # Skip product categories
-          # "y\n" # Create file
-        ])
-
-        expected_output = <<~TEXT.chomp
-          This would create 3 metrics with the following key paths:
-
-          monthly: counts.count_total_internal_events_cli_closed_and_internal_events_cli_used_monthly
-          weekly: counts.count_total_internal_events_cli_closed_and_internal_events_cli_used_weekly
-          total: counts.count_total_internal_events_cli_closed_and_internal_events_cli_used
-        TEXT
-
-        with_cli_thread do
-          expect { plain_last_lines }.to eventually_include_cli_text(expected_output)
-        end
-      end
-
       it 'shows link to the metric dashboard' do
         queue_cli_inputs([
           "2\n", # Enum-select: New Metric   -- calculate how often one or more existing events occur over time
@@ -519,7 +486,7 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
           "\e[B", # Arrow down to: internal_events_cli_used
           ' ', # Multi-select: internal_events_cli_used
           "\n", # Submit selections
-          "\n", # Select: Monthly/Weekly/Total count
+          "\n", # Select: Weekly/Monthly count
           "where a definition file was created with the CLI\n", # Input description
           "1\n", # Select: Copy & continue
           "\e[B \n", # Skip product categories
@@ -530,96 +497,7 @@ RSpec.describe 'InternalEventsCli::Flows::MetricDefiner', :aggregate_failures, f
       - Metric trend dashboards:
         - https://10az.online.tableau.com/#/site/gitlab/views/PDServicePingExplorationDashboard/MetricTrend?Metrics%20Path=counts.count_total_internal_events_cli_closed_and_internal_events_cli_used_monthly
         - https://10az.online.tableau.com/#/site/gitlab/views/PDServicePingExplorationDashboard/MetricTrend?Metrics%20Path=counts.count_total_internal_events_cli_closed_and_internal_events_cli_used_weekly
-        - https://10az.online.tableau.com/#/site/gitlab/views/PDServicePingExplorationDashboard/MetricTrend?Metrics%20Path=counts.count_total_internal_events_cli_closed_and_internal_events_cli_used
-      - Set up Tableau Alerts via the Metric Trend Dashboards to receive notifications when your metrics cross specified thresholds.
-        See the Tableau Documentation for details: https://help.tableau.com/current/pro/desktop/en-us/data_alerts.htm
         TEXT
-
-        with_cli_thread do
-          expect { plain_last_lines }.to eventually_include_cli_text(expected_output)
-        end
-      end
-    end
-  end
-
-  describe 'database metric' do
-    let(:enable_database_metrics) { 'true' }
-
-    before do
-      stub_env('ENABLE_DATABASE_METRIC', enable_database_metrics)
-    end
-
-    describe 'end-to-end behavior' do
-      fixture_path = 'spec/fixtures/scripts/internal_events/metric_definer_database_examples.yml'
-      YAML.safe_load(File.read(fixture_path)).each do |test_case|
-        it_behaves_like 'creates the right definition files', test_case['description'], test_case
-      end
-    end
-
-    context 'when succeeded in saving the file' do
-      it 'displays the metric trend dashboard paths based on the time frames' do
-        queue_cli_inputs([
-          - "2\n", # Enum-select: New Metric   -- calculate how often one or more existing events occur over time
-          - "3\n", # Enum-select: Database Metric
-          - "Count of issues\n", # Input description
-          - "instrumentation", # Filters to the analytics instrumentation group
-          - "\n", # Accept analytics:monitor:analytics_instrumentation
-          - " \n", # Select product category
-          - "\n", # Skip URL
-          - "2\n", # Select tiers: [premium, ultimate]
-          - "y\n", # Create file
-          - "4\n" # Exit
-        ])
-
-        expected_output = <<~TEXT.chomp
-          This would create 2 metrics with the following key paths:
-
-          weekly: issues_count_weekly
-          monthly: issues_count_monthly
-        TEXT
-
-        with_cli_thread do
-          expect { plain_last_lines }.to eventually_include_cli_text(expected_output)
-        end
-      end
-
-      it 'shows link to the metric dashboard' do
-        queue_cli_inputs([
-          - "2\n", # Enum-select: New Metric   -- calculate how often one or more existing events occur over time
-          - "3\n", # Enum-select: Database Metric
-          - "Count of issues\n", # Input description
-          - "instrumentation", # Filters to the analytics instrumentation group
-          - "\n", # Accept analytics:monitor:analytics_instrumentation
-          - " \n", # Select product category
-          - "\n", # Skip URL
-          - "2\n", # Select tiers: [premium, ultimate]
-          - "y\n", # Create file
-          - "4\n" # Exit
-        ])
-
-        expected_output = <<-TEXT.chomp # <<- used instead of <<~ to save indentation
-      - Metric trend dashboards:
-        - https://10az.online.tableau.com/#/site/gitlab/views/PDServicePingExplorationDashboard/MetricTrend?Metrics%20Path=issues_count_weekly
-        - https://10az.online.tableau.com/#/site/gitlab/views/PDServicePingExplorationDashboard/MetricTrend?Metrics%20Path=issues_count_monthly
-        TEXT
-
-        with_cli_thread do
-          expect { plain_last_lines }.to eventually_include_cli_text(expected_output)
-        end
-      end
-    end
-
-    context 'when database metric creation is disabled' do
-      let(:enable_database_metrics) { 'false' }
-
-      it "ends the flow by showing an informative message" do
-        queue_cli_inputs([
-          "2\n", # Enum-select: New Metric   -- calculate how often one or more existing events occur over time
-          "3\n" # Enum-select: Database metric
-        ])
-
-        expected_output = 'For more info on instrumenting database-backed metrics, ' \
-          'see https://docs.gitlab.com/ee/development/internal_analytics/metrics/metrics_instrumentation.html'
 
         with_cli_thread do
           expect { plain_last_lines }.to eventually_include_cli_text(expected_output)

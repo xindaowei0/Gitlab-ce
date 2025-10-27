@@ -1,7 +1,7 @@
 ---
 stage: Package
 group: Package Registry
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Developing support for a new package format
 ---
 
@@ -75,8 +75,8 @@ Composer package naming scope is Instance Level.
 
 To avoid name conflict for instance-level endpoints you must define a package naming convention
 that gives a way to identify the project that the package belongs to. This generally involves using the project
-ID or full project path in the package name. For more information with an example, see
-[Package recipe naming convention for instance remotes](../../user/packages/conan_1_repository/_index.md#package-recipe-naming-convention-for-instance-remotes).
+ID or full project path in the package name. See
+[Conan's naming convention](../../user/packages/conan_repository/_index.md#package-recipe-naming-convention-for-instance-remotes) as an example.
 
 For group and project-level endpoints, naming can be less constrained and it is up to the group and project
 members to be certain that there is no conflict between two package names. However, the system should prevent
@@ -132,22 +132,22 @@ necessary endpoints and services necessary to support basic usage. Instead:
 
 During this phase, the idea is to collect as much information as possible about the API used by the package system. Here some aspects that can be useful to include:
 
-- Authentication: What authentication mechanisms are available (OAuth, Basic
+- **Authentication**: What authentication mechanisms are available (OAuth, Basic
   Authorization, other). Keep in mind that GitLab users often want to use their
   [personal access tokens](../../user/profile/personal_access_tokens.md).
   Although not needed for the MVC first iteration, the [CI/CD job tokens](../../ci/jobs/ci_job_token.md)
   have to be supported at some point in the future.
-- Requests: Which requests are needed to have a working MVC. Ideally, produce
+- **Requests**: Which requests are needed to have a working MVC. Ideally, produce
   a list of all the requests needed for the MVC (including required actions). Further
   investigation could provide an example for each request with the request and the response bodies.
-- Upload: Carefully analyze how the upload process works. This request is likely the most
+- **Upload**: Carefully analyze how the upload process works. This request is likely the most
   complex to implement. A detailed analysis is desired here as uploads can be
   encoded in different ways (body or multipart) and can even be in a totally different
   format (for example, a JSON structure where the package file is a Base64 value of
   a particular field). These different encodings lead to slightly different implementations
   on GitLab and GitLab Workhorse. For more detailed information, review [file uploads](#file-uploads).
-- Endpoints: Suggest a list of endpoint URLs to implement in GitLab.
-- Split work: Suggest a list of changes to do to incrementally build the MVC.
+- **Endpoints**: Suggest a list of endpoint URLs to implement in GitLab.
+- **Split work**: Suggest a list of changes to do to incrementally build the MVC.
   This gives a good idea of how much work there is to be done. Here is an example
   list that must be adapted on a case by case basis:
   1. Empty file structure (API file, base service for this package)
@@ -160,7 +160,7 @@ During this phase, the idea is to collect as much information as possible about 
 
 The analysis usually takes a full milestone to complete, though it's not impossible to start the implementation in the same milestone.
 
-In particular, the upload request can have some [requirements in the GitLab Workhorse project](#file-uploads). This project has a different release cycle than the rails backend. It's strongly recommended that you open an issue there as soon as the upload request analysis is done. This way GitLab Workhorse is already ready when the upload request is implemented on the rails backend.
+In particular, the upload request can have some [requirements in the GitLab Workhorse project](#file-uploads). This project has a different release cycle than the rails backend. It's **strongly** recommended that you open an issue there as soon as the upload request analysis is done. This way GitLab Workhorse is already ready when the upload request is implemented on the rails backend.
 
 ### Implementation
 
@@ -232,7 +232,7 @@ in your local development environment.
 #### File size limits
 
 Files uploaded to the GitLab package registry are [limited by format](../../administration/instance_limits.md#package-registry-limits).
-On GitLab.com, these are typically set to 5 GB to help prevent timeout issues and abuse.
+On GitLab.com, these are typically set to 5GB to help prevent timeout issues and abuse.
 
 When a new package type is added to the `Packages::Package` model, a size limit must be added
 similar to [this example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52639/diffs#382f879fb09b0212e3cedd99e6c46e2083867216),

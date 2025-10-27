@@ -4,13 +4,11 @@ require 'spec_helper'
 
 RSpec.describe 'User edit profile', feature_category: :user_profile do
   include Features::NotesHelpers
-  include ListboxHelpers
 
   let_it_be_with_reload(:user) { create(:user) }
 
   before do
     stub_feature_flags(edit_user_profile_vue: false)
-    stub_feature_flags(work_item_view_for_issues: true)
     sign_in(user)
     visit(user_settings_profile_path)
   end
@@ -30,22 +28,24 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
   end
 
   it 'changes user profile' do
+    fill_in 'user_skype', with: 'testskype'
     fill_in 'user_linkedin', with: 'testlinkedin'
     fill_in 'user_twitter', with: 'testtwitter'
     fill_in 'user_website_url', with: 'http://testurl.com'
     fill_in 'user_location', with: 'Ukraine'
     fill_in 'user_bio', with: 'I <3 GitLab :tada:'
     fill_in 'user_job_title', with: 'Frontend Engineer'
-    fill_in 'user_user_detail_organization', with: 'GitLab'
+    fill_in 'user_organization', with: 'GitLab'
     submit_settings
 
     expect(user.reload).to have_attributes(
+      skype: 'testskype',
       linkedin: 'testlinkedin',
       twitter: 'testtwitter',
       website_url: 'http://testurl.com',
       bio: 'I <3 GitLab :tada:',
       job_title: 'Frontend Engineer',
-      user_detail_organization: 'GitLab'
+      organization: 'GitLab'
     )
 
     expect(find('#user_location').value).to eq 'Ukraine'
@@ -53,7 +53,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
   end
 
   it 'does not set secondary emails without user input' do
-    fill_in 'user_user_detail_organization', with: 'GitLab'
+    fill_in 'user_organization', with: 'GitLab'
     submit_settings
 
     user.reload
@@ -300,12 +300,24 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
         end
 
         it 'shows author as busy in the assignee dropdown' do
-          within_testid('work-item-assignees') do
+          page.within('.assignee') do
             click_button('Edit')
-            select_listbox_item("#{user.name} Busy")
-
-            expect(page).to have_link(user.name)
+            wait_for_requests
           end
+
+          page.within '.dropdown-menu-user' do
+            expect(page).to have_content("#{user.name} Busy")
+          end
+        end
+
+        it 'displays the assignee busy status' do
+          click_button 'assign yourself'
+          wait_for_requests
+
+          visit project_issue_path(project, issue)
+          wait_for_requests
+
+          expect(page.find('.issuable-assignees')).to have_content("#{user.name} Busy")
         end
       end
     end
@@ -537,11 +549,11 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
 
       page.find("li", text: "Arizona").click
 
-      expect(page).to have_field(:user_timezone, with: 'America/Phoenix')
+      expect(page).to have_field(:user_timezone, with: 'America/Phoenix', type: :hidden)
     end
 
     it 'timezone defaults to empty' do
-      expect(page).to have_field(:user_timezone, with: '')
+      expect(page).to have_field(:user_timezone, with: '', type: :hidden)
     end
   end
 
@@ -549,7 +561,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
     context 'when job title and organziation are entered' do
       it "shows job title and organzation on user's profile" do
         fill_in 'user_job_title', with: 'Frontend Engineer'
-        fill_in 'user_user_detail_organization', with: 'GitLab - work info test'
+        fill_in 'user_organization', with: 'GitLab - work info test'
         submit_settings
 
         visit_user
@@ -571,7 +583,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
 
     context 'when only organization is entered' do
       it "shows only organization on user's profile" do
-        fill_in 'user_user_detail_organization', with: 'GitLab - work info test'
+        fill_in 'user_organization', with: 'GitLab - work info test'
         submit_settings
 
         visit_user

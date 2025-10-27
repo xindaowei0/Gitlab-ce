@@ -66,7 +66,7 @@ module Integrations
     before_save :format_project_keys, if: :project_keys_changed?
     after_commit :update_deployment_type, on: [:create, :update], if: :update_deployment_type?
 
-    enum :comment_detail, {
+    enum comment_detail: {
       standard: 1,
       all_details: 2
     }
@@ -184,6 +184,10 @@ module Integrations
     # https://gitlab.com/gitlab-org/gitlab/issues/29404
     # These fields are API only, so no field definition is required.
     data_field :jira_issue_transition_automatic
+    data_field :project_key
+    data_field :vulnerabilities_enabled
+    data_field :vulnerabilities_issuetype
+    data_field :customize_jira_issue_enabled
 
     # When these are false GitLab does not create cross reference
     # comments on Jira except when an issue gets transitioned.
@@ -690,7 +694,8 @@ module Integrations
           project,
           entity_type.to_sym
         ],
-        entity_url_options(entity_type, entity_id)
+        id: entity_id,
+        host: Settings.gitlab.base_url
       )
     end
 
@@ -811,18 +816,6 @@ module Integrations
           basic: s_('JiraService|Basic')
         )
       )
-    end
-
-    def entity_url_options(entity_type, entity_id)
-      options = { host: Settings.gitlab.base_url }
-
-      if entity_type == 'work_item'
-        options[:iid] = entity_id
-      else
-        options[:id] = entity_id
-      end
-
-      options
     end
   end
 end

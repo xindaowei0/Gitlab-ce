@@ -35,6 +35,7 @@ import {
   I18N_STATUS_STALE,
   INSTANCE_TYPE,
   GROUP_TYPE,
+  JOBS_ROUTE_PATH,
   PARAM_KEY_PAUSED,
   PARAM_KEY_STATUS,
   PARAM_KEY_TAG,
@@ -86,7 +87,7 @@ describe('GroupRunnersApp', () => {
   const findRunnerStats = () => wrapper.findComponent(RunnerStats);
   const findRunnerActionsCell = () => wrapper.findComponent(RunnerActionsCell);
   const findRegistrationDropdown = () => wrapper.findComponent(RegistrationDropdown);
-  const findNewRunnerBtn = () => wrapper.findByText('Create group runner');
+  const findNewRunnerBtn = () => wrapper.findByText('New group runner');
   const findRunnerTypeTabs = () => wrapper.findComponent(RunnerTypeTabs);
   const findRunnerList = () => wrapper.findComponent(RunnerList);
   const findRunnerListEmptyState = () => wrapper.findComponent(RunnerListEmptyState);
@@ -277,7 +278,7 @@ describe('GroupRunnersApp', () => {
       const badge = findRunnerRow(id).findByTestId('td-status').findComponent(RunnerJobStatusBadge);
 
       expect(badge.props('jobStatus')).toBe(jobExecutionStatus);
-      // expect(badge.attributes('href')).toBe(webUrl);
+      expect(badge.attributes('href')).toBe(`${webUrl}#${JOBS_ROUTE_PATH}`);
     });
 
     it('view link is displayed correctly', () => {

@@ -330,17 +330,6 @@ describe('Actions Notes Store', () => {
       );
     });
 
-    it('calls fetchUpdatedNotes in the connected callback', () => {
-      store.fetchUpdatedNotes.mockResolvedValue();
-
-      store.setNotesData(notesDataMock);
-      store.initPolling();
-
-      actionCable.subscriptions.subscriptions.at(-1).connected();
-
-      expect(store.fetchUpdatedNotes).toHaveBeenCalledTimes(1);
-    });
-
     it('prevents `fetchUpdatedNotes` being called multiple times within time limit when action cable receives contineously new events', () => {
       store.fetchUpdatedNotes.mockResolvedValue();
       getters = { getNotesDataByProp: () => 123456789 };
@@ -373,30 +362,6 @@ describe('Actions Notes Store', () => {
       await store.fetchUpdatedNotes();
 
       expect(store.lastFetchedAt).toBe('123456');
-    });
-
-    describe('when includes duo code review note', () => {
-      it('removes duo code review sytem note', () => {
-        const systemNote = { author: { user_type: 'duo_code_review_bot' }, system: true };
-
-        axiosMock.onGet(notesDataMock.notesPath).reply(HTTP_STATUS_OK, {
-          notes: [{ author: { user_type: 'duo_code_review_bot' }, system: false }],
-          last_fetched_at: '123456',
-        });
-
-        return testAction(
-          store.fetchUpdatedNotes,
-          undefined,
-          { discussions: [{ notes: [systemNote] }] },
-          [],
-          [
-            {
-              type: store.removeNote,
-              payload: systemNote,
-            },
-          ],
-        );
-      });
     });
   });
 

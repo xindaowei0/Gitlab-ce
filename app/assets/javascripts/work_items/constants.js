@@ -1,12 +1,5 @@
-import { __, s__ } from '~/locale';
-
-export const BULK_EDIT_NO_VALUE = 'no-value';
-
-export const CREATION_CONTEXT_DESCRIPTION_CHECKLIST = 'description-checklist';
-export const CREATION_CONTEXT_LIST_ROUTE = 'list-route';
-export const CREATION_CONTEXT_NEW_ROUTE = 'new-route';
-export const CREATION_CONTEXT_RELATED_ITEM = 'related-item';
-export const CREATION_CONTEXT_SUPER_SIDEBAR = 'super-sidebar';
+import { __, s__, sprintf } from '~/locale';
+import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 
 export const STATE_OPEN = 'OPEN';
 export const STATE_CLOSED = 'CLOSED';
@@ -31,18 +24,15 @@ export const WIDGET_TYPE_PROGRESS = 'PROGRESS';
 export const WIDGET_TYPE_HIERARCHY = 'HIERARCHY';
 export const WIDGET_TYPE_MILESTONE = 'MILESTONE';
 export const WIDGET_TYPE_ITERATION = 'ITERATION';
-export const WIDGET_TYPE_STATUS = 'STATUS';
 export const WIDGET_TYPE_NOTES = 'NOTES';
 export const WIDGET_TYPE_HEALTH_STATUS = 'HEALTH_STATUS';
 export const WIDGET_TYPE_LINKED_ITEMS = 'LINKED_ITEMS';
-export const WIDGET_TYPE_LINKED_RESOURCES = 'LINKED_RESOURCES';
 export const WIDGET_TYPE_COLOR = 'COLOR';
 export const WIDGET_TYPE_DESIGNS = 'DESIGNS';
 export const WIDGET_TYPE_DEVELOPMENT = 'DEVELOPMENT';
 export const WIDGET_TYPE_CRM_CONTACTS = 'CRM_CONTACTS';
 export const WIDGET_TYPE_EMAIL_PARTICIPANTS = 'EMAIL_PARTICIPANTS';
 export const WIDGET_TYPE_CUSTOM_FIELDS = 'CUSTOM_FIELDS';
-export const WIDGET_TYPE_VULNERABILITIES = 'VULNERABILITIES';
 
 export const WORK_ITEM_TYPE_ENUM_EPIC = 'EPIC';
 export const WORK_ITEM_TYPE_ENUM_INCIDENT = 'INCIDENT';
@@ -63,15 +53,6 @@ export const WORK_ITEM_TYPE_NAME_REQUIREMENTS = 'Requirement';
 export const WORK_ITEM_TYPE_NAME_TASK = 'Task';
 export const WORK_ITEM_TYPE_NAME_TEST_CASE = 'Test Case';
 export const WORK_ITEM_TYPE_NAME_TICKET = 'Ticket';
-
-export const WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_COLLAPSED = 'hierarchy_widget_collapsed';
-export const WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_EXPANDED = 'hierarchy_widget_expanded';
-export const WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_COLLAPSED =
-  'linked_items_widget_collapsed';
-export const WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_EXPANDED =
-  'linked_items_widget_expanded';
-export const WORK_ITEM_DESIGN_COLLAPSE_TRACKING_ACTION_COLLAPSED = 'design_widget_collapsed';
-export const WORK_ITEM_DESIGN_COLLAPSE_TRACKING_ACTION_EXPANDED = 'design_widget_expanded';
 
 export const SEARCH_DEBOUNCE = 500;
 
@@ -96,6 +77,73 @@ export const I18N_WORK_ITEM_SEARCH_ERROR = s__(
 );
 
 export const MAX_WORK_ITEMS = 10;
+
+export const sprintfWorkItem = (msg, workItemTypeArg, parentWorkItemType = '') => {
+  const workItemType = workItemTypeArg || s__('WorkItem|item');
+  return capitalizeFirstCharacter(
+    sprintf(msg, {
+      workItemType: workItemType.toLocaleLowerCase(),
+      parentWorkItemType: parentWorkItemType.toLocaleLowerCase(),
+    }),
+  );
+};
+
+export const WORK_ITEMS_TYPE_MAP = {
+  [WORK_ITEM_TYPE_ENUM_INCIDENT]: {
+    icon: `issue-type-incident`,
+    name: s__('WorkItem|Incident'),
+    value: WORK_ITEM_TYPE_NAME_INCIDENT,
+  },
+  [WORK_ITEM_TYPE_ENUM_ISSUE]: {
+    icon: `issue-type-issue`,
+    name: s__('WorkItem|Issue'),
+    value: WORK_ITEM_TYPE_NAME_ISSUE,
+    routeParamName: 'issues',
+  },
+  [WORK_ITEM_TYPE_ENUM_TASK]: {
+    icon: `issue-type-task`,
+    name: s__('WorkItem|Task'),
+    value: WORK_ITEM_TYPE_NAME_TASK,
+  },
+  [WORK_ITEM_TYPE_ENUM_TEST_CASE]: {
+    icon: `issue-type-test-case`,
+    name: s__('WorkItem|Test case'),
+    value: WORK_ITEM_TYPE_NAME_TEST_CASE,
+  },
+  [WORK_ITEM_TYPE_ENUM_REQUIREMENTS]: {
+    icon: `issue-type-requirements`,
+    name: s__('WorkItem|Requirements'),
+    value: WORK_ITEM_TYPE_NAME_REQUIREMENTS,
+  },
+  [WORK_ITEM_TYPE_ENUM_OBJECTIVE]: {
+    icon: `issue-type-objective`,
+    name: s__('WorkItem|Objective'),
+    value: WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  },
+  [WORK_ITEM_TYPE_ENUM_KEY_RESULT]: {
+    icon: `issue-type-keyresult`,
+    name: s__('WorkItem|Key result'),
+    value: WORK_ITEM_TYPE_NAME_KEY_RESULT,
+  },
+  [WORK_ITEM_TYPE_ENUM_EPIC]: {
+    icon: `epic`,
+    name: s__('WorkItem|Epic'),
+    value: WORK_ITEM_TYPE_NAME_EPIC,
+    routeParamName: 'epics',
+  },
+};
+
+export const NAME_TO_ENUM_MAP = {
+  [WORK_ITEM_TYPE_NAME_EPIC]: WORK_ITEM_TYPE_ENUM_EPIC,
+  [WORK_ITEM_TYPE_NAME_INCIDENT]: WORK_ITEM_TYPE_ENUM_INCIDENT,
+  [WORK_ITEM_TYPE_NAME_ISSUE]: WORK_ITEM_TYPE_ENUM_ISSUE,
+  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
+  [WORK_ITEM_TYPE_NAME_TASK]: WORK_ITEM_TYPE_ENUM_TASK,
+  [WORK_ITEM_TYPE_NAME_TEST_CASE]: WORK_ITEM_TYPE_ENUM_TEST_CASE,
+  [WORK_ITEM_TYPE_NAME_TICKET]: WORK_ITEM_TYPE_ENUM_TICKET,
+};
 
 export const FORM_TYPES = {
   create: 'create',
@@ -152,9 +200,8 @@ export const WORK_ITEM_TO_ISSUABLE_MAP = {
   [WIDGET_TYPE_START_AND_DUE_DATE]: 'dueDate',
   [WIDGET_TYPE_HEALTH_STATUS]: 'healthStatus',
   [WIDGET_TYPE_AWARD_EMOJI]: 'awardEmoji',
-  [WIDGET_TYPE_TIME_TRACKING]: 'humanTimeEstimate',
+  [WIDGET_TYPE_TIME_TRACKING]: 'timeEstimate',
   [WIDGET_TYPE_COLOR]: 'color',
-  [WIDGET_TYPE_STATUS]: 'status',
 };
 
 export const LINKED_CATEGORIES_MAP = {
@@ -185,7 +232,6 @@ export const LINKED_ITEMS_ANCHOR = 'linkeditems';
 export const CHILD_ITEMS_ANCHOR = 'childitems';
 export const TASKS_ANCHOR = 'tasks';
 export const DEVELOPMENT_ITEMS_ANCHOR = 'developmentitems';
-export const VULNERABILITIES_ITEMS_ANCHOR = 'vulnerabilitiesitems';
 
 export const ISSUABLE_EPIC = 'issue-type-epic';
 
@@ -209,15 +255,31 @@ export const EPIC_COLORS = [
 export const DEFAULT_EPIC_COLORS = '#1068bf';
 
 export const MAX_FREQUENT_PROJECTS = 3;
-export const MAX_FREQUENT_ITEMS = 3;
 export const CREATE_NEW_WORK_ITEM_MODAL = 'create_new_work_item_modal';
+export const CREATE_NEW_GROUP_WORK_ITEM_MODAL = 'create_new_group_work_item_modal';
 export const RELATED_ITEM_ID_URL_QUERY_PARAM = 'related_item_id';
 
 export const WORK_ITEM_REFERENCE_CHAR = '#';
 
 export const NEW_WORK_ITEM_IID = 'new-work-item-iid';
+
 export const NEW_WORK_ITEM_GID = 'gid://gitlab/WorkItem/new';
-export const NO_WORK_ITEM_IID = 'no-work-item-iid';
+
+export const NEW_EPIC_FEEDBACK_PROMPT_EXPIRY = '2024-12-31';
+export const NEW_ISSUE_FEEDBACK_PROMPT_EXPIRY = '2025-04-25';
+export const FEATURE_NAME = 'work_item_epic_feedback';
+
+export const ISSUE_WIT_FEEDBACK_BADGE = {
+  feedbackIssue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/523713',
+  feedbackIssueText: __('Provide feedback on the experience'),
+  featureName: 'work_item_epic_feedback',
+  badgeTitle: __('New look'),
+  badgePopoverTitle: __('New look for issues and epics'),
+  badgeContent: __(
+    'We’ve introduced improvements to issues and epics such as the ability to view full details from within lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?',
+  ),
+  expiry: '2025-04-25',
+};
 
 export const DETAIL_VIEW_QUERY_PARAM_NAME = 'show';
 export const DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME = 'version';
@@ -264,36 +326,7 @@ export const ALLOWED_CONVERSION_TYPES = [
   WORK_ITEM_TYPE_NAME_ISSUE,
 ];
 
-export const NAME_TO_ENUM_MAP = {
-  [WORK_ITEM_TYPE_NAME_EPIC]: WORK_ITEM_TYPE_ENUM_EPIC,
-  [WORK_ITEM_TYPE_NAME_INCIDENT]: WORK_ITEM_TYPE_ENUM_INCIDENT,
-  [WORK_ITEM_TYPE_NAME_ISSUE]: WORK_ITEM_TYPE_ENUM_ISSUE,
-  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
-  [WORK_ITEM_TYPE_NAME_TASK]: WORK_ITEM_TYPE_ENUM_TASK,
-  [WORK_ITEM_TYPE_NAME_TEST_CASE]: WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  [WORK_ITEM_TYPE_NAME_TICKET]: WORK_ITEM_TYPE_ENUM_TICKET,
-};
-
-export const NAME_TO_ICON_MAP = {
-  [WORK_ITEM_TYPE_NAME_EPIC]: 'epic',
-  [WORK_ITEM_TYPE_NAME_INCIDENT]: 'issue-type-incident',
-  [WORK_ITEM_TYPE_NAME_ISSUE]: 'issue-type-issue',
-  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: 'issue-type-keyresult',
-  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: 'issue-type-objective',
-  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: 'issue-type-requirements',
-  [WORK_ITEM_TYPE_NAME_TASK]: 'issue-type-task',
-  [WORK_ITEM_TYPE_NAME_TEST_CASE]: 'issue-type-test-case',
-  [WORK_ITEM_TYPE_NAME_TICKET]: 'issue-type-ticket',
-};
-
-export const NAME_TO_ROUTE_MAP = {
-  [WORK_ITEM_TYPE_NAME_EPIC]: WORK_ITEM_TYPE_ROUTE_EPIC,
-  [WORK_ITEM_TYPE_NAME_ISSUE]: WORK_ITEM_TYPE_ROUTE_ISSUE,
-};
-
-export const NAME_TO_TEXT_MAP = {
+export const WORK_ITEM_TYPE_NAME_MAP = {
   [WORK_ITEM_TYPE_NAME_EPIC]: s__('WorkItem|Epic'),
   [WORK_ITEM_TYPE_NAME_INCIDENT]: s__('WorkItem|Incident'),
   [WORK_ITEM_TYPE_NAME_ISSUE]: s__('WorkItem|Issue'),
@@ -305,7 +338,7 @@ export const NAME_TO_TEXT_MAP = {
   [WORK_ITEM_TYPE_NAME_TICKET]: s__('WorkItem|Ticket'),
 };
 
-export const NAME_TO_TEXT_LOWERCASE_MAP = {
+export const WORK_ITEM_TYPE_NAME_LOWERCASE_MAP = {
   [WORK_ITEM_TYPE_NAME_EPIC]: s__('WorkItem|epic'),
   [WORK_ITEM_TYPE_NAME_INCIDENT]: s__('WorkItem|incident'),
   [WORK_ITEM_TYPE_NAME_ISSUE]: s__('WorkItem|issue'),
@@ -340,7 +373,6 @@ export const WORK_ITEM_WIDGETS_NAME_MAP = {
   [WIDGET_TYPE_DESIGNS]: s__('WorkItem|Designs'),
   [WIDGET_TYPE_DEVELOPMENT]: s__('WorkItem|Development'),
   [WIDGET_TYPE_CRM_CONTACTS]: s__('WorkItem|Contacts'),
-  [WIDGET_TYPE_VULNERABILITIES]: s__('WorkItem|Related vulnerabilities'),
 };
 
 export const CUSTOM_FIELDS_TYPE_NUMBER = 'NUMBER';
@@ -375,92 +407,3 @@ export const newWorkItemOptimisticUserPermissions = {
   updateWorkItem: true,
   __typename: 'WorkItemPermissions',
 };
-
-export const METADATA_KEYS = {
-  STATUS: 'status',
-  ASSIGNEE: 'assignee',
-  LABELS: 'labels',
-  WEIGHT: 'weight',
-  MILESTONE: 'milestone',
-  ITERATION: 'iteration',
-  DATES: 'dates',
-  HEALTH: 'health',
-  BLOCKED: 'blocked',
-  COMMENTS: 'comments',
-  POPULARITY: 'popularity',
-};
-
-export const WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS = [
-  {
-    key: 'status',
-    label: __('Status'),
-    icon: 'status',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'assignee',
-    label: __('Assignee'),
-    icon: 'profile',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'labels',
-    label: __('Labels'),
-    icon: 'labels',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'weight',
-    label: __('Weight'),
-    icon: 'weight',
-    isPresentInGroup: false,
-  },
-  {
-    key: 'milestone',
-    label: __('Milestone'),
-    icon: 'milestone',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'iteration',
-    label: __('Iteration'),
-    icon: 'iteration',
-    isPresentInGroup: false,
-  },
-  {
-    key: 'dates',
-    label: __('Dates'),
-    icon: 'calendar',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'health',
-    label: __('Health'),
-    icon: 'status-health',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'blocked',
-    label: s__('WorkItems|Blocked/Blocking'),
-    icon: 'entity-blocked',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'comments',
-    label: __('Comments'),
-    icon: 'comments',
-    isPresentInGroup: true,
-  },
-  {
-    key: 'popularity',
-    label: __('Popularity'),
-    icon: 'thumb-up',
-    isPresentInGroup: true,
-  },
-];
-
-export const WORK_ITEMS_NO_PARENT_LIST = [
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-];

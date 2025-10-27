@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting the container registry
-description: Troubleshoot common problems with your GitLab container registry.
 ---
 
 Before investigating specific issues, try these troubleshooting steps:
@@ -53,7 +52,7 @@ Error response from daemon: Get registry.example.com/v1/users/: x509: certificat
 ```
 
 The Docker daemon running the command expects a cert signed by a recognized CA,
-thus the previous error.
+thus the error above.
 
 While GitLab doesn't support using self-signed certificates with Container
 Registry out of the box, it is possible to make it work by
@@ -72,7 +71,7 @@ Additional information about this: [issue 18239](https://gitlab.com/gitlab-org/g
 
 ## Docker login attempt fails with: 'token signed by untrusted key'
 
-[Registry relies on GitLab to validate credentials](container_registry.md#container-registry-architecture)
+[Registry relies on GitLab to validate credentials](container_registry.md#architecture-of-gitlab-container-registry)
 If the registry fails to authenticate valid login attempts, you get the following error message:
 
 ```shell
@@ -85,15 +84,9 @@ Error response from daemon: login attempt to https://gitlab.company.com:4567/v2/
 And more specifically, this appears in the `/var/log/gitlab/registry/current` log file:
 
 ```plaintext
-level=info
-msg="token signed by untrusted key with ID: "TOKE:NL6Q:7PW6:EXAM:PLET:OKEN:BG27:RCIB:D2S3:EXAM:PLET:OKEN""
-level=warning msg="error authorizing context: invalid token" go.version=go1.12.7 http.request.host="gitlab.company.com:4567"
-http.request.id=74613829-2655-4f96-8991-1c9fe33869b8 http.request.method=GET http.request.remoteaddr=10.72.11.20
-http.request.uri="/v2/" http.request.useragent="docker/19.03.2 go/go1.12.8 git-commit/6a30dfc
-kernel/3.10.0-693.2.2.el7.x86_64 os/linux arch/amd64 UpstreamClient(Docker-Client/19.03.2 \(linux\))"
+level=info msg="token signed by untrusted key with ID: "TOKE:NL6Q:7PW6:EXAM:PLET:OKEN:BG27:RCIB:D2S3:EXAM:PLET:OKEN""
+level=warning msg="error authorizing context: invalid token" go.version=go1.12.7 http.request.host="gitlab.company.com:4567" http.request.id=74613829-2655-4f96-8991-1c9fe33869b8 http.request.method=GET http.request.remoteaddr=10.72.11.20 http.request.uri="/v2/" http.request.useragent="docker/19.03.2 go/go1.12.8 git-commit/6a30dfc kernel/3.10.0-693.2.2.el7.x86_64 os/linux arch/amd64 UpstreamClient(Docker-Client/19.03.2 \(linux\))"
 ```
-
-(Line breaks added for legibility.)
 
 GitLab uses the contents of the certificate key pair's two sides to encrypt the authentication token
 for the Registry. This message means that those contents do not align.
@@ -344,63 +337,6 @@ curl "localhost:5001/debug/health"
 curl "localhost:5001/debug/vars"
 ```
 
-## Enable registry debug logs
-
-You can enable debug logs to help troubleshoot issues with the container registry.
-
-{{< alert type="warning" >}}
-
-Debug logs may contain sensitive information such as authentication details, tokens, or repository information.
-Enable debug logs only when necessary, and disable them when troubleshooting is complete.
-
-{{< /alert >}}
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-1. Edit `/var/opt/gitlab/registry/config.yml`:
-
-   ```yaml
-   level: debug
-   ```
-
-1. Save the file and restart the registry:
-
-   ```shell
-   sudo gitlab-ctl restart registry
-   ```
-
-This configuration is temporary and is discarded when you run `gitlab-ctl reconfigure`.
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
-
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   registry:
-     log:
-       level: debug
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab --namespace <namespace>
-   ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ### Enable Registry Prometheus Metrics
 
 If the debug server is enabled, you can also enable Prometheus metrics. This endpoint exposes highly detailed telemetry
@@ -432,8 +368,8 @@ such files as a tag that appears with no name in the GitLab UI and API. For more
 To fix this you can do one of two things:
 
 - Use the AWS CLI [`rm`](https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/rm.html)
-  command to remove the empty objects from the root of each affected repository. Pay special
-  attention to the trailing `/` and make sure not to use the `--recursive` option:
+  command to remove the empty objects from the root of **each** affected repository. Pay special
+  attention to the trailing `/` and make sure **not** to use the `--recursive` option:
 
   ```shell
   aws s3 rm s3://<bucket>/docker/registry/v2/repositories/<path to repository>/
@@ -536,7 +472,7 @@ The following installation instructions assume you are running Ubuntu:
 
 1. [Install mitmproxy](https://docs.mitmproxy.org/stable/overview-installation/).
 1. Run `mitmproxy --port 9000` to generate its certificates.
-   Enter <kbd>Control</kbd>-<kbd>C</kbd> to quit.
+   Enter <kbd>CTRL</kbd>-<kbd>C</kbd> to quit.
 1. Install the certificate from `~/.mitmproxy` to your system:
 
    ```shell
@@ -554,7 +490,7 @@ Running hooks in /etc/ca-certificates/update.d....done.
 To verify that the certificates are properly installed, run:
 
 ```shell
-mitmproxy --listen-port 9000
+mitmproxy --port 9000
 ```
 
 This command runs mitmproxy on port `9000`. In another window, run:
@@ -575,7 +511,7 @@ and then run Docker by hand. As root, run:
 ```shell
 export HTTP_PROXY="http://localhost:9000"
 export HTTPS_PROXY="http://localhost:9000"
-docker daemon --debug # or dockerd --debug
+docker daemon --debug
 ```
 
 This command launches the Docker daemon and proxies all connections through mitmproxy.
@@ -590,7 +526,7 @@ docker login example.s3.amazonaws.com:5050
 docker push example.s3.amazonaws.com:5050/root/docker-test/docker-image
 ```
 
-In the previous example, we see the following trace on the mitmproxy window:
+In the example above, we see the following trace on the mitmproxy window:
 
 ```plaintext
 PUT https://example.s3.amazonaws.com:4567/v2/root/docker-test/blobs/uploads/(UUID)/(QUERYSTRING)

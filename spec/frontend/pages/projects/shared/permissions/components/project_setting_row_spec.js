@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlIcon, GlFormGroup, GlSprintf } from '@gitlab/ui';
+import { GlIcon, GlFormGroup } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import projectSettingRow from '~/pages/projects/shared/permissions/components/project_setting_row.vue';
 
@@ -14,7 +14,7 @@ describe('Project Setting Row', () => {
       propsData: {
         ...customProps,
       },
-      stubs: { GlFormGroup, GlSprintf },
+      stubs: { GlFormGroup },
     });
   };
 
@@ -76,20 +76,5 @@ describe('Project Setting Row', () => {
 
   it('should hide the help text if it is set', () => {
     expect(findHelpText().exists()).toBe(false);
-  });
-
-  describe('slot content', () => {
-    beforeEach(() => {
-      wrapper = shallowMountExtended(projectSettingRow, {
-        slots: {
-          default: '<div data-testid="slot-content">Slot Content</div>',
-        },
-        stubs: { GlFormGroup },
-      });
-    });
-
-    it('should render slot content in the template', () => {
-      expect(wrapper.findByTestId('slot-content').exists()).toBe(true);
-    });
   });
 });

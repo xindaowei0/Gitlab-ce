@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registry do
@@ -9,7 +8,6 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
   let_it_be_with_reload(:group) { create(:group) }
   let_it_be_with_reload(:project) { create(:project, namespace: group, builds_access_level: ProjectFeature::PRIVATE, merge_requests_access_level: ProjectFeature::PRIVATE) }
 
-  let(:service) { described_class.new(user, group, params) }
   let(:add_user_to_group) { true }
 
   before do
@@ -19,7 +17,7 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
   describe '#execute' do
     let(:params) { { exclude_subgroups: false } }
 
-    subject { service.execute }
+    subject { described_class.new(user, group, params).execute }
 
     shared_examples 'with package type' do |package_type|
       let(:params) { { exclude_subgroups: false, package_type: package_type } }
@@ -148,7 +146,8 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
           let(:add_user_to_group) { false }
 
           context 'group deploy token' do
-            let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, groups: [group.reload]) }
+            let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true) }
+            let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: deploy_token_for_group, group: group) }
 
             let(:user) { deploy_token_for_group }
 
@@ -160,7 +159,8 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
           end
 
           context 'project deploy token' do
-            let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true, projects: [subproject]) }
+            let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true) }
+            let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token_for_project, project: subproject) }
 
             let(:user) { deploy_token_for_project }
 
@@ -277,16 +277,10 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
     end
 
     context 'group has package of all types' do
-      package_types.without('composer').each do |type| # rubocop:disable RSpec/UselessDynamicDefinition -- `type` used in `let`
+      package_types.each do |type| # rubocop:disable RSpec/UselessDynamicDefinition -- `type` used in `let`
         let_it_be("package_#{type}") { create("#{type}_package", project: project) }
 
         it_behaves_like 'with package type', type
-      end
-
-      context 'with composer package' do
-        let_it_be(:package_composer) { create(:composer_package_sti, project: project) }
-
-        it_behaves_like 'with package type', :composer
       end
     end
 
@@ -309,10 +303,9 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
     end
 
     context 'with invalid package_type' do
-      let(:package_type) { 'invalid_type' }
-      let(:params) { { package_type: } }
+      let(:params) { { package_type: 'invalid_type' } }
 
-      it { expect { subject }.to raise_exception(ArgumentError, "'#{package_type}' is not a valid package_type") }
+      it { expect { subject }.to raise_exception(described_class::InvalidPackageTypeError) }
     end
   end
 end

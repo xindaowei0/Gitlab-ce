@@ -64,10 +64,8 @@ describe('WorkItemDetailModal component', () => {
         fullPath: 'group/project',
         reportAbusePath: 'report/abuse',
         groupPath: '',
-        hasDesignManagementFeature: false,
         hasSubepicsFeature: false,
         hasLinkedItemsEpicsFeature: true,
-        isGroup: false,
       },
       stubs: {
         GlModal,
@@ -84,9 +82,10 @@ describe('WorkItemDetailModal component', () => {
       isModal: true,
       workItemId,
       workItemIid: '1',
-      workItemFullPath: '',
+      modalWorkItemFullPath: '',
+      newCommentTemplatePaths: [],
       isDrawer: false,
-      isBoard: false,
+      modalIsGroup: null,
     });
   });
 

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Install GitLab under a relative URL
 ---
@@ -19,7 +19,7 @@ be installed under a relative URL, for example `https://example.com/gitlab`.
 This document describes how to run GitLab under a relative URL for installations
 from source. If you are using an official Linux package,
 [the steps are different](https://docs.gitlab.com/omnibus/settings/configuration.html#configuring-a-relative-url-for-gitlab). Use this guide along with the
-[installation guide](self_compiled/_index.md) if you are installing GitLab for the
+[installation guide](installation.md) if you are installing GitLab for the
 first time.
 
 There is no limit to how deeply nested the relative URL can be. For example you
@@ -61,12 +61,13 @@ relative URL. The relative URL support is implemented by GitLab Workhorse.
 
 ---
 
-This process assumes:
+Before following the steps below to enable relative URL in GitLab, some
+assumptions are made:
 
 - GitLab is served under `/gitlab`
 - The directory under which GitLab is installed is `/home/git/`
 
-To enable relative URLs in GitLab:
+Make sure to follow all steps below:
 
 1. Optional. If you run short on resources, you can temporarily free up some
    memory by shutting down the GitLab service with the following command:
@@ -111,7 +112,7 @@ To enable relative URLs in GitLab:
 
 1. Make sure you have copied either the supplied systemd services, or the init
    script and the defaults file, as stated in the
-   [installation guide](self_compiled/_index.md#install-the-service).
+   [installation guide](installation.md#install-the-service).
    Then, edit `/etc/default/gitlab` and set in `gitlab_workhorse_options` the
    `-authBackend` setting to read like:
 
@@ -121,7 +122,7 @@ To enable relative URLs in GitLab:
 
    {{< alert type="note" >}}
 
-   If you are using a custom init script, make sure to edit the previous
+   If you are using a custom init script, make sure to edit the above
    GitLab Workhorse setting as needed.
 
    {{< /alert >}}
@@ -134,5 +135,17 @@ To disable the relative URL:
 
 1. Remove `/home/git/gitlab/config/initializers/relative_url.rb`
 
-1. Follow the previous steps starting from 2. and set up the
+1. Follow the same as above starting from 2. and set up the
    GitLab URL to one that doesn't contain a relative path.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

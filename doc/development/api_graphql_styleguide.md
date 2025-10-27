@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Backend GraphQL API guide
 ---
 
@@ -14,248 +14,6 @@ See the [GraphQL and REST APIs section](api_styleguide.md#graphql-and-rest-apis)
 ## Versioning
 
 The GraphQL API is [versionless](https://graphql.org/learn/best-practices/#versioning).
-
-### Multi-version compatibility
-
-Though the GraphQL API is versionless, we have to be considerate about [Backwards compatibility across updates](multi_version_compatibility.md),
-and how it can cause incidents, like [Sidebar wasn’t loading for some users](multi_version_compatibility.md#sidebar-wasnt-loading-for-some-users).
-
-#### Mitigation
-
-To reduce the risks of an incident, on GitLab Self-Managed and GitLab Dedicated, the `@gl_introduced` directive can be used to
-indicate to the backend in which GitLab version the node was introduced. This way, when the query hits an older backend
-version, that future node is stripped out from the query.
-
-This does not mitigate the problem on GitLab.com. New GraphQL fields still need to be deployed to GitLab.com by the backend before the frontend.
-
-You can use the `@gl_introduced` directive any field, for example:
-
-<table>
-<thead>
-  <tr>
-    <td>
-      Query
-    </td>
-    <td>
-      Response
-    </td>
-  </tr>
-</thead>
-
-<tbody>
-<tr>
-<td>
-
-```graphql
-fragment otherFieldsWithFuture on Namespace {
-  webUrl
-  otherFutureField @gl_introduced(version: "99.9.9")
-}
-
-query namespaceWithFutureFields {
-  futureField @gl_introduced(version: "99.9.9")
-  namespace(fullPath: "gitlab-org") {
-    name
-    futureField @gl_introduced(version: "99.9.9")
-    ...otherFieldsWithFuture
-  }
-}
-```
-
-</td>
-<td>
-
-```json
-{
-  "data": {
-    "futureField": null,
-    "namespace": {
-      "name": "Gitlab Org",
-      "futureField": null,
-      "webUrl": "http://gdk.test:3000/groups/gitlab-org",
-      "otherFutureField": null
-    }
-  }
-}
-```
-
-</td>
-</tr>
-</tbody>
-</table>
-
-You shouldn't use the directive with:
-
-- Arguments: Executable directives don't support arguments.
-- Fragments: Instead, use the directive in the fragment nodes.
-- Single future fields, in the query or in objects:
-
-<table>
-<thead>
-  <tr>
-    <td>
-      Query
-    </td>
-    <td>
-      Response
-    </td>
-  </tr>
-</thead>
-
-<tbody>
-<tr>
-<td>
-
-  ```graphql
-  query fetchData {
-    futureField @gl_introduced(version: "99.9.9")
-  }
-  ```
-
-</td>
-<td>
-
-  ```json
-  {
-    "errors": [
-      {
-        "graphQLErrors": [
-          {
-            "message": "Field must have selections (query 'fetchData' returns Query but has no selections. Did you mean 'fetchData { ... }'?)",
-            "locations": [
-              {
-                "line": 1,
-                "column": 1
-              }
-            ],
-            "path": [
-              "query fetchData"
-            ],
-            "extensions": {
-              "code": "selectionMismatch",
-              "nodeName": "query 'fetchData'",
-              "typeName": "Query"
-            }
-          }
-        ],
-        "clientErrors": [],
-        "networkError": null,
-        "message": "Field must have selections (query 'fetchData' returns Query but has no selections. Did you mean 'fetchData { ... }'?)",
-        "stack": "<REDACTED>"
-      }
-    ]
-  }
-  ```
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-  ```graphql
-  query fetchData {
-    futureField @gl_introduced(version: "99.9.9") {
-      id
-    }
-  }
-  ```
-
-</td>
-<td>
-
-  ```json
-  {
-    "errors": [
-      {
-        "graphQLErrors": [
-          {
-            "message": "Field must have selections (query 'fetchData' returns Query but has no selections. Did you mean 'fetchData { ... }'?)",
-            "locations": [
-              {
-                "line": 1,
-                "column": 1
-              }
-            ],
-            "path": [
-              "query fetchData"
-            ],
-            "extensions": {
-              "code": "selectionMismatch",
-              "nodeName": "query 'fetchData'",
-              "typeName": "Query"
-            }
-          }
-        ],
-        "clientErrors": [],
-        "networkError": null,
-        "message": "Field must have selections (query 'fetchData' returns Query but has no selections. Did you mean 'fetchData { ... }'?)",
-        "stack": "<REDACTED>"
-      }
-    ]
-  }
-  ```
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-  ```graphql
-  query fetchData {
-    project(fullPath: "gitlab-org/gitlab") {
-      futureField @gl_introduced(version: "99.9.9")
-    }
-  }
-  ```
-
-</td>
-<td>
-
-  ```json
-  {
-    "errors": [
-      {
-        "graphQLErrors": [
-          {
-            "message": "Field must have selections (field 'project' returns Project but has no selections. Did you mean 'project { ... }'?)",
-            "locations": [
-              {
-                "line": 2,
-                "column": 3
-              }
-            ],
-            "path": [
-              "query fetchData",
-              "project"
-            ],
-            "extensions": {
-              "code": "selectionMismatch",
-              "nodeName": "field 'project'",
-              "typeName": "Project"
-            }
-          }
-        ],
-        "clientErrors": [],
-        "networkError": null,
-        "message": "Field must have selections (field 'project' returns Project but has no selections. Did you mean 'project { ... }'?)",
-        "stack": "<REDACTED>"
-      }
-    ]
-  }
-  ```
-
-</td>
-</tr>
-
-</tbody>
-</table>
-
-##### Non-nullable fields
-
-Future fields fallback to `null` when they don't exist in the backend. This means that non-nullable
-fields still require a null-check on the frontend when they have the `@gl_introduced` directive.
 
 ## Learning GraphQL at GitLab
 
@@ -618,7 +376,7 @@ Following this:
 - `Project.fullPath` should be an `ID` because there will be no other `Project` with that `fullPath` across the API, and the field is also an identifier.
 - `Issue.iid` _should not_ be an `ID` because there can be many `Issue` types that have the same `iid` across the API.
   Treating it as an `ID` would be problematic if the client has a cache of `Issue`s from different projects.
-- `Project.id` typically would qualify to be an `ID` because there can only be one `Project` with that ID value -
+- `Project.id` normally would qualify to be an `ID` because there can only be one `Project` with that ID value -
   except we use [Global ID types](#global-ids) instead of `ID` types for database ID values so we would type it as a Global ID instead.
 
 This is summarized in the following table:
@@ -1082,7 +840,7 @@ be treated as opaque tokens, and any structure in them is incidental and not to 
 
 {{< /alert >}}
 
-**Example scenario**:
+**Example scenario:**
 
 This example scenario is based on this [merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/62645).
 
@@ -2096,7 +1854,7 @@ The three states a mutation response can be in are:
 
 #### Success
 
-In the happy path, errors may be returned, along with the anticipated payload, but
+In the happy path, errors *may* be returned, along with the anticipated payload, but
 if everything was successful, then `errors` should be an empty array, because
 there are no problems we need to inform the user of.
 
@@ -2141,14 +1899,14 @@ need to be told what is wrong, so they understand the reason for the failure and
 what they can do to achieve their intent. For example, they might only need to retry the
 request.
 
-It is possible to return recoverable errors alongside mutation data. For example, if
+It is possible to return *recoverable* errors alongside mutation data. For example, if
 a user uploads 10 files and 3 of them fail and the rest succeed, the errors for the
 failures can be made available to the user, alongside the information about
 the successes.
 
 #### Failure (irrelevant to the user)
 
-One or more non-recoverable errors can be returned at the _top level_. These
+One or more *non-recoverable* errors can be returned at the _top level_. These
 are things over which the **user** has little to no control, and should mainly
 be system or programming problems, that a **developer** needs to know about.
 In this case there is no `data`:
@@ -2523,37 +2281,17 @@ from the abstract scalar class
 
 ## Testing
 
-Only [integration tests](#writing-integration-tests) can verify fully that a query or mutation executes and resolves properly.
+For testing mutations and resolvers, consider the unit of
+test a full GraphQL request, not a call to a resolver. This allows us to
+avoid tight coupling to the framework because such coupling makes
+upgrades to dependencies much more difficult.
 
-Use [unit tests](#writing-unit-tests) only to statically verify certain aspects of the schema, for example that types have certain fields or mutations have certain required arguments.
-Do not unit test resolvers beyond statically verifying fields or arguments.
+You should:
 
-For all other tests, use [integration tests](#writing-integration-tests).
-
-### Writing integration tests
-
-Integration tests check the full stack for a GraphQL query or mutation and are stored in
-`spec/requests/api/graphql`.
-
-We use integration tests in order to fully test [all execution phases](https://graphql-ruby.org/queries/phases_of_execution.html).
-Only a full request integration test verifies the following:
-
-- The mutation is actually queryable in the schema (was mounted in `MutationType`).
-- The data returned by a resolver or mutation correctly matches the
-  [return types](https://graphql-ruby.org/fields/introduction.html#field-return-type) of
-  the fields and resolves without errors.
-- The arguments coerce correctly on input, and the fields serialize correctly
-  on output.
-- Any [argument preprocessing](https://graphql-ruby.org/fields/arguments.html#preprocessing).
-- An argument or scalar's validations apply correctly.
-- An [argument's `default_value`](https://graphql-ruby.org/fields/arguments.html) applies correctly.
-- Logic in a resolver or mutation's [`#ready?` method](#correct-use-of-resolverready) applies correctly.
-- Objects resolve successfully, and there are no N+1 issues.
-
-When adding a query, you can use the `a working graphql query that returns data` and
-`a working graphql query that returns no data` shared examples to test if the query renders valid results.
-
-Use the `post_graphql` helper to make a GraphQL integration.
+- Prefer request specs (either using the full API endpoint or going through
+  `GitlabSchema.execute`) to unit specs for resolvers and mutations.
+- Prefer `GraphqlHelpers#execute_query` and `GraphqlHelpers#run_with_clean_state` to
+  `GraphqlHelpers#resolve` and `GraphqlHelpers#resolve_field`.
 
 For example:
 
@@ -2567,6 +2305,49 @@ GitlabSchema.execute(gql_query, context: { current_user: current_user })
 # Deprecated: avoid
 resolve(described_class, obj: project, ctx: { current_user: current_user })
 ```
+
+### Writing unit tests (deprecated)
+
+{{< alert type="warning" >}}
+
+Avoid writing unit tests if the same thing can be tested with
+a full GraphQL request.
+
+{{< /alert >}}
+
+Before creating unit tests, review the following examples:
+
+- [`spec/graphql/resolvers/users_resolver_spec.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/graphql/resolvers/users_resolver_spec.rb)
+- [`spec/graphql/mutations/issues/create_spec.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/graphql/mutations/issues/create_spec.rb)
+
+### Writing integration tests
+
+Integration tests check the full stack for a GraphQL query or mutation and are stored in
+`spec/requests/api/graphql`.
+
+For speed, consider calling `GitlabSchema.execute` directly, or making use
+of smaller test schemas that only contain the types under test.
+
+However, full request integration tests that check if data is returned verify the following
+additional items:
+
+- The mutation is actually queryable in the schema (was mounted in `MutationType`).
+- The data returned by a resolver or mutation correctly matches the
+  [return types](https://graphql-ruby.org/fields/introduction.html#field-return-type) of
+  the fields and resolves without errors.
+- The arguments coerce correctly on input, and the fields serialize correctly
+  on output.
+
+Integration tests can also verify the following items, because they invoke the
+full stack:
+
+- An argument or scalar's validations apply correctly.
+- Logic in a resolver or mutation's [`#ready?` method](#correct-use-of-resolverready) applies correctly.
+- An [argument's `default_value`](https://graphql-ruby.org/fields/arguments.html) applies correctly.
+- Objects resolve successfully, and there are no N+1 issues.
+
+When adding a query, you can use the `a working graphql query that returns data` and
+`a working graphql query that returns no data` shared examples to test if the query renders valid results.
 
 You can construct a query including all available fields using the `GraphqlHelpers#all_graphql_fields_for`
 helper. This makes it more straightforward to add a test rendering all possible fields for a query.
@@ -2606,7 +2387,7 @@ it 'returns a successful response' do
 end
 ```
 
-#### Testing tips and tricks
+### Testing tips and tricks
 
 - Become familiar with the methods in the `GraphqlHelpers` support module.
   Many of these methods make writing GraphQL tests easier.
@@ -2711,17 +2492,38 @@ end
   `spec/requests/api/graphql/ci/pipeline_spec.rb` regardless of the query being
   used to fetch the pipeline data.
 
-### Writing unit tests
+- When testing resolvers using `GraphqlHelpers#resolve`, arguments for the resolver can be handled two ways.
 
-Use unit tests only to statically verify the schema, for example to assert the following:
+  1. 95% of the resolver specs use arguments that are Ruby objects, as opposed to when using the GraphQL API
+     only strings and integers are used. This works fine in most cases.
+  1. If your resolver takes arguments that use a `prepare` proc, such as a resolver that accepts time frame
+     arguments (`TimeFrameArguments`), you must pass the `arg_style: :internal_prepared` parameter into
+     the `resolve` method. This tells the code to convert the arguments into strings and integers and pass
+     them through regular argument handling, ensuring that the `prepare` proc is called correctly.
+     For example in [`iterations_resolver_spec.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/spec/graphql/resolvers/iterations_resolver_spec.rb):
 
-- Types, mutations, or resolvers have particular named fields
-- Types, mutations, or resolvers have a particular named `authorize` permission (but test authorization through [integration tests](#writing-integration-tests))
-- Mutations or resolvers have particular named arguments, and whether those arguments are required or not
+     ```ruby
+     def resolve_group_iterations(args = {}, obj = group, context = { current_user: current_user })
+       resolve(described_class, obj: obj, args: args, ctx: context, arg_style: :internal_prepared)
+     end
+     ```
 
-Besides static schema tests, do not unit test resolvers for how they resolve or apply authorization.
-Instead, use [integration tests](#writing-integration-tests) to test the
-[full phases of execution](https://graphql-ruby.org/queries/phases_of_execution.html).
+     One additional caveat is that if you are passing enums as a resolver argument, you must use the
+     external representation of the enum, rather than the internal. For example:
+
+     ```ruby
+     # good
+     resolve_group_iterations({ search: search, in: ['CADENCE_TITLE'] })
+
+     # bad
+     resolve_group_iterations({ search: search, in: [:cadence_title] })
+     ```
+
+  The use of `:internal_prepared` was added as a bridge for the
+  [GraphQL gem](https://graphql-ruby.org) upgrade. Testing resolvers directly will
+  [eventually be removed](https://gitlab.com/gitlab-org/gitlab/-/issues/363121),
+  and writing unit tests for resolvers/mutations is
+  [already deprecated](#writing-unit-tests-deprecated)
 
 ## Notes about Query flow and GraphQL infrastructure
 
@@ -2768,7 +2570,7 @@ For example, a conditional complexity method in a resolver:
 ```ruby
 def self.resolver_complexity(args, child_complexity:)
   complexity = super
-  complexity += 2 if args[:label_name]
+  complexity += 2 if args[:labelName]
 
   complexity
 end

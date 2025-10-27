@@ -1,10 +1,10 @@
 import initCommitActions from '~/projects/commit';
 import { initCommitBoxInfo } from '~/projects/commit_box/info';
-import { createCommitRapidDiffsApp } from '~/rapid_diffs/commit_app';
+import { createRapidDiffsApp } from '~/rapid_diffs/app';
 
 initCommitBoxInfo();
 initCommitActions();
 
-const app = createCommitRapidDiffsApp();
+const app = createRapidDiffsApp();
+app.streamRemainingDiffs();
 app.init();
-app.fetchDiscussions();

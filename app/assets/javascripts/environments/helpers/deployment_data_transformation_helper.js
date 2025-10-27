@@ -69,10 +69,7 @@ export const getRollbackActionFromDeploymentNode = (deploymentNode, environment)
     return null;
   }
   const isLastDeployment = id === environment.lastDeployment?.id;
-  const { retryPath, webPath } = job;
-  // Note: the retryFromWebPath is a fallback for backwards compatibility. It should be removed after %18.4
-  const retryFromWebPath = webPath ? `${webPath}/retry` : '';
-  const retryUrl = retryPath || retryFromWebPath;
+  const { webPath } = job;
   return {
     id,
     name: environment.name,
@@ -80,7 +77,7 @@ export const getRollbackActionFromDeploymentNode = (deploymentNode, environment)
       commit: deploymentNode.commit,
       isLast: isLastDeployment,
     },
-    retryUrl,
+    retryUrl: `${webPath}/retry`,
   };
 };
 
@@ -125,21 +122,14 @@ const getDeploymentApprovalFromDeploymentNode = (deploymentNode, environment) =>
 export const convertToDeploymentTableRow = (deploymentNode, environment) => {
   const { lastDeployment } = environment;
   const commit = getCommitFromDeploymentNode(deploymentNode);
-  const { job } = deploymentNode;
-  const pipeline = job?.downstreamPipeline ? job?.downstreamPipeline : job?.deploymentPipeline;
-
   return {
     status: deploymentNode.status.toLowerCase(),
     id: deploymentNode.iid,
     triggerer: deploymentNode.triggerer,
     commit,
-    job: job && {
-      webPath: job.webPath,
-      label: `${job.name} (#${getIdFromGraphQLId(job.id)})`,
-      pipeline: pipeline?.path && {
-        path: pipeline?.path,
-        label: `#${getIdFromGraphQLId(pipeline.id)}`,
-      },
+    job: deploymentNode.job && {
+      webPath: deploymentNode.job.webPath,
+      label: `${deploymentNode.job.name} (#${getIdFromGraphQLId(deploymentNode.job.id)})`,
     },
     created: deploymentNode.createdAt || '',
     finished: deploymentNode.finishedAt || '',

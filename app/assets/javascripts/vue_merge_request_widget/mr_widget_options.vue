@@ -4,7 +4,6 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import MrWidgetApprovals from 'ee_else_ce/vue_merge_request_widget/components/approvals/approvals.vue';
 import MRWidgetService from 'ee_else_ce/vue_merge_request_widget/services/mr_widget_service';
 import MRWidgetStore from 'ee_else_ce/vue_merge_request_widget/stores/mr_widget_store';
-import getStateQuery from 'ee_else_ce/vue_merge_request_widget/queries/get_state.query.graphql';
 import { stateToComponentMap as classState } from 'ee_else_ce/vue_merge_request_widget/stores/state_maps';
 import { createAlert } from '~/alert';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
@@ -43,6 +42,7 @@ import {
 } from './constants';
 import eventHub from './event_hub';
 import mergeRequestQueryVariablesMixin from './mixins/merge_request_query_variables';
+import getStateQuery from './queries/get_state.query.graphql';
 import getStateSubscription from './queries/get_state.subscription.graphql';
 import MrWidgetReadyToMerge from './components/states/new_ready_to_merge.vue';
 import MergeChecks from './components/merge_checks.vue';
@@ -88,10 +88,7 @@ export default {
         return !this.mr;
       },
       variables() {
-        return {
-          initialRequest: this.initialRequest,
-          ...this.mergeRequestQueryVariables,
-        };
+        return this.mergeRequestQueryVariables;
       },
       pollInterval() {
         return this.pollInterval;
@@ -104,7 +101,6 @@ export default {
 
         if (response.data?.project) {
           this.mr.setGraphqlData(response.data.project);
-          this.initialRequest = false;
           this.loading = false;
         }
 
@@ -122,7 +118,7 @@ export default {
         },
         variables() {
           return {
-            issuableId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, `${this.mr?.id}`),
+            issuableId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, this.mr?.id),
           };
         },
         updateQuery(
@@ -157,9 +153,10 @@ export default {
       service: store && this.createService(store),
       machineState: store?.machineValue || STATE_MACHINE.definition.initial,
       loading: true,
+      recomputeComponentName: 0,
+      issuableId: false,
       startingPollInterval: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
       pollInterval: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
-      initialRequest: true,
     };
   },
   computed: {
@@ -533,6 +530,7 @@ export default {
     <mr-widget-migrate-jenkins
       v-if="showRenderMigrateFromJenkins"
       class="mr-widget-workflow"
+      :human-access="formattedHumanAccess"
       :path="mr.userCalloutsPath"
       :feature-id="mr.migrateJenkinsFeatureId"
       @dismiss="dismissMigrateFromJenkins"

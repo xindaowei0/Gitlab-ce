@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Run only relevant RSpec tests using the fail-fast template to get faster feedback on code changes.
 title: Fail Fast Testing
 ---
 
@@ -86,7 +85,7 @@ rspec-rails-modified-path-specs:
 
 ### Example test loads
 
-For illustrative purposes, our Rails app spec suite consists of 100 specs per model for ten models.
+For illustrative purposes, let's say our Rails app spec suite consists of 100 specs per model for ten models.
 
 If no Ruby files are changed:
 

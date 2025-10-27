@@ -2,30 +2,30 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Define limits for deprecated APIs on GitLab.
-gitlab_dedicated: yes
+description: Define limits for deprecated APIs on GitLab Self-Managed.
 title: Deprecated API rate limits
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
-Deprecated API endpoints have been replaced with alternative features, but they can't be removed
-without breaking backward compatibility. To encourage users to switch to the alternative, set a
-restrictive rate limit on deprecated endpoints.
+Deprecated API endpoints are those which have been replaced with alternative
+functionality, but cannot be removed without breaking backward compatibility.
+Setting a restrictive rate limit on these endpoints can encourage users to
+switch to the alternatives.
 
 ## Deprecated API endpoints
 
-This rate limit does not include all deprecated API endpoints, just the ones that are likely to
-affect performance:
+Not all deprecated API endpoints are included in this rate limit - just those
+that might have a performance impact:
 
-- [`GET /groups/:id`](../../api/groups.md#get-a-single-group) without the `with_projects=0` query parameter.
+- [`GET /groups/:id`](../../api/groups.md#get-a-single-group) **without** the `with_projects=0` query parameter.
 
-## Define deprecated API rate limits
+## Define Deprecated API rate limits
 
 Rate limits for deprecated API endpoints are disabled by default. When enabled, they supersede
 the general user and IP rate limits for requests to deprecated endpoints. You can keep any general user
@@ -39,7 +39,7 @@ Prerequisites:
 To override the general user and IP rate limits for requests to deprecated API endpoints:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Network**.
+1. Select **Settings > Network**.
 1. Expand **Deprecated API Rate Limits**.
 1. Select the checkboxes for the types of rate limits you want to enable:
    - **Unauthenticated API request rate limit**

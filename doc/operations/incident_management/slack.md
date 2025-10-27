@@ -1,8 +1,7 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Manage GitLab incidents directly from Slack using the GitLab for Slack app, including declaring incidents, using quick actions, and receiving notifications.
 title: Incident management for Slack
 ---
 
@@ -16,7 +15,7 @@ title: Incident management for Slack
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344856) in GitLab 15.7 [with a flag](../../administration/feature_flags/_index.md) named `incident_declare_slash_command`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344856) in GitLab 15.7 [with a flag](../../administration/feature_flags.md) named `incident_declare_slash_command`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/378072) in GitLab 15.10 in [beta](../../policy/development_stages_support.md#beta).
 
 {{< /history >}}

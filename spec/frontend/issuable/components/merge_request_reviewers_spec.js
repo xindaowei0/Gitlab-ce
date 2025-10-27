@@ -61,11 +61,11 @@ describe('MergeRequestReviewersComponent', () => {
 
       if (expectedShown) {
         it('shows reviewer avatars', () => {
-          expect(findAvatars()).toHaveLength(expectedShown);
+          expect(findAvatars().length).toEqual(expectedShown);
         });
       } else {
         it('does not show reviewer avatars', () => {
-          expect(findAvatars()).toHaveLength(0);
+          expect(findAvatars().length).toEqual(0);
         });
       }
 

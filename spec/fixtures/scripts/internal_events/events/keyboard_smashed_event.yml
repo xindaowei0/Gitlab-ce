@@ -1,13 +1,12 @@
 ---
 description: random event string
 internal_events: true
-status: active
 action: random_name
 identifiers:
 - project
 - namespace
 - user
-product_group: import
+product_group: import_and_integrate
 product_categories:
 - acquisition
 milestone: '16.6'
@@ -16,4 +15,3 @@ tiers:
 - free
 - premium
 - ultimate
-classification: duo

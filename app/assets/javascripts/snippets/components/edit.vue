@@ -220,7 +220,7 @@ export default {
       v-if="isLoading"
       :label="__('Loading snippet')"
       size="lg"
-      class="loading-animation gl-mb-6 gl-mt-5"
+      class="loading-animation prepend-top-20 gl-mb-6"
     />
     <template v-else>
       <gl-form-group
@@ -266,7 +266,7 @@ export default {
           >
         </template>
         <template #append>
-          <gl-button data-testid="snippet-cancel-btn" :href="cancelButtonHref">
+          <gl-button type="cancel" data-testid="snippet-cancel-btn" :href="cancelButtonHref">
             {{ __('Cancel') }}
           </gl-button>
         </template>

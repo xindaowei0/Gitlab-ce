@@ -10,7 +10,7 @@ module WorkItems
       end
 
       def self.api_symbol
-        :"#{type}_widget"
+        "#{type}_widget".to_sym
       end
 
       def self.quick_action_commands

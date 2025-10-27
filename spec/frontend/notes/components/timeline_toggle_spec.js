@@ -1,66 +1,65 @@
 import { GlButton } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import TimelineToggle, {
   timelineEnabledTooltip,
   timelineDisabledTooltip,
 } from '~/notes/components/timeline_toggle.vue';
 import { ASC, DESC } from '~/notes/constants';
+import createStore from '~/notes/stores';
 import { trackToggleTimelineView } from '~/notes/utils';
 import Tracking from '~/tracking';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 
-Vue.use(PiniaVuePlugin);
+Vue.use(Vuex);
 
 describe('Timeline toggle', () => {
   let wrapper;
-  let pinia;
+  let store;
   const mockEvent = { currentTarget: { blur: jest.fn() } };
 
   const createComponent = () => {
+    jest.spyOn(store, 'dispatch').mockImplementation();
     jest.spyOn(Tracking, 'event').mockImplementation();
 
     wrapper = mount(TimelineToggle, {
-      pinia,
+      store,
     });
   };
 
   const findGlButton = () => wrapper.findComponent(GlButton);
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin], stubActions: false });
-    useLegacyDiffs();
-    useNotes();
+    store = createStore();
+    createComponent();
   });
 
   afterEach(() => {
+    store.dispatch.mockReset();
     mockEvent.currentTarget.blur.mockReset();
     Tracking.event.mockReset();
   });
 
   describe('ON state', () => {
     it('should update timeline flag in the store', () => {
-      createComponent();
+      store.state.isTimelineEnabled = false;
       findGlButton().vm.$emit('click', mockEvent);
-      expect(useNotes().setTimelineView).toHaveBeenCalledWith(true);
+      expect(store.dispatch).toHaveBeenCalledWith('setTimelineView', true);
     });
 
     it('should set sort direction to DESC if not set', () => {
-      useNotes().discussionSortOrder = ASC;
-      createComponent();
+      store.state.isTimelineEnabled = true;
+      store.state.sortDirection = ASC;
       findGlButton().vm.$emit('click', mockEvent);
-      expect(useNotes().setDiscussionSortDirection).toHaveBeenCalledWith({
+      expect(store.dispatch).toHaveBeenCalledWith('setDiscussionSortDirection', {
         direction: DESC,
         persist: false,
       });
     });
 
     it('should set correct UI state', async () => {
-      createComponent();
+      store.state.isTimelineEnabled = true;
       findGlButton().vm.$emit('click', mockEvent);
       await nextTick();
       expect(findGlButton().attributes('title')).toBe(timelineEnabledTooltip);
@@ -69,7 +68,7 @@ describe('Timeline toggle', () => {
     });
 
     it('should track Snowplow event', async () => {
-      createComponent();
+      store.state.isTimelineEnabled = true;
       await nextTick();
 
       findGlButton().trigger('click');
@@ -80,24 +79,20 @@ describe('Timeline toggle', () => {
   });
 
   describe('OFF state', () => {
-    beforeEach(() => {
-      useNotes().isTimelineEnabled = true;
-    });
-
     it('should update timeline flag in the store', () => {
-      createComponent();
+      store.state.isTimelineEnabled = true;
       findGlButton().vm.$emit('click', mockEvent);
-      expect(useNotes().setTimelineView).toHaveBeenCalledWith(false);
+      expect(store.dispatch).toHaveBeenCalledWith('setTimelineView', false);
     });
 
     it('should NOT update sort direction', () => {
-      createComponent();
+      store.state.isTimelineEnabled = false;
       findGlButton().vm.$emit('click', mockEvent);
-      expect(useNotes().setDiscussionSortDirection).not.toHaveBeenCalled();
+      expect(store.dispatch).not.toHaveBeenCalledWith();
     });
 
     it('should set correct UI state', async () => {
-      createComponent();
+      store.state.isTimelineEnabled = false;
       findGlButton().vm.$emit('click', mockEvent);
       await nextTick();
       expect(findGlButton().attributes('title')).toBe(timelineDisabledTooltip);
@@ -105,8 +100,9 @@ describe('Timeline toggle', () => {
       expect(mockEvent.currentTarget.blur).toHaveBeenCalled();
     });
 
-    it('should track Snowplow event', () => {
-      createComponent();
+    it('should track Snowplow event', async () => {
+      store.state.isTimelineEnabled = false;
+      await nextTick();
 
       findGlButton().trigger('click');
 

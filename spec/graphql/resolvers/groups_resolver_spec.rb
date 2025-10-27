@@ -2,35 +2,19 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::GroupsResolver, :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe Resolvers::GroupsResolver, feature_category: :groups_and_projects do
   using RSpec::Parameterized::TableSyntax
 
   include GraphqlHelpers
 
   describe '#resolve' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:organization) { user.organization }
     let_it_be(:public_group) { create(:group, name: 'public-group') }
     let_it_be_with_reload(:private_group) { create(:group, :private, name: 'private-group') }
 
     let(:params) { {} }
 
-    subject { resolve(described_class, args: params, lookahead: positive_lookahead, ctx: { current_user: user }) }
-
-    before do
-      ::Current.organization = organization
-    end
-
-    context 'when in another Organization' do
-      let_it_be(:organization) { create(:organization) }
-      let_it_be(:another_org_group) { create(:group, organization: organization) }
-
-      it 'includes groups in the current Organization' do
-        another_org_group.add_developer(user)
-
-        expect(subject).to contain_exactly(another_org_group)
-      end
-    end
+    subject { resolve(described_class, args: params, ctx: { current_user: user }) }
 
     it 'includes public groups' do
       expect(subject).to contain_exactly(public_group)
@@ -142,27 +126,8 @@ RSpec.describe Resolvers::GroupsResolver, :with_current_organization, feature_ca
           expect(GroupsFinder).to receive(:new)
             .with(user, hash_including(**expected_param)).and_call_original
 
-          resolve(described_class, args: args, lookahead: positive_lookahead, ctx: { current_user: user })
+          resolve(described_class, args: args, ctx: { current_user: user })
         end
-      end
-    end
-
-    context 'with marked_for_deletion_on filter', :freeze_time do
-      let_it_be(:marked_for_deletion_on) { Date.yesterday }
-      let_it_be(:group_marked_for_deletion) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: marked_for_deletion_on, owners: user)
-      end
-
-      context 'when a group has been marked for deletion on the given date' do
-        let(:params) { { marked_for_deletion_on: marked_for_deletion_on } }
-
-        it { is_expected.to contain_exactly(group_marked_for_deletion) }
-      end
-
-      context 'when no groups have been marked for deletion on the given date' do
-        let(:params) { { marked_for_deletion_on: (marked_for_deletion_on - 2.days) } }
-
-        it { is_expected.to be_empty }
       end
     end
   end

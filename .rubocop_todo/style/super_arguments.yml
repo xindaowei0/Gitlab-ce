@@ -1,11 +1,13 @@
 ---
 # Cop supports --autocorrect.
 Style/SuperArguments:
+  Details: grace period
   Exclude:
     - 'app/finders/merge_requests_finder.rb'
     - 'app/finders/work_items/work_items_finder.rb'
     - 'app/graphql/gitlab_schema.rb'
     - 'app/graphql/resolvers/issues/base_resolver.rb'
+    - 'app/graphql/resolvers/merge_requests/assignee_or_reviewer_merge_requests_resolver.rb'
     - 'app/graphql/resolvers/work_items_resolver.rb'
     - 'app/graphql/types/base_argument.rb'
     - 'app/graphql/types/base_enum.rb'
@@ -66,6 +68,7 @@ Style/SuperArguments:
     - 'ee/app/finders/ee/group_projects_finder.rb'
     - 'ee/app/finders/ee/groups_finder.rb'
     - 'ee/app/finders/ee/issuables/label_filter.rb'
+    - 'ee/app/finders/ee/issues_finder.rb'
     - 'ee/app/finders/ee/merge_requests_finder.rb'
     - 'ee/app/finders/ee/namespaces/projects_finder.rb'
     - 'ee/app/finders/ee/projects_finder.rb'
@@ -98,6 +101,7 @@ Style/SuperArguments:
     - 'ee/app/services/ee/users/destroy_service.rb'
     - 'ee/app/services/gitlab_subscriptions/user_add_on_assignments/base_create_service.rb'
     - 'ee/app/services/jira/requests/issues/list_service.rb'
+    - 'ee/app/services/vulnerabilities/starboard_vulnerability_create_service.rb'
     - 'ee/app/workers/geo/bulk_mark_pending_batch_worker.rb'
     - 'ee/app/workers/geo/bulk_mark_verification_pending_batch_worker.rb'
     - 'ee/app/workers/geo/scheduler/scheduler_worker.rb'
@@ -105,6 +109,7 @@ Style/SuperArguments:
     - 'ee/lib/audit_events/strategies/base_google_cloud_logging_destination_strategy.rb'
     - 'ee/lib/banzai/filter/references/iteration_reference_filter.rb'
     - 'ee/lib/ee/api/groups.rb'
+    - 'ee/lib/ee/api/internal/kubernetes.rb'
     - 'ee/lib/ee/api/snippets.rb'
     - 'ee/lib/ee/banzai/filter/sanitization_filter.rb'
     - 'ee/lib/ee/gitlab/quick_actions/users_extractor.rb'
@@ -115,6 +120,7 @@ Style/SuperArguments:
     - 'lib/api/api_guard.rb'
     - 'lib/api/entities/project_with_access.rb'
     - 'lib/backup/targets/database.rb'
+    - 'lib/banzai/filter/blockquote_fence_legacy_filter.rb'
     - 'lib/banzai/filter/jira_import/adf_to_commonmark_filter.rb'
     - 'lib/banzai/filter/markdown_filter.rb'
     - 'lib/banzai/filter/references/milestone_reference_filter.rb'
@@ -123,6 +129,7 @@ Style/SuperArguments:
     - 'lib/banzai/pipeline/description_pipeline.rb'
     - 'lib/banzai/pipeline/email_pipeline.rb'
     - 'lib/banzai/pipeline/note_pipeline.rb'
+    - 'lib/banzai/pipeline/single_line_pipeline.rb'
     - 'lib/gitlab/analytics/cycle_analytics/request_params.rb'
     - 'lib/gitlab/asciidoc/html5_converter.rb'
     - 'lib/gitlab/bitbucket_server_import/importers/pull_request_notes/standalone_notes.rb'
@@ -136,6 +143,8 @@ Style/SuperArguments:
     - 'lib/gitlab/database/migration_helpers/announce_database.rb'
     - 'lib/gitlab/database/migrations/milestone_mixin.rb'
     - 'lib/gitlab/database/postgresql_database_tasks/load_schema_versions_mixin.rb'
+    - 'lib/gitlab/database/schema_cache_with_renamed_table.rb'
+    - 'lib/gitlab/database/schema_cache_with_renamed_table_legacy.rb'
     - 'lib/gitlab/database/sha256_attribute.rb'
     - 'lib/gitlab/database/sha_attribute.rb'
     - 'lib/gitlab/database/x509_serial_number_attribute.rb'
@@ -167,4 +176,5 @@ Style/SuperArguments:
     - 'qa/qa/service/docker_run/smocker.rb'
     - 'spec/lib/gitlab/database/no_overrides_for_through_associations_spec.rb'
     - 'spec/support/shared_examples/graphql/sorted_paginated_query_shared_examples.rb'
+    - 'tooling/lib/tooling/crystalball/coverage_lines_strategy.rb'
     - 'tooling/lib/tooling/debug.rb'

@@ -33,17 +33,10 @@ module Gitlab
           execute("SELECT pg_table_size(#{quote(full_partition_name)})").first['pg_table_size']
         end
 
-        def to_create_sql
+        def to_sql
           <<~SQL.squish
             CREATE TABLE IF NOT EXISTS #{fully_qualified_partition}
-            (LIKE #{conn.quote_table_name(table)} INCLUDING ALL)
-          SQL
-        end
-
-        def to_attach_sql
-          <<~SQL.squish
-            ALTER TABLE #{quote_table_name(table)}
-            ATTACH PARTITION #{fully_qualified_partition}
+            PARTITION OF #{quote_table_name(table)}
             FOR VALUES IN (#{quoted_values})
           SQL
         end
@@ -76,16 +69,16 @@ module Gitlab
           partition_id > values.max
         end
 
-        def fully_qualified_partition
-          quote_table_name(full_partition_name)
-        end
-
         private
 
         delegate :execute, :quote, :quote_table_name, to: :conn, private: true
 
         def full_partition_name
           format("%s.%s", @schema, partition_name)
+        end
+
+        def fully_qualified_partition
+          quote_table_name(full_partition_name)
         end
 
         def quoted_values

@@ -21,6 +21,13 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
     )
   end
 
+  before_all do
+    # Ensure support bot user is created so creation doesn't count towards query limit
+    # and we don't try to obtain an exclusive lease within a transaction.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+    Users::Internal.support_bot_id
+  end
+
   context 'when user does not have permissions' do
     context 'when user cannot read original work item' do
       let_it_be(:current_user) { target_project_member }
@@ -132,7 +139,7 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
           author: original_work_item.author,
           title: original_work_item.title,
           description: original_work_item.description,
-          state_id: original_work_item.reload.state_id,
+          state_id: original_work_item.state_id,
           created_at: original_work_item.reload.created_at,
           updated_by: original_work_item.updated_by,
           updated_at: original_work_item.reload.updated_at,
@@ -147,6 +154,7 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
           duplicated_to_id: original_work_item.duplicated_to_id,
           moved_to_id: original_work_item.moved_to_id,
           promoted_to_epic_id: original_work_item.promoted_to_epic_id,
+          external_key: original_work_item.external_key,
           upvotes_count: original_work_item.upvotes_count,
           blocking_issues_count: original_work_item.blocking_issues_count,
           service_desk_reply_to: service_desk_alias_address
@@ -154,15 +162,6 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
       end
 
       it_behaves_like 'cloneable and moveable work item'
-
-      context 'when original work item is closed', :freeze_time do
-        before do
-          original_work_item.update_columns(state_id: 2)
-          original_work_item_attrs[:state_id] = 2
-        end
-
-        it_behaves_like 'cloneable and moveable work item'
-      end
 
       context 'when moving a project level work item to same project' do
         let(:target_namespace) { project }

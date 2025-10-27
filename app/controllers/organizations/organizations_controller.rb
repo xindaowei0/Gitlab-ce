@@ -8,12 +8,12 @@ module Organizations
     DEFAULT_RESOURCE_LIMIT = 1000
     DEFAULT_ACTIVITY_EVENT_LIMIT = 20
 
-    feature_category :organization
+    feature_category :cell
 
     before_action :event_filter, only: [:activity]
     before_action :authorize_read_organization!, only: [:activity, :show, :groups_and_projects]
     before_action only: [:index] do
-      push_frontend_feature_flag(:organization_switching, current_user)
+      push_frontend_feature_flag(:allow_organization_creation, current_user)
     end
 
     skip_before_action :authenticate_user!, only: [:activity, :show, :groups_and_projects]
@@ -98,3 +98,5 @@ module Organizations
     end
   end
 end
+
+Organizations::OrganizationsController.prepend_mod

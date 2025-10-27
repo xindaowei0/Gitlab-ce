@@ -23,11 +23,7 @@ class Import::GitlabProjectsController < Import::BaseController
       )
     end
 
-    @project = ::Projects::GitlabProjectsImportService.new(
-      current_user,
-      project_params,
-      import_type: 'gitlab_project'
-    ).execute
+    @project = ::Projects::GitlabProjectsImportService.new(current_user, project_params).execute
 
     if @project.saved?
       redirect_to(

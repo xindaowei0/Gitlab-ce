@@ -2,9 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Groups > Usage quotas', :js, feature_category: :consumables_cost_management do
-  include UsageQuotasHelpers
-
+RSpec.describe 'Groups > Usage Quotas', :js, feature_category: :consumables_cost_management do
   let_it_be_with_reload(:group) { create(:group) }
   let_it_be_with_reload(:user) { create(:user) }
   let_it_be_with_reload(:sub_group) { create(:group, parent: group) }
@@ -14,11 +12,12 @@ RSpec.describe 'Groups > Usage quotas', :js, feature_category: :consumables_cost
   end
 
   before do
-    setup_usage_quotas_env(group.id)
+    # Disable the logic that reaches out to CDot
+    stub_feature_flags(limited_access_modal: false)
     sign_in(user)
   end
 
-  it_behaves_like 'Usage quotas is accessible' do
+  it_behaves_like 'Usage Quotas is accessible' do
     let(:usage_quotas_path) { group_usage_quotas_path(group) }
 
     before do
@@ -31,7 +30,7 @@ RSpec.describe 'Groups > Usage quotas', :js, feature_category: :consumables_cost
       visit edit_group_path(sub_group)
 
       within_testid('super-sidebar') do
-        expect(page).not_to have_link('Usage quotas')
+        expect(page).not_to have_link('Usage Quotas')
       end
     end
 

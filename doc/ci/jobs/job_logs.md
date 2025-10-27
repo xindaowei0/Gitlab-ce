@@ -181,7 +181,7 @@ For more details, see [Delete job logs](../../user/storage_management_automation
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455582) in GitLab 17.1 [with a flag](../../administration/feature_flags/_index.md) named `parse_ci_job_timestamps`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455582) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `parse_ci_job_timestamps`. Disabled by default.
 - Feature flag `parse_ci_job_timestamps` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/464785) in GitLab 17.2.
 
 {{< /history >}}
@@ -223,17 +223,3 @@ To provide feedback on this feature, leave a comment on [issue 463391](https://g
 When you visit the job log page for a running job, there could be a delay of up to
 60 seconds before a log update. The default refresh time is 60 seconds, but after
 the log is viewed in the UI one time, log updates should occur every 3 seconds.
-
-### Error: `This job does not have a trace` in GitLab 18.0 or later
-
-After upgrading a GitLab Self-Managed instance to 18.0 or later, you might see
-`This job does not have a trace` errors. This could be caused by a failed upgrade migration
-on an instance with both:
-
-- Object storage enabled
-- Incremental logging previously enabled with the removed feature flag `ci_enable_live_trace`.
-  This feature flag is enabled by default in GitLab Environment Toolkit or Helm Chart deployments,
-  but could also be enabled manually.
-
-To restore the ability to view job logs on affected jobs,
-[re-enable incremental logging](../../administration/settings/continuous_integration.md#configure-incremental-logging)

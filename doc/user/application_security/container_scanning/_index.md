@@ -2,8 +2,7 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Container scanning
-description: Image vulnerability scanning, configuration, customization, and reporting.
+title: Container Scanning
 ---
 
 {{< details >}}
@@ -13,25 +12,34 @@ description: Image vulnerability scanning, configuration, customization, and rep
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86092) the major analyzer version from `4` to `5` in GitLab 15.0.
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86783) from GitLab Ultimate to GitLab Free in 15.0.
+- Container Scanning variables that reference Docker [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/357264) in GitLab 15.4.
+- Container Scanning template [moved](https://gitlab.com/gitlab-org/gitlab/-/issues/381665) from `Security/Container-Scanning.gitlab-ci.yml` to `Jobs/Container-Scanning.gitlab-ci.yml` in GitLab 15.6.
+
+{{< /history >}}
+
 Security vulnerabilities in container images create risk throughout your application lifecycle.
-Container scanning detects these risks early, before they reach production environments. When
-vulnerabilities appear in your base images or operating system's packages, container scanning
-identifies them and provides a remediation path for those that it can.
+Container Scanning detects these risks early, before they reach production environments. When
+vulnerabilities appear in your base images or operating system's packages, Container Scanning identifies them and
+provides a remediation path for those that it can.
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-  For an overview, see [Container scanning - Advanced Security Testing](https://www.youtube.com/watch?v=C0jn2eN5MAs).
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [How to set up container scanning using GitLab](https://youtu.be/h__mcXpil_4?si=w_BVG68qnkL9x4l1).
+  For an overview, see [Container Scanning](https://www.youtube.com/watch?v=C0jn2eN5MAs).
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [How to set up Container Scanning using GitLab](https://youtu.be/h__mcXpil_4?si=w_BVG68qnkL9x4l1).
 - For an introductory tutorial, see [Scan a Docker container for vulnerabilities](../../../tutorials/container_scanning/_index.md).
 
-Container scanning is often considered part of Software Composition Analysis (SCA). SCA can contain
+Container Scanning is often considered part of Software Composition Analysis (SCA). SCA can contain
 aspects of inspecting the items your code uses. These items typically include application and system
 dependencies that are almost always imported from external sources, rather than sourced from items
 you wrote yourself.
 
-GitLab offers both container scanning and dependency scanning
+GitLab offers both Container Scanning and [Dependency Scanning](../dependency_scanning/_index.md)
 to ensure coverage for all these dependency types. To cover as much of your risk area as
 possible, we encourage you to use all the security scanners. For a comparison of these features, see
-[Dependency scanning compared to container scanning](../comparison_dependency_and_container_scanning.md).
+[Dependency Scanning compared to Container Scanning](../comparison_dependency_and_container_scanning.md).
 
 GitLab integrates with the [Trivy](https://github.com/aquasecurity/trivy) security scanner to perform vulnerability static analysis in containers.
 
@@ -45,42 +53,52 @@ will stop working.
 
 {{< /alert >}}
 
+GitLab compares the found vulnerabilities between the source and target branches, then:
+
+- Displays the results in the merge request widget.
+- Saves the results as a [container scanning report artifact](../../../ci/yaml/artifacts_reports.md#artifactsreportscontainer_scanning)
+  that you can download and analyze later. When downloading, you always receive the most recent
+  artifact.
+- Saves a [CycloneDX SBOM JSON report](#cyclonedx-software-bill-of-materials) which lists the
+  components detected.
+
+![Container Scanning Widget](img/container_scanning_v13_2.png)
+
 ## Features
 
-| Features                                                                                                                                                                                                          | In Free and Premium                                                                                                                   | In Ultimate                                                                                                    |
-|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| Customize Settings ([Variables](#available-cicd-variables), [Overriding](#overriding-the-container-scanning-template), [offline environment support](#running-container-scanning-in-an-offline-environment), etc) | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| [View JSON Report](#reports-json-format) as a CI job artifact                                                                                                                                                     | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| Generate a [CycloneDX SBOM JSON report](#cyclonedx-software-bill-of-materials) as a CI job artifact                                                                                                               | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| Ability to enable container scanning via an MR in the GitLab UI                                                                                                                                                   | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| [UBI Image Support](#fips-enabled-images)                                                                                                                                                                         | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| Support for Trivy                                                                                                                                                                                                 | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| [End-of-life Operating System Detection](#end-of-life-operating-system-detection)                                                                                                                                 | {{< icon name="check-circle" >}} Yes                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| Inclusion of GitLab advisory database                                                                                                                                                                             | Limited to the time-delayed content from GitLab [advisories-communities](https://gitlab.com/gitlab-org/advisories-community/) project | Yes - all the latest content from [Gemnasium DB](https://gitlab.com/gitlab-org/security-products/gemnasium-db) |
-| Presentation of Report data in Merge Request and Security tab of the CI pipeline job                                                                                                                              | {{< icon name="dotted-circle" >}} No                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| [Solutions for vulnerabilities (auto-remediation)](#solutions-for-vulnerabilities-auto-remediation)                                                                                                               | {{< icon name="dotted-circle" >}} No                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| Support for the [vulnerability allow list](#vulnerability-allowlisting)                                                                                                                                           | {{< icon name="dotted-circle" >}} No                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
-| [Access to dependency list page](../dependency_list/_index.md)                                                                                                                                                    | {{< icon name="dotted-circle" >}} No                                                                                                  | {{< icon name="check-circle" >}} Yes                                                                           |
+| Features | In Free and Premium | In Ultimate |
+| --- | ------ | ------ |
+| Customize Settings ([Variables](#available-cicd-variables), [Overriding](#overriding-the-container-scanning-template), [offline environment support](#running-container-scanning-in-an-offline-environment), etc) | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| [View JSON Report](#reports-json-format) as a CI job artifact | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Generate a [CycloneDX SBOM JSON report](#cyclonedx-software-bill-of-materials) as a CI job artifact | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Ability to enable container scanning via an MR in the GitLab UI | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| [UBI Image Support](#fips-enabled-images) | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Support for Trivy | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Inclusion of GitLab Advisory Database | Limited to the time-delayed content from GitLab [advisories-communities](https://gitlab.com/gitlab-org/advisories-community/) project | Yes - all the latest content from [Gemnasium DB](https://gitlab.com/gitlab-org/security-products/gemnasium-db) |
+| Presentation of Report data in Merge Request and Security tab of the CI pipeline job | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Solutions for vulnerabilities (auto-remediation)](#solutions-for-vulnerabilities-auto-remediation) | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| Support for the [vulnerability allow list](#vulnerability-allowlisting) | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Access to Dependency List page](../dependency_list/_index.md) | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
 
-## Getting started
+## Configuration
 
-Enable the container scanning analyzer in your CI/CD pipeline. When a pipeline runs, the images your
-application depends on are scanned for vulnerabilities. You can customize container scanning by
+Enable the Container Scanning analyzer in your CI/CD pipeline. When a pipeline runs, the images your
+application depends on are scanned for vulnerabilities. You can customize Container Scanning by
 using CI/CD variables.
+
+### Enabling the analyzer
 
 Prerequisites:
 
 - The test stage is required in the `.gitlab-ci.yml` file.
-- With self-managed runners you need a runner with the `docker` or `kubernetes` executor on
+- With self-managed runners you need a GitLab Runner with the `docker` or `kubernetes` executor on
   Linux/amd64. If you're using the instance runners on GitLab.com, this is enabled by default.
 - An image matching the [supported distributions](#supported-distributions).
 - [Build and push](../../packages/container_registry/build_and_push_images.md#use-gitlab-cicd)
   the Docker image to your project's container registry.
 - If you're using a third-party container registry, you might need to provide authentication
-  credentials by using the CI/CD variables `CS_REGISTRY_USER` and `CS_REGISTRY_PASSWORD`.
+  credentials through the `CS_REGISTRY_USER` and `CS_REGISTRY_PASSWORD` [configuration variables](#available-cicd-variables).
   For more details on how to use these variables, see [authenticate to a remote registry](#authenticate-to-a-remote-registry).
-
-Please see details below for [user and project-specific requirements](#prerequisites).
 
 To enable the analyzer, either:
 
@@ -90,38 +108,38 @@ To enable the analyzer, either:
   scanning.
 - Edit the `.gitlab-ci.yml` file manually.
 
-### Use a preconfigured merge request
+#### Use a preconfigured merge request
 
 This method automatically prepares a merge request that includes the container scanning template
-in the `.gitlab-ci.yml` file. You then merge the merge request to enable container scanning.
+in the `.gitlab-ci.yml` file. You then merge the merge request to enable dependency scanning.
 
 {{< alert type="note" >}}
 
 This method works best with no existing `.gitlab-ci.yml` file, or with a minimal configuration file.
 If you have a complex GitLab configuration file it might not be parsed successfully, and an error
-might occur. In that case, use the manual method instead.
+might occur. In that case, use the [manual](#edit-the-gitlab-ciyml-file-manually) method instead.
 
 {{< /alert >}}
 
-To enable container scanning:
+To enable Container Scanning:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. In the **Container Scanning** row, select **Configure with a merge request**.
 1. Select **Create merge request**.
 1. Review the merge request, then select **Merge**.
 
-Pipelines now include a container scanning job.
+Pipelines now include a Container Scanning job.
 
-### Edit the `.gitlab-ci.yml` file manually
+#### Edit the `.gitlab-ci.yml` file manually
 
 This method requires you to manually edit the existing `.gitlab-ci.yml` file. Use this method if
-you have a complex GitLab configuration file or you need to use non-default options.
+your GitLab CI/CD configuration file is complex or you need to use non-default options.
 
-To enable container scanning:
+To enable Container Scanning:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipeline editor**.
+1. Select **Build > Pipeline editor**.
 1. If no `.gitlab-ci.yml` file exists, select **Configure pipeline**, then delete the example
    content.
 1. Copy and paste the following to the bottom of the `.gitlab-ci.yml` file. If an `include` line
@@ -143,93 +161,18 @@ To enable container scanning:
 1. Review and edit the merge request according to your standard workflow, wait until the pipeline
    passes, then select **Merge**.
 
-Pipelines now include a container scanning job.
-
-## Understanding the results
-
-You can review vulnerabilities in a pipeline:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. On the left sidebar, select **Build** > **Pipelines**.
-1. Select the pipeline.
-1. Select the **Security** tab.
-1. Select a vulnerability to view its details, including:
-   - Description: Explains the cause of the vulnerability, its potential impact, and recommended remediation steps.
-   - Status: Indicates whether the vulnerability has been triaged or resolved.
-   - Severity: Categorized into six levels based on impact.
-     [Learn more about severity levels](../vulnerabilities/severities.md).
-   - CVSS score: Provides a numeric value that maps to severity.
-   - EPSS: Shows the likelihood of a vulnerability being exploited in the wild.
-   - Has Known Exploit (KEV): Indicates that a given vulnerability has been exploited.
-   - Project: Highlights the project where the vulnerability was identified.
-   - Report type: Explains the output type.
-   - Scanner: Identifies which analyzer detected the vulnerability.
-   - Image: Provides the image attributed to the vulnerability
-   - Namespace: Identifies the workspace attributed to the vulnerability.
-   - Links: Evidence of the vulnerability being cataloged in various advisory databases.
-   - Identifiers: A list of references used to classify the vulnerability, such as CVE identifiers.
-
-For more details, see [Pipeline security report](../detect/security_scanning_results.md).
-
-Additional ways to see container scanning results:
-
-- [Vulnerability report](../vulnerability_report/_index.md): Shows confirmed vulnerabilities on the default branch.
-- [Container scanning report artifact](../../../ci/yaml/artifacts_reports.md#artifactsreportscontainer_scanning)
-
-## Roll out
-
-After you are confident in the container scanning results for a single project, you can extend its implementation to additional projects:
-
-- Use [enforced scan execution](../detect/security_configuration.md#create-a-shared-configuration) to apply container scanning settings across groups.
-- If you have unique requirements, container scanning can be run in [offline environments](#running-container-scanning-in-an-offline-environment).
-
-## Supported distributions
-
-The following Linux distributions are supported:
-
-- Alma Linux
-- Alpine Linux
-- Amazon Linux
-- CentOS
-- CBL-Mariner
-- Debian
-- Distroless
-- Oracle Linux
-- Photon OS
-- Red Hat (RHEL)
-- Rocky Linux
-- SUSE
-- Ubuntu
-
-### FIPS-enabled images
-
-GitLab also offers [FIPS-enabled Red Hat UBI](https://www.redhat.com/en/blog/introducing-red-hat-universal-base-image)
-versions of the container-scanning images. You can therefore replace standard images with FIPS-enabled
-images. To configure the images, set the `CS_IMAGE_SUFFIX` to `-fips` or modify the `CS_ANALYZER_IMAGE` variable to the
-standard tag plus the `-fips` extension.
-
-{{< alert type="note" >}}
-
-The `-fips` flag is automatically added to `CS_ANALYZER_IMAGE` when FIPS mode is enabled in the GitLab instance.
-
-{{< /alert >}}
-
-Container scanning of images in authenticated registries is not supported when FIPS mode
-is enabled. When `CI_GITLAB_FIPS_MODE` is `"true"`, and `CS_REGISTRY_USER` or `CS_REGISTRY_PASSWORD` is set,
-the analyzer exits with an error and does not perform the scan.
-
-## Configuration
+Pipelines now include a Container Scanning job.
 
 ### Customizing analyzer behavior
 
-To customize container scanning, use [CI/CD variables](#available-cicd-variables).
+To customize Container Scanning, use [CI/CD variables](#available-cicd-variables).
 
 #### Enable verbose output
 
 Enable verbose output when you need to see in detail what the Dependency Scanning job does, for
 example when troubleshooting.
 
-In the following example, the container scanning template is included and verbose output is enabled.
+In the following example, the Container Scanning template is included and verbose output is enabled.
 
 ```yaml
 include:
@@ -278,7 +221,7 @@ variables:
     AWS_DEFAULT_REGION: <region>
 ```
 
-Authenticating to a remote registry is not supported when FIPS mode is enabled.
+Authenticating to a remote registry is not supported when [FIPS mode](../../../development/fips_gitlab.md#enable-fips-mode) is enabled.
 
 #### Report language-specific findings
 
@@ -298,20 +241,20 @@ container_scanning:
     CS_DISABLE_LANGUAGE_VULNERABILITY_SCAN: "false"
 ```
 
-When you enable this feature, you might see [duplicate findings](../terminology/_index.md#duplicate-finding)
-in the vulnerability report if dependency scanning is enabled for your project. This happens because
-GitLab can't automatically deduplicate findings across different types of scanning tools. To
-understand which types of dependencies are likely to be duplicated, see
-[Dependency scanning compared to container scanning](../comparison_dependency_and_container_scanning.md).
+When you enable this feature, you may see [duplicate findings](../terminology/_index.md#duplicate-finding)
+in the [vulnerability report](../vulnerability_report/_index.md)
+if [Dependency Scanning](../dependency_scanning/_index.md)
+is enabled for your project. This happens because GitLab can't automatically deduplicate findings
+across different types of scanning tools. To understand which types of dependencies are likely to be duplicated, see [Dependency Scanning compared to Container Scanning](../comparison_dependency_and_container_scanning.md).
 
 #### Running jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../detect/security_configuration.md#use-security-scanning-tools-with-merge-request-pipelines).
+See [Use security scanning tools with merge request pipelines](../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 #### Available CI/CD variables
 
-To customize container scanning, use CI/CD variables. The following table lists CI/CD variables
-specific to container scanning. You can also use any of the [predefined CI/CD variables](../../../ci/variables/predefined_variables.md).
+To customize Container Scanning, use CI/CD variables. The following table lists CI/CD variables
+specific to Container Scanning. You can also use any of the [predefined CI/CD variables](../../../ci/variables/predefined_variables.md).
 
 {{< alert type="warning" >}}
 
@@ -321,42 +264,73 @@ positives.
 
 {{< /alert >}}
 
-| CI/CD Variable                           | Default                                                                         | Description                                                                                                                                                                                                                                                                                                                                                                                   |
-|------------------------------------------|---------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ADDITIONAL_CA_CERT_BUNDLE`              | `""`                                                                            | Bundle of CA certs that you want to trust. See [Using a custom SSL CA certificate authority](#using-a-custom-ssl-ca-certificate-authority) for more details.                                                                                                                                                                                                                                  |
-| `CI_APPLICATION_REPOSITORY`              | `$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG`                                        | Docker repository URL for the image to be scanned.                                                                                                                                                                                                                                                                                                                                            |
-| `CI_APPLICATION_TAG`                     | `$CI_COMMIT_SHA`                                                                | Docker repository tag for the image to be scanned.                                                                                                                                                                                                                                                                                                                                            |
-| `CS_ANALYZER_IMAGE`                      | `registry.gitlab.com/security-products/container-scanning:8`                    | Docker image of the analyzer. Do not use the `:latest` tag with analyzer images provided by GitLab.                                                                                                                                                                                                                                                                                           |
-| `CS_DEFAULT_BRANCH_IMAGE`                | `""`                                                                            | The name of the `CS_IMAGE` on the default branch. See [Setting the default branch image](#setting-the-default-branch-image) for more details.                                                                                                                                                                                                                                                 |
-| `CS_DISABLE_DEPENDENCY_LIST`             | `"false"`                                                                       | {{< icon name="warning" >}} **[Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/439782)** in GitLab 17.0.                                                                                                                                                                                                                                                                               |
-| `CS_DISABLE_LANGUAGE_VULNERABILITY_SCAN` | `"true"`                                                                        | Disable scanning for language-specific packages installed in the scanned image.                                                                                                                                                                                                                                                                                                               |
-| `CS_DOCKER_INSECURE`                     | `"false"`                                                                       | Allow access to secure Docker registries using HTTPS without validating the certificates.                                                                                                                                                                                                                                                                                                     |
-| `CS_DOCKERFILE_PATH`                     | `Dockerfile`                                                                    | The path to the `Dockerfile` to use for generating remediations. By default, the scanner looks for a file named `Dockerfile` in the root directory of the project. You should configure this variable only if your `Dockerfile` is in a non-standard location, such as a subdirectory. See [Solutions for vulnerabilities](#solutions-for-vulnerabilities-auto-remediation) for more details. |
-| `CS_INCLUDE_LICENSES`                    | `""`                                                                            | If set, this variable includes licenses for each component. It is only applicable to cyclonedx reports and those licenses are provided by [trivy](https://trivy.dev/v0.60/docs/scanner/license/)                                                                                                                                                                                              |
-| `CS_IGNORE_STATUSES`                     | `""`                                                                            | Force the analyzer to ignore findings with specified statuses in a comma-delimited list. The following values are allowed: `unknown,not_affected,affected,fixed,under_investigation,will_not_fix,fix_deferred,end_of_life`. <sup>1</sup>                                                                                                                                                      |
-| `CS_IGNORE_UNFIXED`                      | `"false"`                                                                       | Ignore findings that are not fixed. Ignored findings are not included in the report.                                                                                                                                                                                                                                                                                                          |
-| `CS_IMAGE`                               | `$CI_APPLICATION_REPOSITORY:$CI_APPLICATION_TAG`                                | The Docker image to be scanned. If set, this variable overrides the `$CI_APPLICATION_REPOSITORY` and `$CI_APPLICATION_TAG` variables.                                                                                                                                                                                                                                                         |
-| `CS_IMAGE_SUFFIX`                        | `""`                                                                            | Suffix added to `CS_ANALYZER_IMAGE`. If set to `-fips`, `FIPS-enabled` image is used for scan. See [FIPS-enabled images](#fips-enabled-images) for more details.                                                                                                                                                                                                                              |
-| `CS_QUIET`                               | `""`                                                                            | If set, this variable disables output of the [vulnerabilities table](#container-scanning-job-log-format) in the job log.                                                                                                                                    |
-| `CS_REGISTRY_INSECURE`                   | `"false"`                                                                       | Allow access to insecure registries (HTTP only). Should only be set to `true` when testing the image locally. Works with all scanners, but the registry must listen on port `80/tcp` for Trivy to work.                                                                                                                                                                                       |
-| `CS_REGISTRY_PASSWORD`                   | `$CI_REGISTRY_PASSWORD`                                                         | Password for accessing a Docker registry requiring authentication. The default is only set if `$CS_IMAGE` resides at [`$CI_REGISTRY`](../../../ci/variables/predefined_variables.md). Not supported when FIPS mode is enabled.                                                                                                                                                                |
-| `CS_REGISTRY_USER`                       | `$CI_REGISTRY_USER`                                                             | Username for accessing a Docker registry requiring authentication. The default is only set if `$CS_IMAGE` resides at [`$CI_REGISTRY`](../../../ci/variables/predefined_variables.md). Not supported when FIPS mode is enabled.                                                                                                                                                                |
-| `CS_REPORT_OS_EOL`                       | `"false"`                                                                       | Enable EOL detection                                                                                                                                                                                                                                                                                                                                                                          |
-| `CS_REPORT_OS_EOL_SEVERITY`              | `"Medium"`                                                                      | Severity level assigned to EOL OS findings when `CS_REPORT_OS_EOL` is enabled. EOL findings are always reported regardless of `CS_SEVERITY_THRESHOLD`. Supported levels are `UNKNOWN`, `LOW`, `MEDIUM`, `HIGH`, and `CRITICAL`.                                                                                                                                                               |
-| `CS_SEVERITY_THRESHOLD`                  | `UNKNOWN`                                                                       | Severity level threshold. The scanner outputs vulnerabilities with severity level higher than or equal to this threshold. Supported levels are `UNKNOWN`, `LOW`, `MEDIUM`, `HIGH`, and `CRITICAL`.                                                                                                                                                                                            |
-| `CS_TRIVY_JAVA_DB`                       | `"registry.gitlab.com/gitlab-org/security-products/dependencies/trivy-java-db"` | Specify an alternate location for the [trivy-java-db](https://github.com/aquasecurity/trivy-java-db) vulnerability database.                                                                                                                                                                                                                                                                  |
-| `CS_TRIVY_DETECTION_PRIORITY`            | `"precise"`                                                                     | Scan using the defined Trivy [detection priority](https://trivy.dev/latest/docs/scanner/vulnerability/#detection-priority). The following values are allowed: `precise` or `comprehensive`.                                                                                                                                                                                                   |
-| `SECURE_LOG_LEVEL`                       | `info`                                                                          | Set the minimum logging level. Messages of this logging level or higher are output. From highest to lowest severity, the logging levels are: `fatal`, `error`, `warn`, `info`, `debug`.                                                                                                                                                                                                       |
-| `TRIVY_TIMEOUT`                          | `5m0s`                                                                          | Set the timeout for the scan.                                                                                                                                                                                                                                                                                                                                                               |
-| `TRIVY_PLATFORM`                         | `linux/amd64`                                                                   | Set platform in the format `os/arch` if image is multi-platform capable.                                                                                                                     |
+| CI/CD Variable                 | Default       | Description |
+| ------------------------------ | ------------- | ----------- |
+| `ADDITIONAL_CA_CERT_BUNDLE`    | `""`          | Bundle of CA certs that you want to trust. See [Using a custom SSL CA certificate authority](#using-a-custom-ssl-ca-certificate-authority) for more details. |
+| `CI_APPLICATION_REPOSITORY`    | `$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG` | Docker repository URL for the image to be scanned. |
+| `CI_APPLICATION_TAG`           | `$CI_COMMIT_SHA` | Docker repository tag for the image to be scanned. |
+| `CS_ANALYZER_IMAGE`            | `registry.gitlab.com/security-products/container-scanning:7` | Docker image of the analyzer. Do not use the `:latest` tag with analyzer images provided by GitLab. |
+| `CS_DEFAULT_BRANCH_IMAGE`      | `""` | The name of the `CS_IMAGE` on the default branch. See [Setting the default branch image](#setting-the-default-branch-image) for more details. |
+| `CS_DISABLE_DEPENDENCY_LIST`   | `"false"`      | {{< icon name="warning" >}} **[Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/439782)** in GitLab 17.0. |
+| `CS_DISABLE_LANGUAGE_VULNERABILITY_SCAN` | `"true"` | Disable scanning for language-specific packages installed in the scanned image. |
+| `CS_DOCKER_INSECURE`           | `"false"`     | Allow access to secure Docker registries using HTTPS without validating the certificates. |
+| `CS_DOCKERFILE_PATH`           | `Dockerfile`  | The path to the `Dockerfile` to use for generating remediations. By default, the scanner looks for a file named `Dockerfile` in the root directory of the project. You should configure this variable only if your `Dockerfile` is in a non-standard location, such as a subdirectory. See [Solutions for vulnerabilities](#solutions-for-vulnerabilities-auto-remediation) for more details. |
+| `CS_IGNORE_STATUSES`           | `""` | Force the analyzer to ignore findings with specified statuses in a comma-delimited list. The following values are allowed: `unknown,not_affected,affected,fixed,under_investigation,will_not_fix,fix_deferred,end_of_life`. <sup>1</sup> |
+| `CS_IGNORE_UNFIXED`            | `"false"`     | Ignore findings that are not fixed. Ignored findings are not included in the report. |
+| `CS_IMAGE`                 | `$CI_APPLICATION_REPOSITORY:$CI_APPLICATION_TAG` | The Docker image to be scanned. If set, this variable overrides the `$CI_APPLICATION_REPOSITORY` and `$CI_APPLICATION_TAG` variables. |
+| `CS_IMAGE_SUFFIX`              | `""`          | Suffix added to `CS_ANALYZER_IMAGE`. If set to `-fips`, `FIPS-enabled` image is used for scan. See [FIPS-enabled images](#fips-enabled-images) for more details. |
+| `CS_QUIET`                     | `""`          | If set, this variable disables output of the [vulnerabilities table](#container-scanning-job-log-format) in the job log. [Introduced](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning/-/merge_requests/50) in GitLab 15.1. |
+| `CS_REGISTRY_INSECURE`         | `"false"`     | Allow access to insecure registries (HTTP only). Should only be set to `true` when testing the image locally. Works with all scanners, but the registry must listen on port `80/tcp` for Trivy to work. |
+| `CS_REGISTRY_PASSWORD`         | `$CI_REGISTRY_PASSWORD` | Password for accessing a Docker registry requiring authentication. The default is only set if `$CS_IMAGE` resides at [`$CI_REGISTRY`](../../../ci/variables/predefined_variables.md). Not supported when [FIPS mode](../../../development/fips_gitlab.md#enable-fips-mode) is enabled. |
+| `CS_REGISTRY_USER`                  | `$CI_REGISTRY_USER` | Username for accessing a Docker registry requiring authentication. The default is only set if `$CS_IMAGE` resides at [`$CI_REGISTRY`](../../../ci/variables/predefined_variables.md). Not supported when [FIPS mode](../../../development/fips_gitlab.md#enable-fips-mode) is enabled. |
+| `CS_SEVERITY_THRESHOLD`        | `UNKNOWN`     | Severity level threshold. The scanner outputs vulnerabilities with severity level higher than or equal to this threshold. Supported levels are `UNKNOWN`, `LOW`, `MEDIUM`, `HIGH`, and `CRITICAL`. {{< icon name="warning" >}} **[Default value changed to `MEDIUM`](https://gitlab.com/gitlab-org/gitlab/-/issues/439782)** in GitLab 17.8. |
+| `CS_TRIVY_JAVA_DB`             | `"registry.gitlab.com/gitlab-org/security-products/dependencies/trivy-java-db"` | Specify an alternate location for the [trivy-java-db](https://github.com/aquasecurity/trivy-java-db) vulnerability database. |
+| `CS_TRIVY_DETECTION_PRIORITY` | `"precise"` | Scan using the defined Trivy [detection priority](https://trivy.dev/latest/docs/scanner/vulnerability/#detection-priority). The following values are allowed: `precise` or `comprehensive`. |
+| `SECURE_LOG_LEVEL`             | `info`        | Set the minimum logging level. Messages of this logging level or higher are output. From highest to lowest severity, the logging levels are: `fatal`, `error`, `warn`, `info`, `debug`. |
+| `TRIVY_TIMEOUT`                | `5m0s`        | Set the timeout for the scan. |
 
-**Footnotes**:
+**Footnotes:**
 
 1. Fix status information is highly dependent on accurate fix availability data from the software
    vendor and container image operating system package metadata. It is also subject to
    interpretation by individual container scanners. In cases where a container scanner misreports
    the availability of a fixed package for a vulnerability, using `CS_IGNORE_STATUSES` can lead to
    false positive or false negative filtering of findings when this setting is enabled.
+
+### Supported distributions
+
+The following Linux distributions are supported:
+
+- Alma Linux
+- Alpine Linux
+- Amazon Linux
+- CentOS
+- CBL-Mariner
+- Debian
+- Distroless
+- Oracle Linux
+- Photon OS
+- Red Hat (RHEL)
+- Rocky Linux
+- SUSE
+- Ubuntu
+
+#### FIPS-enabled images
+
+GitLab also offers [FIPS-enabled Red Hat UBI](https://www.redhat.com/en/blog/introducing-red-hat-universal-base-image)
+versions of the container-scanning images. You can therefore replace standard images with FIPS-enabled
+images. To configure the images, set the `CS_IMAGE_SUFFIX` to `-fips` or modify the `CS_ANALYZER_IMAGE` variable to the
+standard tag plus the `-fips` extension.
+
+{{< alert type="note" >}}
+
+The `-fips` flag is automatically added to `CS_ANALYZER_IMAGE` when FIPS mode is enabled in the GitLab instance.
+
+{{< /alert >}}
+
+Container scanning of images in authenticated registries is not supported when [FIPS mode](../../../development/fips_gitlab.md#enable-fips-mode)
+is enabled. When `CI_GITLAB_FIPS_MODE` is `"true"`, and `CS_REGISTRY_USER` or `CS_REGISTRY_PASSWORD` is set,
+the analyzer exits with an error and does not perform the scan.
 
 ### Overriding the container scanning template
 
@@ -415,7 +389,7 @@ container_scanning:
 `CS_DEFAULT_BRANCH_IMAGE` should remain the same for a given `CS_IMAGE`. If it changes, then a
 duplicate set of vulnerabilities are created, which must be manually dismissed.
 
-When using Auto DevOps, `CS_DEFAULT_BRANCH_IMAGE` is
+When using [Auto DevOps](../../../topics/autodevops/_index.md), `CS_DEFAULT_BRANCH_IMAGE` is
 automatically set to `$CI_REGISTRY_IMAGE/$CI_DEFAULT_BRANCH:$CI_APPLICATION_TAG`.
 
 ### Using a custom SSL CA certificate authority
@@ -433,23 +407,7 @@ container_scanning:
         -----END CERTIFICATE-----
 ```
 
-The `ADDITIONAL_CA_CERT_BUNDLE` value can also be configured as a custom variable in the UI, either
-as a `file`, which requires the path to the certificate, or as a variable, which requires the text
-representation of the certificate.
-
-### Scanning a multi-arch image
-
-You can use the `TRIVY_PLATFORM` CI/CD variable to configure the container scan to run against a specific
-operating system and architecture. For example, to configure this value in the `.gitlab-ci.yml` file, use
-the following:
-
-```yaml
-container_scanning:
-  # Use an arm64 SaaS runner to scan this natively
-  tags: ["saas-linux-small-arm64"]
-  variables:
-    TRIVY_PLATFORM: "linux/arm64"
-```
+The `ADDITIONAL_CA_CERT_BUNDLE` value can also be configured as a [custom variable in the UI](../../../ci/variables/_index.md#for-a-project), either as a `file`, which requires the path to the certificate, or as a variable, which requires the text representation of the certificate.
 
 ### Vulnerability allowlisting
 
@@ -470,7 +428,7 @@ To allowlist specific vulnerabilities, follow these steps:
 
 #### `vulnerability-allowlist.yml` data format
 
-The `vulnerability-allowlist.yml` file is a YAML file that specifies a list of CVE IDs of vulnerabilities that are **allowed** to exist, because they're false positives, or they're not applicable.
+The `vulnerability-allowlist.yml` file is a YAML file that specifies a list of CVE IDs of vulnerabilities that are **allowed** to exist, because they're _false positives_, or they're _not applicable_.
 
 If a matching entry is found in the `vulnerability-allowlist.yml` file, the following happens:
 
@@ -494,9 +452,9 @@ images:
 
 This example excludes from `gl-container-scanning-report.json`:
 
-1. All vulnerabilities with CVE IDs: `CVE-2019-8696`, `CVE-2014-8166`, `CVE-2017-18248`.
-1. All vulnerabilities found in the `registry.gitlab.com/gitlab-org/security-products/dast/webgoat-8.0@sha256` container image with CVE ID `CVE-2018-4180`.
-1. All vulnerabilities found in `your.private.registry:5000/centos` container with CVE IDs `CVE-2015-1419`, `CVE-2015-1447`.
+1. All vulnerabilities with CVE IDs: _CVE-2019-8696_, _CVE-2014-8166_, _CVE-2017-18248_.
+1. All vulnerabilities found in the `registry.gitlab.com/gitlab-org/security-products/dast/webgoat-8.0@sha256` container image with CVE ID _CVE-2018-4180_.
+1. All vulnerabilities found in `your.private.registry:5000/centos` container with CVE IDs _CVE-2015-1419_, _CVE-2015-1447_.
 
 ##### File format
 
@@ -565,7 +523,7 @@ successfully run. For more information, see [Offline environments](../offline_de
 
 To use container scanning in an offline environment, you need:
 
-- GitLab Runner with the [`docker` or `kubernetes` executor](#getting-started).
+- GitLab Runner with the [`docker` or `kubernetes` executor](#enabling-the-analyzer).
 - To configure a local Docker container registry with copies of the container scanning images. You
   can find these images in their respective registries:
 
@@ -590,8 +548,8 @@ For container scanning, import the following images from `registry.gitlab.com` i
 [local Docker container registry](../../packages/container_registry/_index.md):
 
 ```plaintext
-registry.gitlab.com/security-products/container-scanning:8
-registry.gitlab.com/security-products/container-scanning/trivy:8
+registry.gitlab.com/security-products/container-scanning:7
+registry.gitlab.com/security-products/container-scanning/trivy:7
 ```
 
 The process for importing Docker images into a local offline Docker registry depends on
@@ -602,21 +560,11 @@ and you may be able to make occasional updates on your own.
 
 For more information, see [the specific steps on how to update an image with a pipeline](#automating-container-scanning-vulnerability-database-updates-with-a-pipeline).
 
-For details on saving and transporting Docker images as a file, see the Docker documentation on the
-following commands:
-
-- `docker save`
-- `docker load`
-- `docker export`
-- `docker import`
+For details on saving and transporting Docker images as a file, see the Docker documentation on
+[`docker save`](https://docs.docker.com/reference/cli/docker/image/save/), [`docker load`](https://docs.docker.com/reference/cli/docker/image/load/),
+[`docker export`](https://docs.docker.com/reference/cli/docker/container/export/), and [`docker import`](https://docs.docker.com/reference/cli/docker/image/import/).
 
 #### Set container scanning CI/CD variables to use local container scanner analyzers
-
-{{< alert type="note" >}}
-
-The methods described here apply to `container_scanning` jobs that are defined in your `.gitlab-ci.yml` file. These methods do not work for the Container Scanning for Registry feature, which is managed by a bot and does not use the `.gitlab-ci.yml` file. To configure automatic Container Scanning for Registry in an offline environment, [define the `CS_ANALYZER_IMAGE` variable in the GitLab UI](#use-with-offline-or-air-gapped-environments) instead.
-
-{{< /alert >}}
 
 1. [Override the container scanning template](#overriding-the-container-scanning-template) in your `.gitlab-ci.yml` file to refer to the Docker images hosted on your local Docker container registry:
 
@@ -629,7 +577,7 @@ The methods described here apply to `container_scanning` jobs that are defined i
    ```
 
 1. If your local Docker container registry is running securely over `HTTPS`, but you're using a
-   self-signed certificate, then you must set `CS_DOCKER_INSECURE: "true"` in the
+   self-signed certificate, then you must set `CS_DOCKER_INSECURE: "true"` in the above
    `container_scanning` section of your `.gitlab-ci.yml`.
 
 #### Automating container scanning vulnerability database updates with a pipeline
@@ -641,10 +589,10 @@ following `.gitlab-ci.yml` example as a template.
 
 ```yaml
 variables:
-  SOURCE_IMAGE: registry.gitlab.com/security-products/container-scanning:8
+  SOURCE_IMAGE: registry.gitlab.com/security-products/container-scanning:7
   TARGET_IMAGE: $CI_REGISTRY/namespace/container-scanning
 
-image: docker:cli
+image: docker:latest
 
 update-scanner-image:
   services:
@@ -656,7 +604,7 @@ update-scanner-image:
     - docker push $TARGET_IMAGE
 ```
 
-The previous template works for a GitLab Docker registry running on a local installation. However, if
+The above template works for a GitLab Docker registry running on a local installation. However, if
 you're using a non-GitLab Docker registry, you must change the `$CI_REGISTRY` value and the
 `docker login` credentials to match your local registry's details.
 
@@ -665,10 +613,11 @@ you're using a non-GitLab Docker registry, you must change the `$CI_REGISTRY` va
 To scan an image in an external private registry, you must configure access credentials so the
 container scanning analyzer can authenticate itself before attempting to access the image to scan.
 
-If you use the GitLab container registry, the CI/CD variables `CS_REGISTRY_USER` and
-`CS_REGISTRY_PASSWORD` are set automatically and you can skip this configuration.
+If you use the GitLab [Container Registry](../../packages/container_registry/_index.md),
+the `CS_REGISTRY_USER` and `CS_REGISTRY_PASSWORD` [configuration variables](#available-cicd-variables)
+are set automatically and you can skip this configuration.
 
-This example shows the configuration needed to scan images in a private Google Container Registry:
+This example shows the configuration needed to scan images in a private [Google Container Registry](https://cloud.google.com/artifact-registry):
 
 ```yaml
 include:
@@ -681,8 +630,8 @@ container_scanning:
     CS_IMAGE: "gcr.io/path-to-you-registry/image:tag"
 ```
 
-Before you commit this configuration, add a CI/CD variable for `GCP_CREDENTIALS` containing the JSON
-key, as described in the
+Before you commit this configuration, [add a CI/CD variable](../../../ci/variables/_index.md#for-a-project)
+for `GCP_CREDENTIALS` containing the JSON key, as described in the
 [Google Cloud Platform Container Registry documentation](https://cloud.google.com/container-registry/docs/advanced-authentication#json-key).
 Also:
 
@@ -692,7 +641,7 @@ Also:
 - Consider creating credentials with read-only permissions and rotating them regularly if the
   options aren't selected.
 
-Scanning images in external private registries is not supported when FIPS mode is enabled.
+Scanning images in external private registries is not supported when [FIPS mode](../../../development/fips_gitlab.md#enable-fips-mode) is enabled.
 
 #### Create and use a Trivy Java database mirror
 
@@ -712,7 +661,7 @@ mirror trivy java db:
 The vulnerability database is not a regular Docker image, so it is not possible to pull it by using `docker pull`.
 The image shows an error if you go to it in the GitLab UI.
 
-If the container registry is `gitlab.example.com/trivy-java-db-mirror`, then the container scanning job should be configured in the following way. Do not add the tag `:1` at the end, it is added by `trivy`:
+If the above container registry is `gitlab.example.com/trivy-java-db-mirror`, then the container scanning job should be configured in the following way. Do not add the tag `:1` at the end, it is added by `trivy`:
 
 ```yaml
 include:
@@ -723,99 +672,14 @@ container_scanning:
     CS_TRIVY_JAVA_DB: gitlab.example.com/trivy-java-db-mirror
 ```
 
-## Scanning archive formats
-
-{{< history >}}
-
-- Scanning tar files [introduced](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning/-/merge_requests/3151) in GitLab 18.0.
-
-{{< /history >}}
-
-Container scanning supports images in archive formats (`.tar`, `.tar.gz`).
-Such images may be created, for example, using `docker save` or `docker buildx build`.
-
-To scan an archive file, set the environment variable `CS_IMAGE` to the format `archive://path/to/archive`:
-
-- The `archive://` scheme prefix specifies that the analyzer is to scan an archive.
-- `path/to/archive` specifies the path to the archive to scan, whether an absolute path or a relative path.
-
-Container scanning supports tar image files following the [Docker Image Specification](https://github.com/moby/docker-image-spec).
-OCI tarballs are not supported.
-For more information regarding supported formats, see [Trivy tar file support](https://trivy.dev/v0.48/docs/target/container_image/#tar-files).
-
-### Building supported tar files
-
-Container scanning uses metadata from the tar file for image naming.
-When building tar image files, ensure the image is tagged:
-
-```shell
-# Pull or build an image with a name and a tag
-docker pull image:latest
-# OR
-docker build . -t image:latest
-# Then export to tar using docker save
-docker save image:latest -o image-latest.tar
-
-# Or build an image with a tag using buildx build
-docker buildx create --name container --driver=docker-container
-docker buildx build -t image:latest --builder=container -o type=docker,dest=- . > image-latest.tar
-
-# With podman
-podman build -t image:latest .
-podman save -o image-latest.tar image:latest
-```
-
-### Image name
-
-Container scanning determines the image name by first evaluating the archive's `manifest.json` and using the first item in `RepoTags`.
-If this is not found, `index.json` is used to fetch the `io.containerd.image.name` annotation. If this is not found, the archive filename
-is used instead.
-
-- `manifest.json` is defined in [Docker Image Specification v1.1.0](https://github.com/moby/docker-image-spec/blob/v1.1.0/v1.1.md#combined-image-json--filesystem-changeset-format)
-and created by using the command `docker save`.
-- `index.json` format is defined in the [OCI image specification v1.1.1](https://github.com/opencontainers/image-spec/blob/v1.1.1/spec.md).
-`io.containerd.image.name` is [available in containerd v1.3.0 and later](https://github.com/containerd/containerd/blob/v1.3.0/images/annotations.go)
-when using `ctr image export`.
-
-### Scanning archives built in a previous job
-
-To scan an archive built in a CI/CD job, you must pass the archive artifact from the build job to the container scanning job.
-Use the [`artifacts:paths`](../../../ci/yaml/_index.md#artifactspaths) and [`dependencies`](../../../ci/yaml/_index.md#dependencies) keywords to pass artifacts from one job to a following one:
-
-```yaml
-build_job:
-  script:
-    - docker build . -t image:latest
-    - docker save image:latest -o image-latest.tar
-  artifacts:
-    paths:
-      - "image-latest.tar"
-
-container_scanning:
-  variables:
-    CS_IMAGE: "archive://image-latest.tar"
-  dependencies:
-    - build_job
-```
-
-### Scanning archives from the project repository
-
-To scan an archive found in your project repository, ensure that your [Git strategy](../../../ci/runners/configure_runners.md#git-strategy) enables access to your repository.
-Set the `GIT_STRATEGY` keyword to either `clone` or `fetch` in the `container_scanning` job because it is set to `none` by default.
-
-```yaml
-container_scanning:
-  variables:
-    GIT_STRATEGY: fetch
-```
-
 ## Running the standalone container scanning tool
 
 It's possible to run the [GitLab container scanning tool](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning)
 against a Docker container without needing to run it within the context of a CI job. To scan an
 image directly, follow these steps:
 
-1. Run Docker Desktop or Docker Machine.
+1. Run [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+   or [Docker Machine](https://github.com/docker/machine).
 
 1. Run the analyzer's Docker image, passing the image and tag you want to analyze in the
    `CI_APPLICATION_REPOSITORY` and `CI_APPLICATION_TAG` variables:
@@ -834,61 +698,35 @@ The results are stored in `gl-container-scanning-report.json`.
 
 ## Reports JSON format
 
-The container scanning tool emits JSON reports which the GitLab Runner recognizes through the
-`artifacts:reports` keyword in the CI/CD configuration file.
+The container scanning tool emits JSON reports which the [GitLab Runner](https://docs.gitlab.com/runner/)
+recognizes through the [`artifacts:reports`](../../../ci/yaml/_index.md#artifactsreports)
+keyword in the CI configuration file.
 
-After the CI/CD job finishes, the runner uploads these reports to GitLab, which are then available in
-the CI/CD job artifacts. In GitLab Ultimate, these reports can be viewed in the corresponding
-pipeline and the vulnerability report.
+Once the CI job finishes, the Runner uploads these reports to GitLab, which are then available in
+the CI Job artifacts. In GitLab Ultimate, these reports can be viewed in the corresponding [pipeline](../vulnerability_report/pipeline.md)
+and become part of the [vulnerability report](../vulnerability_report/_index.md).
 
-These reports must comply with the
-[container scanning report schema](https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/master/dist/container-scanning-report-format.json).
+These reports must follow a format defined in the
+[security report schemas](https://gitlab.com/gitlab-org/security-products/security-report-schemas/). See:
 
-[Example container scanning report](https://gitlab.com/gitlab-examples/security/security-reports/-/blob/master/samples/container-scanning.json).
+- [Latest schema for the container scanning report](https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/master/dist/container-scanning-report-format.json).
+- [Example container scanning report](https://gitlab.com/gitlab-examples/security/security-reports/-/blob/master/samples/container-scanning.json)
+
+For more information, see [Security scanner integration](../../../development/integrations/secure.md).
 
 ### CycloneDX Software Bill of Materials
 
-In addition to the JSON report file, the container scanning tool outputs a
-[CycloneDX](https://cyclonedx.org/) Software Bill of Materials (SBOM) for the scanned image. This
-CycloneDX SBOM is named `gl-sbom-report.cdx.json` and is saved in the same directory as the `JSON report file`. This feature is only supported when the Trivy analyzer is used.
-
-This report can be viewed in the [dependency list](../dependency_list/_index.md).
-
-You can download CycloneDX SBOMs [the same way as other job artifacts](../../../ci/jobs/job_artifacts.md#download-job-artifacts).
-
-#### License Information in CycloneDX Reports
-
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/472064) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396381) in GitLab 15.11.
 
 {{< /history >}}
 
-Container scanning can include license information in CycloneDX reports. This feature is disabled by default to maintain backward compatibility.
+In addition to the [JSON report file](#reports-json-format), the [Container Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning) tool outputs a [CycloneDX](https://cyclonedx.org/) Software Bill of Materials (SBOM) for the scanned image. This CycloneDX SBOM is named `gl-sbom-report.cdx.json` and is saved in the same directory as the `JSON report file`. This feature is only supported when the `Trivy` analyzer is used.
 
-To enable license scanning in your container scanning results:
+This report can be viewed in the [Dependency List](../dependency_list/_index.md).
 
-- Set the `CS_INCLUDE_LICENSES` variable in your `.gitlab-ci.yml` file:
-
-```yaml
-container_scanning:
-  variables:
-    CS_INCLUDE_LICENSES: "true"
-```
-
-- After enabling this feature, the generated CycloneDX report will include license information for components detected in your container images.
-
-- You can view this license information in the dependency list page or as part of the downloadable CycloneDX job artifact.
-
-It is important to mention that only SPDX licenses are supported. However, licenses that are non-compliant with SPDX will still be ingested without any user-facing error.
-
-## End-of-life operating system detection
-
-Container scanning includes the ability to detect and report when your container images are using operating systems that have reached their end-of-life (EOL). Operating systems that have reached EOL no longer receive security updates, leaving them vulnerable to newly discovered security issues.
-
-The EOL detection feature uses Trivy to identify operating systems that are no longer supported by their respective distributions. When an EOL operating system is detected, it's reported as a vulnerability in your container scanning report alongside other security findings.
-
-To enable EOL detection, set `CS_REPORT_OS_EOL` to `"true"`.
+You can download CycloneDX SBOMs [the same way as other job artifacts](../../../ci/jobs/job_artifacts.md#download-job-artifacts).
 
 ## Container Scanning for Registry
 
@@ -901,7 +739,7 @@ To enable EOL detection, set `CS_REPORT_OS_EOL` to `"true"`.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2340) in GitLab 17.1 [with a flag](../../../administration/feature_flags/_index.md) named `enable_container_scanning_for_registry`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2340) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `enable_container_scanning_for_registry`. Disabled by default.
 - [Enabled on GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/443827) in GitLab 17.2.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/443827) in GitLab 17.2. Feature flag `enable_container_scanning_for_registry` removed.
 
@@ -909,13 +747,13 @@ To enable EOL detection, set `CS_REPORT_OS_EOL` to `"true"`.
 
 When a container image is pushed with the `latest` tag, a container scanning job is automatically triggered by the security policy bot in a new pipeline against the default branch.
 
-Unlike regular container scanning, the scan results do not include a security report. Instead, Container Scanning for Registry relies on [continuous vulnerability scanning](../continuous_vulnerability_scanning/_index.md) to inspect the components detected by the scan.
+Unlike regular container scanning, the scan results do not include a security report. Instead, Container Scanning for Registry relies on [Continuous Vulnerability Scanning](../continuous_vulnerability_scanning/_index.md) to inspect the components detected by the scan.
 
-When security findings are identified, GitLab populates the vulnerability report with these findings. Vulnerabilities can be viewed under the **Container registry vulnerabilities** tab of the vulnerability report page.
+When security findings are identified, GitLab populates the [vulnerability report](../vulnerability_report/_index.md) with these findings. Vulnerabilities can be viewed under the **Container registry vulnerabilities** tab of the vulnerability report page.
 
 {{< alert type="note" >}}
 
-Container Scanning for Registry populates the vulnerability report only when a new advisory is published to the [GitLab advisory database](../gitlab_advisory_database/_index.md). Support for populating the vulnerability report with all present advisory data, instead of only newly-detected data, is proposed in [epic 11219](https://gitlab.com/groups/gitlab-org/-/epics/11219).
+Container Scanning for Registry populates the vulnerability report only when a new advisory is published to the [GitLab Advisory Database](../gitlab_advisory_database/_index.md). Support for populating the vulnerability report with all present advisory data, instead of only newly-detected data, is proposed in [epic 11219](https://gitlab.com/groups/gitlab-org/-/epics/11219).
 
 {{< /alert >}}
 
@@ -925,35 +763,14 @@ Container Scanning for Registry populates the vulnerability report only when a n
 - The project being used must not be empty. If you are utilizing an empty project solely for storing container images, this feature won't function as intended. As a workaround, ensure the project contains an initial commit on the default branch.
 - By default there is a limit of `50` scans per project per day.
 - You must [configure container registry notifications](../../../administration/packages/container_registry.md#configure-container-registry-notifications).
-- You must [configure the Package Metadata Database](../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync). This is configured by default on GitLab.com.
 
 ### Enabling Container Scanning for Registry
 
-To enable Container Scanning for the GitLab Container Registry:
+To enable container scanning for the GitLab Container Registry:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. Scroll down to the **Container Scanning For Registry** section and turn on the toggle.
-
-### Use with offline or air-gapped environments
-
-To use container scanning for registry in an offline or air-gapped environment, you must use a local copy of the container scanning analyzer image. Because this feature is managed by the GitLab Security Policy Bot, the analyzer image cannot be configured by editing the `.gitlab-ci.yml` file.
-
-Instead, you must override the default scanner image by setting the `CS_ANALYZER_IMAGE` CI/CD
-variable in the GitLab UI. The dynamically-created scanning job inherits variables defined in the
-UI. You can use a project, group, or instance CI/CD variable.
-
-To configure a custom scanner image:
-
-1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **CI/CD**.
-1. Expand the **Variables** section.
-1. Select **Add variable** and fill in the details:
-   - Key: `CS_ANALYZER_IMAGE`
-   - Value: The full URL to your mirrored container scanning image. For example, `my.local.registry:5000/analyzers/container-scanning:7`.
-1. Select **Add variable**.
-
-The GitLab Security Policy Bot will use the specified image when it triggers a scan.
 
 ## Vulnerabilities database
 
@@ -980,13 +797,10 @@ The images use data from upstream advisory databases:
 
 In addition to the sources provided by these scanners, GitLab maintains the following vulnerability databases:
 
-- The proprietary [GitLab advisory database](https://gitlab.com/gitlab-org/security-products/gemnasium-db).
-- The open source [GitLab advisory database (Open Source Edition)](https://gitlab.com/gitlab-org/advisories-community).
+- The proprietary [GitLab Advisory Database](https://gitlab.com/gitlab-org/security-products/gemnasium-db).
+- The open source [GitLab Advisory Database (Open Source Edition)](https://gitlab.com/gitlab-org/advisories-community).
 
-In the GitLab Ultimate tier, the data from the GitLab advisory database is merged in to augment the
-data from the external sources. In the GitLab Premium and Free tiers, the data from the GitLab
-Advisory Database (Open Source Edition) is merged in to augment the data from the external sources.
-This augmentation only applies to the analyzer images for the Trivy scanner.
+In the GitLab Ultimate tier, the data from the [GitLab Advisory Database](https://gitlab.com/gitlab-org/security-products/gemnasium-db) is merged in to augment the data from the external sources. In the GitLab Premium and Free tiers, the data from the [GitLab Advisory Database (Open Source Edition)](https://gitlab.com/gitlab-org/advisories-community) is merged in to augment the data from the external sources. This augmentation currently only applies to the analyzer images for the Trivy scanner.
 
 Database update information for other analyzers is available in the
 [maintenance table](../detect/vulnerability_scanner_maintenance.md).
@@ -1003,8 +817,8 @@ Database update information for other analyzers is available in the
 Some vulnerabilities can be fixed by applying the solution that GitLab
 automatically generates.
 
-To enable remediation support, the scanning tool must have access to the `Dockerfile` specified by
-the CI/CD variable`CS_DOCKERFILE_PATH`. To ensure that the scanning tool
+To enable remediation support, the scanning tool _must_ have access to the `Dockerfile` specified by
+the [`CS_DOCKERFILE_PATH`](#available-cicd-variables) CI/CD variable. To ensure that the scanning tool
 has access to this
 file, it's necessary to set [`GIT_STRATEGY: fetch`](../../../ci/runners/configure_runners.md#git-strategy) in
 your `.gitlab-ci.yml` file by following the instructions described in this document's
@@ -1027,7 +841,7 @@ docker: Error response from daemon: failed to copy xattrs: failed to set xattr "
 This is a result of a bug in Docker which is now [fixed](https://github.com/containerd/continuity/pull/138 "fs: add WithAllowXAttrErrors CopyOpt").
 To prevent the error, ensure the Docker version that the runner is using is
 `18.09.03` or higher. For more information, see
-[issue #10241](https://gitlab.com/gitlab-org/gitlab/-/issues/10241 "Investigate why container scanning is not working with NFS mounts").
+[issue #10241](https://gitlab.com/gitlab-org/gitlab/-/issues/10241 "Investigate why Container Scanning is not working with NFS mounts").
 
 ### Getting warning message `gl-container-scanning-report.json: no matching files`
 
@@ -1058,21 +872,7 @@ To resolve this, instead of binding the `/tmp` folder, bind specific files or fo
 
 This error means a timeout occurred. To resolve it, add the `TRIVY_TIMEOUT` environment variable to the `container_scanning` job with a sufficiently long duration.
 
-### No vulnerabilities detected on images based on an old image
-
-Trivy does not scan operating system images that are no longer receiving any updates.
-
-Making this visible in the UI is proposed in [issue 433325](https://gitlab.com/gitlab-org/gitlab/-/issues/433325).
-
 ## Changes
 
 Changes to the container scanning analyzer can be found in the project's
 [changelog](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning/-/blob/master/CHANGELOG.md).
-
-### Container scanning v6.x: outdated vulnerability database error
-
-Using container scanning with `registry.gitlab.com/security-products/container-scanning/grype:6` and `registry.gitlab.com/security-products/container-scanning/grype:6-fips` analyzer images may fail with an outdated vulnerability database error, for example:
-
-`1 error occurred: * the vulnerability database was built 6 days ago (max allowed age is 5 days)`
-
-This happens when one of the container scanning images above is copied to a user's own repository and not updated to the image (images are rebuilt daily).

@@ -1,8 +1,7 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use webhooks to receive alerts from external sources, map alert fields, trigger test alerts, and integrate with tools like Prometheus and Opsgenie.
 title: Integrations
 ---
 
@@ -19,7 +18,7 @@ can [trigger paging](paging.md#paging) for on-call rotations or be used to [crea
 ## Integrations list
 
 With at least the Maintainer role, you can view the list of configured
-alerting integrations by navigating to **Settings** > **Monitor**
+alerts integrations by navigating to **Settings > Monitor**
 in your project's sidebar menu, and expanding the **Alerts** section. The list displays
 the integration name, type, and status (enabled or disabled):
 
@@ -27,24 +26,24 @@ the integration name, type, and status (enabled or disabled):
 
 ## Configuration
 
-GitLab can receive alerts via an HTTP endpoint that you configure.
+GitLab can receive alerts via a HTTP endpoint that you configure.
 
-### Single Alerting Endpoint
+### Single HTTP Endpoint
 
-Enabling an alerting endpoint in a GitLab projects activates it to
+Enabling the HTTP Endpoint in a GitLab projects activates it to
 receive alert payloads in JSON format. You can always
 [customize the payload](#customize-the-alert-payload-outside-of-gitlab) to your liking.
 
 1. Sign in to GitLab as a user with the Maintainer role
    for a project.
-1. Go to **Settings** > **Monitor** in your project.
+1. Go to **Settings > Monitor** in your project.
 1. Expand the **Alerts** section, and in the **Select integration type** dropdown list,
-   select **Prometheus** for alerts from Prometheus, or **HTTP Endpoint** for any other monitoring tool.
+   select **HTTP Endpoint**.
 1. Toggle the **Active** alert setting. The URL and Authorization Key for the webhook configuration
    are available in the **View credentials** tab after you save the integration. You must also input
    the URL and Authorization Key in your external service.
 
-### Alerting Endpoints
+### HTTP Endpoints
 
 {{< details >}}
 
@@ -54,24 +53,24 @@ receive alert payloads in JSON format. You can always
 {{< /details >}}
 
 In [GitLab Premium](https://about.gitlab.com/pricing/), you can create multiple
-unique alerting endpoints to receive alerts from any external source in JSON format,
+unique HTTP endpoints to receive alerts from any external source in JSON format,
 and you can [customize the payload](#customize-the-alert-payload-outside-of-gitlab).
 
 1. Sign in to GitLab as a user with the Maintainer role
    for a project.
-1. Go to **Settings** > **Monitor** in your project.
+1. Go to **Settings > Monitor** in your project.
 1. Expand the **Alerts** section.
 1. For each endpoint you want to create:
 
    1. Select **Add new integration**.
-   1. In the **Select integration type** dropdown list, select **Prometheus** for alerts from Prometheus, or **HTTP Endpoint** for any other monitoring tool. See details
+   1. In the **Select integration type** dropdown list, select **HTTP Endpoint**.
    1. Name the integration.
    1. Toggle the **Active** alert setting. The **URL** and **Authorization Key** for the webhook
       configuration are available in the **View credentials** tab after you save the integration.
       You must also input the URL and Authorization Key in your external service.
    1. Optional. To map fields from your monitoring tool's alert to GitLab fields, enter a sample
       payload and select **Parse payload for custom mapping**. Valid JSON is required. If you update
-      a sample payload, you must also remap the fields. For Prometheus integrations, enter a single alert from the payload's `alerts` key instead of the entire payload.
+      a sample payload, you must also remap the fields.
 
    1. Optional. If you provided a valid sample payload, select each value in
       **Payload alert key** to [map to a **GitLab alert key**](#map-fields-in-custom-alerts).
@@ -85,36 +84,13 @@ side of the integrations list.
 #### Map fields in custom alerts
 
 You can integrate your monitoring tool's alert format with GitLab alerts. To show the
-correct information in the [Alert list](alerts.md#alert-list) and the
+correct information in the [Alert list](alerts.md) and the
 [Alert Details page](alerts.md#alert-details-page), map your alert's fields to
-GitLab fields when you [create an HTTP endpoint](#alerting-endpoints):
+GitLab fields when you [create an HTTP endpoint](#http-endpoints):
 
 ![Alert Management List](img/custom_alert_mapping_v13_11.png)
 
-### Add integration credentials to Alertmanager (Prometheus integrations only)
-
-To send Prometheus alert notifications to GitLab, copy the URL and authorization key from
-your [Prometheus integration](#single-alerting-endpoint) into the
-[`webhook_configs`](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config)
-section of the Prometheus Alertmanager configuration:
-
-```yaml
-receivers:
-  - name: gitlab
-    webhook_configs:
-      - http_config:
-          authorization:
-            type: Bearer
-            credentials: 1234567890abdcdefg
-        send_resolved: true
-        url: http://IP_ADDRESS:PORT/root/manual_prometheus/prometheus/alerts/notify.json
-        # Rest of configuration omitted
-        # ...
-```
-
 ## Customize the alert payload outside of GitLab
-
-### Expected HTTP request attributes
 
 For HTTP Endpoints without [custom mappings](#map-fields-in-custom-alerts), you can customize the payload by sending the following
 parameters. All fields are optional. If the incoming alert does not contain a value for the `Title` field, a default value of `New: Alert` is applied.
@@ -147,7 +123,7 @@ Ensure your requests are smaller than the
 
 {{< /alert >}}
 
-#### Example request body
+### Example request body
 
 Example payload:
 
@@ -169,7 +145,50 @@ Example payload:
 }
 ```
 
-### Expected Prometheus request attributes
+### Prometheus endpoint
+
+Prerequisites:
+
+- You must have at least the Maintainer role for the project.
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Monitor**.
+1. Expand the **Alerts** section, and select **Add new integration**.
+1. From the **Select integration type** dropdown list, select **Prometheus**.
+1. Turn on the **Active** toggle.
+1. Enter the **Prometheus API base URL**.
+   You should enter a placeholder URL. The features which use this field are [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/346541) and [scheduled for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/379252) in GitLab 16.0.
+1. Select **Save integration**.
+
+The URL and authorization key for the webhook configuration
+are available in the **View credentials** tab.
+
+Enter the URL and authorization key in your external service.
+You can also send a test alert from your integration's
+[**Send test alert**](#triggering-test-alerts) tab.
+
+#### Add integration credentials to Prometheus Alertmanager
+
+To send Prometheus alert notifications to GitLab, copy the URL and authorization key from
+your [Prometheus integration](#prometheus-endpoint) into the
+[`webhook_configs`](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config)
+section of the Prometheus Alertmanager configuration:
+
+```yaml
+receivers:
+  - name: gitlab
+    webhook_configs:
+      - http_config:
+          authorization:
+            type: Bearer
+            credentials: 1234567890abdcdefg
+        send_resolved: true
+        url: http://IP_ADDRESS:PORT/root/manual_prometheus/prometheus/alerts/notify.json
+        # Rest of configuration omitted
+        # ...
+```
+
+#### Expected request attributes
 
 Alerts are expected to be formatted for a Prometheus [webhook receiver](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config).
 
@@ -296,13 +315,6 @@ Example request payload:
 }
 ```
 
-{{< alert type="note" >}}
-
-When [triggering a test alert](#triggering-test-alerts), enter the whole payload as shown in the example.
-When [configuring custom mappings](#map-fields-in-custom-alerts), enter only the first item from the `alerts` array as the sample payload.
-
-{{< /alert >}}
-
 ## Authorization
 
 The following authorization methods are accepted:
@@ -351,7 +363,7 @@ curl --request POST \
 {{< alert type="warning" >}}
 
 Using your authorization key in the URL is insecure, as it's visible in server logs. We recommend
-using one of the header options described previously if your tooling supports it.
+using one of the above header options if your tooling supports it.
 
 {{< /alert >}}
 
@@ -381,7 +393,7 @@ configures an integration, you can trigger a test
 alert to confirm your integration works properly.
 
 1. Sign in as a user with at least the Developer role.
-1. Go to **Settings** > **Monitor** in your project.
+1. Go to **Settings > Monitor** in your project.
 1. Select **Alerts** to expand the section.
 1. Select the {{< icon name="settings" >}} settings icon on the right side of the integration in [the list](#integrations-list).
 1. Select the **Send test alert** tab to open it.
@@ -440,7 +452,7 @@ You can also configure the associated [incident to be closed automatically](mana
 {{< alert type="warning" >}}
 
 We are building deeper integration with Opsgenie and other alerting tools through
-[HTTP endpoint integrations](#single-alerting-endpoint) so you can see alerts in
+[HTTP endpoint integrations](#single-http-endpoint) so you can see alerts in
 the GitLab interface.
 
 {{< /alert >}}
@@ -454,7 +466,7 @@ active at the same time.
 To enable Opsgenie integration:
 
 1. Sign in as a user with at least the Maintainer role.
-1. Go to **Monitor** > **Alerts**.
+1. Go to **Monitor > Alerts**.
 1. In the **Integrations** select box, select **Opsgenie**.
 1. Select the **Active** toggle.
 1. In the **API URL** field, enter the base URL for your Opsgenie integration,
@@ -462,4 +474,4 @@ To enable Opsgenie integration:
 1. Select **Save changes**.
 
 After you enable the integration, go to the **Alerts** page at
-**Monitor** > **Alerts**, and then select **View alerts in Opsgenie**.
+**Monitor > Alerts**, and then select **View alerts in Opsgenie**.

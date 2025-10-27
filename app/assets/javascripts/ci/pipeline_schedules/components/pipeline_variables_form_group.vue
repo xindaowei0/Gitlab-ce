@@ -5,8 +5,11 @@ import {
   GlFormGroup,
   GlFormInput,
   GlFormTextarea,
+  GlIcon,
 } from '@gitlab/ui';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { __ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import InputsAdoptionBanner from '~/ci/common/pipeline_inputs/inputs_adoption_banner.vue';
 import { VARIABLE_TYPE, FILE_TYPE } from '../constants';
 
@@ -20,7 +23,9 @@ export default {
     GlFormInput,
     GlFormTextarea,
     InputsAdoptionBanner,
+    GlIcon,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     initialVariables: {
       type: Array,
@@ -56,11 +61,23 @@ export default {
     varSecurityBtnText() {
       return this.showVarValues ? __('Hide values') : __('Reveal values');
     },
+    isPipelineInputsFeatureAvailable() {
+      return this.glFeatures.ciInputsForPipelines;
+    },
     hasExistingScheduleVariables() {
       return this.variables.length > 0;
     },
     showVarSecurityBtn() {
       return this.editing && this.hasExistingScheduleVariables;
+    },
+    isMobile() {
+      return ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
+    },
+    removeButtonCategory() {
+      return this.isMobile ? 'secondary' : 'tertiary';
+    },
+    removeButtonSize() {
+      return this.isMobile ? 'medium' : 'small';
     },
   },
   watch: {
@@ -123,11 +140,15 @@ export default {
       class="gl-mb-0"
       :label="s__('Pipeline|Variables')"
     >
-      <inputs-adoption-banner class="gl-mt-0" :feature-name="$options.userCalloutsFeatureName" />
+      <inputs-adoption-banner
+        v-if="isPipelineInputsFeatureAvailable"
+        class="gl-mt-0"
+        :feature-name="$options.userCalloutsFeatureName"
+      />
       <div v-for="(variable, index) in variables" :key="`var-${index}`" class="gl-mb-4">
         <div
           v-if="!variable.destroy"
-          class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 @md/panel:gl-flex-row"
+          class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row"
           data-testid="ci-variable-row"
         >
           <gl-collapsible-listbox
@@ -173,27 +194,21 @@ export default {
           <template v-if="variables.length > 1">
             <gl-button
               v-if="canRemove(index)"
-              class="@md/panel:gl-hidden"
-              data-testid="remove-ci-variable-button"
-              size="medium"
-              icon="remove"
-              category="secondary"
+              class="gl-shrink-0"
+              data-testid="remove-ci-variable-row"
+              :size="removeButtonSize"
+              :category="removeButtonCategory"
+              :aria-label="s__('CiVariables|Remove variable')"
               @click="removeVariable(index)"
             >
-              {{ s__('CiVariables|Remove variable') }}
+              <gl-icon class="!gl-mr-0" name="remove" />
+              <span class="md:gl-hidden">{{ s__('CiVariables|Remove variable') }}</span>
             </gl-button>
-
-            <!-- for the last row, the button is rendered disabled + invisible so it takes space in the row -->
             <gl-button
-              class="@max-md/panel:gl-hidden"
-              data-testid="remove-ci-variable-button-desktop"
-              size="medium"
-              category="tertiary"
-              icon="remove"
+              v-else
+              class="gl-invisible gl-hidden md:gl-block"
+              icon="clear"
               :aria-label="s__('CiVariables|Remove variable')"
-              :disabled="!canRemove(index)"
-              :class="{ 'gl-invisible': !canRemove(index) }"
-              @click="removeVariable(index)"
             />
           </template>
         </div>

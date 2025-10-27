@@ -6,7 +6,7 @@ module Resolvers
       include Gitlab::Graphql::Authorize::AuthorizeResource
       include LooksAhead
 
-      type ::Types::Ci::JobInterface.connection_type, null: true
+      type ::Types::Ci::JobType.connection_type, null: true
       authorize :read_builds
       authorizes_object!
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
@@ -35,8 +35,6 @@ module Resolvers
           project: [{ project: [:route, { namespace: [:route] }, :project_feature] }],
           detailed_status: [
             :metadata,
-            :job_definition,
-            :error_job_messages,
             { pipeline: [:merge_request] },
             { project: [:route, { namespace: :route }] }
           ],

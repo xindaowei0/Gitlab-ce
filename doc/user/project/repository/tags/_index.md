@@ -16,9 +16,9 @@ title: Tags
 In Git, a tag marks an important point in a repository's history.
 Git supports two types of tags:
 
-- Lightweight tags point to specific commits, and contain no other information.
+- **Lightweight tags** point to specific commits, and contain no other information.
   Also known as soft tags. Create or remove them as needed.
-- Annotated tags contain metadata, can be signed for verification purposes,
+- **Annotated tags** contain metadata, can be signed for verification purposes,
   and can't be changed.
 
 The creation or deletion of a tag can be used as a trigger for automation, including:
@@ -35,10 +35,9 @@ setting deployment or release tags automatically.
 
 In the GitLab UI, each tag displays:
 
-![Example of a single tag](img/tag-display_v18_3.png)
+![Example of a single tag](img/tag-display_v15_9.png)
 
-- The tag name ({{< icon name="tag" >}})
-- Copy the tag name ({{< icon name="copy-to-clipboard" >}}).
+- The tag name. ({{< icon name="tag" >}})
 - Optional. If the tag is [protected](../../protected_tags.md), a **protected** badge.
 - The commit SHA ({{< icon name="commit" >}}), linked to the commit's contents.
 - The commit's title and creation date.
@@ -53,12 +52,18 @@ In the GitLab UI, each tag displays:
 To view all existing tags for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
+1. Select **Code > Tags**.
 
 ## View tagged commits in the commits list
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18795) in GitLab 15.10.
+
+{{< /history >}}
+
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Commits**.
+1. Select **Code > Commits**.
 1. Commits with a tag are labeled with a tag icon ({{< icon name="tag" >}}) and the name of the tag.
    This example shows a commit tagged `v1.26.0`:
 
@@ -95,7 +100,7 @@ To create either a lightweight or annotated tag from the command line, and push 
 To create a tag from the GitLab UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
+1. Select **Code > Tags**.
 1. Select **New tag**.
 1. Provide a **Tag name**.
 1. For **Create from**, select an existing branch name, tag, or commit SHA.
@@ -115,14 +120,6 @@ GitLab enforces these additional rules on all tags:
 - Tag names starting with 40 or 64 hexadecimal characters are prohibited, because they are similar to Git commit hashes.
 - Tag names cannot start with `-`, `refs/heads/`, `refs/tags/`, or `refs/remotes/`
 - Tag names are case-sensitive.
-
-## Copy a tag name
-
-To copy a tag name to your clipboard:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
-1. Next to the tag name, select **Copy tag name** ({{< icon name="copy-to-clipboard" >}}).
 
 ## Prevent tag deletion
 
@@ -150,73 +147,8 @@ you can use the `CI_COMMIT_TAG` variable to control pipelines for new tags:
 - At the job level with [`rules:if`](../../../../ci/yaml/_index.md#rulesif).
 - At the pipeline level with the [`workflow`](../../../../ci/yaml/workflow.md) keyword.
 
-## Trigger security scans in tag pipelines
-
-By default, scan execution policies only run on branches, not tags. However, you can
-configure pipeline execution policies to run security scans on tags.
-
-To run security scans on tags:
-
-1. Create a CI/CD configuration YAML file with custom jobs that extend the security scanner
-   templates and include rules to run on tags.
-1. Create a pipeline execution policy that injects this configuration into your pipelines.
-
-### Example pipeline execution policy
-
-This example shows how to create a pipeline execution policy that runs dependency scanning
-and SAST scans on tags:
-
-```yaml
-pipeline_execution_policy:
-- name: Pipeline Execution Policy
-  description: Run security scans on tags
-  enabled: true
-  pipeline_config_strategy: inject_policy
-  content:
-    include:
-    - project: <Project path to YAML>
-      file: tag-security-scans.yml
-  skip_ci:
-    allowed: false
-```
-
-### Example CI/CD configuration
-
-This example shows how to extend security scanner jobs to run on tags:
-
-```yaml
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-
-# Extend dependency scanning to run on tags
-gemnasium-python-dependency_scanning_tags:
-  extends: gemnasium-python-dependency_scanning
-  rules:
-    - if: $CI_COMMIT_TAG
-
-# Extend SAST scanning to run on tags
-semgrep-sast_tags:
-  extends: semgrep-sast
-  rules:
-    - if: $CI_COMMIT_TAG
-
-# Example of a custom job that runs only on tags
-policy_job_for_tags:
-  script:
-    - echo "This job runs only on tags"
-  rules:
-    - if: $CI_COMMIT_TAG
-
-# Example of a job that runs on all pipelines
-policy_job_always:
-  script:
-    - echo "This policy job runs always."
-```
-
 ## Related topics
 
 - [Tagging (Git reference page)](https://git-scm.com/book/en/v2/Git-Basics-Tagging)
 - [Protected tags](../../protected_tags.md)
-- [Compare revisions](../compare_revisions.md)
 - [Tags API](../../../../api/tags.md)

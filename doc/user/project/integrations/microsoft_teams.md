@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Microsoft Teams notifications
-description: "Configure the Microsoft Teams integration to receive notifications from GitLab in Microsoft Teams."
 ---
 
 {{< details >}}
@@ -49,7 +48,7 @@ GitLab to send the notifications:
 
 1. Sign in to GitLab as an administrator.
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Microsoft Teams notifications**.
 1. To enable the integration, select **Active**.
 1. In the **Trigger** section, select the checkbox next to each event to enable it:

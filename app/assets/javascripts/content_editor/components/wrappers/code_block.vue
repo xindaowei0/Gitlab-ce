@@ -42,6 +42,11 @@ export default {
       type: Function,
       required: true,
     },
+    selected: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -54,6 +59,9 @@ export default {
     };
   },
   computed: {
+    themeClass() {
+      return window.gon?.user_color_scheme;
+    },
     isCodeSuggestion() {
       return (
         this.node.attrs.isCodeSuggestion &&
@@ -64,7 +72,7 @@ export default {
     classList() {
       return this.isCodeSuggestion
         ? '!gl-p-0 suggestion-added-input'
-        : `gl-p-3 code highlight code-syntax-highlight-theme`;
+        : `gl-p-3 code highlight ${this.$options.userColorScheme}`;
     },
     lineOffset() {
       return langParamsToLineOffset(this.node.attrs.langParams);
@@ -152,6 +160,7 @@ export default {
         .run();
     },
   },
+  userColorScheme: gon.user_color_scheme,
 };
 </script>
 <template>
@@ -251,10 +260,7 @@ export default {
           </div>
         </div>
 
-        <div
-          class="suggestion-deleted code code-syntax-highlight-theme"
-          data-testid="suggestion-deleted"
-        >
+        <div class="suggestion-deleted code" :class="themeClass" data-testid="suggestion-deleted">
           <code
             v-for="(line, i) in deletedLines"
             :key="i"
@@ -266,7 +272,8 @@ export default {
           >
         </div>
         <div
-          class="suggestion-added code code-syntax-highlight-theme gl-absolute"
+          class="suggestion-added code gl-absolute"
+          :class="themeClass"
           data-testid="suggestion-added"
         >
           <code
@@ -285,7 +292,8 @@ export default {
         as="code"
         class="gl-relative gl-z-1 !gl-break-words"
         :class="{
-          'line_content new code code-syntax-highlight-theme': isCodeSuggestion,
+          'line_content new code': isCodeSuggestion,
+          [themeClass]: isCodeSuggestion,
         }"
         :spellcheck="false"
         data-testid="suggestion-field"

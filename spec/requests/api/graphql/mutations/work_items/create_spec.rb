@@ -24,6 +24,13 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
   let(:mutation_response) { graphql_mutation_response(:work_item_create) }
   let(:current_user) { developer }
 
+  before_all do
+    # Ensure support bot user is created so creation doesn't count towards query limit
+    # and we don't try to obtain an exclusive lease within a transaction.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+    Users::Internal.support_bot_id
+  end
+
   RSpec.shared_examples 'creates work item' do
     it 'creates the work item' do
       expect(work_item_type_gid.model_id.to_i).to eq(work_item_create_type.id)
@@ -41,6 +48,30 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           'workItemType' => hash_including('name' => 'Task')
         )
       )
+    end
+
+    context 'when an old ID is used' do
+      let(:work_item_type_gid) do
+        ::Gitlab::GlobalId.build(work_item_create_type, id: work_item_create_type.old_id).to_s
+      end
+
+      it 'converts the work item' do
+        expect(work_item_create_type.old_id).not_to eq(work_item_create_type.id)
+
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change { WorkItem.count }.by(1)
+
+        created_work_item = WorkItem.last
+        expect(response).to have_gitlab_http_status(:success)
+        expect(created_work_item.work_item_type).to eq(work_item_create_type)
+        expect(mutation_response['workItem']).to include(
+          input.except('workItemTypeId').merge(
+            'id' => created_work_item.to_gid.to_s,
+            'workItemType' => hash_including('name' => 'Task')
+          )
+        )
+      end
     end
 
     context 'when input is invalid' do
@@ -533,6 +564,14 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:mutation) { graphql_mutation(:workItemCreate, input.merge('namespacePath' => project.full_path), fields) }
 
         it_behaves_like 'creates work item'
+
+        context 'when the namespace_level_work_items feature flag is disabled' do
+          before do
+            stub_feature_flags(namespace_level_work_items: false)
+          end
+
+          it_behaves_like 'creates work item'
+        end
       end
     end
 

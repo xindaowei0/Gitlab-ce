@@ -115,7 +115,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
       end
     end
 
-    context 'pipeline creation', :sidekiq_inline do
+    context 'pipeline creation' do
       context 'with valid .gitlab-ci.yml' do
         before do
           stub_ci_pipeline_to_return_yaml_file
@@ -135,10 +135,9 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           allow(Gitlab::Git::Commit).to receive(:between) { [] }
         end
 
-        context 'with a git_push_pipeline_limit value that has not reached the limit' do
-          it 'creates all pipelines' do
-            # We don't run a pipeline for a deletion
-            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
+        context 'when git_push_create_all_pipelines is disabled' do
+          before do
+            stub_feature_flags(git_push_create_all_pipelines: false)
           end
 
           it 'creates pipeline for branches and tags' do
@@ -148,39 +147,27 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
             expect(Ci::Pipeline.pluck(:ref)).to contain_exactly('create', 'update')
           end
 
-          it "calls Gitlab::AppJsonLogger when a Git push is made" do
+          it "creates exactly #{described_class::PIPELINE_PROCESS_LIMIT} pipelines" do
+            stub_const("#{described_class}::PIPELINE_PROCESS_LIMIT", changes.count - 1)
+
             # We expect some logs from Gitlab::Ci::Pipeline::CommandLogger,
             # but no logs from warn_if_over_process_limit
-            allow(Gitlab::AppJsonLogger).to receive(:info).and_call_original
             expect(Gitlab::AppJsonLogger).to receive(:info).with(
               hash_including("class" => "Gitlab::Ci::Pipeline::CommandLogger")
             ).twice
-            expect(Gitlab::AppJsonLogger).not_to receive(:info).with(message: /ref count exceeded limit/)
 
-            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
+            expect { subject.execute }.to change { Ci::Pipeline.count }.by(described_class::PIPELINE_PROCESS_LIMIT)
           end
         end
 
-        context 'when git_push_pipeline_limit is unlimited' do
+        context 'when git_push_create_all_pipelines is enabled' do
           before do
-            stub_application_setting(git_push_pipeline_limit: 0)
+            stub_feature_flags(git_push_create_all_pipelines: true)
           end
 
           it 'creates all pipelines' do
             # We don't run a pipeline for a deletion
             expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
-          end
-        end
-
-        context 'when git_push_pipeline_limit is exceeded' do
-          let(:push_pipeline_limit) { 1 }
-
-          before do
-            stub_application_setting(git_push_pipeline_limit: push_pipeline_limit)
-          end
-
-          it 'creates pipelines until the limit is reached and logs the skipped refs' do
-            expect { subject.execute }.to change { Ci::Pipeline.count }.by(push_pipeline_limit)
           end
         end
       end
@@ -287,7 +274,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           Gitlab::Git::SHA1_BLANK_SHA,
           '789012',
           "#{ref_prefix}/create1",
-          { 'gitaly_context' => nil, 'push_options' => nil }).ordered
+          { 'push_options' => nil }).ordered
 
         expect(UpdateMergeRequestsWorker).to receive(:perform_async).with(
           project.id,
@@ -295,7 +282,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           Gitlab::Git::SHA1_BLANK_SHA,
           '789013',
           "#{ref_prefix}/create2",
-          { 'gitaly_context' => nil, 'push_options' => nil }).ordered
+          { 'push_options' => nil }).ordered
 
         expect(UpdateMergeRequestsWorker).to receive(:perform_async).with(
           project.id,
@@ -303,7 +290,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           '789015',
           '789016',
           "#{ref_prefix}/changed1",
-          { 'gitaly_context' => nil, 'push_options' => nil }).ordered
+          { 'push_options' => nil }).ordered
 
         expect(UpdateMergeRequestsWorker).to receive(:perform_async).with(
           project.id,
@@ -311,19 +298,23 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           '789020',
           Gitlab::Git::SHA1_BLANK_SHA,
           "#{ref_prefix}/removed2",
-          { 'gitaly_context' => nil, 'push_options' => nil }).ordered
+          { 'push_options' => nil }).ordered
 
         subject.execute
       end
 
-      context 'when git_push_pipeline_limit is reached' do
+      context 'when git_push_create_all_pipelines is disabled' do
+        before do
+          stub_feature_flags(git_push_create_all_pipelines: false)
+        end
+
         it 'logs a warning' do
           allow(Gitlab::AppJsonLogger).to receive(:info).and_call_original
 
           expect(Gitlab::AppJsonLogger).to receive(:info).with(
             hash_including(
               message: "Some pipelines may not have been created because ref count exceeded limit",
-              ref_limit: Gitlab::CurrentSettings.git_push_pipeline_limit,
+              ref_limit: described_class::PIPELINE_PROCESS_LIMIT,
               total_ref_count: branch_changes.count + tag_changes.count,
               possible_omitted_refs: ["#{ref_prefix}/changed2", "refs/tags/v10.0.0"],
               possible_omitted_ref_count: 2

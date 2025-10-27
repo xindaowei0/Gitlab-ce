@@ -1,10 +1,7 @@
 import {
-  CREATION_CONTEXT_LIST_ROUTE,
+  NEW_WORK_ITEM_IID,
   STATE_CLOSED,
   STATE_OPEN,
-  WIDGET_TYPE_DESCRIPTION,
-  WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
@@ -27,11 +24,10 @@ import {
 import {
   autocompleteDataSources,
   convertTypeEnumToName,
-  formatLabelForListbox,
-  formatUserForListbox,
+  markdownPreviewPath,
   newWorkItemPath,
-  getDisplayReference,
   isReference,
+  getWorkItemIcon,
   workItemRoadmapPath,
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
@@ -43,116 +39,136 @@ import {
   preserveDetailsState,
   getParentGroupName,
   createBranchMRApiPathHelper,
-  getNewWorkItemAutoSaveKey,
-  getNewWorkItemWidgetsAutoSaveKey,
-  getWorkItemWidgets,
-  updateDraftWorkItemType,
-  getDraftWorkItemType,
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { TYPE_EPIC } from '~/issues/constants';
-import { workItemQueryResponse } from './mock_data';
-
-describe('formatLabelForListbox', () => {
-  const label = {
-    __typename: 'Label',
-    id: 'gid://gitlab/Label/1',
-    title: 'Label 1',
-    description: '',
-    color: '#f00',
-    textColor: '#00f',
-  };
-
-  it('formats as expected', () => {
-    expect(formatLabelForListbox(label)).toEqual({
-      text: 'Label 1',
-      value: 'gid://gitlab/Label/1',
-      color: '#f00',
-    });
-  });
-});
-
-describe('formatUserForListbox', () => {
-  const user = {
-    __typename: 'UserCore',
-    id: 'gid://gitlab/User/1',
-    avatarUrl: '',
-    webUrl: '',
-    webPath: '/doe_I',
-    name: 'John Doe',
-    username: 'doe_I',
-  };
-
-  it('formats as expected', () => {
-    expect(formatUserForListbox(user)).toEqual({
-      __typename: 'UserCore',
-      id: 'gid://gitlab/User/1',
-      avatarUrl: '',
-      webUrl: '',
-      webPath: '/doe_I',
-      name: 'John Doe',
-      username: 'doe_I',
-      text: 'John Doe',
-      value: 'gid://gitlab/User/1',
-    });
-  });
-});
 
 describe('autocompleteDataSources', () => {
-  const pathsWithSnakeCase = {
-    members: '/flightjs/Flight/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=1',
-    issues: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
-    mergeRequests:
-      '/flightjs/Flight/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=1',
-    labels: '/flightjs/Flight/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=1',
-    milestones:
-      '/flightjs/Flight/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=1',
-    commands: '/flightjs/Flight/-/autocomplete_sources/commands?type=WorkItem&work_item_type_id=1',
-    snippets: '/flightjs/Flight/-/autocomplete_sources/snippets?type=WorkItem&work_item_type_id=1',
-    contacts: '/flightjs/Flight/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=1',
-    wikis: '/flightjs/Flight/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=1',
-    epics: '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
-    iterations:
-      '/flightjs/Flight/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=1',
-    vulnerabilities:
-      '/flightjs/Flight/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=1',
-  };
+  beforeEach(() => {
+    gon.relative_url_root = '/foobar';
+  });
 
-  const pathsWithCamelCase = {
-    members: '/flightjs/Flight/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=1',
-    issues: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
-    mergeRequests:
-      '/flightjs/Flight/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=1',
-    labels: '/flightjs/Flight/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=1',
-    milestones:
-      '/flightjs/Flight/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=1',
-    commands: '/flightjs/Flight/-/autocomplete_sources/commands?type=WorkItem&work_item_type_id=1',
-    snippets: '/flightjs/Flight/-/autocomplete_sources/snippets?type=WorkItem&work_item_type_id=1',
-    contacts: '/flightjs/Flight/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=1',
-    wikis: '/flightjs/Flight/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=1',
-    epics: '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
-    iterations:
-      '/flightjs/Flight/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=1',
-    vulnerabilities:
-      '/flightjs/Flight/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=1',
-  };
-
-  describe('default', () => {
-    it('returns paths', () => {
-      expect(autocompleteDataSources(pathsWithCamelCase)).toEqual({
-        ...pathsWithCamelCase,
-        statuses: true,
-      });
+  it('returns correct data sources for new work item in project context', () => {
+    expect(
+      autocompleteDataSources({
+        fullPath: 'project/group',
+        iid: NEW_WORK_ITEM_IID,
+        workItemTypeId: 2,
+      }),
+    ).toEqual({
+      commands:
+        '/foobar/project/group/-/autocomplete_sources/commands?type=WorkItem&work_item_type_id=2',
+      labels:
+        '/foobar/project/group/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=2',
+      members:
+        '/foobar/project/group/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=2',
+      issues:
+        '/foobar/project/group/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=2',
+      mergeRequests:
+        '/foobar/project/group/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=2',
+      epics: '/foobar/project/group/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=2',
+      milestones:
+        '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
+      iterations:
+        '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
+      contacts:
+        '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=2',
+      snippets:
+        '/foobar/project/group/-/autocomplete_sources/snippets?type=WorkItem&work_item_type_id=2',
+      vulnerabilities:
+        '/foobar/project/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=2',
+      wikis: '/foobar/project/group/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=2',
     });
   });
 
-  describe('when sources contains merge_requests property', () => {
-    it('returns paths with merge_requests converted to mergeRequests', () => {
-      expect(autocompleteDataSources(pathsWithSnakeCase)).toEqual({
-        ...pathsWithCamelCase,
-        statuses: true,
-      });
+  it('returns correct data sources', () => {
+    expect(autocompleteDataSources({ fullPath: 'project/group', iid: '2' })).toEqual({
+      commands: '/foobar/project/group/-/autocomplete_sources/commands?type=WorkItem&type_id=2',
+      labels: '/foobar/project/group/-/autocomplete_sources/labels?type=WorkItem&type_id=2',
+      members: '/foobar/project/group/-/autocomplete_sources/members?type=WorkItem&type_id=2',
+      issues: '/foobar/project/group/-/autocomplete_sources/issues?type=WorkItem&type_id=2',
+      mergeRequests:
+        '/foobar/project/group/-/autocomplete_sources/merge_requests?type=WorkItem&type_id=2',
+      epics: '/foobar/project/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
+      milestones: '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
+      iterations: '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
+      contacts: '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&type_id=2',
+      snippets: '/foobar/project/group/-/autocomplete_sources/snippets?type=WorkItem&type_id=2',
+      vulnerabilities:
+        '/foobar/project/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&type_id=2',
+      wikis: '/foobar/project/group/-/autocomplete_sources/wikis?type=WorkItem&type_id=2',
     });
+  });
+
+  it('returns correct data sources for new work item in group context', () => {
+    expect(
+      autocompleteDataSources({
+        fullPath: 'group',
+        iid: NEW_WORK_ITEM_IID,
+        isGroup: true,
+        workItemTypeId: 2,
+      }),
+    ).toEqual({
+      commands:
+        '/foobar/groups/group/-/autocomplete_sources/commands?type=WorkItem&work_item_type_id=2',
+      labels:
+        '/foobar/groups/group/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=2',
+      members:
+        '/foobar/groups/group/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=2',
+      issues:
+        '/foobar/groups/group/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=2',
+      mergeRequests:
+        '/foobar/groups/group/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=2',
+      epics: '/foobar/groups/group/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=2',
+      milestones:
+        '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
+      iterations:
+        '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
+      vulnerabilities:
+        '/foobar/groups/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=2',
+      wikis: '/foobar/groups/group/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=2',
+    });
+  });
+
+  it('returns correct data sources with group context', () => {
+    expect(
+      autocompleteDataSources({
+        fullPath: 'group',
+        iid: '2',
+        isGroup: true,
+      }),
+    ).toEqual({
+      commands: '/foobar/groups/group/-/autocomplete_sources/commands?type=WorkItem&type_id=2',
+      labels: '/foobar/groups/group/-/autocomplete_sources/labels?type=WorkItem&type_id=2',
+      members: '/foobar/groups/group/-/autocomplete_sources/members?type=WorkItem&type_id=2',
+      issues: '/foobar/groups/group/-/autocomplete_sources/issues?type=WorkItem&type_id=2',
+      mergeRequests:
+        '/foobar/groups/group/-/autocomplete_sources/merge_requests?type=WorkItem&type_id=2',
+      epics: '/foobar/groups/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
+      milestones: '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
+      iterations: '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
+      vulnerabilities:
+        '/foobar/groups/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&type_id=2',
+      wikis: '/foobar/groups/group/-/autocomplete_sources/wikis?type=WorkItem&type_id=2',
+    });
+  });
+});
+
+describe('markdownPreviewPath', () => {
+  beforeEach(() => {
+    gon.relative_url_root = '/foobar';
+  });
+
+  it('returns correct data sources', () => {
+    expect(markdownPreviewPath({ fullPath: 'project/group', iid: '2' })).toBe(
+      '/foobar/project/group/-/preview_markdown?target_type=WorkItem&target_id=2',
+    );
+  });
+
+  it('returns correct data sources with group context', () => {
+    expect(markdownPreviewPath({ fullPath: 'group', iid: '2', isGroup: true })).toBe(
+      '/foobar/groups/group/-/preview_markdown?target_type=WorkItem&target_id=2',
+    );
   });
 });
 
@@ -169,7 +185,7 @@ describe('newWorkItemPath', () => {
 
   it('returns correct path for workItemType', () => {
     expect(
-      newWorkItemPath({ fullPath: 'group/project', workItemType: WORK_ITEM_TYPE_NAME_ISSUE }),
+      newWorkItemPath({ fullPath: 'group/project', workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE }),
     ).toBe('/foobar/group/project/-/issues/new');
   });
 
@@ -178,7 +194,7 @@ describe('newWorkItemPath', () => {
       newWorkItemPath({
         fullPath: 'group',
         isGroup: true,
-        workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+        workItemTypeName: WORK_ITEM_TYPE_ENUM_EPIC,
       }),
     ).toBe('/foobar/groups/group/-/epics/new');
   });
@@ -187,16 +203,6 @@ describe('newWorkItemPath', () => {
     expect(newWorkItemPath({ fullPath: 'project', query: '?foo=bar' })).toBe(
       '/foobar/project/-/work_items/new?foo=bar',
     );
-  });
-
-  it('returns `work_items` path for group issues', () => {
-    expect(
-      newWorkItemPath({
-        fullPath: 'my-group',
-        isGroup: true,
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-      }),
-    ).toBe('/foobar/groups/my-group/-/work_items/new');
   });
 });
 
@@ -217,18 +223,10 @@ describe('convertTypeEnumToName', () => {
   });
 });
 
-describe('getDisplayReference', () => {
-  it.each`
-    workItemFullPath             | workItemReference                           | result
-    ${'gitlab-org/project-path'} | ${'gitlab-org/project-path#101'}            | ${'#101'}
-    ${'gitlab-org/project-path'} | ${'other-root/gitlab-org/project-path#101'} | ${'other-root/gitlab-org/project-path#101'}
-    ${'gitlab-org'}              | ${'gitlab-org/project-path#101'}            | ${'gitlab-org/project-path#101'}
-  `(
-    'removes namespace from workItemReference if it matches workItemFullPath',
-    ({ workItemFullPath, workItemReference, result }) => {
-      expect(getDisplayReference(workItemFullPath, workItemReference)).toBe(result);
-    },
-  );
+describe('getWorkItemIcon', () => {
+  it.each(['epic', 'issue-type-epic'])('returns epic icon in case of %s', (icon) => {
+    expect(getWorkItemIcon(icon)).toBe('epic');
+  });
 });
 
 describe('isReference', () => {
@@ -356,194 +354,6 @@ describe('`makeDrawerUrlParam`', () => {
     expect(result).toEqual(
       btoa(JSON.stringify({ iid: '123', full_path: 'gitlab-org/gitlab', id: 1 })),
     );
-  });
-});
-
-describe('getNewWorkItemAutoSaveKey', () => {
-  let originalWindowLocation;
-
-  beforeEach(() => {
-    originalWindowLocation = window.location;
-    delete window.location;
-    window.location = new URL('https://gitlab.example.com');
-  });
-
-  afterEach(() => {
-    window.location = originalWindowLocation;
-  });
-
-  it('returns autosave key for a new work item', () => {
-    const autosaveKey = getNewWorkItemAutoSaveKey({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      workItemType: 'issue',
-    });
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-issue-draft');
-  });
-
-  it.each`
-    locationSearch                            | expectedAutosaveKey
-    ${'vulnerability_id=1'}                   | ${'new-gitlab-org/gitlab-list-route-vulnerability_id=1-issue-draft'}
-    ${'discussion_to_resolve=2'}              | ${'new-gitlab-org/gitlab-list-route-discussion_to_resolve=2-issue-draft'}
-    ${'issue[issue_type]=Issue'}              | ${'new-gitlab-org/gitlab-list-route-issue%5Bissue_type%5D=Issue-issue-draft'}
-    ${'issuable_template=FeatureIssue'}       | ${'new-gitlab-org/gitlab-list-route-issuable_template=FeatureIssue-issue-draft'}
-    ${'discussion_to_resolve=2&state=opened'} | ${'new-gitlab-org/gitlab-list-route-discussion_to_resolve=2-issue-draft'}
-  `(
-    'returns autosave key with query params $locationSearch',
-    ({ locationSearch, expectedAutosaveKey }) => {
-      window.location.search = locationSearch;
-      const autosaveKey = getNewWorkItemAutoSaveKey({
-        fullPath: 'gitlab-org/gitlab',
-        context: CREATION_CONTEXT_LIST_ROUTE,
-        workItemType: 'issue',
-      });
-
-      expect(autosaveKey).toBe(expectedAutosaveKey);
-    },
-  );
-
-  it('returns autosave key for new related item', () => {
-    const autosaveKey = getNewWorkItemAutoSaveKey({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      workItemType: 'issue',
-      relatedItemId: 'gid://gitlab/WorkItem/22',
-    });
-
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-related-id-22-issue-draft');
-  });
-});
-
-describe('getNewWorkItemWidgetsAutoSaveKey', () => {
-  it('returns autosave key for a new work item', () => {
-    const autosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-    });
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-widgets-draft');
-  });
-
-  it('returns autosave key for new related item', () => {
-    const autosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      relatedItemId: 'gid://gitlab/WorkItem/22',
-    });
-
-    expect(autosaveKey).toBe('new-gitlab-org/gitlab-list-route-related-id-22-widgets-draft');
-  });
-});
-
-describe('getWorkItemWidgets', () => {
-  it('returns the correct widgets for a work item', () => {
-    const result = getWorkItemWidgets({
-      workspace: {
-        workItem: workItemQueryResponse.data.workItem,
-      },
-    });
-
-    const { widgets } = workItemQueryResponse.data.workItem;
-    expect(result).toEqual({
-      TITLE: workItemQueryResponse.data.workItem.title,
-      TYPE: workItemQueryResponse.data.workItem.workItemType,
-      [WIDGET_TYPE_DESCRIPTION]: widgets.find((widget) => widget.type === WIDGET_TYPE_DESCRIPTION),
-      [WIDGET_TYPE_ASSIGNEES]: widgets.find((widget) => widget.type === WIDGET_TYPE_ASSIGNEES),
-      [WIDGET_TYPE_HIERARCHY]: widgets.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY),
-    });
-  });
-});
-
-describe('updateDraftWorkItemType', () => {
-  useLocalStorageSpy();
-
-  const workItemWidgetsAutosaveKey = 'autosave/new-gitlab-org/gitlab-list-route-widgets-draft';
-  const workItemType = {
-    id: 'gid://gitlab/WorkItemType/1',
-    name: WORK_ITEM_TYPE_NAME_ISSUE,
-    iconName: 'issue-type-issue',
-  };
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it('sets `TYPE` with workItemType to localStorage widgets drafts key when it does not exist', () => {
-    updateDraftWorkItemType({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      workItemType,
-    });
-
-    expect(localStorage.setItem).toHaveBeenCalledWith(
-      workItemWidgetsAutosaveKey,
-      JSON.stringify({ TYPE: workItemType }),
-    );
-  });
-
-  it('updates `TYPE` with workItemType to localStorage widgets drafts key when it already exists', () => {
-    localStorage.setItem(workItemWidgetsAutosaveKey, JSON.stringify({ TITLE: 'Some work item' }));
-
-    updateDraftWorkItemType({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      workItemType,
-    });
-
-    expect(localStorage.setItem).toHaveBeenCalledWith(
-      workItemWidgetsAutosaveKey,
-      JSON.stringify({ TITLE: 'Some work item', TYPE: workItemType }),
-    );
-  });
-
-  it('updates `TYPE` with workItemType to localStorage widgets for related item drafts key when it already exists', () => {
-    const workItemWidgetsKey =
-      'autosave/new-gitlab-org/gitlab-list-route-related-id-22-widgets-draft';
-    localStorage.setItem(workItemWidgetsKey, JSON.stringify({ TITLE: 'Some work item' }));
-
-    updateDraftWorkItemType({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      relatedItemId: 'gid://gitlab/WorkItem/22',
-      workItemType,
-    });
-
-    expect(localStorage.setItem).toHaveBeenCalledWith(
-      workItemWidgetsKey,
-      JSON.stringify({ TITLE: 'Some work item', TYPE: workItemType }),
-    );
-  });
-});
-
-describe('getDraftWorkItemType', () => {
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it('gets `TYPE` from localStorage widgets draft when it exists', () => {
-    localStorage.setItem(
-      'autosave/new-gitlab-org/gitlab-list-route-widgets-draft',
-      JSON.stringify({ TYPE: 'Issue' }),
-    );
-    const workItemType = getDraftWorkItemType({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-    });
-
-    expect(workItemType).toBe('Issue');
-  });
-
-  it('gets `TYPE` from localStorage widgets for related item draft when it exists', () => {
-    localStorage.setItem(
-      'autosave/new-gitlab-org/gitlab-list-route-related-id-22-widgets-draft',
-      JSON.stringify({ TYPE: 'Issue' }),
-    );
-    const workItemType = getDraftWorkItemType({
-      fullPath: 'gitlab-org/gitlab',
-      context: CREATION_CONTEXT_LIST_ROUTE,
-      relatedItemId: 'gid://gitlab/WorkItem/22',
-    });
-
-    expect(workItemType).toBe('Issue');
   });
 });
 

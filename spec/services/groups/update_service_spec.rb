@@ -177,20 +177,6 @@ RSpec.describe Groups::UpdateService, feature_category: :groups_and_projects do
           expect(updated_group.crm_enabled?).to be_truthy
           expect(updated_group.crm_group).to eq(internal_group)
         end
-
-        context 'when crm_source_group_id blank and issues have contacts' do
-          let(:params) { { crm_source_group_id: '' } }
-
-          before do
-            allow(public_group).to receive(:has_issues_with_contacts?).and_return(true)
-          end
-
-          it 'does not return an error' do
-            described_class.new(public_group, user, params).execute
-
-            expect(public_group.errors).to be_empty
-          end
-        end
       end
 
       context 'with existing crm_settings' do
@@ -241,23 +227,7 @@ RSpec.describe Groups::UpdateService, feature_category: :groups_and_projects do
           expect(updated_group.crm_enabled?).to be_truthy
         end
 
-        context 'when crm_source_group_id unchanged' do
-          let(:params) { { crm_source_group_id: public_group.id.to_s } }
-
-          let!(:issue) { create(:issue, project: create(:project, group: public_group)) }
-          let!(:contact) { create(:contact, group: public_group) }
-          let!(:issue_contact) { create(:issue_customer_relations_contact, issue: issue, contact: contact) }
-
-          it 'does not trigger contact source validation' do
-            public_group.crm_settings.update!(source_group_id: public_group.id)
-
-            described_class.new(public_group, user, params).execute
-
-            expect(public_group.errors).to be_empty
-          end
-        end
-
-        context 'when crm_source_group_id changed' do
+        context 'when crm_source_group_id present' do
           let(:params) { { crm_source_group_id: internal_group.id } }
 
           it 'updates crm_group' do
@@ -573,133 +543,6 @@ RSpec.describe Groups::UpdateService, feature_category: :groups_and_projects do
     end
   end
 
-  describe 'when updating namespace setting #step_up_auth_required_oauth_provider' do
-    let_it_be_with_reload(:group) { create(:group, :private) }
-    let_it_be(:user) { create(:user, owner_of: group) }
-
-    let(:ommiauth_provider_config_oidc) do
-      GitlabSettings::Options.new(
-        name: 'openid_connect',
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    let(:ommiauth_provider_config_oidc_aad) do
-      GitlabSettings::Options.new(
-        name: 'openid_connect_aad',
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    let(:params) { {} }
-
-    subject(:execute_update) { update_group(group, user, params) }
-
-    before do
-      stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config_oidc, ommiauth_provider_config_oidc_aad])
-      allow(Devise).to receive(:omniauth_providers).and_return([ommiauth_provider_config_oidc.name, ommiauth_provider_config_oidc_aad.name])
-    end
-
-    context 'when updating with valid provider' do
-      let(:params) { { step_up_auth_required_oauth_provider: 'openid_connect' } }
-
-      it 'successfully updates the setting' do
-        expect(execute_update).to be_truthy
-        expect(group.reload.namespace_settings.step_up_auth_required_oauth_provider).to eq('openid_connect')
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(omniauth_step_up_auth_for_namespace: false)
-        end
-
-        it 'does not update the setting when feature flag is disabled' do
-          expect(execute_update).to be_truthy
-          expect(group.reload.namespace_settings.step_up_auth_required_oauth_provider).to be_nil
-        end
-      end
-    end
-
-    context 'when updating to disabled (nil)' do
-      let(:params) { { step_up_auth_required_oauth_provider: nil } }
-
-      before do
-        group.namespace_settings.update!(step_up_auth_required_oauth_provider: 'openid_connect')
-      end
-
-      it 'successfully disables step-up auth' do
-        expect(execute_update).to be_truthy
-        expect(group.reload.namespace_settings.step_up_auth_required_oauth_provider).to be_nil
-      end
-    end
-
-    context 'when updating to disabled (empty string)' do
-      let(:params) { { step_up_auth_required_oauth_provider: '' } }
-
-      before do
-        group.namespace_settings.update!(step_up_auth_required_oauth_provider: 'openid_connect')
-      end
-
-      it 'successfully disables step-up auth' do
-        expect(execute_update).to be_truthy
-        expect(group.reload.namespace_settings.step_up_auth_required_oauth_provider).to be_nil
-      end
-    end
-
-    context 'when updating with invalid provider' do
-      let(:params) { { step_up_auth_required_oauth_provider: 'invalid_provider' } }
-
-      it 'fails to update with validation error' do
-        expect(execute_update).to be_falsey
-      end
-    end
-
-    context 'with inheritance from parent group' do
-      let_it_be_with_reload(:grandparent_group) { group }
-      let_it_be_with_reload(:parent_group) { create(:group, :private, parent: grandparent_group) }
-      let_it_be_with_reload(:group) { create(:group, :private, parent: parent_group) }
-      let_it_be(:user) { create(:user, owner_of: group) }
-
-      before do
-        grandparent_group.namespace_settings.update!(step_up_auth_required_oauth_provider: 'openid_connect')
-      end
-
-      context 'when updating to disabled (nil)' do
-        let(:params) { { step_up_auth_required_oauth_provider: nil } }
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'when updating with valid provider' do
-        let(:params) { { step_up_auth_required_oauth_provider: 'openid_connect_aad' } }
-
-        it { is_expected.to be_falsey }
-
-        it 'does not change step_up_auth_required_oauth_provider value' do
-          expect { execute_update }
-            .to not_change { group.reload.namespace_settings.step_up_auth_required_oauth_provider }
-            .and not_change { group.reload.namespace_settings.step_up_auth_required_oauth_provider_from_self_or_inherited }
-        end
-      end
-    end
-  end
-
   context 'updating default_branch_protection' do
     let(:service) do
       described_class.new(internal_group, user, default_branch_protection: Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
@@ -752,6 +595,97 @@ RSpec.describe Groups::UpdateService, feature_category: :groups_and_projects do
       it 'does not update the attribute' do
         expect { service.execute }.not_to change { internal_group.default_branch_protection_defaults }
         expect { service.execute }.not_to change { internal_group.namespace_settings.default_branch_protection_defaults }
+      end
+    end
+  end
+
+  context 'when setting enable_namespace_descendants_cache' do
+    let(:params) { { enable_namespace_descendants_cache: true } }
+
+    subject(:result) { described_class.new(public_group, user, params).execute }
+
+    context 'when the group_hierarchy_optimization feature flag is enabled' do
+      before do
+        stub_feature_flags(group_hierarchy_optimization: true)
+      end
+
+      context 'when enabling the setting' do
+        it 'creates the initial Namespaces::Descendants record' do
+          expect { result }.to change { public_group.reload.namespace_descendants.present? }.from(false).to(true)
+
+          expect(public_group.namespace_descendants.outdated_at).to be_present
+        end
+      end
+
+      context 'when accidentally enabling the setting again' do
+        it 'does nothing' do
+          namespace_descendants = create(:namespace_descendants, namespace: public_group)
+
+          expect { result }.not_to change { namespace_descendants.reload }
+        end
+      end
+
+      context 'when disabling the setting' do
+        before do
+          params[:enable_namespace_descendants_cache] = false
+        end
+
+        it 'removes the Namespaces::Descendants record' do
+          create(:namespace_descendants, namespace: public_group)
+
+          expect { result }.to change { public_group.reload.namespace_descendants }.to(nil)
+        end
+
+        context 'when the Namespaces::Descendants record is missing' do
+          it 'does not raise error' do
+            expect { result }.not_to raise_error
+          end
+        end
+      end
+    end
+
+    context 'when the group_hierarchy_optimization feature flag is disabled' do
+      before do
+        stub_feature_flags(group_hierarchy_optimization: false)
+      end
+
+      it 'does nothing' do
+        expect { result }.not_to change { public_group.reload.namespace_descendants.present? }.from(false)
+      end
+    end
+  end
+
+  context 'EventStore' do
+    let(:service) { described_class.new(group, user, **params) }
+    let(:root_group) { create(:group, path: 'root') }
+    let(:group) do
+      create(:group, parent: root_group, path: 'old-path', owners: user)
+    end
+
+    context 'when changing a group path' do
+      let(:new_path) { SecureRandom.hex }
+      let(:params) { { path: new_path } }
+
+      it 'publishes a GroupPathChangedEvent' do
+        old_path = group.full_path
+
+        expect { service.execute }
+          .to publish_event(Groups::GroupPathChangedEvent)
+          .with(
+            group_id: group.id,
+            root_namespace_id: group.root_ancestor.id,
+            old_path: old_path,
+            new_path: "root/#{new_path}"
+          )
+      end
+    end
+
+    context 'when not changing a group path' do
+      let(:params) { { name: 'very-new-name' } }
+
+      it 'does not publish a GroupPathChangedEvent' do
+        expect { service.execute }
+          .not_to publish_event(Groups::GroupPathChangedEvent)
       end
     end
   end

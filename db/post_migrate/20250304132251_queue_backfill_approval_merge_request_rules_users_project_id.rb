@@ -2,7 +2,7 @@
 
 class QueueBackfillApprovalMergeRequestRulesUsersProjectId < Gitlab::Database::Migration[2.2]
   milestone '17.10'
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   MIGRATION = "BackfillApprovalMergeRequestRulesUsersProjectId"
   DELAY_INTERVAL = 2.minutes
@@ -10,10 +10,31 @@ class QueueBackfillApprovalMergeRequestRulesUsersProjectId < Gitlab::Database::M
   SUB_BATCH_SIZE = 100
 
   def up
-    # no-op because the original migration failed (https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183354#note_2425371444)
+    queue_batched_background_migration(
+      MIGRATION,
+      :approval_merge_request_rules_users,
+      :id,
+      :project_id,
+      :approval_merge_request_rules,
+      :project_id,
+      :approval_merge_request_rule_id,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
   end
 
   def down
-    # no-op because the original migration failed (https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183354#note_2425371444)
+    delete_batched_background_migration(
+      MIGRATION,
+      :approval_merge_request_rules_users,
+      :id,
+      [
+        :project_id,
+        :approval_merge_request_rules,
+        :project_id,
+        :approval_merge_request_rule_id
+      ]
+    )
   end
 end

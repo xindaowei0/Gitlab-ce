@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Gitlab::Seeders::Ci::VariablesProjectSeeder, feature_category: :pipeline_composition do
+RSpec.describe ::Gitlab::Seeders::Ci::VariablesProjectSeeder, feature_category: :ci_variables do
   let_it_be(:project) { create(:project) }
 
   let(:seeder) { described_class.new(project_path: project.full_path) }
@@ -64,8 +64,9 @@ RSpec.describe ::Gitlab::Seeders::Ci::VariablesProjectSeeder, feature_category: 
     end
 
     it 'skips seeding when project path is invalid' do
-      expect { invalid_project_path_seeder.seed }
-        .not_to change { project.variables.count }
+      expect { invalid_project_path_seeder.seed }.to change {
+        project.variables.count
+      }.by(0)
     end
 
     it 'skips CI variable creation if CI variable already exists' do

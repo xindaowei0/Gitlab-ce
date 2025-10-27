@@ -25,10 +25,9 @@ workflow:
         --chart-sha "${GITLAB_HELM_CHART_REF}" \
         --admin-token "${GITLAB_QA_ADMIN_ACCESS_TOKEN}" \
         --retry 1 \
-        --resource-preset high \
         --ci \
         ${EXTRA_DEPLOY_VALUES}
-    - export QA_GITLAB_URL="http://gitlab.${GITLAB_DOMAIN}${QA_RELATIVE_URL_ROOT}"
+    - export QA_GITLAB_URL="http://gitlab.${GITLAB_DOMAIN}"
 
 .cng-test:
   image: "${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}-lfs-${LFS_VERSION}-chrome-${CHROME_VERSION}-docker-${DOCKER_VERSION}-kubectl-${KUBECTL_VERSION}-helm-${HELM_VERSION}-kind-${KIND_VERSION}"
@@ -46,6 +45,7 @@ workflow:
   variables:
     NAMESPACE: gitlab
     KUBECONFIG: /root/.kube/config
+    BUNDLE_WITHOUT: development
     RSPEC_LAST_RUN_RESULTS_FILE: "$CI_PROJECT_DIR/qa/tmp/examples.txt"
     ORCHESTRATOR_FORCE_COLOR: "true"
     DEPLOYMENT_TYPE: kind
@@ -57,33 +57,19 @@ workflow:
   before_script:
     - !reference [.qa-install, before_script]
     - !reference [.cng-deploy-cmd, script]
-    - bundle exec orchestrator metrics start --interval 1
   after_script:
     - !reference [.gitlab-qa-report, after_script]
-    - source $CI_PROJECT_DIR/scripts/utils.sh
-    - |
-      section_start "logs_section" "Saving environment logs"
-      bundle exec orchestrator log events --save || true
-      bundle exec orchestrator log pods --save --containers all --no-fail-on-missing-pods || true
-      section_end "logs_section"
-    - |
-      section_start "cpu_metrics" "CNG Env CPU Utilization Graphs"
-      bundle exec orchestrator metrics serve --type cpu || true
-      section_end "cpu_metrics"
-    - |
-      section_start "memory_metrics" "CNG Env Memory Utilization Graphs"
-      bundle exec orchestrator metrics serve --type memory || true
-      section_end "memory_metrics"
+    - bundle exec orchestrator log events --save
+    - bundle exec orchestrator log pods --save --containers all --no-fail-on-missing-pods
     # This command prints all the necessary arguments to be able to recreate the same deployment as on CI
     - |
       bundle exec orchestrator create deployment "${DEPLOYMENT_TYPE}" \
         --chart-sha "${GITLAB_HELM_CHART_REF}" \
-        --resource-preset high \
         --ci \
         --print-deploy-args \
         $(cat $CI_PROJECT_DIR/EXTRA_DEPLOY_VALUES)
   artifacts:
-    expire_in: 7 days
+    expire_in: 1 day
     when: always
     reports:
       junit: qa/tmp/rspec-*.xml
@@ -109,10 +95,12 @@ build-cng-env:
   needs:
     - pipeline: $PARENT_PIPELINE_ID
       job: clone-gitlab-repo
+    - pipeline: $PARENT_PIPELINE_ID
+      job: compile-production-assets
   variables:
     CNG_COMMIT_SHA: $GITLAB_CNG_MIRROR_REF
     CNG_ACCESS_TOKEN: $CNG_MIRROR_ACCESS_TOKEN
-    CNG_SKIP_REDUNDANT_JOBS: "true"
+    CNG_SKIP_REDUNDANT_JOBS: "false"
     GIT_STRATEGY: none
   # when running in backport, override CNG_COMMIT so it defaults to release branch instead
   # this ensures images are built using same stable release branch in CNG repository
@@ -173,16 +161,8 @@ cng-qa-min-redis-version:
       export EXTRA_DEPLOY_VALUES="--set redis.image.tag=${redis_version%.*}"
     - !reference [.cng-test, before_script]
   rules:
-    - !reference [.rules:test:mr-code-patterns, rules] # run validation for minimal supported redis version only on application code changes
+    - !reference [.rules:test:mr-code-patterns, rules]  # run validation for minimal supported redis version only on application code changes
     - *default-branch
-
-cng-relative-url:
-  extends:
-    - cng-instance
-  variables:
-    QA_SCENARIO: Test::Instance::Smoke
-    QA_RELATIVE_URL_ROOT: "/relative"
-    EXTRA_DEPLOY_VALUES: "--set global.appConfig.relativeUrlRoot=${QA_RELATIVE_URL_ROOT}"
 
 # ==========================================
 # Post test stage
@@ -191,6 +171,15 @@ e2e-test-report:
   extends: .rules:report:allure-report
   variables:
     ALLURE_REPORT_RESULTS_GLOB: "qa/tmp/allure-results"
+
+export-test-metrics:
+  extends:
+    - .export-test-metrics
+    - .rules:report:process-results
+
+export-code-paths-mapping:
+  extends:
+    - .export-code-paths-mapping
 
 notify-slack:
   extends:

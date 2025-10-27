@@ -78,7 +78,7 @@ Set up Dependency Scanning. For detailed instructions, follow [the Dependency Sc
    export_sbom
    ```
 
-   This `export.sh` script works in the following steps:
+   The above script works in the following steps:
 
    1. Create a CycloneDX SBOM export for the current pipeline.
    1. Check the status of that export, and stop when it's ready.
@@ -102,6 +102,6 @@ Set up Dependency Scanning. For detailed instructions, follow [the Dependency Sc
 
    ```
 
-1. Go to **Build** > **Pipelines** and confirm that the latest pipeline completed successfully.
+1. Go to **Build > Pipelines** and confirm that the latest pipeline completed successfully.
 
 In the job artifacts, `gl-sbom-merged-<pipeline_id>.cdx.json` file should be present.

@@ -8,7 +8,7 @@ module Gitlab
           include Gitlab::Utils::StrongMemoize
           include StageQueryHelpers
 
-          MAX_RECORDS = 50
+          MAX_RECORDS = 20
 
           MAPPINGS = {
             Issue => {

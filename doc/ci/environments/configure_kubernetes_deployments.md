@@ -45,9 +45,7 @@ deploy:
     name: production
     url: https://example.com
     kubernetes:
-      agent: path/to/agent/project:agent-name
-      dashboard:
-        namespace: production
+      namespace: production
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
@@ -56,7 +54,7 @@ When you use the GitLab Kubernetes integration to deploy to a Kubernetes cluster
 you can view cluster and namespace information. On the deployment
 job page, it's displayed above the job trace:
 
-![Deployment cluster information with cluster and namespace.](img/environments_deployment_cluster_v12_8.png)
+![Deployment cluster information with cluster and namespace.](../img/environments_deployment_cluster_v12_8.png)
 
 ## Configure incremental rollouts
 

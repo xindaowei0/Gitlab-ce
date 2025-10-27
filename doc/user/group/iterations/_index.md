@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Iterations
-description: Time-boxed workflow, program increments, cadence, and sprints.
 ---
 
 {{< details >}}
@@ -95,7 +94,7 @@ When you use iterations for rapid cycles:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/5077) in GitLab 14.1 [with a flag](../../../administration/feature_flags/_index.md), named `iteration_cadences`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/5077) in GitLab 14.1 [with a flag](../../../administration/feature_flags.md), named `iteration_cadences`. Disabled by default.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/354977) in GitLab 15.0: All scheduled iterations must start on the same day of the week as the cadence start day. Start date of cadence cannot be edited after the first iteration starts.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/354878) in GitLab 15.0.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/367493) in GitLab 15.4: A new automation start date can be selected for cadence. Upcoming iterations are scheduled to start on the same day of the week as the changed start date. Iteration cadences can be manually managed by turning off the automatic scheduling feature.
@@ -123,7 +122,7 @@ Prerequisites:
 To create an iteration cadence:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations**.
+1. Select **Plan > Iterations**.
 1. Select **New iteration cadence**.
 1. Enter the title and description of the iteration cadence.
 
@@ -146,7 +145,7 @@ To manually manage the created cadence, see [Create an iteration manually](#crea
 ### View the iterations list
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations**.
+1. Select **Plan > Iterations**.
 
 To view all the iterations in a cadence, ordered by descending date, select that iteration cadence.
 From there you can create a new iteration or select an iteration to get a more detailed view.
@@ -170,7 +169,7 @@ Prerequisites:
 To edit an iteration cadence:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations**.
+1. Select **Plan > Iterations**.
 1. To the right of the cadence you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and
    then select **Edit cadence**.
 1. Edit the fields.
@@ -185,7 +184,7 @@ To edit an iteration cadence:
 #### Turn on and off automatic scheduling for an iteration cadence
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations**.
+1. Select **Plan > Iterations**.
 1. To the right of the cadence for which you want to turn on or off automatic scheduling, select the
    vertical ellipsis ({{< icon name="ellipsis_v" >}}) and then select **Edit cadence**.
 1. Select or clear the **Enable automatic scheduling** checkbox.
@@ -240,7 +239,7 @@ Deleting an iteration cadence also deletes all iterations in that cadence.
 To delete an iteration cadence:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations**.
+1. Select **Plan > Iterations**.
 1. To the right of the cadence you want to delete, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and then select **Delete cadence**.
 1. Select **Delete cadence**.
 
@@ -251,7 +250,7 @@ to the next iteration.
 
 Iterations are changed by the special GitLab Automation Bot user, which you can see in the issue
 [system notes](../../project/system_notes.md).
-This user isn't a [billable user](../../../subscriptions/manage_users_and_seats.md#criteria-for-non-billable-users),
+This user isn't a [billable user](../../../subscriptions/self_managed/_index.md#billable-users),
 so it does not count toward the license limit count.
 
 On GitLab.com, this is the `automation-bot1` user.
@@ -277,7 +276,7 @@ Prerequisites:
 To create an iteration:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations**.
+1. Select **Plan > Iterations**.
 1. To the right of the cadence in which you want create an iteration, select the vertical ellipsis
    ({{< icon name="ellipsis_v" >}}) and then select **Add iteration**.
 1. Complete the fields.
@@ -299,7 +298,7 @@ Prerequisites:
 To edit an iteration:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations** and select an iteration cadence.
+1. Select **Plan > Iterations** and select an iteration cadence.
 1. Select the iteration you want edit. The iteration details page opens.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and then select **Edit**.
 1. Edit the fields:
@@ -323,7 +322,7 @@ Prerequisites:
 To delete an iteration:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations** and select an iteration cadence.
+1. Select **Plan > Iterations** and select an iteration cadence.
 1. Select the iteration you want edit. The iteration details page opens.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and then select **Delete**.
 1. Select **Delete**.
@@ -342,7 +341,7 @@ Closed iteration reports show the total number of issues completed by the due da
 To view an iteration report:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations** and select an iteration cadence.
+1. Select **Plan > Iterations** and select an iteration cadence.
 1. Select an iteration.
 
 ### Iteration burndown and burnup charts
@@ -386,7 +385,7 @@ understanding of scope attributable to each label.
 To group issues by label:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Iterations** and select an iteration cadence.
+1. Select **Plan > Iterations** and select an iteration cadence.
 1. Select an iteration.
 1. From the **Group by** dropdown list, select **Label**.
 1. From the **Filter by label** dropdown list, select the labels you want to group by.

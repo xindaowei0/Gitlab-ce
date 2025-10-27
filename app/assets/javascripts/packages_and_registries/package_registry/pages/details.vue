@@ -3,9 +3,6 @@ import {
   GlAlert,
   GlBadge,
   GlButton,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownItem,
-  GlIcon,
   GlLink,
   GlModal,
   GlModalDirective,
@@ -18,6 +15,7 @@ import {
 import { createAlert } from '~/alert';
 import { TYPENAME_PACKAGES_PACKAGE } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { objectToQuery } from '~/lib/utils/url_utility';
 import { s__, __ } from '~/locale';
 import { packageTypeToTrackCategory } from '~/packages_and_registries/package_registry/utils';
@@ -38,7 +36,6 @@ import {
   DELETE_PACKAGE_TRACKING_ACTION,
   REQUEST_DELETE_PACKAGE_TRACKING_ACTION,
   CANCEL_DELETE_PACKAGE_TRACKING_ACTION,
-  INSTALL_PACKAGE_TRACKING_ACTION,
   REQUEST_FORWARDING_HELP_PAGE_PATH,
   SHOW_DELETE_SUCCESS_ALERT,
   FETCH_PACKAGE_DETAILS_ERROR_MESSAGE,
@@ -61,11 +58,8 @@ export default {
     GlAlert,
     GlBadge,
     GlButton,
-    GlDisclosureDropdown,
-    GlDisclosureDropdownItem,
     GlEmptyState,
     GlModal,
-    GlIcon,
     GlLink,
     GlTab,
     GlTabs,
@@ -88,21 +82,20 @@ export default {
     GlModal: GlModalDirective,
   },
   mixins: [Tracking.mixin()],
-  inject: ['emptyListIllustration', 'projectListUrl', 'groupListUrl'],
+  inject: ['emptyListIllustration', 'projectListUrl', 'groupListUrl', 'breadCrumbState'],
   trackingActions: {
     DELETE_PACKAGE_TRACKING_ACTION,
     REQUEST_DELETE_PACKAGE_TRACKING_ACTION,
     CANCEL_DELETE_PACKAGE_TRACKING_ACTION,
-    INSTALL_PACKAGE_TRACKING_ACTION,
   },
   data() {
     return {
       deletePackageModalContent: DELETE_MODAL_CONTENT,
+      filesToDelete: [],
+      mutationLoading: false,
       versionsMutationLoading: false,
       packageEntity: {},
       groupSettings: {},
-      showInstructions: false,
-      isDropdownVisible: false,
     };
   },
   apollo: {
@@ -120,6 +113,11 @@ export default {
           captureError: true,
           error,
         });
+      },
+      result() {
+        this.breadCrumbState.updateName(
+          `${this.packageEntity?.name} v${this.packageEntity?.version}`,
+        );
       },
     },
     groupSettings: {
@@ -181,7 +179,6 @@ export default {
     isValidPackage() {
       return this.isLoading || Boolean(this.packageEntity.name);
     },
-    // eslint-disable-next-line vue/no-unused-properties -- tracking() is required by Tracking mixin.
     tracking() {
       return {
         category: packageTypeToTrackCategory(this.packageType),
@@ -222,25 +219,11 @@ export default {
         },
       ];
     },
-    hasInstallationInstructions() {
-      const packageTypesWithInstructions = [
-        PACKAGE_TYPE_CONAN,
-        PACKAGE_TYPE_MAVEN,
-        PACKAGE_TYPE_NPM,
-        PACKAGE_TYPE_NUGET,
-        PACKAGE_TYPE_PYPI,
-      ];
-
-      // Composer packages only have installation instructions on the group level
-      if (this.packageType === PACKAGE_TYPE_COMPOSER) {
-        return Boolean(this.groupListUrl);
-      }
-
-      // Other package types that support installation instructions
-      return packageTypesWithInstructions.includes(this.packageType);
-    },
   },
   methods: {
+    formatSize(size) {
+      return numberToHumanSize(size);
+    },
     navigateToListWithSuccessModal() {
       const returnTo =
         !this.groupListUrl || document.referrer.includes(this.projectName)
@@ -258,24 +241,10 @@ export default {
     resetDeleteModalContent() {
       this.deletePackageModalContent = DELETE_MODAL_CONTENT;
     },
-    toggleShowInstructions() {
-      this.showInstructions = !this.showInstructions;
-      this.track(this.$options.trackingActions.INSTALL_PACKAGE_TRACKING_ACTION);
-    },
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.moreActionsTooltip : '';
-    },
   },
   i18n: {
     DELETE_MODAL_TITLE,
     otherVersionsTabTitle: s__('PackageRegistry|Other versions'),
-    moreActionsTooltip: __('Actions'),
   },
   links: {
     REQUEST_FORWARDING_HELP_PAGE_PATH,
@@ -316,81 +285,26 @@ export default {
     <package-title :package-entity="packageEntity">
       <template #delete-button>
         <gl-button
-          v-if="hasInstallationInstructions"
-          class="gl-grow"
-          variant="confirm"
-          data-testid="install-button"
-          @click="toggleShowInstructions"
-          >{{ s__('PackageRegistry|Install') }}</gl-button
-        >
-        <gl-disclosure-dropdown
           v-if="canDelete"
-          v-gl-tooltip="showDropdownTooltip"
-          category="tertiary"
-          placement="bottom-end"
-          class="sm:!-gl-my-3"
-          data-testid="package-options-dropdown"
-          :title="$options.i18n.moreActionsTooltip"
-          block
-          @shown="showDropdown"
-          @hidden="hideDropdown"
+          v-gl-modal="'delete-modal'"
+          variant="danger"
+          category="primary"
+          data-testid="delete-package"
         >
-          <template #toggle>
-            <div class="gl-mb-2 gl-min-h-7 @sm/panel:!gl-mb-0">
-              <gl-button
-                class="gl-new-dropdown-toggle gl-w-full @sm/panel:!gl-hidden"
-                button-text-classes="gl-flex gl-justify-between gl-w-full"
-                category="secondary"
-                :aria-label="$options.i18n.moreActionsTooltip"
-              >
-                <span>{{ $options.i18n.moreActionsTooltip }}</span>
-                <gl-icon class="dropdown-chevron" name="chevron-down" />
-              </gl-button>
-              <gl-button
-                class="gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret gl-hidden @sm/panel:!gl-flex"
-                category="tertiary"
-                icon="ellipsis_v"
-                :aria-label="$options.i18n.moreActionsTooltip"
-                :title="$options.i18n.moreActionsTooltip"
-              />
-            </div>
-          </template>
-          <gl-disclosure-dropdown-item
-            v-gl-modal="'delete-modal'"
-            variant="danger"
-            data-testid="delete-package"
-          >
-            <template #list-item>
-              {{ __('Delete') }}
-            </template>
-          </gl-disclosure-dropdown-item>
-        </gl-disclosure-dropdown>
+          {{ __('Delete') }}
+        </gl-button>
       </template>
     </package-title>
 
-    <gl-modal
-      v-if="hasInstallationInstructions"
-      v-model="showInstructions"
-      :title="__('Installation')"
-      modal-id="installation-instructions-modal"
-      data-testid="installation-instructions-modal"
-      hide-footer
-      no-focus-on-show
-    >
-      <template #modal-title>
-        <h2 class="gl-heading-2 gl-my-0">{{ __('Installation') }}</h2>
-      </template>
-      <installation-commands :package-entity="packageEntity" data-testid="installation-commands" />
-    </gl-modal>
-
     <gl-tabs>
-      <gl-tab :title="__('Details')">
-        <div data-testid="package-information-content" class="-gl-mt-3">
+      <gl-tab :title="__('Detail')">
+        <div data-testid="package-information-content">
           <package-history :package-entity="packageEntity" :project-name="projectName" />
 
           <gl-alert v-if="showDeprecationAlert" :dismissible="false" variant="warning">
             {{ s__('PackageRegistry|This package version has been deprecated.') }}
           </gl-alert>
+          <installation-commands :package-entity="packageEntity" />
 
           <additional-metadata
             v-if="showMetadata"

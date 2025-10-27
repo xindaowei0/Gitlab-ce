@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Mattermost notifications
-description: "Configure Mattermost notifications to receive notifications from GitLab in Mattermost channels."
 ---
 
 {{< details >}}
@@ -34,9 +33,9 @@ in Mattermost:
 Incoming Webhooks might be blocked on your Mattermost instance. Ask your Mattermost administrator
 to enable it on:
 
-- **Mattermost System Console** > **Integrations** > **Integration Management** in Mattermost
+- **Mattermost System Console > Integrations > Integration Management** in Mattermost
   versions 5.12 and later.
-- **Mattermost System Console** > **Integrations** > **Custom Integrations** in Mattermost
+- **Mattermost System Console > Integrations > Custom Integrations** in Mattermost
   versions 5.11 and earlier.
 
 Display name override is not enabled by default, you need to ask your administrator to enable it on that same section.
@@ -53,7 +52,7 @@ After the Mattermost instance has an incoming webhook set up, you can set up Git
 to send the notifications:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Mattermost notifications**.
 1. Select the GitLab events to generate notifications for. For each event you select, input the Mattermost channel
    to receive the notification. You do not need to add the hash sign (`#`).
@@ -69,6 +68,6 @@ to send the notifications:
    - **Labels to be notified**: Optional. Labels required for the issue or merge request
      to trigger a notification. Leave blank to notify for all issues and merge requests.
    - **Labels to be notified behavior**: When you use the **Labels to be notified** filter,
-     messages are sent when an issue or merge request contains any of the labels specified
+     messages are sent when an issue or merge request contains _any_ of the labels specified
      in the filter. You can also choose to trigger messages only when the issue or merge request
-     contains all the labels defined in the filter.
+     contains _all_ the labels defined in the filter.

@@ -25,12 +25,6 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
 
 ## Prerequisites
 
-{{< history >}}
-
-- **Relative path** field [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128416) from **Gitaly relative path** in GitLab 16.3.
-
-{{< /history >}}
-
 - [Git Large File Storage (LFS)](../../../topics/git/lfs/_index.md) must be enabled:
   - On GitLab.com, LFS is already enabled.
   - On GitLab Self-Managed instances, a GitLab administrator must
@@ -44,7 +38,7 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
   Image thumbnails are stored as other uploads, and are not associated with a project but rather
   with a specific design model.
 
-  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin area** > **Projects**
+  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin area > Projects**
   and then selecting the project in question. The **Relative path** field contains `@hashed` in its value.
 
 If the requirements are not met, you are notified in the **Designs** section.
@@ -80,7 +74,7 @@ To view a design:
 The design you selected opens. You can then [zoom in](#zoom-in-on-a-design) on it or
 [create a comment](#add-a-comment-to-a-design).
 
-![The 'Designs' section in a GitLab issue, displaying uploaded design mockups.](img/design_management_v14_10.png)
+![Designs section](img/design_management_v14_10.png)
 
 When viewing a design, you can move to other designs. To do so, either:
 
@@ -134,10 +128,10 @@ To add a design to an issue:
 
    - Drag a file from your file browser and drop it in the drop zone in the **Designs** section.
 
-     ![Uploading a new design by dragging and dropping it onto the issue page.](img/design_drag_and_drop_uploads_v13_2.png)
+     ![Drag and drop design uploads](img/design_drag_and_drop_uploads_v13_2.png)
 
    - Take a screenshot or copy a local image file into your clipboard, hover your cursor over the
-     drop zone, and press <kbd>Control</kbd> or <kbd>Command</kbd>+<kbd>V</kbd>.
+     drop zone, and press <kbd>Control</kbd> or <kbd>Cmd</kbd> + <kbd>V</kbd>.
 
      When pasting images like this, keep the following in mind:
 
@@ -169,7 +163,7 @@ It's shown as either **Showing latest version** or **Showing version #N**.
 
 ### Skipped designs
 
-When you upload an image with the same filename as an existing uploaded design and that is the
+When you upload an image with the same filename as an existing uploaded design _and_ that is the
 same, it's skipped. This means that no new version of the design is created.
 When designs are skipped, a warning message is displayed.
 
@@ -222,7 +216,7 @@ and in GitLab 16.1 and later it can be [verified by Geo as well](https://gitlab.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1 [with a flag](../../../administration/feature_flags/_index.md) named `content_editor_on_issues`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1 [with a flag](../../../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375172) in GitLab 16.2.
 - Feature flag `content_editor_on_issues` removed in GitLab 16.5.
 
@@ -243,7 +237,7 @@ You can start [discussions](../../discussions/_index.md) on uploaded designs. To
 1. Select the design.
 <!-- vale gitlab_base.SubstitutionWarning = NO -->
 <!-- Disable Vale so it doesn't catch "click" -->
-1. Select the image. A pin is created in that spot, identifying the discussion's location.
+1. Click or tap the image. A pin is created in that spot, identifying the discussion's location.
 <!-- vale gitlab_base.SubstitutionWarning = YES -->
 1. Enter your message.
 1. Select **Comment**.
@@ -272,16 +266,16 @@ Prerequisites:
 
 To delete a comment from a design:
 
-1. On the comment you want to delete, select **More actions** {{< icon name="ellipsis_v" >}} > **Delete comment**.
+1. On the comment you want to delete, select **More actions** {{< icon name="ellipsis_v" >}} **> Delete comment**.
 1. On the confirmation dialog, select **Delete comment**.
 
 ## Resolve a discussion thread on a design
 
 When you're done discussing part of a design, you can resolve the discussion thread.
 
-To mark a thread as resolved or open, either:
+To mark a thread as resolved or unresolved, either:
 
-- In the upper-right corner of the first comment of the discussion, select **Resolve thread** or **Reopen thread** ({{< icon name="check-circle" >}}).
+- In the upper-right corner of the first comment of the discussion, select **Resolve thread** or **Unresolve thread** ({{< icon name="check-circle" >}}).
 - Add a new comment to the thread and select or clear the **Resolve thread** checkbox.
 
 Resolving a discussion thread also marks any pending [to-do items](../../todos.md) related to notes
@@ -310,7 +304,7 @@ GitLab automatically renders raw URLs as an abbreviated [reference](../../markdo
 
 > See [#13195[Group_view.png]](https://gitlab.com/gitlab-org/gitlab/-/issues/13195/designs/Group_view.png).
 
-Linking to an image differs from [embedding the image](../../markdown.md#images) in a comment or description.
+Note that linking to an image differs from [embedding the image](../../markdown.md#images) in a comment or description.
 It's not possible to embed a design this way.
 
 ## Design activity records

@@ -14,7 +14,7 @@ module Gitlab
       end
 
       def find_authenticated_requester(request_formats)
-        deploy_token_from_request || user(request_formats)
+        user(request_formats) || deploy_token_from_request
       end
 
       def user(request_formats)
@@ -33,12 +33,6 @@ module Gitlab
         nil
       end
 
-      def job_from_token
-        find_job_from_job_token
-      rescue Gitlab::Auth::AuthenticationError
-        nil
-      end
-
       def find_sessionless_user(request_format)
         case request_format
         when :graphql_api
@@ -53,8 +47,7 @@ module Gitlab
       end
 
       def can_sign_in_bot?(user)
-        # Allow bots and service accounts to access both API and archive endpoints
-        (user&.project_bot? || user&.service_account?) && (api_request? || archive_request?)
+        (user&.project_bot? || user&.service_account?) && api_request?
       end
 
       def valid_access_token?(scopes: [])
@@ -65,10 +58,6 @@ module Gitlab
         true
       rescue Gitlab::Auth::AuthenticationError
         false
-      end
-
-      def current_token_scopes
-        access_token&.scopes.to_a
       end
 
       private

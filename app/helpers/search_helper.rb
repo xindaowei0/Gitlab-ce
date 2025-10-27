@@ -11,6 +11,7 @@ module SearchHelper
     :snippets,
     :sort,
     :force_search_results,
+    :project_ids,
     :type
   ].freeze
 
@@ -64,7 +65,8 @@ module SearchHelper
   def generic_results(term)
     search_pattern = Regexp.new(Regexp.escape(term), "i")
 
-    generic_results = combined_generic_results
+    generic_results = project_autocomplete + default_autocomplete + help_autocomplete
+    generic_results.concat(default_autocomplete_admin) if current_user.can_read_all_resources?
     generic_results.select { |result| result[:label] =~ search_pattern }
   end
 
@@ -217,19 +219,13 @@ module SearchHelper
         hash[:group] = { id: search_group.id, name: search_group.name, full_name: search_group.full_name }
         hash[:group_metadata] = {
           issues_path: issues_group_path(search_group),
-          mr_path: merge_requests_group_path(search_group, assignee_username: current_user&.username)
+          mr_path: merge_requests_group_path(search_group)
         }
       end
 
       if search_has_project?
         hash[:project] = { id: @project.id, name: @project.name }
-        hash[:project_metadata] = {}
-
-        if @project.feature_available?(:merge_requests, current_user)
-          mr_path = project_merge_requests_path(@project, assignee_username: current_user&.username)
-          hash[:project_metadata][:mr_path] = mr_path
-        end
-
+        hash[:project_metadata] = { mr_path: project_merge_requests_path(@project) }
         if @project.feature_available?(:issues, current_user)
           hash[:project_metadata][:issues_path] =
             project_issues_path(@project)
@@ -280,10 +276,6 @@ module SearchHelper
 
   private
 
-  def combined_generic_results
-    project_autocomplete + default_autocomplete + help_autocomplete + default_autocomplete_admin
-  end
-
   def formatted_count(scope)
     return "0" if @timeout
 
@@ -301,8 +293,6 @@ module SearchHelper
 
   # Autocomplete results for settings pages, for admins
   def default_autocomplete_admin
-    return [] unless current_user.can_read_all_resources?
-
     [
       { category: "Jump to", label: _("Admin area / Dashboard"), url: admin_root_path }
     ]
@@ -315,9 +305,8 @@ module SearchHelper
       { category: "Help", label: _("Markdown Help"),                url: help_page_path("user/markdown.md") },
       { category: "Help", label: _("Permissions Help"),             url: help_page_path("user/permissions.md") },
       { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access.md") },
-      { category: "Help", label: _("Rake Tasks Help"),
-        url: help_page_path("administration/raketasks/_index.md") },
-      { category: "Help", label: _("SSH Keys Help"), url: help_page_path("user/ssh.md") },
+      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/_index.md") },
+      { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh.md") },
       {
         category: "Help",
         label: s_("Webhooks|System hooks help"),
@@ -482,6 +471,29 @@ module SearchHelper
     Sanitize.clean(str)
   end
 
+  def search_filter_link(scope, label, data: {}, search: {})
+    search_params = params
+      .merge(search)
+      .merge({ scope: scope })
+      .permit(SEARCH_GENERIC_PARAMS)
+
+    if @scope == scope
+      li_class = 'active'
+      count = formatted_count(scope)
+    else
+      badge_class = 'js-search-count hidden'
+      badge_data = { url: search_count_path(search_params) }
+    end
+
+    content_tag :li, class: li_class, data: data do
+      link_to search_path(search_params) do
+        concat label
+        concat ' '
+        concat gl_badge_tag(count, { class: badge_class, data: badge_data })
+      end
+    end
+  end
+
   def active_nav?(active_scope, active_type, type)
     return active_scope unless @scope.to_s == 'issues'
     return active_type if type
@@ -579,7 +591,7 @@ module SearchHelper
   end
 
   def simple_search_highlight_and_truncate(text, phrase, options = {})
-    highlight(search_sanitize(search_truncate(text)), phrase.split, options) if text.is_a?(String) && !text.empty?
+    highlight(search_sanitize(search_truncate(text)), phrase.split, options)
   end
 
   # Sanitize a HTML field for search display. Most tags are stripped out and the
@@ -601,6 +613,8 @@ module SearchHelper
 
   # _search_highlight is used in EE override
   def highlight_and_truncate_issuable(issuable, search_term, _search_highlight)
+    return unless issuable.description.present?
+
     simple_search_highlight_and_truncate(issuable.description, search_term)
   end
 

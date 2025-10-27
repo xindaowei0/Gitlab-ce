@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Disabling Geo
@@ -42,7 +42,7 @@ To remove the **primary** site:
 
 1. [Remove all secondary Geo sites](remove_geo_site.md)
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Nodes**.
+1. Select **Geo > Nodes**.
 1. Select **Remove** for the **primary** node.
 1. Confirm by selecting **Remove** when the prompt appears.
 
@@ -57,7 +57,7 @@ Geo node in a PostgreSQL console (`sudo gitlab-psql`):
 
   ```sql
   SELECT slot_name, slot_type, active FROM pg_replication_slots; -- view present replication slots
-  SELECT pg_drop_replication_slot('slot_name'); -- where slot_name is the one expected from the previous command
+  SELECT pg_drop_replication_slot('slot_name'); -- where slot_name is the one expected from above
   ```
 
 - To remove all secondary replication slots:

@@ -19,16 +19,9 @@ module Ci
 
       REQUEST_CACHE_KEY = :job_token_authorizations
       CAPTURE_DELAY = 5.minutes
-      AUTHORIZATION_ROW_LIMIT = 1000
 
       scope :for_project, ->(accessed_project) { where(accessed_project: accessed_project) }
       scope :preload_origin_project, -> { includes(origin_project: :route) }
-      scope :with_existing_origin_projects, -> {
-        origin_ids = limit(AUTHORIZATION_ROW_LIMIT).pluck(:origin_project_id)
-        existing_ids = Project.where(id: origin_ids).limit(AUTHORIZATION_ROW_LIMIT).pluck(:id)
-
-        where(origin_project_id: existing_ids)
-      }
 
       attribute :job_token_policies, ::Gitlab::Database::Type::SymbolizedJsonb.new
       validates :job_token_policies, json_schema: {
@@ -46,7 +39,11 @@ module Ci
           }
         )
 
-        # We are tracking ci job token access to project resources, but we
+        # Skip self-referential accesses as they are always allowed and don't need
+        # to be logged neither added to the allowlist.
+        return if label == 'same-project'
+
+        # We are tracking an attempt of cross-project utilization but we
         # are not yet persisting this log until a request successfully
         # completes. We will do that in a middleware. This is because the policy
         # rule about job token scope may be satisfied but a subsequent rule in

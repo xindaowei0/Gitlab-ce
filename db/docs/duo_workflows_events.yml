@@ -3,12 +3,11 @@ table_name: duo_workflows_events
 classes:
 - Ai::DuoWorkflows::Event
 feature_categories:
-- duo_agent_platform
+- duo_workflow
 description:
 introduced_by_url:
 milestone: '17.5'
-gitlab_schema: gitlab_main_org
+gitlab_schema: gitlab_main_cell
 sharding_key:
   project_id: projects
-  namespace_id: namespaces
 table_size: small

@@ -1,9 +1,8 @@
 ---
-stage: Developer Experience
-group: API
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: REST API deprecations
-description: "List of deprecated fields and planned breaking changes in the GitLab REST API."
 ---
 
 You should regularly review the following deprecations and make the recommended changes. These deprecations often signal improved API features and recommend using new fields
@@ -75,7 +74,7 @@ Breaking change. [Related issue](https://gitlab.com/gitlab-org/gitlab/-/issues/3
 The endpoint to get the configuration of approvals for a project returns
 empty arrays for `approvers` and `approval_groups`.
 These fields were deprecated in favor of the endpoint to
-[list all approval rules](../merge_request_approvals.md#list-all-approval-rules-for-a-merge-request)
+[get project approval rules](../merge_request_approvals.md#get-all-approval-rules-for-project)
 for a merge request. API users are encouraged to switch to this endpoint instead.
 
 These fields will be removed from the `get configuration` endpoint in v5 of the GitLab REST API.

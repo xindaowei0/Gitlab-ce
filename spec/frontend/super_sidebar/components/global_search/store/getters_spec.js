@@ -21,6 +21,7 @@ import {
   MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
   MOCK_SORTED_AUTOCOMPLETE_OPTIONS,
   MOCK_SCOPED_SEARCH_OPTIONS_DEF,
+  MOCK_DASHBOARD_FLAG_ENABLED_SEARCH_OPTIONS,
 } from '../mock_data';
 
 describe('Global Search Store Getters', () => {
@@ -267,6 +268,22 @@ describe('Global Search Store Getters', () => {
           MOCK_DEFAULT_SEARCH_OPTIONS.slice(2, MOCK_DEFAULT_SEARCH_OPTIONS.length),
         );
       });
+
+      describe('when feature flag mergeRequestDashboard is enabled', () => {
+        beforeEach(() => {
+          window.gon.features = { mergeRequestDashboard: true };
+        });
+
+        afterEach(() => {
+          window.gon.features = {};
+        });
+
+        it('returns the correct array', () => {
+          expect(getters.defaultSearchOptions(state, mockGetters)).toStrictEqual(
+            MOCK_DASHBOARD_FLAG_ENABLED_SEARCH_OPTIONS,
+          );
+        });
+      });
     });
 
     describe('without a user', () => {
@@ -356,20 +373,24 @@ describe('Global Search Store Getters', () => {
     it('returns the correct name', () => {
       state.search = 'pie';
 
-      expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual('Search for `pie` in…');
+      expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual('Search for `pie` in...');
 
       state.commandChar = '@';
-      expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual('Search for `pie` users in…');
+      expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual(
+        'Search for `pie` users in...',
+      );
     });
 
     it('does not escape name', () => {
       state.search = '<pie`>#$%';
 
-      expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual('Search for `<pie`>#$%` in…');
+      expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual(
+        'Search for `<pie`>#$%` in...',
+      );
 
       state.commandChar = '>';
       expect(getters.scopedSearchGroup(state, {}).name).toStrictEqual(
-        'Search for `<pie`>#$%` pages in…',
+        'Search for `<pie`>#$%` pages in...',
       );
     });
   });
@@ -383,8 +404,8 @@ describe('Global Search Store Getters', () => {
     const expectUniqueAutocompleteResults = (result) => {
       expect(result).toStrictEqual(MOCK_GROUPED_AUTOCOMPLETE_OPTIONS);
 
-      expect(findGroupItems(result, 'Users')).toHaveLength(totalResults);
-      expect(findGroupItems(result, 'Projects')).toHaveLength(totalProjects);
+      expect(findGroupItems(result, 'Users').length).toBe(totalResults);
+      expect(findGroupItems(result, 'Projects').length).toBe(totalProjects);
     };
 
     describe('without duplicates', () => {
@@ -488,11 +509,11 @@ describe('Global Search Store Getters', () => {
 
   describe.each`
     commandChar | header
-    ${'>'}      | ${'Search for `%{searchTerm}` pages in…'}
-    ${'@'}      | ${'Search for `%{searchTerm}` users in…'}
-    ${':'}      | ${'Search for `%{searchTerm}` projects in…'}
-    ${'~'}      | ${'Search for `%{searchTerm}` files in…'}
-    ${'}'}      | ${'Search for `%{searchTerm}` in…'}
+    ${'>'}      | ${'Search for `%{searchTerm}` pages in...'}
+    ${'@'}      | ${'Search for `%{searchTerm}` users in...'}
+    ${':'}      | ${'Search for `%{searchTerm}` projects in...'}
+    ${'~'}      | ${'Search for `%{searchTerm}` files in...'}
+    ${'}'}      | ${'Search for `%{searchTerm}` in...'}
   `('scopedSearchGroup', ({ commandChar, header }) => {
     beforeEach(() => {
       createState();

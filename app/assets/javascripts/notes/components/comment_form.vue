@@ -1,10 +1,9 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
 import $ from 'jquery';
-import { mapActions, mapState } from 'pinia';
-import { parseBoolean } from '~/lib/utils/common_utils';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { createAlert } from '~/alert';
-import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN, STATUS_REOPENED } from '~/issues/constants';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import {
@@ -20,12 +19,13 @@ import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
+
 import { badgeState } from '~/merge_requests/badge_state';
-import { useNotes } from '~/notes/store/legacy_notes';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import { COMMENT_FORM } from '../i18n';
 import { createNoteErrorMessages, isSlashCommand } from '../utils';
+
 import issuableStateMixin from '../mixins/issuable_state';
 import CommentFieldLayout from './comment_field_layout.vue';
 import CommentTypeDropdown from './comment_type_dropdown.vue';
@@ -80,15 +80,16 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'isToggleStateButtonLoading',
+    ...mapGetters([
       'getCurrentUserLastNote',
-      'getNoteableData',
-      'getNotesData',
       'getUserData',
+      'getNoteableData',
+      'getNoteableDataByProp',
+      'getNotesData',
       'openState',
       'hasDrafts',
     ]),
+    ...mapState(['isToggleStateButtonLoading']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
@@ -97,7 +98,6 @@ export default {
         [constants.ISSUE_NOTEABLE_TYPE]: this.$options.i18n.issue,
         [constants.EPIC_NOTEABLE_TYPE]: this.$options.i18n.epic,
         [constants.MERGE_REQUEST_NOTEABLE_TYPE]: this.$options.i18n.mergeRequest,
-        [constants.INCIDENT_NOTEABLE_TYPE]: this.$options.i18n.incident,
       };
 
       const noteableTypeKey =
@@ -154,6 +154,9 @@ export default {
     markdownPreviewPath() {
       return this.getNoteableData.preview_note_path;
     },
+    author() {
+      return this.getUserData;
+    },
     canToggleIssueState() {
       return (
         this.getNoteableData.current_user.can_update &&
@@ -172,6 +175,9 @@ export default {
     },
     isIssue() {
       return constants.NOTEABLE_TYPE_MAPPING[this.noteableType] === constants.ISSUE_NOTEABLE_TYPE;
+    },
+    isEpic() {
+      return constants.NOTEABLE_TYPE_MAPPING[this.noteableType] === constants.EPIC_NOTEABLE_TYPE;
     },
     isMergeRequest() {
       return (
@@ -192,21 +198,11 @@ export default {
 
       return null;
     },
-    autosaveKeyInternalNote() {
-      if (this.isLoggedIn) {
-        return `${this.autosaveKey}/internalNote`;
-      }
-
-      return null;
-    },
     shouldDisableField() {
       return this.isSubmitting && !this.isMeasuringCommentTemperature;
     },
     shouldMeasureNoteTemperature() {
       return !isSlashCommand(this.note) && this.glAbilities.measureCommentTemperature;
-    },
-    showLockedWidget() {
-      return !this.canCreateNote && this.isLocked(this.getNoteableData);
     },
   },
   watch: {
@@ -221,13 +217,9 @@ export default {
     $(document).on('issuable:change', (e, isClosed) => {
       this.toggleIssueLocalState(isClosed ? STATUS_CLOSED : STATUS_REOPENED);
     });
-
-    if (this.autosaveKeyInternalNote) {
-      this.noteIsInternal = parseBoolean(getDraft(this.autosaveKeyInternalNote));
-    }
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'saveNote',
       'removePlaceholderNotes',
       'closeIssuable',
@@ -302,8 +294,6 @@ export default {
             if (withIssueAction) {
               this.toggleIssueState();
             }
-
-            clearDraft(this.autosaveKeyInternalNote);
           })
           .catch(({ response }) => {
             this.handleSaveError(response);
@@ -364,18 +354,17 @@ export default {
         }
       }
     },
+    hasEmailParticipants() {
+      return this.getNoteableData.issue_email_participants?.length;
+    },
     dismissError(index) {
       this.errors.splice(index, 1);
     },
     onInput(value) {
       this.note = value;
     },
-    // eslint-disable-next-line vue/no-unused-properties -- append() is part of the component's public API.
     append(value) {
       this.$refs.markdownEditor.append(value);
-    },
-    setInternalNoteCheckbox() {
-      updateDraft(this.autosaveKeyInternalNote, this.noteIsInternal);
     },
   },
 };
@@ -384,7 +373,7 @@ export default {
 <template>
   <div>
     <note-signed-out-widget v-if="!isLoggedIn" />
-    <discussion-locked-widget v-else-if="showLockedWidget" :issuable-type="noteableDisplayName" />
+    <discussion-locked-widget v-else-if="!canCreateNote" :issuable-type="noteableDisplayName" />
     <ul v-else-if="canCreateNote" class="notes notes-form timeline">
       <timeline-entry-item class="note-form">
         <div class="flash-container gl-mb-2"></div>
@@ -409,6 +398,7 @@ export default {
               :is-internal-note="noteIsInternal"
               :note="note"
               :noteable-data="getNoteableData"
+              :noteable-type="noteableType"
             >
               <markdown-editor
                 ref="markdownEditor"
@@ -444,7 +434,6 @@ export default {
                 v-model="noteIsInternal"
                 class="gl-basis-full"
                 data-testid="internal-note-checkbox"
-                @input="setInternalNoteCheckbox"
               >
                 {{ $options.i18n.internal }}
                 <help-icon

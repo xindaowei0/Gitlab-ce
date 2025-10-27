@@ -1,6 +1,6 @@
 <script>
 import { GlLink, GlSkeletonLoader } from '@gitlab/ui';
-import { GlSingleStat } from '@gitlab/ui/src/charts';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { SUPPORTED_FORMATS, getFormatter } from '~/lib/utils/unit_format';
 import { formatTimeSpent } from '~/lib/utils/datetime_utility';
 import { s__, formatNumber } from '~/locale';
@@ -72,11 +72,11 @@ export default {
 </script>
 <template>
   <div class="gl-mb-6 gl-flex gl-flex-wrap gl-gap-6">
-    <gl-skeleton-loader v-if="loading" :height="18">
-      <rect width="45" height="18" rx="4" />
-      <rect x="50" width="45" height="18" rx="4" />
-      <rect x="100" width="45" height="18" rx="4" />
-      <rect x="150" width="45" height="18" rx="4" />
+    <gl-skeleton-loader v-if="loading" :height="30">
+      <rect width="45" height="30" rx="4" />
+      <rect x="50" width="45" height="30" rx="4" />
+      <rect x="100" width="45" height="30" rx="4" />
+      <rect x="150" width="45" height="30" rx="4" />
     </gl-skeleton-loader>
     <template v-else>
       <div v-for="statistic in statistics" :key="statistic.label">
@@ -87,7 +87,6 @@ export default {
           :unit="statistic.unit || ''"
           :should-animate="true"
           use-delimiters
-          variant="neutral"
         />
         <gl-link
           v-if="shouldDisplayLink(statistic)"

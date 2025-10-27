@@ -6,111 +6,6 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { project.owner }
 
-  describe 'GET #discussions' do
-    let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
-    let_it_be(:commit) { project.commit_by(oid: sha) }
-
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        id: sha
-      }
-    end
-
-    let(:send_request) { get discussions_namespace_project_commit_path(params) }
-
-    before do
-      sign_in(user)
-    end
-
-    context 'with a valid commit' do
-      it 'returns all discussions in trimmed format' do
-        create(:note_on_commit, project: project, commit_id: sha)
-
-        send_request
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response.content_type).to eq('application/json; charset=utf-8')
-
-        json_response = Gitlab::Json.parse(response.body)
-        expect(json_response).to have_key('discussions')
-        expect(json_response['discussions']).to be_an(Array)
-
-        # Check that the response doesn't contain the extra fields
-        if json_response['discussions'].any?
-          discussion = json_response['discussions'].first
-          expect(discussion).to have_key('id')
-          expect(discussion).to have_key('reply_id')
-          expect(discussion).to have_key('confidential')
-          expect(discussion).to have_key('diff_discussion')
-          expect(discussion).to have_key('notes')
-
-          # These fields should NOT be present in the trimmed response format
-          expect(discussion).not_to have_key('project_id')
-          expect(discussion).not_to have_key('commit_id')
-          expect(discussion).not_to have_key('expanded')
-          expect(discussion).not_to have_key('for_commit')
-          expect(discussion).not_to have_key('individual_note')
-          expect(discussion).not_to have_key('resolvable')
-          expect(discussion).not_to have_key('truncated_diff_lines')
-          expect(discussion).not_to have_key('active')
-          expect(discussion).not_to have_key('line_code')
-          expect(discussion).not_to have_key('diff_file')
-          expect(discussion).not_to have_key('original_position')
-          expect(discussion).not_to have_key('discussion_path')
-          expect(discussion).not_to have_key('positions')
-          expect(discussion).not_to have_key('line_codes')
-        end
-      end
-
-      it 'returns empty discussions array when no discussions exist' do
-        send_request
-
-        expect(response).to have_gitlab_http_status(:ok)
-        json_response = Gitlab::Json.parse(response.body)
-        expect(json_response).to have_key('discussions')
-        expect(json_response['discussions']).to eq([])
-      end
-
-      it 'includes both diff discussions and regular discussions' do
-        # Create a regular note
-        create(:note_on_commit, project: project, commit_id: sha)
-
-        # Create a diff note
-        create(:diff_note_on_commit, project: project, commit_id: sha)
-
-        send_request
-
-        expect(response).to have_gitlab_http_status(:ok)
-        json_response = Gitlab::Json.parse(response.body)
-
-        expect(json_response).to have_key('discussions')
-        expect(json_response['discussions'].length).to eq(2)
-
-        # Check we have both types
-        discussions = json_response['discussions']
-        diff_discussions = discussions.select { |d| d['diff_discussion'] }
-        regular_discussions = discussions.reject { |d| d['diff_discussion'] }
-
-        expect(diff_discussions).not_to be_empty
-        expect(regular_discussions).not_to be_empty
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(rapid_diffs_on_commit_show: false)
-        end
-
-        it 'returns 404' do
-          send_request
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
-    end
-  end
-
   describe '#rapid_diffs' do
     let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
     let_it_be(:commit) { project.commit_by(oid: sha) }
@@ -127,6 +22,25 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
 
     before do
       sign_in(user)
+    end
+
+    context 'when the feature flag rapid_diffs is disabled' do
+      before do
+        stub_feature_flags(rapid_diffs: false)
+      end
+
+      it 'returns 404' do
+        send_request
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+
+      it 'uses show action when rapid_diffs query parameter doesnt exist' do
+        get project_commit_path(project, commit)
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(response.body).to include('data-page="projects:commit:show"')
+      end
     end
 
     it 'returns 200' do
@@ -155,6 +69,28 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
       expect(assigns(:diffs)).to be_a(Gitlab::Diff::FileCollection::Commit)
       expect(assigns(:environment)).to be_nil
       expect(response).to render_template(:rapid_diffs)
+    end
+
+    context 'for stream_url' do
+      it 'returns stream_url with offset' do
+        send_request
+
+        url = "/#{project.full_path}/-/commit/#{commit.id}/diffs_stream?offset=5&view=inline"
+
+        expect(assigns(:stream_url)).to eq(url)
+      end
+
+      context 'when view is set to parallel' do
+        let_it_be(:diff_view) { :parallel }
+
+        it 'returns stream_url with parallel view' do
+          send_request
+
+          url = "/#{project.full_path}/-/commit/#{commit.id}/diffs_stream?offset=5&view=parallel"
+
+          expect(assigns(:stream_url)).to eq(url)
+        end
+      end
     end
   end
 
@@ -219,8 +155,8 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
           let(:expected_stats) do
             {
               visible_count: 6,
-              email_path: "/#{project.full_path}/-/commit/#{sha}.patch",
-              diff_path: "/#{project.full_path}/-/commit/#{sha}.diff"
+              email_path: "/#{project.full_path}/-/commit/#{sha}.diff",
+              diff_path: "/#{project.full_path}/-/commit/#{sha}.patch"
             }
           end
         end
@@ -269,15 +205,15 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
       end
 
       context 'with signed in user' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :expanded_diff_files, use_second_scope: false do
-          let(:current_user) { user }
+        it_behaves_like 'rate limited endpoint', rate_limit_key: :expanded_diff_files do
+          let_it_be(:current_user) { user }
 
           before do
             sign_in current_user
           end
 
           def request
-            get diff_files_namespace_project_commit_url(params)
+            get diff_files_namespace_project_commit_url(params), params: { scope: user }
           end
         end
       end
@@ -291,65 +227,7 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
             get diff_files_namespace_project_commit_url(params),
               params: { scope: request_ip }, env: { REMOTE_ADDR: request_ip }
           end
-
-          def request_with_second_scope
-            get diff_files_namespace_project_commit_url(params), env: { REMOTE_ADDR: '1.2.3.5' }
-          end
         end
-      end
-    end
-  end
-
-  describe 'GET #diff_file' do
-    let(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
-    let(:commit) { project.commit_by(oid: sha) }
-    let(:diff_file_path) do
-      diff_file_namespace_project_commit_path(namespace_id: project.namespace, project_id: project, id: sha)
-    end
-
-    let(:diff_file) { commit.diffs.diff_files.first }
-    let(:old_path) { diff_file.old_path }
-    let(:new_path) { diff_file.new_path }
-    let(:ignore_whitespace_changes) { false }
-    let(:view) { 'inline' }
-
-    let(:params) do
-      {
-        old_path: old_path,
-        new_path: new_path,
-        ignore_whitespace_changes: ignore_whitespace_changes,
-        view: view
-      }.compact
-    end
-
-    let(:send_request) { get diff_file_path, params: params }
-
-    before do
-      sign_in(user)
-    end
-
-    include_examples 'diff file endpoint'
-
-    context 'with whitespace-only diffs' do
-      let(:ignore_whitespace_changes) { true }
-      let(:diffs_collection) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
-
-      before do
-        allow(diff_file).to receive(:whitespace_only?).and_return(true)
-      end
-
-      it 'makes a call to diffs_resource with ignore_whitespace_change: false' do
-        expect_next_instance_of(described_class) do |instance|
-          allow(instance).to receive(:diffs_resource).and_return(diffs_collection)
-
-          expect(instance).to receive(:diffs_resource).with(
-            hash_including(ignore_whitespace_change: false)
-          ).and_return(diffs_collection)
-        end
-
-        send_request
-
-        expect(response).to have_gitlab_http_status(:success)
       end
     end
   end

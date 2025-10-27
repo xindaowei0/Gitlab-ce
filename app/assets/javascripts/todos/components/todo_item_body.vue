@@ -19,10 +19,9 @@ import {
   TODO_ACTION_TYPE_UNMERGEABLE,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRED,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON,
-  DUO_ACCESS_GRANTED_ACTIONS,
+  TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED,
+  TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED,
 } from '../constants';
-import TodoItemTitle from './todo_item_title.vue';
-import TodoItemTitleHiddenBySaml from './todo_item_title_hidden_by_saml.vue';
 
 export default {
   components: {
@@ -33,8 +32,11 @@ export default {
   directives: {
     SafeHtml,
   },
-  inject: ['currentUserId'],
   props: {
+    currentUserId: {
+      type: String,
+      required: true,
+    },
     todo: {
       type: Object,
       required: true,
@@ -59,18 +61,15 @@ export default {
         this.todo.action !== TODO_ACTION_TYPE_UNMERGEABLE &&
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRED &&
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON &&
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)
+        this.todo.action !== TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED &&
+        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
       );
     },
     showAvatarOnNote() {
-      // do not show avatar on duo todo's which were authored by the user
       return (
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action) ||
-        this.todo.author.id !== this.currentUserId
+        this.todo.action !== TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED &&
+        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
       );
-    },
-    titleComponent() {
-      return this.isHiddenBySaml ? TodoItemTitleHiddenBySaml : TodoItemTitle;
     },
     author() {
       if (this.isHiddenBySaml) {
@@ -127,7 +126,7 @@ export default {
         this.todo.action === TODO_ACTION_TYPE_APPROVAL_REQUIRED ||
         this.todo.action === TODO_ACTION_TYPE_ADDED_APPROVER
       ) {
-        name = s__('Todos|created a merge request you can approve');
+        name = sprintf(s__('Todos|set %{who} as an approver'), { who: this.actionSubject });
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_UNMERGEABLE) {
@@ -163,8 +162,16 @@ export default {
         name = s__('Todos|Your SSH key is expiring soon');
       }
 
-      if (DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)) {
-        name = this.todo.body;
+      if (this.todo.action === TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED) {
+        name = s__(
+          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
+        );
+      }
+
+      if (this.todo.action === TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED) {
+        name = s__(
+          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
+        );
       }
 
       if (!name) {
@@ -184,37 +191,30 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-min-w-0 gl-gap-3" data-testid="todo-item-container">
-    <div v-if="showAvatarOnNote" class="gl-hidden @sm/panel:gl-inline-block">
-      <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1" class="gl-mt-1">
-        <gl-avatar :size="32" :src="author.avatarUrl" role="none" />
+  <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
+    <div v-if="showAvatarOnNote" class="gl-mr-3 gl-hidden sm:gl-inline-block">
+      <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1">
+        <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
       </gl-avatar-link>
     </div>
-
-    <div class="gl-flex gl-min-w-0 gl-flex-col gl-gap-1">
-      <component
-        :is="titleComponent"
-        :todo="todo"
-        class="gl-flex gl-min-w-0 gl-items-center gl-gap-1 gl-overflow-hidden gl-whitespace-nowrap gl-text-sm gl-text-subtle"
-      />
-
-      <div>
-        <div v-if="showAuthorOnNote" class="gl-inline-flex gl-font-bold">
-          <gl-link
-            v-if="author"
-            :href="author.webUrl"
-            class="!gl-text-default"
-            data-testid="todo-author-name-content"
-            >{{ authorOnNote }}</gl-link
-          >
-          <span v-else>{{ $options.i18n.removed }}</span>
-          <span v-if="todo.note">:</span>
-        </div>
-        <span v-if="actionName" data-testid="todo-action-name-content">
-          {{ actionName }}
-        </span>
-        <span v-if="noteText" v-safe-html="noteText"></span>
+    <div>
+      <div v-if="showAuthorOnNote" class="gl-inline-flex gl-font-bold">
+        <gl-link
+          v-if="author"
+          :href="author.webUrl"
+          class="!gl-text-default"
+          data-testid="todo-author-name-content"
+          >{{ authorOnNote }}</gl-link
+        >
+        <span v-else>{{ $options.i18n.removed }}</span>
+        <span v-if="todo.note">:</span>
       </div>
+      <span v-if="actionName" data-testid="todo-action-name-content">
+        {{ actionName }}
+      </span>
+      <span v-if="noteText" v-safe-html="noteText"></span>
+
+      <!-- TODO: AI? Review summary here: https://gitlab.com/gitlab-org/gitlab/-/work_items/483061 -->
     </div>
   </div>
 </template>

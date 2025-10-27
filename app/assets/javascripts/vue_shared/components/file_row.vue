@@ -1,9 +1,8 @@
 <script>
-import { GlTruncate, GlIcon, GlTooltipDirective, GlButton } from '@gitlab/ui';
+import { GlTruncate, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { escapeFileUrl } from '~/lib/utils/url_utility';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import FileHeader from '~/vue_shared/components/file_row_header.vue';
-import { InternalEvents } from '~/tracking';
 
 export default {
   name: 'FileRow',
@@ -12,12 +11,10 @@ export default {
     FileIcon,
     GlTruncate,
     GlIcon,
-    GlButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     file: {
       type: Object,
@@ -84,10 +81,7 @@ export default {
       this.$emit('toggleTreeOpen', path);
     },
     clickFile() {
-      this.trackEvent('click_file_tree_browser_on_repository_page');
-
       // Manual Action if a tree is selected/opened
-      if (this.isTree) this.$emit('clickTree', this.file.path);
       if (this.isTree && this.hasUrlAtCurrentRoute()) {
         this.toggleTreeOpen(this.file.path);
       }
@@ -105,7 +99,7 @@ export default {
       });
     },
     hasPathAtCurrentRoute() {
-      if (!this.$router || !this.$router.currentRoute || this.file.isShowMore) {
+      if (!this.$router || !this.$router.currentRoute) {
         return false;
       }
 
@@ -122,7 +116,7 @@ export default {
     hasUrlAtCurrentRoute() {
       if (!this.$router || !this.$router.currentRoute) return true;
 
-      return escapeFileUrl(this.$router.currentRoute.path) === escapeFileUrl(this.fileRouterUrl);
+      return this.$router.currentRoute.path === escapeFileUrl(this.fileRouterUrl);
     },
   },
 };
@@ -130,62 +124,49 @@ export default {
 
 <template>
   <file-header v-if="file.isHeader" :path="file.path" />
-  <gl-button
-    v-else-if="file.isShowMore"
-    category="tertiary"
-    :loading="file.loading"
-    class="!gl-border-none !gl-pl-6"
-    button-text-classes="gl-text-blue-700"
-    @click="$emit('showMore')"
-  >
-    {{ __('Show more') }}
-  </gl-button>
-  <button
+  <div
     v-else
     :class="fileClass"
     :title="textForTitle"
     :data-level="level"
     class="file-row"
-    :aria-expanded="file.type === 'tree' ? file.opened.toString() : undefined"
-    :aria-label="file.name"
+    role="button"
     @click="clickFile"
+    @mouseleave="$emit('mouseleave', $event)"
   >
-    <span
-      ref="textOutput"
-      class="file-row-name"
-      :title="file.name"
-      :data-qa-file-name="file.name"
-      data-testid="file-row-name-container"
-      :class="[fileClasses, { 'str-truncated': !truncateMiddle, 'gl-min-w-0': truncateMiddle }]"
-    >
-      <gl-icon
-        v-if="file.linked"
-        v-gl-tooltip="
-          __('This file was linked in the page URL and will appear as the first one in the list')
-        "
-        name="link"
-        :size="16"
-      />
-      <file-icon
-        class="gl-mr-2"
-        :class="{ 'gl-text-subtle': file.type === 'tree' }"
-        :file-name="file.name"
-        :loading="file.loading"
-        :folder="isTree"
-        :opened="file.opened"
-        :size="16"
-        :submodule="file.submodule"
-      />
-      <gl-truncate
-        v-if="truncateMiddle"
-        :text="file.name"
-        position="middle"
-        class="gl-items-center gl-pr-7"
-      />
-      <template v-else>{{ file.name }}</template>
-    </span>
-    <slot></slot>
-  </button>
+    <div class="file-row-name-container">
+      <span
+        ref="textOutput"
+        class="file-row-name"
+        :title="file.name"
+        :data-qa-file-name="file.name"
+        data-testid="file-row-name-container"
+        :class="[fileClasses, { 'str-truncated': !truncateMiddle, 'gl-min-w-0': truncateMiddle }]"
+      >
+        <gl-icon
+          v-if="file.linked"
+          v-gl-tooltip="
+            __('This file was linked in the page URL and will appear as the first one in the list')
+          "
+          name="link"
+          :size="16"
+        />
+        <file-icon
+          class="file-row-icon"
+          :class="{ 'gl-text-subtle': file.type === 'tree' }"
+          :file-name="file.name"
+          :loading="file.loading"
+          :folder="isTree"
+          :opened="file.opened"
+          :size="16"
+          :submodule="file.submodule"
+        />
+        <gl-truncate v-if="truncateMiddle" :text="file.name" position="middle" class="gl-pr-7" />
+        <template v-else>{{ file.name }}</template>
+      </span>
+      <slot></slot>
+    </div>
+  </div>
 </template>
 
 <style>
@@ -199,7 +180,6 @@ export default {
   border-radius: 3px;
   text-align: left;
   cursor: pointer;
-  color: unset;
 }
 
 .file-row-name-container {
@@ -210,13 +190,18 @@ export default {
 }
 
 .file-row-name {
-  display: flex;
-  align-items: center;
+  display: inline-block;
   flex: 1;
   max-width: inherit;
-  line-height: 1rem;
+  height: 19px;
+  line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-left: calc(var(--level) * var(--file-row-level-padding, 16px));
+  margin-left: calc(var(--level) * 16px);
+}
+
+.file-row-name .file-row-icon {
+  margin-right: 2px;
+  vertical-align: middle;
 }
 </style>

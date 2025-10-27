@@ -37,10 +37,9 @@ RSpec.shared_context 'ProjectPolicy context' do
   let(:planner_permissions) do
     base_guest_permissions +
       %i[
-        admin_issue admin_work_item admin_issue_board admin_issue_board_list admin_label
-        admin_milestone admin_wiki read_confidential_issues update_issue
-        reopen_issue read_internal_note
-        download_wiki_code create_wiki export_work_items
+        admin_issue admin_work_item admin_issue_board admin_issue_board_list admin_label admin_milestone
+        read_confidential_issues update_issue reopen_issue destroy_issue read_internal_note
+        download_wiki_code create_wiki admin_wiki export_work_items
       ]
   end
 
@@ -66,9 +65,9 @@ RSpec.shared_context 'ProjectPolicy context' do
       admin_merge_request admin_tag create_build
       create_commit_status create_container_image create_deployment
       create_environment create_merge_request_from
-      create_pipeline create_release create_wiki
-      destroy_container_image destroy_container_image_tag push_code read_pod_logs
-      read_terraform_state resolve_note update_build cancel_build
+      create_pipeline create_release
+      create_wiki destroy_container_image destroy_container_image_tag push_code read_pod_logs
+      read_terraform_state resolve_note update_build cancel_build update_commit_status
       update_container_image update_deployment update_environment
       update_merge_request update_pipeline update_release destroy_release
       read_resource_group update_resource_group update_escalation_status
@@ -77,9 +76,9 @@ RSpec.shared_context 'ProjectPolicy context' do
 
   let(:base_maintainer_permissions) do
     %i[
-      add_cluster admin_build admin_container_image
+      add_cluster admin_build admin_commit_status admin_container_image
       admin_cicd_variables admin_deployment admin_environment admin_note admin_pipeline
-      admin_project admin_project_member admin_push_rules admin_runners admin_snippet admin_terraform_state
+      admin_project admin_project_member admin_push_rules admin_runner admin_snippet admin_terraform_state
       admin_wiki create_deploy_token destroy_deploy_token manage_deploy_tokens
       push_to_delete_protected_branch read_deploy_token update_snippet
       admin_upload destroy_upload admin_member_access_request read_member_access_request rename_project
@@ -101,7 +100,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       archive_project change_namespace change_visibility_level destroy_issue
       destroy_merge_request manage_owners remove_fork_project remove_project
       set_issue_created_at set_issue_iid set_issue_updated_at
-      set_note_created_at create_group_link update_group_link delete_group_link
+      set_note_created_at
     ]
   end
 

@@ -46,8 +46,8 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     let(:users_activity_page?) { true }
 
     before do
-      allow(helper).to receive(:current_controller?).and_call_original
-      allow(helper).to receive(:current_controller?).with('users').and_return(users_activity_page?)
+      allow(helper).to receive(:current_path?).and_call_original
+      allow(helper).to receive(:current_path?).with('users#activity').and_return(users_activity_page?)
     end
 
     context 'when on users activity page' do
@@ -87,8 +87,8 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     let(:users_activity_page?) { true }
 
     before do
-      allow(helper).to receive(:current_controller?).and_call_original
-      allow(helper).to receive(:current_controller?).with('users').and_return(users_activity_page?)
+      allow(helper).to receive(:current_path?).and_call_original
+      allow(helper).to receive(:current_path?).with('users#activity').and_return(users_activity_page?)
     end
 
     subject { helper.event_user_info(event) }
@@ -101,6 +101,31 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
       let(:users_activity_page?) { false }
 
       it { is_expected.to include('<div') }
+    end
+  end
+
+  describe '#event_target_path' do
+    subject { helper.event_target_path(event.present) }
+
+    context 'when target is a work item' do
+      let(:work_item) { create(:work_item) }
+      let(:event) { create(:event, target: work_item, target_type: 'WorkItem') }
+
+      it { is_expected.to eq(Gitlab::UrlBuilder.build(work_item, only_path: true)) }
+    end
+
+    context 'when target is a group level work item' do
+      let(:work_item) { create(:work_item, namespace: create(:group)) }
+      let(:event) { create(:event, target: work_item, target_type: 'WorkItem') }
+
+      it { is_expected.to eq(Gitlab::UrlBuilder.build(work_item, only_path: true)) }
+    end
+
+    context 'when target is not a work item' do
+      let(:issue) { create(:issue) }
+      let(:event) { create(:event, target: issue) }
+
+      it { is_expected.to eq([project, issue]) }
     end
   end
 
@@ -188,41 +213,6 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
       end
     end
 
-    context 'for work items' do
-      let(:work_item) { create(:work_item) }
-
-      it 'returns the url to the work item' do
-        event.target_type = work_item.class.name
-        event.target_id = work_item.id
-
-        expect(helper.event_feed_url(event)).to eq(Gitlab::UrlBuilder.build(work_item))
-      end
-    end
-
-    context 'for wiki page' do
-      # We need non-frozen project since wiki activity touches it
-      let_it_be(:project_2) { create(:project) }
-
-      let(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project_2) }
-      let(:note) { create(:note, noteable: wiki_page_meta, project: project_2, author: user) }
-
-      before do
-        event.action = 6 # commented
-        event.project = project_2 # commented
-        event.target_type = note.class.name
-        event.target_id = note.id
-      end
-
-      it 'returns the wiki page URL' do
-        expect(helper.event_feed_url(event))
-          .to eq(project_wiki_url(project_2, wiki_page_meta.canonical_slug, anchor: dom_id(event.target)))
-      end
-
-      it 'contains the wiki page slug as link text' do
-        expect(helper.event_feed_title(event)).to include(wiki_page_meta.wiki_page.slug)
-      end
-    end
-
     context 'for merge request' do
       before do
         event.target = create(:merge_request, source_project: project_with_repo)
@@ -240,9 +230,7 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     it 'returns project commit url' do
       event.target = create(:note_on_commit, project: project_with_repo)
 
-      expect(helper.event_feed_url(event)).to eq(
-        project_commit_url(event.project, event.note_target, anchor: dom_id(event.target))
-      )
+      expect(helper.event_feed_url(event)).to eq(project_commit_url(event.project, event.note_target))
     end
 
     it 'returns event note target url' do
@@ -270,24 +258,6 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
         action: :pushed)
 
       expect(helper.event_feed_url(event)).to eq(nil)
-    end
-
-    it 'returns wiki page url' do
-      event = create(:wiki_page_event)
-
-      expect(helper.event_feed_url(event)).to eq(event_wiki_page_target_url(event))
-    end
-
-    it 'returns design url' do
-      event = create(:design_event)
-
-      expect(helper.event_feed_url(event)).to eq(design_url(event.design))
-    end
-
-    it 'returns project url' do
-      event = create(:project_created_event)
-
-      expect(helper.event_feed_url(event)).to eq(project_url(event.project))
     end
   end
 
@@ -333,7 +303,7 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     end
 
     context 'for non-matching events' do
-      let(:event) { create(:event, :created, target: nil, project: nil) }
+      let(:event) { create(:event, :created) }
 
       it 'returns no preposition' do
         expect(helper.event_preposition(event)).to be_nil
@@ -594,8 +564,8 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     let(:users_activity_page?) { true }
 
     before do
-      allow(helper).to receive(:current_controller?).and_call_original
-      allow(helper).to receive(:current_controller?).with('users').and_return(users_activity_page?)
+      allow(helper).to receive(:current_path?).and_call_original
+      allow(helper).to receive(:current_path?).with('users#activity').and_return(users_activity_page?)
     end
 
     context 'when on the user activity page' do

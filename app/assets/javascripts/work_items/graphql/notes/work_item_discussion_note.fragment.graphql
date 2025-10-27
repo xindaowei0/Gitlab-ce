@@ -16,15 +16,6 @@ fragment WorkItemDiscussionNote on Note {
   }
   discussion {
     id
-    resolved
-    resolvable
-    resolvedBy {
-      id
-      name
-    }
-    userPermissions {
-      resolveNote
-    }
     notes {
       nodes {
         ...WorkItemNote

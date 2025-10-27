@@ -75,37 +75,30 @@ module ApplicationSettingsHelper
   def global_search_settings_checkboxes(form)
     [
       form.gitlab_ui_checkbox_component(
-        :anonymous_searches_allowed,
-        _("Allow unauthenticated users to use search"),
-        checkbox_options: {
-          checked: @application_setting.anonymous_searches_allowed, multiple: false
-        }
-      ),
-      form.gitlab_ui_checkbox_component(
         :global_search_block_anonymous_searches_enabled,
-        _("Restrict global search to authenticated users only"),
+        _("Enable blocking of anonymous global search requests"),
         checkbox_options: {
           checked: @application_setting.global_search_block_anonymous_searches_enabled, multiple: false
         }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_issues_enabled,
-        _("Show issues in global search results"),
+        _("Enable issues tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_issues_enabled, multiple: false }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_merge_requests_enabled,
-        _("Show merge requests in global search results"),
+        _("Enable merge requests tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_merge_requests_enabled, multiple: false }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_snippet_titles_enabled,
-        _("Show snippets in global search results"),
+        _("Enable snippet tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_snippet_titles_enabled, multiple: false }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_users_enabled,
-        _("Show users in global search results"),
+        _("Enable users tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_users_enabled, multiple: false }
       )
     ]
@@ -148,18 +141,14 @@ module ApplicationSettingsHelper
   end
 
   def import_sources_checkboxes(form)
-    import_sources_without_templates = Gitlab::ImportSources.import_table.reject do |importer|
-      Gitlab::ImportSources.template?(importer.name)
-    end
-
-    import_sources_without_templates.map do |source|
-      checked = @application_setting.import_sources.include?(source.name)
+    Gitlab::ImportSources.options.map do |name, source|
+      checked = @application_setting.import_sources.include?(source)
 
       form.gitlab_ui_checkbox_component(
         :import_sources,
-        source.title,
+        name,
         checkbox_options: { checked: checked, multiple: true, autocomplete: 'off' },
-        checked_value: source.name,
+        checked_value: source,
         unchecked_value: nil
       )
     end
@@ -261,7 +250,6 @@ module ApplicationSettingsHelper
       :after_sign_up_text,
       :akismet_api_key,
       :akismet_enabled,
-      :allow_immediate_namespaces_deletion,
       :allow_local_requests_from_hooks_and_services,
       :allow_local_requests_from_web_hooks_and_services,
       :allow_local_requests_from_system_hooks,
@@ -279,10 +267,7 @@ module ApplicationSettingsHelper
       :auto_devops_domain,
       :autocomplete_users_limit,
       :autocomplete_users_unauthenticated_limit,
-      :allow_bypass_placeholder_confirmation,
-      :ci_delete_pipelines_in_seconds_limit_human_readable,
       :ci_job_live_trace_enabled,
-      :ci_partitions_size_limit,
       :concurrent_github_import_jobs_limit,
       :concurrent_bitbucket_import_jobs_limit,
       :concurrent_bitbucket_server_import_jobs_limit,
@@ -302,9 +287,7 @@ module ApplicationSettingsHelper
       :default_projects_limit,
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
-      :default_dark_syntax_highlighting_theme,
       :delete_inactive_projects,
-      :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
@@ -333,7 +316,6 @@ module ApplicationSettingsHelper
       :enabled_git_access_protocol,
       :enforce_ci_inbound_job_token_scope_enabled,
       :enforce_email_subaddress_restrictions,
-      :require_email_verification_on_account_locked,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,
@@ -366,7 +348,6 @@ module ApplicationSettingsHelper
       :housekeeping_optimize_repository_period,
       :html_emails_enabled,
       :import_sources,
-      :inactive_resource_access_tokens_delete_after_days,
       :inactive_projects_delete_after_months,
       :inactive_projects_min_size_mb,
       :inactive_projects_send_warning_email_after_months,
@@ -400,7 +381,6 @@ module ApplicationSettingsHelper
       :notify_on_unknown_sign_in,
       :organization_cluster_agent_authorization_enabled,
       :pages_domain_verification_enabled,
-      :pages_unique_domain_default_enabled,
       :password_authentication_enabled_for_web,
       :password_authentication_enabled_for_git,
       :performance_bar_allowed_group_path,
@@ -451,13 +431,9 @@ module ApplicationSettingsHelper
       :spam_check_api_key,
       :terminal_max_session_time,
       :terms,
-      :terraform_state_encryption_enabled,
       :throttle_authenticated_api_enabled,
       :throttle_authenticated_api_period_in_seconds,
       :throttle_authenticated_api_requests_per_period,
-      :throttle_authenticated_git_http_enabled,
-      :throttle_authenticated_git_http_period_in_seconds,
-      :throttle_authenticated_git_http_requests_per_period,
       :throttle_authenticated_git_lfs_enabled,
       :throttle_authenticated_git_lfs_period_in_seconds,
       :throttle_authenticated_git_lfs_requests_per_period,
@@ -494,7 +470,6 @@ module ApplicationSettingsHelper
       :throttle_protected_paths_enabled,
       :throttle_protected_paths_period_in_seconds,
       :throttle_protected_paths_requests_per_period,
-      :top_level_group_creation_enabled,
       :protected_paths_raw,
       :protected_paths_for_get_request_raw,
       :time_tracking_limit_to_hours,
@@ -504,7 +479,6 @@ module ApplicationSettingsHelper
       :unique_ips_limit_per_user,
       :unique_ips_limit_time_window,
       :usage_ping_enabled,
-      :usage_ping_generation_enabled,
       :usage_ping_features_enabled,
       :use_clickhouse_for_analytics,
       :user_default_external,
@@ -580,7 +554,6 @@ module ApplicationSettingsHelper
       :can_create_organization,
       :bulk_import_concurrent_pipeline_batch_limit,
       :concurrent_relation_batch_export_limit,
-      :relation_export_batch_size,
       :bulk_import_enabled,
       :bulk_import_max_download_file_size,
       :silent_admin_exports_enabled,
@@ -590,7 +563,6 @@ module ApplicationSettingsHelper
       :deactivation_email_additional_text,
       :projects_api_rate_limit_unauthenticated,
       :group_api_limit,
-      :group_archive_unarchive_api_limit,
       :group_invited_groups_api_limit,
       :group_shared_groups_api_limit,
       :group_projects_api_limit,
@@ -632,23 +604,13 @@ module ApplicationSettingsHelper
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
       :global_search_block_anonymous_searches_enabled,
-      :enable_language_server_restrictions,
-      :minimum_language_server_version,
       :vscode_extension_marketplace,
       :vscode_extension_marketplace_enabled,
-      :vscode_extension_marketplace_extension_host_domain,
       :reindexing_minimum_index_size,
-      :reindexing_minimum_relative_bloat_size,
-      :anonymous_searches_allowed,
-      :default_search_scope,
-      :git_push_pipeline_limit,
-      :delay_user_account_self_deletion,
-      :resource_usage_limits,
-      :runner_jobs_request_api_limit,
-      :runner_jobs_patch_trace_api_limit,
-      :runner_jobs_endpoints_api_limit
+      :reindexing_minimum_relative_bloat_size
     ].tap do |settings|
       unless Gitlab.com?
+        settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
@@ -728,7 +690,7 @@ module ApplicationSettingsHelper
       minimum_password_length_min: ApplicationSetting::DEFAULT_MINIMUM_PASSWORD_LENGTH,
       minimum_password_length_max: Devise.password_length.max,
       minimum_password_length_help_link:
-        promo_url(path: '/handbook/security/', anchor: 'gitlab-password-policy-guidelines'),
+        'https://about.gitlab.com/handbook/security/#gitlab-password-policy-guidelines',
       domain_allowlist_raw: @application_setting.domain_allowlist_raw,
       new_user_signups_cap: @application_setting[:new_user_signups_cap].to_s,
       domain_denylist_enabled: @application_setting[:domain_denylist_enabled].to_s,
@@ -744,6 +706,9 @@ module ApplicationSettingsHelper
   end
 
   def vscode_extension_marketplace_settings_view
+    # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
+    return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
+
     presets = ::WebIde::ExtensionMarketplacePreset.all.map do |preset|
       preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
     end
@@ -767,11 +732,6 @@ module ApplicationSettingsHelper
     {
       deletion_adjourned_period: @application_setting[:deletion_adjourned_period]
     }
-  end
-
-  # Overridden in EE
-  def custom_admin_roles_available?
-    false
   end
 end
 

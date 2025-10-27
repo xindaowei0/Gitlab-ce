@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Setting up Geo
@@ -77,7 +77,7 @@ You should [configure unified URLs](../secondary_proxy/_index.md#set-up-a-unifie
 
 ## Geo and self-compiled installations
 
-Geo is not supported when you use a [self-compiled GitLab installation](../../../install/self_compiled/_index.md).
+Geo is not supported when you use a [self-compiled GitLab installation](../../../install/installation.md).
 
 ## Post-installation documentation
 

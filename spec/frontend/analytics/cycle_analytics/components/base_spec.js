@@ -25,6 +25,7 @@ import {
 
 const selectedStageEvents = issueEvents.events;
 const noDataSvgPath = 'path/to/no/data';
+const noAccessSvgPath = 'path/to/no/access';
 const selectedStageCount = stageCounts[selectedStage.id];
 const namespaceRestApiRequestPath = 'rest/full/path/to/foo';
 
@@ -64,18 +65,13 @@ function createStore({ initialState = {}, initialGetters = {} }) {
   });
 }
 
-function createComponent({ initialState, initialGetters, glLicensedFeatures = {} } = {}) {
+function createComponent({ initialState, initialGetters } = {}) {
   return extendedWrapper(
     shallowMount(BaseComponent, {
       store: createStore({ initialState, initialGetters }),
-      provide: {
-        glLicensedFeatures: {
-          groupLevelAnalyticsDashboard: false,
-          ...glLicensedFeatures,
-        },
-      },
       propsData: {
         noDataSvgPath,
+        noAccessSvgPath,
       },
       stubs: {
         StageTable,
@@ -182,8 +178,8 @@ describe('Value stream analytics component', () => {
   describe('with `groupLevelAnalyticsDashboard=true` license', () => {
     beforeEach(() => {
       wrapper = createComponent({
-        glLicensedFeatures: {
-          groupLevelAnalyticsDashboard: true,
+        initialState: {
+          features: { groupLevelAnalyticsDashboard: true },
         },
       });
     });

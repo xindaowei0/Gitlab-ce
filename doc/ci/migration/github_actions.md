@@ -2,7 +2,7 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from GitHub Actions
+title: Migrating from GitHub Actions
 ---
 
 {{< details >}}
@@ -640,9 +640,13 @@ Privileged information, often referred to as "secrets", is sensitive information
 or credentials you need in your CI/CD workflow. You might use secrets to unlock protected resources
 or sensitive information in tools, applications, containers, and cloud-native environments.
 
-For secrets management in GitLab, you can use one of the [supported integrations](../secrets/_index.md)
+For secrets management in GitLab, you can use one of the supported integrations
 for an external service. These services securely store secrets outside of your GitLab project,
-though you must have a subscription for the service.
+though you must have a subscription for the service:
+
+- [HashiCorp Vault](../secrets/hashicorp_vault.md)
+- [Azure Key Vault](../secrets/azure_key_vault.md)
+- [Google Cloud Secret Manager](../secrets/gcp_secret_manager.md)
 
 GitLab also supports [OIDC authentication](../secrets/id_token_authentication.md)
 for other third party services that support OIDC.
@@ -691,7 +695,7 @@ Before doing any migration work, you should first:
 1. Migrate deployment jobs by using [cloud deployment templates](../cloud_deployment/_index.md),
    [environments](../environments/_index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/_index.md).
 1. Check if any CI/CD configuration can be reused across different projects, then create
-   and share [CI/CD templates](../examples/_index.md#adding-templates-to-your-gitlab-installation).
+   and share [CI/CD templates](../../development/cicd/templates.md)
 1. Check the [pipeline efficiency documentation](../pipelines/pipeline_efficiency.md)
    to learn how to make your GitLab CI/CD pipelines faster and more efficient.
 

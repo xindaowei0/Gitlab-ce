@@ -21,8 +21,7 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
     create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch)
   end
 
-  let(:developer) { create(:user) }
-  let(:user) { developer }
+  let(:user) { create(:user) }
   let(:api_user) { user }
   let(:reporter) { create(:project_member, :reporter, project: project).user }
   let(:guest) { create(:project_member, :guest, project: project).user }
@@ -32,7 +31,7 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
   end
 
   before do
-    project.add_developer(developer)
+    project.add_developer(user)
   end
 
   shared_examples 'returns unauthorized' do
@@ -289,8 +288,7 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
     shared_examples 'downloads artifact' do
       let(:download_headers) do
         { 'Content-Transfer-Encoding' => 'binary',
-          'Content-Disposition' => %q(attachment; filename="ci_build_artifacts.zip"; filename*=UTF-8''ci_build_artifacts.zip),
-          'X-Sendfile' => job.artifacts_file.file.path }
+          'Content-Disposition' => %q(attachment; filename="ci_build_artifacts.zip"; filename*=UTF-8''ci_build_artifacts.zip) }
       end
 
       let(:expected_params) { { artifact_size: job.artifacts_file.size } }
@@ -301,6 +299,7 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(response.headers.to_h).to include(download_headers)
+        expect(response.body).to match_file(job.artifacts_file.file.file)
       end
 
       it_behaves_like 'storing arguments in the application context'
@@ -369,10 +368,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
             end
 
             it_behaves_like 'logs inbound authorizations via job token', :ok, :forbidden do
-              before do
-                allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(false)
-              end
-
               let(:accessed_project) { project }
               let(:origin_project) { other_job.project }
 
@@ -817,14 +812,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
       it 'keeps artifacts' do
         expect(response).to have_gitlab_http_status(:ok)
         expect(job.reload.artifacts_expire_at).to be_nil
-      end
-
-      context 'when user does not have permissions' do
-        let(:user) { create(:user) }
-
-        it 'responds with :not_found' do
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
       end
     end
 

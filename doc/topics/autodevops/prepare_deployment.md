@@ -22,15 +22,15 @@ When using Auto DevOps to deploy your applications, choose the
 [continuous deployment strategy](../../ci/_index.md)
 that works best for your needs:
 
-| Deployment strategy                                                     | Setup | Methodology |
-|-------------------------------------------------------------------------|-------|-------------|
-| **Continuous deployment to production**                                 | Enables [Auto Deploy](stages.md#auto-deploy) with the default branch continuously deployed to production. | Continuous deployment to production.|
+| Deployment strategy | Setup | Methodology |
+|--|--|--|
+| **Continuous deployment to production** | Enables [Auto Deploy](stages.md#auto-deploy) with the default branch continuously deployed to production. | Continuous deployment to production.|
 | **Continuous deployment to production using timed incremental rollout** | Sets the [`INCREMENTAL_ROLLOUT_MODE`](cicd_variables.md#timed-incremental-rollout-to-production) variable to `timed`. | Continuously deploy to production with a 5 minutes delay between rollouts. |
-| **Automatic deployment to staging, manual deployment to production**    | Sets [`STAGING_ENABLED`](cicd_variables.md#deploy-policy-for-staging-and-production-environments) to `1` and [`INCREMENTAL_ROLLOUT_MODE`](cicd_variables.md#incremental-rollout-to-production) to `manual`. | The default branch is continuously deployed to staging and continuously delivered to production. |
+| **Automatic deployment to staging, manual deployment to production** | Sets [`STAGING_ENABLED`](cicd_variables.md#deploy-policy-for-staging-and-production-environments) to `1` and [`INCREMENTAL_ROLLOUT_MODE`](cicd_variables.md#incremental-rollout-to-production) to `manual`. | The default branch is continuously deployed to staging and continuously delivered to production. |
 
 You can choose the deployment method when enabling Auto DevOps or later:
 
-1. In GitLab, go to your project's **Settings** > **CI/CD** > **Auto DevOps**.
+1. In GitLab, go to your project's **Settings > CI/CD > Auto DevOps**.
 1. Choose the deployment strategy.
 1. Select **Save changes**.
 
@@ -50,7 +50,7 @@ To define the base domain, either:
 
 - In the project, group, or instance: go to your cluster settings and add it there.
 - In the project or group: add it as an environment variable: `KUBE_INGRESS_BASE_DOMAIN`.
-- In the instance: go to the **Admin** area, then **Settings** > **CI/CD** > **Continuous Integration and Delivery** and add it there.
+- In the instance: go to the **Admin** area, then **Settings > CI/CD > Continuous Integration and Delivery** and add it there.
 
 The base domain variable `KUBE_INGRESS_BASE_DOMAIN` follows the same order of precedence
 as other environment [variables](../../ci/variables/_index.md#cicd-variable-precedence).

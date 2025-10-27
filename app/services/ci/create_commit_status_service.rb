@@ -6,8 +6,6 @@ module Ci
     include ::Gitlab::Utils::StrongMemoize
     include ::Services::ReturnServiceResponses
 
-    InvalidState = Class.new(StandardError)
-
     delegate :sha, to: :commit
 
     # Default number of pipelines to return
@@ -18,11 +16,6 @@ module Ci
         @optional_commit_status_params = optional_commit_status_params
         unsafe_execute
       end
-    rescue FailedToObtainLockError
-      ServiceResponse.error(
-        message: 'Another update to this commit status is in progress',
-        reason: :conflict
-      )
     end
 
     private
@@ -57,6 +50,7 @@ module Ci
 
       return not_found("Pipeline for pipeline_id, sha and ref") unless first_matching_pipeline
 
+      return unless enforce_jobs_limit?
       return if can_append_jobs_to_existing_pipeline?
 
       error("The number of jobs has exceeded the limit", :unprocessable_entity)
@@ -78,7 +72,8 @@ module Ci
       return first_matching_pipeline if can_append_jobs_to_existing_pipeline?
 
       create_log_entry
-      create_pipeline
+
+      enforce_jobs_limit? ? create_pipeline : first_matching_pipeline
     end
 
     def can_append_jobs_to_existing_pipeline?
@@ -92,7 +87,6 @@ module Ci
     def first_matching_pipeline
       limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
       pipelines = project.ci_pipelines.newest_first(sha: sha, limit: limit)
-      pipelines = pipelines.not_archived
       pipelines = pipelines.for_ref(params[:ref]) if params[:ref]
       pipelines = pipelines.id_in(params[:pipeline_id]) if params[:pipeline_id]
       pipelines.first
@@ -182,7 +176,7 @@ module Ci
       when 'skipped'
         job.skip!
       else
-        raise InvalidState, 'invalid state'
+        raise('invalid state')
       end
     end
 
@@ -192,11 +186,8 @@ module Ci
 
     def pipeline_lock_params
       {
-        ttl: 1.minute,
-        # Retry over 10 seconds since the lock is long but the p99 is ~2 seconds
-        # We need to balance not keeping requests open with avoiding returning 409 which
-        # can result in a job stuck in running or pending
-        sleep_sec: 0.5.seconds,
+        ttl: 5.seconds,
+        sleep_sec: 0.1.seconds,
         retries: 20
       }
     end
@@ -207,9 +198,15 @@ module Ci
         namespace_id: project.namespace_id,
         project_id: project.id,
         pipeline_id: params[:pipeline_id],
+        current_user_id: current_user.id,
         subscription_plan: project.actual_plan_name,
-        message: 'Project tried to create more jobs than the quota allowed'
+        message: 'Project tried to create more jobs than the quota allowed',
+        limit_enforced: enforce_jobs_limit?
       )
+    end
+
+    def enforce_jobs_limit?
+      Feature.enabled?(:ci_limit_commit_statuses, project)
     end
 
     def not_found(message)

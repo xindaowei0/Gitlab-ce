@@ -1,6 +1,6 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Run multiple Sidekiq processes
 ---
@@ -54,7 +54,7 @@ to all available queues:
 To view the Sidekiq processes in GitLab:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Background jobs**.
+1. Select **Monitoring > Background jobs**.
 
 ## Concurrency
 
@@ -66,12 +66,6 @@ These threads run inside a single Ruby process, and each process can only use a
 single CPU core. The usefulness of threading depends on the work having some
 external dependencies to wait on, like database queries or HTTP requests. Most
 Sidekiq deployments benefit from this threading.
-
-## Database connection planning
-
-Before increasing Sidekiq processes or concurrency, consider the database connection impact on your PostgreSQL `max_connections` setting.
-
-For detailed connection planning and calculations, see the [Tune PostgreSQL](../postgresql/tune.md) page.
 
 ### Manage thread counts explicitly
 
@@ -165,7 +159,7 @@ Instead of a queue, a queue namespace can also be provided, to have the process
 automatically listen on all queues in that namespace without needing to
 explicitly list all the queue names. For more information about queue namespaces,
 see the relevant section in the
-Sidekiq development part of the GitLab development documentation.
+[Sidekiq development documentation](../../development/sidekiq/_index.md#queue-namespaces).
 
 ### Monitor the `sidekiq-cluster` command
 

@@ -2,7 +2,7 @@
 
 # This file was prefixed with zz_ because we want to load it the last!
 # See: https://gitlab.com/gitlab-org/gitlab-foss/issues/55611
-if Gitlab::Metrics.prometheus_metrics_enabled? && Gitlab::Runtime.application?
+if Gitlab::Metrics.enabled? && Gitlab::Runtime.application?
   require 'pathname'
   require 'connection_pool'
 
@@ -52,4 +52,10 @@ if Gitlab::Metrics.prometheus_metrics_enabled? && Gitlab::Runtime.application?
   Labkit::NetHttpPublisher.labkit_prepend!
   Labkit::ExconPublisher.labkit_prepend!
   Labkit::HTTPClientPublisher.labkit_prepend!
+
+  Rails.application.configure do
+    config.after_initialize do
+      Metrics::PatchedFilesWorker.perform_async
+    end
+  end
 end

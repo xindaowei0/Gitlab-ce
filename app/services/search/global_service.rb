@@ -21,8 +21,7 @@ module Search
         projects,
         order_by: params[:order_by],
         sort: params[:sort],
-        filters: filters
-      )
+        filters: filters)
     end
 
     # rubocop: disable CodeReuse/ActiveRecord

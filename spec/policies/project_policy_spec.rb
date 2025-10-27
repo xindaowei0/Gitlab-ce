@@ -135,38 +135,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'invite_project_members policy' do
-    context 'admin' do
-      let(:current_user) { admin }
-
-      context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:invite_project_members) }
-      end
-
-      context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:invite_project_members) }
-      end
-    end
-
-    context 'project owner' do
-      let(:current_user) { owner }
-
-      it { is_expected.to be_allowed(:invite_project_members) }
-    end
-
-    context 'project maintainer' do
-      let(:current_user) { maintainer }
-
-      it { is_expected.to be_allowed(:invite_project_members) }
-    end
-
-    context 'project developer' do
-      let(:current_user) { developer }
-
-      it { is_expected.to be_disallowed(:invite_project_members) }
-    end
-  end
-
   context 'when both issues and merge requests are disabled' do
     let(:current_user) { owner }
 
@@ -381,133 +349,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'with self or ancestor archived' do
-    let_it_be_with_reload(:group) { create(:group) }
-    let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
-    let_it_be_with_reload(:group_project) { create(:project, :repository, group: group) }
-    let_it_be_with_reload(:subgroup_project) { create(:project, :repository, group: subgroup) }
-    let_it_be_with_reload(:user_namespace_project) { create(:project, :repository) }
-
-    let(:current_user) { maintainer }
-
-    before_all do
-      [group_project, subgroup_project, user_namespace_project].each do |project|
-        project.add_developer(developer)
-        project.add_maintainer(maintainer)
-      end
-    end
-
-    shared_examples 'archived project behavior' do
-      it 'disallows write operations' do
-        expect_disallowed(*%i[
-          create_issue create_merge_request_in create_merge_request_from
-          push_code create_wiki create_deployment create_pipeline
-          update_pipeline create_pipeline_schedule create_environment
-          create_release update_release create_package destroy_package
-        ])
-      end
-
-      it 'allows read operations' do
-        expect_allowed(*%i[
-          read_project download_code read_issue read_merge_request
-          read_wiki read_deployment read_pipeline read_environment
-          read_release read_package
-        ])
-      end
-    end
-
-    context 'when parent group is archived' do
-      before do
-        group.archive
-      end
-
-      context 'project in parent group' do
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'project in subgroup of parent group' do
-        let(:project) { subgroup_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'project with no group' do
-        let(:project) { user_namespace_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
-        end
-      end
-    end
-
-    context 'when ancestor group is archived' do
-      before do
-        subgroup.archive
-      end
-
-      context 'project in subgroup (with ancestor archived)' do
-        let(:project) { subgroup_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'project in parent group (not archived)' do
-        let(:project) { group_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
-        end
-      end
-    end
-
-    context 'when project itself is archived' do
-      before do
-        group_project.update!(archived: true)
-      end
-
-      let(:project) { group_project }
-
-      subject(:policy) { described_class.new(current_user, project) }
-
-      it_behaves_like 'archived project behavior'
-    end
-
-    context 'when both project and group are archived' do
-      before do
-        group.archive
-        group_project.update!(archived: true)
-      end
-
-      let(:project) { group_project }
-
-      subject(:policy) { described_class.new(current_user, project) }
-
-      it_behaves_like 'archived project behavior'
-    end
-
-    context 'when neither project nor group is archived' do
-      let(:project) { group_project }
-
-      subject(:policy) { described_class.new(current_user, project) }
-
-      it 'allows read and write operations' do
-        expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
-      end
-    end
-  end
-
   context 'manage_trigger' do
     using RSpec::Parameterized::TableSyntax
 
@@ -545,8 +386,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
-          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-          :read_resource_group, :update_resource_group
+          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment
         ]
 
         expect_disallowed(*builds_permissions)
@@ -560,10 +400,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project.project_feature.update!(builds_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'disallows pipeline, commit_status, and build permissions' do
+      it 'disallows pipeline and commit_status permissions' do
         builds_permissions = [
           :create_pipeline, :update_pipeline, :cancel_pipeline, :admin_pipeline, :destroy_pipeline,
-          :create_commit_status, :update_build, :admin_build, :destroy_commit_status
+          :create_commit_status, :update_commit_status, :admin_commit_status, :destroy_commit_status
         ]
 
         expect_disallowed(*builds_permissions)
@@ -580,8 +420,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
         :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-        :download_code, :build_download_code, :read_code,
-        :read_resource_group, :update_resource_group
+        :download_code, :build_download_code
       ]
     end
 
@@ -671,13 +510,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'for inviting and adding members' do
+  context 'importing members from another project' do
     %w[maintainer owner].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
         it { is_expected.to be_allowed(:import_project_members_from_another_project) }
-        it { is_expected.to be_allowed(:invite_member) }
       end
     end
 
@@ -686,7 +524,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         let(:current_user) { send(role) }
 
         it { is_expected.to be_disallowed(:import_project_members_from_another_project) }
-        it { is_expected.to be_disallowed(:invite_member) }
       end
     end
 
@@ -695,12 +532,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it { expect_allowed(:import_project_members_from_another_project) }
-        it { expect_allowed(:invite_member) }
       end
 
       context 'when admin mode is disabled' do
         it { expect_disallowed(:import_project_members_from_another_project) }
-        it { expect_disallowed(:invite_member) }
       end
     end
   end
@@ -974,52 +809,43 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'remove_project' do
-    context 'anonymous user' do
-      let(:current_user) { anonymous }
-
-      it { is_expected.to be_disallowed(:remove_project) }
-    end
-
-    context 'project member' do
-      %w[guest planner reporter developer maintainer].each do |role|
-        context role do
-          let(:current_user) { send(role) }
-
-          it { is_expected.to be_disallowed(:remove_project) }
-        end
-      end
-
-      context 'owner' do
-        let(:current_user) { owner }
-
-        before do
-          project.add_owner(owner)
-        end
-
-        it { is_expected.to be_allowed(:remove_project) }
-
-        context 'when project is marked for deletion' do
-          let_it_be(:project) { create(:project, :aimed_for_deletion, namespace: owner.namespace) }
-
-          it { is_expected.to be_allowed(:remove_project) }
-        end
-
-        context 'when project ancestor is marked for deletion' do
-          let_it_be(:ancestor) { create(:group_with_deletion_schedule) }
-          let_it_be(:project) { create(:project, group: ancestor) }
-
-          it { is_expected.to be_allowed(:remove_project) }
-        end
-      end
-    end
-  end
-
   describe 'create_task' do
     context 'when user is member of the project' do
       let(:current_user) { developer }
 
       it { expect_allowed(:create_task) }
+    end
+  end
+
+  describe 'read_grafana', feature_category: :observability do
+    using RSpec::Parameterized::TableSyntax
+
+    let(:policy) { :read_grafana }
+
+    where(:project_visibility, :role, :allowed) do
+      :public   | :anonymous | false
+      :public   | :guest     | false
+      :public   | :planner   | false
+      :public   | :reporter  | true
+      :internal | :anonymous | false
+      :internal | :guest     | true
+      :internal | :planner   | true
+      :internal | :reporter  | true
+      :private  | :anonymous | false
+      :private  | :guest     | true
+      :private  | :planner   | true
+      :private  | :reporter  | true
+    end
+
+    with_them do
+      let(:current_user) { public_send(role) }
+      let(:project) { public_send("#{project_visibility}_project") }
+
+      if params[:allowed]
+        it { is_expected.to be_allowed(policy) }
+      else
+        it { is_expected.not_to be_allowed(policy) }
+      end
     end
   end
 
@@ -1166,43 +992,63 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     context 'when `pipeline_variables_minimum_override_role` is defined' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:user_role, :admin_mode, :minimum_role, :allowed) do
-        :developer   | false | :no_one_allowed | false
-        :maintainer  | false | :no_one_allowed | false
-        :owner       | false | :no_one_allowed | false
-        :guest       | false | :no_one_allowed | false
-        :planner     | false | :no_one_allowed | false
-        :reporter    | false | :no_one_allowed | false
-        :anonymous   | false | :no_one_allowed | false
-        :developer   | false | :developer      | true
-        :maintainer  | false | :developer      | true
-        :owner       | false | :developer      | true
-        :guest       | false | :developer      | true
-        :planner     | false | :developer      | true
-        :reporter    | false | :developer      | true
-        :anonymous   | false | :developer      | true
-        :developer   | false | :maintainer     | false
-        :maintainer  | false | :maintainer     | true
-        :owner       | false | :maintainer     | true
-        :guest       | false | :maintainer     | false
-        :planner     | false | :maintainer     | false
-        :reporter    | false | :maintainer     | false
-        :anonymous   | false | :maintainer     | false
-        :developer   | false | :owner          | false
-        :maintainer  | false | :owner          | false
-        :owner       | false | :owner          | true
-        :guest       | false | :owner          | false
-        :planner     | false | :owner          | false
-        :reporter    | false | :owner          | false
-        :anonymous   | false | :owner          | false
-        :admin       | false | :no_one_allowed | false
-        :admin       | false | :owner          | false
-        :admin       | false | :maintainer     | false
-        :admin       | false | :developer      | true
-        :admin       | true  | :no_one_allowed | false
-        :admin       | true  | :developer      | true
-        :admin       | true  | :maintainer     | true
-        :admin       | true  | :owner          | true
+      where(:user_role, :minimum_role, :restrict_variables, :allowed) do
+        :developer   | :no_one_allowed | true | false
+        :maintainer  | :no_one_allowed | true | false
+        :owner       | :no_one_allowed | true | false
+        :guest       | :no_one_allowed | true | false
+        :planner     | :no_one_allowed | true | false
+        :reporter    | :no_one_allowed | true | false
+        :anonymous   | :no_one_allowed | true | false
+        :developer   | :developer      | true | true
+        :maintainer  | :developer      | true | true
+        :owner       | :developer      | true | true
+        :guest       | :developer      | true | true
+        :planner     | :developer      | true | true
+        :reporter    | :developer      | true | true
+        :anonymous   | :developer      | true | true
+        :developer   | :maintainer     | true | false
+        :maintainer  | :maintainer     | true | true
+        :owner       | :maintainer     | true | true
+        :guest       | :maintainer     | true | false
+        :planner     | :maintainer     | true | false
+        :reporter    | :maintainer     | true | false
+        :anonymous   | :maintainer     | true | false
+        :developer   | :owner          | true | false
+        :maintainer  | :owner          | true | false
+        :owner       | :owner          | true | true
+        :guest       | :owner          | true | false
+        :planner     | :owner          | true | false
+        :reporter    | :owner          | true | false
+        :anonymous   | :owner          | true | false
+        :developer   | :no_one_allowed | false | true
+        :maintainer  | :no_one_allowed | false | true
+        :owner       | :no_one_allowed | false | true
+        :guest       | :no_one_allowed | false | true
+        :planner     | :no_one_allowed | false | true
+        :reporter    | :no_one_allowed | false | true
+        :anonymous   | :no_one_allowed | false | true
+        :developer   | :developer      | false | true
+        :maintainer  | :developer      | false | true
+        :owner       | :developer      | false | true
+        :guest       | :developer      | false | true
+        :planner     | :developer      | false | true
+        :reporter    | :developer      | false | true
+        :anonymous   | :developer      | false | true
+        :developer   | :maintainer     | false | true
+        :maintainer  | :maintainer     | false | true
+        :owner       | :maintainer     | false | true
+        :guest       | :maintainer     | false | true
+        :planner     | :maintainer     | false | true
+        :reporter    | :maintainer     | false | true
+        :anonymous   | :maintainer     | false | true
+        :developer   | :owner          | false | true
+        :maintainer  | :owner          | false | true
+        :owner       | :owner          | false | true
+        :guest       | :owner          | false | true
+        :planner     | :owner          | false | true
+        :reporter    | :owner          | false | true
+        :anonymous   | :owner          | false | true
       end
       with_them do
         let(:current_user) { public_send(user_role) }
@@ -1210,9 +1056,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         before do
           ci_cd_settings = project.ci_cd_settings
           ci_cd_settings[:pipeline_variables_minimum_override_role] = minimum_role
+          ci_cd_settings[:restrict_user_defined_variables] = restrict_variables
           ci_cd_settings.save!
-
-          enable_admin_mode!(current_user) if admin_mode
         end
 
         it 'allows/disallows set pipeline variables based on project defined minimum role' do
@@ -1231,7 +1076,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         context 'when project allows user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+            project.update!(restrict_user_defined_variables: false)
           end
 
           it { is_expected.to be_allowed(:set_pipeline_variables) }
@@ -1251,7 +1096,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         context 'when project allows user defined variables' do
           before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+            project.update!(restrict_user_defined_variables: false)
           end
 
           it { is_expected.to be_allowed(:set_pipeline_variables) }
@@ -1507,7 +1352,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         let!(:deploy_keys_project) { create(:deploy_keys_project, project: project, deploy_key: deploy_key) }
 
         it { is_expected.to be_allowed(:download_code) }
-        it { is_expected.to be_allowed(:read_code) }
         it { is_expected.to be_disallowed(:push_code) }
         it { is_expected.to be_disallowed(:read_project) }
       end
@@ -1516,14 +1360,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         let!(:deploy_keys_project) { create(:deploy_keys_project, :write_access, project: project, deploy_key: deploy_key) }
 
         it { is_expected.to be_allowed(:download_code) }
-        it { is_expected.to be_allowed(:read_code) }
         it { is_expected.to be_allowed(:push_code) }
         it { is_expected.to be_disallowed(:read_project) }
       end
 
       context 'when the deploy key is not enabled in the project' do
         it { is_expected.to be_disallowed(:download_code) }
-        it { is_expected.to be_disallowed(:read_code) }
         it { is_expected.to be_disallowed(:push_code) }
         it { is_expected.to be_disallowed(:read_project) }
       end
@@ -1531,13 +1373,17 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   context 'deploy token access' do
+    let!(:project_deploy_token) do
+      create(:project_deploy_token, project: project, deploy_token: deploy_token)
+    end
+
     subject { described_class.new(deploy_token, project) }
 
     context 'private project' do
       let(:project) { private_project }
 
       context 'a deploy token with read_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false) }
 
         it { is_expected.to be_allowed(:read_container_image) }
         it { is_expected.to be_disallowed(:create_container_image) }
@@ -1551,7 +1397,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with write_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true) }
 
         it { is_expected.to be_disallowed(:read_container_image) }
         it { is_expected.to be_allowed(:create_container_image) }
@@ -1565,14 +1411,14 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with no registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: false, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: false) }
 
         it { is_expected.to be_disallowed(:read_container_image) }
         it { is_expected.to be_disallowed(:create_container_image) }
       end
 
       context 'a deploy token with read_package_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, read_package_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, read_package_registry: true) }
 
         it { is_expected.to be_allowed(:read_project) }
         it { is_expected.to be_allowed(:read_package) }
@@ -1582,7 +1428,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with write_package_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, write_package_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, write_package_registry: true) }
 
         it { is_expected.to be_allowed(:create_package) }
         it { is_expected.to be_allowed(:read_package) }
@@ -1597,7 +1443,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:project) { public_project }
 
       context 'a deploy token with read_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: true, write_registry: false) }
 
         it { is_expected.to be_allowed(:read_container_image) }
         it { is_expected.to be_disallowed(:create_container_image) }
@@ -1618,7 +1464,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
 
       context 'a deploy token with write_registry scope' do
-        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true, projects: [project]) }
+        let(:deploy_token) { create(:deploy_token, read_registry: false, write_registry: true) }
 
         it { is_expected.to be_allowed(:read_container_image) }
         it { is_expected.to be_allowed(:create_container_image) }
@@ -2908,7 +2754,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
 
         before do
-          allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(instance_level_token_scope_enabled)
           current_user.set_ci_job_token_scope!(job)
           current_user.external = external_user
           project.update!(
@@ -2931,31 +2776,25 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    where(:user_role, :external_user, :scope_project_type, :token_scope_enabled, :instance_level_token_scope_enabled, :result) do
-      :reporter | false | :same      | true  | false | true
-      :reporter | true  | :same      | true  | false | true
-      :reporter | false | :same      | false | false | true
-      :reporter | false | :different | true  | false | false
-      :reporter | true  | :different | true  | false | false
-      :reporter | false | :different | false | true  | false
-      :reporter | true  | :different | false | true  | false
-      :reporter | false | :different | false | false | true
-      :planner  | false | :same      | true  | false | true
-      :planner  | true  | :same      | true  | false | true
-      :planner  | false | :same      | false | false | true
-      :planner  | false | :different | true  | false | false
-      :planner  | true  | :different | true  | false | false
-      :planner  | false | :different | false | true  | false
-      :planner  | true  | :different | false | true  | false
-      :planner  | false | :different | false | false | true
-      :guest    | false | :same      | true  | false | true
-      :guest    | true  | :same      | true  | false | true
-      :guest    | false | :same      | false | false | true
-      :guest    | false | :different | true  | false | false
-      :guest    | true  | :different | true  | false | false
-      :guest    | false | :different | false | true  | false
-      :guest    | true  | :different | false | true | false
-      :guest    | false | :different | false | false | true
+    where(:user_role, :external_user, :scope_project_type, :token_scope_enabled, :result) do
+      :reporter | false | :same      | true  | true
+      :reporter | true  | :same      | true  | true
+      :reporter | false | :same      | false | true
+      :reporter | false | :different | true  | false
+      :reporter | true  | :different | true  | false
+      :reporter | false | :different | false | true
+      :planner  | false | :same      | true  | true
+      :planner  | true  | :same      | true  | true
+      :planner  | false | :same      | false | true
+      :planner  | false | :different | true  | false
+      :planner  | true  | :different | true  | false
+      :planner  | false | :different | false | true
+      :guest    | false | :same      | true  | true
+      :guest    | true  | :same      | true  | true
+      :guest    | false | :same      | false | true
+      :guest    | false | :different | true  | false
+      :guest    | true  | :different | true  | false
+      :guest    | false | :different | false | true
     end
 
     include_examples "CI_JOB_TOKEN enforces the expected permissions"
@@ -2967,7 +2806,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :builds             | [:read_commit_status]
         :releases           | [:read_release]
         :environments       | [:read_environment]
-        :repository         | [:read_project]
       end
 
       with_them do
@@ -2980,40 +2818,24 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           current_user.set_ci_job_token_scope!(job)
 
           scope_project.update!(ci_inbound_job_token_scope_enabled: true)
-
-          # disable all features so that they don't interfere with each other:
-          ProjectFeature::FEATURES.each do |feature|
-            project.project_feature.update!("#{feature}_access_level": ProjectFeature::DISABLED)
-          end
         end
 
         it 'allows the permissions based on the feature access level' do
-          update_access_level(project, feature, ProjectFeature::ENABLED)
+          project.project_feature.update!("#{feature}_access_level": ProjectFeature::ENABLED)
+
           permissions.each { |p| expect_allowed(p) }
         end
 
         it 'disallows the permissions if feature access level is restricted' do
-          update_access_level(project, feature, ProjectFeature::PRIVATE)
+          project.project_feature.update!("#{feature}_access_level": ProjectFeature::PRIVATE)
+
           permissions.each { |p| expect_disallowed(p) }
         end
 
         it 'disallows the permissions if feature access level is disabled' do
-          update_access_level(project, feature, ProjectFeature::DISABLED)
+          project.project_feature.update!("#{feature}_access_level": ProjectFeature::DISABLED)
 
           permissions.each { |p| expect_disallowed(p) }
-        end
-
-        def update_access_level(project, feature, state)
-          # builds require repository access level to the same level:
-          project.project_feature.update!('repository_access_level': state) if feature == :builds
-
-          # environments require repository and builds to be set to the same state if enabled:
-          if feature == :environments
-            project.project_feature.update!('repository_access_level': state)
-            project.project_feature.update!('builds_access_level': state)
-          end
-
-          project.project_feature.update!("#{feature}_access_level": state)
         end
       end
     end
@@ -3495,19 +3317,19 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'create_runners' do
+  describe 'create_runner' do
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:create_runners) }
+        it { is_expected.to be_allowed(:create_runner) }
 
         context 'with project runner registration disabled' do
           before do
             stub_application_setting(valid_runner_registrars: ['group'])
           end
 
-          it { is_expected.to be_allowed(:create_runners) }
+          it { is_expected.to be_allowed(:create_runner) }
         end
 
         context 'with specific project runner registration disabled' do
@@ -3515,26 +3337,26 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
             project.update!(runner_registration_enabled: false)
           end
 
-          it { is_expected.to be_allowed(:create_runners) }
+          it { is_expected.to be_allowed(:create_runner) }
         end
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      it { is_expected.to be_allowed(:create_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
 
       context 'with project runner registration disabled' do
         before do
           stub_application_setting(valid_runner_registrars: ['group'])
         end
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
 
       context 'with specific project runner registration disabled' do
@@ -3542,79 +3364,79 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           project.update!(runner_registration_enabled: false)
         end
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      it { is_expected.to be_allowed(:create_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     %w[anonymous guest planner reporter developer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
   end
 
-  describe 'admin_runners' do
+  describe 'admin_project_runners' do
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:admin_runners) }
+        it { is_expected.to be_allowed(:create_runner) }
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:admin_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      it { is_expected.to be_allowed(:admin_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      it { is_expected.to be_allowed(:admin_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     %w[anonymous guest planner reporter developer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
-        it { is_expected.to be_disallowed(:admin_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
   end
 
-  describe 'read_runners' do
+  describe 'read_project_runners' do
     subject(:policy) { described_class.new(user, project) }
 
     context 'with maintainer' do
       let(:user) { maintainer }
 
-      it { is_expected.to be_allowed(:read_runners) }
+      it { is_expected.to be_allowed(:read_project_runners) }
     end
 
     context 'with admin', :enable_admin_mode do
       let(:user) { admin }
 
-      it { is_expected.to be_allowed(:read_runners) }
+      it { is_expected.to be_allowed(:read_project_runners) }
     end
 
     %w[non_member guest planner reporter].each do |role|
       context "with #{role}" do
         let(:user) { send(role) }
 
-        it { is_expected.to be_disallowed(:read_runners) }
+        it { is_expected.to be_disallowed(:read_project_runners) }
       end
     end
   end
@@ -3686,7 +3508,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           with_them do
             it do
               expect(subject.can?(:download_code)).to be(allowed)
-              expect(subject.can?(:read_code)).to be(allowed)
             end
           end
         end
@@ -3707,11 +3528,37 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         with_them do
           it do
             expect(subject.can?(:download_code)).to be(allowed)
-            expect(subject.can?(:read_code)).to be(allowed)
           end
         end
       end
     end
+  end
+
+  describe 'read_code' do
+    let(:current_user) { create(:user) }
+
+    before do
+      allow(subject).to receive(:allowed?).and_call_original
+      allow(subject).to receive(:allowed?).with(:download_code).and_return(can_download_code)
+    end
+
+    context 'when the current_user can download_code' do
+      let(:can_download_code) { true }
+
+      it { expect_allowed(:read_code) }
+    end
+
+    context 'when the current_user cannot download_code' do
+      let(:can_download_code) { false }
+
+      it { expect_disallowed(:read_code) }
+    end
+  end
+
+  describe 'read_namespace_catalog' do
+    let(:current_user) { owner }
+
+    it { is_expected.to be_disallowed(:read_namespace_catalog) }
   end
 
   describe 'add_catalog_resource' do
@@ -4157,22 +4004,27 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:policy) { :build_push_code }
 
-    where(:user_role, :project_visibility, :push_repository_for_job_token_allowed, :self_referential_project, :allowed) do
-      :maintainer | :public   | true  | true  | true
-      :owner      | :public   | true  | true  | true
-      :maintainer | :private  | true  | true  | true
-      :developer  | :public   | true  | true  | true
-      :reporter   | :public   | true  | true  | false
-      :planner    | :public   | true  | true  | false
-      :planner    | :private  | true  | true  | false
-      :planner    | :internal | true  | true  | false
-      :guest      | :public   | true  | true  | false
-      :guest      | :private  | true  | true  | false
-      :guest      | :internal | true  | true  | false
-      :anonymous  | :public   | true  | true  | false
-      :maintainer | :public   | false | true  | false
-      :maintainer | :public   | true  | false | false
-      :maintainer | :public   | false | false | false
+    where(:user_role, :project_visibility, :push_repository_for_job_token_allowed, :self_referential_project, :allowed, :ff_disabled) do
+      :maintainer | :public   | true  | true  | true  | false
+      :owner      | :public   | true  | true  | true  | false
+      :maintainer | :private  | true  | true  | true  | false
+      :developer  | :public   | true  | true  | true  | false
+      :reporter   | :public   | true  | true  | false | false
+      :planner    | :public   | true  | true  | false | false
+      :planner    | :private  | true  | true  | false | false
+      :planner    | :internal | true  | true  | false | false
+      :guest      | :public   | true  | true  | false | false
+      :guest      | :private  | true  | true  | false | false
+      :guest      | :internal | true  | true  | false | false
+      :anonymous  | :public   | true  | true  | false | false
+      :maintainer | :public   | false | true  | false | false
+      :maintainer | :public   | true  | false | false | false
+      :maintainer | :public   | false | false | false | false
+      :maintainer | :public   | true  | true  | false | true
+      :owner      | :public   | true  | true  | false | true
+      :maintainer | :private  | true  | true  | false | true
+      :developer  | :public   | true  | true  | false | true
+      :reporter   | :public   | true  | true  | false | true
     end
 
     with_them do
@@ -4186,6 +4038,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:scope_project) { private_project }
 
       before do
+        stub_feature_flags(allow_push_repository_for_job_token: false) if ff_disabled
+
         project.add_guest(guest)
         project.add_planner(planner)
         project.add_reporter(reporter)
@@ -4214,44 +4068,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           is_expected.to be_allowed(:build_push_code)
         else
           is_expected.to be_disallowed(:build_push_code)
-        end
-      end
-    end
-  end
-
-  describe 'set_new_issue_metadata and set_new_work_item_metadata abilities' do
-    %w[guest planner reporter developer maintainer owner].each do |role|
-      context "when user is #{role}" do
-        let(:current_user) { send(role) }
-
-        it 'allows setting metadata for new issues and work items' do
-          expect_allowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-    end
-
-    %w[anonymous non_member].each do |role|
-      context "when user is #{role}" do
-        let(:current_user) { send(role) }
-
-        it 'disallows setting metadata for new issues and work items' do
-          expect_disallowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-    end
-
-    context 'when user is admin' do
-      let(:current_user) { admin }
-
-      context 'when admin mode enabled', :enable_admin_mode do
-        it 'allows setting metadata for new issues and work items' do
-          expect_allowed :set_new_issue_metadata, :set_new_work_item_metadata
-        end
-      end
-
-      context 'when admin mode disabled' do
-        it 'disallows setting metadata for new issues and work items' do
-          expect_disallowed :set_new_issue_metadata, :set_new_work_item_metadata
         end
       end
     end

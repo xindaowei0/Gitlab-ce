@@ -11,10 +11,6 @@ module NavHelper
     header_links.include?(link)
   end
 
-  def extra_top_bar_classes
-    # overridden in ee
-  end
-
   def page_with_sidebar_class
     class_name = page_gutter_class
 
@@ -24,12 +20,6 @@ module NavHelper
     class_name -= ['right-sidebar-expanded'] if defined?(@right_sidebar) && !@right_sidebar
 
     class_name
-  end
-
-  def super_sidebar_loading_state_class
-    return '' unless project_studio_enabled?
-
-    cookies['super_sidebar_collapsed'] == 'true' ? 'super-sidebar-is-icon-only' : ''
   end
 
   def page_gutter_class
@@ -43,7 +33,7 @@ module NavHelper
       %w[page-gutter build-sidebar right-sidebar-expanded]
     elsif current_controller?('wikis') &&
         current_action?('show', 'create', 'edit', 'update', 'history', 'git_access', 'destroy', 'diff')
-      %w[page-gutter has-wiki-sidebar]
+      %w[page-gutter wiki-sidebar right-sidebar-expanded]
     else
       []
     end
@@ -95,12 +85,13 @@ module NavHelper
   end
 
   def work_item_epic_page?
-    current_controller?('epics')
+    current_controller?('epics') && @group.work_item_epics_enabled?
   end
 
   def new_issue_look?
     current_controller?('issues') &&
-      Feature.enabled?(:work_item_view_for_issues, @project&.group) &&
+      (Feature.enabled?(:work_item_view_for_issues, @project&.group) ||
+      current_user&.user_preference&.use_work_items_view) &&
       !@issue&.work_item_type&.incident? &&
       !@issue&.from_service_desk?
   end

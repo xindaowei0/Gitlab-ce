@@ -14,8 +14,6 @@ RSpec.describe QA::Support::Page::Logging do
     allow(page).to receive(:find).and_return(page)
     allow(page).to receive(:current_url).and_return('http://current-url')
     allow(page).to receive(:has_css?).with(any_args).and_return(true)
-    allow(subject).to receive(:wait_for_requests).and_return(true)
-
     allow(QA::Support::PageErrorChecker).to receive(:check_page_for_error_code).and_return(0)
   end
 
@@ -140,8 +138,8 @@ RSpec.describe QA::Support::Page::Logging do
     ).to_stdout_from_any_process
   end
 
-  it 'logs spinner_cleared?' do
-    expect { subject.spinner_cleared? }
+  it 'logs finished_loading?' do
+    expect { subject.finished_loading? }
       .to output(/waiting for loading to complete\.\.\./).to_stdout_from_any_process
   end
 

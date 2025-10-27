@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Gitaly
@@ -12,6 +12,9 @@ title: Troubleshooting Gitaly
 
 {{< /details >}}
 
+Refer to the information below when troubleshooting Gitaly. For information on troubleshooting Gitaly Cluster (Praefect),
+see [Troubleshooting Gitaly Cluster](troubleshooting_gitaly_cluster.md).
+
 The following sections provide possible solutions to Gitaly errors.
 
 See also [Gitaly timeout](../settings/gitaly_timeouts.md) settings,
@@ -23,7 +26,7 @@ When using standalone Gitaly servers, you must make sure they are the same versi
 as GitLab to ensure full compatibility:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Gitaly servers**.
+1. Select **Overview > Gitaly servers**.
 1. Confirm all Gitaly servers indicate that they are up to date.
 
 ## Find storage resource details
@@ -33,7 +36,7 @@ to determine the available and used space on a Gitaly storage:
 
 ```ruby
 Gitlab::GitalyClient::ServerService.new("default").storage_disk_statistics
-# For Gitaly Cluster (Praefect)
+# For Gitaly Cluster
 Gitlab::GitalyClient::ServerService.new("<storage name>").disk_statistics
 ```
 
@@ -130,7 +133,7 @@ environment variable. To set this in a Linux package installation:
 Sometimes you need to find out which Gitaly RPC created a particular Git process.
 
 One method for doing this is by using `DEBUG` logging. However, this needs to be enabled
-ahead of time and the logs produced are verbose.
+ahead of time and the logs produced are quite verbose.
 
 A lightweight method for doing this correlation is by inspecting the environment
 of the Git process (using its `PID`) and looking at the `CORRELATION_ID` variable:
@@ -172,7 +175,7 @@ Confirm the following are all true:
   successfully creates the project but doesn't create the README.
 - When [tailing the logs](https://docs.gitlab.com/omnibus/settings/logs.html#tail-logs-in-a-console-on-the-server)
   on a Gitaly client and reproducing the error, you get `401` errors
-  when reaching the `/api/v4/internal/allowed` endpoint:
+  when reaching the [`/api/v4/internal/allowed`](../../development/internal_api/_index.md) endpoint:
 
   ```shell
   # api_json.log
@@ -260,9 +263,9 @@ When attempting `git push`, you can see:
 
 This combination of errors occurs when the GitLab server has been upgraded to GitLab 15.5 or later but Gitaly has not yet been upgraded.
 
-GitLab 15.5 and later [authenticates with GitLab Shell using a JWT token instead of a shared secret](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86148).
-You should [upgrade external Gitaly servers](../../update/plan_your_upgrade.md#upgrades-for-optional-features) before
-upgrading the GitLab server.
+From GitLab 15.5, GitLab [authenticates with GitLab Shell using a JWT token instead of a shared secret](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86148).
+You should follow the [recommendations on upgrading external Gitaly](../../update/_index.md#external-gitaly) and upgrade Gitaly before the GitLab
+server.
 
 ## Repository pushes fail with a `deny updating a hidden ref` error
 
@@ -345,7 +348,7 @@ This information in the logs is a gRPC call
 [error response code](https://grpc.github.io/grpc/core/md_doc_statuscodes.html).
 
 If this error occurs, even though
-[the Gitaly auth tokens are set up correctly](praefect/troubleshooting.md#praefect-errors-in-logs),
+[the Gitaly auth tokens are set up correctly](troubleshooting_gitaly_cluster.md#praefect-errors-in-logs),
 it's likely that the Gitaly servers are experiencing
 [clock drift](https://en.wikipedia.org/wiki/Clock_drift). The auth tokens sent to Gitaly include a timestamp. To be considered valid, Gitaly requires that timestamp to be within 60 seconds of the Gitaly server time.
 
@@ -518,13 +521,13 @@ go tool trace heap.bin
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5700) in GitLab 16.9 [with a flag](../feature_flags/_index.md) named `log_git_traces`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5700) in GitLab 16.9 [with a flag](../feature_flags.md) named `log_git_traces`. Disabled by default.
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md)
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md)
 named `log_git_traces`. On GitLab.com, this feature is available but can be configured by GitLab.com administrators only. On GitLab Dedicated, this feature is not available.
 
 {{< /alert >}}
@@ -664,76 +667,6 @@ sudo gitlab-rake "gitlab:gitaly:update_removed_storage_projects[duplicate-path, 
 ```shell
 sudo -u git -H bundle exec rake "gitlab:gitaly:update_removed_storage_projects[duplicate-path, default]" RAILS_ENV=production
 ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-## Error: `fatal: deflate error (0)\n` when downloading repository as ZIP file
-
-Because of a Git bug ([issue 575](https://gitlab.com/gitlab-org/git/-/issues/575)) that was fixed in Git
-version 2.51, in some cases downloading a repository as a ZIP archive
-results in an incomplete ZIP file. When this happens, the Gitaly logs show the following error:
-
-```plaintext
-  "msg": "fatal: deflate error (0)\n",
-```
-
-To resolve this issue, upgrade to a version of GitLab and Gitaly that use a fixed version of Git.
-If you can't upgrade, use these steps to work around the issue:
-
-{{< tabs >}}
-
-{{< tab title="Linux package installations" >}}
-
-1. Check the size of your blobs using [`git-sizer`](https://github.com/github/git-sizer#getting-started).
-1. Configure `core.bigFileThreshold` to be greater than the size of the largest blob (the default is `50m`):
-
-   ```ruby
-     gitaly['configuration'] = {
-      # ... your existing configuration ...
-      git: {
-        config: [
-          # ... any existing git config entries ...
-          {
-            key: 'core.bigFileThreshold',
-            value: '500m'
-          }
-        ]
-      }
-    }
-   ```
-
-1. Run `gitlab-ctl reconfigure`.
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-1. Check the size of your blobs using [`git-sizer`](https://github.com/github/git-sizer#getting-started).
-1. Configure `core.bigFileThreshold` in your `values.yml` file:
-
-   ```yaml
-   git:
-     config:
-       - key: "core.bigFileThreshold"
-         value: "500m"
-   ```
-
-1. To update the configuration, run `helm upgrade <gitlab_release> gitlab/gitlab -f values.yaml`.
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled installations" >}}
-
-1. Check the size of your blobs using [`git-sizer`](https://github.com/github/git-sizer#getting-started).
-1. Configure `core.bigFileThreshold` in `/home/git/gitaly/config.toml`:
-
-   ```toml
-   # [[git.config]]
-   # key = core.bigFileThreshold
-   # value = 500m
-   ```
 
 {{< /tab >}}
 

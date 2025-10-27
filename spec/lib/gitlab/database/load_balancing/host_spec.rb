@@ -32,11 +32,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
   describe '#connection' do
     it 'returns a connection from the pool' do
-      if Gitlab.next_rails?
-        expect(host.pool).to receive(:lease_connection)
-      else
-        expect(host.pool).to receive(:connection)
-      end
+      expect(host.pool).to receive(:connection)
 
       host.connection
     end
@@ -78,7 +74,15 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
     let(:disconnect_method) { :disconnect! }
 
-    it_behaves_like 'disconnects the pool'
+    if ::Gitlab.next_rails?
+      it_behaves_like 'disconnects the pool'
+    else
+      context 'with Rails 7.0' do
+        let(:disconnect_method) { :disconnect_without_verify! }
+
+        it_behaves_like 'disconnects the pool'
+      end
+    end
   end
 
   describe '#release_connection' do
@@ -91,7 +95,11 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
   describe '#offline!' do
     it 'marks the host as offline' do
-      expect(host.pool).to receive(:disconnect!)
+      if ::Gitlab.next_rails?
+        expect(host.pool).to receive(:disconnect!)
+      else
+        expect(host.pool).to receive(:disconnect_without_verify!)
+      end
 
       expect(Gitlab::Database::LoadBalancing::Logger).to receive(:warn)
         .with(hash_including(event: :host_offline))
@@ -252,7 +260,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
       # Clear the cache for latest_lsn_query
       host.refresh_status
 
-      # Should receive LATEST_LSN_WITHOUT_LOGICAL_QUERY since we received 'f'
+      # Should recieve LATEST_LSN_WITHOUT_LOGICAL_QUERY since we received 'f'
       # after clearing the cache
       expect(host)
         .to receive(:query_and_release)

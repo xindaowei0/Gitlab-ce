@@ -3,12 +3,7 @@
 RSpec.shared_examples 'archived project policies' do
   let(:feature_write_abilities) do
     described_class.archived_features.flat_map do |feature|
-      [
-        :"create_#{feature}",
-        :"update_#{feature}",
-        :"admin_#{feature}",
-        :"destroy_#{feature}"
-      ]
+      described_class.create_update_admin_destroy(feature)
     end + additional_maintainer_permissions
   end
 
@@ -91,10 +86,6 @@ end
 
 RSpec.shared_examples 'deploy token does not get confused with user' do
   before do
-    # We force the id of the deploy token and the user to be the same,
-    # which requires deleting the joining record as we cannot update
-    # the id while foreign keys reference it.
-    deploy_token.project_deploy_tokens.delete_all(:delete_all)
     deploy_token.update!(id: user_id)
 
     # Project with public builds are available to all
@@ -248,7 +239,7 @@ RSpec.shared_examples 'project policies as planner' do
         expect_disallowed(*disallowed_reporter_permissions)
         expect_disallowed(*(developer_permissions - [:create_wiki]))
         expect_disallowed(*(maintainer_permissions - [:admin_wiki]))
-        expect_disallowed(*owner_permissions)
+        expect_disallowed(*(owner_permissions - [:destroy_issue]))
       end
 
       it_behaves_like 'deploy token does not get confused with user' do
@@ -304,7 +295,7 @@ RSpec.shared_examples 'project policies as planner' do
         expect_disallowed(*disallowed_reporter_permissions)
         expect_disallowed(*(developer_permissions - [:create_wiki]))
         expect_disallowed(*(maintainer_permissions - [:admin_wiki]))
-        expect_disallowed(*owner_permissions)
+        expect_disallowed(*(owner_permissions - [:destroy_issue]))
       end
     end
   end
@@ -317,7 +308,7 @@ RSpec.shared_examples 'project policies as reporter' do
 
     specify do
       expect_allowed(*guest_permissions)
-      expect_allowed(*(planner_permissions - %i[create_wiki admin_wiki]))
+      expect_allowed(*(planner_permissions - %i[create_wiki admin_wiki destroy_issue]))
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
       expect_disallowed(*developer_permissions)
@@ -341,7 +332,7 @@ RSpec.shared_examples 'project policies as reporter' do
 
       specify do
         expect_allowed(*guest_permissions)
-        expect_allowed(*(planner_permissions - %i[create_wiki admin_wiki]))
+        expect_allowed(*(planner_permissions - %i[create_wiki admin_wiki destroy_issue]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*team_member_reporter_permissions)
         expect_disallowed(*developer_permissions)
@@ -359,7 +350,7 @@ RSpec.shared_examples 'project policies as developer' do
 
     specify do
       expect_allowed(*guest_permissions)
-      expect_allowed(*(planner_permissions - %i[admin_wiki]))
+      expect_allowed(*(planner_permissions - %i[admin_wiki destroy_issue]))
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
       expect_allowed(*developer_permissions)
@@ -383,7 +374,7 @@ RSpec.shared_examples 'project policies as developer' do
 
       specify do
         expect_allowed(*guest_permissions)
-        expect_allowed(*(planner_permissions - %i[admin_wiki]))
+        expect_allowed(*(planner_permissions - %i[admin_wiki destroy_issue]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*team_member_reporter_permissions)
         expect_allowed(*developer_permissions)
@@ -401,7 +392,7 @@ RSpec.shared_examples 'project policies as maintainer' do
 
     it do
       expect_allowed(*guest_permissions)
-      expect_allowed(*planner_permissions)
+      expect_allowed(*(planner_permissions - [:destroy_issue]))
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
       expect_allowed(*developer_permissions)

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Projects::IssuesController, :request_store, feature_category: :team_planning do
   include ProjectForksHelper
@@ -38,23 +37,11 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
 
       context 'when GitLab issues enabled' do
-        it 'redirects to work items index page' do
+        it 'renders the "index" template' do
           get :index, params: { namespace_id: project.namespace, project_id: project }
 
-          expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
-        end
-
-        context 'when work_item_planning_view: false' do
-          before do
-            stub_feature_flags(work_item_planning_view: false)
-          end
-
-          it 'renders the "index" template' do
-            get :index, params: { namespace_id: project.namespace, project_id: project }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to render_template(:index)
-          end
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to render_template(:index)
         end
       end
 
@@ -90,26 +77,14 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         project.add_developer(user)
       end
 
-      it 'redirects to work items index page' do
-        get :index, params: { namespace_id: project.namespace, project_id: project }
-
-        expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
+      it_behaves_like 'set sort order from user preference' do
+        let(:sorting_param) { 'updated_asc' }
       end
 
-      context 'when work_item_planning_view: false' do
-        before do
-          stub_feature_flags(work_item_planning_view: false)
-        end
+      it "returns index" do
+        get :index, params: { namespace_id: project.namespace, project_id: project }
 
-        it "returns index" do
-          get :index, params: { namespace_id: project.namespace, project_id: project }
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        it_behaves_like 'set sort order from user preference' do
-          let(:sorting_param) { 'updated_asc' }
-        end
+        expect(response).to have_gitlab_http_status(:ok)
       end
 
       it "returns 301 if request path doesn't match project path" do
@@ -204,6 +179,14 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
 
         expect(response).to render_template(:show)
+      end
+    end
+
+    context 'when use_work_items_view is enabled' do
+      it 'displays the work item view' do
+        user.user_preference.update!(use_work_items_view: true)
+        get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
+        expect(response).to render_template 'projects/work_items/show'
       end
     end
 
@@ -538,7 +521,21 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
     end
 
-    it_behaves_like 'move issue request'
+    context 'with work_item_move_and_clone disabled' do
+      it_behaves_like 'move issue request' do
+        before do
+          stub_feature_flags(work_item_move_and_clone: false)
+        end
+      end
+    end
+
+    context 'with work_item_move_and_clone enabled' do
+      it_behaves_like 'move issue request' do
+        before do
+          stub_feature_flags(work_item_move_and_clone: true)
+        end
+      end
+    end
   end
 
   describe 'PUT #reorder' do
@@ -1193,13 +1190,13 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       let(:merge_request) { discussion.noteable }
       let(:project) { merge_request.source_project }
 
-      let(:merge_request_params) do
-        { merge_request_to_resolve_discussions_of: merge_request.iid }
-      end
-
       before do
         project.add_maintainer(user)
         sign_in user
+      end
+
+      let(:merge_request_params) do
+        { merge_request_to_resolve_discussions_of: merge_request.iid }
       end
 
       def post_issue(other_params: {}, **issue_params)
@@ -1633,10 +1630,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
     end
 
-    it 'starts covered experience for create_merge_request' do
-      expect { create_merge_request }.to start_covered_experience(:create_merge_request)
-    end
-
     def create_merge_request
       post(
         :create_merge_request,
@@ -1736,10 +1729,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
 
       it 'allows CSV export' do
         expect(IssuableExportCsvWorker).to receive(:perform_async)
-          .with(:issue, viewer.id, project.id, hash_including(
-            'issue_types' => Issue::TYPES_FOR_LIST,
-            'include_subepics' => true
-          ))
+          .with(:issue, viewer.id, project.id, hash_including('issue_types' => Issue::TYPES_FOR_LIST))
 
         request_csv
 

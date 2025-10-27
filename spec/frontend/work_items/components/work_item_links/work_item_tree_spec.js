@@ -1,6 +1,7 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon } from '@gitlab/ui';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -19,18 +20,20 @@ import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.grap
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import {
   FORM_TYPES,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_NAME_TASK,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
 } from '~/work_items/constants';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import * as utils from '~/work_items/utils';
 import {
   mockRolledUpCountsByType,
-  namespaceWorkItemTypesQueryResponse,
   workItemHierarchyTreeResponse,
   workItemHierarchyPaginatedTreeResponse,
   workItemHierarchyTreeEmptyResponse,
@@ -53,6 +56,7 @@ describe('WorkItemTree', () => {
     .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
 
   const findEmptyState = () => wrapper.findByTestId('crud-empty');
+  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findToggleFormSplitButton = () => wrapper.findComponent(WorkItemActionsSplitButton);
   const findForm = () => wrapper.findComponent(WorkItemLinksForm);
   const findErrorMessage = () => wrapper.findComponent(GlAlert);
@@ -60,7 +64,6 @@ describe('WorkItemTree', () => {
   const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
   const findShowClosedButton = () => wrapper.findComponent(WorkItemToggleClosedItems);
   const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findCrudCollapseToggle = () => wrapper.findByTestId('crud-collapse-toggle');
   const findRolledUpData = () => wrapper.findComponent(WorkItemRolledUpData);
   const findRolledUpCount = () => wrapper.findComponent(WorkItemRolledUpCount);
 
@@ -75,7 +78,6 @@ describe('WorkItemTree', () => {
     workItemHierarchyTreeHandler = workItemHierarchyTreeResponseHandler,
     shouldWaitForPromise = true,
     closedChildrenCount = 0,
-    useCachedRolledUpWeights = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -95,7 +97,6 @@ describe('WorkItemTree', () => {
       provide: {
         hasSubepicsFeature,
         closedChildrenCount,
-        glFeatures: { useCachedRolledUpWeights },
       },
       stubs: { CrudComponent },
     });
@@ -126,7 +127,7 @@ describe('WorkItemTree', () => {
   it('displays loading-icon while children are being loaded', () => {
     createComponent();
 
-    expect(findCrudComponent().props('isLoading')).toBe(true);
+    expect(findLoadingIcon().exists()).toBe(true);
   });
 
   it('renders hierarchy widget children container', async () => {
@@ -135,6 +136,20 @@ describe('WorkItemTree', () => {
     expect(findWorkItemLinkChildrenWrapper().exists()).toBe(true);
     expect(findWorkItemLinkChildrenWrapper().props().children).toHaveLength(1);
   });
+
+  it.each`
+    workItemType                     | showTaskWeight
+    ${WORK_ITEM_TYPE_NAME_EPIC}      | ${false}
+    ${WORK_ITEM_TYPE_NAME_TASK}      | ${true}
+    ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${true}
+  `(
+    'passes `showTaskWeight` as $showTaskWeight when the type is $workItemType',
+    async ({ workItemType, showTaskWeight }) => {
+      await createComponent({ workItemType });
+
+      expect(findWorkItemLinkChildrenWrapper().props().showTaskWeight).toBe(showTaskWeight);
+    },
+  );
 
   it('does not display form by default', () => {
     createComponent();
@@ -154,10 +169,10 @@ describe('WorkItemTree', () => {
 
   it.each`
     option                   | formType             | childType
-    ${'New objective'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_OBJECTIVE}
-    ${'Existing objective'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_OBJECTIVE}
-    ${'New key result'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_KEY_RESULT}
-    ${'Existing key result'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_KEY_RESULT}
+    ${'New objective'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
+    ${'Existing objective'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
+    ${'New key result'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_KEY_RESULT}
+    ${'Existing key result'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_KEY_RESULT}
   `(
     'when triggering action $option, renders the form passing $formType and $childType',
     async ({ formType, childType }) => {
@@ -179,8 +194,8 @@ describe('WorkItemTree', () => {
   describe('when subepics are not available', () => {
     it.each`
       option              | formType             | childType
-      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_ISSUE}
+      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
     `(
       'when triggering action $option, renders the form passing $formType and $childType',
       async ({ formType, childType }) => {
@@ -201,10 +216,10 @@ describe('WorkItemTree', () => {
   describe('when subepics are available', () => {
     it.each`
       option              | formType             | childType
-      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${'New epic'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_EPIC}
-      ${'Existing epic'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_EPIC}
+      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+      ${'New epic'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_EPIC}
+      ${'Existing epic'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_EPIC}
     `(
       'when triggering action $option, renders the form passing $formType and $childType',
       async ({ formType, childType }) => {
@@ -289,7 +304,7 @@ describe('WorkItemTree', () => {
   it('emits `addChild` event when form emits `addChild` event', async () => {
     createComponent();
 
-    wrapper.vm.showAddForm(FORM_TYPES.create, WORK_ITEM_TYPE_NAME_OBJECTIVE);
+    wrapper.vm.showAddForm(FORM_TYPES.create, WORK_ITEM_TYPE_ENUM_OBJECTIVE);
     await nextTick();
     findForm().vm.$emit('addChild');
 
@@ -387,7 +402,9 @@ describe('WorkItemTree', () => {
     expect(findRolledUpCount().exists()).toBe(true);
 
     expect(findRolledUpData().props()).toEqual({
+      workItemId: 'gid://gitlab/WorkItem/2',
       workItemIid: '2',
+      workItemType: 'Objective',
       fullPath: 'test/project',
     });
 
@@ -453,15 +470,6 @@ describe('WorkItemTree', () => {
     expect(findShowClosedButton().exists()).toBe(true);
   });
 
-  it('does not render the component if there are no children and user does not have permission to update children', async () => {
-    await createComponent({
-      workItemHierarchyTreeHandler: jest.fn().mockResolvedValue(workItemHierarchyTreeEmptyResponse),
-      canUpdateChildren: false,
-    });
-
-    expect(wrapper.findByTestId('work-item-tree').exists()).toBe(false);
-  });
-
   describe('when there is show URL parameter', () => {
     it('emits `show-modal` event when child work item id is encoded in the URL', async () => {
       const encodedWorkItemId = btoa(JSON.stringify({ id: 31 }));
@@ -515,21 +523,6 @@ describe('WorkItemTree', () => {
         [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
         [{ modalWorkItem: null }],
       ]);
-    });
-
-    describe('tracks collapse/expand events', () => {
-      it.each`
-        type          | eventLabel           | collapsed
-        ${'collapse'} | ${'click-collapsed'} | ${true}
-        ${'expand'}   | ${'click-expanded'}  | ${false}
-      `('tracks user $type events', async ({ eventLabel, collapsed }) => {
-        utils.saveToggleToLocalStorage(WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY, collapsed);
-        await createComponent();
-
-        findCrudCollapseToggle().vm.$emit('click');
-
-        expect(findCrudComponent().emitted(eventLabel)).toEqual([[]]);
-      });
     });
   });
 });

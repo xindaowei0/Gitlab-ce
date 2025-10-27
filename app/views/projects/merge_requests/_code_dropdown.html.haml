@@ -1,6 +1,6 @@
-.dropdown.gl-dropdown.gl-flex-1
+.sm:gl-ml-3.dropdown.gl-dropdown
   #js-check-out-modal{ data: how_merge_modal_data(@merge_request) }
-  = render Pajamas::ButtonComponent.new(button_text_classes: 'gl-inline-flex gl-justify-between gl-w-full', button_options: { class: 'gl-flex gl-self-start gl-w-full @sm/panel:gl-w-auto !gl-pr-3', data: { toggle: 'dropdown', testid: 'mr-code-dropdown' } }) do
+  = render Pajamas::ButtonComponent.new(category: :primary, variant: :confirm, button_text_classes: 'gl-inline-flex gl-justify-between gl-w-full', button_options: { class: 'gl-flex gl-self-start gl-w-full sm:gl-w-auto !gl-pr-3', data: { toggle: 'dropdown', testid: 'mr-code-dropdown' } }) do
     = _('Code')
     = sprite_icon "chevron-down", size: 16, css_class: "gl-icon gl-ml-2 !gl-mr-0"
   .dropdown-menu.dropdown-menu-right
@@ -23,8 +23,7 @@
             %li.gl-dropdown-item
               = link_to "#{Gitlab::CurrentSettings.gitpod_url}##{merge_request_url(@merge_request)}", target: '_blank', class: 'dropdown-item' do
                 .gl-dropdown-item-text-wrapper
-                  = _('Open in Ona')
-          = render_if_exists 'projects/merge_requests/code_dropdown_open_in_workspace'
+                  = _('Open in Gitpod')
           %li.gl-dropdown-divider
             %hr.dropdown-divider
           %li.gl-dropdown-section-header

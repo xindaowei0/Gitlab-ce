@@ -60,7 +60,6 @@ module Packages
     def after_marked_for_destruction(packages)
       sync_maven_metadata(packages)
       sync_npm_metadata(packages)
-      sync_helm_metadata(packages)
       mark_package_files_for_destruction(packages)
     end
 
@@ -88,16 +87,6 @@ module Packages
         arguments_proc: ->(package) { [package.project_id, package.name] },
         context_proc: ->(package) { { project: package.project, user: current_user } }
       )
-    end
-
-    def sync_helm_metadata(packages)
-      helm_packages = packages.select(&:helm?)
-      package_files = Packages::PackageFile.for_package_ids(helm_packages.map(&:id))
-      return unless package_files.exists?
-
-      Packages::Helm::BulkSyncHelmMetadataCacheService.new(
-        current_user, package_files
-      ).execute
     end
 
     def can_destroy_packages?(packages)

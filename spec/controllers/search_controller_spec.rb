@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe SearchController, feature_category: :global_search do
   include ExternalAuthorizationServiceHelpers
 
-  context 'for authorized user' do
-    let_it_be(:user) { create(:user) }
+  context 'authorized user' do
+    let(:user) { create(:user) }
 
     before do
       sign_in(user)
@@ -38,6 +38,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           expect(payload[:metadata]['meta.search.force_search_results']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.confidential']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.state']).to eq('true')
+          expect(payload[:metadata]['meta.search.project_ids']).to eq(%w[456 789])
           expect(payload[:metadata]['meta.search.type']).to eq('basic')
           expect(payload[:metadata]['meta.search.level']).to eq('global')
           expect(payload[:metadata]['meta.search.filters.language']).to eq(['ruby'])
@@ -46,41 +47,9 @@ RSpec.describe SearchController, feature_category: :global_search do
         end
         params = {
           scope: 'issues', search: 'hello world', group_id: '123', page: '2', project_id: '456', language: ['ruby'],
-          confidential: true, include_archived: true, state: true, force_search_results: true
+          project_ids: %w[456 789], confidential: true, include_archived: true, state: true, force_search_results: true
         }
         get action, params: params
-      end
-    end
-
-    shared_examples_for 'rate limit scope handling' do |action, base_params|
-      describe 'rate limit scope' do
-        it 'uses current_user and search scope' do
-          %w[projects blobs users issues merge_requests].each do |scope|
-            expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
-              scope: [user, scope], users_allowlist: [])
-            get action, params: base_params.merge(scope: scope)
-          end
-        end
-
-        it 'uses just current_user when search scope is abusive' do
-          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
-            scope: [user], users_allowlist: [])
-          get action, params: base_params.merge(scope: 'hack-the-mainframe')
-
-          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
-            scope: [user], users_allowlist: [])
-          get action, params: base_params.merge(scope: 'blobs' * 1000)
-        end
-      end
-    end
-
-    shared_examples_for 'sets correct cache control headers' do |action, params|
-      it 'sets correct cache control headers' do
-        get action, params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response.headers['Cache-Control']).to eq('max-age=60, private')
-        expect(response.headers['Pragma']).to be_nil
       end
     end
 
@@ -120,41 +89,51 @@ RSpec.describe SearchController, feature_category: :global_search do
       it_behaves_like 'support for active record query timeouts', :show, { search: 'hello' }, :search_objects, :html
       it_behaves_like 'metadata is set', :show
 
-      context 'when search_type is included in params' do
-        it 'verifies search type' do
-          expect_next_instance_of(SearchService) do |service|
-            expect(service).to receive(:search_type_errors).once.and_call_original
-          end
+      it 'verifies search type' do
+        expect_next_instance_of(SearchService) do |service|
+          expect(service).to receive(:search_type_errors).once
+        end
 
-          get :show, params: { search: 'hello', scope: 'blobs', search_type: 'foobar' }
+        get :show, params: { search: 'hello', scope: 'blobs' }
+      end
+
+      describe 'rate limit scope' do
+        it 'uses current_user and search scope' do
+          %w[projects blobs users issues merge_requests].each do |scope|
+            expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+              scope: [user, scope], users_allowlist: [])
+            get :show, params: { search: 'hello', scope: scope }
+          end
+        end
+
+        it 'uses just current_user when no search scope is used' do
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get :show, params: { search: 'hello' }
+        end
+
+        it 'uses just current_user when search scope is abusive' do
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get(:show, params: { search: 'hello', scope: 'hack-the-mainframe' })
+
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get :show, params: { search: 'hello', scope: 'blobs' * 1000 }
         end
       end
 
-      context 'when search_type is not included in params' do
-        it 'does not verifies search type' do
-          expect_next_instance_of(SearchService) do |service|
-            expect(service).not_to receive(:search_type_errors)
-          end
-
-          get :show, params: { search: 'hello', scope: 'blobs' }
-        end
-      end
-
-      it_behaves_like 'rate limit scope handling', :show, { search: 'hello' }
-
-      it 'uses just current_user when no search scope is used' do
-        expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
-          scope: [user], users_allowlist: [])
-        get :show, params: { search: 'hello' }
-      end
-
-      context 'when uses the right partials depending on scope' do
+      context 'uses the right partials depending on scope' do
         using RSpec::Parameterized::TableSyntax
         render_views
 
         let_it_be(:project) { create(:project, :public, :repository, :wiki_repo) }
 
-        subject(:request) { get(:show, params: { project_id: project.id, scope: scope, search: 'merge' }) }
+        before do
+          expect(::Gitlab::GitalyClient).to receive(:allow_ref_name_caching).and_call_original
+        end
+
+        subject { get(:show, params: { project_id: project.id, scope: scope, search: 'merge' }) }
 
         where(:partial, :scope) do
           '_blob'        | :blobs
@@ -163,18 +142,16 @@ RSpec.describe SearchController, feature_category: :global_search do
         end
 
         with_them do
-          it 'renders the correct partial template for the search scope' do
-            expect(::Gitlab::GitalyClient).to receive(:allow_ref_name_caching).and_call_original
-
+          it do
             project_wiki = create(:project_wiki, project: project, user: user)
             create(:wiki_page, wiki: project_wiki, title: 'merge', content: 'merge')
 
-            expect(request).to render_template("search/results/#{partial}")
+            expect(subject).to render_template("search/results/#{partial}")
           end
         end
       end
 
-      context 'for global search' do
+      context 'global search' do
         using RSpec::Parameterized::TableSyntax
         render_views
 
@@ -192,14 +169,14 @@ RSpec.describe SearchController, feature_category: :global_search do
             expect(assigns[:search_objects].first).to eq project
           end
 
-          context 'when checking search term length' do
+          context 'check search term length' do
             let(:search_queries) do
               char_limit = Gitlab::Search::Params::SEARCH_CHAR_LIMIT
               term_limit = Gitlab::Search::Params::SEARCH_TERM_LIMIT
               term_char_limit = Gitlab::Search::AbuseDetection::ABUSIVE_TERM_SIZE
               {
-                chars_under_limit: ("#{'a' * (term_char_limit - 1)} " * (term_limit - 1))[0, char_limit],
-                chars_over_limit: ("#{'a' * (term_char_limit - 1)} " * (term_limit - 1))[0, char_limit + 1],
+                chars_under_limit: ((('a' * (term_char_limit - 1)) + ' ') * (term_limit - 1))[0, char_limit],
+                chars_over_limit: ((('a' * (term_char_limit - 1)) + ' ') * (term_limit - 1))[0, char_limit + 1],
                 terms_under_limit: ('abc ' * (term_limit - 1)),
                 terms_over_limit: ('abc ' * (term_limit + 1)),
                 term_length_over_limit: ('a' * (term_char_limit + 1)),
@@ -219,7 +196,7 @@ RSpec.describe SearchController, feature_category: :global_search do
             end
 
             with_them do
-              it 'validates search term length and sets appropriate flash messages' do
+              it do
                 get :show, params: { scope: 'projects', search: search_queries[string_name] }
 
                 case expectation
@@ -266,19 +243,18 @@ RSpec.describe SearchController, feature_category: :global_search do
             end
           end
 
-          context 'when handling abusive search_terms' do
+          context 'handling abusive search_terms' do
             it 'succeeds but does NOT do anything' do
-              get :show,
-                params: { scope: 'projects', search: '*', repository_ref: '-1%20OR%203%2B640-640-1=0%2B0%2B0%2B1' }
+              get :show, params: { scope: 'projects', search: '*', repository_ref: '-1%20OR%203%2B640-640-1=0%2B0%2B0%2B1' }
               expect(response).to have_gitlab_http_status(:ok)
               expect(assigns(:search_results)).to be_a ::Search::EmptySearchResults
             end
           end
         end
 
-        context 'when anonymous_searches_allowed is disabled' do
+        context 'when allow_anonymous_searches is disabled' do
           before do
-            stub_application_setting(anonymous_searches_allowed: false)
+            stub_feature_flags(allow_anonymous_searches: false)
           end
 
           context 'for unauthenticated user' do
@@ -290,7 +266,7 @@ RSpec.describe SearchController, feature_category: :global_search do
               get :show, params: { scope: 'projects', search: '*' }
 
               expect(response).to redirect_to new_user_session_path
-              expect(flash[:alert]).to include(/Sign in or sign up before continuing/)
+              expect(flash[:alert]).to match(/You need to sign in or sign up before continuing/)
             end
           end
         end
@@ -334,7 +310,7 @@ RSpec.describe SearchController, feature_category: :global_search do
         expect(assigns[:search_objects].first).to eq note
       end
 
-      context 'with unique users tracking' do
+      context 'unique users tracking' do
         before do
           allow(Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:track_event)
         end
@@ -359,7 +335,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           [Gitlab::Tracking::ServicePingContext.new(data_source: :redis_hll, event: property).to_context]
         end
 
-        let_it_be(:namespace) { create(:group) }
+        let(:namespace) { create(:group) }
       end
 
       context 'on restricted projects' do
@@ -403,10 +379,6 @@ RSpec.describe SearchController, feature_category: :global_search do
         def request
           get(:show, params: { search: 'foo@bar.com', scope: 'users' })
         end
-
-        def request_with_second_scope
-          get(:show, params: { search: 'foo@bar.com', scope: 'projects' })
-        end
       end
 
       it_behaves_like 'search request exceeding rate limit', :clean_gitlab_redis_cache do
@@ -428,7 +400,7 @@ RSpec.describe SearchController, feature_category: :global_search do
         get :show, params: { scope: 'issues', search: 'hello world' }
       end
 
-      context 'with custom search sli error rate' do
+      context 'custom search sli error rate' do
         context 'when the search is successful' do
           it 'increments the custom search sli error rate with error: false' do
             expect(Gitlab::Metrics::GlobalSearchSlis).to receive(:record_error_rate).with(
@@ -469,45 +441,12 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
       end
-
-      context 'when search term is invalid' do
-        it 'sets @scope even when search_term_valid? returns false' do
-          long_search_term = 'a' * (Gitlab::Search::Params::SEARCH_CHAR_LIMIT + 1)
-
-          get :show, params: { search: long_search_term, scope: 'issues' }
-
-          expect(assigns(:scope)).to be_present
-          expect(assigns(:search_type)).to be_present
-          expect(assigns(:scope)).to eq('issues')
-
-          expect(flash[:alert]).to include('characters')
-        end
-
-        it 'sets @scope even when terms count is invalid' do
-          too_many_terms = Array.new(Gitlab::Search::Params::SEARCH_TERM_LIMIT + 1, 'term').join(' ')
-
-          get :show, params: { search: too_many_terms, scope: 'projects' }
-          expect(assigns(:scope)).to be_present
-          expect(assigns(:search_type)).to be_present
-          expect(assigns(:scope)).to eq('projects')
-
-          expect(flash[:alert]).to include('terms')
-        end
-
-        it 'debugs scope behavior when term is empty' do
-          get :show, params: { search: '', scope: 'blobs', project_id: 1 }
-
-          expect(assigns(:scope)).to be_present
-          expect(assigns(:search_type)).to be_present
-        end
-      end
     end
 
     describe 'GET #count', :aggregate_failures do
       it_behaves_like 'when the user cannot read cross project', :count, { search: 'hello', scope: 'projects' }
       it_behaves_like 'with external authorization service enabled', :count, { search: 'hello', scope: 'projects' }
-      it_behaves_like 'support for active record query timeouts', :count, { search: 'hello', scope: 'projects' },
-        :search_results, :json
+      it_behaves_like 'support for active record query timeouts', :count, { search: 'hello', scope: 'projects' }, :search_results, :json
       it_behaves_like 'metadata is set', :count
 
       it 'returns the result count for the given term and scope' do
@@ -520,7 +459,25 @@ RSpec.describe SearchController, feature_category: :global_search do
         expect(json_response).to eq({ 'count' => '1' })
       end
 
-      it_behaves_like 'rate limit scope handling', :count, { search: 'hello' }
+      describe 'rate limit scope' do
+        it 'uses current_user and search scope' do
+          %w[projects blobs users issues merge_requests].each do |scope|
+            expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+              scope: [user, scope], users_allowlist: [])
+            get :count, params: { search: 'hello', scope: scope }
+          end
+        end
+
+        it 'uses just current_user when search scope is abusive' do
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get :count, params: { search: 'hello', scope: 'hack-the-mainframe' }
+
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get :count, params: { search: 'hello', scope: 'blobs' * 1000 }
+        end
+      end
 
       it 'raises an error if search term is missing' do
         expect do
@@ -534,7 +491,14 @@ RSpec.describe SearchController, feature_category: :global_search do
         end.to raise_error(ActionController::ParameterMissing)
       end
 
-      it_behaves_like 'sets correct cache control headers', :count, { search: 'hello', scope: 'projects' }
+      it 'sets correct cache control headers' do
+        get :count, params: { search: 'hello', scope: 'projects' }
+
+        expect(response).to have_gitlab_http_status(:ok)
+
+        expect(response.headers['Cache-Control']).to eq('max-age=60, private')
+        expect(response.headers['Pragma']).to be_nil
+      end
 
       it 'does NOT blow up if search param is NOT a string' do
         get :count, params: { search: ['hello'], scope: 'projects' }
@@ -549,8 +513,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       it 'does NOT blow up if repository_ref contains abusive characters' do
         get :count, params: {
           search: 'hello',
-          repository_ref: "(nslookup%20hitqlwv501f.somewhere.bad%7C%7Cperl%20-e%20%22gethostbyname" \
-            "('hitqlwv501f.somewhere.bad')%22)",
+          repository_ref: "(nslookup%20hitqlwv501f.somewhere.bad%7C%7Cperl%20-e%20%22gethostbyname('hitqlwv501f.somewhere.bad')%22)",
           scope: 'projects'
         }
         expect(response).to have_gitlab_http_status(:ok)
@@ -593,10 +556,6 @@ RSpec.describe SearchController, feature_category: :global_search do
         def request
           get(:count, params: { search: 'foo@bar.com', scope: 'users' })
         end
-
-        def request_with_second_scope
-          get(:count, params: { search: 'foo@bar.com', scope: 'projects' })
-        end
       end
 
       it_behaves_like 'search request exceeding rate limit', :clean_gitlab_redis_cache do
@@ -613,10 +572,10 @@ RSpec.describe SearchController, feature_category: :global_search do
       it_behaves_like 'with external authorization service enabled', :autocomplete, { term: 'hello' }
       it_behaves_like 'support for active record query timeouts', :autocomplete, { term: 'hello' }, :project, :json
 
-      it 'returns an empty array when search term is missing' do
-        get :autocomplete
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to be_empty
+      it 'raises an error if search term is missing' do
+        expect do
+          get :autocomplete
+        end.to raise_error(ActionController::ParameterMissing)
       end
 
       it 'returns an empty array when given abusive search term' do
@@ -625,17 +584,31 @@ RSpec.describe SearchController, feature_category: :global_search do
         expect(json_response).to be_empty
       end
 
-      it_behaves_like 'rate limit scope handling', :autocomplete, { term: 'hello' }
+      describe 'rate limit scope' do
+        it 'uses current_user and search scope' do
+          %w[projects blobs users issues merge_requests].each do |scope|
+            expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+              scope: [user, scope], users_allowlist: [])
+            get :autocomplete, params: { term: 'hello', scope: scope }
+          end
+        end
+
+        it 'uses just current_user when search scope is abusive' do
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get :autocomplete, params: { term: 'hello', scope: 'hack-the-mainframe' }
+
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit,
+            scope: [user], users_allowlist: [])
+          get :autocomplete, params: { term: 'hello', scope: 'blobs' * 1000 }
+        end
+      end
 
       it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit do
         let(:current_user) { user }
 
         def request
           get(:autocomplete, params: { term: 'foo@bar.com', scope: 'users' })
-        end
-
-        def request_with_second_scope
-          get(:autocomplete, params: { term: 'foo@bar.com', scope: 'projects' })
         end
       end
 
@@ -666,9 +639,16 @@ RSpec.describe SearchController, feature_category: :global_search do
         get :autocomplete, params: { term: 'setting', filter: 'generic' }
       end
 
-      it_behaves_like 'sets correct cache control headers', :autocomplete, { term: 'setting', filter: 'generic' }
+      it 'sets correct cache control headers' do
+        get :autocomplete, params: { term: 'setting', filter: 'generic' }
 
-      context 'with unique users tracking' do
+        expect(response).to have_gitlab_http_status(:ok)
+
+        expect(response.headers['Cache-Control']).to eq('max-age=60, private')
+        expect(response.headers['Pragma']).to be_nil
+      end
+
+      context 'unique users tracking' do
         before do
           allow(Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:track_event)
         end
@@ -693,7 +673,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           [Gitlab::Tracking::ServicePingContext.new(data_source: :redis_hll, event: property).to_context]
         end
 
-        let_it_be(:namespace) { create(:group) }
+        let(:namespace) { create(:group) }
       end
     end
 
@@ -709,6 +689,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           expect(payload[:metadata]['meta.search.force_search_results']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.confidential']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.state']).to eq('true')
+          expect(payload[:metadata]['meta.search.project_ids']).to eq(%w[456 789])
           expect(payload[:metadata]['meta.search.type']).to eq('basic')
           expect(payload[:metadata]['meta.search.level']).to eq('global')
           expect(payload[:metadata]['meta.search.filters.language']).to eq(['ruby'])
@@ -721,6 +702,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           group_id: '123',
           page: '2',
           project_id: '456',
+          project_ids: %w[456 789],
           confidential: true,
           include_archived: true,
           state: true,
@@ -750,7 +732,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       end
     end
 
-    context 'for abusive searches', :aggregate_failures do
+    context 'abusive searches', :aggregate_failures do
       let(:project) { create(:project, :public, name: 'hello world') }
       let(:make_abusive_request) do
         get :show, params: { scope: '1;drop%20tables;boom', search: 'hello world', project_id: project.id }
@@ -768,11 +750,11 @@ RSpec.describe SearchController, feature_category: :global_search do
     end
   end
 
-  context 'with unauthorized user' do
+  context 'unauthorized user' do
     describe 'redirecting' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:restricted_visibility_levels, :anonymous_searches_allowed, :block_anonymous_global_searches, :redirect) do
+      where(:restricted_visibility_levels, :allow_anonymous_searches, :block_anonymous_global_searches, :redirect) do
         [Gitlab::VisibilityLevel::PUBLIC]   | true  | false | true
         [Gitlab::VisibilityLevel::PRIVATE]  | true  | false | false
         nil                                 | true  | false | false
@@ -784,7 +766,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       with_them do
         before do
           stub_application_setting(restricted_visibility_levels: restricted_visibility_levels)
-          stub_application_setting(anonymous_searches_allowed: anonymous_searches_allowed)
+          stub_feature_flags(allow_anonymous_searches: allow_anonymous_searches)
           stub_application_setting(global_search_block_anonymous_searches_enabled: block_anonymous_global_searches)
         end
 
@@ -809,7 +791,7 @@ RSpec.describe SearchController, feature_category: :global_search do
     describe 'search rate limits' do
       using RSpec::Parameterized::TableSyntax
 
-      let_it_be(:project) { create(:project, :public) }
+      let(:project) { create(:project, :public) }
 
       where(:endpoint, :params) do
         :show         | { search: 'hello', scope: 'projects' }
@@ -818,16 +800,14 @@ RSpec.describe SearchController, feature_category: :global_search do
       end
 
       with_them do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit_unauthenticated,
-          use_second_scope: false do
+        it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit_unauthenticated do
           def request
             get endpoint, params: params.merge(project_id: project.id)
           end
         end
 
         it 'uses request IP as rate limiting scope' do
-          expect(::Gitlab::ApplicationRateLimiter)
-            .to receive(:throttled?).with(:search_rate_limit_unauthenticated, scope: [request.ip])
+          expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:search_rate_limit_unauthenticated, scope: [request.ip])
           get endpoint, params: params.merge(project_id: project.id)
         end
       end
@@ -843,8 +823,7 @@ RSpec.describe SearchController, feature_category: :global_search do
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(doc.css('OpenSearchDescription ShortName').text).to eq('GitLab')
-        expect(doc.css('OpenSearchDescription *').map(&:name))
-          .to eq(%w[ShortName Description InputEncoding Image Url SearchForm])
+        expect(doc.css('OpenSearchDescription *').map(&:name)).to eq(%w[ShortName Description InputEncoding Image Url SearchForm])
       end
     end
   end
@@ -864,7 +843,7 @@ RSpec.describe SearchController, feature_category: :global_search do
 
       with_them do
         it 'returns false' do
-          result = controller.send(:multi_match?, search_type: search_type, scope: scope)
+          result = subject.send(:multi_match?, search_type: search_type, scope: scope)
           expect(result).to be(false)
         end
       end

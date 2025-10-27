@@ -34,9 +34,9 @@ module WebHooks
     end
 
     included do
-      delegate :auto_disabling_enabled?, to: :class
+      delegate :auto_disabling_enabled?, to: :class, private: true
 
-      ignore_column :backoff_count, remove_with: '18.3', remove_after: '2025-07-20'
+      ignore_column :backoff_count, remove_with: '18.1', remove_after: '2025-05-20'
 
       # A webhook is disabled if:
       #
@@ -92,7 +92,11 @@ module WebHooks
     def permanently_disabled?
       return false unless auto_disabling_enabled?
 
-      recent_failures > PERMANENTLY_DISABLED_FAILURE_THRESHOLD
+      recent_failures > PERMANENTLY_DISABLED_FAILURE_THRESHOLD ||
+        # Keep the old definition of permanently disabled just until we have migrated all records to the new definition
+        # with `MigrateOldDisabledWebHookToNewState`
+        # TODO Remove the next line as part of https://gitlab.com/gitlab-org/gitlab/-/issues/525446
+        (recent_failures > TEMPORARILY_DISABLED_FAILURE_THRESHOLD && disabled_until.blank?)
     end
 
     def enable!
@@ -109,7 +113,7 @@ module WebHooks
     # Don't actually back-off until a grace level of TEMPORARILY_DISABLED_FAILURE_THRESHOLD failures have been seen
     # tracked in the recent_failures counter
     def backoff!
-      return unless auto_disabling_enabled? && executable?
+      return unless executable?
 
       new_recent_failures = next_failure_count
 

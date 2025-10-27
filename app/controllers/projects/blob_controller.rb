@@ -14,7 +14,6 @@ class Projects::BlobController < Projects::ApplicationController
   extend ::Gitlab::Utils::Override
 
   MAX_PREVIEW_CONTENT = 512.kilobytes
-  MAX_EDIT_SIZE = 10.megabytes
 
   prepend_before_action :authenticate_user!, only: [:edit]
 
@@ -48,10 +47,12 @@ class Projects::BlobController < Projects::ApplicationController
 
   before_action do
     push_frontend_feature_flag(:inline_blame, @project)
+    push_frontend_feature_flag(:blob_overflow_menu, current_user)
+    push_frontend_feature_flag(:filter_blob_path, current_user)
+    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
     push_licensed_feature(:file_locks) if @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
-    push_frontend_feature_flag(:repository_file_tree_browser, @project)
-    push_frontend_feature_flag(:blob_edit_refactor, @project)
+    push_frontend_feature_flag(:ci_pipeline_status_realtime, @project)
   end
 
   def new
@@ -86,12 +87,7 @@ class Projects::BlobController < Projects::ApplicationController
 
   def edit
     if can_collaborate_with_project?(project, ref: @ref)
-      if blob.raw_size > MAX_EDIT_SIZE
-        redirect_to project_blob_path(@project, @id),
-          alert: _("File exceeds 10MB and can't be edited in the browser. Edit locally and push your changes.")
-      else
-        blob.load_all_data!
-      end
+      blob.load_all_data!
     else
       redirect_to action: 'show'
     end
@@ -152,6 +148,8 @@ class Projects::BlobController < Projects::ApplicationController
   end
 
   def diff_lines
+    return render_404 unless rapid_diffs_enabled?
+
     params.require([:since, :to, :offset])
 
     bottom = diff_lines_params[:bottom] == 'true'
@@ -181,6 +179,10 @@ class Projects::BlobController < Projects::ApplicationController
   private
 
   attr_reader :branch_name
+
+  def rapid_diffs_enabled?
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+  end
 
   def blob
     return unless commit

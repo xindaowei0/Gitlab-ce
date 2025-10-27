@@ -57,6 +57,7 @@ module Gitlab
               set_write_location_for(namespace, id, location)
             end
           end
+
           use_primary!
         end
 

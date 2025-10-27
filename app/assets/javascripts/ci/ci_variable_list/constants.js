@@ -32,10 +32,10 @@ export const defaultVariableState = {
   description: null,
   environmentScope: '*',
   key: '',
-  masked: true,
+  masked: false,
   hidden: false,
   protected: false,
-  raw: true,
+  raw: false,
   value: '',
   variableType: variableTypes.envType,
 };

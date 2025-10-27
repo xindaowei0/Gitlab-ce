@@ -1,7 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { GlModal } from '@gitlab/ui';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
-import { WORK_ITEM_TYPE_NAME_EPIC, WORK_ITEM_TYPE_NAME_ISSUE } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
 
 describe('CreateWorkItemCancelConfirmationModal', () => {
   let wrapper;
@@ -16,7 +16,6 @@ describe('CreateWorkItemCancelConfirmationModal', () => {
     wrapper = shallowMount(CreateWorkItemCancelConfirmationModal, {
       propsData: {
         isVisible: true,
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
         ...props,
       },
       stubs: {
@@ -66,7 +65,7 @@ describe('CreateWorkItemCancelConfirmationModal', () => {
 
       findContinueEditingButton().vm.$emit('click');
 
-      expect(wrapper.emitted('continueEditing')).toHaveLength(1);
+      expect(wrapper.emitted('continueEditing').length).toBe(1);
     });
 
     it('emits proper event when "Discard changes" button is clicked', async () => {
@@ -74,7 +73,7 @@ describe('CreateWorkItemCancelConfirmationModal', () => {
 
       await findDiscardButton().vm.$emit('click');
 
-      expect(wrapper.emitted('discardDraft')).toHaveLength(1);
+      expect(wrapper.emitted('discardDraft').length).toBe(1);
     });
   });
 });

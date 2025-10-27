@@ -15,21 +15,8 @@ RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_categor
 
     let_it_be(:user) { create(:user, developer_of: deployment_project) }
     let_it_be(:deployment) { create(:deployment, environment: environment, user: user) }
-    let(:agent_path) { "#{agent_management_project.full_path}:#{cluster_agent.name}" }
-    let(:options) do
-      {
-        environment: {
-          name: environment.name,
-          kubernetes: {
-            agent: agent_path
-          }
-        }
-      }
-    end
-
-    let(:build) do
-      create(:ci_build, project: deployment_project, environment: environment, user: user, deployment: deployment,
-        options: options)
+    let_it_be(:build) do
+      create(:ci_build, project: deployment_project, environment: environment, user: user, deployment: deployment)
     end
 
     let(:status) { :processing }
@@ -128,27 +115,6 @@ RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_categor
 
               it 'returns true' do
                 expect(execute_unmet).to be_truthy
-              end
-            end
-
-            context 'when managed resources is disabled in environment options' do
-              let(:managed_resource) { nil }
-              let(:options) do
-                {
-                  environment: {
-                    name: environment.name,
-                    kubernetes: {
-                      agent: agent_path,
-                      managed_resources: {
-                        enabled: false
-                      }
-                    }
-                  }
-                }
-              end
-
-              it 'returns false' do
-                expect(execute_unmet).to be_falsey
               end
             end
           end
@@ -281,15 +247,6 @@ RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_categor
                   additional_properties: { label: deployment_project.namespace.actual_plan_name,
                                            property: environment.tier, value: environment.id })
 
-              expected_gvks = ['/v1/Namespace', 'rbac.authorization.k8s.io/v1/RoleBinding']
-              expected_gvks.each do |gvk|
-                expect(Gitlab::InternalEvents).to receive(:track_event)
-                  .with('ensure_gvk_resource_for_managed_resource', user: build.user, project: deployment_project,
-                    additional_properties: { label: gvk,
-                                             property: environment.tier,
-                                             value: environment.id })
-              end
-
               execute_complete
             end
           end
@@ -351,7 +308,7 @@ RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_categor
             end
 
             it 'tracks the error and creates the managed resource record with the failed status' do
-              error_message = 'Failed to ensure the environment. {"object":{"group":"group","version":"version",' \
+              error_message = 'Failed to ensure the environment. {"object":{"group":"group","apiVersion":"version",' \
                 '"kind":"kind","namespace":"namespace","name":"name"},"error":"error message"}'
               expect { execute_complete }.to raise_error(
                 Gitlab::Ci::Build::Prerequisite::ManagedResource::ManagedResourceError, error_message)

@@ -15,7 +15,6 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import Translate from '~/vue_shared/translate';
 import UserSelect from '~/vue_shared/components/user_select/user_select.vue';
 import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
-import { pinia } from '~/pinia/instance';
 import CollapsedAssigneeList from './components/assignees/collapsed_assignee_list.vue';
 import SidebarAssigneesWidget from './components/assignees/sidebar_assignees_widget.vue';
 import CopyEmailToClipboard from './components/copy/copy_email_to_clipboard.vue';
@@ -49,7 +48,9 @@ function getSidebarOptions(sidebarOptEl = document.querySelector('.js-sidebar-op
   return JSON.parse(sidebarOptEl.innerHTML);
 }
 
-function mountSubmitReviewButton() {
+function mountSubmitReviewButton(pinia) {
+  if (!window.gon?.features?.improvedReviewExperience) return;
+
   const el = document.querySelector('#js-submit-review-button');
 
   // eslint-disable-next-line no-new
@@ -57,7 +58,7 @@ function mountSubmitReviewButton() {
     el,
     pinia,
     render(h) {
-      return h(SubmitReviewButton);
+      return h(SubmitReviewButton, { attrs: { class: 'gl-mr-3' } });
     },
   });
 }
@@ -141,7 +142,7 @@ function mountSidebarAssigneesWidget() {
   });
 }
 
-function mountSidebarReviewers(mediator) {
+function mountSidebarReviewers(mediator, pinia) {
   const el = document.querySelector('.js-sidebar-reviewers-root');
 
   if (!el) {
@@ -398,10 +399,10 @@ function mountSidebarReferenceWidget() {
   });
 }
 
-function mountIssuableLockForm() {
+function mountIssuableLockForm(store, pinia) {
   const el = document.querySelector('.js-sidebar-lock-root');
 
-  if (!el) {
+  if (!el || !store) {
     return null;
   }
 
@@ -411,6 +412,7 @@ function mountIssuableLockForm() {
     el,
     name: 'SidebarLockRoot',
     pinia,
+    store,
     provide: {
       fullPath,
     },
@@ -737,16 +739,16 @@ export function mountAssigneesDropdown() {
   });
 }
 
-export function mountSidebar(mediator) {
+export function mountSidebar(mediator, store, pinia) {
   mountSidebarTodoWidget();
   mountSidebarAssigneesWidget();
-  mountSidebarReviewers(mediator);
+  mountSidebarReviewers(mediator, pinia);
   mountSidebarCrmContacts();
   mountSidebarLabelsWidget();
   mountSidebarMilestoneWidget();
   mountSidebarDueDateWidget();
   mountSidebarReferenceWidget();
-  mountIssuableLockForm();
+  mountIssuableLockForm(store, pinia);
   mountSidebarParticipantsWidget();
   mountSidebarSubscriptionsWidget();
   mountCopyEmailToClipboard();
@@ -754,7 +756,7 @@ export function mountSidebar(mediator) {
   mountSidebarSeverityWidget();
   mountSidebarEscalationStatus();
   mountMoveIssueButton();
-  mountSubmitReviewButton();
+  mountSubmitReviewButton(pinia);
 }
 
 export { getSidebarOptions };

@@ -18,8 +18,7 @@ RSpec.describe API::Entities::MarkdownUploadAdmin, feature_category: :team_plann
         uploaded_by: {
           id: user.id,
           name: user.name,
-          username: user.username,
-          public_email: nil
+          username: user.username
         }
       )
     end

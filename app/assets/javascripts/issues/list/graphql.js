@@ -1,5 +1,5 @@
 import produce from 'immer';
-import { createApolloClientWithCaching } from '~/lib/graphql';
+import createDefaultClient, { createApolloClientWithCaching } from '~/lib/graphql';
 import getIssuesQuery from 'ee_else_ce/issues/list/queries/get_issues.query.graphql';
 import { config } from '~/graphql_shared/issuable_client';
 
@@ -27,9 +27,8 @@ const resolvers = {
 
 export async function gqlClient() {
   if (client) return client;
-  client = await createApolloClientWithCaching(resolvers, {
-    localCacheKey: 'issues_list',
-    ...config,
-  });
+  client = gon.features?.frontendCaching
+    ? await createApolloClientWithCaching(resolvers, { localCacheKey: 'issues_list', ...config })
+    : createDefaultClient(resolvers, config);
   return client;
 }

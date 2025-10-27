@@ -1,14 +1,17 @@
-import { mapState } from 'pinia';
-import { helpPagePath } from '~/helpers/help_page_helper';
-import { useNotes } from '~/notes/store/legacy_notes';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 
 export default {
   computed: {
-    ...mapState(useNotes, ['getNoteableDataByProp']),
+    ...mapGetters(['getNoteableDataByProp']),
+    isProjectArchived() {
+      return this.getNoteableDataByProp('is_project_archived');
+    },
+    archivedProjectDocsPath() {
+      return this.getNoteableDataByProp('archived_project_docs_path');
+    },
     lockedIssueDocsPath() {
-      return helpPagePath('user/discussions/_index.md', {
-        anchor: 'prevent-comments-by-locking-the-discussion',
-      });
+      return this.getNoteableDataByProp('locked_discussion_docs_path');
     },
   },
   methods: {

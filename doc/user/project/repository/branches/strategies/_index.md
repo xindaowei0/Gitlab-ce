@@ -6,7 +6,7 @@ description: Expand your Git branching strategy when you outgrow the basic appro
 title: Branching strategies
 ---
 
-The way you organize and merge Git branches is called a branching strategy.
+The way you organize and merge Git branches is called a **branching strategy**.
 For many teams, the simplest approach is sensible and effective:
 
 1. Make changes in a feature branch.
@@ -17,7 +17,7 @@ you might want to consider a different branching strategy.
 
 We want to demystify some of the more common strategies available.
 Not everyone has a Git (or version control) specialist on staff. If you know
-your team is working at the far edges of its Git skill set, this information is for you.
+your team is working at the far edges of its Git skillset, this information is for you.
 
 When you use GitLab to replace multiple, disparate tools, the decisions you
 make about your Git branching strategy matter. With careful planning, you can establish clear
@@ -68,9 +68,9 @@ prepared to do:
   across repositories.
 
 {{< alert type="note" >}}
-If your organization uses a large monorepo or a megarepo, the
+Does your organization use a large monorepo or a megarepo? The
 [Professional Services](https://about.gitlab.com/services/) team at GitLab can help you construct a
-custom branching solution that meets your needs.
+custom branching solution that meets your monorepo's needs.
 {{< /alert >}}
 
 ## Major types of branching strategies
@@ -78,14 +78,14 @@ custom branching solution that meets your needs.
 Branching and code management strategies depend on your product's needs.
 No pre-existing strategy can cover them all, but we've identified some major categories:
 
-- [Web services](#web-services)
+- [Webservices](#webservices)
 - [Long-lived release branches](#long-lived-release-branches)
 - [A branch per environment](#branch-per-environment)
 
-### Web services
+### Webservices
 
 This strategy follows standard Git practices. The `main` branch is your production branch, which
-is great for a single web service: there's one canonical production version, and no support for
+is great for a single webservice: there's one canonical production version, and no support for
 previous revisions.
 
 For this configuration, [`git-flow`](https://nvie.com/posts/a-successful-git-branching-model/)
@@ -97,11 +97,8 @@ directly into `main`. This merge commit is highlighted with a square. Longer-liv
 When complete, `feature-2` merges into `main`, and release `1.1` is cut:
 
 ```mermaid
-%%{init: { "gitGraph": { "mainBranchOrder" : 1 }, "fontFamily": "GitLab Sans" }}%%
+%%{init: { 'gitGraph': {'mainBranchOrder':1}} }%%
 gitGraph
-    accTitle: Branching strategy for web services
-    accDescr: Feature work happens on separate branches that merge directly into the main branch with release tags.
-
     commit tag: "1.0" id: "release v1.0"
     branch "feature-1"
     commit id: "start feature-1"
@@ -144,11 +141,8 @@ as part of the development of `2.0`. After the addition of another feature (`fea
 branch is ready for production. It merges into `main`, and release `2.0` is cut:
 
 ```mermaid
-%%{init: { "gitGraph": { "mainBranchOrder" : 2 }, "fontFamily": "GitLab Sans" }}%%
+%%{init: { 'gitGraph': {'mainBranchOrder':2}} }%%
 gitGraph
-    accTitle: Branching strategy for long-lived releases
-    accDescr: Hotfixes merge into the main branch while features are developed on a separate long-lived release branch.
-
     commit tag: "1.0"
     branch hotfix  order: 1
     checkout main
@@ -201,11 +195,7 @@ Features continue to branch from and back into `main`, while the release candida
 the `test` and `UAT` environments. This process is repeated for each commit that is considered for release:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 gitGraph
-    accTitle: Branching strategy for environment isolation
-    accDescr: Feature work happens on separate branches while release candidates progress through test and UAT branches for validation.
-
     commit id: "start feature"
     branch feature-1
     checkout main

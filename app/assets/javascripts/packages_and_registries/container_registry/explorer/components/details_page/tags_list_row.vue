@@ -9,7 +9,6 @@ import {
   GlLink,
   GlPopover,
 } from '@gitlab/ui';
-import ImmutableBadge from 'ee_component/packages_and_registries/container_registry/explorer/components/details_page/immutable_badge.vue';
 import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
@@ -51,7 +50,6 @@ export default {
     DetailsRow,
     SignatureDetailsModal,
     GlPopover,
-    ImmutableBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -61,17 +59,12 @@ export default {
       type: Object,
       required: true,
     },
-    selectable: {
+    isMobile: {
       type: Boolean,
       default: true,
       required: false,
     },
     selected: {
-      type: Boolean,
-      default: false,
-      required: false,
-    },
-    canDelete: {
       type: Boolean,
       default: false,
       required: false,
@@ -122,6 +115,9 @@ export default {
     },
     layers() {
       return this.tag.layers ? n__('%d layer', '%d layers', this.tag.layers) : '';
+    },
+    mobileClasses() {
+      return this.isMobile ? 'gl-max-w-20' : '';
     },
     shortDigest() {
       // remove sha256: from the string, and show only the first 7 char
@@ -187,9 +183,8 @@ export default {
   <list-item v-bind="$attrs" :selected="selected">
     <template #left-action>
       <gl-form-checkbox
-        v-if="canDelete"
-        :aria-label="s__('ContainerRegistry|Select tag')"
-        :disabled="disabled || !selectable"
+        v-if="tag.userPermissions.destroyContainerRepositoryTag"
+        :disabled="disabled"
         class="gl-m-0"
         :checked="selected"
         @change="$emit('select')"
@@ -200,7 +195,8 @@ export default {
         <div
           v-gl-tooltip="tag.name"
           data-testid="name"
-          class="gl-max-w-20 gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap @sm:gl-max-w-full"
+          class="gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap"
+          :class="mobileClasses"
         >
           {{ tag.name }}
         </div>
@@ -231,8 +227,6 @@ export default {
           </gl-popover>
         </template>
 
-        <immutable-badge :tag="tag" :tag-row-id="tagRowId" />
-
         <clipboard-button
           v-if="tag.location"
           :title="$options.i18n.COPY_IMAGE_PATH_TITLE"
@@ -251,13 +245,13 @@ export default {
           variant="warning"
         />
       </div>
+    </template>
 
+    <template v-if="signatures.length" #left-after-toggle>
       <gl-badge
-        v-if="signatures.length"
         v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP"
-        class="@sm/panel:gl-ml-3"
+        class="gl-ml-4"
         data-testid="signed-badge"
-        variant="neutral"
       >
         {{ s__('ContainerRegistry|Signed') }}
       </gl-badge>
@@ -290,9 +284,9 @@ export default {
         </gl-sprintf>
       </span>
     </template>
-    <template v-if="canDelete" #right-action>
+    <template v-if="tag.userPermissions.destroyContainerRepositoryTag" #right-action>
       <gl-disclosure-dropdown
-        :disabled="disabled || !selectable"
+        :disabled="disabled"
         icon="ellipsis_v"
         :toggle-text="$options.i18n.MORE_ACTIONS_TEXT"
         :text-sr-only="true"

@@ -3,18 +3,12 @@ import { isInPast, isToday, newDate } from '~/lib/utils/datetime_utility';
 import { formatDate } from '~/lib/utils/datetime/date_format_utility';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { s__, sprintf } from '~/locale';
-import TodoSnoozedTimestamp from './todo_snoozed_timestamp.vue';
 
 export default {
-  components: { TodoSnoozedTimestamp },
   mixins: [timeagoMixin],
   props: {
     todo: {
       type: Object,
-      required: true,
-    },
-    isSnoozed: {
-      type: Boolean,
       required: true,
     },
   },
@@ -52,27 +46,16 @@ export default {
 </script>
 
 <template>
-  <div
-    class="gl-flex gl-gap-2 gl-text-sm gl-text-subtle @sm/panel:gl-h-7 @sm/panel:gl-flex-col @sm/panel:gl-justify-center @sm/panel:gl-gap-0"
-  >
-    <span class="gl-text-right">
-      <todo-snoozed-timestamp
-        v-if="todo.snoozedUntil"
-        class="gl-mr-2"
-        :snoozed-until="todo.snoozedUntil"
-        :has-reached-snooze-timestamp="!isSnoozed"
-      />
-
-      {{ formattedCreatedAt }}
-    </span>
-    <span v-if="formattedDueDate" class="gl-inline @sm/panel:gl-hidden"> &middot; </span>
+  <span class="gl-text-sm gl-text-subtle">
     <span
       v-if="formattedDueDate"
       :class="{
         'gl-text-danger': showDueDateAsError,
         'gl-text-warning': showDueDateAsWarning,
       }"
-      >{{ formattedDueDate }}
-    </span>
-  </div>
+      >{{ formattedDueDate }}</span
+    >
+    <template v-if="formattedDueDate"> &middot; </template>
+    {{ formattedCreatedAt }}
+  </span>
 </template>

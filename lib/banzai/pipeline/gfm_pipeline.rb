@@ -18,6 +18,7 @@ module Banzai
           Filter::SpacedLinkFilter,
           Filter::SanitizationFilter,
           Filter::SanitizeLinkFilter,
+          Filter::EscapedCharFilter,
           Filter::KrokiFilter,
           Filter::GollumTagsFilter,
           Filter::WikiLinkGollumFilter,
@@ -28,7 +29,8 @@ module Banzai
           Filter::AttributesFilter,
           Filter::VideoLinkFilter,
           Filter::AudioLinkFilter,
-          Filter::IframeLinkFilter,
+          Filter::TableOfContentsLegacyFilter,
+          Filter::TableOfContentsTagLegacyFilter,
           Filter::TableOfContentsTagFilter,
           Filter::AutolinkFilter,
           Filter::SuggestionFilter,
@@ -61,8 +63,7 @@ module Banzai
           Filter::References::MilestoneReferenceFilter,
           Filter::References::AlertReferenceFilter,
           Filter::References::FeatureFlagReferenceFilter,
-          Filter::References::CommitReferenceFilter,
-          Filter::References::WikiPageReferenceFilter
+          Filter::References::CommitReferenceFilter
         ]
       end
 

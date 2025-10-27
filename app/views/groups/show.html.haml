@@ -6,7 +6,7 @@
 
 - if show_invite_banner?(@group)
   = content_for :group_invite_members_banner do
-    .gl-pt-6
+    .container-fluid.container-limited{ class: "!gl-pb-2 !gl-pt-6 #{@content_class}" }
       .js-group-invite-members-banner{ data: { svg_path: image_path('illustrations/add-user-sm.svg'),
         track_label: 'invite_members_banner',
         invite_members_path: group_group_members_path(@group),
@@ -23,6 +23,6 @@
 
 = render_if_exists 'groups/group_activity_analytics', group: @group
 
-#js-groups-show-app{ data: { app_data: groups_show_app_data(@group) } }
+#js-group-overview-tabs{ data: group_overview_tabs_app_data(@group) }
 
 = render partial: 'groups/group_readme', locals: { group: @group }

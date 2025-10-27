@@ -42,7 +42,7 @@ module QA
         Flow::Login.sign_in(as: user) unless already_signed_in
 
         Page::Main::Menu.perform(&:click_edit_profile_link)
-        Page::Profile::Menu.perform(&:click_personal_access_tokens)
+        Page::Profile::Menu.perform(&:click_access_tokens)
 
         Page::Profile::PersonalAccessTokens.perform do |token_page|
           token_page.click_add_new_token_button
@@ -60,20 +60,6 @@ module QA
         Page::Main::Menu.perform(&:sign_out) unless already_signed_in
 
         reload!
-      end
-
-      def revoked?
-        revoked
-      end
-
-      def revoke!
-        delete(Runtime::API::Request.new(api_client, api_get_path).url) unless revoked?
-
-        @revoked = true
-
-        QA::Runtime::Logger.debug("Revoked personal access token")
-
-        self
       end
 
       def api_post_path

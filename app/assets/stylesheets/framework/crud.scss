@@ -9,8 +9,7 @@ $crud-header-min-height: px-to-rem(49px);
 }
 
 .crud-count .gl-badge {
-  @apply -gl-ml-2;
-  @apply -gl-my-1;
+  @apply -gl-ml-2 -gl-my-1;
 }
 
 .crud-body:has(.gl-table) {
@@ -36,12 +35,9 @@ $crud-header-min-height: px-to-rem(49px);
         border-right-style: none;
       }
 
-      > [data-label]::before {
-        text-align: left;
-      }
-
       > th {
         border-top-width: $gl-border-size-1;
+        border-bottom-width: 0;
       }
 
       &::after {
@@ -67,53 +63,28 @@ $crud-header-min-height: px-to-rem(49px);
     tr:last-of-type td {
       border-bottom-width: 0;
     }
+
+    tr th, tr td {
+      @apply gl-border-subtle;
+    }
   }
 
   table.gl-table.b-table.b-table-stacked-sm {
-    @include gl-container-width-down(sm, panel) {
+    @include gl-media-breakpoint-down(sm) {
       @include new-card-table-adjustments;
     }
   }
 
   table.gl-table.b-table.b-table-stacked-md {
-    @include gl-container-width-down(md, panel) {
+    @include gl-media-breakpoint-down(md) {
       @include new-card-table-adjustments;
     }
   }
 
   table.gl-table.b-table.b-table-stacked-lg {
-    @include gl-container-width-down(lg, panel) {
+    @include gl-media-breakpoint-down(lg) {
       @include new-card-table-adjustments;
     }
-  }
-}
-
-// GLQL: This prevents double borders.
-// The body contains a scrollable table.
-// Remove left and right table borders,
-// as Crud already renders outer borders.
-.crud-body .gl-table-shadow > table {
-  td:first-of-type,
-  th:first-of-type {
-    @apply gl-border-l-0;
-  }
-
-  td:last-of-type,
-  th:last-of-type {
-    @apply gl-border-r-0 #{!important};
-  }
-
-  tr:first-of-type th {
-    @apply gl-border-t-0;
-  }
-
-  tr:last-of-type td {
-    @apply gl-border-b-0;
-  }
-
-  tr:hover td {
-    @apply gl-bg-strong;
-    @apply dark:gl-bg-neutral-700;
   }
 }
 
@@ -121,8 +92,8 @@ $crud-header-min-height: px-to-rem(49px);
   margin: 0;
 
   .content-list > li {
-    @apply gl-mx-3;
-    @apply gl-px-3;
+    padding-inline: $gl-spacing-scale-5;
+    @apply gl-border-b-section #{!important};
   }
 }
 

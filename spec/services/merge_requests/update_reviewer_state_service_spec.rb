@@ -80,21 +80,26 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
 
       it 'triggers GraphQL subscription userMergeRequestUpdated' do
         expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(current_user, merge_request)
-        expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(merge_request.author, merge_request)
 
         result
       end
 
-      it 'invalidates cache counts for all assignees' do
-        expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
+      context 'when merge_request_dashboard feature flag is enabled' do
+        before do
+          stub_feature_flags(merge_request_dashboard: true)
+        end
 
-        expect(result[:status]).to eq :success
-      end
+        it 'invalidates cache counts for all assignees' do
+          expect(merge_request.assignees).to all(receive(:invalidate_merge_request_cache_counts))
 
-      it 'invalidates cache counts for current user' do
-        expect(current_user).to receive(:invalidate_merge_request_cache_counts)
+          expect(result[:status]).to eq :success
+        end
 
-        expect(result[:status]).to eq :success
+        it 'invalidates cache counts for current user' do
+          expect(current_user).to receive(:invalidate_merge_request_cache_counts)
+
+          expect(result[:status]).to eq :success
+        end
       end
 
       context 'when reviewer has approved' do

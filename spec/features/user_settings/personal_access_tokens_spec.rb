@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'User Settings > Personal access tokens', :with_current_organization, :js, feature_category: :system_access do
+RSpec.describe 'User Settings > Personal access tokens', :js, feature_category: :system_access do
   include Spec::Support::Helpers::ModalHelpers
   include Features::AccessTokenHelpers
 
@@ -20,15 +20,16 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
     it "allows creation of a personal access token" do
       name = 'My PAT'
       description = 'My PAT description'
+      create(:organization, :default)
 
       visit user_settings_personal_access_tokens_path
 
-      expect(active_access_tokens_count).to have_text('0')
+      expect(active_access_tokens_counter).to have_text('0')
 
       click_button 'Add new token'
       fill_in "Token name", with: name
 
-      fill_in "Description", with: description
+      fill_in "Token description", with: description
 
       # Set date to 1st of next month
       find_field("Expiration date").click
@@ -39,16 +40,16 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
       check "read_api"
       check "read_user"
 
-      click_on "Create token"
+      click_on "Create personal access token"
       wait_for_all_requests
 
-      expect(access_token_table).to have_text(name)
-      expect(access_token_table).to have_text(description)
-      expect(access_token_table).to have_text('in')
-      expect(access_token_table).to have_text('read_api')
-      expect(access_token_table).to have_text('read_user')
-      expect(new_access_token).to match(/[\w-]{20}/)
-      expect(active_access_tokens_count).to have_text('1')
+      expect(active_access_tokens).to have_text(name)
+      expect(active_access_tokens).to have_text(description)
+      expect(active_access_tokens).to have_text('in')
+      expect(active_access_tokens).to have_text('read_api')
+      expect(active_access_tokens).to have_text('read_user')
+      expect(created_access_token).to match(/[\w-]{20}/)
+      expect(active_access_tokens_counter).to have_text('1')
     end
 
     context "when creation fails" do
@@ -59,12 +60,12 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
         click_button 'Add new token'
         fill_in "Token name", with: 'My PAT'
 
-        click_on "Create token"
+        click_on "Create personal access token"
         wait_for_all_requests
 
         expect(number_tokens_before).to equal(PersonalAccessToken.count)
-        expect(page).to have_content(_("At least one scope is required."))
-        expect(page).to have_content("No access tokens")
+        expect(page).to have_content(_("Scopes can't be blank"))
+        expect(page).not_to have_selector("[data-testid='new-access-tokens']")
       end
     end
   end
@@ -76,8 +77,8 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
     it 'only shows personal access tokens' do
       visit user_settings_personal_access_tokens_path
 
-      expect(access_token_table).to have_text(personal_access_token.name)
-      expect(access_token_table).not_to have_text(impersonation_token.name)
+      expect(active_access_tokens).to have_text(personal_access_token.name)
+      expect(active_access_tokens).not_to have_text(impersonation_token.name)
     end
 
     context 'when User#time_display_relative is false' do
@@ -88,31 +89,7 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
       it 'shows absolute times for expires_at' do
         visit user_settings_personal_access_tokens_path
 
-        expect(access_token_table).to have_text(PersonalAccessToken.last.expires_at.strftime('%b %-d'))
-      end
-    end
-
-    context 'when token has no Last Used IPs' do
-      it 'shows "Never" as the value' do
-        visit user_settings_personal_access_tokens_path
-
-        expect(last_used_ip).to have_text('Last used: Never')
-      end
-    end
-
-    context 'when token has Last Used IPs' do
-      let(:current_ip_address) { '127.0.0.1' }
-
-      before do
-        personal_access_token.last_used_ips << Authn::PersonalAccessTokenLastUsedIp.new(
-          organization: personal_access_token.organization,
-          ip_address: current_ip_address)
-      end
-
-      it 'shows the current_ip_address in last_used_ips' do
-        visit user_settings_personal_access_tokens_path
-
-        expect(last_used_ips).to have_text("IP: #{current_ip_address}")
+        expect(active_access_tokens).to have_text(PersonalAccessToken.last.expires_at.strftime('%b %-d'))
       end
     end
   end
@@ -122,17 +99,16 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
 
     it "allows revocation of an active token" do
       visit user_settings_personal_access_tokens_path
-      access_token_options.click
       accept_gl_confirm(button_text: 'Revoke') { click_on "Revoke" }
 
-      expect(access_token_table).to have_text("No access tokens")
+      expect(active_access_tokens).to have_text("This user has no active personal access tokens.")
     end
 
     it "removes expired tokens from 'active' section" do
       personal_access_token.update!(expires_at: 5.days.ago)
       visit user_settings_personal_access_tokens_path
 
-      expect(access_token_table).to have_text("No access tokens")
+      expect(active_access_tokens).to have_text("This user has no active personal access tokens.")
     end
 
     context "when revocation fails" do
@@ -142,9 +118,8 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
         end
         visit user_settings_personal_access_tokens_path
 
-        access_token_options.click
         accept_gl_confirm(button_text: "Revoke") { click_on "Revoke" }
-        expect(access_token_table).to have_text(personal_access_token.name)
+        expect(active_access_tokens).to have_text(personal_access_token.name)
       end
     end
   end
@@ -154,21 +129,19 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
 
     it "displays the newly created token" do
       visit user_settings_personal_access_tokens_path
-      expect(active_access_tokens_count).to have_text('1')
-      access_token_options.click
+      expect(active_access_tokens_counter).to have_text('1')
       accept_gl_confirm(button_text: s_('AccessTokens|Rotate')) { click_on s_('AccessTokens|Rotate') }
       wait_for_all_requests
-      expect(page).to have_content("Make sure you save it - you won't be able to access it again.")
-      expect(access_token_table).to have_text(personal_access_token.name)
-      expect(new_access_token).to match(/[\w-]{20}/)
-      expect(active_access_tokens_count).to have_text('1')
+      expect(page).to have_content("Your new personal access token has been created.")
+      expect(active_access_tokens).to have_text(personal_access_token.name)
+      expect(created_access_token).to match(/[\w-]{20}/)
+      expect(active_access_tokens_counter).to have_text('1')
     end
 
     context "when rotation fails" do
       it "displays an error message" do
         visit user_settings_personal_access_tokens_path
 
-        access_token_options.click
         accept_gl_confirm(button_text: s_('AccessTokens|Rotate')) do
           personal_access_token.revoke!
           click_on s_('AccessTokens|Rotate')
@@ -180,24 +153,10 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
     end
   end
 
-  it "prefills token details" do
-    name = 'My PAT'
-    description = 'My PAT description'
-    scopes = 'api,read_user'
-
-    visit user_settings_personal_access_tokens_path({ name: name, scopes: scopes, description: description })
-
-    expect(page).to have_field("Token name", with: name)
-    expect(page).to have_field("Description", with: description)
-    expect(find_field('api', with: 'api')).to be_checked
-    expect(find_field('read_user')).to be_checked
-  end
-
   describe "feed token" do
     def feed_token_description
       "Your feed token authenticates you when your RSS reader loads a personalized RSS feed or when your calendar\
- application loads a personalized calendar. It is visible in those feed URLs. It cannot be used to access\
- any other data."
+ application loads a personalized calendar. It is visible in those feed URLs."
     end
 
     context "when enabled" do
@@ -223,5 +182,18 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
         expect(page).not_to have_field('Feed token')
       end
     end
+  end
+
+  it "prefills token details" do
+    name = 'My PAT'
+    description = 'My PAT description'
+    scopes = 'api,read_user'
+
+    visit user_settings_personal_access_tokens_path({ name: name, scopes: scopes, description: description })
+
+    expect(page).to have_field("Token name", with: name)
+    expect(page).to have_field("Token description", with: description)
+    expect(find("#personal_access_token_scopes_api")).to be_checked
+    expect(find("#personal_access_token_scopes_read_user")).to be_checked
   end
 end

@@ -24,9 +24,9 @@ module Branches
 
     # rubocop: disable CodeReuse/ActiveRecord
     def merge_request_branch_names
-      # without_order is necessary for SELECT DISTINCT because default scope adds an ORDER BY
-      source_names = project.origin_merge_requests.opened.without_order.distinct.pluck(:source_branch)
-      target_names = project.merge_requests.opened.without_order.distinct.pluck(:target_branch)
+      # reorder(nil) is necessary for SELECT DISTINCT because default scope adds an ORDER BY
+      source_names = project.origin_merge_requests.opened.reorder(nil).distinct.pluck(:source_branch)
+      target_names = project.merge_requests.opened.reorder(nil).distinct.pluck(:target_branch)
       (source_names + target_names).uniq
     end
     # rubocop: enable CodeReuse/ActiveRecord

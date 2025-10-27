@@ -38,7 +38,7 @@ module Gitlab
 
       def validate_properties!
         validate_property!(kwargs, :user, User)
-        validate_property!(kwargs, :namespace, Namespaces::UserNamespace, Group, Namespaces::ProjectNamespace)
+        validate_property!(kwargs, :namespace, Namespaces::UserNamespace, Group)
         validate_property!(kwargs, :project, Project)
       end
 
@@ -53,13 +53,9 @@ module Gitlab
 
       def validate_additional_properties!
         event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-        extra_tracking_properties = event_definition.extra_trackers.flat_map do |_, properties|
-          properties[:protected_properties]
-        end.compact
-        declared_properties = event_definition.additional_properties.keys.concat(extra_tracking_properties)
 
         additional_properties.each_key do |property|
-          unless declared_properties.include?(property)
+          unless event_definition.additional_properties.has_key?(property)
             Gitlab::AppJsonLogger.warn("Tracking event: #{event_name}, undocumented property: #{property}")
           end
 
@@ -74,12 +70,12 @@ module Gitlab
         allowed_types = CUSTOM_PROPERTIES_CLASSES
 
         custom_properties.each_key do |key|
-          unless declared_properties.include?(key)
+          unless event_definition.additional_properties.has_key?(key)
             error = InvalidPropertyError.new("Unknown additional property: #{key} for event_name: #{event_name}")
             log_invalid_property(error)
           end
 
-          validate_property!(custom_properties, key, *allowed_types) unless extra_tracking_properties.include?(key)
+          validate_property!(custom_properties, key, *allowed_types)
         end
       end
 

@@ -15,7 +15,7 @@ title: GitLab Pages administration for self-compiled installations
 {{< alert type="note" >}}
 
 Before attempting to enable GitLab Pages, first make sure you have
-[installed GitLab](../../install/self_compiled/_index.md) successfully.
+[installed GitLab](../../install/installation.md) successfully.
 
 {{< /alert >}}
 
@@ -236,7 +236,7 @@ outside world.
 
 1. Edit `/etc/default/gitlab` and set `gitlab_pages_enabled` to `true` in
    order to enable the pages daemon. In `gitlab_pages_options` the
-   `-pages-domain` must match the `host` value that you set previously.
+   `-pages-domain` must match the `host` setting that you set above.
    The `-root-cert` and `-root-key` settings are the wildcard TLS certificates
    of the `example.io` domain:
 
@@ -494,7 +494,7 @@ The default for the maximum size of unpacked archives per project is 100 MB.
 To change this value:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. Select **Settings > Preferences**.
 1. Expand **Pages**.
 1. Update the value for **Maximum size of pages (MB)**.
 

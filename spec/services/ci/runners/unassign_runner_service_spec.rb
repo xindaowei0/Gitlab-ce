@@ -2,16 +2,15 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Ci::Runners::UnassignRunnerService, '#execute', :aggregate_failures, feature_category: :runner_core do
+RSpec.describe ::Ci::Runners::UnassignRunnerService, '#execute', :aggregate_failures, feature_category: :runner do
   let_it_be(:owner_project) { create(:project) }
   let_it_be(:other_project) { create(:project) }
   let_it_be(:runner) { create(:ci_runner, :project, projects: [owner_project, other_project]) }
 
   let(:project_to_unassign) { other_project }
   let(:runner_project) { runner.runner_projects.find_by(project_id: project_to_unassign.id) }
-  let(:service) { described_class.new(runner_project, user) }
 
-  subject(:execute) { service.execute }
+  subject(:execute) { described_class.new(runner_project, user).execute }
 
   context 'without user' do
     let(:user) { nil }
@@ -21,7 +20,7 @@ RSpec.describe ::Ci::Runners::UnassignRunnerService, '#execute', :aggregate_fail
       expect { execute }.not_to change { runner.runner_projects.count }.from(2)
 
       expect(execute).to be_error
-      expect(execute.message).to eq("User not allowed to manage project's runners")
+      expect(execute.message).to eq('User not allowed to assign runner')
     end
   end
 
@@ -32,7 +31,7 @@ RSpec.describe ::Ci::Runners::UnassignRunnerService, '#execute', :aggregate_fail
       expect(runner_project).not_to receive(:destroy)
 
       expect(execute).to be_error
-      expect(execute.message).to eq("User not allowed to manage project's runners")
+      expect(execute.message).to eq('User not allowed to assign runner')
     end
   end
 

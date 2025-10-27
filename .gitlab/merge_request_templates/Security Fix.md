@@ -34,13 +34,7 @@ See [the general developer security guidelines](https://gitlab.com/gitlab-org/re
 - [ ] Assigned (_not_ as reviewer) to `@gitlab-release-tools-bot` with passing CI pipelines.
 - [ ] Correct `~severity::x` label is applied to this merge request and the related security issue.
 
-/label ~security
-
-<!-- AppSec specific labels -->
-
-/label ~"Division::Security" ~"Department::Product Security" ~"Application Security Team"
-/label ~"AppSecWorkType::VulnFixVerification"
-/label ~"AppSecPriority::1" <!-- This is always a priority to review for us to ensure the fix is good and the release is done on time -->
+/label ~security ~"AppSecWorkType::VulnFixVerification"
 
 [CHANGELOG entry]: https://docs.gitlab.com/development/changelog/#overview
 [Code Review process]: https://docs.gitlab.com/development/code_review/

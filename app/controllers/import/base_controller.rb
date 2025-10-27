@@ -10,11 +10,6 @@ class Import::BaseController < ApplicationController
       redirect_back: true
     )
   }, only: [:create]
-
-  before_action do
-    push_frontend_feature_flag(:user_mapping_to_personal_namespace_owner, current_user)
-  end
-
   feature_category :importers
   urgency :low
 
@@ -117,7 +112,7 @@ class Import::BaseController < ApplicationController
 
     group = Groups::NestedCreateService.new(
       current_user,
-      organization_id: Current.organization.id,
+      organization_id: Current.organization&.id,
       group_path: names
     ).execute
 

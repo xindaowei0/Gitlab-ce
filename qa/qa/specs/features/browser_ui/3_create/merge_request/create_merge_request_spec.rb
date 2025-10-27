@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :code_review_workflow do
-    describe 'Create a new merge request' do
+  RSpec.describe 'Create' do
+    describe 'Create a new merge request', product_group: :code_review do
       let(:project) { create(:project) }
       let(:merge_request_title) { 'One merge request to rule them all' }
       let(:merge_request_description) { '... to find them, to bring them all, and in the darkness bind them' }
@@ -13,7 +13,7 @@ module QA
 
       it(
         'creates a basic merge request',
-        :smoke, :skip_fips_env, :health_check, :skip_cells,
+        :smoke, :skip_fips_env, :health_check,
         quarantine: {
           only: { job: 'update-ee-to-ce' },
           issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/412361',
@@ -35,13 +35,11 @@ module QA
       end
 
       it(
-        'creates a merge request with a milestone and label', :smoke, :health_check, :skip_cells,
+        'creates a merge request with a milestone and label', :smoke, :health_check,
         quarantine: {
-          issue: [
-            'https://gitlab.com/gitlab-org/gitlab/-/issues/494054',
-            'https://gitlab.com/gitlab-org/gitlab/-/issues/574239'
-          ],
-          type: :flaky
+          only: { job: 'update-ee-to-ce' },
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/494054',
+          type: :investigating
         },
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347762'
       ) do

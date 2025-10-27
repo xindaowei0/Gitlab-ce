@@ -13,12 +13,9 @@ title: Repository
 
 {{< /details >}}
 
-Your [repository](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository) is a component
-of your GitLab project. You store your code in your repository, and track changes to it with version
-control.
-
-Each repository is part of a [GitLab project](../_index.md), and cannot exist without a GitLab project.
-Your project provides the configuration options for your repository.
+A [repository](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository)
+is where you store your code, make changes, and track changes using version control.
+Each [project](../_index.md) contains a repository and a repository cannot exist without a project.
 
 ## Create a repository
 
@@ -75,39 +72,29 @@ You can clone a repository using the:
 
 ## Download repository source code
 
-To download a repository's source code as a compressed file:
+When you download a repository's source code, it is compressed and saved as an archive file.
+To download the source code stored in a repository:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Above the file list, select **Code**.
 1. From the options, select the files you want to download:
 
-   - **Source code**:
+   - **Source code:**
 
      Download the source code from the current branch you're viewing.
      Available extensions: `zip`, `tar`, `tar.gz`, and `tar.bz2`.
 
-   - **Directory**:
+   - **Directory:**
 
      Download a specific directory. Visible only when you view a subdirectory.
      Available extensions: `zip`, `tar`, `tar.gz`, and `tar.bz2`.
 
-   - **Artifacts**:
+   - **Artifacts:**
 
      Download the artifacts from the latest CI/CD job.
 
 The checksums of generated archives can change even if the repository itself doesn't
 change. For example, this occurs if Git or a third-party library that GitLab uses changes.
-
-## View repository by Git revision
-
-To view all repository files and folders at a specific Git revision, such as a commit SHA,
-branch name, or tag:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. At the top, select to open the **Select Git revision** dropdown list.
-1. Select or search for a Git revision.
-
-You can also view and browse files at a specific Git revision from the [commits](commits/_index.md) page.
 
 ## Repository languages
 
@@ -148,7 +135,7 @@ For more information, see [Contributor analytics](../../analytics/contributor_an
 A repository graph displays a visual history of the repository network, including branches and merges.
 This graph helps you see the flow of changes in the repository.
 
-To view the repository history graph, go to your project's **Code** > **Repository graph**.
+To view the repository history graph, go to your project's **Code > Repository graph**.
 
 ![A graph showing the flow of commits in a repository.](img/repo_graph_v17_9.png)
 

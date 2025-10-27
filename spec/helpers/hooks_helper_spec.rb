@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe HooksHelper, feature_category: :integrations do
+RSpec.describe HooksHelper do
   let(:project) { build_stubbed(:project) }
   let(:project_hook) { build_stubbed(:project_hook, project: project) }
   let(:service_hook) { build_stubbed(:service_hook, integration: build_stubbed(:drone_ci_integration)) }
@@ -13,10 +13,7 @@ RSpec.describe HooksHelper, feature_category: :integrations do
 
     context 'when there are no URL variables' do
       it 'returns proper data' do
-        is_expected.to match(
-          name: project_hook.name,
-          description: project_hook.description,
-          secret_token: nil,
+        expect(subject).to match(
           url: project_hook.url,
           url_variables: "[]",
           custom_headers: "[]"
@@ -25,13 +22,10 @@ RSpec.describe HooksHelper, feature_category: :integrations do
     end
 
     context 'when there are URL variables' do
-      let(:project_hook) { build_stubbed(:project_hook, :url_variables, :token, project: project) }
+      let(:project_hook) { build_stubbed(:project_hook, :url_variables, project: project) }
 
       it 'returns proper data' do
-        is_expected.to match(
-          name: project_hook.name,
-          description: project_hook.description,
-          secret_token: WebHook::SECRET_MASK,
+        expect(subject).to match(
           url: project_hook.url,
           url_variables: Gitlab::Json.dump([{ key: 'abc' }, { key: 'def' }]),
           custom_headers: "[]"
@@ -40,13 +34,10 @@ RSpec.describe HooksHelper, feature_category: :integrations do
     end
 
     context 'when there are custom headers' do
-      let(:project_hook) { build_stubbed(:project_hook, :token, project: project, custom_headers: { test: 'blub' }) }
+      let(:project_hook) { build_stubbed(:project_hook, project: project, custom_headers: { test: 'blub' }) }
 
       it 'returns proper data' do
-        is_expected.to match(
-          name: project_hook.name,
-          description: project_hook.description,
-          secret_token: WebHook::SECRET_MASK,
+        expect(subject).to match(
           url: project_hook.url,
           url_variables: "[]",
           custom_headers: Gitlab::Json.dump([{ key: 'test', value: WebHook::SECRET_MASK }])

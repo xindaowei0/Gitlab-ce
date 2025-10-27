@@ -1,3 +1,16 @@
+.navbar-gitlab {
+  padding: 0 16px;
+  z-index: $header-zindex;
+  margin-bottom: 0;
+  min-height: var(--header-height);
+  border: 0;
+  position: fixed;
+  top: $calc-system-headers-height;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+}
+
 .navbar-empty {
   justify-content: center;
   height: var(--header-height);
@@ -35,10 +48,10 @@
 
 .nav-links > li > a {
   .badge.badge-pill {
-    @include gl-container-width-down(sm, panel) { display: none; }
+    @include media-breakpoint-down(xs) { display: none; }
   }
 
-  @include gl-container-width-down(sm, panel) { margin-right: 3px; }
+  @include media-breakpoint-down(xs) { margin-right: 3px; }
 }
 
 .header-logged-out {
@@ -67,7 +80,7 @@
   margin-left: -4px;
   height: 32px;
   width: auto;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
 
   &:hover,
   &:focus {
@@ -93,7 +106,7 @@
   appearance: none;
   border: 0;
   background-color: transparent;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
 }
 
 .header-logged-out-dropdown {
@@ -112,7 +125,7 @@
     display: inline-block;
     padding: 6px 8px;
     height: 32px;
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
     color: var(--gl-color-neutral-100);
     font-weight: $gl-font-weight-normal;
     font-size: $gl-font-size;

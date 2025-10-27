@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: Custom Models
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Get started with GitLab Duo Self-Hosted.
@@ -8,7 +8,7 @@ title: GitLab Duo Self-Hosted configuration and authentication
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab Self-Managed
 
@@ -16,12 +16,11 @@ title: GitLab Duo Self-Hosted configuration and authentication
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags/_index.md) named `ai_custom_model`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Feature flag `ai_custom_model` removed in GitLab 17.8.
-- Generally available in GitLab 17.9.
-- Changed to include Premium in GitLab 18.0.
+- Feature flag `ai_custom_model` removed in GitLab 17.8
+- Generally available in GitLab 17.9
 
 {{< /history >}}
 
@@ -37,9 +36,6 @@ In this configuration, your GitLab instance depends on and sends requests to the
 ```mermaid
 %%{init: { "theme": "default", "fontFamily": "GitLab Sans", "sequence": { "actorFontSize": 12, "participantFontSize": 12, "messageFontSize": 12 } }}%%
 sequenceDiagram
-    accTitle: GitLab.com AI gateway flow
-    accDescr: User requests are processed through a self-hosted GitLab instance, external AI gateway, and AI vendor.
-
     actor User as User
     participant SelfHostedGitLab as Self-hosted GitLab (Your Instance)
     participant GitLabAIGateway as GitLab AI gateway (External)
@@ -61,9 +57,6 @@ In this configuration, the entire system is isolated within the enterprise, ensu
 ```mermaid
 %%{init: { "theme": "default", "fontFamily": "GitLab Sans", "sequence": { "actorFontSize": 12, "participantFontSize": 12, "messageFontSize": 12 } }}%%
 sequenceDiagram
-    accTitle: Self-hosted AI gateway flow
-    accDescr: User requests are processed entirely within self-hosted infrastructure using an AI gateway and model.
-
     actor User as User
     participant SelfHostedGitLab as Self-hosted GitLab
     participant SelfHostedAIGateway as Self-hosted AI gateway
@@ -77,6 +70,8 @@ sequenceDiagram
     SelfHostedAIGateway -->> SelfHostedGitLab: Forward AI response
     SelfHostedGitLab -->> User: Forward AI response
 ```
+
+For more information, see the [self-hosted model deployment blueprint](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/custom_models/).
 
 ## Authentication for GitLab Duo Self-Hosted
 
@@ -99,26 +94,24 @@ As illustrated in the following diagram:
 
 ```mermaid
 %%{init: { "theme": "default", "fontFamily": "GitLab Sans", "sequence": { "actorFontSize": 12, "participantFontSize": 12, "messageFontSize": 12 } }}%%
-sequenceDiagram
-    accTitle: GitLab Duo authentication flow
-    accDescr: Authentication tokens are minted, verified, and used to secure AI model requests.
+   sequenceDiagram
+      participant User as User
+      participant GitLab as GitLab Instance
+      participant AI gateway as AI gateway
+      participant AIModel as AI Model
 
-    participant User as User
-    participant GitLab as GitLab Instance
-    participant AI gateway as AI gateway
-    participant AIModel as AI Model
+      User->>GitLab: Configure Model
+      User->>GitLab: Request Access
+      GitLab->>GitLab: Mint Token
+      GitLab->>User: Send Token
+      User->>GitLab: Forward Minted Token
+      GitLab->>AI gateway: Verify Token
+      AI gateway->>GitLab: Token Validated
+      GitLab->>AI gateway: Send Request to Model
+      AI gateway->>AIModel: Send Request to Model
+      AIModel->>AIModel: Authenticate using API Key
+      AIModel->>AI gateway: Process Request
+      AI gateway->>GitLab: Send Result to GitLab
+      GitLab->>User: Send Response
 
-    User->>GitLab: Configure Model
-    User->>GitLab: Request Access
-    GitLab->>GitLab: Mint Token
-    GitLab->>User: Send Token
-    User->>GitLab: Forward Minted Token
-    GitLab->>AI gateway: Verify Token
-    AI gateway->>GitLab: Token Validated
-    GitLab->>AI gateway: Send Request to Model
-    AI gateway->>AIModel: Send Request to Model
-    AIModel->>AIModel: Authenticate using API Key
-    AIModel->>AI gateway: Process Request
-    AI gateway->>GitLab: Send Result to GitLab
-    GitLab->>User: Send Response
 ```

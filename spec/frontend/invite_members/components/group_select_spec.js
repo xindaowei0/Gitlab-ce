@@ -1,7 +1,7 @@
 import { nextTick } from 'vue';
 import { GlAvatarLabeled, GlCollapsibleListbox } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
-import axios from '~/lib/utils/axios_utils';
+import axios from 'axios';
 import waitForPromises from 'helpers/wait_for_promises';
 import { getGroups } from '~/api/groups_api';
 import { getProjectShareLocations } from '~/api/projects_api';
@@ -125,11 +125,11 @@ describe('GroupSelect', () => {
         createComponent({ isProject });
         await waitForPromises();
 
-        expect(findAvatarByLabel(group1.full_name).props()).toMatchObject({
+        expect(findAvatarByLabel(group1.full_name).attributes()).toMatchObject({
           src: group1.avatar_url,
-          entityId: group1.id,
-          entityName: group1.full_name,
-          size: 32,
+          'entity-id': `${group1.id}`,
+          'entity-name': group1.full_name,
+          size: '32',
         });
       });
 

@@ -11,12 +11,12 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::ImportExport::Group::RelationTreeRestorer, feature_category: :importers do
   describe '#restore', :clean_gitlab_redis_shared_state do
+    let(:group) { create(:group, owners: user) }
+    let(:importable) { create(:group, parent: group) }
+
     include_context 'relation tree restorer shared context' do
       let(:importable_name) { 'groups/4353' }
     end
-
-    let(:group) { create(:group, owners: user) }
-    let(:importable) { create(:group, parent: group) }
 
     let(:path) { Rails.root.join('spec/fixtures/lib/gitlab/import_export/group_exports/no_children/tree') }
     let(:relation_reader) do
@@ -112,58 +112,6 @@ RSpec.describe Gitlab::ImportExport::Group::RelationTreeRestorer, feature_catego
             expect(failure.source).to eq('RelationTreeRestorer#save_relation_object')
             expect(failure.exception_message)
               .to eq("Label can't be blank, Position can't be blank, and Position is not a number")
-          end
-        end
-
-        context 'when relation object has failed subrelations' do
-          let(:board) do
-            {
-              'name' => 'test',
-              'lists' => [List.new],
-              'group_id' => importable.id
-            }
-          end
-
-          before do
-            allow_next_instance_of(Gitlab::ImportExport::Base::RelationObjectSaver) do |saver|
-              exception = ActiveRecord::QueryCanceled.new(
-                "PG::QueryCanceled: ERROR:  canceling statement due to statement timeout"
-              )
-              failed_records = [
-                { record: List.new, exception: exception }
-              ]
-
-              allow(saver).to receive_messages(
-                invalid_subrelations: [],
-                failed_subrelations: failed_records
-              )
-            end
-          end
-
-          it 'logs failed subrelations' do
-            expect(shared.logger)
-              .to receive(:info)
-              .with(
-                hash_including(
-                  message: '[Project/Group Import] Failed subrelation',
-                  group_id: importable.id,
-                  relation_key: 'boards',
-                  exception_class: 'ActiveRecord::QueryCanceled'
-                )
-              ).at_least(:once)
-
-            restore_relations
-
-            board = importable.boards.last
-            failures = importable.import_failures.select { |f| f.exception_class != 'ActiveRecord::RecordInvalid' }
-
-            expect(board.name).to eq('test')
-
-            expect(failures.map(&:exception_class)).to include('ActiveRecord::QueryCanceled')
-            expect(failures.map(&:source)).to all(eq('RelationTreeRestorer#save_relation_object'))
-            expect(failures.map(&:exception_message)).to include(
-              'PG::QueryCanceled: ERROR:  canceling statement due to statement timeout'
-            )
           end
         end
 

@@ -2,16 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe MergeRequests::PipelineEntity, feature_category: :continuous_integration do
+RSpec.describe MergeRequests::PipelineEntity do
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { create(:user) }
   let_it_be(:pipeline) { create(:ci_pipeline, project: project, name: 'Build pipeline') }
 
   let(:request) { double('request') }
-
-  before_all do
-    project.add_guest(user)
-  end
 
   before do
     stub_not_protect_default_branch
@@ -53,24 +49,6 @@ RSpec.describe MergeRequests::PipelineEntity, feature_category: :continuous_inte
         .represent(pipeline, request: request, disable_coverage: true)
 
       expect(entity.as_json).not_to include(:coverage)
-    end
-
-    describe 'artifacts' do
-      let_it_be(:build_with_artifact) { create(:ci_build, :codequality_report, pipeline: pipeline) }
-      let_it_be(:child_pipeline) { create(:ci_pipeline, child_of: pipeline) }
-      let_it_be(:child_build_with_artifact) { create(:ci_build, :test_reports, pipeline: child_pipeline) }
-
-      it 'gets artifacts from itself and child pipelines' do
-        expect(entity.as_json[:details][:artifacts].pluck(:name)).to match_array(["test:codequality", "test:junit"])
-      end
-
-      context 'when the user does not have permission to view artifact' do
-        let_it_be(:build_with_private_artifact) { create(:ci_build, :private_artifacts, pipeline: pipeline) }
-
-        it 'does not return unauthorized artifacts' do
-          expect(entity.as_json[:details][:artifacts].pluck(:name)).to match_array(["test:codequality", "test:junit"])
-        end
-      end
     end
   end
 end

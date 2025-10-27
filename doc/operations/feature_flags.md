@@ -4,7 +4,6 @@ group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Create and maintain a custom feature flag for your GitLab application.
 title: Feature flags
-description: Progressive delivery, controlled deployment, and risk reduction.
 ---
 
 {{< details >}}
@@ -19,7 +18,7 @@ You can toggle a feature on and off to subsets of users, helping you achieve Con
 Feature flags help reduce risk, allowing you to do controlled testing, and separate feature
 delivery from customer launch.
 
-A [complete list of feature flags](../administration/feature_flags/list.md) in GitLab is also available.
+A [complete list of feature flags](../user/feature_flags.md) in GitLab is also available.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an example of feature flags in action, see [Eliminating risk with feature flags](https://www.youtube.com/watch?v=U9WqoK9froI).
@@ -28,7 +27,14 @@ For an example of feature flags in action, see [Eliminating risk with feature fl
 For a click-through demo, see [Feature Flags](https://tech-marketing.gitlab.io/static-demos/feature-flags/feature-flags-html.html).
 <!-- Demo published on 2023-07-13 -->
 
-## Using feature flags
+{{< alert type="note" >}}
+
+To contribute to the development of the GitLab product, view
+[this feature flag content](../development/feature_flags/_index.md) instead.
+
+{{< /alert >}}
+
+## How it works
 
 GitLab offers an [Unleash](https://github.com/Unleash/unleash)-compatible API for feature flags.
 
@@ -45,7 +51,7 @@ with GitLab, so it's up to developers to use a compatible client library and
 To create and enable a feature flag:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. Select **New feature flag**.
 1. Enter a name that starts with a letter and contains only lowercase letters, digits, underscores (`_`),
    or dashes (`-`), and does not end with a dash (`-`) or underscore (`_`).
@@ -83,7 +89,7 @@ flag controls. GitLab feature flags can have multiple strategies, and the suppor
 - [User List](#user-list)
 
 Strategies can be added to feature flags when [creating a feature flag](#create-a-feature-flag),
-or by editing an existing feature flag after creation by navigating to **Deploy** > **Feature flags**
+or by editing an existing feature flag after creation by navigating to **Deploy > Feature flags**
 and selecting **Edit** ({{< icon name="pencil" >}}).
 
 ### All users
@@ -177,7 +183,7 @@ For example:
 To create a user list:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. Select **View user lists**
 1. Select **New user list**.
 1. Enter a name for the list.
@@ -191,7 +197,7 @@ When viewing a list, you can rename it by selecting **Edit** ({{< icon name="pen
 To add users to a user list:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. Select **Edit** ({{< icon name="pencil" >}}) next to the list you want to add users to.
 1. Select **Add Users**.
 1. Enter the user IDs as a comma-separated list of values. For example,
@@ -203,7 +209,7 @@ To add users to a user list:
 To remove users from a user list:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. Select **Edit** ({{< icon name="pencil" >}}) next to the list you want to change.
 1. Select **Remove** ({{< icon name="remove" >}}) next to the ID you want to remove.
 
@@ -221,7 +227,7 @@ To remove the feature flag from the code during cleanup, find any project refere
 To search for code references of a feature flag:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. Edit the feature flag you want to remove.
 1. Select **More actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Search code references**.
@@ -231,7 +237,7 @@ To search for code references of a feature flag:
 To disable a feature flag for a specific environment:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. For the feature flag you want to disable, select **Edit** ({{< icon name="pencil" >}}).
 1. To disable the flag:
    - For each strategy it applies to, under **Environments**, delete the environment.
@@ -242,7 +248,7 @@ To disable a feature flag for a specific environment:
 To disable a feature flag for all environments:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. For the feature flag you want to disable, slide the Status toggle to **Disabled**.
 
 The feature flag is displayed on the **Disabled** tab.
@@ -257,11 +263,11 @@ Then prepare your application with a client library.
 To get the access credentials that your application needs to communicate with GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Feature flags**.
+1. Select **Deploy > Feature flags**.
 1. Select **Configure** to view the following:
    - **API URL**: URL where the client (application) connects to get a list of feature flags.
    - **Instance ID**: Unique token that authorizes the retrieval of the feature flags.
-   - **Application name**: The name of the environment the application runs in
+   - **Application name**: The name of the *environment* the application runs in
      (not the name of the application itself).
 
      For example, if the application runs for a production server, the **Application name**
@@ -349,7 +355,7 @@ unleash = Unleash::Client.new({
 
 unleash_context = Unleash::Context.new
 # Replace "123" with the ID of an authenticated user.
-# The context's user ID must be a string:
+# Note that the context's user ID must be a string:
 # https://unleash.github.io/docs/unleash_context
 unleash_context.user_id = "123"
 
@@ -412,7 +418,7 @@ This feature is similar to the [linked issues](../user/project/issues/related_is
 GitLab feature flags can be used in any application. Large applications might require advance configuration.
 This section explains the performance factors to help your organization to identify
 what's needed to be done before using the feature.
-For more information, see [using feature flags](#using-feature-flags).
+Read [How it works](#how-it-works) section before diving into the details.
 
 ### Maximum supported clients in application nodes
 

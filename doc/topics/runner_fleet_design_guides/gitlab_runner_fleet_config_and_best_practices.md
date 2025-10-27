@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: CI Platform
+stage: CI
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Runner Fleet.
 title: Design and configure a GitLab Runner fleet on Google Kubernetes Engine
@@ -13,7 +13,7 @@ title: Design and configure a GitLab Runner fleet on Google Kubernetes Engine
 
 {{< /details >}}
 
-Use these recommendations to analyze your CI/CD build requirements to design, configure,
+This page describes how to analyze your CI/CD build requirements to design, configure,
 and validate a GitLab Runner fleet hosted on Google Kubernetes Engine (GKE).
 
 The following diagram illustrates the path of your runner fleet implementation journey.
@@ -155,13 +155,13 @@ Based on the metrics collected, for this job profile, you can limit the Kubernet
 
 If you use a cluster with a node pool of three `e2-standard-4` nodes to run jobs, the `1 CPU` limit allows only **12 jobs** to run simultaneously (an `e2-standard-4`  node has **4 vCPU** and **16 GB** of memory). Additional jobs wait for the running jobs to complete and free up the resources before starting.
 
-The memory requested is critical because Kubernetes terminates any pod that uses more memory than the limit set or available on the cluster. However, the CPU limit is more flexible but impacts the job duration. A lower CPU limit set increases the time it takes for a job to complete. In the previous example, setting the CPU limit to `250m` (or `0.25`) instead `1` increased the job duration by four times (from about two minutes to eight to ten minutes).
+The memory requested is critical because Kubernetes terminates any pod that uses more memory than the limit set or available on the cluster. However, the CPU limit is more flexible but impacts the job duration. A lower CPU limit set increases the time it takes for a job to complete. In the above example, setting the CPU limit to `250m` (or `0.25`) instead `1` increased the job duration by four times (from about two minutes to eight to ten minutes).
 
 As the metrics collection method uses a polling mechanism, you should round up the maximum usage identified. For example, instead of `303 Mi` for the memory usage, round it to `400 Mi`.
 
-Important considerations for the previous example:
+Important considerations for the above example:
 
-- The metrics were collected on the local machine, which doesn't have the same CPU configuration than a Google Kubernetes Engine Cluster. However, these metrics were validated by monitoring them on a Kubernetes cluster with an `e2-standard-4` node.
+- The metrics above were collected on the local machine, which doesn't have the same CPU configuration than a Google Kubernetes Engine Cluster. However, these metrics were validated by monitoring them on a Kubernetes cluster with an `e2-standard-4` node.
 - To get an accurate representation of those metrics, run the tests described in the [Assess phase](#assess-the-expected-cicd-workloads) on a Google Compute Engine VM.
 
 ## Plan the runner fleet configuration
@@ -178,13 +178,13 @@ To plan runner scope, consider the following questions:
 - Do you want project owners and group owners to create and manage their own runners?
 
   - By default, project and group owners can create runner configuration and register runners to a project or group in GitLab.
-  - This design allows developers to create a build environment quickly. This approach reduces developer friction when getting started with GitLab CI/CD. However, in large organizations, this approach may lead to many underutilized or unused runners across the environment.
+  - This design makes it easy for developers to create a build environment. This approach reduces developer friction when getting started with GitLab CI. However, in large organizations, this approach may lead to many underutilized or unused runners across the environment.
 
 - Does your organization have security or other policies that require segmenting access to certain types of runners to specific groups or projects?
 
 The most straightforward way to deploy a runner in a GitLab Self-Managed environments is to create it for an instance. Runners scoped for an instance are available to all groups and projects by default.
 
-If you can meet all your organization's needs with instance runners, then this deployment pattern is the most efficient pattern. It ensures that you can operate a CI/CD build fleet at scale efficiently and cost effectively.
+If you are able to meet all your organization's needs with instance runners, then this deployment pattern is the most efficient pattern. It ensures that you can operate a CI/CD build fleet at scale efficiently and cost effectively.
 
 If there are requirements to segment access to specific runners to certain groups or projects, incorporate those into your planning process.
 
@@ -194,9 +194,9 @@ The configuration in the table demonstrates the flexibility available when confi
 
 | Runner Type | Runner Tag | Scope | Count of Runner type to offer | Runner Worker Specification | Runner Host Environment | Environment Configuration |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| Instance | ci-runner-small | Available to run CI/CD jobs for all groups and projects by default. | 5 | 2 vCPU, 8 GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-2**  |
-| Instance | ci-runner-medium | Available to run CI/CD jobs for all groups and projects by default. | 2 | 4 vCPU, 16 GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-4**   |
-| Instance | ci-runner-large | Available to run CI/CD jobs for all groups and projects by default. | 1 | 8 vCPU, 32 GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-8**   |
+| Instance | ci-runner-small | Available to run CI/CD jobs for all groups and projects by default. | 5 | 2 vCPU, 8GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-2**  |
+| Instance | ci-runner-medium | Available to run CI/CD jobs for all groups and projects by default. | 2 | 4 vCPU, 16GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-4**   |
+| Instance | ci-runner-large | Available to run CI/CD jobs for all groups and projects by default. | 1 | 8 vCPU, 32GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-8**   |
 
 In the runner fleet configuration example, there are a total of three runner configurations and eight runners actively running CI/CD jobs.
 
@@ -229,24 +229,24 @@ The following example uses GRIT to deploy the Google Kubernetes cluster and GitL
 
 To have the cluster and GitLab Runner well configured, consider the following information:
 
-- **How many job types do I need to cover**? This information comes from the assess phase. The assess phase aggregates metrics and identifies the number of resulting groups, considering organizational constraints. A **job type** is a collection of categorized jobs identified during the access phase. This categorization is based on the maximum resources needed by the job.
-- **How many GitLab Runner Managers do I need to run**? This information comes from the plan phase. If the organization manages projects separately, apply this framework to each project individually. This approach is relevant only when multiple job profiles are identified (for the entire organization or for a specific project), and they are all handled by an individual or a fleet of GitLab Runners. A basic configuration typically uses one GitLab Runner Manager per GKE cluster.
-- **What is the estimated max concurrent CI/CD jobs**? This information represents an estimate of the maximum number of concurrent CI/CD jobs that are run at any point in time. This information is needed when configuring the GitLab Runner Manager by providing how long it waits during the `Prepare` stage: job pod scheduling on a node with limited available resources.
+- **How many job types do I need to cover?** This information comes from the assess phase. The assess phase aggregates metrics and identifies the number of resulting groups, considering organizational constraints. A **job type** is a collection of categorized jobs identified during the access phase. This categorization is based on the maximum resources needed by the job.
+- **How many GitLab Runner Managers do I need to run?** This information comes from the plan phase. If the organization manages projects separately, apply this framework to each project individually. This approach is relevant only when multiple job profiles are identified (for the entire organization or for a specific project), and they are all handled by an individual or a fleet of GitLab Runners. A basic configuration typically uses one GitLab Runner Manager per GKE cluster.
+- **What is the estimated max concurrent CI/CD jobs?** This information represents an estimate of the maximum number of concurrent CI/CD jobs that are run at any point in time. This information is needed when configuring the GitLab Runner Manager by providing how long it waits during the `Prepare` stage: job pod scheduling on a node with limited available resources.
 
 ### Real life applications for the FastAPI fork
 
 For the FastAPI, consider the following information:
 
-- **How many job profiles do I need to cover**? We only have one job profile with the following characteristics: `1 CPU` and `303 Mi` of memory. As explained in [Analyzing the metrics collected](#analyzing-the-metrics-collected) sections, we change those raw values to the following:
+- **How many job profiles do I need to cover?** We only have one job profile with the following characteristics: `1 CPU` and `303 Mi` of memory. As explained in [Analyzing the metrics collected](#analyzing-the-metrics-collected) sections, we change those raw values to the following:
   - `400 Mi` for the memory limit instead of `303 Mi` to avoid any job failure due to the memory limits.
-  - `0.20` for the CPU instead of `1 CPU`. We don't mind our job taking more time to complete. We prioritize accuracy and quality over speed when completing tasks.
-- **How many GitLab Runner Managers do I need to run**? Only one GitLab Runner Manager is enough for our tests.
-- **What is the expected Workload**? We want to run up to 20 jobs simultaneously at any time.
+  - `0.20` for the CPU instead of `1 CPU`. We don’t mind our job taking more time to complete. We prioritize accuracy and quality over speed when completing tasks.
+- **How many GitLab Runner Managers do I need to run?** Only one GitLab Runner Manager is enough for our tests.
+- **What is the expected Workload?** We want to be able to run up to 20 jobs simultaneously at any time.
 
 Based on these inputs, any GKE Cluster with the following minimum characteristics should be enough:
 
-- Minimum CPU: **(0.20 + helper CPU usage) * number of jobs simultaneously**. In our example, we get **7 vCPU** with the limit for the helper container set to **0.15 CPU**.
-- Minimum Memory: **(400Mi + helper memory usage) * number of jobs simultaneously**. In our example, we get at least **10 Gi** with the limit for the helper set to **100 Mi**.
+- Minimum CPU: **(0.20 + helper_cpu_usage) * number_of_jobs_simultaneously**. In our example, we get **7 vCPU** with the limit for the helper container set to **0.15 CPU**.
+- Minimum Memory: **(400Mi + helper_memory_usage) * number_of_jobs_simultaneously**. In our example, we get at least **10 Gi** with the limit for the helper set to **100 Mi**.
 
 Other characteristics such as the minimum storage required should also be considered. However, we don't into consideration in the example.
 
@@ -282,7 +282,7 @@ node_pools = {
   "worker-pool" = {
     node_count = 3,
     node_config = {
-      machine_type = "e2-standard-4",    #4 vCPU, 16 GB each
+      machine_type = "e2-standard-4",    #4vCPU, 16GB each
       image_type   = "cos_containerd",   #Linux OS container only. Change to windows_ltsc_containerd for Windows OS container
       disk_size_gb = 150,
       disk_type    = "pd-balanced",
@@ -294,7 +294,7 @@ node_pools = {
 }
 ```
 
-In the previous configuration:
+In the configuration above:
 
 - The `runner-manager` block refers to the node pool where GitLab Runner is installed. In our example, a `e2-standard-2` is more than enough.
 - The labels sections in the `runner-manager` block is useful when installing GitLab Runner on GitLab. A node selector is configured through the operator configuration to make sure that GitLab Runner is installed on a node of this node pool.
@@ -351,7 +351,7 @@ EOT
 ]
 ```
 
-In the previous configuration:
+In the configuration above:
 
 - The `pod_spec` parameter allows us to set a node selector for the pod running GitLab Runner. In the configuration, the node selector is set to `"app" = "gitlab-runner"` to ensure that GitLab Runner is installed on the runner-manager node pool.
 - The `config_template` parameters provides a default limit for all jobs run by the GitLab Runner Manager. It also allows an overwrite of those limits as long as the value set is not greater than the default values.
@@ -361,11 +361,11 @@ In the previous configuration:
 
 Take the following information in to consideration:
 
-- **How many job profiles do I need to cover**? Two profiles (specifications provided takes the helper limits in account):
+- **How many job profiles do I need to cover?** Two profiles (specifications provided takes the helper limits in account):
   - Medium jobs: `300m CPU` and `200 MiB`
   - CPU-intensive jobs: `1 CPU` and `1 GiB`
-- **How many GitLab Runner Managers do I need to run**? One.
-- **What is the expected Workload**?
+- **How many GitLab Runner Managers do I need to run?** One.
+- **What is the expected Workload?**
   - Up to **50 medium** jobs simultaneously
   - Up to **25 CPU-intensive** jobs simultaneously
 
@@ -405,7 +405,7 @@ node_pools = {
   "medium-pool" = {
     node_count = 3,
     node_config = {
-      machine_type = "e2-standard-4",    #4 vCPU, 16 GB each
+      machine_type = "e2-standard-4",    #4vCPU, 16GB each
       image_type   = "cos_containerd",   #Linux OS container only. Change to windows_ltsc_containerd for Windows OS container
       disk_size_gb = 150,
       disk_type    = "pd-balanced",
@@ -417,7 +417,7 @@ node_pools = {
   "cpu-intensive-pool" = {
     node_count = 1,
     node_config = {
-      machine_type = "e2-highcpu-32", #32 vCPU, 32 GB each
+      machine_type = "e2-highcpu-32", #32vCPU, 32GB each
       image_type   = "cos_containerd",
       disk_size_gb = 150,
       disk_type    = "pd-balanced",
@@ -431,7 +431,7 @@ node_pools = {
 
 #### GitLab Runner configuration
 
-The current implementation of GRIT doesn't allow the installation of more than one runner at the time. The `config_template` provided doesn't set configurations like `node_selection` and other limits, as done in the previous example. A simple configuration allows the maximum allowed overwrite value for CPU-intensive jobs and sets the correct values in the `.gitlab-ci.yml` file. The resulting GitLab Runner configuration looks similar to this:
+The current implementation of GRIT doesn’t allow the installation of more than one runner at the time. The `config_template` provided doesn't set configurations like `node_selection` and other limits, as done in the previous example. A simple configuration allows the maximum allowed overwrite value for CPU-intensive jobs and sets the correct values in the `.gitlab-ci.yml` file. The resulting GitLab Runner configuration looks similar to this:
 
 ```terraform
 gitlab_pat         = "glpat-REDACTED"

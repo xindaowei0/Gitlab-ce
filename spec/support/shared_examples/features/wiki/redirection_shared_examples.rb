@@ -26,8 +26,7 @@ RSpec.shared_examples 'Wiki redirection' do
     visit(wiki_path(wiki, action: :pages))
   end
 
-  # rubocop:disable Layout/LineLength -- short lived quarantine link
-  context 'when pages and directories are renamed in order from child to parent', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
+  context 'when pages and directories are renamed in order from child to parent' do
     before do
       # rubocop:disable Rails/SaveBang -- Not an ActiveRecord object
       wiki.find_page('parent/child/grandchild').update(title: 'new-grandchild')
@@ -54,7 +53,6 @@ RSpec.shared_examples 'Wiki redirection' do
       'parent/child/grandchild'         | 'new-parent/new-child/new-grandchild'
       'parent/child/new-grandchild'     | 'new-parent/new-child/new-grandchild'
       'parent/new-child/new-grandchild' | 'new-parent/new-child/new-grandchild'
-      'parent/new-child/grandchild'     | 'new-parent/new-child/grandchild'
     end
 
     with_them do
@@ -62,6 +60,19 @@ RSpec.shared_examples 'Wiki redirection' do
         visit wiki_page_path(wiki, old_path)
 
         expect(page).to have_content("The page at #{old_path} has been moved to #{new_path}.")
+      end
+    end
+
+    where(:old_path, :new_path) do
+      'parent/new-child/grandchild' | 'new-parent/new-child/grandchild'
+    end
+
+    with_them do
+      it 'redirects old path to a create page at new path' do
+        visit wiki_page_path(wiki, old_path)
+
+        expect(page).to have_content("The page at #{old_path} tried to redirect to #{new_path}, but it does not exist.")
+        expect(page).to have_content("You are now editing the page at #{new_path}. Edit page at #{old_path} instead.")
       end
     end
 
@@ -83,7 +94,7 @@ RSpec.shared_examples 'Wiki redirection' do
     end
   end
 
-  context 'when pages and directories are renamed in order from parent to child', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
+  context 'when pages and directories are renamed in order from parent to child' do
     before do
       # rubocop:disable Rails/SaveBang -- Not an ActiveRecord object
       wiki.find_page('parent').update(title: 'new-parent')
@@ -125,5 +136,4 @@ RSpec.shared_examples 'Wiki redirection' do
       end
     end
   end
-  # rubocop:enable Layout/LineLength
 end

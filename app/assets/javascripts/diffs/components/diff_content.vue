@@ -1,5 +1,7 @@
 <script>
 import { GlLoadingIcon, GlButton } from '@gitlab/ui';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters } from 'vuex';
 import { mapActions, mapState } from 'pinia';
 import { sprintf } from '~/locale';
 import { createAlert } from '~/alert';
@@ -14,7 +16,6 @@ import NotDiffableViewer from '~/vue_shared/components/diff_viewer/viewers/not_d
 import NoteForm from '~/notes/components/note_form.vue';
 import eventHub from '~/notes/event_hub';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import { IMAGE_DIFF_POSITION_TYPE } from '../constants';
 import { SAVING_THE_COMMENT_FAILED, SOMETHING_WENT_WRONG } from '../i18n';
 import { getDiffMode } from '../store/utils';
@@ -69,7 +70,7 @@ export default {
       'getCommentFormForDiffFile',
       'diffLines',
     ]),
-    ...mapState(useNotes, ['getNoteableData', 'noteableType']),
+    ...mapVuexGetters(['getNoteableData', 'noteableType', 'getUserData']),
     diffMode() {
       return getDiffMode(this.diffFile);
     },
@@ -99,6 +100,9 @@ export default {
     },
     diffFileHash() {
       return this.diffFile.file_hash;
+    },
+    author() {
+      return this.getUserData;
     },
     mappedLines() {
       const {
@@ -180,7 +184,7 @@ export default {
           :inline="isInlineView"
           :autosave-key="autosaveKey"
         />
-        <gl-loading-icon v-if="diffFile.renderingLines" size="lg" class="!gl-mt-5" />
+        <gl-loading-icon v-if="diffFile.renderingLines" size="lg" class="mt-3" />
       </template>
       <div
         v-else-if="isWhitespaceOnly"

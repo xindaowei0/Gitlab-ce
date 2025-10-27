@@ -36,11 +36,6 @@ export default {
       required: false,
       default: true,
     },
-    asButton: {
-      type: Boolean,
-      default: true,
-      required: false,
-    },
   },
   computed: {
     changedIcon() {
@@ -51,7 +46,7 @@ export default {
       return `${getCommitIconMap(this.file).icon}${suffix}`;
     },
     changedIconClass() {
-      return `${this.changedIcon} !gl-float-left gl-block`;
+      return `${this.changedIcon} float-left gl-block`;
     },
     tooltipTitle() {
       if (!this.showTooltip) {
@@ -84,26 +79,17 @@ export default {
 
 <template>
   <gl-button
-    v-if="showIcon && asButton"
+    v-if="showIcon"
     v-gl-tooltip.right
     category="tertiary"
     size="small"
     :title="tooltipTitle"
-    :class="{ '!gl-ml-auto': isCentered }"
+    :class="{ 'ml-auto': isCentered }"
     :aria-label="tooltipTitle"
     class="file-changed-icon !gl-min-h-0 !gl-min-w-0 !gl-bg-transparent !gl-p-0"
   >
     <gl-icon :name="changedIcon" :size="size" :class="changedIconClass" />
   </gl-button>
-  <span
-    v-else-if="showIcon"
-    v-gl-tooltip.right="tooltipTitle"
-    :class="{ '!gl-ml-auto': isCentered }"
-    :aria-label="tooltipTitle"
-    class="file-changed-icon"
-  >
-    <gl-icon :name="changedIcon" :size="size" :class="changedIconClass" />
-  </span>
 </template>
 
 <style>

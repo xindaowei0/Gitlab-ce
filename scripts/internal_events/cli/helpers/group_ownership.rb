@@ -101,7 +101,7 @@ module InternalEventsCli
 
       # Output looks like:
       #   {
-      #     "import" => { stage: "manage", section: "dev", group: "import" },
+      #     "import_and_integrate" => { stage: "manage", section: "dev", group: "import_and_integrate" },
       #     ...
       #   }
       def available_groups

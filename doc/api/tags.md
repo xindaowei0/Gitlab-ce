@@ -13,13 +13,11 @@ title: Tags API
 
 {{< /details >}}
 
-Use the tags API to create, manage, and delete Git tags. This API also returns X.509 signature information
-from signed tags.
-
 ## List project repository tags
 
 {{< history >}}
 
+- `version` value for the `order_by` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95150) in GitLab 15.4.
 - `created_at` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/451011) in GitLab 16.11.
 
 {{< /history >}}
@@ -38,51 +36,21 @@ If the repository is publicly accessible, authentication
 GET /projects/:id/repository/tags
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute    | Type              | Required | Description |
-|--------------|-------------------|----------|-------------|
-| `id`         | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the project. |
-| `order_by`   | string            | No       | Return tags ordered by `name`, `updated`, or `version`. `version` sorts by semantic version number. Default is `updated`. |
-| `page`       | integer           | No       | Current page number for pagination. Default is `1`. |
-| `page_token` | string            | No       | Name of tag to start the pagination from. Used for keyset pagination. |
-| `search`     | string            | No       | Return a list of tags matching the search criteria. You can use `^term` and `term$` to find tags that begin and end with `term`. No other regular expressions are supported. |
-| `sort`       | string            | No       | Return tags sorted in `asc` or `desc` order. Default is `desc`. |
-
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following response attributes:
-
-| Attribute                | Type    | Description |
-|--------------------------|---------|-------------|
-| `commit`                 | object  | Commit information associated with the tag. |
-| `commit.author_email`    | string  | Email address of the commit author. |
-| `commit.author_name`     | string  | Name of the commit author. |
-| `commit.authored_date`   | string  | Date when the commit was authored in ISO 8601 format. |
-| `commit.committed_date`  | string  | Date when the commit was committed in ISO 8601 format. |
-| `commit.committer_email` | string  | Email address of the committer. |
-| `commit.committer_name`  | string  | Name of the committer. |
-| `commit.created_at`      | string  | Date when the commit was created in ISO 8601 format. |
-| `commit.id`              | string  | Full SHA of the commit. |
-| `commit.message`         | string  | Commit message. |
-| `commit.parent_ids`      | array   | Array of parent commit SHAs. |
-| `commit.short_id`        | string  | Short SHA of the commit. |
-| `commit.title`           | string  | Title of the commit. |
-| `created_at`             | string  | Date when the tag was created in ISO 8601 format. |
-| `message`                | string  | Tag message. |
-| `name`                   | string  | Name of the tag. |
-| `protected`              | boolean | If `true`, the tag is protected. |
-| `release`                | object  | Release information associated with the tag. |
-| `release.description`    | string  | Description of the release. |
-| `release.tag_name`       | string  | Tag name of the release. |
-| `target`                 | string  | SHA that the tag points to. |
-
-Example request:
+| Attribute  | Type              | Required | Description |
+|------------|-------------------|----------|-------------|
+| `id`       | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `order_by` | string            | no       | Return tags ordered by `name`, `updated`, or `version`. Default is `updated`. |
+| `sort`     | string            | no       | Return tags sorted in `asc` or `desc` order. Default is `desc`. |
+| `search`   | string            | no       | Return a list of tags matching the search criteria. You can use `^term` and `term$` to find tags that begin and end with `term`. No other regular expressions are supported. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" \
     --url "https://gitlab.example.com/api/v4/projects/5/repository/tags"
 ```
 
-Example response:
+Example Response:
 
 ```json
 [
@@ -131,45 +99,19 @@ accessed without authentication if the repository is publicly accessible.
 GET /projects/:id/repository/tags/:tag_name
 ```
 
-Supported attributes:
+Parameters:
 
 | Attribute  | Type              | Required | Description |
 |------------|-------------------|----------|-------------|
-| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `tag_name` | string            | Yes      | Name of a tag. |
-
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following response attributes:
-
-| Attribute                | Type    | Description |
-|--------------------------|---------|-------------|
-| `commit`                 | object  | Commit information associated with the tag. |
-| `commit.author_email`    | string  | Email address of the commit author. |
-| `commit.author_name`     | string  | Name of the commit author. |
-| `commit.authored_date`   | string  | Date when the commit was authored in ISO 8601 format. |
-| `commit.committed_date`  | string  | Date when the commit was committed in ISO 8601 format. |
-| `commit.committer_email` | string  | Email address of the committer. |
-| `commit.committer_name`  | string  | Name of the committer. |
-| `commit.created_at`      | string  | Date when the commit was created in ISO 8601 format. |
-| `commit.id`              | string  | Full SHA of the commit. |
-| `commit.message`         | string  | Commit message. |
-| `commit.parent_ids`      | array   | Array of parent commit SHAs. |
-| `commit.short_id`        | string  | Short SHA of the commit. |
-| `commit.title`           | string  | Title of the commit. |
-| `created_at`             | string  | Date when the tag was created in ISO 8601 format. |
-| `message`                | string  | Tag message. |
-| `name`                   | string  | Name of the tag. |
-| `protected`              | boolean | If `true`, the tag is protected. |
-| `release`                | object  | Release information associated with the tag. |
-| `target`                 | string  | SHA that the tag points to. |
-
-Example request:
+| `id`       | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `tag_name` | string            | yes      | The name of a tag. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/5/repository/tags/v1.0.0"
 ```
 
-Example response:
+Example Response:
 
 ```json
 {
@@ -206,46 +148,20 @@ Example response:
 
 {{< /history >}}
 
-Creates a new tag in the repository that points to the supplied reference.
+Creates a new tag in the repository that points to the supplied ref.
 
 ```plaintext
 POST /projects/:id/repository/tags
 ```
 
-Supported attributes:
+Parameters:
 
 | Attribute  | Type              | Required | Description |
 |------------|-------------------|----------|-------------|
-| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `ref`      | string            | Yes      | Create a tag from a commit SHA, another tag name, or branch name. |
-| `tag_name` | string            | Yes      | Name of a tag. |
-| `message`  | string            | No       | Create an annotated tag. |
-
-If successful, returns [`201 Created`](rest/troubleshooting.md#status-codes) and the following response attributes:
-
-| Attribute                | Type    | Description |
-|--------------------------|---------|-------------|
-| `commit`                 | object  | Commit information associated with the tag. |
-| `commit.author_email`    | string  | Email address of the commit author. |
-| `commit.author_name`     | string  | Name of the commit author. |
-| `commit.authored_date`   | string  | Date when the commit was authored in ISO 8601 format. |
-| `commit.committed_date`  | string  | Date when the commit was committed in ISO 8601 format. |
-| `commit.committer_email` | string  | Email address of the committer. |
-| `commit.committer_name`  | string  | Name of the committer. |
-| `commit.created_at`      | string  | Date when the commit was created in ISO 8601 format. |
-| `commit.id`              | string  | Full SHA of the commit. |
-| `commit.message`         | string  | Commit message. |
-| `commit.parent_ids`      | array   | Array of parent commit SHAs. |
-| `commit.short_id`        | string  | Short SHA of the commit. |
-| `commit.title`           | string  | Title of the commit. |
-| `created_at`             | string  | Date when the tag was created in ISO 8601 format. |
-| `message`                | string  | Tag message. |
-| `name`                   | string  | Name of the tag. |
-| `protected`              | boolean | If `true`, the tag is protected. |
-| `release`                | object  | Release information associated with the tag. |
-| `target`                 | string  | SHA that the tag points to. |
-
-Example request:
+| `id`       | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `tag_name` | string            | yes      | The name of a tag. |
+| `ref`      | string            | yes      | Create a tag from a commit SHA, another tag name, or branch name. |
+| `message`  | string            | no       | Create an annotated tag. |
 
 ```shell
 curl --request POST \
@@ -303,14 +219,20 @@ Deletes a tag of a repository with given name.
 DELETE /projects/:id/repository/tags/:tag_name
 ```
 
-Supported attributes:
+Parameters:
 
 | Attribute  | Type              | Required | Description |
 |------------|-------------------|----------|-------------|
-| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `tag_name` | string            | Yes      | Name of a tag. |
+| `id`       | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `tag_name` | string            | yes      | The name of a tag. |
 
 ## Get X.509 signature of a tag
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106578) in GitLab 15.7.
+
+{{< /history >}}
 
 Get the [X.509 signature from a tag](../user/project/repository/signed_commits/x509.md),
 if it is signed. Unsigned tags return a `404 Not Found` response.
@@ -319,33 +241,12 @@ if it is signed. Unsigned tags return a `404 Not Found` response.
 GET /projects/:id/repository/tags/:tag_name/signature
 ```
 
-Supported attributes:
+Parameters:
 
 | Attribute  | Type              | Required | Description |
 |------------|-------------------|----------|-------------|
-| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `tag_name` | string            | Yes      | Name of a tag. |
-
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following response attributes:
-
-| Attribute                                             | Type    | Description |
-|-------------------------------------------------------|---------|-------------|
-| `signature_type`                                      | string  | Type of signature (`X509`). |
-| `verification_status`                                 | string  | Verification status of the signature. |
-| `x509_certificate`                                    | object  | X.509 certificate information. |
-| `x509_certificate.certificate_status`                 | string  | Status of the certificate. |
-| `x509_certificate.email`                              | string  | Email address from the certificate. |
-| `x509_certificate.id`                                 | integer | ID of the certificate. |
-| `x509_certificate.serial_number`                      | integer | Serial number of the certificate. |
-| `x509_certificate.subject`                            | string  | Subject of the certificate. |
-| `x509_certificate.subject_key_identifier`             | string  | Subject key identifier of the certificate. |
-| `x509_certificate.x509_issuer`                        | object  | Issuer information of the certificate. |
-| `x509_certificate.x509_issuer.crl_url`                | string  | Certificate revocation list URL. |
-| `x509_certificate.x509_issuer.id`                     | integer | ID of the issuer. |
-| `x509_certificate.x509_issuer.subject`                | string  | Subject of the issuer. |
-| `x509_certificate.x509_issuer.subject_key_identifier` | string  | Subject key identifier of the issuer. |
-
-Example request:
+| `id`       | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `tag_name` | string            | yes      | The name of a tag. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" \

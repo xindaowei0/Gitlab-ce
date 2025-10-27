@@ -1,4 +1,3 @@
-import Vue, { computed, nextTick } from 'vue';
 import { GlCollapse, GlAnimatedChevronRightDownIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import MenuSection from '~/super_sidebar/components/menu_section.vue';
@@ -8,25 +7,18 @@ import { stubComponent } from 'helpers/stub_component';
 
 describe('MenuSection component', () => {
   let wrapper;
-  const provideState = Vue.observable({ isIconOnly: false });
 
   const findButton = () => wrapper.find('button');
-  const findCollapse = () => wrapper.findComponent(GlCollapse);
+  const findCollapse = () => wrapper.getComponent(GlCollapse);
   const findFlyout = () => wrapper.findComponent(FlyoutMenu);
   const findNavItems = () => wrapper.findAllComponents(NavItem);
-  const findChevron = () => wrapper.findComponent(GlAnimatedChevronRightDownIcon);
+  // In Vue3 this is kebabbed, in Vue2 it is not :(
   const findChevronRightDownIsOn = () =>
-    // In Vue3 this is kebabbed, in Vue2 it is not :(
-    findChevron().attributes('is-on') || findChevron().attributes('ison');
-
-  const createWrapper = (item, otherProps, provide = {}) => {
-    provideState.isIconOnly = provide.isIconOnly ?? false;
-
+    wrapper.findComponent(GlAnimatedChevronRightDownIcon).attributes('is-on') ||
+    wrapper.findComponent(GlAnimatedChevronRightDownIcon).attributes('ison');
+  const createWrapper = (item, otherProps) => {
     wrapper = shallowMountExtended(MenuSection, {
       propsData: { item: { items: [], ...item }, ...otherProps },
-      provide: {
-        isIconOnly: computed(() => provideState.isIconOnly),
-      },
       stubs: {
         GlCollapse: stubComponent(GlCollapse, {
           props: ['visible'],
@@ -48,7 +40,7 @@ describe('MenuSection component', () => {
         { title: 'Item2', href: '/item2' },
       ],
     });
-    expect(findNavItems()).toHaveLength(2);
+    expect(findNavItems().length).toBe(2);
   });
 
   it('associates button with list with aria-controls', () => {
@@ -83,26 +75,6 @@ describe('MenuSection component', () => {
         expect(findChevronRightDownIsOn()).toBeUndefined();
       });
     });
-
-    describe('when in icon-only mode', () => {
-      it('does not show as expanded nor is expandable', () => {
-        createWrapper({ title: 'Asdf' }, { expanded: true }, { isIconOnly: true });
-        expect(findChevron().exists()).toBe(false);
-        expect(findCollapse().exists()).toBe(false);
-      });
-    });
-
-    describe('when coming out of icon-only mode', () => {
-      it('shows expanded as expanded again', async () => {
-        createWrapper({ title: 'Asdf' }, { expanded: true }, { isIconOnly: true });
-        expect(findCollapse().exists()).toBe(false);
-
-        provideState.isIconOnly = false;
-        await nextTick();
-
-        expect(findCollapse().exists()).toBe(true);
-      });
-    });
   });
 
   describe('flyout behavior', () => {
@@ -119,11 +91,11 @@ describe('MenuSection component', () => {
         expect(findFlyout().exists()).toBe(false);
       });
 
-      describe.each(['mouse', 'pen'])('on %s hover', (pointerType) => {
+      describe('on mouse hover', () => {
         describe('when section is expanded', () => {
           it('is not rendered', async () => {
             createWrapper({ title: 'Asdf' }, { 'has-flyout': true, expanded: true });
-            await findButton().trigger('pointerover', { pointerType });
+            await findButton().trigger('pointerover', { pointerType: 'mouse' });
             expect(findFlyout().exists()).toBe(false);
           });
         });
@@ -132,7 +104,7 @@ describe('MenuSection component', () => {
           describe('when section has no items', () => {
             it('is not rendered', async () => {
               createWrapper({ title: 'Asdf' }, { 'has-flyout': true, expanded: false });
-              await findButton().trigger('pointerover', { pointerType });
+              await findButton().trigger('pointerover', { pointerType: 'mouse' });
               expect(findFlyout().exists()).toBe(false);
             });
           });
@@ -146,12 +118,12 @@ describe('MenuSection component', () => {
             });
 
             it('is rendered and shown', async () => {
-              await findButton().trigger('pointerover', { pointerType });
+              await findButton().trigger('pointerover', { pointerType: 'mouse' });
               expect(findFlyout().isVisible()).toBe(true);
             });
 
             it('adds a class to keep hover effect on button while flyout is hovered', async () => {
-              await findButton().trigger('pointerover', { pointerType });
+              await findButton().trigger('pointerover', { pointerType: 'mouse' });
               expect(findButton().classes()).not.toContain('with-mouse-over-flyout');
               await findFlyout().vm.$emit('mouseover');
               expect(findButton().classes()).toContain('with-mouse-over-flyout');
@@ -160,74 +132,42 @@ describe('MenuSection component', () => {
         });
       });
 
-      describe('on mouse click (or mobile touch) while in icon-only mode', () => {
-        beforeEach(() => {
+      describe('when section gets closed', () => {
+        beforeEach(async () => {
           createWrapper(
             { title: 'Asdf', items: [{ title: 'Item1', href: '/item1' }] },
-            { 'has-flyout': true, expanded: false },
-            { isIconOnly: true },
+            { expanded: true, 'has-flyout': true },
           );
+          await findButton().trigger('click');
+          await findButton().trigger('pointerover', { pointerType: 'mouse' });
         });
 
-        it('opens the flyout menu', async () => {
+        it('shows the flyout only after section title gets hovered out and in again', async () => {
+          expect(findCollapse().props('visible')).toBe(false);
           expect(findFlyout().exists()).toBe(false);
-          await findButton().trigger('click');
-          expect(findFlyout().exists()).toBe(true);
-        });
 
-        it('closes the flyout menu on outside click', async () => {
-          await findButton().trigger('click');
-          expect(findFlyout().exists()).toBe(true);
+          await findButton().trigger('pointerleave');
+          await findButton().trigger('pointerover', { pointerType: 'mouse' });
 
-          await document.body.click();
-          expect(findFlyout().exists()).toBe(false);
+          expect(findCollapse().props('visible')).toBe(false);
+          expect(findFlyout().isVisible()).toBe(true);
         });
       });
+    });
+  });
 
-      describe('when section gets closed', () => {
-        describe('with mouse pointer', () => {
-          beforeEach(async () => {
-            createWrapper(
-              { title: 'Asdf', items: [{ title: 'Item1', href: '/item1' }] },
-              { expanded: true, 'has-flyout': true },
-            );
-            await findButton().trigger('click');
-            await findButton().trigger('pointerover', { pointerType: 'mouse' });
-          });
+  describe('`separated` prop', () => {
+    describe('by default (false)', () => {
+      it('does not render a separator', () => {
+        createWrapper({ title: 'Asdf' });
+        expect(wrapper.find('hr').exists()).toBe(false);
+      });
+    });
 
-          it('shows the flyout only after section title gets hovered out and in again', async () => {
-            expect(findCollapse().props('visible')).toBe(false);
-            expect(findFlyout().exists()).toBe(false);
-
-            await findButton().trigger('pointerleave');
-            await findButton().trigger('pointerover', { pointerType: 'mouse' });
-
-            expect(findCollapse().props('visible')).toBe(false);
-            expect(findFlyout().isVisible()).toBe(true);
-          });
-        });
-
-        describe('with pen pointer', () => {
-          beforeEach(async () => {
-            createWrapper(
-              { title: 'Asdf', items: [{ title: 'Item1', href: '/item1' }] },
-              { expanded: true, 'has-flyout': true },
-            );
-            await findButton().trigger('click');
-            await findButton().trigger('pointerover', { pointerType: 'pen' });
-          });
-
-          it('shows the flyout only after section title gets hovered out and in again', async () => {
-            expect(findCollapse().props('visible')).toBe(false);
-            expect(findFlyout().exists()).toBe(false);
-
-            await findButton().trigger('pointerleave');
-            await findButton().trigger('pointerover', { pointerType: 'pen' });
-
-            expect(findCollapse().props('visible')).toBe(false);
-            expect(findFlyout().isVisible()).toBe(true);
-          });
-        });
+    describe('when set to true', () => {
+      it('does render a separator', () => {
+        createWrapper({ title: 'Asdf' }, { separated: true });
+        expect(wrapper.find('hr').exists()).toBe(true);
       });
     });
   });

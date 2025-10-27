@@ -4,7 +4,7 @@ module Organizations
   class GroupsController < ApplicationController
     include ::Groups::Params
 
-    feature_category :organization
+    feature_category :cell
     urgency :low, [:create, :new, :destroy]
 
     before_action :authorize_create_group!, only: [:new]
@@ -28,28 +28,22 @@ module Organizations
     end
 
     def destroy
-      if group.self_deletion_scheduled? &&
+      return destroy_immediately unless group.adjourned_deletion?
+
+      if group.marked_for_deletion? &&
           ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
-
-        if Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
-          return destroy_immediately
-        end
-
-        return access_denied!
+        return destroy_immediately
       end
 
       result = ::Groups::MarkForDeletionService.new(group, current_user).execute
 
-      if result.success?
-        render json: {
-          message: format(
-            _("'%{group_name}' has been scheduled for deletion and will be deleted on %{date}."),
-            group_name: group.name,
-            date: helpers.permanent_deletion_date_formatted(group)
-          )
-        }
+      if result[:status] == :success
+        removal_time = helpers.permanent_deletion_date_formatted(Date.current)
+        message = _("'%{group_name}' has been scheduled for removal on %{removal_time}.")
+
+        render json: { message: format(message, group_name: group.name, removal_time: removal_time) }
       else
-        render json: { message: result.message }, status: :unprocessable_entity
+        render json: { message: result[:message] }, status: :unprocessable_entity
       end
     end
 
@@ -61,7 +55,7 @@ module Organizations
 
     def create_group
       create_service_params = group_params.merge(organization_id: organization.id)
-      ::Groups::CreateService.new(current_user, create_service_params).execute
+      Groups::CreateService.new(current_user, create_service_params).execute
     end
 
     def authorize_view_edit_page!
@@ -77,9 +71,9 @@ module Organizations
     end
 
     def destroy_immediately
-      ::Groups::DestroyService.new(group, current_user).async_execute
+      Groups::DestroyService.new(group, current_user).async_execute
       render json: { message: format(_("Group '%{group_name}' is being deleted."), group_name: group.full_name) }
-    rescue ::Groups::DestroyService::DestroyError => error
+    rescue Groups::DestroyService::DestroyError => error
       render json: { message: error.message }, status: :unprocessable_entity
     end
   end

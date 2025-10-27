@@ -1,12 +1,8 @@
 {
   "extends": ["@gitlab/stylelint-config"],
-  "plugins": [
-    "./tooling/stylelint/gitlab_no_gl_class.plugin.js",
-    "./tooling/stylelint/gitlab_split_apply.plugin.js"
-  ],
+  "plugins": ["./tooling/stylelint/gitlab_no_gl_class.plugin.js"],
   "rules": {
-    "gitlab/no-gl-class": true,
-    "gitlab/split-apply": true
+    "gitlab/no-gl-class": true
   },
   "ignoreFiles": [
     "app/assets/stylesheets/pages/emojis.scss",
@@ -25,16 +21,11 @@
     {
       "files": [
         "app/assets/stylesheets/application_dark.scss",
-        "app/assets/stylesheets/framework/**/*.scss"
+        "app/assets/stylesheets/framework/**/*.scss",
+        "app/assets/stylesheets/page_bundles/_ide_theme_overrides.scss"
       ],
       "rules": {
         "gitlab/no-gl-class": null
-      }
-    },
-    {
-      "files": ["app/assets/stylesheets/framework/application-chrome.scss"],
-      "rules": {
-        "gitlab/split-apply": null
       }
     }
   ]

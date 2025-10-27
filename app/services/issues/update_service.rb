@@ -2,10 +2,6 @@
 
 module Issues
   class UpdateService < Issues::BaseService
-    WORK_ITEM_DESCRIPTION_FIELDS = %w[
-      description description_html cached_markdown_version last_edited_by_id last_edited_at lock_version
-    ].freeze
-
     # NOTE: For Issues::UpdateService, we default perform_spam_check to false, because spam_checking is not
     # necessary in many cases, and we don't want to require every caller to explicitly pass it
     # to disable spam checking.
@@ -78,7 +74,6 @@ module Issues
       notification_service.async.reassigned_issue(issue, current_user, old_assignees)
       todo_service.reassigned_assignable(issue, current_user, old_assignees)
       track_incident_action(current_user, issue, :incident_assigned)
-      execute_flow_triggers(issue, issue.assignees - old_assignees, :assign)
 
       GraphqlTriggers.issuable_assignees_updated(issue)
     end
@@ -108,50 +103,21 @@ module Issues
 
       update(issue)
 
-      move_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
-
-      ::WorkItems::DataSync::MoveService.new(
-        work_item: issue, current_user: current_user, target_namespace: move_service_container
-      ).execute[:work_item]
+      if container.work_item_move_and_clone_flag_enabled?
+        move_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
+        ::WorkItems::DataSync::MoveService.new(
+          work_item: issue, current_user: current_user, target_namespace: move_service_container
+        ).execute[:work_item]
+      elsif target_container.is_a?(Project) || target_container.is_a?(Namespaces::ProjectNamespace)
+        ::Issues::MoveService.new(
+          container: project, current_user: current_user
+        ).execute(issue, target_container)
+      end
     end
 
     private
 
     attr_reader :perform_spam_check
-
-    override :transaction_update
-    def transaction_update(issue, opts = {})
-      return false unless super
-
-      sync_to_work_item_description(issue)
-    end
-
-    override :transaction_update_task
-    def transaction_update_task(issue)
-      return false unless super
-
-      sync_to_work_item_description(issue)
-    end
-
-    def sync_to_work_item_description(issue)
-      return true unless WORK_ITEM_DESCRIPTION_FIELDS.intersection(issue.previous_changes.keys).any?
-
-      result = WorkItems::Description.upsert({
-        work_item_id: issue.id,
-        namespace_id: issue.namespace_id,
-        description: issue.description,
-        description_html: issue.description_html,
-        last_edited_by_id: issue.last_edited_by_id,
-        last_edited_at: issue.last_edited_at,
-        lock_version: issue.lock_version,
-        cached_markdown_version: issue.cached_markdown_version
-      }, unique_by: [:work_item_id, :namespace_id])
-
-      # Logging when we fail to upsert the description. We don't want to rollback the transaction for now.
-      Gitlab::AppLogger.info(issue_id: issue.id, message: "Failed to upsert work_item_description") unless result.rows.any?
-
-      true
-    end
 
     override :after_update
     def after_update(issue, old_associations)
@@ -191,12 +157,17 @@ module Issues
       # we've pre-empted this from running in #execute, so let's go ahead and update the Issue now.
       update(issue)
 
-      clone_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
-
-      ::WorkItems::DataSync::CloneService.new(
-        work_item: issue, current_user: current_user, target_namespace: clone_service_container,
-        params: { clone_with_notes: with_notes }
-      ).execute[:work_item]
+      if container.work_item_move_and_clone_flag_enabled?
+        clone_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
+        ::WorkItems::DataSync::CloneService.new(
+          work_item: issue, current_user: current_user, target_namespace: clone_service_container,
+          params: { clone_with_notes: with_notes }
+        ).execute[:work_item]
+      elsif target_container.is_a?(Project) || target_container.is_a?(Namespaces::ProjectNamespace)
+        Issues::CloneService.new(container: project, current_user: current_user).execute(
+          issue, target_container, with_notes: with_notes
+        )
+      end
     end
 
     def create_merge_request_from_quick_action

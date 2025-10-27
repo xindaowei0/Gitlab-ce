@@ -4,11 +4,14 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter, feature_category: :importers do
   let(:client) { Gitlab::GithubImport::Client.new('token') }
+
   let_it_be(:project) { create(:project, :import_started, import_source: 'foo/bar') }
+
   let!(:issuable) { create(:issue, project: project) }
-  let(:parallel) { true }
 
   subject { described_class.new(project, client, parallel: parallel) }
+
+  let(:parallel) { true }
 
   it { is_expected.to include_module(Gitlab::GithubImport::ParallelScheduling) }
 
@@ -32,8 +35,8 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
     it { expect(subject.collection_method).to eq(:issue_timeline) }
   end
 
-  describe '#page_keyset_id' do
-    it { expect(subject.page_keyset_id(issuable)).to eq("issues/#{issuable.iid}/issue_timeline") }
+  describe '#page_counter_id' do
+    it { expect(subject.page_counter_id(issuable)).to eq("issues/#{issuable.iid}/issue_timeline") }
   end
 
   describe '#id_for_already_imported_cache' do
@@ -44,7 +47,8 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
 
   describe '#collection_options' do
     it do
-      expect(subject.collection_options).to eq({})
+      expect(subject.collection_options)
+        .to eq({ state: 'all', sort: 'created', direction: 'asc' })
     end
   end
 
@@ -82,48 +86,28 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
   end
 
   describe '#each_object_to_import', :clean_gitlab_redis_shared_state do
-    let(:event_name) { 'closed' }
-    let(:event_1) do
-      {
-        id: 1,
-        event: event_name,
-        created_at: '2022-04-26 18:30:53 UTC'
-      }
+    let(:issue_event) do
+      struct = Struct.new(:id, :event, :created_at, :issue, keyword_init: true)
+      struct.new(id: 1, event: event_name, created_at: '2022-04-26 18:30:53 UTC')
     end
 
-    let(:event_2) do
-      {
-        id: 2,
-        event: event_name,
-        created_at: '2022-04-26 18:30:53 UTC'
-      }
+    let(:event_name) { 'closed' }
+
+    let(:page_events) { [issue_event] }
+
+    let(:page) do
+      instance_double(
+        Gitlab::GithubImport::Client::Page,
+        number: 1, objects: page_events
+      )
     end
+
+    let(:page_counter) { instance_double(Gitlab::Import::PageCounter) }
 
     before do
-      allow(client)
-        .to receive(:with_rate_limit)
-        .and_yield
-
-      stub_request(:get,
-        "https://api.github.com/repos/foo/bar/issues/1/timeline?per_page=100")
-          .to_return(
-            status: 200,
-            body: [event_1].to_json,
-            headers: {
-              'Content-Type' => 'application/json',
-              'Link' => '<https://api.github.com/repositories/1/issues/1/timelint?per_page=100&page=2>; rel="next"'
-            }
-          )
-
-      stub_request(:get,
-        "https://api.github.com/repositories/1/issues/1/timelint?per_page=100&page=2")
-          .to_return(
-            status: 200,
-            body: [event_2].to_json,
-            headers: {
-              'Content-Type' => 'application/json'
-            }
-          )
+      allow(client).to receive(:each_page).once.with(:issue_timeline,
+        project.import_source, issuable.iid, { state: 'all', sort: 'created', direction: 'asc', page: 1 }
+      ).and_yield(page)
     end
 
     context 'with issues' do
@@ -132,9 +116,9 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
         subject.each_object_to_import do |object|
           expect(object).to eq(
             {
-              id: counter + 1,
-              event: event_name,
-              created_at: '2022-04-26 18:30:53.000000000 +0000',
+              id: 1,
+              event: 'closed',
+              created_at: '2022-04-26 18:30:53 UTC',
               issue: {
                 number: issuable.iid,
                 pull_request: false
@@ -143,7 +127,7 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
           )
           counter += 1
         end
-        expect(counter).to eq 2
+        expect(counter).to eq 1
       end
     end
 
@@ -155,9 +139,9 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
         subject.each_object_to_import do |object|
           expect(object).to eq(
             {
-              id: counter + 1,
-              event: event_name,
-              created_at: '2022-04-26 18:30:53.000000000 +0000',
+              id: 1,
+              event: 'closed',
+              created_at: '2022-04-26 18:30:53 UTC',
               issue: {
                 number: issuable.iid,
                 pull_request: true
@@ -166,66 +150,52 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
           )
           counter += 1
         end
-        expect(counter).to eq 2
+        expect(counter).to eq 1
       end
     end
 
-    context 'when page key set stores an URL' do
+    it 'triggers page number increment' do
+      expect(Gitlab::Import::PageCounter)
+        .to receive(:new).with(project, 'issues/1/issue_timeline')
+        .and_return(page_counter)
+      expect(page_counter).to receive(:current).and_return(1)
+      expect(page_counter)
+        .to receive(:set).with(page.number).and_return(true)
+
+      counter = 0
+      subject.each_object_to_import { counter += 1 }
+      expect(counter).to eq 1
+    end
+
+    context 'when page is already processed' do
       before do
-        allow_next_instance_of(Gitlab::Import::PageKeyset) do |page_keyset|
-          allow(page_keyset).to receive(:current).and_return(
-            "https://api.github.com/repositories/1/issues/1/timelint?per_page=100&page=2"
-          )
-        end
+        page_counter = Gitlab::Import::PageCounter.new(
+          project, subject.page_counter_id(issuable)
+        )
+        page_counter.set(page.number)
       end
 
-      it 'resumes from the stored URL' do
+      it "doesn't process this page" do
         counter = 0
-        subject.each_object_to_import do |object|
-          expect(object).to eq(
-            {
-              id: event_2[:id],
-              event: event_name,
-              created_at: '2022-04-26 18:30:53.000000000 +0000',
-              issue: {
-                number: issuable.iid,
-                pull_request: false
-              }
-            }
-          )
-          counter += 1
-        end
-        expect(counter).to eq 1
+        subject.each_object_to_import { counter += 1 }
+        expect(counter).to eq 0
       end
     end
 
     context 'when event is already processed' do
-      it "doesn't process the event" do
-        subject.mark_as_imported(event_1)
+      it "doesn't process this event" do
+        subject.mark_as_imported(issue_event)
 
         counter = 0
-        subject.each_object_to_import do |object|
-          expect(object).to eq(
-            {
-              id: event_2[:id],
-              event: event_name,
-              created_at: '2022-04-26 18:30:53.000000000 +0000',
-              issue: {
-                number: issuable.iid,
-                pull_request: false
-              }
-            }
-          )
-          counter += 1
-        end
-        expect(counter).to eq 1
+        subject.each_object_to_import { counter += 1 }
+        expect(counter).to eq 0
       end
     end
 
     context 'when event is not supported' do
       let(:event_name) { 'not_supported_event' }
 
-      it "doesn't process the event" do
+      it "doesn't process this event" do
         counter = 0
         subject.each_object_to_import { counter += 1 }
         expect(counter).to eq 0
@@ -234,7 +204,7 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
 
     describe 'increment object counter' do
       it 'increments counter' do
-        expect(Gitlab::GithubImport::ObjectCounter).to receive(:increment).with(project, :issue_event, :fetched).twice
+        expect(Gitlab::GithubImport::ObjectCounter).to receive(:increment).with(project, :issue_event, :fetched)
 
         subject.each_object_to_import { |event| event }
       end
@@ -247,8 +217,7 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
         end
 
         it 'increments the mapped fetched counter' do
-          expect(Gitlab::GithubImport::ObjectCounter).to receive(:increment).with(project, 'custom_type',
-            :fetched).twice
+          expect(Gitlab::GithubImport::ObjectCounter).to receive(:increment).with(project, 'custom_type', :fetched)
 
           subject.each_object_to_import { |event| event }
         end
@@ -258,17 +227,14 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
     describe 'save events' do
       shared_examples 'saves event' do
         it 'saves event' do
-          expect(Gitlab::GithubImport::Representation::IssueEvent).to receive(:from_api_response).with(
-            a_hash_including(id: event_1[:id])).and_call_original
-
-          expect(Gitlab::GithubImport::Representation::IssueEvent).to receive(:from_api_response).with(
-            a_hash_including(id: event_2[:id])).and_call_original
+          expect(Gitlab::GithubImport::Representation::IssueEvent).to receive(:from_api_response).with(issue_event.to_h)
+            .and_call_original
 
           expect_next_instance_of(Gitlab::GithubImport::EventsCache) do |events_cache|
             expect(events_cache).to receive(:add).with(
               issuable,
               an_instance_of(Gitlab::GithubImport::Representation::IssueEvent)
-            ).twice
+            )
           end
 
           subject.each_object_to_import { |event| event }
@@ -347,7 +313,10 @@ RSpec.describe Gitlab::GithubImport::Importer::SingleEndpointIssueEventsImporter
         }
       ]
 
-      stub_request(:get, 'https://api.github.com/repos/foo/bar/issues/1/timeline?per_page=100')
+      endpoint = 'https://api.github.com/repos/foo/bar/issues/1/timeline' \
+                 '?direction=asc&page=1&per_page=100&sort=created&state=all'
+
+      stub_request(:get, endpoint)
         .to_return(status: 200, body: events.to_json, headers: { 'Content-Type' => 'application/json' })
     end
 

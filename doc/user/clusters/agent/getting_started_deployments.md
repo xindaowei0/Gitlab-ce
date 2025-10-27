@@ -81,7 +81,7 @@ To learn more about enterprise best practices, see [enterprise considerations](e
 In this section, you'll build a simple Kubernetes manifest as an OCI artifact, then deploy it to your cluster.
 
 1. Run the following `flux` CLI commands to tell Flux where to retrieve the specified OCI image and deploy its content.
-   Adjust the `--url` value for your GitLab instance. You can find the container registry URL under **Deploy** > **Container registry**.
+   Adjust the `--url` value for your GitLab instance. You can find the container registry URL under **Deploy > Container registry**.
    You can inspect the created `clusters/testing/nginx.yaml` file to better understand how Flux finds the manifests to deploy.
 
    ```shell
@@ -105,40 +105,40 @@ In this section, you'll build a simple Kubernetes manifest as an OCI artifact, t
 1. We'll deploy NGINX as an example. Add the following YAML to `clusters/applications/nginx/nginx.yaml`:
 
    ```yaml
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: nginx-example
-      namespace: default
-    spec:
-      replicas: 1
-      selector:
-        matchLabels:
-          app: nginx-example
-      template:
-        metadata:
-          labels:
-            app: nginx-example
-        spec:
-          containers:
-            - name: nginx
-              image: nginx:1.25
-              ports:
-                - containerPort: 80
-                  protocol: TCP
-    ---
-    apiVersion: v1
-    kind: Service
-    metadata:
-      name: nginx-example
-      namespace: default
-    spec:
-      ports:
-        - port: 80
-          targetPort: 80
-          protocol: TCP
-      selector:
-        app: nginx-example
+   apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+       name: nginx-example
+       namespace: default
+   spec:
+       replicas: 1
+       selector:
+           matchLabels:
+               app: nginx-example
+       template:
+           metadata:
+               labels:
+               app: nginx-example
+           spec:
+               containers:
+                   - name: nginx
+                   image: nginx:1.25
+                   ports:
+                       - containerPort: 80
+                       protocol: TCP
+   ---
+   apiVersion: v1
+   kind: Service
+   metadata:
+       name: nginx-example
+       namespace: default
+   spec:
+       ports:
+       - port: 80
+       targetPort: 80
+       protocol: TCP
+       selector:
+           app: nginx-example
    ```
 
 1. Now, let's package the previous YAML into an OCI image.
@@ -160,9 +160,8 @@ In this section, you'll build a simple Kubernetes manifest as an OCI artifact, t
             name: applications/nginx
             kubernetes:
                 agent: $AGENT_KUBECONTEXT
-                dashboard:
-                  namespace: default
-                  flux_resource_path: kustomize.toolkit.fluxcd.io/v1/namespaces/flux-system/kustomizations/nginx-example  # We will deploy this resource in the next step
+                namespace: default
+                flux_resource_path: kustomize.toolkit.fluxcd.io/v1/namespaces/flux-system/kustomizations/nginx-example  # We will deploy this resource in the next step
         image:
             name: "fluxcd/flux-cli:v2.4.0"
             entrypoint: [""]
@@ -186,7 +185,7 @@ In this section, you'll build a simple Kubernetes manifest as an OCI artifact, t
    ```
 
 1. Commit and push the changes to your project, and wait for the build pipeline to finish.
-1. On the left sidebar, select **Operate** > **Environments** and check the available [dashboard for Kubernetes](../../../ci/environments/kubernetes_dashboard.md).
+1. On the left sidebar, select **Operate > Environments** and check the available [dashboard for Kubernetes](../../../ci/environments/kubernetes_dashboard.md).
    The `applications/nginx` environment should be healthy.
 
 ## Secure the GitLab pipeline access

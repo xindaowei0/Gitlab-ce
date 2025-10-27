@@ -11,10 +11,6 @@ RSpec.describe 'Admin Groups', :with_current_organization, feature_category: :gr
 
   let_it_be(:user) { create :user }
   let_it_be(:group) { create :group }
-  let_it_be(:project) do
-    create(:project, namespace: group, statistics: create(:project_statistics, storage_size: 10.megabytes))
-  end
-
   let_it_be_with_reload(:current_user) { create(:admin) }
 
   before do
@@ -23,32 +19,11 @@ RSpec.describe 'Admin Groups', :with_current_organization, feature_category: :gr
     stub_application_setting(default_group_visibility: internal)
   end
 
-  it 'pushes `archive_group` feature flag' do
-    stub_feature_flags(archive_group: true)
-
-    visit admin_groups_path
-
-    expect(page).to have_pushed_frontend_feature_flags(archiveGroup: true)
-  end
-
   describe 'list' do
-    context 'when admin_groups_vue feature flag is disabled' do
-      before do
-        stub_feature_flags(admin_groups_vue: false)
-      end
-
-      it 'renders groups' do
-        visit admin_groups_path
-
-        expect(page).to have_content(group.name)
-      end
-    end
-
-    it 'renders groups', :js do
+    it 'renders groups' do
       visit admin_groups_path
 
       expect(page).to have_content(group.name)
-      expect(page).to have_content('10.00 MiB')
     end
   end
 
@@ -139,7 +114,7 @@ RSpec.describe 'Admin Groups', :with_current_organization, feature_category: :gr
       expect(page).to have_content("ID: #{group.id}")
     end
 
-    it 'shows the info text' do
+    it 'shows an info text' do
       group = create(:group, :private)
 
       visit admin_group_path(group)
@@ -151,15 +126,15 @@ RSpec.describe 'Admin Groups', :with_current_organization, feature_category: :gr
     end
 
     context 'with a subgroup' do
-      it 'shows the info text' do
+      it 'does not show an info text' do
         group = create(:group)
         subgroup = create(:group, parent: group)
 
         visit admin_group_path(subgroup)
 
-        expect(page).to have_content("The number of direct members in the current group. Members in subgroups are " \
-          "not included. What is a direct member?")
-        expect(page).to have_content("Calculations are made based on projects in the current group. " \
+        expect(page).not_to have_content("The number of direct members in the current group. Members in subgroups " \
+          "are not included. What is a direct member?")
+        expect(page).not_to have_content("Calculations are made based on projects in the current group. " \
           "Projects in subgroups are not included.")
       end
     end

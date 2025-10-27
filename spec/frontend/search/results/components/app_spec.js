@@ -101,7 +101,7 @@ describe('GlobalSearchResultsApp', () => {
     beforeEach(async () => {
       createComponent({
         initialState: {
-          query: { scope: 'blobs', search: 'foo' },
+          query: { scope: 'blobs' },
           searchType: 'zoekt',
           navigation: MOCK_NAVIGATION_DATA,
         },

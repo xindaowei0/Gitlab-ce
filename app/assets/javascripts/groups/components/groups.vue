@@ -40,7 +40,7 @@ export default {
 </script>
 
 <template>
-  <div class="groups-list-tree-container" data-testid="nested-groups-projects-list">
+  <div class="groups-list-tree-container" data-testid="groups-list-tree-container">
     <!-- eslint-disable-next-line vue/no-undef-components -->
     <group-folder :groups="groups" :action="action" />
     <pagination-links

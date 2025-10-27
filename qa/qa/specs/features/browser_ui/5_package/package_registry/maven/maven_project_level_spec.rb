@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, :external_api_calls, feature_category: :package_registry do
-    describe 'Maven project level endpoint' do
+  RSpec.describe 'Package', :object_storage, :external_api_calls do
+    describe 'Maven project level endpoint', product_group: :package_registry do
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
 
@@ -79,7 +79,7 @@ module QA
           end
         end
 
-        it 'pushes and pulls a maven package via maven', testcase: params[:testcase] do
+        it 'pushes and pulls a maven package via maven', :smoke, testcase: params[:testcase] do
           gitlab_ci_yaml = ERB.new(read_fixture('package_managers/maven/project', 'gitlab_ci.yaml.erb'))
                                     .result(binding)
           pom_xml = ERB.new(read_fixture('package_managers/maven/project', 'pom.xml.erb'))
@@ -109,7 +109,7 @@ module QA
           end
 
           Page::Project::Packages::Show.perform do |show|
-            expect(show).to have_package_info(name: nil, version: package_version)
+            expect(show).to have_package_info(package_name, package_version)
           end
         end
       end

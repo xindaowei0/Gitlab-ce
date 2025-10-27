@@ -9,7 +9,6 @@ import { updateDraft, clearDraft } from '~/lib/utils/autosave';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import EditedAt from '~/issues/show/components/edited.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
@@ -92,11 +91,6 @@ export default {
       required: false,
       default: () => [],
     },
-    canReply: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     canSetWorkItemMetadata: {
       type: Boolean,
       required: false,
@@ -116,11 +110,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
     },
     hideFullscreenMarkdownButton: {
       type: Boolean,
@@ -169,10 +158,10 @@ export default {
       };
     },
     showReply() {
-      return this.canReply && this.isFirstNote;
+      return this.note.userPermissions.createNote && this.isFirstNote;
     },
     canResolve() {
-      return this.isDiscussionResolvable && this.isFirstNote && this.hasReplies;
+      return this.note.userPermissions.resolveNote && this.isFirstNote && this.hasReplies;
     },
     noteHeaderClass() {
       return {
@@ -182,9 +171,6 @@ export default {
     autosaveKey() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
       return `${this.note.id}-comment`;
-    },
-    autosaveKeyInternalNote() {
-      return `${this.note.id}-internal-note`;
     },
     lastEditedBy() {
       return this.note.lastEditedBy;
@@ -226,12 +212,9 @@ export default {
     isWorkItemConfidential() {
       return this.workItem.confidential;
     },
-  },
-  mounted() {
-    gfmEventHub.$on('edit-note', this.handleEditNote);
-  },
-  beforeDestroy() {
-    gfmEventHub.$off('edit-note', this.handleEditNote);
+    discussionResolvedBy() {
+      return this.note.discussion.resolvedBy;
+    },
   },
 
   apollo: {
@@ -264,11 +247,6 @@ export default {
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
     },
-    handleEditNote({ note }) {
-      if (this.hasAdminPermission && note.id === this.note.id) {
-        this.startEditing();
-      }
-    },
     async updateNote({ commentText, executeOptimisticResponse = true }) {
       try {
         this.isEditing = false;
@@ -296,7 +274,6 @@ export default {
             : undefined,
         });
         clearDraft(this.autosaveKey);
-        clearDraft(this.autosaveKeyInternalNote);
       } catch (error) {
         updateDraft(this.autosaveKey, commentText);
         this.isEditing = true;
@@ -400,7 +377,6 @@ export default {
             :note-id="note.id"
             :note-url="noteUrl"
             :is-internal-note="note.internal"
-            :is-imported="note.imported"
             :email-participant="externalAuthor"
           />
           <div class="gl-inline-flex">
@@ -424,7 +400,7 @@ export default {
               :can-resolve="canResolve"
               :is-resolved="isDiscussionResolved"
               :is-resolving="isResolving"
-              :resolved-by="resolvedBy"
+              :resolved-by="discussionResolvedBy"
               @startReplying="showReplyForm"
               @startEditing="startEditing"
               @resolve="$emit('resolve')"
@@ -442,7 +418,6 @@ export default {
             :work-item-type="workItemType"
             :aria-label="__('Edit comment')"
             :autosave-key="autosaveKey"
-            :autosave-key-internal-note="autosaveKeyInternalNote"
             :initial-value="note.body"
             :comment-button-text="__('Save comment')"
             :autocomplete-data-sources="autocompleteDataSources"

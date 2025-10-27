@@ -1,24 +1,20 @@
 <script>
+import { GlEmptyState } from '@gitlab/ui';
 import groupsEmptyStateIllustration from '@gitlab/svgs/dist/illustrations/empty-state/empty-groups-md.svg?url';
-import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
+
+import { s__ } from '~/locale';
 
 export default {
-  components: { ResourceListsEmptyState },
+  components: { GlEmptyState },
   groupsEmptyStateIllustration,
-  props: {
-    search: {
-      type: String,
-      required: false,
-      default: '',
+  computed: {
+    title() {
+      return s__('GroupsEmptyState|No public or internal groups');
     },
   },
 };
 </script>
 
 <template>
-  <resource-lists-empty-state
-    :title="s__('GroupsEmptyState|No public or internal groups')"
-    :svg-path="$options.groupsEmptyStateIllustration"
-    :search="search"
-  />
+  <gl-empty-state :title="title" :svg-path="$options.groupsEmptyStateIllustration" />
 </template>

@@ -24,7 +24,6 @@ class Milestone < ApplicationRecord
 
   has_many :milestone_releases
   has_many :releases, through: :milestone_releases
-  has_many :merge_requests
 
   has_internal_id :iid, scope: :project, track_if: -> { !importing? }
   has_internal_id :iid, scope: :group, track_if: -> { !importing? }
@@ -33,28 +32,12 @@ class Milestone < ApplicationRecord
 
   scope :by_iid, ->(iid) { where(iid: iid) }
   scope :active, -> { with_state(:active) }
-  scope :started, ->(legacy_filtering_logic: false) do
-    if legacy_filtering_logic
-      active.where('milestones.start_date <= CURRENT_DATE')
-    else
-      active
-        .where('(milestones.start_date <= CURRENT_DATE OR milestones.start_date IS NULL) AND
-              (milestones.due_date IS NULL OR milestones.due_date >= CURRENT_DATE) AND
-              NOT (milestones.start_date IS NULL AND milestones.due_date IS NULL)')
-    end
-  end
+  scope :started, -> { active.where('milestones.start_date <= CURRENT_DATE') }
   scope :not_started, -> { active.where('milestones.start_date > CURRENT_DATE') }
-
-  scope :not_upcoming, ->(legacy_filtering_logic: false) do
-    if legacy_filtering_logic
-      active
+  scope :not_upcoming, -> do
+    active
         .where('milestones.due_date <= CURRENT_DATE')
         .order(:project_id, :group_id, :due_date)
-    else
-      active
-        .where('milestones.start_date <= CURRENT_DATE')
-        .order(:project_id, :group_id, :start_date)
-    end
   end
 
   scope :of_projects, ->(ids) { where(project_id: ids) }
@@ -100,10 +83,6 @@ class Milestone < ApplicationRecord
     state :active
   end
 
-  def hook_attrs
-    Gitlab::HookData::MilestoneBuilder.new(self).build
-  end
-
   # Searches for timeboxes with a matching title.
   #
   # This method uses ILIKE on PostgreSQL
@@ -146,18 +125,11 @@ class Milestone < ApplicationRecord
     @link_reference_pattern ||= compose_link_reference_pattern('milestones', /(?<milestone>\d+)/)
   end
 
-  def self.upcoming_ids(projects, groups, legacy_filtering_logic: false)
-    if legacy_filtering_logic
-      unscoped
-        .for_projects_and_groups(projects, groups)
-        .active.where('milestones.due_date > CURRENT_DATE')
-        .order(:project_id, :group_id, :due_date).select('DISTINCT ON (project_id, group_id) id')
-    else
-      unscoped
-        .for_projects_and_groups(projects, groups)
-        .active.where('milestones.start_date > CURRENT_DATE')
-        .order(:project_id, :group_id, :start_date).select(:id)
-    end
+  def self.upcoming_ids(projects, groups)
+    unscoped
+      .for_projects_and_groups(projects, groups)
+      .active.where('milestones.due_date > CURRENT_DATE')
+      .order(:project_id, :group_id, :due_date).select('DISTINCT ON (project_id, group_id) id')
   end
 
   def self.with_web_entity_associations

@@ -2,16 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::GroupsController, :routing, feature_category: :organization do
+RSpec.describe Organizations::GroupsController, :routing, feature_category: :cell do
   let_it_be(:organization) { build(:organization) }
   let_it_be(:group) { build(:group, organization: organization) }
 
-  specify 'to groups#new' do
+  it 'routes to groups#new' do
     expect(get("/-/organizations/#{organization.path}/groups/new"))
       .to route_to('organizations/groups#new', organization_path: organization.path)
   end
 
-  specify 'to groups#edit' do
+  it 'routes to groups#edit' do
     expect(get("/-/organizations/#{organization.path}/groups/#{group.full_path}/edit"))
       .to route_to(
         'organizations/groups#edit',

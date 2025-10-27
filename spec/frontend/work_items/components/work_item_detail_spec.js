@@ -1,27 +1,17 @@
-import {
-  GlAlert,
-  GlEmptyState,
-  GlIntersectionObserver,
-  GlLink,
-  GlButton,
-  GlSprintf,
-} from '@gitlab/ui';
+import { GlAlert, GlEmptyState, GlIntersectionObserver } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import toast from '~/vue_shared/plugins/global_toast';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { useRealDate } from 'helpers/fake_date';
 import WorkItemLoading from '~/work_items/components/work_item_loading.vue';
 import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 import WorkItemActions from '~/work_items/components/work_item_actions.vue';
 import WorkItemAncestors from '~/work_items/components/work_item_ancestors/work_item_ancestors.vue';
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
-import WorkItemLinkedResources from '~/work_items/components/work_item_linked_resources.vue';
 import WorkItemCreatedUpdated from '~/work_items/components/work_item_created_updated.vue';
 import WorkItemAttributesWrapper from '~/work_items/components/work_item_attributes_wrapper.vue';
 import WorkItemErrorTracking from '~/work_items/components/work_item_error_tracking.vue';
@@ -64,7 +54,6 @@ import {
 
 jest.mock('~/lib/utils/common_utils');
 jest.mock('~/work_items/components/design_management/cache_updates');
-jest.mock('~/vue_shared/plugins/global_toast');
 
 describe('WorkItemDetail component', () => {
   let wrapper;
@@ -90,14 +79,15 @@ describe('WorkItemDetail component', () => {
   const successHandlerWithNoPermissions = jest
     .fn()
     .mockResolvedValue(workItemQueryResponseWithNoPermissions);
-  const { id } = workItemByIidQueryResponse.data.workspace.workItem;
+  const {
+    id,
+    namespace: { webUrl },
+  } = workItemByIidQueryResponse.data.workspace.workItem;
   const workItemUpdatedSubscriptionHandler = jest
     .fn()
     .mockResolvedValue({ data: { workItemUpdated: null } });
 
-  const allowedChildrenTypesSuccessHandler = jest
-    .fn()
-    .mockResolvedValue(allowedChildrenTypesResponse);
+  const allowedChildrenTypesHandler = jest.fn().mockResolvedValue(allowedChildrenTypesResponse);
   const workspacePermissionsAllowedHandler = jest
     .fn()
     .mockResolvedValue(mockProjectPermissionsQueryResponse());
@@ -132,15 +122,12 @@ describe('WorkItemDetail component', () => {
   const findCloseButton = () => wrapper.findByTestId('work-item-close');
   const findWorkItemType = () => wrapper.findByTestId('work-item-type');
   const findErrorTrackingWidget = () => wrapper.findComponent(WorkItemErrorTracking);
-  const findLinkedResourcesWidget = () => wrapper.findComponent(WorkItemLinkedResources);
   const findHierarchyTree = () => wrapper.findComponent(WorkItemTree);
   const findWorkItemRelationships = () => wrapper.findComponent(WorkItemRelationships);
   const findNotesWidget = () => wrapper.findComponent(WorkItemNotes);
   const findWorkItemAbuseModal = () => wrapper.findComponent(WorkItemAbuseModal);
   const findTodosToggle = () => wrapper.findComponent(TodosToggle);
   const findStickyHeader = () => wrapper.findComponent(WorkItemStickyHeader);
-  const findDesignManagementDisabledMessage = () =>
-    wrapper.findByTestId('design-management-disabled-message');
   const findWorkItemTwoColumnViewContainer = () => wrapper.findByTestId('work-item-overview');
   const findRightSidebar = () => wrapper.findByTestId('work-item-overview-right-sidebar');
   const findEditButton = () => wrapper.findByTestId('work-item-edit-form-button');
@@ -153,26 +140,29 @@ describe('WorkItemDetail component', () => {
   const findDesignDropzone = () => wrapper.findComponent(DesignDropzone);
   const findWorkItemDetailInfo = () => wrapper.findByTestId('info-alert');
   const findShowSidebarButton = () => wrapper.findByTestId('work-item-show-sidebar-button');
-  const findRootNode = () => wrapper.findByTestId('work-item-detail');
-  const findRefetchAlert = () => wrapper.findByTestId('work-item-refetch-alert');
 
   const mockDragEvent = ({ types = ['Files'], files = [], items = [] }) => {
     return { dataTransfer: { types, files, items } };
   };
 
   const createComponent = ({
-    props = {},
-    provide = {},
+    isModal = false,
+    isDrawer = false,
+    updateInProgress = false,
+    workItemId = '',
+    workItemIid = '1',
     handler = successHandler,
     workItemByIdHandler = workItemByIdQueryHandler,
     mutationHandler,
+    error = undefined,
     workItemsAlphaEnabled = false,
+    hasSubepicsFeature = true,
     router = true,
+    modalIsGroup = null,
     workspacePermissionsHandler = workspacePermissionsAllowedHandler,
     uploadDesignMutationHandler = uploadSuccessDesignMutationHandler,
-    allowedChildrenTypesHandler = allowedChildrenTypesSuccessHandler,
+    hasLinkedItemsEpicsFeature = true,
     showSidebar = true,
-    lastRealtimeUpdatedAt = new Date('2023-01-01T12:00:00.000Z'),
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -187,32 +177,29 @@ describe('WorkItemDetail component', () => {
       ]),
       isLoggedIn: isLoggedIn(),
       propsData: {
-        isDrawer: false,
-        isModal: false,
-        workItemFullPath: 'group/project',
-        workItemId: '',
-        workItemIid: '1',
-        ...props,
+        workItemId,
+        isModal,
+        workItemIid,
+        isDrawer,
+        modalIsGroup,
       },
       data() {
         return {
+          updateInProgress,
+          error,
           showSidebar,
-          lastRealtimeUpdatedAt,
         };
       },
       provide: {
         glFeatures: {
           workItemsAlpha: workItemsAlphaEnabled,
         },
+        hasSubepicsFeature,
+        fullPath: 'group/project',
         groupPath: 'group',
-        hasDesignManagementFeature: true,
-        hasLinkedItemsEpicsFeature: true,
-        hasSubepicsFeature: true,
-        isGroup: false,
-        ...provide,
+        hasLinkedItemsEpicsFeature,
       },
       stubs: {
-        GlSprintf,
         WorkItemAncestors: true,
         WorkItemWeight: true,
         WorkItemIteration: true,
@@ -238,7 +225,7 @@ describe('WorkItemDetail component', () => {
     ${true}  | ${true}
     ${false} | ${false}
   `('passes isDrawer prop to child component props', async ({ isDrawer, expected }) => {
-    createComponent({ props: { isDrawer } });
+    createComponent({ isDrawer });
     await waitForPromises();
 
     expect(findWorkItemDescription().props('hideFullscreenMarkdownButton')).toBe(expected);
@@ -248,7 +235,7 @@ describe('WorkItemDetail component', () => {
 
   describe('when there is no `workItemIid` prop', () => {
     beforeEach(async () => {
-      createComponent({ props: { workItemIid: null } });
+      createComponent({ workItemIid: null });
       await waitForPromises();
     });
 
@@ -261,7 +248,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('does not fetch allowed children types for current work item', () => {
-      expect(allowedChildrenTypesSuccessHandler).not.toHaveBeenCalled();
+      expect(allowedChildrenTypesHandler).not.toHaveBeenCalled();
     });
   });
 
@@ -288,7 +275,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('updates the document title', () => {
-      expect(document.title).toEqual('Updated _title_ (#1) · Task · test-project-path');
+      expect(document.title).toEqual('Updated title (#1) · Task · test-project-path');
     });
 
     it('renders todos widget if logged in', () => {
@@ -300,32 +287,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('fetches allowed children types for current work item', () => {
-      expect(allowedChildrenTypesSuccessHandler).toHaveBeenCalled();
-    });
-
-    it('fetches and sets allowedChildTypes when workItem.id changes', async () => {
-      wrapper.vm.workItem = { id: 'gid://gitlab/WorkItem/123' };
-
-      await nextTick();
-
-      expect(allowedChildrenTypesSuccessHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/WorkItem/123',
-      });
-    });
-
-    it('handles Apollo error when fetching allowedChildTypes', async () => {
-      const allowedChildrenTypesErrorHandler = jest
-        .fn()
-        .mockRejectedValue(new Error('Apollo error'));
-
-      createComponent({
-        props: { workItemId: 'gid://gitlab/WorkItem/123' },
-        allowedChildrenTypesHandler: allowedChildrenTypesErrorHandler,
-      });
-
-      await waitForPromises();
-
-      expect(wrapper.vm.allowedChildTypes).toEqual([]);
+      expect(allowedChildrenTypesHandler).toHaveBeenCalled();
     });
 
     it('passes `parentMilestone` prop to work item tree', () => {
@@ -347,7 +309,7 @@ describe('WorkItemDetail component', () => {
   describe('close button', () => {
     describe('when isModal prop is false', () => {
       it('does not render', async () => {
-        createComponent({ props: { isModal: false } });
+        createComponent({ isModal: false });
         await waitForPromises();
 
         expect(findCloseButton().exists()).toBe(false);
@@ -356,7 +318,7 @@ describe('WorkItemDetail component', () => {
 
     describe('when isModal prop is true', () => {
       it('renders', async () => {
-        createComponent({ props: { isModal: true } });
+        createComponent({ isModal: true });
         await waitForPromises();
 
         expect(findCloseButton().props('icon')).toBe('close');
@@ -364,7 +326,7 @@ describe('WorkItemDetail component', () => {
       });
 
       it('emits `close` event when clicked', async () => {
-        createComponent({ props: { isModal: true } });
+        createComponent({ isModal: true });
         await waitForPromises();
 
         findCloseButton().vm.$emit('click');
@@ -393,7 +355,7 @@ describe('WorkItemDetail component', () => {
       findWorkItemActions().vm.$emit('toggleWorkItemConfidentiality', true);
       await nextTick();
 
-      expect(findWorkItemActions().props('updateInProgress')).toBe(true);
+      expect(findCreatedUpdated().props('updateInProgress')).toBe(true);
     });
 
     it('emits workItemUpdated when mutation is successful', async () => {
@@ -402,9 +364,6 @@ describe('WorkItemDetail component', () => {
 
       findWorkItemActions().vm.$emit('toggleWorkItemConfidentiality', true);
       await waitForPromises();
-
-      await nextTick();
-      expect(toast).toHaveBeenCalledWith('Confidentiality turned on.');
 
       expect(wrapper.emitted('workItemUpdated')).toEqual([[{ confidential: true }]]);
       expect(mutationHandler).toHaveBeenCalledWith({
@@ -492,7 +451,7 @@ describe('WorkItemDetail component', () => {
       createComponent({ handler: jest.fn().mockResolvedValue(workItemQueryResponseWithoutParent) });
 
       await waitForPromises();
-      expect(findWorkItemType().classes()).toEqual(['@sm/panel:!gl-block', 'gl-w-full']);
+      expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
     });
 
     describe('`subepics` is unavailable', () => {
@@ -502,12 +461,12 @@ describe('WorkItemDetail component', () => {
         });
         const epicHandler = jest.fn().mockResolvedValue(epicWorkItem);
 
-        createComponent({ provide: { hasSubepicsFeature: false }, handler: epicHandler });
+        createComponent({ hasSubepicsFeature: false, handler: epicHandler });
 
         await waitForPromises();
 
         expect(findAncestors().exists()).toBe(false);
-        expect(findWorkItemType().classes()).toEqual(['@sm/panel:!gl-block', 'gl-w-full']);
+        expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
       });
     });
 
@@ -518,7 +477,7 @@ describe('WorkItemDetail component', () => {
         });
         const epicHandler = jest.fn().mockResolvedValue(epicWorkItem);
 
-        createComponent({ provide: { hasLinkedItemsEpicsFeature: false }, handler: epicHandler });
+        createComponent({ hasLinkedItemsEpicsFeature: false, handler: epicHandler });
 
         await waitForPromises();
 
@@ -539,7 +498,7 @@ describe('WorkItemDetail component', () => {
       });
 
       it('does not show title in the header when parent exists', () => {
-        expect(findWorkItemType().classes()).toEqual(['@sm/panel:!gl-hidden', '!gl-mt-3']);
+        expect(findWorkItemType().classes()).toEqual(['sm:!gl-hidden', 'gl-mt-3']);
       });
     });
 
@@ -556,7 +515,7 @@ describe('WorkItemDetail component', () => {
       });
 
       it('does not show title in the header when parent exists', () => {
-        expect(findWorkItemType().classes()).toEqual(['@sm/panel:!gl-hidden', '!gl-mt-3']);
+        expect(findWorkItemType().classes()).toEqual(['sm:!gl-hidden', 'gl-mt-3']);
       });
     });
   });
@@ -590,7 +549,7 @@ describe('WorkItemDetail component', () => {
     describe('modal view', () => {
       it('shows the modal close button', async () => {
         createComponent({
-          props: { isModal: true },
+          isModal: true,
           handler: jest.fn().mockRejectedValue('Oops, problemo'),
           workItemsAlphaEnabled: true,
         });
@@ -602,13 +561,6 @@ describe('WorkItemDetail component', () => {
         expect(findEmptyState().props('description')).toBe(i18n.fetchError);
       });
     });
-  });
-
-  it('renders the resources widget', async () => {
-    createComponent();
-    await waitForPromises();
-
-    expect(findLinkedResourcesWidget().exists()).toBe(true);
   });
 
   it('shows an error message when WorkItemTitle emits an `error` event', async () => {
@@ -631,7 +583,7 @@ describe('WorkItemDetail component', () => {
 
   it('calls the work item query by workItemId', async () => {
     const workItemId = workItemQueryResponse.data.workItem.id;
-    createComponent({ props: { workItemId } });
+    createComponent({ workItemId });
     await waitForPromises();
 
     expect(workItemByIdQueryHandler).toHaveBeenCalledWith({ id: workItemId });
@@ -639,14 +591,14 @@ describe('WorkItemDetail component', () => {
   });
 
   it('skips calling the work item query when there is no workItemIid and no workItemId', async () => {
-    createComponent({ props: { workItemIid: null, workItemId: null } });
+    createComponent({ workItemIid: null, workItemId: null });
     await waitForPromises();
 
     expect(successHandler).not.toHaveBeenCalled();
   });
 
   it('calls the work item query when isModal=true', async () => {
-    createComponent({ props: { isModal: true } });
+    createComponent({ isModal: true });
     await waitForPromises();
 
     expect(successHandler).toHaveBeenCalledWith({ fullPath: 'group/project', iid: '1' });
@@ -778,7 +730,7 @@ describe('WorkItemDetail component', () => {
       describe('work item is rendered in a modal and has children', () => {
         beforeEach(async () => {
           createComponent({
-            props: { isModal: true },
+            isModal: true,
             handler: objectiveHandler,
             workItemsAlphaEnabled: true,
           });
@@ -867,7 +819,7 @@ describe('WorkItemDetail component', () => {
       describe('linked work item is rendered in a modal and has linked items', () => {
         beforeEach(async () => {
           createComponent({
-            props: { isModal: true },
+            isModal: true,
             handler,
             workItemsAlphaEnabled: true,
           });
@@ -901,42 +853,6 @@ describe('WorkItemDetail component', () => {
 
       expect(findNotesWidget().exists()).toBe(true);
       expect(findNotesWidget().props('isWorkItemConfidential')).toBe(confidential);
-      expect(findNotesWidget().props('canCreateNote')).toBeDefined();
-    });
-
-    describe('comment templates', () => {
-      const mockCommentTemplatePaths = [
-        {
-          text: 'Your comment templates',
-          href: '/-/profile/comment_templates',
-          __typename: 'CommentTemplatePathType',
-        },
-        {
-          text: 'Project comment templates',
-          href: '/gitlab-org/gitlab-test/-/comment_templates',
-          __typename: 'CommentTemplatePathType',
-        },
-        {
-          text: 'Group comment templates',
-          href: '/groups/gitlab-org/-/comment_templates',
-          __typename: 'CommentTemplatePathType',
-        },
-      ];
-
-      it('passes fetched comment template paths to WorkItemNotes component', async () => {
-        const commentTemplateQueryResponse = workItemByIidResponseFactory({
-          commentTemplatesPaths: mockCommentTemplatePaths,
-        });
-
-        const commentTemplateHandler = jest.fn().mockResolvedValue(commentTemplateQueryResponse);
-
-        createComponent({ handler: commentTemplateHandler });
-        await waitForPromises();
-
-        expect(findNotesWidget().props('newCommentTemplatePaths')).toEqual(
-          mockCommentTemplatePaths,
-        );
-      });
     });
   });
 
@@ -1012,11 +928,11 @@ describe('WorkItemDetail component', () => {
           items: [{ type: 'image/png' }],
         });
 
-        findRootNode().trigger('dragenter', dragEvent);
+        wrapper.trigger('dragenter', dragEvent);
         glIntersectionObserver.vm.$emit('appear');
         await nextTick();
 
-        findRootNode().trigger('dragover', dragEvent);
+        wrapper.trigger('dragover', dragEvent);
         glIntersectionObserver.vm.$emit('appear');
         await nextTick();
 
@@ -1076,7 +992,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('renders if within a drawer', async () => {
-      createComponent({ props: { isDrawer: true } });
+      createComponent({ isDrawer: true });
       await waitForPromises();
 
       expect(findWorkItemDesigns().exists()).toBe(true);
@@ -1091,7 +1007,7 @@ describe('WorkItemDetail component', () => {
 
     it('does not call permisisons query for a group work item', async () => {
       createComponent({
-        provide: { isGroup: true },
+        modalIsGroup: true,
         workspacePermissionsHandler: workspacePermissionsAllowedHandler,
       });
       await waitForPromises();
@@ -1140,68 +1056,6 @@ describe('WorkItemDetail component', () => {
       findWorkItemDesigns().vm.$emit('dismissError');
       await nextTick();
       expect(findWorkItemDesigns().props('uploadError')).toBe(null);
-    });
-  });
-
-  describe('canPasteDesign', () => {
-    it('sets `canPasteDesign` to true on work item notes focus event', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDesigns().props('canPasteDesign')).toBe(true);
-
-      findNotesWidget().vm.$emit('focus');
-      await nextTick();
-
-      expect(findWorkItemDesigns().props('canPasteDesign')).toBe(false);
-    });
-
-    it('sets `canPasteDesign` to false on work item notes blur event', async () => {
-      createComponent();
-      await waitForPromises();
-
-      findNotesWidget().vm.$emit('focus');
-      await nextTick();
-
-      expect(findWorkItemDesigns().props('canPasteDesign')).toBe(false);
-
-      findNotesWidget().vm.$emit('blur');
-      await nextTick();
-
-      expect(findWorkItemDesigns().props('canPasteDesign')).toBe(true);
-    });
-  });
-
-  describe('design management disabled message', () => {
-    it('renders message when hasDesignManagementFeature=false', async () => {
-      createComponent({ provide: { hasDesignManagementFeature: false } });
-      await waitForPromises();
-
-      expect(findDesignManagementDisabledMessage().text()).toContain(
-        "To upload designs, you'll need to enable LFS and have an admin enable hashed storage",
-      );
-      expect(findDesignManagementDisabledMessage().findComponent(GlLink).attributes('href')).toBe(
-        '/help/user/project/issues/design_management#prerequisites',
-      );
-    });
-
-    it('does not render message when design widget is not available', async () => {
-      createComponent({
-        provide: { hasDesignManagementFeature: false },
-        handler: jest
-          .fn()
-          .mockResolvedValue(workItemByIidResponseFactory({ designWidgetPresent: false })),
-      });
-      await waitForPromises();
-
-      expect(findDesignManagementDisabledMessage().exists()).toBe(false);
-    });
-
-    it('does not render message when hasDesignManagementFeature=true', async () => {
-      createComponent({ provide: { hasDesignManagementFeature: true } });
-      await waitForPromises();
-
-      expect(findDesignManagementDisabledMessage().exists()).toBe(false);
     });
   });
 
@@ -1301,11 +1155,11 @@ describe('WorkItemDetail component', () => {
       expect(findStickyHeader().exists()).toBe(true);
     });
 
-    it('sticky header is visible in drawer view', async () => {
-      createComponent({ props: { isDrawer: true } });
+    it('sticky header is not visible if is drawer view', async () => {
+      createComponent({ isDrawer: true });
       await waitForPromises();
 
-      expect(findStickyHeader().exists()).toBe(true);
+      expect(findStickyHeader().exists()).toBe(false);
     });
   });
 
@@ -1356,8 +1210,8 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('calculates correct isGroup prop for attributes wrapper', () => {
-    it('equal to isGroup injection when provided', async () => {
-      createComponent({ provide: { isGroup: true } });
+    it('equal to modalIsGroup prop when provided', async () => {
+      createComponent({ modalIsGroup: true });
       await waitForPromises();
 
       expect(findWorkItemAttributesWrapper().props('isGroup')).toBe(true);
@@ -1366,6 +1220,13 @@ describe('WorkItemDetail component', () => {
 
   describe('work item parent id', () => {
     const parentId = 'gid://gitlab/Issue/1';
+
+    it('passes the `parentWorkItemId` value down to the `WorkItemStickyHeader` component', async () => {
+      createComponent();
+      await waitForPromises();
+
+      expect(findStickyHeader().props('parentId')).toBe(parentId);
+    });
 
     it('passes the `parentWorkItemId` value down to the `WorkItemActions` component', async () => {
       createComponent();
@@ -1407,13 +1268,13 @@ describe('WorkItemDetail component', () => {
       createComponent({ showSidebar: true });
       await waitForPromises();
       expect(findShowSidebarButton().exists()).toBe(false);
-      expect(findRightSidebar().classes()).not.toContain('@md/panel:gl-hidden');
+      expect(findRightSidebar().classes()).not.toContain('md:gl-hidden');
     });
     it('when sidebar is hidden based on view options', async () => {
       createComponent({ showSidebar: false });
       await waitForPromises();
       expect(findShowSidebarButton().exists()).toBe(true);
-      expect(findRightSidebar().classes()).toContain('@md/panel:gl-hidden');
+      expect(findRightSidebar().classes()).toContain('md:gl-hidden');
     });
     it('when show sidebar button is used', async () => {
       createComponent({ showSidebar: false });
@@ -1504,86 +1365,19 @@ describe('WorkItemDetail component', () => {
         );
       });
     });
-  });
 
-  describe('when websocket is reconnecting', () => {
-    useRealDate();
+    it.each`
+      isGroupWorkItem | uploadsPath
+      ${true}         | ${`${webUrl}/-/uploads`}
+      ${false}        | ${`${webUrl}/uploads`}
+    `(
+      'passes correct uploads path for markdown editor when isGroupWorkItem is $isGroupWorkItem',
+      async ({ isGroupWorkItem, uploadsPath }) => {
+        createComponent({ modalIsGroup: isGroupWorkItem });
+        await waitForPromises();
 
-    it('refetches work item when `actioncable:reconnected` event is emitted', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(successHandler).toHaveBeenCalledTimes(1);
-
-      document.dispatchEvent(new CustomEvent('actioncable:reconnected'));
-      await waitForPromises();
-
-      expect(successHandler).toHaveBeenCalledTimes(2);
-    });
-
-    it('does not refetch work item if less than 5 minutes have passed since last fetch', async () => {
-      createComponent({ lastRealtimeUpdatedAt: new Date() });
-      await waitForPromises();
-
-      expect(successHandler).toHaveBeenCalledTimes(1);
-
-      document.dispatchEvent(new CustomEvent('actioncable:reconnected'));
-      await waitForPromises();
-
-      expect(successHandler).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('when refetching work item fails', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-
-      successHandler.mockRejectedValueOnce(new Error('Refetch failed'));
-      // unfortunately, calling refetch this way here is the only way to prevent Jest spec from failing
-      // if we try refetching via user action, we cannot handle refetch Apollo error properly
-      await wrapper.vm.$apollo.queries.workItem.refetch().catch(() => {});
-      await waitForPromises();
-    });
-
-    it('renders refetch alert', () => {
-      expect(findRefetchAlert().exists()).toBe(true); // Just to ensure the test runs without errors
-    });
-
-    it('applies correct classes to refetch alert', () => {
-      expect(findRefetchAlert().classes()).toEqual([
-        'flash-container',
-        'flash-container-page',
-        'sticky',
-      ]);
-    });
-
-    it('hides refetch alert when it is dismissed', async () => {
-      findRefetchAlert().findComponent(GlAlert).vm.$emit('dismiss');
-      await nextTick();
-
-      expect(findRefetchAlert().exists()).toBe(false);
-    });
-
-    it('hides refetch alert on successful refetch', async () => {
-      successHandler.mockResolvedValueOnce(workItemByIidQueryResponse);
-      findRefetchAlert().findComponent(GlButton).vm.$emit('click');
-      await waitForPromises();
-
-      expect(findRefetchAlert().exists()).toBe(false);
-    });
-  });
-
-  it('applied correct classes to refetch error banner in the drawer', async () => {
-    createComponent({ props: { isDrawer: true } });
-    await waitForPromises();
-
-    successHandler.mockRejectedValueOnce(new Error('Refetch failed'));
-    // unfortunately, calling refetch this way here is the only way to prevent Jest spec from failing
-    // if we try refetching via user action, we cannot handle refetch Apollo error properly
-    await wrapper.vm.$apollo.queries.workItem.refetch().catch(() => {});
-    await waitForPromises();
-
-    expect(findRefetchAlert().classes()).toEqual(['gl-sticky', 'gl-top-0']);
+        expect(findWorkItemDescription().props('uploadsPath')).toBe(uploadsPath);
+      },
+    );
   });
 });

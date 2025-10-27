@@ -166,7 +166,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the .git suffix version" do
           expect(response).to redirect_to("/#{repository_path}.git/info/refs")
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
 
@@ -179,7 +178,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the .git suffix version" do
           expect(response).to redirect_to("/#{repository_path}.git/info/refs?service=#{params[:service]}")
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
 
@@ -192,7 +190,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the .git suffix version" do
           expect(response).to redirect_to("/#{repository_path}.git/info/refs?service=#{params[:service]}")
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
 
@@ -205,7 +202,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the sign-in page" do
           expect(response).to redirect_to(new_user_session_path)
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
     end
@@ -653,7 +649,7 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
 
                 let(:application) do
-                  Authn::OauthApplication.create!(
+                  Doorkeeper::Application.create!(
                     name: "MyApp",
                     redirect_uri: "https://app.com",
                     owner: user)
@@ -665,23 +661,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
                 context "when oauth token has ai_workflows scope" do
                   let(:scopes) { 'ai_workflows' }
-
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
-
-                context "when oauth token owner has composite identity" do
-                  let_it_be(:service_account) { create(:user, :service_account, composite_identity_enforced: true) }
-                  let(:scopes) { ::Gitlab::Auth::AI_WORKFLOW_SCOPES + ["user:#{user.id}"] }
-                  let!(:token) do
-                    OauthAccessToken.create!(
-                      application_id: application.id,
-                      expires_in: 1.hour,
-                      resource_owner_id: service_account.id,
-                      organization: organization,
-                      scopes: scopes
-                    ).plaintext_token
-                  end
 
                   it_behaves_like 'pulls are allowed'
                   it_behaves_like 'pushes are allowed'
@@ -731,13 +710,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
                   it_behaves_like 'pulls are allowed'
                   it_behaves_like 'pushes are allowed'
-
-                  it 'updates the token last used time and client IP on pull' do
-                    clone_get(path, **env)
-
-                    expect(access_token.reload.last_used_at).to be_present
-                    expect(access_token.reload.last_used_ips.count).to eq(1)
-                  end
 
                   it 'rejects the push attempt for read_repository scope' do
                     read_access_token = create(:personal_access_token, user: user, scopes: [:read_repository])
@@ -1356,7 +1328,7 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
 
                 let(:application) do
-                  Authn::OauthApplication.create!(
+                  Doorkeeper::Application.create!(
                     name: "MyApp",
                     redirect_uri: "https://app.com",
                     owner: user)
@@ -1642,54 +1614,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
                   download(path, user: 'gitlab-ci-token', password: build.token) do |response|
                     expect(response).to have_gitlab_http_status(:unauthorized)
-                  end
-                end
-              end
-            end
-          end
-
-          context 'and project is internal' do
-            let_it_be(:user) { create(:user) }
-            let_it_be(:top_level_group) { create(:group, name: 'top-level-group', visibility_level: Gitlab::VisibilityLevel::PUBLIC) }
-            let_it_be(:main_project) { create(:project, :repository,  name: 'main', group: top_level_group, visibility_level: Gitlab::VisibilityLevel::PUBLIC, package_registry_access_level: ProjectFeature::DISABLED, packages_enabled: false) }
-            let_it_be(:project) { create(:project, :repository, name: 'internal', group: top_level_group, visibility_level: Gitlab::VisibilityLevel::INTERNAL, package_registry_access_level: ProjectFeature::DISABLED, packages_enabled: false) }
-
-            let_it_be(:main_ci_build) { create(:ci_build, status: :running, project: main_project, user: user) }
-            let(:env) { { user: 'gitlab-ci-token', password: main_ci_build.token } }
-            let(:path) { "#{project.full_path}.git" }
-
-            before_all do
-              main_project.add_reporter(user)
-            end
-            context 'regular user with internal project' do
-              it_behaves_like 'pulls are allowed'
-
-              context 'when the internal project is not related to top_level_group' do
-                let(:project) { create(:project, :repository, name: 'internal', visibility_level: Gitlab::VisibilityLevel::INTERNAL, package_registry_access_level: ProjectFeature::DISABLED, packages_enabled: false) }
-
-                it_behaves_like 'pulls are allowed'
-              end
-            end
-
-            context 'when user is not authenticated' do
-              let(:env) { {} }
-
-              it 'rejects pulls with 403 Forbidden' do
-                clone_get(path, **env)
-
-                expect(response).to have_gitlab_http_status(:unauthorized)
-                expect(response.body).to include("HTTP Basic: Access denied")
-              end
-            end
-
-            context 'with private repository and enabled package registry' do
-              let_it_be(:project) { create(:project, :repository, name: 'internal', visibility_level: Gitlab::VisibilityLevel::INTERNAL, repository_access_level: ProjectFeature::PRIVATE, package_registry_access_level: ProjectFeature::ENABLED, packages_enabled: true) }
-
-              context 'regular user with internal project' do
-                it 'disallows pulls' do
-                  download(path, **env) do |response|
-                    expect(response).to have_gitlab_http_status(:forbidden)
-                    expect(response.body).to eq('You are not allowed to download code from this project.')
                   end
                 end
               end

@@ -2,7 +2,6 @@ import dateFormat from '~/lib/dateformat';
 import { SECONDS_IN_DAY } from '~/lib/utils/datetime_utility';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
-import { formatNumber } from '~/locale';
 import { urlQueryToFilter } from '~/vue_shared/components/filtered_search_bar/filtered_search_utils';
 import {
   dateFormats,
@@ -10,7 +9,6 @@ import {
   MAX_METRIC_PRECISION,
   UNITS,
   VALUE_STREAM_METRIC_DISPLAY_UNITS,
-  VALUE_STREAM_METRIC_METADATA,
   VALUE_STREAM_METRIC_TILE_METADATA,
 } from './constants';
 
@@ -101,7 +99,7 @@ export const formatAsPercentageWithoutSymbol = (decimalValue = 0, precision = 1)
  * @param {Number} seconds Time in seconds
  * @param {Number} precision Specifies the number of digits after the decimal
  *
- * @returns {String} The number of days
+ * @returns {Float} The number of days
  */
 export const secondsToDays = (seconds, precision = 1) =>
   (seconds / SECONDS_IN_DAY).toFixed(precision);
@@ -170,30 +168,17 @@ export const generateValueStreamsDashboardLink = (
 };
 
 /**
- * Generates a URL link to the metric's report based on the namespace type.
- * @param {String} metricId – Metric's identifier
- * @param {String} namespacePath - Path of the specified namespace
- * @param {Boolean} isProjectNamespace
- * @returns {String} URL link to the metric's report
+ * Extracts the relevant feature and license flags needed for VSA
+ *
+ * @param {Object} gon the global `window.gon` object populated when the page loads
+ * @returns an object containing the extracted feature flags and their boolean status
  */
-export const generateMetricLink = ({
-  metricId = null,
-  namespacePath = null,
-  isProjectNamespace = false,
-} = {}) => {
-  const { groupLink, projectLink } = VALUE_STREAM_METRIC_METADATA[metricId] ?? {};
-  const hasLinks = groupLink || projectLink;
-
-  if (!hasLinks || !namespacePath) return '';
-
-  return joinPaths(
-    '/',
-    gon.relative_url_root,
-    !isProjectNamespace ? 'groups' : '',
-    namespacePath,
-    isProjectNamespace ? projectLink : groupLink,
-  );
-};
+export const extractVSAFeaturesFromGON = () => ({
+  // licensed feature toggles
+  cycleAnalyticsForGroups: Boolean(gon?.licensed_features?.cycleAnalyticsForGroups),
+  cycleAnalyticsForProjects: Boolean(gon?.licensed_features?.cycleAnalyticsForProjects),
+  groupLevelAnalyticsDashboard: Boolean(gon?.licensed_features?.groupLevelAnalyticsDashboard),
+});
 
 /**
  * Takes a raw GraphQL response which could contain data for a group or project namespace,
@@ -244,13 +229,4 @@ export const overviewMetricsRequestParams = (params = {}) => {
     assigneeUsernames,
     ...rest,
   };
-};
-
-export const formatBigInt = (value) => {
-  try {
-    const n = BigInt(value);
-    return formatNumber(n);
-  } catch {
-    return '-';
-  }
 };

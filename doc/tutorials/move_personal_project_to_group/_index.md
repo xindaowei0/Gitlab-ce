@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: 'Tutorial: Move your personal project to a group'
@@ -64,7 +64,7 @@ Before you move your project to a group:
 Now you're ready to move your project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. Under **Transfer project**, choose the group to transfer the project to.
 1. Select **Transfer project**.
@@ -77,7 +77,7 @@ project.
 {{< alert type="note" >}}
 
 For more information about these migration steps,
-see [Transferring your project into another namespace](../../user/project/working_with_projects.md#transfer-a-project).
+see [Transferring your project into another namespace](../../user/project/settings/migrate_projects.md#transfer-a-project-to-another-namespace).
 A migration might result in follow-up work to update the project path in
 your related resources and tools, such as websites and package managers.
 
@@ -93,5 +93,5 @@ You can now view your project in your group:
 Start enjoying the benefits of a group! For example, as the group Owner, you can
 quickly view all unique users in your namespace:
 
-1. In your group, select **Settings** > **Usage quotas**.
+1. In your group, select **Settings > Usage Quotas**.
 1. The **Seats** tab displays all users across all projects in your group.

@@ -2,11 +2,11 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to use GitLab Duo AI-native features to enhance your software development lifecycle.
+description: "Learn how to use GitLab Duo AI-powered features to enhance your software development lifecycle."
 title: 'GitLab Duo: Choose your path'
 ---
 
-GitLab Duo is a suite of AI-native features that assist you while you work in GitLab.
+GitLab Duo is a suite of AI-powered features that assist you while you work in GitLab.
 
 Select the path that best matches what you want to do:
 
@@ -47,7 +47,7 @@ Follow this path to learn how to:
 Follow this path to learn how to:
 
 - Generate merge request descriptions
-- Get AI-native code reviews
+- Get AI-powered code reviews
 - Summarize review comments and generate commit messages
 
 [Start here: GitLab Duo in merge requests →](../project/merge_requests/duo_in_merge_requests.md)
@@ -64,7 +64,7 @@ Follow this path to learn how to:
 - Automatically generate fix suggestions
 - Create merge requests to address security issues
 
-[Start here: Vulnerability explanation and resolution →](../application_security/vulnerabilities/_index.md#vulnerability-explanation)
+[Start here: Vulnerability explanation and resolution →](../application_security/vulnerabilities/_index.md#explaining-a-vulnerability)
 
 {{< /tab >}}
 
@@ -74,13 +74,9 @@ Follow this path to learn how to:
 
 Want to start using GitLab Duo right now? Here's how:
 
-1. Open GitLab Duo Chat by selecting **GitLab Duo Chat** in the upper-right corner of the GitLab UI,
-   or in your IDE.
+1. Open GitLab Duo Chat by selecting **GitLab Duo Chat** in the upper-right corner of the GitLab UI.
 1. Ask a question about your project, code, or how to use GitLab.
-1. Try one of the AI-native features like Code Suggestions in your IDE, or use Chat:
-
-   - In the UI to summarize a bulky issue.
-   - In the IDE to refactor some existing code.
+1. Try one of the AI-powered features like Code Suggestions in your IDE, or use Chat to summarize a bulky issue.
 
 [View all of the GitLab Duo possibilities →](_index.md)
 
@@ -112,7 +108,6 @@ GitLab Duo is integrated with your development processes and is available:
 If you're new to GitLab Duo, start with these features:
 
 - **[GitLab Duo Chat](../gitlab_duo_chat/_index.md)** - Ask questions about GitLab and get help with basic tasks
-- **[Code Suggestions](../project/repository/code_suggestions/_index.md)** - Get AI-native code completion in your IDE
 - **[Code Explanation](../project/repository/code_explain.md)** - Understand code in files or merge requests
 - **[Merge Request Summary](../project/merge_requests/duo_in_merge_requests.md#generate-a-description-by-summarizing-code-changes)** - Generate descriptions for your changes automatically
 
@@ -120,6 +115,7 @@ If you're new to GitLab Duo, start with these features:
 
 After you're comfortable with the basics, try these more advanced features:
 
+- **[Code Suggestions](../project/repository/code_suggestions/_index.md)** - Get AI-powered code completion in your IDE
 - **[Test Generation](../gitlab_duo_chat/examples.md#write-tests-in-the-ide)** - Create tests for your code automatically
 - **[Root Cause Analysis](../gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis)** - Troubleshoot failed CI/CD jobs
 
@@ -128,7 +124,7 @@ After you're comfortable with the basics, try these more advanced features:
 When you're ready to maximize your productivity with GitLab Duo:
 
 - **[GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)** - Host LLMs on your own infrastructure
-- **[GitLab Duo Agent Platform](../duo_agent_platform/_index.md)** - Automate tasks in your development workflow
+- **[GitLab Duo Workflow](../duo_workflow/_index.md)** - Automate tasks in your development workflow
 - **[Vulnerability Resolution](../application_security/vulnerabilities/_index.md#vulnerability-resolution)** - Automatically generate merge requests to fix security issues
 
 ## Best practices
@@ -168,6 +164,6 @@ Having issues? Check these common solutions:
 
 - [GitLab Duo features don't work on self-managed](troubleshooting.md#gitlab-duo-features-do-not-work-on-self-managed)
 - [GitLab Duo features not available for users](troubleshooting.md#gitlab-duo-features-not-available-for-users)
-- [Run a health check](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) to diagnose your GitLab Duo setup
+- [Run a health check](setup.md#run-a-health-check-for-gitlab-duo) to diagnose your GitLab Duo setup
 
 Need more help? Search the GitLab documentation or [ask the GitLab community](https://forum.gitlab.com/).

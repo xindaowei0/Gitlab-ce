@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class GroupMembersFinder < UnionFinder
-  include CreatedAtFilter
-  include Members::RoleParser
-
   RELATIONS = %i[direct inherited descendants shared_from_groups].freeze
   DEFAULT_RELATIONS = %i[direct inherited].freeze
   INVALID_RELATION_TYPE_ERROR_MSG =
@@ -15,6 +12,9 @@ class GroupMembersFinder < UnionFinder
     descendants: "Members in the group's subgroups",
     shared_from_groups: "Invited group's members"
   }.freeze
+
+  include CreatedAtFilter
+  include Members::RoleParser
 
   # Params can be any of the following:
   #   two_factor: string. 'enabled' or 'disabled' are returning different set of data, other values are not effective.
@@ -72,7 +72,6 @@ class GroupMembersFinder < UnionFinder
 
     members = members.filter_by_2fa(params[:two_factor]) if params[:two_factor].present? && can_manage_members
     members = members.by_access_level(params[:access_levels]) if params[:access_levels].present?
-    members = members.including_user_ids(params[:ids]) if params[:ids].present?
 
     members = filter_by_user_type(members)
     members = filter_by_max_role(members)
@@ -108,7 +107,10 @@ class GroupMembersFinder < UnionFinder
     # with the group or its ancestors because the shared members cannot have access greater than the `group_group_links`
     # with itself or its ancestors.
     shared_members = GroupMember.non_request.of_groups(shared_from_groups)
-                                .with_group_group_sharing_access(group)
+                                .with_group_group_sharing_access(
+                                  group.self_and_ancestors,
+                                  custom_role_for_group_link_enabled?(group)
+                                )
     # `members` and `shared_members` should have even select values
     find_union([members.select(Member.column_names), shared_members], GroupMember)
   end
@@ -139,6 +141,11 @@ class GroupMembersFinder < UnionFinder
 
   def static_roles_only?
     true
+  end
+
+  # overridden in EE
+  def custom_role_for_group_link_enabled?(_group)
+    false
   end
 end
 

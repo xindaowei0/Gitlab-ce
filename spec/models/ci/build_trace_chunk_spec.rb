@@ -16,7 +16,7 @@ RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_git
   end
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
     stub_artifacts_object_storage
   end
 
@@ -778,96 +778,6 @@ RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_git
 
           it 'does not raise error' do
             expect { subject }.not_to raise_error
-          end
-        end
-      end
-    end
-
-    describe 'self healing behavior' do
-      where(:data_store, :redis_class) do
-        [
-          [:redis, Ci::BuildTraceChunks::Redis],
-          [:redis_trace_chunks, Ci::BuildTraceChunks::RedisTraceChunks]
-        ]
-      end
-
-      with_them do
-        let(:data) { 'a' * described_class::CHUNK_SIZE }
-
-        before do
-          build_trace_chunk.send(:unsafe_set_data!, data)
-        end
-
-        context 'when save operation succeeds' do
-          before do
-            allow(build_trace_chunk).to receive_messages(changed?: true, save!: true)
-          end
-
-          it 'deletes old data from redis store' do
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-
-            subject
-
-            expect(redis_class.new.data(build_trace_chunk)).to be_nil
-          end
-        end
-
-        context 'when save operation fails' do
-          before do
-            allow(build_trace_chunk).to receive_messages(changed?: true, save!: false)
-          end
-
-          it 'preserves old data to allow self-healing' do
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-
-            expect { subject }.to raise_error(described_class::FailedToPersistDataError)
-
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-          end
-        end
-
-        context 'when save operation returns nil' do
-          before do
-            allow(build_trace_chunk).to receive_messages(changed?: true, save!: nil)
-          end
-
-          it 'preserves old data to allow self-healing' do
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-
-            expect { subject }.to raise_error(described_class::FailedToPersistDataError)
-
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-          end
-        end
-
-        context 'when save is not called due to no changes' do
-          before do
-            allow(build_trace_chunk).to receive(:changed?).and_return(false)
-          end
-
-          it 'preserves old data since save was not attempted' do
-            allow(build_trace_chunk).to receive(:changed?).and_return(false)
-
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-
-            expect { subject }.to raise_error(described_class::FailedToPersistDataError)
-
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-          end
-        end
-
-        context 'when save raises an exception' do
-          before do
-            allow(build_trace_chunk).to receive(:changed?).and_return(true)
-            allow(build_trace_chunk).to receive(:save!).and_raise(ActiveRecord::RecordInvalid)
-          end
-
-          it 'preserves old data and re-raises exception' do
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
-
-            expect { subject }.to raise_error(ActiveRecord::RecordInvalid)
-
-            expect(redis_class.new.data(build_trace_chunk)).to eq(data)
           end
         end
       end

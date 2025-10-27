@@ -2,7 +2,7 @@
 
 module Groups
   module GroupLinks
-    class CreateService < ::Groups::GroupLinks::BaseService
+    class CreateService < ::Groups::BaseService
       include GroupLinkable
 
       def initialize(group, shared_with_group, user, params)
@@ -16,8 +16,8 @@ module Groups
       delegate :root_ancestor, to: :group
 
       def valid_to_create?
-        Ability.allowed?(current_user, :create_group_link, group) &&
-          Ability.allowed?(current_user, :read_group, shared_with_group) &&
+        can?(current_user, :admin_group_member, group) &&
+          can?(current_user, :read_group, shared_with_group) &&
           sharing_allowed?
       end
 
@@ -34,10 +34,7 @@ module Groups
       end
 
       def setup_authorizations
-        AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(
-          shared_with_group.id,
-          { 'priority' => priority_for_refresh.to_s, 'direct_members_only' => true }
-        )
+        shared_with_group.refresh_members_authorized_projects(direct_members_only: true)
       end
     end
   end

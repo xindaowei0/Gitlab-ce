@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Geo with external PostgreSQL instances
@@ -24,7 +24,7 @@ in case a Geo site has to be rebuilt.
 
 {{< alert type="note" >}}
 
-If you're using GitLab Geo, we strongly recommend running instances installed by using the Linux package or using
+If you’re using GitLab Geo, we strongly recommend running instances installed by using the Linux package or using
 [validated cloud-managed instances](../../reference_architectures/_index.md#recommended-cloud-providers-and-services),
 as we actively develop and test based on those.
 We cannot guarantee compatibility with other external databases.
@@ -73,7 +73,7 @@ We cannot guarantee compatibility with other external databases.
 
 To set up an external database, you can either:
 
-- Set up [streaming replication](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION-SLOTS) yourself (for example Amazon RDS, or bare metal not managed by the Linux package).
+- Set up [streaming replication](https://www.postgresql.org/docs/12/warm-standby.html#STREAMING-REPLICATION-SLOTS) yourself (for example Amazon RDS, or bare metal not managed by the Linux package).
 - Manually perform the configuration of your Linux package installations as follows.
 
 #### Leverage your cloud provider's tools to replicate the primary database
@@ -208,15 +208,6 @@ potential replication issues. The Linux package automatically configures a track
 when `roles ['geo_secondary_role']` is set.
 If you want to run this database external to your Linux package installation, use the following instructions.
 
-#### Understanding internal and external tracking databases
-
-You can configure the tracking database to be either:
-
-- Internal (`geo_postgresql['enable'] = true`): The tracking database runs as a managed PostgreSQL instance on the same server as the Rails application. This is the default.
-- External (`geo_postgresql['enable'] = false`): The tracking database runs on a separate server or as a cloud-managed service.
-
-In multi-node secondary site setups, if you enable the tracking database on one Rails node, it becomes "external" to all other Rails nodes in the site. All other Rails nodes must set `geo_postgresql['enable'] = false` and specify connection details to connect to that tracking database.
-
 #### Cloud-managed database services
 
 If you are using a cloud-managed service for the tracking database, you may need
@@ -247,7 +238,7 @@ Create and configure the tracking database in your PostgreSQL instance:
 1. Set up PostgreSQL according to the
    [database requirements document](../../../install/requirements.md#postgresql).
 1. Set up a `gitlab_geo` user with a password of your choice, create the `gitlabhq_geo_production` database, and make the user an owner of the database.
-   You can see an example of this setup in the [self-compiled installation documentation](../../../install/self_compiled/_index.md#7-database).
+   You can see an example of this setup in the [self-compiled installation documentation](../../../install/installation.md#7-database).
 1. If you are **not** using a cloud-managed PostgreSQL database, ensure that your secondary
    site can communicate with your tracking database by manually changing the
    `pg_hba.conf` that is associated with your tracking database.
@@ -260,7 +251,6 @@ Create and configure the tracking database in your PostgreSQL instance:
    ##
    host    all         all               <trusted tracking IP>/32      md5
    host    all         all               <trusted secondary IP>/32     md5
-   # In multi-node setups, add entries for all Rails nodes that will connect
    ```
 
 #### Configure GitLab
@@ -285,13 +275,11 @@ Configure GitLab to use this database. These steps are for Linux package and Doc
    geo_postgresql['enable'] = false     # don't use internal managed instance
    ```
 
-   In multi-node setups, apply this configuration to each Rails node that needs to connect to the external tracking database.
-
 1. Save the file and [reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation)
 
 #### Set up the database schema
 
-The reconfigure command in the [previously listed steps](#configure-gitlab) for Linux package and Docker deployments should handle these steps automatically.
+The reconfigure in the [steps above](#configure-gitlab) for Linux package and Docker deployments should handle these steps automatically.
 
 1. This task creates the database schema. It requires the database user to be a superuser.
 

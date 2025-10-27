@@ -5,22 +5,19 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   include DiffHelper
   include RendersCommits
   include ProductAnalyticsTracking
-  include Projects::TargetProjects
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   skip_before_action :merge_request
   before_action :authorize_create_merge_request_from!
-  before_action :apply_diff_view_cookie!, only: [:diffs, :diff_for_path]
+  before_action :apply_diff_view_cookie!, only: [:diffs, :diff_for_path, :rapid_diffs]
   before_action :build_merge_request, except: [:create]
-  before_action :start_covered_experience_create_mr, only: [:create]
-
-  feature_category :continuous_integration, [:pipelines]
 
   urgency :low, [
     :new,
     :create,
     :pipelines,
     :diffs,
+    :rapid_diffs,
     :branch_from,
     :branch_to
   ]
@@ -33,14 +30,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def new
     define_new_vars
-
-    @rapid_diffs_presenter = ::RapidDiffs::MergeRequestCreationPresenter.new(
-      @merge_request,
-      project,
-      diff_view,
-      diff_options,
-      { merge_request: merge_request_params }
-    )
   end
 
   def create
@@ -71,6 +60,19 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
       .new(project: @project, current_user: current_user)
       .represent(@pipelines)
     }
+  end
+
+  def rapid_diffs
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+
+    merge_request = { source_branch: @merge_request.source_branch, target_branch: @merge_request.target_branch }
+    @show_whitespace_default = current_user.nil? || current_user.show_whitespace_in_diffs
+    @stream_url = project_new_merge_request_diffs_stream_path(@project, merge_request: merge_request)
+    @reload_stream_url = project_new_merge_request_diffs_stream_path(@project, merge_request: merge_request)
+    @diff_files_endpoint = project_new_merge_request_diff_files_metadata_path(@project, merge_request: merge_request)
+    @diffs_stats_endpoint = project_new_merge_request_diffs_stats_path(@project, merge_request: merge_request)
+
+    define_new_vars
   end
 
   def diffs
@@ -114,11 +116,21 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     render layout: false
   end
 
-  def diffs_resource(options = {})
-    @merge_request&.compare&.diffs(options)
+  def target_projects
+    render json: ProjectSerializer.new.represent(get_target_projects)
+  end
+
+  def diffs_resource
+    @merge_request&.compare&.diffs
   end
 
   private
+
+  def get_target_projects
+    MergeRequestTargetProjectFinder
+      .new(current_user: current_user, source_project: @project, project_feature: :repository)
+      .execute(include_routes: false, include_fork_networks: true, search: params[:search]).limit(20)
+  end
 
   def define_new_vars
     @noteable = @merge_request
@@ -126,7 +138,7 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @source_project = @merge_request.source_project
 
     recent_commits = @merge_request.recent_commits(
-      load_from_gitaly: true
+      load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, @target_project)
     ).with_latest_pipeline(@merge_request.source_branch)
 
     @commits = set_commits_for_rendering(
@@ -185,10 +197,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def tracking_namespace_source
     @project.namespace
-  end
-
-  def start_covered_experience_create_mr
-    Labkit::CoveredExperience.start(:create_merge_request)
   end
 end
 

@@ -2,7 +2,7 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from TeamCity
+title: Migrating from TeamCity
 ---
 
 {{< details >}}
@@ -104,7 +104,7 @@ object BuildTest : BuildType({
 In GitLab CI/CD, you define jobs with the tasks to execute as part of the pipeline.
 Each job can have one or more build steps defined in it.
 
-The equivalent GitLab CI/CD `.gitlab-ci.yml` file for the previous example would be:
+The equivalent GitLab CI/CD `.gitlab-ci.yml` file for the example above would be:
 
 ```yaml
 workflow:

@@ -2,27 +2,25 @@
 import { GlFormCheckboxGroup } from '@gitlab/ui';
 
 export default {
-  name: 'MultipleChoiceSelector',
   components: { GlFormCheckboxGroup },
-  model: {
-    prop: 'checked',
-    event: 'input',
-  },
   props: {
-    checked: {
+    selected: {
       type: Array,
-      required: false,
-      default: () => [],
+      required: true,
     },
+  },
+  data() {
+    return {
+      selectedOptions: this.selected,
+    };
   },
 };
 </script>
 
 <template>
   <gl-form-checkbox-group
-    :checked="checked"
+    v-model="selectedOptions"
     class="multiple-choice-selector gl-border gl-block gl-rounded-base"
-    @input="$emit('input', $event)"
   >
     <slot></slot>
   </gl-form-checkbox-group>

@@ -51,9 +51,9 @@ describe('FormUrlMaskItem', () => {
       });
     });
 
-    describe('when isExisting is true', () => {
+    describe('when isEditing is true', () => {
       beforeEach(() => {
-        createComponent({ props: { isExisting: true } });
+        createComponent({ props: { isEditing: true } });
       });
 
       it('renders disabled key and value', () => {

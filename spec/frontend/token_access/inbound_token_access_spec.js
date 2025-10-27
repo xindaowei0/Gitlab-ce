@@ -23,6 +23,7 @@ import inboundRemoveGroupCIJobTokenScopeMutation from '~/token_access/graphql/mu
 import inboundRemoveProjectCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_project_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
 import inboundGetCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
+import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
 import getAuthLogCountQuery from '~/token_access/graphql/queries/get_auth_log_count.query.graphql';
 import getCiJobTokenScopeAllowlistQuery from '~/token_access/graphql/queries/get_ci_job_token_scope_allowlist.query.graphql';
 import removeAutopopulatedEntriesMutation from '~/token_access/graphql/mutations/remove_autopopulated_entries.mutation.graphql';
@@ -34,10 +35,10 @@ import { stubComponent } from 'helpers/stub_component';
 import {
   inboundJobTokenScopeEnabledResponse,
   inboundJobTokenScopeDisabledResponse,
+  inboundGroupsAndProjectsWithScopeResponse,
   inboundRemoveNamespaceSuccess,
   inboundUpdateScopeSuccessResponse,
   mockAuthLogsCountResponse,
-  mockCiJobTokenScopeAllowlistResponse,
   mockAutopopulateAllowlistResponse,
   mockRemoveAutopopulatedEntriesResponse,
 } from './mock_data';
@@ -54,12 +55,6 @@ describe('TokenAccess component', () => {
   let wrapper;
 
   const authLogCountResponseHandler = jest.fn().mockResolvedValue(mockAuthLogsCountResponse(4));
-  const ciJobTokenScopeAllowlistResponseHandler = jest
-    .fn()
-    .mockResolvedValue(mockCiJobTokenScopeAllowlistResponse());
-  const ciJobTokenScopeAllowlistWithoutAutopopulatedEntriesResponseHandler = jest
-    .fn()
-    .mockResolvedValue(mockCiJobTokenScopeAllowlistResponse(false));
   const authLogZeroCountResponseHandler = jest.fn().mockResolvedValue(mockAuthLogsCountResponse(0));
   const autopopulateAllowlistResponseHandler = jest
     .fn()
@@ -73,6 +68,12 @@ describe('TokenAccess component', () => {
   const inboundJobTokenScopeDisabledResponseHandler = jest
     .fn()
     .mockResolvedValue(inboundJobTokenScopeDisabledResponse);
+  const inboundGroupsAndProjectsWithScopeResponseHandler = jest
+    .fn()
+    .mockResolvedValue(inboundGroupsAndProjectsWithScopeResponse(true));
+  const inboundGroupsAndProjectsWithoutAutopopulatedEntriesResponseHandler = jest
+    .fn()
+    .mockResolvedValue(inboundGroupsAndProjectsWithScopeResponse(false));
   const inboundRemoveGroupSuccessHandler = jest
     .fn()
     .mockResolvedValue(inboundRemoveNamespaceSuccess);
@@ -111,13 +112,20 @@ describe('TokenAccess component', () => {
 
   const createComponent = (
     requestHandlers,
-    { enforceAllowlist = false, projectAllowlistLimit = 2, stubs = {}, isLoading = false } = {},
+    {
+      isJobTokenPoliciesEnabled = false,
+      enforceAllowlist = false,
+      projectAllowlistLimit = 2,
+      stubs = {},
+      isLoading = false,
+    } = {},
   ) => {
     wrapper = shallowMountExtended(InboundTokenAccess, {
       provide: {
         fullPath: projectPath,
         enforceAllowlist,
         projectAllowlistLimit,
+        isJobTokenPoliciesEnabled,
       },
       apolloProvider: createMockApollo(requestHandlers),
       mocks: {
@@ -144,7 +152,10 @@ describe('TokenAccess component', () => {
       createComponent(
         [
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-          [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
         ],
         { isLoading: true },
       );
@@ -163,7 +174,10 @@ describe('TokenAccess component', () => {
         await createComponent(
           [
             [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+            [
+              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+              inboundGroupsAndProjectsWithScopeResponseHandler,
+            ],
             [getAuthLogCountQuery, authLogCountResponseHandler],
           ],
           { projectAllowlistLimit },
@@ -194,7 +208,10 @@ describe('TokenAccess component', () => {
     it('handles fetches auth log count error correctly', async () => {
       await createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
         [getAuthLogCountQuery, failureHandler],
       ]);
 
@@ -212,17 +229,22 @@ describe('TokenAccess component', () => {
 
       createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
       ]);
 
       expect(inboundJobTokenScopeEnabledResponseHandler).toHaveBeenCalledWith(expectedVariables);
-      expect(ciJobTokenScopeAllowlistResponseHandler).toHaveBeenCalledWith(expectedVariables);
+      expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledWith(
+        expectedVariables,
+      );
     });
 
     it('handles fetch groups and projects error correctly', async () => {
       await createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-        [getCiJobTokenScopeAllowlistQuery, failureHandler],
+        [inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery, failureHandler],
       ]);
 
       expect(createAlert).toHaveBeenCalledWith({
@@ -233,23 +255,15 @@ describe('TokenAccess component', () => {
     it('handles fetch scope error correctly', async () => {
       await createComponent([
         [inboundGetCIJobTokenScopeQuery, failureHandler],
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
       ]);
 
       expect(createAlert).toHaveBeenCalledWith({
         message: 'There was a problem fetching the job token scope value',
       });
-    });
-
-    it('adds the current project at the top of the list', async () => {
-      await createComponent([
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
-      ]);
-
-      expect(findTokenAccessTable().props('items')[0].fullPath).toBe('root/my-repo');
-      expect(findTokenAccessTable().props('items')[1].fullPath).toBe('abc/123');
-      expect(findTokenAccessTable().props('items')[2].fullPath).toBe('root/your-repo');
-      expect(findTokenAccessTable().props('items')[3].fullPath).toBe('zed');
     });
   });
 
@@ -257,7 +271,10 @@ describe('TokenAccess component', () => {
     it('is on and the alert is hidden', async () => {
       await createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
       ]);
 
       expect(findRadioGroup().attributes('checked')).toBe('true');
@@ -267,7 +284,10 @@ describe('TokenAccess component', () => {
     it('is off and the alert is visible', async () => {
       await createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
       ]);
 
       expect(findRadioGroup().attributes('checked')).toBeUndefined();
@@ -278,7 +298,10 @@ describe('TokenAccess component', () => {
       it('uses the correct "options" prop', async () => {
         await createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
-          [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
         ]);
 
         const expectedOptions = [
@@ -395,7 +418,12 @@ describe('TokenAccess component', () => {
   describe('namespace form', () => {
     beforeEach(() =>
       createComponent(
-        [[getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler]],
+        [
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
+        ],
         { stubs: { CrudComponent } },
       ),
     );
@@ -430,7 +458,7 @@ describe('TokenAccess component', () => {
 
         findNamespaceForm().vm.$emit('saved');
 
-        expect(ciJobTokenScopeAllowlistResponseHandler).toHaveBeenCalledTimes(2);
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -440,7 +468,10 @@ describe('TokenAccess component', () => {
       createComponent(
         [
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-          [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
           [autopopulateAllowlistMutation, autopopulateAllowlistResponseHandler],
           [removeAutopopulatedEntriesMutation, removeAutopopulatedEntriesMutationHandler],
           [getAuthLogCountQuery, authLogCountResponseHandler],
@@ -504,7 +535,7 @@ describe('TokenAccess component', () => {
 
       it('calls the autopopulate allowlist mutation and refetches allowlist and job token setting', async () => {
         expect(autopopulateAllowlistResponseHandler).toHaveBeenCalledTimes(0);
-        expect(ciJobTokenScopeAllowlistResponseHandler).toHaveBeenCalledTimes(1);
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(1);
         expect(inboundJobTokenScopeEnabledResponseHandler).toHaveBeenCalledTimes(1);
 
         findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
@@ -513,15 +544,18 @@ describe('TokenAccess component', () => {
         await nextTick();
 
         expect(autopopulateAllowlistResponseHandler).toHaveBeenCalledTimes(1);
-        expect(ciJobTokenScopeAllowlistResponseHandler).toHaveBeenCalledTimes(2);
-        expect(inboundJobTokenScopeEnabledResponseHandler).toHaveBeenCalledTimes(3);
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
+        expect(inboundJobTokenScopeEnabledResponseHandler).toHaveBeenCalledTimes(2);
       });
 
       it('shows error alert when mutation returns an error', async () => {
         createComponent(
           [
             [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+            [
+              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+              inboundGroupsAndProjectsWithScopeResponseHandler,
+            ],
             [autopopulateAllowlistMutation, autopopulateAllowlistResponseErrorHandler],
             [getAuthLogCountQuery, authLogCountResponseHandler],
           ],
@@ -546,7 +580,10 @@ describe('TokenAccess component', () => {
         createComponent(
           [
             [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+            [
+              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+              inboundGroupsAndProjectsWithScopeResponseHandler,
+            ],
             [autopopulateAllowlistMutation, failureHandler],
             [getAuthLogCountQuery, authLogCountResponseHandler],
           ],
@@ -621,14 +658,14 @@ describe('TokenAccess component', () => {
 
       it('calls the remove autopopulated entries mutation and refetches allowlist', async () => {
         expect(removeAutopopulatedEntriesMutationHandler).toHaveBeenCalledTimes(0);
-        expect(ciJobTokenScopeAllowlistResponseHandler).toHaveBeenCalledTimes(1);
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(1);
 
         triggerRemoveEntries();
         await waitForPromises();
         await nextTick();
 
         expect(removeAutopopulatedEntriesMutationHandler).toHaveBeenCalledTimes(1);
-        expect(ciJobTokenScopeAllowlistResponseHandler).toHaveBeenCalledTimes(2);
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
       });
 
       it('shows toast message when mutation is successful', async () => {
@@ -645,7 +682,10 @@ describe('TokenAccess component', () => {
         createComponent(
           [
             [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+            [
+              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+              inboundGroupsAndProjectsWithScopeResponseHandler,
+            ],
             [removeAutopopulatedEntriesMutation, removeAutopopulatedEntriesMutationErrorHandler],
             [getAuthLogCountQuery, authLogCountResponseHandler],
           ],
@@ -669,7 +709,10 @@ describe('TokenAccess component', () => {
         createComponent(
           [
             [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+            [
+              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+              inboundGroupsAndProjectsWithScopeResponseHandler,
+            ],
             [removeAutopopulatedEntriesMutation, failureHandler],
             [getAuthLogCountQuery, authLogCountResponseHandler],
           ],
@@ -715,8 +758,8 @@ describe('TokenAccess component', () => {
           [
             [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
             [
-              getCiJobTokenScopeAllowlistQuery,
-              ciJobTokenScopeAllowlistWithoutAutopopulatedEntriesResponseHandler,
+              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+              inboundGroupsAndProjectsWithoutAutopopulatedEntriesResponseHandler,
             ],
             [getAuthLogCountQuery, authLogZeroCountResponseHandler],
           ],
@@ -788,7 +831,10 @@ describe('TokenAccess component', () => {
     beforeEach(() => {
       const requestHandlers = [
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
       ];
 
       return createComponent(requestHandlers, { enforceAllowlist: true });
@@ -804,7 +850,10 @@ describe('TokenAccess component', () => {
   describe('allowlist counts', () => {
     beforeEach(() => {
       const requestHandlers = [
-        [getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler],
+        [
+          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+          inboundGroupsAndProjectsWithScopeResponseHandler,
+        ],
       ];
 
       return createComponent(requestHandlers, { stubs: { CrudComponent } });
@@ -826,13 +875,13 @@ describe('TokenAccess component', () => {
       });
 
       it('shows project count', () => {
-        expect(findProjectCount().text()).toBe('3');
+        expect(findProjectCount().text()).toBe('1');
       });
 
       it('has project count tooltip', () => {
         const tooltip = getBinding(findProjectCount().element, 'gl-tooltip');
 
-        expect(tooltip).toMatchObject({ modifiers: { d0: true }, value: '3 projects have access' });
+        expect(tooltip).toMatchObject({ modifiers: { d0: true }, value: '1 project has access' });
       });
     });
 
@@ -857,6 +906,36 @@ describe('TokenAccess component', () => {
       });
     });
   });
+
+  describe.each`
+    isJobTokenPoliciesEnabled | oldQueryCallCount | newQueryCallCount
+    ${true}                   | ${0}              | ${1}
+    ${false}                  | ${1}              | ${0}
+  `(
+    'when isJobTokenPoliciesEnabled is $isJobTokenPoliciesEnabled',
+    ({ isJobTokenPoliciesEnabled, oldQueryCallCount, newQueryCallCount }) => {
+      const oldQueryHandler = jest.fn();
+      const newQueryHandler = jest.fn();
+
+      beforeEach(() => {
+        createComponent(
+          [
+            [inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery, oldQueryHandler],
+            [getCiJobTokenScopeAllowlistQuery, newQueryHandler],
+          ],
+          { isJobTokenPoliciesEnabled },
+        );
+      });
+
+      it(`calls the old query ${oldQueryCallCount} times`, () => {
+        expect(oldQueryHandler).toHaveBeenCalledTimes(oldQueryCallCount);
+      });
+
+      it(`calls the new query ${newQueryCallCount} times`, () => {
+        expect(newQueryHandler).toHaveBeenCalledTimes(newQueryCallCount);
+      });
+    },
+  );
 
   describe('editing an allowlist item', () => {
     const item = {};

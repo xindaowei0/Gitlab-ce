@@ -24,7 +24,7 @@ include:
 trigger-omnibus-env:
   stage: .pre
   extends:
-    - .with-ruby-slim-image
+    - .ruby-image
     - .rules:trigger-omnibus
   needs:
     # We need this job because we need its `cached-assets-hash.txt` artifact, so that we can pass the assets image tag to the downstream omnibus-gitlab pipeline.
@@ -91,6 +91,7 @@ trigger-omnibus:
     USE_SPECIFIED_RUBY_VERSION: "true"
     RUBY_VERSION: $FULL_RUBY_VERSION
     BUILD_ON_ALL_OS: $OMNIBUS_GITLAB_BUILD_ON_ALL_OS
+    SKIP_QA_TEST: "true" # Deprecated: It'll be removed once rolling out `inputs.skip_qa_test`.
     ee: $EE
   trigger:
     project: gitlab-org/build/omnibus-gitlab-mirror

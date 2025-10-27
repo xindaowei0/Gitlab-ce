@@ -9,6 +9,7 @@ RSpec.describe Resolvers::AlertManagement::HttpIntegrationsResolver, feature_cat
   let_it_be(:developer) { create(:user) }
   let_it_be(:maintainer) { create(:user) }
   let_it_be(:project) { create(:project, developers: developer, maintainers: maintainer) }
+  let_it_be(:prometheus_integration) { create(:prometheus_integration, project: project) }
   let_it_be(:active_http_integration) { create(:alert_management_http_integration, project: project) }
   let_it_be(:inactive_http_integration) { create(:alert_management_http_integration, :inactive, project: project) }
   let_it_be(:other_proj_integration) { create(:alert_management_http_integration) }
@@ -51,36 +52,6 @@ RSpec.describe Resolvers::AlertManagement::HttpIntegrationsResolver, feature_cat
 
         it { is_expected.to be_empty }
       end
-
-      context 'when integration does not match expected type' do
-        let(:params) { { id: global_id_of(inactive_http_integration), types: ['PROMETHEUS'] } }
-
-        it { is_expected.to be_empty }
-      end
-    end
-
-    context 'when all types are given' do
-      let(:params) { { types: %w[HTTP PROMETHEUS] } }
-
-      it { is_expected.to contain_exactly(active_http_integration, migrated_integration) }
-    end
-
-    context 'when types value is explictly excluded' do
-      let(:params) { { types: nil } }
-
-      it { is_expected.to contain_exactly(active_http_integration, migrated_integration) }
-    end
-
-    context 'when types value is explictly emptied' do
-      let(:params) { { types: [] } }
-
-      it { is_expected.to contain_exactly(active_http_integration, migrated_integration) }
-    end
-
-    context 'when types value is filtered' do
-      let(:params) { { types: ['PROMETHEUS'] } }
-
-      it { is_expected.to contain_exactly(migrated_integration) }
     end
   end
 

@@ -136,14 +136,12 @@ module Gitlab
         rich_text ? rich_text[1..] : text(prefix: false)
       end
 
-      def id(file_hash)
+      def id(file_hash, side)
         return if meta?
 
-        hash = file_hash[0..8]
-
-        return "line_#{hash}_A#{new_pos}" if added?
-
-        "line_#{hash}_#{old_pos}"
+        prefix = side == :old ? "L" : "R"
+        position = side == :old ? old_pos : new_pos
+        "line_#{file_hash}_#{prefix}#{position}"
       end
 
       def legacy_id(file_path)

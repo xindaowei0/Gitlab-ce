@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 module QA
-  describe 'Manage', feature_category: :importers do
-    describe 'Gitlab migration' do
+  describe 'Manage', product_group: :import_and_integrate do
+    describe 'Gitlab migration',
+      feature_flag: {
+        name: [:importer_user_mapping, :bulk_import_importer_user_mapping],
+        scope: :global
+      } do
       include_context "with gitlab project migration"
 
       context 'with user contribution reassignment', :orchestrated, :import_with_smtp do
@@ -33,6 +37,9 @@ module QA
         end
 
         before do
+          Runtime::Feature.enable(:importer_user_mapping)
+          Runtime::Feature.enable(:bulk_import_importer_user_mapping)
+
           Flow::Login.sign_in(as: user)
         end
 
@@ -87,7 +94,6 @@ module QA
           Page::Group::Members.perform do |members_page|
             members_page.click_tab("Placeholders")
             members_page.wait_until_reassignment_completed!
-            members_page.refresh
             members_page.click_tab("Reassigned")
 
             aggregate_failures do

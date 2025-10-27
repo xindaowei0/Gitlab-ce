@@ -325,55 +325,6 @@ RSpec.describe GroupsFinder, feature_category: :groups_and_projects do
       end
     end
 
-    context 'with marked_for_deletion_on' do
-      let_it_be(:deletion_date) { Date.parse('2024-01-01') }
-      let_it_be(:different_date) { Date.parse('2024-02-01') }
-      let_it_be(:group_with_schedule) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: deletion_date)
-      end
-
-      let_it_be(:group_with_different_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: different_date)
-      end
-
-      it 'filters groups by marked_for_deletion_on' do
-        result = described_class.new(user, { marked_for_deletion_on: deletion_date }).execute
-
-        expect(result).to include(group_with_schedule)
-        expect(result).not_to include(group_with_different_date)
-      end
-
-      it 'does not filter by marked_for_deletion_on when parameter is not provided' do
-        result = described_class.new(user, {}).execute
-
-        expect(result).to include(group_with_schedule)
-        expect(result).to include(group_with_different_date)
-      end
-    end
-
-    context 'with archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
-
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
-      let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived_group) }
-
-      where(:archived, :result) do
-        nil   | lazy { [non_archived, non_archived_subgroup, archived_group, archived_subgroup_with_non_archived_parent, non_archived_subgroup_with_archived_parent] }
-        false | lazy { [non_archived, non_archived_subgroup] }
-        true  | lazy { [archived_group, archived_subgroup_with_non_archived_parent, non_archived_subgroup_with_archived_parent] }
-      end
-
-      with_them do
-        let(:params) { { archived: archived } }
-
-        subject { described_class.new(nil, params).execute.to_a }
-
-        it { is_expected.to match_array(result) }
-      end
-    end
-
     context 'with organization' do
       let_it_be(:organization_user) { create(:organization_user) }
       let_it_be(:organization) { organization_user.organization }
@@ -510,32 +461,6 @@ RSpec.describe GroupsFinder, feature_category: :groups_and_projects do
       end
     end
 
-    context 'with active' do
-      let_it_be(:active_group) { create(:group, :public) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule, :public) }
-      let_it_be(:archived_group) do
-        create(:group, :public, namespace_settings: create(:namespace_settings, archived: true))
-      end
-
-      subject { described_class.new(nil, params).execute.to_a }
-
-      context 'when true' do
-        let(:params) { { active: true } }
-
-        it 'returns active projects only' do
-          is_expected.to contain_exactly(active_group)
-        end
-      end
-
-      context 'when false' do
-        let(:params) { { active: false } }
-
-        it 'returns inactive projects only' do
-          is_expected.to contain_exactly(archived_group, marked_for_deletion_group)
-        end
-      end
-    end
-
     describe 'group sorting' do
       let_it_be(:all_groups) { create_list(:group, 3, :public) }
 
@@ -555,26 +480,6 @@ RSpec.describe GroupsFinder, feature_category: :groups_and_projects do
         let(:params) { { sort: sort } }
 
         it { is_expected.to eq(sorted_groups) }
-      end
-    end
-
-    describe 'with_statistics' do
-      let_it_be(:group) { create(:group, :public) }
-
-      context 'when true' do
-        it 'loads project statistics' do
-          first_group = described_class.new(user, { all_available: true, with_statistics: true }).execute.first
-
-          expect(first_group.storage_size).to eq(0)
-        end
-      end
-
-      context 'when false' do
-        it 'does not load project statistics' do
-          first_group = described_class.new(user, { all_available: true, with_statistics: false }).execute.first
-
-          expect(first_group).not_to respond_to(:storage_size)
-        end
       end
     end
   end

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: :organization do
+RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: :cell do
   using RSpec::Parameterized::TableSyntax
 
   describe 'associations' do
@@ -22,7 +22,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     end
 
     context 'when changing access level of owner' do
-      let_it_be_with_reload(:owner) { create(:organization_owner, organization: create(:organization)) }
+      let_it_be(:owner) { create(:organization_owner) }
 
       context 'when user is the last owner' do
         context 'when assigning lower access level' do
@@ -53,7 +53,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     end
 
     context 'on destroy' do
-      let(:user) { create(:user, organizations: []) }
+      let(:user) { create(:user, :without_default_org) }
 
       subject(:organization_user) { create(:organization_user, user: user) }
 
@@ -64,7 +64,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
       end
 
       context 'when user is in multiple organizations' do
-        let!(:other_organization_user) { create(:organization_user, organization: create(:organization), user: user) }
+        let!(:other_organization_user) { create(:organization_user, user: user) }
 
         it 'does not prevent user from leaving organization' do
           organization_user.destroy!
@@ -129,8 +129,8 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
     end
 
     describe '.by_user' do
-      let_it_be(:user) { create(:user, organizations: []) }
-      let_it_be(:another_user) { create(:user, organizations: []) }
+      let_it_be(:user) { create(:user) }
+      let_it_be(:another_user) { create(:user) }
       let_it_be(:organization_1) { create(:organization, users: [user]) }
       let_it_be(:organization_2) { create(:organization, users: [user, another_user]) }
       let_it_be(:organization_3) { create(:organization, users: [another_user]) }
@@ -147,46 +147,140 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
 
   it_behaves_like 'having unique enum values'
 
-  describe '.update_home_organization_record_for' do
-    let_it_be(:organization) { create(:organization) }
-    let_it_be(:user) { create(:user, organization: organization, organizations: []) }
+  describe '.create_default_organization_record_for' do
+    let_it_be(:user) { create(:user, :without_default_org) }
+    let(:user_is_admin) { false }
+    let(:user_id) { user.id }
+
+    subject(:create_entry) do
+      described_class.create_default_organization_record_for(user_id, user_is_admin: user_is_admin)
+    end
+
+    context 'when default organization does not exist' do
+      it 'does not create a recored' do
+        expect { create_entry }.not_to change { described_class.count }
+      end
+    end
+
+    context 'when default organization exist' do
+      let_it_be(:default_organization) { create(:organization, :default) }
+
+      context 'when creating as as default user' do
+        it 'creates record with correct attributes' do
+          expect { create_entry }.to change { described_class.count }.by(1)
+          expect(default_organization.user?(user)).to be(true)
+        end
+      end
+
+      context 'when creating as an admin' do
+        let(:user_is_admin) { true }
+
+        it 'creates record with correct attributes' do
+          expect { create_entry }.to change { described_class.count }.by(1)
+          expect(default_organization.owner?(user)).to be(true)
+        end
+      end
+
+      context 'when entry already exists' do
+        let_it_be(:organization_user) { create(:organization_user, user: user, organization: default_organization) }
+
+        it 'does not create or update existing record' do
+          expect { create_entry }.not_to change { described_class.count }
+        end
+
+        context 'when access_level changes' do
+          let(:user_is_admin) { true }
+
+          it 'changes access_level on the existing record' do
+            expect(default_organization.owner?(user)).to be(false)
+
+            expect { create_entry }.not_to change { described_class.count }
+
+            expect(default_organization.owner?(user)).to be(true)
+          end
+        end
+      end
+
+      context 'when creating with invalid user_id' do
+        let(:user_id) { nil }
+
+        it 'raises and error' do
+          expect { create_entry }.to raise_error(ActiveRecord::NotNullViolation)
+        end
+      end
+    end
+  end
+
+  describe '.update_default_organization_record_for' do
+    let_it_be(:default_organization) { create(:organization, :default) }
+    let_it_be(:user) { create(:user, :without_default_org) }
     let_it_be(:user_id) { user.id }
     let(:user_is_admin) { false }
 
-    subject(:update_home_organization_record) do
-      described_class.update_home_organization_record_for(user, user_is_admin: user_is_admin)
+    subject(:update_default_organization_record) do
+      described_class.update_default_organization_record_for(user_id, user_is_admin: user_is_admin)
     end
 
     context 'when record does not exist yet' do
       it 'creates record with correct attributes' do
-        expect { update_home_organization_record }.to change { described_class.count }.by(1)
-        expect(organization.user?(user)).to be(true)
+        expect { update_default_organization_record }.to change { described_class.count }.by(1)
+        expect(default_organization.user?(user)).to be(true)
       end
     end
 
     context 'when entry already exists' do
-      let_it_be(:organization_user) { create(:organization_user, user: user, organization: organization) }
+      let_it_be(:organization_user) { create(:organization_user, user: user, organization: default_organization) }
 
       it 'does not create or update existing record' do
-        expect { update_home_organization_record }.not_to change { described_class.count }
+        expect { update_default_organization_record }.not_to change { described_class.count }
       end
 
       context 'when access_level changes' do
         let(:user_is_admin) { true }
 
         it 'changes access_level on the existing record' do
-          expect(organization.owner?(user)).to be(false)
+          expect(default_organization.owner?(user)).to be(false)
 
-          expect { update_home_organization_record }.not_to change { described_class.count }
+          expect { update_default_organization_record }.not_to change { described_class.count }
 
-          expect(organization.owner?(user)).to be(true)
+          expect(default_organization.owner?(user)).to be(true)
         end
+      end
+    end
+
+    context 'when creating with invalid user_id' do
+      let(:user_id) { nil }
+
+      it 'does not add a new record' do
+        expect { update_default_organization_record }.not_to change { described_class.count }
+      end
+    end
+
+    context 'when organization is not found' do
+      before do
+        stub_const("Organizations::Organization::DEFAULT_ORGANIZATION_ID", non_existing_record_id)
+      end
+
+      it 'does not raise validation error' do
+        expect { update_default_organization_record }.not_to raise_error
+      end
+    end
+
+    context 'when another error occurs' do
+      before do
+        allow_next_instance_of(described_class) do |instance|
+          allow(instance).to receive(:save!).and_raise(ActiveRecord::RecordInvalid.new(instance))
+        end
+      end
+
+      it 'raise error' do
+        expect { update_default_organization_record }.to raise_error(ActiveRecord::RecordInvalid)
       end
     end
   end
 
-  describe '.home_organization_access_level' do
-    subject { described_class.home_organization_access_level(user_is_admin: user_is_admin) }
+  describe '.default_organization_access_level' do
+    subject { described_class.default_organization_access_level(user_is_admin: user_is_admin) }
 
     context 'when user is admin' do
       let(:user_is_admin) { true }
@@ -203,7 +297,7 @@ RSpec.describe Organizations::OrganizationUser, type: :model, feature_category: 
 
   describe '.create_organization_record_for' do
     let_it_be(:organization) { create(:organization) }
-    let_it_be(:user) { create(:user, organizations: []) }
+    let_it_be(:user) { create(:user, :without_default_org) }
     let_it_be(:user_id) { user.id }
     let_it_be(:organization_id) { organization.id }
 

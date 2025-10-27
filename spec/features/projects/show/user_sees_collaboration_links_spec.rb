@@ -14,13 +14,7 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
   end
 
   def find_new_menu_toggle
-    find_by_testid('base-dropdown-toggle', visible: :all, text: 'Create new…')
-  end
-
-  def within_navigation_panel(&block)
-    # We search for .super-topbar to account for the Project Studio UI
-    selector = page.has_css?('.super-topbar') ? '.super-topbar' : '[data-testid="super-sidebar"]' # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
-    within(selector, &block)
+    find_by_testid('base-dropdown-toggle', text: 'Create new…')
   end
 
   context 'with developer user' do
@@ -37,7 +31,7 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
         visit project_path(project1)
 
         # The navigation bar
-        within_navigation_panel do
+        within_testid('super-sidebar') do
           find_new_menu_toggle.click
 
           aggregate_failures 'dropdown links in the navigation bar' do
@@ -54,11 +48,11 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
           find('.add-to-tree').click
 
           aggregate_failures 'dropdown links above the repo tree' do
-            expect(page).to have_button('New file')
+            expect(page).to have_link('New file')
             expect(page).to have_button('Upload file')
             expect(page).to have_button('New directory')
-            expect(page).to have_button('New branch')
-            expect(page).to have_button('New tag')
+            expect(page).to have_link('New branch')
+            expect(page).to have_link('New tag')
           end
         end
 
@@ -74,7 +68,7 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
 
         visit project_path(project1)
 
-        within_navigation_panel do
+        within_testid('super-sidebar') do
           find_new_menu_toggle.click
 
           aggregate_failures 'dropdown links' do
@@ -109,7 +103,7 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
         visit project_path(project2)
 
         # The navigation bar
-        within_navigation_panel do
+        within_testid('super-sidebar') do
           find_new_menu_toggle.click
 
           aggregate_failures 'dropdown links in the navigation bar' do
@@ -144,7 +138,7 @@ RSpec.describe 'Projects > Show > Collaboration links', :js, feature_category: :
 
         visit project_path(project2)
 
-        within_navigation_panel do
+        within_testid('super-sidebar') do
           find_new_menu_toggle.click
 
           aggregate_failures 'dropdown links' do

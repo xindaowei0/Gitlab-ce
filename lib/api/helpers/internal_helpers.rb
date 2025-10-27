@@ -140,10 +140,6 @@ module API
         false
       end
 
-      def include_ip_address_in_audit_event?(ip_address)
-        params[:protocol] == 'ssh' && ip_address
-      end
-
       private
 
       def gitaly_context(params)

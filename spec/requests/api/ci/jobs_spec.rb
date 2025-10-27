@@ -158,7 +158,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       context 'authentication via primary', :skip_before_request do
         it 'targets the primary' do
           expect(Gitlab::Database::LoadBalancing::SessionMap)
-            .to receive(:with_sessions).and_call_original
+            .to receive(:with_sessions).with([::ApplicationRecord, ::Ci::ApplicationRecord]).and_call_original
 
           expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
             expect(session).to receive(:use_primary).and_call_original
@@ -269,24 +269,20 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       ]
     end
 
+    before_all do
+      project.update!(group: group)
+    end
+
     let(:headers) { { API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.token } }
     let(:job) { create(:ci_build, :artifacts, pipeline: pipeline, user: api_user, status: job_status) }
     let(:job_status) { 'running' }
     let(:params) { {} }
-
-    before_all do
-      project.update!(group: group)
-    end
 
     subject do
       get api('/job/allowed_agents'), headers: headers, params: params
     end
 
     before do |example|
-      allow(::Feature::Kas).to receive(:server_feature_flags_for_http_response).and_return(
-        { 'feature_flag_a' => 'true', 'feature_flag_b' => 'false' }
-      )
-
       unless example.metadata[:skip_before_request]
         subject
       end
@@ -318,10 +314,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
           expect(json_response['allowed_agents']).to match_array expected_allowed_agents
         end
-
-        it 'returns feature flags in response header' do
-          expect(response.headers.to_h).to include({ 'Gitlab-Feature-Flag' => 'feature_flag_a=true, feature_flag_b=false' })
-        end
       end
 
       shared_examples_for 'valid allowed_agents request for a job with environment' do
@@ -339,10 +331,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
           expect(json_response['allowed_agents']).to match_array(expected_allowed_agents)
         end
-
-        it 'returns feature flags in response header' do
-          expect(response.headers.to_h).to include({ 'Gitlab-Feature-Flag' => 'feature_flag_a=true, feature_flag_b=false' })
-        end
       end
 
       it_behaves_like 'valid allowed_agents request'
@@ -350,7 +338,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       context 'authentication via primary', :skip_before_request do
         it 'targets the primary' do
           expect(Gitlab::Database::LoadBalancing::SessionMap)
-            .to receive(:with_sessions).and_call_original
+            .to receive(:with_sessions).with([::ApplicationRecord, ::Ci::ApplicationRecord]).and_call_original
 
           expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
             expect(session).to receive(:use_primary).and_call_original
@@ -552,12 +540,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
     def go
       get api("/projects/#{project.id}/jobs", api_user), params: query
-    end
-
-    it_behaves_like 'enforcing job token policies', :read_jobs do
-      let(:request) do
-        get api("/projects/#{project.id}/jobs"), params: { job_token: target_job.token }
-      end
     end
   end
 
@@ -827,9 +809,9 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       end
     end
 
-    describe 'when debug_trace_enabled is true' do
+    describe 'when metadata debug_trace_enabled is set to true' do
       before do
-        job.enable_debug_trace!
+        job.metadata.update!(debug_trace_enabled: true)
       end
 
       it_behaves_like "additional access criteria"
@@ -884,29 +866,49 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     end
   end
 
-  describe "POST /projects/:id/jobs/:job_id/cancel?force" do
-    where(:test_job, :test_user, :force, :expected_job_status, :expected_http_status) do
-      ref(:job)           | ref(:user)       | false | 'success'   | :created
-      ref(:running_job)   | ref(:user)       | false | 'canceled'  | :created
-      ref(:canceling_job) | ref(:user)       | false | 'canceling' | :created
-      ref(:job)           | ref(:user)       | true  | 'success'   | :forbidden
-      ref(:running_job)   | ref(:user)       | true  | 'running'   | :forbidden
-      ref(:running_job)   | ref(:maintainer) | true  | 'running'   | :created # Force cancel does not default to regular cancel
-      ref(:canceling_job) | ref(:user)       | true  | 'canceling' | :forbidden
-      ref(:canceling_job) | ref(:maintainer) | true  | 'canceled'  | :created
-    end
+  [
+    [:job, false, 'success', :user, :created],
+    [:running_job, false, 'canceled', :user, :created],
+    [:canceling_job, false, 'canceling', :user, :created],
+    [:job, true, 'success', :user, :forbidden],
+    [:running_job, true, 'running', :user, :forbidden],
+    [:running_job, true, 'running', :maintainer, :created], # Force cancel does not default to regular cancel
+    [:canceling_job, true, 'canceling', :user, :forbidden],
+    [:canceling_job, true, 'canceled', :maintainer, :created]
+  ].each do |job, force_param, expected_job_status, user_sym, http_status|
+    describe "POST /projects/:id/jobs/:#{job}_id/cancel?force=#{force_param}" do
+      let(:api_user) { send(user_sym) }
 
-    with_them do
       before do
-        post api("/projects/#{project.id}/jobs/#{test_job.id}/cancel?force=#{force}", test_user)
+        post api("/projects/#{project.id}/jobs/#{send(job).id}/cancel?force=#{force_param}", api_user)
       end
 
-      it "responds as expected" do
-        expect(response).to have_gitlab_http_status(expected_http_status)
+      context 'authorized user' do
+        context "#{user_sym} with :cancel_build permission" do
+          it "cancels :#{job}" do
+            expect(response).to have_gitlab_http_status(http_status)
 
-        if expected_http_status == :created
-          json_response = Gitlab::Json.parse(response.body)
-          expect(json_response['status']).to eq(expected_job_status)
+            if http_status != :forbidden
+              json_response = Gitlab::Json.parse(response.body)
+              expect(json_response['status']).to eq(expected_job_status)
+            end
+          end
+        end
+
+        context 'user without :cancel_build permission' do
+          let(:api_user) { reporter }
+
+          it 'does not cancel job' do
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+        end
+      end
+
+      context 'unauthorized user' do
+        let(:api_user) { nil }
+
+        it 'does not cancel job' do
+          expect(response).to have_gitlab_http_status(:unauthorized)
         end
       end
     end
@@ -925,7 +927,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     end
 
     shared_examples 'job retry API call handler' do
-      context 'authorized user with :retry_job permission' do
+      context 'authorized user with :update_build permission' do
         context 'when the job is a build' do
           it 'retries non-running job' do
             expect(response).to have_gitlab_http_status(:created)
@@ -1018,7 +1020,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       context "when credit card validation is needed" do
         let_it_be(:subscription) { create(:gitlab_subscription, namespace: namespace, hosted_plan: free_plan) }
 
-        context 'user with :retry_job permission' do
+        context 'user with :update_build permission' do
           it "can't retry non-running job" do
             call_retry_job
 

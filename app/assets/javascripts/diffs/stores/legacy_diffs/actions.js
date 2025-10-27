@@ -1,6 +1,10 @@
 import Vue from 'vue';
-import { setCookie, handleLocationHash, historyPushState } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import {
+  setCookie,
+  handleLocationHash,
+  historyPushState,
+  scrollToElement,
+} from '~/lib/utils/common_utils';
 import { createAlert, VARIANT_WARNING } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 
@@ -55,7 +59,6 @@ import {
   EVT_MR_PREPARED,
   FILE_DIFF_POSITION_TYPE,
   EVT_DISCUSSIONS_ASSIGNED,
-  OLD_LINE_TYPE,
 } from '../../constants';
 import {
   DISCUSSION_SINGLE_DIFF_FAILED,
@@ -356,7 +359,7 @@ export function fetchDiffFilesMeta() {
       eventHub.$emit(EVT_PERF_MARK_FILE_TREE_END);
       this[types.SET_TREE_DATA]({
         treeEntries,
-        tree: sortTree(tree, 'key'),
+        tree: sortTree(tree),
       });
 
       return data;
@@ -659,48 +662,6 @@ export async function saveDiffDiscussion({ note, formData }) {
     });
 }
 
-export function getLinesForDiscussion({ discussion }) {
-  const lines = [];
-
-  if (!discussion?.diff_file || !discussion?.position) {
-    return lines;
-  }
-
-  const diffFile = this.diffFiles.find((file) => file.file_hash === discussion.diff_file.file_hash);
-
-  if (!diffFile) {
-    return lines;
-  }
-
-  const diffLines = diffFile[INLINE_DIFF_LINES_KEY];
-  let isAdding = false;
-  const { start, end } = discussion.position?.line_range || {};
-
-  if (!start || !end) {
-    return lines;
-  }
-
-  for (let i = 0, diffLinesLength = diffLines.length - 1; i <= diffLinesLength; i += 1) {
-    const line = diffLines[i];
-
-    if (start.line_code === line.line_code) {
-      isAdding = true;
-    }
-
-    if (isAdding) {
-      if (line.type !== OLD_LINE_TYPE) {
-        lines.push(line);
-      }
-
-      if (end.line_code === line.line_code) {
-        break;
-      }
-    }
-  }
-
-  return lines;
-}
-
 export function toggleTreeOpen(path) {
   this[types.TOGGLE_FOLDER_OPEN](path);
 }
@@ -710,8 +671,6 @@ export function setTreeOpen({ path, opened }) {
 }
 
 export function setCurrentFileHash(hash) {
-  if (hash.startsWith('note_')) return;
-
   this[types.SET_CURRENT_DIFF_FILE](hash);
 }
 
@@ -730,7 +689,7 @@ export function goToFile({ path }) {
     const newUrl = new URL(window.location);
     newUrl.hash = fileHash;
     historyPushState(newUrl, { skipScrolling: true });
-    scrollToElement('.diff-files-holder', { behavior: 'auto' });
+    scrollToElement('.diff-files-holder', { duration: 0 });
 
     if (!this.isTreePathLoaded(path)) {
       this.fetchFileByFile();
@@ -1163,8 +1122,7 @@ export function fetchLinkedFile(linkedFileUrl) {
 
 export function fetchLinkedExpandedLine({ fileHash, oldLine, newLine }) {
   const file = this.linkedFile;
-  if (!file || file.file_hash !== fileHash || oldLine === 0 || newLine === 0)
-    return Promise.resolve();
+  if (!file || file.file_hash !== fileHash) return Promise.resolve();
 
   const lines = file[INLINE_DIFF_LINES_KEY];
   if (lineExists(lines, oldLine, newLine)) return Promise.resolve();
@@ -1172,7 +1130,6 @@ export function fetchLinkedExpandedLine({ fileHash, oldLine, newLine }) {
   const matchLine = findClosestMatchLine(lines, newLine);
   const { new_pos: matchNewPosition, old_pos: matchOldPosition } = matchLine.meta_data;
   const matchLineIndex = lines.indexOf(matchLine);
-  const targetIsBeforeMatch = newLine < matchNewPosition;
   const linesInBetween = countLinesInBetween(lines, matchLineIndex);
   const isExpandBoth = linesInBetween !== -1 && linesInBetween < 20;
   const previousLine = lines[matchLineIndex - 1];
@@ -1204,15 +1161,6 @@ export function fetchLinkedExpandedLine({ fileHash, oldLine, newLine }) {
       since: previousLine.new_line + 1,
       to: matchNewPosition - 1,
       bottom: false,
-    });
-  }
-
-  if (targetIsBeforeMatch && isExpandDown && previousLine && newLine < previousLine.new_line) {
-    return loadLines({
-      unfold: true,
-      since: newLine,
-      to: matchNewPosition - 1,
-      bottom: isLastMatchLine,
     });
   }
 

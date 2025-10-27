@@ -1,12 +1,11 @@
 import PersistentUserCallout from './persistent_user_callout';
 
 const PERSISTENT_USER_CALLOUTS = [
-  '.js-persistent-callout',
-  // NOTE: unique callouts selectors are to be removed within https://gitlab.com/gitlab-org/gitlab/-/issues/527723
   '.js-recovery-settings-callout',
   '.js-users-over-license-callout',
   '.js-admin-licensed-user-count-threshold',
   '.js-token-expiry-callout',
+  '.js-registration-enabled-callout',
   '.js-openssl-callout',
   '.js-new-user-signups-cap-reached',
   '.js-security-newsletter-callout',
@@ -19,8 +18,10 @@ const PERSISTENT_USER_CALLOUTS = [
   '.js-namespace-storage-alert',
   '.js-web-hook-disabled-callout',
   '.js-merge-request-settings-callout',
+  '.js-compliance-framework-settings-callout',
   '.js-geo-enable-hashed-storage-callout',
   '.js-geo-migrate-hashed-storage-callout',
+  '.js-unlimited-members-during-trial-alert',
   '.js-branch-rules-info-callout',
   '.js-branch-rules-tip-callout',
   '.js-namespace-over-storage-users-combined-alert',
@@ -31,6 +32,7 @@ const PERSISTENT_USER_CALLOUTS = [
   '.js-pipl-compliance-alert',
   '.gcp-signup-offer',
   '.js-gold-trial-callout',
+  '.js-namespace-user-cap-reached-alert',
   '.js-data-collection-callout',
 ];
 

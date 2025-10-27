@@ -431,25 +431,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#can_invite_group_member?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-
-    before do
-      allow(helper).to receive(:current_user) { user }
-    end
-
-    it 'returns true when current_user can invite members' do
-      group.add_owner(user)
-
-      expect(helper.can_invite_group_member?(group)).to be(true)
-    end
-
-    it 'returns false when current_user can not invite members' do
-      expect(helper.can_invite_group_member?(group)).to be(false)
-    end
-  end
-
   describe '#localized_jobs_to_be_done_choices' do
     it 'has a translation for all `jobs_to_be_done` values' do
       expect(localized_jobs_to_be_done_choices.keys).to match_array(NamespaceSetting.jobs_to_be_dones.keys)
@@ -524,47 +505,19 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       expect(helper.group_overview_tabs_app_data(group)).to match(
         {
           group_id: group.id,
-          subgroups_and_projects_endpoint:
-            including("/groups/#{group.path}/-/children.json?active=true"),
+          subgroups_and_projects_endpoint: including("/groups/#{group.path}/-/children.json"),
           shared_projects_endpoint: including("/groups/#{group.path}/-/shared_projects.json"),
-          inactive_subgroups_and_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
+          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?archived=only"),
           current_group_visibility: group.visibility,
           initial_sort: initial_sort,
           show_schema_markup: 'true',
           new_subgroup_path: including("groups/new?parent_id=#{group.id}#create-group-pane"),
           new_project_path: including("/projects/new?namespace_id=#{group.id}"),
           empty_projects_illustration: including('illustrations/empty-state/empty-projects-md'),
+          empty_subgroup_illustration: including('illustrations/empty-state/empty-projects-md'),
           render_empty_state: 'true',
           can_create_subgroups: 'true',
           can_create_projects: 'true'
-        }
-      )
-    end
-  end
-
-  describe '#groups_show_app_data' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:initial_sort) { 'created_asc' }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(user)
-      allow(helper).to receive(:can?).with(user, :create_subgroup, group) { true }
-      allow(helper).to receive(:can?).with(user, :create_projects, group) { true }
-      allow(helper).to receive(:project_list_sort_by).and_return(initial_sort)
-    end
-
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.groups_show_app_data(group))).to match(
-        {
-          'subgroups_and_projects_endpoint' => group_children_path(group, format: :json),
-          'initial_sort' => initial_sort,
-          'full_path' => group.full_path,
-          'new_subgroup_path' => "/groups/new?parent_id=#{group.id}#create-group-pane",
-          'new_project_path' => "/projects/new?namespace_id=#{group.id}",
-          'empty_projects_illustration' => including('illustrations/empty-state/empty-projects-md'),
-          'can_create_subgroups' => true,
-          'can_create_projects' => true
         }
       )
     end
@@ -599,53 +552,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
       it 'when user can not see the project' do
         expect(helper.show_group_readme?(group)).to be(false)
-      end
-    end
-  end
-
-  describe '#group_archive_settings_app_data' do
-    let_it_be(:group) { create(:group) }
-
-    subject { helper.group_archive_settings_app_data(group) }
-
-    it 'returns correct data' do
-      is_expected.to match({
-        resource_type: 'group',
-        resource_id: group.id,
-        resource_path: including(group.full_path)
-      })
-    end
-  end
-
-  describe '#group_unarchive_settings_app_data' do
-    let_it_be_with_reload(:ancestor) { create(:group) }
-    let_it_be(:group) { create(:group, parent: ancestor) }
-
-    subject { helper.group_unarchive_settings_app_data(group) }
-
-    context 'when ancestor is not archived' do
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'group',
-          resource_id: group.id,
-          resource_path: including(group.full_path),
-          ancestors_archived: 'false'
-        })
-      end
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        ancestor.archive
-      end
-
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'group',
-          resource_id: group.id,
-          resource_path: including(group.full_path),
-          ancestors_archived: 'true'
-        })
       end
     end
   end
@@ -827,17 +733,109 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#groups_list_with_filtered_search_app_data' do
-    let_it_be(:endpoint) { '/groups' }
+  describe('#group_confirm_modal_data') do
+    using RSpec::Parameterized::TableSyntax
+    let_it_be(:group) { create(:group, path: "foo") }
 
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.groups_list_with_filtered_search_app_data(endpoint))).to eq(
-        {
-          'endpoint' => endpoint,
-          'initial_sort' => 'created_desc',
-          'base_path' => '/dashboard/groups'
-        }
-      )
+    fake_form_id = "fake_form_id"
+    where(:prevent_delete_response, :adjourned_deletion, :is_button_disabled, :form_value_id, :permanently_remove, :button_text, :has_security_policy_project) do
+      true  | false | "true"  | nil           | false | "Delete"       | true
+      true  | true  | "true"  | fake_form_id  | true  | nil            | false
+      false | false | "true"  | nil           | false | "Delete group" | true
+      false | true  | "false" | fake_form_id  | true  | nil            | false
+    end
+
+    with_them do
+      it "returns expected parameters" do
+        allow(group).to receive(:linked_to_subscription?).and_return(prevent_delete_response)
+        allow(group).to receive(:adjourned_deletion?).and_return(adjourned_deletion)
+
+        expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text, has_security_policy_project: has_security_policy_project, permanently_remove: permanently_remove)
+        expect(expected).to eq({
+          button_text: button_text.nil? ? "Delete group" : button_text,
+          confirm_danger_message: remove_group_message(group, permanently_remove),
+          remove_form_id: form_value_id,
+          phrase: group.full_path,
+          button_testid: "remove-group-button",
+          disabled: is_button_disabled,
+          html_confirmation_message: 'true'
+        })
+      end
+    end
+  end
+
+  describe '#remove_group_message' do
+    let_it_be(:group) { create(:group) }
+    let(:delayed_deletion_message) { "The contents of this group, its subgroups and projects will be permanently deleted after" }
+    let(:permanent_deletion_message) { ["You are about to delete the group #{group.name}", "After you delete a group, you <strong>cannot</strong> restore it or its components."] }
+
+    subject { helper.remove_group_message(group, false) }
+
+    shared_examples 'permanent deletion message' do
+      it 'returns the message related to permanent deletion' do
+        expect(subject).to include(*permanent_deletion_message)
+      end
+    end
+
+    shared_examples 'delayed deletion message' do
+      it 'returns the message related to delayed deletion' do
+        expect(subject).to include(delayed_deletion_message)
+      end
+    end
+
+    context 'delayed deletion feature is available' do
+      before do
+        allow(group).to receive(:adjourned_deletion?).and_return(true)
+      end
+
+      it_behaves_like 'delayed deletion message'
+
+      context 'group is already marked for deletion' do
+        before do
+          create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
+          allow(group).to receive(:marked_for_deletion?).and_return(true)
+        end
+
+        it_behaves_like 'permanent deletion message'
+      end
+
+      context 'when group delay deletion is enabled' do
+        before do
+          stub_application_setting(delayed_group_deletion: true)
+        end
+
+        it_behaves_like 'delayed deletion message'
+      end
+
+      context 'when group delay deletion is disabled' do
+        before do
+          stub_application_setting(delayed_group_deletion: false)
+        end
+
+        it_behaves_like 'delayed deletion message'
+      end
+
+      context "group has not been marked for deletion" do
+        let(:group) { build(:group) }
+
+        context "'permanently_remove' argument is set to 'true'" do
+          it "displays permanent deletion message" do
+            allow(group).to receive(:marked_for_deletion?).and_return(false)
+            allow(group).to receive(:adjourned_deletion?).and_return(true)
+
+            expect(subject).to include(delayed_deletion_message)
+            expect(helper.remove_group_message(group, true)).to include(*permanent_deletion_message)
+          end
+        end
+      end
+    end
+
+    context 'delayed deletion feature is not available' do
+      before do
+        stub_feature_flags(downtier_delayed_deletion: false)
+      end
+
+      it_behaves_like 'permanent deletion message'
     end
   end
 
@@ -855,65 +853,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
     it 'returns group merge requests' do
       expect(helper.group_merge_requests(group)).to contain_exactly(merge_request)
-    end
-  end
-
-  describe '#step_up_auth_provider_options_for_select' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be(:group) { create(:group) }
-    let_it_be(:current_user) { create(:user, owner_of: group) }
-
-    let(:omniauth_provider_oidc) do
-      GitlabSettings::Options.new(
-        name: "openid_connect",
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    let(:omniauth_provider_oidc_only_namespace) do
-      GitlabSettings::Options.new(
-        name: "openid_connect_only_namespace",
-        label: "OpenID Connect (Only namespace)",
-        args: {
-          strategy_class: 'OmniAuth::Strategies::OpenIDConnect'
-        },
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    subject { helper.step_up_auth_provider_options_for_select }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-
-      stub_omniauth_setting(enabled: true, providers: providers)
-      allow(Devise).to receive(:omniauth_providers).and_return(providers.map(&:name))
-    end
-
-    where(:providers, :expected_options) do
-      [ref(:omniauth_provider_oidc), ref(:omniauth_provider_oidc_only_namespace)] | [['Openid connect', 'openid_connect'], ['OpenID Connect (Only namespace)', 'openid_connect_only_namespace']]
-      [ref(:omniauth_provider_oidc)] | [['Openid connect', 'openid_connect']]
-      [] | []
-    end
-    with_them do
-      it { is_expected.to match_array(expected_options) }
     end
   end
 end

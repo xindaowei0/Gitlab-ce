@@ -27,12 +27,10 @@ module Types
     field :username,
       type: GraphQL::Types::String,
       null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Username of the user. Unique within the instance of GitLab.'
     field :name,
       type: GraphQL::Types::String,
       null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       resolver_method: :redacted_name,
       description: 'Human-readable name of the user. ' \
         'Returns `****` if the user is a project bot and the requester does not have permission to view the project.'
@@ -90,9 +88,6 @@ module Types
     field :group_count,
       resolver: Resolvers::Users::GroupCountResolver,
       description: 'Group count for the user.'
-    field :project_count,
-      resolver: Resolvers::Users::ProjectCountResolver,
-      description: 'Project count for the user.'
     field :status,
       type: Types::UserStatusType,
       null: true,
@@ -114,8 +109,7 @@ module Types
     field :namespace,
       type: Types::NamespaceType,
       null: true,
-      description: 'Personal namespace of the user.',
-      resolver_method: :resolve_user_namespace
+      description: 'Personal namespace of the user.'
 
     field :todos,
       Types::TodoType.connection_type,
@@ -140,10 +134,6 @@ module Types
       Types::UserCalloutType.connection_type,
       null: true,
       description: 'User callouts that belong to the user.'
-    field :group_callouts,
-      Types::Users::GroupCalloutType.connection_type,
-      null: true,
-      description: 'User callouts that belong to the user per group.'
     field :timelogs,
       Types::TimelogType.connection_type,
       null: true,
@@ -161,7 +151,7 @@ module Types
       description: 'Saved reply authored by the user.'
 
     field :gitpod_enabled, GraphQL::Types::Boolean, null: true,
-      description: 'Whether Ona is enabled at the user level.'
+      description: 'Whether Gitpod is enabled at the user level.'
 
     field :user_preferences, ::Types::UserPreferencesType,
       null: true,
@@ -171,10 +161,10 @@ module Types
     field :preferences_gitpod_path,
       GraphQL::Types::String,
       null: true,
-      description: 'Web path to the Ona section within user preferences.'
+      description: 'Web path to the Gitpod section within user preferences.'
 
     field :profile_enable_gitpod_path, GraphQL::Types::String, null: true,
-      description: 'Web path to enable Ona for the user.'
+      description: 'Web path to enable Gitpod for the user.'
 
     field :user_achievements,
       Types::Achievements::UserAchievementType.connection_type,
@@ -217,16 +207,10 @@ module Types
       null: true,
       description: 'Discord ID of the user.'
 
-    field :github,
-      type: ::GraphQL::Types::String,
-      null: true,
-      description: 'GitHub profile name of the user.'
-
     field :organization,
       type: ::GraphQL::Types::String,
       null: true,
-      description: 'Who the user represents or works for.',
-      method: :user_detail_organization
+      description: 'Who the user represents or works for.'
 
     field :job_title,
       type: ::GraphQL::Types::String,
@@ -270,12 +254,6 @@ module Types
 
     def redacted_name
       object.redacted_name(context[:current_user])
-    end
-
-    def resolve_user_namespace
-      return object.namespace if object.namespace&.organization_id == context[:current_organization].id
-
-      nil
     end
   end
 end

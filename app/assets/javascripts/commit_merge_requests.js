@@ -61,7 +61,7 @@ export function createContent(mergeRequests) {
 }
 
 export function fetchCommitMergeRequests() {
-  const $container = $('#js-commit-merge-requests');
+  const $container = $('.merge-requests');
 
   axios
     .get($container.data('projectCommitPath'))

@@ -13,11 +13,10 @@ class MergeRequests::ResolveTodosWorker
   idempotent!
 
   def perform(merge_request_id, user_id)
-    merge_request = MergeRequest.find_by_id(merge_request_id)
-    user = User.find_by_id(user_id)
-
-    return unless merge_request && user
+    merge_request = MergeRequest.find(merge_request_id)
+    user = User.find(user_id)
 
     MergeRequests::ResolveTodosService.new(merge_request, user).execute
+  rescue ActiveRecord::RecordNotFound
   end
 end

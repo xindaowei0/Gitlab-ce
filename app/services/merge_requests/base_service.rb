@@ -5,7 +5,6 @@ module MergeRequests
     extend ::Gitlab::Utils::Override
     include MergeRequests::AssignsMergeParams
     include MergeRequests::ErrorLogger
-    include Gitlab::Utils::StrongMemoize
 
     delegate :repository, to: :project
 
@@ -17,25 +16,22 @@ module MergeRequests
       SystemNoteService.change_status(merge_request, merge_request.target_project, current_user, state, nil)
     end
 
-    def hook_data(merge_request, action, old_rev: nil, old_associations: {}, system: false, system_action: nil)
+    def hook_data(merge_request, action, old_rev: nil, old_associations: {})
       hook_data = merge_request.to_hook_data(current_user, old_associations: old_associations, action: action)
 
       if old_rev && !Gitlab::Git.blank_ref?(old_rev)
         hook_data[:object_attributes][:oldrev] = old_rev
       end
 
-      hook_data[:object_attributes][:system] = system
-      hook_data[:object_attributes][:system_action] = system_action if system && system_action
-
       hook_data
     end
 
-    def execute_hooks(merge_request, action = 'open', old_rev: nil, old_associations: {}, system: false, system_action: nil)
+    def execute_hooks(merge_request, action = 'open', old_rev: nil, old_associations: {})
       # NOTE: Due to the async merge request diffs generation, we need to skip this for CreateService and execute it in
       #   AfterCreateService instead so that the webhook consumers receive the update when diffs are ready.
       return if merge_request.skip_ensure_merge_request_diff
 
-      merge_data = Gitlab::Lazy.new { hook_data(merge_request, action, old_rev: old_rev, old_associations: old_associations, system: system, system_action: system_action) }
+      merge_data = Gitlab::Lazy.new { hook_data(merge_request, action, old_rev: old_rev, old_associations: old_associations) }
       merge_request.project.execute_hooks(merge_data, :merge_request_hooks)
       merge_request.project.execute_integrations(merge_data, :merge_request_hooks)
 
@@ -92,7 +88,6 @@ module MergeRequests
       merge_request_activity_counter.track_reviewers_changed_action(user: current_user)
       trigger_merge_request_reviewers_updated(merge_request)
 
-      set_reviewers_approved(merge_request, new_reviewers) if new_reviewers.any?
       set_first_reviewer_assigned_at_metrics(merge_request) if new_reviewers.any?
       trigger_user_merge_request_updated(merge_request)
     end
@@ -189,6 +184,7 @@ module MergeRequests
       end
 
       filter_reviewer(merge_request)
+      filter_suggested_reviewers
     end
 
     def filter_reviewer(merge_request)
@@ -217,11 +213,8 @@ module MergeRequests
       end
     end
 
-    def set_reviewers_approved(merge_request, new_reviewers)
-      approval_users = merge_request.approvals_for_user_ids(new_reviewers.map(&:id))
-
-      merge_request.merge_request_reviewers_with(approval_users.select(:user_id))
-        .update_all(state: :approved)
+    def filter_suggested_reviewers
+      # Implemented in EE
     end
 
     def merge_request_metrics_service(merge_request)
@@ -239,7 +232,7 @@ module MergeRequests
     end
 
     def create_pipeline_for(merge_request, user, async: false, allow_duplicate: false)
-      create_pipeline_params = params.slice(:push_options, :gitaly_context).merge(allow_duplicate: allow_duplicate)
+      create_pipeline_params = params.slice(:push_options).merge(allow_duplicate: allow_duplicate)
       service = MergeRequests::CreatePipelineService.new(
         project: project, current_user: user, params: create_pipeline_params
       )
@@ -287,7 +280,7 @@ module MergeRequests
     end
 
     def trigger_user_merge_request_updated(merge_request)
-      [merge_request.author, *merge_request.assignees, *merge_request.reviewers].uniq.each do |user|
+      [merge_request.assignees, merge_request.reviewers].flatten.uniq.each do |user|
         GraphqlTriggers.user_merge_request_updated(user, merge_request)
       end
     end
@@ -320,15 +313,6 @@ module MergeRequests
       return unless response.success?
 
       todo_service.merge_request_became_unmergeable(merge_request)
-    end
-
-    def duo_code_review_bot
-      ::Users::Internal.duo_code_review_bot
-    end
-    strong_memoize_attr :duo_code_review_bot
-
-    def invalidate_all_users_cache_count(merge_request)
-      invalidate_cache_counts(merge_request, users: [*merge_request.assignees, *merge_request.reviewers, merge_request.author].uniq)
     end
   end
 end

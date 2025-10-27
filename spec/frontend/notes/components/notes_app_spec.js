@@ -3,12 +3,13 @@ import { createTestingPinia } from '@pinia/testing';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import $ from 'jquery';
 import Vue, { nextTick } from 'vue';
-import { getActivePinia, PiniaVuePlugin, setActivePinia } from 'pinia';
+import { PiniaVuePlugin } from 'pinia';
 import VueApollo from 'vue-apollo';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
+import batchComments from '~/batch_comments/stores/modules/batch_comments';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { getLocationHash } from '~/lib/utils/url_utility';
@@ -19,6 +20,7 @@ import NotesApp from '~/notes/components/notes_app.vue';
 import NotesActivityHeader from '~/notes/components/notes_activity_header.vue';
 import NoteableDiscussion from '~/notes/components/noteable_discussion.vue';
 import * as constants from '~/notes/constants';
+import createStore from '~/notes/stores';
 import OrderedLayout from '~/notes/components/ordered_layout.vue';
 // TODO: use generated fixture (https://gitlab.com/gitlab-org/gitlab-foss/issues/62491)
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
@@ -30,11 +32,7 @@ import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import noteQuery from '~/notes/graphql/note.query.graphql';
-import { useBatchComments } from '~/batch_comments/store';
-import * as types from '~/notes/stores/mutation_types';
-import { SET_BATCH_COMMENTS_DRAFTS } from '~/batch_comments/stores/modules/batch_comments/mutation_types';
 import * as mockData from '../mock_data';
-import { createDiscussionMock } from '../mock_data';
 
 jest.mock('~/behaviors/markdown/render_gfm');
 jest.mock('~/lib/utils/resize_observer', () => ({
@@ -52,47 +50,26 @@ const propsData = {
   notesFilterValue: TEST_NOTES_FILTER_VALUE,
 };
 
-Vue.use(VueApollo);
 Vue.use(PiniaVuePlugin);
 
 describe('note_app', () => {
   let axiosMock;
+  let mountComponent;
   let wrapper;
+  let store;
   let pinia;
 
   const initStore = (notesData = propsData.notesData) => {
-    useNotes().setNotesData(notesData);
-    useNotes().setNoteableData(propsData.noteableData);
-    useNotes().setUserData(mockData.userDataMock);
-    useNotes().setTargetNoteHash(getLocationHash());
+    store.dispatch('setNotesData', notesData);
+    store.dispatch('setNoteableData', propsData.noteableData);
+    store.dispatch('setUserData', mockData.userDataMock);
+    store.dispatch('setTargetNoteHash', getLocationHash());
     // call after mounted hook
     queueMicrotask(() => {
       queueMicrotask(() => {
-        useNotes().fetchNotes();
+        store.dispatch('fetchNotes');
       });
     });
-  };
-
-  const mountComponent = ({ props = {} } = {}) => {
-    initStore();
-    wrapper = mount(
-      {
-        components: {
-          NotesApp,
-        },
-        template: `<div class="js-vue-notes-event">
-            <notes-app ref="notesApp" v-bind="$attrs" />
-          </div>`,
-        inheritAttrs: false,
-      },
-      {
-        propsData: {
-          ...propsData,
-          ...props,
-        },
-        pinia,
-      },
-    );
   };
 
   const findCommentButton = () => wrapper.find('[data-testid="comment-button"]');
@@ -110,14 +87,36 @@ describe('note_app', () => {
     $('body').attr('data-page', 'projects:merge_requests:show');
 
     axiosMock = new AxiosMockAdapter(axios);
+    Vue.use(VueApollo);
 
-    pinia = createTestingPinia({
-      plugins: [globalAccessorPlugin],
-      stubActions: false,
-    });
+    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
     useLegacyDiffs();
     useNotes();
-    useBatchComments();
+
+    store = createStore();
+
+    mountComponent = ({ props = {} } = {}) => {
+      initStore();
+      return mount(
+        {
+          components: {
+            NotesApp,
+          },
+          template: `<div class="js-vue-notes-event">
+            <notes-app ref="notesApp" v-bind="$attrs" />
+          </div>`,
+          inheritAttrs: false,
+        },
+        {
+          propsData: {
+            ...propsData,
+            ...props,
+          },
+          store,
+          pinia,
+        },
+      );
+    };
   });
 
   afterEach(() => {
@@ -127,7 +126,7 @@ describe('note_app', () => {
   describe('render', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-      mountComponent();
+      wrapper = mountComponent();
       return waitForPromises();
     });
 
@@ -170,7 +169,7 @@ describe('note_app', () => {
   describe('render with comments disabled', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-      mountComponent({
+      wrapper = mountComponent({
         // why: In this integration test, previously we manually set store.state.commentsDisabled
         //      This stopped working when we added `<discussion-filter>` into the component tree.
         //      Let's lean into the integration scope and use a prop that "disables comments".
@@ -194,9 +193,10 @@ describe('note_app', () => {
   describe('timeline view', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-      useNotes()[types.SET_TIMELINE_VIEW](true);
+      store.state.commentsDisabled = false;
+      store.state.isTimelineEnabled = true;
 
-      mountComponent();
+      wrapper = mountComponent();
       return waitForPromises();
     });
 
@@ -207,7 +207,7 @@ describe('note_app', () => {
 
   describe('while fetching data', () => {
     beforeEach(() => {
-      mountComponent();
+      wrapper = mountComponent();
     });
 
     it('renders skeleton notes', () => {
@@ -226,7 +226,7 @@ describe('note_app', () => {
     describe('individual note', () => {
       beforeEach(() => {
         axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-        mountComponent();
+        wrapper = mountComponent();
         return waitForPromises().then(() => {
           wrapper.find('.js-note-edit').trigger('click');
         });
@@ -249,7 +249,7 @@ describe('note_app', () => {
     describe('discussion note', () => {
       beforeEach(() => {
         axiosMock.onAny().reply(mockData.getDiscussionNoteResponse);
-        mountComponent();
+        wrapper = mountComponent();
         return waitForPromises().then(() => {
           wrapper.find('.js-note-edit').trigger('click');
         });
@@ -273,7 +273,7 @@ describe('note_app', () => {
   describe('new note form', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-      mountComponent();
+      wrapper = mountComponent();
       return waitForPromises();
     });
 
@@ -287,7 +287,7 @@ describe('note_app', () => {
   describe('edit form', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-      mountComponent();
+      wrapper = mountComponent();
       return waitForPromises();
     });
 
@@ -303,36 +303,34 @@ describe('note_app', () => {
   describe('emoji awards', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(HTTP_STATUS_OK, []);
-      mountComponent();
+      wrapper = mountComponent();
       return waitForPromises();
     });
 
     it('dispatches toggleAward after toggleAward event', () => {
-      const fakeDiscussion = createDiscussionMock();
-      const [firstNote] = fakeDiscussion.notes;
-      firstNote.award_emoji = [{ name: 'test', awardName: 'test', user: { id: 1 } }];
-      useNotes()[types.ADD_NEW_NOTE]({
-        discussion: fakeDiscussion,
-      });
       const toggleAwardEvent = new CustomEvent('toggleAward', {
         detail: {
           awardName: 'test',
-          noteId: firstNote.id,
+          noteId: 1,
+        },
+      });
+      const toggleAwardAction = jest.fn().mockName('toggleAward');
+      wrapper.vm.$store.hotUpdate({
+        actions: {
+          toggleAward: toggleAwardAction,
         },
       });
 
-      const activePinia = getActivePinia();
+      wrapper.vm.$parent.$el.dispatchEvent(toggleAwardEvent);
 
-      wrapper.element.dispatchEvent(toggleAwardEvent);
+      jest.advanceTimersByTime(2);
 
-      jest.runOnlyPendingTimers();
+      expect(toggleAwardAction).toHaveBeenCalledTimes(1);
+      const [, payload] = toggleAwardAction.mock.calls[0];
 
-      // timers change the active pinia instance
-      setActivePinia(activePinia);
-
-      expect(useNotes().toggleAward).toHaveBeenCalledWith({
+      expect(payload).toEqual({
         awardName: 'test',
-        noteId: firstNote.id,
+        noteId: 1,
       });
     });
   });
@@ -340,28 +338,30 @@ describe('note_app', () => {
   describe('mounted', () => {
     beforeEach(() => {
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
-      mountComponent();
+      wrapper = mountComponent();
       return waitForPromises();
     });
 
     it('should listen hashchange event for notes', () => {
       const hash = 'note_1234';
       jest.spyOn(urlUtility, 'getLocationHash').mockReturnValue(hash);
+      const dispatchMock = jest.spyOn(store, 'dispatch');
       window.dispatchEvent(new Event('hashchange'), hash);
 
-      expect(useNotes().setTargetNoteHash).toHaveBeenCalledWith('note_1234');
+      expect(dispatchMock).toHaveBeenCalledWith('setTargetNoteHash', 'note_1234');
     });
   });
 
   describe('when sort direction is desc', () => {
     beforeEach(() => {
-      useNotes()[types.SET_DISCUSSIONS_SORT]({ direction: constants.DESC });
-      useNotes()[types.SET_NOTES_LOADING_STATE](true);
-      useNotes()[types.ADD_NEW_NOTE]({ discussion: mockData.discussionMock });
+      store = createStore();
+      store.state.discussionSortOrder = constants.DESC;
+      store.state.isLoading = true;
+      store.state.discussions = [mockData.discussionMock];
 
       wrapper = shallowMount(NotesApp, {
         propsData,
-        pinia,
+        store,
         stubs: {
           'ordered-layout': OrderedLayout,
         },
@@ -379,12 +379,13 @@ describe('note_app', () => {
 
   describe('when sort direction is asc', () => {
     beforeEach(() => {
-      useNotes()[types.SET_NOTES_LOADING_STATE](true);
-      useNotes()[types.ADD_NEW_NOTE]({ discussion: mockData.discussionMock });
+      store = createStore();
+      store.state.isLoading = true;
+      store.state.discussions = [mockData.discussionMock];
 
       wrapper = shallowMount(NotesApp, {
         propsData,
-        pinia,
+        store,
         stubs: {
           'ordered-layout': OrderedLayout,
         },
@@ -410,12 +411,13 @@ describe('note_app', () => {
         .fn()
         .mockResolvedValue(mockData.singleNoteResponseFactory({ urlHash, authorId }));
 
-      useNotes()[types.SET_NOTES_LOADING_STATE](true);
-      useNotes()[types.SET_TARGET_NOTE_HASH](urlHash);
+      store = createStore();
+      store.state.isLoading = true;
+      store.state.targetNoteHash = urlHash;
 
       wrapper = shallowMount(NotesApp, {
         propsData,
-        pinia,
+        store,
         apolloProvider: createMockApollo([[noteQuery, noteQueryHandler]]),
         stubs: {
           'ordered-layout': OrderedLayout,
@@ -458,15 +460,17 @@ describe('note_app', () => {
 
   describe('when multiple draft types are present', () => {
     beforeEach(() => {
-      useNotes()[types.SET_NOTES_LOADING_STATE](true);
-      useBatchComments()[SET_BATCH_COMMENTS_DRAFTS]([
+      store = createStore();
+      store.registerModule('batchComments', batchComments());
+      store.state.batchComments.drafts = [
         mockData.draftDiffDiscussion,
         mockData.draftReply,
         ...mockData.draftComments,
-      ]);
+      ];
+      store.state.isLoading = false;
       wrapper = shallowMount(NotesApp, {
         propsData,
-        pinia,
+        store,
         stubs: {
           OrderedLayout,
         },
@@ -485,8 +489,9 @@ describe('note_app', () => {
   describe('fetching discussions', () => {
     describe('when note anchor is not present', () => {
       it('does not include extra query params', async () => {
+        store = createStore();
         initStore();
-        wrapper = shallowMount(NotesApp, { propsData, pinia });
+        wrapper = shallowMount(NotesApp, { propsData, store });
         await waitForPromises();
 
         expect(axiosMock.history.get[0].params).toEqual({ per_page: 20 });
@@ -501,7 +506,7 @@ describe('note_app', () => {
         });
         return shallowMount(NotesApp, {
           propsData,
-          pinia,
+          store: createStore(),
         });
       };
 
@@ -543,7 +548,7 @@ describe('note_app', () => {
       window.mrTabs = { eventHub: notesEventHub };
       axiosMock.onAny().reply(mockData.getIndividualNoteResponse);
       trackingSpy = mockTracking(undefined, window.document, jest.spyOn);
-      mountComponent();
+      wrapper = mountComponent();
     });
 
     describe('when adding a new comment to an existing review', () => {
@@ -583,7 +588,7 @@ describe('note_app', () => {
 
     it('sends quote to main reply editor', async () => {
       jest.spyOn(CopyAsGFM, 'selectionToGfm').mockReturnValueOnce('foo');
-      mountComponent();
+      wrapper = mountComponent();
       const replySpy = jest.spyOn(wrapper.findComponent(CommentForm).vm, 'append');
       const target = wrapper.element.querySelector('p');
       stubSelection(target);
@@ -595,7 +600,7 @@ describe('note_app', () => {
     it('sends quote to discussion reply editor', async () => {
       jest.spyOn(CopyAsGFM, 'selectionToGfm').mockReturnValueOnce('foo');
       axiosMock.onAny().reply(mockData.getDiscussionNoteResponse);
-      mountComponent();
+      wrapper = mountComponent();
       await waitForPromises();
       const replySpy = jest.spyOn(wrapper.findComponent(NoteableDiscussion).vm, 'showReplyForm');
       const target = wrapper.element.querySelector('.js-noteable-discussion p');
@@ -603,44 +608,6 @@ describe('note_app', () => {
       Mousetrap.trigger(keysFor(ISSUABLE_COMMENT_OR_REPLY)[0]);
       await nextTick();
       expect(replySpy).toHaveBeenCalledWith('foo');
-    });
-  });
-
-  describe('noteableType computed property', () => {
-    const createComponent = (noteableType, type) => {
-      return shallowMount(NotesApp, {
-        propsData: {
-          ...propsData,
-          noteableData: {
-            ...propsData.noteableData,
-            noteableType,
-            type,
-          },
-        },
-        pinia,
-      });
-    };
-
-    it('returns the noteableType as is for regular types', () => {
-      wrapper = createComponent('Issue', 'issue');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('Issue');
-
-      wrapper = createComponent('MergeRequest', 'merge_request');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('MergeRequest');
-    });
-
-    it('capitalizes the first letter for incident type & does not return noteableType', () => {
-      wrapper = createComponent('Incident', 'incident');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('Incident');
-
-      wrapper = createComponent('Issue', 'incident');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('Incident');
-    });
-
-    it('handles empty values gracefully', () => {
-      wrapper = createComponent('', '');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('');
-      expect(wrapper.vm.noteableType).toBe('');
     });
   });
 });

@@ -31,7 +31,6 @@ module API
               bad_request!('Found more than one set of credentials') if found.size > 1
 
               location, raw = found.first
-              set_current_token(raw)
               find_token_from_raw_credentials(strategies[location], raw)
             end
 
@@ -43,11 +42,7 @@ module API
 
           def access_token_from_namespace_inheritable
             token = token_from_namespace_inheritable
-            return unless token.is_a? PersonalAccessToken
-
-            ::PersonalAccessTokens::LastUsedService.new(token).execute
-
-            token
+            token if token.is_a? PersonalAccessToken
           end
 
           def user_from_namespace_inheritable
@@ -63,10 +58,6 @@ module API
           end
 
           private
-
-          def set_current_token(raw)
-            self.current_token = raw.password
-          end
 
           def find_token_from_raw_credentials(token_types, raw)
             token_types.each do |token_type|

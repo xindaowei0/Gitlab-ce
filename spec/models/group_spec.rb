@@ -45,6 +45,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:clusters).class_name('Clusters::Cluster') }
     it { is_expected.to have_many(:container_repositories) }
     it { is_expected.to have_many(:milestones) }
+    it { is_expected.to have_many(:group_deploy_keys) }
     it { is_expected.to have_many(:integrations) }
     it { is_expected.to have_one(:dependency_proxy_setting) }
     it { is_expected.to have_one(:dependency_proxy_image_ttl_policy) }
@@ -261,11 +262,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Referable) }
   end
 
-  describe 'delegations' do
-    it { is_expected.to delegate_method(:step_up_auth_required_oauth_provider).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:step_up_auth_required_oauth_provider=).to(:namespace_settings).with_arguments(:args) }
-  end
-
   describe 'validations' do
     let_it_be(:private_organization) { create(:organization, :private) }
     let_it_be(:public_organization) { create(:organization, :public) }
@@ -305,7 +301,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         it 'does not allow a subgroup to have the same name as an existing subgroup' do
           sub_group1 = create(:group, parent: group, name: "SG", path: 'api')
-          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: sub_group1.organization)
+          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: organization)
 
           expect(sub_group1).to be_valid
           expect(sub_group2).not_to be_valid
@@ -1079,32 +1075,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '.sort_by_attribute' do
-    let_it_be(:group_1) { create(:group, id: 10, name: 'Y group') }
-    let_it_be(:group_2) { create(:group, id: 11, name: 'J group', created_at: 2.days.ago, updated_at: 1.day.ago) }
-    let_it_be(:group_3) { create(:group, id: 12, name: 'A group') }
-    let_it_be(:group_4) { create(:group, id: 13, name: 'F group', created_at: 1.day.ago, updated_at: 1.day.ago) }
-
-    let_it_be(:project_1) do
-      create(:project, namespace: group_1, statistics: create(:project_statistics, storage_size: 1278370))
-    end
-
-    let_it_be(:project_2) do
-      create(:project, namespace: group_2, statistics: create(:project_statistics, storage_size: 3178370))
-    end
-
-    let_it_be(:project_3) do
-      create(:project, namespace: group_3, statistics: create(:project_statistics, storage_size: 1178370))
-    end
-
-    let_it_be(:project_4) do
-      create(:project, namespace: group_4, statistics: create(:project_statistics, storage_size: 2278370))
-    end
-
-    subject { described_class.with_statistics.with_route.sort_by_attribute(sort) }
-
     before do
       group.destroy!
     end
+
+    let!(:group_1) { create(:group, id: 10, name: 'Y group') }
+    let!(:group_2) { create(:group, id: 11, name: 'J group', created_at: 2.days.ago, updated_at: 1.day.ago) }
+    let!(:group_3) { create(:group, id: 12, name: 'A group') }
+    let!(:group_4) { create(:group, id: 13, name: 'F group', created_at: 1.day.ago, updated_at: 1.day.ago) }
+
+    subject { described_class.with_statistics.with_route.sort_by_attribute(sort) }
 
     context 'when sort by is not provided' do
       let(:sort) { nil }
@@ -1150,19 +1130,83 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
     end
 
-    context 'when sort by storage_size_keyset_asc' do
-      let(:sort) { 'storage_size_keyset_asc' }
-
-      it { is_expected.to match_array([group_3, group_1, group_4, group_2]) }
-    end
-
-    context 'when sort by storage_size_keyset_desc' do
-      let(:sort) { 'storage_size_keyset_desc' }
-
-      it { is_expected.to match_array([group_2, group_4, group_1, group_3]) }
-    end
-
     context 'when sort by storage_size_desc' do
+      let!(:project_1) do
+        create(:project,
+          namespace: group_1,
+          statistics: build(
+            :project_statistics,
+            namespace: group_1,
+            repository_size: 2178370,
+            storage_size: 1278370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_2) do
+        create(:project,
+          namespace: group_2,
+          statistics: build(
+            :project_statistics,
+            namespace: group_2,
+            repository_size: 3178370,
+            storage_size: 3178370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_3) do
+        create(:project,
+          namespace: group_3,
+          statistics: build(
+            :project_statistics,
+            namespace: group_3,
+            repository_size: 1278370,
+            storage_size: 1178370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_4) do
+        create(:project,
+          namespace: group_4,
+          statistics: build(
+            :project_statistics,
+            namespace: group_4,
+            repository_size: 2178370,
+            storage_size: 2278370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
       let(:sort) { 'storage_size_desc' }
 
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
@@ -1254,120 +1298,28 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '.aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
+      let!(:date) { 10.days.ago }
 
-      subject(:relation) { described_class.aimed_for_deletion }
-
-      it 'only includes groups marked for deletion', :aggregate_failures do
-        is_expected.to include(group_marked_for_deletion)
-        is_expected.not_to include(group_not_marked_for_deletion)
-      end
-    end
-
-    describe '.self_or_ancestors_aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_not_marked_for_deletion_subgroup) { create(:group, parent: group_not_marked_for_deletion) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      let_it_be(:group_marked_for_deletion_with_active_parent) do
-        create(:group_with_deletion_schedule, parent: group_not_marked_for_deletion)
-      end
-
-      let_it_be(:group_not_marked_for_deletion_with_parent_marked_for_deletion) do
-        create(:group, parent: group_marked_for_deletion)
-      end
-
-      subject(:relation) { described_class.self_or_ancestors_aimed_for_deletion }
-
-      it 'returns groups marked for deletion' do
-        is_expected.to include(group_marked_for_deletion)
-      end
-
-      it 'returns group marked for deletion without ancestors marked for deletion' do
-        is_expected.to include(group_marked_for_deletion_with_active_parent)
-      end
-
-      it 'returns group with ancestors marked for deletion' do
-        is_expected.to include(group_not_marked_for_deletion_with_parent_marked_for_deletion)
-      end
-
-      it 'does not return groups marked for deletion' do
-        is_expected.not_to include(group_not_marked_for_deletion)
-      end
-
-      it 'does not return groups without ancestors marked for deletion' do
-        is_expected.not_to include(group_not_marked_for_deletion_subgroup)
-      end
-    end
-
-    describe '.not_aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      subject(:relation) { described_class.not_aimed_for_deletion }
-
-      it 'only includes groups not marked for deletion', :aggregate_failures do
-        is_expected.to include(group_not_marked_for_deletion)
-        is_expected.not_to include(group_marked_for_deletion)
-      end
-    end
-
-    describe '.self_and_ancestors_not_aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_not_marked_for_deletion_subgroup) { create(:group, parent: group_not_marked_for_deletion) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      let_it_be(:group_marked_for_deletion_with_active_parent) do
-        create(:group_with_deletion_schedule, parent: group_not_marked_for_deletion)
-      end
-
-      let_it_be(:group_not_marked_for_deletion_with_parent_marked_for_deletion) do
-        create(:group, parent: group_marked_for_deletion)
-      end
-
-      subject(:relation) { described_class.self_and_ancestors_not_aimed_for_deletion }
-
-      it 'return groups marked for deletion' do
-        is_expected.to include(group_not_marked_for_deletion)
-      end
-
-      it 'return groups without ancestors marked for deletion' do
-        is_expected.to include(group_not_marked_for_deletion_subgroup)
-      end
-
-      it 'does not return groups marked for deletion' do
-        is_expected.not_to include(group_marked_for_deletion)
-      end
-
-      it 'does not return groups marked for deletion without ancestors marked for deletion' do
-        is_expected.not_to include(group_marked_for_deletion_with_active_parent)
-      end
-
-      it 'does not return groups with ancestors marked for deletion' do
-        is_expected.not_to include(group_not_marked_for_deletion_with_parent_marked_for_deletion)
-      end
-    end
-
-    describe '.marked_for_deletion_before' do
-      let_it_be(:date) { 10.days.ago }
-
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_marked_for_deletion_after_specified_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: date + 2.days)
-      end
-
-      let_it_be(:group_marked_for_deletion_before_specified_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: date - 2.days)
-      end
-
-      let_it_be(:group_marked_for_deletion_on_specified_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: date)
-      end
-
-      subject(:relation) { described_class.marked_for_deletion_before(date) }
+      subject(:relation) { described_class.aimed_for_deletion(date) }
 
       it 'only includes groups that are marked for deletion on or before the specified date' do
+        group_not_marked_for_deletion = create(:group)
+
+        group_marked_for_deletion_after_specified_date = create(
+          :group_with_deletion_schedule,
+          marked_for_deletion_on: date + 2.days
+        )
+
+        group_marked_for_deletion_before_specified_date = create(
+          :group_with_deletion_schedule,
+          marked_for_deletion_on: date - 2.days
+        )
+
+        group_marked_for_deletion_on_specified_date = create(
+          :group_with_deletion_schedule,
+          marked_for_deletion_on: date
+        )
+
         expect(relation).to include(
           group_marked_for_deletion_before_specified_date,
           group_marked_for_deletion_on_specified_date
@@ -1379,19 +1331,19 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.marked_for_deletion_on' do
+    describe '.by_marked_for_deletion_on' do
       let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule, marked_for_deletion_on: Date.parse('2024-01-01')) }
       let_it_be(:group_not_marked_for_deletion) { create(:group) }
 
       context 'when marked_for_deletion_on is present' do
         it 'returns groups marked for deletion on the specified date' do
-          expect(described_class.marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(group_marked_for_deletion)
+          expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(group_marked_for_deletion)
         end
       end
 
       context 'when marked_for_deletion_on is not present' do
         it 'does not return any groups marked for deletion' do
-          expect(described_class.marked_for_deletion_on(nil)).to be_empty
+          expect(described_class.by_marked_for_deletion_on(nil)).to be_empty
         end
       end
     end
@@ -1691,66 +1643,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         it { is_expected.to match_array([subgroup, subsubgroup]) }
       end
     end
-
-    describe '.active' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.active }
-
-      it { is_expected.to include(active_group) }
-      it { is_expected.not_to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(archived_group) }
-    end
-
-    describe '.self_and_ancestors_active' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:inactive_group) { create(:group, :archived) }
-      let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
-
-      subject { described_class.self_and_ancestors_active }
-
-      it { is_expected.to include(active_group) }
-      it { is_expected.not_to include(inactive_group, inactive_subgroup) }
-    end
-
-    describe '.inactive' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.inactive }
-
-      it { is_expected.to include(archived_group) }
-      it { is_expected.to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(active_group) }
-    end
-
-    describe '.self_or_ancestors_inactive' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:inactive_group) { create(:group, :archived) }
-      let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
-
-      subject { described_class.self_or_ancestors_inactive }
-
-      it { is_expected.to include(inactive_group, inactive_subgroup) }
-      it { is_expected.not_to include(active_group) }
-    end
-
-    describe '.with_integrations' do
-      let_it_be(:group_with_integration) { create(:group) }
-      let_it_be(:group_without_integration) { create(:group) }
-
-      before do
-        create(:integrations_slack, :group, group: group_with_integration, group_mention_events: true, group_confidential_mention_events: true)
-      end
-
-      subject { described_class.with_integrations }
-
-      it { is_expected.to include(group_with_integration) }
-      it { is_expected.not_to include(group_without_integration) }
-    end
   end
 
   describe '.project_creation_levels_for_user' do
@@ -1845,10 +1737,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   describe '#add_user' do
     let(:user) { create(:user) }
 
-    before do
-      allow(Notify).to receive(:member_access_granted_email).and_call_original
-    end
-
     it 'adds the user' do
       expect_next_instance_of(GroupMember) do |member|
         expect(member).to receive(:refresh_member_authorized_projects).and_call_original
@@ -1857,38 +1745,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       group.add_member(user, GroupMember::MAINTAINER)
 
       expect(group.group_members.maintainers.map(&:user)).to include(user)
-    end
-
-    it 'notifies the user of membership' do
-      member = group.add_member(user, GroupMember::MAINTAINER)
-
-      expect(Notify)
-        .to have_received(:member_access_granted_email)
-        .with(member.real_source_type, member.id)
-    end
-
-    context 'when importing' do
-      let(:owner) { create(:user, owner_of: group) }
-
-      before do
-        group.importing = true
-      end
-
-      it 'does not notify the user of membership' do
-        member = group.add_member(user, GroupMember::MAINTAINER)
-
-        expect(Notify)
-          .not_to have_received(:member_access_granted_email)
-          .with(member.real_source_type, member.id)
-      end
-
-      it 'notifies the user when invited by a user regardless of importing status' do
-        member = group.add_member(user, GroupMember::MAINTAINER, current_user: owner)
-
-        expect(Notify)
-          .to have_received(:member_access_granted_email)
-          .with(member.real_source_type, member.id)
-      end
     end
   end
 
@@ -2022,45 +1878,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#last_owner_in_list?' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:user) { create(:user) }
-
-    context 'when user is nil' do
-      it 'returns false' do
-        expect(group.last_owner_in_list?(nil, [])).to be false
-      end
-    end
-
-    context 'with a single owner in the list' do
-      let(:owner_member) { build_stubbed(:group_member, user_id: user.id) }
-
-      it 'returns true when user matches the owner' do
-        expect(group.last_owner_in_list?(user, [owner_member])).to be true
-      end
-
-      it 'returns false when user does not match the owner' do
-        other_user = create(:user)
-        expect(group.last_owner_in_list?(other_user, [owner_member])).to be false
-      end
-    end
-
-    context 'with multiple owners in the list' do
-      let(:owner_member) { build_stubbed(:group_member, user_id: user.id) }
-      let(:another_owner) { build_stubbed(:group_member, user_id: create(:user).id) }
-
-      it 'returns false even if user is one of the owners' do
-        expect(group.last_owner_in_list?(user, [owner_member, another_owner])).to be false
-      end
-    end
-
-    context 'with an empty owners list' do
-      it 'returns false' do
-        expect(group.last_owner_in_list?(user, [])).to be false
-      end
-    end
-  end
-
   context 'when analyzing blocked owners' do
     let_it_be(:blocked_user) { create(:user, :blocked) }
 
@@ -2078,7 +1895,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#member_owners_excluding_project_bots_and_service_accounts' do
+  describe '#member_owners_excluding_project_bots' do
     let_it_be(:user) { create(:user) }
 
     let!(:member_owner) do
@@ -2091,11 +1908,11 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     it 'returns the member-owners' do
-      expect(group.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner)
+      expect(group.member_owners_excluding_project_bots).to contain_exactly(member_owner)
     end
 
     it 'preloads user and source' do
-      owner = group.member_owners_excluding_project_bots_and_service_accounts.first
+      owner = group.member_owners_excluding_project_bots.first
 
       expect(owner.association(:user).loaded?).to be_truthy
       expect(owner.association(:source).loaded?).to be_truthy
@@ -2107,7 +1924,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
 
       it 'returns only the human member-owners' do
-        expect(group.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner)
+        expect(group.member_owners_excluding_project_bots).to contain_exactly(member_owner)
       end
     end
 
@@ -2122,7 +1939,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
 
       it 'returns the member-owners' do
-        expect(group.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner)
+        expect(group.member_owners_excluding_project_bots).to contain_exactly(member_owner)
       end
     end
 
@@ -2137,7 +1954,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
           end
 
           it 'returns only direct member-owners' do
-            expect(group.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner)
+            expect(group.member_owners_excluding_project_bots).to contain_exactly(member_owner)
           end
 
           context 'when there is an invite in the linked group' do
@@ -2146,7 +1963,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
             end
 
             it 'returns only direct member-owners' do
-              expect(group.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner)
+              expect(group.member_owners_excluding_project_bots).to contain_exactly(member_owner)
             end
           end
         end
@@ -2162,7 +1979,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         end
 
         it 'returns member-owners including parents' do
-          expect(subgroup.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner, member_owner_2)
+          expect(subgroup.member_owners_excluding_project_bots).to contain_exactly(member_owner, member_owner_2)
         end
 
         context 'with group sharing' do
@@ -2175,7 +1992,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
           end
 
           it 'returns member-owners including parents, and member-owners of the invited group' do
-            expect(subgroup.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner, member_owner_2, invited_group_owner)
+            expect(subgroup.member_owners_excluding_project_bots).to contain_exactly(member_owner, member_owner_2, invited_group_owner)
           end
 
           context 'when there is an invite in the linked group' do
@@ -2185,7 +2002,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
             end
 
             it 'returns member-owners including parents, and member-owners of the invited group' do
-              expect(subgroup.member_owners_excluding_project_bots_and_service_accounts).to contain_exactly(member_owner, member_owner_2, invited_group_owner)
+              expect(subgroup.member_owners_excluding_project_bots).to contain_exactly(member_owner, member_owner_2, invited_group_owner)
             end
           end
         end
@@ -2196,7 +2013,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let_it_be(:empty_group) { create(:group) }
 
       it 'returns an empty result' do
-        expect(empty_group.member_owners_excluding_project_bots_and_service_accounts).to be_empty
+        expect(empty_group.member_owners_excluding_project_bots).to be_empty
       end
     end
 
@@ -2208,7 +2025,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
       context 'and it is a direct member' do
         it 'does include blocked user' do
-          expect(group.member_owners_excluding_project_bots_and_service_accounts).to include(blocked_member)
+          expect(group.member_owners_excluding_project_bots).to include(blocked_member)
         end
       end
 
@@ -2216,7 +2033,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:subgroup) { create(:group, parent: group) }
 
         it 'does include blocked user' do
-          expect(subgroup.member_owners_excluding_project_bots_and_service_accounts).to include(blocked_member)
+          expect(subgroup.member_owners_excluding_project_bots).to include(blocked_member)
         end
       end
     end
@@ -2299,52 +2116,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it 'returns false when nil is passed' do
       expect(invited_group_member.user).to eq(nil)
       expect(group.owned_by?(invited_group_member.user)).to eq(false)
-    end
-  end
-
-  describe '#assigning_role_too_high?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:member, reload: true) { create(:group_member, :reporter, group: group, user: user) }
-
-    subject(:assigning_role_too_high) { group.assigning_role_too_high?(user, access_level) }
-
-    context 'when the access_level is nil' do
-      let(:access_level) { nil }
-
-      it 'returns false' do
-        expect(assigning_role_too_high).to be_falsey
-      end
-    end
-
-    context 'when the role being assigned is lower then the role of currect user' do
-      let(:access_level) { Gitlab::Access::GUEST }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'when the role being assigned is equal to the role of currect user' do
-      let(:access_level) { Gitlab::Access::REPORTER }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'when the role being assigned is higher than the role of currect user' do
-      let(:access_level) { Gitlab::Access::MAINTAINER }
-
-      it 'returns true' do
-        expect(assigning_role_too_high).to be_truthy
-      end
-
-      context 'when the current user is admin', :enable_admin_mode do
-        before do
-          user.update!(admin: true)
-        end
-
-        it 'returns false' do
-          expect(assigning_role_too_high).to be_falsey
-        end
-      end
     end
   end
 
@@ -2518,7 +2289,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     context 'when organization owner' do
       let_it_be(:group) { create(:group) }
-      let_it_be(:org_owner) { create(:user, owner_of: group.organization) }
+      let_it_be(:org_owner) do
+        create(:organization_owner, organization: organization).user
+      end
 
       it 'returns OWNER by default' do
         expect(group.max_member_access_for_user(org_owner)).to eq(Gitlab::Access::OWNER)
@@ -4334,6 +4107,13 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
+  describe '#work_items_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :work_items }
+      let(:feature_flag_method) { :work_items_feature_flag_enabled? }
+    end
+  end
+
   describe '#work_items_beta_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :work_items_beta }
@@ -4348,32 +4128,23 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_items_consolidated_list_enabled?' do
+  describe '#work_item_status_feature_available?' do
+    subject { group.work_item_status_feature_available? }
+
+    it { is_expected.to be false }
+  end
+
+  describe '#continue_indented_text_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :work_item_planning_view }
-      let(:feature_flag_method) { :work_items_consolidated_list_enabled? }
+      let(:feature_flag) { :continue_indented_text }
+      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
     end
   end
 
-  describe '#supports_group_work_items?' do
-    let(:group) { build(:group) }
-
-    subject { group.supports_group_work_items? }
-
-    it 'returns false' do
-      expect(subject).to be false
-    end
-  end
-
-  describe '#has_active_hooks?' do
-    let(:group) { build(:group) }
-
-    subject { group.has_active_hooks? }
-
-    # Would work in plain CE-version since it's implementation always returns false.
-    # Would work in EE-version since licensed features are disabled for specs in specs/ by deafult.
-    it 'returns false' do
-      expect(subject).to be false
+  describe '#glql_integration_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :glql_integration }
+      let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
     end
   end
 
@@ -4419,35 +4190,15 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '#shared_with_groups_of_ancestors_and_self' do
-      let!(:shared_reporter_group_1) {  create(:group_group_link, :reporter, shared_group: group).shared_with_group }
-      let!(:shared_reporter_group_2) {  create(:group_group_link, :reporter, shared_group: sub_group).shared_with_group }
-      let!(:shared_reporter_group_3) {  create(:group_group_link, :reporter, shared_group: sub_sub_group).shared_with_group }
-
-      let(:shared_with_group) { [shared_group_1, shared_reporter_group_1] }
-      let(:shared_with_sub_group) { shared_with_group + [shared_group_2, shared_reporter_group_2] }
-      let(:shared_with_sub_sub_group) { shared_with_sub_group + [shared_group_3, shared_reporter_group_3] }
-
-      where(:shared_group, :shared_with_groups) do
-        ref(:group)         | ref(:shared_with_group)
-        ref(:sub_group)     | ref(:shared_with_sub_group)
-        ref(:sub_sub_group) | ref(:shared_with_sub_sub_group)
+      where(:subject_group, :result) do
+        ref(:group)         | lazy { [shared_group_1].map(&:id) }
+        ref(:sub_group)     | lazy { [shared_group_1, shared_group_2].map(&:id) }
+        ref(:sub_sub_group) | lazy { [shared_group_1, shared_group_2, shared_group_3].map(&:id) }
       end
 
       with_them do
-        subject { shared_group.shared_with_groups_of_ancestors_and_self }
-
-        it { is_expected.to match_array(shared_with_groups) }
-      end
-
-      describe '#with_developer_maintainer_owner_access' do
-        let(:shared_with_group) { [shared_group_1] }
-        let(:shared_with_sub_group) { shared_with_group + [shared_group_2] }
-        let(:shared_with_sub_sub_group) { shared_with_sub_group + [shared_group_3] }
-
-        with_them do
-          subject { shared_group.shared_with_groups_of_ancestors_and_self.with_developer_maintainer_owner_access }
-
-          it { is_expected.to match_array(shared_with_groups) }
+        it 'returns correct group shares' do
+          expect(subject_group.shared_with_groups_of_ancestors_and_self.ids).to match_array(result)
         end
       end
     end
@@ -4627,30 +4378,5 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     subject { root_group.cluster_agents }
 
     it { is_expected.to contain_exactly(cluster_agent_for_project, cluster_agent_for_project_in_subgroup) }
-  end
-
-  describe '#active?' do
-    let_it_be(:active_group) { create(:group) }
-    let_it_be(:inactive_group) { create(:group_with_deletion_schedule) }
-
-    context 'when group is active' do
-      specify { expect(active_group.active?).to be(true) }
-    end
-
-    context 'when group is inactive' do
-      specify { expect(inactive_group.active?).to be(false) }
-    end
-
-    context 'when ancestor is active' do
-      let_it_be(:group_with_active_ancestor) { create(:group, parent: active_group) }
-
-      specify { expect(group_with_active_ancestor.active?).to be(true) }
-    end
-
-    context 'when ancestor is inactive' do
-      let_it_be(:group_with_inactive_ancestor) { create(:group, parent: inactive_group) }
-
-      specify { expect(group_with_inactive_ancestor.active?).to be(false) }
-    end
   end
 end

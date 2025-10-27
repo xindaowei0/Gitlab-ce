@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Install GitLab Runner with a cluster management project
 ---
@@ -24,7 +24,7 @@ GitLab Runner is installed by default into the `gitlab-managed-apps` namespace o
 
 ## Required variables
 
-For GitLab Runner to function, you must specify the following in your
+For GitLab Runner to function, you _must_ specify the following in your
 `applications/gitlab-runner/values.yaml.gotmpl` file:
 
 - `gitlabUrl`: The GitLab server full URL (for example, `https://gitlab.example.com`)

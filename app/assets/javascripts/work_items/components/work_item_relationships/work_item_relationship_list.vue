@@ -2,14 +2,13 @@
 import DraggableList from 'vuedraggable';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 
-import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
+import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import addLinkedItemsMutation from '../../graphql/add_linked_items.mutation.graphql';
@@ -23,6 +22,10 @@ export default {
   },
   props: {
     parentWorkItemId: {
+      type: String,
+      required: true,
+    },
+    parentWorkItemIid: {
       type: String,
       required: true,
     },
@@ -44,11 +47,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     showLabels: {
       type: Boolean,
       required: false,
@@ -63,17 +61,11 @@ export default {
       required: false,
       default: null,
     },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       dragCancelled: false,
       updateInProgress: false,
-      lastActiveElement: null,
     };
   },
   computed: {
@@ -96,14 +88,6 @@ export default {
         sort: false,
         'data-relationship-type': this.relationshipType,
       };
-    },
-  },
-  watch: {
-    activeChildItemId(newVal) {
-      if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-        this.lastActiveElement = null;
-      }
     },
   },
   methods: {
@@ -209,10 +193,6 @@ export default {
         visitUrl(linkedItem.workItem.webUrl);
       } else {
         this.$emit('showModal', { event, child: linkedItem.workItem });
-        this.$nextTick(() => {
-          this.lastActiveElement = event.target;
-          scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-        });
       }
     },
   },
@@ -244,20 +224,18 @@ export default {
         v-for="linkedItem in linkedItems"
         :key="linkedItem.workItem.id"
         data-testid="link-child-contents-container"
-        class="linked-item !gl-mx-0 !gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-px-0 !gl-py-2 last:!gl-border-b-0"
+        class="linked-item !gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-px-0 !gl-py-2 last:!gl-border-b-0"
         :data-work-item-id="linkedItem.workItem.id"
       >
         <work-item-link-child-contents
           :child-item="linkedItem.workItem"
           :can-update="canUpdate"
-          :is-group="isGroup"
           :show-labels="showLabels"
           :work-item-full-path="workItemFullPath"
           :class="{
             'gl-border-default gl-bg-blue-50 hover:gl-bg-blue-50':
               activeChildItemId === linkedItem.workItem.id,
           }"
-          :contextual-view-enabled="contextualViewEnabled"
           @click="handleLinkedItemClick($event, linkedItem)"
           @removeChild="$emit('removeLinkedItem', linkedItem.workItem)"
         />

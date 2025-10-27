@@ -16,11 +16,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
                        .is_less_than_or_equal_to(Gitlab::TabWidth::MAX)
     end
 
-    describe 'dark_color_scheme_id' do
-      it { is_expected.to allow_value(*Gitlab::ColorSchemes.valid_ids).for(:dark_color_scheme_id) }
-      it { is_expected.not_to allow_value(Gitlab::ColorSchemes.available_schemes.size + 1).for(:dark_color_scheme_id) }
-    end
-
     describe 'diffs_deletion_color and diffs_addition_color' do
       using RSpec::Parameterized::TableSyntax
 
@@ -65,16 +60,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       it { is_expected.not_to allow_value("").for(:pass_user_identities_to_ci_jwt) }
     end
 
-    describe 'project_studio_enabled' do
-      it { is_expected.to validate_inclusion_of(:project_studio_enabled).in_array([true, false]) }
-      it { is_expected.not_to allow_value(nil).for(:project_studio_enabled) }
-    end
-
-    describe 'early_access_studio_participant' do
-      it { is_expected.to validate_inclusion_of(:early_access_studio_participant).in_array([true, false]) }
-      it { is_expected.not_to allow_value(nil).for(:early_access_studio_participant) }
-    end
-
     describe 'visibility_pipeline_id_type' do
       it 'is set to 0 by default' do
         pref = described_class.new
@@ -103,49 +88,48 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
 
     describe 'organization_groups_projects_display' do
-      it 'is set to 1 by default' do
+      it 'is set to 0 by default' do
         pref = described_class.new
 
-        expect(pref.organization_groups_projects_display).to eq('groups')
+        expect(pref.organization_groups_projects_display).to eq('projects')
       end
 
       it { is_expected.to define_enum_for(:organization_groups_projects_display).with_values(projects: 0, groups: 1) }
     end
 
-    describe 'timezone_valid' do
-      context 'when timezone is nil' do
-        it { is_expected.to be_valid }
+    describe 'user belongs to the home organization' do
+      let_it_be(:organization) { create(:organization) }
+
+      before do
+        user_preference.home_organization = organization
       end
 
-      context 'when timezone is valid' do
-        it do
-          user_preference.timezone = 'Hawaii'
-
-          is_expected.to be_valid
+      context 'when user is an organization user' do
+        before do
+          create(:organization_user, organization: organization, user: user)
         end
-      end
 
-      context 'when timezone is invalid' do
-        it 'adds a validation error for invalid timezones' do
-          user_preference.timezone = 'invalid-timezone'
-
-          expect(user_preference).not_to be_valid
-          expect(user_preference.errors.messages[:timezone].first).to eq("timezone is not valid")
-        end
-      end
-
-      context 'when updating a record with invalid timezone but not changing the timezone' do
-        it 'remains valid when other attributes change' do
-          user_preference.timezone = 'invalid-timezone'
-          user_preference.save!(validate: false)
-          user_preference.reload
-
-          user_preference.roadmaps_sort = 'created_desc'
+        it 'does not add any validation errors' do
+          user_preference.home_organization = organization
 
           expect(user_preference).to be_valid
+          expect(user_preference.errors).to be_empty
+        end
+      end
+
+      context 'when user is not an organization user' do
+        it 'adds a validation error' do
+          user_preference.home_organization = organization
+
+          expect(user_preference).to be_invalid
+          expect(user_preference.errors.messages[:user].first).to eq(_("is not part of the given organization"))
         end
       end
     end
+  end
+
+  describe 'associations' do
+    it { is_expected.to belong_to(:home_organization).class_name('Organizations::Organization').optional }
   end
 
   describe 'notes filters global keys' do
@@ -321,7 +305,7 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
   end
 
-  describe '#text_editor', :allow_rich_text_editor_for_new_users do
+  describe '#text_editor' do
     let(:pref) { described_class.new(text_editor_type: text_editor_type) }
     let(:text_editor_type) { :not_set }
 
@@ -348,15 +332,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         end
       end
     end
-
-    context 'when creating a new user' do
-      it 'sets rich text editor as default' do
-        pref = described_class.new
-        expect(pref.text_editor_type).to eq('rich_text_editor')
-        expect(pref.text_editor).to eq('rich_text_editor')
-        expect(pref.default_text_editor_enabled).to be true
-      end
-    end
   end
 
   describe '#default_text_editor_enabled' do
@@ -376,87 +351,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
 
       it 'returns correct value for text_editor' do
         expect(pref.text_editor).to eq(text_editor_type)
-      end
-    end
-  end
-
-  describe '#timezone=' do
-    context 'when timezone is blank' do
-      it 'sets the timezone to nil' do
-        user_preference.timezone = ''
-
-        expect(user_preference).to be_valid
-        expect(user_preference.timezone).to be_nil
-      end
-    end
-  end
-
-  describe '#project_studio_enabled' do
-    it 'is set to false by default' do
-      pref = described_class.new
-
-      expect(pref.project_studio_enabled).to eq(false)
-    end
-
-    it 'returns assigned value' do
-      pref = described_class.new(project_studio_enabled: true)
-
-      expect(pref.project_studio_enabled).to eq(true)
-    end
-
-    it 'validates inclusion of boolean values' do
-      expect(user_preference).to be_valid
-
-      user_preference.project_studio_enabled = true
-      expect(user_preference).to be_valid
-
-      user_preference.project_studio_enabled = false
-      expect(user_preference).to be_valid
-    end
-
-    it 'persists changes correctly' do
-      user_preference.update!(project_studio_enabled: true)
-
-      expect(user_preference.reload.project_studio_enabled).to eq(true)
-
-      user_preference.update!(project_studio_enabled: false)
-
-      expect(user_preference.reload.project_studio_enabled).to eq(false)
-    end
-  end
-
-  describe 'work_items_display_settings' do
-    describe 'validations' do
-      it 'validates json schema' do
-        user_preference.work_items_display_settings = { 'shouldOpenItemsInSidePanel' => true }
-        expect(user_preference).to be_valid
-
-        user_preference.work_items_display_settings = { 'shouldOpenItemsInSidePanel' => false }
-        expect(user_preference).to be_valid
-
-        user_preference.work_items_display_settings = { 'invalidKey' => 'value' }
-        expect(user_preference).not_to be_valid
-        expect(user_preference.errors[:work_items_display_settings]).to include('must be a valid json schema')
-
-        user_preference.work_items_display_settings = { 'shouldOpenItemsInSidePanel' => 'not_boolean' }
-        expect(user_preference).not_to be_valid
-        expect(user_preference.errors[:work_items_display_settings]).to include('must be a valid json schema')
-      end
-
-      it 'allows empty object' do
-        user_preference.work_items_display_settings = {}
-        expect(user_preference).to be_valid
-      end
-
-      it 'has default empty hash' do
-        new_preference = described_class.new(user: user)
-        expect(new_preference.work_items_display_settings).to eq({})
-      end
-
-      it 'persists changes correctly' do
-        user_preference.update!(work_items_display_settings: { 'shouldOpenItemsInSidePanel' => false })
-
-        expect(user_preference.reload.work_items_display_settings).to eq({ 'shouldOpenItemsInSidePanel' => false })
       end
     end
   end

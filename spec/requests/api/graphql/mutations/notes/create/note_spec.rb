@@ -42,14 +42,7 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
 
     it_behaves_like 'a Note mutation when the given resource id is not for a Noteable'
 
-    context 'with quarantine', quarantine: {
-      issue: [
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/556774',
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/552090'
-      ]
-    } do
-      it_behaves_like 'a Note mutation when there are rate limit validation errors'
-    end
+    it_behaves_like 'a Note mutation when there are rate limit validation errors'
 
     it 'returns the note' do
       post_graphql_mutation(mutation, current_user: current_user)
@@ -68,19 +61,10 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
       context 'when the user has permission to create notes on the discussion' do
         let(:discussion) { create(:discussion_note, project: project).to_discussion }
 
-        context 'when discussion is not on the noteable' do
-          it_behaves_like 'a mutation that returns top-level errors',
-            errors: ["The discussion does not exist or you don't have permission to perform this action"]
-        end
+        it 'creates a Note in a discussion' do
+          post_graphql_mutation(mutation, current_user: current_user)
 
-        context 'when the discussion is on the noteable' do
-          let(:noteable) { discussion.noteable }
-
-          it 'creates a Note in a discussion' do
-            post_graphql_mutation(mutation, current_user: current_user)
-
-            expect(mutation_response['note']['discussion']).to match a_graphql_entity_for(discussion)
-          end
+          expect(mutation_response['note']['discussion']).to match a_graphql_entity_for(discussion)
         end
 
         context 'when the discussion_id is not for a Discussion' do
@@ -89,31 +73,6 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
           it_behaves_like 'a mutation that returns top-level errors' do
             let(:match_errors) { include(/ does not represent an instance of Discussion/) }
           end
-        end
-      end
-    end
-
-    context 'for a wiki page' do
-      let_it_be_with_reload(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
-      let(:noteable) { wiki_page_meta }
-      let(:mutation) { graphql_mutation(:create_note, variables) }
-      let(:variables_extra) { {} }
-      let(:variables) do
-        {
-          noteable_id: GitlabSchema.id_from_object(noteable).to_s,
-          body: body
-        }.merge(variables_extra)
-      end
-
-      context 'when using internal param' do
-        let(:variables_extra) { { internal: true } }
-
-        it_behaves_like 'a Note mutation with confidential notes'
-
-        context 'when user does not have permission' do
-          let(:current_user) { user }
-
-          it_behaves_like 'a Note mutation when the user does not have permission'
         end
       end
     end
@@ -191,19 +150,6 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
         expect { post_graphql_mutation(mutation, current_user: current_user) }
           .to change { noteable.reload.merge_jid.present? }.from(false).to(true)
       end
-    end
-  end
-
-  describe '.authorization' do
-    it 'allows ai_workflows scope token' do
-      expect(Mutations::Notes::Create::Note.authorization.permitted_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'note field with :ai_workflows scope' do
-    it "includes :ai_workflows scope for the note field" do
-      field = Mutations::Notes::Create::Note.fields['note']
-      expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
     end
   end
 end

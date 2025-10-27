@@ -35,25 +35,11 @@ module Gitlab
                   }
                 }
               },
-              postgresql: {
-                metrics: { enabled: false },
-                primary: {
-                  extraEnvVars: [
-                    { name: "POSTGRESQL_MAX_CONNECTIONS", value: "200" }
-                  ]
-                }
-              },
-              gitlab: {
-                "gitlab-exporter": { enabled: false },
-                "gitlab-shell": {
-                  sshDaemon: 'gitlab-sshd',
-                  config: { proxyProtocol: true }
-                }
-              },
+              gitlab: { "gitlab-exporter": { enabled: false } },
               redis: { metrics: { enabled: false } },
               prometheus: { install: false },
-              "gitlab-runner": { install: false },
-              installCertmanager: false
+              certmanager: { install: false },
+              "gitlab-runner": { install: false }
             }
           end
 
@@ -81,9 +67,7 @@ module Gitlab
               "gitlab.webservice.workhorse.image" => "#{IMAGE_REPOSITORY}/gitlab-workhorse-ee",
               "gitlab.webservice.workhorse.tag" => workhorse_version,
               "gitlab.kas.image.repository" => "#{IMAGE_REPOSITORY}/gitlab-kas",
-              "gitlab.kas.image.tag" => with_semver_prefix(kas_version),
-              "gitlab.registry.image.repository" => "#{IMAGE_REPOSITORY}/gitlab-container-registry",
-              "gitlab.registry.image.tag" => registry_version
+              "gitlab.kas.image.tag" => with_semver_prefix(kas_version)
             }
           end
 

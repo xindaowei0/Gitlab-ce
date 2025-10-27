@@ -15,17 +15,14 @@ title: Merge request dependencies
 
 {{< history >}}
 
-- Support for complex merge dependencies [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11393) in GitLab 16.6 [with a flag](../../../administration/feature_flags/_index.md) named `remove_mr_blocking_constraints`. Disabled by default.
+- Support for complex merge dependencies [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11393) in GitLab 16.6 [with a flag](../../../administration/feature_flags.md) named `remove_mr_blocking_constraints`. Disabled by default.
 - Support for complex merge dependencies [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136775) in GitLab 16.7. Feature flag `remove_mr_blocking_constraints` removed.
 
 {{< /history >}}
 
 A single feature can span several merge requests, spread out across multiple projects,
-and the order in which the work merges can be significant. When you set a merge request dependency,
-the dependent merge requests cannot merge until the **Merge request dependencies must be merged**
-merge check is satisfied.
-
-Merge request dependencies can help you:
+and the order in which the work merges can be significant. Use merge request dependencies
+when it's important to merge work in a specific order. Some examples:
 
 - Ensure changes to a required library merge before changes to a project that
   imports the library.
@@ -63,11 +60,11 @@ if your merge request relies on several others in different projects. Instead, y
 - Track the readiness of an individual merge request with **Draft** or **Ready** status.
 - Enforce the order merge requests merge with a merge request dependency.
 
-Merge request dependencies are a feature in GitLab Premium, but GitLab enforces this restriction
-only for the dependent merge request:
+Merge request dependencies are a **PREMIUM** feature, but GitLab enforces this restriction
+only for the *dependent* merge request:
 
-- A GitLab Premium project's merge request can depend on any other merge request, even in a GitLab Free project.
-- A GitLab Free project's merge request cannot depend on other merge requests.
+- A **PREMIUM** project's merge request can depend on any other merge request, even in a **FREE** project.
+- A **FREE** project's merge request cannot depend on other merge requests.
 
 ## Nested dependencies
 
@@ -104,10 +101,10 @@ information about the dependency:
 To view dependency information on a merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and identify your merge request.
+1. Select **Code > Merge requests** and identify your merge request.
 1. Scroll to the merge request reports area. Dependent merge requests display information
    about the total number of dependencies set, such as
-   **Depends on 1 merge request being merged**.
+   **(status-warning)** **Depends on 1 merge request being merged**.
 1. Select **Expand** to view the title, milestone, assignee, and pipeline status
    of each dependency.
 
@@ -149,7 +146,7 @@ Prerequisites:
 To do this:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and identify your merge request.
+1. Select **Code > Merge requests** and identify your merge request.
 1. Select **Edit**.
 1. In **Merge request dependencies**, paste either the reference or the full URL
    to the merge requests that should merge before this work merges. References
@@ -164,7 +161,7 @@ Prerequisites:
 - You must have a role for the project that allows you to edit merge requests.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Merge requests** and identify your merge request.
+1. Select **Code > Merge requests** and identify your merge request.
 1. Select **Edit**.
 1. Scroll to **Merge request dependencies** and select **Remove** next to the reference
    for each dependency you want to remove.

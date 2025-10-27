@@ -9,50 +9,24 @@ module Mutations
 
       MAX_WORK_ITEMS = 100
 
-      description 'Allows updating several properties for a set of work items.'
+      description 'Allows updating several properties for a set of issues. ' \
+        'Does nothing if the `bulk_update_issues_mutation` feature flag is disabled.'
 
-      argument :assignees_widget,
-        ::Types::WorkItems::Widgets::AssigneesInputType,
-        required: false,
-        description: 'Input for assignees widget.',
-        experiment: { milestone: '18.2' }
-      argument :confidential,
-        GraphQL::Types::Boolean,
-        required: false,
-        description: 'Sets the work item confidentiality.',
-        experiment: { milestone: '18.2' }
       argument :ids, [::Types::GlobalIDType[::WorkItem]],
         required: true,
-        description: 'Global ID array of the work items that will be updated. ' \
+        description: 'Global ID array of the issues that will be updated. ' \
           "IDs that the user can\'t update will be ignored. A max of #{MAX_WORK_ITEMS} can be provided."
-      argument :milestone_widget,
-        ::Types::WorkItems::Widgets::MilestoneInputType,
-        required: false,
-        description: 'Input for milestone widget.',
-        experiment: { milestone: '18.2' }
-      argument :state_event, ::Types::WorkItems::StateEventEnum,
-        required: false,
-        description: 'Close or reopen multiple work items at once.',
-        experiment: { milestone: '18.2' }
-      argument :subscription_event, ::Types::WorkItems::SubscriptionEventEnum,
-        required: false,
-        description: 'Subscribe or unsubscribe from the work items.',
-        experiment: { milestone: '18.2' }
-
-      argument :full_path, GraphQL::Types::ID,
+      argument :parent_id, ::Types::GlobalIDType[::WorkItems::Parent],
         required: true,
-        description: 'Full path of the project or group (Premium and Ultimate only) containing the work items that ' \
-          'will be updated. User paths are not supported.'
+        description: 'Global ID of the parent to which the bulk update will be scoped. ' \
+          'The parent can be a project. The parent can also be a group (Premium and Ultimate only). ' \
+          'Example `WorkItemsParentID` are `"gid://gitlab/Project/1"` and `"gid://gitlab/Group/1"`.'
 
       argument :labels_widget,
         ::Types::WorkItems::Widgets::LabelsUpdateInputType,
         required: false,
-        description: 'Input for labels widget.'
-
-      argument :hierarchy_widget, ::Types::WorkItems::Widgets::HierarchyCreateInputType,
-        required: false,
-        description: 'Input for hierarchy widget.',
-        experiment: { milestone: '18.2' }
+        description: 'Input for labels widget.',
+        prepare: ->(input, _) { input.to_h }
 
       field :updated_work_item_count, GraphQL::Types::Int,
         null: true,
@@ -70,14 +44,14 @@ module Mutations
         super
       end
 
-      def resolve(ids:, full_path:, **attributes)
-        parent = resource_parent!(full_path)
+      def resolve(ids:, parent_id:, **attributes)
+        parent = parent_for!(parent_id)
 
         result = ::WorkItems::BulkUpdateService.new(
           parent: parent,
           current_user: current_user,
           work_item_ids: ids.map(&:model_id),
-          attributes: attributes
+          widget_params: attributes
         ).execute
 
         if result.success?
@@ -89,21 +63,13 @@ module Mutations
 
       private
 
-      def resource_parent!(full_path)
-        strong_memoize_with(:resource_parent, full_path) do
-          parent = find_parent_by_full_path(full_path)
-
-          unless parent && current_user.can?("read_#{parent.to_ability_name}", parent)
-            raise_resource_not_available_error!
-          end
+      def parent_for!(parent_id)
+        strong_memoize_with(:parent_for, parent_id) do
+          parent = GitlabSchema.find_by_gid(parent_id).sync
+          raise_resource_not_available_error! unless current_user.can?("read_#{parent.to_ability_name}", parent)
 
           parent
         end
-      end
-
-      def find_parent_by_full_path(full_path, model = ::Project)
-        # Note: Group support is added in the EE module. For CE, we only support bulk edit for projects
-        ::Gitlab::Graphql::Loaders::FullPathModelLoader.new(model, full_path).find.sync
       end
     end
   end

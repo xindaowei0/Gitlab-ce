@@ -74,18 +74,6 @@ RSpec.describe 'Query.ciConfig', feature_category: :continuous_integration do
     )
   end
 
-  context 'when using cookie/session authentication' do
-    before do
-      sign_in(user)
-    end
-
-    it 'returns an authentication error' do
-      post_graphql(query, current_user: nil)
-
-      expect(graphql_errors.first['message']).to eq('This query requires API authentication')
-    end
-  end
-
   it_behaves_like 'a working graphql query' do
     before do
       post_graphql_query
@@ -419,7 +407,8 @@ RSpec.describe 'Query.ciConfig', feature_category: :continuous_integration do
     before do
       stub_full_request('https://gitlab.com/gitlab-org/gitlab/raw/1234/.hello.yml').to_return(body: remote_file_content)
 
-      allow(Gitlab.config.gitlab).to receive(:server_fqdn).and_return('gitlab.com')
+      settings = GitlabSettings::Options.build({ 'server_fqdn' => 'gitlab.com' })
+      allow(::Settings).to receive(:gitlab_ci).and_return(settings)
 
       post_graphql_query
     end

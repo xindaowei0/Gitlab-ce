@@ -46,7 +46,7 @@ To set up Pages with a custom domain name, read the requirements and steps below
   (`*.gitlab.io`, for GitLab.com).
 - A custom domain name `example.com` or subdomain `subdomain.example.com`.
 - Access to your domain's server control panel to set up DNS records:
-  - A DNS record (`A`, `AAAA`, `ALIAS`, or `CNAME`) pointing your domain to the GitLab Pages server. If
+  - A DNS record (`A`, `ALIAS`, or `CNAME`) pointing your domain to the GitLab Pages server. If
     there are multiple DNS records on that name, you must use an `ALIAS` record.
   - A DNS `TXT` record to verify your domain's ownership.
 
@@ -60,7 +60,7 @@ this document for an [overview on DNS records](dns_concepts.md).
 To add your custom domain to GitLab Pages:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. Select **Deploy > Pages**.
 1. In the upper-right corner, select **New Domain**.
 1. In **Domain**, enter the domain name.
 1. Optional. In **Certificate**, turn off the **Automatic certificate management using Let's Encrypt** toggle to add an [SSL/TLS certificate](#adding-an-ssltls-certificate-to-pages). You can also add the certificate and key later.
@@ -71,7 +71,7 @@ To add your custom domain to GitLab Pages:
 After you add a new domain to Pages, the verification code prompts you. Copy the values from GitLab
 and paste them in your domain's control panel as a `TXT` record on the next step.
 
-![GitLab Pages showing the generated verification code for a new domain.](img/get_domain_verification_code_v12_0.png)
+![Get the verification code](img/get_domain_verification_code_v12_0.png)
 
 #### 3. Set up DNS records
 
@@ -83,35 +83,36 @@ according to the type of domain you want to use with your Pages site:
 - [For subdomains](#for-subdomains), `subdomain.example.com`.
 - [For both](#for-both-root-and-subdomains).
 
+You can [configure IPv6 on GitLab Self-Managed instances](../../../../administration/pages/_index.md#advanced-configuration),
+but IPv6 is not currently configured for Pages on GitLab.com.
+Follow [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/214718) for details.
+
 ##### For root domains
 
 Root domains (`example.com`) require:
 
-- At least one of:
-  - A [DNS `A` record](dns_concepts.md#a-record) pointing your domain to the Pages server.
-  - A [DNS `AAAA` record](dns_concepts.md#aaaa-record) pointing your domain to the Pages server.
+- A [DNS `A` record](dns_concepts.md#a-record) pointing your domain to the Pages server.
 - A [`TXT` record](dns_concepts.md#txt-record) to verify your domain's ownership.
 
 | From                                          | DNS Record | To              |
 | --------------------------------------------- | ---------- | --------------- |
 | `example.com`                                 | `A`        | `35.185.44.232` |
-| `example.com`                                 | `AAAA`     | `2600:1901:0:7b8a::` |
 | `_gitlab-pages-verification-code.example.com` | `TXT`      | `gitlab-pages-verification-code=00112233445566778899aabbccddeeff` |
 
-For projects on GitLab.com, the IPv4 address is `35.185.44.232` and the IPv6 address is `2600:1901:0:7b8a::`.
+For projects on GitLab.com, this IP is `35.185.44.232`.
 For projects living in other GitLab instances (CE or EE), contact
 your sysadmin asking for this information (which IP address is Pages
 server running on your instance).
 
-![DNS configuration screen showing an A record added for the GitLab Pages server.](img/dns_add_new_a_record_v11_2.png)
+![DNS `A` record pointing to GitLab.com Pages server](img/dns_add_new_a_record_v11_2.png)
 
 {{< alert type="warning" >}}
 
 If you use your root domain for your GitLab Pages website
 **only**, and if your domain registrar supports this feature, you can
-add a DNS apex `CNAME` record instead of an `A` or `AAAA` record. The main
+add a DNS apex `CNAME` record instead of an `A` record. The main
 advantage of doing so is that when GitLab Pages IP on GitLab.com
-changes for whatever reason, you don't need to update your `A` or `AAAA` record.
+changes for whatever reason, you don't need to update your `A` record.
 There may be a few exceptions, but **this method is not recommended**
 as it most likely doesn't work if you set an [`MX` record](dns_concepts.md#mx-record) for your root domain.
 
@@ -141,14 +142,12 @@ domain to the same website, for instance, `example.com` and `www.example.com`.
 They require:
 
 - A DNS `A` record for the domain.
-- A DNS `AAAA` record for the domain.
 - A DNS `ALIAS`/`CNAME` record for the subdomain.
 - A DNS `TXT` record for each.
 
 | From                                              | DNS Record | To |
 |---------------------------------------------------|------------|----|
 | `example.com`                                     | `A`        | `35.185.44.232` |
-| `example.com`                                     | `AAAA`     | `2600:1901:0:7b8a::` |
 | `_gitlab-pages-verification-code.example.com`     | `TXT`      | `gitlab-pages-verification-code=00112233445566778899aabbccddeeff` |
 | `www.example.com`                                 | `CNAME`    | `namespace.gitlab.io` |
 | `_gitlab-pages-verification-code.www.example.com` | `TXT`      | `gitlab-pages-verification-code=00112233445566778899aabbccddeeff` |
@@ -166,19 +165,17 @@ Additionally:
 - GitLab Pages IP on GitLab.com [was changed](https://about.gitlab.com/releases/2017/03/06/we-are-changing-the-ip-of-gitlab-pages-on-gitlab-com/) in 2017.
 - GitLab Pages IP on GitLab.com [has changed](https://about.gitlab.com/blog/2018/07/19/gcp-move-update/#gitlab-pages-and-custom-domains)
   from `52.167.214.135` to `35.185.44.232` in 2018.
-- IPv6 support [was added](https://gitlab.com/gitlab-org/gitlab/-/issues/214718)
-  to GitLab.com in 2023.
 
 #### 4. Verify the domain's ownership
 
 After you have added all the DNS records:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. Select **Deploy > Pages**.
 1. Next to the domain name, select **Edit** ({{< icon name="pencil" >}}).
 1. In **Verification status**, select **Retry verification** ({{< icon name="retry" >}}).
 
-![GitLab Pages settings showing the Retry verification option for a domain.](img/retry_domain_verification_v12_0.png)
+![Verify your domain](img/retry_domain_verification_v12_0.png)
 
 As soon as your domain becomes active, your website is available through your domain name.
 
@@ -207,7 +204,7 @@ Additionally:
 You can add more than one alias (custom domains and subdomains) to the same project.
 An alias can be understood as having many doors leading to the same room.
 
-All the aliases you've set to your site are listed on **Setting** > **Pages**.
+All the aliases you've set to your site are listed on **Setting > Pages**.
 From that page, you can view, add, and remove them.
 
 ### Redirect `www.domain.com` to `domain.com` with Cloudflare
@@ -219,9 +216,7 @@ To do so, you can use Cloudflare's page rules associated to a
 `CNAME` record to redirect `www.domain.com` to `domain.com`. You
 can use the following setup:
 
-1. In Cloudflare, create at least one of:
-   - A DNS `A` record pointing `domain.com` to `35.185.44.232`.
-   - A DNS `AAAA` record pointing `domain.com` to `2600:1901:0:7b8a::`.
+1. In Cloudflare, create a DNS `A` record pointing `domain.com` to `35.185.44.232`.
 1. In GitLab, add the domain to GitLab Pages and get the verification code.
 1. In Cloudflare, create a DNS `TXT` record to verify your domain.
 1. In GitLab, verify your domain.
@@ -271,7 +266,7 @@ meet these requirements.
 - To add the certificate at the time you add a new domain:
 
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. On the left sidebar, select **Deploy** > **Pages**.
+  1. On the left sidebar, select **Deploy > Pages**.
   1. In the upper-right corner, select **New Domain**.
   1. In **Domain**, enter the domain name.
   1. In **Certificate**, turn off the **Automatic certificate management using Let's Encrypt** toggle to add an [SSL/TLS certificate](#adding-an-ssltls-certificate-to-pages).
@@ -280,7 +275,7 @@ meet these requirements.
 - To add the certificate to a domain previously added:
 
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. On the left sidebar, select **Deploy** > **Pages**.
+  1. On the left sidebar, select **Deploy > Pages**.
   1. Next to the domain name, select **Edit** ({{< icon name="pencil" >}}).
   1. In **Certificate**, turn off the **Automatic certificate management using Let's Encrypt** toggle to add an [SSL/TLS certificate](#adding-an-ssltls-certificate-to-pages).
   1. Select **Save changes**.
@@ -308,7 +303,7 @@ domain (as long as you've set a valid certificate for it).
 To enable this setting:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. Select **Deploy > Pages**.
 1. Select the **Force HTTPS (requires valid certificates)** checkbox.
 1. Select **Save changes**.
 
@@ -328,7 +323,7 @@ You can edit a custom domain to:
 To edit a custom domain:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. Select **Deploy > Pages**.
 1. Next to the domain name, select **Edit** ({{< icon name="pencil" >}}).
 
 ## Delete a custom domain
@@ -338,7 +333,7 @@ After a custom domain is deleted, the domain is no longer verified in GitLab and
 To delete and remove a custom domain:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. Select **Deploy > Pages**.
 1. Next to the domain name, select **Remove domain** ({{< icon name="remove" >}})
 1. When prompted, select **Remove domain**.
 

@@ -1,8 +1,8 @@
 ---
 stage: Systems
-group: Operate
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Install GitLab from Azure Marketplace.
+description: Learn how to spin up a pre-configured GitLab VM on Microsoft Azure.
 title: Install GitLab on Microsoft Azure
 ---
 
@@ -176,7 +176,7 @@ redirect you to the public IP.
 
 To set up the GitLab external URL:
 
-1. Connect to GitLab through SSH by going to **Settings** > **Connect** from the VM
+1. Connect to GitLab through SSH by going to **Settings > Connect** from the VM
    dashboard, and follow the instructions. Remember to sign in with the username
    and SSH key you specified when you [created the VM](#configure-the-basics-tab).
    The Azure VM domain name is the one you
@@ -258,7 +258,7 @@ in this section whenever you need to update GitLab.
 To determine the version of GitLab you're currently running:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Dashboard**.
+1. Select **Overview > Dashboard**.
 1. Find the version under the **Components** table.
 
 If there's a newer available version of GitLab that contains one or more
@@ -336,9 +336,9 @@ To fix this, fetch the new GPG key:
 
 ```shell
 sudo apt install gpg-agent
-sudo curl --fail --silent --show-error \
-     --output /etc/apt/trusted.gpg.d/gitlab.asc \
-     --url "https://gitlab-org.gitlab.io/omnibus-gitlab/gitlab_new_gpg.key"
+curl "https://gitlab-org.gitlab.io/omnibus-gitlab/gitlab_new_gpg.key" \
+     --output /tmp/omnibus_gitlab_gpg.key
+sudo apt-key add /tmp/omnibus_gitlab_gpg.key
 ```
 
 You can now [update GitLab](#update-gitlab). For more information, read about the

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class CreateEarlyAccessProgramTrackingEvents < Gitlab::Database::Migration[2.2]
+  enable_lock_retries!
   milestone '17.0'
 
   def up

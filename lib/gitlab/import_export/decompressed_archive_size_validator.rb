@@ -47,7 +47,7 @@ module Gitlab
             if max_bytes > 0 && result.to_i > max_bytes
               valid_archive = false
 
-              log_error('Decompressed archive size limit reached', decompressed_size: result.to_i)
+              log_error('Decompressed archive size limit reached')
             end
           else
             valid_archive = false
@@ -87,27 +87,18 @@ module Gitlab
         [['gzip', '-dc', @archive_path], ['wc', '-c']]
       end
 
-      def log_error(error, decompressed_size: nil)
+      def log_error(error)
         archive_size = begin
           File.size(@archive_path)
         rescue StandardError
           nil
         end
 
-        log_params = {
+        ::Import::Framework::Logger.info(
           message: error,
           import_upload_archive_path: @archive_path,
           import_upload_archive_size: archive_size
-        }
-
-        if decompressed_size
-          log_params.merge!({
-            import_upload_decompressed_size: decompressed_size,
-            decompressed_size_limit: max_bytes
-          })
-        end
-
-        ::Import::Framework::Logger.info(**log_params)
+        )
       end
 
       def timeout

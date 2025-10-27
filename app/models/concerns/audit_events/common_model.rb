@@ -23,13 +23,12 @@ module AuditEvents
       include BulkInsertSafe
       include EachBatch
       include PartitionedTable
-      include FromUnion
 
       self.primary_key = :id
 
       partitioned_by :created_at, strategy: :monthly
 
-      serialize :details, type: Hash # rubocop:disable Cop/ActiveRecordSerialize -- We need this to serialize details stored in audit event.
+      serialize :details, Hash # rubocop:disable Cop/ActiveRecordSerialize -- We need this to serialize details stored in audit event.
 
       belongs_to :user, foreign_key: :author_id, inverse_of: :audit_events
 
@@ -53,22 +52,12 @@ module AuditEvents
         { id: [:desc] }
       end
 
-      def order_by(method, use_created_at: false)
-        # use_created_at=false maintains cursor compatibility for CombinedAuditEventFinder
-        if use_created_at
-          case method.to_s
-          when 'created_asc'
-            order(created_at: :asc, id: :asc)
-          else
-            order(created_at: :desc, id: :desc)
-          end
+      def order_by(method)
+        case method.to_s
+        when 'created_asc'
+          order(id: :asc)
         else
-          case method.to_s
-          when 'created_asc'
-            order(id: :asc)
-          else
-            order(id: :desc)
-          end
+          order(id: :desc)
         end
       end
 

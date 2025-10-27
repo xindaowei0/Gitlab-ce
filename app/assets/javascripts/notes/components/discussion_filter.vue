@@ -5,12 +5,12 @@ import {
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
 } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions } from 'vuex';
 import { getLocationHash, doesHashExistInUrl } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import { useNotes } from '~/notes/store/legacy_notes';
 import {
   DISCUSSION_FILTERS_DEFAULT_VALUE,
   HISTORY_ONLY_FILTER_VALUE,
@@ -59,7 +59,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
+    ...mapGetters([
       'getNotesDataByProp',
       'timelineEnabled',
       'isLoading',
@@ -67,6 +67,13 @@ export default {
       'persistSortOrder',
       'noteableType',
     ]),
+    currentFilter() {
+      if (!this.currentValue) return this.filters[0];
+      return this.filters.find((filter) => filter.value === this.currentValue);
+    },
+    selectedSortOption() {
+      return SORT_OPTIONS.find(({ key }) => this.sortDirection === key);
+    },
     sortStorageKey() {
       return `sort_direction_${this.noteableType.toLowerCase()}`;
     },
@@ -90,7 +97,7 @@ export default {
     window.removeEventListener('hashchange', this.handleLocationHash);
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'filterDiscussion',
       'setCommentsDisabled',
       'setTargetNoteHash',

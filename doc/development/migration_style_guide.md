@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Migration Style Guide
 ---
 
@@ -113,11 +113,11 @@ The result of a [database migration pipeline](database/database_migration_pipeli
 includes the timing information for migrations.
 {{< /alert >}}
 
-| Migration Type             | Recommended Duration | Notes |
-|----------------------------|----------------------|-------|
-| Regular migrations         | `<= 3 minutes`       | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
-| Post-deployment migrations | `<= 10 minutes`      | A valid exception are schema changes, since they must not happen in background migrations. |
-| Background migrations      | `> 10 minutes`       | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
+| Migration Type | Recommended Duration | Notes |
+|----|----|---|
+| Regular migrations | `<= 3 minutes` | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
+| Post-deployment migrations | `<= 10 minutes` | A valid exception are schema changes, since they must not happen in background migrations. |
+| Background migrations | `> 10 minutes` | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
 
 ## Large Tables Limitations
 
@@ -374,7 +374,7 @@ You should always read `disable_ddl_transaction!` as meaning:
 
 Even if you don't use an explicit PostgreSQL transaction `.transaction` (or `BEGIN; COMMIT;`),
 every SQL statement is still executed as a transaction.
-See [the PostgreSQL documentation on transactions](https://www.postgresql.org/docs/16/tutorial-transactions.html).
+See [the PostgreSQL documentation on transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
 
 {{< /alert >}}
 
@@ -417,7 +417,7 @@ because they require a precise control on when and how to open transactions.
 
 - A foreign key _can_ be added inside a transaction, unlike `CREATE INDEX CONCURRENTLY`.
   However, PostgreSQL does not provide an option similar to `CREATE INDEX CONCURRENTLY`.
-  The helper [`add_concurrent_foreign_key`](database/foreign_keys.md#adding-the-fk-constraint-not-valid)
+  The helper [`add_concurrent_foreign_key`](database/foreign_keys.md#adding-foreign-keys-in-migrations)
   instead opens its own transactions to lock the source and target table
   in a manner that minimizes locking while adding and validating the foreign key.
 - As advised earlier, skip `disable_ddl_transaction!` if you are unsure
@@ -444,7 +444,7 @@ Custom index and constraint names should follow the [constraint naming conventio
 
 ### Truncate long index names
 
-PostgreSQL [limits the length of identifiers](https://www.postgresql.org/docs/16/limits.html),
+PostgreSQL [limits the length of identifiers](https://www.postgresql.org/docs/current/limits.html),
 like column or index names. Column names are not usually a problem, but index names tend
 to be longer. Some methods for shortening a name that's too long:
 
@@ -462,7 +462,7 @@ are run. It's important to maintain a rough correlation between:
 1. When a migration is added to the GitLab codebase.
 1. The timestamp of the migration itself.
 
-A new migration's timestamp should never be before the previous [required upgrade stop](database/required_stops.md).
+A new migration's timestamp should *never* be before the previous [required upgrade stop](database/required_stops.md).
 Migrations are occasionally squashed, and if a migration is added whose timestamp
 falls before the previous required stop, a problem like what happened in
 [issue 408304](https://gitlab.com/gitlab-org/gitlab/-/issues/408304) can occur.
@@ -551,7 +551,7 @@ is concurrently accessed and modified by other processes, acquiring the lock may
 a while. The lock request is waiting in a queue and it may also block other queries
 on the `users` table once it has been enqueued.
 
-More information about PostgreSQL locks: [Explicit Locking](https://www.postgresql.org/docs/16/explicit-locking.html)
+More information about PostgreSQL locks: [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 
 For stability reasons, GitLab.com has a short `statement_timeout`
 set. When the migration is invoked, any database query has
@@ -567,8 +567,10 @@ offers a method to retry the operations with different `lock_timeout` settings
 and wait time between the attempts. Multiple shorter attempts to acquire the necessary
 lock allow the database to process other statements.
 
-When working with `non_transactional` migrations, the `with_lock_retries` method enables explicit control over lock
-acquisition retries and timeout configuration for code blocks executed within the migration.
+Lock retries are controlled by two different helpers:
+
+1. `enable_lock_retries!`: enabled by default for all `transactional` migrations.
+1. `with_lock_retries`: enabled manually for a block within `non-transactional` migrations.
 
 ### Transactional migrations
 
@@ -616,7 +618,7 @@ end
 
 #### Creating a new table when we have two foreign keys
 
-Only one foreign key should be created per transaction. This is because [the addition of a foreign key constraint requires a `SHARE ROW EXCLUSIVE` lock on the referenced table](https://www.postgresql.org/docs/16/sql-createtable.html#:~:text=The%20addition%20of%20a%20foreign%20key%20constraint%20requires%20a%20SHARE%20ROW%20EXCLUSIVE%20lock%20on%20the%20referenced%20table), and locking multiple tables in the same transaction should be avoided.
+Only one foreign key should be created per transaction. This is because [the addition of a foreign key constraint requires a `SHARE ROW EXCLUSIVE` lock on the referenced table](https://www.postgresql.org/docs/12/sql-createtable.html#:~:text=The%20addition%20of%20a%20foreign%20key%20constraint%20requires%20a%20SHARE%20ROW%20EXCLUSIVE%20lock%20on%20the%20referenced%20table), and locking multiple tables in the same transaction should be avoided.
 
 For this, we need three migrations:
 
@@ -677,18 +679,6 @@ def down
   end
 end
 ```
-
-#### Minimizing lock contention with 2-step foreign key validation
-
-For high-traffic tables or when adding foreign keys that might cause lock contention during deployment, consider separating the foreign key creation and validation into different migrations. **This is especially important for partitioned tables**, where foreign keys must be added to each partition individually before being added to the parent table.
-
-1. **First migration**: Add the foreign key with `validate: false` to avoid blocking writes during deployment
-1. **Second migration**: Validate the foreign key asynchronously using `prepare_async_foreign_key_validation`
-1. **Third migration**: Add the parent foreign key (for partitioned tables) after validation is complete
-
-While `add_concurrent_foreign_key` already performs 2-step validation (add without validation, then validate) internally, separating these steps across different migrations provides deployment flexibility by allowing validation to happen outside the deployment window, reducing deployment time and risk.
-
-This approach minimizes deployment blocking due to lock contention, as seen in production incidents like [this one](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20468) where foreign key validation took longer than expected during critical deployment windows.
 
 ### Usage with non-transactional migrations
 
@@ -800,7 +790,7 @@ as Transaction 1 is still executing and holding the `RowExclusiveLock`
 on `my_notes`.
 
 A more pernicious effect is blocking the transactions that would
-usually not conflict with Transaction 1 because Transaction 2
+normally not conflict with Transaction 1 because Transaction 2
 is queueing to acquire `AccessExclusiveLock`.
 In a normal situation, if another transaction attempted to read from and write
 to the same table `my_notes` at the same time as Transaction 1,
@@ -874,17 +864,46 @@ combining it with other operations that don't require `disable_ddl_transaction!`
 
 Before adding an index, consider if one is necessary. The [Adding Database indexes](database/adding_database_indexes.md) guide contains more details to help you decide if an index is necessary and provides best practices for adding indexes.
 
-## Unique indexes
-
-For more information about unique index requirements in a Cells architecture,
-see [Unique constraints in Cells](cells/_index.md#unique-constraints).
-
 ## Testing for existence of indexes
 
 If a migration requires conditional logic based on the absence or presence of an index, you must test for existence of that index using its name. This helps avoids problems with how Rails compares index definitions, which can lead to unexpected results.
 
 For more details, review the [Adding Database Indexes](database/adding_database_indexes.md#testing-for-existence-of-indexes)
 guide.
+
+## Adding foreign-key constraints
+
+When adding a foreign-key constraint to either an existing or a new column also
+remember to add an index on the column.
+
+This is **required** for all foreign-keys, for example, to support efficient cascading
+deleting: when a lot of rows in a table get deleted, the referenced records need
+to be deleted too. The database has to look for corresponding records in the
+referenced table. Without an index, this results in a sequential scan on the
+table, which can take a long time.
+
+Here's an example where we add a new column with a foreign key
+constraint. Note it includes `index: true` to create an index for it.
+
+```ruby
+class Migration < Gitlab::Database::Migration[2.1]
+
+  def change
+    add_reference :model, :other_model, index: true, foreign_key: { on_delete: :cascade }
+  end
+end
+```
+
+When adding a foreign-key constraint to an existing column in a non-empty table,
+we have to employ `add_concurrent_foreign_key` and `add_concurrent_index`
+instead of `add_reference`.
+
+If you have a new or empty table that doesn't reference a
+[high-traffic table](#high-traffic-tables),
+we recommend that you use `add_reference` in a single-transaction migration. You can
+combine it with other operations that don't require `disable_ddl_transaction!`.
+
+You can read more about adding [foreign key constraints to an existing column](database/add_foreign_key_to_existing_column.md).
 
 ## `NOT NULL` constraints
 
@@ -1220,7 +1239,7 @@ to swap the primary key.
 By default, an integer column can hold up to a 4-byte (32-bit) number. That is
 a max value of 2,147,483,647. Be aware of this when creating a column that
 holds file sizes in byte units. If you are tracking file size in bytes, this
-restricts the maximum file size to just over 2 GB.
+restricts the maximum file size to just over 2GB.
 
 To allow an integer column to hold up to an 8-byte (64-bit) number, explicitly
 set the limit to 8-bytes. This allows the column to hold a value up to
@@ -1292,17 +1311,15 @@ By default hash keys will be strings. Optionally you can add a custom data type 
 
 ```ruby
 class BuildMetadata
-  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent access or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
+  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent accesss or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
 end
 ```
 
-When using a `JSONB` column, use the [JsonSchemaValidator](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schema_validator.rb) to keep control of the data being inserted over time. You must also specify a `size_limit` to prevent performance issues from large JSONB data, with **64 KB** as the recommended maximum.
-
-The `JsonbSizeLimit` cop enforces this requirement for new validations, as unbounded JSONB growth can cause memory pressure and slow query performance across millions of database records. For larger datasets, use object storage and store references in the database instead.
+When using a `JSONB` column, use the [JsonSchemaValidator](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schema_validator.rb) to keep control of the data being inserted over time.
 
 ```ruby
 class BuildMetadata
-  validates :config_options, json_schema: { filename: 'build_metadata_config_option', size_limit: 64.kilobytes }
+  validates :config_options, json_schema: { filename: 'build_metadata_config_option' }
 end
 ```
 
@@ -1357,7 +1374,7 @@ efficient:
 ```ruby
 class AddSecretToSomething < Gitlab::Database::Migration[2.1]
   def change
-    add_column :something, :secret, :jsonb, null: true
+    add_column :something, :secret, :jsonb
   end
 end
 ```
@@ -1372,32 +1389,6 @@ class Something < ApplicationRecord
   validates :secret, length: { maximum: 510 }
 end
 ```
-
-## Enhanced validation with type safety
-
-For additional data integrity, validate both the format and type of the plain value before encryption:
-
-```ruby
-class Something < ApplicationRecord
-  encrypts :secret
-
-  validates :secret,
-            length: { maximum: 510 },
-            format: { with: /\A[a-zA-Z]+\z/, allow_nil: true }
-
-  validate :ensure_string_type
-
-  private
-
-  def ensure_string_type
-    unless secret.is_a?(String) || secret.nil?
-      errors.add(:secret, "must be a string")
-    end
-  end
-end
-```
-
-This approach validates the plain value (not the underlying JSONB value) using Rails' format validator and ensures type safety by asserting that the attribute is a `String` or `nil`.
 
 ## Testing
 
@@ -1463,7 +1454,7 @@ Use the helper [`each_batch_range`](https://gitlab.com/gitlab-org/gitlab/blob/d4
 
 See the following example to get an idea.
 
-**Purging data in batch**:
+**Purging data in batch:**
 
 ```ruby
 disable_ddl_transaction!

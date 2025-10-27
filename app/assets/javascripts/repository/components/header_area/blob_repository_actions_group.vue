@@ -56,7 +56,7 @@ export default {
     <gl-disclosure-dropdown-item
       :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
-      class="@sm/panel:gl-hidden"
+      class="sm:gl-hidden"
       @action="handleFindFile"
     >
       <template #list-item>
@@ -71,9 +71,9 @@ export default {
     <gl-disclosure-dropdown-item
       v-if="showBlameButton"
       :item="blameItem"
-      class="js-blob-blame-link @sm/panel:gl-hidden"
+      class="js-blob-blame-link sm:gl-hidden"
       data-testid="blame-dropdown-item"
     />
-    <permalink-dropdown-item :permalink-path="permalinkPath" source="blob" />
+    <permalink-dropdown-item :permalink-path="permalinkPath" />
   </gl-disclosure-dropdown-group>
 </template>

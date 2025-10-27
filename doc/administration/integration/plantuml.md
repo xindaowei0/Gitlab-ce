@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 description: Configure PlantUML integration with GitLab Self-Managed.
 title: PlantUML
 ---
@@ -10,21 +9,21 @@ title: PlantUML
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
-Use the [PlantUML](https://plantuml.com) integration, to create diagrams in snippets, wikis, and repositories.
-GitLab.com integrates with PlantUML for all users, and requires no additional configuration.
+With the [PlantUML](https://plantuml.com) integration, you can create diagrams in snippets, wikis, and repositories.
+This integration is enabled on GitLab.com for all users and does not require any additional configuration.
 
 To set up the integration on your GitLab Self-Managed instance, you must [configure your PlantUML server](#configure-your-plantuml-server).
 
 After completing the integration, PlantUML converts `plantuml`
 blocks to an HTML image tag, with the source pointing to the PlantUML instance. The PlantUML
-diagram delimiters `@startuml`/`@enduml` aren't required because they are replaced
+diagram delimiters `@startuml`/`@enduml` aren't required, as these are replaced
 by the `plantuml` block:
 
-- Markdown files with the extension `.md`:
+- **Markdown** files with the extension `.md`:
 
   ````markdown
   ```plantuml
@@ -36,7 +35,7 @@ by the `plantuml` block:
   For additional acceptable extensions, review the
   [`languages.yaml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/vendor/languages.yml#L3174) file.
 
-- AsciiDoc files with the extension `.asciidoc`, `.adoc`, or `.asc`:
+- **AsciiDoc** files with the extension `.asciidoc`, `.adoc`, or `.asc`:
 
   ```plaintext
   [plantuml, format="png", id="myDiagram", width="200px"]
@@ -46,7 +45,7 @@ by the `plantuml` block:
   ----
   ```
 
-- reStructuredText:
+- **reStructuredText**
 
   ```plaintext
   .. plantuml::
@@ -60,7 +59,7 @@ by the `plantuml` block:
    [`sphinxcontrib-plantuml`](https://pypi.org/project/sphinxcontrib-plantuml/),
    GitLab supports only the `caption` option.
 
-If the PlantUML server is configured correctly, these examples should render a
+If the PlantUML server is correctly configured, these examples should render a
 diagram instead of the code block:
 
 ```plantuml
@@ -68,7 +67,7 @@ Bob -> Alice : hello
 Alice -> Bob : hi
 ```
 
-Inside blocks, add any of the diagrams PlantUML supports, such as:
+Inside the block you can add any of the diagrams PlantUML supports, such as:
 
 - [Activity](https://plantuml.com/activity-diagram-legacy)
 - [Class](https://plantuml.com/class-diagram)
@@ -78,7 +77,7 @@ Inside blocks, add any of the diagrams PlantUML supports, such as:
 - [State](https://plantuml.com/state-diagram)
 - [Use Case](https://plantuml.com/use-case-diagram)
 
-Add parameters to block definitions:
+You can add parameters to block definitions:
 
 - `id`: A CSS ID added to the diagram HTML tag.
 - `width`: Width attribute added to the image tag.
@@ -88,11 +87,11 @@ Markdown does not support any parameters, and always uses PNG format.
 
 ## Include diagram files
 
-To include or embed a PlantUML diagram from separate files in the repository, use
+You can include or embed a PlantUML diagram from separate files in the repository using
 the `include` directive. Use this to maintain complex diagrams in dedicated files, or to
 reuse diagrams. For example:
 
-- Markdown:
+- **Markdown**:
 
   ````markdown
   ```plantuml
@@ -100,7 +99,7 @@ reuse diagrams. For example:
   ```
   ````
 
-- AsciiDoc:
+- **AsciiDoc**:
 
   ```plaintext
   [plantuml, format="png", id="myDiagram", width="200px"]
@@ -114,8 +113,8 @@ reuse diagrams. For example:
 Before you can enable PlantUML in GitLab, set up your own PlantUML
 server to generate the diagrams:
 
-- [Docker](#docker) (recommended)
-- [Debian/Ubuntu](#debianubuntu)
+- Recommended. [In Docker](#docker).
+- [In Debian/Ubuntu](#debianubuntu).
 
 ### Docker
 
@@ -166,7 +165,7 @@ Prerequisites:
 
 #### Installation
 
-PlantUML recommends to install Tomcat 10.1 or later. The scope of this page only
+PlantUML recommends to install Tomcat 10.1 or above. The scope of this page only
 includes setting up a basic Tomcat server. For more production-ready configurations,
 see the [Tomcat Documentation](https://tomcat.apache.org/tomcat-10.1-doc/index.html).
 
@@ -307,9 +306,7 @@ you must configure this redirection, because PlantUML uses the insecure HTTP pro
 Newer browsers, such as [Google Chrome 86+](https://www.chromestatus.com/feature/4926989725073408),
 don't load insecure HTTP resources on pages served over HTTPS.
 
-#### Use bundled GitLab NGINX
-
-If you can modify `/etc/gitlab/gitlab.rb`, configure the bundled NGINX to handle the redirection:
+To enable this redirection:
 
 1. Add the following line in `/etc/gitlab/gitlab.rb`, depending on your setup method:
 
@@ -326,75 +323,6 @@ If you can modify `/etc/gitlab/gitlab.rb`, configure the bundled NGINX to handle
    ```shell
    sudo gitlab-ctl reconfigure
    ```
-
-#### Use HTTPS PlantUML server
-
-If you cannot modify the `gitlab.rb` file, configure your PlantUML server to use
-HTTPS directly. This method is recommended for GitLab Dedicated instances.
-
-This setup uses NGINX to handle SSL termination and proxy requests to the PlantUML
-container. You can also use cloud-based load balancers like AWS Application Load Balancer (ALB) for
-SSL termination.
-
-1. Create an `nginx.conf` file:
-
-   ```nginx
-   events {
-       worker_connections 1024;
-   }
-
-   http {
-       server {
-           listen 443 ssl;
-           server_name _;
-           ssl_certificate /etc/nginx/ssl/plantuml.crt;
-           ssl_certificate_key /etc/nginx/ssl/plantuml.key;
-           location / {
-               proxy_pass http://plantuml:8080;
-               proxy_set_header Host $host;
-               proxy_set_header X-Real-IP $remote_addr;
-               proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-               proxy_set_header X-Forwarded-Proto $scheme;
-           }
-       }
-   }
-   ```
-
-1. Add the `plantuml.crt` and `plantuml.key` files to an `ssl` directory.
-
-1. Configure the `docker-compose.yml` file:
-
-   ```yaml
-   version: '3.8'
-
-   services:
-     plantuml:
-       image: plantuml/plantuml-server:tomcat
-       container_name: plantuml
-       networks:
-         - plantuml-net
-
-     plantuml-ssl:
-       image: nginx
-       container_name: plantuml-ssl
-       ports:
-         - "8443:443"
-       volumes:
-         - ./nginx.conf:/etc/nginx/nginx.conf:ro
-         - ./ssl:/etc/nginx/ssl:ro
-       depends_on:
-         - plantuml
-       networks:
-         - plantuml-net
-
-   networks:
-     plantuml-net:
-       driver: bridge
-   ```
-
-1. Start your PlantUML server with `docker-compose up`.
-1. [Enable PlantUML integration](#enable-plantuml-integration) with the URL
-   `https://your-server:8443`.
 
 ### Verify the PlantUML installation
 
@@ -462,7 +390,7 @@ After configuring your local PlantUML server, you're ready to enable the PlantUM
 
 1. Sign in to GitLab as an [Administrator](../../user/permissions.md) user.
 1. On the left sidebar, at the bottom, select **Admin**.
-1. On the left sidebar, go to **Settings** > **General** and expand the **PlantUML** section.
+1. On the left sidebar, go to **Settings > General** and expand the **PlantUML** section.
 1. Select the **Enable PlantUML** checkbox.
 1. Set the PlantUML instance as `https://gitlab.example.com/-/plantuml/`,
    and select **Save changes**.

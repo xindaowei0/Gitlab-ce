@@ -10,14 +10,13 @@ module ActiveContext
 
         OPEN_TIMEOUT = 5
         NO_RETRY = 0
-        DEFAULT_ADAPTER = :typhoeus
 
         def initialize(options)
           @options = options
         end
 
         def search(user:, collection:, query:)
-          es_query = Processor.transform(collection: collection, node: query, user: user)
+          es_query = Processor.transform(collection, query)
           result = client.search(index: collection.collection_name, body: es_query)
 
           QueryResult.new(result: result, collection: collection, user: user).authorized_results
@@ -31,7 +30,7 @@ module ActiveContext
 
         def elasticsearch_config
           {
-            adapter: options[:client_adapter]&.to_sym || DEFAULT_ADAPTER,
+            adapter: :typhoeus,
             urls: options[:url],
             transport_options: {
               request: {

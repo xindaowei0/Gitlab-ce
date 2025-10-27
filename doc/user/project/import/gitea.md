@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import your project from Gitea to GitLab
-description: "Import projects from Gitea to GitLab."
 ---
 
 {{< details >}}
@@ -88,8 +87,8 @@ redirected to the Gitea importer page.
 
 From there, you can view the import statuses of your Gitea repositories:
 
-- Those that are being imported show a started status.
-- Those already successfully imported are green with a done status.
+- Those that are being imported show a _started_ status.
+- Those already successfully imported are green with a _done_ status.
 - Those that aren't yet imported have **Import** on the right side of the table.
 - Those that are already imported have **Re-import** on the right side of the table.
 
@@ -115,7 +114,7 @@ of mapping user contributions for GitLab.com and GitLab Self-Managed.
 ### Old method of user contribution mapping
 
 You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-To use this method, `gitea_user_mapping` must be disabled.
+To use this method, `importer_user_mapping` and `gitea_user_mapping` must be disabled.
 For imports to GitLab.com, you must
 use the [improved method](_index.md#user-contribution-and-membership-mapping) instead.
 

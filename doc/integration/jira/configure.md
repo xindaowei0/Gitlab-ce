@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Jira issues integration
 ---
@@ -27,7 +27,7 @@ The supported Jira versions are `6.x`, `7.x`, `8.x`, `9.x`, and `10.x`.
 {{< history >}}
 
 - Authentication with Jira personal access tokens [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8222) in GitLab 16.0.
-- **Jira issues** and **Jira issues for vulnerabilities** sections [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.10 [with a flag](../../administration/feature_flags/_index.md) named `jira_multiple_project_keys`. Disabled by default.
+- **Jira issues** and **Jira issues for vulnerabilities** sections [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `jira_multiple_project_keys`. Disabled by default.
 - **Jira issues** and **Jira issues for vulnerabilities** sections [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151753) in GitLab 17.0. Feature flag `jira_multiple_project_keys` removed.
 - **Enable Jira issues** checkbox [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149055) to **View Jira issues** in GitLab 17.0.
 - **Enable Jira issue creation from vulnerabilities** checkbox [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149055) to **Create Jira issues for vulnerabilities** in GitLab 17.0.
@@ -57,7 +57,7 @@ With this integration, your GitLab project can interact with all Jira projects o
 To configure your project settings in GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Jira issues**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Provide connection details:
@@ -128,7 +128,7 @@ To configure your project settings in GitLab:
 {{< history >}}
 
 - Enabling Jira issues for a group [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325715) in GitLab 16.9.
-- Viewing issues from multiple Jira projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.10 [with a flag](../../administration/feature_flags/_index.md) named `jira_multiple_project_keys`. Disabled by default.
+- Viewing issues from multiple Jira projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `jira_multiple_project_keys`. Disabled by default.
 - Viewing issues from multiple Jira projects [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151753) in GitLab 17.0. Feature flag `jira_multiple_project_keys` removed.
 
 {{< /history >}}
@@ -142,7 +142,7 @@ You can enable Jira issues for a specific group or project, but you can view the
 To view issues from one or more Jira projects in a GitLab project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Jira issues**.
+1. Select **Plan > Jira issues**.
 
 By default, the issues are sorted by **Created date**.
 The most recently created issues appear at the top.
@@ -165,7 +165,7 @@ Issues are grouped into the following tabs based on their
 
 {{< history >}}
 
-- Filtering Jira issues by project [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.10 [with a flag](../../administration/feature_flags/_index.md) named `jira_multiple_project_keys`. Disabled by default.
+- Filtering Jira issues by project [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `jira_multiple_project_keys`. Disabled by default.
 - Filtering Jira issues by project [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151753) in GitLab 17.0. Feature flag `jira_multiple_project_keys` removed.
 
 {{< /history >}}
@@ -191,84 +191,6 @@ You can also filter the issues by:
 - **Project**: specify the Jira project key in the `project` parameter in the URL
   (for example, `/-/integrations/jira/issues?project=GTL`).
 
-## Jira verification
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192795) in GitLab 18.3.
-
-{{< /history >}}
-
-Prerequisites:
-
-- Ensure the Jira issues integration is [configured](#configure-the-integration)
-  and the **View Jira issues** checkbox is selected.
-
-You can set up verification rules to ensure Jira issues referenced in commit messages meet specific criteria before allowing pushes. This feature helps maintain consistent workflows between GitLab and Jira.
-
-To configure Jira verification:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
-1. Select **Jira issues**.
-1. Go to the **Jira verification** section.
-1. Configure the following verification checks:
-   - **Check issue exists**: Verifies that the Jira issue referenced in the commit message exists in Jira.
-   - **Check assignee**: Verifies that the committer is the assignee of the Jira issue referenced in the commit message.
-   - **Check issue status**: Verifies that the Jira issue referenced in the commit message has one of the allowed statuses.
-   - **Allowed statuses**: A comma-separated list of allowed Jira issue statuses (for example, `Ready, In Progress, Review`). This field is only available when **Check issue status** is enabled.
-1. Select **Save changes**.
-
-When a user attempts to push changes that don't meet the verification criteria, GitLab displays an error message indicating why the push was rejected.
-
-{{< alert type="note" >}}
-
-If a commit message contains multiple Jira issue keys, only the first one is used for verification checks.
-
-{{< /alert >}}
-
-### Example error messages
-
-- If a referenced Jira issue doesn't exist (when **Check issue exists** is enabled):
-
-  ```plaintext
-  Jira issue PROJECT-123 does not exist.
-  ```
-
-- If a referenced Jira issue isn't assigned to the committer (when **Check assignee** is enabled):
-
-  ```plaintext
-  Jira issue PROJECT-123 is not assigned to you. It is assigned to Jane Doe.
-  ```
-
-- If a referenced Jira issue has a status that's not in the allowed list (when **Check issue status** is enabled):
-
-  ```plaintext
-  Jira issue PROJECT-123 has status 'Done', which is not in the list of allowed statuses: Ready, In Progress, Review.
-  ```
-
-### Use case for verification checks
-
-Consider this example:
-
-1. Your team uses a workflow where Jira issues should be in a specific status when actively being worked on.
-1. You configure Jira verification to:
-   - Check that issues exist
-   - Verify that issues are in an "In Progress" or "Review" status
-1. A developer tries to push changes with the commit message "Fix PROJECT-123 by adding validation".
-1. GitLab checks that:
-   - The Jira issue PROJECT-123 exists
-   - The issue has a status of either "In Progress" or "Review"
-1. If all checks pass, the push is allowed. If any check fails, the push is rejected with an error message.
-
-This ensures your team follows the correct workflow by preventing code changes from being pushed when the corresponding Jira issue isn't in the right state.
-
 ## Create a Jira issue for a vulnerability
 
 {{< details >}}
@@ -287,7 +209,7 @@ You can create a Jira issue from GitLab to track any action taken to resolve or 
 To create a Jira issue for a vulnerability:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Vulnerability report**.
+1. Select **Secure > Vulnerability report**.
 1. Select the vulnerability's description.
 1. Select **Create Jira issue**.
 
@@ -306,7 +228,7 @@ To create a Jira Cloud API token:
    from an account with write access to Jira projects.
 
    The link opens the **API tokens** page. Alternatively, from your Atlassian
-   profile, select **Account Settings** > **Security** > **Create and manage API tokens**.
+   profile, select **Account Settings > Security > Create and manage API tokens**.
 
 1. Select **Create API token**.
 1. On the dialog, enter a label for your token and select **Create**.
@@ -326,7 +248,5 @@ To migrate from one Jira site to another in GitLab and maintain your Jira issues
 1. Follow the steps in [configure the integration](#configure-the-integration).
 1. Enter the new Jira site URL (for example, `https://myjirasite.atlassian.net`).
 
-In GitLab 18.6 and later, existing Jira issue references are automatically updated to use the new Jira site URL.
-
-In GitLab 18.5 and earlier, you must
-[invalidate the Markdown cache](../../administration/invalidate_markdown_cache.md#invalidate-the-cache) to update existing Jira issue references.
+To update existing Jira issue references in GitLab to use the new Jira site URL, you must
+[invalidate the Markdown cache](../../administration/invalidate_markdown_cache.md#invalidate-the-cache).

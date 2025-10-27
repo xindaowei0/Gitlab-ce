@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deploy tokens
-description: Repository cloning, token creation, and container registry.
 ---
 
 {{< details >}}
@@ -38,7 +37,6 @@ to the following endpoints:
 
 - GitLab package registry public API.
 - [Git commands](https://git-scm.com/docs/gitcredentials#_description).
-- [GitLab virtual registry package operations](../../../api/maven_virtual_registries.md#manage-package-operations).
 
 You can create deploy tokens at either the project or group level:
 
@@ -73,7 +71,7 @@ A deploy token's scope determines the actions it can perform.
 
 {{< history >}}
 
-- Support for `gitlab-deploy-token` at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214014) in GitLab 15.1 [with a flag](../../../administration/feature_flags/_index.md) named `ci_variable_for_group_gitlab_deploy_token`. Enabled by default.
+- Support for `gitlab-deploy-token` at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214014) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_variable_for_group_gitlab_deploy_token`. Enabled by default.
 - [Feature flag `ci_variable_for_group_gitlab_deploy_token`](https://gitlab.com/gitlab-org/gitlab/-/issues/363621) removed in GitLab 15.4.
 
 {{< /history >}}
@@ -94,35 +92,13 @@ echo "$CI_DEPLOY_PASSWORD" | docker login $CI_REGISTRY -u $CI_DEPLOY_USER --pass
 
 In GitLab 15.0 and earlier, the special handling for the `gitlab-deploy-token` deploy token does not
 work for group deploy tokens. To make a group deploy token available for CI/CD jobs, set the
-`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings** > **CI/CD** > **Variables** to the
+`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings > CI/CD > Variables** to the
 name and token of the group deploy token.
 
 {{< /alert >}}
 
 When `gitlab-deploy-token` is defined in a group, the `CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD`
 CI/CD variables are available only to immediate child projects of the group.
-
-## Deploy token expiration
-
-{{< history >}}
-
-- Email notifications for deploy token expiration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512197) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `project_deploy_token_expiring_notifications`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-Deploy tokens expire on the date you define at 00:00 AM UTC.
-
-GitLab checks every day at 01:00 AM UTC for deploy tokens that are about to expire.
-Project owners and maintainers are notified by email 60, 30, and 7 days before these tokens expire.
-
-These email notifications are sent only once per interval for active (non-revoked) deploy tokens.
 
 ### GitLab deploy token security
 
@@ -142,7 +118,7 @@ jobs.
 
 Deploy tokens can't be used with the GitLab public API. However, you can use deploy tokens with some
 endpoints, such as those from the package registry. You can tell an endpoint belongs to the package registry because the URL has the string `packages/<format>`. For example: `https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt`. For more information, see
-[Authenticate with the registry](../../packages/package_registry/supported_functionality.md#authenticate-with-the-registry).
+[Authenticate with the registry](../../packages/package_registry/_index.md#authenticate-with-the-registry).
 
 ## Create a deploy token
 
@@ -154,7 +130,7 @@ Prerequisites:
 - To create a project deploy token, you must have at least the Maintainer role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy tokens**.
 1. Select **Add token**.
 1. Complete the fields, and select the desired [scopes](#scope).
@@ -175,7 +151,7 @@ Prerequisites:
 To revoke a deploy token:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy tokens**.
 1. In the **Active Deploy Tokens** section, by the token you want to revoke, select **Revoke**.
 
@@ -231,7 +207,7 @@ Prerequisites:
 
 - A deploy token with the `read_package_registry` scope.
 
-For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authenticate-with-the-registry), follow the authentication
+For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authentication-tokens), follow the authentication
 instructions for deploy tokens.
 
 Example of installing a NuGet package from a GitLab registry:
@@ -249,7 +225,7 @@ Prerequisites:
 
 - A deploy token with the `write_package_registry` scope.
 
-For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authenticate-with-the-registry), follow the authentication
+For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authentication-tokens), follow the authentication
 instructions for deploy tokens.
 
 Example of publishing a NuGet package to a package registry:

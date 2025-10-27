@@ -127,7 +127,7 @@ following is most likely true:
 - The users don't fall under the [configured `base`](_index.md#configure-ldap).
 - The [configured `user_filter`](_index.md#set-up-ldap-user-filter) blocks access to the users.
 
-In this case, you can confirm which of the previous is true using
+In this case, you con confirm which of the above is true using
 [ldapsearch](#ldapsearch) with the existing LDAP configuration in your
 `/etc/gitlab/gitlab.rb`.
 
@@ -143,7 +143,7 @@ here are some questions to ask yourself:
   user must also pass through this filter to be allowed to sign in.
   - Refer to our documentation on [debugging the `user_filter`](#debug-ldap-user-filter).
 
-If the previous questions are both okay, the next place to look for the problem is
+If the above are both okay, the next place to look for the problem is
 the logs themselves while reproducing the issue.
 
 - Ask the user to sign in and let it fail.
@@ -159,7 +159,7 @@ It can also be helpful to
 [debug a user sync](#sync-all-users) to
 investigate further.
 
-#### Users see an error `Invalid login or password.`
+#### Users see an error "Invalid login or password."
 
 {{< history >}}
 
@@ -192,7 +192,7 @@ may see the following message: `Access denied for your LDAP account`.
 We have a workaround, based on toggling the access level of affected users:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview** > **Users**.
+1. Select **Overview > Users**.
 1. Select the name of the affected user.
 1. In the upper-right corner, select **Edit**.
 1. Change the user's access level from `Regular` to `Administrator` (or vice versa).
@@ -249,7 +249,7 @@ field contains no data:
 To resolve this:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand both of the following:
    - **Account and limit**.
    - **Sign-up restrictions**.
@@ -413,29 +413,29 @@ things to debug the situation.
 - Check that the user has an LDAP identity:
   1. Sign in to GitLab as an administrator user.
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. On the left sidebar, select **Overview** > **Users**.
+  1. On the left sidebar, select **Overview > Users**.
   1. Search for the user.
   1. Open the user by selecting their name. Do not select **Edit**.
   1. Select the **Identities** tab. There should be an LDAP identity with
      an LDAP DN as the `Identifier`. If not, this user hasn't signed in with
      LDAP yet and must do so first.
-- You've waited an hour or [the configured interval](ldap_synchronization.md#adjust-ldap-sync-schedule) for
-  the group to sync. To speed up the process, either go to the GitLab group **Manage** > **Members**
+- You've waited an hour or [the configured interval](ldap_synchronization.md#adjust-ldap-group-sync-schedule) for
+  the group to sync. To speed up the process, either go to the GitLab group **Manage > Members**
   and press **Sync now** (sync one group) or [run the group sync Rake task](../../raketasks/ldap.md#run-a-group-sync)
   (sync all groups).
 
-If all of the checks looks good, jump in to a little more advanced debugging in
+If all of the above looks good, jump in to a little more advanced debugging in
 the rails console.
 
 1. Enter the [rails console](#rails-console).
 1. Choose a GitLab group to test with. This group should have an LDAP group link
    already configured.
-1. Enable debug logging, find the chosen GitLab group, and [sync it with LDAP](#sync-one-group).
+1. [Enable debug logging, find the above GitLab group, and sync it with LDAP](#sync-one-group).
 1. Look through the output of the sync. See [example log output](#example-console-output-after-a-group-sync)
    for how to read the output.
 1. If you still aren't able to see why the user isn't being added, [query the LDAP group directly](#query-a-group-in-ldap)
    to see what members are listed.
-1. Is the user's DN or UID in one of the lists from the queried group? One of the DNs or
+1. Is the user's DN or UID in one of the lists from the above output? One of the DNs or
    UIDs here should match the 'Identifier' from the LDAP identity checked earlier. If it doesn't,
    the user does not appear to be in the LDAP group.
 
@@ -449,7 +449,7 @@ To resolve this issue in GitLab 16.8 and later, you can invite service accounts 
 
 When [Administrator sync](ldap_synchronization.md#administrator-sync) has been configured
 but the configured users aren't granted the correct administrator privileges, confirm
-that the following conditions are true:
+the following are true:
 
 - A [`group_base` is also configured](ldap_synchronization.md#group-sync).
 - The configured `admin_group` in the `gitlab.rb` is a CN, rather than a DN or an array.
@@ -458,14 +458,14 @@ that the following conditions are true:
   credentials. GitLab only grants administrator access to the users whose
   accounts are already connected to LDAP.
 
-If all the previous conditions are true and the users are still not getting access,
+If all the above are true and the users are still not getting access,
 [run a manual group sync](#sync-all-groups) in the rails console and
 [look through the output](#example-console-output-after-a-group-sync) to see what happens when
 GitLab syncs the `admin_group`.
 
 #### Sync now button stuck in the UI
 
-The **Sync now** button on the **Group** > **Members** page of a group can become stuck. The button becomes stuck after it is pressed and the page is reloaded. The button then
+The **Sync now** button on the **Group > Members** page of a group can become stuck. The button becomes stuck after it is pressed and the page is reloaded. The button then
 cannot be selected again.
 
 The **Sync now** button can become stuck for many reasons and requires debugging for specific cases. The following are two possible causes and possible solutions to the problem.
@@ -569,7 +569,7 @@ Members in 'ldap_group_1' LDAP group: ["uid=john0,ou=people,dc=example,dc=com",
 "uid=mary4,ou=people,dc=example,dc=com"]
 ```
 
-Shortly after each of the entries, you see a hash of resolved member
+Shortly after each of the above entries, you see a hash of resolved member
 access levels. This hash represents all user DNs GitLab thinks should have
 access to this group, and at which access level (role). This hash is additive,
 and more DNs may be added, or existing entries modified, based on additional
@@ -719,7 +719,7 @@ end
 You can then [run a UserSync](#sync-all-users) to sync the latest DN
 for each of these users.
 
-## Could not authenticate from AzureActivedirectoryV2 because `Invalid grant`
+## Could not authenticate from AzureActivedirectoryV2 because "Invalid grant"
 
 When converting from LDAP to SAML you might get an error in Azure that states the following:
 
@@ -734,11 +734,11 @@ This issue occurs when both of the following are true:
 
 You would receive both LDAP and Azure metadata in the logs, which generates the error in Azure.
 
-The workaround for a single user is to remove the LDAP identity from the user in **Admin** > **Identities**.
+The workaround for a single user is to remove the LDAP identity from the user in **Admin > Identities**.
 
-To remove multiple LDAP identities, use either of the workarounds for the `Could not authenticate you from Ldapmain because "Unknown provider"` error below.
+To remove multiple LDAP identities, use either of the workarounds for the [`Could not authenticate you from Ldapmain because "Unknown provider"` error](#could-not-authenticate-you-from-ldapmain-because-unknown-provider).
 
-## Error: `Could not authenticate you from Ldapmain because "Unknown provider"`
+## `Could not authenticate you from Ldapmain because "Unknown provider"`
 
 You can receive the following error when authenticating with an LDAP server:
 

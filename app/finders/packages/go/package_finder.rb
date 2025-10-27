@@ -18,8 +18,9 @@ module Packages
       private
 
       def candidates
-        ::Packages::Go::Package
-          .for_projects(@project)
+        @project
+          .packages
+          .golang
           .installable
           .with_name(@module_name)
           .with_version(@module_version)

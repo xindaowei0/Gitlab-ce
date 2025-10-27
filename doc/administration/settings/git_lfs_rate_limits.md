@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 description: Configure rate limits for Git LFS on GitLab.
 title: Rate limits on Git LFS
 ---
@@ -10,7 +9,7 @@ title: Rate limits on Git LFS
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
@@ -54,7 +53,7 @@ Prerequisites:
 To configure Git LFS rate limits:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Network**.
+1. Select **Settings > Network**.
 1. Expand **Git LFS Rate Limits**.
 1. Select **Enable authenticated Git LFS request rate limit**.
 1. Enter a value for **Max authenticated Git LFS requests per period per user**.

@@ -18,6 +18,11 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
+    widget: {
+      type: String,
+      required: false,
+      default: '',
+    },
     tertiaryButtons: {
       type: Array,
       required: true,
@@ -90,7 +95,7 @@ export default {
       text-sr-only
       size="small"
       toggle-class="!gl-p-2"
-      class="gl-block @md/panel:!gl-hidden"
+      class="gl-block md:!gl-hidden"
     >
       <template #list-item="{ item }">
         <span class="gl-flex gl-items-center gl-justify-between">
@@ -103,7 +108,7 @@ export default {
     <gl-button
       v-for="(btn, index) in tertiaryButtons"
       :id="btn.id"
-      :key="btn.id || index"
+      :key="index"
       v-gl-tooltip.hover
       :title="setTooltip(btn)"
       :href="btn.href"
@@ -118,7 +123,7 @@ export default {
       :disabled="btn.loading"
       category="tertiary"
       size="small"
-      class="gl-float-left gl-hidden @md/panel:gl-inline-flex"
+      class="gl-float-left gl-hidden md:gl-inline-flex"
       @click="($event) => onClickAction(btn, $event)"
     >
       <template v-if="btn.text">

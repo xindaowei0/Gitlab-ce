@@ -16,10 +16,8 @@ import (
 	"testing"
 
 	"github.com/dlclark/regexp2"
-	jwt "github.com/golang-jwt/jwt/v5"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
-
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/metrics"
 
 	"gitlab.com/gitlab-org/labkit/log"
 
@@ -66,8 +64,8 @@ func RequireResponseHeader(t *testing.T, w interface{}, header string, expected 
 // TestServerWithHandler skips Geo API polling for a proxy URL by default,
 // use TestServerWithHandlerWithGeoPolling if you need to explicitly
 // handle Geo API polling request as well.
-func TestServerWithHandler(t *testing.T, url *regexp.Regexp, handler http.HandlerFunc) *httptest.Server {
-	return TestServerWithHandlerWithGeoPolling(t, url, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func TestServerWithHandler(url *regexp.Regexp, handler http.HandlerFunc) *httptest.Server {
+	return TestServerWithHandlerWithGeoPolling(url, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == geoProxyEndpointPath {
 			return
 		}
@@ -77,8 +75,8 @@ func TestServerWithHandler(t *testing.T, url *regexp.Regexp, handler http.Handle
 }
 
 // TestServerWithHandlerWithGeoPolling creates a test server with the provided handler and URL pattern for geopolling tests.
-func TestServerWithHandlerWithGeoPolling(t *testing.T, url *regexp.Regexp, handler http.HandlerFunc) *httptest.Server {
-	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func TestServerWithHandlerWithGeoPolling(url *regexp.Regexp, handler http.HandlerFunc) *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		logEntry := log.WithFields(log.Fields{
 			"method": r.Method,
 			"url":    r.URL,
@@ -99,12 +97,6 @@ func TestServerWithHandlerWithGeoPolling(t *testing.T, url *regexp.Regexp, handl
 
 		handler(w, r)
 	}))
-
-	t.Cleanup(func() {
-		ts.Close()
-	})
-
-	return ts
 }
 
 var workhorseExecutables = []string{"gitlab-workhorse", "gitlab-zip-cat", "gitlab-zip-metadata", "gitlab-resize-image"}
@@ -279,27 +271,4 @@ func WriteExecutable(tb testing.TB, path string, content []byte) string {
 	MustClose(tb, executable)
 
 	return path
-}
-
-// RequestWithMetrics wraps the given request with metrics tracking context.
-func RequestWithMetrics(t *testing.T, r *http.Request) *http.Request {
-	t.Helper()
-	// add metrics tracker
-	tracker := metrics.NewRequestTracker()
-	ctx := metrics.NewContext(r.Context(), tracker)
-
-	return r.WithContext(ctx)
-}
-
-// AssertMetrics checks if the request has the expected metrics tracking and flags.
-func AssertMetrics(t *testing.T, r *http.Request) {
-	t.Helper()
-
-	// check metrics
-	tracker, ok := metrics.FromContext(r.Context())
-	require.True(t, ok)
-
-	val, ok := tracker.GetFlag(metrics.KeyFetchedExternalURL)
-	require.True(t, ok)
-	require.Equal(t, "true", val)
 }

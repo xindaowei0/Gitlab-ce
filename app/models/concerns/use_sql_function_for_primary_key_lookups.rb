@@ -4,25 +4,22 @@ module UseSqlFunctionForPrimaryKeyLookups
   extend ActiveSupport::Concern
 
   class_methods do
-    def _query_by_sql(*args, **kwargs, &block)
-      idx = Gitlab.next_rails? ? 1 : 0
-      sql = args[idx]
-
+    def _query_by_sql(sql, ...)
       replaced = try_replace_with_function_call(sql)
 
-      args[idx] = replaced.arel if replaced
+      return super unless replaced
 
-      super
+      super(replaced.arel, ...)
     end
 
-    def cached_find_by_statement(*args, **kwargs, &_block)
+    def cached_find_by_statement(key, &_block)
       transformed_block = proc do |params|
         original = yield(params)
 
         replaced = try_replace_with_function_call(original.arel)
         replaced || original
       end
-      super(*args, **kwargs, &transformed_block)
+      super(key, &transformed_block)
     end
 
     # Tries to replace an arel representation of a primary key lookup with an optimized function call.

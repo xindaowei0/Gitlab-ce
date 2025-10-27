@@ -6,9 +6,8 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
   let_it_be(:project) { create(:project) }
 
   let(:result) { ::Gitlab::Ci::Config::Yaml::Result.new(config: [header, content]) }
-  let(:yaml_context) { ::Gitlab::Ci::Config::Yaml::Context.new }
 
-  subject { described_class.new(result, arguments, yaml_context) }
+  subject { described_class.new(result, arguments, []) }
 
   context 'when input data is valid' do
     let(:header) do
@@ -145,8 +144,8 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
       subject.interpolate!
 
       expect(subject).not_to be_valid
-      expect(subject.errors).to include 'unknown interpolation provided: `abc` in `inputs.abc`'
-      expect(subject.error_message).to eq 'unknown interpolation provided: `abc` in `inputs.abc`'
+      expect(subject.errors).to include 'unknown interpolation key: `abc`'
+      expect(subject.error_message).to eq 'unknown interpolation key: `abc`'
     end
   end
 
@@ -168,78 +167,7 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
 
       expect(subject).not_to be_valid
       expect(subject.error_message)
-        .to eq 'unknown interpolation provided: `something` in `inputs.something.abc`'
-    end
-  end
-
-  context 'when using component interpolation' do
-    let(:yaml_context) do
-      ::Gitlab::Ci::Config::Yaml::Context.new(
-        variables: [],
-        component: { name: 'my-component', sha: 'abc123', version: '1.0.0', reference: '1.0' }
-      )
-    end
-
-    context 'when component values are specified in spec' do
-      let(:header) do
-        { spec: { component: %w[name sha version reference] } }
-      end
-
-      let(:content) do
-        { test: 'Component $[[ component.name ]] at $[[ component.sha ]] version $[[ component.version ]] ' \
-                  'reference $[[ component.reference ]]' }
-      end
-
-      let(:arguments) { {} }
-
-      it 'correctly interpolates component data' do
-        subject.interpolate!
-
-        expect(subject).to be_interpolated
-        expect(subject).to be_valid
-        expect(subject.to_hash).to eq({ test: 'Component my-component at abc123 version 1.0.0 reference 1.0' })
-      end
-    end
-
-    context 'when component value not in spec is accessed' do
-      let(:header) do
-        { spec: { component: %w[name] } }
-      end
-
-      let(:content) do
-        { test: 'Component $[[ component.name ]] at $[[ component.sha ]]' }
-      end
-
-      let(:arguments) { {} }
-
-      it 'returns an error for unspecified component value' do
-        subject.interpolate!
-
-        expect(subject).not_to be_valid
-        expect(subject.errors).to include 'unknown interpolation provided: `sha` in `component.sha`'
-      end
-    end
-
-    context 'when both inputs and component are used' do
-      let(:header) do
-        { spec: { inputs: { env: nil }, component: %w[name version] } }
-      end
-
-      let(:content) do
-        {
-          test: 'Deploy to $[[ inputs.env ]] using $[[ component.name ]] v$[[ component.version ]]'
-        }
-      end
-
-      let(:arguments) { { env: 'production' } }
-
-      it 'correctly interpolates both inputs and component data' do
-        subject.interpolate!
-
-        expect(subject).to be_interpolated
-        expect(subject).to be_valid
-        expect(subject.to_hash).to eq({ test: 'Deploy to production using my-component v1.0.0' })
-      end
+        .to eq 'unknown interpolation key: `something`'
     end
   end
 

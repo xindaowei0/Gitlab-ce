@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: SQL Query Guidelines
 ---
 
@@ -11,7 +11,7 @@ either using ActiveRecord/Arel or raw SQL queries.
 ## Using `LIKE` Statements
 
 The most common way to search for data is using the `LIKE` statement. For
-example, to get all issues with a title starting with `Draft:` you'd write the
+example, to get all issues with a title starting with "Draft:" you'd write the
 following query:
 
 ```sql
@@ -69,7 +69,7 @@ WHERE title ILIKE '%Draft:%';
 Because the value for `ILIKE` starts with a wildcard the database is not able to
 use an index as it doesn't know where to start scanning the indexes.
 
-Luckily, PostgreSQL does provide a solution: trigram Generalized Inverted Index (GIN) indexes. These
+Luckily, PostgreSQL _does_ provide a solution: trigram Generalized Inverted Index (GIN) indexes. These
 indexes can be created as follows:
 
 ```sql
@@ -79,7 +79,7 @@ USING GIN(column_name gin_trgm_ops);
 ```
 
 The key here is the `GIN(column_name gin_trgm_ops)` part. This creates a
-[GIN index](https://www.postgresql.org/docs/16/gin.html)
+[GIN index](https://www.postgresql.org/docs/current/gin.html)
 with the operator class set to `gin_trgm_ops`. These indexes
 _can_ be used by `ILIKE` / `LIKE` and can lead to greatly improved performance.
 One downside of these indexes is that they can easily get quite large (depending
@@ -97,7 +97,7 @@ For example, a GIN/trigram index for `issues.title` would be called
 
 Due to these indexes taking quite some time to be built they should be built
 concurrently. This can be done by using `CREATE INDEX CONCURRENTLY` instead of
-just `CREATE INDEX`. Concurrent indexes can not be created inside a
+just `CREATE INDEX`. Concurrent indexes can _not_ be created inside a
 transaction. Transactions for migrations can be disabled using the following
 pattern:
 
@@ -182,10 +182,12 @@ SELECT projects.path, merge_requests.user_id FROM "projects"...
 When the raw SQL query is parameterized (needs escaping):
 
 ```ruby
+include ActiveRecord::ConnectionAdapters::Quoting
+
 """
 SELECT
-  #{Gitlab::Database.quote_table_name('projects')}.#{Gitlab::Database.quote_column_name('path')},
-  #{Gitlab::Database.quote_table_name('merge_requests')}.#{Gitlab::Database.quote_column_name('user_id')}
+  #{quote_table_name('projects')}.#{quote_column_name('path')},
+  #{quote_table_name('merge_requests')}.#{quote_column_name('user_id')}
 FROM ...
 """
 ```
@@ -227,7 +229,7 @@ use them as an argument for another query. In general, moving query logic out of
 and into Ruby is detrimental because PostgreSQL has a query optimizer that performs better
 when it has relatively more context about the desired operation.
 
-If, for some reason, you need to `pluck` and use the results in a single query then,
+If, for some reason, you need to `pluck` and use the results in a *single* query then,
 most likely, a materialized CTE will be a better choice:
 
 ```sql
@@ -293,7 +295,7 @@ get related data or data based on certain criteria, but `JOIN` performance can
 quickly deteriorate as the data involved grows.
 
 For example, if you want to get a list of projects where the name contains a
-value or the name of the namespace contains a value most people would write
+value _or_ the name of the namespace contains a value most people would write
 the following query:
 
 ```sql
@@ -449,7 +451,7 @@ requirements). Adding indexes comes with
 Furthermore, since `created_at` usually isn't a unique column then sorting
 and paginating over it would be unstable and we'd still need to add a
 [tie-breaker column to the sort](database/pagination_performance_guidelines.md#tie-breaker-column)
-(for example, `ORDER BY created_at, id`) with an appropriate index for that.
+(e.g. `ORDER BY created_at, id`) with an appropriate index for that.
 
 But, for the majority of features our users find that `ORDER BY id` is a good
 enough proxy for what they need. It's not technically always
@@ -636,7 +638,7 @@ Using transactions does not solve this problem.
 To solve this we've added the `ApplicationRecord.safe_find_or_create_by`.
 
 This method can be used the same way as
-`find_or_create_by`, but it wraps the call in a new transaction (or a subtransaction) and
+`find_or_create_by`, but it wraps the call in a *new* transaction (or a subtransaction) and
 retries if it were to fail because of an
 `ActiveRecord::RecordNotUnique` error.
 

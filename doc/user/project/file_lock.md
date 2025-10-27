@@ -46,7 +46,7 @@ collaborator workflows in other branches.
 When a file or directory is locked by a user:
 
 - Only the user who created the lock can modify the file or directory on the default branch.
-- For other users, the locked file or directory is read-only on the default branch.
+- For other users, the locked file or directory is **read-only** on the default branch.
 - Direct changes to locked files or directories on the default branch are blocked.
 - Merge requests that modify locked files or directories cannot be merged to the default branch.
 
@@ -55,10 +55,6 @@ When a file or directory is locked by a user:
 On non-default branches, all users can still modify locked files and directories.
 A **Lock** status is visible on these files and directories. This helps team members
 to be aware of in-flight work without restricting their workflow on other branches.
-
-File locking is also bypassed during fork synchronization.
-When you [update a fork](repository/forking_workflow.md#update-your-fork) from its upstream
-project, locked files in the fork can be overwritten with changes from the upstream project.
 
 {{< /alert >}}
 
@@ -85,40 +81,38 @@ similar functionality for locked files is discussed in
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../administration/feature_flags/_index.md) named `blob_overflow_menu`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/522993) in GitLab 18.1. Feature flag `blob_overflow_menu` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `blob_overflow_menu`. Disabled by default.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 To lock a file:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the file you want to lock.
-1. In the upper-right corner, next to a filename, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Lock**.
+1. In the upper-right corner, next to a filename, select **Actions** ({{< icon name="ellipsis_v" >}}) **> Lock**.
 1. On the confirmation dialog, select **OK**.
 
 If you do not have permission to lock the file, the menu item is disabled.
 
-## View locked files
-
-Prerequisites:
-
-- You must have at least the Developer role for the project.
+## View and remove locks
 
 To view locked files:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Locked files**.
+1. Select **Code > Locked files**.
 
 The **Locked files** page displays all files locked with either Git LFS exclusive locks or the GitLab UI.
 
-## Remove file locks
-
 Prerequisites:
 
-- You must either:
-  - Be the user who created the lock.
-  - Have at least the Maintainer role for the project.
+- You must be the user who created the lock.
+- You must have at least the Maintainer role for the project.
 
 To remove a lock:
 
@@ -136,7 +130,7 @@ To remove a lock:
 {{< tab title="From the Locked file page" >}}
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Locked files**.
+1. Select **Code > Locked files**.
 1. To the right of the file you want to unlock, select **Unlock**.
 1. On the confirmation dialog, select **OK**.
 

@@ -29,7 +29,6 @@ module Gitlab
       IMPLICIT_GITLAB_SCHEMAS = {
         '_test_gitlab_main_clusterwide_' => :gitlab_main_clusterwide,
         '_test_gitlab_main_cell_' => :gitlab_main_cell,
-        '_test_gitlab_main_org_' => :gitlab_main_org,
         '_test_gitlab_main_' => :gitlab_main,
         '_test_gitlab_ci_' => :gitlab_ci,
         '_test_gitlab_sec_' => :gitlab_sec,
@@ -37,8 +36,6 @@ module Gitlab
         '_test_gitlab_embedding_' => :gitlab_embedding,
         '_test_gitlab_geo_' => :gitlab_geo,
         '_test_gitlab_pm_' => :gitlab_pm,
-        '_test_gitlab_shared_org_' => :gitlab_shared_org,
-        '_test_gitlab_shared_cell_local_' => :gitlab_shared_cell_local,
         '_test_' => :gitlab_shared,
         'pg_' => :gitlab_internal
       }.freeze
@@ -92,10 +89,6 @@ module Gitlab
 
       def self.require_sharding_key?(schema)
         Gitlab::Database.all_gitlab_schemas[schema.to_s].require_sharding_key
-      end
-
-      def self.sharding_root_tables(schema)
-        Gitlab::Database.all_gitlab_schemas[schema.to_s].sharding_root_tables
       end
 
       def self.cross_joins_allowed?(table_schemas, all_tables)

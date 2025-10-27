@@ -39,11 +39,6 @@
       "minimum": 0,
       "description": "Number of requests allowed to the POST /api/v4/organizations endpoint."
     },
-    "group_archive_unarchive_api_limit": {
-      "type": "integer",
-      "minimum": 0,
-      "description": "Number of requests allowed to the POST /groups/:id/archive & POST /groups/:id/unarchive API."
-    },
     "group_api_limit": {
       "type": "integer",
       "minimum": 0,
@@ -83,35 +78,6 @@
       "type": "integer",
       "minimum": 0,
       "description": "Number of requests allowed to the GET /api/v4/projects endpoint."
-    },
-    "runner_jobs_request_api_limit": {
-      "type": "integer",
-      "minimum": 0,
-      "description": "Number of requests allowed to the POST /api/v4/jobs/request endpoint."
-    },
-    "runner_jobs_patch_trace_api_limit": {
-      "type": "integer",
-      "minimum": 0,
-      "description": "Number of requests allowed to the PATCH /api/v4/jobs/:id/trace endpoint."
-    },
-    "runner_jobs_endpoints_api_limit": {
-      "type": "integer",
-      "minimum": 0,
-      "description": "Number of requests allowed to the /api/v4/jobs/* endpoints."
-    },
-    "throttle_authenticated_git_http_enabled": {
-      "type": "boolean",
-      "description": "Enable authenticated Git HTTP request rate limit"
-    },
-    "throttle_authenticated_git_http_requests_per_period": {
-      "type": "integer",
-      "minimum": 1,
-      "description": "Authenticated Git HTTP request rate limit"
-    },
-    "throttle_authenticated_git_http_period_in_seconds": {
-      "type": "integer",
-      "minimum": 1,
-      "description": "Authenticated Git HTTP rate limit period in seconds"
     },
     "user_contributed_projects_api_limit": {
       "type": "integer",

@@ -5,6 +5,6 @@ FactoryBot.define do
     runner factory: :ci_runner
     tag factory: :ci_tag
 
-    organization_id { runner.organization_id }
+    sharding_key_id { runner.sharding_key_id }
   end
 end

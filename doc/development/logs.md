@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Logs
@@ -21,8 +21,8 @@ This feature is not under active development.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143027) in GitLab 16.10 [with a flag](../administration/feature_flags/_index.md) named `observability_logs`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md#beta).
-- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158786) in GitLab 17.3 to the `observability_features` [feature flag](../administration/feature_flags/_index.md), disabled by default. The previous feature flag (`observability_logs`) was removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143027) in GitLab 16.10 [with a flag](../administration/feature_flags.md) named `observability_logs`. Disabled by default. This feature is in [beta](../policy/development_stages_support.md#beta).
+- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158786) in GitLab 17.3 to the `observability_features` [feature flag](../administration/feature_flags.md), disabled by default. The previous feature flag (`observability_logs`) was removed.
 - [Introduced](https://gitlab.com/groups/gitlab-org/opstrace/-/epics/100) for GitLab Self-Managed in GitLab 17.3.
 - [Changed](https://gitlab.com/gitlab-com/marketing/digital-experience/buyer-experience/-/issues/4198) to internal Beta in GitLab 17.7.
 
@@ -57,7 +57,7 @@ Prerequisites:
 
 1. Create an access token:
    1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Settings** > **Access tokens**.
+   1. Select **Settings > Access tokens**.
    1. Create an access token with the `api` scope and **Developer** role or greater.
       Save the access token value for later.
 1. To configure your application to send GitLab logs, set the following environment variables:
@@ -82,7 +82,7 @@ When you run your application, the OpenTelemetry exporter sends logs to GitLab.
 You can view the logs for a given project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Logs**.
+1. Select **Monitor > Logs**.
 
 A list of logs is displayed. Currently log date, level, service, and message are supported.
 Select a log line to view its details.
@@ -103,7 +103,7 @@ It is also possible to see log line details such as metadata and resource attrib
 You can create an issue to track any action taken to resolve or investigate a log. To create an issue for a log:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Logs**.
+1. Select **Monitor > Logs**.
 1. From the list of logs, select a log.
 1. In the details drawer, select **Create issue**.
 
@@ -113,7 +113,7 @@ You can edit the issue title and description.
 ### View issues related to a log
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Logs**.
+1. Select **Monitor > Logs**.
 1. From the list of logs, select a log.
 1. In the details drawer, scroll to **Related issues**.
 1. Optional. To view the issue details, select an issue.

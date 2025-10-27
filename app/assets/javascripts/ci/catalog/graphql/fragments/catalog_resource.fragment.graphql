@@ -9,7 +9,6 @@ fragment CatalogResourceFields on CiCatalogResource {
   starrersPath
   topics
   verificationLevel
-  archived
   versions(first: 1) {
     nodes {
       id

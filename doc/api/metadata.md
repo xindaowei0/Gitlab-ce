@@ -42,22 +42,20 @@ Response body attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/metadata"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/metadata"
 ```
 
 Example response:
 
 ```json
 {
-  "version": "18.1.1-ee",
-  "revision": "ceb07b24cb0",
+  "version": "15.2-pre",
+  "revision": "c401a659d0c",
   "kas": {
     "enabled": true,
     "externalUrl": "grpc://gitlab.example.com:8150",
     "externalK8sProxyUrl": "https://gitlab.example.com:8150/k8s-proxy",
-    "version": "18.1.1"
+    "version": "15.0.0"
   },
   "enterprise": true
 }

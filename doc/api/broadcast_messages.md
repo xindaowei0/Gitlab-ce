@@ -3,7 +3,6 @@ stage: Growth
 group: Acquisition
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Broadcast Messages API
-description: Manage broadcast messages with user role targeting, path filtering, and customizable themes.
 ---
 
 {{< details >}}
@@ -15,7 +14,7 @@ description: Manage broadcast messages with user role targeting, path filtering,
 
 {{< history >}}
 
-- `target_access_levels` [introduced](https://gitlab.com/gitlab-org/growth/team-tasks/-/issues/461) in GitLab 14.8 [with a flag](../administration/feature_flags/_index.md) named `role_targeted_broadcast_messages`. Disabled by default.
+- `target_access_levels` [introduced](https://gitlab.com/gitlab-org/growth/team-tasks/-/issues/461) in GitLab 14.8 [with a flag](../administration/feature_flags.md) named `role_targeted_broadcast_messages`. Disabled by default.
 - `color` parameter [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95829) in GitLab 15.6.
 - `theme` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/498900) in GitLab 17.6.
 
@@ -116,12 +115,6 @@ Example response:
 
 ## Create a broadcast message
 
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
-
 Create a new broadcast message.
 
 ```plaintext
@@ -169,8 +162,8 @@ Example request:
 
 ```shell
 curl --data "message=Deploy in progress&target_access_levels[]=10&target_access_levels[]=30&theme=red" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/broadcast_messages"
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/broadcast_messages"
 ```
 
 Example response:
@@ -192,12 +185,6 @@ Example response:
 ```
 
 ## Update a broadcast message
-
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
 
 Update an existing broadcast message.
 
@@ -246,10 +233,8 @@ The `theme` options are defined in the `System::BroadcastMessage` class. The fol
 Example request:
 
 ```shell
-curl --request PUT \
-  --data "message=Update message" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/broadcast_messages/1"
+curl --request PUT --data "message=Update message" \
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/broadcast_messages/1"
 ```
 
 Example response:
@@ -287,7 +272,5 @@ Parameters:
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/broadcast_messages/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/broadcast_messages/1"
 ```

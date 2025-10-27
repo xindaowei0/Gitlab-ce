@@ -17,15 +17,12 @@ When you add a digital signature to your commit, you provide extra assurance tha
 originated from you, rather than an impersonator. A digital signature is a cryptographic output
 used to verify authenticity.
 
-It's important to understand the difference between signed and verified commits:
-
-- Signed commits have a cryptographic signature attached that proves the commit's
-  integrity and authenticity. The signature is created using a private key.
-- Verified commits have signatures that GitLab can validate against a known public key
-  stored in a user's GitLab profile.
-
-If GitLab can verify the committer's identity with a public key, the commit is
+If GitLab can verify the committer's identity with a public [GPG key](gpg.md), the commit is
 marked **Verified** in the GitLab UI.
+You can then configure [push rules](../push_rules.md) for your project to:
+
+- Reject individual unsigned commits.
+- Reject all commits from unverified users.
 
 {{< alert type="note" >}}
 
@@ -34,11 +31,11 @@ applies it. Commit signing verifies only the committer's identity.
 
 {{< /alert >}}
 
-GitLab supports the following commit signing methods:
+Sign commits with your:
 
-- [SSH key](ssh.md)
-- [GPG key](gpg.md)
-- [Personal X.509 certificate](x509.md)
+- [SSH key](ssh.md).
+- [GPG key](gpg.md).
+- [Personal x.509 certificate](x509.md).
 
 ## Verify commits
 
@@ -46,9 +43,9 @@ To review commits for a merge request, or for an entire project, and verify they
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. To review commits:
-   - For a project, select **Code** > **Commits**.
+   - For a project, select **Code > Commits**.
    - For a merge request:
-     1. Select **Code** > **Merge requests**, then select your merge request.
+     1. Select **Code > Merge requests**, then select your merge request.
      1. Select **Commits**.
 1. Identify the commit you want to review. Depending on the verification status of the signature,
    signed commits display either a **Verified** or **Unverified** badge.
@@ -64,20 +61,20 @@ To review commits for a merge request, or for an entire project, and verify they
 
    ![Unverified signature details for a commit.](img/project_signed_commit_unverified_signature_v17_4.png)
 
-You can also [use the Commits API](../../../../api/commits.md#get-commit-signature)
+You can also [use the Commits API](../../../../api/commits.md#get-signature-of-a-commit)
 to check a commit's signature.
 
-### Verify web UI commits
+### Verify commits made in the web UI
 
 GitLab uses SSH to sign commits created through the web UI.
 To verify these commits locally, obtain the GitLab public key for signing web commits
 using the [Web Commits API](../../../../api/web_commits.md#get-public-signing-key).
 
-### Use `gitmailmap` with verified commits
+### Use gitmailmap with verified commits
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425042) in GitLab 17.5 [with a flag](../../../../administration/feature_flags/_index.md) named `check_for_mailmapped_commit_emails`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425042) in GitLab 17.5 [with a flag](../../../../administration/feature_flags.md) named `check_for_mailmapped_commit_emails`. Disabled by default.
 
 {{< /history >}}
 
@@ -94,14 +91,6 @@ When using a `mailmap` author mapping, it's possible to have a verified commit w
 
 For SSH and UI signatures with `mailmap` author mappings, GitLab displays an orange verified label with a warning sign.
 To restore the green verified label, verify the mapped email address, or remove the `mailmap` entry.
-
-## Enforce signed commits with push rules
-
-You can require signed commits across your projects using push rules.
-The **Reject unsigned commits** push rule prevents any unsigned commits from being pushed
-to a repository, helping organizations maintain code integrity and meet compliance requirements.
-
-For more information about how this rule works and its limitations, see [Require signed commits](../push_rules.md#require-signed-commits).
 
 ## Troubleshooting
 

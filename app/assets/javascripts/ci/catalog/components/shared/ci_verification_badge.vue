@@ -1,16 +1,18 @@
 <script>
 import { GlIcon, GlLink, GlPopover, GlSprintf } from '@gitlab/ui';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   VERIFICATION_LEVELS,
   VERIFICATION_LEVEL_VERIFIED_CREATOR_MAINTAINED,
-  VERIFICATION_LEVEL_VERIFIED_CREATOR_SELF_MANAGED,
 } from '../../constants';
 
 export default {
-  name: 'CiVerificationBadge',
+  i18n: {
+    verifiedCreatorPopoverLink: s__('CiCatalog|What are verified component creators?'),
+    verificationLevelPopoverLink: s__('CiCatalog|Learn more about designated creators'),
+  },
   verificationHelpPagePath: helpPagePath('ci/components/_index', {
     anchor: 'verified-component-creators',
   }),
@@ -38,18 +40,12 @@ export default {
   },
   computed: {
     isMobile() {
-      return ['sm', 'xs'].includes(PanelBreakpointInstance.getBreakpointSize());
+      return ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
     },
     popoverLink() {
-      if (this.verificationLevel === VERIFICATION_LEVEL_VERIFIED_CREATOR_MAINTAINED) {
-        return s__('CiCatalog|What are verified component creators?');
-      }
-      if (this.verificationLevel === VERIFICATION_LEVEL_VERIFIED_CREATOR_SELF_MANAGED) {
-        return s__(
-          'CiCatalog|Learn more about verified creators on GitLab Self-Managed or GitLab Dedicated.',
-        );
-      }
-      return s__('CiCatalog|Learn more about designated creators');
+      return this.verificationLevel === VERIFICATION_LEVEL_VERIFIED_CREATOR_MAINTAINED
+        ? this.$options.i18n.verifiedCreatorPopoverLink
+        : this.$options.i18n.verificationLevelPopoverLink;
     },
     popoverPlacement() {
       return this.isMobile ? 'bottom' : 'right';

@@ -4,7 +4,6 @@ module Resolvers
   class BaseResolver < GraphQL::Schema::Resolver
     extend ::Gitlab::Utils::Override
     include ::Gitlab::Utils::StrongMemoize
-    include Gitlab::Graphql::Authorize::AuthorizeResource
 
     argument_class ::Types::BaseArgument
 
@@ -125,15 +124,14 @@ module Resolvers
     end
 
     def self.complexity_multiplier(args)
-      # if the number of iids present in the args is of a sufficiently large
-      # size, we want to ensure that the complexity multiplier is applied
-      if args[:iid] || (args[:iids].present? && args[:iids].length <= 100)
-        0
-      elsif args[:iids].present? && args[:iids].length > 100
-        0.02
-      else
-        0.01
-      end
+      # When fetching many items, additional complexity is added to the field
+      # depending on how many items is fetched. For each item we add 1% of the
+      # original complexity - this means that loading 100 items (our default
+      # max_page_size limit) doubles the original complexity.
+      #
+      # Complexity is not increased when searching by specific ID(s), because
+      # complexity difference is minimal in this case.
+      [args[:iid], args[:iids]].any? ? 0 : 0.01
     end
 
     def self.before_connection_authorization(&block)
@@ -177,12 +175,6 @@ module Resolvers
 
     def self.authorized?(object, context)
       authorization.ok?(object, context[:current_user], scope_validator: context[:scope_validator])
-    end
-
-    private
-
-    def current_organization
-      context[:current_organization]
     end
   end
 end

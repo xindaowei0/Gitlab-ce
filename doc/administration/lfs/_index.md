@@ -13,15 +13,15 @@ title: GitLab Git Large File Storage (LFS) Administration
 
 {{< /details >}}
 
-Use Git Large File Storage (LFS) to store large files in a Git repository without
-increasing its size or affecting performance. You can enable or disable LFS, configure local
+With Git Large File Storage (LFS), you can store large files in a Git repository without
+increasing its size or impacting performance. You can enable or disable LFS, configure local
 or remote storage for LFS objects, and migrate objects between storage types.
 
 For user documentation about Git LFS, see [Git Large File Storage](../../topics/git/lfs/_index.md).
 
 Prerequisites:
 
-- Users must install [Git LFS client](https://git-lfs.com/) version 1.1.0 and later, or 1.0.2.
+- Users must install [Git LFS client](https://git-lfs.com/) version 1.0.1 or later.
 
 ## Enable or disable LFS
 
@@ -186,7 +186,7 @@ You should use the
 ### Migrating to object storage
 
 You can migrate the LFS objects from local storage to object storage. The
-processing is done in the background and requires no downtime.
+processing is done in the background and requires **no downtime**.
 
 1. [Configure the object storage](../object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
 1. Migrate the LFS objects:
@@ -520,16 +520,11 @@ You can see the total storage used for LFS objects for groups and projects in:
 - The **Admin** area
 - The [groups](../../api/groups.md) and [projects](../../api/projects.md) APIs
 
-{{< alert type="note" >}}
-
-The storage statistics count each LFS object for every project linking to it.
-
-{{< /alert >}}
-
 ## Related topics
 
 - Blog post: [Getting started with Git LFS](https://about.gitlab.com/blog/2017/01/30/getting-started-with-git-lfs-tutorial/)
 - User documentation: [Git Large File Storage (LFS)](../../topics/git/lfs/_index.md)
+- [Git LFS developer information](../../development/lfs.md)
 
 ## Troubleshooting
 
@@ -577,32 +572,6 @@ To delete these references:
    lfs_object.lfs_objects_projects.destroy_all
    lfs_object.destroy
    ```
-
-#### Remove multiple missing LFS objects
-
-To remove references to multiple missing LFS objects at once:
-
-1. Open the [GitLab Rails Console](../operations/rails_console.md#starting-a-rails-console-session).
-1. Run the following script:
-
-   ```ruby
-   lfs_files_deleted = 0
-   LfsObject.find_each do |lfs_file|
-     next if lfs_file.file.file.exists?
-     lfs_files_deleted += 1
-     p "LFS file with ID #{lfs_file.id} and path #{lfs_file.file.path} is missing."
-     # lfs_file.lfs_objects_projects.destroy_all     # Uncomment to delete parent records
-     # lfs_file.destroy                              # Uncomment to destroy the LFS object reference
-   end
-   p "Count of identified/destroyed invalid references: #{lfs_files_deleted}"
-   ```
-
-This script identifies all missing LFS objects in the database. Before deleting any records:
-
-- It first prints information about missing files for verification.
-- The commented lines prevent accidental deletion. If you uncomment them, the script deletes the
-  identified records.
-- The script automatically prints a final count of deleted records for comparison.
 
 ### LFS commands fail on TLS v1.3 server
 
@@ -702,6 +671,12 @@ If you encounter this, follow these steps to diagnose and resolve the issue:
 
 {{< alert type="note" >}}
 
-For the GitLab Helm chart, use [`extraEnv`](https://docs.gitlab.com/charts/charts/globals.html#extraenv) to configure the environment variable `GITLAB_LFS_MAX_OID_TO_FETCH`.
+If you are using GitLab Helm Chart, use [extraEnv](https://docs.gitlab.com/charts/charts/globals.html#extraenv) to configure the environment variable `GITLAB_LFS_MAX_OID_TO_FETCH`.
 
 {{< /alert >}}
+
+## Known limitations
+
+- Only compatible with the Git LFS client versions 1.1.0 and later, or 1.0.2.
+- The storage statistics count each LFS object for
+  every project linking to it.

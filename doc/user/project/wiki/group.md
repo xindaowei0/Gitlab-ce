@@ -32,8 +32,8 @@ To access a group wiki:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. To display the wiki, either:
-   - On the left sidebar, select **Plan** > **Wiki**.
-   - On any page in the group, use the <kbd>g</kbd>+<kbd>w</kbd>
+   - On the left sidebar, select **Plan > Wiki**.
+   - On any page in the group, use the <kbd>g</kbd> + <kbd>w</kbd>
      [wiki keyboard shortcut](../../shortcuts.md).
 
 ## Export a group wiki
@@ -73,60 +73,13 @@ can enable or disable a group wiki through the group settings.
 To open group settings:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Scroll to **Wiki** and select one of these options:
    - **Enabled**: For public groups, everyone can access the wiki. For internal groups, only authenticated users can access the wiki.
    - **Private**: Only group members can access the wiki.
    - **Disabled**: The wiki isn't accessible, and cannot be downloaded.
 1. Select **Save changes**.
-
-## Delete the contents of a group wiki
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-You can delete the contents of a group wiki with the Rails console. You can then populate the wiki with new content.
-
-{{< alert type="warning" >}}
-
-This operation deletes all data in the wiki.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-This command changes data directly and could be damaging if not run correctly.
-You should run these instructions in a test environment first. Keep a backup of the
-instance ready so you can restore the instance, if necessary.
-
-{{< /alert >}}
-
-Prerequisites:
-
-- You must be an administrator.
-
-To delete all of the data from a group wiki and recreate it in a blank state:
-
-1. [Start a Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session).
-1. Run these commands:
-
-   ```ruby
-   # Enter your group's path
-   g = Group.find_by_full_path('<group-name>')
-
-   # This command deletes the wiki group from the filesystem.
-   g.wiki.repository.remove
-
-   # Refresh the wiki repository state.
-   g.wiki.repository.expire_exists_cache
-   ```
-
-All data from the wiki has been cleared, and the wiki is ready for use.
 
 ## Related topics
 

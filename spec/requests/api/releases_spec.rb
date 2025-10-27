@@ -226,7 +226,7 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
 
         expect(json_response.count).to eq(1)
         expect(json_response.first['tag_name']).to eq('v1.1.5')
-        expect(release.repository.find_tag(release.tag)).to be_nil
+        expect(release).to be_tag_missing
       end
     end
 
@@ -803,43 +803,18 @@ RSpec.describe API::Releases, :aggregate_failures, feature_category: :release_or
           expect(response).to have_gitlab_http_status(:redirect)
           expect(uri.path).to eq("/api/v4/projects/#{project.id}/releases/#{release_b.tag}/downloads/bin/example.exe")
         end
-      end
 
-      context 'when a relative URL is configured' do
-        before do
-          stub_config_setting(relative_url_root: '/gitlab-relative-url')
+        it 'returns error when there is path traversal in suffix path' do
+          # TODO: remove spec once the feature flag is removed
+          # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+          stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+          get api("/projects/#{project.id}/releases/permalink/latest/downloads/bin/../../../../../../../password.txt", maintainer)
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+
+          expect(json_response['error']).to eq('suffix_path should be a valid file path')
         end
-
-        it 'includes the relative URL in the redirect' do
-          get api("/projects/#{project.id}/releases/permalink/latest", maintainer)
-
-          uri = URI(response.header["Location"])
-
-          expect(response).to have_gitlab_http_status(:redirect)
-          expect(uri.path).to eq("/gitlab-relative-url/api/v4/projects/#{project.id}/releases/#{release_b.tag}")
-        end
-      end
-    end
-
-    context 'when the tag name should be escaped' do
-      let!(:release_c) do
-        create(
-          :release,
-          project: project,
-          tag: 'version/0.1',
-          author: maintainer,
-          description: 'This is v0.1',
-          released_at: 3.days.ago
-        )
-      end
-
-      it 'redirects to the latest release tag and encodes tag name' do
-        get api("/projects/#{project.id}/releases/permalink/latest", maintainer)
-
-        uri = URI(response.header["Location"])
-
-        expect(response).to have_gitlab_http_status(:redirect)
-        expect(uri.path).to eq("/api/v4/projects/#{project.id}/releases/version%2F0.1")
       end
     end
   end

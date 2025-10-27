@@ -33,28 +33,19 @@ describe('ProjectsList', () => {
         showProjectIcon: false,
         listItemClass: defaultPropsData.listItemClass,
         timestampType: TIMESTAMP_TYPE_CREATED_AT,
-        includeMicrodata: false,
       })),
     );
   });
 
-  describe.each`
-    eventName             | payload
-    ${'refetch'}          | ${undefined}
-    ${'hover-visibility'} | ${'private'}
-    ${'hover-stat'}       | ${'Stars'}
-    ${'click-stat'}       | ${'Stars'}
-    ${'click-avatar'}     | ${undefined}
-    ${'click-topic'}      | ${undefined}
-  `('when `ProjectListItem` emits $eventName event', ({ eventName, payload }) => {
+  describe('when `ProjectListItem` emits `refetch` event', () => {
     beforeEach(() => {
       createComponent();
 
-      wrapper.findComponent(ProjectsListItem).vm.$emit(eventName, payload);
+      wrapper.findComponent(ProjectsListItem).vm.$emit('refetch');
     });
 
-    it(`emits ${eventName}`, () => {
-      expect(wrapper.emitted(eventName)).toEqual([[payload]]);
+    it('emits `refetch` event', () => {
+      expect(wrapper.emitted('refetch')).toEqual([[]]);
     });
   });
 });

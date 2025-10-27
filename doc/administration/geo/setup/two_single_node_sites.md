@@ -1,8 +1,7 @@
 ---
-stage: Runtime
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure GitLab Geo replication between two single-node sites for disaster recovery, supporting Linux package and Docker installations.
 title: Set up Geo for two single-node sites
 ---
 
@@ -13,7 +12,7 @@ title: Set up Geo for two single-node sites
 
 {{< /details >}}
 
-The following guide provides concise instructions on how to deploy GitLab Geo for a two single-node site installation using two Linux package instances with no external services set up. This guide is also applicable to installations based on [Docker](../../../install/docker/_index.md).
+The following guide provides concise instructions on how to deploy GitLab Geo for a two single-node site installation using two Linux package instances with no external services set up.
 
 Prerequisites:
 
@@ -30,27 +29,15 @@ Prerequisites:
 Prerequisites:
 
 - You use PostgreSQL 12 or later,
-  which includes the [`pg_basebackup` tool](https://www.postgresql.org/docs/16/app-pgbasebackup.html).
+  which includes the [`pg_basebackup` tool](https://www.postgresql.org/docs/12/app-pgbasebackup.html).
 
 ### Configure the primary site
-
-{{< alert type="note" >}}
-
-For Docker-based installations:
-
-Either apply the settings mentioned below directly to the GitLab container's `/etc/gitlab/gitlab.rb` file, or add them to the `GITLAB_OMNIBUS_CONFIG` environment variable in its [Docker Compose](../../../install/docker/installation.md#install-gitlab-by-using-docker-compose) file.
-
-When using [Docker Compose](../../../install/docker/installation.md#install-gitlab-by-using-docker-compose), use `docker-compose -f <docker-compose-file-name>.yml up` instead of `gitlab-ctl reconfigure` to apply configuration changes.
-
-{{< /alert >}}
 
 1. SSH into your GitLab primary site and sign in as root:
 
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Add a unique Geo site name to `/etc/gitlab/gitlab.rb`:
 
@@ -75,8 +62,6 @@ When using [Docker Compose](../../../install/docker/installation.md#install-gitl
    ```
 
    This command uses the `external_url` defined in `/etc/gitlab/gitlab.rb`.
-
-1. Copy the configuration example from [Complete primary site](#complete-primary-site).
 
 1. Create a password for the `gitlab` database user and update Rail to use the new password.
 
@@ -109,7 +94,7 @@ When using [Docker Compose](../../../install/docker/installation.md#install-gitl
       gitlab_rails['db_password'] = '<your_db_password_here>'
       ```
 
-1. Define a password for the database [replication user](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION).
+1. Define a password for the database [replication user](https://wiki.postgresql.org/wiki/Streaming_Replication).
    Use the username defined in `/etc/gitlab/gitlab.rb` under the `postgresql['sql_replication_user']`
    setting. The default value is `gitlab_replicator`.
 
@@ -266,8 +251,6 @@ When using [Docker Compose](../../../install/docker/installation.md#install-gitl
    sudo -i
    ```
 
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
-
 1. To prevent any commands from running before the site is configured, stop the application server and Sidekiq:
 
    ```shell
@@ -311,36 +294,15 @@ When using [Docker Compose](../../../install/docker/installation.md#install-gitl
 1. Test that the `gitlab-psql` user can connect to the primary site database.
    The default Linux package name is `gitlabhq_production`:
 
-    {{< tabs >}}
-
-    {{< tab title="Linux package" >}}
-
-    ```shell
-    sudo \
-        -u gitlab-psql /opt/gitlab/embedded/bin/psql \
-        --list \
-        -U gitlab_replicator \
-        -d "dbname=gitlabhq_production sslmode=verify-ca" \
-        -W \
-        -h <primary_site_ip>
-    ```
-
-    {{< /tab >}}
-
-    {{< tab title="Docker" >}}
-
-    ```shell
-    docker exec -it <container_name> su - gitlab-psql -c '/opt/gitlab/embedded/bin/psql \
-        --list \
-        -U gitlab_replicator \
-        -d "dbname=gitlabhq_production sslmode=verify-ca" \
-        -W \
-        -h <primary_site_ip>'
-    ```
-
-    {{< /tab >}}
-
-    {{< /tabs >}}
+   ```shell
+   sudo \
+      -u gitlab-psql /opt/gitlab/embedded/bin/psql \
+      --list \
+      -U gitlab_replicator \
+      -d "dbname=gitlabhq_production sslmode=verify-ca" \
+      -W \
+      -h <primary_site_ip>
+   ```
 
    When prompted, enter the plaintext password you set for the `gitlab_replicator` user.
    If all worked correctly, you should see the list of the primary site databases.
@@ -378,9 +340,7 @@ When using [Docker Compose](../../../install/docker/installation.md#install-gitl
 
    Be sure to replace the IP addresses with addresses appropriate to your network configuration.
 
-1. Copy the configuration example from [Complete secondary site](#complete-secondary-site).
-
-1. To apply the changes, save the file and reconfigure GitLab:
+1. To apply the changes, reconfigure GitLab:
 
    ```shell
    gitlab-ctl reconfigure
@@ -419,7 +379,7 @@ To replicate the database:
    sudo -i
    ```
 
-1. Choose a [database-friendly name](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION-SLOTS-MANIPULATION)  for your secondary site to
+1. Choose a database-friendly name for your secondary site to
    use as the replication slot name. For example, if your domain is
    `secondary.geo.example.com`, use `secondary_example` as the slot
    name. Replication slot names must only contain lowercase letters,
@@ -625,10 +585,10 @@ You must manually replicate the secret file across all of your secondary sites, 
 
 1. Go to the primary node GitLab instance:
    1. On the left sidebar, at the bottom, select **Admin**.
-   1. Select **Geo** > **Sites**.
+   1. Select **Geo > Sites**.
    1. Select **Add site**.
 
-      ![Form to add a new site with three input fields: Name, External URL, and Internal URL (optional).](img/adding_a_secondary_v15_8.png)
+      ![Form to add a new site with three input fields: Name, External URL, and Internal URL (optional).](../replication/img/adding_a_secondary_v15_8.png)
 
    1. In **Name**, enter the value for `gitlab_rails['geo_node_name']` in
       `/etc/gitlab/gitlab.rb`. The values must match exactly.
@@ -680,7 +640,7 @@ If you convert an existing site to Geo, you should check that the clone method i
 On the primary site:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. If you use Git over SSH:
    1. Ensure **Enabled Git access protocols** is set to **Both SSH and HTTP(S)**.
@@ -695,7 +655,7 @@ the primary site.
 After you sign in:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 1. Verify that the site is correctly identified as a secondary Geo site, and that
    Geo is enabled.
 
@@ -703,116 +663,7 @@ The initial replication might take some time.
 You can monitor the synchronization process on each Geo site from the primary
 site **Geo Sites** dashboard in your browser.
 
-![The Geo Sites dashboard displaying the synchronization status.](img/geo_dashboard_v14_0.png)
-
-## Example configurations
-
-### Complete primary site
-
-<!-- If you update this configuration example, also update the example in two_single_node_external_services.md -->
-
-This complete `gitlab.rb` configuration example is used for a Geo primary site:
-
-```ruby
-# Primary site configuration example
-
-## Geo Primary role
-roles(['geo_primary_role'])
-
-## The unique identifier for the Geo site
-gitlab_rails['geo_node_name'] = 'headquarters'
-
-## External URL
-external_url 'https://gitlab.example.com'
-
-## Database configuration
-gitlab_rails['db_password'] = 'your_database_password_here'
-postgresql['sql_user_password'] = 'md5_hash_of_your_database_password'
-postgresql['sql_replication_password'] = 'md5_hash_of_your_replication_password'
-
-## PostgreSQL network configuration
-postgresql['listen_address'] = '10.0.1.10'  # Primary site IP
-postgresql['md5_auth_cidr_addresses'] = ['10.0.1.10/32', '10.0.2.10/32']  # Primary and secondary IPs
-
-## Disable automatic migrations (handled centrally, and to avoid unplanned downtime)
-gitlab_rails['auto_migrate'] = false
-
-## SSL/TLS configuration
-nginx['listen_port'] = 80
-nginx['listen_https'] = false
-letsencrypt['enable'] = false
-
-## Object Storage configuration (optional)
-gitlab_rails['object_store']['enabled'] = true
-gitlab_rails['object_store']['connection'] = {
-  'provider' => 'AWS',
-  'region' => 'us-east-1',
-  'aws_access_key_id' => 'your_access_key',
-  'aws_secret_access_key' => 'your_secret_key'
-}
-
-## Monitoring configuration (optional)
-node_exporter['listen_address'] = '0.0.0.0:9100'
-gitlab_workhorse['prometheus_listen_addr'] = '0.0.0.0:9229'
-gitlab_rails['monitoring_whitelist'] = ['127.0.0.0/8', '10.0.0.0/8']
-
-## Gitaly configuration
-gitaly['configuration'] = {
-  prometheus_listen_addr: '0.0.0.0:9236',
-}
-```
-
-### Complete secondary site
-
-<!-- If you update this configuration example, also update the example in two_single_node_external_services.md -->
-
-This complete `gitlab.rb` configuration example is for a Geo secondary site:
-
-```ruby
-# Secondary site configuration example
-
-## Geo Secondary role
-roles(['geo_secondary_role'])
-
-## The unique identifier for the Geo site
-gitlab_rails['geo_node_name'] = 'location-2'
-
-## External URL (can be the same as primary for unified URL setup)
-external_url 'https://gitlab.example.com'
-
-## Database configuration
-gitlab_rails['db_password'] = 'your_database_password_here'
-postgresql['sql_user_password'] = 'md5_hash_of_your_database_password'
-postgresql['sql_replication_password'] = 'md5_hash_of_your_replication_password'
-
-## PostgreSQL network configuration
-postgresql['listen_address'] = '10.0.2.10'  # Secondary site IP
-postgresql['md5_auth_cidr_addresses'] = ['10.0.2.10/32']
-
-## SSL/TLS configuration
-nginx['listen_port'] = 80
-nginx['listen_https'] = false
-letsencrypt['enable'] = false
-
-## Object Storage configuration (must match primary)
-gitlab_rails['object_store']['enabled'] = true
-gitlab_rails['object_store']['connection'] = {
-  'provider' => 'AWS',
-  'region' => 'us-east-1',
-  'aws_access_key_id' => 'your_access_key',
-  'aws_secret_access_key' => 'your_secret_key'
-}
-
-## Monitoring configuration (optional)
-node_exporter['listen_address'] = '0.0.0.0:9100'
-gitlab_workhorse['prometheus_listen_addr'] = '0.0.0.0:9229'
-gitlab_rails['monitoring_whitelist'] = ['127.0.0.0/8', '10.0.0.0/8']
-
-## Gitaly configuration
-gitaly['configuration'] = {
-  prometheus_listen_addr: '0.0.0.0:9236',
-}
-```
+![The Geo Sites dashboard displaying the synchronization status.](../replication/img/geo_dashboard_v14_0.png)
 
 ## Related topics
 

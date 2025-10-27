@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :code_review_workflow do
   let(:project) { create(:project, :repository) }
@@ -102,19 +101,6 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
             get :new, params: base_params.merge(merge_request: { source_branch: 'feature' })
           end
         end
-      end
-    end
-
-    context 'for a new new request' do
-      render_views
-
-      let(:params) { get_diff_params }
-
-      it 'renders the default template' do
-        get :new, params: params
-
-        expect(response).to be_successful
-        expect(response).to render_template(:new)
       end
     end
   end
@@ -288,11 +274,10 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
       )
     end
 
-    it 'creates merge request and starts covered experience' do
+    it 'creates merge request' do
       expect do
         post_request(params)
       end.to change { MergeRequest.count }.by(1)
-      .and start_covered_experience(:create_merge_request)
     end
 
     context 'when the merge request is not created from the web ide' do
@@ -329,6 +314,21 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
 
     def post_request(merge_request_params)
       post :create, params: merge_request_params
+    end
+  end
+
+  describe 'GET target_projects', feature_category: :code_review_workflow do
+    it 'returns target projects JSON' do
+      get :target_projects, params: { namespace_id: project.namespace.to_param, project_id: project }
+
+      expect(json_response.size).to be(2)
+
+      forked_project = json_response.detect { |project| project['id'] == fork_project.id }
+      expect(forked_project).to have_key('id')
+      expect(forked_project).to have_key('name')
+      expect(forked_project).to have_key('full_path')
+      expect(forked_project).to have_key('refs_url')
+      expect(forked_project).to have_key('forked')
     end
   end
 end

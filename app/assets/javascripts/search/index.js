@@ -88,7 +88,11 @@ export const initSearchApp = () => {
   setHighlightClass(query.search); // Code Highlighting
   initBlobRefSwitcher(); // Code Search Branch Picker
 
-  if (searchType === SEARCH_TYPE_ZOEKT && store.getters.currentScope === SCOPE_BLOB) {
+  if (
+    searchType === SEARCH_TYPE_ZOEKT &&
+    store.getters.currentScope === SCOPE_BLOB &&
+    gon.features.zoektMultimatchFrontend
+  ) {
     initZoektBlobResult(store);
   }
 };

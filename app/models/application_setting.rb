@@ -6,15 +6,29 @@ class ApplicationSetting < ApplicationRecord
   include TokenAuthenticatable
   include ChronicDurationAttribute
   include Sanitizable
-  include Gitlab::EncryptedAttribute
-  include IgnorableColumns
 
-  ignore_column :model_prompt_cache_enabled, remove_with: '18.5', remove_after: '2025-10-05'
-  ignore_column :lock_model_prompt_cache_enabled, remove_with: '18.5', remove_after: '2025-10-05'
+  ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
+  ignore_columns %i[
+    security_policy_scheduled_scans_max_concurrency
+  ], remove_with: '17.11', remove_after: '2025-04-17'
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
     'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
+
+  ignore_columns %i[
+    package_registry_allow_anyone_to_pull_option
+    package_registry_cleanup_policies_worker_capacity
+    packages_cleanup_package_file_worker_capacity
+    npm_package_requests_forwarding
+    lock_npm_package_requests_forwarding
+    maven_package_requests_forwarding
+    lock_maven_package_requests_forwarding
+    pypi_package_requests_forwarding
+    lock_pypi_package_requests_forwarding
+  ], remove_with: '18.1', remove_after: '2025-05-20'
+
+  ignore_column :duo_nano_features_enabled, remove_with: '18.1', remove_after: '2025-06-19'
 
   KROKI_URL_ERROR_MESSAGE = 'Please check your Kroki URL setting in ' \
     'Admin area > Settings > General > Kroki'
@@ -36,10 +50,9 @@ class ApplicationSetting < ApplicationRecord
 
   USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS = 3
 
-  DEFAULT_HELM_MAX_PACKAGES_COUNT = 1000
+  INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS = 30
 
-  DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT = 3600
-  DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD = 3600
+  DEFAULT_HELM_MAX_PACKAGES_COUNT = 1000
 
   enum :whats_new_variant, { all_tiers: 0, current_tier: 1, disabled: 2 }, prefix: true
   enum :email_confirmation_setting, { off: 0, soft: 1, hard: 2 }, prefix: true
@@ -53,7 +66,7 @@ class ApplicationSetting < ApplicationRecord
   add_authentication_token_field :error_tracking_access_token, encrypted: :required # rubocop:todo -- https://gitlab.com/gitlab-org/gitlab/-/issues/439292
 
   belongs_to :push_rule
-  belongs_to :web_ide_oauth_application, class_name: 'Authn::OauthApplication'
+  belongs_to :web_ide_oauth_application, class_name: 'Doorkeeper::Application'
 
   alias_attribute :housekeeping_optimize_repository_period, :housekeeping_incremental_repack_period
 
@@ -83,13 +96,13 @@ class ApplicationSetting < ApplicationRecord
 
   serialize :restricted_visibility_levels # rubocop:disable Cop/ActiveRecordSerialize
   serialize :import_sources # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :disabled_oauth_sign_in_sources, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :domain_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :domain_denylist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :disabled_oauth_sign_in_sources, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :domain_allowlist, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :domain_denylist, Array # rubocop:disable Cop/ActiveRecordSerialize
 
   # See https://gitlab.com/gitlab-org/gitlab/-/issues/300916
-  serialize :asset_proxy_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :asset_proxy_whitelist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :asset_proxy_allowlist, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :asset_proxy_whitelist, Array # rubocop:disable Cop/ActiveRecordSerialize
 
   cache_markdown_field :help_page_text
   cache_markdown_field :shared_runners_text, pipeline: :plain_markdown
@@ -245,9 +258,6 @@ class ApplicationSetting < ApplicationRecord
   validates :container_expiration_policies_enable_historic_entries,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  validates :pipeline_variables_default_allowed,
-    inclusion: { in: [true, false], message: N_('must be a boolean value') }
-
   validate :check_repository_storages_weighted
 
   validates :auto_devops_domain,
@@ -330,10 +340,10 @@ class ApplicationSetting < ApplicationRecord
     allow_blank: true
 
   jsonb_accessor :token_prefixes,
-    instance_token_prefix: [:string, { default: '' }]
+    instance_token_prefix: [:string, { default: 'gl' }]
 
   validates :instance_token_prefix,
-    format: { with: %r{\A[a-zA-Z0-9]+\z} },
+    format: { with: %r{\A[a-zA-Z0-9-]+\z} },
     length: { maximum: 20, message: N_('is too long (maximum is %{count} characters)') },
     allow_blank: true
 
@@ -430,10 +440,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :allowed_key_types, presence: true
 
-  validates :deletion_adjourned_period,
-    presence: true,
-    numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 90 }
-
   validates_each :restricted_visibility_levels do |record, attr, value|
     value&.each do |level|
       unless Gitlab::VisibilityLevel.options.value?(level)
@@ -448,12 +454,7 @@ class ApplicationSetting < ApplicationRecord
 
   validates_each :import_sources, on: :update do |record, attr, value|
     value&.each do |source|
-      # Temporary allow "gitlab_custom_project_template" to avoid validation errors
-      # "gitlab_custom_project_template" can be excluded after incorrect values are removed from the database
-      # Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/550410
-      allowed_import_sources = Gitlab::ImportSources.values - ['gitlab_built_in_project_template']
-
-      unless allowed_import_sources.include?(source)
+      unless Gitlab::ImportSources.options.value?(source)
         record.errors.add(attr, format(_("'%{source}' is not a import source"), source: source))
       end
     end
@@ -520,18 +521,9 @@ class ApplicationSetting < ApplicationRecord
     if: ->(setting) { setting.external_auth_client_cert.present? }
 
   jsonb_accessor :ci_cd_settings,
-    pipeline_variables_default_allowed: [:boolean, { default: true }],
-    ci_job_live_trace_enabled: [:boolean, { default: false }],
-    ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
-    ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
-    git_push_pipeline_limit: [:integer, { default: 4 }]
-
-  chronic_duration_attr :ci_delete_pipelines_in_seconds_limit_human_readable, :ci_delete_pipelines_in_seconds_limit
+    ci_job_live_trace_enabled: [:boolean, { default: false }]
 
   validate :validate_object_storage_for_live_trace_configuration, if: -> { ci_job_live_trace_enabled? }
-  validates :ci_partitions_size_limit, presence: true, numericality: { only_integer: true, greater_than: 0 }
-  validates :ci_delete_pipelines_in_seconds_limit, presence: true,
-    numericality: { only_integer: true, greater_than_or_equal_to: 1.day }
 
   validates :default_ci_config_path,
     format: { without: %r{(\.{2}|\A/)}, message: N_('cannot include leading slash or directory traversal.') },
@@ -597,7 +589,6 @@ class ApplicationSetting < ApplicationRecord
       :max_yaml_size_bytes,
       :namespace_aggregation_schedule_lease_duration_in_seconds,
       :project_jobs_api_rate_limit,
-      :relation_export_batch_size,
       :session_expire_delay,
       :snippet_size_limit,
       :throttle_authenticated_api_period_in_seconds,
@@ -606,8 +597,6 @@ class ApplicationSetting < ApplicationRecord
       :throttle_authenticated_deprecated_api_requests_per_period,
       :throttle_authenticated_files_api_period_in_seconds,
       :throttle_authenticated_files_api_requests_per_period,
-      :throttle_authenticated_git_http_period_in_seconds,
-      :throttle_authenticated_git_http_requests_per_period,
       :throttle_authenticated_git_lfs_period_in_seconds,
       :throttle_authenticated_git_lfs_requests_per_period,
       :throttle_authenticated_packages_api_period_in_seconds,
@@ -643,7 +632,6 @@ class ApplicationSetting < ApplicationRecord
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :gitlab_shell_operation_limit,
       :group_api_limit,
-      :group_archive_unarchive_api_limit,
       :group_invited_groups_api_limit,
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
@@ -673,9 +661,6 @@ class ApplicationSetting < ApplicationRecord
       :projects_api_limit,
       :projects_api_rate_limit_unauthenticated,
       :raw_blob_request_limit,
-      :runner_jobs_request_api_limit,
-      :runner_jobs_patch_trace_api_limit,
-      :runner_jobs_endpoints_api_limit,
       :search_rate_limit,
       :search_rate_limit_unauthenticated,
       :sidekiq_job_limiter_compression_threshold_bytes,
@@ -691,24 +676,11 @@ class ApplicationSetting < ApplicationRecord
       :users_api_limit_ssh_keys,
       :users_api_limit_ssh_key,
       :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
-      :git_push_pipeline_limit
+      :users_api_limit_gpg_key
   end
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
-
-  jsonb_accessor :resource_access_tokens_settings,
-    inactive_resource_access_tokens_delete_after_days: [:integer, { default: 30 }]
-
-  validates :resource_access_tokens_settings, json_schema: { filename: 'resource_access_tokens_settings' }
-
-  jsonb_accessor :group_settings,
-    top_level_group_creation_enabled: [:boolean, { default: true }],
-    disable_invite_members: [:boolean, { default: false }]
-
-  validates :group_settings,
-    json_schema: { filename: "application_setting_group_settings" }
 
   jsonb_accessor :clickhouse,
     use_clickhouse_for_analytics: [:boolean, { default: false }]
@@ -732,15 +704,12 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }],
-    allow_contribution_mapping_to_admins: [:boolean, { default: false }],
-    allow_bypass_placeholder_confirmation: [:boolean, { default: false }],
-    relation_export_batch_size: [:integer, { default: 50 }]
+    allow_contribution_mapping_to_admins: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
     root_moved_permanently_redirection: [:boolean, { default: false }],
-    session_expire_from_init: [:boolean, { default: false }],
-    require_minimum_email_based_otp_for_users_with_passwords: [:boolean, { default: false }]
+    session_expire_from_init: [:boolean, { default: false }]
 
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
 
@@ -749,17 +718,9 @@ class ApplicationSetting < ApplicationRecord
     global_search_merge_requests_enabled: [:boolean, { default: true }],
     global_search_snippet_titles_enabled: [:boolean, { default: true }],
     global_search_users_enabled: [:boolean, { default: true }],
-    global_search_block_anonymous_searches_enabled: [:boolean, { default: false }],
-    anonymous_searches_allowed: [:boolean, { default: true }],
-    default_search_scope: [:string, { default: 'system default' }]
+    global_search_block_anonymous_searches_enabled: [:boolean, { default: false }]
 
   validates :search, json_schema: { filename: 'application_setting_search' }
-  validates :default_search_scope,
-    inclusion: {
-      in: Gitlab::Search::AbuseDetection::ALLOWED_SCOPES + ['system default'],
-      message: 'invalid scope selected'
-    },
-    allow_blank: true
 
   jsonb_accessor :transactional_emails,
     resource_access_token_notify_inherited: [:boolean, { default: false }],
@@ -873,9 +834,7 @@ class ApplicationSetting < ApplicationRecord
       :pypi_package_requests_forwarding,
       :lock_pypi_package_requests_forwarding,
       :maven_package_requests_forwarding,
-      :lock_maven_package_requests_forwarding,
-      :pages_unique_domain_default_enabled,
-      :allow_immediate_namespaces_deletion
+      :lock_maven_package_requests_forwarding
     )
   end
 
@@ -886,16 +845,11 @@ class ApplicationSetting < ApplicationRecord
   validates :asciidoc_max_includes,
     numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 64 }
 
-  jsonb_accessor :pages,
-    pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }],
-    pages_unique_domain_default_enabled: [:boolean, { default: true }]
-
+  jsonb_accessor :pages, pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }]
   validates :pages, json_schema: { filename: "application_setting_pages" }
 
   jsonb_accessor :anti_abuse_settings,
-    enforce_email_subaddress_restrictions: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }],
-    require_email_verification_on_account_locked: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }],
-    delay_user_account_self_deletion: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }]
+    enforce_email_subaddress_restrictions: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }]
 
   validates :anti_abuse_settings, json_schema: { filename: "anti_abuse_settings", detail_errors: true }
 
@@ -903,16 +857,16 @@ class ApplicationSetting < ApplicationRecord
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  migrate_to_encrypts :asset_proxy_secret_key,
+  attr_encrypted :asset_proxy_secret_key,
     mode: :per_attribute_iv,
-    key: :db_key_base_truncated,
+    key: Settings.attr_encrypted_db_key_base_truncated,
     algorithm: 'aes-256-cbc',
     insecure_mode: true
 
   private_class_method def self.encryption_options_base_32_aes_256_gcm
     {
       mode: :per_attribute_iv,
-      key: :db_key_base_32,
+      key: Settings.attr_encrypted_db_key_base_32,
       algorithm: 'aes-256-gcm',
       encode: true
     }
@@ -985,30 +939,11 @@ class ApplicationSetting < ApplicationRecord
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  jsonb_accessor :namespace_deletion_settings,
-    allow_immediate_namespaces_deletion: [:boolean, { default: true }]
-
-  validates :namespace_deletion_settings, json_schema: { filename: "application_setting_namespace_deletion_settings" }
-
-  validates :allow_immediate_namespaces_deletion,
-    inclusion: { in: [false], message: N_('cannot be enabled on Dedicated') },
-    if: :gitlab_dedicated_instance
-
   validates :allow_runner_registration_token,
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  jsonb_accessor :default_profile_preferences,
-    default_dark_syntax_highlighting_theme: [:integer, { default: 2 }]
-
-  validates :default_profile_preferences, json_schema: { filename: "application_setting_default_profile_preferences" }
-
   validates :default_syntax_highlighting_theme,
-    allow_nil: false,
-    numericality: { only_integer: true, greater_than: 0 },
-    inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
-
-  validates :default_dark_syntax_highlighting_theme,
     allow_nil: false,
     numericality: { only_integer: true, greater_than: 0 },
     inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
@@ -1033,24 +968,7 @@ class ApplicationSetting < ApplicationRecord
     json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
   jsonb_accessor :vscode_extension_marketplace,
-    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }],
-    vscode_extension_marketplace_extension_host_domain: [
-      :string,
-      { default: ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN, store_key: :extension_host_domain }
-    ]
-
-  jsonb_accessor :editor_extensions,
-    enable_language_server_restrictions: [:boolean, { default: false }],
-    minimum_language_server_version: [:string, { default: '0.1.0' }]
-
-  validates :editor_extensions,
-    json_schema: { filename: 'application_setting_editor_extensions', detail_errors: true }
-
-  jsonb_accessor :terraform_state_settings,
-    terraform_state_encryption_enabled: [:boolean, { default: true }]
-
-  validates :terraform_state_settings,
-    json_schema: { filename: 'application_setting_terraform_state_settings', detail_errors: true }
+    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }]
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
@@ -1184,17 +1102,8 @@ class ApplicationSetting < ApplicationRecord
       members_delete_limit: [:integer, { default: 60 }],
       create_organization_api_limit: [:integer, { default: 10 }],
       project_api_limit: [:integer, { default: 400 }],
-      group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_request_api_limit: [:integer, { default: 2000 }],
-      runner_jobs_patch_trace_api_limit: [:integer, { default: 200 }],
-      runner_jobs_endpoints_api_limit: [:integer, { default: 200 }],
-      throttle_authenticated_git_http_enabled: [:boolean, { default: false }],
-      throttle_authenticated_git_http_requests_per_period:
-        [:integer, { default: DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT }],
-      throttle_authenticated_git_http_period_in_seconds:
-        [:integer, { default: DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD }],
       user_contributed_projects_api_limit: [:integer, { default: 100 }],
       user_projects_api_limit: [:integer, { default: 300 }],
       user_starred_projects_api_limit: [:integer, { default: 100 }],
@@ -1246,17 +1155,6 @@ class ApplicationSetting < ApplicationRecord
     self.class.database.cached_column_exists?(:failed_login_attempts_unlock_period_in_minutes)
   end
 
-  def ci_delete_pipelines_in_seconds_limit_human_readable_long
-    value = ci_delete_pipelines_in_seconds_limit
-    ChronicDuration.output(value, format: :long) if value
-  end
-
-  def allow_user_remember_me?
-    return false if session_expire_from_init?
-
-    remember_me_enabled?
-  end
-
   private
 
   def parsed_grafana_url
@@ -1295,7 +1193,7 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def reset_deletion_warning_redis_key
-    Gitlab::DormantProjectsDeletionWarningTracker.reset_all
+    Gitlab::InactiveProjectsDeletionWarningTracker.reset_all
   end
 
   def should_prevent_visibility_restriction?

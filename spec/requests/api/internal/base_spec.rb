@@ -448,9 +448,15 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
       let(:actor) { key }
       let(:rate_limiter) { double(:rate_limiter, ip: "127.0.0.1", trusted_ip?: false) }
 
+      before do
+        allow(::Gitlab::Auth::IpRateLimiter).to receive(:new).with("127.0.0.1").and_return(rate_limiter)
+      end
+
       it 'is throttled by rate limiter' do
         allow(::Gitlab::ApplicationRateLimiter).to receive(:threshold).and_return(1)
+
         expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:gitlab_shell_operation, scope: [action, project.full_path, actor]).twice.and_call_original
+        expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:gitlab_shell_operation, scope: [action, project.full_path, "127.0.0.1"]).and_call_original
 
         request
 
@@ -459,7 +465,6 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
         request
 
         expect(response).to have_gitlab_http_status(:too_many_requests)
-
         expect(json_response['message']['error']).to eq('This endpoint has been requested too many times. Try again later.')
       end
 
@@ -759,8 +764,10 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
           end
         end
 
-        context 'with audit event', unless: Gitlab.ee? do
-          it 'sets "need_audit" parameter as false in CE context' do
+        context 'with audit event' do
+          it 'does not send a git streaming audit event' do
+            expect(::Gitlab::Audit::Auditor).not_to receive(:audit)
+
             pull(key, project)
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -782,6 +789,7 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             expect(json_response["gl_root_namespace_id"]).to eq(project.root_namespace.id)
             expect(json_response["gl_key_type"]).to eq("key")
             expect(json_response["gl_key_id"]).to eq(key.id)
+            expect(json_response["need_audit"]).to be_falsy
             expect(json_response["gitaly"]).not_to be_nil
             expect(json_response["gitaly"]["repository"]).not_to be_nil
             expect(json_response["gitaly"]["repository"]["storage_name"]).to eq(project.repository.gitaly_repository.storage_name)
@@ -796,12 +804,6 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             def request
               push(key, project)
             end
-          end
-
-          it 'sets "need_audit" parameter as false in CE context', unless: Gitlab.ee? do
-            push(key, project)
-
-            expect(json_response["need_audit"]).to be_falsy
           end
         end
 
@@ -981,7 +983,7 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             pull(key, project)
 
             expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['gl_console_messages']).to eq(['INFO: Your SSH key expires soon. Please generate a new key.'])
+            expect(json_response['gl_console_messages']).to eq(['INFO: Your SSH key is expiring soon. Please generate a new key.'])
           end
         end
 
@@ -1435,65 +1437,6 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             it_behaves_like 'pushes fail for ssh and http'
           end
         end
-      end
-    end
-
-    context 'workhorse circuit breaker header' do
-      let(:request) do
-        post(api('/internal/allowed'),
-          params: {
-            key_id: key.id,
-            project: project.full_path,
-            gl_repository: gl_repository,
-            protocol: protocol
-          }, headers: headers
-        )
-      end
-
-      shared_examples 'a response with no circuit breaker header' do
-        it 'does not add a Enable-Workhorse-Circuit-Breaker header to the response' do
-          request
-
-          expect(response.headers['Enable-Workhorse-Circuit-Breaker']).to be_nil
-        end
-      end
-
-      context 'with the feature flag enabled' do
-        context 'with a ssh protocol and Gitlab-Shell-Api-Request header' do
-          let(:protocol) { 'ssh' }
-          let(:headers) { gitlab_shell_internal_api_request_header }
-
-          it 'adds a Enable-Workhorse-Circuit-Breaker header to the response' do
-            request
-
-            expect(response.headers['Enable-Workhorse-Circuit-Breaker']).to eq('true')
-          end
-        end
-
-        context 'without ssh protocol' do
-          let(:protocol) { 'http' }
-          let(:headers) { gitlab_shell_internal_api_request_header }
-
-          it_behaves_like 'a response with no circuit breaker header'
-        end
-
-        context 'without the Gitlab-Shell-Api-Request header' do
-          let(:protocol) { 'ssh' }
-          let(:headers) { {} }
-
-          it_behaves_like 'a response with no circuit breaker header'
-        end
-      end
-
-      context 'with the feature flag disabled' do
-        let(:protocol) { 'ssh' }
-        let(:headers) { gitlab_shell_internal_api_request_header }
-
-        before do
-          stub_feature_flags(workhorse_circuit_breaker: false)
-        end
-
-        it_behaves_like 'a response with no circuit breaker header'
       end
     end
   end

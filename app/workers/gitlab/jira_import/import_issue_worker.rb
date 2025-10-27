@@ -32,26 +32,36 @@ module Gitlab
 
       private
 
+      # Necessary temporarily as new version might process jobs enqueued in old version
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/520048
+      def ensure_correct_work_item_type(attributes)
+        return attributes unless attributes.key?('correct_work_item_type_id')
+
+        work_item_type_id = attributes['correct_work_item_type_id']
+
+        attributes.except('correct_work_item_type_id').merge('work_item_type_id' => work_item_type_id)
+      end
+
       def create_issue(issue_attributes, project_id)
         label_ids = issue_attributes.delete('label_ids')
         assignee_ids = issue_attributes.delete('assignee_ids')
-        issue_id = insert_and_return_id(issue_attributes, Issue)
+        issue_id = insert_and_return_id(ensure_correct_work_item_type(issue_attributes), Issue)
 
-        label_issue(project_id, issue_id, label_ids, issue_attributes['namespace_id'])
+        label_issue(project_id, issue_id, label_ids)
         assign_issue(project_id, issue_id, assignee_ids)
 
         issue_id
       end
 
-      def label_issue(project_id, issue_id, label_ids, namespace_id)
+      def label_issue(project_id, issue_id, label_ids)
         label_link_attrs = label_ids.to_a.map do |label_id|
-          build_label_attrs(issue_id, label_id.to_i, namespace_id)
+          build_label_attrs(issue_id, label_id.to_i)
         end
 
         import_label_id = JiraImport.get_import_label_id(project_id)
         return unless import_label_id
 
-        label_link_attrs << build_label_attrs(issue_id, import_label_id.to_i, namespace_id)
+        label_link_attrs << build_label_attrs(issue_id, import_label_id.to_i)
 
         ApplicationRecord.legacy_bulk_insert(LabelLink.table_name, label_link_attrs) # rubocop:disable Gitlab/BulkInsert
       end
@@ -64,15 +74,14 @@ module Gitlab
         ApplicationRecord.legacy_bulk_insert(IssueAssignee.table_name, assignee_attrs) # rubocop:disable Gitlab/BulkInsert
       end
 
-      def build_label_attrs(issue_id, label_id, namespace_id)
+      def build_label_attrs(issue_id, label_id)
         time = Time.current
         {
           label_id: label_id,
           target_id: issue_id,
           target_type: 'Issue',
           created_at: time,
-          updated_at: time,
-          namespace_id: namespace_id
+          updated_at: time
         }
       end
     end

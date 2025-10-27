@@ -1,22 +1,24 @@
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { mount } from '@vue/test-utils';
 import PackageTags from '~/packages_and_registries/shared/components/package_tags.vue';
 import { mockTags } from 'jest/packages_and_registries/infrastructure_registry/components/mock_data';
 
 describe('PackageTags', () => {
   let wrapper;
 
-  const createComponent = (tags = [], props = {}) => {
-    wrapper = mountExtended(PackageTags, {
-      propsData: {
-        tags,
-        ...props,
-      },
-    });
-  };
+  function createComponent(tags = [], props = {}) {
+    const propsData = {
+      tags,
+      ...props,
+    };
 
-  const tagLabel = () => wrapper.findByTestId('tagLabel');
-  const tagBadges = () => wrapper.findAllByTestId('tagBadge');
-  const moreBadge = () => wrapper.findByTestId('moreBadge');
+    wrapper = mount(PackageTags, {
+      propsData,
+    });
+  }
+
+  const tagLabel = () => wrapper.find('[data-testid="tagLabel"]');
+  const tagBadges = () => wrapper.findAll('[data-testid="tagBadge"]');
+  const moreBadge = () => wrapper.find('[data-testid="moreBadge"]');
 
   describe('tag label', () => {
     it('shows the tag label by default', () => {
@@ -75,7 +77,7 @@ describe('PackageTags', () => {
     it('shows tag badge for medium or heigher resolutions', () => {
       createComponent(mockTags);
 
-      const expectedStyle = [...defaultStyle, '@md/panel:!gl-flex'];
+      const expectedStyle = [...defaultStyle, 'md:!gl-flex'];
 
       expect(tagBadges().at(1).classes()).toEqual(expect.arrayContaining(expectedStyle));
     });
@@ -85,7 +87,7 @@ describe('PackageTags', () => {
         tagDisplayLimit: 4,
       });
 
-      const expectedStyleWithoutAppend = [...defaultStyle, '@md/panel:!gl-flex'];
+      const expectedStyleWithoutAppend = [...defaultStyle, 'md:!gl-flex'];
       const expectedStyleWithAppend = [...expectedStyleWithoutAppend, 'gl-mr-2'];
 
       const allBadges = tagBadges();

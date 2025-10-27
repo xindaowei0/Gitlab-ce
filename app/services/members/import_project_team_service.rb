@@ -58,7 +58,7 @@ module Members
     end
 
     def check_member_validity(member)
-      return unless member.errors.any?
+      return if member.valid?
 
       errors[member.user.username] = member.errors.full_messages.to_sentence
     end

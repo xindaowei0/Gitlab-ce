@@ -28,6 +28,7 @@ RSpec.describe 'GraphQL', feature_category: :shared do
           # query_fingerprint starts with operation name
           query_fingerprint: %r{^anonymous/},
           duration_s: kind_of(Numeric),
+          trace_type: 'execute_query',
           operation_name: nil,
           # operation_fingerprint starts with operation name
           operation_fingerprint: %r{^anonymous/},
@@ -183,19 +184,9 @@ RSpec.describe 'GraphQL', feature_category: :shared do
 
   context 'when batching mutations and queries' do
     let(:batched) do
-      single_query = "query A #{graphql_query_for('echo', text: 'Hello world')}"
-      multipart_query = <<-QUERY
-        query B #{graphql_query_for('echo', text: 'Hello world')}
-        mutation C { echoCreate(input: { messages: [\"hello\", \"world\"] }) { echoes } }
-      QUERY
       [
-        {
-          query: single_query
-        },
-        {
-          query: multipart_query,
-          operationName: "C"
-        }
+        { query: "query A #{graphql_query_for('echo', text: 'Hello world')}" },
+        { query: 'mutation B { echoCreate(input: { messages: ["hello", "world"] }) { echoes } }' }
       ]
     end
 

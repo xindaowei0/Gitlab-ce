@@ -7,12 +7,17 @@ module QA
         include Page::Component::Note
         include Page::Component::Issuable::Sidebar
 
-        view 'app/assets/javascripts/batch_comments/components/review_drawer.vue' do
-          element 'submit-review-button'
+        view 'app/assets/javascripts/batch_comments/components/preview_dropdown.vue' do
+          element 'review-preview-dropdown'
         end
 
-        view 'app/assets/javascripts/batch_comments/components/submit_review_button.vue' do
-          element 'review-drawer-toggle'
+        view 'app/assets/javascripts/batch_comments/components/review_bar.vue' do
+          element 'review-bar-content'
+        end
+
+        view 'app/assets/javascripts/batch_comments/components/submit_dropdown.vue' do
+          element 'submit-review-dropdown'
+          element 'submit-review-button'
         end
 
         view 'app/assets/javascripts/diffs/components/compare_dropdown_layout.vue' do
@@ -180,19 +185,17 @@ module QA
             end
           end
 
-          retry_until(sleep_interval: 2, max_attempts: 5, message: "Retry closing review drawer") do
-            if has_element?('review-drawer-toggle', wait: 2)
-              all_elements('review-drawer-toggle', minimum: 1).first.click
-            end
-
-            click_element('submit-review-button')
-            has_no_element?('review-drawer-toggle', wait: 2)
+          within_element('review-bar-content') do
+            click_element('review-preview-dropdown')
           end
+
+          click_element('submit-review-dropdown')
+          click_element('submit-review-button')
 
           # After clicking the button, wait for the review bar to disappear
           # before moving on to the next part of the test
           wait_until(reload: false) do
-            has_no_element?('draft-note')
+            has_no_element?('review-bar-content')
           end
         end
 
@@ -236,7 +239,7 @@ module QA
           # Click by JS is needed to bypass the Moved MR actions popover
           # Change back to regular click_element when moved_mr_sidebar FF is removed
           # Rollout issue: https://gitlab.com/gitlab-org/gitlab/-/issues/385460
-          click_by_javascript(find_element('edit-title-button'))
+          click_by_javascript(find_element('edit-title-button', skip_finished_loading_check: true))
         end
 
         def has_file?(file_name)
@@ -318,7 +321,7 @@ module QA
 
         def merge!
           try_to_merge!
-          spinner_cleared?
+          finished_loading?
 
           raise "Merge did not appear to be successful" unless merged?
         end
@@ -407,10 +410,10 @@ module QA
         def merge_immediately!
           retry_until(reload: true, sleep_interval: 1, max_attempts: 12) do
             if has_element?('merge-immediately-dropdown')
-              click_element('merge-immediately-dropdown')
-              click_element('merge-immediately-button')
+              click_element('merge-immediately-dropdown', skip_finished_loading_check: true)
+              click_element('merge-immediately-button', skip_finished_loading_check: true)
             else
-              click_element('merge-button')
+              click_element('merge-button', skip_finished_loading_check: true)
             end
 
             merged?
@@ -499,7 +502,7 @@ module QA
 
         def cherry_pick!
           click_element('cherry-pick-button', Page::Component::CommitModal)
-          submit_commit
+          click_element('submit-commit')
         end
 
         def revert_change!
@@ -508,7 +511,7 @@ module QA
           retry_on_exception(reload: true) do
             click_element('revert-button', Page::Component::CommitModal)
           end
-          submit_commit
+          click_element('submit-commit')
         end
 
         def mr_widget_text
@@ -518,7 +521,7 @@ module QA
         end
 
         def has_fork_icon?
-          has_element?('fork-icon')
+          has_element?('fork-icon', skip_finished_loading_check: true)
         end
 
         def click_artifacts_dropdown_button
@@ -549,13 +552,6 @@ module QA
 
         def has_exposed_artifact_with_name?(name)
           has_link?(name)
-        end
-
-        private
-
-        def submit_commit
-          # There may be two modals due to https://gitlab.com/gitlab-org/gitlab/-/issues/538079
-          all_elements('submit-commit', minimum: 1).last.click
         end
       end
     end

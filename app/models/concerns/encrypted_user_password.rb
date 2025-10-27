@@ -13,6 +13,16 @@ module EncryptedUserPassword
   BCRYPT_STRATEGY = :bcrypt
   PBKDF2_SHA512_STRATEGY = :pbkdf2_sha512
 
+  class_methods do
+    def stretches
+      prior_stretches = Rails.env.test? ? 1 : 10
+
+      return prior_stretches unless Feature.enabled?(:increase_password_storage_stretches) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- required to enable FFing a Class method, which is required to FF the Stretches config
+
+      Rails.env.test? ? 5 : 13
+    end
+  end
+
   # Use Devise DatabaseAuthenticatable#authenticatable_salt
   # unless encrypted password is PBKDF2+SHA512.
   def authenticatable_salt
@@ -25,8 +35,6 @@ module EncryptedUserPassword
   # Also migrates the user password to the configured
   # encryption type (BCrypt or PBKDF2+SHA512), if needed.
   def valid_password?(password)
-    # On Ubuntu 22.04 FIPS, attempting to hash a password < 8 bytes results in PKCS5_PBKDF2_HMAC: invalid key length
-    return false unless password.length >= ApplicationSetting::DEFAULT_MINIMUM_PASSWORD_LENGTH
     return false unless password_matches?(password)
 
     migrate_password!(password)
@@ -36,31 +44,7 @@ module EncryptedUserPassword
     @password = new_password # rubocop:disable Gitlab/ModuleWithInstanceVariables
     return unless new_password.present?
 
-    return unless new_password.to_s.length >= ApplicationSetting::DEFAULT_MINIMUM_PASSWORD_LENGTH
-
-    # Use SafeRequestStore to cache the password hash during registration
-    # This prevents redundant bcrypt operations when the same password is set on multiple
-    # User objects during registration. Our analysis showed that two separate User objects
-    # are created during registration (one by BuildService and another by Devise), and
-    # both trigger expensive password hashing operations. By caching within the request,
-    # we reduce registration time by ~31% while maintaining security.
-    hash_key = "password_hash:#{Digest::SHA256.hexdigest(new_password.to_s)}"
-
-    self.encrypted_password = Gitlab::SafeRequestStore.fetch(hash_key) do
-      hash_this_password(new_password)
-    end
-  end
-
-  def migrated_password?
-    return false if password_strategy != encryptor
-
-    if BCRYPT_STRATEGY == password_strategy
-      return true if bcrypt_password_matches_current_stretches?
-    elsif PBKDF2_SHA512_STRATEGY == password_strategy
-      return true if pbkdf2_password_matches_salt_length?
-    end
-
-    false
+    self.encrypted_password = hash_this_password(new_password)
   end
 
   private
@@ -105,10 +89,17 @@ module EncryptedUserPassword
   def migrate_password!(password)
     # A note on ordering here:
     # Other code expects to use this function to switch between pbkdf2 and bcrypt.
-    # Hence, if password is unmigrated, we need to fail immediately and migrate.
+    # Hence, if password strategy != encryptor, we need to fail immediately and migrate.
     # Reversing this ordering will break tests in spec/models/concerns/encrypted_user_password_spec.rb.
 
-    return true if migrated_password?
+    if password_strategy == encryptor
+      if BCRYPT_STRATEGY == password_strategy
+        return true if Feature.disabled?(:increase_password_storage_stretches) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- required to enable FFing a Class method, which is required to FF the Stretches config
+        return true if bcrypt_password_matches_current_stretches?
+      elsif PBKDF2_SHA512_STRATEGY == password_strategy
+        return true if pbkdf2_password_matches_salt_length?
+      end
+    end
 
     skip_password_change_notification!
     # We get some password_change emails even when

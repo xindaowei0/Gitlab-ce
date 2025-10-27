@@ -19,6 +19,7 @@ This tutorial shows you how to set up [issue boards](../../user/project/issue_bo
 In this example, you'll create two issue boards for the UX and Frontend teams.
 Using the following steps, you can create issue boards and workflows for more sub-teams, like Backend
 or Quality Assurance.
+To learn how we use workflow labels at GitLab, see [Product Development Flow](https://handbook.gitlab.com/handbook/product-development-flow/).
 
 To set up issue boards for multiple teams:
 
@@ -41,7 +42,7 @@ After you set up everything, the two teams will be able to hand off issues from 
 1. A product designer on the UX team:
    1. Checks the `Workflow::Ready for design` list on the **UX workflow** board and decides to work on the profile page redesign.
 
-      !["UX workflow" issue board with three issues across three workflow columns](img/ux_board_filled_v16_0.png)
+      ![Issue board called "UX workflow" with three columns and three issues](img/ux_board_filled_v16_0.png)
 
    1. Assigns themselves to the **Redesign user profile page** issue.
    1. Drags the issue card to the `Workflow::Design` list. The previous workflow label is automatically removed.
@@ -52,7 +53,7 @@ After you set up everything, the two teams will be able to hand off issues from 
 1. A developer on the Frontend team:
    1. Checks the `Workflow::Ready for development` list on the **Frontend workflow** board and chooses an issue to work on.
 
-      !["Frontend workflow" issue board with two issues from "UX workflow" board in "Ready for development" column](img/frontend_board_filled_v16_0.png)
+      ![Issue board called "Frontend workflow" with three columns and three issues](img/frontend_board_filled_v16_0.png)
 
    1. Assigns themselves to the **Redesign user profile page** issue.
    1. Drags the issue card to the `Workflow::In development` list. The previous workflow label is automatically removed.
@@ -83,7 +84,7 @@ upcoming code changes.
 To create a blank project:
 
 1. In your group, on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and then select
-   **In this group** > **New project/repository**.
+   **In this group > New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details:
    - In the **Project name** field, name your project `Paperclip Assistant`.
@@ -100,7 +101,7 @@ projects you create later.
 To create each label:
 
 1. On the left sidebar, select **Search or go to** and find your **Paperclip Software Factory** group.
-1. Select **Manage** > **Labels**.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter the name of the label. Start with `Frontend`.
 1. Optional. Select a color by selecting from the available colors, or enter a hex color value for
@@ -125,7 +126,7 @@ to manage issues from all the projects that you might create later in this group
 To create a new group issue board:
 
 1. On the left sidebar, select **Search or go to** and find your **Paperclip Software Factory** group.
-1. Select **Plan** > **Issue boards**.
+1. Select **Plan > Issue boards**.
 1. Create the UX workflow and Frontend workflow boards.
 
 To create the **UX workflow** issue board:
@@ -141,7 +142,7 @@ To create the **UX workflow** issue board:
    1. Select **Add to board**.
 1. Repeat the previous step for labels `Workflow::Design` and `Workflow::Ready for development`.
 
-![Empty "UX workflow" issue board with three workflow columns](img/ux_board_empty_v16_0.png)
+![Issue board called "UX workflow" with three columns and no issues](img/ux_board_empty_v16_0.png)
 
 To create the **Frontend workflow** board:
 
@@ -158,7 +159,7 @@ To create the **Frontend workflow** board:
    1. Select **Add to board**.
 1. Repeat the previous step for labels `Workflow::In development` and `Workflow::Complete`.
 
-![Empty "Frontend workflow" issue board with three workflow columns](img/frontend_board_empty_v16_0.png)
+![Issue board called "Frontend workflow" with three columns and no issues](img/frontend_board_empty_v16_0.png)
 
 For now, lists in both your boards should be empty. Next, you'll populate them with some issues.
 

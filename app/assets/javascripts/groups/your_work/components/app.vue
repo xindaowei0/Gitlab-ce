@@ -5,10 +5,9 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import groupCountsQuery from '../graphql/queries/group_counts.query.graphql';
 import {
   GROUP_DASHBOARD_TABS,
-  FIRST_TAB_ROUTE_NAMES,
+  SORT_OPTIONS,
   SORT_OPTION_UPDATED,
   SORT_OPTION_CREATED,
   FILTERED_SEARCH_TERM_KEY,
@@ -17,27 +16,14 @@ import {
 
 export default {
   GROUP_DASHBOARD_TABS,
-  FIRST_TAB_ROUTE_NAMES,
+  SORT_OPTIONS,
+  SORT_OPTION_UPDATED,
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
   RECENT_SEARCHES_STORAGE_KEY_GROUPS,
   timestampTypeMap: {
     [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
     [SORT_OPTION_UPDATED.value]: TIMESTAMP_TYPE_UPDATED_AT,
-  },
-  tabCountsQuery: groupCountsQuery,
-  eventTracking: {
-    filteredSearch: {
-      [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_groups',
-    },
-    pagination: 'click_pagination_on_your_work_groups',
-    tabs: 'click_tab_on_your_work_groups',
-    sort: 'click_sort_on_your_work_groups',
-    hoverStat: 'hover_stat_on_your_work_groups',
-    hoverVisibility: 'hover_visibility_icon_on_your_work_groups',
-    initialLoad: 'initial_load_on_your_work_groups',
-    clickItem: 'click_group_on_your_work_groups',
-    clickItemAfterFilter: 'click_group_after_filter_on_your_work_groups',
   },
   name: 'YourWorkGroupsApp',
   components: { TabsWithList },
@@ -56,13 +42,9 @@ export default {
     :filtered-search-term-key="$options.FILTERED_SEARCH_TERM_KEY"
     :filtered-search-namespace="$options.FILTERED_SEARCH_NAMESPACE"
     :filtered-search-recent-searches-storage-key="$options.RECENT_SEARCHES_STORAGE_KEY_GROUPS"
-    :filtered-search-input-placeholder="__('Search')"
+    :sort-options="$options.SORT_OPTIONS"
+    :default-sort-option="$options.SORT_OPTION_UPDATED"
     :timestamp-type-map="$options.timestampTypeMap"
-    :first-tab-route-names="$options.FIRST_TAB_ROUTE_NAMES"
     :initial-sort="initialSort"
-    :tab-counts-query="$options.tabCountsQuery"
-    :tab-counts-query-error-message="__('An error occurred loading the group counts.')"
-    :should-update-active-tab-count-from-tab-query="false"
-    :event-tracking="$options.eventTracking"
   />
 </template>

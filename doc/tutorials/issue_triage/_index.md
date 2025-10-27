@@ -119,7 +119,7 @@ However, they aren't mutually exclusive.
 To create each label:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage** > **Labels**.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter the name of the label. Start with `type::bug`.
 1. Optional. Select a color by selecting from the available colors, or enter a hex color value for
@@ -157,7 +157,7 @@ To prioritize a label:
 1. Prioritize all the labels you created previously.
    Make sure that labels of higher priority and severity are higher on the list than the lower values.
 
-![List of eleven prioritized scoped labels](img/priority_labels_v16_3.png)
+![List of priority labels](img/priority_labels_v16_3.png)
 
 ## Create an issue triage board
 
@@ -170,7 +170,7 @@ To set up your issue board:
    severity to issues.
 1. On the left sidebar, select **Search or go to** and find your
    **Issue triage tutorial** project.
-1. Select **Plan** > **Issue boards**.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner of the issue board page, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. In the **Title** field, enter `Issue triage (by severity)`.
@@ -221,7 +221,7 @@ Your first triage issue board is ready!
 Try it out by dragging some issues from the **Open** list to one of the label lists to add one of
 the severity labels.
 
-![Issue board with unlabeled issues and prioritized "severity" labels for labeling issues](img/triage_board_v16_3.png)
+![Triage issue board with example issues](img/triage_board_v16_3.png)
 
 ## Next steps
 
@@ -242,7 +242,7 @@ Next, you can:
 - Create policies that help automate issue triage in a project with the [`gitlab-triage` gem](https://gitlab.com/gitlab-org/ruby/gems/gitlab-triage).
   Generate summary reports with heatmaps like the following:
 
-  ![Diagonal heatmap for issues with "priority" and "severity" labels](img/triage_report_v16_3.png)
+  ![Example triage report heatmap](img/triage_report_v16_3.png)
 
 To learn more about issue triage at GitLab, see [Issue Triage](https://handbook.gitlab.com/handbook/engineering/infrastructure/engineering-productivity/issue-triage/)
 and [Triage Operations](https://handbook.gitlab.com/handbook/engineering/infrastructure/engineering-productivity/triage-operations/).

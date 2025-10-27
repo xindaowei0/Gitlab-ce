@@ -251,7 +251,6 @@ class Gitlab::Seeder::Projects
 end
 
 Gitlab::Seeder.quiet do
-  organization = User.admins.first.organizations.first
-  projects = Gitlab::Seeder::Projects.new(organization: organization)
+  projects = Gitlab::Seeder::Projects.new(organization: Organizations::Organization.default_organization)
   projects.seed!
 end
