@@ -5,6 +5,7 @@ Fips/MD5:
     - 'app/models/concerns/checksummable.rb'
     - 'app/services/packages/go/create_package_service.rb'
     - 'app/services/packages/maven/metadata/append_package_file_service.rb'
+    - 'ee/app/workers/virtual_registries/packages/maven/create_cache_entry_worker.rb'
     - 'app/services/packages/rubygems/create_gemspec_service.rb'
     - 'ee/app/models/license.rb'
     - 'lib/tasks/migrate/setup_postgresql.rake'
@@ -13,3 +14,4 @@ Fips/MD5:
     - 'spec/lib/gitlab/ci/trace/archive_spec.rb'
     - 'spec/lib/gitlab/ci/trace/remote_checksum_spec.rb'
     - 'spec/models/concerns/checksummable_spec.rb'
+    - 'ee/spec/workers/virtual_registries/packages/maven/create_cache_entry_worker_spec.rb'

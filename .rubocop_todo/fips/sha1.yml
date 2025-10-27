@@ -31,6 +31,7 @@ Fips/SHA1:
     - 'ee/spec/services/security/ingestion/tasks/ingest_identifiers_spec.rb'
     - 'ee/spec/services/security/override_uuids_service_spec.rb'
     - 'ee/spec/services/vulnerabilities/manually_create_service_spec.rb'
+    - 'ee/app/workers/virtual_registries/packages/maven/create_cache_entry_worker.rb'
     - 'lib/extracts_path.rb'
     - 'lib/gitlab/alert_management/fingerprint.rb'
     - 'lib/gitlab/background_migration/backfill_note_discussion_id.rb'
@@ -88,3 +89,4 @@ Fips/SHA1:
     - 'spec/support/shared_examples/services/alert_management/alert_processing/alert_recovery_shared_examples.rb'
     - 'spec/validators/sha_validator_spec.rb'
     - 'spec/workers/update_head_pipeline_for_merge_request_worker_spec.rb'
+    - 'ee/spec/workers/virtual_registries/packages/maven/create_cache_entry_worker_spec.rb'
