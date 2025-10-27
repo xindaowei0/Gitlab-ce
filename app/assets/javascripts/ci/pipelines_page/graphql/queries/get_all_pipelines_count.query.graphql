@@ -1,8 +1,0 @@
-query getAllPipelinesCount($fullPath: ID!) {
-  project(fullPath: $fullPath) {
-    id
-    pipelines {
-      count
-    }
-  }
-}

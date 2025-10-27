@@ -3,7 +3,7 @@
 module Mcp
   module Tools
     class ApiTool
-      attr_reader :name, :route, :settings, :version
+      attr_reader :route, :settings
 
       # Grape types are represented as a string by calling `.to_s` on a type
       # The values are built based on the existing routes:
@@ -18,11 +18,9 @@ module Mcp
         '[String]' => 'string'
       }.freeze
 
-      def initialize(name:, route:)
-        @name = name
+      def initialize(route)
         @route = route
         @settings = route.app.route_setting(:mcp)
-        @version = @settings[:version] || "0.1.0"
       end
 
       def description

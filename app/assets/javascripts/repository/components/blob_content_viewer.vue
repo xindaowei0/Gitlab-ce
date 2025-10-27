@@ -122,11 +122,7 @@ export default {
     },
   },
   provide() {
-    return {
-      blobHash: uniqueId(),
-      currentRef: computed(() => this.currentRef),
-      fileType: computed(() => this.viewer.fileType),
-    };
+    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
   },
   props: {
     path: {

@@ -14,7 +14,6 @@ class Namespace < ApplicationRecord
   include Namespaces::Traversal::Cached
   include Namespaces::Traversal::Traversable
   include Namespaces::AdjournedDeletable
-  include Organizations::Isolatable
   include EachBatch
   include BlocksUnsafeSerialization
   include Ci::NamespaceSettings
@@ -68,8 +67,6 @@ class Namespace < ApplicationRecord
   has_one :namespace_statistics
   has_one :namespace_route, foreign_key: :namespace_id, autosave: false, inverse_of: :namespace, class_name: 'Route'
   has_one :catalog_verified_namespace, class_name: 'Namespaces::VerifiedNamespace', inverse_of: :namespace
-  has_one :isolated_record, class_name: 'Namespaces::NamespaceIsolation', foreign_key: :namespace_id,
-    inverse_of: :namespace, autosave: true
 
   has_many :namespace_members, foreign_key: :member_namespace_id, inverse_of: :member_namespace, class_name: 'Member'
 
@@ -122,6 +119,9 @@ class Namespace < ApplicationRecord
   has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
   has_many :bot_users, through: :bot_user_details, source: :user
   has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail'
+
+  has_one :deletion_schedule, class_name: 'Namespaces::DeletionSchedule'
+  delegate :deleting_user, :marked_for_deletion_at, to: :deletion_schedule, allow_nil: true
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true
@@ -274,7 +274,6 @@ class Namespace < ApplicationRecord
   end
 
   scope :with_shared_runners_enabled, -> { where(shared_runners_enabled: true) }
-  scope :for_owner, ->(owners) { where(owner: owners) }
 
   # Make sure that the name is same as strong_memoize name in root_ancestor
   # method
@@ -428,8 +427,6 @@ class Namespace < ApplicationRecord
   def archived?
     !!namespace_settings&.archived?
   end
-
-  alias_method :self_archived?, :archived?
 
   def archived_ancestor
     ancestors(hierarchy_order: :asc, skope: Namespace).archived.first
@@ -800,9 +797,11 @@ class Namespace < ApplicationRecord
   end
 
   def pages_access_control_trie(namespaces = self_and_descendants)
-    traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
+    strong_memoize_with(:pages_access_control_trie, namespaces) do
+      traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
 
-    Namespaces::Traversal::TrieNode.build(traversal_ids)
+      Namespaces::Traversal::TrieNode.build(traversal_ids)
+    end
   end
 
   def pages_access_control_forced_by_self_or_ancestor?
@@ -857,7 +856,7 @@ class Namespace < ApplicationRecord
     return unless user && !user_namespace?
 
     user_access = max_member_access_for_user(user)
-    Gitlab::Access.human_access(user_access)
+    Gitlab::Access.human_access(user_access)&.downcase
   end
 
   private

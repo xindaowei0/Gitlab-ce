@@ -174,11 +174,7 @@ export default {
 
 <template>
   <gl-intersection-observer
-    class="merge-request-sticky-header-wrapper gl-relative"
-    :class="{
-      '-gl-top-5': !glFeatures.projectStudioEnabled,
-      'gl-top-8': glFeatures.projectStudioEnabled,
-    }"
+    class="merge-request-sticky-header-wrapper gl-relative -gl-top-5"
     @appear="setStickyHeaderVisible(false)"
     @disappear="setStickyHeaderVisible(true)"
   >
@@ -218,7 +214,7 @@ export default {
                 <gl-link
                   :title="getNoteableData.source_branch"
                   :href="getNoteableData.source_branch_path"
-                  class="ref-container gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-font-monospace gl-text-sm"
+                  class="ref-container gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-text-sm gl-font-monospace"
                   data-testid="source-branch"
                 >
                   <span
@@ -247,7 +243,7 @@ export default {
                 <gl-link
                   :title="getNoteableData.target_branch"
                   :href="getNoteableData.target_branch_path"
-                  class="ref-container gl-ml-2 gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-font-monospace gl-text-sm"
+                  class="ref-container gl-ml-2 gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-text-sm gl-font-monospace"
                 >
                   {{ getNoteableData.target_branch }}
                 </gl-link>

@@ -12,8 +12,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       gpg_keys
       emails
       expiring_soon_and_unnotified_personal_access_tokens
-      second_factor_webauthn_registrations
-      passkeys
+      webauthn_registrations
       saved_replies
       user_synced_attributes_metadata
       aws_role
@@ -21,6 +20,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       followed_users
       following_users
       members
+      namespace_deletion_schedules
       group_members
       project_members
       created_namespace_details
@@ -110,6 +110,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       ai_vectorizable_file_uploads
       alert_management_alert_metric_image_uploads
       appearance_uploads
+      approval_policy_merge_request_bypass_events
       bulk_import_export_upload_uploads
       import_export_uploads
       issuable_metric_image_uploads
@@ -151,6 +152,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       cluster_agent_url_configurations
       custom_fields
       design_management_versions
+      duo_workflows_workflows
       incident_management_timeline_events
       lfs_file_locks
       merge_trains

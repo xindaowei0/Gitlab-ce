@@ -519,7 +519,7 @@ Prerequisites:
 Learn how to change the default [issue closing pattern](../../../administration/issue_closing_pattern.md)
 of your installation.
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
@@ -711,7 +711,7 @@ To view all issues assigned to you:
 
 Or:
 
-- To use a [keyboard shortcut](../../shortcuts.md), press <kbd>Shift</kbd>+<kbd>i</kbd>.
+- To use a [keyboard shortcut](../../shortcuts.md), press <kbd>Shift</kbd> + <kbd>i</kbd>.
 - On the left sidebar, at the top, select **Assigned issues** ({{< icon name="issues" >}}).
 <!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 
@@ -839,8 +839,8 @@ To open the issue in full view:
 
 - Open the issue in a new tab. From the list of issues, either:
   - Right-click the issue and open it in a new browser tab.
-  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and select the issue.
-- From the drawer, in the upper-left corner, select **Open in full view**.
+  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and click the issue.
+- From the drawer, in the top-left corner, select **Open in full view**.
 
 ![Issue opened in a drawer.](img/issue_drawer_v17_4.png)
 
