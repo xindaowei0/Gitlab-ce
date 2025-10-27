@@ -2674,9 +2674,6 @@ msgstr ""
 msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr ""
 
-msgid "AICatalog|Edit"
-msgstr ""
-
 msgid "AICatalog|Edit agent"
 msgstr ""
 
@@ -2762,6 +2759,9 @@ msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your in
 msgstr ""
 
 msgid "AICatalog|Instructions"
+msgstr ""
+
+msgid "AICatalog|Instructions required."
 msgstr ""
 
 msgid "AICatalog|Is visible only to users with at least the Developer role in this project."
@@ -2933,9 +2933,6 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your project."
-msgstr ""
-
-msgid "AICatalog|User prompt is required."
 msgstr ""
 
 msgid "AICatalog|Version"
@@ -4078,9 +4075,6 @@ msgid "Actions for"
 msgstr ""
 
 msgid "Activate Service Desk"
-msgstr ""
-
-msgid "Activate large-scale search optimizations after this many projects (experimental)"
 msgstr ""
 
 msgid "Activated"
