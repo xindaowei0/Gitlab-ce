@@ -2,6 +2,7 @@ import $ from 'jquery';
 import { setupEndlessScroll } from 'vendor/jquery.endless-scroll';
 import axios from '~/lib/utils/axios_utils';
 import { removeParams, getParameterByName } from '~/lib/utils/url_utility';
+import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 
 setupEndlessScroll($);
 
@@ -100,11 +101,7 @@ export default {
 
   isScrollable() {
     if (this.isProjectStudioUI()) {
-      const container = document.querySelector('.js-static-panel-inner');
-      if (container) {
-        return container.scrollHeight > container.clientHeight + container.scrollTop;
-      }
-      return false;
+      return !isScrolledToBottom();
     }
 
     const $w = $(window);

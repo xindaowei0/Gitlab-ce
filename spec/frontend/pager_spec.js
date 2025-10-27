@@ -4,9 +4,12 @@ import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import { TEST_HOST } from 'helpers/test_constants';
 import waitForPromises from 'helpers/wait_for_promises';
 import axios from '~/lib/utils/axios_utils';
+import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { removeParams } from '~/lib/utils/url_utility';
 import Pager from '~/pager';
+
+jest.mock('~/lib/utils/scroll_utils');
 
 jest.mock('~/lib/utils/url_utility', () => ({
   ...jest.requireActual('~/lib/utils/url_utility'),
@@ -258,18 +261,7 @@ describe('pager', () => {
 
   describe('isScrollable', () => {
     describe('when projectStudioEnabled is true', () => {
-      const applyMockHeights = (container, { scrollHeight, clientHeight }) => {
-        // We need to set these values manually as JSDom won't compute
-        // CSS that causes scroller to appear based on content height
-        Object.defineProperties(container, {
-          scrollHeight: { value: scrollHeight },
-          clientHeight: { value: clientHeight },
-          scrollTop: { value: 0 },
-        });
-      };
-
       beforeEach(() => {
-        setHTMLFixture('<div class="content_list"></div><div class="loading"></div>');
         window.gon = {
           features: { projectStudioEnabled: true },
         };
@@ -277,39 +269,15 @@ describe('pager', () => {
         Pager.init();
       });
 
-      afterEach(() => {
-        resetHTMLFixture();
-      });
-
       it('returns true when container is scrollable', () => {
-        setHTMLFixture(`
-          <div class="js-static-panel-inner" style="height: 800px; overflow: auto;">
-            <div style="height: 2000px;"></div>
-          </div>
-        `);
-
-        applyMockHeights(document.querySelector('.js-static-panel-inner'), {
-          scrollHeight: 2000,
-          clientHeight: 800,
-        });
+        isScrolledToBottom.mockReturnValue(false);
 
         expect(Pager.isScrollable()).toBe(true);
       });
 
       it('returns false when container is not scrollable', () => {
-        setHTMLFixture(`
-          <div class="js-static-panel-inner" style="height: 800px;"></div>
-        `);
+        isScrolledToBottom.mockReturnValue(true);
 
-        applyMockHeights(document.querySelector('.js-static-panel-inner'), {
-          scrollHeight: 800,
-          clientHeight: 800,
-        });
-
-        expect(Pager.isScrollable()).toBe(false);
-      });
-
-      it('returns false when container does not exist', () => {
         expect(Pager.isScrollable()).toBe(false);
       });
     });
