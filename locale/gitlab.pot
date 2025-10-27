@@ -29460,6 +29460,9 @@ msgstr ""
 msgid "Geo|CI Secure Files"
 msgstr ""
 
+msgid "Geo|Checksum: %{status}"
+msgstr ""
+
 msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr ""
 
@@ -29635,6 +29638,9 @@ msgid "Geo|LFS Object"
 msgstr ""
 
 msgid "Geo|LFS Objects"
+msgstr ""
+
+msgid "Geo|Last checksum"
 msgstr ""
 
 msgid "Geo|Last event ID"
@@ -29968,6 +29974,9 @@ msgid "Geo|Status: %{badge}"
 msgstr ""
 
 msgid "Geo|Storage config"
+msgstr ""
+
+msgid "Geo|Storage: %{size}"
 msgstr ""
 
 msgid "Geo|Succeeded"
