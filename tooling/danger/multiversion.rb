@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+require "graphql"
+require "net/http"
+require "uri"
+require "json"
+
 module Tooling
   module Danger
     module Multiversion
@@ -8,42 +13,40 @@ module Tooling
 
       def check!
         return unless helper.ci?
-        return unless frontend_changed? && backend_changed?
+        return if graphql_files.empty?
 
-        markdown <<~MARKDOWN
-        ## ⚠️ Multiversion compatibility
+        graphql_schema = get_current_graphql_schema
 
-        This merge request updates **both GraphQL backend and frontend code**.
-        This is discouraged when you add new fields to a GraphQL type and directly consume them in the frontend.
+        errors = graphql_files.map do |path|
+          fields_errors = ::File.read(path)
+            .then { |text| ::GraphQL.parse(text) }
+            .then { |query| graphql_schema.validate(query) }
+            .map { |error| "   - #{error.field_name}: #{error.message}" }
 
-        ### Why this matters
-        During rolling updates/deployments, your frontend code may deploy before the backend changes are fully rolled out.
-        This creates a dangerous scenario where:
-        - ✅ Frontend requests new GraphQL fields
-        - ❌ Backend doesn't recognize these fields yet
-        - 💥 **Result: GraphQL errors that can make the application unresponsive**
+          <<~MARKDOWN
+          - #{path} is invalid:
+          #{fields_errors.join("\n")}
+          MARKDOWN
+        end
 
-        ### Recommended approach
-        **Split your changes into separate merge requests:**
-        1. **First MR**: Add new GraphQL fields to the backend
-        2. **Second MR**: Update frontend to use the new fields and apply the version directive `@gl_introduced(version: "18.3.0")` to prevent the same scenario for Self-Managed customers
-
-        ### Resources
-        - [Multiversion compatibility documentation](https://docs.gitlab.com/development/graphql_guide/reviewing/#multiversion-compatibility)
-        - [GraphQL version directive documentation](https://docs.gitlab.com/development/api_graphql_styleguide/#multi-version-compatibility)
-
-        **Please review your approach before merging to prevent potential incidents.**
-        MARKDOWN
+        markdown format("Errors found on:\n%{errors}", errors: errors)
       end
 
       private
 
-      def frontend_changed?
-        !git.modified_files.grep(FRONTEND_REGEX).empty? || !git.added_files.grep(FRONTEND_REGEX).empty?
+      def get_current_graphql_schema
+        schema_definition = Net::HTTP.post(
+          URI("https://gitlab.com/api/graphql"),
+          { "query" => "{ __schema { types { name } } }" }.to_json,
+          "Content-Type" => "application/json"
+        ).body
+
+        GraphQL::Schema.from_definition(schema_definition)
       end
 
-      def backend_changed?
-        !git.added_files.grep(GRAPHQL_BACKEND_REGEX).empty? || !git.modified_files.grep(GRAPHQL_BACKEND_REGEX).empty?
+      def graphql_files
+        @graphql_files ||= (git.added_files + git.modified_files)
+          .select { |path| %r{\A(ee/)?app/assets/.*/.*\.graphql\z}.match?(path) }
       end
     end
   end
