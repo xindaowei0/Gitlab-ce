@@ -34,20 +34,10 @@ module LooseForeignKeys
     end
 
     def execute
-      loose_foreign_key_definitions.each do |loose_foreign_key_definition|
-        run_cleaner_service(loose_foreign_key_definition, with_skip_locked: true)
-
-        if modification_tracker.over_limit?
-          handle_over_limit
-          break
-        end
-
-        run_cleaner_service(loose_foreign_key_definition, with_skip_locked: false)
-
-        if modification_tracker.over_limit?
-          handle_over_limit
-          break
-        end
+      if feature_category_additions_enabled?
+        new_cleaner_service
+      else
+        original_cleaner_service
       end
 
       return if modification_tracker.over_limit?
@@ -63,6 +53,68 @@ module LooseForeignKeys
     private
 
     attr_reader :parent_table, :loose_foreign_key_definitions, :deleted_parent_records, :modification_tracker, :deleted_records_counter, :deleted_records_rescheduled_count, :deleted_records_incremented_count, :connection, :logger
+
+    def original_cleaner_service
+      loose_foreign_key_definitions.each do |loose_foreign_key_definition|
+        run_cleaner_service(loose_foreign_key_definition, with_skip_locked: true)
+
+        if modification_tracker.over_limit?
+          handle_over_limit
+          break
+        end
+
+        run_cleaner_service(loose_foreign_key_definition, with_skip_locked: false)
+
+        if modification_tracker.over_limit?
+          handle_over_limit
+          break
+        end
+      end
+    end
+
+    def new_cleaner_service
+      loose_foreign_key_definitions.each do |loose_foreign_key_definition|
+        break if process_definition_with_feature_category(loose_foreign_key_definition)
+      end
+    end
+
+    def process_definition_with_feature_category(loose_foreign_key_definition)
+      feature_category = find_child_table_feature_category(loose_foreign_key_definition.from_table)
+
+      Gitlab::ApplicationContext.with_context(feature_category: feature_category) do
+        process_cleaner_services(loose_foreign_key_definition)
+      end
+    end
+
+    def process_cleaner_services(loose_foreign_key_definition)
+      run_cleaner_service(loose_foreign_key_definition, with_skip_locked: true)
+
+      if modification_tracker.over_limit?
+        handle_over_limit
+        return true
+      end
+
+      run_cleaner_service(loose_foreign_key_definition, with_skip_locked: false)
+
+      if modification_tracker.over_limit?
+        handle_over_limit
+        return true
+      end
+
+      false
+    end
+
+    def dictionary_entries
+      @dictionary_entries ||= Gitlab::Database::Dictionary.entries
+    end
+
+    def find_child_table_feature_category(table)
+      dictionary_entries.find_by_table_name(table)&.feature_categories&.first&.to_sym || :database
+    end
+
+    def feature_category_additions_enabled?
+      Feature.enabled?(:loose_foreign_key_worker_improvements, Feature.current_pod)
+    end
 
     def handle_over_limit
       records_to_reschedule = []
